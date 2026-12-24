@@ -338,6 +338,7 @@ static struct {
 	bool rise; /* the place is fading in, its takes shown as they get brighter (hud.fadeAll) */
 	bool cut; /* the game opened a wipe on another place: the first take shows at once, not over the last place's (GEN-30) */
 	long lit; /* hud.still.anew: how bright src is (still.last's measure) */
+	bool dimmed, wasDim; /* ... and whether the game was fading in as it was taken; and the one before it */
 	bool loaded; /* a state's own is in (hud.still.anew: not dropped as the HUD comes on) */
 	bool bare; /* hud.still.bare: src was taken that way */
 	int rows[2]; /* hud.still.crop: src's first and last rows with anything on them */
@@ -547,7 +548,7 @@ static void still_look(const HudStill* st) {
 	const bool same = still.last >= 0 && labs(luma - still.last) <= S_MAX(8, luma / 64);
 	const int all = still.rise ? second_fade_all() : -1;
 	const bool rising = all >= 0 && all < 256;
-	const bool brighter = still.last >= 0 && (rising ? luma > still.last : st->anew ? luma > still.lit + still.lit / 32 : st->frame && luma > still.last + still.last / 8); /* (still fading in) */
+	const bool brighter = still.last >= 0 && (rising ? luma > still.last : (st->anew && still.dimmed && luma > still.lit + still.lit / 32) || ((st->frame || st->anew) && luma > still.last + still.last / 8)); /* (still fading in) */
 	still.last = luma;
 	still.next = rising || (st->anew && brighter && still.quick) ? 2 : /* (the HUD's renderer draws the takes: its pieces need the frames between) */ ++still.tries > 20 ? 30 : 5;
 	still.held = same && !rising ? still.held + 1 : 0; /* (a fade by the palettes can take 4 frames a step) */
@@ -567,13 +568,14 @@ static void still_look(const HudStill* st) {
 		return;
 	}
 	if (lit < GBA_W * GBA_H / 50 || !(good || (still.quick && (!hud.hudBackValid || brighter)))) return;
-	still.have = true, still.again = !good, still.lit = luma;
+	still.wasDim = still.dimmed;
+	still.have = true, still.again = !good, still.lit = luma, still.dimmed = still_fading() || second_place_rising();
 	if (good) still.last = -1, still.tries = 0;
 	/* (the one put up at once was much the same: it stays, not moved on by a few frames' scrolling) */
 	const bool stays = good && still.quick && !still.rise && hud.hudBackValid && (moving || still_alike());
 	if (good) still.rise = false;
 	if (good) still.quick = false;
-	if (stays && !(st->anew && brighter)) {
+	if (stays && !(st->anew && still.wasDim && brighter)) {
 		bg_pal_levels(hud.hudPalRef);
 		return;
 	}

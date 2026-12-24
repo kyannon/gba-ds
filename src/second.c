@@ -1468,7 +1468,14 @@ void second_step(int screens) {
 	}
 	if (sec.climbProf) update_climb();
 	if (gbTwinProf) update_gbtwin();
-	if (hud.hudProf) update_hud(), hud_wipe_step();
+	if (hud.hudProf) {
+		const bool was = hud.hudShown;
+		update_hud(), hud_wipe_step();
+		/* (hud.comeUp: up straight from the logo, with no black before it: faded in all the same. V-Rally 3, the next
+		 * stage after one that was saved) */
+		if (hud.hudOn && hud.hudShown && !was && fade.phase != 2 && sec.frame > 30 && hud.hudProf->hud.comeUp.wait && !hud.hudProf->hud.comeUp.cut)
+			fade.phase = 3, sec.gameFade = 0;
+	}
 	if (hud.combatProf) hud_combat_step();
 	trace_step_end();
 }
