@@ -21251,7 +21251,7 @@ static const MapProfile profiles[] = {
 		.probes = { { 61, 128, 0x000000 }, { 42, 143, 0x000000 }, { 62, 157, 0x000000 }, { 84, 154, 0x000000 },
 		            { 60, 42, 0x000000 }, { 120, 42, 0x000000 }, { 180, 42, 0x000000 }, { 120, 118, 0x000000 } },
 		/* the level's ruins behind the status picture (LS-2) */
-		.mapBack = { .layers = 0xF, .dim = 50, .place = { { 0x03000B50, 0xFF, 0, 1 } } },
+		.mapBack = { .layers = 0xF, .dim = 50, .grey = true, .place = { { 0x03000B50, 0xFF, 0, 1 } } },
 		.bgColor = 0x000000, .minForeground = 2000, .tolerance = 8,
 		/* tidied: the rows of Pause and its choice, arrows included, in
 		 * the screen's black (LS-2) */
