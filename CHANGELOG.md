@@ -6,6 +6,7 @@
 - **Pac-Man Collection:** the second screen shows the logo of the game you're playing (Pac-Man, Pac-Man Arrangement, Pac-Attack or Pac-Mania), and the collection's own on its menus. In Pac-Man's Scroll mode and in Pac-Man Arrangement, the whole maze is shown over both screens, as on the arcade's tall screen; in Pac-Mania, the game is on the bottom screen and the top one shows the maze above it, with the score moved to its top.
 - **The Sims Bustin' Out** (and The Sims in Japan): the town map from the pause menu's Show Map is always up on the second screen while you play.
 - **Tom and Jerry in Infurnal Escape:** the game's logo on the second screen, and in a level a map of the whole level, made from the game's own pictures, with Tom's head where he is.
+- **Yoshi Topsy-Turvy** (Yoshi's Universal Gravitation, Yoshi no Banyuuinryoku): tilt with L and R (both together flick it) while you steer Yoshi with the D-pad, or with the device's accelerometer where it has one; in a level the second screen shows the game's HUD, its sky and Yoshi turning with you, and the game screen's bar is redrawn without its apples and egg counter, with a reminder to press L and R.
 
 ### Fixes
 - **Mega Man Battle Network 1-4 and 6 on the New Nintendo 3DS:** the chip and its description now show on the second screen while you choose chips, and in 3, 4 and 6 so does MegaMan's status, where the logo stayed before. The net's map no longer runs the console out of memory, is made in less time, comes back after a battle, and no longer slows 4 and 6 down.

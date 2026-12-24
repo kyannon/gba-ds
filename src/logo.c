@@ -293,7 +293,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		for (int i = 0; i < r->len; ++i) emu_write8(&e, r->addr + i, r->bytes[i]);
 	}
 
-	for (int i = 0; i < 24 && L->steps[i].frames && !stopped(); ++i) {
+	for (int i = 0; i < LOGO_STEPS && L->steps[i].frames && !stopped(); ++i) {
 		for (int f = 0; f < L->steps[i].frames && !stopped(); ++f) job_frame(&e, L->steps[i].keys);
 	}
 	for (int f = 0; f < L->wait && !stopped(); ++f) job_frame(&e, 0);

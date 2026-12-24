@@ -19311,6 +19311,22 @@ static void tj_eur(MapProfile* p) {
 	p->logo.mask = &logoMaskTJP;
 }
 
+/* Yoshi Topsy-Turvy (docs/games/yoshi-topsy-turvy.md): a tilt cartridge, played as WarioWare: Twisted! is
+ * (ww_twisted.inc, tiltDial: Tilt and Touch modes, YTT-2 to YTT-8). Its logo comes after the tilt sensor's
+ * calibration, every start: A through each screen (a level sensor is taken as it is), to the title (YTT-1).
+ * Each press is A for 4 frames, then 158 without. */
+#define YT_PRESS { K_A, 4 }, { 0, 158 }
+static void yt_logo_steps(MapProfile* p, int presses, int tail) {
+	MacroStep st[LOGO_STEPS] = { { 0, 300 } };
+	int k = 1;
+	for (int i = 0; i < presses && k + 2 < LOGO_STEPS; ++i) st[k++] = (MacroStep) { K_A, 4 }, st[k++] = (MacroStep) { 0, 158 };
+	st[k++] = (MacroStep) { 0, tail };
+	memcpy(p->logo.steps, st, sizeof(st));
+}
+/* Europe: a language list (English, the first) and a health warning first; Japan: three screens fewer (YTT-1) */
+static void yt_eur(MapProfile* p) { yt_logo_steps(p, 12, 500); }
+static void yt_jpn(MapProfile* p) { yt_logo_steps(p, 10, 700); }
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -24988,6 +25004,20 @@ static const MapProfile profiles[] = {
 		 * picture, BG0: cut out by tools/make_logo_masks.py's tj) (TJ-1) */
 		.logo = { .steps = { { 0, 2000 } }, .mask = &logoMaskTJ },
 	},
+	{
+		/* Yoshi Topsy-Turvy (USA; Europe's Yoshi's Universal Gravitation and Japan's Yoshi no
+		 * Banyuuinryoku: variants). Tilt and Touch modes (tiltDial, ww_twisted.inc); the second screen
+		 * the logo on white, turned with the console (YTT-2). */
+		.codes = { "KYGE" },
+		.title = "Yoshi Topsy-Turvy",
+		.logoOnly = true,
+		.tiltDial = true,
+		/* the title's lettering: BG1 alone (YOSHI with its egg, Topsy-Turvy, the TM), at the title past
+		 * the calibration (YTT-1) */
+		.logo = { .steps = { { 0, 300 }, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS, YT_PRESS,
+		                     YT_PRESS, YT_PRESS, YT_PRESS, { 0, 600 } },
+		          .layer = 1 },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -25938,6 +25968,9 @@ static const Variant variants[] = {
 	{ "B4PJ", "ASIE", 0, tsb_jpn },
 	/* Tom and Jerry in Infurnal Escape (Europe): its language list first (TJ-1) */
 	{ "AIFP", "AIFE", 0, tj_eur },
+	/* Yoshi Topsy-Turvy: its own steps to the title in each release (YTT-1) */
+	{ "KYGP", "KYGE", 0, yt_eur },
+	{ "KYGJ", "KYGE", 0, yt_jpn },
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },

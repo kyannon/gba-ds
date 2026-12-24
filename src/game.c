@@ -216,7 +216,7 @@ static struct {
 /* a profile's hideSprites switched by its hideWhen (NULL: none, or always on) */
 
 /* WarioWare: Twisted! (ww_twisted.inc, included below) */
-static void ww_step(void);
+static void ww_step(uint32_t keys);
 static void ww_state_loaded(void);
 static float ww_rumble(float level);
 static void tilt_step(uint32_t keys);
@@ -249,7 +249,7 @@ static void run_frame_body(uint32_t keys) {
 			if (!told) told = true, fprintf(stderr, "camera pan: not now (game mode %02x, paused %02x)\n", emu_read8(&emu, sn->when[0].addr), emu_read8(&emu, sn->when[2].addr));
 		}
 	}
-	ww_step();
+	ww_step(keys); /* (WWT-6; a tilt cartridge's stick, dial and flick: YTT-3 to YTT-5) */
 	tilt_step(keys); /* (GB-17) */
 	second_run_frame(keys); /* (second.c: the game's frame, with the Pinball and climb copies around it) */
 	++bugFrame;
@@ -7161,7 +7161,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 			lastLoop = SDL_GetTicks();
 		}
-		ui_stick_dpad((cfg->leftStickDpad && !tilt.on) || menuOpen || barShown > 0); /* (#57: off for the game only; GB-17: a tilt game's stick tilts) */
+		ui_stick_dpad((cfg->leftStickDpad && !tilt.on) || menuOpen || barShown > 0); /* (#57: off for the game only; GB-17: a Game Boy tilt game's stick tilts) */
 		menu_layout_sync();
 		if (!ui_events()) {
 			exitTo = GAME_QUIT_APP;

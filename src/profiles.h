@@ -148,6 +148,10 @@ typedef struct {
 	const uint8_t* bytes;
 } RomPatch;
 
+/* A logo's recipe: at most this many button steps from power-on (32 since Yoshi Topsy-Turvy, whose
+ * Europe release asks for twelve presses before its title: a language, a warning, a tilt calibration) */
+#define LOGO_STEPS 32
+
 /* How a title screen's logo is pulled out of the running game (MapProfile.logo). */
 typedef struct {
 	int wait, wait2, layer, maxY;
@@ -181,7 +185,7 @@ typedef struct {
 	                       * round the logo left out (Super Mario World's) */
 	/* boxes (inclusive) left out of the logo: a TM close beside its lettering */
 	struct { int x0, y0, x1, y1; } holes[2];
-	MacroStep steps[24]; /* instead of wait/pressStart: button steps from power-on */
+	MacroStep steps[LOGO_STEPS]; /* instead of wait/pressStart: button steps from power-on */
 	/* sprites left out of the logo's render (Duel Masters: Kaijudo
 	 * Showdown's translucent light rays, black on their own, cross the
 	 * subtitle), an emu_hide_sprites list; empty: none */
@@ -269,6 +273,11 @@ typedef struct MapProfile {
 	 * device's gyro goes to the game, and the touchscreen can stand in for it as a dial, the
 	 * second screen showing the game's menu wheel turning with it (src/ww_twisted.inc). */
 	bool gyroDial;
+	/* The game is played by tilting the console (a cartridge tilt sensor: Yoshi Topsy-Turvy): as gyroDial's
+	 * modes (src/ww_twisted.inc), but the game is given the console's angle as the pull of gravity; Tilt mode
+	 * takes the angle from the left stick (R a flick), Touch mode from the dial; the second screen is the logo
+	 * on white, turned to that angle, in both (YTT-2 to YTT-8) */
+	bool tiltDial;
 	/* Logo-only games: screens worth copying to the second screen (Tony
 	 * Hawk's goal sheets). When `show` matches (at least showMin probes, for
 	 * `stable` frames) the game screen is copied there and stays through play,
