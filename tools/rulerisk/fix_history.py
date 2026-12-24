@@ -319,6 +319,7 @@ FIXES = {
 	"381c52d1": ("jet-grind-radio", "IO", "INCOMPLETE"),  # device bug reports, Dec 18: the levels after the tutorial have no windows; DISPCNT matched only the tutorial
 	"e2248629": ("yu-gi-oh-gx-duel-academy", "REG", "INCOMPLETE"),  # device (the owner's bug reports, Europe): the PDA's Edit Deck not told apart (BG1CNT 0x0209); the island showed the logo where the Status was wanted
 	"a411337e": ("yu-gi-oh-gx-duel-academy", "REG", "EXACT"),  # device (the owner, USA slot 8): the island's map back from the PDA (BG3CNT 0x0007) not taken for the island
+	"ed30658f": ("yu-gi-oh-gx-duel-academy", "REG", "EXACT"),  # player (GitHub issue #170, Europe): Deck Edit after a card is moved (BG1CNT 0x4308, a layer that is off) not taken for Deck Edit
 	"b4d5db04": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device, Dec 17: the far scenery on the HUD's layer was cut off at the HUD's rows on the game screen
 	"d6c526c1": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device bug reports, Dec 18: garbage in the HUD's old rows; conversation banner taken for the HUD
 	"91caadbd": ("gunstar-super-heroes", "GEO", "INCOMPLETE"),  # device, Dec 18: garbage in the HUD's old rows, the HUD flickering back
@@ -637,6 +638,7 @@ FIX_DETAIL = {
 	"381c52d1": dict(rule="JGR-2", fix="sturdy"),  # layers plus the HUD meter / RESUME sprite
 	"e2248629": dict(rule="GXDA-2", fix="sturdy"),  # the PDA's Edit Deck by its registers
 	"a411337e": dict(rule="GXDA-9", fix="patch"),  # one more register combination
+	"ed30658f": dict(rule="GXDA-2", fix="sturdy"),  # by the layers Deck Edit shows, not the one that is off
 	"f2dfd746": dict(rule="GSH-4", fix="sturdy"),  # the game's own scene handler, not the mode byte alone
 	"b4d5db04": dict(rule="GSH-2", fix="sturdy"),  # the rows above drawn from the layer as the game sets it up below the HUD
 	"d6c526c1": dict(rule="GSH-2", fix="sturdy"),  # the HUD's old rows: only the continued scenery

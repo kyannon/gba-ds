@@ -3861,8 +3861,8 @@ static const char* ycs_compose_jp(Emu* s, const void* state, uint32_t* const* ou
  * its fixed pixels and taken once it has faded in and held still.
  *
  * Which screen is up: BG0CNT and BG1CNT (the duel field 0x000C 0x0105, every
- * duel's: the Campus duels, Timed Duels, the tutorial; Deck Edit 0x0209
- * 0x4104; the Detail Screen 0x0086 0x4104, with its pixels: gxdaView). In a
+ * duel's: the Campus duels, Timed Duels, the tutorial; Deck Edit BG0CNT
+ * 0x0209 with BG2CNT and BG3CNT, its BG1 off; the Detail Screen 0x0086 0x4104, with its pixels: gxdaView). In a
  * duel the life points 0x02022250 (the player's) and 0x02024D58 (the
  * opponent's, set to 0 by the game's own "instant win" code) are both
  * non-zero: one is 0 once a duel is decided, both before the first since
@@ -3896,8 +3896,9 @@ static int gxda_screen(Emu* e) {
 	uint16_t bg0 = emu_io16(e, 0x08), bg1 = emu_io16(e, 0x0A);
 	if (bg0 == 0x0086 && bg1 == 0x4104) return som_probes(e, gxdaView, 8, 8, 8) ? GXDA_VIEW : GXDA_NONE;
 	if (bg0 == 0x000C && bg1 == 0x0105) return GXDA_FIELD;
-	/* (the PDA's Edit Deck has BG1CNT 0x0209 as its list comes in, with BG2CNT 0x010A: GXDA-2) */
-	if (bg0 == 0x0209 && (bg1 == 0x4104 || (bg1 == 0x0209 && emu_io16(e, 0x0C) == 0x010A))) return GXDA_DECK;
+	/* (not by BG1CNT: Deck Edit's BG1 is off but while a card moves, and holds what used it last, 0x4104 after a
+	 * Detail Screen, 0x0209 from the PDA, 0x4308 once a card has been moved: GXDA-2, issue #170) */
+	if (bg0 == 0x0209 && emu_io16(e, 0x0C) == 0x010A && emu_io16(e, 0x0E) == 0x0007) return GXDA_DECK;
 	/* about the island (GXDA-9): its map (BG0CNT 0x1F01 with BG3CNT 0x1F02, or BG1CNT 0x0209 and BG2CNT 0x0106,
 	 * its BG3CNT 0x0007 back from the PDA) and its places, conversations over them included (0x1C08 0x1D09
 	 * 0x1E0E); the PDA (DISPCNT 0x1700, BG0CNT 0x0304) keeps the picture */
