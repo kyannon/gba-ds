@@ -53,6 +53,7 @@ FIXES = {
 	"3707cf03": ("pac-man-collection", "COPY", "INCOMPLETE"),  # device (the owner's report, Dec 22, side build 10): Arrangement's round 2 maze not over both screens, only round 1 was looked at
 	"39c5231d": ("pac-man-collection", "COPY", "WRONGVAR"),  # device (the owner's notes, Dec 23, side build 14): Pac-Mania's ghosts flickered on the second screen: the game places its characters from Pac-Man's own position, not the copy's camera, so they were drawn only where the game's view had them
 	"fff68f52": ("pac-man-collection", "GEO", "INCOMPLETE"),  # device (the owner's notes, Dec 24, side build 18): Pac-Mania's score on neither screen; not reproduced on the host; a fallback (the split given up when it catches nothing for 2 s) and logging
+	"97dea2c0": ("pac-man-collection", "COPY", "REGION"),  # device (the owner's report, Dec 24, side build 19, every release): Japan's Pac-Mania keeps its camera code and RAM elsewhere: no view
 	"8640d750/2": ("tales-of-phantasia", "RAM", "REGION"),  # device (the owner's reports, round 9): the little map's flag elsewhere in Europe and Japan: no map
 	"b335a76b": ("tales-of-phantasia", "REG", "OVERLOAD"),  # device (the owner's report, the batch side build, slot 2): the menu's registers stay while it closes into black: a black picture taken
 	"b335a76b/2": ("tales-of-phantasia", "RAM", "OVERLOAD"),  # device (the owner's bug report): the walking flag stays 1 in battles: SELECT pressed there, failing, once a second
@@ -387,6 +388,7 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"97dea2c0": dict(rule="PMC-8", fix="patch"),  # Japan's addresses beside the others'
 	"3e7f4df5": dict(rule="FT-7", fix="sturdy"),  # a town told from a battle by the unit table, the game's own units, not the mode byte alone
 	"f7092af7": dict(rule="RSD-4", fix="sturdy"),  # the title layer's palette indices instead of colours
 	"32d491b2": dict(rule="RSD-4", fix="sturdy"),  # a mask along the lettering's outlines

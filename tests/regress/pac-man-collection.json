@@ -844,6 +844,20 @@
      "match": "frame [0-9]+: live view on"
     }
    ]
+  },
+  {
+   "id": "pmc-jp-mania-above",
+   "rom": "APCJ",
+   "state": "pac-man-collection/jp-mania-play.state",
+   "desc": "Japan's Pac-Mania in play (the owner's report of Dec 24: no view there): the game on the bottom screen, the maze a screen higher on the top one, the score along its top (PMC-8)",
+   "rules": [
+    "PMC-8"
+   ],
+   "input": [],
+   "shots": {
+    "above": 30,
+    "later": 90
+   }
   }
  ]
 }
