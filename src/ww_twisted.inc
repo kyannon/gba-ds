@@ -756,7 +756,7 @@ static bool ww_bar_tap(int s, int x, int y) {
 
 /* where a point is from the wheel's centre, in GBA pixels; false if the picture has no size */
 static bool ww_dial_offset(int s, int x, int y, float* dx, float* dy, float* u) {
-	SDL_Rect pic = ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale); /* (where the wheel is drawn) */
+	SDL_Rect pic = ui_image_rect(s, GBA_W, GBA_H, map_scale()); /* (where the wheel is drawn) */
 	*u = (float) pic.w / GBA_W;
 	if (*u <= 0) return false;
 	*dx = ((float) x - pic.x) / *u - (WW_CX + 0.5f), *dy = ((float) y - pic.y) / *u - (WW_CY + 0.5f);

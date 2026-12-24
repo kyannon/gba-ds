@@ -703,7 +703,8 @@
    ],
    "config": {
     "gb_size": "native",
-    "gb_scale": "fit"
+    "gb_scale": "fit",
+    "map_scale": "integer"
    },
    "shots": {
     "s": 60
@@ -786,7 +787,8 @@
    ],
    "config": {
     "gb_size": "native",
-    "gb_scale": "stretch"
+    "gb_scale": "stretch",
+    "map_scale": "integer"
    },
    "shots": {
     "s": 60
@@ -2656,15 +2658,14 @@
   {
    "id": "gb-twin-native-size",
    "rom": "glba",
-   "desc": "With Display > Game Boy size at Game Boy screen both rooms are the 160x144 alone, each in its screen's scale: here Fit and Full Width, from the top to the bottom of the screens (GB-18, GB-2a)",
+   "desc": "With Display > Game Boy size at Game Boy screen both rooms are the 160x144 alone, both in Game Boy scale: here Fit, from the top to the bottom of the screens (GB-18, GB-2a)",
    "rules": [
     "GB-18",
     "GB-2a"
    ],
    "config": {
     "gb_size": "native",
-    "gb_scale": "fit",
-    "map_scale": "fit"
+    "gb_scale": "fit"
    },
    "shots": {
     "both": 60

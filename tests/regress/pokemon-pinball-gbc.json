@@ -1131,15 +1131,15 @@
    "id": "ppg-us-gb-screen-fit",
    "rom": "cjng",
    "state": "pokemon-pinball-gbc/us-red-bottom.ss",
-   "desc": "the Game Boy screen size, Game Boy scale Fit and Second screen scale Full Width: both halves from the top to the bottom of their screens",
+   "desc": "the Game Boy screen size with Game Boy scale at Fit alone: the second screen follows (GEN-5), both halves from the top to the bottom of their screens",
    "rules": [
     "PPG-2",
-    "GB-2a"
+    "GB-2a",
+    "GEN-5"
    ],
    "config": {
     "gb_size": "native",
-    "gb_scale": "fit",
-    "map_scale": "fit"
+    "gb_scale": "fit"
    },
    "input": [
     [
@@ -1310,6 +1310,140 @@
    "golden": [
     "after"
    ],
+   "checks": []
+  },
+  {
+   "id": "ppg-us-gb-screen-own-scale",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "Second screen scale picked by the player (Pixel Perfect) keeps to it with Game Boy scale at Fit",
+   "rules": [
+    "PPG-2",
+    "GB-2a",
+    "GEN-5"
+   ],
+   "config": {
+    "gb_size": "native",
+    "gb_scale": "fit",
+    "map_scale": "integer"
+   },
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
+    ]
+   ],
+   "shots": {
+    "past": 450
+   },
    "checks": []
   }
  ]
