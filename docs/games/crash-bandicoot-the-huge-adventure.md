@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `ACQE` USA · `ACQP` Europe (Crash Bandicoot XS: English, French, German, Spanish, Italian, Dutch; a language list at power-on) · `ACUJ` Japan (Crash Bandicoot Advance). Not covered: B54E Crash & Spyro Superpack (USA, with Spyro: Season of Ice), a two-in-one cart not in the fixtures |
 | Dumps | `ACQE` cartridge `034d2d4b` (tested) · `ACQP` cartridge `ccfd654f` (tested) · `ACUJ` cartridge `64767b34` (tested) |
-| Profile | `src/profiles.c`: the `ACQE` entry (`cha_pages`); `ACQP` and `ACUJ` are variants of it (`cha_eur`, `cha_jpn`: their logos' timing), the same RAM, each with its own pause object's code pointer (`cha_pause_code`) |
+| Profile | `src/profiles.c`: the `ACQE` entry (`cha_pages`); `ACQP` and `ACUJ` are variants of it (`cha_eur`, `cha_jpn`: their logos' timing), the same EWRAM, each with its own `CHA_IN_LEVEL` and `CHA_PART` and its own pause object's code pointer (`chaPause`) |
 | Tests | `tests/regress/crash-bandicoot-the-huge-adventure.json` (`tools/regress.py crash-bandicoot-the-huge-adventure`) |
 | Toggle | `pages`: the pause screen's pages (CHA-4) · GEN-14 |
 | Status | supported since v1.9.5 (merged Dec 19, 2026) |

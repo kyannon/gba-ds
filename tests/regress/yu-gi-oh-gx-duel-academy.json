@@ -1202,6 +1202,706 @@
    ]
   },
   {
+   "id": "gxda-us-deck-move",
+   "state": "yu-gi-oh-gx-duel-academy/us-deck-edit.ss",
+   "rom": "BYGE",
+   "save": "BYGE.sav",
+   "desc": "Deck Edit: Sangan moved to the Trunk (A, To Trunk; issue #170): the Detail Screen of the card now under the cursor; DOWN: the next card's; UP, a Fusion Deck card moved: the same",
+   "rules": [
+    "GXDA-2"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     250,
+     "A"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     450,
+     "DOWN"
+    ],
+    [
+     454,
+     "-"
+    ],
+    [
+     650,
+     "UP"
+    ],
+    [
+     654,
+     "-"
+    ],
+    [
+     800,
+     "A"
+    ],
+    [
+     804,
+     "-"
+    ],
+    [
+     850,
+     "A"
+    ],
+    [
+     854,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "moved": 420,
+    "down": 620,
+    "fusion": 1050
+   },
+   "golden": [
+    "start",
+    "moved",
+    "down",
+    "fusion"
+   ],
+   "checks": [
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (start)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "moved",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (moved)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (down)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "fusion",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (fusion)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "differs",
+     "a": {
+      "shot": "start",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "differs",
+     "a": {
+      "shot": "moved",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "no_log",
+     "match": "Detail Screen didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "gxda-eu-deck-move",
+   "state": "yu-gi-oh-gx-duel-academy/eu-pda-deck.ss",
+   "rom": "BYGP",
+   "desc": "Europe: a card moved to the Main Deck, DOWN, then one to the Side Deck and DOWN (issue #170): each card's Detail Screen, never the logo",
+   "rules": [
+    "GXDA-2",
+    "GXDA-8"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     250,
+     "A"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     450,
+     "DOWN"
+    ],
+    [
+     454,
+     "-"
+    ],
+    [
+     650,
+     "A"
+    ],
+    [
+     654,
+     "-"
+    ],
+    [
+     700,
+     "DOWN"
+    ],
+    [
+     704,
+     "-"
+    ],
+    [
+     730,
+     "A"
+    ],
+    [
+     734,
+     "-"
+    ],
+    [
+     930,
+     "DOWN"
+    ],
+    [
+     934,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 150,
+    "moved": 420,
+    "down": 620,
+    "side": 900,
+    "side-down": 1100
+   },
+   "golden": [
+    "start",
+    "moved",
+    "down",
+    "side",
+    "side-down"
+   ],
+   "checks": [
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (start)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "moved",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (moved)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (down)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "side",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (side)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "side-down",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (side-down)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "differs",
+     "a": {
+      "shot": "moved",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "differs",
+     "a": {
+      "shot": "side",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "side-down",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "no_log",
+     "match": "Detail Screen didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "gxda-jp-deck-move",
+   "state": "yu-gi-oh-gx-duel-academy/jp-deck-edit.ss",
+   "rom": "BYGJ",
+   "desc": "Japan: Deck Edit, a card of the Deck moved to the Trunk, then DOWN (issue #170): each card's Detail Screen",
+   "rules": [
+    "GXDA-2",
+    "GXDA-8"
+   ],
+   "input": [
+    [
+     60,
+     "RIGHT"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     250,
+     "A"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     500,
+     "DOWN"
+    ],
+    [
+     504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start": 220,
+    "moved": 470,
+    "down": 670
+   },
+   "golden": [
+    "start",
+    "moved",
+    "down"
+   ],
+   "checks": [
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "start",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (start)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "moved",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (moved)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "down",
+     "probes": [
+      [
+       34,
+       66,
+       "000000"
+      ],
+      [
+       34,
+       702,
+       "A5A5A5"
+      ],
+      [
+       634,
+       702,
+       "A5A5A5"
+      ],
+      [
+       990,
+       466,
+       "424242"
+      ]
+     ],
+     "what": "a Detail Screen, not the logo (down)"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "differs",
+     "a": {
+      "shot": "moved",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       34,
+       66,
+       1000,
+       700
+      ],
+      "screen": "second"
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "GXDA-2",
+     "type": "no_log",
+     "match": "Detail Screen didn't open",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
    "id": "gxda-us-intro-talk",
    "state": "yu-gi-oh-gx-duel-academy/us-hand.ss",
    "rom": "BYGE",
