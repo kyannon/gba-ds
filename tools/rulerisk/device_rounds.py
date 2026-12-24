@@ -85,6 +85,7 @@ ROUNDS = {
 		("2026-12-21", "side build 7 (e1600e7d)", 1),  # a jump on lifting a finger (5a05278a)
 		("2026-12-22", "side build 8 (86ed13cb)", 1),  # rolled with nothing touched (69155b6c)
 		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "kirby's working well"
+		("2026-12-24", "side build 19 (0db02ce3), every release", 0),  # "clean runs on both regions"
 	],
 	"grand-theft-auto": [
 		("2026-12-03", "side build", 0),  # "all working well on device"
