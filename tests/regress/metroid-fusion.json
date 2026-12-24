@@ -2184,6 +2184,327 @@
      "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
     }
    ]
+  },
+  {
+   "id": "mf-us-ending",
+   "rom": "AMTE",
+   "state": "metroid-fusion/us-ending-real-bios.ss",
+   "bios": "gba_bios.bin",
+   "config": {
+    "gba_bios": 1
+   },
+   "desc": "the end of a whole game played (Reseren's TAS from power-on, on the real BIOS; its buttons go on): Samus's ship comes, the map up; the station's end, the closing story, the credits: the logo",
+   "rules": [
+    "MF-5"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     5,
+     "A+RIGHT"
+    ],
+    [
+     6,
+     "RIGHT"
+    ],
+    [
+     8,
+     "RIGHT+UP"
+    ],
+    [
+     9,
+     "A+RIGHT"
+    ],
+    [
+     10,
+     "UP"
+    ],
+    [
+     11,
+     "-"
+    ],
+    [
+     2419,
+     "A"
+    ],
+    [
+     2420,
+     "-"
+    ],
+    [
+     3528,
+     "A"
+    ],
+    [
+     3529,
+     "-"
+    ],
+    [
+     3807,
+     "A"
+    ],
+    [
+     3808,
+     "-"
+    ],
+    [
+     4404,
+     "A"
+    ],
+    [
+     4405,
+     "-"
+    ],
+    [
+     4793,
+     "A"
+    ],
+    [
+     4794,
+     "-"
+    ],
+    [
+     5598,
+     "A"
+    ],
+    [
+     5599,
+     "-"
+    ],
+    [
+     5974,
+     "A"
+    ],
+    [
+     5975,
+     "-"
+    ],
+    [
+     6362,
+     "A"
+    ],
+    [
+     6363,
+     "-"
+    ],
+    [
+     6552,
+     "A"
+    ]
+   ],
+   "shots": {
+    "map": 200,
+    "station": 560,
+    "story": 2400,
+    "credits": 8200
+   },
+   "checks": [
+    {
+     "rule": "MF-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MF-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "station",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "story",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "credits",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mf-eu-ending",
+   "rom": "AMTP",
+   "state": "metroid-fusion/eu-play.ss",
+   "desc": "Europe: a map up, then the ending (eu-ending.ss: play with the game's mode set to it): the logo",
+   "rules": [
+    "MF-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-fusion/eu-ending.ss"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "station": 300,
+    "story": 1200
+   },
+   "checks": [
+    {
+     "rule": "MF-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MF-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "station",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "story",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mf-jp-ending",
+   "rom": "AMTJ",
+   "state": "metroid-fusion/jp-play.ss",
+   "desc": "Japan: a map up, then the ending (jp-ending.ss: play with the game's mode set to it): the logo",
+   "rules": [
+    "MF-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-fusion/jp-ending.ss"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "station": 300,
+    "story": 1200
+   },
+   "checks": [
+    {
+     "rule": "MF-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MF-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "station",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "story",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
   }
  ]
 }
