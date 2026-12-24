@@ -41,6 +41,8 @@ ROUNDS = {
 		("2026-12-22", "side build mmbn-chip-card 4 (e2b7546a)", 0),  # "all tests pass again on device"
 		("2026-12-23", "side build code-cleanup-16 (928d4757)", 0),  # "all tests pass on this device": code cleanup round 33
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
+		("2026-12-23", "side build mmbn-3ds-states 1 (81707fb6)", 0),  # "works on the DS Plus"
+		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus", and "now working on the 3DS"
 	],
 	"street-fighter-alpha-3": [
 		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
@@ -182,6 +184,8 @@ ROUNDS = {
 		("2026-12-22", "side build v1.9.6-changelog-win-build (7734646c)", 0),  # "all looks good on device"
 		("2026-12-23", "side build code-cleanup-16 (928d4757)", 0),  # "all tests pass on this device": code cleanup round 33
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
+		("2026-12-23", "side build mmbn-3ds-states 1 (81707fb6)", 0),  # "works on the DS Plus"
+		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus", and "now working on the 3DS"
 	],
 	"final-fantasy-iv-advance": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
@@ -325,6 +329,8 @@ ROUNDS = {
 		("2026-12-22", "side build mmbn-chip-card 4 (e2b7546a)", 0),  # "all tests pass again on device"
 		("2026-12-23", "side build code-cleanup-16 (928d4757)", 0),  # "all tests pass on this device": code cleanup round 33
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
+		("2026-12-23", "side build mmbn-3ds-states 1 (81707fb6)", 0),  # "works on the DS Plus"
+		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus", and "now working on the 3DS"
 	],
 	"toca-world-touring-cars": [
 		("2026-12-16", "side build racing-batch-dec16 (7fa3d3dd)", 2),  # the floodlights by the track on the second screen (TOCA-2); the rev dial's needle left on the game screen (a known issue for now)
@@ -531,6 +537,8 @@ ROUNDS = {
 		("2026-12-22", "side build mmbn-chip-card 4 (e2b7546a)", 0),  # "all tests pass again on device"
 		("2026-12-23", "side build code-cleanup-16 (928d4757)", 0),  # "all tests pass on this device": code cleanup round 33
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
+		("2026-12-23", "side build mmbn-3ds-states 1 (81707fb6)", 0),  # "works on the DS Plus"
+		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus", and "now working on the 3DS"
 	],
 	"mega-man-battle-network-3": [
 		("2026-12-21", "side build mmbn-chip-card 1 (d582488d)", 0),  # "descriptions look good"
@@ -539,6 +547,8 @@ ROUNDS = {
 		("2026-12-22", "side build mmbn-chip-card 4 (e2b7546a)", 0),  # "all tests pass again on device"
 		("2026-12-23", "side build code-cleanup-16 (928d4757)", 0),  # "all tests pass on this device": code cleanup round 33
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
+		("2026-12-23", "side build mmbn-3ds-states 1 (81707fb6)", 0),  # "works on the DS Plus"
+		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus", and "now working on the 3DS"
 	],
 	"yu-gi-oh-the-eternal-duelist-soul": [
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32

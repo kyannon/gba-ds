@@ -959,6 +959,7 @@ void second_state_loaded(uint8_t* block, size_t n) {
 	hud.hudOffLatch = false; /* (hud.offAfter: found again from the loaded game) */
 	hud.onWithAt = 0; /* (hud.onWith: a sprite seen before the load doesn't hold the HUD on after it) */
 	hud_state_loaded();
+	profile_state_loaded();
 	if (hud.hudProf && hud.hudProf->hud.place) hud.hudProf->hud.place(sec.emu, sec.romPath, false); /* (hud.place: worked out again from the loaded game) */
 }
 
@@ -1032,6 +1033,7 @@ void second_drop(void) {
 	if (hud.hudOn) emu_hud_split(sec.emu, false, 0, NULL, 0, hud.hudPx); /* (the old game's HUD split off) */
 	emu_hide_sprites(sec.emu, NULL, 0);
 	sec.hideWhenProf = NULL;
+	profile_live_stop();
 	mapcap_destroy(sec.mc);
 	sec.mc = NULL;
 	profile_live_end();
@@ -1046,6 +1048,7 @@ void second_drop(void) {
  * end of a game.) */
 void second_close(void) {
 	trace("close");
+	profile_live_stop();
 	mapcap_destroy(sec.mc);
 	sec.mc = NULL;
 	profile_live_end();
