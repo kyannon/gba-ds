@@ -3,6 +3,7 @@
 ## v1.9.7 (not yet released)
 
 ### New games
+- **Kirby Tilt 'n' Tumble** (Korokoro Kirby, Game Boy Color): tilt with the left stick, R to jump; tap **Touch** on the second screen to tip the game by dragging on the touchscreen instead (a tap jumps). The game's logo on the second screen leans as you tilt. Game Boy games with second-screen support now show their logo there, as GBA games do.
 - **Pac-Man Collection:** the second screen shows the logo of the game you're playing (Pac-Man, Pac-Man Arrangement, Pac-Attack or Pac-Mania), and the collection's own on its menus. In Pac-Man's Scroll mode and in Pac-Man Arrangement, the whole maze is shown over both screens, as on the arcade's tall screen; in Pac-Mania, the game is on the bottom screen and the top one shows the maze above it, with the score moved to its top.
 - **The Sims Bustin' Out** (and The Sims in Japan): the town map from the pause menu's Show Map is always up on the second screen while you play.
 - **Tom and Jerry in Infurnal Escape:** the game's logo on the second screen, and in a level a map of the whole level, made from the game's own pictures, with Tom's head where he is.

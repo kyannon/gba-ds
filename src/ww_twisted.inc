@@ -78,6 +78,8 @@ static struct {
 	bool dial;                 /* the profile has the dial (the game is WarioWare: Twisted!, or a tilt cartridge) */
 	bool tiltCart;             /* ...a tilt cartridge (Yoshi Topsy-Turvy: tiltDial): the game reads the angle itself */
 	int flick;                 /* a tilt cartridge: the flick (L and R together), frames left */
+	bool gbTilt;               /* ...a Game Boy one (Kirby Tilt 'n' Tumble: KTT-2 to KTT-6): gb_tilt.inc tilts it (the
+	                            * stick and R, the drag in Touch mode only), and sets angle from its tilt for the logo */
 	bool rWas;                 /* (L and R were both down) */
 	float shoulder;            /* a tilt cartridge: L / R's turn, -1 (L all the way) to 1 (R) */
 	bool touch;                /* Touch mode */
@@ -123,6 +125,8 @@ static struct {
 	bool threadStarted;
 	uint32_t px[GBA_W * GBA_H];
 	float shownAngle;
+	float lift, shownLift;     /* a Game Boy tilt cartridge: the logo moved down this many of the GBA's pixels (up: less than 0)
+	                            * with the forward and back tilt (KTT-2) */
 	SDL_Texture* tex[2];
 	SDL_Renderer* texRen[2];
 	/* the buttons' canvas */
@@ -535,7 +539,7 @@ paint:
 }
 
 static void ww_step(uint32_t keys) {
-	if (!ww.dial) return;
+	if (!ww.dial || ww.gbTilt) return; /* (a Game Boy tilt cartridge: gb_tilt.inc's tilt_step) */
 	if (ww.tiltCart) {
 		yt_step(keys);
 		yt_hud_off_step();
@@ -610,7 +614,8 @@ static float ww_rumble(float level) {
 static void ww_rest(void) {
 	ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true;
 	ww.rumOn = ww.rumOff = 0, ww.flick = 0;
-	if (ww.tiltCart) emu_set_tilt(&emu, 0, YT_G); /* (level: gravity straight down the screen) */
+	if (ww.gbTilt) emu_set_tilt(&emu, 0, 0); /* (a Game Boy cartridge: level is 0, 0, GB-17) */
+	else if (ww.tiltCart) emu_set_tilt(&emu, 0, YT_G); /* (level: gravity straight down the screen) */
 	else if (ww.dial) emu_set_gyro(&emu, 0);
 }
 
@@ -847,7 +852,7 @@ static void ww_gyro_draw(float deg, uint32_t* out) {
 	float a = deg * (float) (M_PI / 180.0), ca = cosf(a), sa = sinf(a);
 	for (int y = 0; y < GBA_H; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
-			float dx = x + 0.5f - GBA_W / 2.0f, dy = y + 0.5f - GBA_H / 2.0f;
+			float dx = x + 0.5f - GBA_W / 2.0f, dy = y + 0.5f - GBA_H / 2.0f - ww.lift;
 			int sx = (int) floorf((dx * ca + dy * sa) * ww.logoK + ww.logoW / 2.0f);
 			int sy = (int) floorf((-dx * sa + dy * ca) * ww.logoK + ww.logoH / 2.0f);
 			uint32_t c = 0xFFFFFFFF;
@@ -1108,9 +1113,9 @@ static void ww_gyro_update(void) {
 		return;
 	}
 	float t = ww.tiltCart ? ww.angle : ww.tilt; /* (a tilt cartridge: the angle the game is given, YTT-2) */
-	if (!fresh && !ww.dirty && ww.shownTilt == t) return;
+	if (!fresh && !ww.dirty && ww.shownTilt == t && ww.shownLift == ww.lift) return;
 	ww_gyro_draw(t, ww.px);
-	ww.shownTilt = t, ww.shownAngle = 1000, ww.dirty = false;
+	ww.shownTilt = t, ww.shownLift = ww.lift, ww.shownAngle = 1000, ww.dirty = false;
 	for (int v = 0; v < nViews; ++v)
 		if (ww.tex[v]) ui_update_texture(ww.tex[v], ww.px, GBA_W * 4);
 }
@@ -1131,11 +1136,12 @@ static void ww_setup(const MapProfile* lp, const char* rom) {
 	ww_wheel_stop();
 	ww.dial = lp && (lp->gyroDial || lp->tiltDial);
 	ww.tiltCart = lp && lp->tiltDial;
+	ww.gbTilt = ww.tiltCart && emu_is_gb(&emu);
 	if (ytHudOff) emu_hud_split(&emu, false, 0, NULL, 0, ytHudPx); /* (YTT-9: switched again on the next frame if wanted) */
 	ytHudOff = false;
 	ww.flick = 0, ww.rWas = false, ww.shoulder = 0;
 	wwBarRow = false; /* (WWT-7, the slider, retired) */
-	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000;
+	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000, ww.lift = 0;
 	free(ww.logo), ww.logo = NULL, ww.logoTried = false;
 	if (!ww.dial) {
 		ww_sensor_close();
@@ -1321,6 +1327,7 @@ static bool ww_pointer(const Pointer* p) {
 			}
 		}
 		if (!ww.touch || p->screen != ts) return false; /* (Gyro mode: a tap opens the menu as ever) */
+		if (ww.gbTilt) return false; /* (a Game Boy tilt cartridge has no dial: Touch mode's drag is gb_tilt.inc's, KTT-4) */
 		if (p->y >= screens[ts].rect.h - u * 36) return false; /* (the bottom edge: the quick bar's swipe) */
 		ww.press = WWP_DIAL, ww.down = true, ww.dirKnown = false;
 		ww.downX = p->x, ww.downY = p->y, ww.downFrame = sec.frame, ww.moved = 0;

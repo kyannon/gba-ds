@@ -157,6 +157,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Pac-Man Collection](pac-man-collection.md) | PMC | `APCE` `APCP` `APCJ` |
 | [Tom and Jerry in Infurnal Escape](tom-and-jerry-in-infurnal-escape.md) | TJ | `AIFE` `AIFP` |
 | [Yoshi Topsy-Turvy (Yoshi's Universal Gravitation in Europe, Yoshi no Banyuuinryoku in Japan)](yoshi-topsy-turvy.md) | YTT | `KYGE` `KYGP` `KYGJ` |
+| [Kirby Tilt 'n' Tumble (Korokoro Kirby in Japan)](kirby-tilt-n-tumble.md) | KTT | `c8kl` `c49u` |
 
 ## General rules
 

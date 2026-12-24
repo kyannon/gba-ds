@@ -123,6 +123,13 @@ ROUNDS = {
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 	],
+	"kirby-tilt-n-tumble": [
+		("2026-12-21", "side build 6 (b107b51c)", 1),  # the logo's cloud (5692a079); a tap to jump: an ask
+		("2026-12-21", "side build 7 (e1600e7d)", 1),  # a jump on lifting a finger (5a05278a)
+		("2026-12-22", "side build 8 (86ed13cb)", 1),  # rolled with nothing touched (69155b6c)
+		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "kirby's working well"
+		("2026-12-24", "side build 19 (0db02ce3), every release", 0),  # "clean runs on both regions"
+	],
 	"grand-theft-auto": [
 		("2026-12-03", "side build", 0),  # "all working well on device"
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game

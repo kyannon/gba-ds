@@ -63,6 +63,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Jet Grind Radio (Jet Set Radio in Europe) | `AJRE` `AJRP` (no Japanese release) | while skating: the area's map from the pause screen, the HUD in a row below it | |
 | Kingdom Hearts: Chain of Memories | `B8CE` `B8CP` `B8CJ` | the World Map; in battles, the logo | |
 | Kirby & The Amazing Mirror (Hoshi no Kirby: Kagami no Daimeikyuu in Japan) | `B8KE` `B8KP` `B8KJ` | in an area: its Area map | |
+| Kirby Tilt 'n' Tumble (Korokoro Kirby in Japan; Game Boy Color) | `c8kl` (USA) `c49u` (no European release) | the logo, leaning as you tilt; Touch and Tilt buttons for tipping by touch | |
 | Kirby: Nightmare in Dream Land (Hoshi no Kirby: Yume no Izumi Deluxe in Japan) | `A7KE` `A7KP` `A7KJ` | in a level: the pause page for Kirby's copy ability | |
 | Konami Krazy Racers (Konami Wai Wai Racing Advance in Japan) | `AKWE` `AKWP` `AKWJ` | the race's HUD, with the course map twice as big | |
 | Kurukuru Kururin | `AKRP` `AKRJ` (no USA release) | in a level: the HUD and the logo over the level's scenery | |
@@ -727,6 +728,10 @@ The USA, European and Japanese releases, tried in Traverse Town.
 - **The game's own pause screen** is left as the game draws it, with its Help, Area map and World map pages. While it's open the second screen shows the logo, at half strength, so the same page is never on both screens; when it closes the map is back at once. The second screen doesn't fade with the game's pause screen.
 - Before the first map (the title, the file select and the tutorial at the start, where the pause screen has no map yet) the second screen shows the logo, at half strength. Where the pause screen has no Area map later on (the Dimension Mirror and the rooms outside the areas' maps), the last map stays.
 - The USA release has been played in the Rainbow Route. The Europe and Japan (Rev 1) releases have been tried on saved states for the title, file select, tutorial and pause screen's pages, not yet in an area.
+
+## Kirby Tilt 'n' Tumble
+
+A Game Boy Color game whose cartridge feels how you tilt it. Tilt with the left stick, and press R to jump. Tap **Touch** on the second screen (or press HOME + A) to tip the game by dragging your finger on the touchscreen instead, where a tap jumps; **Tilt** goes back and **Menu** opens the pause menu. The game's logo on the second screen leans as you tilt. Works in the USA release and Japan's Korokoro Kirby. See also [Game Boy games](Game-Boy-games).
 
 ## Kirby: Nightmare in Dream Land
 
