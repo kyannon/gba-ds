@@ -603,10 +603,6 @@ typedef struct { struct mRotationSource d; int32_t value, tiltX, tiltY; } EmuGyr
 static int32_t gyro_read_z(struct mRotationSource* s) {
 	return ((EmuGyro*) s)->value;
 }
-static int32_t gyro_read_tilt(struct mRotationSource* s) {
-	(void) s;
-	return 0;
-}
 void emu_set_gyro(Emu* e, int32_t value) {
 	if (e->gyro) ((EmuGyro*) e->gyro)->value = value;
 }
@@ -621,7 +617,15 @@ static int32_t tilt_read_y(struct mRotationSource* s) {
 	return ((EmuGyro*) s)->tiltY;
 }
 void emu_set_tilt(Emu* e, int x, int y) {
-	if (!e->gyro || e->platform != mPLATFORM_GB) return;
+	if (!e->gyro) return;
+	if (e->platform == mPLATFORM_GBA) {
+		/* (a GBA tilt cartridge: Yoshi Topsy-Turvy, YTT-5. mGBA reads 0x3A0 - (value >> 22) for each axis, so the
+		 * game reads 0x3A0 + x and 0x3A0 + y: counts of its sensor's sample, level at 0x3A0) */
+		((EmuGyro*) e->gyro)->tiltX = -(int32_t) ((uint32_t) x << 22);
+		((EmuGyro*) e->gyro)->tiltY = -(int32_t) ((uint32_t) y << 22);
+		return;
+	}
+	if (e->platform != mPLATFORM_GB) return;
 	/* (mGBA's MBC7 reads 0x81D0 minus (value >> 21); Kirby Tilt 'n' Tumble rolls right as X reads
 	 * less and up the screen as Y reads more) */
 	((EmuGyro*) e->gyro)->tiltX = (int32_t) ((uint32_t) x << 21);
@@ -732,7 +736,8 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		EmuGyro* g = calloc(1, sizeof(*g));
 		if (g) {
 			g->d.readGyroZ = gyro_read_z;
-			g->d.readTiltX = g->d.readTiltY = gyro_read_tilt;
+			/* (a GBA tilt cartridge reads what emu_set_tilt gave it, level until then: YTT-5) */
+			g->d.readTiltX = tilt_read_x, g->d.readTiltY = tilt_read_y;
 			e->gyro = g;
 			e->core->setPeripheral(e->core, mPERIPH_ROTATION, &g->d);
 		}
@@ -2412,6 +2417,15 @@ static bool bg_line_has_pal(int bg, int y, int pal) {
 static int copyAbove; /* emu_hud_copy_above */
 static int splitRows; /* emu_hud_rows */
 static int splitRowsBlack; /* emu_hud_rows_black: how many rows */
+/* emu_hud_rows_fill: from row fillFrom down, the layers fillOff off on the game and the line covered by an 8x8 tile */
+static int fillFrom, fillSx, fillSy;
+static unsigned fillOff;
+static bool fillHave;
+static uint32_t fillTile[64];
+/* emu_hud_rows_pic: a picture for those rows instead of the tile, over what the game drew (a line's per-pixel flags are
+ * gone where it blends), pixels with no top byte left */
+static bool fillPicOn;
+static uint32_t fillPic[GBA_W * GBA_H];
 static bool splitCopying; /* emu_hud_copy: the HUD's layers left on the game too */
 
 /* the VOFS of BG bg as the game's last frame drew its first line, while the HUD split is on its renderer: a game
@@ -2585,7 +2599,37 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 		if (split.bgOn) bg_draw_scanline(y);
 		if (split.keyOn) key_draw_scanline(r, y, keyRow);
 	}
+	if (split.active && fillFrom) {
+		for (int i = 0; i < 4; ++i)
+			if ((fillOff >> i) & 1) r->disableBG[i] = y >= fillFrom;
+	}
 	split.drawScanline(r, y);
+	if (split.active && fillFrom && (fillHave || fillPicOn) && y >= fillFrom) {
+		/* emu_hud_rows_fill: the tile, lined up with the layer's scroll, over the line */
+		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
+		uint32_t* row = (uint32_t*) &g->outputBuffer[g->outputBufferStride * y];
+		const uint32_t* t = &fillTile[((y + fillSy) & 7) * 8];
+		const uint32_t* pic = &fillPic[(y - fillFrom) * GBA_W];
+		/* (only where the covered layer would have shown: over the layers behind it and the backdrop, by the line's own
+		 * per-pixel flags; sprites and the layers in front stay, and so does whatever the line's windows keep the layer
+		 * from. Yoshi Topsy-Turvy's page turn between a level's stages, drawn by the game into its layers with a sprite
+		 * curl, was painted over at the bottom: the owner's notes of Dec 23) */
+		int fl = 0;
+		while (fl < 4 && !((fillOff >> fl) & 1)) ++fl;
+		unsigned fp = fl < 4 ? g->bg[fl].priority : 3;
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t f = g->row[x];
+			bool under = (f & FLAG_UNWRITTEN) == FLAG_UNWRITTEN;
+			if (!under && (f & FLAG_IS_BACKGROUND)) {
+				unsigned pr = f >> OFFSET_PRIORITY, ix = (f & FLAG_INDEX) >> OFFSET_INDEX;
+				under = pr > fp || (pr == fp && (int) ix > fl);
+			}
+			if (fillPicOn) {
+				if (pic[x] >> 24) row[x] = (row[x] & 0xFF000000u) | (pic[x] & 0xFFFFFF);
+			} else if (under && (row[x] & 0xFFFFFF)) /* (pure black stays: the turn's page drawn away, the backdrop black there) */
+				row[x] = (row[x] & 0xFF000000u) | (t[(x + fillSx) & 7] & 0xFFFFFF);
+		}
+	}
 	if (split.active && splitRowsBlack && y < splitRowsBlack && !splitCopying) {
 		/* emu_hud_rows_black: the HUD's rows on the game screen black, over everything the game draws there (the rows
 		 * the HUD covered on the GBA hold what the game fills as its camera goes: Gunstar Super Heroes' garbage) */
@@ -2678,6 +2722,7 @@ static void split_release(Emu* e) {
 	 * the same run kept its HUD on both screens) */
 	splitCopying = false;
 	copyAbove = 0;
+	fillFrom = 0, fillOff = 0, fillHave = false, fillPicOn = false;
 }
 
 bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int nObjs, uint32_t* hud) {
@@ -2942,6 +2987,25 @@ void emu_hud_copy_above(int row) {
 
 void emu_hud_rows(int rows) {
 	splitRows = rows;
+}
+
+void emu_hud_rows_fill(Emu* e, int from, unsigned layersOff, const uint32_t* tile, int sx, int sy) {
+	struct GBA* gba = gba_of(e);
+	if (fillFrom && !from && gba && gba->video.renderer && split.installed && gba->video.renderer == split.main) {
+		for (int i = 0; i < 4; ++i)
+			if ((fillOff >> i) & 1) gba->video.renderer->disableBG[i] = false; /* (the layers back on every line) */
+	}
+	fillFrom = from, fillOff = from ? layersOff : 0, fillSx = sx, fillSy = sy;
+	fillHave = from && tile;
+	fillPicOn = false;
+	if (fillHave) memcpy(fillTile, tile, sizeof(fillTile));
+}
+
+void emu_hud_rows_pic(Emu* e, int from, unsigned layersOff, const uint32_t* pic) {
+	emu_hud_rows_fill(e, from, layersOff, NULL, 0, 0);
+	if (!from || !pic || from >= GBA_H) return;
+	memcpy(fillPic, pic, sizeof(uint32_t) * GBA_W * (GBA_H - from));
+	fillPicOn = true;
 }
 
 void emu_hud_rows_black(int rows) {

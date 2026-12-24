@@ -533,6 +533,14 @@ void emu_hud_copy_above(int row);
 void emu_hud_rows(int rows);
 /* while the HUD split is on: the game screen's top `rows` rows black, over everything the game draws there (0: none) */
 void emu_hud_rows_black(int rows);
+/* while the HUD split is on: from row `from` down, the BG layers in layersOff off on the game screen and each line
+ * covered by tile (8x8, the picture's own format; NULL: none, the layers only off), lined up as a layer scrolled by
+ * sx, sy (the rows the HUD covered on the GBA, which the game never fills: Yoshi Topsy-Turvy's, YTT-9). from 0: off */
+void emu_hud_rows_fill(Emu* e, int from, unsigned layersOff, const uint32_t* tile, int sx, int sy);
+/* as emu_hud_rows_fill, with a picture of rows from..GBA_H-1 (GBA_W a row) instead of the tile: painted over
+ * whatever the game drew there (layersOff still turned off from row from); a pixel whose top byte is 0 is left as the
+ * game draws it (Yoshi Topsy-Turvy's bar with its apples and counter covered, YTT-9) */
+void emu_hud_rows_pic(Emu* e, int from, unsigned layersOff, const uint32_t* pic);
 /* The HUD split also draws the sprites with exactly these attributes 0-2
  * (the game's picture keeps them); n = 0: none. */
 void emu_hud_keep_exact(const uint16_t (*attrs)[3], int n);

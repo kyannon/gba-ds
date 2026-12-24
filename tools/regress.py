@@ -126,7 +126,7 @@ def dump_error(case, rom):
     if tested is None:
         return None
     with zipfile.ZipFile(rom) as z:
-        crcs = ["%08x" % i.CRC for i in z.infolist() if i.filename.lower().endswith(".gba")]
+        crcs = ["%08x" % i.CRC for i in z.infolist() if i.filename.lower().endswith((".gba", ".gb", ".gbc", ".cgb", ".sgb", ".dmg"))]
     if crcs and crcs[0] in tested.get(case["rom"][:4], set()):  # (CODE+name: a mod, or another dump of it)
         return None
     return "fixture roms/%s.zip (CRC32 %s) isn't the tested dump in %s's Dumps row (a patched ROM? tools/make_dumps.py)" % (
@@ -169,7 +169,7 @@ def header_name(romzip, code):
     the ROM header's title: "TITLE (CODE)" (the GBA DS widescreen test ROM's "GBADS WIDE (ZWSE)")."""
     try:
         with zipfile.ZipFile(romzip) as z:
-            gba = [i for i in z.infolist() if i.filename.lower().endswith(".gba")]
+            gba = [i for i in z.infolist() if i.filename.lower().endswith((".gba", ".gb", ".gbc", ".cgb", ".sgb", ".dmg"))]
             head = z.read(gba[0])[0xA0:0xAC] if gba else b""
     except (OSError, zipfile.BadZipFile):
         return None
@@ -540,7 +540,8 @@ def run_logo(case, args, workdir):
     os.symlink(rom, os.path.join(workdir, "rom", case["rom"] + ".zip"))
     rom = os.path.join(workdir, "rom", case["rom"] + ".zip")
     script = os.path.join(workdir, "logo.txt")
-    open(script, "w").write("logo logo\n")
+    # (a "code": a variant's own logo, a compilation's game: logoPerPick)
+    open(script, "w").write("logo logo %s\n" % case.get("code", ""))
     p = subprocess.run([args.harness, rom, workdir, script], capture_output=True, text=True, errors="replace",
                        timeout=args.timeout)
     r.log = p.stdout + p.stderr

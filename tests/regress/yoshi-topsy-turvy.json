@@ -1,0 +1,707 @@
+{
+ "game": "Yoshi Topsy-Turvy",
+ "rules": "docs/games/yoshi-topsy-turvy.md",
+ "cases": [
+  {
+   "id": "ytt-us-title",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-title.ss",
+   "desc": "the title in Tilt mode: the logo upright on white, no buttons",
+   "rules": [
+    "YTT-1",
+    "YTT-2",
+    "YTT-6"
+   ],
+   "shots": {
+    "title": 120
+   }
+  },
+  {
+   "id": "ytt-us-calibrate",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-calibrate.ss",
+   "desc": "the calibration's \"stand straight\" screen, R held: the logo turned 35 degrees clockwise, Yoshi leaning",
+   "rules": [
+    "YTT-2",
+    "YTT-3"
+   ],
+   "input": [
+    [
+     30,
+     "R"
+    ]
+   ],
+   "shots": {
+    "right": 90
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "the stick all the way right: 35 degrees",
+     "type": "log",
+     "match": "stick angle 35\\.0"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-stick-right",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "1-1, R held: the game given 35 degrees (x 63, y 90); the second screen the level's: the sky dimmed, the HUD, Yoshi turned, the line to tilt (YTT-2, YTT-3)",
+   "rules": [
+    "YTT-2",
+    "YTT-3",
+    "YTT-5"
+   ],
+   "input": [
+    [
+     30,
+     "R"
+    ]
+   ],
+   "shots": {
+    "level": 20,
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-5",
+     "what": "the game's reading for 35 degrees",
+     "type": "log",
+     "match": "stick angle 35\\.0 \\(x 63, y 90\\)"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-stick-left-back",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "L held, then let go: turned anticlockwise, then level and the logo upright",
+   "rules": [
+    "YTT-3"
+   ],
+   "input": [
+    [
+     30,
+     "L"
+    ],
+    [
+     120,
+     "-"
+    ]
+   ],
+   "shots": {
+    "left": 90,
+    "level": 200
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "level again",
+     "type": "log",
+     "match": "stick angle 0\\.0 \\(x 0, y 110\\)"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-flick",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "L and R together in play: the flick, y -110 for 4 frames",
+   "rules": [
+    "YTT-3",
+    "YTT-5"
+   ],
+   "input": [
+    [
+     30,
+     "L+R"
+    ],
+    [
+     34,
+     "-"
+    ]
+   ],
+   "shots": {
+    "flick": 40
+   },
+   "checks": [
+    {
+     "rule": "YTT-5",
+     "what": "the flick (L and R together)",
+     "type": "log",
+     "match": "\\(x 0, y -110\\)"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-shoulder-r",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "R held in play: the console turns right to 35 degrees over 10 frames (the logo with it), back to level after it's let go",
+   "rules": [
+    "YTT-3",
+    "YTT-2"
+   ],
+   "input": [
+    [
+     30,
+     "R"
+    ],
+    [
+     70,
+     "-"
+    ]
+   ],
+   "shots": {
+    "right": 60,
+    "level": 90
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "R turns it all the way",
+     "type": "log",
+     "match": "stick angle 35\\.0 \\(x 63, y 90\\)"
+    },
+    {
+     "rule": "YTT-3",
+     "what": "half way after 5 frames",
+     "type": "log",
+     "match": "stick angle 17\\.5 "
+    },
+    {
+     "rule": "YTT-3",
+     "what": "back to level",
+     "type": "log",
+     "match": "stick angle 0\\.0 \\(x 0, y 110\\)"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-shoulder-l",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "L held in play: the console turns left to 35 degrees",
+   "rules": [
+    "YTT-3"
+   ],
+   "input": [
+    [
+     30,
+     "L"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "left": 55
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "L turns it all the way left",
+     "type": "log",
+     "match": "stick angle -35\\.0 \\(x -63, y 90\\)"
+    }
+   ]
+  },
+  {
+   "id": "ytt-eu-stick-right",
+   "rom": "KYGP",
+   "state": "yoshi-topsy-turvy/eu-level.ss",
+   "desc": "Europe, 1-1, R held: its logo turned",
+   "rules": [
+    "YTT-2",
+    "YTT-3"
+   ],
+   "input": [
+    [
+     30,
+     "R"
+    ]
+   ],
+   "shots": {
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "35 degrees",
+     "type": "log",
+     "match": "stick angle 35\\.0"
+    }
+   ]
+  },
+  {
+   "id": "ytt-jp-stick-right",
+   "rom": "KYGJ",
+   "state": "yoshi-topsy-turvy/jp-level.ss",
+   "desc": "Japan, 1-1, R held: its logo turned",
+   "rules": [
+    "YTT-2",
+    "YTT-3"
+   ],
+   "input": [
+    [
+     30,
+     "R"
+    ]
+   ],
+   "shots": {
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "35 degrees",
+     "type": "log",
+     "match": "stick angle 35\\.0"
+    }
+   ]
+  },
+  {
+   "id": "ytt-eu-title",
+   "rom": "KYGP",
+   "state": "yoshi-topsy-turvy/eu-title.ss",
+   "desc": "Europe's title: its logo",
+   "rules": [
+    "YTT-1",
+    "YTT-2"
+   ],
+   "shots": {
+    "title": 120
+   }
+  },
+  {
+   "id": "ytt-jp-title",
+   "rom": "KYGJ",
+   "state": "yoshi-topsy-turvy/jp-title.ss",
+   "desc": "Japan's title: its logo",
+   "rules": [
+    "YTT-1",
+    "YTT-2"
+   ],
+   "shots": {
+    "title": 120
+   }
+  },
+  {
+   "id": "ytt-logo-kyge",
+   "kind": "logo",
+   "rom": "KYGE",
+   "desc": "KYGE logo extraction",
+   "rules": [
+    "GEN-1",
+    "YTT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ytt-logo-kygp",
+   "kind": "logo",
+   "rom": "KYGP",
+   "desc": "KYGP logo extraction",
+   "rules": [
+    "GEN-1",
+    "YTT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ytt-logo-kygj",
+   "kind": "logo",
+   "rom": "KYGJ",
+   "desc": "KYGJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "YTT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ytt-us-stick-no-tilt",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "1-1, the stick pushed right: no tilt (it's the D-pad again: Yoshi walks), level (YTT-3)",
+   "rules": [
+    "YTT-3"
+   ],
+   "input": [
+    [
+     10,
+     "JOYAXIS:0,32767"
+    ],
+    [
+     50,
+     "JOYAXIS:0,0"
+    ]
+   ],
+   "shots": {
+    "walk": 45
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "no tilt from the stick",
+     "type": "no_log",
+     "match": "angle 35\\.0"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-no-touch",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "1-1, a tap at the top left of the second screen (where Touch was): the pause menu, as in any game; no Touch mode (YTT-3)",
+   "rules": [
+    "YTT-3"
+   ],
+   "input": [
+    [
+     10,
+     "TAP:0.1445,0.5794"
+    ]
+   ],
+   "shots": {
+    "menu": 30
+   },
+   "checks": [
+    {
+     "rule": "YTT-3",
+     "what": "no Touch mode",
+     "type": "no_log",
+     "match": "gyro: Touch mode"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     130,
+     60,
+     "menu"
+    ]
+   ]
+  },
+  {
+   "id": "ytt-us-text-box",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "1-1, walking right: the game's \"Give It a Try\" box on the game screen only; the second screen's sky and Yoshi the still taken as the level came up (YTT-2)",
+   "rules": [
+    "YTT-2"
+   ],
+   "input": [
+    [
+     10,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "box": 300
+   },
+   "checks": [
+    {
+     "rule": "YTT-2",
+     "what": "the still taken",
+     "type": "log",
+     "match": "yoshi: the sky and Yoshi taken for the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-hud-off",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "In a level: the HUD bar and its apples off the game screen (the level behind them shows), on the second screen",
+   "rules": [
+    "YTT-9"
+   ],
+   "shots": {
+    "level": 60
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-eu-hud-off",
+   "rom": "KYGP",
+   "state": "yoshi-topsy-turvy/eu-level.ss",
+   "desc": "In a level: the HUD bar and its apples off the game screen (the level behind them shows), on the second screen",
+   "rules": [
+    "YTT-9"
+   ],
+   "shots": {
+    "level": 60
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-jp-hud-off",
+   "rom": "KYGJ",
+   "state": "yoshi-topsy-turvy/jp-level.ss",
+   "desc": "In a level: the HUD bar and its apples off the game screen (the level behind them shows), on the second screen",
+   "rules": [
+    "YTT-9"
+   ],
+   "shots": {
+    "level": 60
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-tree-hud-off",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level-tree.state",
+   "desc": "The owner's report (Dec 22), the tree level: both apples off the game screen (their tiles are 154 on here), the rows under the floor the level's green, not the playfield's stale tiles",
+   "rules": [
+    "YTT-9"
+   ],
+   "shots": {
+    "level": 60
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-jump-fill",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "Jumping near a level's bottom: the game's rows show above the bar, nothing painted there; the bar on the game screen redrawn without its apples and counter (YTT-9)",
+   "rules": [
+    "YTT-9"
+   ],
+   "input": [
+    [
+     10,
+     "RIGHT"
+    ],
+    [
+     400,
+     "-"
+    ],
+    [
+     410,
+     "L+R"
+    ],
+    [
+     414,
+     "-"
+    ],
+    [
+     420,
+     "LEFT"
+    ],
+    [
+     800,
+     "-"
+    ]
+   ],
+   "shots": {
+    "a": 200,
+    "b": 400,
+    "c": 430,
+    "d": 600,
+    "e": 800
+   }
+  },
+  {
+   "id": "ytt-us-page-turn",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-stage-turn.state",
+   "desc": "The page turn between the first level's stages (the owner's report of Dec 23): the fill only on the level's stale rows, never over the curl or the turned page's black; the second screen's bar held while the game clears it; the new stage's sky after",
+   "rules": [
+    "YTT-2",
+    "YTT-9"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     3,
+     "DOWN"
+    ],
+    [
+     17,
+     "DOWN+R"
+    ],
+    [
+     106,
+     "R"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     290,
+     "RIGHT"
+    ],
+    [
+     343,
+     "-"
+    ],
+    [
+     353,
+     "A"
+    ],
+    [
+     360,
+     "-"
+    ],
+    [
+     365,
+     "A"
+    ],
+    [
+     374,
+     "-"
+    ],
+    [
+     384,
+     "RIGHT"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     421,
+     "RIGHT"
+    ],
+    [
+     471,
+     "-"
+    ],
+    [
+     478,
+     "LEFT"
+    ],
+    [
+     498,
+     "-"
+    ]
+   ],
+   "shots": {
+    "turning": 165,
+    "curl": 192,
+    "black": 222,
+    "new": 258,
+    "after": 450
+   }
+  },
+  {
+   "id": "ytt-us-stage2-apples",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-stage2.state",
+   "desc": "The second stage, its apples in palette 4: off the game screen all the same (the owner's report of Dec 23)",
+   "rules": [
+    "YTT-9"
+   ],
+   "input": [],
+   "shots": {
+    "stage2": 30
+   }
+  },
+  {
+   "id": "ytt-us-level-end",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-level-end.state",
+   "desc": "A level's end (the owner's report of Dec 23): the fill under the level fades with the game, and the screen after it comes up with nothing of the bar's rows left over it; the whole second screen fades with it (the owner's note, Dec 24)",
+   "rules": [
+    "YTT-9"
+   ],
+   "input": [],
+   "shots": {
+    "fading": 230,
+    "balloon": 253,
+    "medal": 290,
+    "dimming": 238
+   }
+  },
+  {
+   "id": "ytt-us-level-start",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-chapter-select.state",
+   "desc": "A level started from its mission screen (the owner's note, Dec 24): no bar or apples on the game screen once the level is up, the fill only after it has faded in, and Yoshi on the second screen in his colours, not a dark shape",
+   "rules": [
+    "YTT-2",
+    "YTT-9"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 122,
+    "fading_in": 126,
+    "up": 180
+   }
+  },
+  {
+   "id": "ytt-us-snowball",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-snowball.state",
+   "desc": "Level 1-3's snowball grown down to the bar (the owner's report of Dec 24): the snowball as the game draws it, nothing painted over it; the bar redrawn without apples or counter on the game screen, whole on the second (YTT-9)",
+   "rules": [
+    "YTT-9"
+   ],
+   "input": [],
+   "shots": {
+    "snowball": 2,
+    "later": 200
+   }
+  }
+ ]
+}
