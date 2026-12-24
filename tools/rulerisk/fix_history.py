@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"6111db75": ("metroid-zero-mission", "RAM", "INCOMPLETE"),  # tests (scripted play from power-on): no menu probes: the old map up through GAME OVER, the title and the file menu
+	"6111db75/2": ("metroid-fusion", "RAM", "INCOMPLETE"),  # tests (the same looked for here; seen in play with a TAS): the same
 	"a9dcf0cc": ("mega-man-battle-network-3", "COPY", "STICKY"),  # session (the Azahar job's pictures): a state loaded, the cursor in the same place, kept the last battle's chip
 	"fa51831e": ("mega-man-battle-network-3", "TIM", "RACE"),  # session: the net map's screen drawn after a moving panel had carried him off
 	"fa51831e/2": ("mega-man-battle-network", "COPY", "CONTENT"),  # device (the owner's Azahar): no room for the map again after a battle's chips
@@ -642,4 +644,6 @@ FIX_DETAIL = {
 	"aa6c4856": dict(rule="GSH-2", fix="sturdy"),  # with the text box's own flag
 	"139fa2d5": dict(rule="GSH-4", fix="patch"),  # a 0 after a 10 held, by the last mode kept
 	"c9d6c1af": dict(rule="GSH-2", fix="sturdy"),  # the conversation's own BG1 setup
+	"6111db75": dict(rule="MZM-5", fix="sturdy"),  # the game's own mode byte
+	"6111db75/2": dict(rule="MF-5", fix="sturdy"),  # the same, by release
 }

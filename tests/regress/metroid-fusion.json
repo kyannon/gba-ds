@@ -1577,6 +1577,491 @@
      "frac": 0.05
     }
    ]
+  },
+  {
+   "id": "mf-us-game-over-no",
+   "rom": "AMTE",
+   "state": "metroid-fusion/us-low-energy.ss",
+   "desc": "a lab with an infected crewman, 35 energy (reached by replaying Reseren's TAS from power-on): Samus walks left to him, stops and dies: GAME OVER, No (to the title), the title, the file menu: the logo all the way",
+   "rules": [
+    "MF-5"
+   ],
+   "input": [
+    [
+     100,
+     "LEFT"
+    ],
+    [
+     190,
+     "-"
+    ],
+    [
+     1850,
+     "DOWN"
+    ],
+    [
+     1855,
+     "-"
+    ],
+    [
+     1880,
+     "A"
+    ],
+    [
+     1885,
+     "-"
+    ],
+    [
+     2240,
+     "START"
+    ],
+    [
+     2245,
+     "-"
+    ],
+    [
+     2390,
+     "START"
+    ],
+    [
+     2395,
+     "-"
+    ],
+    [
+     2540,
+     "START"
+    ],
+    [
+     2545,
+     "-"
+    ],
+    [
+     2690,
+     "START"
+    ],
+    [
+     2695,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 240,
+    "game-over": 1800,
+    "title": 2420,
+    "file-menu": 2750
+   },
+   "checks": [
+    {
+     "rule": "MF-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MF-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the title: the logo",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the file menu: the logo",
+     "type": "uniform",
+     "shot": "file-menu",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mf-us-game-over-yes",
+   "rom": "AMTE",
+   "state": "metroid-fusion/us-low-energy.ss",
+   "desc": "a lab with an infected crewman, 35 energy (reached by replaying Reseren's TAS from power-on): Samus walks left to him, stops and dies: GAME OVER, Yes: the logo until a new map",
+   "rules": [
+    "MF-5"
+   ],
+   "input": [
+    [
+     100,
+     "LEFT"
+    ],
+    [
+     190,
+     "-"
+    ],
+    [
+     1880,
+     "A"
+    ],
+    [
+     1885,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 240,
+    "game-over": 1800,
+    "back": 2150
+   },
+   "checks": [
+    {
+     "rule": "MF-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MF-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "back in the game, before a new map: the logo",
+     "type": "uniform",
+     "shot": "back",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mf-eu-game-over-no",
+   "rom": "AMTP",
+   "state": "metroid-fusion/eu-play.ss",
+   "desc": "Europe: a map up, then Samus dies (eu-dying.ss: energy set to 0, the game's own death): GAME OVER, No (to the title), the title, the file menu: the logo all the way",
+   "rules": [
+    "MF-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-fusion/eu-dying.ss"
+    ],
+    [
+     800,
+     "DOWN"
+    ],
+    [
+     805,
+     "-"
+    ],
+    [
+     830,
+     "A"
+    ],
+    [
+     835,
+     "-"
+    ],
+    [
+     1190,
+     "START"
+    ],
+    [
+     1195,
+     "-"
+    ],
+    [
+     1340,
+     "START"
+    ],
+    [
+     1345,
+     "-"
+    ],
+    [
+     1490,
+     "START"
+    ],
+    [
+     1495,
+     "-"
+    ],
+    [
+     1640,
+     "START"
+    ],
+    [
+     1645,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "game-over": 700,
+    "title": 1370,
+    "file-menu": 1700
+   },
+   "checks": [
+    {
+     "rule": "MF-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MF-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the title: the logo",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the file menu: the logo",
+     "type": "uniform",
+     "shot": "file-menu",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mf-jp-game-over-no",
+   "rom": "AMTJ",
+   "state": "metroid-fusion/jp-play.ss",
+   "desc": "Japan: a map up, then Samus dies (jp-dying.ss: energy set to 0, the game's own death): GAME OVER, No (to the title), the title, the file menu: the logo all the way",
+   "rules": [
+    "MF-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-fusion/jp-dying.ss"
+    ],
+    [
+     800,
+     "DOWN"
+    ],
+    [
+     805,
+     "-"
+    ],
+    [
+     830,
+     "A"
+    ],
+    [
+     835,
+     "-"
+    ],
+    [
+     1190,
+     "START"
+    ],
+    [
+     1195,
+     "-"
+    ],
+    [
+     1340,
+     "START"
+    ],
+    [
+     1345,
+     "-"
+    ],
+    [
+     1490,
+     "START"
+    ],
+    [
+     1495,
+     "-"
+    ],
+    [
+     1640,
+     "START"
+    ],
+    [
+     1645,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "game-over": 700,
+    "title": 1370,
+    "file-menu": 1700
+   },
+   "checks": [
+    {
+     "rule": "MF-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MF-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the title: the logo",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the file menu: the logo",
+     "type": "uniform",
+     "shot": "file-menu",
+     "rect": [
+      40,
+      72,
+      984,
+      170
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MF-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
   }
  ]
 }
