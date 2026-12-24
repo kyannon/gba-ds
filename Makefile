@@ -78,7 +78,7 @@ WEBP_OBJ   := $(patsubst $(WEBP_DIR)/src/%.c,$(OUT)/libwebp/%.o,$(WEBP_SRC))
 # src/logo.c, without SDL (make module-check)
 MODULE_SRC := src/workers.c src/twins.c src/toggle.c src/second.c src/hud.c src/rgba.c
 
-APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/colorpick.c src/folderpick.c src/patchlist.c src/game.c src/hud_layers.c src/paths.c src/image.c src/brand_data.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/esinteg.c src/textfont.c src/pixfont.c src/fonts_data.c src/ra.c src/http.c src/sha256.c src/widedl.c src/chtdl.c src/update.c src/clocks.c $(MODULE_SRC) src/drmlease.c src/upscale.c src/upscale_shaders.c $(WL_SRC) $(CORE_SRC)
+APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/colorpick.c src/folderpick.c src/patchlist.c src/game.c src/hud_layers.c src/paths.c src/image.c src/brand_data.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/esinteg.c src/textfont.c src/ctrfont.c src/pixfont.c src/fonts_data.c src/ra.c src/http.c src/sha256.c src/widedl.c src/chtdl.c src/update.c src/clocks.c $(MODULE_SRC) src/drmlease.c src/upscale.c src/upscale_shaders.c $(WL_SRC) $(CORE_SRC)
 
 all: $(OUT)/gba-ds
 
@@ -131,7 +131,7 @@ $(OUT)/module-check: tools/module_check.c $(NOSDL_SRC) src/*.h $(MGBA_BUILD)/lib
 
 # tests for the interface's language and its fonts (tools/test_i18n.c); DejaVu Sans is
 # only the stand-in fallback face for the font part
-test-i18n: tools/test_i18n.c src/i18n.c src/textfont.c src/fonts_data.c
+test-i18n: tools/test_i18n.c src/i18n.c src/textfont.c src/ctrfont.c src/pixfont.c src/fonts_data.c
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $(OUT)/test-i18n $^ -lm -lpthread
 	$(OUT)/test-i18n $(firstword $(wildcard /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf))

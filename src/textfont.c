@@ -1,5 +1,7 @@
 #include "textfont.h"
+#include "ctrfont.h"
 #include "fonts_data.h"
+#include "pixfont.h"
 #include "i18n.h" /* SCRIPT_* */
 
 #pragma GCC diagnostic ignored "-Wunused-function" /* stb_truetype has many we don't call */
@@ -126,6 +128,120 @@ static int next_cp(const char** s) {
 	return c;
 }
 
+/* ---- whole-pixel text (HW-18: the New 3DS) */
+static bool pixelMode;
+void tf_pixel(bool on) {
+	pixelMode = on;
+}
+/* the whole-pixel font for a size: the largest of the style's no taller than capPx (none under 8: pixfont's) */
+static const CtrFont* ctr_font(int font, int capPx) {
+	const CtrFont* best = NULL;
+	for (int i = 0; i < ctrFontCount; ++i)
+		if (ctrFonts[i].style == font && ctrFonts[i].cap <= capPx && (!best || ctrFonts[i].cap > best->cap)) best = &ctrFonts[i];
+	return best && best->cap >= 8 ? best : NULL;
+}
+static const CtrGlyph* ctr_glyph(const CtrFont* f, int cp) {
+	int lo = 0, hi = f->n - 1;
+	while (lo <= hi) {
+		int mid = (lo + hi) / 2;
+		if (f->g[mid].cp == cp) return &f->g[mid];
+		if (f->g[mid].cp < cp) lo = mid + 1;
+		else hi = mid - 1;
+	}
+	return NULL;
+}
+static int next_cp(const char** s);
+/* whether a font has every character of text (spaces always) */
+static bool ctr_covers(const CtrFont* f, const char* text) {
+	for (const char* p = text; *p;) {
+		int cp = next_cp(&p);
+		if (cp != ' ' && cp != 0xA0 && !ctr_glyph(f, cp)) return false;
+	}
+	return true;
+}
+/* pixfont (GBA DS's own pixel font, upright) for the smallest sizes, plain ASCII only */
+static const PixFont* pix_font(int capPx, const char* text) {
+	if (capPx > 7) return NULL;
+	const PixFont* f = capPx <= 6 ? &pixfont_small : &pixfont_large;
+	for (const unsigned char* p = (const unsigned char*) text; *p; ++p)
+		if (*p >= 0x80) return NULL;
+	return pixfont_has(f, text) ? f : NULL;
+}
+static int ctr_width(const CtrFont* f, const char* text) {
+	int pen = 0, right = 0;
+	for (const char* p = text; *p;) {
+		int cp = next_cp(&p);
+		const CtrGlyph* g = cp == ' ' || cp == 0xA0 ? NULL : ctr_glyph(f, cp);
+		pen += g ? g->adv : f->space;
+	}
+	(void) right;
+	return (pen + 32) >> 6;
+}
+static bool ctr_render(const CtrFont* f, int capPx, const char* text, TfBitmap* out) {
+	int pad = 2, w = ctr_width(f, text) + pad * 2 + 4, h = f->asc + f->desc + 2, base = f->asc + 1;
+	uint8_t* a = calloc((size_t) w * h, 1);
+	if (!a) return false;
+	int pen = pad * 64;
+	for (const char* p = text; *p;) {
+		int cp = next_cp(&p);
+		const CtrGlyph* g = cp == ' ' || cp == 0xA0 ? NULL : ctr_glyph(f, cp);
+		if (!g) {
+			pen += f->space;
+			continue;
+		}
+		int ox = ((pen + 32) >> 6) + g->x, oy = base + g->top;
+		for (int y = 0; y < g->h; ++y)
+			for (int x = 0; x < g->w; ++x) {
+				uint32_t b = g->bit + (uint32_t) (y * g->w + x);
+				if (!(f->bits[b >> 3] & (0x80 >> (b & 7)))) continue;
+				int tx = ox + x, ty = oy + y;
+				if (tx >= 0 && tx < w && ty >= 0 && ty < h) a[ty * w + tx] = 255;
+			}
+		pen += g->adv;
+	}
+	out->alpha = a, out->w = w, out->h = h, out->left = pad;
+	/* (placed as text capPx tall would be: centred on the same row) */
+	out->baseline = base + (capPx - f->cap) / 2;
+	return true;
+}
+/* (pixfont slanted like Jost's italics: the rows above the x-height a pixel to the right; bold: every pixel
+ * doubled to the right) */
+static int pix_slant(const PixFont* f, int row) {
+	return row < f->cap - f->xh ? 1 : 0;
+}
+static int pix_width(const PixFont* f, int font, const char* text) {
+	int w = pixfont_width(f, text);
+	if (font == TF_BOLD)
+		for (const char* p = text; *p; ++p)
+			if (*p != ' ') ++w;
+	return w;
+}
+static bool pix_render(const PixFont* f, int font, int capPx, const char* text, TfBitmap* out) {
+	int pad = 1, w = pix_width(f, font, text) + pad * 2 + 3, h = f->height + 2, base = f->cap + 1;
+	uint8_t* a = calloc((size_t) w * h, 1);
+	if (!a) return false;
+	int x = pad;
+	for (const unsigned char* p = (const unsigned char*) text; *p; ++p) {
+		if (*p == ' ') {
+			x += f->space;
+			continue;
+		}
+		const PixGlyph* g = &f->g[*p - 32];
+		bool bold = font == TF_BOLD;
+		for (int y = 0; y < f->height && y < 9; ++y)
+			for (int c = 0; c < g->w; ++c)
+				if (g->row[y] & (1u << (g->w - 1 - c))) {
+					int tx = x + c + pix_slant(f, y);
+					a[(y + 1) * w + tx] = 255;
+					if (bold && tx + 1 < w) a[(y + 1) * w + tx + 1] = 255;
+				}
+		x += g->w + 1 + (bold ? 1 : 0);
+	}
+	out->alpha = a, out->w = w, out->h = h, out->left = pad;
+	out->baseline = base + (capPx - f->cap) / 2;
+	return true;
+}
+
 static float scale_for(const Face* f, int capPx) {
 	return (float) capPx / (float) f->capUnits;
 }
@@ -133,6 +249,12 @@ static float scale_for(const Face* f, int capPx) {
 int tf_width(int font, int capPx, const char* text) {
 	pthread_once(&once, init);
 	if (font < 0 || font >= TF_COUNT || !ready[font] || !text) return 0;
+	if (pixelMode) {
+		const PixFont* pf = pix_font(capPx, text);
+		if (pf) return pix_width(pf, font, text);
+		const CtrFont* cf = ctr_font(font, capPx < 8 ? 8 : capPx);
+		if (cf && ctr_covers(cf, text)) return ctr_width(cf, text);
+	}
 	float x = 0;
 	int prev = 0, prevFace = -1;
 	for (const char* p = text; *p;) {
@@ -153,6 +275,12 @@ bool tf_render(int font, int capPx, const char* text, TfBitmap* out) {
 	pthread_once(&once, init);
 	memset(out, 0, sizeof(*out));
 	if (font < 0 || font >= TF_COUNT || !ready[font] || !text || capPx <= 0) return false;
+	if (pixelMode) {
+		const PixFont* pf = pix_font(capPx, text);
+		if (pf) return pix_render(pf, font, capPx, text, out);
+		const CtrFont* cf = ctr_font(font, capPx < 8 ? 8 : capPx);
+		if (cf && ctr_covers(cf, text)) return ctr_render(cf, capPx, text, out);
+	}
 	/* the rows the text needs: Jost's, or more where a fallback face reaches further */
 	float asc = 0, desc = 0;
 	{
@@ -189,7 +317,7 @@ bool tf_render(int font, int capPx, const char* text, TfBitmap* out) {
 		int adv, lsb;
 		stbtt_GetGlyphHMetrics(fi, g, &adv, &lsb);
 		int ix0, iy0, ix1, iy1;
-		float sx = x - floorf(x);
+		float sx = pixelMode ? 0 : x - floorf(x);
 		stbtt_GetGlyphBitmapBoxSubpixel(fi, g, sc, sc, sx, 0, &ix0, &iy0, &ix1, &iy1);
 		int gw = ix1 - ix0, gh = iy1 - iy0;
 		if (gw > 0 && gh > 0) {

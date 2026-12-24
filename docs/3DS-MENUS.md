@@ -48,11 +48,28 @@ has exactly two screens, in a fixed position, with fixed buttons. So the 3DS men
 
 This happens in one place (`i18n_ctr_words`), so it covers every translated text and hotkey name.
 
+**Sharp on its screens.** The first 3DS build looked blurry even where the text was big enough. Every
+letter was Jost drawn with soft grey edges, placed at fractions of a pixel. Every rounded corner was a large
+disc picture shrunk to 2 to 4 pixels. At the 3DS's pixel sizes both come out as smears. The 3DS build now
+draws its menus for its own pixels:
+- **Text:** a bitmap font made from Jost (`tools/make_ctrfont.py` writes `src/ctrfont.c`). Each size,
+  8 to 20 pixels tall, is drawn by FreeType in its black-and-white mode, so every pixel is fully on or off.
+  Letters are spaced evenly, a pixel apart. Below 8 pixels tall it uses GBA DS's own pixel font (the quick
+  bar's), slanted one pixel to match Jost's italics and doubled for bold. Chinese, Japanese and Korean
+  text keeps the smooth fonts: a 1-bit kanji at that size can't be read.
+- **Buttons and rows:** the same layers as everywhere else (the coloured ring round the chosen one, the
+  dark edge under it, the border and the lighter rim, a darker body with a lighter upper part and a
+  highlight along its top), drawn as whole-pixel lines. The corners are stepped pixels instead of a
+  shrunk disc, and the six gradient bands are two flat tones.
+- Discs, pills and switches use the same stepped corners.
+
 **What stayed as it was.**
 - The quick bar already reads well: it's drawn in the game's own pixels.
 - Game options and the save state grid are unchanged.
-- First-time setup still lays out in whole pixels at 1 pixel a unit on the 3DS, so its text is
-  as small as before. See the open questions below.
+- First-time setup still lays out at 1 pixel a unit on the 3DS. Its smallest text now uses the pixel
+  font (6 pixels tall), which is readable but tight.
+- Pictures stay scaled smoothly: the GBA DS logo in the bottom bars, the L1 / R1 button pictures and
+  game logos. They are artwork, not drawn shapes.
 
 ## Outstanding questions
 
@@ -95,10 +112,13 @@ Note the console model and the build's version on the bottom screen.
 6. **Button names**: Settings > Controls should say "Circle Pad as D-pad" and "What opens the
    menu: Tap or ZL". Hotkeys should name ZL, and Settings > Play's Fast forward help should say
    "Hold ZR to play faster".
-7. **Readability**: send a photo of the bottom screen in Settings, the pause menu and the game
+7. **Sharpness**: hold the console close to any menu. Letters should have no grey edges, and the
+   corners of buttons should be small pixel steps, not soft blurs. The game list's logos, the GBA DS
+   logo in the bottom bar and the L1 / R1 pictures are expected to stay soft.
+8. **Readability**: send a photo of the bottom screen in Settings, the pause menu and the game
    list, held at a normal distance. Anything still hard to read goes on the list for the next
    round.
-8. **The open questions above**: if you can, try Saves and folders' RetroArch sharing, the Shader
+9. **The open questions above**: if you can, try Saves and folders' RetroArch sharing, the Shader
    row and the bug report, and say what happened.
 
 On the desktop, the same menus come up with

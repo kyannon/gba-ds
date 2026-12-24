@@ -753,6 +753,7 @@ bool ui_init(Config* c, bool wantDual) {
 	double tUi = trace_ms();
 	cfg = c;
 	if (getenv("GBADS_CTR_MENUS") && atoi(getenv("GBADS_CTR_MENUS")) > 0) i18nCtr = true;
+	tf_pixel(i18nCtr); /* (HW-18: the 3DS's text on whole pixels) */
 	debug = getenv("GBADS_DEBUG") != NULL;
 	SDL_SetHint(SDL_HINT_APP_NAME, "GBA DS");
 	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, cfg->filter == FILTER_SMOOTH ? "linear" : "nearest");
@@ -4237,6 +4238,21 @@ static SDL_Texture* disc_texture(int view) {
 	return discTex[view];
 }
 
+/* HW-18: a rounded rectangle on whole pixels (the New 3DS: the disc texture's corners, scaled down to a few
+ * pixels, came out blurred): each corner row inset by a whole number of pixels, no blending. rows: how many of
+ * r's rows (from the top) to draw, the corners keeping the full radius (fill_round_top's strip). */
+static void fill_round_px(int screen, SDL_Rect r, SDL_Color c, int radius, int rows, bool bottom) {
+	int zone = SDL_min(radius, r.h / 2);
+	for (int i = 0; i < SDL_min(zone, rows); ++i) {
+		float dy = radius - i - 0.5f;
+		int in = (int) (radius - sqrtf(SDL_max(0.0f, radius * radius - dy * dy)) + 0.5f);
+		ui_fill(screen, (SDL_Rect) { r.x + in, r.y + i, r.w - 2 * in, 1 }, c);
+		if (bottom) ui_fill(screen, (SDL_Rect) { r.x + in, r.y + r.h - 1 - i, r.w - 2 * in, 1 }, c);
+	}
+	int mid = (bottom ? r.h - 2 * zone : SDL_min(rows, r.h) - zone);
+	if (mid > 0) ui_fill(screen, (SDL_Rect) { r.x, r.y + zone, r.w, mid }, c);
+}
+
 void ui_fill_round(int screen, SDL_Rect r, SDL_Color c, int radius) {
 	if (!inKey) key_layer(screen, r, c);
 	RECORD(screen, OP_ROUND) {
@@ -4246,6 +4262,10 @@ void ui_fill_round(int screen, SDL_Rect r, SDL_Color c, int radius) {
 	radius = SDL_min(radius, SDL_min(r.w, r.h) / 2);
 	if (radius <= 0) {
 		ui_fill(screen, r, c);
+		return;
+	}
+	if (i18nCtr) {
+		fill_round_px(screen, r, c, radius, r.h, true);
 		return;
 	}
 	/* the middle as three non-overlapping rects (so translucent fills stay even) */
@@ -4277,6 +4297,10 @@ static void fill_round_top(int screen, SDL_Rect r, SDL_Color c, int radius) {
 	radius = SDL_min(radius, r.w / 2);
 	if (radius <= 0 || r.h <= 0) {
 		ui_fill(screen, r, c);
+		return;
+	}
+	if (i18nCtr) { /* (HW-18) */
+		fill_round_px(screen, (SDL_Rect) { r.x, r.y, r.w, SDL_max(r.h, radius * 2) }, c, radius, r.h, false);
 		return;
 	}
 	int zone = SDL_min(r.h, radius); /* the rows that have a corner in them */
@@ -4497,7 +4521,36 @@ void ui_key_palette(int state, SDL_Color* border, SDL_Color* rim, SDL_Color* hi,
 	}
 }
 
+/* HW-18: the New 3DS's key, drawn for its pixels: the same layers as ui_key (the ring, the edge under it, the
+ * border and rim, a darker body with a lighter upper part) as whole-pixel lines and steps, no gradient bands */
+static void key_px(int screen, SDL_Rect r, int radius, int state) {
+	SDL_Color border, rim, hi, lo, edge, ring;
+	ui_key_palette(state, &border, &rim, &hi, &lo, &edge, &ring);
+	int lift = r.h >= 18 ? 2 : 1;
+	radius = SDL_clamp(radius, 2, 4);
+	if (state == KEY_SEL) ui_fill_round(screen, (SDL_Rect) { r.x - 2, r.y - 2, r.w + 4, r.h + 4 + lift }, ring, radius + 2);
+	ui_fill_round(screen, (SDL_Rect) { r.x, r.y + lift, r.w, r.h }, edge, radius);
+	ui_fill_round(screen, r, border, radius);
+	ui_fill_round(screen, (SDL_Rect) { r.x + 1, r.y + 1, r.w - 2, r.h - 2 }, rim, radius - 1);
+	int in = state != KEY_LIT && !key_light(state) ? 2 : 1;
+	SDL_Rect b = { r.x + in, r.y + in, r.w - in * 2, r.h - in * 2 };
+	ui_fill_round(screen, b, lo, SDL_max(1, radius - in));
+	/* the upper part a step lighter (the gradient's middle), and a highlight row along its top */
+	SDL_Color mid = { (Uint8) ((lo.r * 3 + hi.r) / 4), (Uint8) ((lo.g * 3 + hi.g) / 4), (Uint8) ((lo.b * 3 + hi.b) / 4), 255 };
+	SDL_Color top = { (Uint8) ((lo.r + hi.r) / 2), (Uint8) ((lo.g + hi.g) / 2), (Uint8) ((lo.b + hi.b) / 2), 255 };
+	fill_round_top(screen, (SDL_Rect) { b.x, b.y, b.w, b.h * 45 / 100 }, mid, SDL_max(1, radius - in));
+	int ti = SDL_max(1, radius - in);
+	ui_fill(screen, (SDL_Rect) { b.x + ti, b.y, b.w - 2 * ti, 1 }, top);
+}
+
 void ui_key(int screen, SDL_Rect r, int radius, int state) {
+	if (i18nCtr) {
+		inKey = true;
+		key_px(screen, r, radius, state);
+		inKey = false;
+		key_add(screen, r, key_light(state));
+		return;
+	}
 	inKey = true;
 	int lift = SDL_max(2, SDL_min(r.h / 14, 5));
 	SDL_Color border, rim, hi, lo, edge, ring;
