@@ -426,9 +426,7 @@ static bool ytHudOff;
 static const SpriteRule ytApples[] = { { -8, 100, 48, 108, 0, 1023, 0, 0, 0, (1u << 2) | (1u << 10) },
                                        { 176, 100, 216, 108, 0, 1023, 0, 0, 0, (1u << 2) | (1u << 10) } };
 #define YT_HOLD 20 /* (frames a level's picture and HUD are held over a moment that fails the level test) */
-static uint32_t ytFillColor;
-static uint16_t ytFillIdx; /* (its palette entry: read every frame, so it fades as the game fades the level out) */
-static bool ytFillHave;
+#define YT_BAR_ROW 136 /* (BG3's bar: its tile rows 17 to 19; row 16 is empty) */
 #define YT_FILL_ROW 136 /* (with the camera at its lowest, the level's bottom is here: the rows under it are never drawn) */
 /* the first row past the level's bottom on screen: its height (the level's header: width, height in tiles; 0x03003C80,
  * Europe's 0x03003C90) less the camera's y (24.8: 0x03001E4C, Europe's 0x03001E5C; x is the word before); GBA_H when the edge is below the
@@ -438,12 +436,6 @@ static uint32_t ytStage;
 static uint32_t yt_stage(void) {
 	uint32_t d = emu.gameCode[3] == 'P' ? 0x10 : 0;
 	return emu_read32(&emu, 0x03003C80 + d) ^ emu_read32(&emu, 0x03003C88 + d) * 2654435761u;
-}
-static int yt_fill_row(void) {
-	uint32_t d = emu.gameCode[3] == 'P' ? 0x10 : 0;
-	int h = emu_read16(&emu, 0x03003C82 + d) * 8, cy = (int) (emu_read32(&emu, 0x03001E4C + d) >> 8);
-	if (h < GBA_H || cy < 0 || cy > h) return YT_FILL_ROW;
-	return h - cy < GBA_H ? h - cy : GBA_H;
 }
 static int yt_level(uint16_t* oam);
 /* BG3 the bar's, BG1 and BG3 on and BG2 off (the fade out after a level has BG2 on, the screen after it BG1 off, the
@@ -474,108 +466,63 @@ static void yt_hud_off_step(void) {
 	if (want != ytHudOff) {
 		ytHudOff = want;
 		emu_hud_split(&emu, want, 0x08, ytApples, want ? (int) (sizeof(ytApples) / sizeof(ytApples[0])) : 0, ytHudPx);
-		if (want) emu_hud_copy_above(128);
+		if (want) emu_hud_copy_above(GBA_H); /* (BG3 stays on the game: the bar, its covered columns pasted over; the apples go) */
 		else emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
-		ytFillHave = false; /* (a level's colour, chosen again for the next) */
 		if (debug) fprintf(stderr, "frame %llu: Yoshi's HUD %s the game screen\n", (unsigned long long) sec.frame, want ? "off" : "back on");
 	}
 	if (!want) return;
-	static uint32_t fillStage;
-	if (yt_stage() != fillStage) ytFillHave = false, fillStage = yt_stage(); /* (each stage its own colour) */
-	int from = yt_fill_row();
-	static int lastFrom = -1;
-	if (debug && from != lastFrom) fprintf(stderr, "frame %llu: Yoshi's fill from row %d\n", (unsigned long long) sec.frame, from);
-	lastFrom = from;
-	if (from >= GBA_H) {
-		emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
-		return;
-	}
-	if (from < 1) from = 1;
-	if (!(emu_io16(&emu, 0x00) & 0x100)) { /* (BG0 not on yet: the frame before a level shows, its tiles not the level's) */
-		emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
-		return;
-	}
-	/* the rows the bar covered, past the level's bottom, hold the playfield's stale tiles (the owner's note, Dec 22):
-	 * BG0 off there, covered by the level's own fill: its most common green BG0 tile without a see-through pixel on
-	 * screen (at least 8 times: the green inside the ground, as the owner asked), else its most common such tile,
-	 * lined up with BG0's scroll; none: the sky shows */
-	const uint8_t* vram = (const uint8_t*) emu_vram(&emu);
-	uint16_t cnt0 = emu_io16(&emu, 0x08);
-	int h0 = emu_io16(&emu, 0x10) & 511, v0 = emu_io16(&emu, 0x12) & 511;
-	uint32_t sb = ((cnt0 >> 8) & 31) * 0x800, cb = ((cnt0 >> 2) & 3) * 0x4000;
-	static uint16_t ent[32 * 32];
-	static uint16_t cnt[32 * 32];
-	static bool green[32 * 32];
-	int nEnt = 0, best = -1, bestGreen = -1;
-	if (!(cnt0 & 0x80)) { /* (16 colours, as every level seen) */
-		for (int ty = 0; ty <= from / 8; ++ty)
-			for (int tx = 0; tx <= GBA_W / 8; ++tx) {
-				int my = ((v0 >> 3) + ty) & 31, mx = ((h0 >> 3) + tx) & 31;
-				uint16_t en = vram[sb + (my * 32 + mx) * 2] | vram[sb + (my * 32 + mx) * 2 + 1] << 8;
-				const uint8_t* tp = &vram[(cb + (en & 0x3FF) * 32) & 0xFFFF];
-				bool solid = true;
-				for (int k = 0; k < 32 && solid; ++k) solid = (tp[k] & 15) && (tp[k] >> 4);
-				if (!solid) continue;
-				int i = 0;
-				while (i < nEnt && ent[i] != en) ++i;
-				if (i == nEnt) {
-					/* (green: its colours' green, summed, above their red and their blue) */
-					int sr = 0, sg = 0, sbl = 0;
-					for (int k = 0; k < 64; ++k) {
-						uint16_t c = emu_read16(&emu, 0x05000000 + ((en >> 12) * 16 + (k & 1 ? tp[k / 2] >> 4 : tp[k / 2] & 15)) * 2);
-						sr += c & 31, sg += (c >> 5) & 31, sbl += (c >> 10) & 31;
-					}
-					green[nEnt] = sg > sr && sg > sbl;
-					ent[nEnt] = en, cnt[nEnt++] = 0;
-				}
-				if (++cnt[i] >= 8 && (best < 0 || cnt[i] > cnt[best])) best = i;
-				if (green[i] && cnt[i] >= 8 && (bestGreen < 0 || cnt[i] > cnt[bestGreen])) bestGreen = i;
-			}
-	}
-	if (bestGreen >= 0) best = bestGreen;
-	if (ytFillHave) {
-		/* (one colour for the whole level, chosen once: choosing a tile again as the screen changed flickered, the
-		 * owner's note, Dec 23) */
-		uint16_t c = emu_read16(&emu, 0x05000000 + ytFillIdx * 2);
-		ytFillColor = (uint32_t) (c & 31) << 3 | (uint32_t) ((c >> 5) & 31) << 11 | (uint32_t) ((c >> 10) & 31) << 19;
-		uint32_t tile[64];
-		for (int k = 0; k < 64; ++k) tile[k] = ytFillColor;
-		emu_hud_rows_fill(&emu, from, 0x01, tile, 0, 0);
-		return;
-	}
-	if (best < 0 || (emu_io16(&emu, 0x00) & 0x6000)) {
-		/* (none, or the level fading in through its window, its colours not up yet: chosen then, a bright green came up
-		 * over the dark level for a frame, Dec 24; the sky shows there meanwhile) */
-		emu_hud_rows_fill(&emu, from, 0x01, NULL, 0, 0);
-		return;
-	}
-	uint16_t en = ent[best];
-	const uint8_t* tp = &vram[(cb + (en & 0x3FF) * 32) & 0xFFFF];
-	uint32_t tile[64];
-	uint16_t pidx[64];
-	for (int py = 0; py < 8; ++py)
-		for (int px = 0; px < 8; ++px) {
-			int sx = en & 0x400 ? 7 - px : px, sy = en & 0x800 ? 7 - py : py;
-			uint8_t b = tp[sy * 4 + sx / 2];
-			int idx = sx & 1 ? b >> 4 : b & 15;
-			pidx[py * 8 + px] = (uint16_t) ((en >> 12) * 16 + idx);
-			uint16_t c = emu_read16(&emu, 0x05000000 + ((en >> 12) * 16 + idx) * 2);
-			/* (the picture's own colours: mGBA's M_RGB5_TO_BGR8) */
-			tile[py * 8 + px] = (uint32_t) (c & 31) << 3 | (uint32_t) ((c >> 5) & 31) << 11 | (uint32_t) ((c >> 10) & 31) << 19;
+	/* the bar on the game screen, the game's own, with the apples (sprites, on the second screen) gone and redrawn where
+	 * they and the egg counter were (the owner's design, Dec 24, in place of the fill under the level, which painted over
+	 * a growing snowball): its dark top line drawn across the whole width (the big half-apples rose through it); the big
+	 * half-apples (what's reached from the top line's light pixels through anything but the bar's medium pink) and the
+	 * counter's box (x 89-153, rows 137 down: its egg and figures with it) coloured in that medium pink; then the bar's
+	 * own medium apple (x 50-61, rows 137-150) once in the middle of each half-apple's space and twice across the
+	 * counter's. Nothing else painted. From the split's own copy of BG3, so the colours are the stage's and fade with it */
+	static uint32_t pic[GBA_W * (GBA_H - YT_BAR_ROW)];
+	static uint8_t mark[GBA_W * (GBA_H - YT_BAR_ROW)];
+	static int stack[GBA_W * (GBA_H - YT_BAR_ROW)];
+	const int H = GBA_H - YT_BAR_ROW;
+	const uint32_t* bar = &ytHudPx[YT_BAR_ROW * GBA_W];
+	uint32_t clear = emu_hud_clear();
+#define YT_C(i) (bar[i] & 0xFFFFFF)
+	uint32_t mid = YT_C(14 * GBA_W + 85), line = YT_C(60);
+	memset(pic, 0, sizeof(pic));
+	memset(mark, 0, sizeof(mark));
+	if (mid == clear || line == clear || mid == line) goto paint; /* (no bar to read: as the game draws it) */
+	{
+		int sp = 0, lx[2] = { GBA_W, GBA_W }, rx[2] = { -1, -1 };
+		for (int x = 0; x < GBA_W; ++x)
+			if (YT_C(x) != line && YT_C(x) != mid && YT_C(x) != clear) mark[x] = 1, stack[sp++] = x;
+		while (sp) {
+			int k = stack[--sp], x = k % GBA_W, y = k / GBA_W;
+			int side = x >= GBA_W / 2;
+			if (x < lx[side]) lx[side] = x;
+			if (x > rx[side]) rx[side] = x;
+			const int nb[4] = { x > 0 ? k - 1 : -1, x < GBA_W - 1 ? k + 1 : -1, y > 0 ? k - GBA_W : -1, y < H - 1 ? k + GBA_W : -1 };
+			for (int q = 0; q < 4; ++q)
+				if (nb[q] >= 0 && !mark[nb[q]] && YT_C(nb[q]) != mid && YT_C(nb[q]) != clear) mark[nb[q]] = 1, stack[sp++] = nb[q];
 		}
-	/* the tile's most common colour, the level's from now on */
-	int bestK = 0, n[64] = { 0 };
-	for (int k = 0; k < 64; ++k)
-		for (int q = 0; q <= k; ++q)
-			if (tile[q] == tile[k]) {
-				if (++n[q] > n[bestK]) bestK = q;
-				break;
-			}
-	ytFillColor = tile[bestK], ytFillIdx = pidx[bestK], ytFillHave = true;
-	if (debug) fprintf(stderr, "frame %llu: Yoshi's fill colour %06x for this level\n", (unsigned long long) sec.frame, ytFillColor);
-	for (int k = 0; k < 64; ++k) tile[k] = ytFillColor;
-	emu_hud_rows_fill(&emu, from, 0x01, tile, 0, 0);
-	return;
+		for (int k = GBA_W; k < GBA_W * H; ++k)
+			if (mark[k] || (k % GBA_W >= 89 && k % GBA_W <= 153 && YT_C(k) != mid && YT_C(k) != clear)) pic[k] = mid | 0xFF000000u;
+		for (int x = 0; x < GBA_W; ++x)
+			if (YT_C(x) != line) pic[x] = line | 0xFF000000u;
+		/* the medium apple, in the middles of the spaces */
+		int at[4] = { -1, -1, 89 + 65 / 3, 89 + 2 * 65 / 3 };
+		if (rx[0] >= 0) at[0] = (lx[0] + rx[0]) / 2;
+		if (rx[1] >= 0) at[1] = (lx[1] + rx[1]) / 2;
+		for (int a = 0; a < 4; ++a) {
+			if (at[a] < 0) continue;
+			for (int y = 1; y <= 14; ++y)
+				for (int c = 0; c < 12; ++c) {
+					uint32_t v = YT_C(y * GBA_W + 50 + c);
+					int x = at[a] - 6 + c;
+					if (v != mid && v != clear && x >= 0 && x < GBA_W) pic[y * GBA_W + x] = v | 0xFF000000u;
+				}
+		}
+	}
+#undef YT_C
+paint:
+	emu_hud_rows_pic(&emu, YT_BAR_ROW, 0, pic);
 }
 
 static void ww_step(uint32_t keys) {

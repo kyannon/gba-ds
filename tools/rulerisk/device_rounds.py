@@ -84,6 +84,7 @@ ROUNDS = {
 		("2026-12-23", "side build 17 (c6c6cb30)", 1),  # stray rows after a level (11f4e2da)
 		("2026-12-24", "side build 18 (782f9f16)", 3),  # the fade, the black Yoshi, the bar's first frames (d03fd0db)
 		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "yoshi and tom and jerry are also now working"
+		("2026-12-24", "side build 19 (0db02ce3), 1-3", 1),  # the snowball painted over by the fill (6df537db)
 	],
 	"custom-robo-gx": [
 		("2026-12-05", "build 1", 0),  # the owner: every device test worked as described
