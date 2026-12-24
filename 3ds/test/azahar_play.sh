@@ -1,0 +1,36 @@
+#!/bin/sh
+# Plays an input script in the real gba-ds.3dsx in Azahar, on a virtual display, with the heap a console's Homebrew
+# Launcher gives (host.c keeps it to that there): run inside the linuxserver/azahar image, as root, with the repo at
+# /repo, one game's ROM in /roms, what goes into sdmc:/3ds/gba-ds at /sd (play.txt, the input script, and the states it
+# loads) and /out for the log and the screenshots. .github/workflows/3ds-azahar.yml runs it.
+set -u
+SD="$HOME/.local/share/azahar-emu/sdmc"
+mkdir -p "$SD/3ds/gba-ds" "$SD/roms/gba" /out/fb
+cp /roms/* "$SD/roms/gba/"
+cp -r /sd/. "$SD/3ds/gba-ds/"
+printf 'rom_dir = /roms/gba\nscale = fit\nmap_scale = fit\nrewind = 0\nquick_bar_hint = 0\ninput_script = /3ds/gba-ds/play.txt\n' > "$SD/3ds/gba-ds/gba-ds.cfg"
+Xvfb :1 -screen 0 1280x960x24 -fbdir /out/fb > /out/xvfb.log 2>&1 &
+sleep 2
+export DISPLAY=:1 LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=xcb
+azahar "/repo/3ds/ctr/gba-ds.3dsx" > /out/azahar.log 2>&1 &
+AZ=$!
+LOG="$SD/3ds/gba-ds/log.txt"
+i=0
+seen=0
+while [ $i -lt "${LIMIT:-900}" ]; do
+	sleep 1; i=$((i + 1))
+	# (a script's SHOT is the top screen alone: the emulator's window, both screens, beside each)
+	n=$(ls "$SD/3ds/gba-ds/"*.bmp 2>/dev/null | wc -l)
+	if [ "$n" -gt $seen ]; then
+		seen=$n
+		cp /out/fb/Xvfb_screen0 "/out/both$n.xwd"
+	fi
+	[ -f "$LOG" ] && grep -q "leaving game" "$LOG" && break
+	kill -0 $AZ 2>/dev/null || { echo "azahar ended after $i s"; break; }
+done
+echo "waited $i s"
+sleep 5
+cp /out/fb/Xvfb_screen0 /out/end.xwd
+cp "$LOG" /out/log.txt 2>/dev/null
+cp "$HOME"/.local/share/azahar-emu/log/*.txt /out/azahar_log.txt 2>/dev/null
+chmod -R a+rwX /out
