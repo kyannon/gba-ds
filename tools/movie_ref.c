@@ -10,9 +10,24 @@
 #define __declspec(x)
 #define TRUE 1
 #define FALSE 0
-#define mDebuggerEnter ref_debugger_enter /* (this mGBA is built with its own) */
+#ifdef OWN_DEBUGGER /* (the oldest ones: this mGBA is built with its own) */
+#define mDebuggerEnter ref_debugger_enter
 #define VFileOpenFD ref_vfile_open_fd
+#endif
 #include BIZINTERFACE
+#ifdef HAS_CYCLES /* (2.11.1) */
+static uint32_t cycles;
+#define CYCLES , &cycles
+#else
+#define CYCLES
+#endif
+
+#ifdef HAS_INPUT_CALLBACK
+static void nothing(void) {}
+#endif
+#ifdef HAS_RUMBLE_CALLBACK
+static void no_rumble(int value) {}
+#endif
 
 static void* read_file(const char* path, long* n) {
 	FILE* f = fopen(path, "rb");
@@ -38,7 +53,18 @@ int main(int argc, char** argv) {
 	void* bios = read_file(argv[1], &nBios);
 	void* rom = read_file(argv[2], &nRom);
 	/* (the BIOS's intro is played whatever the movie says: BizHawk's recordings are deterministic ones) */
+#ifdef HAS_OVERRIDES /* (from BizHawk 2.6.3 on it reads them: its own defaults, all of them mGBA's choice) */
+	static overrideinfo auto_ = { .savetype = -1, .hardware = 0x1F * 128, .idleLoop = 0xFFFFFFFF };
+	bizctx* ctx = BizCreate(bios, rom, (int) nRom, &auto_, 0);
+#else
 	bizctx* ctx = BizCreate(bios, rom, (int) nRom, NULL, 0);
+#endif
+#ifdef HAS_INPUT_CALLBACK /* (from 2.7 on, called without asking whether there's one) */
+	if (ctx) BizSetInputCallback(ctx, nothing);
+#endif
+#ifdef HAS_RUMBLE_CALLBACK /* (from 2.10 on, the same) */
+	if (ctx) BizSetRumbleCallback(ctx, no_rumble);
+#endif
 	FILE* in = fopen(argv[3], "r");
 	FILE* out = fopen(argv[4], "w");
 	if (nBios != 16384 || !ctx || !in || !out) {
@@ -49,9 +75,10 @@ int main(int argc, char** argv) {
 	static int16_t sound[2048 * 2];
 	char line[64];
 	while (fgets(line, sizeof(line), in)) {
-		int samples, keys = (int) strtol(line, NULL, 16);
+		uint32_t samples;
+		int keys = (int) strtol(line, NULL, 16);
 		/* (its clock: from Jan 1, 2010, as the movies' settings have it) */
-		int lag = BizAdvance(ctx, (uint16_t) keys, picture, &samples, sound, 1262304000 + (frame * 4389 >> 18), 0, 0, 0, 155);
+		int lag = BizAdvance(ctx, (uint16_t) keys, picture, (void*) &samples, sound, 1262304000 + (frame * 4389 >> 18), 0, 0, 0, 155 CYCLES);
 		fprintf(out, "%d %03x", lag, keys);
 		for (int i = 5; i < argc; ++i) fprintf(out, " %02X", BizReadBus(ctx, strtoul(argv[i], NULL, 0)));
 		fputc('\n', out);
