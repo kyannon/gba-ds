@@ -176,6 +176,8 @@ static const KnownDump knownDumps[] = {
 	{ "AGWE", 0xf335db88, true, false, "GT Advance 2 - Rally Racing (USA)" },
 	{ "AGWP", 0x73411578, true, false, "GT Advance 2 - Rally Racing (Europe)" },
 	{ "AH6E", 0x5466c757, true, false, "Hardcore Pinball (USA, Europe)" },
+	{ "AIFE", 0x11156d88, true, false, "Tom and Jerry in Infurnal Escape (USA)" },
+	{ "AIFP", 0x2db83271, true, false, "Tom and Jerry in Infurnal Escape (Europe) (En,Fr,De,Es,It)" },
 	{ "AJRE", 0xae4142b5, true, false, "Jet Grind Radio (USA)" },
 	{ "AJRP", 0x716dc010, true, false, "Jet Set Radio (Europe)" },
 	{ "AJTE", 0xb250366c, true, false, "Samurai Jack - The Amulet of Time (USA, Europe)" },

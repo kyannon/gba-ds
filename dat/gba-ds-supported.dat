@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 594 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 596 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3402,6 +3402,19 @@ game (
 	language "English / French / German / Spanish / Italian"
 	serial "AR6E"
 	rom ( name "Tom Clancy's Rainbow Six - Rogue Spear (USA) (En,Fr,De,Es,It).gba" size 8388608 crc 23575BF2 md5 509E3A1FE6284A75C84315A64BD33F43 sha1 6862D369DAF3709A5DE9458CEB3F8200B78B8160 serial "AR6E" )
+)
+game (
+	name "Tom and Jerry in Infurnal Escape (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AIFP"
+	rom ( name "Tom and Jerry in Infurnal Escape (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 2DB83271 md5 72602C894450147CED8161EF48F784D8 sha1 578122AB783D4EE2E35A9B127DAE68D80D1DE2D8 serial "AIFP" )
+)
+game (
+	name "Tom and Jerry in Infurnal Escape (USA)"
+	region "USA"
+	serial "AIFE"
+	rom ( name "Tom and Jerry in Infurnal Escape (USA).gba" size 4194304 crc 11156D88 md5 C63EA91402E560B3EDE1242884D72F73 sha1 FC27897D063720867FB21E41FD6642218257A6FB serial "AIFE" )
 )
 game (
 	name "Tony Hawk's Pro Skater 2 (France)"

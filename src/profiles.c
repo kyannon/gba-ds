@@ -7369,6 +7369,7 @@ static void gzd_live_end(void);
 static void soi_live_end(void);
 static void iso_live_end(void);
 static void pmm_live_end(void);
+static void tj_live_end(void);
 
 /* The game's over: the map's worker stopped, and its copy of the game (a whole machine and a share of the ROM) and
  * its state closed, which kept about 20 MiB of the heap for the rest of the run. */
@@ -7395,6 +7396,7 @@ void profile_live_end(void) {
 	soi_live_end();
 	iso_live_end();
 	pmm_live_end();
+	tj_live_end();
 }
 
 /* A state of the hidden copy's for a composer that takes the picture apart and
@@ -18949,6 +18951,366 @@ static void tsb_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskSIMSJ;
 }
 
+/* Tom and Jerry in Infurnal Escape (docs/games/tom-and-jerry-in-infurnal-escape.md): Europe chooses its
+ * language first (A: English), and its first title card comes later (TJ-1) */
+/* ---------------------------------------------------------- Tom and Jerry in Infurnal Escape: the level's map
+ *
+ * docs/games/tom-and-jerry-in-infurnal-escape.md, TJ-3 to TJ-5. The game has no map, so GBA DS makes one of each level
+ * from the game's own playfield (as Spyro's, SOI-7): a copy of the game (its own Emu, on its own thread; inline in exact
+ * runs) is given the live game's state once a level has been up for half a second, its camera's setter blanked, and its
+ * camera walked over the level row by row, rightward, 8 pixels a frame (the game streams a column or row of its tile
+ * map a frame at the edge it moves toward: a jump doesn't redraw, and walking leftward left stale columns), back to the
+ * left edge undrawn at 16; at each frame BG0 alone (the playfield; BG1-BG3 are the parallax hills and sky) goes into
+ * the level's picture. It's shown with Baldur's Gate's helpers at a quarter of its size around Tom, the lives
+ * counter's head where he is (TJ-4).
+ *   TJ_CAM   the camera object: +0 its level's struct in ROM (+0x10 / +0x12 the level's size in tiles),
+ *            +0x18 / +0x1C x, y (the screen's top left, pixels << 8), set every frame by the setter at TJ_SET
+ *            (str r1, [r0, #0x18]; str r2, [r0, #0x1C])
+ *   TJ_TOM   Tom's x, y (pixels << 8; y his feet)
+ *   a level: DISPCNT with all four BGs on (the title 0x1140, a level 0x1F40, its pause menu too: sprites over it) */
+/* (the USA's; Europe's 0x20 further on in IWRAM and its setter at 0x080183E4, the same object and level layout) */
+#define TJ_CAM (e->gameCode[3] == 'P' ? 0x030015C0u : 0x030015A0u)
+#define TJ_TOM (e->gameCode[3] == 'P' ? 0x03002938u : 0x03002918u)
+#define TJ_SET (e->gameCode[3] == 'P' ? 0x080183E4u : 0x080180D4u)
+#define TJ_SETTLE 30
+/* The camera's move toward Tom (clamped to a tile a frame, then handed to 0x08017AB8, which moves the layers' own
+ * positions, the ones its tiles are streamed for, and the camera by it): in the copy it's read from TJ_STEP instead, the
+ * walk's own step, so the tiles streamed are the copy's view's; else the layers moved toward Tom while the camera was
+ * held elsewhere, and props came out twice, a strip off (the first level's hut roof, the owner's report of Dec 24).
+ * TJ_STEP: the end of EWRAM, power-on noise the game never writes. Europe's code is 0x310 on. */
+#define TJ_OFF (e->gameCode[3] == 'P' ? 0x310u : 0u)
+#define TJ_STEP 0x0203FFF0u
+static bool tjStepOn;
+static bool tj_step_patch(Emu* e) {
+	const uint32_t o = TJ_OFF;
+	uint16_t br = emu_read16(e, 0x08017976 + o), ld = emu_read16(e, 0x0801798C + o);
+	uint32_t lit = emu_read32(e, 0x080179CC + o);
+	if (!((br == 0xDD09 && lit == 0xFFFFF800u) || (br == 0xE009 && lit == TJ_STEP)) || ld != 0x480F) return false;
+	emu_write16(e, 0x08017976 + o, 0xE009); /* (b to the loads: the x clamp's other way out went past them) */
+	emu_write16(e, 0x0801798E + o, 0x6802); /* ldr r2, [r0] */
+	emu_write16(e, 0x08017990 + o, 0x6843); /* ldr r3, [r0, #4] */
+	emu_write16(e, 0x08017992 + o, 0xE007); /* b 0x080179A4: the call */
+	emu_write32(e, 0x080179CC + o, TJ_STEP);
+	return true;
+}
+#define TJ_V_NEVER 0xF0000140 /* (no captures: the map is drawn live) */
+static uint32_t tj_virt(Emu* e, uint32_t addr) {
+	(void) e;
+	(void) addr;
+	return 0;
+}
+static BgdMap tjMap;
+static pthread_t tjThread;
+static WorkHandoff tjWork;
+static uint8_t* tjJob;
+static size_t tjJobSize;
+static char tjRom[1024];
+static Emu tjEmu;
+static bool tjEmuOpen;
+static uint32_t tjSettledKey;
+static int tjSettledFor;
+static uint32_t tjHead[32 * 32];
+static bool tjHeadMade;
+static int tjHeadSame;
+#define TJ_HEAD_LIT 64 /* (its drawn pixels' mean, of 255: the grey and pink head is well over it) */
+/* TJ-7: the Final Confrontation: no map (Tom falls through it as it starts), a still of its background */
+#define TJ_FINAL (e->gameCode[3] == 'P' ? 0x082119B8u : 0x0817E470u)
+static uint32_t tjStill[GBA_W * GBA_H];
+static uint32_t tjStillKey;
+static int tjCamStill, tjCamStart;
+static bool tjCamMoved, tjFell;
+
+/* a level's struct and size in pixels; false off a level */
+static bool tj_level(Emu* e, uint32_t* lvl, int* w, int* h) {
+	if ((emu_io16(e, 0x00) & 0x0F00) != 0x0F00) return false;
+	uint32_t l = emu_read32(e, TJ_CAM);
+	if (l < 0x08000000 || l >= 0x0A000000) return false;
+	int tw = emu_read16(e, l + 0x10), th = emu_read16(e, l + 0x12);
+	if (tw < 30 || th < 20 || tw > 1024 || th > 512) return false;
+	*lvl = l, *w = tw * 8, *h = th * 8;
+	return true;
+}
+
+/* (the worker) the copy's camera put at x, y and a frame run (drawn when lay, then laid into the map) */
+static void tj_step(Emu* e, BgdMap* m, int x, int y, bool lay) {
+	if (tjStepOn) {
+		emu_write32(e, TJ_STEP, ((uint32_t) x << 8) - emu_read32(e, TJ_CAM + 0x18));
+		emu_write32(e, TJ_STEP + 4, ((uint32_t) y << 8) - emu_read32(e, TJ_CAM + 0x1C));
+	}
+	emu_write32(e, TJ_CAM + 0x18, (uint32_t) x << 8);
+	emu_write32(e, TJ_CAM + 0x1C, (uint32_t) y << 8);
+	if (!lay) {
+		emu_frame_blind(e, 0);
+		return;
+	}
+	emu_frame(e, 0);
+	const uint32_t* fb = emu_fb(e);
+	for (int r = 0; r < GBA_H; ++r) {
+		int py = y + r;
+		if (py < 0 || py >= m->h) continue;
+		for (int c = 0; c < GBA_W; ++c) {
+			int qx = x + c;
+			if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = fb[r * GBA_W + c] & 0xFFFFFF;
+		}
+	}
+}
+/* (the worker) walked to x, y, at most step pixels a frame each way */
+static void tj_go(Emu* e, BgdMap* m, int* cx, int* cy, int x, int y, int step, bool lay) {
+	while ((*cx != x || *cy != y) && !work_stopping(&tjWork)) {
+		int dx = x - *cx, dy = y - *cy;
+		*cx += dx > step ? step : dx < -step ? -step : dx;
+		*cy += dy > step ? step : dy < -step ? -step : dy;
+		tj_step(e, m, *cx, *cy, lay);
+	}
+}
+
+/* (the worker) the level's strips past its walls taken off the map's sides: Kitties in the Castle's fourth level's data
+ * runs on past its walls, each row of tiles there the one above it moved a tile over, and the walk draws that as it
+ * draws the rest (its far right and left, the owner's report of Dec 23; Tom never gets there). A test of that shear
+ * on the map's pixels didn't hold apart from the level's art (stale tiles mixed in), so the levels it's seen in are
+ * listed with their walls' x: USA's and Europe's level structs (in both so far it starts 8 past the camera's
+ * furthest x) */
+static const struct { uint32_t us, eu; int x0, x1; } tjWalls[] = { { 0x0817E4C4, 0x08211A0C, 128, 1208 },
+                                                                   { 0x0817E224, 0x0821176C, 0, 3608 } }; /* (Dog Army Camp's first level: its far right, Dec 23) */
+static void tj_unshear(Emu* e, BgdMap* m) {
+	for (size_t k = 0; k < COUNT(tjWalls); ++k) {
+		if (m->key != (e->gameCode[3] == 'P' ? tjWalls[k].eu : tjWalls[k].us)) continue;
+		int l = tjWalls[k].x0, r = tjWalls[k].x1 < m->w ? tjWalls[k].x1 : m->w;
+		for (int y = 0; y < m->h; ++y) {
+			memset(&m->px[(size_t) y * m->w], 0, (size_t) l * 4);
+			memset(&m->px[(size_t) y * m->w + r], 0, (size_t) (m->w - r) * 4);
+		}
+	}
+}
+
+static void* tj_worker(void* arg) {
+	(void) arg;
+	Emu* e = &tjEmu;
+	BgdMap* m = &tjMap;
+	struct timespec t0;
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	const char* why = NULL;
+	if (!tjEmuOpen) tjEmuOpen = emu_open(e, tjRom, NULL, false);
+	if (!tjEmuOpen && (why = "the ROM didn't open")) goto out;
+	emu_layers(e, 0x1F);
+	if (!emu_state_load(e, tjJob) && (why = "the game's moment didn't load")) goto out;
+	/* the camera held where it's put: the setter's two stores blanked (mov r8, r8) */
+	/* (or already blanked: the copy is kept from level to level, its ROM as the last map left it; found Dec 23, every
+	 * level after the first was left on the logo) */
+	uint16_t s0 = emu_read16(e, TJ_SET), s1 = emu_read16(e, TJ_SET + 2);
+	if ((s0 >> 11 != 0x0C || s1 >> 11 != 0x0C) && (s0 != 0x46C0 || s1 != 0x46C0)) {
+		why = "the camera's setter isn't where it was found (another dump?)";
+		goto out;
+	}
+	emu_write16(e, TJ_SET, 0x46C0), emu_write16(e, TJ_SET + 2, 0x46C0);
+	if (!(tjStepOn = tj_step_patch(e))) fprintf(stderr, "Tom and Jerry: the camera's step isn't where it was found: the map as before\n");
+	emu_layers(e, 0x01);
+	int cx = (int32_t) emu_read32(e, TJ_CAM + 0x18) >> 8, cy = (int32_t) emu_read32(e, TJ_CAM + 0x1C) >> 8;
+	int X1 = m->w - GBA_W, Y1 = m->h - GBA_H;
+	for (int y = 0; !work_stopping(&tjWork); y += GBA_H - 16) {
+		if (y > Y1) y = Y1;
+		/* (back to the left at a tile a frame, the most the game's camera moves in one: its tiles are streamed for each
+		 * step, TJ_STEP) */
+		tj_go(e, m, &cx, &cy, 0, y, 8, false);
+		tj_go(e, m, &cx, &cy, X1, y, 8, true);
+		if (y == Y1) break;
+	}
+	if (!work_stopping(&tjWork)) {
+		m->x0 = m->y0 = 0;
+		tj_unshear(e, m);
+		if (!bgd_edges(m) && (why = "nothing drawn")) goto out;
+		if (!bgd_means(m) && (why = "out of memory")) goto out;
+		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
+		struct timespec t1;
+		clock_gettime(CLOCK_MONOTONIC, &t1);
+		fprintf(stderr, "Tom and Jerry: level mapped (%dx%d, %ld ms)\n", m->w, m->h,
+		        (long) ((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000));
+	}
+out:
+	if (why) {
+		m->failed = true;
+		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE);
+		fprintf(stderr, "Tom and Jerry: level not mapped: %s\n", why);
+	}
+	work_publish(&tjWork, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
+	return NULL;
+}
+
+static void tj_live_end(void) {
+	work_stop(&tjWork);
+	if (tjThread) pthread_join(tjThread, NULL), tjThread = 0;
+	if (tjEmuOpen) emu_close(&tjEmu), tjEmuOpen = false;
+	free(tjJob);
+	tjJob = NULL;
+	tjJobSize = 0;
+	free(tjMap.px);
+	memset(&tjMap, 0, sizeof(tjMap));
+	work_reset(&tjWork);
+	tjSettledKey = 0, tjSettledFor = 0, tjHeadMade = false, tjHeadSame = 0, tjStillKey = 0, tjCamStill = 0, tjCamMoved = false, tjFell = false;
+}
+
+static bool tj_drop(void) {
+	if (work_busy(&tjWork)) {
+		work_stop(&tjWork);
+		return false;
+	}
+	if (tjThread) pthread_join(tjThread, NULL), tjThread = 0;
+	work_reset(&tjWork);
+	free(tjMap.px);
+	memset(&tjMap, 0, sizeof(tjMap));
+	return true;
+}
+
+/* the marker (TJ-4): the lives counter's head, the game's 32 x 32 sprite at the screen's top left, as it is (the size
+ * it is on the game screen: the owner's note, Dec 23); taken from the game once it shows; false if not up */
+static bool tj_head_sprite(uint16_t a0, uint16_t a1) {
+	int y = a0 & 0xFF, x = a1 & 0x1FF;
+	return !((a0 & 0x0300) == 0x0200 || (a0 >> 14) != 0 || (a1 >> 14) != 2 || (a0 & 0x2000) || x > 8 || y > 8);
+}
+/* in play: the lives counter's head up (not in the pause menu's screens, whose layers are all on too: a map made from
+ * its level select was the menu's stripes, Dec 23) */
+static bool tj_playing(Emu* e) {
+	for (int i = 0; i < 128; ++i)
+		if (tj_head_sprite(emu_read16(e, 0x07000000 + 8 * i), emu_read16(e, 0x07000002 + 8 * i))) return true;
+	return false;
+}
+static bool tj_head(Emu* e) {
+	if (tjHeadMade) return true;
+	bool oneD = emu_io16(e, 0x00) & 0x40;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + 8 * i), a1 = emu_read16(e, 0x07000002 + 8 * i), a2 = emu_read16(e, 0x07000004 + 8 * i);
+		if (!tj_head_sprite(a0, a1)) continue;
+		int tile = a2 & 0x3FF, pal = a2 >> 12;
+		uint32_t px[32 * 32];
+		int drawn = 0;
+		for (int r = 0; r < 32; ++r)
+			for (int q = 0; q < 32; ++q) {
+				int t = oneD ? tile + (r / 8) * 4 + q / 8 : tile + (r / 8) * 32 + q / 8;
+				uint8_t b = emu_read8(e, 0x06010000 + 32 * (t & 0x3FF) + (r % 8) * 4 + (q % 8) / 2);
+				int c = q & 1 ? b >> 4 : b & 15;
+				uint32_t v = 0;
+				if (c) {
+					uint16_t k = emu_read16(e, 0x05000200 + 32 * pal + 2 * c);
+					uint32_t R = k & 31, G = (k >> 5) & 31, B = (k >> 10) & 31;
+					v = 0xFF000000 | (B << 3 | B >> 2) << 16 | (G << 3 | G >> 2) << 8 | (R << 3 | R >> 2);
+					++drawn;
+				}
+				px[r * 32 + q] = v;
+			}
+		if (drawn < 64) continue;
+		/* (taken once it's lit and has held still for 8 frames: a level fades in from black, and a head taken then was a
+		 * black shape on the map, the owner's report of Dec 23, after finishing a level) */
+		uint32_t sum = 0;
+		for (int k = 0; k < 32 * 32; ++k)
+			if (px[k]) sum += (px[k] & 255) + ((px[k] >> 8) & 255) + ((px[k] >> 16) & 255);
+		if (sum / (3u * (uint32_t) drawn) < TJ_HEAD_LIT) {
+			tjHeadSame = 0;
+			return false;
+		}
+		tjHeadSame = memcmp(tjHead, px, sizeof(px)) ? 0 : tjHeadSame + 1;
+		memcpy(tjHead, px, sizeof(px));
+		tjHeadMade = tjHeadSame >= 8;
+		return tjHeadMade;
+	}
+	return false;
+}
+
+/* TJ-7: the Final Confrontation's still: a second after the arena comes up (after the fall), the game's moment drawn
+ * once in the map's copy with its background layers alone (no sprites) */
+static bool tj_final_still(Emu* live, uint32_t key) {
+	if (tjStillKey == key) return true;
+	/* (the arena: first the fall down the shaft, which the game scrolls on its own (the camera's value moves to the
+	 * arena's while the shaft still shows): BG0 scrolling up and down with its x the same; the arena once its x is more
+	 * than 32 from the fall's; then 60 frames, the arena faded in) */
+	int hx = emu_io16(live, 0x10), vy = emu_io16(live, 0x12);
+	if (!tjCamMoved) {
+		if (tjCamStart && (tjCamStart & 0xFFFF) - 1 == hx && (tjCamStart >> 16) != vy) tjFell = true;
+		else if (tjFell && abs((((tjCamStart & 0xFFFF) - 1 - hx) & 511) - 256) < 224) tjCamMoved = true; /* (more than 32 away: the landing shakes it) */
+		if (!tjFell) tjCamStart = (hx + 1) | vy << 16;
+	}
+	if (tjCamMoved) ++tjCamStill;
+	if (tjCamStill < 60 || work_busy(&tjWork)) return false;
+	Emu* c = &tjEmu;
+	if (!tjEmuOpen && !(tjEmuOpen = emu_open(c, tjRom[0] ? tjRom : NULL, NULL, false))) return false;
+	size_t sz = emu_state_size(live);
+	if (sz > tjJobSize) free(tjJob), tjJob = malloc(sz), tjJobSize = tjJob ? sz : 0;
+	if (!tjJob || !emu_state_save(live, tjJob) || !emu_state_load(c, tjJob)) return false;
+	emu_layers(c, 0x0F);
+	emu_frame_blind(c, 0); /* (one first: the renderer drew the shaft for a frame after the load) */
+	emu_frame(c, 0);
+	const uint32_t* fb = emu_fb(c);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) tjStill[i] = fb[i] | 0xFF000000u;
+	tjStillKey = key;
+	return true;
+}
+
+/* the level's map at a quarter of its size around Tom, the lives counter's head where he is (TJ-3, TJ-4); a new level's
+ * map made beside the game, the logo until it's made; the Final Confrontation, a still (TJ-7); elsewhere, the logo. The
+ * HUD stays on the game screen (TJ-6 retired, the owner's choice of Dec 24) */
+static const uint32_t* tj_live_view(Emu* live, const char* rom) {
+	Emu* e = live; /* (TJ_CAM, TJ_TOM, TJ_FINAL) */
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	if (!out) return NULL;
+	BgdMap* m = &tjMap;
+	uint32_t lvl;
+	int w, h;
+	bool in = tj_level(live, &lvl, &w, &h);
+	uint32_t key = in ? lvl : 0;
+	if (key != tjSettledKey) tjSettledKey = key, tjSettledFor = 0, tjHeadMade = tjHeadMade && key, tjHeadSame = 0, tjCamStill = 0, tjCamMoved = false, tjFell = false, tjCamStart = 0;
+	else if (in && tj_playing(live)) ++tjSettledFor;
+	else if (in) tjSettledFor = 0; /* (a map only from play: TJ_SETTLE frames of it) */
+	if (in) tj_head(live);
+	bool busy = work_busy(&tjWork);
+	if ((m->px || busy) && key && m->key != key) {
+		if (!tj_drop()) return NULL;
+	}
+	if (!in) return NULL; /* (the map kept for the level's return: the pause menu's own screens, a fade) */
+	snprintf(tjRom, sizeof(tjRom), "%s", rom);
+	if (key == TJ_FINAL) {
+		if (!tj_final_still(live, key)) return NULL;
+		memcpy(out, tjStill, sizeof(tjStill));
+		return out;
+	}
+	if (!m->px) {
+		if (tjSettledFor < TJ_SETTLE || busy) return NULL;
+		if (tjThread) pthread_join(tjThread, NULL), tjThread = 0;
+		work_reset(&tjWork);
+		m->key = key, m->x0 = m->y0 = 0, m->w = w, m->h = h;
+		if (!(m->px = calloc((size_t) w * h, 4))) {
+			memset(m, 0, sizeof(*m));
+			return NULL;
+		}
+		size_t sz = emu_state_size(live);
+		if (sz > tjJobSize) free(tjJob), tjJob = malloc(sz), tjJobSize = tjJob ? sz : 0;
+		if (!tjJob || !emu_state_save(live, tjJob)) {
+			free(m->px);
+			memset(m, 0, sizeof(*m));
+			return NULL;
+		}
+		work_begin(&tjWork);
+		if (emu_sync_work() || pthread_create(&tjThread, NULL, tj_worker, NULL)) tjThread = 0, tj_worker(NULL);
+	}
+	if (work_busy(&tjWork) || m->failed || !m->done || !tjHeadMade) return NULL;
+	int tx = (int32_t) emu_read32(live, TJ_TOM) >> 8, ty = ((int32_t) emu_read32(live, TJ_TOM + 4) >> 8) - 16;
+	/* (as bgd_compose, the marker 32 x 32) */
+	int left = bgd_view_start(m->ex0, m->ex1, tx, GBA_W * BGD_Z), top = bgd_view_start(m->ey0, m->ey1, ty, GBA_H * BGD_Z);
+	bgd_view(m, left, top, out);
+	int hx = (tx - left) / BGD_Z - 16, hy = (ty - top) / BGD_Z - 16;
+	for (int r = 0; r < 32; ++r) {
+		if (hy + r < 0 || hy + r >= GBA_H) continue;
+		for (int c = 0; c < 32; ++c)
+			if (tjHead[r * 32 + c] && hx + c >= 0 && hx + c < GBA_W) out[(hy + r) * GBA_W + hx + c] = tjHead[r * 32 + c];
+	}
+	return out;
+}
+
+static void tj_eur(MapProfile* p) {
+	/* (the level's map: the addresses by the release, TJ_CAM) */
+	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 2000 } }; /* (the card faded in by 2368) */
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskTJP;
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -24611,6 +24973,21 @@ static const MapProfile profiles[] = {
 		 * sims): English on the language list (A), past EA's and Maxis's screens (TSB-1) */
 		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1300 } }, .mask = &logoMaskSIMS },
 	},
+	{
+		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). In a level, the level's map (tj_live_view, TJ-3);
+		 * elsewhere the logo (TJ-2) */
+		.codes = { "AIFE" },
+		.title = "Tom and Jerry in Infurnal Escape",
+		/* the GBA's own screen, scaled as the game screen is */
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.virt = tj_virt,
+		.liveView = tj_live_view, /* (the level's map, TJ-3) */
+		.live = { { TJ_V_NEVER, 0xFF, 1, 1 } }, /* (no captures: the map is the live view's) */
+		/* the first title card, Tom, Jerry and TOM and JERRY with its outline, without the rings behind them (one
+		 * picture, BG0: cut out by tools/make_logo_masks.py's tj) (TJ-1) */
+		.logo = { .steps = { { 0, 2000 } }, .mask = &logoMaskTJ },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -25559,6 +25936,8 @@ static const Variant variants[] = {
 	{ "APC4", "APCE", 0, pmc_pacmania },
 	/* The Sims (Japan): The Sims Bustin' Out's game, its own title (TSB-1) */
 	{ "B4PJ", "ASIE", 0, tsb_jpn },
+	/* Tom and Jerry in Infurnal Escape (Europe): its language list first (TJ-1) */
+	{ "AIFP", "AIFE", 0, tj_eur },
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },

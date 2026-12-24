@@ -155,6 +155,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Samurai Jack: The Amulet of Time](samurai-jack.md) | SJ | `AJTE` |
 | [The Sims Bustin' Out (The Sims in Japan)](the-sims-bustin-out.md) | TSB | `ASIE` `B4PJ` |
 | [Pac-Man Collection](pac-man-collection.md) | PMC | `APCE` `APCP` `APCJ` |
+| [Tom and Jerry in Infurnal Escape](tom-and-jerry-in-infurnal-escape.md) | TJ | `AIFE` `AIFP` |
 
 ## General rules
 

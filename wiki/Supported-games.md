@@ -136,6 +136,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
 | TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
+| Tom and Jerry in Infurnal Escape | `AIFE` `AIFP` (no Japanese release) | in a level, a map of the whole level made from the game's own pictures, Tom's head where he is; the Final Confrontation, a still of its arena | |
 | Tom Clancy's Rainbow Six: Rogue Spear | `AR6E` `AR6P` (no Japanese release) | in a mission: the mission map; with the map open, the objectives | |
 | Tony Hawk's Pro Skater 2 (SK8 in Japan) | `ATHE` (USA and Europe) `ATHF` `ATHD` `ATHJ` | the goal sheet for the current run | |
 | Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list; optional four-button layout | |
@@ -1426,6 +1427,10 @@ The European release (the game came out in Europe only).
 - **Everywhere else** (the title, the menus, the results): the game's logo.
 
 Known issues: link play hasn't been tried.
+
+## Tom and Jerry in Infurnal Escape
+
+In a level, the second screen shows a map of the whole level at a quarter of its size, made from the game's own pictures by a hidden copy of the game in the first few seconds of the level (the logo meanwhile), with Tom's head from the lives counter where he is; in the Final Confrontation, a still of its arena. Elsewhere, the game's TOM and JERRY logo. Works in the USA and European releases.
 
 ## Tom Clancy's Rainbow Six: Rogue Spear
 
