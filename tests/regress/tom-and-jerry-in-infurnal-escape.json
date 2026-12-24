@@ -449,6 +449,19 @@
     "blink2": 444,
     "after": 470
    }
+  },
+  {
+   "id": "tj-us-glasses-hud",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-glasses.state",
+   "desc": "The invisibility glasses picked up (the owner's report of Dec 23): their burst in the bottom-right corner goes to the second screen with the rest of the HUD",
+   "rules": [
+    "TJ-6"
+   ],
+   "input": [],
+   "shots": {
+    "glasses": 30
+   }
   }
  ]
 }

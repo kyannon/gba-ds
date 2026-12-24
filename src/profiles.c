@@ -18677,7 +18677,9 @@ static int tjHeadSame;
 static uint32_t tjHudPx[GBA_W * GBA_H];
 static bool tjHudOn;
 static const SpriteRule tjHud[] = { { -64, -64, 511, 40, 0, 1023, 0, 1u << 1, 0, 0, 0, 0 },
-                                    { -64, 120, 130, 159, 0, 1023, 0, 1u << 1, 0, 0, 0, 0 } };
+                                    { -64, 120, 130, 159, 0, 1023, 0, 1u << 1, 0, 0, 0, 0 },
+                                    /* the bottom-right corner: a power-up's burst (the invisibility glasses) */
+                                    { 180, 120, 511, 159, 0, 1023, 0, 1u << 1, 0, 0, 0, 0 } };
 /* TJ-7: the Final Confrontation: no map (Tom falls through it as it starts), a still of its background */
 #define TJ_FINAL (e->gameCode[3] == 'P' ? 0x082119B8u : 0x0817E470u)
 static uint32_t tjStill[GBA_W * GBA_H];
