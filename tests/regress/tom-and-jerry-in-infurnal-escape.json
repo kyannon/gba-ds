@@ -340,6 +340,115 @@
      "match": "map"
     }
    ]
+  },
+  {
+   "id": "tj-us-health-hud",
+   "rom": "AIFE",
+   "state": "tom-and-jerry-in-infurnal-escape/us-health-pickup.state",
+   "desc": "Picking up health (the owner's report of Dec 23): the lives head blinks, and the HUD stays on the second screen through it",
+   "rules": [
+    "TJ-6"
+   ],
+   "input": [
+    [
+     1,
+     "LEFT"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     28,
+     "RIGHT"
+    ],
+    [
+     38,
+     "-"
+    ],
+    [
+     59,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     111,
+     "LEFT"
+    ],
+    [
+     129,
+     "-"
+    ],
+    [
+     138,
+     "RIGHT"
+    ],
+    [
+     205,
+     "-"
+    ],
+    [
+     214,
+     "UP"
+    ],
+    [
+     225,
+     "-"
+    ],
+    [
+     232,
+     "RIGHT"
+    ],
+    [
+     283,
+     "-"
+    ],
+    [
+     291,
+     "A"
+    ],
+    [
+     315,
+     "-"
+    ],
+    [
+     329,
+     "B"
+    ],
+    [
+     368,
+     "B+LEFT"
+    ],
+    [
+     372,
+     "LEFT"
+    ],
+    [
+     375,
+     "-"
+    ],
+    [
+     426,
+     "B+LEFT"
+    ],
+    [
+     432,
+     "LEFT"
+    ],
+    [
+     467,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 420,
+    "blink1": 438,
+    "blink2": 444,
+    "after": 470
+   }
   }
  ]
 }
