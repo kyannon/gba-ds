@@ -41,6 +41,9 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"1249c778": ("super-mario-advance-2", "TIM", "RACE"),  # device (the owner, Dec 24): the game sets its circle a moment late for the first row: a line of the picture flickering at the second screen's top
+	"1249c778/2": ("super-mario-advance-2", "REG", "INCOMPLETE"),  # device (the owner's bug report, Dec 24): the keyhole leaves sprites in its shape, so it wasn't taken for a wipe
+	"1249c778/3": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # found replaying that report: 0x1B, the fade out of a level, wasn't a level: the status bar on both screens for 16 frames
 	"7d5332f9": ("densetsu-no-stafy-2", "REG", "OVERLOAD"),  # device (the owner's bug reports, Dec 23): the pause's DISPCNT is also a stage's where the far wall shows: the logo while Starfy was high up
 	"7d5332f9/2": ("densetsu-no-stafy-3", "TIM", "RACE"),  # device (the owner's bug report, Dec 23): the split came on a frame after the face showed again: the HUD on the game screen for one frame
 	"7d5332f9/3": ("mario-pinball-land", "TIM", "RACE"),  # device (the owner's bug reports, Dec 23): the slot's absence waited 30 frames: the cannon's view taken for a room
@@ -658,4 +661,7 @@ FIX_DETAIL = {
 	"7d5332f9/4": dict(rule="SM4-2", fix="patch"),  # not from a wipe till they've been gone
 	"7d5332f9/5": dict(rule="STF-5", fix="sturdy"),  # never behind a closed wipe
 	"7d5332f9/6": dict(rule="SMA-2", fix="sturdy"),  # by the block's first row
+	"1249c778": dict(rule="SMA-2", fix="sturdy"),  # the row under it
+	"1249c778/2": dict(rule="SMA-2", fix="sturdy"),  # sprites over a backdrop darkened to black
+	"1249c778/3": dict(rule="SMA-2", fix="sturdy"),  # hud.stayOr
 }
