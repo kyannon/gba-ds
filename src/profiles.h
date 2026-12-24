@@ -1057,6 +1057,14 @@ typedef struct MapProfile {
 		/* A palette entry that says how far the game's fade is, its colour in full in fadeFull: the held picture is darkened
 		 * as much (GEN-30; Max Payne's doorways, whose fade is over in 8 frames) */
 		uint32_t fadeBy;
+		/* The same for everything on the second screen, a map that has all of it and the logo too, while `when` matches: how
+		 * far the game's fade is, down and up again, by a palette entry that's this colour (full) in every scene it fades
+		 * between. A HUD coming on meanwhile has its backdrop taken as it comes up (Super Mario Advance 2: SMA-1) */
+		struct {
+			uint32_t addr;
+			uint16_t full;
+			MemProbe when;
+		} fadeAll;
 		uint16_t fadeFull;
 		/* Or while every one of these matches (0: none): a second reason to hold it (Max Payne: its pause
 		 * box, MP-3, beside its doorways' fades in `freeze`) */

@@ -1361,18 +1361,28 @@ static void second_fade_step(void) {
 		fprintf(stderr, "frame %llu: the game screen %s\n", (unsigned long long) sec.frame, fade.phase == 2 ? "faded to black" : was == 2 ? "comes back from black" : "back");
 	if (hud.hudOn) fade.frozen = hud.hudProf && hud.hudProf->hud.fadeBy ? 256 : sec.gameFade; /* (fadeBy's is held lit) */
 }
-/* hud.fadeBy: how lit the game is by it, 0 to 256 */
-static int fade_by(const typeof(hud.hudProf->hud)* h) {
-	const uint16_t now = emu_read16(sec.emu, h->fadeBy);
+/* how lit the game is by the palette entry at addr, which is `full` when it's all there, 0 to 256 */
+static int fade_by(uint32_t addr, uint16_t full) {
+	const uint16_t now = emu_read16(sec.emu, addr);
 	int a = 0, b = 0;
-	for (int s = 0; s < 15; s += 5) a += (now >> s) & 31, b += (h->fadeFull >> s) & 31;
+	for (int s = 0; s < 15; s += 5) a += (now >> s) & 31, b += (full >> s) & 31;
 	return b ? S_MIN(256, a * 256 / b) : 256;
+}
+int second_fade_step_at(void) {
+	const uint16_t c = emu_read16(sec.emu, hud.hudProf->hud.fadeAll.addr);
+	return S_MAX(c & 31, S_MAX(c >> 5 & 31, c >> 10 & 31));
+}
+int second_fade_all(void) {
+	if (!hud.hudProf || !hud.hudProf->hud.fadeAll.addr || !memprobes_match(&hud.hudProf->hud.fadeAll.when, 1, sec.emu)) return -1;
+	return fade_by(hud.hudProf->hud.fadeAll.addr, hud.hudProf->hud.fadeAll.full);
 }
 
 int second_fade_black(int shown) {
 	int lit = 256;
-	if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;
-	else if (shown == SHOWN_HUD && hud.hudOn && hud.hudProf && hud.hudProf->hud.fadeBy) lit = fade_by(&hud.hudProf->hud);
+	const int all = second_fade_all();
+	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP)) lit = all;
+	else if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;
+	else if (shown == SHOWN_HUD && hud.hudOn && hud.hudProf && hud.hudProf->hud.fadeBy) lit = fade_by(hud.hudProf->hud.fadeBy, hud.hudProf->hud.fadeFull);
 	/* (the HUD live fades by its own colours; its picture held, from as dark as it was) */
 	else if (shown == SHOWN_HUD && !hud.hudOn && hud.hudProf && !hud.hudProf->hud.bgLive.layers && !hud.hudProf->hud.card.tile)
 		lit = fade.frozen > 0 ? S_MIN(256, sec.gameFade * 256 / fade.frozen) : sec.gameFade;

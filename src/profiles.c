@@ -19786,6 +19786,11 @@ static const MapProfile profiles[] = {
 			.stay = { { 0x03002BC6, 0xFF, 0x1F, 1, true, 0x23, true } },
 			/* ... and the fade out of a level, left by a keyhole or by dying (0x1B; SMA-2: the status bar never on both) */
 			.stayOr = { { 0x03002BC6, 0xFF, 0x1B, 1 } },
+			/* from the world map, as the level starts to fade in */
+			.onSoon = { { 0x03002BC6, 0xFF, 0x23, 1 }, { 0x0400000E, 0xFFFC, 0xDC44, 2 }, { 0x04000000, 0x0800, 0x0800, 2 } },
+			/* every fade between the map and a level, and inside one: each step takes as much from every colour, and this
+			 * one is the same on the map and in every level, in every release */
+			.fadeAll = { 0x05000222, 0x7FFF, { 0x03002BC6, 0xFF, 0x1B, 1, true, 0x23, true } },
 			/* to the world map (0x1B, 0x1D) or the title it goes */
 			.keep = { { 0x03002BC6, 0xFF, 0x1F, 1, true, 0x23, true } },
 			.bgMask = 8,
@@ -24576,6 +24581,9 @@ static void sma2_jpn(MapProfile* p) {
 	p->hud.on[0].addr -= 0x10;
 	p->hud.keep[0].addr -= 0x10;
 	p->hud.stay[0].addr -= 0x10;
+	p->hud.stayOr[0].addr -= 0x10;
+	p->hud.onSoon[0].addr -= 0x10;
+	p->hud.fadeAll.when.addr -= 0x10;
 	p->menu[0].addr -= 0x10;
 	p->controls.snes.when[0].addr -= 0x10;
 	p->controls.snes.when[2].addr -= 0x10;

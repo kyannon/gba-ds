@@ -1188,6 +1188,157 @@
      "frac": 0.999
     }
    ]
+  },
+  {
+   "id": "sma-us-level-fade",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-worldmap-yi4.ss",
+   "desc": "Yoshi's Island 4 chosen on the world map: the level list fades to black with the game screen, black through MARIO START!, then the level's HUD, name and backdrop come up with the level (the owner's request, Dec 24, 2026)",
+   "rules": [
+    "SMA-1",
+    "SMA-2",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 20,
+    "out": 36,
+    "out2": 46,
+    "start": 72,
+    "in": 106,
+    "in2": 118,
+    "level": 140
+   },
+   "golden": [
+    "list",
+    "out",
+    "out2",
+    "start",
+    "in",
+    "in2",
+    "level"
+   ],
+   "checks": [
+    {
+     "rule": "SMA-1",
+     "what": "black through MARIO START!",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-1",
+     "what": "the list still there, darker",
+     "type": "not_uniform",
+     "shot": "out",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.9
+    },
+    {
+     "rule": "SMA-2",
+     "what": "the HUD and its backdrop coming up",
+     "type": "not_uniform",
+     "shot": "in",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "sma-jp-level-fade",
+   "rom": "AA2J",
+   "state": "super-mario-advance-2/jp-worldmap.ss",
+   "desc": "Japan: into Yoshi's House, the same fades",
+   "rules": [
+    "SMA-1",
+    "SMA-2",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "out": 36,
+    "black": 60,
+    "in": 84,
+    "level": 120
+   },
+   "golden": [
+    "out",
+    "black",
+    "in",
+    "level"
+   ],
+   "checks": [
+    {
+     "rule": "SMA-1",
+     "what": "black with the game screen",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-2",
+     "what": "the HUD coming up",
+     "type": "not_uniform",
+     "shot": "in",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.9
+    }
+   ]
   }
  ]
 }

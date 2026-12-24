@@ -196,6 +196,9 @@ void second_fade_dark(int hold);
 void second_fade_hud_gone(void);
 /* a HUD picture that faded out live is held, black, and the game screen is lit again */
 bool second_fade_hud_black(void);
+/* hud.fadeAll: how far the game's fade is, 256 (none) to 0, or -1 where the profile doesn't say */
+int second_fade_all(void);
+int second_fade_step_at(void); /* its step, 31 (none) to 0: no colour is over it */
 /* the game screen is black all over */
 bool second_game_black(void);
 /* the idle second screen's picture (the logo on grey, or plain grey for a

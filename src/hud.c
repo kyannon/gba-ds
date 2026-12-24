@@ -334,6 +334,8 @@ static struct {
 	bool again; /* another place: taken again */
 	int blank; /* frames the game screen has been blank */
 	uint32_t sig; /* what src's place is known by */
+	int riseAt; /* ... how far the fade was at src's take, of 31 */
+	bool rise; /* the place is fading in, its takes shown as they get brighter (hud.fadeAll) */
 	bool cut; /* the game opened a wipe on another place: the first take shows at once, not over the last place's (GEN-30) */
 	int rows[2]; /* hud.still.crop: src's first and last rows with anything on them */
 	int box[4], boxGen; /* HudMove.fit: the piece's extent since the place changed (box[2] < box[0]: none) */
@@ -491,10 +493,12 @@ static void still_look(const HudStill* st) {
 	}
 	luma /= GBA_W * GBA_H / 16; /* (16ths of a level, the three channels together) */
 	const bool same = still.last >= 0 && labs(luma - still.last) <= S_MAX(8, luma / 64);
-	const bool brighter = st->frame && still.last >= 0 && luma > still.last + still.last / 8; /* (still fading in) */
+	const int all = still.rise ? second_fade_all() : -1;
+	const bool rising = all >= 0 && all < 256;
+	const bool brighter = still.last >= 0 && (rising ? luma > still.last : st->frame && luma > still.last + still.last / 8); /* (still fading in) */
 	still.last = luma;
-	still.next = ++still.tries > 20 ? 30 : 5;
-	still.held = same ? still.held + 1 : 0; /* (a fade by the palettes can take 4 frames a step) */
+	still.next = rising ? 2 : /* (the HUD's renderer draws the takes: its pieces need the frames between) */ ++still.tries > 20 ? 30 : 5;
+	still.held = same && !rising ? still.held + 1 : 0; /* (a fade by the palettes can take 4 frames a step) */
 	const bool good = still.held >= 2 && !(still_fading() && still.tries < 40);
 	/* (GEN-30: a wipe opening on another place; the last one's goes as soon as there's a picture of this one) */
 	if (still.cut && hud.hudBackValid && lit >= GBA_W * GBA_H / 50 && !still_alike()) hud.hudBackValid = false, still.quick = true;
@@ -512,7 +516,8 @@ static void still_look(const HudStill* st) {
 	still.have = true, still.again = !good;
 	if (good) still.last = -1, still.tries = 0;
 	/* (the one put up at once was much the same: it stays, not moved on by a few frames' scrolling) */
-	const bool stays = good && still.quick && hud.hudBackValid && still_alike();
+	const bool stays = good && still.quick && !still.rise && hud.hudBackValid && still_alike();
+	if (good) still.rise = false;
 	if (good) still.quick = false;
 	if (stays) {
 		bg_pal_levels(hud.hudPalRef);
@@ -522,6 +527,7 @@ static void still_look(const HudStill* st) {
 	still.src = still.cand, still.cand = t;
 	still.sig = still_sig(st);
 	if (other && still.prev) memcpy(still.prev, hud.hudBack, sizeof(hud.hudBack)), still.mix = 16; /* (over the last place's) */
+	still.riseAt = rising ? second_fade_step_at() : 31;
 	still_draw(st);
 	if (sec.debug) fprintf(stderr, "frame %llu: backdrop taken (brightness %ld%s)\n", (unsigned long long) sec.frame, luma / 16, good ? "" : ", for now");
 }
@@ -549,6 +555,24 @@ static void still_grabbed(const HudStill* st) {
 }
 
 /* Once a frame while the HUD is on the second screen (held: a pause or the like, whose picture stays) */
+/* hud.fadeAll, between two takes as a place fades in: the game lets no colour over the step it's at, so what's at the step
+ * the take was at moves on with it, and the rest is as it will be */
+static void still_rise(const HudStill* st) {
+	const uint32_t to = (uint32_t) second_fade_step_at(), at = (uint32_t) still.riseAt;
+	if (!hud.hudBackValid || to <= at) return;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		uint32_t c = still.src[i], o = 0xFF000000u;
+		for (int sh = 0; sh < 24; sh += 8) {
+			uint32_t v = c >> sh & 0xFF;
+			if (v >> 3 >= at) v = to << 3 | (v & 7 ? to >> 2 : 0);
+			o |= v << sh;
+		}
+		still.src[i] = o;
+	}
+	still.riseAt = (int) to;
+	still_draw(st);
+}
+
 static void still_step(const HudStill* st, bool held) {
 	if (!still.src) return;
 	if (st->title) {
@@ -562,7 +586,16 @@ static void still_step(const HudStill* st, bool held) {
 		still_draw(st);
 		return;
 	}
-	const bool blank = frame_is_flat(sec.emu, NULL) && wipe.phase != 1;
+	/* (hud.fadeAll: on as the game fades in, from the map: no backdrop of the last level's, this one's taken over and over as
+	 * it comes up) */
+	const int all = second_fade_all();
+	if (hud.hudFrames <= 1 && all >= 0 && all < 256) {
+		still.rise = still.again = still.quick = true, still.cut = false, still.last = -1, still.tries = still.next = 0;
+		hud.hudBackValid = false;
+	}
+	if (still.rise && all >= 0) still_rise(st);
+	/* (as it comes up from black the game screen is one shade at first) */
+	const bool blank = frame_is_flat(sec.emu, NULL) && wipe.phase != 1 && !(still.rise && all > 0);
 	if (blank) {
 		if (++still.blank == 3) still.look = true;
 		return;
@@ -1712,7 +1745,8 @@ static void hud_compose(int band) {
 	/* hud.mapTitleRows: the level's name from the map picture on top, the
 	 * HUD that far down */
 	int titleDy = h->mapTitleRows && hud.mapTitleN ? hud.mapTitleN + 2 : 0; /* (2 rows apart) */
-	const uint32_t titleLit = (uint32_t) sec.gameLit; /* (GEN-30) */
+	const int all = second_fade_all();
+	const uint32_t titleLit = (uint32_t) (all >= 0 ? all : sec.gameLit); /* (GEN-30) */
 	/* (a kept backdrop still has the name on it: laid over again, the whole canvas would be sent every frame) */
 	const bool titleKept = lay && hud.hudBaseKey && hud.hudTitleSerial == hud.hudBaseSerial && hud.hudTitleGen == hud.mapTitleGen;
 	for (int y = 0; canvas && y < (h->still.dim ? S_MIN(titleDy, hud.mapTitleN) : titleDy) && !titleKept; ++y) {
