@@ -2155,6 +2155,216 @@
      "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
     }
    ]
+  },
+  {
+   "id": "mzm-us-ending",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-play.ss",
+   "desc": "USA: a map up, then the last escape (us-ending.ss: play with the game's mode set to it) and what follows it: the logo",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-zero-mission/us-ending.ss"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "escape": 300,
+    "after": 1200
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "escape",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "after",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mzm-eu-ending",
+   "rom": "BMXP",
+   "state": "metroid-zero-mission/eu-play.ss",
+   "desc": "Europe: a map up, then the last escape (eu-ending.ss: play with the game's mode set to it) and what follows it: the logo",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-zero-mission/eu-ending.ss"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "escape": 300,
+    "after": 1200
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "escape",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "after",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mzm-jp-ending",
+   "rom": "BMXJ",
+   "state": "metroid-zero-mission/jp-play.ss",
+   "desc": "Japan: a map up, then the last escape (jp-ending.ss: play with the game's mode set to it) and what follows it: the logo",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-zero-mission/jp-ending.ss"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "escape": 300,
+    "after": 1200
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "escape",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "after",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
   }
  ]
 }

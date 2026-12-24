@@ -352,6 +352,42 @@ When a change is meant to alter what a game shows:
 A golden that changes without a rule changing is a regression until shown
 otherwise.
 
+## Playing a recorded run
+
+A TAS (a tool-assisted speedrun, as on tasvideos.org) is a file of the buttons held on every frame
+from power-on, so it plays a whole game as a player meets it: no states, every room entered from
+the one before, deaths, cutscenes and briefings where they come. It's for looking for faults the cases don't look for;
+what it finds becomes an ordinary case, from a state saved on the way. The movies aren't in the
+repository (they're their authors'): ask for one, or have it attached.
+
+Played frame by frame here, a movie made on another emulator (or an older mGBA) soon goes wrong: a
+load takes a frame more or less. The game only knows the times it reads the buttons, so the movie is
+played once on the core it was made on (`movie-ref`, BizHawk's own mGBA, built apart by
+`scripts/build-movie-ref.sh`), which writes down each read, and `movie-sync` gives each read here the
+keys the same read got there, and compares the places the run goes through:
+
+```sh
+scripts/build-movie-ref.sh                        # once; BIZ_MGBA=COMMIT for another BizHawk's mGBA
+tools/movie.py info RUN.bk2                       # the ROM, the emulator, the frames
+tools/movie.py keys RUN.bk2 run.keys              # the keys, one line a frame
+build/host/movie-ref BIOS ROM.gba run.keys run.ref 0x0300002C 0x0300002D 0x03000BDE
+HARNESS_BIOS=BIOS GBADS_RTC_FIXED=1262304000 build/host/movie-sync COPY-OF-ROM.zip run.ref fitted.keys \
+  --drop=269 --watch=0x0300002C,0x0300002D,0x03000BDE
+tools/movie.py app fitted.keys script.txt --shots 300      # for the app's --input-script, a picture every 5 s
+tools/movie.py harness fitted.keys script.txt
+```
+
+- First look at `run.ref`: if the run doesn't get to its end there, the core isn't the movie's.
+- The addresses are bytes that say where the run is (here Metroid Fusion's area, room and mode).
+- `--drop`: the BIOS's intro, which BizHawk's movies have (about 270 frames) and GBA DS starts past.
+- BIOS: the fixtures' `bios/gba_bios.bin`. The app needs it too (`--asset_dir=DIR --gba_bios=1`, the file in
+  `DIR/bios/`). A state saved on it loads on the built-in one only if the game wasn't inside the BIOS
+  that frame: save every few frames near the moment and keep one that loads.
+- An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
+
+Done so far (Dec 24, 2026): Metroid Fusion USA, Reseren's any% (TASVideos submission 7027, BizHawk
+2.3.0): 604 of 604 places the same, power-on to the ending, 72 minutes.
+
 ## Rumble (issue #83)
 
 `tools/rumble_test.py` builds a tiny test ROM that switches the cartridge's rumble pin on and

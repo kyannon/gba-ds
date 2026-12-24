@@ -1602,17 +1602,21 @@
   "metroid-fusion": {
    "Metroid Fusion (USA)": {
     "1": ["us-play.ss", "MF-1, MF-6: the docking bay: the map. Press START: within a moment the Status (the suit screen) on the second screen, without the key and title plates. R in the game (to its Status): the second screen turns to the map; L back: the Status again. START to leave the pause: the map comes back once captured, the last picture staying until then."],
-    "2": ["us-nav-room.ss", "MF-6: a Navigation Room: walk LEFT onto the console; when Adam's briefing begins (the game shows the map), the second screen shows the Status."],
+    "2": ["us-nav-room.ss", "MF-6: a Navigation Room, Samus standing to the right of the console. Tap LEFT for half a second and stop on the console in the middle (walk past it and nothing happens: go back and stand on it). Adam's briefing shows the map on the game screen; the second screen shows the Status."],
     "3": ["us-menu.ss", "MF-5: the title or file menu: the logo, no map."],
-    "4": ["us-low-energy.ss", "MF-5: a lab with 35 energy left: the map. Walk LEFT to the infected crewman and let him kill Samus: at GAME OVER the logo, and it stays through No (the title, the file menu) or Yes (the briefing), until the first new map in play."]
+    "4": ["us-low-energy.ss", "MF-5: a corridor, 35 energy left. Wait for the map, then hold LEFT for a second and a half, stop, and stand still: the infected crewman comes and kills Samus (about 20 seconds). From GAME OVER on, the logo. Answer No: the logo stays through the title and the file menu. Load the slot again and answer Yes: the logo stays through the briefing."],
+    "5": ["us-nav-room-door.ss", "MF-6: Samus stands beside the door to a Navigation Room, the door on her right. Wait for the map, then hold RIGHT: through the door, into the green room; let go when she's on the console in the middle. The briefing shows the map on the game screen; the second screen must show the Status, not the map again."],
+    "6": ["us-ending.ss", "MF-5: the ending (not a real one: the docking bay's state switched to it). Load slot 1 first and wait for the map, then this: the station falls, then the closing story: the logo within a second, all the way."]
    },
    "Metroid Fusion (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-play.ss", "MF-6: Europe, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."],
-    "2": ["eu-dying.ss", "MF-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."]
+    "2": ["eu-dying.ss", "MF-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."],
+    "3": ["eu-ending.ss", "MF-5: the ending, as the USA's slot 6: slot 1 first, wait for the map, then this."]
    },
    "Metroid Fusion (Japan)": {
     "1": ["jp-play.ss", "MF-6: Japan, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."],
-    "2": ["jp-dying.ss", "MF-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."]
+    "2": ["jp-dying.ss", "MF-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."],
+    "3": ["jp-ending.ss", "MF-5: the ending, as the USA's slot 6: slot 1 first, wait for the map, then this."]
    }
   },
   "sonic-pinball-party": {
@@ -2173,15 +2177,18 @@
     "1": ["us-play.ss", "MZM-1, MZM-2: in play: the tidied map, dark top bar, the arrow pieces dark grey. MZM-7 (contextual toggle on): HOME + A or its button fades to black, then the Status; again: the map. START: MZM-6, the second screen shows the other page (the Status while the game shows the map; R: the map while it shows the Status)."],
     "2": ["us-play-morph-ball.ss", "MZM-6, MZM-7: Morph Ball: the Status as in slot 1, still and tidied (no help text, no cursor)."],
     "3": ["us-menu.ss", "MZM-5: the title or file menu: the logo."],
-    "4": ["us-low-energy.ss", "MZM-5: Brinstar with 29 energy left: the map. Stand still and let the enemies kill Samus (about 15 seconds): at GAME OVER the logo, and it stays through No (the title, the file menu) or Yes (the ship's landing), until the first new map in play."]
+    "4": ["us-low-energy.ss", "MZM-5: Brinstar with 29 energy left: the map. Stand still and let the enemies kill Samus (about 15 seconds): at GAME OVER the logo, and it stays through No (the title, the file menu) or Yes (the ship's landing), until the first new map in play."],
+    "5": ["us-ending.ss", "MZM-5: the last escape (not a real one: slot 1's state switched to it). Load slot 1 first and wait for the map, then this: Samus's ship close up, then space: the logo within a second, all the way."]
    },
    "Metroid - Zero Mission (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-play.ss", "MZM-1, MZM-6, MZM-7: Europe, in play: as the USA's slot 1."],
-    "2": ["eu-dying.ss", "MZM-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."]
+    "2": ["eu-dying.ss", "MZM-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."],
+    "3": ["eu-ending.ss", "MZM-5: the last escape, as the USA's slot 5: slot 1 first, wait for the map, then this."]
    },
    "Metroid - Zero Mission (Japan)": {
     "1": ["jp-play.ss", "MZM-1, MZM-6, MZM-7: Japan, in play: as the USA's slot 1."],
-    "2": ["jp-dying.ss", "MZM-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."]
+    "2": ["jp-dying.ss", "MZM-5: load slot 1 first and wait for the map, then this: Samus dies at once; the logo from GAME OVER on, as the USA's slot 4."],
+    "3": ["jp-ending.ss", "MZM-5: the last escape, as the USA's slot 5: slot 1 first, wait for the map, then this."]
    }
   },
   "warioware-twisted": {

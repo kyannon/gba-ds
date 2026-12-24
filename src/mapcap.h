@@ -85,6 +85,8 @@ bool mapcap_alt_here(MapCapture* mc, Emu* live);
 bool mapcap_paused_page(MapCapture* mc, Emu* live);
 /* The game is back on its title / file menus (profiles without a check: never). */
 bool mapcap_in_menu(MapCapture* mc, Emu* live);
+/* the game that was being played is over: no picture from its moments of play any more (a briefing's Status, MF-6) */
+void mapcap_forget_play(MapCapture* mc);
 
 /* Returns a value that changes when the player moves to a new map cell
  * (or 0 if the profile cannot tell). Used to trigger captures early. */

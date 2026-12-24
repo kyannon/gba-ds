@@ -62,8 +62,9 @@ struct MapCapture {
 	volatile bool cancel; /* mapcap_cancel: the capture running is called off */
 	bool lent;    /* the shadow core is a profile's worker's (mapcap_lend) */
 	void* snapshot;
-	void* playState; /* the last state captured in play, and the one before (a briefing's Status comes from them, MF-6) */
+	void* playState; /* the last state in play whose pause opened, and the one before (a briefing's Status comes from them, MF-6) */
 	void* playOld;
+	volatile bool playForget; /* mapcap_forget_play: neither is of this game any more, dropped as the next capture starts */
 	bool noFlip;     /* the game wouldn't turn the pause page last time: don't wait for it */
 	bool onPageB;    /* this capture is of the second page (the Status): the map's own tidy-ups that aren't lettering (underRect, tab) are left out */
 	uint32_t* mapTop; /* the last map's pixels, for the second page's pageBFromMap rects (MZM-6) */
@@ -741,15 +742,14 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	if (!wantPage && map_up(p, s)) {
 		return "screen already looks like the map";
 	}
-	if (p->pageA[0].addr && !wantPage && memprobes_match(p->live, 4, s)) {
-		void* t = mc->playOld ? mc->playOld : malloc(mc->stateSize);
-		if (t) {
-			mc->playOld = mc->playState;
-			mc->playState = t;
-			memcpy(t, state, mc->stateSize);
-		}
-		mc->noFlip = false;
+	if (mc->playForget) {
+		mc->playForget = false;
+		free(mc->playState);
+		free(mc->playOld);
+		mc->playState = mc->playOld = NULL;
 	}
+	const bool inPlay = p->pageA[0].addr && !wantPage && memprobes_match(p->live, 4, s);
+	if (inPlay) mc->noFlip = false;
 	if (onA && !mc->noFlip) {
 		/* the pause just opened: its map drawn and the page button taken before it's pressed (MZM-6) */
 		int g = 0;
@@ -941,6 +941,16 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		if (mc->rateValid) place_rate(mc);
 	}
 	if (mc->mapTop && !mc->onPageB) memcpy(mc->mapTop, mc->work[0], n * sizeof(uint32_t)), mc->mapTopValid = true;
+	if (inPlay) {
+		/* (only now, with the pause seen to open there: walking onto a Navigation Room's console the game is
+		 * in play but takes no START, and two tries there would leave a briefing nothing to go by, MF-6) */
+		void* t = mc->playOld ? mc->playOld : malloc(mc->stateSize);
+		if (t) {
+			mc->playOld = mc->playState;
+			mc->playState = t;
+			memcpy(t, state, mc->stateSize);
+		}
+	}
 	return NULL;
 }
 
@@ -1480,6 +1490,11 @@ int mapcap_failures(MapCapture* mc, const char** why) {
 	int f = __atomic_load_n(&mc->failures, __ATOMIC_ACQUIRE);
 	if (why) *why = __atomic_load_n(&mc->lastError, __ATOMIC_ACQUIRE);
 	return f;
+}
+
+/* (a flag, as a capture may be running on its thread; one that is and keeps its state is before the next) */
+void mapcap_forget_play(MapCapture* mc) {
+	mc->playForget = true;
 }
 
 bool mapcap_in_menu(MapCapture* mc, Emu* live) {

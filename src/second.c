@@ -351,6 +351,7 @@ static void map_refresh_step(void) {
 		}
 		if (sec.mapShownIdx >= 0 && sec.frame % 30 == 0 && mapcap_in_menu(sec.mc, sec.emu)) {
 			/* quit to the title: the map belongs to the old session */
+			mapcap_forget_play(sec.mc);
 			sec.mapShownIdx = -1;
 			sec.mapInactive = false;
 			sec.refresh.forceMap = true, sec.refresh.forceRoom = false;
