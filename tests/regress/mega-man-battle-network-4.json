@@ -1239,7 +1239,7 @@
    ],
    "shots": {
     "walking": 90,
-    "custom": 700,
+    "custom-card": 700,
     "battle": 850
    },
    "checks": [
@@ -1363,37 +1363,37 @@
     },
     {
      "rule": "MMBN4-7",
-     "what": "the box alone, centred: black above it",
+     "what": "the chip and its description in one window: the custom window's fill above them, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      32,
-      64,
-      991,
-      220
+      56,
+      88,
+      967,
+      176
      ],
-     "color": "000000"
+     "color": "F7FFFF"
     },
     {
      "rule": "MMBN4-7",
-     "what": "black below it",
+     "what": "the window's fill below them, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      32,
-      548,
-      991,
-      703
+      56,
+      592,
+      967,
+      676
      ],
-     "color": "000000"
+     "color": "F7FFFF"
     },
     {
      "rule": "MMBN4-7",
      "what": "the box in the middle",
      "type": "not_uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
       32,
@@ -1415,8 +1415,8 @@
     "MMBN4-7"
    ],
    "shots": {
-    "custom": 30,
-    "moved": 80,
+    "custom-card": 30,
+    "moved-card": 80,
     "fighting": 240
    },
    "checks": [
@@ -1448,37 +1448,37 @@
     },
     {
      "rule": "MMBN4-7",
-     "what": "the box alone, centred: black above it",
+     "what": "the chip and its description in one window: the custom window's fill above them, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      32,
-      64,
-      991,
-      220
+      56,
+      88,
+      967,
+      176
      ],
-     "color": "000000"
+     "color": "F7FFFF"
     },
     {
      "rule": "MMBN4-7",
-     "what": "black below it",
+     "what": "the window's fill below them, no black",
      "type": "uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
-      32,
-      548,
-      991,
-      703
+      56,
+      592,
+      967,
+      676
      ],
-     "color": "000000"
+     "color": "F7FFFF"
     },
     {
      "rule": "MMBN4-7",
      "what": "the box in the middle",
      "type": "not_uniform",
-     "shot": "custom",
+     "shot": "custom-card",
      "screen": "second",
      "rect": [
       32,
@@ -1493,7 +1493,7 @@
      "what": "the cursor on another chip: its description",
      "type": "differs",
      "a": {
-      "shot": "custom",
+      "shot": "custom-card",
       "rect": [
        32,
        300,
@@ -1503,7 +1503,7 @@
       "screen": "second"
      },
      "b": {
-      "shot": "moved",
+      "shot": "moved-card",
       "rect": [
        32,
        300,
@@ -2488,6 +2488,102 @@
     "MMBN4-1"
    ],
    "checks": []
+  },
+  {
+   "id": "mmbn4-us-blue-desc-recov",
+   "rom": "B4BE",
+   "state": "mega-man-battle-network-4/us-blue-desc-recov.state",
+   "desc": "the owner's bug report (Dec 21, 2026), Blue Moon's custom screen on Recov10: its description was a blue horizontal line (the blue line under the box's text taken for its ink); now the text",
+   "rules": [
+    "MMBN4-7"
+   ],
+   "shots": {
+    "card": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "no blue line across the window right of the text (the text's ink, not the box's blue line)",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      792,
+      368,
+      952,
+      404
+     ],
+     "color": "F7FFFF"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "the description's text right of the card",
+     "type": "not_uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      432,
+      300,
+      912,
+      460
+     ],
+     "color": "F7FFFF"
+    }
+   ]
+  },
+  {
+   "id": "mmbn4-us-blue-desc-crakout",
+   "rom": "B4BE",
+   "state": "mega-man-battle-network-4/us-blue-desc-crakout.state",
+   "desc": "the owner's bug report (Dec 21, 2026), Blue Moon's custom screen on CrakOut: its description was a blue horizontal line (the blue line under the box's text taken for its ink); now the text",
+   "rules": [
+    "MMBN4-7"
+   ],
+   "shots": {
+    "card": 90
+   },
+   "checks": [
+    {
+     "rule": "MMBN4-7",
+     "what": "the chip's description taken",
+     "type": "log",
+     "match": "chip description taken"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "no blue line across the window right of the text (the text's ink, not the box's blue line)",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      792,
+      368,
+      952,
+      404
+     ],
+     "color": "F7FFFF"
+    },
+    {
+     "rule": "MMBN4-7",
+     "what": "the description's text right of the card",
+     "type": "not_uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      432,
+      300,
+      912,
+      460
+     ],
+     "color": "F7FFFF"
+    }
+   ]
   }
  ]
 }

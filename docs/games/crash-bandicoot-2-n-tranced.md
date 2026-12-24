@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `AC8E` USA · `AC8P` Europe (English, French, German, Spanish, Italian, Dutch; a language list at power-on) · `AC8J` Japan (Crash Bandicoot Advance 2: Guruguru Saimin Dai-panic!). Not covered: B8AE Crash Superpack (USA, with Crash Nitro Kart) and B5AP Crash & Spyro Super Pack Volume 1 (Europe, with Spyro: Season of Ice), two-in-one carts not in the fixtures |
 | Dumps | `AC8E` cartridge `2e16184a` (tested) · `AC8P` cartridge `0f1d06a0` (tested) · `AC8J` cartridge `04fba7cf` (tested) |
-| Profile | `src/profiles.c`: the `AC8E` entry (`c2_pages`); `AC8P` and `AC8J` are variants of it (`c2_eur`, `c2_jpn`: their logos' timing), the same RAM for what's read, each with its own pause object's code pointer (`c2_pause_code`) |
+| Profile | `src/profiles.c`: the `AC8E` entry (`c2_pages`); `AC8P` and `AC8J` are variants of it (`c2_eur`, `c2_jpn`: their logos' timing), the same RAM for what's read, each with its own pause object's code pointer (`c2Pause`) |
 | Tests | `tests/regress/crash-bandicoot-2-n-tranced.json` (`tools/regress.py crash-bandicoot-2-n-tranced`) |
 | Toggle | `pages`: the pause screen's pages (CB2-4) · GEN-14 |
 | Status | supported since v1.9.5 (merged Dec 19, 2026) |

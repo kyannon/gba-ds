@@ -1463,10 +1463,10 @@
     "3": ["us-shop.ss", "MMBN4-2, MMBN4-3: a shop (save 4429): the status (180/180, 12900z). Talk to the chip trader or the shopkeeper: the picture stays as it is."],
     "4": ["us-net.ss", "MMBN4-6: MegaMan jacked in to Lan's PC: the second screen shows the map of Lan's homepage, his head on the entrance pad; walk about: the map follows him, stopping at the edges. The game screen keeps its own HP box at the top left."],
     "5": ["us-acdc-primed.ss", "MMBN4-6, MMBN4-4: ACDC Area, primed for a random battle. Half a second in, its map (the paths on black, his head). Walk LEFT and RIGHT a few times: a battle starts; the second screen shows the status from before it. After the battle, the map again."],
-    "6": ["us-battle-custom.ss", "MMBN4-7, MMBN4-4: a battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred); RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
+    "6": ["us-battle-custom.ss", "MMBN4-7, MMBN4-4: a battle's custom screen, loaded cold: the chip under the cursor: its card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
     "7": ["us-dying.ss", "MMBN4-1, MMBN4-4: load slot 1 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
     "8": ["us-endgame-scene.ss", "MMBN4-3: load slot 1 first, then this (the tournament's opening conversation): the last picture (slot 1's status) stays through the scene."],
-    "9": ["us-title.ss", "The title menu: the logo at its own size, centred, idle, with no purple at its edges; also look at the game list's logo (MP-1, MP-2)."]
+    "9": ["us-title.ss", "The title menu: the logo at its own size, centred, idle, with no purple at its edges; also look at the game list's logo (MMBN4-1)."]
    },
    "Mega Man - Battle Network 4 - Red Sun (USA) (Virtual Console)": {
     "1": ["us-room.ss", "MMBN4-2: the Virtual Console dump with slot 1's state (a note says it was saved with another dump): the same status."],
@@ -1477,7 +1477,9 @@
     "1": ["us-blue-room.ss", "MMBN4-2: a new game, Lan in his room with his PET: the purple MegaMan screen (100/100), ZENNY 0z and BUG FRAG 0. Title (no state): the BLUE MOON logo."],
     "2": ["us-blue-net.ss", "MMBN4-6: your state on Lan's PC: the homepage's map, with MegaMan's head on the entrance pad."],
     "3": ["us-blue-acdc-near-pad.ss", "MMBN4-6 (issue #122): ACDC Area beside the pad to Lan's homepage. Walk onto the pad (down-right): the homepage's map comes while MegaMan is still arriving, not his status for seconds. Then walk straight back to ACDC Area: its map whole (no paths missing) and his head, not a cyan shape."],
-    "4": ["us-blue-home-arrived.ss", "MMBN4-6 (issue #122): just back on Lan's homepage from ACDC Area: his head on the map, never a blue block."]
+    "4": ["us-blue-home-arrived.ss", "MMBN4-6 (issue #122): just back on Lan's homepage from ACDC Area: his head on the map, never a blue block."],
+    "5": ["us-blue-desc-recov.state", "Your bug report: a battle's custom screen on Recov10: the card and the text Recovers 10HP, no blue line across the window (MMBN4-7). RIGHT: the other chips, each with its text."],
+    "6": ["us-blue-desc-crakout.state", "Your second bug report: CrakOut: the card and Destroys 1 panel in front, no blue line (MMBN4-7)."]
    },
    "Mega Man - Battle Network 4 - Blue Moon (USA) (Virtual Console)": {
     "1": ["us-blue-room.ss", "MMBN4-2: as the cartridge's slot 1."]
@@ -1533,7 +1535,7 @@
     "3": ["us-cheated.ss", "MMBN3-2: a save edited to 999999 zenny, 9999 bug frags and Charge level 25 (Lab Hall): the numbers drawn as the game draws them, nothing cut off."],
     "4": ["us-net.ss", "MMBN3-6: MegaMan on Yoka 1: the area's map at a third of its size, on black, his head marking where he is; walk about: it follows him, stopping at the edges, his head never animating or turning. The game screen untouched."],
     "5": ["us-endgame-net.ss", "MMBN3-6: Undernet 7 in an endgame save: its map, as in slot 4."],
-    "6": ["us-battle-custom.ss", "MMBN3-7, MMBN3-4: a battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred); RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
+    "6": ["us-battle-custom.ss", "MMBN3-7, MMBN3-4: a battle's custom screen, loaded cold: the chip under the cursor: its card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's. Pick a chip and OK: the logo while fighting (no status taken before it)."],
     "7": ["us-dying.ss", "MMBN3-4, MMBN3-1: load slot 2 first (status up), then this: a battle with MegaMan nearly deleted. The status stays through the battle; when GAME OVER comes up, the logo at once."],
     "8": ["us-winning.ss", "MMBN3-4, MMBN3-6: a battle on Yoka 1 about to be won (the viruses' HP at 0): press A through the results; back on the net, the area's map is made again."]
    },
@@ -1542,21 +1544,24 @@
    },
    "Mega Man - Battle Network 3 - White Version (USA)": {
     "1": ["wh-newgame.ss", "MMBN3-2: White, a new game: the MegaMan screen with ZENNY and BUG FRAG, in White's blue PET colours; the logo (seen on the title) says WHITE on grey streaks (MMBN3-1)."],
-    "2": ["wh-net.ss", "MMBN3-6: White on Yoka 1: the area's map."]
+    "2": ["wh-net.ss", "MMBN3-6: White on Yoka 1: the area's map."],
+    "3": ["wh-battle-custom.ss", "MMBN3-7: White, a battle's custom screen, loaded cold: the chip's card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's."]
    },
    "Mega Man - Battle Network 3 - White Version (USA) (Virtual Console)": {
     "1": ["wh-vc-net.ss", "MMBN3-6: White's Wii U Virtual Console release on Yoka 1: the area's map."]
    },
    "Megaman - Battle Network 3 - Blue Version (Europe)": {
     "1": ["eu-newgame.ss", "MMBN3-2: Blue (Europe), a new game: the MegaMan screen with ZENNY and BUG FRAG."],
-    "2": ["eu-net.ss", "MMBN3-6: Blue (Europe) on Yoka 1: the area's map."]
+    "2": ["eu-net.ss", "MMBN3-6: Blue (Europe) on Yoka 1: the area's map."],
+    "3": ["eu-battle-custom.ss", "MMBN3-7: Blue (Europe), a battle's custom screen, loaded cold: the chip's card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's."]
    },
    "Megaman - Battle Network 3 - Blue Version (Europe) (Virtual Console)": {
     "1": ["eu-vc-net.ss", "MMBN3-6: Blue (Europe)'s Virtual Console release on Yoka 1: the area's map."]
    },
    "Megaman - Battle Network 3 - White Version (Europe)": {
     "1": ["euw-newgame.ss", "MMBN3-2: White (Europe), a new game: the MegaMan screen in White's blue PET colours."],
-    "2": ["euw-net.ss", "MMBN3-6: White (Europe) on Yoka 1: the area's map."]
+    "2": ["euw-net.ss", "MMBN3-6: White (Europe) on Yoka 1: the area's map."],
+    "3": ["euw-battle-custom.ss", "MMBN3-7: White (Europe), a battle's custom screen, loaded cold: the chip's card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's."]
    },
    "Megaman - Battle Network 3 - White Version (Europe) (Virtual Console)": {
     "1": ["euw-vc-net.ss", "MMBN3-6: White (Europe)'s Virtual Console release on Yoka 1: the area's map."]
@@ -1596,12 +1601,12 @@
   },
   "metroid-fusion": {
    "Metroid Fusion (USA)": {
-    "1": ["us-play.ss", "Fugitive, Part 1, the M9: the HUD twice as big along the bottom of the second screen, MAX PAYNE at its own size in the top left corner; no HUD on the game screen. Press START: the pause box on the game screen, the HUD stays as it was on the second; START again: not a frame of HUD on the game screen (MP-3, MP-4, MP-6)."],
+    "1": ["us-play.ss", "MF-1, MF-6: the docking bay: the map. Press START: within a moment the Status (the suit screen) on the second screen, without the key and title plates. R in the game (to its Status): the second screen turns to the map; L back: the Status again. START to leave the pause: the map comes back once captured, the last picture staying until then."],
     "2": ["us-nav-room.ss", "MF-6: a Navigation Room: walk LEFT onto the console; when Adam's briefing begins (the game shows the map), the second screen shows the Status."],
     "3": ["us-menu.ss", "MF-5: the title or file menu: the logo, no map."]
    },
    "Metroid Fusion (Europe) (En,Fr,De,Es,It)": {
-    "1": ["eu-play.ss", "Europe, Fugitive, Part 1: the HUD twice as big, MAX PAYNE (no ADVANCE) at the top left. START: the HUD stays as it was (MP-1, MP-3, MP-4)."]
+    "1": ["eu-play.ss", "MF-6: Europe, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
    },
    "Metroid Fusion (Japan)": {
     "1": ["jp-play.ss", "MF-6: Japan, the docking bay: the map; START: the Status on the second screen; R / L turn it as in the USA's slot 1."]
@@ -1622,20 +1627,29 @@
   },
   "mega-man-battle-network": {
    "Mega Man - Battle Network (USA)": {
-    "1": ["us-before-battle.ss", "On the net: the area's map; walk up and down into a random battle: as the custom screen slides in, the whole chip-select screen with the chip's description in the middle of the second screen; LEFT / RIGHT: the description follows the cursor; OK: MegaMan's status for the fighting (MMBN-7, MMBN-4, issue #125)."],
-    "2": ["us-tutorial-talk-over-custom.ss", "The first tutorial battle, the teacher talking over the custom screen: no description (R shows nothing there); the second screen keeps what it had, the logo when loaded straight (MMBN-4, MMBN-7)."]
+    "1": ["us-before-battle.ss", "On the net: the area's map; walk up and down into a random battle: as the custom screen slides in, the chip's card at the left and its description at the right, in one window of the custom screen's own colours, no black; LEFT / RIGHT: the description follows the cursor; OK: MegaMan's status for the fighting (MMBN-7, MMBN-4, issue #125)."],
+    "2": ["us-tutorial-talk-over-custom.ss", "The first tutorial battle, the teacher talking over the custom screen: no description (R shows nothing there); the second screen keeps what it had, the logo when loaded straight (MMBN-4, MMBN-7)."],
+    "3": ["us-room-endgame.ss", "Lan's room: MegaMan's status across the whole screen: orange edges at the very top and bottom; a grey-blue box with MegaMan.exe and his level in its middle; the grid (HP, armor, buster) in the middle of the screen; an orange line under it; a grey-blue box with the money in its middle; no black (MMBN-2)."]
    },
    "Battle Network - Rockman EXE (Japan)": {
-    "1": ["jp-battle-custom.ss", "Japan, a random battle's custom screen: the chip-select screen with the chip's description, in the middle; RIGHT: the next chip's (MMBN-7)."]
+    "1": ["jp-battle-custom.ss", "Japan, a random battle's custom screen: the chip's card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's (MMBN-7)."],
+    "2": ["jp-room.ss", "Japan, Lan's room: MegaMan's status across the whole screen as in the USA's slot 3, the money in the box at the bottom, no black (MMBN-2)."]
+   },
+   "Megaman - Battle Network (Europe)": {
+     "1": ["eu-battle-gauge-full.ss", "Europe, a battle with the gauge full: the logo (no status taken before it); R opens the custom screen: the chip's card at the left and its description at the right, in one window of the custom screen's own colours, no black; OK: the logo while fighting (MMBN-7, MMBN-4)."]
    }
   },
   "mega-man-battle-network-2": {
    "Mega Man - Battle Network 2 (USA)": {
-    "1": ["us-town.ss", "ACDC Town: MegaMan's status and money (MMBN2-2). Then load slot 2: the status stays until the custom screen is in, then the chip's description (MMBN2-4, MMBN2-7)."],
-    "2": ["us-battle-custom.ss", "A battle's custom screen, loaded cold: the description box alone, centred; RIGHT twice: another chip's; OK: the logo while fighting (no status taken before it) (MMBN2-7, MMBN2-4, issue #125)."]
+    "1": ["us-town.ss", "ACDC Town: MegaMan's status across the whole screen: orange edges at the very top and bottom, the dark band right under the top one; a grey-blue box with MegaMan.exe and his level in its middle; the grid (HP, buster) in the middle of the screen; an orange line under it; a grey-blue box with the money in its middle; no black (MMBN2-2). Then load slot 2: the status stays until the custom screen is in, then the chip's card and description (MMBN2-4, MMBN2-7)."],
+    "2": ["us-battle-custom.ss", "A battle's custom screen, loaded cold: the chip's card and its description in one window of the custom screen's own colours, no black; RIGHT twice: another chip's; OK: the logo while fighting (no status taken before it) (MMBN2-7, MMBN2-4, issue #125)."]
    },
    "Battle Network - Rockman EXE 2 (Japan)": {
-    "1": ["jp-battle-custom.ss", "Japan, a random battle's custom screen: the description box alone, centred (MMBN2-7)."]
+    "1": ["jp-battle-custom.ss", "Japan, a random battle's custom screen: the chip's card and its description in one window of the custom screen's own colours, no black (MMBN2-7)."],
+    "2": ["jp-town.ss", "Japan, in town: MegaMan's status across the whole screen, as in the USA's slot 1, the money in the box at the bottom, no black (MMBN2-2)."]
+   },
+   "Megaman - Battle Network 2 (Europe)": {
+     "1": ["eu-town.ss", "Europe, ACDC Town: MegaMan's status across the whole screen, as in the USA's slot 1, the money in the box at the bottom, no black (MMBN2-2)."]
    }
   },
   "kurukuru-kururin": {
@@ -1783,7 +1797,7 @@
       "4": ["us-green-bunker.ss", "By the green, the ball landing in a bunker: Bunker in the middle of the game screen; SW, Approach and PIN 9y on the second screen (MGA-2, MGA-4)."],
       "5": ["us-aim-behind.ss", "The second shot from behind Mario, before the swing: the landing spot's 183y 0y and line on the game screen, the HUD over the logo on the second (the layout isn't opened behind the golfer) (MGA-2, MGA-7)."],
       "6": ["us-flyover.ss", "The first hole's fly-over (Hole 1, Par 4, 372 Yardage): the logo, idle on dark grey. As it ends and the aim comes up: the HUD in its corners over the hole's layout (MGA-5, MGA-2, MGA-7)."],
-      "7": ["us-pause.ss", "SELECT's Game Paused menu open over Caradhras: no capture, the second screen keeps what it had (the logo if nothing yet). Press B: the Statistics come up; SELECT again: they stay while it's open (TT-8)."],
+      "7": ["us-pause.ss", "The pause menu in a round: the logo, idle (MGA-5). Press B: the HUD and the layout again on the second screen within a moment."],
       "8": ["us-putt.ss", "On the green, a putt to aim (your state): the HUD in its corners over the hole's layout, with the ball's small mark on the green by the pin. Putt: once the ball stops and the next putt can be aimed, the layout is taken again, the mark where the ball now lies (MGA-7)."],
       "9": ["us-select-course.ss", "Quickgame's Select course (your state from the device): the logo, idle, as you turn through the courses with LEFT / RIGHT; nothing of the screen on the second (MGA-5). Choose one and go on: the logo through the setup and the fly-over, then the HUD (MGA-2)."]
     },
@@ -1997,8 +2011,8 @@
     "1": ["us-room.ss", "MMBN6-2: Lan's room (your GameShark save 12434, a finished game). Second screen: the STATUS screen (1210/1210, buster LV 5) in green, with START's box's ZENNY (999999z) and BUGFRAGS (9999) parts side by side below it; no NAVIGATOR box, no green arrow at its right edge."],
     "2": ["us-net-lanhp.ss", "MMBN6-6: MegaMan on Lan's homepage. Second screen: its map, the paths and the room on the homepage's yellow patterned floor, his head by the entrance pad. The game screen keeps its HP box."],
     "3": ["us-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, its map: the paths on black, his head on the platform at the bottom left; walk UP: his head moves with him, the map held at the area's edges."],
-    "4": ["us-central1-primed.ss", "MMBN6-6, MMBN6-4, MMBN6-7: Central Area 1 with the step counter poked near a check. Walk RIGHT, DOWN, LEFT, UP a few times: a random battle starts; the custom screen shows the chip's description; after OK, MegaMan's status from before the battle; after the battle, the map again."],
-    "5": ["us-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."],
+    "4": ["us-central1-primed.ss", "MMBN6-6, MMBN6-4, MMBN6-7: Central Area 1 with the step counter poked near a check. Walk RIGHT, DOWN, LEFT, UP a few times: a random battle starts; at its custom screen, the chip's card and description in one window; after OK, MegaMan's status from before the battle; after the battle, the map again."],
+    "5": ["us-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip under the cursor: its card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."],
     "6": ["us-dying.ss", "MMBN6-1, MMBN6-4: load slot 1 first (status up), then this: a battle with MegaMan's HP poked to 1. START, A: the status while fighting; when he's deleted, the logo on the game over screen and the title."],
     "7": ["us-opening.ss", "MMBN6-3: load slot 1 first (status up), then this (your save 12183, the opening conversation): the second screen keeps the status."],
     "8": ["us-title.ss", "MMBN6-1: the title: the logo (MEGAMAN 6 BATTLE NETWORK CYBEAST GREGAR, its emblem, cut out of the backdrop: no cybeast behind it)."]
@@ -2006,27 +2020,27 @@
    "Mega Man - Battle Network 6 - Cybeast Falzar (USA)": {
     "1": ["us-falzar-room.ss", "MMBN6-2: Lan's room early in a new game (100/100, 0z). Second screen: the STATUS screen in Falzar's orange"],
     "2": ["us-falzar-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
-    "3": ["us-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+    "3": ["us-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip under the cursor: its card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
    },
    "Megaman - Battle Network 6 - Cybeast Gregar (Europe)": {
     "1": ["eu-room.ss", "MMBN6-2: Lan's room early in a new game (100/100, 0z). Second screen: the STATUS screen in Gregar's green with START's box's ZENNY and BUGFRAGS parts side by side below it; no NAVIGATOR box, no green arrow at its right edge."],
     "2": ["eu-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
-    "3": ["eu-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+    "3": ["eu-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip under the cursor: its card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
    },
    "Megaman - Battle Network 6 - Cybeast Falzar (Europe)": {
     "1": ["eu-falzar-room.ss", "MMBN6-2: Central Hall (your GameShark save 12245, a finished game: 1500/1500, 97120z, 81 bug frags). Second screen: the STATUS screen in Falzar's orange"],
     "2": ["eu-falzar-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
-    "3": ["eu-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+    "3": ["eu-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip under the cursor: its card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
    },
    "Rockman EXE 6 - Dennoujuu Gregar (Japan)": {
     "1": ["jp-room.ss", "MMBN6-2: Lan's room early in a new game (BUGPIECE). Second screen: the STATUS screen in Gregar's green with START's box's ZENNY and BUGFRAGS parts side by side below it; no NAVIGATOR box, no green arrow at its right edge."],
     "2": ["jp-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
-    "3": ["jp-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+    "3": ["jp-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip under the cursor: its card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
    },
    "Rockman EXE 6 - Dennoujuu Falzar (Japan)": {
     "1": ["jp-falzar-room.ss", "MMBN6-2: Lan's room early in a new game (BUGPIECE). Second screen: the STATUS screen in Falzar's orange"],
     "2": ["jp-falzar-central1.ss", "MMBN6-6: Central Area 1 (reached by poking the game's own warp to it). Half a second in, the area's map: the paths on black, MegaMan's head on the platform at the bottom left; walk: his head moves with him, the map held at the area's edges."],
-    "3": ["jp-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip's description under the cursor (the box alone, centred on black); RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
+    "3": ["jp-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip under the cursor: its card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
    }
   },
   "madagascar": {
@@ -2810,7 +2824,7 @@
   "crash-bandicoot-the-huge-adventure": {
    "Crash Bandicoot - The Huge Adventure (USA)": {
     "1": ["us-title.ss", "The title menu: the logo, idle (CHA-2)"],
-    "2": ["us-warp-room.ss", "The Warp Room by Neo Cortex's sphere (a 101% save): the logo, idle (CHA-2)"],
+    "2": ["us-invincible.ss", "Final Countdown, your bug report's moment: run right and jump into the Aku Aku crate, Crash's third mask (invincible): the pause screen's pages stay on the second screen, never the logo (CHA-3)"],
     "3": ["us-level.ss", "Final Countdown (level 20), playing: the pause screen without its choices, its panel turning through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL every 3 seconds (CHA-3, CHA-4)"],
     "4": ["us-paused.ss", "Final Countdown paused by the player: the logo on the second screen; START to unpause: the pause screen's pages at once (CHA-6)"],
     "5": ["us-flying.ss", "No-Fly Zone (level 18), flying with the jetpack: the pause screen (CHA-3)"],
@@ -2923,16 +2937,17 @@
     "4": ["us-end-phase.ss", "Load slot 1 first, then this: your End Phase, the card stays; once the opponent's turn begins: the logo (GXDA-3, GXDA-5)"],
     "5": ["us-opponent-turn.ss", "The opponent's turn: the logo, idle, through their summons and the game's questions (GXDA-5)"],
     "6": ["us-timed-duel.ss", "A Timed Duel, cursor on Piranha Army: its Detail Screen, the duel's clock over its corner as the game draws it (GXDA-1)"],
-    "7": ["us-deck-edit.ss", "Deck Edit, the Trunk, cursor on Sangan: its Detail Screen; move: each card's (GXDA-2)"],
+    "7": ["us-deck-edit.ss", "Deck Edit, cursor on Sangan: its Detail Screen; move: each card's. A, A moves it to the Trunk: the Detail Screens go on, not the logo (GXDA-2; issue #170)"],
     "8": ["us-pda.ss", "The PDA's menu, loaded first: the logo (nothing taken yet); from slot 9, START: the Status stays while the PDA is open (GXDA-4)"],
     "9": ["us-after-duel.ss", "The island after a duel won: the PDA's Status (Result Record) on the second screen, a moment later (GXDA-9)"]
    },
    "Yu-Gi-Oh! GX - Duel Academy (Europe)": {
     "1": ["eu-island.ss", "The island's map (Slifer Red Dorm): the PDA's Status (Result Record); walk into a place and talk: it stays up, taken again (GXDA-9)"],
-    "2": ["eu-pda-deck.ss", "The PDA's Edit Deck, the Trunk, cursor on Baby Dragon: its Detail Screen; move: each card's (GXDA-2)"]
+    "2": ["eu-pda-deck.ss", "The PDA's Edit Deck, the Trunk, cursor on Baby Dragon: its Detail Screen; move: each card's. A, A moves it to the Main Deck (A, DOWN, A: the Side Deck): the Detail Screens go on, not the logo (GXDA-2; issue #170)"]
    },
    "Yu-Gi-Oh! Duel Monsters GX - Mezase Duel King! (Japan)": {
-    "1": ["jp-timed-duel.ss", "A Timed Duel (in Japanese), cursor on ぐんたいピラニア: its Detail Screen; move along the hand (GXDA-8)"]
+    "1": ["jp-timed-duel.ss", "A Timed Duel (in Japanese), cursor on ぐんたいピラニア: its Detail Screen; move along the hand (GXDA-8)"],
+    "2": ["jp-deck-edit.ss", "Deck Edit (in Japanese), the Trunk: the card's Detail Screen; RIGHT to the Deck, A, A moves a card to the Trunk: the Detail Screens go on, not the logo (GXDA-2, GXDA-8; issue #170)"]
    }
   },
   "final-fantasy-tactics-advance": {
