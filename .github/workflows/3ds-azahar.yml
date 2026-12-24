@@ -21,8 +21,13 @@ jobs:
       fail-fast: false
       matrix:
         code: [AREE, A3XE, B4WE, BR5E]
+        build: [this]
+        include: [{ code: AREE, build: d4065140 }]
     steps:
       - uses: actions/checkout@v5
+      - name: A build that fails (temporary)
+        if: matrix.build != 'this'
+        run: git fetch -q --unshallow; git checkout -q ${{ matrix.build }} -- src 3ds/ctr 3ds/emu
       - run: git submodule update --init --depth 1 third_party/armgba
       - name: gba-ds.3dsx
         run: make -C 3ds 3ds > build3ds.log 2>&1 || { tail -n 60 build3ds.log; exit 1; }

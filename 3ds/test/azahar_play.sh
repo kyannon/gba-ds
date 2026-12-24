@@ -37,11 +37,12 @@ i=0
 seen=0
 while [ $i -lt "${LIMIT:-900}" ]; do
 	sleep 1; i=$((i + 1))
-	# (a script's SHOT is the top screen alone: the emulator's window, both screens, beside each)
-	n=$(ls "$SD/3ds/gba-ds/"*.bmp 2>/dev/null | wc -l)
-	if [ "$n" -gt $seen ]; then
+	# (the 3DS build can't read its screens back: each SHOT of the script says so in the log, and the emulator's window is
+	# copied then)
+	n=$(grep -c "^screenshot failed" "$LOG" 2>/dev/null)
+	if [ "${n:-0}" -gt $seen ]; then
 		seen=$n
-		cp /out/fb/Xvfb_screen0 "/out/both$n.xwd"
+		cp /out/fb/Xvfb_screen0 "/out/shot$n.xwd"
 	fi
 	[ -f "$LOG" ] && grep -q "leaving game" "$LOG" && break
 	kill -0 $AZ 2>/dev/null || { echo "azahar ended after $i s"; break; }

@@ -46,7 +46,8 @@ else:
             im = Image.open(f).convert('RGB')
         except Exception as e:
             print('no picture:', f, e); continue
-        im.thumbnail((640, 480))
+        im = im.crop(im.getbbox() or (0, 0) + im.size)
+        im.thumbnail((480, 480))
         b = io.BytesIO(); im.save(b, 'JPEG', quality=70)
         print(f'PIC {code}-{os.path.basename(f)} {base64.b64encode(b.getvalue()).decode()}')
     free = [int(x) for x in re.findall(r'memory: (\d+) KiB of the heap free', log)]
