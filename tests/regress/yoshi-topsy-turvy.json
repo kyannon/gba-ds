@@ -539,6 +539,106 @@
     "d": 600,
     "e": 800
    }
+  },
+  {
+   "id": "ytt-us-page-turn",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-stage-turn.state",
+   "desc": "The page turn between the first level's stages (the owner's report of Dec 23): the fill only on the level's stale rows, never over the curl or the turned page's black; the second screen's bar held while the game clears it; the new stage's sky after",
+   "rules": [
+    "YTT-2",
+    "YTT-9"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     3,
+     "DOWN"
+    ],
+    [
+     17,
+     "DOWN+R"
+    ],
+    [
+     106,
+     "R"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     290,
+     "RIGHT"
+    ],
+    [
+     343,
+     "-"
+    ],
+    [
+     353,
+     "A"
+    ],
+    [
+     360,
+     "-"
+    ],
+    [
+     365,
+     "A"
+    ],
+    [
+     374,
+     "-"
+    ],
+    [
+     384,
+     "RIGHT"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     421,
+     "RIGHT"
+    ],
+    [
+     471,
+     "-"
+    ],
+    [
+     478,
+     "LEFT"
+    ],
+    [
+     498,
+     "-"
+    ]
+   ],
+   "shots": {
+    "turning": 165,
+    "curl": 192,
+    "black": 222,
+    "new": 258,
+    "after": 450
+   }
+  },
+  {
+   "id": "ytt-us-stage2-apples",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-stage2.state",
+   "desc": "The second stage, its apples in palette 4: off the game screen all the same (the owner's report of Dec 23)",
+   "rules": [
+    "YTT-9"
+   ],
+   "input": [],
+   "shots": {
+    "stage2": 30
+   }
   }
  ]
 }

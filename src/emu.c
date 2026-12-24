@@ -2597,7 +2597,23 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
 		uint32_t* row = (uint32_t*) &g->outputBuffer[g->outputBufferStride * y];
 		const uint32_t* t = &fillTile[((y + fillSy) & 7) * 8];
-		for (int x = 0; x < GBA_W; ++x) row[x] = (row[x] & 0xFF000000u) | (t[(x + fillSx) & 7] & 0xFFFFFF);
+		/* (only where the covered layer would have shown: over the layers behind it and the backdrop, by the line's own
+		 * per-pixel flags; sprites and the layers in front stay, and so does whatever the line's windows keep the layer
+		 * from. Yoshi Topsy-Turvy's page turn between a level's stages, drawn by the game into its layers with a sprite
+		 * curl, was painted over at the bottom: the owner's notes of Dec 23) */
+		int fl = 0;
+		while (fl < 4 && !((fillOff >> fl) & 1)) ++fl;
+		unsigned fp = fl < 4 ? g->bg[fl].priority : 3;
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t f = g->row[x];
+			bool under = (f & FLAG_UNWRITTEN) == FLAG_UNWRITTEN;
+			if (!under && (f & FLAG_IS_BACKGROUND)) {
+				unsigned pr = f >> OFFSET_PRIORITY, ix = (f & FLAG_INDEX) >> OFFSET_INDEX;
+				under = pr > fp || (pr == fp && (int) ix > fl);
+			}
+			if (under && (row[x] & 0xFFFFFF)) /* (pure black stays: the turn's page drawn away, the backdrop black there) */
+				row[x] = (row[x] & 0xFF000000u) | (t[(x + fillSx) & 7] & 0xFFFFFF);
+		}
 	}
 	if (split.active && splitRowsBlack && y < splitRowsBlack && !splitCopying) {
 		/* emu_hud_rows_black: the HUD's rows on the game screen black, over everything the game draws there (the rows
