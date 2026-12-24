@@ -65,7 +65,7 @@ USA (`cjng`), from the pret/pokepinball disassembly, checked in the harness:
 
 Changelog line: "**Pokémon Pinball (Game Boy Color):** each field's two halves over both screens, both live, the ball passing from one to the other without the white flash or the pause."
 
-Changelog line: "**Game Boy size** at Game Boy screen counts for both screens in a game played over both (Pokémon Pinball), and Game Boy scale sizes both: at Fit, both fill their screens from top to bottom."
+Changelog line: "**Game Boy size** at Game Boy screen counts for both screens, the logo's included, and Game Boy scale sizes both: at Fit, both fill their screens from top to bottom."
 
 Changelog line: "**Second screen scale** follows the game screen's by default (\"Same as game screen\"), in every game: change Game screen scale and both screens change. Pick a scale for the second screen and it keeps that one."
 

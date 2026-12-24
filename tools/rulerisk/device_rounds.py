@@ -576,5 +576,6 @@ ROUNDS = {
 		("2026-12-23", "side build 2 (6215db80)", 0),  # "music plays, ball is smooth" (and changes asked for: not faults)
 		("2026-12-24", "side build 4 (51aafbbb)", 1),  # the Game Boy screen size on the top screen only
 		("2026-12-24", "side build 5 (84788bc4)", 0),  # both halves fill their screens, live, after a restart, overlays in line: yes to all four
+		("2026-12-24", "side build 6 (6c294342)", 1),  # the logo still in the GBA frame with the Game Boy screen size
 	],
 }

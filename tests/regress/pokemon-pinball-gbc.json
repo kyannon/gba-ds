@@ -1445,6 +1445,41 @@
     "past": 450
    },
    "checks": []
+  },
+  {
+   "id": "ppg-us-title-gb-screen",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-title.ss",
+   "desc": "the title with the Game Boy screen size (Pixel Perfect): the logo on the second screen on a Game Boy screen too, the size of the game's",
+   "rules": [
+    "PPG-6",
+    "GB-2a"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [],
+   "config": {
+    "gb_size": "native"
+   }
+  },
+  {
+   "id": "ppg-us-title-gb-screen-fit",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-title.ss",
+   "desc": "the title with the Game Boy screen size (Fit): the logo on the second screen on a Game Boy screen too, the size of the game's",
+   "rules": [
+    "PPG-6",
+    "GB-2a"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [],
+   "config": {
+    "gb_size": "native",
+    "gb_scale": "fit"
+   }
   }
  ]
 }

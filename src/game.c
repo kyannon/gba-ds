@@ -477,15 +477,18 @@ static SDL_Texture* mapTex[2];
 /* A Game Boy game's own second picture (GB-18: the other half of its field) as its 160x144 alone: with the Game Boy
  * screen size the second screen's picture is that, as the game's is (GB-2), in the second screen's scale. */
 static SDL_Texture* gbMapTex[2];
+static bool second_native(void) { /* the second screen is a Game Boy screen too, whatever it shows (GB-2a) */
+	return !emu_gb_border(&emu) && gb_native();
+}
 static bool map_native(void) {
-	return tallLive && !emu_gb_border(&emu) && gb_native() && (gbMapTex[0] || gbMapTex[1]);
+	return tallLive && second_native() && (gbMapTex[0] || gbMapTex[1]);
 }
 /* the second screen's picture's size */
 static int map_tex_w(void) {
-	return map_native() ? emu.picW : GBA_W;
+	return second_native() ? emu.picW : GBA_W;
 }
 static int map_tex_h(void) {
-	return map_native() ? emu.picH : GBA_H;
+	return second_native() ? emu.picH : GBA_H;
 }
 static SDL_Texture* combatTex[2];
 static SDL_Texture* hudTex[2]; /* the HUD's second screen (HUD_CW x HUD_CH) */
@@ -505,6 +508,7 @@ static char bezelKey[2][96];
 static int logoW, logoH;
 static bool logoPixel;
 static int logoSub = 1; /* logoTex's pixels per GBA pixel (LOGO_SUB: a scraped logo at full resolution) */
+static bool logoShrunk; /* the Game Boy screen size: the logo is larger than that screen, so its GBA-sized picture is shrunk into it (GB-2a) */
 static bool logoCanvas2x; /* logoCanvasTex is HUD_CW x HUD_CH, the logo at hud.logoScale (IDLE_PIC_2X) */
 static bool logoProvisional; /* a scraped logo sized before the extracted one existed (GEN-11) */
 /* "Map Animations: Off" shows this composed still instead of mapRes.frames[] */
@@ -5817,12 +5821,25 @@ static void make_logo_canvas(void) {
 	logoCanvas2x = kind == IDLE_PIC_2X;
 	logoSub = logoCanvas2x ? 1 : sub;
 	if (kind == IDLE_NOPIC) return;
+	/* with the Game Boy screen size, its middle 160x144, unless the logo goes past that */
+	const uint32_t* from = pic;
+	int rows = w;
+	logoShrunk = false;
+	if (second_native() && !logoCanvas2x) {
+		int x0 = emu.picX * sub, y0 = emu.picY * sub, x1 = x0 + emu.picW * sub, y1 = y0 + emu.picH * sub;
+		for (int y = 0; y < h && !logoShrunk; ++y) {
+			for (int x = 0; x < w; ++x) {
+				if ((y < y0 || y >= y1 || x < x0 || x >= x1) && pic[y * w + x] != second_idle_back()) logoShrunk = true;
+			}
+		}
+		if (!logoShrunk) from = &pic[y0 * w + x0], w = x1 - x0, h = y1 - y0;
+	}
 	for (int i = 0; i < nViews; ++i) {
 		logoCanvasTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, w, h);
 		if (!logoCanvasTex[i]) continue;
 		SDL_SetTextureBlendMode(logoCanvasTex[i], SDL_BLENDMODE_NONE);
-		if (logoSub > 1) SDL_SetTextureScaleMode(logoCanvasTex[i], SDL_ScaleModeLinear);
-		ui_update_texture(logoCanvasTex[i], pic, w * 4);
+		if (logoSub > 1 || logoShrunk) SDL_SetTextureScaleMode(logoCanvasTex[i], SDL_ScaleModeLinear);
+		ui_update_texture(logoCanvasTex[i], from, rows * 4);
 	}
 	free(pic);
 }
@@ -5837,6 +5854,24 @@ static const char* map_scale_2x(void) {
 	return strcmp(map_scale(), "integer") ? map_scale() : "integer-2x";
 }
 
+/* the logo's picture (make_logo_canvas), or the idle grey, on the second screen */
+static void draw_logo_canvas(int s) {
+	int w = map_tex_w(), h = map_tex_h();
+	if (logoShrunk && second_native()) {
+		SDL_Rect area = ui_image_rect(s, w, h, map_scale());
+		uint8_t g = second_idle_back() & 0xFF;
+		ui_fill(s, area, (SDL_Color) { g, g, g, 255 });
+		ui_image(s, logoCanvasTex, GBA_W * logoSub, GBA_H * logoSub, "fit", &area);
+	} else if (logoSub > 1) {
+		/* a scraped logo at full resolution (GEN-11): its picture made at
+		 * LOGO_SUB pixels per GBA pixel, onto where the GBA picture goes */
+		SDL_Rect area = ui_image_rect(s, w, h, map_scale());
+		ui_image(s, logoCanvasTex, w * logoSub, h * logoSub, "stretch", &area);
+	} else {
+		ui_image_pixels(s, logoCanvasTex, w, h, map_scale(), SHADER_ON | UI_PIX_UPSCALE);
+	}
+}
+
 static void draw_game(void) {
 	bool dim = false;
 	int shown = second_shown(&dim); /* (second.c: which picture the second screen shows) */
@@ -5849,7 +5884,7 @@ static void draw_game(void) {
 				/* no map: the other screen black, in its bezel if it has one (a Game Boy game's:
 				 * idle grey, the same as a logo's, with no logo: GB-3) */
 				if (emu_is_gb(&emu) && (logoCanvasTex[0] || logoCanvasTex[1]))
-					ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, map_scale(), SHADER_ON | UI_PIX_UPSCALE);
+					draw_logo_canvas(s);
 				if (overlay_on(s)) draw_overlay(s, 1);
 				continue;
 			}
@@ -5900,23 +5935,18 @@ static void draw_game(void) {
 		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoCanvas2x) {
 			/* hud.logoScale: the logo made at 2x like the HUD picture, a grid cell per GBA pixel */
 			ui_image_pixels(s, logoCanvasTex, HUD_CW, HUD_CH, map_scale_2x(), (SHADER_ON ? 2 : 0) | UI_PIX_UPSCALE);
-		} else if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoSub > 1) {
-			/* a scraped logo at full resolution (GEN-11): its picture made at
-			 * LOGO_SUB pixels per GBA pixel, onto where the GBA picture goes */
-			SDL_Rect area = ui_image_rect(s, GBA_W, GBA_H, map_scale());
-			ui_image(s, logoCanvasTex, GBA_W * logoSub, GBA_H * logoSub, "stretch", &area);
 		} else if (logoCanvasTex[0] || logoCanvasTex[1]) {
 			/* no map yet (title screen, intro...): the game's logo, as if the
 			 * game drew it on a second GBA screen */
-			ui_image_pixels(s, logoCanvasTex, GBA_W, GBA_H, map_scale(), SHADER_ON | UI_PIX_UPSCALE);
+			draw_logo_canvas(s);
 		} else if (logoTex[0] || logoTex[1]) {
 			/* a user's high-resolution logo: fitted to where the picture goes */
-			SDL_Rect area = ui_image_rect(s, GBA_W, GBA_H, map_scale());
+			SDL_Rect area = ui_image_rect(s, map_tex_w(), map_tex_h(), map_scale());
 			ui_image(s, logoTex, logoW, logoH, logoPixel ? "integer" : "fit", &area);
 		} else if (sec.logoOnly) {
 			/* no logo to show (none extracted for this game yet): its name */
 			const MapProfile* tp = profile_find(emu.gameCode);
-			SDL_Rect area = ui_image_rect(s, GBA_W, GBA_H, map_scale());
+			SDL_Rect area = ui_image_rect(s, map_tex_w(), map_tex_h(), map_scale());
 			int in = area.w / 10;
 			area = (SDL_Rect) { area.x + in, area.y + in, area.w - in * 2, area.h - in * 2 };
 			if (tp) ui_title_block(s, area, tp->title, (int) (ui_px(s) * 14), (SDL_Color) { 236, 236, 244, 255 });

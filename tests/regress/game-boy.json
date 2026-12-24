@@ -613,10 +613,10 @@
     "gb_scale": "integer"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ],
    "checks": [
     {
@@ -624,7 +624,7 @@
      "rule": "GB-2a",
      "what": "5x: the picture is 800x720, centred",
      "screen": "game",
-     "shot": "s",
+     "shot": "gbs",
      "probes": [
       [
        100,
@@ -653,7 +653,7 @@
      "rule": "GB-2a",
      "what": "the picture fills 112-912 by 24-744",
      "screen": "game",
-     "shot": "s",
+     "shot": "gbs",
      "probes": [
       [
        116,
@@ -682,9 +682,9 @@
      "rule": "GB-3",
      "what": "the second screen is idle grey, 303030",
      "screen": "second",
-     "shot": "s",
+     "shot": "gbs",
      "rect": [
-      100,
+      120,
       100,
       900,
       600
@@ -703,14 +703,13 @@
    ],
    "config": {
     "gb_size": "native",
-    "gb_scale": "fit",
-    "map_scale": "integer"
+    "gb_scale": "fit"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ],
    "checks": [
     {
@@ -718,7 +717,7 @@
      "rule": "GB-2a",
      "what": "Fit keeps the 10:9 shape: black either side",
      "screen": "game",
-     "shot": "s",
+     "shot": "gbs",
      "probes": [
       [
        50,
@@ -737,7 +736,7 @@
      "rule": "GB-2a",
      "what": "Fit fills the screen's height",
      "screen": "game",
-     "shot": "s",
+     "shot": "gbs",
      "probes": [
       [
        500,
@@ -766,9 +765,9 @@
      "rule": "GB-3",
      "what": "the second screen is idle grey, 303030",
      "screen": "second",
-     "shot": "s",
+     "shot": "gbs",
      "rect": [
-      100,
+      120,
       100,
       900,
       600
@@ -787,14 +786,13 @@
    ],
    "config": {
     "gb_size": "native",
-    "gb_scale": "stretch",
-    "map_scale": "integer"
+    "gb_scale": "stretch"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ],
    "checks": [
     {
@@ -802,7 +800,7 @@
      "rule": "GB-2a",
      "what": "Stretch fills the whole screen",
      "screen": "game",
-     "shot": "s",
+     "shot": "gbs",
      "probes": [
       [
        3,
@@ -831,9 +829,9 @@
      "rule": "GB-3",
      "what": "the second screen is idle grey, 303030",
      "screen": "second",
-     "shot": "s",
+     "shot": "gbs",
      "rect": [
-      100,
+      120,
       100,
       900,
       600
@@ -1483,10 +1481,10 @@
     "gb_shader": "same"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
@@ -1501,10 +1499,10 @@
     "gb_shader": "off"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
@@ -1519,10 +1517,10 @@
     "gb_shader": "grid"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
@@ -1537,10 +1535,10 @@
     "gb_shader": "scanlines"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
@@ -1555,10 +1553,10 @@
     "gb_shader": "soft"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
@@ -1573,10 +1571,10 @@
     "gb_shader": "dots"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
