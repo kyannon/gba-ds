@@ -3097,6 +3097,7 @@ void update_hud(void) {
 		/* (hud.gameBack: the next stage's frame is its own, not this one's) */
 		gb.have = gb.drawn = gb.grab = gb.fresh = false, gb.streak = gb.cands = 0;
 		slide.step = -1;
+		second_fade_hud_gone();
 		if (sec.debug) fprintf(stderr, "frame %llu: HUD gone\n", (unsigned long long) sec.frame);
 	}
 	replay_step(h);

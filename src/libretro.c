@@ -301,7 +301,7 @@ static void core_draw(uint32_t* dst, size_t pitchPx) {
 	else if (shownKind == SHOWN_LOGO || (shownKind == SHOWN_OFF && emu_is_gb(&emu)))
 		core_put(other, pitchPx, idlePx, idleW, idleH, 2 / (idleSub > 0 ? idleSub : 1), idlePx ? 0 : core_xrgb(SCREEN_GREY), shownDim);
 	else core_put(other, pitchPx, NULL, 0, 0, 2, 0, shownDim);
-	const int black = S_MAX(sec.blackLevel, shownBlack);
+	const int black = sec.blackLevel > shownBlack ? sec.blackLevel : shownBlack;
 	if (black > 0) {
 		/* (the profile's blackIf, as the app draws it: black at that alpha over the second screen) */
 		unsigned keep = 255 - (unsigned) black;

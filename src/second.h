@@ -191,6 +191,8 @@ int second_shown(bool* dim);
 int second_fade_black(int shown);
 /* hud.c: the game screen opens again from black: what comes up fades in, after `hold` frames */
 void second_fade_dark(int hold);
+/* hud.c: a HUD's held picture goes: if it was left black, what comes up fades in from there */
+void second_fade_hud_gone(void);
 /* the game screen is black all over */
 bool second_game_black(void);
 /* the idle second screen's picture (the logo on grey, or plain grey for a

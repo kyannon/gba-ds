@@ -1289,6 +1289,10 @@ void second_fade_dark(int hold) {
 	sec.gameFade = 0;
 }
 
+void second_fade_hud_gone(void) {
+	if (fade.frozen <= 64 && fade.phase != 1) second_fade_dark(0);
+}
+
 /* how bright the game's colours are, all of them */
 static long fade_light(void) {
 	long n = 0;
@@ -1331,7 +1335,7 @@ static void second_fade_step(void) {
 	if (fade.phase == 2) {
 		if (was != 2) fade.black = fade.steady = 0;
 		sec.gameFade = 0;
-		if (fade.black++ == 0) hud_faded_out();
+		++fade.black;
 		if (fade.hold > 0) --fade.hold;
 		else if (!second_game_black() || fade.black > 120) fade.phase = 3;
 	}
@@ -1339,6 +1343,9 @@ static void second_fade_step(void) {
 		sec.gameFade = S_MIN(256, sec.gameFade + 16);
 		if (sec.gameFade == 256) fade.phase = 0;
 	}
+	/* (a HUD picture held as it was before the fade, the game paused say, and not after it; one that faded live and went
+	 * in the dark stays black till it's gone, as the next room's can be a few frames away) */
+	if (fade.phase >= 2 && fade.frozen > 64) hud_faded_out();
 	fade.last = now;
 	if (sec.debug && fade.phase != was && (fade.phase == 2 || was == 2 || (was == 3 && fade.phase == 0)))
 		fprintf(stderr, "frame %llu: the game screen %s\n", (unsigned long long) sec.frame, fade.phase == 2 ? "faded to black" : was == 2 ? "comes back from black" : "back");
