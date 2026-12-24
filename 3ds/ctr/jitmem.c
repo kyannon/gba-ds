@@ -64,7 +64,9 @@ static void take(void) {
 // already in memory).
 static size_t romPending;
 static bool hiddenPending;
-void host_jit_main(bool main, size_t romToLoad, bool hiddenCopy) {
+static size_t livePending; // (the game's: what its profile's live picture wants, for as long as it plays)
+void host_jit_main(bool main, size_t romToLoad, bool hiddenCopy, size_t liveRoom) {
+	if (main) livePending = liveRoom;
 	wantMain = main;
 	romPending = romToLoad;
 	hiddenPending = hiddenCopy;
@@ -74,6 +76,7 @@ void host_jit_main(bool main, size_t romToLoad, bool hiddenCopy) {
 static size_t gameRom;
 void host_jit_game_rom(size_t bytes) {
 	gameRom = bytes;
+	if (!bytes) livePending = 0;
 }
 
 static bool makeExecutable(uint8_t* code, size_t size, bool* protected) {
@@ -116,6 +119,7 @@ enum {
 	// (armGBA's code slots are 1 MiB, after its shared routines, so 1 MiB holds no whole slot: MOTHER 3's logo copy with
 	// it ran no frame in minutes in Azahar, and with 2 made its logo in 23 s)
 	OTHER_MIN = 2 << 20,
+	OTHER_LIVE = 3 << 20,
 	HEAP_LOW = 4 << 20, // (a state loaded takes two copies of the machine, 1.6 MiB, for a moment)
 	// Kept for what is made after the game's code memory: the machines themselves and their render
 	// and sound threads' copies, the map pictures, and
@@ -182,7 +186,7 @@ void* jitHostAllocCode(size_t* size) {
 		size_t later = hiddenPending ? HEAP_LATER_HIDDEN : HEAP_LATER;
 		const char* laterMib = getenv("GBADS_ARMGBA_LATER_MIB"); /* (a test: Azahar's heap is half the console's) */
 		if (laterMib && atoi(laterMib) >= 0) later = (size_t) atoi(laterMib) << 20;
-		size_t const reserve = main ? later + romPending : HEAP_LOW;
+		size_t const reserve = main ? later + romPending + livePending : HEAP_LOW;
 		// (5/7: what the recompiler keeps about the code, 0.4 bytes a byte, comes out of the same heap
 		// as the code fills)
 		size_t spare = avail > reserve ? (main ? (avail - reserve) / 7 * 5 : (avail - reserve) / 2) : 0;
@@ -201,6 +205,9 @@ void* jitHostAllocCode(size_t* size) {
 		 * flushed its own code again and again: MOTHER 3, 2026-11-25) */
 		int const copyMib = !copyWanted ? 0 : strcmp(copyWanted, "auto") ? atoi(copyWanted) : gameRom > (16u << 20) ? 4 : 8;
 		if (!main && copyMib >= 1 && copyMib <= 16 && (copyMib <= 4 || __ctru_heap_size >= 64u << 20)) most = (size_t) copyMib << 20;
+		// (a small heap that has to hold a live picture as well: Battle Network's 5 MiB net map left 68 KiB with 7 MiB of the
+		// game's code and 4 of the hidden copy's, and no state loaded; Azahar, 2026-12-23)
+		if (!main && livePending && __ctru_heap_size < 64u << 20 && most > OTHER_LIVE) most = OTHER_LIVE;
 		size_t const least = main ? MAIN_MIN : OTHER_MIN;
 		if (spare > *size) {
 			spare = *size;
@@ -211,9 +218,21 @@ void* jitHostAllocCode(size_t* size) {
 		if (spare < least && avail > least + HEAP_LOW) {
 			spare = least;
 		}
+		/* (a copy: first in a gap at the top of the heap, up to its most, as nothing else can use that) */
+		uint8_t* gap = NULL;
+		if (!main) {
+			size_t room = (*size < most ? *size : most) & ~(size_t) 0xFFFFF;
+			for (; room >= least && !gap; room -= 1 << 20) {
+				gap = host_top_gap_alloc(room);
+				if (gap) {
+					spare = room;
+					break;
+				}
+			}
+		}
 		for (; spare >= least; spare -= 1 << 20) {
 			/* (on a smaller heap the top block crashed in the game's code memory at under 1 MiB free) */
-			uint8_t* code = main && __ctru_heap_size >= 64u << 20 ? host_top_alloc_code(spare) : NULL;
+			uint8_t* code = main && __ctru_heap_size >= 64u << 20 ? host_top_alloc_code(spare) : gap;
 			if (!code) {
 				code = memalign(0x1000, spare);
 			}
@@ -229,7 +248,7 @@ void* jitHostAllocCode(size_t* size) {
 			buffers[slot].size = spare;
 			buffers[slot].protected = protected;
 			*size = spare;
-			logLine("jit: %u KiB of code memory at %p (%s)", (unsigned) (spare >> 10), (void*) code, main ? "the game" : "a copy");
+			logLine("jit: %u KiB of code memory at %p (%s)", (unsigned) (spare >> 10), (void*) code, main ? "the game" : gap ? "a copy, in a gap at the top" : "a copy");
 			result = code;
 			break;
 		}

@@ -2,6 +2,15 @@
 
 ## v1.9.7 (not yet released)
 
+### Fixes
+- **Mega Man Battle Network 1-4 and 6 on the New Nintendo 3DS:** the chip and its description now show on the second screen while you choose chips, and in 3, 4 and 6 so does MegaMan's status, where the logo stayed before. The net's map no longer runs the console out of memory, is made in less time, comes back after a battle, and no longer slows 4 and 6 down.
+- New Nintendo 3DS: starting a game while the game list was still making its logos could leave too little memory for save states ("Load failed") and for the second screen.
+- Mega Man Battle Network 1-4 and 6: loading a save state from one battle's chip screen to another's now shows the right chip on the second screen. The last battle's stayed until you moved the cursor.
+- Mega Man Battle Network 3: a part of a net map could be drawn 2 pixels out of place.
+
+### Known issues
+- New Nintendo 3DS: this version's 3DS fixes (Mega Man Battle Network's chips, status and net maps, and the memory for save states) have been tried in the Azahar emulator only, not yet on a console. How fast they run there isn't known.
+
 ## v1.9.6 (2026-12-23)
 
 ### New games
