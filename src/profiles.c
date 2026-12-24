@@ -18736,12 +18736,28 @@ static uint32_t pmm_virt(Emu* e, uint32_t addr) {
 	(void) addr;
 	return 0;
 }
+/* PMC-8: the score (BG2's top rows) taken off the game screen by the HUD split, only on its rows (the lives and fruit
+ * further down BG2 stay where the game draws them), and laid over the top of the top screen (the owner's ask, Dec 23) */
+#define PMM_SCORE_ROWS 8
+static uint32_t pmmHudPx[GBA_W * GBA_H];
+static bool pmmHudOn;
+static void pmm_hud(Emu* live, bool on) {
+	if (on == pmmHudOn) return;
+	pmmHudOn = on;
+	uint32_t clear = emu_hud_clear();
+	for (int i = 0; i < GBA_W * GBA_H; ++i) pmmHudPx[i] = clear;
+	emu_hud_split(live, on, 0x04, NULL, 0, pmmHudPx);
+	emu_hud_rows(on ? PMM_SCORE_ROWS : 0);
+}
 #define PMM_NEAR 4
 #define PMM_OAM 0x02009088
 static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 	BIG(uint32_t, out, GBA_W * GBA_H);
 	if (!out || pmmBad) return NULL;
-	if (emu_io16(live, 0x00) != 0x1740 || emu_io16(live, 0x08) != 0x1D03) return NULL;
+	if (emu_io16(live, 0x00) != 0x1740 || emu_io16(live, 0x08) != 0x1D03) {
+		pmm_hud(live, false);
+		return NULL;
+	}
 	/* (the stores this needs: str / strh, else another dump, no view) */
 	for (size_t i = 0; i < COUNT(pmmNops) + COUNT(pmmRef); ++i) {
 		uint16_t op = emu_read16(live, i < COUNT(pmmNops) ? pmmNops[i] : pmmRef[i - COUNT(pmmNops)][0]);
@@ -18804,9 +18820,14 @@ static const uint32_t* pmm_live_view(Emu* live, const char* rom) {
 	}
 	memcpy(out, emu_fb(e), sizeof(uint32_t) * GBA_W * GBA_H);
 	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] |= 0xFF000000u;
+	pmm_hud(live, true);
+	uint32_t clear = emu_hud_clear();
+	for (int i = 0; i < PMM_SCORE_ROWS * GBA_W; ++i)
+		if ((pmmHudPx[i] & 0xFFFFFF) != clear) out[i] = pmmHudPx[i] | 0xFF000000u;
 	return out;
 }
 static void pmm_live_end(void) {
+	pmmHudOn = false;
 	if (pmmEmuOpen) emu_close(&pmmEmu), pmmEmuOpen = false;
 	free(pmmState), pmmState = NULL, pmmStateSize = 0, pmmBad = false;
 }
