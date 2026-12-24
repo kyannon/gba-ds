@@ -959,6 +959,7 @@ void second_state_loaded(uint8_t* block, size_t n) {
 	hud.hudOffLatch = false; /* (hud.offAfter: found again from the loaded game) */
 	hud.onWithAt = 0; /* (hud.onWith: a sprite seen before the load doesn't hold the HUD on after it) */
 	hud_state_loaded();
+	profile_state_loaded();
 	if (hud.hudProf && hud.hudProf->hud.place) hud.hudProf->hud.place(sec.emu, sec.romPath, false); /* (hud.place: worked out again from the loaded game) */
 }
 
