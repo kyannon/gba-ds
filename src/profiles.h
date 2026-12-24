@@ -849,6 +849,10 @@ typedef struct MapProfile {
 		 * fades in then (V-Rally 3, a stage's start); cut: the game cuts to black and back, so it does too (Racing Gears
 		 * Advance, from the starting grid) */
 		struct { int wait; bool cut; } comeUp;
+		/* GEN-30: a wipe the game paints into its own picture, bars STRIPE_ROWS high from the left and the right by turns:
+		 * how many pixels wide they are on the screen now (0: none, GBA_W: closed); laid over whatever the second
+		 * screen shows, which then stays black with the game's and fades in with it */
+		int (*stripes)(Emu* s);
 		/* BG palettes 0 to fadeBanks - 1 are the place's own, which the game fades alone (words stay lit on the black): the
 		 * HUD's picture, held or not, fades out with them, and at black it's done: the next place's comes in with the
 		 * game's fade in (Pokemon Mystery Dungeon's stairs, PMD-3) */

@@ -6591,8 +6591,10 @@ static bool bk_settle(Emu* s, int limit) {
  * seen yet (a state loaded later on), the white one. */
 #define BK_NAME_ROWS 24
 #define BK_NAME_Y0 116 /* the name's rows on the game screen */
-#define BK_NAME_AT 130 /* ... and their first on the second: level with the counters' last row */
-#define BK_NAME_X 115 /* its middle: between the counters down the left and the right */
+#define BK_NAME_AT -2 /* ... and their first on the second, above the health bar: its lettering on rows 5 to 16 */
+#define BK_WHITE_AT 1 /* the Totals page's name (from BK_TOP_Y0 there): rows 5 to 15, an accent from row 2 */
+#define BK_NAME_X 120 /* its middle */
+#define BK_DOWN 10 /* both pages that much lower than the game has them: their lowest counter ends on row 148 there (BK-2) */
 #define BK_NAME_RULE { -8, 104, 247, 136, 0, 1023, 0, 1u << 1 }
 static struct {
 	uint32_t world; /* the white name it goes with, summed up (0: not known yet) */
@@ -6627,6 +6629,13 @@ static bool bk_name_take(Emu* s, const void* state) {
 	return true;
 }
 
+/* a page's picture BK_DOWN rows lower (nothing on its last rows) */
+static void bk_down(uint32_t* out, int w, uint32_t black) {
+	for (int y = GBA_H - 1; y >= 0; --y) {
+		for (int x = 0; x < GBA_W; ++x) out[y * w + x] = y < BK_DOWN ? black : out[(y - BK_DOWN) * w + x];
+	}
+}
+
 /* laid on a page: the orange one, or the Totals page's (its rows, as captured) */
 static void bk_name_put(uint32_t* out, int w, const uint32_t* white) {
 	int lo = GBA_W, hi = -1;
@@ -6637,11 +6646,11 @@ static void bk_name_put(uint32_t* out, int w, const uint32_t* white) {
 		if (x > hi) hi = x;
 	}
 	if (hi < 0) return;
-	const int dx = BK_NAME_X - (lo + hi) / 2;
-	for (int y = 0; y < BK_NAME_ROWS && BK_NAME_AT + y < GBA_H; ++y) {
+	const int dx = BK_NAME_X - (lo + hi) / 2, at = white ? BK_WHITE_AT : BK_NAME_AT;
+	for (int y = at < 0 ? -at : 0; y < BK_NAME_ROWS; ++y) {
 		for (int x = 0; x < GBA_W; ++x) {
 			uint32_t c = white ? white[y * GBA_W + x] : bkName.px[y * GBA_W + x];
-			if ((c & 0xFFFFFF) && x + dx >= 0 && x + dx < GBA_W) out[(BK_NAME_AT + y) * w + x + dx] = c | 0xFF000000u;
+			if ((c & 0xFFFFFF) && x + dx >= 0 && x + dx < GBA_W) out[(at + y) * w + x + dx] = c | 0xFF000000u;
 		}
 	}
 }
@@ -6679,6 +6688,7 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 	for (int y = BK_MENU_Y0; y <= BK_MENU_Y1; ++y) {
 		for (int x = BK_MENU_X0; x <= BK_MENU_X1; ++x) out[0][y * w + x] = black;
 	}
+	bk_down(out[0], w, black);
 	/* (the Totals page not reached: the name if it's just been seen) */
 	if (taken) bk_name_put(out[0], w, NULL);
 	if (max < 2) return NULL;
@@ -6711,6 +6721,9 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 	 * place, where it is there */
 	for (int y = BK_TOP_Y0; y <= BK_TOP_Y1; ++y) {
 		for (int x = 0; x < GBA_W; ++x) out[1][y * w + x] = black;
+	}
+	bk_down(out[1], w, black);
+	for (int y = BK_TOP_Y0 + BK_DOWN; y <= BK_TOP_Y1 + BK_DOWN; ++y) {
 		for (int x = 0; x < BK_HEALTH_X1; ++x) out[1][y * w + x] = out[0][y * w + x];
 	}
 	for (int k = 0; k < 2; ++k) bk_name_put(out[k], w, orange ? NULL : white);
@@ -16443,13 +16456,33 @@ static int crv_retile(Emu* e, int* oamIndex, uint16_t* tile) {
 	return 6;
 }
 
+/* hud.stripes (CRV-8): the wipe that closes the game's pages, painted into its bitmap: 0x0300200C is how wide its bars are,
+ * 8 more a frame, and the picture on the screen is a step or two behind it (it differs by the page): as wide as the
+ * picture has them */
+static bool crv_barred(Emu* e, int w) {
+	for (int y = 1; y < GBA_H; y += 12) { /* (rows of both kinds) */
+		for (int x = 3; x < w; x += 8) {
+			if (emu_pixel_n(e, y * GBA_W + (y & 4 ? GBA_W - 1 - x : x)) & 0xF0F0F0) return false;
+		}
+	}
+	return true;
+}
+static int crv_stripes(Emu* e) {
+	const uint32_t at = emu_read32(e, 0x0300200C);
+	if (emu_read8(e, 0x03000020) == 3 || at < 8 || at > GBA_W || (at & 7)) return 0;
+	for (int w = (int) at; w > 0 && w >= (int) at - 16; w -= 8) {
+		if (crv_barred(e, w)) return w;
+	}
+	return 0;
+}
+
 /* hud.keep: the PAUSED page and its questions (0x03002448 is 0 once the race is unloaded), and the
  * race's results page (0x03002054 is the page: 0x10, then 0x11 for the standings) */
 static uint32_t crv_virt(Emu* e, uint32_t addr) {
 	if (addr != CRV_KEEP) return 0;
 	bool paused = emu_read8(e, 0x03000020) == 1 && emu_read8(e, 0x03000002) == 0x10 && emu_read32(e, 0x03002448) != 0;
 	bool results = emu_read8(e, 0x03000020) == 1 && emu_read32(e, 0x03002054) == 0x10 && crv_finished(e);
-	return paused || results;
+	return paused || results || crv_stripes(e) > 0; /* (till the bars have closed over it) */
 }
 
 /* ------------------------------------------------------ Pokemon Mystery Dungeon: Red Rescue Team
@@ -23462,6 +23495,7 @@ static const MapProfile profiles[] = {
 			/* the game fades its palettes, the HUD's too, to the PAUSED page, the results and back (counter 1-16) */
 			.freeze = { { 0x03000000, 0xFF, 1, 1, true, 16, true } },
 			.retile = crv_retile,
+			.stripes = crv_stripes,
 			.emptyIsOff = true,
 			.black = true,
 			/* the backdrop: the sky and the far scenery (CRV-2) */

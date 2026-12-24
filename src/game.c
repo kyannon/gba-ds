@@ -5800,6 +5800,20 @@ static const char* map_scale_2x(void) {
 	return strcmp(cfg->mapScale, "integer") ? cfg->mapScale : "integer-2x";
 }
 
+/* GEN-30: the game's striped wipe over the second screen (second_stripes): its bars, in the picture's place and on to the
+ * screen's edges */
+static void draw_stripes(int s, int wide) {
+	const SDL_Rect pic = ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale);
+	const int sw = screens[s].rect.w, sh = screens[s].rect.h, cover = wide * pic.w / GBA_W;
+	const int rows = GBA_H / STRIPE_ROWS;
+	for (int b = -rows; b < rows * 2; ++b) {
+		const int y0 = SDL_max(0, pic.y + b * pic.h / rows), y1 = SDL_min(sh, pic.y + (b + 1) * pic.h / rows);
+		if (y1 <= y0) continue;
+		const int x0 = b & 1 ? pic.x + pic.w - cover : 0, x1 = b & 1 ? sw : pic.x + cover;
+		ui_fill(s, (SDL_Rect) { x0, y0, x1 - x0, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
+	}
+}
+
 static void draw_game(void) {
 	bool dim = false;
 	int shown = second_shown(&dim); /* (second.c: which picture the second screen shows) */
@@ -5886,6 +5900,7 @@ static void draw_game(void) {
 		/* (GEN-30: fading with the game screen, the picture and not the bezel) */
 		int fadeBlack = ww_wheel_shown() || ww_gyro_shown() ? 0 : second_fade_black(shown);
 		if (fadeBlack > 0) ui_dim(s, (Uint8) fadeBlack);
+		if (shown != SHOWN_OFF && second_stripes() > 0) draw_stripes(s, second_stripes());
 		/* whatever this screen shows: map, HUD, logo or nothing */
 		if (overlay_on(s)) draw_overlay(s, 1);
 		if (dim) ui_dim(s, 120);

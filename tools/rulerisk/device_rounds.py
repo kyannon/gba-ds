@@ -27,12 +27,15 @@ ROUNDS = {
 	],
 	"lady-sia": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
 	],
 	"gt-advance-3-pro-concept-racing": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 1),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
 	],
 	"v-rally-3": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 2),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
 	],
 	"slime-morimori-dragon-quest": [
 		("2026-12-08", "side build 2", 2),  # the logo after walking back a room, slow paused pages (d7a10be2)
@@ -266,6 +269,7 @@ ROUNDS = {
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 1),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
 	],
 	"kurukuru-kururin": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
@@ -309,6 +313,7 @@ ROUNDS = {
 	"cruisn-velocity": [
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 1),  # the logo lit through the menus' striped wipe
 	],
 	"mario-pinball-land": [
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
@@ -349,6 +354,7 @@ ROUNDS = {
 		("2026-12-17", "side build 2 (972ba9e3), USA", 0),  # the weapon's icon (RGA-4): "works"
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 1),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
 	],
 	"tom-clancys-rainbow-six-rogue-spear": [
 		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
@@ -407,6 +413,7 @@ ROUNDS = {
 	"banjo-kazooie-gruntys-revenge": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # (a change asked for: the name to the top, BK-6)
 	],
 	"eragon": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29

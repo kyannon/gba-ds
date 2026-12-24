@@ -1290,6 +1290,7 @@ static struct {
 	int run, stood; /* steps down, and frames since the last one */
 	int black; /* frames in phase 2 */
 	int hold; /* second_fade_dark's */
+	int stripes; /* second_stripes */
 	bool map; /* a map comes up in the HUD's place as it lights up again, so it fades in too */
 	int waited; /* hud.comeUp.wait: frames the game screen has been lit while this one waits for the HUD */
 	int frozen; /* gameFade as the HUD's split went off, its picture held from then */
@@ -1374,6 +1375,9 @@ static void second_fade_step(void) {
 	const long now = fade_light();
 	const int was = fade.phase;
 	if (fade.last < 0) fade.last = now;
+	/* (hud.stripes: closed is black, as after a fade) */
+	fade.stripes = fh && fh->stripes ? fh->stripes(sec.emu) : 0;
+	if (fade.stripes >= GBA_W) fade.phase = 2, fade.waited = 0, fade.stripes = 0;
 	/* (hud.comeUp.cut: from a picture straight to black) */
 	if (fh && fh->comeUp.cut && (fade.phase == 0 || fade.phase == 3) && !hud.hudOn && second_game_black()) fade.phase = 2, fade.waited = 0;
 	if ((fade.phase == 0 || fade.phase == 3) && now < fade.last && fade.steady >= 12) {
@@ -1432,6 +1436,10 @@ int second_fade_step_at(void) {
 int second_fade_all(void) {
 	if (!hud.hudProf || !hud.hudProf->hud.fadeAll.addr || !memprobes_match(&hud.hudProf->hud.fadeAll.when, 1, sec.emu)) return -1;
 	return fade_by(hud.hudProf->hud.fadeAll.addr, hud.hudProf->hud.fadeAll.full);
+}
+
+int second_stripes(void) {
+	return fade.stripes;
 }
 
 int second_fade_black(int shown) {

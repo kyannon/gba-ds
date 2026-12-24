@@ -350,12 +350,12 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
      "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
@@ -482,12 +482,12 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
      "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
@@ -791,12 +791,12 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
      "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
@@ -1081,12 +1081,12 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
      "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
@@ -1259,12 +1259,12 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
      "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
@@ -1391,12 +1391,12 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
      "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
@@ -1500,12 +1500,12 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
      "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
@@ -1609,12 +1609,12 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out (no white lettering there)",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
      "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],

@@ -46,6 +46,117 @@
       ]
     },
     {
+      "id": "crv-wipe",
+      "rom": "ACFE",
+      "state": "cruisn-velocity/title.ss",
+      "desc": "START on the title: the menu's striped wipe closes the logo with the game screen, black, then both fade in",
+      "rules": [
+        "CRV-8",
+        "CRV-5"
+      ],
+      "input": [
+        [
+          10,
+          "START"
+        ],
+        [
+          14,
+          "-"
+        ]
+      ],
+      "shots": {
+        "bars": 18,
+        "half": 26,
+        "nearly": 36,
+        "shut": 42,
+        "menu": 80
+      },
+      "golden": [
+        "bars",
+        "half",
+        "nearly",
+        "shut",
+        "menu"
+      ]
+    },
+    {
+      "id": "crv-wipe-quit",
+      "rom": "ACFE",
+      "state": "cruisn-velocity/race-lap1-driving.ss",
+      "desc": "QUIT from the PAUSED page: the race's boxes under the bars, back for the question, and again under the bars as the race is left; the logo out of the black",
+      "rules": [
+        "CRV-8",
+        "CRV-4",
+        "CRV-5"
+      ],
+      "input": [
+        [
+          20,
+          "START"
+        ],
+        [
+          24,
+          "-"
+        ],
+        [
+          110,
+          "DOWN"
+        ],
+        [
+          114,
+          "-"
+        ],
+        [
+          130,
+          "DOWN"
+        ],
+        [
+          134,
+          "-"
+        ],
+        [
+          150,
+          "A"
+        ],
+        [
+          154,
+          "-"
+        ],
+        [
+          230,
+          "LEFT"
+        ],
+        [
+          234,
+          "-"
+        ],
+        [
+          250,
+          "A"
+        ],
+        [
+          254,
+          "-"
+        ]
+      ],
+      "shots": {
+        "bars": 162,
+        "shut": 180,
+        "question": 216,
+        "leaving": 269,
+        "gone": 281,
+        "menu": 320
+      },
+      "golden": [
+        "bars",
+        "shut",
+        "question",
+        "leaving",
+        "gone",
+        "menu"
+      ]
+    },
+    {
       "id": "crv-start",
       "rom": "ACFE",
       "state": "cruisn-velocity/race-intro.ss",
