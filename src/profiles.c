@@ -6874,8 +6874,27 @@ static struct {
 	pthread_t* thread;
 } mmbnMapJob;
 
+/* On the 3DS the copy is the hidden one map captures run, lent (mapcap_lend): with one more, a net map and the game there
+ * was no memory left to load a state (the owner's Azahar log, Dec 23, 2026). */
+static Emu* mmbnLent;
+/* (the frame thread) the copy taken for a job; false: a capture is running on it, asked again next frame */
+static bool mmbn_take_copy(void) {
+	return !mapcap_lends() || (mmbnLent = mapcap_lend()) != NULL;
+}
+/* (whoever took it, or its worker, done with it: before the job's published) */
+static void mmbn_copy_done(void) {
+	if (!mmbnLent) return;
+	emu_layers(mmbnLent, 0x1F);
+	mmbnLent = NULL;
+	mapcap_lend_end();
+}
+
 /* (a worker) the copy, opened if it isn't, all its layers on; NULL: no room for it */
 static Emu* mmbn_copy(const char* rom) {
+	if (mmbnLent) {
+		emu_layers(mmbnLent, 0x1F);
+		return mmbnLent;
+	}
 	if (mmbnEmuOpen && strcmp(mmbnOpened, rom)) emu_close(&mmbnEmu), mmbnEmuOpen = false;
 	if (!mmbnEmuOpen && (mmbnEmuOpen = emu_open(&mmbnEmu, rom, NULL, false))) snprintf(mmbnOpened, sizeof(mmbnOpened), "%s", rom);
 	if (!mmbnEmuOpen) return NULL;
@@ -6895,7 +6914,9 @@ static void mmbn_map_drop(void) {
 /* a map's picture, 0 everywhere; NULL with no room for it (logged once an area) */
 static uint32_t* mmbn_map_room(uint16_t area, size_t pixels) {
 	static uint16_t told;
+	enum { LEFT = 2 << 20 }; /* (left for a state to be loaded) */
 	uint32_t* px = calloc(pixels, sizeof(uint32_t));
+	if (px && !emu_heap_spare(LEFT)) free(px), px = NULL;
 	if (!px && told != area) fprintf(stderr, "Mega Man Battle Network: area %04X not mapped: no memory for its %u KiB\n", area, (unsigned) (pixels >> 8));
 	told = px ? 0 : area;
 	return px;
@@ -7218,6 +7239,7 @@ out:
 		/* (always logged: why the second screen keeps the logo on the net) */
 		fprintf(stderr, "%s: area %04X not mapped: %s\n", N->title, m->area, why);
 	}
+	mmbn_copy_done();
 	work_publish(&mmbnWork, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
 	return NULL;
 }
@@ -7264,15 +7286,18 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 		work_reset(&mmbnWork);
 		int tw = emu_read8(live, N->bgdm), th = emu_read8(live, N->bgdm + 1);
 		if (tw < 30 || th < 20) return NULL;
+		if (!mmbn_take_copy()) return NULL;
 		m->area = area;
 		m->w = tw * 8, m->h = th * 8, m->x0 = -tw * 4, m->y0 = -th * 4;
 		if (!(m->px = mmbn_map_room(area, (size_t) (m->w + MMBN_PAD) * (m->h + MMBN_PAD)))) {
+			mmbn_copy_done();
 			memset(m, 0, sizeof(*m));
 			return NULL;
 		}
 		size_t sz = emu_state_size(live);
 		if (sz > mmbnJobSize) free(mmbnJob), mmbnJob = malloc(sz), mmbnJobSize = mmbnJob ? sz : 0;
 		if (!mmbnJob || !emu_state_save(live, mmbnJob)) {
+			mmbn_copy_done();
 			free(m->px);
 			memset(m, 0, sizeof(*m));
 			return NULL;
@@ -7343,12 +7368,15 @@ static void iso_live_end(void);
 
 /* The game's over: the map's worker stopped, and its copy of the game (a whole machine and a share of the ROM) and
  * its state closed, which kept about 20 MiB of the heap for the rest of the run. */
-void profile_live_end(void) {
+void profile_live_stop(void) {
 	work_stop(&mmbnWork), work_stop(&mmbnDescWork);
 	if (mmbnMapJob.work) work_stop(mmbnMapJob.work);
 	if (mmbnThread) pthread_join(mmbnThread, NULL), mmbnThread = 0;
 	if (mmbnDescThread) pthread_join(mmbnDescThread, NULL), mmbnDescThread = 0;
 	mmbn_map_drop(); /* (Battle Network 4's and 6's worker too: they run the same copy) */
+}
+void profile_live_end(void) {
+	profile_live_stop();
 	if (mmbnEmuOpen) emu_close(&mmbnEmu), mmbnEmuOpen = false;
 	free(mmbnJob);
 	mmbnJob = NULL;
@@ -7428,7 +7456,6 @@ static const MmbnDesc mmbnDesc[4] = {
 static const MmbnDesc* mmbnD = &mmbnDesc[0]; /* the live game's, set as a job starts (read by the worker) */
 static uint8_t* mmbnDescJob;
 static size_t mmbnDescJobSize;
-static bool mmbnDescNoCopy; /* it failed for want of the copy (the worker's, read once it's published) */
 BIG_FILE(uint32_t, mmbnDescPx, GBA_W * GBA_H) /* the worker's picture, read once it's published */
 static char mmbnDescRom[1024];
 
@@ -7564,17 +7591,13 @@ static void* mmbn_desc_worker(void* arg) {
 	const MmbnDesc* D = mmbnD;
 	Emu* e = NULL;
 	const char* why = NULL;
-	mmbnDescNoCopy = false;
 	BIG(uint32_t, full, GBA_W * GBA_H);
 	BIG(uint32_t, part, GBA_W * GBA_H);
 	BIG(uint32_t, bgs, GBA_W * GBA_H);
 	uint32_t* const mmbnDescPx = mmbnDescPxGet();
 	if ((!full || !part || !bgs || !mmbnDescPx) && (why = "no memory")) goto out; /* (issue #140) */
 	e = mmbn_copy(mmbnDescRom);
-	if (!e && (why = "the ROM didn't open")) {
-		mmbnDescNoCopy = true;
-		goto out;
-	}
+	if (!e && (why = "the ROM didn't open")) goto out;
 	if (!emu_state_load(e, mmbnDescJob) && (why = "the game's moment didn't load")) goto out;
 	uint32_t at = D->custom + D->step;
 	if (emu_read8(e, at) != D->desc) {
@@ -7610,6 +7633,7 @@ static void* mmbn_desc_worker(void* arg) {
 out:
 	/* (always logged: the tests look for it) */
 	fprintf(stderr, "Mega Man Battle Network: chip description %s%s\n", why ? "not taken: " : "taken", why ? why : "");
+	mmbn_copy_done();
 	work_publish(&mmbnDescWork, why ? WORK_FAILED : WORK_READY);
 	return NULL;
 }
@@ -7622,17 +7646,6 @@ static bool mmbnDescKeyed;
 static int mmbnDescTries;       /* failed tries for this key: again after half a second, three at most */
 static int mmbnDescWait;
 
-/* (the frame thread) a try that failed: again in half a second; or, when there was no room for the copy, at once
- * without the net's map (made again after the battle) */
-static void mmbn_desc_failed(void) {
-	++mmbnDescTries, mmbnDescWait = 30;
-	if (mmbnDescNoCopy && mmbnMapJob.map && mmbnMapJob.map->px && !work_busy(mmbnMapJob.work)) {
-		fprintf(stderr, "Mega Man Battle Network: the net's map dropped, to make room for the chip's description\n");
-		mmbn_map_drop();
-		mmbnDescWait = 0;
-	}
-}
-
 /* the chip's description while choosing chips (the games' rule 7); NULL otherwise */
 static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc* D) {
 	BIG(uint32_t, out, GBA_W * GBA_H);
@@ -7644,7 +7657,7 @@ static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc
 	if (ws != WORK_IDLE && ws != WORK_BUSY) {
 		if (mmbnDescThread) pthread_join(mmbnDescThread, NULL), mmbnDescThread = 0;
 		if (ws == WORK_READY && up) memcpy(out, mmbnDescPx, PICTURE_BYTES), mmbnDescHave = true, mmbnDescTries = 0;
-		else if (ws == WORK_FAILED) mmbn_desc_failed();
+		else if (ws == WORK_FAILED) ++mmbnDescTries, mmbnDescWait = 30;
 		work_reset(&mmbnDescWork);
 	}
 	if (!up) {
@@ -7672,6 +7685,7 @@ static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc
 			work_stop(mmbnMapJob.work);
 			return mmbnDescHave ? out : NULL;
 		}
+		if (!mmbn_take_copy()) return mmbnDescHave ? out : NULL;
 		size_t sz = emu_state_size(live);
 		if (sz > mmbnDescJobSize) free(mmbnDescJob), mmbnDescJob = malloc(sz), mmbnDescJobSize = mmbnDescJob ? sz : 0;
 		if (mmbnDescJob && emu_state_save(live, mmbnDescJob)) {
@@ -7686,10 +7700,10 @@ static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc
 				memcpy(out, mmbnDescPx, PICTURE_BYTES), mmbnDescHave = true, mmbnDescTries = 0;
 				work_reset(&mmbnDescWork);
 			} else if (!mmbnDescThread && work_state(&mmbnDescWork) == WORK_FAILED) {
-				mmbn_desc_failed();
+				++mmbnDescTries, mmbnDescWait = 30;
 				work_reset(&mmbnDescWork);
 			}
-		}
+		} else mmbn_copy_done();
 	}
 	return mmbnDescHave ? out : NULL;
 }
@@ -8424,6 +8438,7 @@ out:
 		m->done = m->failed = true;
 		fprintf(stderr, "%s: area %04X not mapped: %s\n", G->name, m->area, why);
 	}
+	mmbn_copy_done();
 	work_publish(&R->work, why ? WORK_FAILED : m->done ? WORK_READY : WORK_CANCELLED);
 	return NULL;
 }
@@ -8461,16 +8476,19 @@ static const uint32_t* mmbn_iso_live_view(Emu* live, const char* rom, const Mmbn
 		int bx0 = (int32_t) emu_read32(live, b) >> 16, bx1 = (int32_t) emu_read32(live, b + 4) >> 16;
 		int by1 = (int32_t) emu_read32(live, b + 8) >> 16, by0 = (int32_t) emu_read32(live, b + 12) >> 16;
 		if (bx1 < bx0 || by1 < by0 || bx1 - bx0 > 4000 || by1 - by0 > 4000) return NULL;
+		if (!mmbn_take_copy()) return NULL;
 		m->area = area;
 		m->x0 = bx0 - GBA_W / 2, m->y0 = by0 - GBA_H / 2;
 		m->w = bx1 - bx0 + GBA_W, m->h = by1 - by0 + GBA_H;
 		if (!(m->px = mmbn_map_room(area, (size_t) m->w * m->h))) {
+			mmbn_copy_done();
 			memset(m, 0, sizeof(*m));
 			return NULL;
 		}
 		size_t sz = emu_state_size(live);
 		if (sz > R->jobSize) free(R->job), R->job = malloc(sz), R->jobSize = R->job ? sz : 0;
 		if (!R->job || !emu_state_save(live, R->job)) {
+			mmbn_copy_done();
 			free(m->px);
 			memset(m, 0, sizeof(*m));
 			return NULL;
@@ -22372,6 +22390,7 @@ static const MapProfile profiles[] = {
 		.compose = mmbn_compose,
 		/* choosing chips, the chip's description (MMBN-7); on the net,
 		 * the area's map (MMBN-6) */
+		.liveRoom = 6144, /* (its net maps, up to 5.3 MiB) */
 		.liveView = mmbn1_live_view,
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
@@ -22396,6 +22415,7 @@ static const MapProfile profiles[] = {
 		.codes = { "AE2E" },
 		.title = "Mega Man Battle Network 2",
 		.compose = mmbn2_compose,
+		.liveRoom = 6144, /* (its net maps, up to 5.3 MiB) */
 		.liveView = mmbn2_live_view, /* (and the chip's description, MMBN2-7) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
@@ -22421,6 +22441,7 @@ static const MapProfile profiles[] = {
 		.codes = { "A3XE" },
 		.title = "Mega Man Battle Network 3",
 		.compose = mmbn3_compose,
+		.liveRoom = 6144, /* (its net maps, up to 5.3 MiB) */
 		.liveView = mmbn3_live_view, /* (and the chip's description, MMBN3-7) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
@@ -22449,6 +22470,7 @@ static const MapProfile profiles[] = {
 		.compose = mmbn4_compose,
 		.virt = mmbn4_virt,
 		/* on the net, the area's map (MMBN4-6) */
+		.liveRoom = 6144, /* (its net maps, up to 5.3 MiB) */
 		.liveView = mmbn4_desc_live_view, /* (and the chip's description, MMBN4-7) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
@@ -22474,6 +22496,7 @@ static const MapProfile profiles[] = {
 		.compose = mmbn6_compose,
 		.virt = mmbn6_virt,
 		/* on the net, the area's map (MMBN6-6) */
+		.liveRoom = 6144, /* (its net maps, up to 5.3 MiB) */
 		.liveView = mmbn6_desc_live_view, /* (and the chip's description, MMBN6-7) */
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,

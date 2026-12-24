@@ -181,6 +181,12 @@ A game started while the list is still making a logo has its ROM placed under th
 above it that the heap can't reach. The copies' code memory goes there first (`host_top_gap_alloc`), and the gap isn't
 counted as free: counted, the log said 9 MiB where no 256 KiB could be had, so Mega Man Battle Network's chip window
 and every save state failed for want of memory, and the recompilers never saw the heap low (Azahar, 2026-12-23).
+
+Mega Man Battle Network's net maps take up to 5.3 MiB, which with a third copy of the game left the 64 MB mode's heap
+nothing to load a state with. They, and the chip's description, run on the hidden copy, lent between captures
+(`mapcap_lend`); `MapProfile.liveRoom` has the game's code memory leave them room, and on a heap under 64 MiB the hidden
+copy gets 3 MiB of code; a map that would leave under 2 MiB isn't made (logged). A state with no memory to load or save
+has the game's compiled code let go first, and is tried again.
 The 32 MiB games need more than the 64 MB mode's heap (tried in Azahar with it, before GBA DS 1.6 and since); the CIA
 asks for the 80 MB mode. The Azahar emulator gives 124 MiB; `host.c` keeps the heap to the console's size there, so
 that what is tested is what the console has.

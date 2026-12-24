@@ -1032,6 +1032,7 @@ void second_drop(void) {
 	if (hud.hudOn) emu_hud_split(sec.emu, false, 0, NULL, 0, hud.hudPx); /* (the old game's HUD split off) */
 	emu_hide_sprites(sec.emu, NULL, 0);
 	sec.hideWhenProf = NULL;
+	profile_live_stop();
 	mapcap_destroy(sec.mc);
 	sec.mc = NULL;
 	profile_live_end();
@@ -1046,6 +1047,7 @@ void second_drop(void) {
  * end of a game.) */
 void second_close(void) {
 	trace("close");
+	profile_live_stop();
 	mapcap_destroy(sec.mc);
 	sec.mc = NULL;
 	profile_live_end();

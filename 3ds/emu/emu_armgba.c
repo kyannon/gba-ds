@@ -908,6 +908,15 @@ static uint8_t brightRows[2][GBA_H];
 
 int emuRenderWorkers = 1;
 bool emuHiddenCopy;
+size_t emuLiveRoom;
+bool emu_heap_spare(size_t bytes) {
+#ifdef __3DS__
+	return host_heap_free() >= bytes;
+#else
+	(void) bytes;
+	return true;
+#endif
+}
 #ifdef __3DS__
 void emu_fb_to_gpu(Emu* e, bool plain) {
 	/* (the twin's rows the HUD's pieces were put on: written back before the GPU reads it) */
@@ -1224,7 +1233,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		else if (toLoad && (toLoad > (16u << 20) || !patches_apply(romPath))) romRoom = host_top_alloc(romRoomBytes);
 		/* (set aside already: the heap free doesn't count it, so nothing more
 		 * is kept for it) */
-		host_jit_main(audio, romRoom ? 0 : toLoad, emuHiddenCopy);
+		host_jit_main(audio, romRoom ? 0 : toLoad, emuHiddenCopy, emuLiveRoom);
 	}
 	c->gba = gbaCreate();
 	pthread_mutex_unlock(&sharedLock);
@@ -2014,6 +2023,18 @@ typedef struct {
 	uint32_t extraSize;
 } StateFileHeader;
 
+/* Room for a state. With none, the game's compiled code is let go (compiled again as it runs: a hitch, not a state lost)
+ * and it's asked for once more. */
+static void* state_room(ArmCore* c, size_t n) {
+	void* p = malloc(n);
+	if (!p && c->gba->jit) {
+		fprintf(stderr, "state: no memory for its %u KiB: the game's compiled code let go\n", (unsigned) (n >> 10));
+		jitFlush(c->gba);
+		p = malloc(n);
+	}
+	return p;
+}
+
 /* (fmt: only armGBA's own here; a RetroArch state would hold an mGBA core's
  * state, which this isn't) */
 bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t extraN, StateFormat fmt) {
@@ -2022,7 +2043,7 @@ bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t 
 		return false;
 	}
 	size_t n = gbaStateSize();
-	void* buf = malloc(n);
+	void* buf = state_room(AC(e), n);
 	if (!buf) return false;
 	gbaSaveState(AC(e)->gba, buf);
 	StateFileHeader h = { STATE_FILE_MAGIC, e->romCrc, (uint32_t) n, extra ? (uint32_t) extraN : 0 };
@@ -2062,7 +2083,7 @@ bool emu_state_load_file(Emu* e, const char* path) {
 	}
 	void* buf = NULL;
 	bool ok = fread(&h, sizeof(h), 1, f) == 1 && h.magic == STATE_FILE_MAGIC && h.stateSize == gbaStateSize() &&
-	          (buf = malloc(h.stateSize)) && fread(buf, 1, h.stateSize, f) == h.stateSize;
+	          (buf = state_room(c, h.stateSize)) && fread(buf, 1, h.stateSize, f) == h.stateSize;
 	fclose(f);
 	if (!ok)
 		fprintf(stderr, "state %s: not loaded (%s)\n", path,
@@ -2073,13 +2094,16 @@ bool emu_state_load_file(Emu* e, const char* path) {
 		size_t keep = sizeof(c->gba->savedata.storage);
 		uint8_t* save = c->savePath ? malloc(keep) : NULL;
 		if (save) memcpy(save, c->gba->savedata.storage, keep);
-		ok = gbaLoadState(c->gba, buf, h.stateSize);
+		/* (it takes a second machine for a moment) */
+		void* second = state_room(c, h.stateSize);
+		free(second);
+		ok = second && gbaLoadState(c->gba, buf, h.stateSize);
 		if (save) {
 			memcpy(c->gba->savedata.storage, save, keep);
 			free(save);
 		}
 		layers_apply(c);
-		if (!ok) fprintf(stderr, "state %s: the core refused it\n", path);
+		if (!ok) fprintf(stderr, "state %s: %s\n", path, second ? "the core refused it" : "no memory to load it");
 	}
 	free(buf);
 	return ok;

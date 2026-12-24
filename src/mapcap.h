@@ -35,6 +35,13 @@ typedef struct MapResult {
 /* tight: use the profile's bezel-free crop and prompt masks when it has one. */
 MapCapture* mapcap_create(const char* romPath, const char* gameCode, bool tight);
 void mapcap_destroy(MapCapture* mc);
+/* The game's hidden copy lent to a profile's own worker, so that needs no copy of its own (the 3DS's heap has no room
+ * for a third): NULL while a capture runs or it's lent already (asked again next frame), or in a build that doesn't
+ * lend. No capture starts until mapcap_lend_end (any thread's), which wants every layer on again. The borrower stops
+ * before mapcap_destroy (profile_live_stop). */
+bool mapcap_lends(void);
+Emu* mapcap_lend(void);
+void mapcap_lend_end(void);
 const char* mapcap_title(MapCapture* mc);
 
 /* Synchronous capture (used by tools). Result valid until next call. */
