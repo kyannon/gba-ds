@@ -421,7 +421,10 @@ static uint32_t ytHudPx[GBA_W * GBA_H];
 static bool ytHudOff;
 /* (the apples: at row 104 in every level seen, 32x32 and 16x32 in palette 3; their tiles move from level to level:
  * 162 in 1-1, 154 in the owner's report of Dec 22, where the left one stayed) */
-static const SpriteRule ytApples[] = { { -64, 100, 239, 108, 0, 1023, -1, 1u << 3, 0, (1u << 2) | (1u << 10) } };
+/* (the two apples at the bar's ends, in their places, at priority 0, in any palette: a stage's palette is its own, 3
+ * in the first, 4 in the second, the owner's reports of Dec 23) */
+static const SpriteRule ytApples[] = { { -8, 100, 48, 108, 0, 1023, 0, 0, 0, (1u << 2) | (1u << 10) },
+                                       { 176, 100, 216, 108, 0, 1023, 0, 0, 0, (1u << 2) | (1u << 10) } };
 #define YT_HOLD 20 /* (frames a level's picture and HUD are held over a moment that fails the level test) */
 static uint32_t ytFillColor;
 static bool ytFillHave;
@@ -429,6 +432,12 @@ static bool ytFillHave;
 /* the first row past the level's bottom on screen: its height (the level's header: width, height in tiles; 0x03003C80,
  * Europe's 0x03003C90) less the camera's y (24.8: 0x03001E4C, Europe's 0x03001E5C; x is the word before); GBA_H when the edge is below the
  * screen (the camera has risen: the owner's note, Dec 23); YT_FILL_ROW if they don't make sense */
+static uint32_t ytStage;
+/* the stage: its header's size (width, height in tiles) and the camera's reach in x, mixed (0x03003C80, Europe's +0x10) */
+static uint32_t yt_stage(void) {
+	uint32_t d = emu.gameCode[3] == 'P' ? 0x10 : 0;
+	return emu_read32(&emu, 0x03003C80 + d) ^ emu_read32(&emu, 0x03003C88 + d) * 2654435761u;
+}
 static int yt_fill_row(void) {
 	uint32_t d = emu.gameCode[3] == 'P' ? 0x10 : 0;
 	int h = emu_read16(&emu, 0x03003C82 + d) * 8, cy = (int) (emu_read32(&emu, 0x03001E4C + d) >> 8);
@@ -445,20 +454,20 @@ static void yt_hud_off_step(void) {
 	bool want = yt_gba() && (lvl || (ytHudOff && miss <= YT_HOLD));
 	if (want != ytHudOff) {
 		ytHudOff = want;
-		emu_hud_split(&emu, want, 0x08, ytApples, want ? 1 : 0, ytHudPx);
+		emu_hud_split(&emu, want, 0x08, ytApples, want ? (int) (sizeof(ytApples) / sizeof(ytApples[0])) : 0, ytHudPx);
 		if (want) emu_hud_copy_above(128);
 		else emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
 		ytFillHave = false; /* (a level's colour, chosen again for the next) */
 		if (debug) fprintf(stderr, "frame %llu: Yoshi's HUD %s the game screen\n", (unsigned long long) sec.frame, want ? "off" : "back on");
 	}
 	if (!want) return;
+	static uint32_t fillStage;
+	if (yt_stage() != fillStage) ytFillHave = false, fillStage = yt_stage(); /* (each stage its own colour) */
 	int from = yt_fill_row();
 	static int lastFrom = -1;
 	if (debug && from != lastFrom) fprintf(stderr, "frame %llu: Yoshi's fill from row %d\n", (unsigned long long) sec.frame, from);
 	lastFrom = from;
-	/* (none while the game draws through a window: a level fades in through one, and its page turn between levels
-	 * was painted over at the bottom, the owner's note, Dec 23) */
-	if (from >= GBA_H || (emu_io16(&emu, 0) & 0xE000)) {
+	if (from >= GBA_H) {
 		emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
 		return;
 	}
@@ -993,6 +1002,10 @@ static bool yt_draw(uint32_t* out) {
 		return false;
 	}
 	ytMiss = 0;
+	/* (a new stage: its header changes (its size and the camera's reach); the new stage's sky and Yoshi taken, and its
+	 * fill colour chosen again, after the page turn between a level's stages: the owner's report of Dec 23) */
+	uint32_t stage = yt_stage();
+	if (stage != ytStage) ytStill.have = false, ytStage = stage;
 	const uint8_t* vram = (const uint8_t*) emu_vram(&emu);
 	uint32_t pal[512];
 	for (int i = 0; i < 512; ++i) pal[i] = yt_rgb(emu_read16(&emu, 0x05000000 + i * 2));
@@ -1021,12 +1034,16 @@ static bool yt_draw(uint32_t* out) {
 		fprintf(stderr, "frame %llu: yoshi: the sky and Yoshi taken for the second screen (YTT-2)\n", (unsigned long long) sec.frame);
 	}
 	memcpy(out, ytStill.sky, sizeof(ytStill.sky));
-	/* the HUD's bar, live, from its row down */
+	/* the HUD's bar, live, from its row down; held as it last was while the game has it mostly cleared (its page turn
+	 * between a level's stages: the bar flickered, the owner's report of Dec 23) */
+	int barPx = 0;
 	for (int y = YT_HUD_ROW; y < GBA_H; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
 			int p;
-			if (yt_bg_px(vram, cnt3, h3, v3, x, y, &p)) out[y * GBA_W + x] = pal[p];
+			if (yt_bg_px(vram, cnt3, h3, v3, x, y, &p)) out[y * GBA_W + x] = pal[p], ++barPx;
 		}
+	if (barPx < GBA_W * (GBA_H - YT_HUD_ROW) / 2 && ytLastHave)
+		memcpy(&out[YT_HUD_ROW * GBA_W], &ytLast[YT_HUD_ROW * GBA_W], sizeof(uint32_t) * GBA_W * (GBA_H - YT_HUD_ROW));
 	/* the HUD's sprites: the ones of BG3's priority over the bar's rows (the apples) */
 	for (int i = 0; i < 128; ++i) {
 		const uint16_t* a = &oam[i * 4];
