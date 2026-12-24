@@ -362,6 +362,7 @@ ROUNDS = {
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
 		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 1),  # the logo lit through the menus' striped wipe
+		("2026-12-24", "side build intentional-second-screen batch 2 round 4 (d05ea78c)", 0),  # "both good"
 	],
 	"mario-pinball-land": [
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
@@ -462,6 +463,7 @@ ROUNDS = {
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
 		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # (a change asked for: the name to the top, BK-6)
+		("2026-12-24", "side build intentional-second-screen batch 2 round 4 (d05ea78c)", 0),  # "both good"
 	],
 	"eragon": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29

@@ -32,7 +32,7 @@ The game came out only in Japan. The English patch (v0.9.9) is supported as full
 ## Not covered yet
 
 - The stage select between stages, the shop, talking to a character in the middle of a stage and the minigames: not reached in the emulator yet (the first stage has no way out in the scouting). The profile asks only for the stage (0x0200002C), so the HUD should stay on the second screen through a conversation.
-- Signpost boards (UP at a sign: a full-screen board over the stage, DISPCNT 0x1F40 and 0x3F40): the game hides its HUD then, and the second screen keeps the backdrop alone (black, with a state loaded there) until the board closes; not tuned.
+- Signpost boards (UP at a sign: a full-screen board over the stage, DISPCNT 0x1F40 and 0x3F40): the game hides its HUD then, and the second screen shows the logo until the board closes (ST2-5).
 
 ## Notes
 

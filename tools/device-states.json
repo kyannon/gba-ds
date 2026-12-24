@@ -1107,20 +1107,20 @@
   "f-zero-climax": {
    "F-Zero - Climax (Japan)": {
     "1": [
-     "jp-race.ss",
-     "Grand Prix, Mute City: the HUD on the second screen, RANK bottom left of the game screen, the course map whole and twice as big (FZC-2, FZC-3, FZC-4)"
+     "jp-card.ss",
+     "Press START: the fly-in with the logo, then the race over Mute City (FZC-4, FZC-6)."
     ],
     "2": [
+     "jp-race.ss",
+     "Racing: the map in the middle of its room (FZC-4)."
+    ],
+    "3": [
      "jp-prefinish.ss",
      "the final lap to the line: the HUD stays on the second screen past the finish; then the logo (FZC-4, FZC-6)"
     ],
-    "3": [
+    "4": [
      "jp-results.ss",
      "the RESULTS over the track: the logo (FZC-6)"
-    ],
-    "4": [
-     "jp-card.ss",
-     "the course card, then the fly-in with its name: the logo (FZC-6)"
     ],
     "5": [
      "jp-menu.ss",
@@ -1142,33 +1142,29 @@
    "Pokemon Mystery Dungeon - Red Rescue Team (USA, Australia)": {
     "1": [
      "walk.ss",
-     "Tiny Woods B1F: the status line centred at the top of the second screen, the map below it, the dot blinking; the field alone on the game screen with a black line down its left edge (PMD-2). Walk about: the map stays live"
+     "B1F, just explored: the map twice its size in the middle, over the floor's own ground, the status line centred at the top (PMD-2). Walk on: it stays centred, and gets smaller as you find more."
     ],
     "2": [
-     "menu-blue.ss",
-     "Your bug report (Tiny Woods B2F, blue windows): open and close the menu with B over and over: its windows only ever on the game screen, never a flash of them on the second (PMD-3)"
+     "stairs.ss",
+     "One step LEFT to the stairs, then A: the map and its ground fade out with the field, black through the banner, the new floor's ground fades in; the map comes on it once you answer the words (PMD-3)."
     ],
     "3": [
-     "menuhp.ss",
-     "A menu open with HP down. Load slot 1 first, then this: the status line on the second screen shows the lower HP over the map kept from slot 1 (PMD-3). Loaded on its own: the status line alone on black until the menu closes (known issue)"
+     "menu-blue.ss",
+     "B2F, five rooms found: too much for a bigger map, so it's at its own size. The menu is open: B closes it (PMD-2, PMD-3)."
     ],
     "4": [
-     "stairs.ss",
-     "Beside the stairs: step left onto them and take them (A on Proceed): the floor's map stays through the fade and the new floor's banner, no windows of the stairs menu on the second screen (PMD-3)"
-    ],
-    "5": [
      "map.ss",
      "The game's own floor-map view on (game screen black): SELECT turns it off and the field comes back (PMD-4). Then SELECT on the field does nothing"
     ],
-    "6": [
+    "5": [
      "mapoff.ss",
      "The game's Map setting at Off: the status line alone on the second screen (known issue)"
     ],
-    "7": [
+    "6": [
      "mapshade.ss",
      "The game's Map setting at Shade: the map dithered as the game draws it (known issue)"
     ],
-    "8": [
+    "7": [
      "town.ss",
      "The guild, outside a dungeon: the logo at half strength on dark grey (PMD-5)"
     ]
@@ -1176,7 +1172,7 @@
    "Pokemon Mystery Dungeon - Red Rescue Team (Europe) (En,Fr,De,Es,It)": {
     "1": [
      "eu-walk.ss",
-     "Europe, Tiny Woods B1F (in English): the status line centred and the map on the second screen, the field alone with its black left edge; B opens and closes the menu with no flash (PMD-2, PMD-3)"
+     "Europe: the same (PMD-2)."
     ],
     "2": [
      "eu-story.ss",
@@ -1225,58 +1221,166 @@
   },
   "cruisn-velocity": {
    "Cruis'n Velocity (USA, Europe)": {
-    "1": ["title.ss", "The title: the logo alone, at half strength on dark grey (CRV-1, CRV-5)"],
-    "2": ["main-menu.ss", "The main menu: the logo (CRV-5)"],
-    "3": ["race-intro.ss", "The race intro page: the logo. Press A: still the logo over VEGAS / FREESTYLE, then the time box and the lap box slide in on the second screen as the lights come up (CRV-2, CRV-5)"],
-    "4": ["race-countdown-red.ss", "The start lights: time 00 00 00 and LAP 1/4 on the second screen over the logo on black; the lights, speed, turbos, gear and rev bar stay on the game screen, and there's no time or lap box there (CRV-2, CRV-3)"],
-    "5": ["race-lap1-driving.ss", "Driving on lap 1, time running on the second screen. START: PAUSED on the game screen, the time held on the second; CONTINUE carries on with it live. Again with QUIT and YES: the logo once the main menu is up (CRV-4, CRV-5). Also try layout single: the boxes back on the game screen (CRV-6)"],
-    "6": ["race-finish.ss", "The Amateur Cup's first race, lap 4 of 4 in the tunnel, about ten seconds from the line (laps 30:38, 28:58, 27:04). Drive on to the line: from it, the time box shows the race's total (02 05 45 if the last lap is 39:45, as the results page will say) and LAP 4/4, through the flag and the results page, never 00 00 00. Press A: the cup standings show the logo; the next race's time comes back live from its lights (CRV-7, CRV-5, CRV-2)"],
-    "7": ["race-finish-1st.ss", "A Freestyle race set up so that its last lap ends at the start line (laps 1-3 written into the state: 30:20, 28:15, 27:20). Hold A from the load: from the line the time box shows 01 37 00 (A held at once) and LAP 4/4 through the flag and the results, which misprint the total as 01:36:1:0. Press A: 1ST PLACE standings and RACE ANOTHER TRACK show the logo; YES and the next race's time comes back live (CRV-7, CRV-5)"]
+    "1": [
+     "race-intro.ss",
+     "Press A: the bars close both screens together, black, then the logo until the race's boxes arrive (CRV-8, CRV-2)."
+    ],
+    "2": [
+     "race-lap1-driving.ss",
+     "START, then RESTART or QUIT: the bars close over the race's boxes too; after QUIT and YES the logo comes up out of the black (CRV-8)."
+    ],
+    "3": [
+     "race-finish-1st.ss",
+     "Hold A over the line, then A through the results: bars on each page (CRV-8, CRV-7)."
+    ],
+    "4": [
+     "title.ss",
+     "START, then on through the menus: bars on every page (CRV-8)."
+    ],
+    "5": [
+     "main-menu.ss",
+     "The main menu: the logo (CRV-5)"
+    ],
+    "6": [
+     "race-countdown-red.ss",
+     "The start lights: LAP at the top, the time in the middle, the speed and the revs in the bottom corners, over the red sky; the lights stay on the game screen, and none of the four boxes there (CRV-2, CRV-3)"
+    ],
+    "7": [
+     "race-finish.ss",
+     "The Amateur Cup's first race, lap 4 of 4 in the tunnel, about ten seconds from the line (laps 30:38, 28:58, 27:04). Drive on to the line: from it, the time box shows the race's total (02 05 45 if the last lap is 39:45, as the results page will say) and LAP 4/4, through the flag and the results page, never 00 00 00. Press A: the cup standings show the logo; the next race's time comes back live from its lights (CRV-7, CRV-5, CRV-2)"
+    ]
    }
   },
   "densetsu-no-stafy": {
    "Densetsu no Stafy (Japan)": {
-    "1": ["jp-play.ss", "The first stage: the HUD (face left, hearts middle, pearls and TOTAL right) along the top of the second screen on black, the logo in the middle; none of it on the game screen (STF-2, STF-3). Then START: the logo on dark grey while the pause screen is open, at once, no fade; close it: the HUD back on black at once (STF-4)"],
-    "2": ["jp-sign.ss", "At a signpost: its label stays on the game screen, the HUD on the second screen (STF-3)"],
-    "3": ["jp-title.ss", "The title: the logo at half strength on dark grey (STF-1, STF-5)"]
+    "1": [
+     "jp-play.ss",
+     "The first stage: hearts at the top, Starfy's face at the bottom left, pearls and the counter at the bottom right, over the dark rock wall, no logo (STF-2). START: the logo on dark grey; close the pause screen: the same backdrop comes back. Swim on and lose a heart or find a pearl: only that piece changes. Through a door, the HUD closes and opens with the star (GEN-30). START and back: the logo now fades in and out with the pause screen (STF-4)."
+    ],
+    "2": [
+     "jp-sign.ss",
+     "At a signpost: its label stays on the game screen, the HUD and its backdrop on the second (STF-2, STF-3)."
+    ],
+    "3": [
+     "jp-door.ss",
+     "Press UP. One star closes, the next opens, black between them, no logo (STF-5)."
+    ],
+    "4": [
+     "jp-title.ss",
+     "The title: the logo at half strength on dark grey (STF-1, STF-5)"
+    ]
    },
    "The Legendary Starfy v1.1 (Starfy Translation Team)": {
-    "1": ["leg-play.ss", "The Legendary Starfy (a patched ROM named exactly as this): the first stage, the HUD as in the Japanese game, in English (STF-6)"],
-    "2": ["leg-file.ss", "Its file select: THE LEGENDARY STARFY logo on dark grey (STF-5, STF-6)"]
+    "1": [
+     "leg-play.ss",
+     "The English translation (a patched ROM named exactly as this): the first stage, TOTAL in the counter, its right edge where the Japanese one's is (STF-6)."
+    ],
+    "2": [
+     "leg-file.ss",
+     "Its file select: THE LEGENDARY STARFY logo on dark grey (STF-5, STF-6)"
+    ]
    },
    "Starfy Origins v1.1 (Starfy Translation Team)": {
-    "1": ["origins-play.ss", "Starfy Origins (a patched ROM named exactly as this): the first stage, the HUD; its logo has ORIGINS under the title (STF-6)"]
+    "1": [
+     "origins-play.ss",
+     "Starfy Origins (a patched ROM named exactly as this): the first stage, the HUD; its logo has ORIGINS under the title (STF-6)"
+    ]
    },
    "Densetsu no Starfy v1.1 (Starfy Translation Team; Japanese names kept)": {
-    "1": ["densetsu-play.ss", "Densetsu no Starfy (a patched ROM named exactly as this): the first stage, the HUD (STF-6)"]
+    "1": [
+     "densetsu-play.ss",
+     "Densetsu no Starfy (a patched ROM named exactly as this): the first stage, the HUD (STF-6)"
+    ]
    }
   },
   "densetsu-no-stafy-2": {
    "Densetsu no Stafy 2 (Japan)": {
-    "1": ["jp-play.ss", "The first stage: the HUD (face left, hearts middle, pearls and TOTAL right) along the top of the second screen on black, the logo in the middle; none of it on the game screen, on the same rows as in the first game (ST2-2, ST2-3). Then START: the logo on dark grey while the pause screen is open (any tab), at once; close it: the HUD back on black at once (ST2-4)"],
-    "2": ["jp-title.ss", "The title: the logo at half strength on dark grey (ST2-1, ST2-5)"]
+    "1": [
+     "jp-play.ss",
+     "The first stage: the same layout as the first game, over the blue water and rocks (ST2-2). Press UP at the signpost: the HUD closes with the circle, the logo alone while you read, B: it opens with the circle (ST2-5, GEN-30)."
+    ],
+    "2": [
+     "jp-talk.ss",
+     "The conversation before the first stage: the logo alone (ST2-5). A through it into the stage: the HUD opens with the circle."
+    ],
+    "3": [
+     "jp-high.ss",
+     "Starfy high up. The HUD stays (ST2-4). Jump about here; START and back still gives the logo."
+    ],
+    "4": [
+     "jp-sign.ss",
+     "Press UP at the signpost to the left: the circle on both screens, the logo fading in with the board and out with it (ST2-5)."
+    ],
+    "5": [
+     "jp-title.ss",
+     "The title: the logo at half strength on dark grey (ST2-1, ST2-5)"
+    ]
    },
    "The Legendary Starfy 2 English v0.9.9 (Starfy translation patches)": {
-    "1": ["en-play.ss", "The English patch (a patched ROM named exactly as this): the first stage, the HUD as in the Japanese game (ST2-6)"],
-    "2": ["en-file.ss", "Its file select: its own logo on dark grey (ST2-5, ST2-6)"]
+    "1": [
+     "en-play.ss",
+     "The English patch (a patched ROM named exactly as this): the first stage, the same (ST2-6)."
+    ],
+    "2": [
+     "en-file.ss",
+     "Its file select: its own logo on dark grey (ST2-5, ST2-6)"
+    ]
    }
   },
   "densetsu-no-stafy-3": {
    "Densetsu no Stafy 3 (Japan) (Rev 1)": {
-    "1": ["jp-play.ss", "The first stage: the HUD (face left, hearts middle, pearls and TOTAL right) along the top of the second screen on black, the logo in the middle; none of it on the game screen, on the same rows as in the other two games (ST3-2, ST3-3). Then START: the logo on dark grey while the pause screen is open (Hint tab, lists, Stuff page), at once; close it: the HUD back on black at once (ST3-4)"],
-    "2": ["jp-conv.ss", "The first stage's opening conversation: the logo on dark grey; tap A through it: still the logo through the walk-off, then the black and the HUD arrive together (ST3-5, ST3-2)"],
-    "3": ["jp-play.ss", "The same stage: walk to a signpost and read its board: the board whole on the game screen (its L R and B prompts too), the logo alone on black on the second screen; leave it: the HUD back on the second screen (ST3-3, ST3-2)"],
-    "4": ["jp-title.ss", "The title: the logo at half strength on dark grey (ST3-1, ST3-5)"]
-   },
-   "Densetsu no Stafy 3 (Japan)": {
-    "1": ["rev0-play.ss", "The first release (a ROM named exactly as this, not Rev 1): the first stage, the HUD as on Rev 1; START and back as slot 1 of Rev 1 (ST3-2, ST3-4)"],
-    "2": ["rev0-conv.ss", "The first release's opening conversation: the logo on dark grey; tap A through it: the black and the HUD arrive together after the walk-off (ST3-5)"]
+    "1": [
+     "jp-play.ss",
+     "The first stage: the same layout, over the deep sea (ST3-2). START and back: the same backdrop. Then go right to the signpost and press UP: the logo alone while you read (ST3-5)."
+    ],
+    "2": [
+     "jp-conv.ss",
+     "The opening conversation: the logo on dark grey. Tap A through it: after the walk-off, the backdrop and the HUD arrive (ST3-5, ST3-2)."
+    ],
+    "3": [
+     "jp-board.ss",
+     "A signpost's board, loaded while it's open: the logo; press B to close it: the HUD opens with the circle (ST3-2)."
+    ],
+    "4": [
+     "jp-first-door.ss",
+     "Hold right to the door and press UP. The star closes and opens on both screens; the sea fills the whole second screen, no black band (ST3-2, GEN-30)."
+    ],
+    "5": [
+     "jp-talk-skip.ss",
+     "Go left, press UP to talk, then START to skip, a few times: no HUD on the game screen, not for a frame (ST3-5)."
+    ],
+    "6": [
+     "jp-title.ss",
+     "The title: the logo at half strength on dark grey (ST3-1, ST3-5)"
+    ]
    },
    "The Legendary Starfy 3 English v1.0.5 (Starfy translation patches)": {
-    "1": ["en-play.ss", "The English patch (a patched ROM named exactly as this): the first stage, the HUD as in the Japanese game (ST3-6)"],
-    "2": ["en-talk-before.ss", "Just before a conversation with Moe: tap A through it: the logo alone on black while he talks and the HUD is hidden, then the HUD back along the top, never on the game screen (ST3-2)"],
-    "3": ["en-conv.ss", "Its opening conversation: as slot 2 of Rev 1 (ST3-5, ST3-6)"],
-    "4": ["en-file.ss", "Its file select: THE LEGENDARY STARFY 3 logo on dark grey (ST3-5, ST3-6)"]
+    "1": [
+     "en-play.ss",
+     "The English patch (a patched ROM named exactly as this): the first stage, the same (ST3-6)."
+    ],
+    "2": [
+     "en-talk-before.ss",
+     "Just before a conversation with Moe: tap A through it, then the HUD comes back over a backdrop (ST3-2)."
+    ],
+    "3": [
+     "en-conv.ss",
+     "Its opening conversation: the logo on dark grey; tap A through it: the backdrop and the HUD arrive together after the walk-off (ST3-5, ST3-6)"
+    ],
+    "4": [
+     "en-file.ss",
+     "Its file select: THE LEGENDARY STARFY 3 logo on dark grey (ST3-5, ST3-6)"
+    ]
+   },
+   "Densetsu no Stafy 3 (Japan)": {
+    "1": [
+     "rev0-play.ss",
+     "The first release (a ROM named exactly as this, not Rev 1): the first stage, the HUD over the deep sea as on Rev 1; START and back: the logo fades in and out (ST3-2, ST3-4)"
+    ],
+    "2": [
+     "rev0-conv.ss",
+     "The first release's opening conversation: the logo on dark grey; tap A through it: the backdrop and the HUD arrive together after the walk-off (ST3-5)"
+    ]
    }
   },
   "mario-party-advance": {
@@ -1308,15 +1412,15 @@
    "Shantae Advance - Risky Revolution (World) (Limited Run Games)": {
     "1": [
      "play.ss",
-     "The first area: the held item's circle with the magic bar and the hearts at the top left, the gems with the dance indicator at the top right of the second screen, on black with the logo in the middle; none of them on the game screen (SAR-3, SAR-4). Then START: the logo on dark grey while the pause screen is open and closing, no fade; START again: the HUD back on black at once (SAR-6)"
+     "The first area: the item circle and magic bar at the top left, the hearts beside them, the gems and the dance icon at the bottom right, all twice their size, over the sky and sea (SAR-3). START and back: the same backdrop (SAR-6). Walk on into another area: a new backdrop fades in."
     ],
     "2": [
      "sign.ss",
-     "Beside a signpost, its B prompt on the game screen: press B, the HUD slides off the second screen's top and the logo goes to half strength on dark grey; read the talk out with A, the HUD slides back down (SAR-5)"
+     "Beside a signpost: press B and watch the HUD slide away: the gem counter goes all the way up, whole, and off with the magic bar; the logo on dark grey; read the talk out with A: it slides back (SAR-5)."
     ],
     "3": [
      "boss.ss",
-     "Risky's airship: the HUD on the second screen, the airship's top whole on the game screen where the gem counter was (SAR-3, SAR-4)"
+     "Risky's airship: the HUD on the second screen, the airship's top whole on the game screen (SAR-3)."
     ],
     "4": [
      "title.ss",
@@ -1327,70 +1431,70 @@
   "mario-pinball-land": {
    "Mario Pinball Land (USA, Australia)": {
     "1": [
-     "title.ss",
-     "The title: the logo at half strength on dark grey, the game screen as the game draws it (MPL-1, MPL-5)"
+     "play.ss",
+     "The Fun Fair: the room in grey behind the HUD, its buildings, cannon and enemies in it but not Mario, the coins and the B button with its slot twice their size in the bottom corners (MPL-2). Play into another room: its own grey backdrop fades in."
     ],
     "2": [
-     "play.ss",
-     "The Fun Fair, a ball just started: the whole HUD on the second screen as when paused (stars, score, lives, coins, blue coins, B button, item slot) on black with the logo in the middle, none of it on the game screen. After a few seconds the game slides the score, lives and blue coins off: they stay on the second screen (MPL-2, MPL-3). Leave it about 30 s: the ball drains down the blue pipe on the game screen, then the logo at half strength through the sphere and the ball bonus screen (MPL-5)"
+     "item13.ss",
+     "An item (a pipe) lands in the slot as the state loads, twice its size (MPL-2)."
     ],
     "3": [
-     "paused.ss",
-     "Paused: PAUSED, CONTINUE and SAVE & QUIT on the game screen over the room, the HUD still on the second screen (MPL-4)"
+     "door.ss",
+     "The ball goes through a door by itself: the next lawn's own backdrop, with its windmill (MPL-2)."
     ],
     "4": [
-     "toad.ss",
-     "Toad runs past the bottom right corner in the first second: he stays on the game screen, nothing of him on the second (MPL-6)"
+     "boss.ss",
+     "Bowser's room: the room in grey, Bowser in it as he stood (MPL-2)."
     ],
     "5": [
-     "roulette.ss",
-     "The item roulette slides down: its frame, items and A button on the game screen, only the item slot's frame on the second. Press A: the chosen item (an egg) lands in the slot on the second screen, not on the game screen (MPL-6)"
+     "boo.ss",
+     "The Boo room: in grey, the Boo in it (MPL-2)."
     ],
     "6": [
-     "pipe.ss",
-     "After a boss, the ball heading for a ? block: flip it with R as it comes down the right side (about 1 s in). The pipe it gives falls down the right edge of the second screen into the slot, never on the game screen (MPL-6)"
+     "time-attack.ss",
+     "Time Attack: the timer at the top right; nothing slides off (MPL-7)."
     ],
     "7": [
-     "time-attack.ss",
-     "Time Attack: the HUD on the second screen with the timer at the top right, the stars, coins and blue coins with it, no lives; after about 4 s the game slides the stars and coins off, and they stay on the second screen (MPL-7)"
+     "shop.ss",
+     "Toad's shop: Toad and the items in the backdrop, not the price (MPL-2)."
     ],
     "8": [
-     "shop.ss",
-     "Toad's shop: the HUD on the second screen, the price with its A and B hints on the game screen (MPL-4)"
+     "paused.ss",
+     "Paused: the second screen as in play (MPL-4)."
     ],
     "9": [
-     "bonus.ss",
-     "The ball bonus screen: the logo at half strength (MPL-5). Load slot 2 first, then this one: the HUD leaves the second screen at once rather than staying for half a second (the review's state-load fix)"
+     "cannon.ss",
+     "Just watch: the ball falls into the cannon, the room fades out, and the logo fades in with the cannon's view (MPL-2)."
     ]
    },
    "Super Mario Ball (Europe)": {
     "1": [
+     "eu-play.ss",
+     "Europe, the Fun Fair: the same (MPL-2)."
+    ],
+    "2": [
+     "eu-boss.ss",
+     "Europe, Bowser's room: the same (MPL-2)."
+    ],
+    "3": [
      "eu-title.ss",
      "Europe's title: the logo (SUPER MARIO BALL) at half strength (MPL-1, MPL-5)"
     ],
-    "2": [
-     "eu-play.ss",
-     "Europe's Fun Fair, a ball just started: the whole HUD on the second screen over the logo as when paused; after a few seconds the game slides the score, lives and blue coins off, and they stay on the second screen (MPL-2, MPL-3). Leave it about 30 s: the ball drains, then the logo at half strength through the sphere and the ball bonus screen (MPL-5)"
-    ],
-    "3": [
+    "4": [
      "eu-paused.ss",
      "Europe: paused, the pause words on the game screen, the HUD on the second screen (MPL-4)"
     ],
-    "4": [
+    "5": [
      "eu-toad.ss",
      "Europe: Toad runs through the bottom left corner, then (keep the ball up with L and R) the bottom right one: he stays on the game screen (MPL-6)"
     ],
-    "5": [
+    "6": [
      "eu-roulette.ss",
      "Europe: the item roulette on the game screen, only the item slot's frame on the second; press A and the item lands in the slot on the second screen (MPL-6)"
     ],
-    "6": [
+    "7": [
      "eu-shop.ss",
      "Europe: Toad's shop, the price and its hints on the game screen, the HUD on the second (MPL-4)"
-    ],
-    "7": [
-     "eu-boss.ss",
-     "Europe: Bowser's room, the HUD on the second screen (MPL-2)"
     ],
     "8": [
      "eu-target.ss",
@@ -1408,7 +1512,7 @@
     ],
     "2": [
      "jp-play.ss",
-     "Japan's Fun Fair, a ball just started: the whole HUD on the second screen over the logo as when paused; after a few seconds the game slides the score, lives and blue coins off, and they stay on the second screen (MPL-2, MPL-3). Leave it about 30 s: the ball drains, then the logo at half strength through the sphere and the ball bonus screen (MPL-5)"
+     "Japan's Fun Fair, a ball just started: the whole HUD on the second screen as when paused, over the room in grey; the score, lives and blue coins stay there when the game slides them off (MPL-2, MPL-3). Leave it about 30 s: the ball drains, then the logo through the sphere and the ball bonus screen (MPL-5)"
     ],
     "3": [
      "jp-paused.ss",
@@ -1509,23 +1613,68 @@
   },
   "car-battler-joe": {
    "Car Battler Joe (USA)": {
-    "1": ["us-title.ss", "The title: the CAR BATTLER JOE logo on the other screen at half strength on dark grey, cut cleanly from the title picture: no Joe, no fist over the R, no stars or PRESS START (CBJ-1, CBJ-2)"],
-    "2": ["us-town.ss", "Joe in his home town, free to walk: within a second or two the Machine window (Panther, its parts, three empty weapon slots, MaxHP 155) on its own, then after five seconds the Player window with the 0G money box above its right end, turning every five seconds; no menu list, cursor or G-COM box. Walk about: the game screen is untouched. With the contextual toggle on, HOME + A turns the windows by hand (CBJ-3, CBJ-4, CBJ-8)"],
-    "3": ["us-menu.ss", "The START menu open in the game: the two windows turn as in slot 2, the money box still above the Player window though the menu shows it too (CBJ-7)"],
-    "4": ["us-status-player.ss", "The game's own Player window open: only the Machine window on the other screen, not turning. Press B until the menu is closed: both windows again at once (CBJ-7)"],
-    "5": ["us-status-machine.ss", "The game's own Machine window open: only the Player window on the other screen, with the money box above it (CBJ-7)"],
-    "6": ["us-talk.ss", "A conversation with G-COM: load slot 2 first and wait for the windows, then this slot: the windows stay and keep turning. Loaded straight after starting the game, the logo (CBJ-6)"],
-    "7": ["us-battle.ss", "The opening battle: no logo; HP and SP centred at the top of the other screen, the radar twice as big in the middle below them, clear of the bars. The green arrow pointing at the enemy off screen stays on the game screen, also when it's in the radar's corner, and never shows on the radar; the radar's own dots for enemies in range do (CBJ-5, CBJ-8)"],
-    "8": ["us-battle-message.ss", "The opening battle with a message up: load slot 7 first, then this one: the last radar and meters picture stays while the message is on the game screen (here with the enemy's two dots on the radar) (CBJ-5)"],
-    "9": ["us-practice.ss", "The first driving practice (A to drive, the D-pad to steer): HP (full) and SP at the top of the other screen, the radar 2x below; the white guide arrows and the flag boxes stay on the game screen, and where the radar used to be on the game screen the flag boxes now show whole (in the game they pass under the radar). If anything still looks drawn in the wrong order, a photo or a State Saver state please (CBJ-5)"]
+    "1": [
+     "us-battle.ss",
+     "The opening battle: HP and SP twice their size in the top corners, the radar in the middle, over sand (CBJ-5)."
+    ],
+    "2": [
+     "us-practice.ss",
+     "The first driving practice: a full HP bar (CBJ-5)."
+    ],
+    "3": [
+     "us-town.ss",
+     "On foot: the Machine and Player windows on black, as before (CBJ-3)."
+    ],
+    "4": [
+     "us-title.ss",
+     "The title: the CAR BATTLER JOE logo on the other screen at half strength on dark grey, cut cleanly from the title picture: no Joe, no fist over the R, no stars or PRESS START (CBJ-1, CBJ-2)"
+    ],
+    "5": [
+     "us-menu.ss",
+     "The START menu open in the game: the two windows turn as on foot, the money box still above the Player window though the menu shows it too (CBJ-7)"
+    ],
+    "6": [
+     "us-status-player.ss",
+     "The game's own Player window open: only the Machine window on the other screen, not turning. Close the menu with B: both windows again (CBJ-7)"
+    ],
+    "7": [
+     "us-status-machine.ss",
+     "The game's own Machine window open: only the Player window on the other screen, with the money box above it (CBJ-7)"
+    ],
+    "8": [
+     "us-talk.ss",
+     "A conversation with G-COM: load slot 3 first and wait for the windows, then this slot: the windows stay and keep turning. Loaded straight after starting the game, the logo (CBJ-6)"
+    ],
+    "9": [
+     "us-battle-message.ss",
+     "The opening battle with a message up: load slot 1 first, then this one: the last radar and meters stay while the message is on the game screen (CBJ-5)"
+    ]
    },
    "Gekitou! Car Battler Go!! (Japan)": {
-    "1": ["jp-title.ss", "Japan's title: its own lettering (激闘! カーバトラー GO!! with the badge, down to its tip), without Joe's fist or the スタートボタン line (CBJ-1, CBJ-2)"],
-    "2": ["jp-town.ss", "Japan, on foot: the Machine window alone, then the Player window with the money box above it (which has its own bottom edge in this release) (CBJ-3)"],
-    "3": ["jp-menu.ss", "Japan, the START menu open: both windows, the money box above the Player window all the same (CBJ-7)"],
-    "4": ["jp-status-player.ss", "Japan, the game's own Player window open: the Machine window alone (CBJ-7)"],
-    "5": ["jp-status-machine.ss", "Japan, the game's own Machine window open: the Player window alone, with the money box (CBJ-7)"],
-    "6": ["jp-battle.ss", "Japan, the opening battle: HP and SP at the top of the other screen, the radar 2x below, no logo (CBJ-5)"]
+    "1": [
+     "jp-title.ss",
+     "Japan's title: its own lettering (激闘! カーバトラー GO!! with the badge, down to its tip), without Joe's fist or the スタートボタン line (CBJ-1, CBJ-2)"
+    ],
+    "2": [
+     "jp-town.ss",
+     "Japan, on foot: the Machine window alone, then the Player window with the money box above it (which has its own bottom edge in this release) (CBJ-3)"
+    ],
+    "3": [
+     "jp-menu.ss",
+     "Japan, the START menu open: both windows, the money box above the Player window all the same (CBJ-7)"
+    ],
+    "4": [
+     "jp-status-player.ss",
+     "Japan, the game's own Player window open: the Machine window alone (CBJ-7)"
+    ],
+    "5": [
+     "jp-status-machine.ss",
+     "Japan, the game's own Machine window open: the Player window alone, with the money box (CBJ-7)"
+    ],
+    "6": [
+     "jp-battle.ss",
+     "Japan, the opening battle: HP and SP twice their size in the top corners, the radar in the middle, over sand (CBJ-5)"
+    ]
    }
   },
   "mega-man-battle-network-3": {
@@ -1739,22 +1888,64 @@
   },
   "max-payne": {
    "Max Payne (USA)": {
-    "1": ["us-play.ss", "Fugitive, Part 1, the M9: the HUD twice as big along the bottom of the second screen (figure and hourglass at the left, ammo and M9 at the right), MAX PAYNE half size in the middle near the top; no HUD on the game screen (MP-3, MP-4, MP-6)."],
-    "2": ["us-widest.ss", "Every weapon, Dual Ingram 255 / 300, nine painkillers: the widest HUD; the two groups apart, nothing overlapping or left on the game screen (MP-3)."],
-    "3": ["us-painkillers.ss", "Nine painkillers, the M9. Hold L: the weapon wheel stays on the game screen, the HUD stays on the second (MP-3, MP-6)."],
-    "4": ["us-control-room-rewound.ss", "Your bug report's room (the subway's control room), 3 seconds before: hold UP to walk to the body and its rifle and shotgun on the floor: they stay on the game screen, only the HUD on the second (MP-3, MP-6)."],
-    "5": ["us-message.ss", "A message box up at the top: it stays on the game screen, the HUD on the second (MP-6)."],
-    "6": ["us-nym.ss", "New York Minute: the timer twice as big at the top right, the logo at the top left (MP-5, MP-4)."],
-    "7": ["us-dying.ss", "New York Minute's clock run out: Max falls with the HUD (red figure) still on the second screen, then Continue Game: the logo (MP-3, MP-2)."],
-    "8": ["us-door.ss", "Hold up-left: Max walks through the white door; the game screen fades to black and back, the HUD stays steady at full brightness on the second screen (MP-3)."],
-    "9": ["us-title.ss", "The title menu: the logo at its own size, idle (MP-1, MP-2)."]
+    "1": [
+     "us-play.ss",
+     "Fugitive, Part 1: the HUD along the bottom over the title menu's picture (Max, the skyline, the red glow), no logo (MP-3, MP-4). On the very first start of this build the picture takes a few seconds: black until then. START, Quit, Yes: the HUD and its picture fade out with the game, and the logo in with the menu (MP-6). START and back: the second screen stays as it is while paused (MP-3)."
+    ],
+    "2": [
+     "us-nym.ss",
+     "New York Minute: the timer twice its size at the top left (MP-5)."
+    ],
+    "3": [
+     "us-widest.ss",
+     "Every weapon, Dual Ingram 255 / 300, nine painkillers: the widest HUD, readable over Max's portrait (MP-3)."
+    ],
+    "4": [
+     "us-door.ss",
+     "Hold up-left: Max walks through the door; the HUD and its picture fade out and in with the game (MP-3)."
+    ],
+    "5": [
+     "us-dying.ss",
+     "New York Minute's clock runs out: Max falls, the figure red, then Continue Game: the logo (MP-3, MP-2)."
+    ],
+    "6": [
+     "us-control-room-rewound.ss",
+     "The subway's control room: hold UP to the body and guns on the floor: they stay on the game screen (MP-3)."
+    ],
+    "7": [
+     "us-painkillers.ss",
+     "Nine painkillers, the M9. Hold L: the weapon wheel stays on the game screen, the HUD stays on the second (MP-3, MP-6)."
+    ],
+    "8": [
+     "us-message.ss",
+     "A message box up at the top: it stays on the game screen, the HUD on the second (MP-6)."
+    ],
+    "9": [
+     "us-title.ss",
+     "The title menu: the logo at its own size, idle (MP-1, MP-2)."
+    ]
    },
    "Max Payne Advance (Europe) (En,Fr,De)": {
-    "1": ["eu-play.ss", "Europe, Fugitive, Part 1: the HUD twice as big, MAX PAYNE ADVANCE half size above it (MP-3, MP-4)."],
-    "2": ["eu-nym.ss", "Europe, New York Minute, the Lead Pipe: the timer at the top right, MAX PAYNE at the top left (MP-5, MP-4)."],
-    "3": ["eu-pause.ss", "Europe, a state saved with the pause box up: the logo (no HUD picture to keep yet); START: the HUD back (MP-2, MP-3; expect: one frame of HUD on the game screen as it ends, only for a state loaded paused)."],
-    "4": ["eu-title.ss", "Europe, the title menu: MAX PAYNE (without ADVANCE) at its own size, idle (MP-1, MP-2)."],
-    "5": ["eu-hurt-flash1.ss", "Europe, your bug report: Max is being hit, the game flashing over the health figure: the figure and its flash on the second screen, nothing of the HUD left on the game screen; let it play on to the next hits (MP-3, MP-6)."]
+    "1": [
+     "eu-play.ss",
+     "Europe: the same picture behind the HUD, no title in it (MP-3)."
+    ],
+    "2": [
+     "eu-nym.ss",
+     "Europe, New York Minute with the Lead Pipe: the timer at the top left (MP-5)."
+    ],
+    "3": [
+     "eu-hurt-flash1.ss",
+     "Europe, Max being hit: the flash and the health figure on the second screen (MP-3)."
+    ],
+    "4": [
+     "eu-pause.ss",
+     "Europe, a state saved with the pause box up: the logo (no HUD picture to keep yet); START: the HUD back (MP-2, MP-3; expect: one frame of HUD on the game screen as it ends, only for a state loaded paused)."
+    ],
+    "5": [
+     "eu-title.ss",
+     "Europe, the title menu: MAX PAYNE (without ADVANCE) at its own size, idle (MP-1, MP-2)."
+    ]
    }
   },
   "nightmare-before-xmas": {
@@ -2052,57 +2243,174 @@
   },
   "madagascar": {
    "Madagascar (USA)": {
-    "1": ["us-title.ss", "The title: the MADAGASCAR logo with its ™ on the other screen, at half strength on dark grey, without Start Game / View Credits or the beach (MDG-1, MDG-5)"],
-    "2": ["us-dialogue.ss", "The first training level's opening (the penguin's \"Good morning, Private Alex!\"): the logo, idle. Press A through it: as play starts, the penguin counter (0/3) top left and Alex's portrait and health bar at the bottom of the other screen, the logo between at full strength on black; none of them on the game screen (MDG-2, MDG-5)"],
-    "3": ["us-training.ss", "Alex's Double Jump in play: the counter and Alex's health on the other screen. Double-jump the hay bales right until a penguin talks (\"Someone really ought to clean up that barbed wire\"): the HUD stays on the other screen while he talks, and is live again after (MDG-2, MDG-3)"],
-    "4": ["us-daily-grind.ss", "Daily Grind: the coins (0/25) top right, the four portraits and health bars at the bottom, the logo between; the level's spinning coins and the pigeon stay on the game screen. START: the pause leaf, the HUD kept on the other screen; Quit Level, Quit: back to the level list and the logo (MDG-2, MDG-3, MDG-5)"],
-    "5": ["us-zoo-askew.ss", "Operation: Zoo Askew (Marty sneaking): the alert meter top centre, the coins and Marty's portrait and health on the other screen. Get spotted: the meter fills there (MDG-2)"],
-    "6": ["us-lemur-rave.ss", "Lemur Rave: Melman's health top left and the count (1/13) with Alex's face top right of the other screen; the arrows stay in the game (MDG-2)"],
-    "7": ["us-foosa-arena.ss", "Foosa Arena: the count (0/20) and its box top right of the other screen; the foosa and the webs stay in the game (MDG-2)"],
-    "8": ["us-bonus.ss", "The first bonus level, Marty's Crawl: the toy penguins' count top left, the time (counting) top right, Marty's portrait and health at the bottom of the other screen (MDG-2)"],
-    "9": ["us-level-end.ss", "Daily Grind's end (Alex standing): the HUD still on the other screen; then \"Please wait\" and the tip: the logo (MDG-4, MDG-5)"]
+    "1": [
+     "us-daily-grind.ss",
+     "Daily Grind: the four portraits and health bars at 1½ times their size at the bottom, the coins top right, over the autumn trees (MDG-2). START: all of it stays. START, Quit Level, Quit: the HUD fades out with the game, and the logo in with the level list (MDG-5)."
+    ],
+    "2": [
+     "us-ship-sneak.ss",
+     "Operation: Ship Sneak: the sea and sky behind the alert meter, the coins and the penguin (MDG-2)."
+    ],
+    "3": [
+     "us-zoo-askew.ss",
+     "Operation: Zoo Askew: the dark trees; get spotted and the meter fills (MDG-2)."
+    ],
+    "4": [
+     "us-lemur-rave.ss",
+     "Lemur Rave: Melman's health top left and the count top right, over the night jungle (MDG-2)."
+    ],
+    "5": [
+     "us-foosa-arena.ss",
+     "Foosa Arena: the count and its box over the misty trees (MDG-2)."
+    ],
+    "6": [
+     "us-bonus.ss",
+     "The first bonus level: the count, the time and Marty's health (MDG-2)."
+    ],
+    "7": [
+     "us-dialogue.ss",
+     "A training level's opening: the logo; press A through it: the HUD and its backdrop arrive (MDG-5, MDG-2)."
+    ],
+    "8": [
+     "us-title.ss",
+     "The title: the MADAGASCAR logo with its ™ on the other screen, at half strength on dark grey, without Start Game / View Credits or the beach (MDG-1, MDG-5)"
+    ],
+    "9": [
+     "us-training.ss",
+     "Alex's Double Jump in play: the counter and Alex's health on the other screen. Double-jump the hay bales right until a penguin talks (\"Someone really ought to clean up that barbed wire\"): the HUD stays on the other screen while he talks, and is live again after (MDG-2, MDG-3)"
+    ]
    },
    "Madagascar (Europe)": {
-    "1": ["eu-title.ss", "The title (English): the logo, idle (MDG-1, MDG-6)"],
-    "2": ["eu-dialogue.ss", "The first training level's opening (English): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
-    "3": ["eu-training.ss", "Alex's Double Jump in play (English): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
-    "4": ["eu-pause.ss", "Loaded on the pause leaf (English): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
-    "5": ["eu-level-select.ss", "The level list (English): the logo, idle (MDG-5, MDG-6)"]
+    "1": [
+     "eu-training.ss",
+     "Europe, a training level: the same (MDG-6)."
+    ],
+    "2": [
+     "eu-title.ss",
+     "The title (English): the logo, idle (MDG-1, MDG-6)"
+    ],
+    "3": [
+     "eu-dialogue.ss",
+     "The first training level's opening (English): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"
+    ],
+    "4": [
+     "eu-pause.ss",
+     "Loaded on the pause leaf (English): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"
+    ],
+    "5": [
+     "eu-level-select.ss",
+     "The level list (English): the logo, idle (MDG-5, MDG-6)"
+    ]
    },
    "Madagascar (Europe) (Fr,De,Pt)": {
-    "1": ["fdp-title.ss", "The title (French): the logo, idle (MDG-1, MDG-6)"],
-    "2": ["fdp-dialogue.ss", "The first training level's opening (French): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
-    "3": ["fdp-training.ss", "Alex's Double Jump in play (French): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
-    "4": ["fdp-pause.ss", "Loaded on the pause leaf (French): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
-    "5": ["fdp-level-select.ss", "The level list (French): the logo, idle (MDG-5, MDG-6)"]
+    "1": [
+     "fdp-title.ss",
+     "The title (French): the logo, idle (MDG-1, MDG-6)"
+    ],
+    "2": [
+     "fdp-dialogue.ss",
+     "The first training level's opening (French): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"
+    ],
+    "3": [
+     "fdp-training.ss",
+     "Alex's Double Jump in play (French): the counter top left and, 1½ times its size, Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"
+    ],
+    "4": [
+     "fdp-pause.ss",
+     "Loaded on the pause leaf (French): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"
+    ],
+    "5": [
+     "fdp-level-select.ss",
+     "The level list (French): the logo, idle (MDG-5, MDG-6)"
+    ]
    },
    "Madagascar (Italy)": {
-    "1": ["it-title.ss", "The title (Italian): the logo, idle (MDG-1, MDG-6)"],
-    "2": ["it-dialogue.ss", "The first training level's opening (Italian): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
-    "3": ["it-training.ss", "Alex's Double Jump in play (Italian): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
-    "4": ["it-pause.ss", "Loaded on the pause leaf (Italian): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
-    "5": ["it-level-select.ss", "The level list (Italian): the logo, idle (MDG-5, MDG-6)"]
+    "1": [
+     "it-title.ss",
+     "The title (Italian): the logo, idle (MDG-1, MDG-6)"
+    ],
+    "2": [
+     "it-dialogue.ss",
+     "The first training level's opening (Italian): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"
+    ],
+    "3": [
+     "it-training.ss",
+     "Alex's Double Jump in play (Italian): the counter top left and, 1½ times its size, Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"
+    ],
+    "4": [
+     "it-pause.ss",
+     "Loaded on the pause leaf (Italian): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"
+    ],
+    "5": [
+     "it-level-select.ss",
+     "The level list (Italian): the logo, idle (MDG-5, MDG-6)"
+    ]
    },
    "Madagascar (Netherlands)": {
-    "1": ["nl-title.ss", "The title (Dutch): the logo, idle (MDG-1, MDG-6)"],
-    "2": ["nl-dialogue.ss", "The first training level's opening (Dutch): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
-    "3": ["nl-training.ss", "Alex's Double Jump in play (Dutch): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
-    "4": ["nl-pause.ss", "Loaded on the pause leaf (Dutch): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
-    "5": ["nl-level-select.ss", "The level list (Dutch): the logo, idle (MDG-5, MDG-6)"]
+    "1": [
+     "nl-title.ss",
+     "The title (Dutch): the logo, idle (MDG-1, MDG-6)"
+    ],
+    "2": [
+     "nl-dialogue.ss",
+     "The first training level's opening (Dutch): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"
+    ],
+    "3": [
+     "nl-training.ss",
+     "Alex's Double Jump in play (Dutch): the counter top left and, 1½ times its size, Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"
+    ],
+    "4": [
+     "nl-pause.ss",
+     "Loaded on the pause leaf (Dutch): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"
+    ],
+    "5": [
+     "nl-level-select.ss",
+     "The level list (Dutch): the logo, idle (MDG-5, MDG-6)"
+    ]
    },
    "Madagascar (Spain)": {
-    "1": ["es-title.ss", "The title (Spanish): the logo, idle (MDG-1, MDG-6)"],
-    "2": ["es-dialogue.ss", "The first training level's opening (Spanish): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
-    "3": ["es-training.ss", "Alex's Double Jump in play (Spanish): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
-    "4": ["es-pause.ss", "Loaded on the pause leaf (Spanish): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
-    "5": ["es-level-select.ss", "The level list (Spanish): the logo, idle (MDG-5, MDG-6)"]
+    "1": [
+     "es-title.ss",
+     "The title (Spanish): the logo, idle (MDG-1, MDG-6)"
+    ],
+    "2": [
+     "es-dialogue.ss",
+     "The first training level's opening (Spanish): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"
+    ],
+    "3": [
+     "es-training.ss",
+     "Alex's Double Jump in play (Spanish): the counter top left and, 1½ times its size, Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"
+    ],
+    "4": [
+     "es-pause.ss",
+     "Loaded on the pause leaf (Spanish): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"
+    ],
+    "5": [
+     "es-level-select.ss",
+     "The level list (Spanish): the logo, idle (MDG-5, MDG-6)"
+    ]
    },
    "Madagascar (Japan)": {
-    "1": ["jp-title.ss", "The title (Japanese, its own logo マダガスカル): the logo, idle (MDG-1, MDG-6)"],
-    "2": ["jp-dialogue.ss", "The first training level's opening (Japanese, its own logo マダガスカル): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"],
-    "3": ["jp-training.ss", "Alex's Double Jump in play (Japanese, its own logo マダガスカル): the counter top left and Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"],
-    "4": ["jp-pause.ss", "Loaded on the pause leaf (Japanese, its own logo マダガスカル): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"],
-    "5": ["jp-level-select.ss", "The level list (Japanese, its own logo マダガスカル): the logo, idle (MDG-5, MDG-6)"]
+    "1": [
+     "jp-title.ss",
+     "The title (Japanese, its own logo マダガスカル): the logo, idle (MDG-1, MDG-6)"
+    ],
+    "2": [
+     "jp-dialogue.ss",
+     "The first training level's opening (Japanese, its own logo マダガスカル): the logo, idle. Press A through it: the counter and Alex's health on the other screen as play starts (MDG-2, MDG-6)"
+    ],
+    "3": [
+     "jp-training.ss",
+     "Alex's Double Jump in play (Japanese, its own logo マダガスカル): the counter top left and, 1½ times its size, Alex's portrait and health at the bottom of the other screen; START: kept there under the pause leaf (MDG-2, MDG-3, MDG-6)"
+    ],
+    "4": [
+     "jp-pause.ss",
+     "Loaded on the pause leaf (Japanese, its own logo マダガスカル): the logo; Resume: the HUD comes back to the other screen (MDG-3, MDG-6)"
+    ],
+    "5": [
+     "jp-level-select.ss",
+     "The level list (Japanese, its own logo マダガスカル): the logo, idle (MDG-5, MDG-6)"
+    ]
    }
   },
   "hardcore-pinball": {
@@ -2482,23 +2790,68 @@
   },
   "racing-gears-advance": {
    "Racing Gears Advance (USA)": {
-    "1": ["us-title.ss", "Title: the idle logo, RACING GEARS ADVANCE with its flag (RGA-1, RGA-6)."],
-    "2": ["us-grid.ss", "Starting grid: the logo; seconds later the race starts and the whole HUD comes up on the second screen, nothing of it on the game screen (RGA-2, RGA-6)."],
-    "3": ["us-race.ss", "Autobahn, racing: POS, DAM, LAP and MPH on the second screen where the game draws them, the map with the racers' dots twice as big in the middle; THIS WAY! on the game screen (RGA-3, RGA-4). Press SELECT: the music's name on the game screen, whole (RGA-3)."],
-    "4": ["us-pause.ss", "Paused: the pause box on the game screen, the HUD on the second (RGA-5)."],
-    "5": ["us-lastline.ss", "Last lap, just before the line (the lap counter set): hold A. FINISHED! and the lap time on the game screen, the HUD below; then black and RACE RANKINGS with the logo (RGA-7)."],
-    "6": ["us-rankings.ss", "RACE RANKINGS: the logo; A on through Saving and the next track's menus: still the logo (RGA-6)."],
-    "7": ["us-practice.ss", "Practice: the HUD as in a race, WEAPONS ENABLED on the game screen (RGA-3, RGA-4)."],
-    "8": ["us-monastery.ss", "Quick Run, Monastery: a short, wide map, twice as big in the middle (RGA-4)."],
-    "9": ["us-icewalk.ss", "Quick Run, Icewalk: a tall, narrow map, twice as big in the middle (RGA-4)."]
+    "1": [
+     "us-grid.ss",
+     "The starting grid: both screens cut to black together, and the HUD comes up with the race (RGA-6)."
+    ],
+    "2": [
+     "us-monastery.ss",
+     "Another track, with trees (RGA-4)."
+    ],
+    "3": [
+     "us-weapon.ss",
+     "A weapon held: its icon at the top (RGA-4)."
+    ],
+    "4": [
+     "us-lastline.ss",
+     "Hold A over the line: FINISHED!, black on both, then the logo (RGA-7)."
+    ],
+    "5": [
+     "us-title.ss",
+     "Title: the idle logo, RACING GEARS ADVANCE with its flag (RGA-1, RGA-6)."
+    ],
+    "6": [
+     "us-race.ss",
+     "Autobahn, racing: POS, DAM, LAP and MPH on the second screen where the game draws them, the map with the racers' dots twice as big in the middle; THIS WAY! on the game screen (RGA-3, RGA-4). Press SELECT: the music's name on the game screen, whole (RGA-3)."
+    ],
+    "7": [
+     "us-pause.ss",
+     "Paused: the pause box on the game screen, the HUD on the second (RGA-5)."
+    ],
+    "8": [
+     "us-rankings.ss",
+     "RACE RANKINGS: the logo; A on through Saving and the next track's menus: still the logo (RGA-6)."
+    ],
+    "9": [
+     "us-practice.ss",
+     "Practice: the HUD as in a race, WEAPONS ENABLED on the game screen (RGA-3, RGA-4)."
+    ]
    },
    "Racing Gears Advance (Europe) (En,Fr,De,Es,It)": {
-    "1": ["eu-language.ss", "Europe's language list: the idle logo; A: the Saving screen, still the logo (RGA-6)."],
-    "2": ["eu-title.ss", "Europe's title: the same logo as the USA's (RGA-1)."],
-    "3": ["eu-grid.ss", "Europe's starting grid: the logo, then the HUD as the race starts (RGA-2)."],
-    "4": ["eu-race.ss", "Europe, Autobahn: the HUD on the second screen, the map twice as big (RGA-4)."],
-    "5": ["eu-pause.ss", "Europe, paused: the pause box on the game screen, the HUD on the second (RGA-5)."],
-    "6": ["eu-lastline.ss", "Europe, last lap just before the line: hold A. FINISHED!, then RACE RANKINGS with the logo (RGA-7)."]
+    "1": [
+     "eu-language.ss",
+     "Europe's language list: the idle logo; A: the Saving screen, still the logo (RGA-6)."
+    ],
+    "2": [
+     "eu-title.ss",
+     "Europe's title: the same logo as the USA's (RGA-1)."
+    ],
+    "3": [
+     "eu-grid.ss",
+     "Europe's starting grid: the logo, then the HUD as the race starts (RGA-2)."
+    ],
+    "4": [
+     "eu-race.ss",
+     "Europe, Autobahn: the HUD on the second screen, the map twice as big (RGA-4)."
+    ],
+    "5": [
+     "eu-pause.ss",
+     "Europe, paused: the pause box on the game screen, the HUD on the second (RGA-5)."
+    ],
+    "6": [
+     "eu-lastline.ss",
+     "Europe, last lap just before the line: hold A. FINISHED!, then RACE RANKINGS with the logo (RGA-7)."
+    ]
    }
   },
   "tom-clancys-rainbow-six-rogue-spear": {
@@ -3200,6 +3553,348 @@
     "2": [
      "jp-level.ss",
      "1-1: stick tips it, logo leans (KTT-2)"
+    ]
+   }
+  },
+  "ninja-five-o": {
+   "Ninja Five-O (USA)": {
+    "1": [
+     "us-airport.ss",
+     "The Airport: the bars and LV centred at the top, the score, and RESCUE along the bottom, twice their size, over the night skyline (NFO-2)."
+    ],
+    "2": [
+     "us-doorway.ss",
+     "Going through a doorway: the circle closes and opens. The circle closes and opens on the HUD too, over the new room's backdrop (NFO-2, GEN-30)."
+    ],
+    "3": [
+     "us-boss.ss",
+     "Kabuki, the Bank's boss: his bar between LV and the score (NFO-2)."
+    ],
+    "4": [
+     "us-launch-site.ss",
+     "The Launch Site: the red countdown under the two bars (NFO-2)."
+    ],
+    "5": [
+     "us-time-trial-boss.ss",
+     "Time Trial, the same boss: the time where the score was (NFO-2)."
+    ],
+    "6": [
+     "us-pause.ss",
+     "The Airport with the pause menu open: HUD and backdrop dimmed as the game is; START: back to full (NFO-2)."
+    ],
+    "7": [
+     "us-stage-card.ss",
+     "The Bank's first stage starting: STAGE 1 on the game screen, the HUD on the second (NFO-2)."
+    ],
+    "8": [
+     "us-hostage-lost.ss",
+     "Through a door (the circle on both screens), then shoot the hostage at the right: the red X blinks in RESCUE's row on the second screen, which stays still (NFO-2, GEN-30)."
+    ]
+   },
+   "Ninja Cop (Europe)": {
+    "1": [
+     "eu-airport.ss",
+     "Europe, the Airport: the same (NFO-6)."
+    ]
+   }
+  },
+  "mario-vs-donkey-kong": {
+   "Mario vs. Donkey Kong (USA, Australia)": {
+    "1": [
+     "us-1-2.ss",
+     "1-2: lives and time in the top corners, the score and the presents in the middle, the level's box at the bottom, over the factory (MVDK-2, MVDK-9). START, and L+R (the viewer): the second screen stays."
+    ],
+    "2": [
+     "us-1-dk.ss",
+     "1-DK: M vs. DK under the score, Mini-Marios at the left and Donkey Kong's hits at the right above the box (MVDK-2)."
+    ],
+    "3": [
+     "us-4-dk-plus.ss",
+     "4-DK+: the same with six Mini-Marios, the widest row (MVDK-2)."
+    ],
+    "4": [
+     "us-3-mm.ss",
+     "3-MM, a Mini-Mario level: the T, O and Y blocks under the score, the six Mini-Marios in the middle (MVDK-2)."
+    ],
+    "5": [
+     "us-1-1-start.ss",
+     "1-1 starting: the logo through the pan, then the HUD, the box and the backdrop (MVDK-2)."
+    ],
+    "6": [
+     "us-1-1-help-box.ss",
+     "Beside a HELP sign: A opens it, B closes it; the second screen stays (MVDK-6)."
+    ],
+    "7": [
+     "us-toy-box.ss",
+     "Go left into the toy box. The B button over it is on the game screen; the Mini-Marios are in the middle of the second (MVDK-4, MVDK-2)."
+    ],
+    "8": [
+     "us-2-3-plus.ss",
+     "2-3+: the jungle behind the HUD (MVDK-2)."
+    ],
+    "9": [
+     "us-last-fight.ss",
+     "The last fight: the night city behind the HUD (MVDK-2)."
+    ]
+   },
+   "Mario vs. Donkey Kong (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-1-1.ss",
+     "Europe, 1-1: the same (MVDK-8)."
+    ]
+   }
+  },
+  "super-mario-advance-2": {
+   "Super Mario Advance 2 - Super Mario World (USA, Australia)": {
+    "1": [
+     "us-worldmap-yi4.ss",
+     "The world map at Yoshi's Island 4: press A. The level list fades to black with the map, black through MARIO START!, then the HUD, the level's name and its hills come up with the level (SMA-1)."
+    ],
+    "2": [
+     "us-castle-door.ss",
+     "A castle, near a door: go through it (UP): a backdrop for the new room (SMA-2)."
+    ],
+    "3": [
+     "us-castle-room.ss",
+     "The castle's red door, to the boss: press UP. Iggy's room keeps the castle's backdrop (SMA-2)."
+    ],
+    "4": [
+     "us-cave.ss",
+     "A cave that scrolls by itself: move on with it. Black behind the HUD, and the yellow ground no longer gets into it (SMA-2)."
+    ],
+    "5": [
+     "us-level.ss",
+     "Yoshi's Island 1 with an empty item box. Jump at once: an enemy is right beside Mario. Get a mushroom while big and it shows in the box, on the second screen only (SMA-2). Lose a life on purpose: when the last picture fades out, the status bar stays on the second screen only (SMA-2)."
+    ],
+    "6": [
+     "us-message.ss",
+     "A message in Yoshi's House: nothing of the status bar on the game screen (SMA-2)."
+    ],
+    "7": [
+     "us-goal.ss",
+     "Yoshi's Island 1's goal, just passed: wait. No line flickers along the second screen's top edge as the circle closes (SMA-2)."
+    ],
+    "8": [
+     "us-pipe-walk.ss",
+     "Hold RIGHT into the pipe: the HUD's pieces stay whole and fade out and in with the game; no stray row along the top of the game screen (SMA-2, GEN-30)."
+    ],
+    "9": [
+     "us-keyhole.ss",
+     "The keyhole again: press B; then, on the map, walk to a level and press A (SMA-1, SMA-2)."
+    ]
+   },
+   "Super Mario Advance 2 - Super Mario World (Europe) (En,Fr,De,Es)": {
+    "1": [
+     "eu-level.ss",
+     "Europe, a level: the same (SMA-2)."
+    ]
+   }
+  },
+  "super-mario-advance-4": {
+   "Super Mario Advance 4 - Super Mario Bros. 3 (USA)": {
+    "1": [
+     "us-level.ss",
+     "1-1: the P meter twice its size at the top, time and lives under it, WORLD at the bottom left, coins and score at the bottom right, over the sky and blocks (SM4-2). Jump soon: a Koopa is coming."
+    ],
+    "2": [
+     "us-sky-pipe.ss",
+     "Mario comes out of a pipe in the sky by himself and drops to the end of the level. Expect: a plain blue backdrop, no clouds in it (SM4-2)."
+    ],
+    "3": [
+     "us-airship.ss",
+     "An airship setting off: castle bricks behind the HUD for the first seconds, black in between, then the night clouds (SM4-2)."
+    ],
+    "4": [
+     "us-w3-fortress.ss",
+     "A fortress. Expect: black between the pillars, as its own background is (SM4-2)."
+    ],
+    "5": [
+     "us-boss-room.ss",
+     "An airship's boss room (SM4-2)."
+    ],
+    "6": [
+     "us-w6-ice.ss",
+     "World 6, which scrolls by itself: the brightest backdrop (SM4-2)."
+    ],
+    "7": [
+     "us-w3-underwater.ss",
+     "Underwater: a mostly plain blue backdrop, rocks in the bottom corners (SM4-2)."
+    ],
+    "8": [
+     "us-goal.ss",
+     "The end of a level: the boxes are still in the middle here (SM4-2)."
+    ],
+    "9": [
+     "us-worldmap-level1.ss",
+     "Press A: the circle closes on the inventory and the status bar too, black through MARIO START!, then the level's HUD opens with the circle, without the card boxes (SM4-6, SM4-2)."
+    ]
+   },
+   "Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia) (Rev 1)": {
+    "1": [
+     "us-r1-worldmap.ss",
+     "Rev 1, the world map: walk to a level and go in: as the USA release's (SM4-2)."
+    ]
+   },
+   "Super Mario Advance 4 - Super Mario Bros. 3 (Europe) (En,Fr,De,Es,It) (Rev 1) (Virtual Console)": {
+    "1": [
+     "eu-vc-worlde-level-spot.ss",
+     "World-e, on a level's spot: press A: the same as the USA's slot 1 (SM4-6, SM4-2)."
+    ]
+   }
+  },
+  "f-zero-maximum-velocity": {
+   "F-Zero - Maximum Velocity (USA, Europe)": {
+    "1": [
+     "us-gp-select.ss",
+     "Press A: the race comes up with Bianca City behind the map (FZM-4)."
+    ],
+    "2": [
+     "us-gp-race.ss",
+     "Racing: the map in the middle of its room, the city behind, held still. START and back: the same (FZM-4, FZM-5)."
+    ],
+    "3": [
+     "us-pawn-2-stark-farm-first.ss",
+     "Stark Farm's fields behind the map (FZM-4)."
+    ],
+    "4": [
+     "us-queen-4-fire-field-land-mine.ss",
+     "Fire Field: the map over the red (FZM-4)"
+    ]
+   }
+  },
+  "f-zero-gp-legend": {
+   "F-Zero - GP Legend (USA)": {
+    "1": [
+     "us-gp-start.ss",
+     "A race's start: the city behind the map, SPARE MACHINE, POWER and the time (FZ-4)."
+    ],
+    "2": [
+     "us-story-race.ss",
+     "The story's first race: the busiest map (FZ-4)."
+    ],
+    "3": [
+     "us-clip-oval.ss",
+     "Mist Flow: Clip Oval: a white course, so a plain grey behind the map (FZ-4)."
+    ],
+    "4": [
+     "us-gp-finish.ss",
+     "The last lap: over the line, then the logo with RESULTS (FZ-6)."
+    ]
+   }
+  },
+  "v-rally-3": {
+   "V-Rally 3 (USA) (En,Fr,Es)": {
+    "1": [
+     "us-tt-service.ss",
+     "Press A: fades out as before, stays black, then the HUD fades in a moment after the stage, no logo between (VR3-7)."
+    ],
+    "2": [
+     "us-tt-drive.ss",
+     "Driving: everything on the second screen holds still but the gauge and the clock (VR3-4)."
+    ],
+    "3": [
+     "us-cross.ss",
+     "V-Rally Cross: sky, clouds and mountains behind the gauge, no gate (VR3-4)."
+    ],
+    "4": [
+     "us-vrally.ss",
+     "V-Rally Mode: the damage lights down the right edge (VR3-4). Saved as GO is still up, so GO shows faintly behind; not from a stage's real start."
+    ],
+    "5": [
+     "us-tt-finish.ss",
+     "The end of a stage, the save, and the next stage's start: its HUD fades in too (VR3-7)."
+    ]
+   }
+  },
+  "gt-advance-3-pro-concept-racing": {
+   "GT Advance 3 - Pro Concept Racing (USA)": {
+    "1": [
+     "us-qr-go.ss",
+     "Press A on GO TO RACE: black until both screens fade in, no dimmed logo first (GT3-7)."
+    ],
+    "2": [
+     "us-qr-race.ss",
+     "Racing: START and back: the same picture (GT3-4, GT3-5)."
+    ],
+    "3": [
+     "us-champ-night.ss",
+     "Flash Speed, night and rain (GT3-4)."
+    ],
+    "4": [
+     "us-qr-finish.ss",
+     "Hold A over the line: the map slides off, then both screens fade out together (GT3-6)."
+    ]
+   }
+  },
+  "lady-sia": {
+   "Lady Sia (USA) (En,Fr,De,Es,It,Nl)": {
+    "1": [
+     "us-new-game.ss",
+     "START through the story: the first level whole behind the status picture (LS-2)."
+    ],
+    "2": [
+     "us-level2-heart.ss",
+     "Level 2 (LS-2)."
+    ],
+    "3": [
+     "us-bird-ride.ss",
+     "The bird ride: both layers of clouds (LS-2)."
+    ],
+    "4": [
+     "us-pedestal.ss",
+     "A level inside, the busiest one, in grey (LS-2)"
+    ],
+    "5": [
+     "us-cave-platform.ss",
+     "The caves (LS-2)."
+    ]
+   }
+  },
+  "banjo-kazooie-gruntys-revenge": {
+   "Banjo-Kazooie - Grunty's Revenge (USA, Europe)": {
+    "1": [
+     "us-spiral-mountain.ss",
+     "Spiral Mountain, its name in white at the top (this state was saved after the orange one went), every counter lower. Up into Cliff Farm: CLIFF FARM in orange at the top (BK-2, BK-6)."
+    ],
+    "2": [
+     "us-after-pack-whack.ss",
+     "An early game: few counters over the grass (BK-2)."
+    ],
+    "3": [
+     "us-cliff-farm.ss",
+     "Cliff Farm, everything found (BK-2)."
+    ],
+    "4": [
+     "us-file-screen.ss",
+     "Press A on the first file: SPIRAL RISE, a place inside Spiral Mountain with a name of its own (BK-6)."
+    ]
+   }
+  },
+  "super-mario-advance-3": {
+   "Super Mario Advance 3 - Yoshi's Island (USA)": {
+    "1": [
+     "us-level-6-7.ss",
+     "6-7: the snowy trees in grey behind the status screen (SM3-1). Go through a door or pipe if you find one: that room's own background."
+    ],
+    "2": [
+     "us-opening-level.ss",
+     "The first level: a bright background, so the lightest grey (SM3-1)"
+    ],
+    "3": [
+     "us-panel-w6.ss",
+     "World 6's panel: the score page as before (SM3-3)."
+    ]
+   }
+  },
+  "tony-hawks-pro-skater-3": {
+   "Tony Hawk's Pro Skater 3 (USA, Europe)": {
+    "1": [
+     "us-run.ss",
+     "A run in the Foundry: the goal list in the middle over the level in grey (TH3-1)."
+    ],
+    "2": [
+     "us-menu.ss",
+     "The menu: start another level: its own picture behind the list (TH3-1)."
     ]
    }
   }

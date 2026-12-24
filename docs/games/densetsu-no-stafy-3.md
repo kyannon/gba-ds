@@ -32,7 +32,7 @@ The game came out only in Japan. The English patch (v1.0.5) is supported as full
 ## Not covered yet
 
 - The shop, Moe's House and the minigames: not reached in the emulator yet (the first stage has Moe's conversation, tested from a state after it); the profile needs nothing from them but a stage's registers, and the HUD sprites' own appearance.
-- Signpost screens (a move shown on a board, from a signpost in a stage): the board stays on the game screen whole (ST3-3); the HUD isn't drawn there, so the second screen keeps the backdrop alone (ST3-2).
+- Signpost screens (a move shown on a board, from a signpost in a stage): the board stays on the game screen whole (ST3-3); the HUD isn't drawn there, so the second screen shows the logo (ST3-5).
 
 ## Notes
 
