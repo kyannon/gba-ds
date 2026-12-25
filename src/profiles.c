@@ -11686,8 +11686,8 @@ static const char* ff6_party_take(Emu* s, const void* state) {
 	return NULL;
 }
 
-/* the world map's minimap, twice as big, in the middle of the second screen
- * on black (FF6-10): the game's sprites alone, with START's menu or a screen
+/* the world map's minimap, as high as the second screen, in its middle, over
+ * the field, dimmed (FF6-10): the game's sprites alone, with START's menu or a screen
  * closed first, and the corner minimap switched on if the player has it off */
 static const char* ff6_minimap_take(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	emu_hide_sprites(s, NULL, 0);
@@ -11712,14 +11712,14 @@ static const char* ff6_minimap_take(Emu* s, const void* state, uint32_t* out, in
 	aw_run(s, 0, 2);
 	if (!ff6_minimap_up(s)) return "the minimap closed";
 	if (emu_cancelled(s)) return "called off";
-	int ox = (w - 2 * FF6_MM_SIZE) / 2, oy = (h - 2 * FF6_MM_SIZE) / 2;
-	for (int y = 0; y < h; ++y) {
-		for (int x = 0; x < w; ++x) {
-			int sx = (x - ox) / 2 + FF6_MM_X, sy = (y - oy) / 2 + FF6_MM_Y;
-			bool in = x >= ox && y >= oy && x < ox + 2 * FF6_MM_SIZE && y < oy + 2 * FF6_MM_SIZE;
-			out[y * w + x] = in ? emu_fb(s)[sy * GBA_W + sx] : 0xFF000000;
-		}
+	static uint32_t map[FF6_MM_SIZE * FF6_MM_SIZE];
+	for (int y = 0; y < FF6_MM_SIZE; ++y) {
+		for (int x = 0; x < FF6_MM_SIZE; ++x) map[y * FF6_MM_SIZE + x] = emu_fb(s)[(y + FF6_MM_Y) * GBA_W + x + FF6_MM_X] | 0xFF000000;
 	}
+	/* (the field: BG2, which the world maps are drawn on, turned and tilted as the airship flies) */
+	world_back_take(s, state, 1 << 1 | 1 << 2, 0x4);
+	world_back_closed(s, state, 1 << 1 | 1 << 2, 0x4);
+	world_back_map(out, w, h, map, FF6_MM_SIZE, FF6_MM_SIZE);
 	return NULL;
 }
 
@@ -11759,6 +11759,7 @@ static const char* ff6_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	}
 	const char* perr = ff6_party_take(s, state);
 	if (perr) return perr;
+	world_back_drop();
 	views_put(out, w, h, ff6Party);
 	return NULL;
 }

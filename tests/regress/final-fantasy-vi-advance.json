@@ -184,13 +184,13 @@
     },
     {
      "rule": "FF6-10",
-     "what": "the party's marker on the second screen, twice as big",
+     "what": "the party's marker on the second screen",
      "type": "pixels",
      "shot": "start",
      "probes": [
       [
-       426,
-       194,
+       405,
+       152,
        "FF0000"
       ]
      ]
@@ -238,8 +238,8 @@
      "shot": "start",
      "probes": [
       [
-       426,
-       194,
+       405,
+       152,
        "FF0000"
       ]
      ]
@@ -273,8 +273,8 @@
      "shot": "start",
      "probes": [
       [
-       426,
-       194,
+       405,
+       152,
        "FF0000"
       ]
      ]
@@ -353,8 +353,8 @@
      "shot": "world",
      "probes": [
       [
-       426,
-       194,
+       405,
+       152,
        "FF0000"
       ]
      ]
@@ -379,8 +379,8 @@
      "shot": "battle",
      "probes": [
       [
-       426,
-       194,
+       405,
+       152,
        "FF0000"
       ]
      ]
@@ -413,8 +413,8 @@
      "shot": "start",
      "probes": [
       [
-       426,
-       194,
+       405,
+       152,
        "FF0000"
       ]
      ]
@@ -467,8 +467,8 @@
      "shot": "battle",
      "probes": [
       [
-       426,
-       194,
+       405,
+       152,
        "FF0000"
       ]
      ]
@@ -480,8 +480,8 @@
      "shot": "after",
      "probes": [
       [
-       426,
-       194,
+       405,
+       152,
        "FF0000"
       ]
      ]
@@ -564,8 +564,8 @@
      "shot": "world",
      "probes": [
       [
-       426,
-       194,
+       405,
+       152,
        "FF0000"
       ]
      ]
@@ -676,8 +676,8 @@
      "shot": "world",
      "probes": [
       [
-       426,
-       194,
+       405,
+       152,
        "FF0000"
       ]
      ]
