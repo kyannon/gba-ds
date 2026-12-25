@@ -52,6 +52,9 @@ if [ "$VER" != 2.3 ] && [ "$VER" != 2.2.2 ] && grep -q '^SRCS' "$MAK" 2>/dev/nul
 	[ -f "$DIR/src/util/audio-resampler.c" ] || FLAGS="$FLAGS -DRESAMPLE_LIBRARY=RESAMPLE_BLIP_BUF"
 	SRCS="$(grep -oh -- '$(ROOT_DIR)/[^ %]*\.c' "$MAK" | sed "s#\$(ROOT_DIR)#$DIR/src#" | grep -v 'platform/\(bizhawk\|windows\)' | sort -u) $DIR/src/platform/posix/memory.c"
 	cp "$BIZ/bizinterface.c" "$DIR/build/bizinterface.c"
+	# (each read of the buttons said, with where it's from: movie_readers.h)
+	sed -i '/^static uint16_t GetKeys/,/^}/s/^\(\s*\)ctx->lagged = \(FALSE\|false\);/&\n\1key_read(ctx->core->cpu);/' "$DIR/build/bizinterface.c"
+	grep -q 'key_read(ctx' "$DIR/build/bizinterface.c"
 	mkdir -p "$DIR/build/mgba-util" # (a header CMake makes, that one release's checkout lacks)
 	[ -f "$DIR/include/mgba-util/dllexports.h" ] || printf '#pragma once\n#define MGBA_EXPORT\n#define MGBA_NO_EXPORT\n' > "$DIR/build/mgba-util/dllexports.h"
 	FLAGS="$FLAGS -I$DIR/build"
@@ -73,6 +76,9 @@ else
 	DEFS=$(grep -rho -- '-D[A-Za-z_0-9="\\.]*' "$DIR/build/CMakeFiles/mgba.dir/flags.make" | sort -u | tr '\n' ' ')
 	# (blit: its 16-bit colour table, not wanted here and wrong for this build's 32-bit pixels)
 	sed 's/^\tblit(vbuff.*/\t(void) vbuff;/' "$BIZ/bizinterface.c" > "$DIR/build/bizinterface.c"
+	# (each read of the buttons said, with where it's from: movie_readers.h)
+	sed -i '/^static uint16_t GetKeys/,/^}/s/^\(\s*\)ctx->lagged = \(FALSE\|false\);/&\n\1key_read(ctx->core->cpu);/' "$DIR/build/bizinterface.c"
+	grep -q 'key_read(ctx' "$DIR/build/bizinterface.c"
 	# shellcheck disable=SC2086
 	gcc -O2 $FLAGS $DEFS -DBIZINTERFACE="\"$PWD/$DIR/build/bizinterface.c\"" -DOWN_DEBUGGER -I"$DIR/include" -I"$DIR/src" -I"$DIR/build/include" \
 		-o "build/host/movie-ref-$VER" tools/movie_ref.c "$DIR/build/libmgba.a" -lpng -lsqlite3 -lm -lz -lpthread

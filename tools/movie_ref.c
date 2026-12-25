@@ -2,9 +2,12 @@
  * the buttons, for tools/movie_sync.c. Built by scripts/build-movie-ref.sh, against BizHawk's own mGBA
  * and its interface (bizinterface.c, included as it is), never part of GBA DS.
  *
- * usage: movie-ref BIOS ROM.gba KEYS OUT [ADDR...]
+ * usage: movie-ref BIOS ROM.gba KEYS OUT [--reader=ADDR] [--states=N] [ADDR...]
  *   KEYS  every frame of the movie (tools/movie.py keys, with no --drop)
- *   OUT   a line per frame: 1 if the game left the buttons unread, the keys, the byte at each ADDR */
+ *   OUT   a line per frame: how many passes of the game's main loop read the buttons (0: none; movie_readers.h),
+ *         the keys, the byte at each ADDR
+ *   --states=N  the game's state every N frames, in OUT.states */
+#include "movie_readers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #define __declspec(x)
@@ -14,7 +17,11 @@
 #define mDebuggerEnter ref_debugger_enter
 #define VFileOpenFD ref_vfile_open_fd
 #endif
+static void key_read(void* cpu);
 #include BIZINTERFACE
+static void key_read(void* cpu) {
+	readers_read(((struct ARMCore*) cpu)->gprs[15]);
+}
 #ifdef HAS_CYCLES /* (2.11.1) */
 static uint32_t cycles;
 #define CYCLES , &cycles
@@ -45,8 +52,10 @@ static void* read_file(const char* path, long* n) {
 }
 
 int main(int argc, char** argv) {
+	for (int i = 1; i < argc; ++i)
+		if (readers_option(argv[i]) || states_option(argv[i])) memmove(&argv[i], &argv[i + 1], (argc-- - i) * sizeof(*argv)), --i;
 	if (argc < 5) {
-		fprintf(stderr, "usage: %s BIOS ROM.gba KEYS OUT [ADDR...]\n", argv[0]);
+		fprintf(stderr, "usage: %s BIOS ROM.gba KEYS OUT [--reader=ADDR] [--states=N] [ADDR...]\n", argv[0]);
 		return 1;
 	}
 	long nBios, nRom, frame = 0;
@@ -78,12 +87,22 @@ int main(int argc, char** argv) {
 		uint32_t samples;
 		int keys = (int) strtol(line, NULL, 16);
 		/* (its clock: from Jan 1, 2010, as the movies' settings have it) */
-		int lag = BizAdvance(ctx, (uint16_t) keys, picture, (void*) &samples, sound, 1262304000 + (frame * 4389 >> 18), 0, 0, 0, 155 CYCLES);
-		fprintf(out, "%d %03x", lag, keys);
+		BizAdvance(ctx, (uint16_t) keys, picture, (void*) &samples, sound, 1262304000 + (frame * 4389 >> 18), 0, 0, 0, 155 CYCLES);
+		fprintf(out, "%d %03x", readers_frame(), keys);
 		for (int i = 5; i < argc; ++i) fprintf(out, " %02X", BizReadBus(ctx, strtoul(argv[i], NULL, 0)));
 		fputc('\n', out);
+		struct mCore* core = ctx->core;
+		if (states_due(argv[4], frame, ((struct ARMCore*) core->cpu)->gprs[15])) {
+			size_t n = core->stateSize(core);
+			void *st = calloc(1, n), *save = NULL;
+			size_t saveN = core->savedataClone(core, &save);
+			if (st && core->saveState(core, st)) states_write(frame, 0, save, save ? saveN : 0, st, n);
+			free(st);
+			free(save);
+		}
 		++frame;
 	}
 	fclose(out);
+	readers_list(frame);
 	return 0;
 }
