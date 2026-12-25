@@ -50,6 +50,7 @@ FIXES = {
 	"1ad305ba/5": ("advance-wars-2", "GEO", "RANGE"),  # a whole campaign (.vbm) played here: the minimap of a big map over the intel's text
 	"1ad305ba/6": ("warioware-inc", "RAM", "OVERLOAD"),  # a whole TAS played here: the ending's hall has the number of Wario's arrival
 	"49991711": ("advance-wars-2", "GEO", "OVERLOAD"),  # the same campaign: low fuel and ammo warnings in the windows' layer, taken for the text box
+	"8c4a0fe6": ("dragon-ball-advanced-adventure", "TIM", "INCOMPLETE"),  # device (the owner's bug report, Dec 24): the collectibles screen stood lit through a door's fade to black, and every other fade
 	"f22e9d1e": ("densetsu-no-stafy", "RAM", "OVERLOAD"),  # device (the owner's bug report, Dec 24): "in a stage" is a byte that is 00 as soon as a save is loaded: the window before the stage counted as one
 	"d05ea78c": ("cruisn-velocity", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the logo stood lit through the menus' striped wipe and the black after it
 	"76b610e2": ("pokemon-mystery-dungeon-red-rescue-team", "COPY", "STICKY"),  # device (the owner, Dec 24): the last floor's map stood lit through the stairs' fade and the new floor's
@@ -784,5 +785,6 @@ FIX_DETAIL = {
 	"098f8435": dict(rule="MZM-6", fix="sturdy"),  # the page looked at again once the pause is up
 	"4907ba61": dict(rule="MF-5", fix="patch"),  # the ending's modes added
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
+	"8c4a0fe6": dict(rule="DBA-14", fix="sturdy"),  # the fade's own registers, step for step
 	"f22e9d1e": dict(rule="STF-5", fix="sturdy"),  # the HUD's own sprites as well
 }

@@ -240,12 +240,40 @@ static bool frame_is_dark(Emu* e) {
 	return true;
 }
 
+/* hud.fadeWhole: the game's own fade of its whole screen, as its blend registers have it */
+#define WHOLE_FULL 16
+static struct {
+	int amount; /* 0 (none) to WHOLE_FULL */
+	bool white; /* to white, else to black */
+	int held; /* frames the game has been black or white all over since, its registers cleared */
+} whole;
+static uint32_t* wholeBuf; /* (whole_faded's; second_close frees it) */
+static size_t wholeN;
+
+/* the captured picture as faded as the game screen; px itself if it isn't, or there's no room */
+static const uint32_t* whole_faded(const uint32_t* px, size_t n) {
+	if (!whole.amount) return px;
+	if (n > wholeN) {
+		uint32_t* grown = realloc(wholeBuf, n * 4);
+		if (!grown) return px;
+		wholeBuf = grown, wholeN = n;
+	}
+	uint8_t lut[256];
+	for (int v = 0; v < 256; ++v) lut[v] = (uint8_t) (whole.white ? v + (255 - v) * whole.amount / WHOLE_FULL : v - v * whole.amount / WHOLE_FULL);
+	for (size_t i = 0; i < n; ++i) {
+		const uint32_t c = px[i];
+		wholeBuf[i] = (c & 0xFF000000u) | lut[c & 0xFF] | (uint32_t) lut[c >> 8 & 0xFF] << 8 | (uint32_t) lut[c >> 16 & 0xFF] << 16;
+	}
+	return wholeBuf;
+}
+
 /* put picture idx up: the HUD's pieces over it, faded during a turn that
  * waits (GEN-14), handed to the app (unless it is up already) */
 void upload_map_frame(int idx) {
 	const uint32_t* px = map_px(idx);
 	if ((idx == sec.mapShownIdx && !sec.overDirty) || !px) return;
 	sec.overDirty = false;
+	px = whole_faded(px, (size_t) sec.mapW * sec.mapH); /* (under the pieces, which the game's fade is in already) */
 	px = hud_over_map(px); /* (the HUD's pieces over it: hud.c) */
 	if (sec.fadeLevel < 256) {
 		/* (a turn that waits, GEN-14: only the picture fades, so the
@@ -1091,6 +1119,8 @@ void second_close(void) {
 	loadStale = false;
 	free(fadeBuf);
 	fadeBuf = NULL, fadeN = 0;
+	free(wholeBuf);
+	wholeBuf = NULL, wholeN = 0;
 	free(snapState);
 	snapState = NULL, snapStateN = 0;
 	hud_close();
@@ -1343,6 +1373,7 @@ static void fade_reset(void) {
 	memset(&white, 0, sizeof(white));
 	memset(&fade, 0, sizeof(fade));
 	memset(&place, 0, sizeof(place));
+	memset(&whole, 0, sizeof(whole));
 	fade.last = -1, fade.frozen = 256, fade.steady = 12;
 	sec.gameFade = sec.gameLit = 256;
 }
@@ -1381,6 +1412,13 @@ bool second_game_black(void) {
 	return true;
 }
 
+static bool second_game_white(void) {
+	for (int i = 0; i < GBA_W * GBA_H; i += 7) {
+		if ((emu_pixel_n(sec.emu, i) & 0xF0F0F0) != 0xF0F0F0) return false;
+	}
+	return true;
+}
+
 static void place_step(int banks) {
 	long now = 0;
 	for (int i = 1; i < banks * 16; ++i) {
@@ -1403,6 +1441,28 @@ static void place_step(int banks) {
 	place.last = now;
 }
 bool second_place_rising(void) { return place.phase == 3; }
+
+/* hud.fadeWhole: how far the game's fade is this frame */
+static void whole_step(void) {
+	const uint16_t disp = emu_read16(sec.emu, 0x04000000), bld = emu_read16(sec.emu, 0x04000050);
+	const unsigned on = (disp >> 8) & 0x1F;
+	const int mode = (bld >> 6) & 3, was = whole.amount;
+	const bool wasWhite = whole.white;
+	if (on && mode >= 2 && !(on & ~bld)) {
+		whole.amount = S_MIN(emu_read16(sec.emu, 0x04000054) & 31, WHOLE_FULL);
+		whole.white = mode == 2, whole.held = 0;
+		/* (a fade cut short of its end by its colours going out: GAME OVER's) */
+		if (!whole.white && was && whole.amount >= was && second_game_black()) whole.amount = WHOLE_FULL;
+	} else if (whole.amount && whole.held < FADE_BLACK_MAX && (second_game_black() || second_game_white())) {
+		/* (one scene put away and the next not there yet, the registers cleared for a few frames, or a fade cut short of
+		 * its end, GAME OVER's: as the game screen is) */
+		++whole.held;
+		whole.amount = WHOLE_FULL, whole.white = !second_game_black();
+	} else {
+		whole.amount = 0;
+	}
+	if (whole.amount != was || (was && whole.white != wasWhite)) sec.overDirty = true;
+}
 
 /* the darkest channel of the game's whole palette, 0 to 31: over 0 only while all of it is being raised to white, as a
  * scene's own colours always have a channel with nothing in it */
@@ -1433,6 +1493,10 @@ static void white_step(const MemProbe* when) {
 static void second_fade_step(void) {
 	if (emu_is_gb(sec.emu)) return;
 	const typeof(hud.hudProf->hud)* fh = hud.hudProf ? &hud.hudProf->hud : NULL;
+	if (fh && fh->fadeWhole) {
+		whole_step();
+		return;
+	}
 	if (fh && fh->fadeWhite[0].addr) white_step(fh->fadeWhite);
 	if (fh && fh->fadeBanks) place_step(fh->fadeBanks);
 	const long now = fade_light();
@@ -1506,11 +1570,17 @@ int second_stripes(void) {
 }
 
 int second_fade_white(int shown) {
+	/* (hud.fadeWhole: everything but a captured picture, which has it already, under its pieces) */
+	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
+		return whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
 	return shown == SHOWN_LOGO ? white.amount * 255 / WHITE_FULL : 0;
 }
 
 int second_fade_black(int shown) {
 	int lit = 256;
+	/* (hud.fadeWhole: a captured picture has it already, under its pieces) */
+	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
+		return !whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
 	const int all = second_fade_all();
 	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP)) lit = all;
 	else if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;
@@ -1553,6 +1623,8 @@ void second_step(int screens) {
 			fade.phase = 3, sec.gameFade = 0;
 	}
 	if (hud.combatProf) hud_combat_step();
+	/* (hud.fadeWhole: another step of the game's fade) */
+	if (hud.hudProf && hud.hudProf->hud.fadeWhole && sec.overDirty && sec.mapShownIdx >= 0) upload_map_frame(sec.mapShownIdx);
 	trace_step_end();
 }
 

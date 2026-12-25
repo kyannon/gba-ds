@@ -21,7 +21,8 @@
   - **Pokémon Mystery Dungeon: Red Rescue Team:** the floor map up to twice as big, in the middle, over the floor's own ground.
   - **Lady Sia, Super Mario Advance 3 and Tony Hawk's Pro Skater 3:** the status screen or goal list over the level, in grey.
   - **Banjo-Kazooie: Grunty's Revenge:** the status pages over the area you're in, in grey, with the area's name along the top. The name no longer shows on the game screen as you arrive.
-- **The second screen wipes and fades with the game.** In every game, when the game screen fades to black, the second screen's logo or HUD fades with it and comes back with it. When a game closes its picture with a circle, a star or another shape, the same shape closes and opens on the second screen's HUD, and Cruis'n Velocity's striped wipe closes the whole second screen. Maps and status screens that fill the second screen stay as they are.
+- **The second screen wipes and fades with the game.** In every game, when the game screen fades to black, the second screen's logo or HUD fades with it and comes back with it. When a game closes its picture with a circle, a star or another shape, the same shape closes and opens on the second screen's HUD, and Cruis'n Velocity's striped wipe closes the whole second screen. Maps and status screens that fill the second screen stay as they are, except in Dragon Ball: Advanced Adventure.
+- **Dragon Ball: Advanced Adventure:** a new second screen for one-on-one fights: the fighters' portraits and health bars in opposite corners and the timer in the middle, all one and a half times as big, with the ki meters, over a dimmed picture of the arena.
 - **Densetsu no Stafy:** the logo on the second screen now fades to white and back with the game when you press START in the opening and on the title screen.
 - **Second screen scale follows the game screen.** Its new default, *Same as game screen*, counts in every game: change Game screen scale and both screens change. Pick another scale for the second screen and it keeps that one.
 - **Game Boy size at Game Boy screen counts for both screens**, the logo included, and Game Boy scale sizes both: at Fit, a game played over both fills them from top to bottom. (Kirby Tilt 'n' Tumble's leaning logo keeps the wider picture.)
@@ -29,6 +30,7 @@
 
 ### Fixes
 - Densetsu no Stafy: the window that opens a saved game ("Continuing from ...") shows the logo on the second screen, no longer an empty copy of the window, and its prompt is back on the game screen.
+- Dragon Ball: Advanced Adventure: when the game fades to black or white (doors, menus, scenes, fights), the second screen now fades with it.
 - Densetsu no Stafy 2: the HUD no longer gives way to the logo while Starfy is high up in a stage.
 - **Mega Man Battle Network 1-4 and 6 on the New Nintendo 3DS:** the chip and its description now show on the second screen while you choose chips, and in 3, 4 and 6 so does MegaMan's status, where the logo stayed before. The net's map no longer runs the console out of memory, is made in less time, comes back after a battle, and no longer slows 4 and 6 down.
 - New Nintendo 3DS: starting a game while the game list was still making its logos could leave too little memory for save states ("Load failed") and for the second screen.

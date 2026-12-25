@@ -3018,6 +3018,11 @@ void emu_hud_grab_whole(Emu* e) {
 	(void) e; /* (armGBA draws every line of a picture it makes) */
 }
 
+bool emu_hud_grab_plain(Emu* e) {
+	(void) e;
+	return false; /* (its pictures have the game's fade in them) */
+}
+
 bool emu_hud_wipe_sprites(void) {
 	return false;
 }

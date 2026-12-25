@@ -27,7 +27,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Densetsu no Stafy 3 | `B3DJ` (Japan only) | in a stage: the HUD, larger, over the stage's own background | The Legendary Starfy 3 English v1.0.5 |
 | Digimon Racing | `BDGE` `BDGP` `BDJJ` | the whole blue frame on the game screen, LAP and the course map (twice as big) on the second; the results | |
 | DK: King of Swing (Bura Bura Donkey in Japan) | `BBKE` `BBKP` `BBKJ` | in a level: the level above the game's screen | |
-| Dragon Ball: Advanced Adventure (Dragon Ball: Advance Adventure in Japan and Korea) | `BDVE` `BDVP` `BDVJ` `BDVK` (Korea) | in a stage: the collectibles screen with the health bar, ki meter, lives and score; in one-on-one fights: the fight's HUD and the logo | |
+| Dragon Ball: Advanced Adventure (Dragon Ball: Advance Adventure in Japan and Korea) | `BDVE` `BDVP` `BDVJ` `BDVK` (Korea) | in a stage: the collectibles screen with the health bar, ki meter, lives and score; in one-on-one fights: the fight's HUD over the arena | |
 | Dragon Ball Z: Buu's Fury | `BG3E` (USA only) | the Scouter's area map; flying, the world map twice as big | |
 | Dragon Ball Z: The Legacy of Goku | `ALGE` `ALGP` (no Japanese release) | the pause menu, with the HP and Ki bars (or the counter SELECT and flying show) in place of its options | |
 | Dragon Ball Z: The Legacy of Goku II (The Legacy of Goku II International in Japan) | `ALFE` `ALFP` `ALFJ` | the Scouter's area map (before the Scouter, the Status page); flying, the world map twice as big | |
@@ -394,7 +394,8 @@ Dragon Ball: Advance Adventure in Japan and Korea. The USA, European, Japanese a
 - **While you play a stage,** the second screen shows the game's collectibles screen (the one SELECT opens) with the collectibles you've found, and around it your health bar and ki meter (moving as they do in play), your lives and the score, so the game screen is left with the action alone. In a boss fight the boss's health bar moves to the top centre of the game screen.
 - The collectibles screen's pages turn every few seconds when the later ones have something on them. With the contextual toggle on, a press turns them.
 - Open the collectibles screen yourself and the second screen shows the logo, so it isn't on both.
-- **In one-on-one fights** (the story's and One-on-One mode's), the whole fight HUD moves to the second screen: the fighters' portraits, names, health bars and the timer at the top, the ki gauges at the bottom, the logo between them. The hit counter and K.O. stay on the game screen.
+- **In one-on-one fights** (the story's and One-on-One mode's), the whole fight HUD moves to the second screen, over a dimmed, still picture of the arena: your portrait, name and bars in the top left corner with your ki meter below them, your opponent's in the bottom right corner with theirs above, and the timer in the middle. The portraits, bars and timer are one and a half times as big as on the game screen. The hit counter and K.O. stay on the game screen.
+- When the game fades to black or white (a door, a menu, a scene, a fight), the second screen fades with it.
 - The title, the menus, the world map, the story's scenes and GAME OVER show the game's logo.
 - Not tried yet: the end of a stage, continuing after GAME OVER, Krillin's story and the credits.
 

@@ -554,7 +554,8 @@ static void still_look(const HudStill* st) {
 	still.held = same && !rising ? still.held + 1 : 0; /* (a fade by the palettes can take 4 frames a step) */
 	/* (hud.still.anew: a state loaded in a race at speed never holds steady: the one put up at once is it) */
 	const bool moving = st->anew && still.quick && hud.hudBackValid && still.tries > 12;
-	const bool good = (still.held >= 2 || moving) && !(still_fading() && still.tries < 40);
+	/* (hud.still.once: the first with no fade on is the one, wherever the camera goes: a state loaded high in the air) */
+	const bool good = (still.held >= 2 || moving || st->once) && !(still_fading() && still.tries < 40);
 	/* (GEN-30: a wipe opening on another place; the last one's goes as soon as there's a picture of this one) */
 	if (still.cut && hud.hudBackValid && lit >= GBA_W * GBA_H / 50 && !still_alike()) hud.hudBackValid = false, still.quick = true;
 	still.cut = false;
@@ -631,8 +632,16 @@ static void still_rise(const HudStill* st) {
 
 static bool oam_rule_shown(const SpriteRule* r);
 
+/* A HUD that comes on while the game's whole screen fades in (hud.fadeWhole): its backdrop is taken without the fade, so it
+ * can be up before there's anything to see, not as the fade ends. Not where a take has the fade in it (the 3DS) */
+static bool still_early(void) {
+	return hud.hudProf->hud.fadeWhole && hud.hudProf->hud.still.once && hud.hudAlt && !hud.hudShown && emu_hud_grab_plain(sec.emu);
+}
+
 static void still_step(const HudStill* st, bool held) {
 	if (!still.src) return;
+	const bool early = still_early();
+	if (early) held = false;
 	if (st->title) {
 		/* (made with the logo, which may come some seconds after a first start) */
 		if (still.have || (still.next > 0 && --still.next > 0)) return;
@@ -653,7 +662,7 @@ static void still_step(const HudStill* st, bool held) {
 	}
 	if (still.rise && all >= 0) still_rise(st);
 	/* (as it comes up from black the game screen is one shade at first) */
-	const bool blank = frame_is_flat(sec.emu, NULL) && wipe.phase != 1 && !(still.rise && all > 0);
+	const bool blank = !early && frame_is_flat(sec.emu, NULL) && wipe.phase != 1 && !(still.rise && all > 0);
 	if (blank) {
 		if (++still.blank == 3) still.look = true;
 		return;
@@ -685,6 +694,7 @@ static void still_step(const HudStill* st, bool held) {
 	emu_hud_grab(sec.emu, st->layers, hud.hudGrab);
 	emu_hud_grab_whole(sec.emu);
 	if (st->sky) emu_hud_grab_sky(sec.emu);
+	if (early) emu_hud_grab_plain(sec.emu);
 	still.phase = 1;
 }
 
@@ -1412,7 +1422,7 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 			}
 			ms->cx[m] += mv->ox, ms->cy[m] += mv->oy;
 			if (mv->rise.over && rise.up > 0) ms->cy[m] -= (ms->cy[m] + hh * q) * S_MIN(rise.up, mv->rise.over) / mv->rise.over;
-			if (mv->notFirst && run.first) ms->cy[m] = HUD_CH; /* (off the picture) */
+			if ((mv->notFirst && run.first) || (mv->with && !oam_rule_shown(mv->with))) ms->cy[m] = HUD_CH; /* (off the picture) */
 			ms->q[m] = q;
 			ms->dx[m] = ms->dy[m] = 0;
 		}
@@ -1730,12 +1740,14 @@ static void hud_compose(int band) {
 		 * Sonic Advance 2 darkens the level with BLDCNT under the card's
 		 * windows as it wipes off, then brings in the level's palettes) */
 		if (h->card.whole) fade = 0;
+		/* (hud.fadeWhole: laid over the finished picture instead; anything else the game darkens isn't a fade) */
+		if (h->fadeWhole) fade = 0;
 		/* (hud.still: to white only as the game screen is: Shantae Advance brightens its layers under a window as its
 		 * pause wipes away) */
 		if (h->still.dim && eff == 2 && fade && !frame_is_flat(sec.emu, NULL)) fade = 0;
 		/* or by scaling its palettes (to black, or white): against how
 		 * bright they were as the backdrop was taken (in 64ths) */
-		int pf = fade || h->card.whole || h->fadeBanks ? 0 : bg_pal_fade(hud.hudPalRef);
+		int pf = fade || h->card.whole || h->fadeBanks || h->fadeWhole ? 0 : bg_pal_fade(hud.hudPalRef);
 		/* (hud.still: to black only: a palette the game fills after the take isn't a fade to white) */
 		if (h->still.dim) pf = S_MIN(pf, 0);
 		if (pf <= -2) eff = 3, fade = -pf;
@@ -2892,7 +2904,7 @@ void update_hud(void) {
 		if (h->emptyIsOff && run.emptyFor >= 20) {
 			if (hud.hudShown && sec.debug) fprintf(stderr, "frame %llu: HUD empty: the logo\n", (unsigned long long) sec.frame);
 			hud.hudShown = false;
-		} else if (((h->freeze[0].addr || h->freezeOr[0].addr) && !fromState && hud_frozen(h)) ||
+		} else if (((h->freeze[0].addr || h->freezeOr[0].addr) && !fromState && hud_frozen(h) && !(still_early() && hud.hudBackValid)) ||
 		           (!alt && rule_count(&h->drawWith, 1) && !oam_rule_shown(&h->drawWith)) || seeHeld) {
 			/* hud.freeze: the picture as it was (World-e's status bar
 			 * sliding away as the inventory opens, and back, SM4-8; hud.drawWith, hud.holdClear) */
