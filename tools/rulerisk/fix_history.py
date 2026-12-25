@@ -407,6 +407,10 @@ FIXES = {
 	"2944657f/3": ("breath-of-fire", "LOGO", "RACE"),  # the logo audit: one release's logo taken half faded in, before its TM was up
 	"2944657f/4": ("sword-of-mana", "LOGO", "RANGE"),  # the logo audit: Japan's lettering cut off at the bottom
 	"2944657f/5": ("yu-gi-oh-7-trials-to-glory", "LOGO", "RANGE"),  # the logo audit: Japan's lettering cut off at the bottom
+	"95dec8b4": ("castlevania-circle-of-the-moon", "LOGO", "CONTENT"),  # the logo audit: Japan's near-black lettering cleared with the background's black
+	"95dec8b4/2": ("golden-sun", "LOGO", "CONTENT"),  # the logo audit: black pixels inside the emblem see-through; Japan's subtitle outline too
+	"95dec8b4/3": ("crash-bandicoot-2-n-tranced", "LOGO", "CONTENT"),  # the logo audit: the black sign and gears see-through
+	"95dec8b4/4": ("river-city-ransom-ex", "LOGO", "CONTENT"),  # the logo audit: the black S in RANSOM see-through
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -805,4 +809,8 @@ FIX_DETAIL = {
 	"2944657f/3": dict(rule="BOF-1", fix="patch"),  # two seconds longer
 	"2944657f/4": dict(rule="SOM-4", fix="patch"),  # the limit lower
 	"2944657f/5": dict(rule="YWC-7", fix="patch"),  # the limit lower
+	"95dec8b4": dict(rule="CVC-5", fix="sturdy"),  # only 000000 clear
+	"95dec8b4/2": dict(rule="GS-5", fix="sturdy"),  # closed-in black solid; Japan: only 000000 clear
+	"95dec8b4/3": dict(rule="CB2-1", fix="sturdy"),  # closed-in black solid
+	"95dec8b4/4": dict(rule="RCR-1", fix="sturdy"),  # closed-in black of 100 pixels or more solid
 }
