@@ -16941,11 +16941,6 @@ static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, 
  * round timer at the top centre, rows 0-23 and 136-159; PAUSE is BG3 too, in the middle. */
 #define GZD_GRID 428     /* the title's first sprite tile after the lettering (the grid, Press Start) */
 #define GZD_GRID_J 538  /* the same in Japan's title */
-/* the logo is centred below this row (hud.logoTop; 0 would take the middle band's top, row 24):
- * centred on the screen, between the bars, on whole pixels: rows 38-124 (87 rows tall without its
- * rim), Japan's 25-136 (112, GZD_LOGO_TOP_J), clear of the names (rows 17-23 and 137-143) */
-#define GZD_LOGO_TOP 3
-#define GZD_LOGO_TOP_J 2
 
 /* Europe (AG4P): the language screen first (A: English), then the USA title */
 static void gzd_eur(MapProfile* p) {
@@ -17266,8 +17261,12 @@ static const uint32_t* gzd_live_view(Emu* live, const char* rom) {
 	gzd_tags_make(live);
 	/* the game's own fade to black (BLDCNT's brightness down on BG0, BLDY) taken on too */
 	int bright = 16 - gzd_fade(live);
-	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = 0xFF000000;
+	/* (over the battle's dimmed backdrop, hud.still: a black line round it) */
 	int ox = (GBA_W - m->mw) / 2, oy = GZD_BAND_Y + (GZD_BAND_H - m->mh) / 2;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		const int x = i % GBA_W, y = i / GBA_W;
+		out[i] = x >= ox - 1 && x <= ox + m->mw && y >= oy - 1 && y <= oy + m->mh ? 0xFF000000 : 0;
+	}
 	for (int y = 0; y < m->mh; ++y)
 		for (int x = 0; x < m->mw; ++x) out[(oy + y) * GBA_W + ox + x] = gzd_dim(m->px[y * m->mw + x], bright);
 	/* each monster still in the fight: its tag where it stands, faded with the arena */
@@ -17315,7 +17314,6 @@ static void gzd_jpn(MapProfile* p) {
 	p->logo.hide[0].tileMin = GZD_GRID_J;
 	p->logo.maxY = 119; /* (its silver star reaches row 116; Press Start is from row 120) */
 	memset(p->logo.edgeClear, 0, sizeof p->logo.edgeClear); /* (no blue rim: its lettering kept whole) */
-	p->hud.logoTop = GZD_LOGO_TOP_J;
 }
 
 /* ---------------------------------------------------------------- Gunstar Super Heroes
@@ -24843,11 +24841,11 @@ static const MapProfile profiles[] = {
 			/* the middle of the screen (PAUSE, READY!, FIGHT!, WINNER!) stays on the game screen: the
 			 * bars are rows 0-23 and 136-159 (GZD-3) */
 			.moves = { { 0, 24, 239, 135, 0, 0, 0, 0, true } },
-			/* the arena between the top and bottom bars (GZD-7, GZD-8: gzd_live_view's picture), the
-			 * logo until it's made (GZD-3) */
+			/* the arena between the top and bottom bars (GZD-7, GZD-8: gzd_live_view's picture), and behind it and
+			 * the bars the battle's ground and skyline (BG0, BG1) as it starts, dimmed (GZD-3) */
 			.mapBelow = true,
-			.logoBelow = true,
-			.logoTop = GZD_LOGO_TOP,
+			.still = { .layers = 3, .dim = 50, .anew = true },
+			.black = true,
 		},
 		.liveView = gzd_live_view,
 		/* the title's lettering: sprites, with the grid and Press Start (sprites from tile

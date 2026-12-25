@@ -1691,6 +1691,8 @@ static void hud_compose(int band) {
 	/* (the level's name has gone: the backdrop it was laid on is made again) */
 	if (lay && canvas && hud.hudBaseKey && hud.hudTitleSerial == hud.hudBaseSerial && !(h->mapTitleRows && hud.mapTitleN)) hud.hudBaseKey = 0;
 	bool lit = false; /* (a base that isn't the game's own fades with the game screen: GEN-30) */
+	/* (hud.mapBelow with hud.still: the profile's live picture over the backdrop, which shows where it has nothing) */
+	const bool liveOver = !hud.hudAlt && h->mapBelow && h->still.dim && sec.liveOn && sec.livePx;
 	if (!canvas) {
 		/* (the picture kept as it is: only the pieces that go back onto the
 		 * game screen, below, which the game picture needs every frame) */
@@ -1704,7 +1706,7 @@ static void hud_compose(int band) {
 		const bool back = h->still.dim && heldBackOk; /* (as it was in that picture) */
 		for (size_t i = c0; i < c0 + cn && i < (size_t) (h->alt.rows + (h->still.dim != 0)) * 2 * HUD_CW; ++i) hud.hudCanvas[i] = back ? heldBack[i] : plain;
 		hud_base_changed(0);
-	} else if ((hud.hudAlt ? h->alt.mapBelow : h->mapBelow) && ((sec.liveOn && sec.livePx) || (sec.mapShownIdx >= 0 && sec.mapW == GBA_W && sec.mapH == GBA_H && map_px(sec.mapShownIdx)))) {
+	} else if (!liveOver && (hud.hudAlt ? h->alt.mapBelow : h->mapBelow) && ((sec.liveOn && sec.livePx) || (sec.mapShownIdx >= 0 && sec.mapW == GBA_W && sec.mapH == GBA_H && map_px(sec.mapShownIdx)))) {
 		/* (hud.mapBelow, hud.alt.mapBelow: the map picture behind, at the game's size; the profile's live
 		 * picture when it has one: Godzilla: Domination!'s arena, GZD-7) */
 		const uint32_t* mp = sec.liveOn && sec.livePx ? sec.livePx : map_px(sec.mapShownIdx);
@@ -1809,6 +1811,16 @@ static void hud_compose(int band) {
 		for (size_t i = c0; i < c0 + cn; ++i) {
 			const uint32_t c = hud.hudCanvas[i];
 			hud.hudCanvas[i] = 0xFF000000u | (((c & 0xFF00FFu) * k >> 8) & 0xFF00FFu) | (((c & 0x00FF00u) * k >> 8) & 0x00FF00u);
+		}
+		hud_base_changed(0);
+	}
+	if (liveOver && canvas) {
+		for (int y = cr0 / 2; y < cr1 / 2; ++y) {
+			for (int x = 0; x < GBA_W; ++x) {
+				const uint32_t c = sec.livePx[y * GBA_W + x];
+				uint32_t* o = &hud.hudCanvas[y * 2 * HUD_CW + x * 2];
+				if (c >> 24) o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = c;
+			}
 		}
 		hud_base_changed(0);
 	}

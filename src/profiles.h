@@ -1130,7 +1130,8 @@ typedef struct MapProfile {
 		bool logoBelow;
 		/* The last map picture (a full GBA screen) behind the HUD instead
 		 * of the logo, as alt.mapBelow does on the other layer (Mario vs.
-		 * Donkey Kong: its pause box's top lines over the HUD) */
+		 * Donkey Kong: its pause box's top lines over the HUD). With `still`, the profile's live picture lies over the
+		 * backdrop, which shows where that has nothing (alpha 0; Godzilla: Domination!'s arena) */
 		bool mapBelow;
 		/* With mapBelow: the logo drawn over the map picture too, centred between rows logoTop and
 		 * logoAbove (0: the bottom), made smaller if it doesn't fit there (Gunstar Super Heroes: the pause
