@@ -19895,8 +19895,8 @@ static const MapProfile profiles[] = {
 		.flicker = true,
 		/* in play, the toggle's other view: the Status, opened on the hidden copy on the press (MF-7) */
 		.onPress = true, .keepView = true,
-		.logo = { .wait = 200, .pressStart = true, .wait2 = 300, .layer = 1, .maxY = 125, .blackIsClear = true,
-		          .rev = 1 /* was saved with its black fill */ },
+		.logo = { .wait = 200, .pressStart = true, .wait2 = 300, .layer = 1, .maxY = 125,
+		          .rev = 2 /* was saved with its black fill, then with its black lines see-through */ },
 		/* the HUD mini-map in the top-right corner: a 32x32 frame (tile 220)
 		 * and the blinking 8x8 position marker, both drawn on top (priority 0) */
 		.hideSprites = { { 200, -16, 239, 24, 160, 255, 0 } },
@@ -21295,8 +21295,8 @@ static const MapProfile profiles[] = {
 		.codes = { "AKWE", "AKWP" },
 		.title = "Konami Krazy Racers",
 		.logoOnly = true,
-		.logo = { .wait = 720, .pressStart = true, .wait2 = 60, .layer = 0, .maxY = 125,
-		          .holes = { { 211, 88, 235, 103 } } },
+		.logo = { .wait = 720, .pressStart = true, .wait2 = 120 /* faded in from white (KKR-1) */, .layer = 0, .maxY = 125,
+		          .holes = { { 211, 88, 235, 103 } }, .rev = 1 /* was taken pale */ },
 		.hud = {
 			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* the race's registers from the fly-over's first frame, where the game draws its
@@ -23027,8 +23027,8 @@ static const MapProfile profiles[] = {
 		.menu = { { AW_V_OFFMAP, 0xFF, 1, 4 } },
 		.room = { { AW2_CURSOR, 0xFFFF, 0, 2 } },
 		/* the title's lettering is sprites (PRESS START! below it too) */
-		.logo = { .wait = 240, .pressStart = true, .wait2 = 100, .layers = 0x10, .maxY = 92,
-		          .rev = 1 /* the first builds saved it with PRESS START! */ },
+		.logo = { .wait = 240, .pressStart = true, .wait2 = 160 /* faded in from white (AW2-6) */, .layers = 0x10, .maxY = 92,
+		          .rev = 2 /* the first builds saved it with PRESS START!, then pale */ },
 	},
 	{
 		/* Game Boy Wars Advance 1+2 (Japan): Advance Wars and Advance Wars 2,
@@ -25651,8 +25651,9 @@ static void bof_lang(MapProfile* p) {
 	/* the list takes no A until it has been up a while: press it a few times; then the
 	 * Ubi Soft and Capcom logos and the title's fade-in */
 	static const MacroStep steps[] = { { 0, 400 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 },
-	                                   { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 1500 } };
+	                                   { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 1620 } };
 	SET_LOGO_STEPS(p, steps);
+	p->logo.rev = 1; /* was taken half faded in */
 }
 /* Breath of Fire II in Japan: the story text first, the title only after it; its lettering
  * is sprites and BG3 (the small BREATH OF FIRE and the (R)), above the copyright (BOF2-1) */
@@ -25815,6 +25816,8 @@ static void som_eur(MapProfile* p) {
 /* and in Japan: 新約 over the title is sprites */
 static void som_jpn(MapProfile* p) {
 	p->logo.layers = 0x11;
+	p->logo.maxY = 120; /* the stroke under the lettering whole (SOM-4) */
+	p->logo.rev = 1;
 }
 
 /* Advance Wars (1 and 2) in Europe: the language menu comes up later than
@@ -26187,7 +26190,7 @@ static void ywc_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters International 2";
 	p->compose = yw_compose_jp;
 	p->virt = yw_virt_jp;
-	p->logo = (typeof(p->logo)) { .wait = 1700, .layers = 0x10, .maxY = 112 };
+	p->logo = (typeof(p->logo)) { .wait = 1700, .layers = 0x10, .maxY = 124, .rev = 1 /* was cut at 112 */ };
 }
 
 /* Harvest Moon: Friends of Mineral Town in Japan (Bokujou Monogatari:
@@ -26250,7 +26253,8 @@ static void mmbn2_jpn(MapProfile* p) {
 static void mmbn_jpn(MapProfile* p) {
 	p->logo.maxY = GBA_H;
 	p->logo.edgeClear[0] = 0x52B5FF;
-	p->logo.rev = 1;
+	p->logo.edgeClearAll = true; /* the blue between the banner and the lettering too */
+	p->logo.rev = 2;
 }
 
 /* Mega Man Battle Network 3 White (USA, Europe): its title's streaks are
@@ -26280,6 +26284,8 @@ static void mmbn3_jpn_black(MapProfile* p) {
 	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
 	p->logo.edgeClear[0] = 0x4E563E, p->logo.edgeClear[1] = 0x5F6746, p->logo.edgeClear[2] = 0x6F7756;
 	p->logo.edgeClear[3] = 0x808867, p->logo.edgeClear[4] = 0x8C946F;
+	p->logo.edgeClearAll = true; /* the streaks showing inside the logo too (not on White: its 3 has their orange) */
+	p->logo.rev = 1;
 }
 
 /* Harry Potter to Azkaban no Shuujin (Japan): the screen's byte 0x60

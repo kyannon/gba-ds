@@ -30,7 +30,7 @@ Like Yu-Gi-Oh! The Eternal Duelist Soul, the game is played through its cards, a
 
 **YWC-8. Logo through the opponent's turn.** From the moment the opponent's turn begins (after "End your turn?" is answered YES, as the game's duel state changes) until the player's next turn, the second screen shows the logo, idle, and the last Card View is forgotten: the opponent's cards the info bar names, their attacks and summons included. In the player's next turn the logo stays until the cursor is on a card (YWC-1), also in the Draw Phase before drawing, when the cursor can already be moved to the hand; the turn starts on the Deck.
 
-**YWC-7. Japan.** Yu-Gi-Oh! Duel Monsters International 2 (`BYIJ`) follows YWC-1 to YWC-6 and YWC-8 as the USA release does (the same engine and screens; its title's lettering is the logo, with no Language Selection first). Its Card View label reads 詳細表示 and its page is the same Card View; tried from the owner's states (Deck mode, a hand card before drawing, the commands open, "End your turn?", the opponent's turn).
+**YWC-7. Japan.** Yu-Gi-Oh! Duel Monsters International 2 (`BYIJ`) follows YWC-1 to YWC-6 and YWC-8 as the USA release does (the same engine and screens; its title's lettering is the logo, whole, down to the tips of the blue blades, cut off flat before v1.9.7; with no Language Selection first). Its Card View label reads 詳細表示 and its page is the same Card View; tried from the owner's states (Deck mode, a hand card before drawing, the commands open, "End your turn?", the opponent's turn).
 
 ## Facts about the game
 
