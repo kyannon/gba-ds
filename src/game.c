@@ -19,6 +19,7 @@ extern void web_sleep(unsigned ms) __attribute__((import_module("env"), import_n
 #include "ui.h"
 #include "bezel.h"
 #include "ra.h"
+#include "record.h"
 #include "textfont.h"
 #include "pixfont.h"
 #include "logo.h"
@@ -233,6 +234,7 @@ static void run_frame(uint32_t keys) {
 static void run_frame_body(uint32_t keys) {
 	if (swallowProf && (keys & swallowProf->swallow.keys) && memprobes_match(swallowProf->swallow.when, 4, &emu)) keys &= ~(uint32_t) swallowProf->swallow.keys;
 	frameKeys = keys;
+	record_frame(keys); /* (dev builds: the whole session's buttons, record.h) */
 	unsigned bugAt = bugFrame & (BUG_LOG - 1);
 	bugKeys[bugAt] = keys & 0x3FF;
 	bugPoke[bugAt] = 0;
@@ -242,6 +244,7 @@ static void run_frame_body(uint32_t keys) {
 		if (memprobes_match(sn->when, 3, &emu)) {
 			emu_write8(&emu, sn->pan, want & KX_PAN_L ? 2 : 1);
 			bugPoke[bugAt] = want & KX_PAN_L ? 2 : 1;
+			record_poke(sn->pan, bugPoke[bugAt]);
 			static bool told;
 			if (!told) told = true, fprintf(stderr, "camera pan: first pan (%s, game mode %02x)\n", want & KX_PAN_L ? "left" : "right", emu_read8(&emu, sn->when[0].addr));
 		} else {
@@ -251,6 +254,7 @@ static void run_frame_body(uint32_t keys) {
 	}
 	ww_step(keys); /* (WWT-6; a tilt cartridge's stick, dial and flick: YTT-3 to YTT-5) */
 	tilt_step(keys); /* (GB-17) */
+	record_motion();
 	second_run_frame(keys); /* (second.c: the game's frame, with the Pinball and climb copies around it) */
 	++bugFrame;
 }
@@ -258,6 +262,7 @@ static void run_frame_body(uint32_t keys) {
 /* Start the bug log again from here (the frames before belong to another moment). */
 static void bug_reset(void) {
 	bugStart = bugFrame;
+	record_jump();
 	second_jump(); /* (second.c: what the copies kept is from before) */
 	for (int i = 0; i < BUG_SNAPS; ++i) bugSnap[i].have = false;
 }
@@ -1022,10 +1027,14 @@ static void open_cheats(void) {
 static void cheats_sync(void) {
 	if (ra_hardcore()) emu_cheats_clear(&emu);
 	else cheats_apply(&cheats, &emu);
+	char n[48];
+	snprintf(n, sizeof(n), "cheats on: %d", ra_hardcore() ? 0 : cheats_on(&cheats));
+	record_note(n);
 }
 
 static void restart_game(void) {
 	fprintf(stderr, "game restarted\n");
+	record_note("game restarted");
 	emu_gbp = cfg->gbp; /* (issue #85: a change to Game Boy Player counts from here) */
 	emu_reset(&emu);
 	aheadReady = false;
@@ -4347,6 +4356,7 @@ static bool state_load(const char* path) {
 		ra_state_loaded(side);
 	}
 	if (ok) bug_reset();
+	if (ok) record_note("state loaded"), record_note(path);
 	if (ok) second_trace_state_file(path); /* (tests: the module's trace keeps the file, when it's on) */
 	if (ok) {
 		/* (second.c: the second screen kept with it, put back at the next frame; the HUD's pictures from before dropped) */
@@ -4696,6 +4706,11 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	text_add(t, "Controls: %s. Cheats on: %d. RetroAchievements: %s\n", ctlProf ? ctl_name(ctlMode) : "GBA", cheats_on(&cheats),
 	         ra_enabled() ? "signed in" : "off");
 	if (sunHere) text_add(t, "Sun: %d of 10\n", sunLevel);
+	{
+		char rn[400];
+		uint64_t rf;
+		if (record_place(rn, sizeof(rn), &rf)) text_add(t, "Recording: recordings/%s, frame %llu\n", rn, (unsigned long long) rf);
+	}
 	text_add(t, "The rewound state is %llu frames before the other\n", (unsigned long long) back);
 	/* (issue #39: slots 0-9 and the resume point shared with RetroArch, and where) */
 	if (gp.raDir[0])
@@ -6773,6 +6788,31 @@ enum GameExit game_run(Config* c, const char* rom, bool fromLibrary) {
 	return x;
 }
 
+/* Dev builds: this session's buttons from here on (record.h), with what a replay has to know */
+static void record_begin(void) {
+	if (!record_wanted(cfg->recordPlay)) return;
+	char dir[1100];
+	snprintf(dir, sizeof(dir), "%s/recordings", cfg->assetDir);
+	Text t = { 0 };
+#ifdef GBADS_VERSION
+	text_add(&t, "version: %s\n", GBADS_VERSION);
+#endif
+	text_add(&t, "game: %s\ncode: %s\nrom crc32: %08x\nfile crc32: %08x\n", gp.base, emu.gameCode, emu.romCrc, emu.fileCrc);
+	if (emu.patchName[0]) text_add(&t, "patches: %s\n", emu.patchName);
+	text_add(&t, "bios: %d\ngame boy player: %d\ncontrols: %s\ncheats: %d\n", emu_bios_path[0] != 0, emu_gbp,
+	         ctlProf ? ctl_name(ctlMode) : "GBA", ra_hardcore() ? 0 : cheats_on(&cheats));
+	text_add(&t, "frame buffer: %d\ntoggle: %d\n", cfg->frameBuffer, cfg->toggle);
+	/* (a cartridge's clock shows local time) */
+	time_t now = time(NULL);
+	struct tm tm;
+	char zone[8] = "";
+	localtime_r(&now, &tm);
+	strftime(zone, sizeof(zone), "%z", &tm);
+	text_add(&t, "time zone: %s\n", zone);
+	if (t.s) record_start(&emu, dir, gp.base, gp.sav, t.s);
+	free(t.s);
+}
+
 static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary) {
 	double tG = trace_ms();
 	traceGameT0 = tG;
@@ -7005,6 +7045,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	set_page(0);
 	slot_pick_newest();
 
+	record_begin();
 	bool autoLoadNow = cfg->autoLoad;
 #ifdef __ANDROID__
 	if (android_relayout_resume()) autoLoadNow = true; /* (issue #90: restarted for a display: pick up the place) */
@@ -8211,6 +8252,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	tX = trace_since("game exit: sound keeper stopped", tX);
 	ahead_stop(); /* before anything else touches the core */
 	tX = trace_since("game exit: frame buffer worker stopped", tX);
+	record_stop();
+	tX = trace_since("game exit: recording closed", tX);
 	ui_on_background(NULL);
 	ui_on_foreground(NULL);
 	ui_sync_view(-1);
