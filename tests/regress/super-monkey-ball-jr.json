@@ -221,7 +221,7 @@
    },
    "checks": [
     {
-     "type": "uniform",
+     "type": "not_uniform",
      "screen": "second",
      "rect": [
       32,
@@ -230,10 +230,10 @@
       704
      ],
      "color": "000000",
-     "frac": 0.9,
+     "frac": 0.1,
      "rule": "SMBJ-7",
      "shot": "goal",
-     "what": "no preview yet: the HUD on black"
+     "what": "no preview yet: the floor, dimmed, behind the HUD, not black"
     },
     {
      "type": "not_uniform",

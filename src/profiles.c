@@ -23112,6 +23112,9 @@ static const MapProfile profiles[] = {
 			/* over the dimmed preview, where the game puts them (SMBJ-7) */
 			.mapBelow = true,
 			.black = true,
+			/* no preview (a state loaded during a floor): the floor as the game shows it then, BG2, without
+			 * the HUD and the words, still and dimmed (SMBJ-7, GEN-29; the owner's request, Dec 25, 2026) */
+			.still = { .layers = 0x4, .dim = 50, .once = true },
 		},
 	},
 	{
