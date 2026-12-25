@@ -126,6 +126,7 @@ typedef struct {
 	bool cardTaken;
 	int cardPreFor, cardAway;
 	uint32_t cardBest[GBA_W * GBA_H];
+	bool cardHave; /* with hud.still: a taken card is laid over the backdrop (hud.c's cardOver) */
 	int sideScore; /* hud.card.side: how far off centre its best take is (-1: none) */
 	uint32_t sideBest[GBA_W * GBA_H];
 	bool hudAlt; /* the HUD on its other layer (hud.alt: SMA2's boss rooms) */

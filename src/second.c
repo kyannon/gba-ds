@@ -684,7 +684,7 @@ void second_state_load(const uint8_t* b, size_t n) {
 	bool ours = second_state_matches(b, n, sec.subCode);
 	/* what was kept from before the load is another moment's: the title
 	 * card and the level name go (back from the state, if it has them) */
-	if (hud.hudProf && hud.hudProf->hud.card.tile) hud.hudBackValid = false, hud.cardScore = -1, hud.sideScore = -1;
+	if (hud.hudProf && hud.hudProf->hud.card.tile) hud.hudBackValid = hud.cardHave = false, hud.cardScore = -1, hud.sideScore = -1;
 	hud.mapTitleN = 0, hud.hudLogoBelowDone = false;
 	++hud.mapTitleGen;
 	hud.heldN = 0, hud.heldNumW = 0, hud.heldArmed = true;
