@@ -244,6 +244,7 @@ ROUNDS = {
 	],
 	"warioware-twisted": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
+		("2026-12-25", "side build logo-outlines (c57c5acb)", 0),  # the outlined logo: "merge them"
 	],
 	"breath-of-fire": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
@@ -470,6 +471,7 @@ ROUNDS = {
 		("2026-12-16", "side build racing-batch-dec16 1 (7fa3d3dd)", 3),  # the logo's purple fringe (TGR-1); Arcade's timer label and checkpoint flag on the game screen, its scenery black (TGR-4)
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+		("2026-12-25", "side build logo-outlines (c57c5acb)", 0),  # the outlined logo: "merge them"
 	],
 	"mario-and-luigi-superstar-saga": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
@@ -491,6 +493,7 @@ ROUNDS = {
 	"mother-1-2": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+		("2026-12-25", "side build logo-outlines (c57c5acb)", 0),  # the outlined logo: "merge them"
 	],
 	"tactics-ogre": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29

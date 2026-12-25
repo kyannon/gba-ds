@@ -125,6 +125,7 @@ What this means in practice:
   - TOCA World Touring Cars' rev dial and course map swapped between the bottom corners of the second screen, the dial's needle taken out of the kerbs' layer by its colour;
   - Shin Megami Tensei's and Shin Megami Tensei II's automap taller than the game's window, made from the game's own scrolling and drawn over its own grid, which is continued above and below it to fill the second screen.
   - Cartoon Network Speedway's main menu's logo drawn twice its size;
+  - an outline round three logos whose black lettering can't be seen on a dark screen: MOTHER 1+2's and WarioWare: Twisted!'s (Japan), with a two-pixel rim in the red or yellow the lettering stands on in the game's title, and Top Gear Rally's, with a one-pixel grey line;
   - Breath of Fire's and Breath of Fire II's party overview kept on the second screen through a battle, taken from before it, though the battle's own boxes on the game screen have the live numbers.
   - Custom Robo GX's arena map in a battle, the game's own Holosseum info screen taken before it, with the YOU and ENEMY lettering from the battle's own HP bars moved to where each robo is, though the map has no markers of its own.
   - DemiKids' logo cut out of its title picture with the DemiKids lettering moved down onto the version's sphere, just above the version's name;

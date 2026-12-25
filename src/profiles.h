@@ -274,6 +274,10 @@ typedef struct {
 	 * subtitle), an emu_hide_sprites list; empty: none */
 	SpriteRule hide[2];
 	int rev; /* bump when extraction changes, so cached logos are made again */
+	/* a line px pixels wide round the finished logo, inside its closed shapes too, for black lettering that
+	 * can't be seen on the idle screen's grey or black: in colour[0] (0xRRGGBB), or, with colour[1] as well, in
+	 * whichever of the two is nearest on the title screen (M12-1, WWT-1, TGR-1). 0: none */
+	struct { int px; uint32_t colour[2]; } rim;
 	int zoom; /* 2 or more: the logo drawn that many times its size, every pixel a whole block (CNS-1); 0: its own size */
 	/* The logo is painted into the whole title picture: render every
 	 * layer and keep the pixels inside this mask (THPS2). */
