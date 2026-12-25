@@ -22747,6 +22747,9 @@ static const MapProfile profiles[] = {
 		 * (sprites at row 136) stay on the game screen */
 		.hud = {
 			.on = { { 0x04000000, 0xFFFF, 0x1741, 2 }, { BF_ZONE, 0xFF, 0x32, 1 } },
+			/* behind the map a piece of the sky (BG1, rows 0-55), scaled up and dimmed (BF-5) */
+			.still = { .layers = 2, .dim = 40, .from = { 28, 0, 111, 55 }, .anew = true },
+			.black = true,
 			.bgMask = 1,
 			.rows = 56,
 			.objs = { { 150, -8, 239, 55, 0, 1023, -1, 0, 0, 1u << 0 } },

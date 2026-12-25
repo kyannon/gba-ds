@@ -22,7 +22,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **BF-4. Elsewhere, the last picture.** In a conversation or a scene played on the field, at a save circle's menu (Save / Switch Characters), in the game's own pause menu, its own Scouter (map, world map and scan pages), a shop's menu, and wherever SELECT doesn't open the map, the second screen keeps the last picture; before the first, the logo.
 
-**BF-5. Flying.** Flying over the world (from a World Map Circle or a flight pad), the small map of the world at the game screen's top right (its outline, your arrow and the places' marks) moves to the second screen, twice as big and in the middle, on the plain dark background; the game screen goes on without it, the haze over the horizon below it as the game draws it. The bar of button help at the bottom (A button: descend / land, B button: ascend) stays on the game screen. The map of the area you left is forgotten: landing in an area brings that area's map. (An exception to the second screen being drawn at the game's size, as The Legacy of Goku II's is: the small map is hard to read at its own size.) The world map's frame is grown from what's drawn: if your arrow goes past the outline's edge, the picture moves a few pixels to stay in the middle.
+**BF-5. Flying.** Flying over the world (from a World Map Circle or a flight pad), the small map of the world at the game screen's top right (its outline, your arrow and the places' marks) moves to the second screen, twice as big and in the middle, over a dimmed, still piece of the sky the game shows as the flight begins (its blue and clouds, scaled up to fill the screen: GEN-29; until v1.9.6 a plain dark background); the game screen goes on without it, the haze over the horizon below it as the game draws it. The bar of button help at the bottom (A button: descend / land, B button: ascend) stays on the game screen. The map of the area you left is forgotten: landing in an area brings that area's map. (An exception to the second screen being drawn at the game's size, as The Legacy of Goku II's is: the small map is hard to read at its own size.) The world map's frame is grown from what's drawn: if your arrow goes past the outline's edge, the picture moves a few pixels to stay in the middle.
 
 **BF-6. One screen.** With one screen, the game plays as it is.
 
@@ -53,3 +53,8 @@ Tried with the owner's save (Kid Buu Saga, West City: Goku at level 200, all fiv
 | Flying | DISPCNT `0x1741` (mode 1), the world in perspective with an inset map at the top right: its outline BG0 rows 6-51, x 168-230 (blended, BLDCNT `0x1641`, BLDALPHA `0x1006`), BG0's haze over the horizon from row 56; your arrow an 8x8 sprite (priority 0); the help bar sprites at row 136 (priority 1) |
 | Title | DISPCNT `0x0200`, BG1 alone (the logo painted into the picture), from about frame 800 with no input; Select Game `0x1240` |
 | Save | 8 KB EEPROM; GameFAQs' raw `.sps` dumps of it are already in mGBA's byte order (copy as `.sav`) |
+
+## For the merge
+
+- Changelog (Changes): "Dragon Ball Z: Buu's Fury: while flying, the map of the world is over the game's own sky, dimmed, on the second screen, instead of a dark background."
+- Cases: this game's only (its profile alone changed). Fixtures: branch `game/dragon-ball-z-buus-fury`.
