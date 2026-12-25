@@ -25931,6 +25931,12 @@ const KnownPatch* profile_patch(const uint8_t* file, size_t size, int n) {
  * sets that dump apart ("(Rev 1)", "(Virtual Console)"...): the region and
  * languages kept. NULL for a release with no list of dumps. (GEN-9's
  * patches folder.) */
+const char* profile_base_code(const char* gameCode) {
+	for (size_t i = 0; i < COUNT(variants); ++i)
+		if (!strncmp(variants[i].code, gameCode, 4)) return variants[i].base;
+	return gameCode;
+}
+
 bool profile_release_name(const char* gameCode, char* out, size_t size) {
 	const char* name = NULL;
 	for (size_t i = 0; i < COUNT(knownDumps); ++i) {

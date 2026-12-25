@@ -1392,6 +1392,8 @@ const char* profile_gb_unsupported(const MapProfile* p);
 /* The release's No-Intro name, without a revision's or reissue's mark
  * ("Mario & Luigi - Superstar Saga (USA)"); false if it has no list of dumps */
 bool profile_release_name(const char* gameCode, char* out, size_t size);
+/* The release a profile is written for, of which gameCode's is a regional variant (gameCode itself when it's that one). */
+const char* profile_base_code(const char* gameCode);
 /* A dump with no game code in its header: the code it's filed under, if its
  * CRC32 is a known one (NULL if not); _size: a file that size might be one */
 const char* profile_codeless(uint32_t crc);

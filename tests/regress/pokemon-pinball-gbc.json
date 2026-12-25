@@ -3768,6 +3768,58 @@
      "match": "didn't return"
     }
    ]
+  },
+  {
+   "id": "ppg-library-flags",
+   "kind": "library",
+   "rom": "cjng",
+   "rom_files": {
+    "Pokemon Pinball (Europe).zip": "cjl9",
+    "Pokemon Pinball (Japan).zip": "c9wf"
+   },
+   "desc": "the game list with all three releases: each tile's flag, by its release's name (a Game Boy game's code has no region letter)",
+   "rules": [
+    "GEN-27"
+   ],
+   "config": {
+    "library_view": "grid"
+   },
+   "shots": {
+    "grid": 36
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ],
+   "input": []
+  },
+  {
+   "id": "ppg-library-one-region",
+   "kind": "library",
+   "rom": "cjng",
+   "desc": "the game list with the USA release alone: no flag",
+   "rules": [
+    "GEN-27"
+   ],
+   "config": {
+    "library_view": "grid"
+   },
+   "shots": {
+    "grid": 36
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ],
+   "input": []
   }
  ]
 }
