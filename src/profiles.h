@@ -1057,12 +1057,16 @@ typedef struct MapProfile {
 		int backdropTop;
 		/* Another scene with the same `on` registers (Mario Kart's cup
 		 * podium): while `when` also matches, these sprites move too and the
-		 * backdrop is the game's logo, dimmed, instead of the grabbed
-		 * layers (no sign or map handling). */
+		 * backdrop is the scene's own (`layers`), or black, instead of the
+		 * race's (no sign or map handling). */
 		struct {
 			MemProbe when[2];
 			SpriteRule objs[4];
 			HudMove moves[HUD_MOVES];
+			/* these BG layers of it, no sprites, at `dim` per cent behind the pieces instead of black (GEN-29), taken as it
+			 * comes on and again till it's as bright as it gets, then held still; dim 0: none */
+			unsigned layers;
+			int dim;
 		} scene;
 		/* A title card before each level (Sonic Advance's zone card): while
 		 * a sprite with tile `tile` in palette `pal` is shown (and `on`

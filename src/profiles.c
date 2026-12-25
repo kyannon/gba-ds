@@ -21044,6 +21044,8 @@ static const MapProfile profiles[] = {
 				 * CONGRATULATIONS! centred, the portrait to the left edge,
 				 * the place ("1st", BG0 139-167 x 40-62) centred */
 				.moves = { { 0, 0, 239, 33, 'C', 120 }, { 88, 34, 132, 70, 'L', 6 }, { 134, 36, 180, 66, 'C', 120 } },
+				/* the podium's sky, castle, road and stand behind them, dimmed (MK-5) */
+				.layers = 0xE, .dim = 50,
 			},
 			/* racing: the item box (107-133 x 4-27, with the item in it) to
 			 * the game screen's top left and the place (8-44 x 128-151) to its

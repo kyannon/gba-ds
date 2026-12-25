@@ -712,6 +712,28 @@ void hud_still_loaded(const void* px, uint32_t sig) {
 	still_draw(&hud.hudProf->hud.still);
 }
 
+/* hud.scene.layers: the scene's own backdrop, from the layers just grabbed; asked for again till it's no brighter (it
+ * may be fading in) */
+static long sceneLit;
+static void scene_backdrop(int dim) {
+	const uint32_t clear = emu_hud_clear();
+	long lit = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		const uint32_t c = hud.hudGrab[i];
+		if ((c & 0xFFFFFF) == clear) hud.hudGrab[i] = 0xFF000000;
+		else lit += (c & 0xFF) + (c >> 8 & 0xFF) + (c >> 16 & 0xFF);
+	}
+	if (lit <= sceneLit + sceneLit / 100) return;
+	sceneLit = lit;
+	hud.hudRegrab = hud.hudFrames + 6;
+	for (int y = 0; y < HUD_CH; ++y) {
+		for (int x = 0; x < HUD_CW; ++x) hud.hudBack[y * HUD_CW + x] = still_px(hud.hudGrab[y / 2 * GBA_W + x / 2], (unsigned) dim * 256 / 100, false);
+	}
+	hud.hudBackValid = true, hud.hudFadeIn = 0;
+	++hud.hudBackGen;
+	bg_pal_levels(hud.hudPalRef);
+}
+
 /* The scene's backdrop (Mario Kart's podium): black (GEN-1; until v1.4.11
  * dark grey). (Until v1.3.2's
  * later test builds the logo was behind it, as large as fitted and
@@ -1694,7 +1716,7 @@ static void hud_compose(int band) {
 	if (!canvas) {
 		/* (the picture kept as it is: only the pieces that go back onto the
 		 * game screen, below, which the game picture needs every frame) */
-	} else if (hud.hudScene) {
+	} else if (hud.hudScene && !(h->scene.dim && hud.hudBackValid)) {
 		if (!hud.hudLogoDone) hud_make_logo_back();
 		hud_backdrop_band(hud.hudLogoBack, HUD_KEY(1, hud.hudLogoBackGen), c0, cn);
 	} else if (hud.hudAlt && h->alt.rows && hud.hudHeldOk) {
@@ -2919,6 +2941,7 @@ void update_hud(void) {
 			/* (that frame drew no HUD: the last one is reused) */
 			if (h->still.dim) { /* (looked at above, held or not) */
 			} else if (grabbed && gb.grab) game_back_take();
+			else if (grabbed && hud.hudScene && h->scene.dim) scene_backdrop(h->scene.dim);
 			else if (grabbed) hud_make_backdrop();
 			if (h->bgLive.layers && kbgp && hud.kbgT < KBG_FULL && (hud.kbgT > 0 || kbg_ready()))
 				hud.kbgT = S_MIN(KBG_FULL, hud.kbgT + (KBG_FULL + h->bgLive.fadeIn - 1) / h->bgLive.fadeIn);
@@ -3076,6 +3099,7 @@ void update_hud(void) {
 		 * instead) */
 		if (h->resumeHold && race && !hud.hudOn && run.kept && resumeFb) emu_fb_set(sec.emu, resumeFb);
 		hud.hudOn = race;
+		if (scene != hud.hudScene && h->scene.dim) hud.hudBackValid = false, sceneLit = 0; /* (not the race's, nor its on the next) */
 		hud.hudScene = scene;
 		hud.hudWorld = world;
 		hud.hudFrames = 0;
@@ -3161,6 +3185,8 @@ void update_hud(void) {
 		run.backGrabbed = true;
 		if (h->backdropSky) emu_hud_grab_sky(sec.emu);
 	}
+	/* hud.scene.layers: the scene's own, as it comes on */
+	if (hud.hudOn && hud.hudScene && h->scene.dim && (hud.hudFrames == 2 || hud.hudFrames == hud.hudRegrab)) emu_hud_grab(sec.emu, h->scene.layers, hud.hudGrab);
 	/* (hud.backdropWhen: a loaded state's scenery is its moment's, taken again; a rewind stays in the same race, so its
 	 * scenery stays; where backdropWhen fails, the old one is dropped for the next take) */
 	if (hud.retakeBack && h->backdropWhen[0].addr) {
