@@ -18745,6 +18745,18 @@ static const GbLive ppgLive = {
 	.drawOnly = 0xD4AF,       /* wStageCollisionState */
 	.place = ppg_place,
 };
+/* Japan: the same work RAM, and one routine moved. Europe (five languages): most routines moved; work RAM from 0xD7FA
+ * on 20, 17, 18 or 24 bytes further, high RAM from 0xFF98 to 0xFFC4 6 bytes (tools like romxref.py's matching, by the
+ * code that reads them). Both filled in by their variants' patches. */
+static GbLive ppgLiveJ, ppgLiveE;
+static bool ppg_hold_e(Emu* g) {
+	int st = emu_read8(g, 0xD903);
+	return (st != 2 && st != 3) || emu_read8(g, 0xFFA9) == 0 || !(emu_read8(g, 0xFF40) & 0x80);
+}
+static bool ppg_armed_e(Emu* g) {
+	uint8_t y = (uint8_t) (emu_read8(g, PPG_BALL_YHI) + 0x10);
+	return emu_read8(g, 0xD902) == 5 && (y < 0x28 || y >= 0xA4);
+}
 
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
@@ -24415,6 +24427,41 @@ static void insert_steps(MacroStep* steps, int max, int at, const MacroStep* add
  * selected): wait for it and press A, then boot as the USA release does. */
 static const MacroStep LANGUAGE_A[] = { { 0, 60 }, { K_A, 4 } };
 
+/* Pokemon Pinball (GBC), Japan (PPG-2, PPG-6) */
+static void ppg_jpn(MapProfile* p) {
+	ppgLiveJ = ppgLive;
+	ppgLiveJ.clock = (EmuGbAt) { 0x759C, 5 };
+	p->gbTwin.live = &ppgLiveJ;
+	p->logo.mask = &logoMaskPPGJ;
+}
+
+/* Europe: the language list before the title */
+static void ppg_eur(MapProfile* p) {
+	GbLive* l = &ppgLiveE;
+	*l = ppgLive;
+	l->cross = (EmuGbAt) { 0x614F, 3 };
+	l->crossSkip[0] = (EmuGbAt) { 0x0E9E, 0 }, l->crossSkip[1] = (EmuGbAt) { 0x0576, 0 };
+	l->armed = ppg_armed_e;
+	l->move = (EmuGbAt) { 0x2A91, 0 };
+	l->sprites = (EmuGbAt) { 0x45DE, 2 };
+	l->load = (EmuGbAt) { 0x619D, 3 };
+	l->clock = (EmuGbAt) { 0x753A, 5 };
+	l->keys = (EmuGbAt) { 0x5BF3, 3 };
+	l->listN = 0xD816;
+	l->lcdc = 0xFFA4, l->lcdcMask = 0xFFB5;
+	l->queue[0] = 0xD80F, l->queue[1] = 0xD810;
+	for (int i = 0; i < 20; ++i) {
+		if (l->own[i].from == 0xD7FA) l->own[i].to = 0xD811;
+		else if (l->own[i].from == 0xD800) l->own[i].from = 0xD814, l->own[i].to = 0xD872;
+	}
+	p->gbTwin.live = l;
+	p->gbTwin.on[1].addr = 0xD902, p->gbTwin.on[1].value = 5; /* (the language list is a screen more) */
+	p->gbTwin.hold = ppg_hold_e;
+	insert_steps(p->logo.steps, (int) (sizeof(p->logo.steps) / sizeof(*p->logo.steps)), 0, LANGUAGE_A, 2);
+	p->logo.mask = &logoMaskPPGP;
+	p->logo.steps[2].frames = 700; /* (the copyright, then the title) */
+}
+
 /* Banjo-Kazooie: Grunty's Revenge, Europe's English, French and German
  * release: the language list (A: English) before the title (BK-1) */
 static void bk_eu(MapProfile* p) {
@@ -25326,6 +25373,8 @@ static void mr_eur(MapProfile* p) {
 }
 
 static const Variant variants[] = {
+	{ "c9wf", "cjng", 0, ppg_jpn, 0xb3aa1d9f },
+	{ "cjl9", "cjng", 0, ppg_eur, 0x0f26e52d },
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },

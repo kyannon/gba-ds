@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Releases | `cjng` USA and Australia (Rumble Version). Europe (`cjl9`, five languages) and Japan (`c9wf`): their addresses not checked yet, so not handled: they play on one screen as any Game Boy game (GB-3) |
+| Releases | `cjng` USA and Australia, `c9wf` Japan, `cjl9` Europe (English, German, French, Italian, Spanish), all Rumble Version |
 | Dumps | `cjng` Rumble Version, SGB Enhanced, GB Compatible `03ce8d9a` (tested) · `cjl9` Rumble Version, SGB Enhanced, GB Compatible `39c432a4` (tested) · `c9wf` Rumble Version, SGB Enhanced, GB Compatible `13c70de9` (tested) |
-| Profile | `src/profiles.c`: the `cjng` entry (`logo`: the title screen through `logoMaskPPG`, made by tools/make_logo_masks.py's `ppg`, PPG-6; `gbTwin`: GB-18's live copy for the other half, `ppgLive`; `ppg_place`, `ppg_armed`, `ppg_hold`) |
+| Profile | `src/profiles.c`: the `cjng` entry (`logo`: the title screen through `logoMaskPPG`, made by tools/make_logo_masks.py's `ppg`, PPG-6; `gbTwin`: GB-18's live copy for the other half, `ppgLive`; `ppg_place`, `ppg_armed`, `ppg_hold`); Japan and Europe are its variants (`ppg_jpn`, `ppg_eur`: the addresses that moved) |
 | Tests | `tests/regress/pokemon-pinball-gbc.json` (`tools/regress.py pokemon-pinball-gbc`) |
 | Toggle | `none`: one picture (GEN-14) |
 | Status | on its branch, `game/pokemon-pinball-gbc`, first step |
@@ -27,7 +27,7 @@ Unlike the GBA game, which scrolls one tall table, each field here is two screen
 
 **PPG-5. Paused: the menu on the bottom screen, the top half still up.** With the game's Save / Cancel menu up, both halves stay on their screens, standing still as the game does, and the menu is on the bottom one, over the lower part of the bottom half, whichever half the ball is in (the owner's ask, Dec 23; one screen and the logo until then). The game's other panels of the same kind are shown the same way: the count at the end of a ball, and the choice of a Pokémon to evolve.
 
-**PPG-6. The logo.** Wherever the field isn't over both screens, the second screen shows the game's own logo from the title screen, down to its bottom: Pikachu, the POKéMON PINBALL name, the "Gotta catch 'em all!" tagline, and the Poké Ball with its black motion lines. What's drawn white in it stays white (Pikachu's eye, the ball's white); only the title's white background is see-through. The menu (Game Start, Poké Dex, Option) is left out. The game draws "Game Start" into the same picture as the ball, so there is no ball under "Start": those pixels are filled in from the ball's own colours around them, its white and grey-blue meeting along the curve the rest of the ball shows (the owner's choice, Dec 20: an exception, below) (GB-3).
+**PPG-6. The logo.** Wherever the field isn't over both screens, the second screen shows the game's own logo from the title screen, down to its bottom: Pikachu, the POKéMON PINBALL name, the "Gotta catch 'em all!" tagline, and the Poké Ball with its black motion lines. What's drawn white in it stays white (Pikachu's eye, the ball's white); only the title's white background is see-through. The menu (Game Start, Poké Dex, Option) is left out. The game draws "Game Start" into the same picture as the ball, so there is no ball under "Start": those pixels are filled in from the ball's own colours around them, its white and grey-blue meeting along the curve the rest of the ball shows (the owner's choice, Dec 20: an exception, below) (GB-3). Each release has its own title's logo: Europe's is the USA's (its English title, after a language list, differs only in the menu); Japan's has its own name (ポケモンピンボール) over the same Pikachu and ball, the ball under its menu drawn the same way.
 
 ## Exceptions
 
@@ -40,6 +40,8 @@ PPG-3, PPG-4: both screens' pictures held through the game's fades round a new b
 PPG-6: the ball's lower edge under "Start" on the logo, about 150 pixels the game never shows, filled in from the ball's own colours (the owner's choice, Dec 20, over a logo with a bite out of the ball). On the Philosophy page's list.
 
 ## Addresses
+
+Japan (`c9wf`): everything where the USA's is but DrawTimer, 5:759C. Europe (`cjl9`), found by matching the code that reads each address: FieldVerticalTransition 3:614F, LoadStageData 3:619D, UpdateFlipperStates 3:5BF3, DrawSpritesForStage 2:45DE, DrawTimer 5:753A, ResolveGameObjectCollisions 0:2A91, ToggleAudioEngineUpdateMethod 0:0E9E, EnableLCD 0:0576; work RAM the same up to 0xD7F9, then 20 bytes further (wSpriteBufferSize 0xD816), 17 from 0xD861 (wCurrentScreen 0xD902, wScreenState 0xD903), 18 from 0xD91A, 24 from 0xD956; high RAM 6 further from 0xFF98 to 0xFFC4 (hBGP 0xFFA9, hWY 0xFFAC). Its language list is a screen more, so wCurrentScreen is 5 in play, not 4.
 
 USA (`cjng`), from the pret/pokepinball disassembly, checked in the harness:
 - `wCurrentStage` 0xD4AC: 0 Red top, 1 Red bottom, 4 Blue top, 5 Blue bottom; 7 and up the bonus stages.
@@ -54,10 +56,10 @@ USA (`cjng`), from the pret/pokepinball disassembly, checked in the harness:
 ## Known issues
 
 - **The flippers are silent while the ball is in the top half** (PPG-2).
+- **Europe in German, French, Italian or Spanish:** the logo keeps the English tagline ("Gotta catch 'em all!"), where the title has its own language's: the logo is taken from the title in English (PPG-6).
 
 ## Not covered yet
 
-- **Europe and Japan:** not handled (one screen, the idle grey: no logo recipe yet); their addresses to check.
 - **The bonus stages, catch and evolution modes on the fields, the end of a ball and the game over:** the first one screen (PPG-1), the others not looked at.
 - **Speed on the device:** the log has each crossing's time ("the game went to the top screen, loaded in X ms") and every 600 frames the copy's ("live: a frame X ms drawing, Y ms moving"). On the host about 2 ms and 0.2 ms, the game's own frame being about 0.3.
 

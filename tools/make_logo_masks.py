@@ -14,7 +14,8 @@ full-screen title picture rather than drawn on a layer of their own.
         Yu-Gi-Oh! Sacred Cards and Reshef titles: GBADS_LOGO_DEBUG's .fg.png; RSDI from
         tools/bg8_index.py AY8E 1300 3, see rsd)
     tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
-        of its title at frame 300, layer 0, see ppg)
+        of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
+        are given with it)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
 
@@ -1217,6 +1218,8 @@ def ppg(a):
     grey-blue, black) follows two circles fitted to the seams the game does show. Then the owner's
     touches: PPG_BLACK made black, PPG_CLEAR see-through, PPG_BLACK_MORE and PPG_OUTLINE black
     (the ball's left edge smoothed)."""
+    a = a.copy()
+    a[102:124, 44:60] = 255   # the menu's cursor, a sprite the frame may have
     box = np.zeros((H, W), bool)
     box[8:152, 40:200] = True
     white = (a == 255).all(2) & box
@@ -1293,6 +1296,45 @@ def ppg(a):
     return keep, patch
 
 
+def ppg_final(a):
+    """The USA logo as ppg leaves it: what's kept, and its colours (white where nothing is)."""
+    keep, patch = ppg(a)
+    b = np.where((patch >= 0)[..., None], np.stack([patch >> 16 & 255, patch >> 8 & 255, patch & 255], -1), a)
+    return keep, np.where(keep[..., None], b, 255)
+
+
+def ppg_drawn(a, keep, b):
+    patch = np.full((H, W), -1, int)
+    drawn = keep & (b != a).any(2)
+    patch[drawn] = (b[drawn, 0] << 16) | (b[drawn, 1] << 8) | b[drawn, 2]
+    return keep, patch
+
+
+def ppg_eur(a):
+    """Europe's title is the USA's but for the menu's letters (POKeDEX): the same logo, to the pixel."""
+    keep, b = ppg_final(FRAMES["PPG"])
+    assert (a == FRAMES["PPG"]).all(2)[:104].all()
+    return ppg_drawn(a, keep, b)
+
+
+def ppg_jpn(a):
+    """Japan's title: its own name over the same Pikachu and ball. Down to row 100 its own picture (no menu
+    there), from 101 on, where only the menu's letters differ, the USA logo with the ball drawn under them."""
+    cut = 101
+    keep, b = ppg_final(FRAMES["PPG"])
+    b[:cut] = a[:cut]
+    white = (b == 255).all(2)
+    white[:8], white[152:], white[:, :40], white[:, 200:] = False, False, False, False
+    lab, _ = ndimage.label(white)
+    edge = set(np.unique(np.r_[lab[8, 40:200], lab[8:cut, 40], lab[8:cut, 199]])) - {0}
+    up = ~np.isin(lab, list(edge))
+    up[:8], up[:, :40], up[:, 200:] = False, False, False
+    # the background shut in between Pikachu's back and the name (as PPG_CLEAR's in the USA logo)
+    up &= lab != lab[57, 165]
+    keep[:cut] = up[:cut]
+    return ppg_drawn(a, keep, b)
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -1313,7 +1355,7 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
          ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
          ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),
-         ("PPG", ppg))
+         ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("RSDI",)
 
