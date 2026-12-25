@@ -509,6 +509,10 @@ release zip, which replaces the main install.
   and look at it; fix what it shows; harvest a few cases (`tools/harvest.py`) for rules or situations no
   case has; keep the movie and its fitted keys there. **A whole run is never a regression case**, and a
   harvested case that replaces one made by poking memory takes its place.
+- **The owner's own play, recorded:** dev builds keep every session's buttons in `recordings/*.gbrec`
+  (`src/record.c`; docs/TESTING.md, "Recording a session"), which `build/host/replay` plays again exactly:
+  ask for the file when a report's ten seconds aren't enough, or for ordinary play a movie doesn't have
+  (dying, menus, loading states). Every test build has it, since every one is a `-dev` version.
 - **Players' bug reports** (the quick bar's bug button or Extras > Submit
   a Bug Report, `bug-reports/*.zip`): `GAME-DATE-info.txt` (the player's note, typed on the keyboard that comes up after the button, if any; device, system,
   screens, settings, the second screen's state, the last 48 KB of the log

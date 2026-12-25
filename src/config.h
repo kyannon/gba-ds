@@ -76,6 +76,7 @@ typedef struct Config {
 	bool toggle;       /* the contextual toggle (GEN-14, issue #37): the second screen's pages or view turned by hand; off */
 	bool autoRotate;   /* with the toggle on: timed pages keep turning by themselves (a press moves them on); on */
 	char toggleButton[8]; /* where the toggle's button sits on the second screen: left | center | right | off */
+	bool recordPlay;   /* dev builds only: record each session's buttons (record.h) */
 	bool rewind;       /* keep a rewind buffer (hold L2 to rewind) */
 	int rewindSeconds; /* how far back */
 	bool fastForward;  /* hold R2 to fast-forward */
