@@ -341,6 +341,7 @@ const uint32_t* map_px(int idx) {
 	return idx == STILL_IDX ? (sec.stillValid ? sec.stillPx : NULL) : sec.mapRes.frames[idx];
 }
 
+static bool second_fading_out(void);
 static void map_refresh_step(void) {
 	{
 		/* (logoIf: the logo for now, SM4-11; a logo-only game's from its HUD's profile) */
@@ -356,6 +357,8 @@ static void map_refresh_step(void) {
 		/* (blackIf: the second screen fading to black while it matches, back as it stops; 16 frames) */
 		bool black = lp && lp->blackIf[0].addr && memprobes_match(lp->blackIf, 2, sec.emu);
 		if (black) sec.blackTo = lp->blackTo;
+		/* (blackTo: that colour until the game screen comes back from the black between, then one fade with it) */
+		if (!black && sec.blackLevel > 0 && sec.blackTo && second_fading_out()) black = true;
 		sec.blackLevel = black ? S_MIN(255, sec.blackLevel + 16) : S_MAX(0, sec.blackLevel - 16);
 	}
 	if (sec.mc) {
@@ -1550,6 +1553,8 @@ static void second_fade_step(void) {
 		fprintf(stderr, "frame %llu: the game screen %s\n", (unsigned long long) sec.frame, fade.phase == 2 ? "faded to black" : was == 2 ? "comes back from black" : "back");
 	if (hud.hudOn) fade.frozen = hud.hudProf && hud.hudProf->hud.fadeBy ? 256 : sec.gameFade; /* (fadeBy's is held lit) */
 }
+/* the game screen darkening, or black */
+static bool second_fading_out(void) { return fade.phase == 1 || fade.phase == 2; }
 /* how lit the game is by the palette entry at addr, which is `full` when it's all there, 0 to 256 */
 static int fade_by(uint32_t addr, uint16_t full) {
 	const uint16_t now = emu_read16(sec.emu, addr);
@@ -1579,6 +1584,7 @@ int second_fade_white(int shown) {
 
 int second_fade_black(int shown) {
 	int lit = 256;
+	if (sec.blackLevel > 0 && sec.blackTo) return 0; /* (blackTo: from and to its own colour, not through black) */
 	/* (hud.fadeWhole: a captured picture has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return !whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;

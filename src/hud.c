@@ -1804,7 +1804,7 @@ static void hud_compose(int band) {
 			hud_base_changed(HUD_KEY(5, plain));
 		}
 	}
-	if (lit && sec.gameFade < 256 && !hud_layers()) {
+	if (lit && sec.gameFade < 256 && !(sec.blackLevel > 0 && sec.blackTo) && !hud_layers()) { /* (blackTo: up from its colour instead) */
 		const uint32_t k = (uint32_t) sec.gameFade;
 		for (size_t i = c0; i < c0 + cn; ++i) {
 			const uint32_t c = hud.hudCanvas[i];
