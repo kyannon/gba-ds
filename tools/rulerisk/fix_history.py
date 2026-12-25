@@ -402,6 +402,11 @@ FIXES = {
 	"7dcbd066/5": ("densetsu-no-stafy-3", "GEO", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): the far layer's top rows are empty in a room with a sky
 	"7dcbd066/6": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # found while making test states (Dec 23): a cave's moving ground is on the backdrop's layer
 	"58f5aa41": ("pokemon-pinball-gbc", "PIX", "OVERLOAD"),  # device: the fades told by brightness, which a crossing and a ball by the flippers change too: play held and hurried
+	"2944657f": ("advance-wars-2", "LOGO", "RACE"),  # the logo audit: the logo taken while the title faded in from white: pale
+	"2944657f/2": ("konami-krazy-racers", "LOGO", "RACE"),  # the logo audit: the same
+	"2944657f/3": ("breath-of-fire", "LOGO", "RACE"),  # the logo audit: one release's logo taken half faded in, before its TM was up
+	"2944657f/4": ("sword-of-mana", "LOGO", "RANGE"),  # the logo audit: Japan's lettering cut off at the bottom
+	"2944657f/5": ("yu-gi-oh-7-trials-to-glory", "LOGO", "RANGE"),  # the logo audit: Japan's lettering cut off at the bottom
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -795,4 +800,9 @@ FIX_DETAIL = {
 	"4ff90ac2/2": dict(rule="DBA-12", fix="sturdy"),  # left out by what the move is
 	"4ff90ac2/3": dict(rule="DBA-9", fix="sturdy"),  # the display's own setup there
 	"4ff90ac2/4": dict(rule="DBA-14", fix="sturdy"),  # the palette read as well
+	"2944657f": dict(rule="AW2-6", fix="patch"),  # a second longer
+	"2944657f/2": dict(rule="KKR-1", fix="patch"),  # a second longer
+	"2944657f/3": dict(rule="BOF-1", fix="patch"),  # two seconds longer
+	"2944657f/4": dict(rule="SOM-4", fix="patch"),  # the limit lower
+	"2944657f/5": dict(rule="YWC-7", fix="patch"),  # the limit lower
 }
