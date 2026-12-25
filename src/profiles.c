@@ -8529,8 +8529,9 @@ static void* mmbn_iso_worker(void* arg) {
 		if (drawn && clear) layers |= 1u << L;
 	}
 	/* (BG3 is the net's backdrop, left out: it fills the screen; but a
-	 * homepage's patterned floor, which fills its screens there too, is kept) */
-	if (G->homeFloor && (area & 0xFF) == G->homeFloor) layers |= 1u << 3;
+	 * homepage's patterned floor, which fills its screens there too, is kept; behind the map with the rest, dimmed, where
+	 * the game's maps have their backdrop) */
+	if (!m->back && G->homeFloor && (area & 0xFF) == G->homeFloor) layers |= 1u << 3;
 	if (!layers && !work_stopping(&R->work) && (why = "nothing drawn")) goto out;
 	/* a second pass over the screens with something never seen: set down a
 	 * little way off. The game puts him back where he stood when a spot isn't
@@ -8903,6 +8904,7 @@ static const uint32_t* mmbn6_live_view(Emu* live, const char* rom) {
 static const MmbnDesc mmbn6Desc = { MMBN6_GSTATE, MMBN6_CUSTOM, 1, 4, 0x18, 0xFF, { 1, 7 }, false, { 204, 138, 215, 152 }, 0x0C,
 	.card = { 7, 8, 81, 88 }, .fill = { 0, 150 }, .band = { { 40, 159 }, { 40, 158 }, { 40, 157 }, { 40, 156 }, { 40, 155 } } };
 static const uint32_t* mmbn6_desc_live_view(Emu* live, const char* rom) {
+	mmbnBackDim = 166; /* (the net map over its backdrop: MMBN6-6) */
 	const uint32_t* d = mmbn_desc_view(live, rom, &mmbn6Desc);
 	return d ? d : mmbn6_live_view(live, rom);
 }
