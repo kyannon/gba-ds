@@ -4589,7 +4589,12 @@ typedef struct {
 	int w, h, baseline, left;
 	uint64_t used;
 } TextEntry;
+#ifdef __3DS__
+#define TEXT_CACHE 128 /* (its linear memory is 12 MiB: HW-18) */
+struct SDL_Texture* host_alpha_texture(const unsigned char* alpha, int w, int h);
+#else
 #define TEXT_CACHE 192
+#endif
 static TextEntry textCache[TEXT_CACHE];
 
 static void text_cache_drop(void) {
@@ -4621,6 +4626,15 @@ static TextEntry* text_entry(int view, int font, int cap, const char* text) {
 	slot->used = ++textUse;
 	TfBitmap b;
 	if (slot->text && tf_render(font, cap, text, &b)) {
+#ifdef __3DS__
+		/* (a byte a pixel there, not four: HW-18) */
+		slot->tex = host_alpha_texture(b.alpha, b.w, b.h);
+		if (slot->tex) {
+			slot->w = b.w, slot->h = b.h, slot->baseline = b.baseline, slot->left = b.left;
+			tf_free(&b);
+			return slot;
+		}
+#endif
 		SDL_Surface* surf = SDL_CreateRGBSurfaceWithFormat(0, b.w, b.h, 32, SDL_PIXELFORMAT_ARGB8888);
 		if (surf) {
 			for (int y = 0; y < b.h; ++y) {
