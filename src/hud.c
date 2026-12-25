@@ -321,7 +321,7 @@ static int rule_count(const SpriteRule* r, int max);
 static struct {
 	uint32_t *src, *cand; /* the picture as taken (before its cut, scale and dim), and the take being looked at (GBA_W x GBA_H each,
 	                       * made by hud_setup for a profile with one) */
-	int phase; /* 0: nothing asked for, 1: its layers asked for, 2: `over`'s */
+	int phase; /* 0: nothing asked for, 1: its layers asked for, 2: `over`'s, 3: `orLayers`' */
 	int next; /* frames till the next take is asked for */
 	int tries;
 	long last; /* the last take's brightness (-1: none) */
@@ -334,6 +334,7 @@ static struct {
 	bool again; /* another place: taken again */
 	int blank; /* frames the game screen has been blank */
 	uint32_t sig; /* what src's place is known by */
+	bool others; /* ... and it's of hud.still.orLayers, its own being off there */
 	int riseAt; /* ... how far the fade was at src's take, of 31 */
 	bool rise; /* the place is fading in, its takes shown as they get brighter (hud.fadeAll) */
 	bool cut; /* the game opened a wipe on another place: the first take shows at once, not over the last place's (GEN-30) */
@@ -363,6 +364,16 @@ static uint32_t still_sig(const HudStill* st) {
 		if (((st->layers >> i) & 1) && pr >= low) low = pr, bg = i;
 	}
 	return map_tiles_sum(bg);
+}
+
+/* hud.still.orLayers: its own layers are switched off here (Ninja Five-O's rooms with no far scenery); a picture taken of
+ * the others there is known by STILL_OTHER in its sig, so the next place with its own is taken again */
+#define STILL_OTHER 0x10000000u
+static bool still_off(const HudStill* st) {
+	return st->orLayers && !(emu_read16(sec.emu, 0x04000000) >> 8 & st->layers);
+}
+static bool still_moved(const HudStill* st, uint32_t sig) {
+	return ((sig ^ still.sig) & ~(still_off(st) ? STILL_OTHER : 0u)) != 0;
 }
 
 /* c at dim / 256 of its brightness, in grey or not */
@@ -436,7 +447,13 @@ static void still_draw(const HudStill* st) {
 		while (still.rows[1] > still.rows[0] && EMPTY(still.rows[1])) --still.rows[1];
 #undef EMPTY
 	}
-	const unsigned dim = (unsigned) (st->dim * 256 + 50) / 100;
+	int pct = st->dim;
+	if (st->dimDark) {
+		int n = 0;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) n += (still.src[i] & 0xFFFFFF) != 0;
+		if (n < GBA_W * GBA_H / 2) pct = st->dimDark;
+	}
+	const unsigned dim = (unsigned) (pct * 256 + 50) / 100;
 	const bool crop = st->crop && still.rows[1] - still.rows[0] >= GBA_H / 4 && still.rows[1] - still.rows[0] < GBA_H - 4;
 	const bool part = st->from.x1 > st->from.x0 || crop;
 	int x0 = part && !crop ? st->from.x0 : 0, y0 = crop ? still.rows[0] : part ? st->from.y0 : 0;
@@ -511,6 +528,13 @@ static bool still_alike(void) {
 	return same > GBA_W * GBA_H * 3 / 4;
 }
 
+static bool still_across(const int* across) {
+	for (int i = 0; i < 8; ++i) {
+		if (across[i] < GBA_W / 8 * GBA_H / 20) return false;
+	}
+	return true;
+}
+
 /* A take is in still.cand: kept once it's as bright as the one before (the place has faded in) */
 static void still_look(const HudStill* st) {
 	long luma = 0;
@@ -541,9 +565,18 @@ static void still_look(const HudStill* st) {
 		luma += l, lit += l > 0;
 		across[i % GBA_W * 8 / GBA_W] += l > 0;
 	}
-	for (int i = 0; st->wide && i < 8; ++i) {
-		if (across[i] < GBA_W / 8 * GBA_H / 20) lit = 0;
+	if (st->wide && still.phase != 3 && !still_across(across)) {
+		if (st->orLayers && !(still_off(st) && hud.hudBackValid && !still.quick)) {
+			/* (hud.still.orLayers: those looked at instead; not where its own are off and there's a backdrop already) */
+			emu_hud_grab(sec.emu, st->orLayers, hud.hudGrab);
+			emu_hud_grab_whole(sec.emu);
+			still.phase = 3;
+			return;
+		}
+		lit = 0;
 	}
+	const bool others = still.phase == 3 && still_off(st);
+	still.phase = 0;
 	luma /= GBA_W * GBA_H / 16; /* (16ths of a level, the three channels together) */
 	const bool same = still.last >= 0 && labs(luma - still.last) <= S_MAX(8, luma / 64);
 	const int all = still.rise ? second_fade_all() : -1;
@@ -563,7 +596,7 @@ static void still_look(const HudStill* st) {
 	if (other && ((still.tries >= 12 && !good) || (good && still_alike()))) {
 		/* (the same place after all, back from a pause; or nothing to take there, a signpost's board over a stage: the
 		 * last one stays) */
-		still.again = false, still.last = -1, still.tries = 0, still.sig = still_sig(st);
+		still.again = false, still.last = -1, still.tries = 0, still.sig = still_sig(st) ^ (still.others && still_off(st) ? STILL_OTHER : 0);
 		if (good) bg_pal_levels(hud.hudPalRef);
 		if (sec.debug) fprintf(stderr, "frame %llu: the backdrop kept\n", (unsigned long long) sec.frame);
 		return;
@@ -582,7 +615,8 @@ static void still_look(const HudStill* st) {
 	}
 	uint32_t* t = still.src;
 	still.src = still.cand, still.cand = t;
-	still.sig = still_sig(st);
+	still.others = others;
+	still.sig = still_sig(st) ^ (others ? STILL_OTHER : 0);
 	if (other && still.prev) memcpy(still.prev, hud.hudBack, sizeof(hud.hudBack)), still.mix = 16; /* (over the last place's) */
 	still.riseAt = rising ? second_fade_step_at() : 31;
 	still_draw(st);
@@ -604,10 +638,13 @@ static void still_grabbed(const HudStill* st) {
 		for (int i = 0; i < GBA_W * S_MIN(st->overRows, GBA_H); ++i) {
 			if ((hud.hudGrab[i] & 0xFFFFFF) != clear) still.cand[i] = hud.hudGrab[i];
 		}
+	} else if (still.phase == 3) {
+		memcpy(still.cand, hud.hudGrab, sizeof(hud.hudGrab));
+		for (int i = 0; i < GBA_W * hud.hudProf->hud.rows; ++i) still.cand[i] = 0xFF000000;
 	} else {
 		return;
 	}
-	still.phase = 0;
+	if (still.phase != 3) still.phase = 0;
 	still_look(st);
 }
 
@@ -672,7 +709,7 @@ static void still_step(const HudStill* st, bool held) {
 	if (still.have && !still.again && (still.look || st->place[0].addr) && !still.phase) {
 		still.look = false;
 		uint32_t sig = still_sig(st);
-		if (sig != still.sig) {
+		if (still_moved(st, sig)) {
 			still.again = true, still.quick = false, still.last = -1, still.tries = 0, still.next = 0;
 			still.cut = st->frame || (wipe.phase == 1 && wipe.way < 0); /* (a whole screen's rooms: black in between) */
 			still.box[0] = GBA_W, still.box[1] = GBA_H, still.box[2] = still.box[3] = -1;

@@ -22281,8 +22281,9 @@ static const MapProfile profiles[] = {
 			           { 151, 0, 239, 14, 'C', 120, 'T', 76, .q = 4 }, { 88, 0, 150, 14, 'C', 120, 'T', 110, .q = 4 },
 			           { 105, 144, 239, 159, 'C', 120, 'Y', 122, .q = 4, .steady = 40 } },
 			.black = true,
-			/* the stage's far scenery */
-			.still = { .layers = 1u << 3, .dim = 60 },
+			/* the stage's far scenery; a state loaded in a room that has none (BG3 off): the room itself, BG2, till a
+			 * room with some (NFO-2; the owner's request, Dec 25, 2026) */
+			.still = { .layers = 1u << 3, .dim = 60, .wide = true, .orLayers = 1u << 2 },
 		},
 	},
 	{
