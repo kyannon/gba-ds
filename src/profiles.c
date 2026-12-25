@@ -11797,6 +11797,14 @@ typedef struct {
 	uint32_t* px;             /* 0: nothing there; the picture while it's made, then bgd_means's pixels */
 } BgdMap;
 static BgdMap bgdMap;
+/* An area smaller than the screen both ways at a quarter (Eldrith's Watch: BGD-12): its picture as it's shown, scaled up to
+ * fill the screen, over the sky the game has behind it (BG3) */
+static struct {
+	bool on;
+	int w, h;        /* px's size: at least the screen's both ways */
+	uint32_t* px;    /* premultiplied; the top byte: how much of the pixel the area covers */
+	uint32_t* sky;   /* a screen of BG3, dimmed */
+} bgdFit;
 static pthread_t bgdThread;
 static WorkHandoff bgdWork;
 static uint8_t* bgdJob;
@@ -11834,6 +11842,7 @@ static void bgd_lay(Emu* e, BgdMap* m, void* st, int layers, int cx, int cy) {
 	emu_state_save(e, st);
 	emu_layers(e, layers);
 	emu_state_load(e, st);
+	if (bgdFit.on) emu_write16(e, 0x05000000, 0x7C1F); /* (nothing there: magenta, told from the area below) */
 	emu_frame(e, 0);
 	const uint32_t* fb = emu_fb(e);
 	for (int r = 0; r < GBA_H; ++r) {
@@ -11841,7 +11850,8 @@ static void bgd_lay(Emu* e, BgdMap* m, void* st, int layers, int cx, int cy) {
 		if (py < 0 || py >= m->h) continue;
 		for (int c = 0; c < GBA_W; ++c) {
 			int qx = cx - m->x0 + c;
-			if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = fb[r * GBA_W + c] & 0xFFFFFF;
+			const uint32_t v = fb[r * GBA_W + c] & 0xFFFFFF;
+			if (qx >= 0 && qx < m->w) m->px[(size_t) py * m->w + qx] = !bgdFit.on ? v : (v & 0xFF) >= 0xF0 && !(v >> 8 & 0xFF) && v >> 16 >= 0xF0 ? 0 : v | 0xFF000000;
 		}
 	}
 	emu_layers(e, 0x1F);
@@ -11907,6 +11917,48 @@ static bool bgd_means(BgdMap* m) {
 	return true;
 }
 
+/* (the worker) bgdFit's pictures: the area, cut at its edges, made as large as covers the screen (each pixel the mean of the
+ * area's under it), and the sky */
+static bool bgd_fit(Emu* e, const BgdMap* m, void* st) {
+	const int w = m->ex1 - m->ex0, h = m->ey1 - m->ey0;
+	const bool wide = w * GBA_H > h * GBA_W; /* (its height is what the screen's is) */
+	int W = wide ? (w * GBA_H + h - 1) / h : GBA_W, H = wide ? GBA_H : (h * GBA_W + w - 1) / w;
+	uint32_t* px = malloc((size_t) W * H * 4);
+	uint32_t* sky = malloc((size_t) GBA_W * GBA_H * 4);
+	if (!px || !sky) {
+		free(px), free(sky);
+		return false;
+	}
+	for (int y = 0; y < H; ++y) {
+		const int y0 = y * h * 16 / H, y1 = (y + 1) * h * 16 / H; /* (in 16ths of the area's pixels) */
+		for (int x = 0; x < W; ++x) {
+			const int x0 = x * w * 16 / W, x1 = (x + 1) * w * 16 / W;
+			uint64_t sum[4] = { 0 }, all = 0;
+			for (int sy = y0 / 16; sy * 16 < y1; ++sy) {
+				const unsigned ky = (unsigned) ((sy * 16 + 16 < y1 ? sy * 16 + 16 : y1) - (sy * 16 > y0 ? sy * 16 : y0));
+				for (int sx = x0 / 16; sx * 16 < x1; ++sx) {
+					const unsigned q = ky * (unsigned) ((sx * 16 + 16 < x1 ? sx * 16 + 16 : x1) - (sx * 16 > x0 ? sx * 16 : x0));
+					const uint32_t c = m->px[(size_t) (m->ey0 + sy) * m->w + m->ex0 + sx];
+					all += q;
+					for (int b = 0; b < 4; ++b) sum[b] += (uint64_t) q * (c >> 8 * b & 0xFF);
+				}
+			}
+			uint32_t o = 0;
+			for (int b = 0; b < 4; ++b) o |= (uint32_t) (sum[b] / all) << 8 * b;
+			px[(size_t) y * W + x] = o;
+		}
+	}
+	emu_state_save(e, st);
+	emu_layers(e, 0x08);
+	emu_state_load(e, st);
+	emu_frame(e, 0);
+	const uint32_t* fb = emu_fb(e);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) sky[i] = 0xFF000000 | (((fb[i] & 0xFF00FF) * 179 >> 8) & 0xFF00FF) | (((fb[i] & 0xFF00) * 179 >> 8) & 0xFF00);
+	emu_layers(e, 0x1F);
+	bgdFit.w = W, bgdFit.h = H, bgdFit.px = px, bgdFit.sky = sky;
+	return true;
+}
+
 static void* bgd_worker(void* arg) {
 	(void) arg;
 	Emu* e = &bgdEmu;
@@ -11948,7 +12000,7 @@ static void* bgd_worker(void* arg) {
 	if (!work_stopping(&bgdWork)) {
 		/* the area's edges (the rest is black) */
 		if (!bgd_edges(m) && (why = "nothing drawn")) goto out;
-		if (!bgd_means(m) && (why = "out of memory")) goto out;
+		if (!(bgdFit.on ? bgd_fit(e, m, st) : bgd_means(m)) && (why = "out of memory")) goto out;
 		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE); /* (the view reads px and vw once it sees this) */
 		struct timespec t1;
 		clock_gettime(CLOCK_MONOTONIC, &t1);
@@ -11968,9 +12020,14 @@ out:
 
 /* The game's over: as MMBN's (profile_live_end). Kept, the copy held about 19 MiB of the heap and the ROM, and no
  * 32 MiB game could start after Baldur's Gate in the same run (2026-11-25). */
+static void bgd_fit_drop(void) {
+	free(bgdFit.px), free(bgdFit.sky);
+	memset(&bgdFit, 0, sizeof(bgdFit));
+}
 static void bgd_live_end(void) {
 	work_stop(&bgdWork);
 	if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
+	bgd_fit_drop();
 	if (bgdEmuOpen) emu_close(&bgdEmu), bgdEmuOpen = false;
 	free(bgdJob);
 	bgdJob = NULL;
@@ -11990,6 +12047,7 @@ static bool bgd_drop(void) {
 	if (bgdThread) pthread_join(bgdThread, NULL), bgdThread = 0;
 	work_reset(&bgdWork);
 	free(m->px);
+	bgd_fit_drop();
 	memset(m, 0, sizeof(*m));
 	return true;
 }
@@ -12062,8 +12120,21 @@ static void bgd_view(const BgdMap* m, int left, int top, uint32_t* out) {
 static void bgd_compose(const BgdMap* m, int camx, int camy, const uint32_t* x, uint32_t* out) {
 	enum { Z = BGD_Z };
 	int left = bgd_view_start(m->ex0, m->ex1, camx, GBA_W * Z), top = bgd_view_start(m->ey0, m->ey1, camy, GBA_H * Z);
-	bgd_view(m, left, top, out);
 	int hx = (camx - left) / Z - 8, hy = (camy - top) / Z - 8;
+	if (m == &bgdMap && bgdFit.px) {
+		/* (BGD-12) */
+		const int fx = (camx - m->ex0) * bgdFit.w / (m->ex1 - m->ex0), fy = (camy - m->ey0) * bgdFit.h / (m->ey1 - m->ey0);
+		left = bgd_view_start(0, bgdFit.w, fx, GBA_W), top = bgd_view_start(0, bgdFit.h, fy, GBA_H);
+		for (int y = 0; y < GBA_H; ++y) {
+			for (int c = 0; c < GBA_W; ++c) {
+				const uint32_t v = bgdFit.px[(size_t) (top + y) * bgdFit.w + left + c], k = 255 - (v >> 24), b = bgdFit.sky[y * GBA_W + c];
+				out[y * GBA_W + c] = 0xFF000000 | ((v & 0xFFFFFF) + (((b & 0xFF00FF) * k >> 8 & 0xFF00FF) | ((b & 0xFF00) * k >> 8 & 0xFF00)));
+			}
+		}
+		hx = fx - left - 8, hy = fy - top - 8;
+	} else {
+		bgd_view(m, left, top, out);
+	}
 	for (int r = 0; r < 16; ++r) {
 		if (hy + r < 0 || hy + r >= GBA_H) continue;
 		for (int c = 0; c < 16; ++c)
@@ -12112,6 +12183,8 @@ static const uint32_t* bgd_live_view(Emu* live, const char* rom) {
 			return NULL;
 		}
 		snprintf(bgdRom, sizeof(bgdRom), "%s", rom);
+		bgd_fit_drop();
+		bgdFit.on = m->w <= GBA_W * BGD_Z && m->h <= GBA_H * BGD_Z; /* (BGD-12) */
 		work_begin(&bgdWork);
 		/* in exact runs (the tests), and with no threads, made here */
 		if (emu_sync_work() || pthread_create(&bgdThread, NULL, bgd_worker, NULL)) bgdThread = 0, bgd_worker(NULL);
