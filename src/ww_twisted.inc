@@ -9,7 +9,14 @@
  * and what the game reads is how fast the dial's angle changes (the cartridge's gyro reads a turning
  * speed; the game adds it up), so the game's own angle follows the dial's. The second screen shows
  * the game's main menu wheel, taken once from a hidden copy of the game, turned to the dial's angle;
- * a Gyro! button goes back, with a Pause button in the other corner. */
+ * a Gyro! button goes back, with a Pause button in the other corner.
+ *
+ * A tilt cartridge (tiltDial: Yoshi Topsy-Turvy, YTT-2 to YTT-8) has the same two modes, named Tilt and
+ * Touch: the cartridge reads which way gravity pulls, so the game is given the console's angle itself
+ * (x = G sin, y = G cos, in the sensor's counts), from the left stick and L / R in Tilt mode (L and R together a flick, the top
+ * edge lifted for a few frames) and from the dial in Touch mode, about the screen's centre. The second
+ * screen is the logo on white turned to that angle in both; there's no wheel, and the buttons read Touch,
+ * Tilt and Menu. */
 
 /* (the web build has no sensors, and no <unistd.h> here: Touch mode only) */
 #ifndef __wasi__
@@ -47,6 +54,11 @@
 #define WW_ROWS GBA_H
 #define WW_CX 119.5f          /* the wheel's centre in the menu's picture */
 #define WW_CY 111.5f
+#define YT_G 110              /* a tilt cartridge: the earth's pull, in its sensor's counts (YTT-5) */
+#define YT_STICK_DEG 35.0f    /* the stick pushed all the way: the console turned this far (YTT-3) */
+#define YT_DEAD 0.12f         /* the stick's dead zone */
+#define YT_FLICK_FRAMES 4     /* the flick (L and R together): the top edge lifted for this many frames */
+#define YT_SHOULDER_FRAMES 10 /* L or R held: the console turned all the way over this many frames, and back as fast (YTT-3) */
 
 enum { WWP_NONE, WWP_BUTTON, WWP_DIAL, WWP_PAUSE, WWP_IGNORE };
 static void open_menu(void);
@@ -63,7 +75,13 @@ typedef struct {
 } WwWheel;
 
 static struct {
-	bool dial;                 /* the profile has the dial (the game is WarioWare: Twisted!) */
+	bool dial;                 /* the profile has the dial (the game is WarioWare: Twisted!, or a tilt cartridge) */
+	bool tiltCart;             /* ...a tilt cartridge (Yoshi Topsy-Turvy: tiltDial): the game reads the angle itself */
+	int flick;                 /* a tilt cartridge: the flick (L and R together), frames left */
+	bool gbTilt;               /* ...a Game Boy one (Kirby Tilt 'n' Tumble: KTT-2 to KTT-6): gb_tilt.inc tilts it (the
+	                            * stick and R, the drag in Touch mode only), and sets angle from its tilt for the logo */
+	bool rWas;                 /* (L and R were both down) */
+	float shoulder;            /* a tilt cartridge: L / R's turn, -1 (L all the way) to 1 (R) */
 	bool touch;                /* Touch mode */
 	volatile bool down;        /* a finger is on the dial */
 	float gameAngle;           /* the angle the game has been given, -180..180 (it chases angle: WWT-6) */
@@ -107,6 +125,8 @@ static struct {
 	bool threadStarted;
 	uint32_t px[GBA_W * GBA_H];
 	float shownAngle;
+	float lift, shownLift;     /* a Game Boy tilt cartridge: the logo moved down this many of the GBA's pixels (up: less than 0)
+	                            * with the forward and back tilt (KTT-2) */
 	SDL_Texture* tex[2];
 	SDL_Renderer* texRen[2];
 	/* the buttons' canvas */
@@ -271,9 +291,260 @@ static float ww_sensor_rate(void) {
 	return r;
 }
 
+/* a GBA tilt cartridge (Yoshi Topsy-Turvy): Tilt mode only, no Touch mode or its buttons (YTT-3, the owner's choice,
+ * Dec 21: the device's sensor or L / R) */
+static bool yt_gba(void) {
+	return ww.tiltCart && !emu_is_gb(&emu);
+}
+
+/* ---- a GBA tilt cartridge's own reading of the device (YTT-3): its accelerometer, where it has one (SDL's, else a
+ * Linux IIO device's in_accel_x / y), as the angle the device is turned about its screen's axis, from how it was held
+ * when the game started (that is level). GBADS_TILT_INVERT=1 turns its direction round. */
+static struct {
+	int kind;        /* 0 none, 1 SDL, 2 IIO */
+	void* sdl;       /* SDL_Sensor* */
+	int fdx, fdy;
+	bool restKnown;
+	float rest;      /* the angle as the game started */
+	bool invert;
+} yacc = { 0, NULL, -1, -1, false, 0, false };
+
+static void yt_accel_close(void) {
+#if WW_SDL_SENSOR
+	if (yacc.sdl) SDL_SensorClose((SDL_Sensor*) yacc.sdl);
+#endif
+#if WW_SENSORS
+	if (yacc.fdx >= 0) close(yacc.fdx);
+	if (yacc.fdy >= 0) close(yacc.fdy);
+#endif
+	yacc = (typeof(yacc)) { 0, NULL, -1, -1, false, 0, false };
+}
+
+static void yt_accel_open(void) {
+	yt_accel_close();
+	const char* inv = getenv("GBADS_TILT_INVERT");
+	yacc.invert = inv && *inv == '1';
+#if WW_SDL_SENSOR
+	SDL_InitSubSystem(SDL_INIT_SENSOR);
+	for (int i = 0; i < SDL_NumSensors(); ++i) {
+		if (SDL_SensorGetDeviceType(i) != SDL_SENSOR_ACCEL) continue;
+		SDL_Sensor* sn = SDL_SensorOpen(i);
+		if (!sn) continue;
+		yacc.sdl = sn, yacc.kind = 1;
+		fprintf(stderr, "tilt: the device's accelerometer (SDL: %s) tilts the game, with L and R (YTT-3)\n", SDL_SensorGetName(sn));
+		return;
+	}
+#endif
+#if WW_SENSORS
+	DIR* d = opendir("/sys/bus/iio/devices");
+	struct dirent* e;
+	while (d && (e = readdir(d))) {
+		if (strncmp(e->d_name, "iio:device", 10)) continue;
+		char px[600], py[600];
+		snprintf(px, sizeof(px), "/sys/bus/iio/devices/%s/in_accel_x_raw", e->d_name);
+		snprintf(py, sizeof(py), "/sys/bus/iio/devices/%s/in_accel_y_raw", e->d_name);
+		int fx = open(px, O_RDONLY), fy = fx >= 0 ? open(py, O_RDONLY) : -1;
+		if (fx >= 0 && fy >= 0) {
+			yacc.fdx = fx, yacc.fdy = fy, yacc.kind = 2;
+			fprintf(stderr, "tilt: the device's accelerometer (IIO %s) tilts the game, with L and R (YTT-3)\n", e->d_name);
+			break;
+		}
+		if (fx >= 0) close(fx);
+	}
+	if (d) closedir(d);
+	if (yacc.kind) return;
+#endif
+	fprintf(stderr, "tilt: no accelerometer: L and R tilt the game (YTT-3)\n");
+}
+
+#if WW_SENSORS
+static bool yt_iio_value(int fd, float* v) {
+	char b[32];
+	ssize_t n = pread(fd, b, sizeof(b) - 1, 0);
+	if (n <= 0) return false;
+	b[n] = 0;
+	*v = (float) atof(b);
+	return true;
+}
+#endif
+
+/* the device's turn from how it was held at the start, in degrees clockwise; false: no accelerometer */
+static bool yt_accel_deg(float* deg) {
+	float gx = 0, gy = 0;
+	bool ok = false;
+#if WW_SDL_SENSOR
+	if (yacc.kind == 1) {
+		float d[3];
+		ok = SDL_SensorGetData((SDL_Sensor*) yacc.sdl, d, 3) == 0, gx = d[0], gy = d[1];
+	}
+#endif
+#if WW_SENSORS
+	if (yacc.kind == 2) ok = yt_iio_value(yacc.fdx, &gx) && yt_iio_value(yacc.fdy, &gy);
+#endif
+	if (!ok || (gx == 0 && gy == 0)) return false;
+	float a = atan2f(gx, gy) * (float) (180.0 / M_PI);
+	if (!yacc.restKnown) yacc.rest = a, yacc.restKnown = true;
+	float t = remainderf(a - yacc.rest, 360.0f);
+	*deg = SDL_clamp(yacc.invert ? -t : t, -90.0f, 90.0f);
+	return true;
+}
+
 /* ---- the dial (WWT-5) and what the game is given (WWT-6): once a frame, before the game runs it */
-static void ww_step(void) {
-	if (!ww.dial) return;
+/* a tilt cartridge's frame (YTT-3 to YTT-5): the console's angle, from L / R and the device's accelerometer, given
+ * as gravity */
+static void yt_step(uint32_t keys) {
+	float prev = ww.angle;
+	/* L / R (the game reads neither): the console turned left / right while held, gently, and back to level when let
+	 * go; added to the accelerometer's turn where the device has one (the owner's choice, Dec 21: the D-pad steers
+	 * Yoshi meanwhile; no stick, no Touch mode) */
+	bool l = keys & K_L, r = keys & K_R;
+	float want = l == r ? 0.0f : (r ? 1.0f : -1.0f), step = 1.0f / YT_SHOULDER_FRAMES;
+	ww.shoulder = ww.shoulder < want ? SDL_min(ww.shoulder + step, want) : SDL_max(ww.shoulder - step, want);
+	float dev = 0;
+	bool sensor = yt_accel_deg(&dev);
+	ww.angle = SDL_clamp(ww.shoulder * YT_STICK_DEG + dev, -90.0f, 90.0f);
+	bool both = l && r;
+	if (both && !ww.rWas) ww.flick = YT_FLICK_FRAMES; /* (L and R together: the flick, YTT-3) */
+	ww.rWas = both;
+	float rad = ww.angle * (float) (M_PI / 180.0);
+	int x = (int) lrintf(YT_G * sinf(rad)), y = (int) lrintf(YT_G * cosf(rad));
+	bool flicking = ww.flick > 0;
+	if (flicking) y = -YT_G, --ww.flick;
+	emu_set_tilt(&emu, x, y);
+	if ((prev != ww.angle || flicking) && debug) fprintf(stderr, "tilt: frame %llu %s angle %.1f (x %d, y %d)\n", (unsigned long long) sec.frame, sensor ? "sensor" : "stick", ww.angle, x, y);
+}
+
+/* YTT-9: in a level, the HUD (BG3 from its bar's row down, and the apples) off the game screen: the HUD split takes
+ * them (its own picture unused: yt_draw draws the second screen), BG3 left on the game above the bar (its text boxes);
+ * the owner's ask, Dec 22. Switched as a level starts and ends, on the frame's own path */
+static uint32_t ytHudPx[GBA_W * GBA_H];
+static bool ytHudOff;
+/* (the apples: at row 104 in every level seen, 32x32 and 16x32 in palette 3; their tiles move from level to level:
+ * 162 in 1-1, 154 in the owner's report of Dec 22, where the left one stayed) */
+/* (the two apples at the bar's ends, in their places, at priority 0, in any palette: a stage's palette is its own, 3
+ * in the first, 4 in the second, the owner's reports of Dec 23) */
+static const SpriteRule ytApples[] = { { -8, 100, 48, 108, 0, 1023, 0, 0, 0, (1u << 2) | (1u << 10) },
+                                       { 176, 100, 216, 108, 0, 1023, 0, 0, 0, (1u << 2) | (1u << 10) } };
+#define YT_HOLD 20 /* (frames a level's picture and HUD are held over a moment that fails the level test) */
+#define YT_BAR_ROW 136 /* (BG3's bar: its tile rows 17 to 19; row 16 is empty) */
+#define YT_FILL_ROW 136 /* (with the camera at its lowest, the level's bottom is here: the rows under it are never drawn) */
+/* the first row past the level's bottom on screen: its height (the level's header: width, height in tiles; 0x03003C80,
+ * Europe's 0x03003C90) less the camera's y (24.8: 0x03001E4C, Europe's 0x03001E5C; x is the word before); GBA_H when the edge is below the
+ * screen (the camera has risen: the owner's note, Dec 23); YT_FILL_ROW if they don't make sense */
+static uint32_t ytStage;
+/* the stage: its header's size (width, height in tiles) and the camera's reach in x, mixed (0x03003C80, Europe's +0x10) */
+static uint32_t yt_stage(void) {
+	uint32_t d = emu.gameCode[3] == 'P' ? 0x10 : 0;
+	return emu_read32(&emu, 0x03003C80 + d) ^ emu_read32(&emu, 0x03003C88 + d) * 2654435761u;
+}
+static int yt_level(uint16_t* oam);
+static void yt_text_at(uint32_t* out, int rows, int y0, const char* t, uint32_t dim);
+/* BG3 the bar's, BG1 and BG3 on and BG2 off (the fade out after a level has BG2 on, the screen after it BG1 off, the
+ * mission screen its own BG3), and a level's size in its header: a level for the HUD's split from the frame before it
+ * shows (BG0 not on yet), before Yoshi's sprite is up: the bar and apples were on the game screen for its first frames,
+ * the owner's report of Dec 24 */
+static bool yt_level_regs(void) {
+	if ((emu_io16(&emu, 0) & 0x1E00) != 0x1A00 || emu_io16(&emu, 0x0E) != 0x1E08) return false;
+	uint32_t d = emu.gameCode[3] == 'P' ? 0x10 : 0;
+	int w = emu_read16(&emu, 0x03003C80 + d), h = emu_read16(&emu, 0x03003C82 + d);
+	return w >= 30 && h >= 20 && w <= 1024 && h <= 1024;
+}
+static void yt_hud_off_step(void) {
+	static uint16_t oam[512];
+	static int miss;
+	/* (held over a frame or so between a level's screens, as the second screen's picture is: the HUD steady) */
+	bool lvl = yt_level(oam) >= 0 || yt_level_regs();
+	/* (a screen faded all the way to black, the game's whole palette black: nothing to hide, and the screen after it may
+	 * come up at the next frame, a frame before the test can see it: the split dropped here, no hold) */
+	bool dark = true;
+	for (int i = 0; i < 512 && dark; i += 2) dark = !emu_read16(&emu, 0x05000000 + i);
+	if (dark && !yt_level_regs()) lvl = false, miss = YT_HOLD;
+	miss = lvl ? 0 : miss + 1;
+	/* (held only while BG3 is still the bar's: the screen after a level, its BG3 its own, dropped them at once, else the
+	 * bar's rows and the fill stayed over it as it faded in: the owner's report of Dec 23) */
+	bool want = yt_gba() && (lvl || (ytHudOff && miss <= YT_HOLD && emu_io16(&emu, 0x0E) == 0x1E08 &&
+	                             (emu_io16(&emu, 0x00) & 0x1B00) == 0x1B00));
+	if (want != ytHudOff) {
+		ytHudOff = want;
+		emu_hud_split(&emu, want, 0x08, ytApples, want ? (int) (sizeof(ytApples) / sizeof(ytApples[0])) : 0, ytHudPx);
+		if (want) emu_hud_copy_above(GBA_H); /* (BG3 stays on the game: the bar, its covered columns pasted over; the apples go) */
+		else emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
+		if (debug) fprintf(stderr, "frame %llu: Yoshi's HUD %s the game screen\n", (unsigned long long) sec.frame, want ? "off" : "back on");
+	}
+	if (!want) return;
+	/* the bar on the game screen, the game's own, with the apples (sprites, on the second screen) gone and redrawn where
+	 * they and the egg counter were (the owner's design, Dec 24, in place of the fill under the level, which painted over
+	 * a growing snowball): its dark top line drawn across the whole width (the big half-apples rose through it); the big
+	 * half-apples (what's reached from the top line's light pixels through anything but the bar's medium pink) and the
+	 * counter's box (x 89-153, rows 137 down: its egg and figures with it) coloured in that medium pink; then the bar's
+	 * own medium apple (x 50-61, rows 137-150) once in the middle of each half-apple's space and twice across the
+	 * counter's. Nothing else painted. From the split's own copy of BG3, so the colours are the stage's and fade with it */
+	static uint32_t pic[GBA_W * (GBA_H - YT_BAR_ROW)];
+	static uint8_t mark[GBA_W * (GBA_H - YT_BAR_ROW)];
+	static int stack[GBA_W * (GBA_H - YT_BAR_ROW)];
+	const int H = GBA_H - YT_BAR_ROW;
+	const uint32_t* bar = &ytHudPx[YT_BAR_ROW * GBA_W];
+	uint32_t clear = emu_hud_clear();
+#define YT_C(i) (bar[i] & 0xFFFFFF)
+	uint32_t mid = YT_C(14 * GBA_W + 85), line = YT_C(60);
+	memset(pic, 0, sizeof(pic));
+	memset(mark, 0, sizeof(mark));
+	if (mid == clear || line == clear || mid == line) goto paint; /* (no bar to read: as the game draws it) */
+	{
+		int sp = 0, lx[2] = { GBA_W, GBA_W }, rx[2] = { -1, -1 };
+		for (int x = 0; x < GBA_W; ++x)
+			if (YT_C(x) != line && YT_C(x) != mid && YT_C(x) != clear) mark[x] = 1, stack[sp++] = x;
+		while (sp) {
+			int k = stack[--sp], x = k % GBA_W, y = k / GBA_W;
+			int side = x >= GBA_W / 2;
+			if (x < lx[side]) lx[side] = x;
+			if (x > rx[side]) rx[side] = x;
+			const int nb[4] = { x > 0 ? k - 1 : -1, x < GBA_W - 1 ? k + 1 : -1, y > 0 ? k - GBA_W : -1, y < H - 1 ? k + GBA_W : -1 };
+			for (int q = 0; q < 4; ++q)
+				if (nb[q] >= 0 && !mark[nb[q]] && YT_C(nb[q]) != mid && YT_C(nb[q]) != clear) mark[nb[q]] = 1, stack[sp++] = nb[q];
+		}
+		for (int k = GBA_W; k < GBA_W * H; ++k)
+			if (mark[k] || (k % GBA_W >= 89 && k % GBA_W <= 153 && YT_C(k) != mid && YT_C(k) != clear)) pic[k] = mid | 0xFF000000u;
+		for (int x = 0; x < GBA_W; ++x)
+			if (YT_C(x) != line) pic[x] = line | 0xFF000000u;
+		/* the medium apple, in the middles of the spaces */
+		int at[4] = { -1, -1, -1, -1 }; /* (the counter's space has the line of text: below) */
+		if (rx[0] >= 0) at[0] = (lx[0] + rx[0]) / 2;
+		if (rx[1] >= 0) at[1] = (lx[1] + rx[1]) / 2;
+		for (int a = 0; a < 4; ++a) {
+			if (at[a] < 0) continue;
+			for (int y = 1; y <= 14; ++y)
+				for (int c = 0; c < 12; ++c) {
+					uint32_t v = YT_C(y * GBA_W + 50 + c);
+					int x = at[a] - 6 + c;
+					if (v != mid && v != clear && x >= 0 && x < GBA_W) pic[y * GBA_W + x] = v | 0xFF000000u;
+				}
+		}
+		/* GBA DS's line, centred in the strip (the owner's ask, Dec 24: moved from the second screen's top), dimmed with the
+		 * game's colours as they fade */
+		uint32_t lum = 0;
+		for (int i = 0; i < 512; ++i) {
+			uint16_t c = emu_read16(&emu, 0x05000000 + i * 2);
+			lum += (c & 31) * 8 + ((c >> 5) & 31) * 8 + ((c >> 10) & 31) * 8;
+		}
+		static uint32_t lumLevel;
+		static uint32_t lumStage;
+		if (yt_stage() != lumStage || lum > lumLevel) lumLevel = lum, lumStage = yt_stage();
+		uint32_t dim = lumLevel ? (uint32_t) ((uint64_t) lum * 256 / lumLevel) : 256;
+		yt_text_at(pic + GBA_W, H - 1, (H - 1 - pixfont_large.height) / 2, "Press L and R to tilt!", dim);
+	}
+#undef YT_C
+paint:
+	emu_hud_rows_pic(&emu, YT_BAR_ROW, 0, pic);
+}
+
+static void ww_step(uint32_t keys) {
+	if (!ww.dial || ww.gbTilt) return; /* (a Game Boy tilt cartridge: gb_tilt.inc's tilt_step) */
+	if (ww.tiltCart) {
+		yt_step(keys);
+		yt_hud_off_step();
+		return;
+	}
 	float prev = ww.angle, rate;
 	if (ww.touch) {
 		ww.tilt = 0;
@@ -318,7 +589,7 @@ static float ww_motor_strength(void) {
 /* The motor is driven from here, one command a pulse (ui_rumble_once: no refresh, no stop; WWT-11), so what game.c
  * hands ui_rumble is always 0 for this game */
 static float ww_rumble(float level) {
-	if (!ww.dial) return level;
+	if (!ww.dial || ww.tiltCart) return level;
 	if (ww.rumOn > 0) {
 		if (--ww.rumOn == 0) ww.rumOff = WW_RUMBLE_OFF;
 		return 0;
@@ -342,12 +613,16 @@ static float ww_rumble(float level) {
 /* the dial and the game's gyro back to rest (a state loaded, a mode switched) */
 static void ww_rest(void) {
 	ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true;
-	ww.rumOn = ww.rumOff = 0;
-	if (ww.dial) emu_set_gyro(&emu, 0);
+	ww.rumOn = ww.rumOff = 0, ww.flick = 0;
+	if (ww.gbTilt) emu_set_tilt(&emu, 0, 0); /* (a Game Boy cartridge: level is 0, 0, GB-17) */
+	else if (ww.tiltCart) emu_set_tilt(&emu, 0, YT_G); /* (level: gravity straight down the screen) */
+	else if (ww.dial) emu_set_gyro(&emu, 0);
 }
 
 /* a state is loaded (WWT-2): Gyro mode, whatever was on */
+static bool ytStillDrop; /* (a state loaded: Yoshi's second-screen still taken again, YTT-2) */
 static void ww_state_loaded(void) {
+	ytStillDrop = true;
 	if (!ww.dial) return;
 	ww.touch = false;
 	ww_rest();
@@ -359,10 +634,10 @@ static bool ww_can_touch(void) {
 
 /* the hotkey and the buttons: Touch mode and back (WWT-3, WWT-9) */
 static void ww_switch(void) {
-	if (!ww_can_touch()) return;
+	if (!ww_can_touch() || yt_gba()) return;
 	ww.touch = !ww.touch;
 	ww_rest();
-	fprintf(stderr, "frame %llu: gyro: %s mode\n", (unsigned long long) sec.frame, ww.touch ? "Touch" : "Gyro");
+	fprintf(stderr, "frame %llu: gyro: %s mode\n", (unsigned long long) sec.frame, ww.touch ? "Touch" : ww.tiltCart ? "Tilt" : "Gyro");
 }
 
 /* ---- the wheel (WWT-4): the main menu's rings, checkered disc and console, from a hidden copy of the game
@@ -542,7 +817,7 @@ static void ww_wheel_draw(const WwWheel* W, float deg, uint32_t* out) {
 
 /* is the wheel what the second screen shows (Touch mode, once it's taken)? */
 static bool ww_wheel_shown(void) {
-	return ww.dial && ww.touch && ww.wheelReady && ww_can_touch();
+	return ww.dial && !ww.tiltCart && ww.touch && ww.wheelReady && ww_can_touch();
 }
 
 /* ---- Gyro mode's second screen (WWT-2): the logo on white, tilting with the sensor's turning */
@@ -568,7 +843,7 @@ static void ww_logo_load(void) {
 }
 
 static bool ww_gyro_shown(void) {
-	if (!ww.dial || ww.touch || !ww_can_touch()) return false;
+	if (!ww.dial || (ww.touch && !ww.tiltCart) || !ww_can_touch()) return false; /* (a tilt cartridge: both modes, YTT-2) */
 	ww_logo_load();
 	return ww.logo != NULL;
 }
@@ -577,7 +852,7 @@ static void ww_gyro_draw(float deg, uint32_t* out) {
 	float a = deg * (float) (M_PI / 180.0), ca = cosf(a), sa = sinf(a);
 	for (int y = 0; y < GBA_H; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
-			float dx = x + 0.5f - GBA_W / 2.0f, dy = y + 0.5f - GBA_H / 2.0f;
+			float dx = x + 0.5f - GBA_W / 2.0f, dy = y + 0.5f - GBA_H / 2.0f - ww.lift;
 			int sx = (int) floorf((dx * ca + dy * sa) * ww.logoK + ww.logoW / 2.0f);
 			int sy = (int) floorf((-dx * sa + dy * ca) * ww.logoK + ww.logoH / 2.0f);
 			uint32_t c = 0xFFFFFFFF;
@@ -588,6 +863,230 @@ static void ww_gyro_draw(float deg, uint32_t* out) {
 			}
 			out[y * GBA_W + x] = c;
 		}
+}
+
+/* ---- Yoshi Topsy-Turvy's second screen in a level (YTT-2, the owner's design, Dec 21): drawn from the game's own
+ * video memory each frame, the game screen untouched: BG1 (the sky) dimmed behind, BG3 (the HUD bar) and its apple
+ * sprites where the game has them, Yoshi's own sprite (the 256-colour 64 x 64 one) half as large again in the middle,
+ * turned with the console, and "Press L and R to tilt!" along the top in GBA DS's pixel font (an exception, YTT-8).
+ * A level is told by its layers: DISPCNT BG0, BG1, BG3 and sprites on, BG3CNT 0x1E08 (the HUD's), and the sprite. */
+#define YT_SCALE 2.0f /* (the owner's ask, Dec 24: twice as large, the line of text moved to the game screen's bar) */
+static uint32_t yt_rgb(uint16_t c) {
+	unsigned r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
+	return 0xFF000000u | ((b << 3 | b >> 2) << 16) | ((g << 3 | g >> 2) << 8) | (r << 3 | r >> 2);
+}
+/* a text BG's pixel at the screen's x, y: its colour index (0: see-through) and palette entry in pal */
+static int yt_bg_px(const uint8_t* vram, uint16_t cnt, int hofs, int vofs, int x, int y, int* pal) {
+	static const int W[4] = { 256, 512, 256, 512 }, H[4] = { 256, 256, 512, 512 };
+	int sz = cnt >> 14, mx = (x + hofs) & (W[sz] - 1), my = (y + vofs) & (H[sz] - 1);
+	int blk = sz == 1 ? mx / 256 : sz == 2 ? my / 256 : sz == 3 ? mx / 256 + (my / 256) * 2 : 0;
+	uint32_t ea = ((cnt >> 8) & 31) * 0x800 + blk * 0x800 + (((my & 255) / 8) * 32 + (mx & 255) / 8) * 2;
+	uint16_t en = vram[ea] | vram[ea + 1] << 8;
+	int px = mx & 7, py = my & 7;
+	if (en & 0x400) px = 7 - px;
+	if (en & 0x800) py = 7 - py;
+	uint32_t cb = ((cnt >> 2) & 3) * 0x4000;
+	int tile = en & 0x3FF, idx;
+	if (cnt & 0x80) {
+		idx = vram[(cb + tile * 64 + py * 8 + px) & 0xFFFF];
+		*pal = idx;
+	} else {
+		uint8_t b = vram[(cb + tile * 32 + py * 4 + px / 2) & 0xFFFF];
+		idx = px & 1 ? b >> 4 : b & 15;
+		*pal = (en >> 12) * 16 + idx;
+	}
+	return idx;
+}
+static const int ytObjW[3][4] = { { 8, 16, 32, 64 }, { 16, 32, 32, 64 }, { 8, 8, 16, 32 } };
+static const int ytObjH[3][4] = { { 8, 16, 32, 64 }, { 8, 8, 16, 32 }, { 16, 32, 32, 64 } };
+/* a sprite's pixel at u, v of its own w x h (flips applied): its OBJ palette entry, or -1 */
+static int yt_obj_px(const uint8_t* vram, const uint16_t* a, bool oneD, int u, int v) {
+	int shape = a[0] >> 14, size = a[1] >> 14, w = ytObjW[shape % 3][size], h = ytObjH[shape % 3][size];
+	(void) h;
+	if (a[1] & 0x1000) u = w - 1 - u;
+	if (a[1] & 0x2000) v = h - 1 - v;
+	bool c256 = a[0] & 0x2000;
+	int tile = a[2] & 0x3FF, tx = u / 8, ty = v / 8, px = u & 7, py = v & 7;
+	uint32_t base = 0x10000;
+	if (c256) {
+		uint32_t t = oneD ? tile * 32 + (ty * (w / 8) + tx) * 64 : (tile + ty * 32 + tx * 2) * 32;
+		int idx = vram[(base + t + py * 8 + px) & 0x17FFF];
+		return idx ? idx : -1;
+	}
+	uint32_t t = (oneD ? tile + ty * (w / 8) + tx : tile + ty * 32 + tx) * 32;
+	uint8_t b = vram[(base + t + py * 4 + px / 2) & 0x17FFF];
+	int idx = px & 1 ? b >> 4 : b & 15;
+	return idx ? (a[2] >> 12) * 16 + idx : -1;
+}
+/* is this a level, and which sprite is Yoshi (-1: none) */
+static int yt_level(uint16_t* oam) {
+	if ((emu_io16(&emu, 0) & 0x1B00) != 0x1B00 || emu_io16(&emu, 0x0E) != 0x1E08) return -1;
+	emu_oam_read(&emu, oam);
+	for (int i = 0; i < 128; ++i) {
+		const uint16_t* a = &oam[i * 4];
+		if ((a[0] & 0x300) == 0x200) continue; /* (hidden) */
+		if ((a[0] & 0x2000) && (a[0] >> 14) == 0 && (a[1] >> 14) == 3) return i;
+	}
+	return -1;
+}
+/* a line of GBA DS's pixel font, centred, white (dimmed by dim, of 256), outlined in black, into a picture GBA_W wide and
+ * rows high, its top row y0 */
+static void yt_text_at(uint32_t* out, int rows, int y0, const char* t, uint32_t dim) {
+	const PixFont* f = &pixfont_large;
+	int w = pixfont_width(f, t), x0 = (GBA_W - w) / 2;
+	static uint8_t ink[GBA_H][GBA_W];
+	memset(ink, 0, sizeof(ink));
+	int x = x0;
+	for (const char* c = t; *c; ++c) {
+		if (*c == ' ') { x += f->space; continue; }
+		const PixGlyph* g = &f->g[(unsigned char) *c - 32];
+		for (int r = 0; r < f->height; ++r)
+			for (int k = 0; k < g->w; ++k)
+				if (g->row[r] >> (g->w - 1 - k) & 1) {
+					int px = x + k, py = y0 + r;
+					if (px >= 0 && px < GBA_W && py >= 0 && py < rows) ink[py][px] = 1;
+				}
+		x += g->w + 1;
+	}
+	for (int y = 0; y < rows; ++y)
+		for (int xx = 0; xx < GBA_W; ++xx) {
+			if (ink[y][xx]) continue;
+			bool edge = false;
+			for (int dy = -1; dy <= 1 && !edge; ++dy)
+				for (int dx = -1; dx <= 1 && !edge; ++dx) {
+					int yy = y + dy, xxx = xx + dx;
+					edge = yy >= 0 && yy < rows && xxx >= 0 && xxx < GBA_W && ink[yy][xxx];
+				}
+			if (edge) out[y * GBA_W + xx] = 0xFF000000u;
+		}
+	uint32_t white = dim >= 255 ? 255 : dim;
+	for (int y = 0; y < rows; ++y)
+		for (int xx = 0; xx < GBA_W; ++xx)
+			if (ink[y][xx]) out[y * GBA_W + xx] = 0xFF000000u | white << 16 | white << 8 | white;
+}
+/* (the still: the sky and Yoshi's sprite taken once as a level comes up, kept until it ends or a state is loaded;
+ * the owner's note, Dec 22: the game's text boxes came through live) */
+static struct {
+	bool have;
+	uint32_t sky[GBA_W * GBA_H];
+	uint32_t spr[64 * 64];
+	int bx0, by0, bx1, by1;
+	uint32_t lum; /* (the palette's brightness as it was taken: YTT-2's fades) */
+} ytStill;
+static uint32_t ytLast[GBA_W * GBA_H];
+static bool ytLastHave;
+static int ytMiss;
+#define YT_HUD_ROW 128 /* (BG3 from this row down: the HUD's bar; its text boxes are above it) */
+
+/* the picture; false when it isn't a level (the logo instead) */
+static bool yt_draw(uint32_t* out) {
+	static uint16_t oam[512];
+	int yi = yt_level(oam);
+	if (ytStillDrop) ytStill.have = false, ytStillDrop = false, ytLastHave = false;
+	if (yi < 0) {
+		/* (a moment between a level's screens fails the test for a frame or so: the last picture held, YT_HOLD frames,
+		 * not the logo: the owner's note, Dec 23) */
+		if (ytLastHave && ++ytMiss <= YT_HOLD) {
+			memcpy(out, ytLast, sizeof(ytLast));
+			return true;
+		}
+		ytStill.have = false, ytLastHave = false;
+		return false;
+	}
+	ytMiss = 0;
+	/* (a new stage: its header changes (its size and the camera's reach); the new stage's sky and Yoshi taken, and its
+	 * fill colour chosen again, after the page turn between a level's stages: the owner's report of Dec 23) */
+	uint32_t stage = yt_stage();
+	if (stage != ytStage) ytStill.have = false, ytStage = stage;
+	const uint8_t* vram = (const uint8_t*) emu_vram(&emu);
+	uint32_t pal[512];
+	for (int i = 0; i < 512; ++i) pal[i] = yt_rgb(emu_read16(&emu, 0x05000000 + i * 2));
+	uint16_t cnt1 = emu_io16(&emu, 0x0A), cnt3 = emu_io16(&emu, 0x0E);
+	int h1 = emu_io16(&emu, 0x14) & 511, v1 = emu_io16(&emu, 0x16) & 511, h3 = emu_io16(&emu, 0x1C) & 511, v3 = emu_io16(&emu, 0x1E) & 511;
+	bool oneD = emu_io16(&emu, 0) & 0x40;
+	/* the palette's brightness: the game fades a level in and out by its colours; the still (taken from them) taken again
+	 * once they're clearly brighter than they were (taken while the level faded in, Yoshi was a black shape: the owner's
+	 * report of Dec 24), and the whole picture dimmed with them as they fade (only the bar faded with the game) */
+	uint32_t lum = 0;
+	for (int i = 0; i < 512; ++i) lum += (pal[i] & 255) + ((pal[i] >> 8) & 255) + ((pal[i] >> 16) & 255);
+	if (ytStill.have && lum > ytStill.lum + ytStill.lum / 10) ytStill.have = false;
+	if (!ytStill.have) {
+		/* the sky at half strength, and Yoshi's sprite (his pixels' box), taken once */
+		for (int y = 0; y < GBA_H; ++y)
+			for (int x = 0; x < GBA_W; ++x) {
+				int p;
+				uint32_t c = yt_bg_px(vram, cnt1, h1, v1, x, y, &p) ? pal[p] : pal[0];
+				ytStill.sky[y * GBA_W + x] = 0xFF000000u | ((c >> 1) & 0x7F7F7Fu);
+			}
+		const uint16_t* ya = &oam[yi * 4];
+		ytStill.bx0 = ytStill.by0 = 64, ytStill.bx1 = ytStill.by1 = -1;
+		for (int v = 0; v < 64; ++v)
+			for (int u = 0; u < 64; ++u) {
+				int pe = yt_obj_px(vram, ya, oneD, u, v);
+				ytStill.spr[v * 64 + u] = pe >= 0 ? pal[256 + pe] : 0;
+				if (pe >= 0)
+					ytStill.bx0 = SDL_min(ytStill.bx0, u), ytStill.by0 = SDL_min(ytStill.by0, v),
+					ytStill.bx1 = SDL_max(ytStill.bx1, u), ytStill.by1 = SDL_max(ytStill.by1, v);
+			}
+		ytStill.have = true, ytStill.lum = lum;
+		fprintf(stderr, "frame %llu: yoshi: the sky and Yoshi taken for the second screen (YTT-2)\n", (unsigned long long) sec.frame);
+	}
+	memcpy(out, ytStill.sky, sizeof(ytStill.sky));
+	/* the HUD's bar, live, from its row down; held as it last was while the game has it mostly cleared (its page turn
+	 * between a level's stages: the bar flickered, the owner's report of Dec 23) */
+	int barPx = 0;
+	for (int y = YT_HUD_ROW; y < GBA_H; ++y)
+		for (int x = 0; x < GBA_W; ++x) {
+			int p;
+			if (yt_bg_px(vram, cnt3, h3, v3, x, y, &p)) out[y * GBA_W + x] = pal[p], ++barPx;
+		}
+	if (barPx < GBA_W * (GBA_H - YT_HUD_ROW) / 2 && ytLastHave)
+		memcpy(&out[YT_HUD_ROW * GBA_W], &ytLast[YT_HUD_ROW * GBA_W], sizeof(uint32_t) * GBA_W * (GBA_H - YT_HUD_ROW));
+	/* the HUD's sprites: the ones of BG3's priority over the bar's rows (the apples) */
+	for (int i = 0; i < 128; ++i) {
+		const uint16_t* a = &oam[i * 4];
+		if (i == yi || (a[0] & 0x300) == 0x200 || (a[0] & 0x100)) continue;
+		int y = a[0] & 255, x = a[1] & 511, shape = a[0] >> 14, size = a[1] >> 14;
+		if (shape > 2) continue;
+		int w = ytObjW[shape][size], h = ytObjH[shape][size];
+		if (y >= 160) y -= 256;
+		if (x >= 240) x -= 512;
+		if (y < 96 || ((a[2] >> 10) & 3) != (cnt3 & 3)) continue;
+		for (int v = 0; v < h; ++v)
+			for (int u = 0; u < w; ++u) {
+				int sx = x + u, sy = y + v;
+				if (sx < 0 || sy < 0 || sx >= GBA_W || sy >= GBA_H) continue;
+				int pe = yt_obj_px(vram, a, oneD, u, v);
+				if (pe >= 0) out[sy * GBA_W + sx] = pal[256 + pe];
+			}
+	}
+	/* Yoshi: the still of his sprite (his pixels' box), drawn twice as large about its middle, turned with the console */
+	const uint32_t* spr = ytStill.spr;
+	int bx0 = ytStill.bx0, by0 = ytStill.by0, bx1 = ytStill.bx1, by1 = ytStill.by1;
+	if (bx1 >= 0) {
+		float cx = (bx0 + bx1 + 1) / 2.0f, cy = (by0 + by1 + 1) / 2.0f, ox = GBA_W / 2.0f, oy = 62.0f;
+		float rad = ww.angle * (float) (M_PI / 180.0), ca = cosf(rad), sa = sinf(rad);
+		int reach = (int) (YT_SCALE * 46);
+		for (int y = (int) oy - reach; y < (int) oy + reach; ++y)
+			for (int x = (int) ox - reach; x < (int) ox + reach; ++x) {
+				if (x < 0 || y < 0 || x >= GBA_W || y >= GBA_H) continue;
+				float dx = x + 0.5f - ox, dy = y + 0.5f - oy;
+				int u = (int) floorf((dx * ca + dy * sa) / YT_SCALE + cx), v = (int) floorf((-dx * sa + dy * ca) / YT_SCALE + cy);
+				if (u < 0 || v < 0 || u >= 64 || v >= 64 || !spr[v * 64 + u]) continue;
+				out[y * GBA_W + x] = spr[v * 64 + u];
+			}
+	}
+	if (lum < ytStill.lum - ytStill.lum / 32) {
+		/* (fading: everything as dim as the game's colours; the bar, live, goes a little faster) */
+		uint32_t f = ytStill.lum ? (uint32_t) ((uint64_t) lum * 256 / ytStill.lum) : 0;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) {
+			uint32_t c = out[i];
+			out[i] = 0xFF000000u | ((((c & 255) * f) >> 8) & 255) | (((((c >> 8) & 255) * f) >> 8) << 8) | (((((c >> 16) & 255) * f) >> 8) << 16);
+		}
+	}
+	memcpy(ytLast, out, sizeof(ytLast));
+	ytLastHave = true;
+	return true;
 }
 
 static void ww_tex_make(bool* fresh) {
@@ -606,9 +1105,17 @@ static void ww_tex_make(bool* fresh) {
 static void ww_gyro_update(void) {
 	bool fresh = false;
 	ww_tex_make(&fresh);
-	if (!fresh && !ww.dirty && ww.shownTilt == ww.tilt) return;
-	ww_gyro_draw(ww.tilt, ww.px);
-	ww.shownTilt = ww.tilt, ww.shownAngle = 1000, ww.dirty = false;
+	if (yt_gba() && yt_draw(ww.px)) {
+		/* (Yoshi in a level: drawn every frame, the HUD and the sky are the game's as they are) */
+		ww.shownTilt = 1000, ww.dirty = true;
+		for (int v = 0; v < nViews; ++v)
+			if (ww.tex[v]) ui_update_texture(ww.tex[v], ww.px, GBA_W * 4);
+		return;
+	}
+	float t = ww.tiltCart ? ww.angle : ww.tilt; /* (a tilt cartridge: the angle the game is given, YTT-2) */
+	if (!fresh && !ww.dirty && ww.shownTilt == t && ww.shownLift == ww.lift) return;
+	ww_gyro_draw(t, ww.px);
+	ww.shownTilt = t, ww.shownLift = ww.lift, ww.shownAngle = 1000, ww.dirty = false;
 	for (int v = 0; v < nViews; ++v)
 		if (ww.tex[v]) ui_update_texture(ww.tex[v], ww.px, GBA_W * 4);
 }
@@ -627,12 +1134,25 @@ static void ww_wheel_update(void) {
 /* ---- starting and ending (a game starts, a state loads, the game ends) */
 static void ww_setup(const MapProfile* lp, const char* rom) {
 	ww_wheel_stop();
-	ww.dial = lp && lp->gyroDial;
+	ww.dial = lp && (lp->gyroDial || lp->tiltDial);
+	ww.tiltCart = lp && lp->tiltDial;
+	ww.gbTilt = ww.tiltCart && emu_is_gb(&emu);
+	if (ytHudOff) emu_hud_split(&emu, false, 0, NULL, 0, ytHudPx); /* (YTT-9: switched again on the next frame if wanted) */
+	ytHudOff = false;
+	ww.flick = 0, ww.rWas = false, ww.shoulder = 0;
 	wwBarRow = false; /* (WWT-7, the slider, retired) */
-	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000;
+	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000, ww.lift = 0;
 	free(ww.logo), ww.logo = NULL, ww.logoTried = false;
 	if (!ww.dial) {
 		ww_sensor_close();
+		yt_accel_close();
+		return;
+	}
+	if (ww.tiltCart) {
+		/* (no wheel, no motor of its own: L and R, and the device's accelerometer where it has one, YTT-3) */
+		ww_rest();
+		fprintf(stderr, "tilt: tilt cartridge: L and R tilt it, both together a flick (YTT-3)\n");
+		if (!emu_is_gb(&emu)) yt_accel_open();
 		return;
 	}
 	ww_cfg_load();
@@ -679,7 +1199,7 @@ static void ww_free(void) {
 /* ---- the buttons and the slider (WWT-3, WWT-7, WWT-9), drawn on the quick bar's canvas at the second
  * screen's own pixel size, in the toggle button's look and place (GEN-14) but larger */
 static int ww_ui_screen(void) {
-	if (!ww_can_touch() || menuOpen || barOpen || barShown > 0) return -1;
+	if (!ww_can_touch() || yt_gba() || menuOpen || barOpen || barShown > 0) return -1;
 	int s = 1 - game_screen();
 	return s == ui_touch_screen() ? s : -1;
 }
@@ -720,10 +1240,10 @@ static void draw_ww_ui(void) {
 	cvBuf = ww.cv, cvRows = WW_ROWS;
 	memset(ww.cv, 0, sizeof(ww.cv));
 	cv_key(key, ww.press == WWP_BUTTON ? KEY_SEL : KEY_PLAIN);
-	cv_label(key.x + key.w / 2, key.y + key.h / 2, true, ww.touch ? "Gyro!" : "Touch!", ui_key_ink(), key.w - 6);
+	cv_label(key.x + key.w / 2, key.y + key.h / 2, true, ww.tiltCart ? (ww.touch ? "Tilt" : "Touch") : ww.touch ? "Gyro!" : "Touch!", ui_key_ink(), key.w - 6);
 	if (ww.touch) {
 		cv_key(wwPause, ww.press == WWP_PAUSE ? KEY_SEL : KEY_PLAIN);
-		cv_label(wwPause.x + wwPause.w / 2, wwPause.y + wwPause.h / 2, true, "Pause", ui_key_ink(), wwPause.w - 6);
+		cv_label(wwPause.x + wwPause.w / 2, wwPause.y + wwPause.h / 2, true, ww.tiltCart ? "Menu" : "Pause", ui_key_ink(), wwPause.w - 6);
 	}
 	cvBuf = barPx, cvRows = GBA_H;
 	for (int v = 0; v < nViews; ++v) {
@@ -756,10 +1276,11 @@ static bool ww_bar_tap(int s, int x, int y) {
 
 /* where a point is from the wheel's centre, in GBA pixels; false if the picture has no size */
 static bool ww_dial_offset(int s, int x, int y, float* dx, float* dy, float* u) {
-	SDL_Rect pic = ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale); /* (where the wheel is drawn) */
+	SDL_Rect pic = ui_image_rect(s, GBA_W, GBA_H, map_scale()); /* (where the wheel is drawn) */
 	*u = (float) pic.w / GBA_W;
 	if (*u <= 0) return false;
-	*dx = ((float) x - pic.x) / *u - (WW_CX + 0.5f), *dy = ((float) y - pic.y) / *u - (WW_CY + 0.5f);
+	float cx = ww.tiltCart ? GBA_W / 2.0f : WW_CX + 0.5f, cy = ww.tiltCart ? GBA_H / 2.0f : WW_CY + 0.5f; /* (a tilt cartridge: the logo's centre, YTT-4) */
+	*dx = ((float) x - pic.x) / *u - cx, *dy = ((float) y - pic.y) / *u - cy;
 	return true;
 }
 
@@ -790,7 +1311,7 @@ static void ww_dial_move(int s, int x, int y) {
 
 /* ---- touches (WWT-5, WWT-8): true when the event is the dial's or one of the buttons' */
 static bool ww_pointer(const Pointer* p) {
-	if (!ww_can_touch() || barOpen || barShown > 0) return false;
+	if (!ww_can_touch() || yt_gba() || barOpen || barShown > 0) return false;
 	int ts = ui_touch_screen();
 	float u = ui_px(ts);
 	if (p->kind == 1) {
@@ -806,6 +1327,7 @@ static bool ww_pointer(const Pointer* p) {
 			}
 		}
 		if (!ww.touch || p->screen != ts) return false; /* (Gyro mode: a tap opens the menu as ever) */
+		if (ww.gbTilt) return false; /* (a Game Boy tilt cartridge has no dial: Touch mode's drag is gb_tilt.inc's, KTT-4) */
 		if (p->y >= screens[ts].rect.h - u * 36) return false; /* (the bottom edge: the quick bar's swipe) */
 		ww.press = WWP_DIAL, ww.down = true, ww.dirKnown = false;
 		ww.downX = p->x, ww.downY = p->y, ww.downFrame = sec.frame, ww.moved = 0;

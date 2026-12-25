@@ -46,6 +46,9 @@ msgstr "请推动摇杆：此项不能用按键。"
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "没找到 RetroArch 的即时存档。请在 RetroArch 里把 Settings > Directory > Save States 设为存储空间里的一个文件夹（不要在 Android/data 里），再在这里选择它。"
 
+msgid "Same as game screen"
+msgstr "同游戏画面"
+
 msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
 msgstr "这是键盘按键，而这里设置的是手柄的按钮。轻触跳过。"
 

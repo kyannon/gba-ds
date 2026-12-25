@@ -258,7 +258,7 @@
    "id": "mvdk-us-1-2",
    "rom": "BM5E",
    "state": "mario-vs-donkey-kong/us-1-2.ss",
-   "desc": "1-2 played: LEVEL 1-2 and its HI SCORE in the closed-up pause box at the top of the second screen, the lives, score, presents and time under it, no logo; the level alone on the game screen",
+   "desc": "1-2 played: LEVEL 1-2 and its HI SCORE in the closed-up pause box at the bottom of the second screen, the lives and the time in the top corners, the score and the presents in the middle, over the level's scenery; the level alone on the game screen",
    "rules": [
     "MVDK-2",
     "MVDK-4",
@@ -280,6 +280,177 @@
      "what": "the level's box taken from the hidden copy",
      "type": "log",
      "match": "map updated"
+    },
+    {
+     "rule": "MVDK-2",
+     "what": "the lives at the top left, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       98,
+       106,
+       "FF0800"
+      ],
+      [
+       246,
+       114,
+       "FFFFFF"
+      ],
+      [
+       186,
+       130,
+       "FFFFF7"
+      ],
+      [
+       98,
+       142,
+       "F7D6AD"
+      ],
+      [
+       270,
+       150,
+       "FFFFFF"
+      ],
+      [
+       126,
+       166,
+       "D68C5A"
+      ]
+     ]
+    },
+    {
+     "rule": "MVDK-2",
+     "what": "the time at the top right, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       690,
+       106,
+       "FFFFFF"
+      ],
+      [
+       874,
+       122,
+       "C6C6C6"
+      ],
+      [
+       546,
+       134,
+       "FFFFFF"
+      ],
+      [
+       698,
+       142,
+       "FFFFFF"
+      ],
+      [
+       546,
+       154,
+       "FFFFFF"
+      ],
+      [
+       974,
+       158,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "MVDK-2",
+     "what": "the score in the middle, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       470,
+       298,
+       "FFFFFF"
+      ],
+      [
+       378,
+       310,
+       "FFFFFF"
+      ],
+      [
+       702,
+       314,
+       "FFFFFF"
+      ],
+      [
+       674,
+       322,
+       "FFFFFF"
+      ],
+      [
+       654,
+       330,
+       "FFFFFF"
+      ],
+      [
+       722,
+       338,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "MVDK-9",
+     "what": "the level's box at the bottom (MVDK-9), as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       350,
+       566,
+       "9CFFD6"
+      ],
+      [
+       442,
+       586,
+       "C6C6C6"
+      ],
+      [
+       362,
+       610,
+       "FFFFFF"
+      ],
+      [
+       542,
+       630,
+       "FFFFFF"
+      ],
+      [
+       570,
+       658,
+       "E7CEFF"
+      ],
+      [
+       670,
+       678,
+       "73C6A5"
+      ]
+     ]
+    },
+    {
+     "rule": "MVDK-2",
+     "what": "a backdrop behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.6
     }
    ],
    "input": [
@@ -779,6 +950,46 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "mvdk-us-toy-box",
+   "rom": "BM5E",
+   "state": "mario-vs-donkey-kong/us-toy-box.ss",
+   "desc": "the owner's report (Dec 23, 2026), its keys replayed: 1-MM with every Mini-Mario in the toy box: the B button over it stays on the game screen, the row of Mini-Marios in the middle of the second",
+   "rules": [
+    "MVDK-4",
+    "MVDK-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     24,
+     "LEFT"
+    ],
+    [
+     39,
+     "A+LEFT"
+    ],
+    [
+     52,
+     "LEFT"
+    ],
+    [
+     65,
+     "-"
+    ],
+    [
+     163,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 40,
+    "prompt": 160
+   }
   }
  ]
 }

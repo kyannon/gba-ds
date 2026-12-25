@@ -23,7 +23,7 @@ void config_defaults(Config* c) {
 	strcpy(c->saveExt, "sav");
 	strcpy(c->stateFolder, "gbads");
 	strcpy(c->scale, "integer");
-	strcpy(c->mapScale, "integer");
+	strcpy(c->mapScaleSet, "same");
 	strcpy(c->accent, "purple");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
@@ -52,6 +52,7 @@ void config_defaults(Config* c) {
 	strcpy(c->toggleButton, "left");
 	c->customLogos = CL_PIXELATED;
 	c->rewind = true;
+	c->recordPlay = true;
 	c->rewindSeconds = 30;
 	c->overlayMode = OVM_GENERATED;
 	c->overlays = OVL_BOTH;
@@ -176,7 +177,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("one_screen", oneScreen)
 	BOOL("swap", swap)
 	STR("scale", scale)
-	STR("map_scale", mapScale)
+	STR("map_scale", mapScaleSet)
 	STR("gb_size", gbSize)
 	STR("gb_scale", gbScale)
 	STR("gb_palette", gbPalette)
@@ -272,6 +273,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("match_display", matchDisplay)
 	BOOL("hud_layers", hudLayers)
 	BOOL("rewind", rewind)
+	BOOL("record_play", recordPlay)
 	BOOL("keep_sound", keepSound)
 	BOOL("audio_auto", audioAuto)
 	INT("rewind_seconds", rewindSeconds)
@@ -615,6 +617,7 @@ static const SettingChoice chShown[] = { { "0", "Supported games only", 0 }, { "
 static const SettingChoice chTags[] = { { "0", "Plain", 0 }, { "1", "With tags, like (USA)", 1 } };
 static const SettingChoice chLogos[] = { { "pixelated", "Pixelated", CL_PIXELATED }, { "full", "Full detail", CL_FULL }, { N_("off"), "Not used", CL_OFF } };
 static const SettingChoice chScale[] = { { "integer", "Pixel Perfect", 0 }, { "fit", "Full Width", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
+static const SettingChoice chMapScale[] = { { "same", "Same as game screen", 0 }, { "integer", "Pixel Perfect", 0 }, { "fit", "Full Width", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
 static const SettingChoice chGbSize[] = { { "gba", "GBA frame", 0 }, { "native", "Game Boy screen", 0 } };
 static const SettingChoice chGbScale[] = { { "integer", "Pixel Perfect", 0 }, { "fit", "Fit", 0 }, { "stretch", "Stretch", 0 } };
 static const SettingChoice chGbPalette[] = {
@@ -669,7 +672,7 @@ static const Setting settingsTable[] = {
 	{ "quick_bar_hint", "Quick bar hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "\"Swipe up for quick menu\" at a game's start." },
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "How the game's picture fills its screen." },
-	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScale), ARR(chScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
+	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScaleSet), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
 	{ "gb_size", "Game Boy size", SF_STR, OFFB(gbSize), ARR(chGbSize), 0, 0, 0, NULL, "Game Boy games: in a GBA's frame, or the Game Boy's own screen." },
 	{ "gb_scale", "Game Boy scale", SF_STR, OFFB(gbScale), ARR(chGbScale), 0, 0, 0, NULL, "For the Game Boy screen: how its picture fills the screen." },
 	{ "gb_palette", "Game Boy palette", SF_STR, OFFB(gbPalette), ARR(chGbPalette), 0, 0, 0, NULL, "The shades of a monochrome Game Boy game. Counts from the next start of the game." },

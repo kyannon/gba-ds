@@ -75,6 +75,74 @@ static void layer_set(Emu* e, unsigned mask) {
 	emu_layers(e, mask);
 }
 
+/* ---- LogoSpec.back: the title screen as a backdrop */
+
+static void back_path(const char* outPng, char* path, size_t n) {
+	snprintf(path, n, "%s.title", outPng);
+}
+
+/* c at pct per cent of its brightness */
+static uint32_t back_shade(uint32_t c, int pct) {
+	uint32_t o = 0xFF000000u;
+	for (int sh = 0; sh < 24; sh += 8) o |= (((c >> sh) & 0xFF) * (unsigned) pct / 100) << sh;
+	return o;
+}
+
+/* Made from the title screen in state st (e is left with every layer on, at another frame), three bytes a pixel */
+static void back_make(Emu* e, const LogoSpec* L, const void* st, const char* outPng) {
+	const size_t n = GBA_W * GBA_H;
+	uint32_t* pic = malloc(4 * n * sizeof(uint32_t));
+	uint8_t* rgb = malloc(n * 3);
+	if (pic && rgb) {
+		/* the whole frame, `under` alone, `below` alone, the logo's layer alone (its backdrop marked) */
+		const unsigned set[4] = { 0x1F, L->back.under, L->back.below, 1u << L->layer };
+		for (int k = 0; k < 4; ++k) {
+			emu_mark_backdrop(e, k == 3);
+			emu_layers(e, set[k]);
+			emu_state_load(e, st);
+			emu_frame(e, 0);
+			memcpy(pic + k * n, emu_fb(e), n * 4);
+		}
+		const uint32_t *full = pic, *under = pic + n, *below = pic + 2 * n, *logo = pic + 3 * n;
+		/* (the logo's layer alone: its first pixel is its backdrop's) */
+		for (int y = 0; y < GBA_H; ++y) {
+			for (int x = 0; x < GBA_W; ++x) {
+				const size_t i = (size_t) y * GBA_W + x;
+				uint32_t c = full[i];
+				bool out = y >= L->back.top && (logo[i] & 0xFFFFFF) != (logo[0] & 0xFFFFFF);
+				for (int b = 0; b < 2; ++b)
+					out |= x >= L->back.box[b].x0 && x <= L->back.box[b].x1 && y >= L->back.box[b].y0 && y <= L->back.box[b].y1;
+				if (y < L->back.top) c = back_shade(under[i] & 0xFFFFFF ? under[i] : below[i], L->back.pct);
+				else if (out) c = y <= L->back.shade ? back_shade(under[i], L->back.pct) : under[i];
+				rgb[i * 3] = c & 0xFF, rgb[i * 3 + 1] = (c >> 8) & 0xFF, rgb[i * 3 + 2] = (c >> 16) & 0xFF;
+			}
+		}
+		emu_mark_backdrop(e, false);
+		char path[1100], tmp[1200];
+		back_path(outPng, path, sizeof(path));
+		snprintf(tmp, sizeof(tmp), "%s.%lx.tmp", path, (unsigned long) (uintptr_t) &cancelAll);
+		FILE* f = fopen(tmp, "wb");
+		bool ok = f && fwrite(rgb, 3, n, f) == n;
+		if (f) ok &= fclose(f) == 0;
+		if (!ok || rename(tmp, path) != 0) unlink(tmp), fprintf(stderr, "logo: the title screen's picture wasn't written\n");
+	}
+	free(pic), free(rgb);
+}
+
+bool logo_back_load(const char* outPng, uint32_t* px) {
+	char path[1100];
+	back_path(outPng, path, sizeof(path));
+	FILE* f = fopen(path, "rb");
+	if (!f) return false;
+	const size_t n = GBA_W * GBA_H;
+	uint8_t* rgb = malloc(n * 3);
+	bool ok = rgb && fread(rgb, 3, n, f) == n;
+	fclose(f);
+	for (size_t i = 0; ok && i < n; ++i) px[i] = 0xFF000000u | (uint32_t) rgb[i * 3 + 2] << 16 | (uint32_t) rgb[i * 3 + 1] << 8 | rgb[i * 3];
+	free(rgb);
+	return ok;
+}
+
 static bool openFailed; /* the last extraction didn't get as far as running the game */
 /* the profile's sprites to leave out, for the render that follows */
 static void logo_hide(Emu* e, const LogoSpec* L) {
@@ -245,7 +313,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	 * never the LogoSpec, and a romhack's own logo is in logoFor, picked below by
 	 * this job's own ROM's CRC32. */
 	const MapProfile* p = profile_find_stable(gameCode);
-	if (!p || profile_code_is_gb(gameCode)) return false; /* (a Game Boy game has no logo yet: GB-3) */
+	if (!p) return false; /* (a Game Boy game's too: GB-3, its title on the GB core's layers, 0 BG, 1 window, 2 sprites) */
 	Emu e;
 	/* a game whose logos are per ROM file: the file's own logo, whatever
 	 * patch is beside it or switched on (a patched game shows its base's) */
@@ -293,7 +361,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		for (int i = 0; i < r->len; ++i) emu_write8(&e, r->addr + i, r->bytes[i]);
 	}
 
-	for (int i = 0; i < 24 && L->steps[i].frames && !stopped(); ++i) {
+	for (int i = 0; i < LOGO_STEPS && L->steps[i].frames && !stopped(); ++i) {
 		for (int f = 0; f < L->steps[i].frames && !stopped(); ++f) job_frame(&e, L->steps[i].keys);
 	}
 	for (int f = 0; f < L->wait && !stopped(); ++f) job_frame(&e, 0);
@@ -317,6 +385,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		return false;
 	}
 	emu_state_save(&e, st);
+	if (L->back.under) back_make(&e, L, st, outPng);
 	/* (a pixel of the logo's layer the backdrop's colour is still the
 	 * logo's: Sonic Advance 3's white glow on white) */
 	emu_mark_backdrop(&e, true);
@@ -446,7 +515,17 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		 * Rockman EXE's blue) */
 		for (int i = 0; stack && seen && i < GBA_W * maxY; ++i) {
 			int x = i % GBA_W, y = i / GBA_W;
-			if (!opaque[i] || x == 0 || x == GBA_W - 1 || y == 0 || y == maxY - 1) stack[n++] = i, seen[i] = 1;
+			bool seed = !opaque[i] || x == 0 || x == GBA_W - 1 || y == 0 || y == maxY - 1;
+			if (!seed && L->edgeClearAll) {
+				/* (edgeClearAll: every pixel of a clear colour starts a flood, inside a closed shape too) */
+				uint32_t c = fg[i];
+				int r = c & 0xFF, g = (c >> 8) & 0xFF, b = (c >> 16) & 0xFF;
+				for (int k = 0; k < 8 && L->edgeClear[k] && !seed; ++k) {
+					uint32_t e = L->edgeClear[k];
+					seed = abs(r - (int) (e >> 16 & 0xFF)) + abs(g - (int) (e >> 8 & 0xFF)) + abs(b - (int) (e & 0xFF)) < 20;
+				}
+			}
+			if (seed) stack[n++] = i, seen[i] = 1;
 		}
 		while (stack && seen && n) {
 			int i = stack[--n], x = i % GBA_W, y = i / GBA_W;
@@ -883,7 +962,7 @@ void logo_request(const char* romPath, const char* gameCode, uint32_t crc, const
 	}
 #endif
 	const MapProfile* p = profile_find_stable(gameCode); /* (as extract's) */
-	if (!p || (!p->logo.wait && !p->logo.steps[0].frames) || profile_code_is_gb(gameCode)) return;
+	if (!p || (!p->logo.wait && !p->logo.steps[0].frames)) return;
 	enqueue(romPath, gameCode, crc, outPng);
 }
 

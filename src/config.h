@@ -47,7 +47,7 @@ typedef struct Config {
 	bool oneScreen;    /* Settings > Screens > Layout: One screen: layout single from the next start, whatever the command line or gba-ds.cfg say (issue #159; main.c) */
 	bool swap;         /* map on the first (left/top) screen instead of the second */
 	char scale[16];    /* game: integer | fit | stretch */
-	char mapScale[16]; /* map:  integer | fit | stretch */
+	char mapScaleSet[16]; /* the second screen, as set (game.c map_scale() is what to draw with): same (the game screen's, GEN-5) | integer | fit | zoom | stretch | edges */
 	char gbSize[8];    /* Game Boy games (GB-2): gba = the picture in the GBA's 240x160 frame | native = the 160x144 picture is the frame */
 	char gbCorrection[8]; /* GB-8: same | off | gbc | gba */
 	char gbShader[12]; /* GB-10: same | off | grid | scanlines | soft | dots */
@@ -76,6 +76,7 @@ typedef struct Config {
 	bool toggle;       /* the contextual toggle (GEN-14, issue #37): the second screen's pages or view turned by hand; off */
 	bool autoRotate;   /* with the toggle on: timed pages keep turning by themselves (a press moves them on); on */
 	char toggleButton[8]; /* where the toggle's button sits on the second screen: left | center | right | off */
+	bool recordPlay;   /* dev builds only: record each session's buttons (record.h) */
 	bool rewind;       /* keep a rewind buffer (hold L2 to rewind) */
 	int rewindSeconds; /* how far back */
 	bool fastForward;  /* hold R2 to fast-forward */

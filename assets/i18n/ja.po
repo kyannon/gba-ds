@@ -46,6 +46,9 @@ msgstr "スティックを倒してください。この項目にはキーを使
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "RetroArch のステートが見つかりません。RetroArch の Settings > Directory > Save States をストレージ上のフォルダ（Android/data 以外）に設定してから、ここで選んでください。"
 
+msgid "Same as game screen"
+msgstr "ゲーム画面と同じ"
+
 msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
 msgstr "これはキーボードのキーです。ここではコントローラーのボタンを設定しています。タップでスキップ。"
 

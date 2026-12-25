@@ -537,7 +537,8 @@ static void top_end_update(void) {
 	fake_heap_end = low;
 }
 
-static uint8_t* top_alloc_room(size_t size, size_t room) {
+/* gapsOnly: only between the blocks (or above the highest), where one that's gone left memory malloc can't reach */
+static uint8_t* top_alloc_room(size_t size, size_t room, bool gapsOnly) {
 	__malloc_lock(_REENT);
 	if (!topEnd) topEnd = fake_heap_end;
 	char* brk = sbrk(0);
@@ -552,6 +553,7 @@ static uint8_t* top_alloc_room(size_t size, size_t room) {
 		for (int i = 0; i < TOP_BLOCKS; ++i) {
 			if (topBlocks[i].at && (char*) topBlocks[i].at < ceiling && (below < 0 || topBlocks[i].at > topBlocks[below].at)) below = i;
 		}
+		if (below < 0 && gapsOnly) break;
 		char* floor = below >= 0 ? (char*) topBlocks[below].at + topBlocks[below].size : brk + room;
 		if (ceiling - floor >= (ptrdiff_t) size) {
 			p = (uint8_t*) (ceiling - size);
@@ -579,17 +581,21 @@ void host_linear_free(void* p) {
 }
 
 uint8_t* host_top_alloc_code(size_t size) {
-	return top_alloc_room((size + 0xFFF) & ~(size_t) 0xFFF, HEAP_ROOM);
+	return top_alloc_room((size + 0xFFF) & ~(size_t) 0xFFF, HEAP_ROOM, false);
+}
+
+uint8_t* host_top_gap_alloc(size_t size) {
+	return top_alloc_room((size + 0xFFF) & ~(size_t) 0xFFF, 0, true);
 }
 
 uint8_t* host_top_alloc(size_t size) {
 	size = (size + 0xFFF) & ~(size_t) 0xFFF;
-	uint8_t* p = top_alloc_room(size, HEAP_ROOM);
+	uint8_t* p = top_alloc_room(size, HEAP_ROOM, false);
 	if (!p) {
 		// A 32 MiB cartridge with armGBA's machine leaves about 1.5 MiB of the heap, so it gets less room
 		// than the rest, once the heap's free end has been given back.
 		malloc_trim(0);
-		p = top_alloc_room(size, 1 << 20);
+		p = top_alloc_room(size, 1 << 20, false);
 	}
 	return p;
 }
@@ -623,18 +629,23 @@ void host_rom_free(void* p) {
 }
 
 
+/* What malloc can still give out: up to the lowest block at the top. (Not what a gap between those holds: counted, 9 MiB
+ * were "free" where no 256 KiB could be had, and the recompilers never saw the heap low: Azahar, 2026-12-23.) */
 size_t host_heap_free(void) {
 	struct mallinfo m = mallinfo();
-	u32 used = (u32) m.uordblks + hostTopBytes;
-	return __ctru_heap_size > used ? __ctru_heap_size - used : 0;
+	__malloc_lock(_REENT);
+	u32 const reach = (u32) (fake_heap_end - fake_heap_start), used = (u32) m.uordblks;
+	__malloc_unlock(_REENT);
+	return reach > used ? reach - used : 0;
 }
 
 /* What host_heap_free can't come under, without mallinfo's walk of every free chunk: the heap past malloc's break. */
 size_t host_heap_floor(void) {
 	__malloc_lock(_REENT);
-	u32 const used = (u32) ((char*) sbrk(0) - fake_heap_start) + hostTopBytes;
+	char* const brk = sbrk(0);
+	size_t const past = fake_heap_end > brk ? (size_t) (fake_heap_end - brk) : 0;
 	__malloc_unlock(_REENT);
-	return __ctru_heap_size > used ? __ctru_heap_size - used : 0;
+	return past;
 }
 
 /* Walks malloc's chunks (newlib's: a size word at +4 with flags below 8, a chunk in use when the next one's PREV_INUSE bit
@@ -1176,7 +1187,7 @@ int main(void) {
 	if (f) {
 		fclose(f);
 	} else if ((f = fopen(APP_DIR "/gba-ds.cfg", "w"))) {
-		fputs("# GBA DS on the 3DS\nrom_dir = " ROM_DIR "\nscale = fit\nmap_scale = fit\nrewind = 0\n", f);
+		fputs("# GBA DS on the 3DS\nrom_dir = " ROM_DIR "\nscale = fit\nrewind = 0\n", f);
 		fclose(f);
 	}
 	setenv("GBADS_HOME", APP_DIR, 1);

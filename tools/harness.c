@@ -20,6 +20,7 @@
 #include "../src/emu.h"
 #include "../src/mapcap.h"
 #include "../src/profiles.h"
+#include "../src/gbtwin.h"
 #include "../src/logo.h"
 
 #ifndef GBADS_ARMGBA
@@ -61,7 +62,9 @@ static uint32_t parse_keys(const char* s) {
 
 static void run(uint32_t keys, int n) {
 	for (int i = 0; i < n; ++i) {
+		gbtwin_begin(&emu, keys); /* (GB-18's live copy, below; nothing for any other game) */
 		emu_frame(&emu, keys);
+		gbtwin_follow(&emu);
 		++frameNo;
 	}
 }
@@ -98,6 +101,11 @@ int main(int argc, char** argv) {
 	profile_set_rom(emu.gameCode, emu.romCrc); /* (a known mod's own profile, as the app has it) */
 	/* the profile's ROM patches, as the app applies them (HUD split games) */
 	if (profile_patch_rom(profile_find(emu.gameCode), &emu)) fprintf(stderr, "ROM patched\n");
+	/* (GB-18: the game's going across run as the app runs it with the view over both screens, so a bug report's keys play
+	 * back the same; HARNESS_GBHOOK=0: as on one screen) */
+	const char* hookOff = getenv("HARNESS_GBHOOK");
+	const MapProfile* gbProf = profile_find(emu.gameCode);
+	if (!(hookOff && *hookOff == '0') && gbProf && gbProf->gbTwin.live) gbtwin_open(argv[1], gbProf, &emu);
 	MapCapture* mc = mapcap_create(argv[1], emu.gameCode, getenv("FULLMAP") == NULL);
 
 	char line[2048];
@@ -151,6 +159,7 @@ int main(int argc, char** argv) {
 			if (strchr(a1, '/')) snprintf(path, sizeof(path), "%s", a1);
 			else snprintf(path, sizeof(path), "%s/%s.ss", outdir, a1);
 			bool ok = cmd[0] == 's' ? emu_state_save_file(&emu, path) : emu_state_load_file(&emu, path);
+			if (cmd[0] == 'l') gbtwin_reset();
 			if (!ok) fprintf(stderr, "%s %s failed\n", cmd, path);
 		} else if (!strcmp(cmd, "map")) {
 			if (!mc) {
@@ -203,7 +212,8 @@ int main(int argc, char** argv) {
 		} else if (!strcmp(cmd, "logo")) {
 			char path[512];
 			snprintf(path, sizeof(path), "%s/%s.png", outdir, a1);
-			bool ok = logo_extract(argv[1], emu.gameCode, path);
+			/* logo NAME [CODE]: CODE a variant's own logo (a compilation's game: logoPerPick) */
+			bool ok = logo_extract(argv[1], a2[0] ? a2 : emu.gameCode, path);
 			fprintf(stderr, "%s: %s\n", cmd, ok ? "ok" : "failed");
 		} else if (!strcmp(cmd, "layershot")) {
 			/* For each layer (bg0-3, obj) alone: render the next frame twice with

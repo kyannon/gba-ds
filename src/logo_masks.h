@@ -86,5 +86,11 @@ extern const LogoMask logoMaskDKE, logoMaskDKD, logoMaskDKJL, logoMaskDKJD;
 /* Yu-Gi-Oh! The Sacred Cards (USA, Europe) and Reshef of Destruction (USA and Europe): the
  * lettering alone, without the kanji and the title picture behind it */
 extern const LogoMask logoMaskYSCE, logoMaskYSCP, logoMaskRSD, logoMaskYSCJ, logoMaskRSDJ;
+extern const LogoMask logoMaskKTT, logoMaskKTTJ; /* Kirby Tilt 'n' Tumble, KTT-1 */
+/* Tom and Jerry in Infurnal Escape (USA, Europe): the first title card's TOM and JERRY (TJ-1) */
+extern const LogoMask logoMaskTJ, logoMaskTJP;
+/* The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering painted into the title's glow (TSB-1) */
+extern const LogoMask logoMaskSIMS, logoMaskSIMSJ;
+extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
 
 #endif

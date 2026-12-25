@@ -102,4 +102,4 @@ The copy reached the top half after 45 frames, and both halves showed, the game'
 - **The pause menu and the Pokédex screens:** the game alone (`on` with more probes), or kept as for the
   GBA game (PP-11: paused, the game's whole screen on the bottom one).
 - **Rumble:** only the game being played has a motor; the copy's never runs.
-- **The Japanese and European releases' addresses.**
+- ~~The Japanese and European releases' addresses~~: done Dec 24, 2026 (docs/games/pokemon-pinball-gbc.md).

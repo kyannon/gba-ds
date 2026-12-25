@@ -908,6 +908,15 @@ static uint8_t brightRows[2][GBA_H];
 
 int emuRenderWorkers = 1;
 bool emuHiddenCopy;
+size_t emuLiveRoom;
+bool emu_heap_spare(size_t bytes) {
+#ifdef __3DS__
+	return host_heap_free() >= bytes;
+#else
+	(void) bytes;
+	return true;
+#endif
+}
 #ifdef __3DS__
 void emu_fb_to_gpu(Emu* e, bool plain) {
 	/* (the twin's rows the HUD's pieces were put on: written back before the GPU reads it) */
@@ -1224,7 +1233,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		else if (toLoad && (toLoad > (16u << 20) || !patches_apply(romPath))) romRoom = host_top_alloc(romRoomBytes);
 		/* (set aside already: the heap free doesn't count it, so nothing more
 		 * is kept for it) */
-		host_jit_main(audio, romRoom ? 0 : toLoad, emuHiddenCopy);
+		host_jit_main(audio, romRoom ? 0 : toLoad, emuHiddenCopy, emuLiveRoom);
 	}
 	c->gba = gbaCreate();
 	pthread_mutex_unlock(&sharedLock);
@@ -2014,6 +2023,22 @@ typedef struct {
 	uint32_t extraSize;
 } StateFileHeader;
 
+void emu_code_drop(Emu* e) {
+	if (e->core && AC(e)->gba->jit) jitFlush(AC(e)->gba);
+}
+
+/* Room for a state. With none, the game's compiled code is let go (compiled again as it runs: a hitch, not a state lost)
+ * and it's asked for once more. */
+static void* state_room(ArmCore* c, size_t n) {
+	void* p = malloc(n);
+	if (!p && c->gba->jit) {
+		fprintf(stderr, "state: no memory for its %u KiB: the game's compiled code let go\n", (unsigned) (n >> 10));
+		jitFlush(c->gba);
+		p = malloc(n);
+	}
+	return p;
+}
+
 /* (fmt: only armGBA's own here; a RetroArch state would hold an mGBA core's
  * state, which this isn't) */
 bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t extraN, StateFormat fmt) {
@@ -2022,7 +2047,7 @@ bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t 
 		return false;
 	}
 	size_t n = gbaStateSize();
-	void* buf = malloc(n);
+	void* buf = state_room(AC(e), n);
 	if (!buf) return false;
 	gbaSaveState(AC(e)->gba, buf);
 	StateFileHeader h = { STATE_FILE_MAGIC, e->romCrc, (uint32_t) n, extra ? (uint32_t) extraN : 0 };
@@ -2062,7 +2087,7 @@ bool emu_state_load_file(Emu* e, const char* path) {
 	}
 	void* buf = NULL;
 	bool ok = fread(&h, sizeof(h), 1, f) == 1 && h.magic == STATE_FILE_MAGIC && h.stateSize == gbaStateSize() &&
-	          (buf = malloc(h.stateSize)) && fread(buf, 1, h.stateSize, f) == h.stateSize;
+	          (buf = state_room(c, h.stateSize)) && fread(buf, 1, h.stateSize, f) == h.stateSize;
 	fclose(f);
 	if (!ok)
 		fprintf(stderr, "state %s: not loaded (%s)\n", path,
@@ -2073,13 +2098,16 @@ bool emu_state_load_file(Emu* e, const char* path) {
 		size_t keep = sizeof(c->gba->savedata.storage);
 		uint8_t* save = c->savePath ? malloc(keep) : NULL;
 		if (save) memcpy(save, c->gba->savedata.storage, keep);
-		ok = gbaLoadState(c->gba, buf, h.stateSize);
+		/* (it takes a second machine for a moment) */
+		void* second = state_room(c, h.stateSize);
+		free(second);
+		ok = second && gbaLoadState(c->gba, buf, h.stateSize);
 		if (save) {
 			memcpy(c->gba->savedata.storage, save, keep);
 			free(save);
 		}
 		layers_apply(c);
-		if (!ok) fprintf(stderr, "state %s: the core refused it\n", path);
+		if (!ok) fprintf(stderr, "state %s: %s\n", path, second ? "the core refused it" : "no memory to load it");
 	}
 	free(buf);
 	return ok;
@@ -2909,6 +2937,15 @@ void emu_hud_rows_black(int rows) {
 	(void) rows; /* (not on armGBA: its renderer draws whole frames) */
 }
 
+/* (nor these: Yoshi Topsy-Turvy's bar on the game screen isn't painted over) */
+void emu_hud_rows_fill(Emu* e, int from, unsigned layersOff, const uint32_t* tile, int sx, int sy) {
+	(void) e, (void) from, (void) layersOff, (void) tile, (void) sx, (void) sy;
+}
+
+void emu_hud_rows_pic(Emu* e, int from, unsigned layersOff, const uint32_t* pic) {
+	(void) e, (void) from, (void) layersOff, (void) pic;
+}
+
 void emu_hud_band(bool on, bool copy, bool watch) {
 	if (on != bandOn) memset(bandNormal, 0, sizeof(bandNormal)), lastBandY0 = 0, lastBandY1 = -1;
 	bandOn = on;
@@ -2974,6 +3011,29 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 
 /* (armGBA draws a grab whole, and every line each frame, already) */
 void emu_hud_redraw(bool on) {
+	(void) on;
+}
+
+void emu_hud_grab_whole(Emu* e) {
+	(void) e; /* (armGBA draws every line of a picture it makes) */
+}
+
+bool emu_hud_grab_plain(Emu* e) {
+	(void) e;
+	return false; /* (its pictures have the game's fade in them) */
+}
+
+bool emu_hud_wipe_sprites(void) {
+	return false;
+}
+
+int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged) {
+	(void) e;
+	*bits = NULL, *colour = 0, *ragged = false;
+	return 0; /* (not known here: the HUD stays through a wipe) */
+}
+
+void emu_hud_no_windows(bool on) {
 	(void) on;
 }
 
@@ -3049,6 +3109,20 @@ void emu_set_gyro(Emu* e, int32_t value) {
 bool emu_gb_state_keep(Emu* e, void* into, const void* from, bool vram, const EmuGbRange* ram, int n) {
 	(void) e, (void) into, (void) from, (void) vram, (void) ram, (void) n;
 	return false;
+}
+EmuGbMem emu_gb_mem(Emu* e) {
+	(void) e;
+	return (EmuGbMem) { 0 };
+}
+bool emu_gb_call(Emu* e, EmuGbAt at, const EmuGbAt* skip, int nskip, long ticks, bool* busy) {
+	(void) e, (void) at, (void) skip, (void) nskip, (void) ticks, (void) busy;
+	return false;
+}
+void emu_gb_watch_reads(uint8_t* map, bool fresh) {
+	(void) map, (void) fresh;
+}
+void emu_gb_draw(Emu* e, const EmuGbScene* s, int y0, int y1, uint32_t* frame) {
+	(void) e, (void) s, (void) y0, (void) y1, (void) frame;
 }
 /* (GB-17: no Game Boy games here) */
 void emu_set_tilt(Emu* e, int x, int y) {

@@ -15,6 +15,15 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png RSDI=AY8E-index.png  (the
         Yu-Gi-Oh! Sacred Cards and Reshef titles: GBADS_LOGO_DEBUG's .fg.png; RSDI from
         tools/bg8_index.py AY8E 1300 3, see rsd)
+    tools/make_logo_masks.py KTT=c8kl.fg.png KTTJ=c49u.fg.png  (Kirby Tilt 'n' Tumble: GBADS_LOGO_DEBUG's
+        .fg.png of each title, see ktt)
+    tools/make_logo_masks.py TJ=AIFE.png TJP=AIFP.png  (Tom and Jerry in Infurnal Escape: the first
+        title card, frame 2000; Europe's 2340 with English chosen, see tj)
+    tools/make_logo_masks.py SIMS=ASIE.png SIMSJ=B4PJ.png  (The Sims Bustin' Out: the title frame at
+        the logo's frame, see sims)
+    tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
+        of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
+        are given with it)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
 
@@ -1202,6 +1211,251 @@ def rsd(a):
     words = np.isin(lab, [i for i in range(1, n + 1) if (white & (lab == i)).sum() >= 5])
     return ygo | words
 
+def ktt(a, lines=None):
+    """Kirby Tilt 'n' Tumble's title (layer 0; the Game Boy's picture at 40,8): the name on its cloud with
+    Kirby, and the ™ beside it (KTT-1). The sky is the light blue reached from the picture's edges through
+    light blue; the same light blue inside the cloud (its shading, the dither at its bottom) is the cloud's
+    and kept. Taken: the cloud (the largest piece above the menu, rows < 97), the ™ (a small piece at its
+    bottom right) and, in the USA, Kirby's motion lines just outside the cloud (`lines`: a box); left out:
+    the sky, the sparkles (Japan), the menu, the lower cloud band and the copyright."""
+    box = np.zeros((H, W), bool)
+    box[8:152, 40:200] = True
+    sky = a[12, 44]
+    lab, _ = ndimage.label((a == sky).all(2) & box)
+    edge = set(np.unique(np.r_[lab[8, 40:200], lab[151, 40:200], lab[8:152, 40], lab[8:152, 199]])) - {0}
+    keep = box & ~np.isin(lab, list(edge))
+    keep[97:, :] = False
+    lab2, n2 = ndimage.label(keep, np.ones((3, 3), bool))
+    out = lab2 == 1 + int(np.argmax(ndimage.sum(keep, lab2, range(1, n2 + 1))))
+    for i in range(1, n2 + 1):
+        ys, xs = np.nonzero(lab2 == i)
+        tm = xs.min() >= 184 and ys.min() >= 78 and ys.max() <= 94 and len(xs) < 40
+        inl = lines and xs.min() >= lines[0] and xs.max() <= lines[1] and ys.min() >= lines[2] and ys.max() <= lines[3]
+        if tm or inl:
+            out |= lab2 == i
+    return out
+
+
+def ktt_usa(a):
+    return ktt(a, (186, 200, 48, 64))
+
+
+def tj(a):
+    """Tom and Jerry in Infurnal Escape (USA, Europe): the first title card, one picture (BG0) of Tom,
+    Jerry and TOM and JERRY over orange rings (TJ-1). Kept: Tom, Jerry and the lettering with its dark
+    outline and shadow; left out: the rings (the owner's note, Dec 21: the characters in, only the
+    background out). The rings are circles about the screen's middle (120, 80), one colour at each
+    distance: that colour is the median of the ring-coloured pixels (orange to brown: green under half of
+    red, blue under a quarter) at that distance, filled in from its neighbours where Tom covers it; a
+    pixel 30 or more off it is the picture's, its holes filled and specks under 40 pixels dropped. Where
+    Tom and Jerry darken the rings (a shadow: the ring's colour scaled by one factor) at the picture's
+    edge, above the lettering, it is peeled off (four pixels); the lettering keeps its outline whole."""
+    H_, W_ = a.shape[:2]
+    a = a.astype(float)
+    yy, xx = np.mgrid[0:H_, 0:W_]
+    r = np.hypot(xx - 120, yy - 80).astype(int)
+    R, G, B = a[..., 0], a[..., 1], a[..., 2]
+    ringlike = (G < 0.5 * R) & (B < 0.25 * R + 8) & (R > 60)
+    med = np.full((r.max() + 1, 3), np.nan)
+    for rr in range(r.max() + 1):
+        sel = (r == rr) & ringlike
+        if sel.sum() >= 3:
+            med[rr] = np.median(a[sel], axis=0)
+    for k in range(3):
+        v = med[:, k]
+        ok = ~np.isnan(v)
+        med[:, k] = np.interp(np.arange(len(v)), np.nonzero(ok)[0], v[ok])
+    m = med[r]
+    fg = np.abs(a - m).sum(2) >= 30
+    fg = ndimage.binary_fill_holes(ndimage.binary_opening(fg, np.ones((2, 2), bool)))
+
+    def specks(f):
+        lab, n = ndimage.label(f)
+        sizes = ndimage.sum(f, lab, range(1, n + 1))
+        return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 40])
+
+    fg = specks(fg)
+    ratio = a / np.maximum(m, 1)
+    k = ratio[..., 0]
+    shadow = (k > 0.3) & (k < 0.88) & (np.abs(ratio[..., 1] - k) < 0.18) & (np.abs(B - m[..., 2] * k) < 20)
+    above = np.zeros_like(fg)
+    above[:104, :] = True
+    for _ in range(4):
+        edge = fg & ~ndimage.binary_erosion(fg, np.ones((3, 3), bool))
+        fg &= ~(edge & shadow & above)
+    return specks(ndimage.binary_opening(fg, np.ones((2, 2), bool)))
+def sims(a):
+    """The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering is painted
+    into BG2 with the title's dark red, purple and blue glow behind it (TSB-1). The glow is
+    the colours whose green is the lowest channel (dark reds, purples, violet blues), the
+    near-black, and below the lettering's middle the blue under BUSTIN' OUT, whose green is
+    under 0.53 of its blue (the lettering's own blues have 0.57 or more); the rest, reached
+    from the frame's edges through none of those, is the logo, within its box (x 56 to 184,
+    above row 124: PRESS START and the bottom corners' glow left out)."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    yy = np.arange(H)[:, None] * np.ones((1, W), int)
+    xx = np.ones((H, 1), int) * np.arange(W)[None, :]
+    bgc = (a.max(axis=2) <= 60) | ((a.max(axis=2) <= 215) & (b >= g - 8) & (g <= r + 8)) \
+        | ((yy >= 96) & (r <= 24) & (g * 100 < b * 53)) | (yy >= 124)
+    lab, _ = ndimage.label(bgc)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    logo = ~np.isin(lab, list(edge))
+    lab2, n = ndimage.label(logo)
+    sizes = ndimage.sum(logo, lab2, range(1, n + 1))
+    keep = np.isin(lab2, [i + 1 for i, s in enumerate(sizes) if s >= 6])
+    keep = ndimage.binary_fill_holes(keep)
+    nb = ndimage.convolve(keep.astype(int), np.ones((3, 3), int), mode="constant") - keep
+    return keep & (nb >= 2) & (xx >= 56) & (xx <= 184)
+
+# The owner's touches to Pokemon Pinball (GBC)'s logo (Dec 21, marked on a device screenshot), in the
+# title frame's pixels, all of them white there: made black (the ball's left tip and the pocket beside it)
+PPG_BLACK = (
+        (92, 112), (89, 113), (90, 113), (92, 113), (93, 113), (92, 114), (92, 115))
+# The owner's smoothing of the ball's left edge (Dec 21, painted on a screenshot), made black: white
+# pixels at the tip, and see-through ones that fill the notch and the step in the outline below it
+PPG_BLACK_MORE = ((93, 115), (94, 116),)
+PPG_OUTLINE = (
+        (87, 114), (88, 114), (89, 114), (90, 114), (91, 114), (89, 115), (90, 115), (91, 115), (90, 116), (91, 116), (91, 117),
+        (109, 126), (110, 126), (111, 126), (112, 126), (109, 127), (110, 127), (111, 127), (112, 127), (113, 127))
+# and made see-through (the white line between Pikachu's back and PINBALL's L, specks in the motion lines)
+PPG_CLEAR = (
+        (177, 54), (178, 54), (179, 54), (180, 54), (163, 55), (164, 55), (165, 55), (166, 55), (167, 55),
+        (177, 55), (181, 55), (182, 55), (183, 55), (164, 56), (165, 56), (166, 56), (167, 56), (168, 56),
+        (169, 56), (170, 56), (171, 56), (172, 56), (177, 56), (165, 57), (166, 57), (167, 57), (168, 57),
+        (169, 57), (170, 57), (171, 57), (172, 57), (173, 57), (174, 57), (175, 57), (176, 57), (165, 58),
+        (166, 58), (167, 58), (168, 58), (174, 58), (175, 58), (176, 58), (166, 59), (175, 59), (176, 59),
+        (176, 60), (166, 107), (167, 108), (167, 109), (147, 126), (148, 127), (149, 127), (134, 130),
+        (135, 130))
+
+
+def ppg(a):
+    """Pokemon Pinball (GBC)'s title (layer 0; the Game Boy's picture at 40,8, 160x144): Pikachu, the
+    name, the tagline, the Poke Ball and its black motion lines down to the bottom (PPG-6). Kept: all
+    inside the art's outline, its own whites too (the eye's highlight, the ball's white). Left out:
+    the white background (reached from the picture's edges through white) and the menu's letters
+    (Game Start, Poke Dex, Option: white strokes outlined in black, in the same tilemap as the art).
+    Under "Start" the game has no ball, so its pixels there are drawn (the owner's exception, PPG-6):
+    each takes the colour of the nearest pixel that isn't a letter, then the ball's band (white,
+    grey-blue, black) follows two circles fitted to the seams the game does show. Then the owner's
+    touches: PPG_BLACK made black, PPG_CLEAR see-through, PPG_BLACK_MORE and PPG_OUTLINE black
+    (the ball's left edge smoothed)."""
+    a = a.copy()
+    a[102:124, 44:60] = 255   # the menu's cursor, a sprite the frame may have
+    box = np.zeros((H, W), bool)
+    box[8:152, 40:200] = True
+    white = (a == 255).all(2) & box
+    dark = (a < 60).all(2)
+
+    def outside(w):
+        lab, _ = ndimage.label(w)
+        edge = set(np.unique(np.r_[lab[8, 40:200], lab[151, 40:200], lab[8:152, 40], lab[8:152, 199]])) - {0}
+        return np.isin(lab, list(edge))
+
+    # the letters: white with dark on both sides within 2 px (strokes 1-2 px wide), and the dark touching them
+    menu = np.zeros((H, W), bool)
+    menu[110:148, 61:130] = True
+    g = np.zeros((H, W), bool)
+    for y in range(110, 148):
+        for x in range(61, 130):
+            if white[y, x]:
+                g[y, x] = (dark[y, x - 2:x].any() and dark[y, x + 1:x + 3].any()) or \
+                          (dark[y - 2:y, x].any() and dark[y + 1:y + 3, x].any())
+    t = (g | (ndimage.binary_dilation(g, np.ones((3, 3), bool)) & dark)) & menu
+    _, (iy, ix) = ndimage.distance_transform_edt(t, return_indices=True)
+    b = a[iy, ix].copy()
+    keep = box & ~outside((b == 255).all(2) & box)
+    lab, n = ndimage.label(keep)
+    keep &= ~(menu & (lab != 1 + int(np.argmax(ndimage.sum(keep, lab, range(1, n + 1))))))
+
+    # the seams the game shows: white | grey-blue (the band's inner edge), grey-blue | black (its outer)
+    wh, bl = np.array([255, 255, 255]), np.array([106, 106, 255])
+    isw, isb = (a == wh).all(2) & ~t, (a == bl).all(2) & ~t
+
+    def seam(A, B, y0, x1):
+        pts = []
+        for y in range(y0, 150):
+            for x in range(60, x1):
+                if A[y, x]:
+                    for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+                        if B[y + dy, x + dx]:
+                            pts.append((x + dx / 2, y + dy / 2))
+                            break
+        p = np.array(pts)
+        s = np.linalg.lstsq(np.c_[2 * p[:, 0], 2 * p[:, 1], np.ones(len(p))], (p ** 2).sum(1), rcond=None)[0]
+        return s[0], s[1], np.sqrt(s[2] + s[0] ** 2 + s[1] ** 2)
+
+    inner = seam(isw, isb, 88, 200)
+    outer = seam(isb, dark & ~t, 100, 160)
+    for y in range(104, 128):
+        for x in range(88, 132):
+            # the band under "Start" from x 104 (crumbs of letters too); further left only the drawn ones,
+            # the ball's own outline being there
+            if not keep[y, x] or not (t[y, x] or (x >= 104 and 110 <= y <= 122)):
+                continue
+            if not any((b[y, x] == q).all() for q in (wh, bl, np.zeros(3, int))):
+                continue
+            if np.hypot(x + .5 - inner[0], y + .5 - inner[1]) < inner[2]:
+                b[y, x] = wh
+            elif np.hypot(x + .5 - outer[0], y + .5 - outer[1]) < outer[2]:
+                b[y, x] = bl
+            else:
+                b[y, x] = 0
+    for x, y in PPG_BLACK + PPG_CLEAR:
+        assert keep[y, x] and (b[y, x] == wh).all(), (x, y)   # only white pixels change
+    for x, y in PPG_OUTLINE:
+        assert not keep[y, x], (x, y)   # only see-through pixels
+    for x, y in PPG_BLACK_MORE:
+        assert keep[y, x] and (b[y, x] == wh).all(), (x, y)
+    for x, y in PPG_BLACK + PPG_BLACK_MORE + PPG_OUTLINE:
+        b[y, x] = 0
+        keep[y, x] = True
+    for x, y in PPG_CLEAR:
+        keep[y, x] = False
+    patch = np.full((H, W), -1, int)
+    drawn = keep & (b != a).any(2)
+    patch[drawn] = (b[drawn, 0] << 16) | (b[drawn, 1] << 8) | b[drawn, 2]
+    return keep, patch
+
+
+def ppg_final(a):
+    """The USA logo as ppg leaves it: what's kept, and its colours (white where nothing is)."""
+    keep, patch = ppg(a)
+    b = np.where((patch >= 0)[..., None], np.stack([patch >> 16 & 255, patch >> 8 & 255, patch & 255], -1), a)
+    return keep, np.where(keep[..., None], b, 255)
+
+
+def ppg_drawn(a, keep, b):
+    patch = np.full((H, W), -1, int)
+    drawn = keep & (b != a).any(2)
+    patch[drawn] = (b[drawn, 0] << 16) | (b[drawn, 1] << 8) | b[drawn, 2]
+    return keep, patch
+
+
+def ppg_eur(a):
+    """Europe's title is the USA's but for the menu's letters (POKeDEX): the same logo, to the pixel."""
+    keep, b = ppg_final(FRAMES["PPG"])
+    assert (a == FRAMES["PPG"]).all(2)[:104].all()
+    return ppg_drawn(a, keep, b)
+
+
+def ppg_jpn(a):
+    """Japan's title: its own name over the same Pikachu and ball. Down to row 100 its own picture (no menu
+    there), from 101 on, where only the menu's letters differ, the USA logo with the ball drawn under them."""
+    cut = 101
+    keep, b = ppg_final(FRAMES["PPG"])
+    b[:cut] = a[:cut]
+    white = (b == 255).all(2)
+    white[:8], white[152:], white[:, :40], white[:, 200:] = False, False, False, False
+    lab, _ = ndimage.label(white)
+    edge = set(np.unique(np.r_[lab[8, 40:200], lab[8:cut, 40], lab[8:cut, 199]])) - {0}
+    up = ~np.isin(lab, list(edge))
+    up[:8], up[:, :40], up[:, 200:] = False, False, False
+    # the background shut in between Pikachu's back and the name (as PPG_CLEAR's in the USA logo)
+    up &= lab != lab[57, 165]
+    keep[:cut] = up[:cut]
+    return ppg_drawn(a, keep, b)
+
+
 MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
@@ -1222,7 +1476,11 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("SRTOG", srtog),
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
          ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
-         ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd))
+         ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),
+         ("KTT", ktt_usa), ("KTTJ", ktt),
+         ("TJ", tj), ("TJP", tj),
+         ("SIMS", sims), ("SIMSJ", sims),
+         ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("RSDI",)
 

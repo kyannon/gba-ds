@@ -1686,6 +1686,4361 @@
      "frac": 0.0
     }
    ]
+  },
+  {
+   "id": "mzm-us-game-over-no",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-low-energy.ss",
+   "desc": "Brinstar with 29 energy, a new game played from power-on: Samus stands still and dies: GAME OVER, No (to the title), the title, the file menu: the logo all the way",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     1300,
+     "DOWN"
+    ],
+    [
+     1305,
+     "-"
+    ],
+    [
+     1330,
+     "A"
+    ],
+    [
+     1335,
+     "-"
+    ],
+    [
+     1690,
+     "START"
+    ],
+    [
+     1695,
+     "-"
+    ],
+    [
+     1840,
+     "START"
+    ],
+    [
+     1845,
+     "-"
+    ],
+    [
+     1990,
+     "START"
+    ],
+    [
+     1995,
+     "-"
+    ],
+    [
+     2140,
+     "START"
+    ],
+    [
+     2145,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "game-over": 1250,
+    "title": 1800,
+    "file-menu": 2200
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the title: the logo",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the file menu: the logo",
+     "type": "uniform",
+     "shot": "file-menu",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-game-over-yes",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-low-energy.ss",
+   "desc": "Brinstar with 29 energy, a new game played from power-on: Samus stands still and dies: GAME OVER, Yes: the logo until a new map",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     1330,
+     "A"
+    ],
+    [
+     1335,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "game-over": 1250,
+    "back": 1600
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "back in the game, before a new map: the logo",
+     "type": "uniform",
+     "shot": "back",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mzm-eu-game-over-no",
+   "rom": "BMXP",
+   "state": "metroid-zero-mission/eu-play.ss",
+   "desc": "Europe: a map up, then Samus dies (eu-dying.ss: energy set to 0, the game's own death): GAME OVER, No (to the title), the title, the file menu: the logo all the way",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-zero-mission/eu-dying.ss"
+    ],
+    [
+     800,
+     "DOWN"
+    ],
+    [
+     805,
+     "-"
+    ],
+    [
+     830,
+     "A"
+    ],
+    [
+     835,
+     "-"
+    ],
+    [
+     1190,
+     "START"
+    ],
+    [
+     1195,
+     "-"
+    ],
+    [
+     1340,
+     "START"
+    ],
+    [
+     1345,
+     "-"
+    ],
+    [
+     1490,
+     "START"
+    ],
+    [
+     1495,
+     "-"
+    ],
+    [
+     1640,
+     "START"
+    ],
+    [
+     1645,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "game-over": 700,
+    "title": 1300,
+    "file-menu": 1700
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the title: the logo",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the file menu: the logo",
+     "type": "uniform",
+     "shot": "file-menu",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mzm-jp-game-over-no",
+   "rom": "BMXJ",
+   "state": "metroid-zero-mission/jp-play.ss",
+   "desc": "Japan: a map up, then Samus dies (jp-dying.ss: energy set to 0, the game's own death): GAME OVER, No (to the title), the title, the file menu: the logo all the way",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-zero-mission/jp-dying.ss"
+    ],
+    [
+     800,
+     "DOWN"
+    ],
+    [
+     805,
+     "-"
+    ],
+    [
+     830,
+     "A"
+    ],
+    [
+     835,
+     "-"
+    ],
+    [
+     1190,
+     "START"
+    ],
+    [
+     1195,
+     "-"
+    ],
+    [
+     1340,
+     "START"
+    ],
+    [
+     1345,
+     "-"
+    ],
+    [
+     1490,
+     "START"
+    ],
+    [
+     1495,
+     "-"
+    ],
+    [
+     1640,
+     "START"
+    ],
+    [
+     1645,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "game-over": 700,
+    "title": 1300,
+    "file-menu": 1700
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "GAME OVER: the logo, not the old map",
+     "type": "uniform",
+     "shot": "game-over",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the title: the logo",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the file menu: the logo",
+     "type": "uniform",
+     "shot": "file-menu",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mzm-eu-ending",
+   "rom": "BMXP",
+   "state": "metroid-zero-mission/eu-play.ss",
+   "desc": "Europe: a map up, then the last escape (eu-ending.ss: play with the game's mode set to it) and what follows it: the logo",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-zero-mission/eu-ending.ss"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "escape": 300,
+    "after": 1200
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "escape",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "after",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mzm-jp-ending",
+   "rom": "BMXJ",
+   "state": "metroid-zero-mission/jp-play.ss",
+   "desc": "Japan: a map up, then the last escape (jp-ending.ss: play with the game's mode set to it) and what follows it: the logo",
+   "rules": [
+    "MZM-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:metroid-zero-mission/jp-ending.ss"
+    ]
+   ],
+   "shots": {
+    "map": 150,
+    "escape": 300,
+    "after": 1200
+   },
+   "checks": [
+    {
+     "rule": "MZM-5",
+     "what": "a map was up before",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "escape",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "after",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-found-item",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-found-item.ss",
+   "desc": "An item found (from a 100% run): the game opens its pause on the Status by itself: the map on the second screen, not the Status on both",
+   "rules": [
+    "MZM-1",
+    "MZM-4",
+    "MZM-6"
+   ],
+   "input": [
+    [
+     1,
+     "LEFT"
+    ],
+    [
+     11,
+     "A+LEFT"
+    ],
+    [
+     13,
+     "LEFT"
+    ],
+    [
+     22,
+     "B+LEFT"
+    ],
+    [
+     23,
+     "LEFT"
+    ],
+    [
+     168,
+     "A+LEFT"
+    ],
+    [
+     177,
+     "A+DOWN"
+    ],
+    [
+     179,
+     "A"
+    ],
+    [
+     180,
+     "A+DOWN"
+    ],
+    [
+     181,
+     "LEFT"
+    ],
+    [
+     360,
+     "LEFT+UP"
+    ],
+    [
+     361,
+     "B+LEFT+DOWN+R"
+    ],
+    [
+     362,
+     "LEFT"
+    ],
+    [
+     396,
+     "-"
+    ],
+    [
+     398,
+     "A"
+    ],
+    [
+     399,
+     "LEFT"
+    ],
+    [
+     536,
+     "A+LEFT"
+    ],
+    [
+     543,
+     "LEFT"
+    ],
+    [
+     562,
+     "B+LEFT"
+    ],
+    [
+     563,
+     "LEFT"
+    ],
+    [
+     568,
+     "RIGHT"
+    ],
+    [
+     569,
+     "B+RIGHT"
+    ],
+    [
+     570,
+     "RIGHT"
+    ],
+    [
+     800,
+     "A+RIGHT"
+    ],
+    [
+     836,
+     "RIGHT"
+    ],
+    [
+     838,
+     "A+B+RIGHT"
+    ],
+    [
+     839,
+     "RIGHT"
+    ],
+    [
+     902,
+     "A+B+RIGHT"
+    ],
+    [
+     903,
+     "-"
+    ],
+    [
+     909,
+     "LEFT"
+    ],
+    [
+     910,
+     "-"
+    ],
+    [
+     916,
+     "DOWN"
+    ],
+    [
+     918,
+     "-"
+    ],
+    [
+     919,
+     "DOWN"
+    ],
+    [
+     920,
+     "LEFT"
+    ],
+    [
+     942,
+     "B+LEFT"
+    ],
+    [
+     943,
+     "LEFT"
+    ],
+    [
+     945,
+     "RIGHT"
+    ],
+    [
+     959,
+     "LEFT"
+    ],
+    [
+     960,
+     "-"
+    ],
+    [
+     966,
+     "LEFT"
+    ],
+    [
+     982,
+     "B+LEFT"
+    ],
+    [
+     983,
+     "LEFT"
+    ],
+    [
+     985,
+     "RIGHT"
+    ],
+    [
+     999,
+     "LEFT"
+    ],
+    [
+     1000,
+     "-"
+    ],
+    [
+     1006,
+     "LEFT"
+    ],
+    [
+     1071,
+     "B+LEFT"
+    ],
+    [
+     1072,
+     "LEFT"
+    ],
+    [
+     1079,
+     "B+LEFT"
+    ],
+    [
+     1080,
+     "LEFT"
+    ]
+   ],
+   "shots": {
+    "before": 710,
+    "status": 830,
+    "play": 1070
+   },
+   "checks": [
+    {
+     "rule": "MZM-6",
+     "what": "a map is up, not the logo",
+     "type": "not_uniform",
+     "shot": "before",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-6",
+     "what": "the map stays while the game shows the Status it opened itself",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       60,
+       100,
+       960,
+       680
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       60,
+       100,
+       960,
+       680
+      ]
+     },
+     "tol": 12,
+     "frac": 0.05
+    },
+    {
+     "rule": "MZM-1",
+     "what": "a map is up, not the logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-lift",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-lift.ss",
+   "desc": "The lift from Brinstar down to Norfair, ridden (from a 100% run): the new area's map after the old one's",
+   "rules": [
+    "MZM-1"
+   ],
+   "input": [
+    [
+     1,
+     "LEFT"
+    ],
+    [
+     82,
+     "B+LEFT"
+    ],
+    [
+     83,
+     "-"
+    ],
+    [
+     84,
+     "UP"
+    ],
+    [
+     85,
+     "L"
+    ],
+    [
+     89,
+     "B+L"
+    ],
+    [
+     90,
+     "L"
+    ],
+    [
+     95,
+     "A"
+    ],
+    [
+     99,
+     "A+B+LEFT+DOWN"
+    ],
+    [
+     100,
+     "A+LEFT"
+    ],
+    [
+     104,
+     "LEFT"
+    ],
+    [
+     107,
+     "DOWN"
+    ],
+    [
+     108,
+     "-"
+    ],
+    [
+     129,
+     "A"
+    ],
+    [
+     130,
+     "LEFT"
+    ],
+    [
+     131,
+     "RIGHT"
+    ],
+    [
+     132,
+     "UP"
+    ],
+    [
+     133,
+     "RIGHT"
+    ],
+    [
+     136,
+     "A"
+    ],
+    [
+     137,
+     "UP"
+    ],
+    [
+     138,
+     "RIGHT"
+    ],
+    [
+     144,
+     "LEFT"
+    ],
+    [
+     145,
+     "-"
+    ],
+    [
+     146,
+     "A"
+    ],
+    [
+     147,
+     "-"
+    ],
+    [
+     155,
+     "LEFT"
+    ],
+    [
+     158,
+     "A+LEFT"
+    ],
+    [
+     159,
+     "LEFT"
+    ],
+    [
+     169,
+     "RIGHT"
+    ],
+    [
+     192,
+     "LEFT"
+    ],
+    [
+     201,
+     "UP"
+    ],
+    [
+     202,
+     "LEFT"
+    ],
+    [
+     205,
+     "A+LEFT"
+    ],
+    [
+     206,
+     "LEFT"
+    ],
+    [
+     209,
+     "-"
+    ],
+    [
+     222,
+     "A+LEFT"
+    ],
+    [
+     225,
+     "LEFT"
+    ],
+    [
+     235,
+     "-"
+    ],
+    [
+     238,
+     "RIGHT"
+    ],
+    [
+     239,
+     "UP"
+    ],
+    [
+     240,
+     "-"
+    ],
+    [
+     241,
+     "RIGHT"
+    ],
+    [
+     248,
+     "A+RIGHT"
+    ],
+    [
+     249,
+     "RIGHT"
+    ],
+    [
+     266,
+     "B+RIGHT"
+    ],
+    [
+     267,
+     "RIGHT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     419,
+     "DOWN"
+    ],
+    [
+     420,
+     "-"
+    ]
+   ],
+   "shots": {
+    "brinstar": 300,
+    "norfair": 690
+   },
+   "checks": [
+    {
+     "rule": "MZM-1",
+     "what": "a map is up, not the logo",
+     "type": "not_uniform",
+     "shot": "brinstar",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-1",
+     "what": "another area's map",
+     "type": "differs",
+     "a": {
+      "shot": "brinstar",
+      "rect": [
+       60,
+       100,
+       960,
+       680
+      ]
+     },
+     "b": {
+      "shot": "norfair",
+      "rect": [
+       60,
+       100,
+       960,
+       680
+      ]
+     },
+     "tol": 12,
+     "frac": 0.03
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-kraid",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-kraid.ss",
+   "desc": "Into Kraid's room and the fight (from a 100% run): the map all through, no mini-map on the game screen",
+   "rules": [
+    "MZM-1",
+    "MZM-3",
+    "MZM-4"
+   ],
+   "input": [
+    [
+     1,
+     "LEFT"
+    ],
+    [
+     77,
+     "LEFT+R"
+    ],
+    [
+     78,
+     "B+LEFT+R"
+    ],
+    [
+     79,
+     "LEFT+R"
+    ],
+    [
+     83,
+     "R"
+    ],
+    [
+     87,
+     "B+R"
+    ],
+    [
+     88,
+     "R"
+    ],
+    [
+     95,
+     "A+R"
+    ],
+    [
+     96,
+     "A+B+LEFT+R"
+    ],
+    [
+     97,
+     "A+LEFT+R"
+    ],
+    [
+     98,
+     "LEFT+R"
+    ],
+    [
+     105,
+     "B+LEFT+R"
+    ],
+    [
+     106,
+     "LEFT+R"
+    ],
+    [
+     108,
+     "R"
+    ],
+    [
+     113,
+     "A+R"
+    ],
+    [
+     114,
+     "A+B+LEFT+R"
+    ],
+    [
+     115,
+     "A+LEFT+R"
+    ],
+    [
+     116,
+     "LEFT+R"
+    ],
+    [
+     123,
+     "B+LEFT+R"
+    ],
+    [
+     124,
+     "LEFT+R"
+    ],
+    [
+     127,
+     "R"
+    ],
+    [
+     131,
+     "A+R"
+    ],
+    [
+     132,
+     "A+B+LEFT+R"
+    ],
+    [
+     133,
+     "A+LEFT+R"
+    ],
+    [
+     135,
+     "LEFT+R"
+    ],
+    [
+     141,
+     "B+LEFT+R"
+    ],
+    [
+     142,
+     "LEFT+R"
+    ],
+    [
+     143,
+     "R"
+    ],
+    [
+     149,
+     "A+R"
+    ],
+    [
+     150,
+     "A+B+R"
+    ],
+    [
+     151,
+     "A+R"
+    ],
+    [
+     153,
+     "R"
+    ],
+    [
+     159,
+     "B+R"
+    ],
+    [
+     160,
+     "R"
+    ],
+    [
+     166,
+     "A+R"
+    ],
+    [
+     167,
+     "A+LEFT+R"
+    ],
+    [
+     168,
+     "B+RIGHT+R"
+    ],
+    [
+     169,
+     "A+LEFT+R"
+    ],
+    [
+     176,
+     "UP+R"
+    ],
+    [
+     177,
+     "A+B+R"
+    ],
+    [
+     178,
+     "A+LEFT+R"
+    ],
+    [
+     182,
+     "A+R"
+    ],
+    [
+     183,
+     "R"
+    ],
+    [
+     185,
+     "UP+R"
+    ],
+    [
+     186,
+     "A+B+R"
+    ],
+    [
+     187,
+     "R"
+    ],
+    [
+     190,
+     "RIGHT+R"
+    ],
+    [
+     191,
+     "R"
+    ],
+    [
+     194,
+     "LEFT+R"
+    ],
+    [
+     195,
+     "B+R"
+    ],
+    [
+     196,
+     "RIGHT+R"
+    ],
+    [
+     197,
+     "A+R"
+    ],
+    [
+     198,
+     "R"
+    ],
+    [
+     206,
+     "UP+R"
+    ],
+    [
+     207,
+     "LEFT+R"
+    ],
+    [
+     208,
+     "R"
+    ],
+    [
+     211,
+     "A+R"
+    ],
+    [
+     212,
+     "R"
+    ],
+    [
+     213,
+     "RIGHT+R"
+    ],
+    [
+     214,
+     "R"
+    ],
+    [
+     220,
+     "A+R"
+    ],
+    [
+     227,
+     "LEFT+R"
+    ],
+    [
+     228,
+     "A+B+R"
+    ],
+    [
+     229,
+     "A+UP+R"
+    ],
+    [
+     230,
+     "R"
+    ],
+    [
+     237,
+     "B+R"
+    ],
+    [
+     238,
+     "A+R"
+    ],
+    [
+     239,
+     "R"
+    ],
+    [
+     247,
+     "-"
+    ],
+    [
+     274,
+     "DOWN"
+    ],
+    [
+     276,
+     "-"
+    ],
+    [
+     277,
+     "DOWN"
+    ],
+    [
+     278,
+     "B"
+    ],
+    [
+     279,
+     "-"
+    ],
+    [
+     296,
+     "RIGHT"
+    ],
+    [
+     300,
+     "-"
+    ],
+    [
+     309,
+     "B"
+    ],
+    [
+     310,
+     "-"
+    ],
+    [
+     328,
+     "B"
+    ],
+    [
+     329,
+     "-"
+    ],
+    [
+     335,
+     "LEFT"
+    ],
+    [
+     343,
+     "-"
+    ],
+    [
+     358,
+     "B"
+    ],
+    [
+     359,
+     "-"
+    ],
+    [
+     380,
+     "B+LEFT"
+    ],
+    [
+     381,
+     "LEFT"
+    ],
+    [
+     398,
+     "UP"
+    ],
+    [
+     399,
+     "DOWN"
+    ],
+    [
+     400,
+     "-"
+    ],
+    [
+     401,
+     "DOWN"
+    ],
+    [
+     402,
+     "UP"
+    ],
+    [
+     403,
+     "DOWN"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     405,
+     "DOWN"
+    ],
+    [
+     406,
+     "UP"
+    ],
+    [
+     407,
+     "DOWN"
+    ],
+    [
+     408,
+     "-"
+    ],
+    [
+     409,
+     "DOWN"
+    ],
+    [
+     410,
+     "B+UP"
+    ],
+    [
+     411,
+     "DOWN"
+    ],
+    [
+     412,
+     "-"
+    ],
+    [
+     413,
+     "DOWN"
+    ],
+    [
+     414,
+     "-"
+    ],
+    [
+     415,
+     "RIGHT"
+    ],
+    [
+     429,
+     "B+RIGHT"
+    ],
+    [
+     430,
+     "RIGHT"
+    ],
+    [
+     440,
+     "-"
+    ],
+    [
+     459,
+     "B"
+    ],
+    [
+     460,
+     "-"
+    ],
+    [
+     478,
+     "B"
+    ],
+    [
+     479,
+     "-"
+    ],
+    [
+     484,
+     "RIGHT"
+    ],
+    [
+     495,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fight": 540,
+    "scene": 690
+   },
+   "checks": [
+    {
+     "rule": "MZM-1",
+     "what": "a map is up, not the logo",
+     "type": "not_uniform",
+     "shot": "fight",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-4",
+     "what": "a map is up, not the logo",
+     "type": "not_uniform",
+     "shot": "scene",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-ridley",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-ridley.ss",
+   "desc": "Ridley (from a 100% run): the scene in the middle of the fight, and the fight going on: the map",
+   "rules": [
+    "MZM-1",
+    "MZM-4"
+   ],
+   "input": [
+    [
+     1,
+     "A+LEFT"
+    ],
+    [
+     3,
+     "RIGHT"
+    ],
+    [
+     4,
+     "A+LEFT"
+    ],
+    [
+     13,
+     "RIGHT"
+    ],
+    [
+     14,
+     "A+LEFT"
+    ],
+    [
+     23,
+     "RIGHT"
+    ],
+    [
+     24,
+     "A+LEFT"
+    ],
+    [
+     33,
+     "RIGHT"
+    ],
+    [
+     34,
+     "A+LEFT"
+    ],
+    [
+     43,
+     "RIGHT"
+    ],
+    [
+     44,
+     "A+RIGHT"
+    ],
+    [
+     45,
+     "RIGHT"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     562,
+     "RIGHT"
+    ],
+    [
+     644,
+     "A+RIGHT"
+    ],
+    [
+     645,
+     "RIGHT"
+    ],
+    [
+     656,
+     "LEFT"
+    ],
+    [
+     657,
+     "A+LEFT"
+    ],
+    [
+     667,
+     "LEFT"
+    ],
+    [
+     677,
+     "RIGHT"
+    ],
+    [
+     678,
+     "A+RIGHT"
+    ],
+    [
+     688,
+     "RIGHT"
+    ],
+    [
+     698,
+     "LEFT"
+    ],
+    [
+     699,
+     "A+LEFT"
+    ]
+   ],
+   "shots": {
+    "scene": 200,
+    "fight": 690
+   },
+   "checks": [
+    {
+     "rule": "MZM-4",
+     "what": "a map is up, not the logo",
+     "type": "not_uniform",
+     "shot": "scene",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-1",
+     "what": "a map is up, not the logo",
+     "type": "not_uniform",
+     "shot": "fight",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-mother-brain",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-mother-brain.ss",
+   "desc": "Mother Brain, to her end and into the escape from Tourian (from a 100% run): the map up through both",
+   "rules": [
+    "MZM-1",
+    "MZM-5"
+   ],
+   "input": [
+    [
+     1,
+     "A+RIGHT"
+    ],
+    [
+     6,
+     "RIGHT"
+    ],
+    [
+     7,
+     "LEFT"
+    ],
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     13,
+     "A+RIGHT"
+    ],
+    [
+     19,
+     "RIGHT"
+    ],
+    [
+     20,
+     "A+LEFT"
+    ],
+    [
+     22,
+     "A+RIGHT"
+    ],
+    [
+     23,
+     "A+UP"
+    ],
+    [
+     24,
+     "A+RIGHT"
+    ],
+    [
+     26,
+     "RIGHT"
+    ],
+    [
+     77,
+     "A+RIGHT"
+    ],
+    [
+     83,
+     "RIGHT"
+    ],
+    [
+     84,
+     "UP"
+    ],
+    [
+     85,
+     "RIGHT"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     109,
+     "A+RIGHT"
+    ],
+    [
+     110,
+     "RIGHT"
+    ],
+    [
+     161,
+     "A+RIGHT"
+    ],
+    [
+     167,
+     "RIGHT"
+    ],
+    [
+     168,
+     "UP"
+    ],
+    [
+     169,
+     "RIGHT"
+    ],
+    [
+     191,
+     "-"
+    ],
+    [
+     193,
+     "A+RIGHT"
+    ],
+    [
+     194,
+     "RIGHT"
+    ],
+    [
+     223,
+     "-"
+    ],
+    [
+     225,
+     "A+RIGHT"
+    ],
+    [
+     226,
+     "RIGHT"
+    ],
+    [
+     270,
+     "A+RIGHT"
+    ],
+    [
+     278,
+     "RIGHT"
+    ],
+    [
+     281,
+     "B+RIGHT"
+    ],
+    [
+     282,
+     "RIGHT"
+    ],
+    [
+     362,
+     "B+RIGHT"
+    ],
+    [
+     363,
+     "RIGHT"
+    ],
+    [
+     587,
+     "A+RIGHT"
+    ],
+    [
+     610,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fight": 300,
+    "escape": 1440
+   },
+   "checks": [
+    {
+     "rule": "MZM-1",
+     "what": "a map is up, not the logo",
+     "type": "not_uniform",
+     "shot": "fight",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map stays up through the escape",
+     "type": "not_uniform",
+     "shot": "escape",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-no-suit",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-no-suit.ss",
+   "desc": "Chozodia without the Power Suit, from the scene before it (from a 100% run): the new area's map",
+   "rules": [
+    "MZM-1",
+    "MZM-3"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     48,
+     "A"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     75,
+     "A"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     77,
+     "A"
+    ],
+    [
+     111,
+     "B"
+    ],
+    [
+     112,
+     "LEFT"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     206,
+     "A+LEFT"
+    ],
+    [
+     207,
+     "LEFT"
+    ],
+    [
+     369,
+     "A+LEFT"
+    ],
+    [
+     377,
+     "A+RIGHT"
+    ],
+    [
+     384,
+     "RIGHT"
+    ],
+    [
+     385,
+     "A+LEFT"
+    ],
+    [
+     396,
+     "LEFT"
+    ],
+    [
+     399,
+     "A+RIGHT"
+    ],
+    [
+     402,
+     "A+LEFT"
+    ],
+    [
+     406,
+     "LEFT"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     449,
+     "A+LEFT"
+    ],
+    [
+     450,
+     "LEFT"
+    ],
+    [
+     491,
+     "-"
+    ],
+    [
+     493,
+     "A+LEFT"
+    ],
+    [
+     494,
+     "LEFT"
+    ]
+   ],
+   "shots": {
+    "landing": 120,
+    "play": 480
+   },
+   "checks": [
+    {
+     "rule": "MZM-1",
+     "what": "a map is up, not the logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-full-suit",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-full-suit.ss",
+   "desc": "The fully powered suit (from a 100% run): its scene, the Status the game opens by itself, the message after it: the map from before all the way",
+   "rules": [
+    "MZM-4",
+    "MZM-6"
+   ],
+   "input": [
+    [
+     1,
+     "A+RIGHT"
+    ],
+    [
+     2,
+     "RIGHT"
+    ],
+    [
+     9,
+     "A+RIGHT"
+    ],
+    [
+     10,
+     "RIGHT"
+    ],
+    [
+     17,
+     "A+RIGHT"
+    ],
+    [
+     18,
+     "RIGHT"
+    ],
+    [
+     25,
+     "A+RIGHT"
+    ],
+    [
+     26,
+     "RIGHT"
+    ],
+    [
+     33,
+     "A+RIGHT"
+    ],
+    [
+     34,
+     "RIGHT"
+    ],
+    [
+     41,
+     "A"
+    ],
+    [
+     42,
+     "-"
+    ],
+    [
+     48,
+     "LEFT"
+    ],
+    [
+     49,
+     "A"
+    ],
+    [
+     50,
+     "-"
+    ],
+    [
+     56,
+     "RIGHT"
+    ],
+    [
+     57,
+     "A"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     64,
+     "LEFT"
+    ],
+    [
+     65,
+     "A"
+    ],
+    [
+     66,
+     "-"
+    ],
+    [
+     72,
+     "RIGHT"
+    ],
+    [
+     73,
+     "A"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     80,
+     "LEFT"
+    ],
+    [
+     81,
+     "A"
+    ],
+    [
+     82,
+     "-"
+    ],
+    [
+     88,
+     "RIGHT"
+    ],
+    [
+     89,
+     "UP"
+    ],
+    [
+     94,
+     "LEFT"
+    ],
+    [
+     95,
+     "UP"
+    ],
+    [
+     99,
+     "RIGHT"
+    ],
+    [
+     100,
+     "UP"
+    ],
+    [
+     104,
+     "LEFT"
+    ],
+    [
+     105,
+     "UP"
+    ],
+    [
+     109,
+     "RIGHT"
+    ],
+    [
+     110,
+     "UP"
+    ],
+    [
+     114,
+     "LEFT"
+    ],
+    [
+     115,
+     "UP"
+    ],
+    [
+     119,
+     "B+RIGHT+UP"
+    ],
+    [
+     120,
+     "LEFT"
+    ],
+    [
+     121,
+     "A+LEFT"
+    ],
+    [
+     122,
+     "LEFT"
+    ],
+    [
+     129,
+     "A+LEFT"
+    ],
+    [
+     130,
+     "LEFT"
+    ],
+    [
+     137,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "LEFT"
+    ],
+    [
+     145,
+     "A+LEFT"
+    ],
+    [
+     146,
+     "LEFT"
+    ],
+    [
+     153,
+     "A+LEFT"
+    ],
+    [
+     154,
+     "LEFT"
+    ],
+    [
+     161,
+     "A+LEFT"
+    ],
+    [
+     162,
+     "LEFT"
+    ],
+    [
+     169,
+     "A+LEFT"
+    ],
+    [
+     170,
+     "LEFT"
+    ],
+    [
+     177,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "LEFT"
+    ],
+    [
+     184,
+     "RIGHT"
+    ],
+    [
+     185,
+     "-"
+    ],
+    [
+     186,
+     "B"
+    ],
+    [
+     187,
+     "LEFT"
+    ],
+    [
+     188,
+     "-"
+    ],
+    [
+     193,
+     "B"
+    ],
+    [
+     194,
+     "RIGHT"
+    ],
+    [
+     195,
+     "-"
+    ],
+    [
+     202,
+     "B"
+    ],
+    [
+     203,
+     "LEFT"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     209,
+     "B"
+    ],
+    [
+     210,
+     "RIGHT"
+    ],
+    [
+     211,
+     "-"
+    ],
+    [
+     216,
+     "B"
+    ],
+    [
+     217,
+     "LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     223,
+     "B"
+    ],
+    [
+     224,
+     "RIGHT"
+    ],
+    [
+     225,
+     "-"
+    ],
+    [
+     230,
+     "B"
+    ],
+    [
+     231,
+     "LEFT"
+    ],
+    [
+     232,
+     "-"
+    ],
+    [
+     237,
+     "B"
+    ],
+    [
+     238,
+     "RIGHT"
+    ],
+    [
+     239,
+     "-"
+    ],
+    [
+     244,
+     "B"
+    ],
+    [
+     245,
+     "LEFT"
+    ],
+    [
+     246,
+     "-"
+    ],
+    [
+     251,
+     "B"
+    ],
+    [
+     252,
+     "RIGHT"
+    ],
+    [
+     253,
+     "-"
+    ],
+    [
+     258,
+     "B"
+    ],
+    [
+     259,
+     "LEFT"
+    ],
+    [
+     260,
+     "-"
+    ],
+    [
+     265,
+     "B"
+    ],
+    [
+     266,
+     "RIGHT"
+    ],
+    [
+     267,
+     "-"
+    ],
+    [
+     272,
+     "B"
+    ],
+    [
+     273,
+     "LEFT"
+    ],
+    [
+     274,
+     "-"
+    ],
+    [
+     279,
+     "B"
+    ],
+    [
+     280,
+     "RIGHT"
+    ],
+    [
+     281,
+     "-"
+    ],
+    [
+     286,
+     "B"
+    ],
+    [
+     287,
+     "LEFT"
+    ],
+    [
+     288,
+     "-"
+    ],
+    [
+     293,
+     "B"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     299,
+     "DOWN"
+    ],
+    [
+     300,
+     "B"
+    ],
+    [
+     301,
+     "-"
+    ],
+    [
+     307,
+     "B"
+    ],
+    [
+     308,
+     "RIGHT"
+    ],
+    [
+     309,
+     "-"
+    ],
+    [
+     314,
+     "B"
+    ],
+    [
+     315,
+     "UP"
+    ],
+    [
+     316,
+     "-"
+    ],
+    [
+     321,
+     "B"
+    ],
+    [
+     322,
+     "LEFT"
+    ],
+    [
+     323,
+     "-"
+    ],
+    [
+     328,
+     "B"
+    ],
+    [
+     329,
+     "DOWN"
+    ],
+    [
+     330,
+     "-"
+    ],
+    [
+     335,
+     "B"
+    ],
+    [
+     336,
+     "RIGHT"
+    ],
+    [
+     337,
+     "-"
+    ],
+    [
+     342,
+     "B"
+    ],
+    [
+     343,
+     "UP"
+    ],
+    [
+     344,
+     "-"
+    ],
+    [
+     349,
+     "B"
+    ],
+    [
+     350,
+     "LEFT"
+    ],
+    [
+     351,
+     "-"
+    ],
+    [
+     356,
+     "B"
+    ],
+    [
+     357,
+     "DOWN"
+    ],
+    [
+     358,
+     "-"
+    ],
+    [
+     363,
+     "B"
+    ],
+    [
+     364,
+     "RIGHT"
+    ],
+    [
+     365,
+     "-"
+    ],
+    [
+     370,
+     "B"
+    ],
+    [
+     371,
+     "UP"
+    ],
+    [
+     372,
+     "-"
+    ],
+    [
+     377,
+     "B"
+    ],
+    [
+     378,
+     "LEFT"
+    ],
+    [
+     379,
+     "-"
+    ],
+    [
+     384,
+     "B"
+    ],
+    [
+     385,
+     "-"
+    ],
+    [
+     386,
+     "DOWN"
+    ],
+    [
+     387,
+     "-"
+    ],
+    [
+     391,
+     "B"
+    ],
+    [
+     392,
+     "RIGHT"
+    ],
+    [
+     393,
+     "-"
+    ],
+    [
+     398,
+     "B"
+    ],
+    [
+     399,
+     "LEFT"
+    ],
+    [
+     400,
+     "-"
+    ],
+    [
+     401,
+     "RIGHT"
+    ],
+    [
+     402,
+     "-"
+    ],
+    [
+     403,
+     "A+LEFT"
+    ],
+    [
+     404,
+     "UP"
+    ],
+    [
+     405,
+     "A"
+    ],
+    [
+     406,
+     "UP"
+    ],
+    [
+     407,
+     "A"
+    ],
+    [
+     408,
+     "UP"
+    ],
+    [
+     409,
+     "A"
+    ],
+    [
+     410,
+     "UP"
+    ],
+    [
+     411,
+     "A"
+    ],
+    [
+     412,
+     "UP"
+    ],
+    [
+     413,
+     "A"
+    ],
+    [
+     414,
+     "UP"
+    ],
+    [
+     415,
+     "A"
+    ],
+    [
+     416,
+     "UP"
+    ],
+    [
+     417,
+     "A"
+    ],
+    [
+     418,
+     "UP"
+    ],
+    [
+     419,
+     "A"
+    ],
+    [
+     420,
+     "UP"
+    ],
+    [
+     421,
+     "A"
+    ],
+    [
+     422,
+     "UP"
+    ],
+    [
+     423,
+     "A"
+    ],
+    [
+     424,
+     "UP"
+    ],
+    [
+     425,
+     "A"
+    ],
+    [
+     426,
+     "UP"
+    ],
+    [
+     427,
+     "A"
+    ],
+    [
+     428,
+     "UP"
+    ],
+    [
+     429,
+     "A"
+    ],
+    [
+     430,
+     "UP"
+    ],
+    [
+     431,
+     "A"
+    ],
+    [
+     432,
+     "UP"
+    ],
+    [
+     433,
+     "A"
+    ],
+    [
+     434,
+     "UP"
+    ],
+    [
+     435,
+     "A"
+    ],
+    [
+     436,
+     "UP"
+    ],
+    [
+     437,
+     "A"
+    ],
+    [
+     438,
+     "UP"
+    ],
+    [
+     439,
+     "A"
+    ],
+    [
+     440,
+     "UP"
+    ],
+    [
+     441,
+     "A"
+    ],
+    [
+     442,
+     "UP"
+    ],
+    [
+     443,
+     "A"
+    ],
+    [
+     444,
+     "UP"
+    ],
+    [
+     445,
+     "A"
+    ],
+    [
+     446,
+     "UP"
+    ],
+    [
+     447,
+     "A"
+    ],
+    [
+     448,
+     "UP"
+    ],
+    [
+     449,
+     "A"
+    ],
+    [
+     450,
+     "RIGHT"
+    ],
+    [
+     451,
+     "A"
+    ],
+    [
+     452,
+     "UP"
+    ],
+    [
+     453,
+     "A"
+    ],
+    [
+     454,
+     "UP"
+    ],
+    [
+     455,
+     "A"
+    ],
+    [
+     456,
+     "UP"
+    ],
+    [
+     457,
+     "A"
+    ],
+    [
+     458,
+     "UP"
+    ],
+    [
+     459,
+     "A"
+    ],
+    [
+     460,
+     "UP"
+    ],
+    [
+     461,
+     "A"
+    ],
+    [
+     462,
+     "UP"
+    ],
+    [
+     463,
+     "A"
+    ],
+    [
+     464,
+     "UP"
+    ],
+    [
+     465,
+     "A"
+    ],
+    [
+     466,
+     "UP"
+    ],
+    [
+     467,
+     "A"
+    ],
+    [
+     468,
+     "UP"
+    ],
+    [
+     469,
+     "A"
+    ],
+    [
+     470,
+     "UP"
+    ],
+    [
+     471,
+     "A"
+    ],
+    [
+     472,
+     "UP"
+    ],
+    [
+     473,
+     "A"
+    ],
+    [
+     474,
+     "UP"
+    ],
+    [
+     475,
+     "A"
+    ],
+    [
+     476,
+     "UP"
+    ],
+    [
+     477,
+     "A"
+    ],
+    [
+     478,
+     "UP"
+    ],
+    [
+     479,
+     "A"
+    ],
+    [
+     480,
+     "UP"
+    ],
+    [
+     481,
+     "A"
+    ],
+    [
+     482,
+     "UP"
+    ],
+    [
+     483,
+     "A"
+    ],
+    [
+     484,
+     "UP"
+    ],
+    [
+     485,
+     "A"
+    ],
+    [
+     486,
+     "UP"
+    ],
+    [
+     487,
+     "A"
+    ],
+    [
+     488,
+     "UP"
+    ],
+    [
+     489,
+     "A"
+    ],
+    [
+     490,
+     "UP"
+    ],
+    [
+     491,
+     "A"
+    ],
+    [
+     492,
+     "UP"
+    ],
+    [
+     493,
+     "A"
+    ],
+    [
+     494,
+     "UP"
+    ],
+    [
+     495,
+     "A"
+    ],
+    [
+     496,
+     "LEFT"
+    ],
+    [
+     497,
+     "A"
+    ],
+    [
+     498,
+     "UP"
+    ],
+    [
+     499,
+     "RIGHT"
+    ],
+    [
+     500,
+     "A"
+    ],
+    [
+     501,
+     "UP"
+    ],
+    [
+     502,
+     "LEFT"
+    ],
+    [
+     503,
+     "A"
+    ],
+    [
+     504,
+     "UP"
+    ],
+    [
+     505,
+     "RIGHT"
+    ],
+    [
+     506,
+     "A"
+    ],
+    [
+     507,
+     "UP"
+    ],
+    [
+     508,
+     "LEFT"
+    ],
+    [
+     509,
+     "A"
+    ],
+    [
+     510,
+     "UP"
+    ],
+    [
+     511,
+     "RIGHT"
+    ],
+    [
+     512,
+     "A"
+    ],
+    [
+     513,
+     "UP"
+    ],
+    [
+     514,
+     "LEFT"
+    ],
+    [
+     515,
+     "A"
+    ],
+    [
+     516,
+     "UP"
+    ],
+    [
+     517,
+     "RIGHT"
+    ],
+    [
+     518,
+     "A"
+    ],
+    [
+     519,
+     "UP"
+    ],
+    [
+     520,
+     "LEFT"
+    ],
+    [
+     521,
+     "A"
+    ],
+    [
+     522,
+     "UP"
+    ],
+    [
+     523,
+     "RIGHT"
+    ],
+    [
+     524,
+     "A"
+    ],
+    [
+     525,
+     "UP"
+    ],
+    [
+     526,
+     "LEFT"
+    ],
+    [
+     527,
+     "A"
+    ],
+    [
+     528,
+     "UP"
+    ],
+    [
+     529,
+     "RIGHT"
+    ],
+    [
+     530,
+     "A"
+    ],
+    [
+     531,
+     "UP"
+    ],
+    [
+     532,
+     "LEFT"
+    ],
+    [
+     533,
+     "A"
+    ],
+    [
+     534,
+     "UP"
+    ],
+    [
+     535,
+     "RIGHT"
+    ],
+    [
+     536,
+     "A"
+    ],
+    [
+     537,
+     "UP"
+    ],
+    [
+     538,
+     "LEFT"
+    ],
+    [
+     539,
+     "A"
+    ],
+    [
+     540,
+     "UP"
+    ],
+    [
+     541,
+     "-"
+    ],
+    [
+     544,
+     "A"
+    ],
+    [
+     545,
+     "A+UP"
+    ],
+    [
+     546,
+     "A+DOWN"
+    ],
+    [
+     547,
+     "A+UP"
+    ],
+    [
+     548,
+     "A+DOWN"
+    ],
+    [
+     549,
+     "A+UP"
+    ],
+    [
+     550,
+     "A+DOWN"
+    ],
+    [
+     551,
+     "A+UP"
+    ],
+    [
+     552,
+     "A+DOWN"
+    ],
+    [
+     553,
+     "A+UP"
+    ],
+    [
+     554,
+     "A+DOWN"
+    ],
+    [
+     555,
+     "A+UP"
+    ],
+    [
+     556,
+     "A+DOWN"
+    ],
+    [
+     557,
+     "A+UP"
+    ],
+    [
+     558,
+     "A+DOWN"
+    ],
+    [
+     559,
+     "A+UP"
+    ],
+    [
+     560,
+     "A+DOWN"
+    ],
+    [
+     561,
+     "A+UP"
+    ],
+    [
+     562,
+     "A+DOWN"
+    ],
+    [
+     563,
+     "A+UP"
+    ],
+    [
+     564,
+     "A+DOWN"
+    ],
+    [
+     565,
+     "A+UP"
+    ],
+    [
+     566,
+     "DOWN"
+    ],
+    [
+     567,
+     "UP"
+    ],
+    [
+     568,
+     "DOWN"
+    ],
+    [
+     569,
+     "UP"
+    ],
+    [
+     570,
+     "DOWN"
+    ],
+    [
+     571,
+     "UP"
+    ],
+    [
+     572,
+     "DOWN"
+    ],
+    [
+     573,
+     "UP"
+    ],
+    [
+     574,
+     "DOWN"
+    ],
+    [
+     575,
+     "UP"
+    ],
+    [
+     576,
+     "DOWN"
+    ],
+    [
+     577,
+     "UP"
+    ],
+    [
+     578,
+     "DOWN"
+    ],
+    [
+     579,
+     "UP"
+    ],
+    [
+     580,
+     "DOWN"
+    ],
+    [
+     581,
+     "UP"
+    ],
+    [
+     582,
+     "DOWN"
+    ],
+    [
+     583,
+     "UP"
+    ],
+    [
+     584,
+     "DOWN"
+    ],
+    [
+     585,
+     "UP"
+    ],
+    [
+     586,
+     "DOWN"
+    ],
+    [
+     587,
+     "UP"
+    ],
+    [
+     588,
+     "DOWN"
+    ],
+    [
+     589,
+     "UP"
+    ],
+    [
+     590,
+     "DOWN"
+    ],
+    [
+     591,
+     "UP"
+    ],
+    [
+     592,
+     "-"
+    ],
+    [
+     593,
+     "A"
+    ],
+    [
+     594,
+     "A+RIGHT"
+    ],
+    [
+     595,
+     "A"
+    ],
+    [
+     599,
+     "A+LEFT"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     604,
+     "A+RIGHT"
+    ],
+    [
+     605,
+     "A"
+    ],
+    [
+     609,
+     "A+LEFT"
+    ],
+    [
+     610,
+     "A"
+    ],
+    [
+     614,
+     "A+RIGHT"
+    ],
+    [
+     615,
+     "-"
+    ],
+    [
+     619,
+     "LEFT"
+    ],
+    [
+     620,
+     "-"
+    ],
+    [
+     624,
+     "RIGHT"
+    ],
+    [
+     625,
+     "-"
+    ],
+    [
+     629,
+     "LEFT"
+    ],
+    [
+     630,
+     "-"
+    ],
+    [
+     634,
+     "RIGHT"
+    ],
+    [
+     635,
+     "-"
+    ],
+    [
+     639,
+     "LEFT"
+    ],
+    [
+     640,
+     "-"
+    ],
+    [
+     642,
+     "A+LEFT"
+    ],
+    [
+     643,
+     "A+RIGHT"
+    ],
+    [
+     644,
+     "A+LEFT"
+    ],
+    [
+     645,
+     "A+RIGHT"
+    ],
+    [
+     646,
+     "A+LEFT"
+    ],
+    [
+     647,
+     "A+RIGHT"
+    ],
+    [
+     648,
+     "A+LEFT"
+    ],
+    [
+     649,
+     "A+RIGHT"
+    ],
+    [
+     650,
+     "A+LEFT"
+    ],
+    [
+     651,
+     "A+RIGHT"
+    ],
+    [
+     652,
+     "A+LEFT"
+    ],
+    [
+     653,
+     "A+RIGHT"
+    ],
+    [
+     654,
+     "A+LEFT"
+    ],
+    [
+     655,
+     "A+RIGHT"
+    ],
+    [
+     656,
+     "A+LEFT"
+    ],
+    [
+     657,
+     "A+RIGHT"
+    ],
+    [
+     658,
+     "A+LEFT"
+    ],
+    [
+     659,
+     "A+RIGHT"
+    ],
+    [
+     660,
+     "A+LEFT"
+    ],
+    [
+     661,
+     "A+RIGHT"
+    ],
+    [
+     662,
+     "A+LEFT"
+    ],
+    [
+     663,
+     "A+RIGHT"
+    ],
+    [
+     664,
+     "LEFT"
+    ],
+    [
+     665,
+     "RIGHT"
+    ],
+    [
+     666,
+     "LEFT"
+    ],
+    [
+     667,
+     "RIGHT"
+    ],
+    [
+     668,
+     "LEFT"
+    ],
+    [
+     669,
+     "RIGHT"
+    ],
+    [
+     670,
+     "LEFT"
+    ],
+    [
+     671,
+     "RIGHT"
+    ],
+    [
+     672,
+     "LEFT"
+    ],
+    [
+     673,
+     "RIGHT"
+    ],
+    [
+     674,
+     "LEFT"
+    ],
+    [
+     675,
+     "RIGHT"
+    ],
+    [
+     676,
+     "LEFT"
+    ],
+    [
+     677,
+     "RIGHT"
+    ],
+    [
+     678,
+     "LEFT"
+    ],
+    [
+     679,
+     "RIGHT"
+    ],
+    [
+     680,
+     "LEFT"
+    ],
+    [
+     681,
+     "RIGHT"
+    ],
+    [
+     682,
+     "LEFT"
+    ],
+    [
+     683,
+     "RIGHT"
+    ],
+    [
+     684,
+     "LEFT"
+    ],
+    [
+     685,
+     "RIGHT"
+    ],
+    [
+     686,
+     "LEFT"
+    ],
+    [
+     687,
+     "UP"
+    ],
+    [
+     688,
+     "A+B"
+    ],
+    [
+     689,
+     "A"
+    ],
+    [
+     695,
+     "A+B"
+    ],
+    [
+     696,
+     "A"
+    ],
+    [
+     702,
+     "A+B+DOWN+L"
+    ],
+    [
+     703,
+     "A+L"
+    ],
+    [
+     709,
+     "A+B+UP+L"
+    ],
+    [
+     710,
+     "A"
+    ],
+    [
+     716,
+     "A+B"
+    ],
+    [
+     717,
+     "A+RIGHT"
+    ],
+    [
+     718,
+     "A"
+    ],
+    [
+     719,
+     "-"
+    ],
+    [
+     1434,
+     "A"
+    ],
+    [
+     1472,
+     "-"
+    ],
+    [
+     1473,
+     "A"
+    ],
+    [
+     1474,
+     "-"
+    ],
+    [
+     1475,
+     "A"
+    ],
+    [
+     1494,
+     "-"
+    ],
+    [
+     1495,
+     "A"
+    ],
+    [
+     1496,
+     "-"
+    ],
+    [
+     1611,
+     "A"
+    ],
+    [
+     1651,
+     "-"
+    ],
+    [
+     1652,
+     "A"
+    ],
+    [
+     1653,
+     "-"
+    ],
+    [
+     1654,
+     "A"
+    ],
+    [
+     1693,
+     "-"
+    ],
+    [
+     1694,
+     "A"
+    ],
+    [
+     1695,
+     "-"
+    ],
+    [
+     1791,
+     "A"
+    ],
+    [
+     1827,
+     "-"
+    ],
+    [
+     1828,
+     "A"
+    ],
+    [
+     1829,
+     "-"
+    ],
+    [
+     1830,
+     "A"
+    ],
+    [
+     1867,
+     "-"
+    ],
+    [
+     1868,
+     "A"
+    ],
+    [
+     1869,
+     "-"
+    ],
+    [
+     1906,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "scene": 1050,
+    "status": 1500,
+    "message": 2050
+   },
+   "checks": [
+    {
+     "rule": "MZM-4",
+     "what": "a map is up, not the logo",
+     "type": "not_uniform",
+     "shot": "scene",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-6",
+     "what": "the map stays while the game shows the Status it opened itself",
+     "type": "same",
+     "a": {
+      "shot": "scene",
+      "rect": [
+       60,
+       100,
+       960,
+       680
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       60,
+       100,
+       960,
+       680
+      ]
+     },
+     "tol": 12,
+     "frac": 0.05
+    },
+    {
+     "rule": "MZM-4",
+     "what": "and through the message after it",
+     "type": "same",
+     "a": {
+      "shot": "scene",
+      "rect": [
+       60,
+       100,
+       960,
+       680
+      ]
+     },
+     "b": {
+      "shot": "message",
+      "rect": [
+       60,
+       100,
+       960,
+       680
+      ]
+     },
+     "tol": 12,
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "mzm-us-real-ending",
+   "rom": "BMXE",
+   "state": "metroid-zero-mission/us-real-ending.ss",
+   "desc": "The last boss beaten, the ship reached, the last escape and the ending, as a 100% run plays them: the map, then the logo",
+   "rules": [
+    "MZM-4",
+    "MZM-5"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     3,
+     "A+RIGHT"
+    ],
+    [
+     4,
+     "RIGHT"
+    ],
+    [
+     18,
+     "DOWN"
+    ],
+    [
+     20,
+     "-"
+    ],
+    [
+     21,
+     "DOWN"
+    ],
+    [
+     22,
+     "RIGHT"
+    ],
+    [
+     50,
+     "B+RIGHT"
+    ],
+    [
+     168,
+     "B+RIGHT+UP"
+    ],
+    [
+     169,
+     "B+RIGHT"
+    ],
+    [
+     175,
+     "B+LEFT"
+    ],
+    [
+     177,
+     "A+B+LEFT"
+    ],
+    [
+     178,
+     "B+LEFT"
+    ],
+    [
+     237,
+     "B"
+    ],
+    [
+     239,
+     "B+LEFT"
+    ],
+    [
+     243,
+     "DOWN"
+    ],
+    [
+     244,
+     "-"
+    ],
+    [
+     250,
+     "B"
+    ],
+    [
+     251,
+     "-"
+    ],
+    [
+     257,
+     "B"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     264,
+     "B"
+    ],
+    [
+     265,
+     "-"
+    ],
+    [
+     271,
+     "B"
+    ],
+    [
+     272,
+     "-"
+    ],
+    [
+     273,
+     "LEFT"
+    ],
+    [
+     274,
+     "LEFT+DOWN"
+    ],
+    [
+     278,
+     "B+LEFT+DOWN"
+    ],
+    [
+     279,
+     "LEFT+DOWN"
+    ],
+    [
+     285,
+     "B+LEFT+DOWN"
+    ],
+    [
+     286,
+     "LEFT"
+    ],
+    [
+     292,
+     "A+B+LEFT"
+    ],
+    [
+     293,
+     "LEFT"
+    ],
+    [
+     299,
+     "B+LEFT"
+    ],
+    [
+     300,
+     "LEFT"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     306,
+     "B"
+    ],
+    [
+     307,
+     "-"
+    ],
+    [
+     313,
+     "B"
+    ],
+    [
+     314,
+     "-"
+    ],
+    [
+     320,
+     "B"
+    ],
+    [
+     321,
+     "-"
+    ],
+    [
+     324,
+     "A"
+    ],
+    [
+     327,
+     "A+B"
+    ],
+    [
+     328,
+     "A"
+    ],
+    [
+     334,
+     "A+B"
+    ],
+    [
+     335,
+     "A"
+    ],
+    [
+     341,
+     "A+B"
+    ],
+    [
+     342,
+     "A"
+    ],
+    [
+     348,
+     "A+B+L"
+    ],
+    [
+     349,
+     "A"
+    ],
+    [
+     352,
+     "-"
+    ],
+    [
+     355,
+     "B+UP"
+    ],
+    [
+     356,
+     "-"
+    ],
+    [
+     359,
+     "L"
+    ],
+    [
+     362,
+     "B+L"
+    ],
+    [
+     363,
+     "L"
+    ],
+    [
+     367,
+     "-"
+    ],
+    [
+     368,
+     "LEFT"
+    ],
+    [
+     369,
+     "B+LEFT"
+    ],
+    [
+     370,
+     "LEFT"
+    ],
+    [
+     376,
+     "B+LEFT"
+    ],
+    [
+     377,
+     "LEFT"
+    ],
+    [
+     381,
+     "LEFT+L"
+    ],
+    [
+     382,
+     "RIGHT+L"
+    ],
+    [
+     383,
+     "B+L"
+    ],
+    [
+     384,
+     "LEFT"
+    ],
+    [
+     421,
+     "RIGHT"
+    ],
+    [
+     422,
+     "-"
+    ],
+    [
+     423,
+     "A"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     432,
+     "A"
+    ],
+    [
+     433,
+     "-"
+    ],
+    [
+     441,
+     "A"
+    ],
+    [
+     442,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     451,
+     "-"
+    ],
+    [
+     459,
+     "RIGHT"
+    ],
+    [
+     568,
+     "A"
+    ],
+    [
+     569,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 1200,
+    "escape": 1800,
+    "ending": 2190
+   },
+   "checks": [
+    {
+     "rule": "MZM-4",
+     "what": "a map is up, not the logo",
+     "type": "not_uniform",
+     "shot": "map",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "escape",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the ending: the logo, not the last map",
+     "type": "uniform",
+     "shot": "ending",
+     "rect": [
+      40,
+      72,
+      984,
+      240
+     ],
+     "color": "303030",
+     "frac": 0.95
+    },
+    {
+     "rule": "MZM-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo \\(the profile's menu probes matched\\)"
+    }
+   ]
   }
  ]
 }

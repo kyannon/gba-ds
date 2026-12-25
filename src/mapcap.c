@@ -60,13 +60,21 @@ struct MapCapture {
 	bool pending; /* a snapshot is waiting for the worker */
 	bool busy;
 	volatile bool cancel; /* mapcap_cancel: the capture running is called off */
+	bool lent;    /* the shadow core is a profile's worker's (mapcap_lend) */
 	void* snapshot;
-	void* playState; /* the last state captured in play, and the one before (a briefing's Status comes from them, MF-6) */
+	void* playState; /* the last state in play whose pause opened, and the one before (a briefing's Status comes from them, MF-6) */
 	void* playOld;
+	volatile bool playForget; /* mapcap_forget_play: neither is of this game any more, dropped as the next capture starts */
 	bool noFlip;     /* the game wouldn't turn the pause page last time: don't wait for it */
 	bool onPageB;    /* this capture is of the second page (the Status): the map's own tidy-ups that aren't lettering (underRect, tab) are left out */
 	uint32_t* mapTop; /* the last map's pixels, for the second page's pageBFromMap rects (MZM-6) */
 	bool mapTopValid;
+
+	/* MapProfile.mapBack: the backdrop as the game drew it, and its place (worker thread; from the game's thread only
+	 * while no capture runs) */
+	uint32_t* back;
+	uint32_t backSig;
+	int backTakes; /* 0: none yet */
 
 	uint32_t* published[MAP_MAX_FRAMES];
 	int pubFrames;
@@ -569,6 +577,99 @@ void mapcap_work_totals(uint32_t* us, uint32_t* frames) {
 	}
 	pthread_mutex_unlock(&workLock);
 }
+/* MapProfile.mapBack: whether two views have much the same colours in much the same amounts */
+static bool back_alike(const uint32_t* a, const uint32_t* b) {
+	static uint16_t n[2][512]; /* (one capture at a time) */
+	memset(n, 0, sizeof(n));
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		++n[0][(a[i] >> 5 & 7) | (a[i] >> 13 & 7) << 3 | (a[i] >> 21 & 7) << 6];
+		++n[1][(b[i] >> 5 & 7) | (b[i] >> 13 & 7) << 3 | (b[i] >> 21 & 7) << 6];
+	}
+	int same = 0;
+	for (int i = 0; i < 512; ++i) same += n[0][i] < n[1][i] ? n[0][i] : n[1][i];
+	return same > GBA_W * GBA_H / 2;
+}
+
+static long back_luma(const uint32_t* px) {
+	long sum = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) sum += (long) ((px[i] & 0xFF) + (px[i] >> 8 & 0xFF) + (px[i] >> 16 & 0xFF));
+	return sum;
+}
+
+/* MapProfile.mapBack: the pictures just captured, from `state`, laid on the backdrop */
+static void map_back(MapCapture* mc, const void* state) {
+	const MapProfile* p = mc->prof;
+	Emu* s = &mc->shadow;
+	if (mc->cropPixels != (size_t) GBA_W * GBA_H || mc->cancel) return;
+	if (!mc->back && !(mc->back = calloc((size_t) GBA_W * GBA_H, sizeof(uint32_t)))) return;
+	if (!emu_state_load(s, state)) return;
+	bool on = !p->mapBack.when[0].addr || memprobes_match(p->mapBack.when, 2, s);
+	if (on) {
+		uint32_t sig = 2166136261u;
+		for (int i = 0; i < 2 && p->mapBack.place[i].addr; ++i) sig = (sig ^ (memprobe_read(s, &p->mapBack.place[i]) & p->mapBack.place[i].mask)) * 16777619u;
+		if (!mc->backTakes || sig != mc->backSig || mc->backTakes < 2 || p->mapBack.alike) {
+			emu_layers(s, p->mapBack.layers & 0xF);
+			emu_write16(s, 0x04000000, emu_read16(s, 0x04000000)); /* (the renderer takes them at DISPCNT's next write) */
+			emu_frame(s, 0);
+			if (mc->cancel) on = false;
+			else {
+				const uint32_t* fb = emu_fb(s);
+				const long lit = back_luma(fb);
+				const bool other = !mc->backTakes || sig != mc->backSig || (p->mapBack.alike && !back_alike(mc->back, fb));
+				/* (the first can be from a place still fading in: the second, if it's brighter) */
+				if (lit > (long) GBA_W * GBA_H * 8 && (other || (mc->backTakes < 2 && lit > back_luma(mc->back) * 5 / 4))) {
+					for (int i = 0; i < GBA_W * GBA_H; ++i) mc->back[i] = fb[i] | 0xFF000000u;
+					mc->backTakes = other ? 1 : 2, mc->backSig = sig;
+				} else if (!other) {
+					mc->backTakes = 2;
+				}
+			}
+			emu_layers(s, p->captureLayers ? (p->captureLayers & 0xF) | 0x10 : 0x1F);
+			emu_write16(s, 0x04000000, emu_read16(s, 0x04000000));
+		}
+		on = on && mc->backTakes && sig == mc->backSig;
+	}
+	const unsigned dim = (unsigned) (p->mapBack.dim * 256 + 50) / 100;
+	for (int k = 0; k < mc->workFrames; ++k) {
+		uint32_t* o = mc->work[k];
+		const int d = p->mapBack.down;
+		if (d > 0) {
+			memmove(o + d * GBA_W, o, (size_t) (GBA_H - d) * GBA_W * sizeof(uint32_t));
+			for (int i = 0; i < d * GBA_W; ++i) o[i] = 0xFF000000u;
+		}
+		if (!on) continue;
+		static uint8_t lit[GBA_W * GBA_H];
+		for (int i = 0; i < GBA_W * GBA_H; ++i) lit[i] = (o[i] & 0xFFFFFF) != 0;
+		for (int y = 0; y < GBA_H; ++y) {
+			for (int x = 0; x < GBA_W; ++x) {
+				const int i = y * GBA_W + x;
+				if (lit[i]) continue;
+				bool by = false;
+				for (int yy = y > 0 ? y - 1 : 0; yy <= y + 1 && yy < GBA_H && !by; ++yy) {
+					for (int xx = x > 0 ? x - 1 : 0; xx <= x + 1 && xx < GBA_W && !by; ++xx) by = lit[yy * GBA_W + xx];
+				}
+				if (by) continue;
+				uint32_t r = mc->back[i] & 0xFF, g = mc->back[i] >> 8 & 0xFF, b = mc->back[i] >> 16 & 0xFF;
+				if (p->mapBack.grey) r = g = b = (r * 77 + g * 150 + b * 29) >> 8;
+				o[i] = 0xFF000000u | (b * dim >> 8) << 16 | (g * dim >> 8) << 8 | (r * dim >> 8);
+			}
+		}
+	}
+}
+
+const uint32_t* mapcap_back(MapCapture* mc, uint32_t* sig) {
+	if (!mc || !mc->backTakes || mapcap_busy(mc)) return NULL;
+	*sig = mc->backSig;
+	return mc->back;
+}
+
+void mapcap_back_set(MapCapture* mc, const void* px, uint32_t sig) {
+	if (!mc || !mc->prof->mapBack.dim || mapcap_busy(mc)) return;
+	if (!mc->back && !(mc->back = malloc((size_t) GBA_W * GBA_H * sizeof(uint32_t)))) return;
+	memcpy(mc->back, px, (size_t) GBA_W * GBA_H * sizeof(uint32_t));
+	mc->backSig = sig, mc->backTakes = 2;
+}
+
 /* A capture, timed for GBADS_DEBUG: how long, how many of the shadow
  * core's frames */
 static const char* do_capture(MapCapture* mc, const void* state) {
@@ -581,6 +682,7 @@ static const char* do_capture(MapCapture* mc, const void* state) {
 	work.since = clock_us(&t0), work.f0 = f0, work.mc = mc;
 	pthread_mutex_unlock(&workLock);
 	const char* err = do_capture_(mc, state);
+	if (!err && mc->prof->mapBack.dim) map_back(mc, state);
 	pthread_mutex_lock(&workLock);
 	clock_gettime(CLOCK_MONOTONIC, &t1);
 	work.us += clock_us(&t1) - clock_us(&t0), work.frames += (uint32_t) (mc->shadow.frames - f0), work.mc = NULL;
@@ -640,19 +742,21 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 	if (!wantPage && map_up(p, s)) {
 		return "screen already looks like the map";
 	}
-	if (p->pageA[0].addr && !wantPage && memprobes_match(p->live, 4, s)) {
-		void* t = mc->playOld ? mc->playOld : malloc(mc->stateSize);
-		if (t) {
-			mc->playOld = mc->playState;
-			mc->playState = t;
-			memcpy(t, state, mc->stateSize);
-		}
-		mc->noFlip = false;
+	if (mc->playForget) {
+		mc->playForget = false;
+		free(mc->playState);
+		free(mc->playOld);
+		mc->playState = mc->playOld = NULL;
 	}
+	const bool inPlay = p->pageA[0].addr && !wantPage && memprobes_match(p->live, 4, s);
+	if (inPlay) mc->noFlip = false;
 	if (onA && !mc->noFlip) {
 		/* the pause just opened: its map drawn and the page button taken before it's pressed (MZM-6) */
 		int g = 0;
 		while (g < 90 && !page_up(p, s, p->pageA)) emu_frame_blind(s, 0), ++g;
+		/* (the game opened it on another page itself, the Status of an item found, saying it's on the map for its
+		 * first frames only: the map from before stays up. A briefing still says it's on the map, and goes on: MF-6) */
+		if (g >= 90 && !memprobes_match(p->pageA, 2, s)) return "the pause didn't open on the map";
 		if (g < 90) for (g = 0; g < 40; ++g) emu_frame_blind(s, 0);
 	}
 	if (p->openPoke.addr && !wantPage) emu_write8(s, p->openPoke.addr, p->openPoke.value);
@@ -840,6 +944,16 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		if (mc->rateValid) place_rate(mc);
 	}
 	if (mc->mapTop && !mc->onPageB) memcpy(mc->mapTop, mc->work[0], n * sizeof(uint32_t)), mc->mapTopValid = true;
+	if (inPlay) {
+		/* (only now, with the pause seen to open there: walking onto a Navigation Room's console the game is
+		 * in play but takes no START, and two tries there would leave a briefing nothing to go by, MF-6) */
+		void* t = mc->playOld ? mc->playOld : malloc(mc->stateSize);
+		if (t) {
+			mc->playOld = mc->playState;
+			mc->playState = t;
+			memcpy(t, state, mc->stateSize);
+		}
+	}
 	return NULL;
 }
 
@@ -973,6 +1087,27 @@ static void publish(MapCapture* mc, const char* err) {
 	__atomic_store_n(&mc->serial, mc->serial + 1, __ATOMIC_RELEASE);
 }
 
+static MapCapture* lender; /* the last one made: the game's */
+
+bool mapcap_lends(void) {
+#ifdef GBADS_ARMGBA
+	return lender != NULL;
+#else
+	return false;
+#endif
+}
+Emu* mapcap_lend(void) {
+	MapCapture* mc = mapcap_lends() ? lender : NULL;
+	if (!mc || pthread_mutex_trylock(&mc->lock) != 0) return NULL;
+	bool ok = !mc->busy && !mc->pending && !__atomic_load_n(&mc->lent, __ATOMIC_ACQUIRE);
+	if (ok) mc->lent = true;
+	pthread_mutex_unlock(&mc->lock);
+	return ok ? &mc->shadow : NULL;
+}
+void mapcap_lend_end(void) {
+	if (lender) __atomic_store_n(&lender->lent, false, __ATOMIC_RELEASE);
+}
+
 MapCapture* mapcap_create(const char* romPath, const char* gameCode, bool tight) {
 	const MapProfile* p = profile_find(gameCode);
 	if (!p || p->logoOnly) {
@@ -1028,6 +1163,7 @@ MapCapture* mapcap_create(const char* romPath, const char* gameCode, bool tight)
 		mapcap_destroy(mc);
 		return NULL;
 	}
+	lender = mc;
 #ifdef __wasi__
 	snprintf(webRom, sizeof(webRom), "%s", romPath);
 	snprintf(webCode, sizeof(webCode), "%s", gameCode);
@@ -1055,6 +1191,7 @@ void mapcap_destroy(MapCapture* mc) {
 	if (!mc) {
 		return;
 	}
+	if (lender == mc) lender = NULL;
 #ifdef __wasi__
 	if (webLive == mc) webLive = NULL;
 #endif
@@ -1074,6 +1211,7 @@ void mapcap_destroy(MapCapture* mc) {
 	}
 	free(mc->prev);
 	free(mc->under);
+	free(mc->back);
 	free(mc->underState);
 	free(mc->rateRef);
 	free(mc->mapTop);
@@ -1268,6 +1406,7 @@ bool mapcap_request(MapCapture* mc, Emu* live) {
 		return true;
 	}
 #endif
+	if (__atomic_load_n(&mc->lent, __ATOMIC_ACQUIRE)) return false;
 	start_thread(mc);
 	if (mc->noThread) {
 		/* no threads: the capture now, the game waiting for it */
@@ -1354,6 +1493,11 @@ int mapcap_failures(MapCapture* mc, const char** why) {
 	int f = __atomic_load_n(&mc->failures, __ATOMIC_ACQUIRE);
 	if (why) *why = __atomic_load_n(&mc->lastError, __ATOMIC_ACQUIRE);
 	return f;
+}
+
+/* (a flag, as a capture may be running on its thread; one that is and keeps its state is before the next) */
+void mapcap_forget_play(MapCapture* mc) {
+	mc->playForget = true;
 }
 
 bool mapcap_in_menu(MapCapture* mc, Emu* live) {
