@@ -355,6 +355,7 @@ static void map_refresh_step(void) {
 		sec.logoForced = lf;
 		/* (blackIf: the second screen fading to black while it matches, back as it stops; 16 frames) */
 		bool black = lp && lp->blackIf[0].addr && memprobes_match(lp->blackIf, 2, sec.emu);
+		if (black) sec.blackTo = lp->blackTo;
 		sec.blackLevel = black ? S_MIN(255, sec.blackLevel + 16) : S_MAX(0, sec.blackLevel - 16);
 	}
 	if (sec.mc) {

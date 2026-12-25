@@ -17330,11 +17330,11 @@ static void gzd_jpn(MapProfile* p) {
  * coming up, 8 open, 9 closing, 5 play coming back, 4 between areas, 0 the title, the stage select and the story's scenes. */
 #define GSH_V_LOGO 0xF0000001u
 #define GSH_V_STAGE 0xF0000002u
-#define GSH_V_PAUSED 0xF0000003u /* coming up or open: the fade to black (GSH-5) */
+#define GSH_V_PAUSED 0xF0000003u /* coming up, open or closing: the fade to its blue (GSH-5) */
 #define GSH_V_PAUSE 0xF0000004u /* any part of the pause, its closing too: the HUD picture held */
-#define GSH_V_HUD 0xF0000005u /* the HUD split: anywhere in a stage (any mode but 0) but a conversation, so the HUD never comes back onto the game screen */
+#define GSH_V_HUD 0xF0000005u /* the HUD split: anywhere in a stage (any mode but 0) but a conversation and the pause screen, so the HUD never comes back onto the game screen */
 #define GSH_V_TRANSIT 0xF0000008u /* between a stage's areas: the HUD held, not the logo */
-#define GSH_V_KEEP 0xF0000009u /* a conversation or between areas: the HUD picture kept while the split is off */
+#define GSH_V_KEEP 0xF0000009u /* a conversation, the pause screen or between areas: the HUD picture kept while the split is off */
 #define GSH_V_TALK 0xF0000007u /* a conversation in a stage: its text box is drawn in the HUD's rows, so they stay the game's; the HUD picture kept */
 #define GSH_V_FROZEN 0xF0000006u /* in a stage but not playing (a conversation, the pause, between areas): the HUD picture held */
 #define GSH_HUD_ROWS 15
@@ -17400,7 +17400,9 @@ static bool gsh_talk(Emu* s) {
 	        (emu_read8(s, 0x02002793) == 1 && emu_read16(s, 0x0400000C) == 0x5609));
 }
 /* 7 the pause screen coming up (the game fading out), 8 open, 9 closing, 5 play coming back */
-static bool gsh_pausing(Emu* s) { uint8_t m = gsh_mode(s); return m == 7 || m == 8; }
+static bool gsh_pausing(Emu* s) { uint8_t m = gsh_mode(s); return m >= 7 && m <= 9; }
+/* the pause screen on the game screen: whole there, with its own HUD (GSH-2, GSH-5) */
+static bool gsh_pause_shown(Emu* s) { uint8_t m = gsh_mode(s); return m == 8 || m == 9; }
 static bool gsh_in_pause(Emu* s) { uint8_t m = gsh_mode(s); return m == 5 || (m >= 7 && m <= 9); }
 
 /* Between a stage's areas the game goes 10 (the screen fading out), then 0 for half a second or so (the same as on
@@ -17418,11 +17420,11 @@ static uint32_t gsh_virt(Emu* e, uint32_t addr) {
 	bool transit = gsh_transit(e); /* (every time: it keeps the last mode) */
 	if (addr == GSH_V_LOGO) return gsh_mode(e) == 0 && !transit;
 	if (addr == GSH_V_TRANSIT) return transit;
-	if (addr == GSH_V_KEEP) return gsh_talk(e) || transit;
+	if (addr == GSH_V_KEEP) return gsh_talk(e) || gsh_pause_shown(e) || transit;
 	if (addr == GSH_V_STAGE) return gsh_stage(e);
 	if (addr == GSH_V_PAUSED) return gsh_pausing(e);
 	if (addr == GSH_V_PAUSE) return gsh_in_pause(e);
-	if (addr == GSH_V_HUD) return gsh_mode(e) != 0 && !gsh_talk(e);
+	if (addr == GSH_V_HUD) return gsh_mode(e) != 0 && !gsh_talk(e) && !gsh_pause_shown(e);
 	if (addr == GSH_V_TALK) return gsh_talk(e);
 	if (addr == GSH_V_FROZEN) return gsh_mode(e) != 0 && !gsh_stage(e);
 	return 0;
@@ -24877,10 +24879,11 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H, \
 		.live = { { GSH_V_STAGE, 0, 1, 4 } }, \
 		/* off a stage (the title, the stage select, the story's scenes): the logo (GSH-4); paused: the \
-		 * whole second screen fading to black (GSH-5) */ \
+		 * second screen fading to the pause screen's blue (GSH-5) */ \
 		.logoIf = { { GSH_V_LOGO, 0, 1, 4 } }, \
 		.logoIfLast = true, \
 		.blackIf = { { GSH_V_PAUSED, 0, 1, 4 } }, \
+		.blackTo = 0xFF5A0800, /* the pause screen's own blue */ \
 		/* In a stage, BG0's top 15 rows (PLAYER and its health, the weapons' rings and bar, SCORE) \
 		 * with the weapons' icons (sprites from tile 600, priority 0, in the rings) leave the game screen for \
 		 * the second screen, where the game draws them, over the pause screen's blue with the logo in \
