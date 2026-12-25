@@ -20618,6 +20618,16 @@ static const MapProfile profiles[] = {
 			           * 16), 7 frames before the name's sprite */
 			          .hideTillTake = true,
 			          .pre = { { 0x03002BF8, 0xFFFF, 0x3FEF, 2 }, { 0x03002BFC, 0x1F, 16, 2 } } },
+			/* behind the card and the HUD: the act, or the hub, without its sprites, dimmed (SA3-2, SA3-4) */
+			.still = { .layers = 0xF, .dim = 50, .anew = true },
+			.black = true,
+			/* an act (SA3-3): the time half as big again, top centre; the character's icon and the rings down to just
+			 * above the card's white strip (rows 125-148). A hub (its key icon, tile 484, SA3-4): its label half as big again,
+			 * top centre; the icon and the keys bottom right */
+			.moves = { { 80, -16, 239, 24, 'C', 120, 'T', 6, .noTile = 484, .q = 3 },
+			           { -16, -16, 79, 40, 0, 0, 'B', 121, .noTile = 484 },
+			           { 64, 130, 239, 159, 'C', 120, 'T', 6, .ifTile = 484, .q = 3 },
+			           { -16, -16, 79, 48, 'R', 233, 'B', 156, .ifTile = 484 } },
 		},
 	},
 	{
