@@ -24024,6 +24024,14 @@ static const MapProfile profiles[] = {
 		.hud = {
 			/* 0x03000EC1: 00 in a stage and its pause screen (which has no HUD sprites of its own: STF-5) */
 			.on = { { 0x03000EC1, 0xFF, 0x00, 1 } },
+			/* and only while a piece of the HUD shows (tiles 256-282, palettes 0 and 1): that byte is 00 from the moment
+			 * a save is loaded, so in the mermaid's "Continuing from ..." window too, whose prompt is a sprite at the
+			 * HUD's rows and priority in palette 15 (STF-5) */
+			.onWith = { 0, 136, 239, 159, 256, 282, 0, 0x3 },
+			/* (the first heart in the game's own sprite list, a frame before it's drawn) */
+			.onSoon = { { 0x03000EC1, 0xFF, 0x00, 1 }, { 0x030025E0, 0xFF, 140, 1 }, { 0x030025E2, 0xFFFF, 0x4064, 2 }, { 0x030025E4, 0xFF00, 0x0100, 2 } },
+			.onLost = 2,
+			.goneAfter = 4,
 			/* the face, hearts, arrow, pearls and counter (rows 140-155); not a signpost's label, at the same priority but higher up */
 			.objs = { { 0, 136, 239, 159, 0, 1023, 0 } },
 			/* the hearts 1 1/2 times their size along the top, the face twice at the bottom left, the pearls and their
