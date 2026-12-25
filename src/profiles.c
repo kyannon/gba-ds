@@ -3497,12 +3497,12 @@ static long worldBackLit;
  * the state loaded and everything drawn */
 static void world_back_take(Emu* s, const void* state, unsigned modes, unsigned layers) {
 	uint32_t* back = worldBackGet();
-	if (!back || worldBackTakes >= 2 || !(modes >> (emu_io16(s, 0x00) & 7) & 1)) return;
+	if (!back || worldBackTakes >= 2) return;
 	emu_hide_sprites(s, NULL, 0);
 	emu_layers(s, layers);
 	bool ok = emu_state_load(s, state);
 	if (ok) emu_frame(s, 0);
-	if (ok && !emu_cancelled(s)) {
+	if (ok && !emu_cancelled(s) && modes >> (emu_io16(s, 0x00) & 7) & 1) {
 		const uint32_t* fb = emu_fb(s);
 		long lit = 0;
 		for (int i = 0; i < GBA_W * GBA_H; ++i) lit += (long) ((fb[i] & 0xFF) + (fb[i] >> 8 & 0xFF) + (fb[i] >> 16 & 0xFF));
@@ -3523,6 +3523,7 @@ static void world_back_closed(Emu* s, const void* state, unsigned modes, unsigne
 	if (worldBackTakes || emu_cancelled(s) || !emu_state_load(s, state)) return;
 	emu_frame(s, 0);
 	for (int i = 0; i < 4 && !(modes >> (emu_io16(s, 0x00) & 7) & 1); ++i) aw_run(s, K_B, 4), aw_run(s, 0, 50);
+	aw_run(s, 0, 40); /* (faded in) */
 	void* st = !emu_cancelled(s) && modes >> (emu_io16(s, 0x00) & 7) & 1 ? malloc(emu_state_size(s)) : NULL;
 	if (st && emu_state_save(s, st)) world_back_take(s, st, modes, layers);
 	free(st);
