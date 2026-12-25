@@ -698,6 +698,9 @@ ROUNDS = {
 	"densetsu-no-stafy": [
 		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the logo for a frame between two stars
 		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+		("2026-12-24", "side build intentional-second-screen, batch 2", 1),  # a saved game's opening window counted as a stage
+		("2026-12-24", "side build issue-stafy-continue (8180e700)", 0),  # "test passes on device"
+		("2026-12-24", "side build issue-stafy-continue 2 (3740a5fd)", 0),  # "all passes on device" (START's white fades)
 	],
 	"super-mario-advance-4": [
 		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the card boxes as a level begins (and the map's wipe: a change asked for)

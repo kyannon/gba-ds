@@ -297,6 +297,7 @@ the other way round, so the core swaps them as it copies.
 black goes over that picture this frame (0 to 255): the logo, or a HUD's picture
 held as the game left it, fading out and in with the game screen (GEN-30).
 Compose it as `sec.blackLevel` (black at that alpha), over the picture only.
+`second_fade_white(shown)` is the same with white (Densetsu no Stafy's logo).
 `second_stripes()` is a wipe some games paint themselves (Cruis'n Velocity's):
 over 0, black bars that many of the picture's 240 pixels wide, `STRIPE_ROWS`
 rows high, from the left and the right by turns.

@@ -190,6 +190,8 @@ int second_shown(bool* dim);
  * the game left it, fading out and in with the game screen): over the picture only, not a bezel round it. shown: what
  * second_shown said */
 int second_fade_black(int shown);
+/* The same to white (hud.fadeWhite), over the picture's own place alone, as the border round it stays */
+int second_fade_white(int shown);
 /* the game's striped wipe (GEN-30, hud.stripes): black bars this many pixels wide over the picture, in its own pixels
  * (240 x 160; 0: none): rows 0 to STRIPE_ROWS - 1 of each 2 * STRIPE_ROWS from the left, the others from the right */
 #define STRIPE_ROWS 4

@@ -1332,7 +1332,15 @@ static struct {
 	bool gone; /* black, and the HUD hasn't been drawn since */
 } place;
 
+/* hud.fadeWhite: how white the game screen is, by its registers or its palette */
+#define WHITE_FULL (16 * 31)
+static struct {
+	int amount; /* 0 to WHITE_FULL */
+	int low, stood; /* the palette's darkest channel last frame, and how long it has been that */
+} white;
+
 static void fade_reset(void) {
+	memset(&white, 0, sizeof(white));
 	memset(&fade, 0, sizeof(fade));
 	memset(&place, 0, sizeof(place));
 	fade.last = -1, fade.frozen = 256, fade.steady = 12;
@@ -1396,9 +1404,36 @@ static void place_step(int banks) {
 }
 bool second_place_rising(void) { return place.phase == 3; }
 
+/* the darkest channel of the game's whole palette, 0 to 31: over 0 only while all of it is being raised to white, as a
+ * scene's own colours always have a channel with nothing in it */
+static int palette_low(void) {
+	int low = 31;
+	for (uint32_t i = 0; i < 512 && low; ++i) {
+		const uint16_t c = emu_read16(sec.emu, 0x05000000 + i * 2);
+		low = S_MIN(low, S_MIN(c & 31, S_MIN(c >> 5 & 31, c >> 10 & 31)));
+	}
+	return low;
+}
+
+static void white_step(const MemProbe* when) {
+	const int low = palette_low(), was = white.low;
+	white.low = low, white.stood = low == was ? white.stood + 1 : 0;
+	if (!memprobes_match(when, 2, sec.emu)) {
+		white.amount = 0;
+		return;
+	}
+	const uint16_t disp = emu_read16(sec.emu, 0x04000000), bld = emu_read16(sec.emu, 0x04000050);
+	const unsigned on = ((disp >> 8) & 0x1F) | 0x20; /* (the backdrop too: all there is while the layers are off between scenes) */
+	const int bldy = ((bld >> 6) & 3) == 2 && !(on & ~bld) ? S_MIN(emu_read16(sec.emu, 0x04000054) & 31, 16) : 0;
+	/* (the palette: from nothing up, or down from white; one that stands part way isn't a fade) */
+	const bool raised = low == 31 || (low && (!was || white.amount) && white.stood <= 12);
+	white.amount = S_MAX(bldy * 31, raised ? low * 16 : 0);
+}
+
 static void second_fade_step(void) {
 	if (emu_is_gb(sec.emu)) return;
 	const typeof(hud.hudProf->hud)* fh = hud.hudProf ? &hud.hudProf->hud : NULL;
+	if (fh && fh->fadeWhite[0].addr) white_step(fh->fadeWhite);
 	if (fh && fh->fadeBanks) place_step(fh->fadeBanks);
 	const long now = fade_light();
 	const int was = fade.phase;
@@ -1468,6 +1503,10 @@ int second_fade_all(void) {
 
 int second_stripes(void) {
 	return fade.stripes;
+}
+
+int second_fade_white(int shown) {
+	return shown == SHOWN_LOGO ? white.amount * 255 / WHITE_FULL : 0;
 }
 
 int second_fade_black(int shown) {

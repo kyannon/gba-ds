@@ -1151,6 +1151,10 @@ typedef struct MapProfile {
 			MemProbe when;
 		} fadeAll;
 		uint16_t fadeFull;
+		/* While every one of these matches (0: never), the logo goes to white and back with the game screen, step for step,
+		 * when the game fades all of it to white: by BLDCNT and BLDY, or by raising its whole palette (GEN-30 follows only
+		 * fades to black by itself) (Densetsu no Stafy: STF-7) */
+		MemProbe fadeWhite[2];
 		/* Or while every one of these matches (0: none): a second reason to hold it (Max Payne: its pause
 		 * box, MP-3, beside its doorways' fades in `freeze`) */
 		MemProbe freezeOr[2];
