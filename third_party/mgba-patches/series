@@ -9,3 +9,4 @@ gba-audio-silent.patch
 cpu-speed.patch
 gba-dma-fifo-state.patch
 rewind-pending-diff.patch
+archive-size-limit.patch

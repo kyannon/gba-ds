@@ -1700,10 +1700,38 @@ static bool any_rom(struct VFile* vf) {
 	return GBAIsROM(vf) || GBIsROM(vf);
 }
 
+/* The first ROM in an archive (NULL: none), looking only into files whose name could be one's. Asking
+ * any_rom about a file that isn't a ROM unpacks all of it, and in a .7z each file asked about unpacks
+ * the whole block it's in again: one arcade set or disc image among the ROM folders held the game
+ * list's scan for minutes to hours (issue #171). A ROM's own endings, and up to ARCHIVE_OTHERS files
+ * with a general one or none. (Files too large to be a ROM aren't opened: mGBA's
+ * archive-size-limit.patch.) */
+#define ARCHIVE_OTHERS 8
+static struct VFile* archive_rom(struct VDir* dir) {
+	static const char* const roms[] = { ".gba", ".gb", ".gbc", ".sgb", ".dmg", ".cgb", ".agb", NULL };
+	static const char* const general[] = { ".bin", ".rom", NULL };
+	int others = 0;
+	dir->rewind(dir);
+	for (struct VDirEntry* de; (de = dir->listNext(dir));) {
+		const char* name = de->name(de);
+		if (!name || de->type(de) == VFS_DIRECTORY) continue;
+		if (!has_ext(name, roms)) {
+			const char* slash = strrchr(name, '/');
+			bool bare = !strchr(slash ? slash + 1 : name, '.');
+			if ((!bare && !has_ext(name, general)) || others++ >= ARCHIVE_OTHERS) continue;
+		}
+		struct VFile* vf = dir->openFile(dir, name, O_RDONLY);
+		if (!vf) continue;
+		if (any_rom(vf)) return vf;
+		vf->close(vf);
+	}
+	return NULL;
+}
+
 bool emu_rom_header(const char* path, uint8_t* out, size_t n) {
 	if (n > EMU_HEADER_MAX) n = EMU_HEADER_MAX;
 	struct VDir* archive = emu_is_archive_name(path) ? VDirOpenArchive(path) : NULL;
-	struct VFile* vf = archive ? VDirFindFirst(archive, any_rom) : VFileOpen(path, O_RDONLY);
+	struct VFile* vf = archive ? archive_rom(archive) : VFileOpen(path, O_RDONLY);
 	bool ok = false;
 	if (vf) {
 		ok = vf->seek(vf, 0, SEEK_SET) == 0 && vf->read(vf, out, n) == (ssize_t) n;
@@ -1771,7 +1799,7 @@ bool emu_rom_file_code(const char* path, char code[5]) {
 	if (!emu_rom_header(path, h, sizeof(h)) || !emu_rom_code(h, sizeof(h), code)) return false;
 	if (memcmp(code, "\0\0\0\0", 4)) return true;
 	struct VDir* archive = emu_is_archive_name(path) ? VDirOpenArchive(path) : NULL;
-	struct VFile* vf = archive ? VDirFindFirst(archive, any_rom) : VFileOpen(path, O_RDONLY);
+	struct VFile* vf = archive ? archive_rom(archive) : VFileOpen(path, O_RDONLY);
 	if (vf) {
 		/* (only a file the size of a known one is read whole) */
 		ssize_t n = vf->size(vf);
@@ -1801,7 +1829,7 @@ void emu_rom_title(const uint8_t* h, size_t n, char title[17]) {
 
 uint8_t* emu_rom_read_all(const char* path, size_t* size) {
 	struct VDir* archive = emu_is_archive_name(path) ? VDirOpenArchive(path) : NULL;
-	struct VFile* vf = archive ? VDirFindFirst(archive, any_rom) : VFileOpen(path, O_RDONLY);
+	struct VFile* vf = archive ? archive_rom(archive) : VFileOpen(path, O_RDONLY);
 	uint8_t* buf = NULL;
 	if (vf) {
 		ssize_t n = vf->size(vf);

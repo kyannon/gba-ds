@@ -1,0 +1,58 @@
+diff --git a/src/util/vfs/vfs-lzma.c b/src/util/vfs/vfs-lzma.c
+index 23c74bac7..cca81e41a 100644
+--- a/src/util/vfs/vfs-lzma.c
++++ b/src/util/vfs/vfs-lzma.c
+@@ -24,6 +24,11 @@
+ 
+ #define BUFFER_SIZE 0x2000
+ 
++// GBA DS: opening a file unpacks the whole block it's in, into memory. No ROM is larger than the first;
++// a block larger than the second (a disc image, a whole set packed as one) isn't unpacked for one file.
++#define MAX_FILE_SIZE 0x4000000
++#define MAX_BLOCK_SIZE 0x10000000
++
+ struct VDirEntry7z {
+ 	struct VDirEntry d;
+ 
+@@ -344,6 +349,11 @@ struct VFile* _vd7zOpenFile(struct VDir* vd, const char* path, int mode) {
+ 		return 0; // No file found
+ 	}
+ 
++	UInt32 folder = vd7z->db.FileToFolder[i];
++	if (SzArEx_GetFileSize(&vd7z->db, i) > MAX_FILE_SIZE || (folder != (UInt32) -1 && SzAr_GetFolderUnpackSize(&vd7z->db.db, folder) > MAX_BLOCK_SIZE)) {
++		return 0;
++	}
++
+ 	struct VFile7z* vf = malloc(sizeof(struct VFile7z));
+ 	vf->vd = vd7z;
+ 
+diff --git a/src/util/vfs/vfs-zip.c b/src/util/vfs/vfs-zip.c
+index 5e6292b37..b8ccc7bb9 100644
+--- a/src/util/vfs/vfs-zip.c
++++ b/src/util/vfs/vfs-zip.c
+@@ -53,6 +53,8 @@ enum {
+ #include <minizip/unzip.h>
+ #include <mgba-util/memory.h>
+ 
++#define MAX_FILE_SIZE 0x4000000
++
+ struct VDirEntryZip {
+ 	struct VDirEntry d;
+ 	char name[PATH_MAX];
+@@ -734,12 +736,13 @@ struct VFile* _vdzOpenFile(struct VDir* vd, const char* path, int mode) {
+ 			return 0;
+ 		}
+ 
+-		if (unzOpenCurrentFile(vdz->uz) < 0) {
++		// GBA DS: no ROM is larger than this; reading to the end of a disc image takes minutes
++		int status = unzGetCurrentFileInfo64(vdz->uz, &info, 0, 0, 0, 0, 0, 0);
++		if (status < 0 || info.uncompressed_size > MAX_FILE_SIZE) {
+ 			return 0;
+ 		}
+ 
+-		int status = unzGetCurrentFileInfo64(vdz->uz, &info, 0, 0, 0, 0, 0, 0);
+-		if (status < 0) {
++		if (unzOpenCurrentFile(vdz->uz) < 0) {
+ 			return 0;
+ 		}
+ 	} else {
