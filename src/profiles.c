@@ -1,4 +1,5 @@
 #include "profiles.h"
+#include "rgba.h"
 #include "mapcap.h"
 
 #ifndef GBADS_ARMGBA
@@ -3486,6 +3487,82 @@ static const SpriteRule topHide[2] = {
 	{ 0, 0, GBA_W, GBA_H, 1, 1, -1, 0x2, 0, 0, 0, 0 },
 	{ 0, 0, GBA_W, GBA_H, 11, 11, -1, 0x2, 0, 0, 0, 0 },
 };
+/* The field behind a world map smaller than the screen (GEN-29): the game screen's background layers, no sprites, at half
+ * strength, as the first capture on the map finds them, held still while captures go on showing that map; FF4-8, FV-3, FF6-10,
+ * TOP-7. The capture thread's alone */
+BIG_FILE(uint32_t, worldBack, GBA_W * GBA_H)
+static int worldBackTakes; /* 0: none yet */
+static long worldBackLit;
+/* from the live state, when the game screen's BG mode is one of `modes` (bit i: mode i; a menu's isn't); the copy is left with
+ * the state loaded and everything drawn */
+static void world_back_take(Emu* s, const void* state, unsigned modes, unsigned layers) {
+	uint32_t* back = worldBackGet();
+	if (!back || worldBackTakes >= 2 || !(modes >> (emu_io16(s, 0x00) & 7) & 1)) return;
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, layers);
+	bool ok = emu_state_load(s, state);
+	if (ok) emu_frame(s, 0);
+	if (ok && !emu_cancelled(s)) {
+		const uint32_t* fb = emu_fb(s);
+		long lit = 0;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) lit += (long) ((fb[i] & 0xFF) + (fb[i] >> 8 & 0xFF) + (fb[i] >> 16 & 0xFF));
+		/* (the first can be of a map still fading in: the second, if it's brighter) */
+		if (lit > (long) GBA_W * GBA_H * 8 && (!worldBackTakes || lit > worldBackLit * 5 / 4)) {
+			for (int i = 0; i < GBA_W * GBA_H; ++i) back[i] = 0xFF000000 | (fb[i] >> 1 & 0x7F7F7F);
+			worldBackLit = lit;
+			++worldBackTakes;
+		} else if (worldBackTakes) {
+			worldBackTakes = 2;
+		}
+	}
+	emu_layers(s, 0x1F);
+	if (emu_state_load(s, state)) emu_frame(s, 0);
+}
+/* (another picture is shown: the next map takes its own) */
+static void world_back_drop(void) {
+	worldBackTakes = 0;
+}
+/* A page: map (mw x mh) made as high as the screen, in the middle, a black line at its sides, over the field */
+static void world_back_map(uint32_t* out, int w, int h, const uint32_t* map, int mw, int mh) {
+	const uint32_t* back = worldBackTakes ? worldBackGet() : NULL;
+	for (int y = 0; y < h; ++y) {
+		for (int x = 0; x < w; ++x) out[y * w + x] = back && y < GBA_H && x < GBA_W ? back[y * GBA_W + x] : 0xFF000000;
+	}
+	const int W = mw * h / mh, x0 = (w - W) / 2;
+	if (x0 < 1) return;
+	rgba_resample((const uint8_t*) map, mw, mh, mw * 4, (uint8_t*) (out + x0), W, h, w * 4);
+	for (int y = 0; y < h; ++y) out[y * w + x0 - 1] = out[y * w + x0 + W] = 0xFF000000;
+}
+/* A page already made, a map on black: the black from its sides in, up to a pixel round what's drawn, shows the field */
+static void world_back_round(uint32_t* out, int w, int h) {
+	const uint32_t* back = worldBackTakes ? worldBackGet() : NULL;
+	if (!back) return;
+#define DRAWN(xx, yy) ((xx) >= 0 && (xx) < w && (yy) >= 0 && (yy) < h && (out[(yy) * w + (xx)] & 0xFFFFFF))
+	uint8_t* open = calloc((size_t) w * h, 1);
+	int* stack = malloc((size_t) w * h * sizeof(int));
+	int n = 0;
+	for (int i = 0; open && stack && i < 2 * h; ++i) {
+		const int at = (i >> 1) * w + (i & 1 ? w - 1 : 0);
+		if (!(out[at] & 0xFFFFFF) && !open[at]) open[at] = 1, stack[n++] = at;
+	}
+	while (n) {
+		const int at = stack[--n], x = at % w, y = at / w;
+		const int next[4] = { x > 0 ? at - 1 : -1, x < w - 1 ? at + 1 : -1, y > 0 ? at - w : -1, y < h - 1 ? at + w : -1 };
+		for (int k = 0; k < 4; ++k) {
+			if (next[k] >= 0 && !open[next[k]] && !(out[next[k]] & 0xFFFFFF)) open[next[k]] = 1, stack[n++] = next[k];
+		}
+	}
+	for (int at = 0; open && stack && at < w * h; ++at) {
+		const int x = at % w, y = at / w;
+		for (int dy = -1; open[at] && dy <= 1; ++dy) {
+			for (int dx = -1; dx <= 1; ++dx) if (DRAWN(x + dx, y + dy)) open[at] = 0;
+		}
+	}
+	for (int at = 0; open && stack && at < w * h; ++at) if (open[at] && at % w < GBA_W && at / w < GBA_H) out[at] = back[at / w * GBA_W + at % w];
+#undef DRAWN
+	free(open), free(stack);
+}
+
 static bool top_menu(Emu* e) {
 	return emu_io16(e, 0x08) == 0xD000 && emu_io16(e, 0x0A) == 0xD403 && (emu_io16(e, 0x00) & 0xFF00) == 0x1F00;
 }
@@ -26796,6 +26873,7 @@ static void composers_forget(void) {
 	 * for a party) */
 	ffPartyOk = false, ffPartyId = 0, ffWorldCaptures = 0, ffMapParty = 0;
 	ff4HaveParty = false;
+	worldBackTakes = 0;
 	ffvPartyOk = false, ffvPartyId = 0, ffvTakes = 0;
 	ff6PartyOk = false, ff6PartyId = 0, ff6WorldTakes = 0;
 	/* the Pokémon games' learned menu rows and map; where the party is */
