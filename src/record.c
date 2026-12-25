@@ -13,6 +13,10 @@
 
 #include "paths.h"
 
+/* (zlib's, linked with libmgba; its header isn't on every build's include path) */
+int compress2(unsigned char* dest, unsigned long* destLen, const unsigned char* source, unsigned long sourceLen, int level);
+unsigned long compressBound(unsigned long sourceLen);
+
 #define REC_FOLDER_MAX (256u << 20) /* the folder's size: the oldest recordings go as a new one starts */
 #define REC_SAVE_MAX (256u << 10)
 #define REC_FLUSH 600               /* frames of keys kept in memory at most */
@@ -77,9 +81,9 @@ static void* writer(void* arg) {
 		pthread_mutex_unlock(&rec.lock);
 		if (j->state) {
 			size_t n = j->n - sizeof(StatHead);
-			uLongf zn = compressBound((uLong) n);
+			unsigned long zn = compressBound((unsigned long) n);
 			uint8_t* z = malloc(zn);
-			if (z && compress2(z, &zn, j->data + sizeof(StatHead), (uLong) n, 1) == Z_OK) write_chunk(j->tag, j->data, sizeof(StatHead), z, zn);
+			if (z && compress2(z, &zn, j->data + sizeof(StatHead), (unsigned long) n, 1) == 0) write_chunk(j->tag, j->data, sizeof(StatHead), z, zn);
 			free(z);
 		} else {
 			write_chunk(j->tag, j->data, j->n, NULL, 0);
