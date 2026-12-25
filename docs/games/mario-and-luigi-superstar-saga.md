@@ -20,7 +20,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **ML-2. Bros. Info, always.** Walking about, the second screen is the Bros. Info screen (SELECT's menu, its third icon), as the game draws it but for the L and R prompts under the brother's portrait (the buttons that turn it round: only the letters and the pink tabs they sit on are replaced, by the magnifying glass the portrait sits in as the owner repainted it: its dark rim and lighter outline closed round, its edge going on round under L with what's behind it outside, and tapering into the handle under R; until the Japanese fix's later test builds they were there), filling the screen, once it has settled (its opening and the brothers' turn over) and only if it is Bros. Info (its frame checked; never the field or a menu): the page of the brother you're controlling, the one in front (START swaps them; the page follows within a moment). It's opened in the background on a silent copy of the game about once a second; your game is never paused. (Until v1.4.5's later test builds, Mario's and Luigi's pages in turn, 5 seconds each.)
 
-**ML-3. Elsewhere.** In a battle, the second screen shows the logo, with the battle's boxes and meters over it (ML-5); Bros. Info again once you're walking about after it. In scenes, conversations and the game's own menus it keeps the last picture. Nothing else leaves the game screen.
+**ML-3. Elsewhere.** In a battle, the second screen shows the battle's own scenery, without the fighters, at half its brightness, held still (GEN-29), with the battle's boxes and meters over it (ML-5), and no logo (until Dec 25, 2026: the logo, on black); Bros. Info again once you're walking about after it. In scenes, conversations and the game's own menus it keeps the last picture. Nothing else leaves the game screen.
 
 **ML-4. One screen.** With one screen, the game plays as it is.
 
@@ -65,3 +65,8 @@ Walking about (ML-2): every room from 0x000 to 0x1FF was tried in the USA releas
 | EXP | Mario's at `0x0200485C`, Luigi's at `0x02004898` (halfwords; 16 and 16 in `us-battle-pre-results.ss`, at level 2, where Mario's next level is at 32). Set to 30 and 40 there (harness `poke`), both brothers level up after that battle: `us-battle-level-up.ss`. A level-up clears the results' panels (BG3) before its own opening, so the results' check alone turned the boxes and meters back on for it; `hud.offAfter` keeps them off from the results to the battle's end (issue #29) |
 | Damage | the value a number shows, set a few frames before it does: `0x02009382` for a brother's hit on an enemy, `0x02009AA2` for an enemy's on Luigi (poked to get any number, 0 to 9999: the 9870 and 6543 cases) |
 | Title | BG1 the sky, BG2 MARIO & LUIGI, sprites SUPERSTAR SAGA, PRESS START and the suitcase; START past the intro by frame 600. Europe: a language menu first (A at frame 700) |
+
+## For the merge
+
+- Changelog (Changes): "Mario & Luigi: Superstar Saga: in battles, the meters and boxes are over the battle's own scenery, dimmed, instead of the logo on black."
+- Cases: this game's only (its profile alone changed). Fixtures: branch `game/mario-and-luigi-superstar-saga`.

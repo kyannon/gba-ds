@@ -22633,7 +22633,8 @@ static const MapProfile profiles[] = {
 			 * the name box of the enemy aimed at (columns 0-103, rows
 			 * 1-21) stays on the game screen, out of their way */
 			.moves = { { 0, 120, 117, 159, 'L', 0, 'T', 0 }, { 0, 0, 103, 22, 0, 0, 0, 0, true } },
-			.logoBelow = true,
+			/* behind them the battle's own scenery (BG0 the far, BG1 the near), dimmed (ML-3) */
+			.still = { .layers = 3, .dim = 50 },
 		},
 	},
 	{
