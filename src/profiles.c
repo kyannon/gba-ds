@@ -22469,7 +22469,13 @@ static const MapProfile profiles[] = {
 			.stay = { { WL4_SCREEN, 0xFFFF, 2, 2 }, { WL4_LEVEL, 0xFF, 4, 1, true, 6, true } },
 			.objs = { { 0, -8, 239, 23, 0, 1023, 0, 1 << 4 | 1 << 7 | 1 << 14 } },
 			.rows = 40,
-			.logoBelow = true,
+			/* behind it the room without its sprites (BG0 the furniture, BG1 the floor, BG2 the wall), dimmed */
+			.still = { .layers = 7, .dim = 50 },
+			.black = true,
+			/* the stopwatch and countdown to the middle of the screen; the boss's bar bottom centre at twice its size (each
+			 * at a fixed offset, so nothing shifts as a figure or the bar changes); the hearts stay top left */
+			.moves = { { 80, -8, 160, 39, 'X', 79, 'Y', 56, .q = 2 },
+			           { 161, -8, 239, 39, 'X', 40, 'B', 153, .q = 4 } },
 			.emptyIsOff = true,
 		},
 	},
