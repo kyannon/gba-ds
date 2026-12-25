@@ -79,7 +79,8 @@
     "GT3-2",
     "GT3-3",
     "GT3-4",
-    "GT3-7"
+    "GT3-7",
+    "GEN-30"
    ],
    "input": [
     [
@@ -96,24 +97,27 @@
     ]
    ],
    "shots": {
-    "loading": 60,
+    "loading": 152,
     "three": 280,
     "one": 400,
-    "go": 520
+    "go": 520,
+    "fading": 201
    },
    "checks": [
     {
      "rule": "GT3-7",
-     "what": "the logo while loading",
-     "type": "pixels",
+     "what": "the logo while loading, dark with the game screen (GEN-30)",
+     "type": "not_uniform",
      "shot": "loading",
-     "probes": [
-      [
-       100,
-       532,
-       "303030"
-      ]
-     ]
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
     },
     {
      "rule": "GT3-2",
@@ -129,16 +133,32 @@
     },
     {
      "rule": "GT3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "three",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
+    },
+    {
+     "rule": "GT3-7",
+     "what": "no logo in the black before the race",
+     "type": "uniform",
+     "shot": "loading",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      984,
+      696
+     ],
+     "color": "000000"
     }
    ]
   },
@@ -175,16 +195,18 @@
     },
     {
      "rule": "GT3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "later",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-2",
@@ -244,16 +266,18 @@
     },
     {
      "rule": "GT3-5",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "cursor",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-5",
@@ -313,16 +337,18 @@
     },
     {
      "rule": "GT3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "later",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-2",
@@ -368,16 +394,18 @@
     },
     {
      "rule": "GT3-6",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "goal",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-7",
@@ -505,16 +533,18 @@
     },
     {
      "rule": "GT3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "drive",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-2",
@@ -556,16 +586,18 @@
     },
     {
      "rule": "GT3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "drive",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-2",
@@ -607,16 +639,18 @@
     },
     {
      "rule": "GT3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "drive",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-2",
@@ -655,16 +689,18 @@
     },
     {
      "rule": "GT3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "go",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-2",
@@ -704,16 +740,18 @@
     },
     {
      "rule": "GT3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "map",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-2",
@@ -1062,29 +1100,33 @@
     },
     {
      "rule": "GT3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "drive",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-6",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "passed",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-7",
@@ -1133,16 +1175,18 @@
     },
     {
      "rule": "GT3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "drive",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-2",
@@ -1184,16 +1228,18 @@
     },
     {
      "rule": "GT3-4",
-     "what": "the second screen live",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "drive",
      "probes": [
       [
        100,
        532,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "GT3-2",

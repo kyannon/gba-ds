@@ -323,8 +323,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -332,7 +332,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -349,16 +350,17 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -453,8 +455,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -462,7 +464,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -479,16 +482,17 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -760,8 +764,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -769,7 +773,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -786,16 +791,17 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -875,7 +881,8 @@
    "desc": "Spiral Mountain's Totals page, then Banjo walks into Cliff Farm: a new picture at once, Cliff Farm's Totals",
    "rules": [
     "BK-2",
-    "BK-3"
+    "BK-3",
+    "BK-6"
    ],
    "input": [
     [
@@ -893,7 +900,8 @@
    ],
    "shots": {
     "mountain": 320,
-    "farm": 1000
+    "farm": 1000,
+    "named": 470
    },
    "checks": [
     {
@@ -918,6 +926,26 @@
        703
       ]
      }
+    },
+    {
+     "rule": "BK-6",
+     "what": "the area's name off the game screen",
+     "type": "not_pixels",
+     "shot": "named",
+     "screen": "game",
+     "probes": [
+      [
+       470,
+       555,
+       "FFC600"
+      ],
+      [
+       470,
+       570,
+       "FF0000"
+      ]
+     ],
+     "tol": 40
     }
    ]
   },
@@ -1026,8 +1054,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -1035,7 +1063,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1052,16 +1081,17 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1202,8 +1232,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -1211,7 +1241,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1228,16 +1259,17 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1332,8 +1364,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -1341,7 +1373,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1358,16 +1391,17 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1439,8 +1473,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -1448,7 +1482,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1465,16 +1500,17 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1546,8 +1582,8 @@
     },
     {
      "rule": "BK-2",
-     "what": "the pause screen's menu left out (its rows black)",
-     "type": "uniform",
+     "what": "the pause screen's menu left out (no white lettering there)",
+     "type": "not_uniform",
      "shot": "status",
      "rect": [
       232,
@@ -1555,7 +1591,8 @@
       779,
       567
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",
@@ -1572,16 +1609,17 @@
     },
     {
      "rule": "BK-2",
-     "what": "the Totals page: the world's name left out",
-     "type": "uniform",
+     "what": "the Totals page: the world's name out of the game's place for it (no white lettering there)",
+     "type": "not_uniform",
      "shot": "totals",
      "rect": [
       632,
-      96,
+      136,
       991,
       191
      ],
-     "color": "000000"
+     "color": "FFFFFF",
+     "frac": 0.002
     },
     {
      "rule": "BK-2",

@@ -293,6 +293,14 @@ the other way round, so the core swaps them as it copies.
 - `saveBmp(px, w, h, path)`: only with `sec.debug` on (a debug picture); may do
   nothing.
 
+`second_fade_black(shown)`, handed what `second_shown` returned, says how much
+black goes over that picture this frame (0 to 255): the logo, or a HUD's picture
+held as the game left it, fading out and in with the game screen (GEN-30).
+Compose it as `sec.blackLevel` (black at that alpha), over the picture only.
+`second_stripes()` is a wipe some games paint themselves (Cruis'n Velocity's):
+over 0, black bars that many of the picture's 240 pixels wide, `STRIPE_ROWS`
+rows high, from the left and the right by turns.
+
 What `second_shown(&dim)` returns, and what to show:
 
 | Returned | The second screen shows |

@@ -98,7 +98,9 @@
    "input": [],
    "shots": {
     "grid": 5,
-    "race": 400
+    "race": 400,
+    "cut": 45,
+    "up": 69
    },
    "checks": [
     {
@@ -122,16 +124,32 @@
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "race",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
+    },
+    {
+     "rule": "RGA-6",
+     "what": "black with the game screen, on the same frame",
+     "type": "uniform",
+     "shot": "cut",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      984,
+      696
+     ],
+     "color": "000000"
     }
    ]
   },
@@ -168,29 +186,33 @@
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "loaded",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "drive",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "RGA-2",
@@ -249,29 +271,33 @@
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "paused",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "continued",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "RGA-2",
@@ -303,7 +329,8 @@
    ],
    "shots": {
     "finished": 40,
-    "rankings": 400
+    "rankings": 400,
+    "black": 156
    },
    "checks": [
     {
@@ -314,16 +341,18 @@
     },
     {
      "rule": "RGA-7",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "finished",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "RGA-7",
@@ -343,6 +372,20 @@
      "what": "the logo back after the race",
      "type": "log",
      "match": "HUD (gone|empty)"
+    },
+    {
+     "rule": "RGA-7",
+     "what": "black with the game before RACE RANKINGS, not the course alone",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      984,
+      696
+     ],
+     "color": "000000"
     }
    ]
   },
@@ -379,16 +422,18 @@
    "checks": [
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "music",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "RGA-2",
@@ -539,16 +584,18 @@
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "practice",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     }
    ]
   },
@@ -573,16 +620,18 @@
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "race",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     }
    ]
   },
@@ -607,16 +656,18 @@
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "race",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     }
    ]
   },
@@ -854,16 +905,18 @@
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "race",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     }
    ]
   },
@@ -900,29 +953,33 @@
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "loaded",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "drive",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "RGA-2",
@@ -981,29 +1038,33 @@
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "paused",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "RGA-4",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "continued",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "RGA-2",
@@ -1046,16 +1107,18 @@
     },
     {
      "rule": "RGA-7",
-     "what": "the second screen live, on black",
-     "type": "pixels",
+     "what": "the second screen live, over the course's own picture, not the idle logo's grey",
+     "type": "not_pixels",
      "shot": "finished",
      "probes": [
       [
        480,
        80,
-       "000000"
+       "303030"
       ]
-     ]
+     ],
+     "screen": "second",
+     "tol": 3
     },
     {
      "rule": "RGA-7",

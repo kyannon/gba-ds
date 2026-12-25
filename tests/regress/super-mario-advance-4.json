@@ -325,16 +325,252 @@
     },
     {
      "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
+     "what": "the P meter at the top centre, as in the approved picture",
+     "type": "pixels",
      "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       666,
+       98,
+       "42ADF7"
+      ],
+      [
+       702,
+       114,
+       "42ADF7"
+      ],
+      [
+       558,
+       126,
+       "42ADF7"
+      ],
+      [
+       686,
+       134,
+       "FFFFFF"
+      ],
+      [
+       486,
+       146,
+       "42ADF7"
+      ],
+      [
+       742,
+       158,
+       "42ADF7"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "the time, as in the approved picture",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       290,
+       206,
+       "FFFFFF"
+      ],
+      [
+       286,
+       210,
+       "FFFFFF"
+      ],
+      [
+       382,
+       214,
+       "FFEFC6"
+      ],
+      [
+       286,
+       222,
+       "FFFFFF"
+      ],
+      [
+       402,
+       226,
+       "FFD642"
+      ],
+      [
+       442,
+       230,
+       "FFD642"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "the lives, as in the approved picture",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       538,
+       206,
+       "F72129"
+      ],
+      [
+       586,
+       210,
+       "F72129"
+      ],
+      [
+       618,
+       214,
+       "FFFFFF"
+      ],
+      [
+       722,
+       218,
+       "FFFFFF"
+      ],
+      [
+       562,
+       226,
+       "FFFFFF"
+      ],
+      [
+       730,
+       230,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "WORLD, as in the approved picture",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       66,
+       642,
+       "FFEFC6"
+      ],
+      [
+       106,
+       646,
+       "FFEFC6"
+      ],
+      [
+       230,
+       650,
+       "FFEFC6"
+      ],
+      [
+       114,
+       658,
+       "FFD642"
+      ],
+      [
+       234,
+       662,
+       "FFD642"
+      ],
+      [
+       242,
+       666,
+       "FFD642"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "the coins, as in the approved picture",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       842,
+       566,
+       "FFD642"
+      ],
+      [
+       942,
+       574,
+       "FFFFFF"
+      ],
+      [
+       842,
+       582,
+       "FFFFFF"
+      ],
+      [
+       926,
+       586,
+       "FFFFFF"
+      ],
+      [
+       838,
+       594,
+       "FF9400"
+      ],
+      [
+       950,
+       598,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "the score, as in the approved picture",
+     "type": "pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       642,
+       642,
+       "FFFFFF"
+      ],
+      [
+       758,
+       646,
+       "FFFFFF"
+      ],
+      [
+       898,
+       650,
+       "FFFFFF"
+      ],
+      [
+       686,
+       658,
+       "FFFFFF"
+      ],
+      [
+       826,
+       662,
+       "FFFFFF"
+      ],
+      [
+       950,
+       666,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "SM4-2",
+     "what": "a backdrop behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
      "rect": [
-      48,
-      664,
-      272,
-      692
+      32,
+      64,
+      992,
+      704
      ],
-     "color": "000000"
+     "color": "000000",
+     "frac": 0.6
     }
    ]
   },
@@ -445,19 +681,6 @@
      ],
      "color": "000000",
      "frac": 0.5
-    },
-    {
-     "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
-     "shot": "level",
-     "rect": [
-      48,
-      664,
-      272,
-      692
-     ],
-     "color": "000000"
     }
    ]
   },
@@ -523,16 +746,28 @@
     },
     {
      "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
-     "shot": "room",
-     "rect": [
-      48,
-      664,
-      272,
-      692
-     ],
-     "color": "000000"
+     "what": "another room's backdrop after the pipe (GEN-29: taken again)",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       32,
+       300,
+       992,
+       560
+      ]
+     },
+     "b": {
+      "shot": "room",
+      "screen": "second",
+      "rect": [
+       32,
+       300,
+       992,
+       560
+      ]
+     }
     }
    ]
   },
@@ -620,19 +855,6 @@
      ],
      "color": "000000",
      "shot": "map"
-    },
-    {
-     "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
-     "shot": "cleared",
-     "rect": [
-      48,
-      664,
-      272,
-      692
-     ],
-     "color": "000000"
     },
     {
      "rule": "SM4-6",
@@ -940,19 +1162,6 @@
      ],
      "color": "000000",
      "frac": 0.97
-    },
-    {
-     "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
-     "shot": "start",
-     "rect": [
-      48,
-      664,
-      272,
-      692
-     ],
-     "color": "000000"
     }
    ]
   },
@@ -1065,19 +1274,6 @@
      ],
      "color": "000000",
      "frac": 0.97
-    },
-    {
-     "rule": "SM4-2",
-     "what": "nothing at the bottom left",
-     "type": "uniform",
-     "shot": "start",
-     "rect": [
-      48,
-      664,
-      272,
-      692
-     ],
-     "color": "000000"
     }
    ]
   },
@@ -3011,6 +3207,154 @@
     }
    ],
    "patch_on": "smb3gba_voice_removal(E)0.2.ips"
+  },
+  {
+   "id": "sm4-us-goal-cards",
+   "rom": "AX4E",
+   "state": "super-mario-advance-4/us-goal.ss",
+   "desc": "World 1-1's goal: the three boxes for the cards in the middle of the second screen at twice their size, the mushroom just won in the first",
+   "rules": [
+    "SM4-2",
+    "SM4-3"
+   ],
+   "shots": {
+    "empty": 60,
+    "won": 150
+   }
+  },
+  {
+   "id": "sm4-us-enter-wipe",
+   "rom": "AX4E",
+   "state": "super-mario-advance-4/us-worldmap-level1.ss",
+   "desc": "into 1-1 from the world map: the HUD opens with the game's circle over the level's own backdrop",
+   "rules": [
+    "GEN-30",
+    "SM4-2"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "closed": 180,
+    "opening": 196,
+    "open": 223
+   },
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "the game's wipe seen",
+     "type": "log",
+     "match": "wipe closed"
+    }
+   ]
+  },
+  {
+   "id": "sm4-vc-worlde-enter-wipe",
+   "rom": "AX4P+vc",
+   "state": "super-mario-advance-4/eu-vc-worlde-level-spot.ss",
+   "desc": "into a World-e level: the same, with nothing of the map's own status bar behind the HUD",
+   "rules": [
+    "GEN-30",
+    "SM4-2"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "opening": 208,
+    "open": 228
+   },
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "the game's wipe seen",
+     "type": "log",
+     "match": "wipe closed"
+    }
+   ]
+  },
+  {
+   "id": "sm4-us-level-wipe",
+   "rom": "AX4E",
+   "state": "super-mario-advance-4/us-worldmap-level1.ss",
+   "desc": "From the world map into World 1-1: the circle closes on the inventory too, the second screen stays black through MARIO START!, and the level's HUD opens with it, without the empty card boxes (the owner's report, Dec 23, 2026)",
+   "rules": [
+    "SM4-6",
+    "SM4-2",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "closing": 48,
+    "closed": 72,
+    "start": 100,
+    "start2": 152,
+    "opening": 196,
+    "level": 230
+   },
+   "checks": [
+    {
+     "rule": "SM4-6",
+     "what": "black through MARIO START!",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SM4-6",
+     "what": "still black as the level's HUD comes on",
+     "type": "uniform",
+     "shot": "start2",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    }
+   ],
+   "golden": [
+    "closing",
+    "closed",
+    "start",
+    "start2",
+    "opening",
+    "level"
+   ]
   }
  ]
 }
