@@ -2178,7 +2178,8 @@
     "2": ["us-play-morph-ball.ss", "MZM-6, MZM-7: Morph Ball: the Status as in slot 1, still and tidied (no help text, no cursor)."],
     "3": ["us-menu.ss", "MZM-5: the title or file menu: the logo."],
     "4": ["us-low-energy.ss", "MZM-5: Brinstar with 29 energy left: the map. Stand still and let the enemies kill Samus (about 15 seconds): at GAME OVER the logo, and it stays through No (the title, the file menu) or Yes (the ship's landing), until the first new map in play."],
-    "5": ["us-ending.ss", "MZM-5: the last escape (not a real one: slot 1's state switched to it). Load slot 1 first and wait for the map, then this: Samus's ship close up, then space: the logo within a second, all the way."]
+    "5": ["us-ending.ss", "MZM-5: the last escape (not a real one: slot 1's state switched to it). Load slot 1 first and wait for the map, then this: Samus's ship close up, then space: the logo within a second, all the way."],
+    "6": ["us-by-bomb.ss", "MZM-6: Samus beside a statue, from a real run. Wait for the map. Walk left to the statue and stop, shoot it once (B), walk left into the bomb: after its fanfare a button (A) opens the Status on the game screen by itself; the second screen keeps the map all the way."]
    },
    "Metroid - Zero Mission (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-play.ss", "MZM-1, MZM-6, MZM-7: Europe, in play: as the USA's slot 1."],
