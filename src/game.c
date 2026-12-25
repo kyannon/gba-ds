@@ -5906,6 +5906,8 @@ static void draw_game(void) {
 		/* (GEN-30: fading with the game screen, the picture and not the bezel) */
 		int fadeBlack = ww_wheel_shown() || ww_gyro_shown() ? 0 : second_fade_black(shown);
 		if (fadeBlack > 0) ui_dim(s, (Uint8) fadeBlack);
+		const int fadeWhite = second_fade_white(shown);
+		if (fadeWhite > 0) ui_fill(s, ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale), (SDL_Color) { 255, 255, 255, (Uint8) fadeWhite });
 		if (shown != SHOWN_OFF && second_stripes() > 0) draw_stripes(s, second_stripes());
 		/* whatever this screen shows: map, HUD, logo or nothing */
 		if (overlay_on(s)) draw_overlay(s, 1);

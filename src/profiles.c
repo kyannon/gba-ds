@@ -18205,6 +18205,16 @@ static const SpriteRule dbaScoreKeep[] = { { 120, 21, 239, 44, 0, 1023, -1, 0 } 
 #define DBA_BAR_ROWS 44 /* the purple bar's rows (2-41) and its shadow (42-43): the checkerboard there */
 #define DBA_BAND_Y 134 /* the name box's rows (134-159) and the row above it: the checkerboard there (DBA-3) */
 
+/* DBA_FLAGS, with a stage that's being left (Back to map) still counted as played till the game has faded it out: its bits
+ * go 14 frames before the fade begins, the stage on the screen till it's black (all five layers in mode 0, no window, as
+ * nothing out of a stage has them with bit 0 set) (DBA-14) */
+#define DBA_V_FLAGS 0xFFFF0A00
+static uint32_t dba_virt(Emu* e, uint32_t addr) {
+	if (addr != DBA_V_FLAGS) return 0;
+	const uint32_t f = emu_read32(e, DBA_FLAGS);
+	return (f & 1) && !(f & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 0x7F07) == 0x1F00 ? f | DBA_IN_PLAY : f;
+}
+
 static bool dba_menu_up(Emu* s) { return (emu_read32(s, DBA_FLAGS) & DBA_MENU) != 0; }
 
 /* the page arrows shown: bit 0 L (the left edge), bit 1 R (the right) */
@@ -25075,6 +25085,7 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1500 } }, .layers = 0x1 },
 		/* the collectibles screen's pages, those with something on them (DBA-2, DBA-4) */
 		.composePages = dba_pages,
+		.virt = dba_virt,
 		.pages = true, /* (its pages turn: Toggle `pages`) */
 		.stillPick = STILL_FIRST,
 		.crop_w = GBA_W,
@@ -25083,7 +25094,7 @@ static const MapProfile profiles[] = {
 		.live = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE | DBA_MENU, DBA_IN_PLAY, 4 }, { DBA_HOLD, DBA_PAUSED, 0, 1 } },
 		/* out of a stage (the title and its menus, the world map, the
 		 * story's fights, GAME OVER): the logo, the picture dropped (DBA-7) */
-		.menu = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 } },
+		.menu = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 } },
 		/* the player's own collectibles screen up: the logo, not the same
 		 * screen twice; the picture back as it closes (DBA-5) */
 		.logoIf = { { DBA_FLAGS, DBA_MENU, DBA_MENU, 4 } },
@@ -25094,7 +25105,7 @@ static const MapProfile profiles[] = {
 		 * from x 164 for 9 figures to 228) leaves the game screen while a
 		 * stage is played (DBA-3) */
 		.hideSprites = { { 156, -4, 239, 6, 0, 1023, 0, 1 << 4, 0, LS_SHAPE(0, 0) } },
-		.hideWhen = { { DBA_FLAGS, DBA_IN_PLAY, DBA_IN_PLAY, 4 } },
+		.hideWhen = { { DBA_V_FLAGS, DBA_IN_PLAY, DBA_IN_PLAY, 4 } },
 		/* While a stage is played: the HUD's layer (BG0) and the ki meter's 武 sign (palette 1,
 		 * from x 3, rows 136-154 lit) leave the game screen, the health bar (the portrait, the
 		 * cloud, the bar and the name, x 0-111, rows 0-31; the bar inside the cloud from its
@@ -25112,7 +25123,7 @@ static const MapProfile profiles[] = {
 		.hud = {
 			/* (paused too: START's pause box, on BG0 in the middle, goes back onto the game
 			 * screen, the HUD staying off it: DBA-7) */
-			.on = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE, DBA_IN_PLAY, 4 } },
+			.on = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE, DBA_IN_PLAY, 4 } },
 			.bgMask = 0x1,
 			/* (the score too, which goes nowhere: hideSprites doesn't reach the game screen
 			 * while the split is on) */
@@ -25129,7 +25140,7 @@ static const MapProfile profiles[] = {
 			 * 984, palettes 14 and 15) and ends (1006, 1007), priority 1. The hit counter (palette
 			 * 14, priority 1, rows 28-48), K.O. and the fighters stay on the game screen. (The fight's
 			 * own block at 0x02029900 stays filled after it: not used.) */
-			.alt = { .on = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 }, { 0x04000000, 0x0007, 0x0001, 2 } },
+			.alt = { .on = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 }, { 0x04000000, 0x0007, 0x0001, 2 } },
 			         .bgMask = 0,
 			         .plain = true,
 			         .objs = { { -64, -64, 255, 31, 800, 1023, 3, 0 },
@@ -25139,6 +25150,8 @@ static const MapProfile profiles[] = {
 			/* the fight's HUD picture held while the game fades it out (to white, BLDCNT 0xBF; the
 			 * stages' HUD is drawn in pieces, which this doesn't touch) (DBA-13) */
 			.freeze = { { 0x04000050, 0x0080, 0x0080, 2 } },
+			/* every fade the game makes, doors, scenes, menus and fights (DBA-14) */
+			.fadeWhole = true,
 			/* the logo between the fight HUD's top rows (0-31) and its bottom ones (from 136),
 			 * centred, at its own size (229x75 in the USA: it fits) (DBA-13) */
 			.logoBelow = true,

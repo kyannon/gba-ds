@@ -1118,6 +1118,11 @@ typedef struct MapProfile {
 			MemProbe when;
 		} fadeAll;
 		uint16_t fadeFull;
+		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white): the second screen
+		 * follows it step for step, down and up, whatever it shows (a captured picture under the HUD's pieces, which
+		 * fade by themselves; a HUD's picture held through it, so `freeze` has to match meanwhile; the logo), instead of
+		 * GEN-30's own reading of the palette (Dragon Ball: Advanced Adventure: DBA-14) */
+		bool fadeWhole;
 		/* Or while every one of these matches (0: none): a second reason to hold it (Max Payne: its pause
 		 * box, MP-3, beside its doorways' fades in `freeze`) */
 		MemProbe freezeOr[2];
