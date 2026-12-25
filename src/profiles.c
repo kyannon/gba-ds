@@ -641,6 +641,7 @@ static int awMiniW, awMiniH, awMiniAge;
 /* The second screen (AW-1): the unit intel of the unit under the cursor
  * (R), its panel at the right and its text box at the top left, or else
  * the Battle Intel's panel, centred; on AW_BG. */
+#define AW_MINI_ROWS 84 /* the rows under the text's four lines (21 squares of the map) */
 static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	const AwRegion* r = aw_r(s);
 	BIG(uint32_t, pan, GBA_W * GBA_H);
@@ -796,6 +797,8 @@ static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, i
 		 * edge and the panel's bottom */
 		int mx = (tx1 < 0 ? edge : tx0 + tdx) + ox, my = py1 - mh + 1 + oy;
 		if (framed) mx = 2 + ox, my = GBA_H - 2 - mh + oy; /* (a pixel in from the frame's edge) */
+		/* (a map too big for its corner: none, for every unit on it, rather than one over the text or the panel) */
+		if (mx - ox + mw > px0 + pdx || (framed && mh > AW_MINI_ROWS)) mh = 0;
 		for (int y = 0; y < mh; ++y) {
 			for (int x = 0; x < mw; ++x) {
 				int nx = mx + x, ny = my + y;
@@ -6302,7 +6305,7 @@ static bool crash_page_wait(Emu* s, uint32_t pz, CrashFaces* faces, int best, ui
  * turn is watched for it, then it's waited for. Every frame is drawn (the renderer keeps state
  * from one drawn frame to the next: a frame drawn after undrawn ones showed the gem a frame off).
  * The page is held meanwhile (its timer set back), CRASH_PAGE_WAIT frames at most; out of time,
- * the page as it is. */
+ * its best with the faces as they are, within another turn. */
 static void crash_page_best(Emu* s, uint32_t pz, CrashFaces* faces, int k, int budget) {
 	const bool kept = k < CRASH_PAGES_KEPT && faces->best[k] > 0;
 	if (kept && crash_page_wait(s, pz, faces, faces->best[k], faces->bestHash[k], 2 * CRASH_TURN)) return;
@@ -6318,7 +6321,14 @@ static void crash_page_best(Emu* s, uint32_t pz, CrashFaces* faces, int k, int b
 		if (emu_cancelled(s)) return;
 	}
 	if (k < CRASH_PAGES_KEPT) faces->best[k] = best, faces->bestHash[k] = bestHash;
-	crash_page_wait(s, pz, faces, best, bestHash, budget - f);
+	if (crash_page_wait(s, pz, faces, best, bestHash, budget - f)) return;
+	/* out of time (three faces blinking, each its own way): the panel's best, whatever the faces do */
+	for (f = 0; f < CRASH_TURN && !emu_cancelled(s); ++f) {
+		int n;
+		uint32_t h;
+		crash_page_frame(s, pz, faces, &n, &h);
+		if (n == best && h == bestHash) return;
+	}
 }
 
 /* the number of the page up */
@@ -6768,9 +6778,15 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 static const SpriteRule c2Choices = { 0, 56, 96, 140, 0, 1023, -1, 0, 0, 1 << 1 | 1 << 8, 0, 0 };
 
 static bool c2_in_level(Emu* s) {
+	if ((emu_io16(s, 0) & 7) == 4) return false; /* (SAVE GAME, asked before the level's part goes: a mode 4 picture) */
 	return emu_read8(s, C2_LEVEL + 3) == 2 || emu_read32(s, C2_PART) == C2_PART_LEVEL;
 }
 
+/* 1 outside the levels, and at SAVE GAME, asked before the level's part goes (CB2-2) */
+#define C2_V_LOGO 0xF0000001u
+static uint32_t c2_virt(Emu* s, uint32_t addr) {
+	return addr == C2_V_LOGO && ((emu_io16(s, 0) & 7) == 4 || (!emu_read8(s, C2_LEVEL + 3) && emu_read32(s, C2_PART) == C2_PART_HUB));
+}
 /* (crash_pages, in The Huge Adventure's section: CB2-3, CB2-4, CB2-7) */
 static const CrashPause c2Pause = { { 0x081D0288, 0x081CDFA4, 0x081C221C }, c2_in_level, &c2Choices };
 static const char* c2_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
@@ -22272,14 +22288,22 @@ static const MapProfile profiles[] = {
 			 * countdown (NFO-2, NFO-3) */
 			.alt = { .on = { { 0x04000008, 0xFFFC, 0x1F0C, 2 }, { 0x04000000, 0x0100, 0x0100, 2 },
 			                 { 0x03003D41, 0xFF, 5, 1 }, { 0x03003D52, 0xFF, 0, 1 } },
+			         /* a ninpo, in any stage: BG0 is its kanji, on screen 26 (flickering in some), the bottom
+			          * row gone meanwhile */
+			         .onOr = { { { 0x04000008, 0xFFFF, 0x1A08, 2 }, { 0x03003D52, 0xFF, 0, 1 } } }, .onOrHold = 4,
 			         .bgMask = 0,
 			         .moves = { { 0, 0, 88, 24, 'X', 30, 'Y', 0, .q = 4 }, { 89, 0, 150, 12, 'C', 120, 'T', 110, .q = 4 },
-			                    { 89, 13, 150, 60, 'C', 120, 'T', 46, .q = 4 } } },
-			/* the bars, points or time, the boss's bar and the Launch
-			 * Site's countdown: priority 1 at the top (the stage's own
-			 * things are 2, the card and pause menu 0) */
+			                    { 89, 13, 150, 60, 'C', 120, 'T', 46, .q = 4 },
+			                    /* (a boss's bar, through a ninpo) */
+			                    { 151, 0, 239, 14, 'C', 120, 'T', 76, .q = 4 } } },
+			/* the bars, points or time and the bosses' bars (8x8, rows 4
+			 * and 14, palettes 2-6) and the Launch Site's countdown (16x32,
+			 * row 12, palette 3): priority 1 (the stage's own things are 2,
+			 * the card and pause menu 0; what's thrown or blown up is 1 too,
+			 * in other palettes) */
 			/* and the X over a hostage lost, in RESCUE's row for a second (NFO-2) */
-			.objs = { { -16, -16, 255, 24, 0, 1023, 1, 0 }, { 105, 140, 239, 159, 84, 87, 1, 1u << 2 } },
+			.objs = { { -16, 4, 255, 14, 0, 1023, 1, 0x7C, 0, 1u << 0 }, { -16, 12, 255, 12, 0, 1023, 1, 0x8, 0, 1u << 10 },
+			          { 105, 140, 239, 159, 84, 87, 1, 1u << 2 } },
 			/* twice their size, centred: the bars, with the shuriken's level and the keys under them (they are the
 			 * bottom row's), the boss's bar, the points or the time, RESCUE along the bottom (NFO-2, GEN-29) */
 			.moves = { { 0, 0, 87, 24, 'X', 30, 'Y', 0, .q = 4 }, { 0, 152, 104, 159, 'X', 30, 'Y', 48, .q = 4 },
@@ -22355,7 +22379,8 @@ static const MapProfile profiles[] = {
 			                   { { 0x03003848, 0xFF, 5, 1 }, { 0x03006520, 0xFF, 0xDC, 1 } },
 			                   { { 0x03003848, 0xFF, 6, 1 }, { 0x03006520, 0xFF, 0x5A, 1 } },
 			                   { { 0x03003848, 0xFF, 7, 1 }, { 0x03006520, 0xFF, 0x46, 1 } },
-			                   { { 0x03003848, 0xFF, 8, 1 }, { 0x03006520, 0xFF, 0x50, 1 } },
+			                   /* (the ending's hall is scene 0x50 too: none of the stage's microgames played yet, 0x030039DC) */
+			                   { { 0x03003848, 0xFF, 8, 1 }, { 0x03006520, 0xFF, 0x50, 1 }, { 0x030039DC, 0xFF, 0, 1 } },
 			                   { { 0x03004AC4, 0xFF, 6, 1, true, 7, true }, { 0x04000008, 0xFFFF, 0x1C08, 2 },
 			                     { 0x03003848, 0xFF, 1, 1 } },
 			                   { { 0x03004AC4, 0xFF, 6, 1, true, 7, true }, { 0x04000008, 0xFFFF, 0x1C08, 2 },
@@ -22491,9 +22516,10 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		/* the title, the menus, the story, the Warp Zone: the logo (CB2-2):
 		 * no level, and the hub's part loaded (a special level has no
-		 * C2_LEVEL either: CB2-3). A level, paused or not, is anything
-		 * else (no `live` probe: c2_in_level says) */
-		.menu = { { C2_LEVEL + 3, 0xFF, 0, 1 }, { C2_PART, 0, C2_PART_HUB, 4 } },
+		 * C2_LEVEL either: CB2-3), or SAVE GAME's picture (c2_virt). A
+		 * level, paused or not, is anything else (no `live` probe:
+		 * c2_in_level says) */
+		.menu = { { C2_V_LOGO, 0, 1, 4 } }, .virt = c2_virt,
 		/* paused by the player: the logo, the pages back at once after
 		 * (CB2-6): the pause screen's display, BG0 and sprites alone, BG0
 		 * on block 31 at priority 3 */
