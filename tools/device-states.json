@@ -1910,8 +1910,8 @@
      "The title: the GODZILLA DOMINATION! logo with its ® on the other screen, at half strength on dark grey, without the cyan grid, Press Start or the Licensed by Nintendo line (GZD-1, GZD-2)"
     ],
     "2": [
-     "us-menu.ss",
-     "The main menu (Story Mode, VS Mode, Custom Mode, Options): the logo, idle (GZD-2)"
+     "us-bonus-play.ss",
+     "A bonus stage, from its start: Godzilla's bar alone at the top left of the other screen, the city with 1P where Godzilla stands. The UFOs come by themselves: none of them has a tag, or anything else, on the city (GZD-3, GZD-8)"
     ],
     "3": [
      "us-splash.ss",
@@ -1930,16 +1930,16 @@
      "A state saved while paused: PAUSE on the game screen, the bars on the other screen only (v1.9.1's fix), the logo between them, not the city. START: the battle goes on, the bars on the other screen only, and the city comes within a second. (GZD-5)"
     ],
     "7": [
-     "us-winner.ss",
-     "WINNER!: the bars still on the other screen with the logo between them (a state loaded at a battle's end has no city: the copy's battle ends first), WINNER! on the game screen; then the battle results: the logo, idle (GZD-3, GZD-2, GZD-7)"
+     "us-cave-play.ss",
+     "The cave under Tokyo, a battle with Rodan: both bars, names and the timer on the other screen, none on the game screen, the whole cave with 1P and 2P between them (GZD-3, GZD-4, GZD-7, GZD-8)"
     ],
     "8": [
      "us-defeat.ss",
      "DEFEAT!: Godzilla's bar and 1P tag are gone (the game takes the bar off), Megalon's bar, 2P tag and the timer stay on the other screen; then GAME OVER (Continue / Quit): the logo, idle (GZD-3, GZD-2)"
     ],
     "9": [
-     "us-news.ss",
-     "Story Mode's news (the reporter): the logo, idle (GZD-2)"
+     "us-desert-play.ss",
+     "The desert, two against two: all four bars on the other screen, the whole desert with all four tags, its horizon in one piece (GZD-3, GZD-4, GZD-7, GZD-8)"
     ]
    },
    "Godzilla - Domination! (Europe) (En,Fr,De,Es,It)": {

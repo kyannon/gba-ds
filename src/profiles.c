@@ -16822,7 +16822,7 @@ static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, 
 
 /* ------------------------------------------------------ Godzilla: Domination!
  *
- * A battle's HUD is all of BG3 (screen 0x1D, tiles 3, priority 0): each monster's health bar and
+ * A battle's HUD is all of BG3 (screen 0x1D, tiles 3 or 2 by the stage, priority 0): each monster's health bar and
  * name in its corner (the top two always, the bottom two with three or four monsters) and the
  * round timer at the top centre, rows 0-23 and 136-159; PAUSE is BG3 too, in the middle. */
 #define GZD_GRID 428     /* the title's first sprite tile after the lettering (the grid, Press Start) */
@@ -16892,10 +16892,26 @@ static const GzdRegion* gzd_region(Emu* e) {
 	return NULL;
 }
 
-/* a battle's HUD up: the profile's own hud.on probes (GZD-3) */
+/* a battle's HUD drawn: mode 0 with BG3 on, BG3 at the HUD's screen base and priority 0, and the HUD's own tiles in
+ * the tile block it uses (3 in some stages, 2 in others): the bars' frame (tile 1, its corner, and tile 10, its edge:
+ * their second rows), whichever bars are still drawn (a monster knocked out loses its bar) (GZD-3) */
 static bool gzd_battle(Emu* e) {
-	return (emu_io16(e, 0x00) & 0x0807) == 0x0800 && (emu_io16(e, 0x0E) & 0x1F0F) == 0x1D0C &&
-	       emu_read32(e, 0x0600C024) == 0xEEE00000 && emu_read32(e, 0x0600C144) == 0xEEEEEEEE;
+	uint16_t bg3 = emu_io16(e, 0x0E);
+	if ((emu_io16(e, 0x00) & 0x0807) != 0x0800 || (bg3 & 0x1F03) != 0x1D00) return false;
+	uint32_t tiles = 0x06000000 + ((bg3 >> 2) & 3) * 0x4000;
+	return emu_read32(e, tiles + 0x24) == 0xEEE00000 && emu_read32(e, tiles + 0x144) == 0xEEEEEEEE;
+}
+#define GZD_V_BATTLE 0xF0000001u
+static uint32_t gzd_virt(Emu* e, uint32_t addr) {
+	return addr == GZD_V_BATTLE && gzd_battle(e);
+}
+
+/* monster k in the fight: its slot of the table holds a monster (a slot without one holds other things: a bonus
+ * stage's UFOs), alive, and its bar is up (its frame's corner on BG3, in its corner of the screen) (GZD-8) */
+static bool gzd_fighting(Emu* e, uint32_t mon, int k) {
+	static const uint16_t corner[GZD_MON_N] = { 0x000, 0x026, 0x480, 0x4A6 };
+	uint8_t hp = emu_read8(e, mon + 2);
+	return hp && hp != 0xFF && emu_read8(e, mon + 3) == k + 2 && (emu_read16(e, 0x0600E800 + corner[k]) & 0x3FF) == 1;
 }
 
 /* the game's own fade: BG0 darkened (BLDCNT's brightness down on it) by BLDY's amount, 0 to 16 */
@@ -17016,6 +17032,7 @@ static void* gzd_worker(void* arg) {
 	bool topFound = false;
 	for (int ci = 0; ci < cols && !work_stopping(&gzdWork); ++ci) {
 		int x = cols > 1 ? x0 + (x1 - GBA_W - x0) * ci / (cols - 1) : x0;
+		int below = INT32_MIN; /* (going down a column: the first row the stop above didn't take) */
 		for (int k = 0; k < rows && !work_stopping(&gzdWork); ++k) {
 			int ri = ci & 1 ? rows - 1 - k : k, y = y1 - GBA_H - ri * 128;
 			if (y < y0) y = y0;
@@ -17038,11 +17055,14 @@ static void* gzd_worker(void* arg) {
 			for (int r = 0; r < GBA_H; ++r) {
 				int py = sy - y0 + r;
 				if (py < 0 || py >= y1 - y0) continue;
+				/* (the skyline goes by its own scroll: where two stops overlap, the upper one's, as going up) */
+				if (py < below) continue;
 				for (int c = 0; c < GBA_W; ++c) {
 					int qx = sx - x0 + c;
 					if (qx >= 0 && qx < x1 - x0) canvas[(size_t) py * (x1 - x0) + qx] = emu_fb(e)[r * GBA_W + c];
 				}
 			}
+			if (ci & 1) below = sy - y0 + GBA_H;
 			emu_layers(e, 0x1F);
 			emu_state_load(e, st);
 			++stops;
@@ -17159,8 +17179,7 @@ static const uint32_t* gzd_live_view(Emu* live, const char* rom) {
 	/* each monster still in the fight: its tag where it stands, faded with the arena */
 	for (int k = 0; k < GZD_MON_N; ++k) {
 		uint32_t a = GZD_MON + gzdR->off + k * 0xF8;
-		uint8_t hp = emu_read8(live, a + 2);
-		if (!hp || hp == 0xFF) continue;
+		if (!gzd_fighting(live, a, k)) continue;
 		int wx = (int32_t) emu_read32(live, a + 0x30) >> 16, wy = (int32_t) emu_read32(live, a + 0x34) >> 16;
 		int mx = ox + (wx - m->x0) * m->mw / m->w, my = oy + (wy - m->y0) * m->mh / m->h;
 		for (int r = 0; r < 8; ++r)
@@ -24461,12 +24480,8 @@ static const MapProfile profiles[] = {
 		.title = "Godzilla: Domination!",
 		.logoOnly = true,
 		.hud = {
-			/* a battle's HUD drawn: mode 0 with BG3 on, BG3 at the HUD's screen and tile bases and
-			 * priority 0, and the HUD's own tiles loaded there: the bars' frame (tile 1, its corner,
-			 * and tile 10, its edge: their second rows), whichever bars are still drawn (a monster
-			 * knocked out loses its bar) (GZD-3); anywhere else the logo (GZD-2) */
-			.on = { { 0x04000000, 0x0807, 0x0800, 2 }, { 0x0400000E, 0x1F0F, 0x1D0C, 2 },
-			        { 0x0600C024, 0xFFFFFFFF, 0xEEE00000, 4 }, { 0x0600C144, 0xFFFFFFFF, 0xEEEEEEEE, 4 } },
+			/* a battle's HUD drawn (gzd_battle, GZD-3); anywhere else the logo (GZD-2) */
+			.on = { { GZD_V_BATTLE, 0, 1, 4 } },
 			.bgMask = 0x8,
 			/* the middle of the screen (PAUSE, READY!, FIGHT!, WINNER!) stays on the game screen: the
 			 * bars are rows 0-23 and 136-159 (GZD-3) */
@@ -24477,6 +24492,7 @@ static const MapProfile profiles[] = {
 			.logoBelow = true,
 			.logoTop = GZD_LOGO_TOP,
 		},
+		.virt = gzd_virt,
 		.liveView = gzd_live_view,
 		/* the title's lettering: sprites, with the grid and Press Start (sprites from tile
 		 * GZD_GRID) left out; the Licensed by Nintendo line is below maxY (GZD-1) */
