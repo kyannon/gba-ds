@@ -20505,6 +20505,9 @@ static const MapProfile profiles[] = {
 			          /* the character's name (four 32x32 sprites at x 20, rows
 			           * 0-127, scrolled inside by the game), above the band (SA-2) */
 			          .side = { 20, 0, 51, 125 } },
+			/* behind the card and the HUD: the zone itself without its sprites, dimmed (SA-2) */
+			.still = { .layers = 0xE, .dim = 50, .anew = true },
+			.black = true,
 			/* the rings, score and time at the top right; the lives below
 			 * them (SA-3) */
 			.moves = { { -16, -16, 110, 40, 'R', 236, 'T', 4 },
@@ -21743,6 +21746,7 @@ static const MapProfile profiles[] = {
 			.mapAt = { 2, 120, 140 },
 			/* the backdrop: the sky and the scenery along the horizon (GT3-4) */
 			.still = { .layers = 0x3, .from = { 0, 0, 239, 52 }, .dim = 50, .anew = true },
+			.black = true,
 			/* POSITION back onto the game screen, into the top-left
 			 * corner, where TOTAL TIME was; the rev counter with the speed
 			 * and gear where they were (GT3-3) */
@@ -24265,6 +24269,7 @@ static const MapProfile profiles[] = {
 			.black = true,
 			/* the backdrop: the sky and the far scenery (CRV-2) */
 			.still = { .layers = 0x4, .from = { 0, 2, 239, 57 }, .dim = 50, .anew = true },
+			.black = true,
 			/* all 1 1/2 times their size: the lap at the top centre, the time in the middle, the speed and the revs right in
 			 * the bottom corners (CRV-2) */
 			.moves = { { 0, 0, 67, 19, 'X', 68, 'Y', 64, .q = 3, .ox = 2, .oy = 1 }, { 103, 0, 137, 27, 'X', 94, 'Y', 2, .q = 3, .oy = 1 },
