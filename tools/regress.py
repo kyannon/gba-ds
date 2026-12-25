@@ -68,9 +68,14 @@ def hexrgb(s):
     return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
 
 
-def pixels(img):
-    """The image's pixels (Pillow 12+ renamed getdata)."""
-    return img.get_flattened_data() if hasattr(img, "get_flattened_data") else img.getdata()
+def over(diff, tol):
+    """How many pixels of a difference have a channel over tol. (Pillow's own loops, not Python's: a
+    Python loop took half a second a picture, one case at a time however many run together.)"""
+    bands = diff.split()
+    most = bands[0]
+    for b in bands[1:]:
+        most = ImageChops.lighter(most, b)
+    return sum(most.histogram()[tol + 1:])
 
 
 def near(a, b, tol):
@@ -121,7 +126,7 @@ def dump_error(case, rom):
     if tested is None:
         return None
     with zipfile.ZipFile(rom) as z:
-        crcs = ["%08x" % i.CRC for i in z.infolist() if i.filename.lower().endswith(".gba")]
+        crcs = ["%08x" % i.CRC for i in z.infolist() if i.filename.lower().endswith((".gba", ".gb", ".gbc", ".cgb", ".sgb", ".dmg"))]
     if crcs and crcs[0] in tested.get(case["rom"][:4], set()):  # (CODE+name: a mod, or another dump of it)
         return None
     return "fixture roms/%s.zip (CRC32 %s) isn't the tested dump in %s's Dumps row (a patched ROM? tools/make_dumps.py)" % (
@@ -164,7 +169,7 @@ def header_name(romzip, code):
     the ROM header's title: "TITLE (CODE)" (the GBA DS widescreen test ROM's "GBADS WIDE (ZWSE)")."""
     try:
         with zipfile.ZipFile(romzip) as z:
-            gba = [i for i in z.infolist() if i.filename.lower().endswith(".gba")]
+            gba = [i for i in z.infolist() if i.filename.lower().endswith((".gba", ".gb", ".gbc", ".cgb", ".sgb", ".dmg"))]
             head = z.read(gba[0])[0xA0:0xAC] if gba else b""
     except (OSError, zipfile.BadZipFile):
         return None
@@ -538,7 +543,8 @@ def run_logo(case, args, workdir):
     os.symlink(rom, os.path.join(workdir, "rom", case["rom"] + ".zip"))
     rom = os.path.join(workdir, "rom", case["rom"] + ".zip")
     script = os.path.join(workdir, "logo.txt")
-    open(script, "w").write("logo logo\n")
+    # (a "code": a variant's own logo, a compilation's game: logoPerPick)
+    open(script, "w").write("logo logo %s\n" % case.get("code", ""))
     p = subprocess.run([args.harness, rom, workdir, script], capture_output=True, text=True, errors="replace",
                        timeout=args.timeout)
     r.log = p.stdout + p.stderr
@@ -651,7 +657,7 @@ def check(run, chk):
         if ia.size != ib.size:
             return False, "rects differ in size"
         diff = ImageChops.difference(ia, ib)
-        changed = sum(1 for p in pixels(diff) if max(p) > tol) / (ia.size[0] * ia.size[1])
+        changed = over(diff, tol) / (ia.size[0] * ia.size[1])
         limit = chk.get("frac", 0.01)
         if t == "same":
             return changed <= limit, "%.2f%% of the pixels differ (allowed %.2f%%)" % (changed * 100, limit * 100)
@@ -672,8 +678,9 @@ def check(run, chk):
         x0, y0, x1, y1 = chk["rect"]
         region = img.crop((x0, y0, x1, y1))
         want = hexrgb(chk["color"])
-        px = list(pixels(region))
-        frac = sum(1 for p in px if near(p, want, tol)) / max(1, len(px))
+        n = region.size[0] * region.size[1]
+        off = over(ImageChops.difference(region.convert("RGB"), Image.new("RGB", region.size, want)), tol)
+        frac = (n - off) / max(1, n)
         need = chk.get("frac", 0.99)
         if t == "uniform":
             return frac >= need, "%.1f%% of %s is %s (need %.1f%%)" % (frac * 100, chk["rect"], chk["color"], need * 100)
@@ -709,7 +716,7 @@ def compare_golden(run, args, shot):
                 im.paste((0,) * len(im.getbands()), tuple(box[:4]))
     diff = ImageChops.difference(have, want)
     tol = case.get("golden_tol", 0)
-    n = sum(1 for p in pixels(diff) if max(p) > tol)
+    n = over(diff, tol)
     frac = n / (have.size[0] * have.size[1])
     limit = case.get("golden_frac", 0.0)
     where = ""

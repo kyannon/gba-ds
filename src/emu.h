@@ -170,6 +170,12 @@ extern int emuRenderWorkers;
 /* (3DS: the game will have a hidden copy (map captures): its recompiler leaves
  * the heap more room, set before emu_open) */
 extern bool emuHiddenCopy;
+/* (3DS: heap the game's profile wants for a live picture of its own (MapProfile.liveRoom), set with it) */
+extern size_t emuLiveRoom;
+/* there are this many bytes of the heap to spare (always, but on the 3DS) */
+bool emu_heap_spare(size_t bytes);
+/* (the 3DS's emulator) the core's compiled code let go, for its memory: compiled again as it runs */
+void emu_code_drop(Emu* e);
 /* While on, this thread's emu_open loads the ROM file as it is: no patch
  * beside it, none planned (the logo of a game whose logos are per ROM file
  * is its unpatched file's). */
@@ -527,6 +533,14 @@ void emu_hud_copy_above(int row);
 void emu_hud_rows(int rows);
 /* while the HUD split is on: the game screen's top `rows` rows black, over everything the game draws there (0: none) */
 void emu_hud_rows_black(int rows);
+/* while the HUD split is on: from row `from` down, the BG layers in layersOff off on the game screen and each line
+ * covered by tile (8x8, the picture's own format; NULL: none, the layers only off), lined up as a layer scrolled by
+ * sx, sy (the rows the HUD covered on the GBA, which the game never fills: Yoshi Topsy-Turvy's, YTT-9). from 0: off */
+void emu_hud_rows_fill(Emu* e, int from, unsigned layersOff, const uint32_t* tile, int sx, int sy);
+/* as emu_hud_rows_fill, with a picture of rows from..GBA_H-1 (GBA_W a row) instead of the tile: painted over
+ * whatever the game drew there (layersOff still turned off from row from); a pixel whose top byte is 0 is left as the
+ * game draws it (Yoshi Topsy-Turvy's bar with its apples and counter covered, YTT-9) */
+void emu_hud_rows_pic(Emu* e, int from, unsigned layersOff, const uint32_t* pic);
 /* The HUD split also draws the sprites with exactly these attributes 0-2
  * (the game's picture keeps them); n = 0: none. */
 void emu_hud_keep_exact(const uint16_t (*attrs)[3], int n);

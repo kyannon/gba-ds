@@ -94,8 +94,8 @@ and checks its picture isn't blank. A change to shared code that leaves
 - Saves are beside the ROMs (`.sav`), save states and settings in
   `sdmc:/3ds/gba-ds/states/`, the log in `sdmc:/3ds/gba-ds/log.txt` (the run
   before it: `log-prev.txt`).
-  Save states are mGBA's, as on every other system: states made with the desktop build load on the 3DS
-  (the other way hasn't been tried).
+  Save states are armGBA's own (about 0.77 MB, mGBA's 0.4): the other systems' don't load on the 3DS, nor
+  the 3DS's there.
 
 Buttons: A, B, L, R, START, SELECT and the D-pad (or the Circle Pad) are the
 GBA's. **ZL** is GBA DS's menu button (its HOME: the pause menu, and held
@@ -179,6 +179,18 @@ this). The hidden copy's scratch states go back with the game for the same reaso
 textures (made again when next needed) and Baldur's Gate: Dark Alliance's copy of the game for its live map: kept,
 they held the break up after the game, and no 32 MiB game could start after Baldur's Gate in the same run. mGBA's own
 large blocks (a ROM copy for a copy of the game that writes to it) come from there too.
+A game started while the list is still making a logo has its ROM placed under that logo's; the logo's then leaves a gap
+above it that the heap can't reach. The copies' code memory goes there first (`host_top_gap_alloc`), and the gap isn't
+counted as free: counted, the log said 9 MiB where no 256 KiB could be had, so Mega Man Battle Network's chip window
+and every save state failed for want of memory, and the recompilers never saw the heap low (Azahar, 2026-12-23).
+
+Mega Man Battle Network's net maps take up to 5.3 MiB, which with a third copy of the game left the 64 MB mode's heap
+nothing to load a state with. They, and the chip's description, run on the hidden copy, lent between captures
+(`mapcap_lend`); `MapProfile.liveRoom` has the game's code memory leave them room, and on a heap under 64 MiB the hidden
+copy gets 3 MiB of code; a map that would leave under 2 MiB isn't made (logged,
+and tried again). A map's memory is kept while the game's played: given back between maps, the heap was in pieces when it
+was wanted again. A state with no memory to load or save
+has the game's compiled code let go first, and is tried again.
 The 32 MiB games need more than the 64 MB mode's heap (tried in Azahar with it, before GBA DS 1.6 and since); the CIA
 asks for the 80 MB mode. The Azahar emulator gives 124 MiB; `host.c` keeps the heap to the console's size there, so
 that what is tested is what the console has.

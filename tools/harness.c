@@ -203,7 +203,8 @@ int main(int argc, char** argv) {
 		} else if (!strcmp(cmd, "logo")) {
 			char path[512];
 			snprintf(path, sizeof(path), "%s/%s.png", outdir, a1);
-			bool ok = logo_extract(argv[1], emu.gameCode, path);
+			/* logo NAME [CODE]: CODE a variant's own logo (a compilation's game: logoPerPick) */
+			bool ok = logo_extract(argv[1], a2[0] ? a2 : emu.gameCode, path);
 			fprintf(stderr, "%s: %s\n", cmd, ok ? "ok" : "failed");
 		} else if (!strcmp(cmd, "layershot")) {
 			/* For each layer (bg0-3, obj) alone: render the next frame twice with
