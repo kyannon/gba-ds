@@ -472,6 +472,8 @@ static void still_draw(const HudStill* st) {
 			}
 		}
 	}
+	const typeof(hud.hudProf->hud)* hp = &hud.hudProf->hud;
+	if (st->logo) logo_draw_scaled(hud.hudBack, HUD_CW, hp->logoAbove ? S_MIN(hp->logoAbove * 2, HUD_CH) : HUD_CH, HUD_CW / GBA_W, hp->logoTop * 2, 255, 1, 1);
 	hud.hudBackValid = true;
 	++hud.hudBackGen;
 	bg_pal_levels(hud.hudPalRef);
@@ -554,7 +556,8 @@ static void still_look(const HudStill* st) {
 	still.held = same && !rising ? still.held + 1 : 0; /* (a fade by the palettes can take 4 frames a step) */
 	/* (hud.still.anew: a state loaded in a race at speed never holds steady: the one put up at once is it) */
 	const bool moving = st->anew && still.quick && hud.hudBackValid && still.tries > 12;
-	const bool good = (still.held >= 2 || moving) && !(still_fading() && still.tries < 40);
+	/* (hud.still.logo: the first with no fade on is the one, wherever the camera goes: a state loaded high in the air) */
+	const bool good = (still.held >= 2 || moving || st->logo) && !(still_fading() && still.tries < 40);
 	/* (GEN-30: a wipe opening on another place; the last one's goes as soon as there's a picture of this one) */
 	if (still.cut && hud.hudBackValid && lit >= GBA_W * GBA_H / 50 && !still_alike()) hud.hudBackValid = false, still.quick = true;
 	still.cut = false;
@@ -631,8 +634,16 @@ static void still_rise(const HudStill* st) {
 
 static bool oam_rule_shown(const SpriteRule* r);
 
+/* A HUD that comes on while the game's whole screen fades in (hud.fadeWhole): its backdrop is taken without the fade, so it
+ * can be up before there's anything to see, not as the fade ends. Not where a take has the fade in it (the 3DS) */
+static bool still_early(void) {
+	return hud.hudProf->hud.fadeWhole && hud.hudProf->hud.still.logo && hud.hudAlt && !hud.hudShown && emu_hud_grab_plain(sec.emu);
+}
+
 static void still_step(const HudStill* st, bool held) {
 	if (!still.src) return;
+	const bool early = still_early();
+	if (early) held = false;
 	if (st->title) {
 		/* (made with the logo, which may come some seconds after a first start) */
 		if (still.have || (still.next > 0 && --still.next > 0)) return;
@@ -653,7 +664,7 @@ static void still_step(const HudStill* st, bool held) {
 	}
 	if (still.rise && all >= 0) still_rise(st);
 	/* (as it comes up from black the game screen is one shade at first) */
-	const bool blank = frame_is_flat(sec.emu, NULL) && wipe.phase != 1 && !(still.rise && all > 0);
+	const bool blank = !early && frame_is_flat(sec.emu, NULL) && wipe.phase != 1 && !(still.rise && all > 0);
 	if (blank) {
 		if (++still.blank == 3) still.look = true;
 		return;
@@ -685,6 +696,7 @@ static void still_step(const HudStill* st, bool held) {
 	emu_hud_grab(sec.emu, st->layers, hud.hudGrab);
 	emu_hud_grab_whole(sec.emu);
 	if (st->sky) emu_hud_grab_sky(sec.emu);
+	if (early) emu_hud_grab_plain(sec.emu);
 	still.phase = 1;
 }
 
@@ -1714,7 +1726,7 @@ static void hud_compose(int band) {
 		if (emu_hud_bg_drawn()) kbg_base(hud.hudCanvas);
 		else memcpy(hud.hudCanvas, kbg.idle, sizeof(hud.hudCanvas)); /* (no frame of the layer yet) */
 		hud_base_changed(0);
-	} else if ((h->logoBelow || h->logoBehind) && (!h->still.dim || (hud.hudAlt && h->alt.mapBelow))) {
+	} else if ((h->logoBelow || h->logoBehind) && (!h->still.dim || (hud.hudAlt && h->alt.mapBelow) || (h->still.logo && !hud.hudBackValid))) {
 		/* (with hud.still: only on the other layer, where there's no map picture: Super Mario Advance 4's houses) */
 		if (!hud.hudLogoBelowDone) hud_make_logo_below();
 		hud_backdrop_band(hud.hudLogoBelow, HUD_KEY(2, hud.hudLogoBelowGen), c0, cn);
@@ -1730,12 +1742,14 @@ static void hud_compose(int band) {
 		 * Sonic Advance 2 darkens the level with BLDCNT under the card's
 		 * windows as it wipes off, then brings in the level's palettes) */
 		if (h->card.whole) fade = 0;
+		/* (hud.fadeWhole: laid over the finished picture instead; anything else the game darkens isn't a fade) */
+		if (h->fadeWhole) fade = 0;
 		/* (hud.still: to white only as the game screen is: Shantae Advance brightens its layers under a window as its
 		 * pause wipes away) */
 		if (h->still.dim && eff == 2 && fade && !frame_is_flat(sec.emu, NULL)) fade = 0;
 		/* or by scaling its palettes (to black, or white): against how
 		 * bright they were as the backdrop was taken (in 64ths) */
-		int pf = fade || h->card.whole || h->fadeBanks ? 0 : bg_pal_fade(hud.hudPalRef);
+		int pf = fade || h->card.whole || h->fadeBanks || h->fadeWhole ? 0 : bg_pal_fade(hud.hudPalRef);
 		/* (hud.still: to black only: a palette the game fills after the take isn't a fade to white) */
 		if (h->still.dim) pf = S_MIN(pf, 0);
 		if (pf <= -2) eff = 3, fade = -pf;
@@ -2892,7 +2906,7 @@ void update_hud(void) {
 		if (h->emptyIsOff && run.emptyFor >= 20) {
 			if (hud.hudShown && sec.debug) fprintf(stderr, "frame %llu: HUD empty: the logo\n", (unsigned long long) sec.frame);
 			hud.hudShown = false;
-		} else if (((h->freeze[0].addr || h->freezeOr[0].addr) && !fromState && hud_frozen(h)) ||
+		} else if (((h->freeze[0].addr || h->freezeOr[0].addr) && !fromState && hud_frozen(h) && !(still_early() && hud.hudBackValid)) ||
 		           (!alt && rule_count(&h->drawWith, 1) && !oam_rule_shown(&h->drawWith)) || seeHeld) {
 			/* hud.freeze: the picture as it was (World-e's status bar
 			 * sliding away as the inventory opens, and back, SM4-8; hud.drawWith, hud.holdClear) */
@@ -3565,6 +3579,8 @@ void hud_logo_pictures(void) {
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	if (h->card.tile) card_logo();
 	if ((h->logoBelow || h->logoBehind) && !h->held.y1 && !h->mapTitleRows && !hud.hudLogoBelowDone) hud_make_logo_below();
+	/* (hud.still.logo: the backdrop with the new one on it) */
+	if (h->still.logo && still.src && still.have && hud.hudBackValid) still_draw(&h->still);
 }
 
 void hud_setup(const MapProfile* lp, int screens) {

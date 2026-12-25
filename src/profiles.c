@@ -25152,6 +25152,12 @@ static const MapProfile profiles[] = {
 			.freeze = { { 0x04000050, 0x0080, 0x0080, 2 } },
 			/* every fade the game makes, doors, scenes, menus and fights (DBA-14) */
 			.fadeWhole = true,
+			/* behind a fight's HUD and logo the arena and its sky, half as bright (DBA-13): taken as the fight's HUD comes
+			 * up (never in a stage, whose split is on too), one place to the fight's end (the display's mode, 1 in every
+			 * fight), each fight its own */
+			.still = { .layers = 0x3, .dim = 50, .anew = true, .logo = true,
+			           .when = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 }, { 0x04000000, 0x0007, 0x0001, 2 } },
+			           .place = { { 0x04000000, 0x0007, 0, 2 } } },
 			/* the logo between the fight HUD's top rows (0-31) and its bottom ones (from 136),
 			 * centred, at its own size (229x75 in the USA: it fits) (DBA-13) */
 			.logoBelow = true,

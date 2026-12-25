@@ -2069,6 +2069,7 @@ typedef struct {
 	uint16_t grabCnt; /* instead of grabMask: the BG with this BGxCNT then */
 	bool grabSky; /* emu_hud_grab_sky: that grab keeps the game's palette 0 */
 	bool grabWhole; /* emu_hud_grab_whole: that grab draws every line */
+	bool grabPlain; /* emu_hud_grab_plain: and without the game's blending */
 	/* the HUD's layers by priority, taken as each frame starts (0: bgMask) */
 	int prioBelow;
 	unsigned keepBgs; /* never in the HUD (emu_hud_keep_bgs) */
@@ -2237,7 +2238,7 @@ static uint16_t split_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 		out = split.writeVideoRegister(r, a, v);
 	}
 	/* (emu_hud_grab_whole: no windows, an iris closing on the scene) */
-	split.hud.d.writeVideoRegister(&split.hud.d, a, a == 0 && split.grabbing && split.grabWhole ? hv & ~0xE000 : hud_reg(a, hv));
+	split.hud.d.writeVideoRegister(&split.hud.d, a, a == 0 && split.grabbing && split.grabWhole ? hv & ~0xE000 : a == 0x50 && split.grabbing && split.grabPlain ? 0 : hud_reg(a, hv));
 	if (split.bgOn) split.bg.d.writeVideoRegister(&split.bg.d, a, bg_reg(a, hv));
 	if (split.keyOn) {
 		split.key.d.writeVideoRegister(&split.key.d, a, key_reg(a, hv));
@@ -2661,6 +2662,7 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			/* (hud.redraw: every line; the renderer skips one unchanged since last frame, which left the grab black there) */
 			if (splitRedraw || split.grabWhole) memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
 			if (split.grabWhole) split.hud.d.writeVideoRegister(&split.hud.d, 0, split.gba->memory.io[0] & ~0xE000);
+			if (split.grabPlain) split.hud.d.writeVideoRegister(&split.hud.d, 0x50, 0);
 			split_layers(split.grabMask, false);
 			/* (line 0's, set before the grab) */
 			if (split.grabSky) split.hud.d.writePalette(&split.hud.d, 0, split.gba->video.palette[0]);
@@ -2768,7 +2770,8 @@ static void split_finish(struct GBAVideoRenderer* r) {
 		split.hud.outputBuffer = (mColor*) split.hudBuf;
 		memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty)); /* (and the HUD's again next frame) */
 		if (split.grabWhole) split.hud.d.writeVideoRegister(&split.hud.d, 0, split.gba->memory.io[0]);
-		split.grabWhole = false;
+		if (split.grabPlain) split.hud.d.writeVideoRegister(&split.hud.d, 0x50, hud_reg(0x50, split.gba->memory.io[0x50 >> 1]));
+		split.grabWhole = split.grabPlain = false;
 		split_layers(split.bgMask, split.nObjs > 0 || split.nKeep > 0);
 		if (split.grabSky) split.hud.d.writePalette(&split.hud.d, 0, HUD_CLEAR_555), split.grabSky = false;
 	}
@@ -3226,7 +3229,7 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 	split.grabCnt = 0;
 	split.grabBuf = buf;
 	split.grabbed = false;
-	split.grabSky = split.grabWhole = false;
+	split.grabSky = split.grabWhole = split.grabPlain = false;
 }
 
 void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf) {
@@ -3242,6 +3245,12 @@ void emu_hud_redraw(bool on) {
 void emu_hud_grab_sky(Emu* e) {
 	(void) e;
 	if (split.grabBuf) split.grabSky = true;
+}
+
+bool emu_hud_grab_plain(Emu* e) {
+	(void) e;
+	if (split.grabBuf) split.grabPlain = true;
+	return true;
 }
 
 bool emu_hud_wipe_sprites(void) {
@@ -3310,7 +3319,7 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	uint32_t* grabBuf = split.grabBuf;
 	unsigned grabMask = split.grabMask;
 	uint16_t grabCnt = split.grabCnt;
-	bool grabbed = split.grabbed, grabSky = split.grabSky, grabWhole = split.grabWhole;
+	bool grabbed = split.grabbed, grabSky = split.grabSky, grabWhole = split.grabWhole, grabPlain = split.grabPlain;
 	const typeof(slide) slideBefore = slide;
 	int bandY0 = lastBandY0, bandY1 = lastBandY1;
 	uint16_t normal[4];
@@ -3330,7 +3339,7 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	/* (the HUD renderer draws only the lines that changed: those it drew
 	 * into that buffer are drawn again into the real one) */
 	if (grabBuf) memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
-	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabCnt = grabCnt, split.grabbed = grabbed, split.grabSky = grabSky, split.grabWhole = grabWhole;
+	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabCnt = grabCnt, split.grabbed = grabbed, split.grabSky = grabSky, split.grabWhole = grabWhole, split.grabPlain = grabPlain;
 	lastBandY0 = bandY0, lastBandY1 = bandY1;
 	memcpy(bandNormal, normal, sizeof(normal));
 	if (held && split.stillKey != stillKey) memcpy(split.stillVram, asideVram, sizeof(asideVram));

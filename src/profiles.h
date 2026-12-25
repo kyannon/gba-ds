@@ -195,6 +195,9 @@ typedef struct {
 	/* taken anew each time the HUD comes back over the logo (a race: its course's, never the last one's), and only
 	 * while the HUD has something drawn (hud.emptyIsOff: a course's fly-in uses the race's registers) */
 	bool anew;
+	/* with hud.logoBelow: the logo over it, where that puts it (logoTop, logoAbove), and on black before the first take
+	 * (Dragon Ball: Advanced Adventure's fights, DBA-13) */
+	bool logo;
 } HudStill;
 
 /* While it's on, the BG layers in bgMask (the lowest with nothing drawn inside `empty`, and those above it), taken
