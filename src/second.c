@@ -32,6 +32,7 @@ static void compose_still(const MapResult* r, int pick, uint32_t* out, unsigned 
 static const uint32_t* second_fade(const uint32_t* px, size_t n, int level);
 /* once a frame, after the game's frame: when to capture the map, picking up a
  * finished capture, the pages, the profile's hideWhen / logoIf / liveView */
+static bool shotPaused, shotFailed; /* MapProfile.blackShot: blackIf matches; no picture could be shown for it */
 static void map_refresh_step(void);
 static void live_view_step(const MapProfile* lvp);
 static const MapProfile* liveOnlyProf; /* a logo-only game's profile with a liveView (live_view_step from second_step) */
@@ -355,6 +356,7 @@ static void map_refresh_step(void) {
 		sec.logoForced = lf;
 		/* (blackIf: the second screen fading to black while it matches, back as it stops; 16 frames) */
 		bool black = lp && lp->blackIf[0].addr && memprobes_match(lp->blackIf, 2, sec.emu);
+		if (lp && lp->blackShot) shotPaused = black, black = black && shotFailed;
 		sec.blackLevel = black ? S_MIN(255, sec.blackLevel + 16) : S_MAX(0, sec.blackLevel - 16);
 	}
 	if (sec.mc) {
@@ -570,6 +572,7 @@ void snapshot_hiding_sprites_poke(const SpriteRule* hide, int n, const SpriteRul
  *   HELD, HNUM  the HUD's held rows and the number over them (hud.held)
  *   HUDP the HUD picture of a pause (hud.statePic: Nicktoons Racing), GBA_W x GBA_H pixels; 153,608 bytes
  *        in every game's largest block
+ *   SHOT blackShot's picture, the game screen as the pause began: GBA_W x GBA_H greys, a byte each; 38,400 bytes
  *   BACK the backdrop behind the HUD (hud.still, GEN-29): what its place is known by, then GBA_W x GBA_H pixels; 153,612 bytes
  * Put back at the next frame after the load (second_frame_start), where
  * the game's code is the same; anything else of the second screen comes
@@ -610,6 +613,7 @@ void* second_state_save(size_t* n) {
 		free(m.p);
 	}
 	if (sec.snapProf && sec.mapShownIdx >= 0) blob_section(&b, "SNAP", sec.snapShown, sizeof(sec.snapShown));
+	if (hud_shot()) blob_section(&b, "SHOT", hud_shot(), GBA_W * GBA_H);
 	if (hud.mapTitleN > 0) {
 		Blob t = { 0 };
 		blob_u32(&t, (uint32_t) hud.mapTitleN), blob_add(&t, hud.mapTitle, (size_t) GBA_W * hud.mapTitleN * 4);
@@ -689,6 +693,7 @@ void second_state_load(const uint8_t* b, size_t n) {
 	++hud.mapTitleGen;
 	hud.heldN = 0, hud.heldNumW = 0, hud.heldArmed = true;
 	sec.logoForced = false, sec.logoHolding = 0, sec.blackLevel = 0;
+	hud_shot_loaded(NULL), shotFailed = false;
 	if (!ours) {
 		if (b && sec.debug) fprintf(stderr, "load state: its second screen is for another game or version: not used\n");
 		loadStale = false; /* (as before: GEN-7) */
@@ -726,6 +731,7 @@ void second_state_load(const uint8_t* b, size_t n) {
 		pic = true;
 	}
 	load_stale_set(pic);
+	if ((d = blob_find(b, n, "SHOT", &sz)) && sz == GBA_W * GBA_H) hud_shot_loaded(d);
 	if ((d = blob_find(b, n, "TITL", &sz)) && sz >= 4) {
 		int rows = (int) rd32(d);
 		if (rows > 0 && rows <= 32 && sz == 4 + (size_t) GBA_W * rows * 4) memcpy(hud.mapTitle, d + 4, sz - 4), hud.mapTitleN = rows, ++hud.mapTitleGen;
@@ -876,6 +882,7 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	sec.tgState = TG_IDLE, sec.fadeLevel = 256, sec.tgFrames = 0, sec.fadeUpload = false;
 	sec.viewAlt = sec.viewWait = sec.pressCap = false, sec.tgCapWant = 0, sec.pageOffset = 0;
 	sec.logoForced = false, sec.logoHolding = 0, sec.blackLevel = 0;
+	hud_shot_loaded(NULL), shotFailed = false;
 	sec.liveOn = false, sec.livePx = NULL, sec.capSubject = false, sec.capRoom = false;
 	/* A quick-load can be queued just before the core detects the new subgame. */
 	if (!switching || !restorePending || !second_state_matches(restoreBlock, restoreN, sec.subCode)) second_restore_drop();
@@ -1039,6 +1046,7 @@ void second_frame_start(void) {
 int second_shown(bool* dim) {
 	*dim = !hud.hudShown && sec.mapShownIdx >= 0 && sec.mapInactive && !sec.logoForced;
 	if (!((sec.mc || sec.logoOnly) && sec.cfg->map)) return SHOWN_OFF;
+	if (hud_shot_up()) return SHOWN_HUD; /* (blackShot's picture goes up as the HUD's does) */
 	/* (and with hud.logoUnder, on the map before there's a map picture) */
 	bool logoBack = hud.combatProf && hud.combatProf->hud.logoUnder && sec.mapShownIdx < 0 && (hud.combatInGame || hud.combatProf->hud.logoAlways);
 	if (hud.overAlone && sec.mapShownIdx >= 0) logoBack = false; /* (the phase banner, on the other armies' turn too) */
@@ -1621,6 +1629,11 @@ void second_step(int screens) {
 		 * stage after one that was saved) */
 		if (hud.hudOn && hud.hudShown && !was && fade.phase != 2 && sec.frame > 30 && hud.hudProf->hud.comeUp.wait && !hud.hudProf->hud.comeUp.cut)
 			fade.phase = 3, sec.gameFade = 0;
+	}
+	{
+		/* (blackShot: the game screen as the pause began, in greys) */
+		const MapProfile* lp = sec.mc ? mapcap_profile(sec.mc) : hud.hudProf;
+		if (lp && lp->blackShot) shotFailed = !hud_shot_step(shotPaused) && shotPaused;
 	}
 	if (hud.combatProf) hud_combat_step();
 	/* (hud.fadeWhole: another step of the game's fade) */

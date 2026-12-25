@@ -183,6 +183,11 @@ extern HudState hud;
 /* once a frame for a game with a HUD split (hud.hudProf): this frame's HUD
  * picture, put up through hud.hooks */
 void update_hud(void);
+/* MapProfile.blackShot: once a frame after the HUD (paused: blackIf matches); whether the picture is on the second screen */
+bool hud_shot_step(bool paused);
+bool hud_shot_up(void);
+const uint8_t* hud_shot(void);             /* the picture, GBA_W x GBA_H greys, for a state saved while it's up (NULL: it isn't) */
+void hud_shot_loaded(const uint8_t* px);   /* a state's (NULL: it has none, or another moment's is dropped) */
 void hud_wipe_step(void); /* after it, once a frame (GEN-30) */
 bool hud_wiped_shut(void); /* a wipe has closed all the way over the HUD, and the game screen hasn't opened again */
 bool hud_faded_out(void);

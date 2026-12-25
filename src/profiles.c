@@ -24962,12 +24962,13 @@ static const MapProfile profiles[] = {
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
 		/* skating: the map taken; paused in the game: the map and HUD kept, the whole second screen
-		 * fading to black, back as the pause closes (JGR-4); the title and the comic scenes: the logo,
+		 * the game screen as it was in greys, back as the pause closes (JGR-4); the title and the comic scenes: the logo,
 		 * a map from before (a state loaded) put away (JGR-5) */
 		.live = { { JG_V_SKATING, 0, 1, 4 } },
 		.logoIf = { { JG_V_SCENE, 0, 1, 4 } },
 		.logoIfLast = true,
 		.blackIf = { { JG_V_PAUSED, 0, 1, 4 } },
+		.blackShot = true,
 		/* Skating, the HUD's sprites along the top (the meter at the left, the can
 		 * count under it, the countdown at the right: tiles 270-350 in the top 28 rows) leave the
 		 * game screen for the second screen, in a row below the map (its top on row 112), over the

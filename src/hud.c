@@ -2604,6 +2604,50 @@ static void replay_step(const typeof(hud.hudProf->hud)* h) {
  * one is split. A frame is shown only if it was split and still looks like
  * racing (the first pause-menu frame is split too, and is dropped). */
 
+/* ---- MapProfile.blackShot: the game screen as a pause begins, in greys, over the HUD's picture (Jet Grind Radio, JGR-4) */
+static struct {
+	bool have;     /* px is this pause's */
+	bool play;     /* the game was seen playing (a state saved paused hasn't its moment on the screen) */
+	int level;     /* how much of it shows, 0 to 256 */
+	uint8_t px[GBA_W * GBA_H];
+} shot;
+bool hud_shot_step(bool paused) {
+	if (hud_layers()) return false;
+	if (!paused) shot.play = true;
+	if (paused && !shot.level && !shot.have && shot.play) {
+		const uint32_t* fb = emu_fb(sec.emu);
+		for (int i = 0; i < GBA_W * GBA_H; ++i) shot.px[i] = (uint8_t) (((fb[i] & 0xFF) * 77 + (fb[i] >> 8 & 0xFF) * 150 + (fb[i] >> 16 & 0xFF) * 29) >> 8);
+		shot.have = true;
+	}
+	if (!shot.have) return false;
+	const int was = shot.level;
+	shot.level = paused ? S_MIN(256, was + 16) : S_MAX(0, was - 16);
+	if (!shot.level) shot.have = false;
+	/* (the HUD's own picture as it's back alone, and under this one as it comes and goes) */
+	static uint32_t c[HUD_CW * HUD_CH];
+	if (shot.level != was || (!paused && shot.level) || (paused && hud.hudOn)) {
+		const uint32_t on = (uint32_t) shot.level, off = 256 - on;
+		for (int y = 0; y < HUD_CH; ++y) {
+			for (int x = 0; x < HUD_CW; ++x) {
+				const uint32_t p = hud.hudShown ? hud.hudCanvas[y * HUD_CW + x] : 0, g = shot.px[y / 2 * GBA_W + x / 2] * on;
+				c[y * HUD_CW + x] = 0xFF000000 | ((((p & 0xFF00FF) * off + (g | g << 16)) >> 8) & 0xFF00FF) | ((((p >> 8 & 0xFF) * off + g) >> 8) << 8);
+			}
+		}
+		hud.hooks.presentHud(c);
+	}
+	return shot.have;
+}
+bool hud_shot_up(void) {
+	return shot.have && shot.level > 0;
+}
+const uint8_t* hud_shot(void) {
+	return hud_shot_up() ? shot.px : NULL;
+}
+void hud_shot_loaded(const uint8_t* px) {
+	shot.play = false, shot.have = px != NULL, shot.level = px ? 240 : 0; /* (whole at the next frame) */
+	if (px) memcpy(shot.px, px, sizeof(shot.px));
+}
+
 void update_hud(void) {
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	hud.composed = false;

@@ -25,7 +25,7 @@ START pauses a level on the area's map: an isometric picture of the area on a gr
 
 **JGR-3. Skating: the HUD below the map.** While the player skates, the HUD's sprites along the top of the game screen (the meter and the can count at the left, the countdown at the right) leave the game screen and go to the second screen, in a row below the map (their top on row 112), where SLEEP and RADIO were. The tutorial's instructions along the bottom stay on the game screen.
 
-**JGR-4. Paused in the game: the second screen fades to black.** From the moment the player presses START while skating, as the game screen fades into the pause screen, the whole second screen (the map and the HUD row) fades to black, and stays black while the pause screen is open, rather than showing the same map twice; the map and the HUD come back as it closes (the owner's request, Dec 17, 2026; until then it showed the logo). A state saved paused comes up black.
+**JGR-4. Paused in the game: the moment, in greys.** From the moment the player presses START while skating, the map and the HUD row on the second screen give way, over a quarter of a second, to the game screen as it was at that moment, in greys and held still (without the HUD, which isn't on the game screen: JGR-3), rather than showing the same map twice; it stays while the pause screen is open, and the map and the HUD come back as it closes (the owner's request, Dec 25, 2026; until v1.9.6 the second screen faded to black). *An exception (Philosophy 1 and GEN-29):* the skater is in the picture, as it's a photograph of the moment, not a backdrop. A state saved while paused brings its picture back at once; one saved by v1.9.6 or before has none and comes up black, as does the pause on the Nintendo 3DS.
 
 **JGR-5. Off the streets: the logo.** On the title and its menus, through the opening's comic and the screens between levels (anything that isn't skating or the pause screen), the second screen shows the logo, also when such a moment's state is loaded while skating: the map from before is put away (the owner's note, Dec 17, 2026: USA slots 3 and 4 kept the pause map).
 
@@ -42,3 +42,8 @@ The screens are told apart by the display's layers and one sprite each, the same
 ## How the states were made
 
 All from power-on in the harness, A every 90 frames through the opening: `title` (the title, settled), `comic` (the opening's comic, USA), `tutorial` (the tutorial's first street, UP held to skate), `paused` (START there).
+
+## For the merge
+
+- Changelog (Changes): "Jet Grind Radio: paused, the second screen shows the moment you paused at, in greys, instead of black."
+- Cases: shared code changed: `blackShot` for `blackIf` (profiles.h, hud.c, hud.h, second.c; a SHOT section in states), which only this game sets. Cases to run at the merge: this game's and gunstar-super-heroes' (the other game with `blackIf`). It's an exception for the Philosophy page's list (the player's character on the second screen). Fixtures: branch `game/jet-grind-radio`.

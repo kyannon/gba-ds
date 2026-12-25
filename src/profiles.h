@@ -816,6 +816,10 @@ typedef struct MapProfile {
 	 * whatever it shows, and back as they stop: Jet Grind Radio's and Gunstar Super Heroes' pause screens
 	 * (second.c's sec.blackLevel, drawn by game.c and the libretro core) */
 	MemProbe blackIf[2];
+	/* blackIf to the game screen as it was when they first matched, in greys and held still, not to black (Jet Grind Radio:
+	 * hud.c's shot_step; black still where there's no such picture, a state saved in the pause by an earlier version, and
+	 * on the 3DS, which draws the HUD in pieces) */
+	bool blackShot;
 	/* Keys the game doesn't get while every `when` probe matches, with two screens only: a button whose
 	 * only job there is what the second screen already shows (Pokemon Mystery Dungeon's SELECT, the floor map) */
 	struct { uint16_t keys; MemProbe when[4]; } swallow;
