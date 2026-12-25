@@ -9412,6 +9412,7 @@ static const char* sm3_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define ER_V_TITLE 0xF0000080  /* the title or the language screen (ER-6) */
 #define ER_V_FORGET 0xF0000081 /* the title or a battle: the pictures go (ER-5, ER-6) */
 #define ER_V_PLACE 0xF0000082  /* the kind of place, 0 in a battle (ER-9) */
+#define ER_V_STEPS 0xF0000084  /* the arrows of an attack's sequence still up in the plates' rows (ER-5) */
 #define ER_V_BATTLE 0xF0000083 /* a battle: its plates' last picture kept (ER-5) */
 /* the party's name plates and HP bars along the top in a battle (ER-5):
  * BG3's first map entry is the first plate's corner exactly while they're
@@ -9425,6 +9426,14 @@ static uint32_t er_virt(Emu* e, uint32_t addr) {
 	bool battle = emu_read8(e, ER_BATTLE) != 0;
 	if (addr == ER_V_TITLE) return title;
 	if (addr == ER_V_BATTLE) return battle;
+	if (addr == ER_V_STEPS) {
+		/* its 16x16 sprites at row 8, in palette 0 at priority 0 (the plates' bars are 32x8 and 16x8 at row 11) */
+		for (int i = 0; i < 128; ++i) {
+			const uint32_t a = 0x07000000 + i * 8;
+			if ((emu_read16(e, a) & 0xE3FF) == 8 && (emu_read16(e, a + 2) >> 14) == 1 && !(emu_read16(e, a + 4) & 0xFC00)) return 1;
+		}
+		return 0;
+	}
 	if (addr == ER_V_FORGET) return title || battle;
 	if (addr == ER_V_PLACE) return battle ? 0 : emu_read8(e, ER_PLACE);
 	return 0;
@@ -23501,6 +23510,10 @@ static const MapProfile profiles[] = {
 		.hud = { \
 			.on = { { ER_PLATES, 0xFFFF, ER_PLATE, 2 }, { 0x0400000E, 0xFFFC, 0x1C08, 2 } }, \
 			.keep = { { ER_V_BATTLE, 0xFF, 1, 4 } }, \
+			/* as an attack ends the plates come back a few frames before its arrows go and their bars are drawn: \
+			 * the last picture till then (ER-5) */ \
+			.freeze = { { ER_V_STEPS, 0xFF, 1, 4 } }, \
+			.freezeTail = 2, \
 			.bgMask = 8, \
 			.objs = { { 0, -8, 239, 23, 0, 1023, 0 } }, \
 			.rows = 25, /* (the plates' bottom edge is row 24; BG3 below is the command bar, rows 144-159, which stays) */ \
