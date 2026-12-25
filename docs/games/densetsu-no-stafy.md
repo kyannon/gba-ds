@@ -34,6 +34,10 @@ The game has no map. In a stage the second screen shows the HUD along its top, o
 - *Starfy Origins* (the same text): THE LEGENDARY STARFY above ORIGINS.
 - *Densetsu no Starfy* (the characters keep their Japanese names, Rob-jiisan for Old Man Lobber): THE LEGENDARY STARFY, the same lettering as *The Legendary Starfy*.
 
+## For the merge
+
+Changelog, Fixes: "Densetsu no Stafy: the window that opens a saved game ("Continuing from ...") shows the logo on the second screen, no longer an empty copy of the window, and its prompt is back on the game screen."
+
 ## Not covered yet
 
 - The map between stages (not reached in the emulator yet): the logo or the HUD shows there, whichever 0x03000EC1 gives.

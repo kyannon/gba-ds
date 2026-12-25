@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"f22e9d1e": ("densetsu-no-stafy", "RAM", "OVERLOAD"),  # device (the owner's bug report, Dec 24): "in a stage" is a byte that is 00 as soon as a save is loaded: the window before the stage counted as one
 	"d05ea78c": ("cruisn-velocity", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the logo stood lit through the menus' striped wipe and the black after it
 	"76b610e2": ("pokemon-mystery-dungeon-red-rescue-team", "COPY", "STICKY"),  # device (the owner, Dec 24): the last floor's map stood lit through the stairs' fade and the new floor's
 	"76b610e2/2": ("v-rally-3", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): black for 2 1/2 seconds as a stage loads: the logo came back before the HUD
@@ -761,4 +762,5 @@ FIX_DETAIL = {
 	"521f754a": dict(rule="MF-6", fix="sturdy"),  # only states the map was captured from
 	"4907ba61": dict(rule="MF-5", fix="patch"),  # the ending's modes added
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
+	"f22e9d1e": dict(rule="STF-5", fix="sturdy"),  # the HUD's own sprites as well
 }
