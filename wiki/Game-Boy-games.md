@@ -36,5 +36,5 @@ When the game asks you to hold the Game Boy flat and press A, just press A.
 ## Known issues
 
 - The shades of DMG, Pocket and Light, the Game Boy Color's colour matrix and the dot matrix's look are first guesses and may change.
-- A Super Game Boy game runs about 2 % slower than on a real Super Game Boy (GBA DS keeps every Game Boy game at the GBA's speed), and the Super Game Boy's own sound effects and controller features aren't played. No rumble, Game Boy Camera or link cable. A tilt cartridge reads the stick, a drag and R, not the device's own motion sensor. No RetroAchievements for these games, and RetroArch's shared save states aren't checked.
+- A Super Game Boy game runs about 2 % slower than on a real Super Game Boy (GBA DS keeps every Game Boy game at the GBA's speed), and the Super Game Boy's own sound effects and controller features aren't played. Cartridges that rumble (Pokémon Pinball) do it in short, gentle pulses, at most four a second, since the RG DS Plus can freeze when its motor is worked harder; **Rumble strength** at 0% turns it off. No Game Boy Camera or link cable. A tilt cartridge reads the stick, a drag and R, not the device's own motion sensor. No RetroAchievements for these games, and RetroArch's shared save states aren't checked.
 - mGBA's Game Boy core is mGBA's: a timing-sensitive game may show problems that belong to it.

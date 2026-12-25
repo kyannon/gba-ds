@@ -5848,6 +5848,22 @@ static void make_logo_canvas(void) {
 #include "ww_twisted.inc"
 #include "gb_tilt.inc" /* (GB-17: a Game Boy cartridge's tilt sensor) */
 
+/* GB-19: a Game Boy cartridge's motor goes on and off from frame to frame, and each change was a command to the
+ * device's, which the RG DS Plus froze under. One pulse that runs out by itself, then a rest, as WWT-11's.
+ * Called once a frame; returns what ui_rumble is to keep the motor at: nothing. */
+static int gbRumWait;   /* frames until the next pulse can start */
+static long gbRumPulses;
+static float gb_rumble(float level) {
+	if (gbRumWait > 0) {
+		--gbRumWait;
+	} else if (level > 0.05f && cfg->rumbleStrength > 0) {
+		ui_rumble_once(WW_RUMBLE_CAP * SDL_clamp(cfg->rumbleStrength, 0, 100) / 100.0f, WW_RUMBLE_ON * 1000 / 60);
+		gbRumWait = WW_RUMBLE_ON + WW_RUMBLE_OFF - 1;
+		++gbRumPulses;
+	}
+	return 0;
+}
+
 /* the second screen's scale for a picture made at 2x (the HUD's): Pixel Perfect in whole GBA pixels, as a
  * GBA-sized picture on that screen is */
 static const char* map_scale_2x(void) {
@@ -8025,7 +8041,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		/* the game's motor, at the player's strength (issue #83); not while rewinding or fast-forwarding
 		 * (a frame in the loop isn't a frame of the game's time), and a paused game stops by itself:
 		 * each request to the motor runs out after 120 ms */
-		ui_rumble((rewinding || ran > 1 || ffMax) ? 0.0f : ww_rumble(emu_rumble_level(&emu)) * SDL_clamp(cfg->rumbleStrength, 0, 100) / 100.0f);
+		ui_rumble((rewinding || ran > 1 || ffMax) ? 0.0f : (emu_is_gb(&emu) ? gb_rumble(emu_rumble_level(&emu)) : ww_rumble(emu_rumble_level(&emu))) * SDL_clamp(cfg->rumbleStrength, 0, 100) / 100.0f);
 		{ /* (the log says what the game did, for a device that doesn't buzz) */
 			static bool rumbleSaid, stopSaid;
 			if (rumbleSaid && !stopSaid && emu_rumble_level(&emu) <= 0) stopSaid = true, fprintf(stderr, "rumble: the game stopped rumble (frame %llu)\n", (unsigned long long) sec.frame);
@@ -8307,6 +8323,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	webPlaying = false;
 #endif
 	ui_rumble(0);
+	if (gbRumPulses) fprintf(stderr, "rumble: %ld pulses sent this run (GB-19)\n", gbRumPulses);
+	gbRumPulses = 0, gbRumWait = 0;
 	tX = trace_since("game exit: live view copies closed", tX);
 	emu_close(&emu); /* flushes the battery save */
 	tX = trace_since("game exit: game closed (battery save flushed)", tX);

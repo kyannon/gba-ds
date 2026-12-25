@@ -577,5 +577,6 @@ ROUNDS = {
 		("2026-12-24", "side build 4 (51aafbbb)", 1),  # the Game Boy screen size on the top screen only
 		("2026-12-24", "side build 5 (84788bc4)", 0),  # both halves fill their screens, live, after a restart, overlays in line: yes to all four
 		("2026-12-24", "side build 6 (6c294342)", 1),  # the logo still in the GBA frame with the Game Boy screen size
+		("2026-12-24", "side build 7 (e3874038)", 0),  # "the scaling now looks right" (a freeze with rumble came up on earlier builds, not this one)
 	],
 }

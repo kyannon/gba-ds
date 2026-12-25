@@ -69,6 +69,8 @@ Changelog line: "**Game Boy size** at Game Boy screen counts for both screens, t
 
 Changelog line: "**Second screen scale** follows the game screen's by default (\"Same as game screen\"), in every game: change Game screen scale and both screens change. Pick a scale for the second screen and it keeps that one."
 
+Changelog line: "Game Boy games with a rumble cartridge (Pokémon Pinball) rumble in short, gentle pulses: the RG DS Plus could freeze when its motor was worked harder."
+
 Changelog line (fix): "In games played over both screens, changing a Display setting or swapping the screens in the pause menu no longer shows the wrong half until you go back to the game."
 
 Wiki section (`wiki/Supported-games.md`):
