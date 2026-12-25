@@ -18330,9 +18330,14 @@ static const SpriteRule dbaKiIn = { 0, 136, 0, 136, 976, 976, 1, 0 };
  * go 14 frames before the fade begins, the stage on the screen till it's black (all five layers in mode 0, no window, as
  * nothing out of a stage has them with bit 0 set) (DBA-14) */
 #define DBA_V_FLAGS 0xFFFF0A00
+/* 1 where the second screen is the logo: the collectibles screen up, or out of a stage and of the fights (DBA-6, DBA-9) */
+#define DBA_V_LOGO 0xFFFF0A04
 static uint32_t dba_virt(Emu* e, uint32_t addr) {
-	if (addr != DBA_V_FLAGS) return 0;
 	const uint32_t f = emu_read32(e, DBA_FLAGS);
+	if (addr == DBA_V_LOGO) return (f & DBA_MENU) || (!(dba_virt(e, DBA_V_FLAGS) & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 7) != 1);
+	if (addr != DBA_V_FLAGS) return 0;
+	/* (CONTINUE?, by the scenery it darkens behind its box: after a fall into a pit the stage's bits stay on) */
+	if ((emu_io16(e, 0x50) & 0xFF) == 0xCC) return f & ~(DBA_IN_PLAY | DBA_SCENE);
 	return (f & 1) && !(f & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 0x7F07) == 0x1F00 ? f | DBA_IN_PLAY : f;
 }
 
@@ -18478,9 +18483,13 @@ static const char* dba_pages(Emu* s, const void* state, uint32_t* const* out, in
 	uint32_t f = emu_read32(s, DBA_FLAGS);
 	if (f & DBA_MENU) return "screen already looks like the map";
 	if ((f & (DBA_IN_PLAY | DBA_SCENE)) != DBA_IN_PLAY || (emu_read8(s, DBA_HOLD) & DBA_PAUSED)) return "not in play";
-	aw_run(s, K_SELECT, 4);
+	/* pressed over and over: the game doesn't take it while Goku is in a combo, hit, or walking in (110 frames at most in
+	 * 16 such moments of a recorded run) */
 	int n = 0;
-	while (n < 30 && !dba_menu_up(s)) emu_frame(s, 0), ++n;
+	for (; n < 180 && !dba_menu_up(s); ++n) {
+		if ((emu_read32(s, DBA_FLAGS) & (DBA_IN_PLAY | DBA_SCENE)) != DBA_IN_PLAY) return "not in play";
+		emu_frame(s, n % 10 < 4 ? K_SELECT : 0);
+	}
 	if (!dba_menu_up(s)) return "map button did nothing";
 	const char* why = NULL;
 	emu_hide_sprites(s, dbaMenuHide, COUNT(dbaMenuHide));
@@ -25314,13 +25323,12 @@ static const MapProfile profiles[] = {
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
 		/* playing a stage: not in a scene, not paused, the screen not up (DBA-2, DBA-6) */
-		.live = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE | DBA_MENU, DBA_IN_PLAY, 4 }, { DBA_HOLD, DBA_PAUSED, 0, 1 } },
-		/* out of a stage (the title and its menus, the world map, the
-		 * story's fights, GAME OVER): the logo, the picture dropped (DBA-7) */
-		.menu = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 } },
-		/* the player's own collectibles screen up: the logo, not the same
-		 * screen twice; the picture back as it closes (DBA-5) */
-		.logoIf = { { DBA_FLAGS, DBA_MENU, DBA_MENU, 4 } },
+		.live = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE | DBA_MENU, DBA_IN_PLAY, 4 }, { DBA_HOLD, DBA_PAUSED, 0, 1 } },
+		/* the title and its menus: the logo, the picture dropped (DBA-9) */
+		.menu = { { DBA_FLAGS, 1, 0, 4 } },
+		/* the player's own collectibles screen up (not the same screen twice: DBA-6), and out of a stage (the
+		 * world map, the story's telling, CONTINUE?, GAME OVER: DBA-9): the logo, the picture kept for after */
+		.logoIf = { { DBA_V_LOGO, 0, 1, 4 } },
 		.logoIfLast = true,
 		/* the score, the stage or the lives changed: taken again at once (DBA-2) */
 		.room = { { DBA_SCORE, 0, 0, 4 }, { DBA_STAGE, 0, 0, 1 }, { DBA_LIVES, 0, 0, 1 } },

@@ -2137,7 +2137,7 @@ static bool hud_take_pieces(const typeof(hud.hudProf->hud)* h) {
 	for (int m = 0; m < 4; ++m) {
 		const HudMove* mv = &h->moves[m];
 		Piece* pc = &hud.pieces[m];
-		if (!mv->how && !mv->vhow && !mv->asIs) continue;
+		if ((!mv->how && !mv->vhow && !mv->asIs) || mv->toGame) continue; /* (toGame: the game screen's, a boss's bar) */
 		int bx0 = mv->x0, by0 = mv->y0, bx1 = mv->x1, by1 = mv->y1;
 		if (h->findPieces) bx0 = found[m][0], by0 = found[m][1], bx1 = found[m][2], by1 = found[m][3];
 		int lo = GBA_W, hi = -1, top = GBA_H, bot = -1;

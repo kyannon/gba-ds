@@ -1157,7 +1157,8 @@ typedef struct MapProfile {
 			MemProbe when;
 		} fadeAll;
 		uint16_t fadeFull;
-		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white): the second screen
+		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
+		 * (to white and back, up from black; second.c whole_palette): the second screen
 		 * follows it step for step, down and up, whatever it shows (a captured picture under the HUD's pieces, which
 		 * fade by themselves; a HUD's picture held through it, so `freeze` has to match meanwhile; the logo), instead of
 		 * GEN-30's own reading of the palette (Dragon Ball: Advanced Adventure: DBA-14) */

@@ -31,6 +31,7 @@
 ### Fixes
 - Densetsu no Stafy: the window that opens a saved game ("Continuing from ...") shows the logo on the second screen, no longer an empty copy of the window, and its prompt is back on the game screen.
 - Dragon Ball: Advanced Adventure: when the game fades to black or white (doors, menus, scenes, fights), the second screen now fades with it.
+- Dragon Ball: Advanced Adventure: the collectibles screen and Goku's health bar now stay up through boss fights and long combos, where the logo could take their place. CONTINUE? is whole on the game screen after a fall into a pit, and a beaten boss's empty bar no longer shows on the second screen as you leave.
 - Densetsu no Stafy 2: the HUD no longer gives way to the logo while Starfy is high up in a stage.
 - **Mega Man Battle Network 1-4 and 6 on the New Nintendo 3DS:** the chip and its description now show on the second screen while you choose chips, and in 3, 4 and 6 so does MegaMan's status, where the logo stayed before. The net's map no longer runs the console out of memory, is made in less time, comes back after a battle, and no longer slows 4 and 6 down.
 - New Nintendo 3DS: starting a game while the game list was still making its logos could leave too little memory for save states ("Load failed") and for the second screen.
