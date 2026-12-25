@@ -5801,9 +5801,39 @@ static bool to_field_back(Emu* s, const void* state, int extra) {
 	return true;
 }
 
-/* an empty square (TO-2, TO-9): one page, the Winning Condition's box at
- * the top, the Losing Condition's at the bottom, the place's in the
- * middle, on black. R's second icon is the Winning Condition (R on it:
+/* A box of the game's (b: its outline's corners in fb) drawn out over the whole page: its parchment, whose pattern repeats
+ * every 32x16 pixels from the screen's corner (each spot by the pixels the box has there: its text covers some), and its
+ * frame, three pixels a side, round the edge (its top row's from the right, clear of the label) (TO-9, TO-10) */
+#define TO_PAPER(c) (((c) & 0xFFFFFF) == 0x8CFFFF || ((c) & 0xFFFFFF) == 0x8CE7DE) /* (XBGR) */
+static void to_spread(uint32_t* page, const uint32_t* fb, const int b[4]) {
+	uint32_t paper[16][32];
+	for (int y = 0; y < 16; ++y) for (int x = 0; x < 32; ++x) paper[y][x] = 0x8CFFFF;
+	for (int y = b[1] + 3; y <= b[3] - 3; ++y) {
+		for (int x = b[0] + 3; x <= b[2] - 3; ++x) {
+			if (TO_PAPER(fb[y * GBA_W + x])) paper[y & 15][x & 31] = fb[y * GBA_W + x];
+		}
+	}
+	for (int y = 0; y < GBA_H; ++y) {
+		const int fy = y < 3 ? b[1] + y : y >= GBA_H - 3 ? b[3] - (GBA_H - 1 - y) : -1;
+		for (int x = 0; x < GBA_W; ++x) {
+			const int fx = x < 3 ? b[0] + x : x >= GBA_W - 3 ? b[2] - (GBA_W - 1 - x) : -1;
+			page[y * GBA_W + x] = 0xFF000000 | (fx < 0 && fy < 0 ? paper[y & 15][x & 31] : fb[(fy < 0 ? b[3] - 4 : fy) * GBA_W + (fx < 0 ? b[2] - 4 : fx)]);
+		}
+	}
+}
+/* What's written in a box, from its row `from` on, put on the page dy lower (its parchment left out) */
+static void to_written(uint32_t* page, const uint32_t* fb, const int b[4], int from, int dy) {
+	for (int y = b[1] + from; y <= b[3] - 3; ++y) {
+		for (int x = b[0] + 3; x <= b[2] - 3; ++x) {
+			const uint32_t c = fb[y * GBA_W + x];
+			if (!TO_PAPER(c) && y + dy >= 0 && y + dy < GBA_H) page[(y + dy) * GBA_W + x] = c | 0xFF000000;
+		}
+	}
+}
+
+/* an empty square (TO-2, TO-9): one page, the Winning Condition at the
+ * top, the Losing Condition at the bottom, the place's box in the
+ * middle, on the conditions' box drawn out over the screen. R's second icon is the Winning Condition (R on it:
  * the Losing Condition); in Training, which has none, it's the supply
  * list: the logo. */
 static const char* to_aims(Emu* s, const void* state, int extra, uint32_t* page, int* nOut) {
@@ -5830,30 +5860,30 @@ static const char* to_aims(Emu* s, const void* state, int extra, uint32_t* page,
 	if (!to_aims_up(s)) return "the losing condition didn't open";
 	if (!to_cut_boxes(s, lose, rl)) return "the conditions' boxes weren't found";
 	if (emu_cancelled(s)) return "called off";
-	/* the page: the winning box where the game has it, the losing box as
-	 * far from the bottom, the place centred */
-	memset(page, 0, PICTURE_BYTES);
-	int m = rw[0][1];
-	for (int y = rw[0][1]; y <= rw[0][3]; ++y)
-		memcpy(&page[y * GBA_W + rw[0][0]], &win[y * GBA_W + rw[0][0]], (rw[0][2] - rw[0][0] + 1) * 4);
-	int dy = GBA_H - 1 - m - rl[0][3];
-	for (int y = rl[0][1]; y <= rl[0][3]; ++y)
-		memcpy(&page[(y + dy) * GBA_W + rl[0][0]], &lose[y * GBA_W + rl[0][0]], (rl[0][2] - rl[0][0] + 1) * 4);
-	int pw = rw[1][2] - rw[1][0] + 1, ph = rw[1][3] - rw[1][1] + 1;
-	int px = (GBA_W - pw) / 2, py = (GBA_H - ph) / 2;
-	for (int y = 0; y < ph; ++y) memcpy(&page[(py + y) * GBA_W + px], &win[(rw[1][1] + y) * GBA_W + rw[1][0]], pw * 4);
-	/* (round each box's corners: black outside its outline, on every row:
-	 * the field's colour showed there) */
-	int boxes[3][4] = { { rw[0][0], rw[0][1], rw[0][2], rw[0][3] },
-	                    { rl[0][0], rl[0][1] + dy, rl[0][2], rl[0][3] + dy },
-	                    { px, py, px + pw - 1, py + ph - 1 } };
-	for (int b = 0; b < 3; ++b) {
-		for (int y = boxes[b][1]; y <= boxes[b][3]; ++y) {
-			uint32_t* row = &page[y * GBA_W];
-			int x = boxes[b][0];
-			for (; x <= boxes[b][2] && (row[x] & 0xFFFFFF) != 0x181810; ++x) row[x] = 0;
-			for (int x1 = boxes[b][2]; x1 > x && (row[x1] & 0xFFFFFF) != 0x181810; --x1) row[x1] = 0;
+	/* the page: the box over the whole screen, the winning condition's label and aim where the game has them, the losing
+	 * one's as far from the bottom, the place's box centred */
+	to_spread(page, win, rw[0]);
+	const int dy = GBA_H - 1 - rw[0][1] - rl[0][3];
+	for (int k = 0; k < 2; ++k) {
+		const uint32_t* from = k ? lose : win;
+		const int* b = k ? rl[0] : rw[0];
+		/* (the label, in the frame's top rows: its columns are those where its own black, not the outline's 101818, is on
+		 * the first of them; the frame beside it isn't drawn) */
+		for (int x = b[0] + 3; x <= b[2] - 3; ++x) {
+			if ((from[b[1] * GBA_W + x] & 0xFFFFFF) == 0x181810) continue;
+			for (int y = b[1]; y < b[1] + 3; ++y) page[(y + (k ? dy : 0)) * GBA_W + x] = from[y * GBA_W + x] | 0xFF000000;
 		}
+		to_written(page, from, b, 3, k ? dy : 0);
+	}
+	const int pw = rw[1][2] - rw[1][0] + 1, ph = rw[1][3] - rw[1][1] + 1;
+	const int px = (GBA_W - pw) / 2, py = (GBA_H - ph) / 2;
+	for (int y = 0; y < ph; ++y) {
+		/* (from its outline in: the field's colour shows round its corners) */
+		const uint32_t* row = &win[(rw[1][1] + y) * GBA_W + rw[1][0]];
+		int x0 = 0, x1 = pw - 1;
+		while (x0 < pw && (row[x0] & 0xFFFFFF) != 0x181810) ++x0;
+		while (x1 > x0 && (row[x1] & 0xFFFFFF) != 0x181810) --x1;
+		for (int x = x0; x <= x1; ++x) page[(py + y) * GBA_W + px + x] = row[x] | 0xFF000000;
 	}
 	*nOut = 1;
 	return NULL;
@@ -5905,7 +5935,7 @@ static bool to_help_up(const uint32_t* fb) {
 /* the world map (TO-10): the HELP box of the location the cursor is on,
  * or (on none) of the player's own: the cursor put on the army's flag
  * (sprite tiles 528-536, palette 2), 9 right of it and 23 down, where the
- * map opens it; SELECT; the box alone, in the middle, on black */
+ * map opens it; SELECT; the box alone, over the whole screen */
 static const char* to_world_map(Emu* s, uint32_t* page, int* nOut) {
 	/* (the world map itself under the HELP box too: the opening's
 	 * birthdate question, before the world map, has a box of its shape) */
@@ -5936,10 +5966,15 @@ static const char* to_world_map(Emu* s, uint32_t* page, int* nOut) {
 		if (!to_help_up(emu_fb(s))) return "no HELP box";
 	}
 	if (emu_cancelled(s)) return "called off";
-	memset(page, 0, PICTURE_BYTES);
-	int h = TO_HELP_Y1 - TO_HELP_Y0 + 1, y0 = (GBA_H - h) / 2;
-	for (int y = 0; y < h; ++y)
-		memcpy(&page[(y0 + y) * GBA_W + TO_HELP_X0], &emu_fb(s)[(TO_HELP_Y0 + y) * GBA_W + TO_HELP_X0], (TO_HELP_X1 - TO_HELP_X0 + 1) * 4);
+	/* the box over the whole screen: its top rows, HELP in the frame, at the screen's (the pattern repeats every 16: it goes
+	 * on), its two lines in the middle as before */
+	static const int b[4] = { TO_HELP_X0, TO_HELP_Y0, TO_HELP_X1, TO_HELP_Y1 };
+	const int h = TO_HELP_Y1 - TO_HELP_Y0 + 1, y0 = (GBA_H - h) / 2, label = 8;
+	to_spread(page, emu_fb(s), b);
+	for (int y = 0; y < label; ++y) {
+		for (int x = b[0] + 3; x <= b[2] - 3; ++x) page[y * GBA_W + x] = emu_fb(s)[(b[1] + y) * GBA_W + x] | 0xFF000000;
+	}
+	to_written(page, emu_fb(s), b, label, y0 - TO_HELP_Y0);
 	*nOut = 1;
 	return NULL;
 }
