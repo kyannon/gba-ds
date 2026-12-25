@@ -18202,6 +18202,10 @@ static const SpriteRule dbaMenuHide[] = {
  * and RETURN (rows 1-20) left out */
 static const SpriteRule dbaLivesKeep[] = { { 24, 14, 81, 44, 0, 1023, -1, 0 } };
 static const SpriteRule dbaScoreKeep[] = { { 120, 21, 239, 44, 0, 1023, -1, 0 } };
+/* a fight's HUD where the game has it once it has slid in from the edges (never moved after): player 1's portrait,
+ * which the bars and the timer are there with, and its 武 sign, the ki gauges (DBA-13) */
+static const SpriteRule dbaBarsIn = { -1, 0, -1, 0, 896, 896, 3, 0 };
+static const SpriteRule dbaKiIn = { 0, 136, 0, 136, 976, 976, 1, 0 };
 #define DBA_BAR_ROWS 44 /* the purple bar's rows (2-41) and its shadow (42-43): the checkerboard there */
 #define DBA_BAND_Y 134 /* the name box's rows (134-159) and the row above it: the checkerboard there (DBA-3) */
 
@@ -25132,8 +25136,8 @@ static const MapProfile profiles[] = {
 			.mapClear = 0x000000,
 			/* One-on-one fights (DBA-13): the display in mode 1 (the fight's stage; nothing else
 			 * uses it) with no stage played (bits 5 and 6 clear): the fight's HUD, all sprites, on
-			 * the second screen whole, where the game puts it (alt.plain: not into the map
-			 * picture), the logo between its rows: along the top (rows 0-31) the portraits (32x32,
+			 * the second screen (alt.plain: not into the map picture), the arena behind it: along
+			 * the top (rows 0-31) the portraits (32x32,
 			 * tiles 896-936), the frames (832-871), bars (800-821), names (944-964) and the timer
 			 * (968), palettes 0, 1, 9, 10, 13, priority 3, the tiles from 800; along the bottom
 			 * (rows 136-159) the ki gauges (tiles 288-304, palettes 7 and 8), their 武 signs (976-
@@ -25145,24 +25149,27 @@ static const MapProfile profiles[] = {
 			         .plain = true,
 			         .objs = { { -64, -64, 255, 31, 800, 1023, 3, 0 },
 			                   { -64, 128, 255, 160, 0, 1023, 1, (1 << 7) | (1 << 8) | (1 << 14) | (1 << 15) } },
-			         /* (its own moves, not the stage's: nothing moved) */
-			         .moves = { { 0, 32, 239, 127, 0, 0, 0, 0, true } } },
+			         /* the owner's layout (Dec 24, 2026): player 1's health (x 0-105) twice as big top left, player
+			          * 2's (x 134-239) twice as big bottom right, and between them (rows 64-95) the timer (x 109-130)
+			          * in the middle and the ki gauges either side, 5 pixels in from where the game has them; each
+			          * once the game has slid it in */
+			         .moves = { { 0, 0, 107, 31, 'X', 0, 'Y', 0, .q = 4, .with = &dbaBarsIn },
+			                    { 132, 0, 239, 31, 'X', 24, 'Y', 96, .q = 4, .with = &dbaBarsIn },
+			                    { 108, 0, 131, 31, 'X', 108, 'Y', 66, .q = 2, .with = &dbaBarsIn },
+			                    { 0, 128, 119, 159, 'X', 5, 'Y', 61, .q = 2, .with = &dbaKiIn },
+			                    { 120, 128, 239, 159, 'X', 115, 'Y', 61, .q = 2, .with = &dbaKiIn } } },
 			/* the fight's HUD picture held while the game fades it out (to white, BLDCNT 0xBF; the
 			 * stages' HUD is drawn in pieces, which this doesn't touch) (DBA-13) */
 			.freeze = { { 0x04000050, 0x0080, 0x0080, 2 } },
 			/* every fade the game makes, doors, scenes, menus and fights (DBA-14) */
 			.fadeWhole = true,
-			/* behind a fight's HUD and logo the arena and its sky, half as bright (DBA-13): taken as the fight's HUD comes
+			/* behind a fight's HUD the arena and its sky, half as bright (DBA-13): taken as the fight's HUD comes
 			 * up (never in a stage, whose split is on too), one place to the fight's end (the display's mode, 1 in every
 			 * fight), each fight its own */
-			.still = { .layers = 0x3, .dim = 50, .anew = true, .logo = true,
+			.still = { .layers = 0x3, .dim = 50, .anew = true, .once = true,
 			           .when = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 }, { 0x04000000, 0x0007, 0x0001, 2 } },
 			           .place = { { 0x04000000, 0x0007, 0, 2 } } },
-			/* the logo between the fight HUD's top rows (0-31) and its bottom ones (from 136),
-			 * centred, at its own size (229x75 in the USA: it fits) (DBA-13) */
-			.logoBelow = true,
-			.logoTop = 32,
-			.logoAbove = 136,
+			.black = true,
 			.moves = { { 0, 0, 115, 34, 'L', 0, 'T', 0, .top = true },
 			           { 0, 120, 100, 159, 'R', 239, 'T', 8, .top = true },
 			           /* everything else BG0 holds below the health bar's rows back where it
