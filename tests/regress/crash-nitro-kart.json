@@ -237,7 +237,24 @@
    "shots": {
     "start": 60,
     "driving": 400
-   }
+   },
+   "checks": [
+    {
+     "rule": "CNK-4",
+     "what": "the arena's sky behind the map, not black",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      300,
+      340
+     ],
+     "color": "000000",
+     "frac": 0.02
+    }
+   ]
   },
   {
    "id": "cnk-eu-race",

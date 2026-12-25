@@ -21504,6 +21504,8 @@ static const MapProfile profiles[] = {
 			/* the sky (BG3) and the scenery (BG1, BG2 above the horizon) */
 			.backdrop = 0xE,
 			.backdropRows = 70,
+			/* every line of it drawn for the take: the hub's sky and wall, still as it starts, came out black (CNK-4) */
+			.redraw = true,
 			/* back onto the game screen where the game draws them (CNK-3):
 			 * the place (bottom left), the middle (turn signs; below the
 			 * hub's trophy count, rows 21-32), the bottom centre (the hub's

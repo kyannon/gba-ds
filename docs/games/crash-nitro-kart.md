@@ -22,7 +22,7 @@ The second screen follows [Mario Kart: Super Circuit](mario-kart-super-circuit.m
 
 **CNK-3. Driving: game screen.** The game screen keeps, where the game draws them: the item you hold (top centre), your place (bottom left), anything the HUD draws in the middle of the screen (the turn signs), and on the hub the name of the place you're driving towards (bottom centre).
 
-**CNK-4. Driving: second screen.** The second screen has the time, the wumpa count and the lap along the top (on the hub: the trophies and keys), the four leading racers' faces with their places down the left (not in Time Trial or on the hub, which have none), and the course map with every racer's dot, twice as big on every course (the tallest, Velo's Challenge, is 62 rows: 124 of the 160), right of the faces, its bottom 3 rows above the screen's, over a dimmed picture of the course's sky and scenery taken as the race starts.
+**CNK-4. Driving: second screen.** The second screen has the time, the wumpa count and the lap along the top (on the hub: the trophies and keys), the four leading racers' faces with their places down the left (not in Time Trial or on the hub, which have none), and the course map with every racer's dot, twice as big on every course (the tallest, Velo's Challenge, is 62 rows: 124 of the 160), right of the faces, its bottom 3 rows above the screen's, over a dimmed picture of the course's sky and scenery taken as the race starts; on the hub, its blue, cloudy sky and the arena's wall (the owner's report, Dec 25, 2026: until v1.9.6 the hub's was black but for a strip along the bottom, as only the lines that had just changed were in the picture).
 
 **CNK-5. Results.** After the finish, RACE RANKINGS (the faces, names and times) is on the second screen, on the course's scenery, while the karts drive on on the game screen, until A takes the game on.
 
@@ -59,3 +59,8 @@ Other addresses found (for tests and later rules): the player's lap count 0x0300
 ## Exceptions
 
 - The course map drawn twice as big (as Mario Kart's and the F-Zero games'): a GBA pixel per 2x2 of the second screen's GBA screen, so still the game's own picture at its own resolution.
+
+## For the merge
+
+- Changelog (Changes): "Crash Nitro Kart: on the Adventure hub, the second screen shows the arena's cloudy blue sky and wall, dimmed, behind the map, instead of black."
+- Cases: no shared code changed (`hud.redraw`, which Digimon Racing and the GT Advance games already use). Fixtures: branch `game/crash-nitro-kart`.
