@@ -27,17 +27,19 @@ The game has no map. In a stage the second screen shows the HUD along its top, o
 
 **STF-4. The game's own pause screen.** While the game's pause screen is open on the game screen, the second screen shows the logo at half strength on dark grey, with no HUD on it (the game draws none on its pause screen), so the same screen is never on both (as Muppet Pinball Mayhem's pause, MPM-4). It fades with the game (GEN-30): the HUD out as the stage fades to black and the logo in with the pause screen, and the logo out and the HUD and its backdrop, the same one, back in on the way back. (Until Dec 23, 2026 the logo changed at once, without fading.)
 
-**STF-5. Logo elsewhere.** The second screen shows the logo at half strength on dark grey wherever Starfy isn't in a stage: the opening, the title, the file select and the story scenes. Going through a door, from one star to the next (GEN-30), the logo never shows between them, not for a frame.
+**STF-5. Logo elsewhere.** The second screen shows the logo at half strength on dark grey wherever Starfy isn't in a stage: the opening, the title, the file select, the story scenes, and the mermaid's window that opens a saved game ("Continuing from Lobber's Cave", then what to do next), whose words and prompt all stay on the game screen. The HUD and its backdrop come up with the stage after it. (Until Dec 24, 2026 that window counted as a stage, with its backdrop on the second screen and no logo: the owner's report.) Going through a door, from one star to the next (GEN-30), the logo never shows between them, not for a frame.
 
 **STF-6. The English translations.** On the Starfy Translation Team's three patches, as patched ROMs or with their `.bps` on the Japanese ROM (GEN-9), STF-2 to STF-5 hold as they are: the same screens, RAM and timing as the Japanese game, the HUD's pieces in the translation's own words (TOTAL). Each one's logo is its own title, taken the same way: Each translation's logo is kept apart from the Japanese game's and the other translations' (GEN-20), so with more than one in the game list each shows its own.
 - *The Legendary Starfy*: THE LEGENDARY STARFY.
 - *Starfy Origins* (the same text): THE LEGENDARY STARFY above ORIGINS.
 - *Densetsu no Starfy* (the characters keep their Japanese names, Rob-jiisan for Old Man Lobber): THE LEGENDARY STARFY, the same lettering as *The Legendary Starfy*.
 
+**STF-7. START's fades to white.** When START cuts the opening short to the title, and when START on the title goes on to the file select, the game fades to white and back, and the logo on the second screen does the same, step for step: white when the game screen is, and back as the title or the file select comes up (the owner's rule, Dec 24, 2026, beside GEN-30's fades to black). Only the picture goes white, not the border round it. The opening's own fades to white, between its pages and into the title when nobody presses START, aren't followed: the logo stays as it is through them. It holds for the three translations too.
+
 ## Not covered yet
 
 - The map between stages (not reached in the emulator yet): the logo or the HUD shows there, whichever 0x03000EC1 gives.
-- Talking to a character in the middle of a stage (none in the first stage): the profile asks only for the stage (0x03000EC1), so the HUD should stay on the second screen; not seen yet. A signpost's label is not a conversation (STF-3).
+- Talking to a character in the middle of a stage (none in the first stage): not seen yet. The HUD stays on the second screen if the game keeps it up, and the logo shows if the game hides it. A signpost's label is not a conversation (STF-3).
 - Boss fights and the minigames.
 
 ## Notes
@@ -45,7 +47,10 @@ The game has no map. In a stage the second screen shows the HUD along its top, o
 | | |
 |---|---|
 | Paused | 0x03000EB0, EB1, EBA: 02 10 DF while the pause screen is open, 00 playing (the same on all four ROMs) |
-| In a stage | 0x03000EC1: 00 in a stage and its pause screen, FF on the title, the file select and in story scenes |
+| In a stage | 0x03000EC1: 00 in a stage and its pause screen, FF on the title, the file select and in a new game's story scenes; but 00 as soon as a saved game is loaded, so in the mermaid's window before the stage too. The HUD's own sprites tell those apart: the profile asks for both |
+| Fades to white | START in the opening: the whole palette raised by 1 a frame for 31 frames (no colour's lowest part is over 0 otherwise), then BLDCNT 0x00BF with BLDY 16, and down to 0 as the title comes up; START on the title: BLDCNT 0x00BF, BLDY 0 to 16 in 16 frames and back, the layers off for some frames between. 0x030011C8 is 2 through the opening's own fades to white, 0 in these |
+| Mermaid's window | DISPCNT 0x1F40 (a stage 0x1740); the prompt is sprites at priority 0, tiles 993 and 995, palette 15, x 228 and 236, row 143 |
+| Sprite list | 0x030025E0 (8 bytes a sprite), copied to the OAM for the next frame; the first heart is its first entry |
 | Stage | 0x03000EC0: 0 in the first stage |
 | Hearts | 0x03000F7A (0-5; kept with the save, so 5 on the title too) |
 | Pause timing | START: a fade to black over frames 4-34, black to 45, a fade in to 77; drawn and still from frame 78 (only the sprites move: the whale's spout, the girl) |

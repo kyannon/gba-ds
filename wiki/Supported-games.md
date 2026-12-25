@@ -336,7 +336,7 @@ The Japanese release (the only one), and the Starfy Translation Team's English t
 - **In a stage,** the HUD leaves the game screen and is laid out on the second screen: the hearts along the top at 1½ times their size, Starfy's face at the bottom left and the pearls with the total at the bottom right at twice theirs, over the stage's own far background (the rock wall in the first stage), dimmed and held still.
 - **The game's own pause screen** stays on the game screen; the second screen shows the logo while it's open, fading out and in with the game, and then the HUD again over the same picture.
 - A signpost's label, drawn near the bottom of the game screen, stays there.
-- **Elsewhere** (the opening, the title, the file select, the story scenes), the second screen shows the logo; each translation shows its own title.
+- **Elsewhere** (the opening, the title, the file select, the story scenes, the window that opens a saved game), the second screen shows the logo; each translation shows its own title. When START takes you from the opening to the title, and from there to the file select, the logo fades to white and back with the game.
 - Playing on one screen, the HUD stays on the game screen.
 - Checked in the first stage. Not tried yet: the map between stages, boss fights and the minigames.
 
