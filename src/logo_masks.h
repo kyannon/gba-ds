@@ -89,5 +89,6 @@ extern const LogoMask logoMaskKTT, logoMaskKTTJ; /* Kirby Tilt 'n' Tumble, KTT-1
 extern const LogoMask logoMaskTJ, logoMaskTJP;
 /* The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering painted into the title's glow (TSB-1) */
 extern const LogoMask logoMaskSIMS, logoMaskSIMSJ;
+extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
 
 #endif

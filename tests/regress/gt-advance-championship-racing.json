@@ -82,7 +82,8 @@
     "GT1-2",
     "GT1-3",
     "GT1-4",
-    "GT1-7"
+    "GT1-7",
+    "GEN-30"
    ],
    "input": [
     [
@@ -109,16 +110,18 @@
    "checks": [
     {
      "rule": "GT1-7",
-     "what": "the logo while loading",
-     "type": "pixels",
+     "what": "the logo while loading, dark with the game screen (GEN-30)",
+     "type": "not_uniform",
      "shot": "loading",
-     "probes": [
-      [
-       100,
-       532,
-       "303030"
-      ]
-     ]
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
     },
     {
      "rule": "GT1-2",
@@ -724,7 +727,8 @@
    "rules": [
     "GT1-2",
     "GT1-4",
-    "GT1-7"
+    "GT1-7",
+    "GEN-30"
    ],
    "input": [
     [
@@ -749,16 +753,18 @@
    "checks": [
     {
      "rule": "GT1-7",
-     "what": "the logo while loading",
-     "type": "pixels",
+     "what": "the logo while loading, dark with the game screen (GEN-30)",
+     "type": "not_uniform",
      "shot": "loading",
-     "probes": [
-      [
-       100,
-       532,
-       "303030"
-      ]
-     ]
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
     },
     {
      "rule": "GT1-2",

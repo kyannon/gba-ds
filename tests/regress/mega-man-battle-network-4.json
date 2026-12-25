@@ -1548,7 +1548,8 @@
    "desc": "the status taken, then a battle where MegaMan's HP is 1 (loaded in): the status in the battle, the logo at once on the game over screen",
    "rules": [
     "MMBN4-1",
-    "MMBN4-4"
+    "MMBN4-4",
+    "GEN-30"
    ],
    "input": [
     [
@@ -1669,17 +1670,18 @@
     },
     {
      "rule": "MMBN4-1",
-     "what": "game over: the logo",
-     "type": "uniform",
+     "what": "game over: the logo, dark with the game screen (GEN-30)",
+     "type": "not_uniform",
      "shot": "game_over",
      "screen": "second",
      "rect": [
-      48,
-      664,
-      975,
-      695
+      32,
+      64,
+      992,
+      704
      ],
-     "color": "303030"
+     "color": "303030",
+     "frac": 0.5
     }
    ]
   },

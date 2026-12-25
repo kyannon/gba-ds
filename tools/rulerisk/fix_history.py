@@ -43,6 +43,21 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 FIXES = {
 	"b8538b3b": ("godzilla-domination", "REG", "INCOMPLETE"),  # device (the owner, a recorded session): the bars' tiles in another tile block in some stages: no battle seen there
 	"b8538b3b/2": ("godzilla-domination", "RAM", "INCOMPLETE"),  # device (the same session): a bonus stage's UFOs in the monsters' table, tagged 2P to 4P
+	"f22e9d1e": ("densetsu-no-stafy", "RAM", "OVERLOAD"),  # device (the owner's bug report, Dec 24): "in a stage" is a byte that is 00 as soon as a save is loaded: the window before the stage counted as one
+	"d05ea78c": ("cruisn-velocity", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the logo stood lit through the menus' striped wipe and the black after it
+	"76b610e2": ("pokemon-mystery-dungeon-red-rescue-team", "COPY", "STICKY"),  # device (the owner, Dec 24): the last floor's map stood lit through the stairs' fade and the new floor's
+	"76b610e2/2": ("v-rally-3", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): black for 2 1/2 seconds as a stage loads: the logo came back before the HUD
+	"76b610e2/3": ("gt-advance-3-pro-concept-racing", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the same, for a few frames before the fade in
+	"76b610e2/4": ("racing-gears-advance", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the logo lit while the game cut to black into a race
+	"1249c778": ("super-mario-advance-2", "TIM", "RACE"),  # device (the owner, Dec 24): the game sets its circle a moment late for the first row: a line of the picture flickering at the second screen's top
+	"1249c778/2": ("super-mario-advance-2", "REG", "INCOMPLETE"),  # device (the owner's bug report, Dec 24): the keyhole leaves sprites in its shape, so it wasn't taken for a wipe
+	"1249c778/3": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # found replaying that report: 0x1B, the fade out of a level, wasn't a level: the status bar on both screens for 16 frames
+	"7d5332f9": ("densetsu-no-stafy-2", "REG", "OVERLOAD"),  # device (the owner's bug reports, Dec 23): the pause's DISPCNT is also a stage's where the far wall shows: the logo while Starfy was high up
+	"7d5332f9/2": ("densetsu-no-stafy-3", "TIM", "RACE"),  # device (the owner's bug report, Dec 23): the split came on a frame after the face showed again: the HUD on the game screen for one frame
+	"7d5332f9/3": ("mario-pinball-land", "TIM", "RACE"),  # device (the owner's bug reports, Dec 23): the slot's absence waited 30 frames: the cannon's view taken for a room
+	"7d5332f9/4": ("super-mario-advance-4", "OAM", "OVERLOAD"),  # device (the owner's bug report, Dec 23): the card boxes are up as a level begins too
+	"7d5332f9/5": ("densetsu-no-stafy", "REG", "OVERLOAD"),  # device (the owner's bug report, Dec 23): the pause's registers for a frame as a place loads: the logo between two stars
+	"7d5332f9/6": ("super-mario-advance-2", "GEO", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): a mosaic's block that begins in the status bar's rows ends below them: a row of it on the game screen
 	"098f8435": ("metroid-zero-mission", "RAM", "INCOMPLETE"),  # tests (a whole game played from a TAS): an item found opens the Status by itself, still saying it is on the map at first
 	"4907ba61": ("metroid-fusion", "RAM", "INCOMPLETE"),  # tests (a whole game played from a TAS): the ending's modes not among those off the game: the last map up through it
 	"4907ba61/2": ("metroid-zero-mission", "RAM", "INCOMPLETE"),  # tests (looked for after Fusion's): the same
@@ -368,6 +383,13 @@ FIXES = {
 	"139fa2d5": ("gunstar-super-heroes", "RAM", "INCOMPLETE"),  # device, Dec 18: a HUD row under the bar; the logo between areas (mode 0 there too)
 	"c9d6c1af": ("gunstar-super-heroes", "RAM", "INCOMPLETE"),  # device bug report, Dec 18: the text box flag 0 at some moments of a conversation
 	"f2dfd746": ("gunstar-super-heroes", "RAM", "OVERLOAD"),  # bug report, Dec 19: the mode byte a countdown in the opening, taken for a stage; and in play: a boss's explosions in the HUD's sprite rule, the text flag set in the caves
+	"7dcbd066": ("densetsu-no-stafy-2", "RAM", "OVERLOAD"),  # device (the owner, Dec 23): "in a stage" is a byte that is 00 in the talks and on the boards too: the backdrop alone there
+	"7dcbd066/2": ("mario-pinball-land", "PIX", "OVERLOAD"),  # found on the branch while making a door's case (Dec 23): two lawns have the same colours, so the last room's backdrop stayed
+	"7dcbd066/3": ("mario-vs-donkey-kong", "OAM", "OVERLOAD"),  # device (the owner's bug report, Dec 23): the toy box's B button has the HUD's priority and rows
+	"7dcbd066/4": ("ninja-five-o", "OAM", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): the X over a lost hostage is a sprite in the bottom row, whose HUD is a layer
+	"7dcbd066/5": ("densetsu-no-stafy-3", "GEO", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): the far layer's top rows are empty in a room with a sky
+	"7dcbd066/6": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # found while making test states (Dec 23): a cave's moving ground is on the backdrop's layer
+	"58f5aa41": ("pokemon-pinball-gbc", "PIX", "OVERLOAD"),  # device: the fades told by brightness, which a crossing and a ball by the flippers change too: play held and hurried
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -724,6 +746,22 @@ FIX_DETAIL = {
 	"aa6c4856": dict(rule="GSH-2", fix="sturdy"),  # with the text box's own flag
 	"139fa2d5": dict(rule="GSH-4", fix="patch"),  # a 0 after a 10 held, by the last mode kept
 	"c9d6c1af": dict(rule="GSH-2", fix="sturdy"),  # the conversation's own BG1 setup
+	"7dcbd066": dict(rule="ST2-5", fix="sturdy"),  # the HUD's own face sprite as well
+	"7dcbd066/2": dict(rule="MPL-2", fix="sturdy"),  # compared place by place
+	"7dcbd066/3": dict(rule="MVDK-4", fix="patch"),  # its shape (16x32) left out
+	"7dcbd066/4": dict(rule="NFO-2", fix="patch"),  # one more sprite rule
+	"7dcbd066/5": dict(rule="ST3-2", fix="sturdy"),  # the rows with anything on them found in the picture
+	"7dcbd066/6": dict(rule="SMA-2", fix="patch"),  # not taken unless it reaches across
+	"7d5332f9": dict(rule="ST2-4", fix="sturdy"),  # BG0CNT as well
+	"7d5332f9/2": dict(rule="ST3-5", fix="sturdy"),  # the game's own sprite list, a frame ahead
+	"7d5332f9/3": dict(rule="MPL-2", fix="sturdy"),  # dark without it, then lit
+	"7d5332f9/4": dict(rule="SM4-2", fix="patch"),  # not from a wipe till they've been gone
+	"7d5332f9/5": dict(rule="STF-5", fix="sturdy"),  # never behind a closed wipe
+	"7d5332f9/6": dict(rule="SMA-2", fix="sturdy"),  # by the block's first row
+	"1249c778": dict(rule="SMA-2", fix="sturdy"),  # the row under it
+	"1249c778/2": dict(rule="SMA-2", fix="sturdy"),  # sprites over a backdrop darkened to black
+	"1249c778/3": dict(rule="SMA-2", fix="sturdy"),  # hud.stayOr
+	"58f5aa41": dict(rule="PPG-3", fix="sturdy"),  # the game's own screen state, not the picture
 	"6111db75": dict(rule="MZM-5", fix="sturdy"),  # the game's own mode byte
 	"6111db75/2": dict(rule="MF-5", fix="sturdy"),  # the same, by release
 	"521f754a": dict(rule="MF-6", fix="sturdy"),  # only states the map was captured from
@@ -732,4 +770,5 @@ FIX_DETAIL = {
 	"098f8435": dict(rule="MZM-6", fix="sturdy"),  # the page looked at again once the pause is up
 	"4907ba61": dict(rule="MF-5", fix="patch"),  # the ending's modes added
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
+	"f22e9d1e": dict(rule="STF-5", fix="sturdy"),  # the HUD's own sprites as well
 }
