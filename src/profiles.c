@@ -3493,6 +3493,7 @@ static const SpriteRule topHide[2] = {
 BIG_FILE(uint32_t, worldBack, GBA_W * GBA_H)
 static int worldBackTakes; /* 0: none yet */
 static long worldBackLit;
+static bool worldBackGrey; /* in greys (Final Fantasy IV and V: the owner's request, Dec 25, 2026) */
 /* from the live state, when the game screen's BG mode is one of `modes` (bit i: mode i; a menu's isn't); the copy is left with
  * the state loaded and everything drawn */
 static void world_back_take(Emu* s, const void* state, unsigned modes, unsigned layers) {
@@ -3508,7 +3509,10 @@ static void world_back_take(Emu* s, const void* state, unsigned modes, unsigned 
 		for (int i = 0; i < GBA_W * GBA_H; ++i) lit += (long) ((fb[i] & 0xFF) + (fb[i] >> 8 & 0xFF) + (fb[i] >> 16 & 0xFF));
 		/* (the first can be of a map still fading in: the second, if it's brighter) */
 		if (lit > (long) GBA_W * GBA_H * 8 && (!worldBackTakes || lit > worldBackLit * 5 / 4)) {
-			for (int i = 0; i < GBA_W * GBA_H; ++i) back[i] = 0xFF000000 | (fb[i] >> 1 & 0x7F7F7F);
+			for (int i = 0; i < GBA_W * GBA_H; ++i) {
+				const uint32_t c = fb[i], l = ((c & 0xFF) * 77 + (c >> 8 & 0xFF) * 150 + (c >> 16 & 0xFF) * 29) >> 9;
+				back[i] = 0xFF000000 | (worldBackGrey ? l * 0x010101 : c >> 1 & 0x7F7F7F);
+			}
 			worldBackLit = lit;
 			++worldBackTakes;
 		} else if (worldBackTakes) {
@@ -11300,7 +11304,8 @@ static const char* ff4_compose(Emu* s, const void* state, uint32_t* const* out, 
 		*n = 1;
 		return NULL;
 	}
-	/* (the overworld, should this turn out to be it: FF4-8) */
+	/* (the overworld, should this turn out to be it, in greys: FF4-8) */
+	worldBackGrey = true;
 	world_back_take(s, state, 1 << 2, 0xC);
 	const char* err = ff4_open_menu(s);
 	if (err) return err;
