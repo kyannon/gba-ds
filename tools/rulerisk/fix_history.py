@@ -45,6 +45,15 @@ FIXES = {
 	"4ff90ac2/2": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # tests (a whole run played from a TAS, Dec 25): the boss's bar, moved on the game screen, was in the second screen's picture too
 	"4ff90ac2/3": ("dragon-ball-advanced-adventure", "RAM", "STICKY"),  # tests (a whole run played from a TAS, Dec 25): the in-play bits stay set at CONTINUE? after a fall into a pit
 	"4ff90ac2/4": ("dragon-ball-advanced-adventure", "TIM", "INCOMPLETE"),  # tests (a whole run played from a TAS, Dec 25): fades made with the whole palette, and black after a skipped scene, not followed
+	"b8538b3b": ("godzilla-domination", "REG", "INCOMPLETE"),  # device (the owner, a recorded session): the bars' tiles in another tile block in some stages: no battle seen there
+	"b8538b3b/2": ("godzilla-domination", "RAM", "INCOMPLETE"),  # device (the same session): a bonus stage's UFOs in the monsters' table, tagged 2P to 4P
+	"1ad305ba": ("ninja-five-o", "REG", "INCOMPLETE"),  # a whole TAS played here: a ninpo's kanji takes the HUD's layer, on another screen block: bars back on the game screen
+	"1ad305ba/2": ("ninja-five-o", "OAM", "OVERLOAD"),  # the same run: thrown dynamite at the bars' priority and height, taken for the HUD's
+	"1ad305ba/3": ("crash-bandicoot-2-n-tranced", "RAM", "INCOMPLETE"),  # a 101% TAS played here: SAVE GAME still has the level's part loaded
+	"1ad305ba/4": ("crash-bandicoot-2-n-tranced", "TIM", "RACE"),  # the same run: no moment with cards and three faces right at once: a card edge-on
+	"1ad305ba/5": ("advance-wars-2", "GEO", "RANGE"),  # a whole campaign (.vbm) played here: the minimap of a big map over the intel's text
+	"1ad305ba/6": ("warioware-inc", "RAM", "OVERLOAD"),  # a whole TAS played here: the ending's hall has the number of Wario's arrival
+	"49991711": ("advance-wars-2", "GEO", "OVERLOAD"),  # the same campaign: low fuel and ammo warnings in the windows' layer, taken for the text box
 	"8c4a0fe6": ("dragon-ball-advanced-adventure", "TIM", "INCOMPLETE"),  # device (the owner's bug report, Dec 24): the collectibles screen stood lit through a door's fade to black, and every other fade
 	"f22e9d1e": ("densetsu-no-stafy", "RAM", "OVERLOAD"),  # device (the owner's bug report, Dec 24): "in a stage" is a byte that is 00 as soon as a save is loaded: the window before the stage counted as one
 	"d05ea78c": ("cruisn-velocity", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the logo stood lit through the menus' striped wipe and the black after it
@@ -768,6 +777,15 @@ FIX_DETAIL = {
 	"6111db75": dict(rule="MZM-5", fix="sturdy"),  # the game's own mode byte
 	"6111db75/2": dict(rule="MF-5", fix="sturdy"),  # the same, by release
 	"521f754a": dict(rule="MF-6", fix="sturdy"),  # only states the map was captured from
+	"b8538b3b": dict(rule="GZD-3", fix="sturdy"),  # the block read from the register, not one value of it
+	"b8538b3b/2": dict(rule="GZD-8", fix="sturdy"),  # what the slot holds, and the bar the game draws
+	"1ad305ba": dict(rule="NFO-2", fix="sturdy"),  # the kanji's own layer setting, as the HUD's other form
+	"1ad305ba/2": dict(rule="NFO-3", fix="sturdy"),  # the HUD's own palettes and sizes
+	"1ad305ba/3": dict(rule="CB2-2", fix="sturdy"),  # the display mode only SAVE GAME uses there
+	"1ad305ba/4": dict(rule="CB2-7", fix="sturdy"),  # the page's best moment, whatever the faces do
+	"1ad305ba/5": dict(rule="AW2-1", fix="sturdy"),  # measured against the text and the panel, for any map
+	"1ad305ba/6": dict(rule="WWI-2", fix="patch"),  # the stage's count added
+	"49991711": dict(rule="AW2-1", fix="sturdy"),  # the solid block alone
 	"098f8435": dict(rule="MZM-6", fix="sturdy"),  # the page looked at again once the pause is up
 	"4907ba61": dict(rule="MF-5", fix="patch"),  # the ending's modes added
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
