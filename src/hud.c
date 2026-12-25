@@ -1600,6 +1600,25 @@ static bool map_own_rows(const typeof(hud.hudProf->hud)* h, int* y0, int* n) {
 	return false;
 }
 
+/* hud.mapAt.mid: what the map's BG layer (4 bits a pixel, not scrolled) draws in its box */
+static bool map_bg_box(const typeof(hud.hudProf->hud)* h, int* x0, int* y0, int* x1, int* y1) {
+	const int bg = __builtin_ctz(h->bgMask | 0x10);
+	if (bg > 3) return false;
+	const uint16_t cnt = emu_read16(sec.emu, 0x04000008 + bg * 2);
+	const uint8_t* v = (const uint8_t*) emu_vram(sec.emu);
+	*x0 = GBA_W, *y0 = GBA_H, *x1 = *y1 = -1;
+	for (int y = h->map.y0; y <= h->map.y1; ++y) {
+		for (int x = h->map.x0; x <= h->map.x1; ++x) {
+			const uint16_t c = (uint16_t) emu_read16(sec.emu, 0x06000000 + (cnt >> 8 & 31) * 0x800 + (y / 8 * 32 + x / 8) * 2);
+			const int px = c & 0x400 ? 7 - (x & 7) : x & 7, py = c & 0x800 ? 7 - (y & 7) : y & 7;
+			const uint8_t b = v[(cnt >> 2 & 3) * 0x4000 + (c & 0x3FF) * 32 + py * 4 + px / 2];
+			if (!(px & 1 ? b >> 4 : b & 15)) continue;
+			*x0 = S_MIN(*x0, x), *x1 = S_MAX(*x1, x), *y0 = S_MIN(*y0, y), *y1 = S_MAX(*y1, y);
+		}
+	}
+	return *x1 >= 0;
+}
+
 /* The big map's place on the canvas: 2x if it fits in the room for it (hud.mapFit; by default Mario Kart's, right of
  * its faces and below its top row), else 1.5x, centred there (q canvas pixels to a HUD pixel, its top left tx, ty) */
 static void map_place(const typeof(hud.hudProf->hud)* h, int bx0, int by0, int w, int hh, int* qOut, int* txOut, int* tyOut) {
@@ -1615,6 +1634,12 @@ static void map_place(const typeof(hud.hudProf->hud)* h, int bx0, int by0, int w
 		if (!hud.mapPlaced) map_own_rows(h, &y0, &n);
 		int row = h->mapAt.top + (h->mapAt.bottom - h->mapAt.top + 1 - n * h->mapAt.scale) / 2;
 		cy = (row - (y0 - by0) * h->mapAt.scale) * 2 + hh * q / 2;
+	}
+	int gx0, gy0, gx1, gy1;
+	if (rule_count(&h->mapAt.mid.with, 1) && oam_rule_shown(&h->mapAt.mid.with) && map_bg_box(h, &gx0, &gy0, &gx1, &gy1)) {
+		if ((gy1 - gy0 + 1) * q > h->mapAt.mid.most * 2) q = 3;
+		cx = h->mapAt.mid.cx * 2 - (gx0 + gx1 + 1 - 2 * bx0) * q / 2 + w * q / 2;
+		cy = h->mapAt.mid.cy * 2 - (gy0 + gy1 + 1 - 2 * by0) * q / 2 + hh * q / 2;
 	}
 	int tx = S_CLAMP(cx - w * q / 2, 0, HUD_CW - w * q), ty = S_CLAMP(cy - hh * q / 2, 0, HUD_CH - hh * q);
 	/* hud.mapAt.with: placed by its first frame in place; a dot past the track's edge later grows the box

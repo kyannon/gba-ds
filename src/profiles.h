@@ -1005,6 +1005,9 @@ typedef struct MapProfile {
 			 * bottom on bottom; by the `with` sprite's own rows (GT Advance, between its readouts), or the
 			 * holdTile one's (the F-Zero games) */
 			int top;
+			/* while a sprite like `with` shows: the map's middle at cx, cy instead, by the map as its BG layer has it, not by
+			 * a dot past its edge (Crash Nitro Kart's hubs, CNK-4) */
+			struct { SpriteRule with; int cx, cy, most; } mid; /* most: 1 1/2 times its size if it would be taller than this */
 		} mapAt;
 		/* While `on` matches but the HUD has drawn nothing for a third of a
 		 * second, the logo instead (F-Zero: GP Legend's course fly-in, with

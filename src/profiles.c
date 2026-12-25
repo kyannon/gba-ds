@@ -17621,6 +17621,10 @@ static void sfa3_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskSFA3J;
 }
 
+/* Crash Nitro Kart's hubs: the trophy at the top, a tall sprite no race has (CNK-4) */
+#define CNK_HUB { 64, 4, 80, 13, 0, 1023, 0, 0, 0, 0xFu << 8 }
+static const SpriteRule cnkHub = CNK_HUB;
+
 /* ---------------------------------------------------------------- Goodboy Galaxy
  *
  * docs/games/goodboy-galaxy.md. In play, START's pause screen, its MAP and TASKS pages, as pages
@@ -21500,7 +21504,7 @@ static const MapProfile profiles[] = {
 			 * bottom at row 156 (the tallest from row 33, below the top
 			 * row's time and wumpa icon) */
 			.map = { 176, 90, 239, 159 },
-			.mapAt = { 2, 139, 156 },
+			.mapAt = { 2, 139, 156, .mid = { CNK_HUB, 120, 106, 88 } },
 			/* the sky (BG3) and the scenery (BG1, BG2 above the horizon) */
 			.backdrop = 0xE,
 			.backdropRows = 70,
@@ -21510,7 +21514,10 @@ static const MapProfile profiles[] = {
 			 * the place (bottom left), the middle (turn signs; below the
 			 * hub's trophy count, rows 21-32), the bottom centre (the hub's
 			 * place names) */
-			.moves = { { 0, 128, 60, 159, 0, 0, 0, 0, true }, { 50, 36, 175, 127, 0, 0, 0, 0, true },
+			/* first, on a hub only: the trophies and the keys, whole, 1 1/2 times their size in the middle, the map
+			 * under them (.mapAt's mid; CNK-4, the owner's request, Dec 25, 2026) */
+			.moves = { { 60, 0, 190, 41, 'X', 16, 'Y', 1, .q = 3, .ox = 1, .oy = -1, .ifObj = &cnkHub },
+			           { 0, 128, 60, 159, 0, 0, 0, 0, true }, { 50, 36, 175, 127, 0, 0, 0, 0, true },
 			           { 61, 128, 175, 159, 0, 0, 0, 0, true } },
 		},
 	},

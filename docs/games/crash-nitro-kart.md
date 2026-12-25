@@ -22,7 +22,7 @@ The second screen follows [Mario Kart: Super Circuit](mario-kart-super-circuit.m
 
 **CNK-3. Driving: game screen.** The game screen keeps, where the game draws them: the item you hold (top centre), your place (bottom left), anything the HUD draws in the middle of the screen (the turn signs), and on the hub the name of the place you're driving towards (bottom centre).
 
-**CNK-4. Driving: second screen.** The second screen has the time, the wumpa count and the lap along the top (on the hub: the trophies and keys), the four leading racers' faces with their places down the left (not in Time Trial or on the hub, which have none), and the course map with every racer's dot, twice as big on every course (the tallest, Velo's Challenge, is 62 rows: 124 of the 160), right of the faces, its bottom 3 rows above the screen's, over a dimmed picture of the course's sky and scenery taken as the race starts; on the hub, its blue, cloudy sky and the arena's wall (the owner's report, Dec 25, 2026: until v1.9.6 the hub's was black but for a strip along the bottom, as only the lines that had just changed were in the picture).
+**CNK-4. Driving: second screen.** The second screen has the time, the wumpa count and the lap along the top (on the hub: the trophies and keys), the four leading racers' faces with their places down the left (not in Time Trial or on the hub, which have none), and the course map with every racer's dot, twice as big on every course (the tallest, Velo's Challenge, is 62 rows: 124 of the 160), right of the faces, its bottom 3 rows above the screen's, over a dimmed picture of the course's sky and scenery taken as the race starts. On the hub the trophies and keys are at 1½ times their size in the middle of the screen's top, with the map centred under them, and nothing of them is left on the game screen (the owner's request, Dec 25, 2026; until then where the game has them, the map right of the middle, the trophies' and keys' last two rows still on the game screen). Behind it, on the hub, its blue, cloudy sky and the arena's wall (the owner's report, Dec 25, 2026: until v1.9.6 the hub's was black but for a strip along the bottom, as only the lines that had just changed were in the picture).
 
 **CNK-5. Results.** After the finish, RACE RANKINGS (the faces, names and times) is on the second screen, on the course's scenery, while the karts drive on on the game screen, until A takes the game on.
 
@@ -52,7 +52,7 @@ Other addresses found (for tests and later rules): the player's lap count 0x0300
 
 - Adventure's events other than its races: the boss races, the CNK challenges (C, N and K to collect), the relic races (time boxes), the crystal arenas, and the gem cups. They're expected to draw the same race HUD (the map in its corner), but none has been tried; the crystal arenas and relic races may have HUD pieces of their own.
 - Time Trial's results and the cup races' standings between races: not tried; without the faces' column or the map they'd show the logo.
-- The hub's HUD (CNK-2 to CNK-4) is from one moment in Velo's Citadel; the other worlds' hubs are expected to be alike. Its sky is the plain backdrop colour, not a layer, so behind its map the second screen is mostly dark, with a dimmed strip of the wall. *By hand: the hub's name of the place ahead (bottom centre) staying on the game screen; it wasn't up in any saved moment.*
+- The hub's HUD (CNK-2 to CNK-4) is from one moment in Velo's Citadel; the other worlds' hubs are expected to be alike. Its sky is BG3's cloudy picture. A hub map taller than 44 rows is drawn at 1½ times its size instead of twice (none seen). *By hand: the hub's name of the place ahead (bottom centre) staying on the game screen; it wasn't up in any saved moment.*
 - Link play needs a link cable: not tried.
 - The Crash Superpack (USA, `B8AE`, with Crash Bandicoot 2: N-Tranced) is another game code: not supported.
 
@@ -62,5 +62,5 @@ Other addresses found (for tests and later rules): the player's lap count 0x0300
 
 ## For the merge
 
-- Changelog (Changes): "Crash Nitro Kart: on the Adventure hub, the second screen shows the arena's cloudy blue sky and wall, dimmed, behind the map, instead of black."
-- Cases: no shared code changed (`hud.redraw`, which Digimon Racing and the GT Advance games already use). Fixtures: branch `game/crash-nitro-kart`.
+- Changelog (Changes): "Crash Nitro Kart: on the Adventure hub, the second screen shows the arena's cloudy blue sky and wall, dimmed, behind the map, instead of black, with the trophies, keys and map centred, and none of them left on the game screen."
+- Cases: shared code changed: `hud.mapAt.mid` (profiles.h, hud.c `map_place`), which only this game sets. Cases to run at the merge: this game's and f-zero-gp-legend's (`hud.mapAt`). Fixtures: branch `game/crash-nitro-kart`.
