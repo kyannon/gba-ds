@@ -352,6 +352,99 @@ When a change is meant to alter what a game shows:
 A golden that changes without a rule changing is a regression until shown
 otherwise.
 
+## Playing a recorded run
+
+A TAS (a tool-assisted speedrun, as on tasvideos.org) is a file of the buttons held on every frame
+from power-on, so it plays a whole game as a player meets it: no states, every room entered from
+the one before, deaths, cutscenes and briefings where they come. It's for looking for faults the cases don't look for;
+what it finds becomes an ordinary case, from a state saved on the way. The movies aren't in the
+repository (they're their authors'): ask for one, or have it attached.
+
+Played frame by frame here, a movie made on another emulator (or an older mGBA) soon goes wrong: a
+load takes a frame more or less. The game only knows the times it reads the buttons, so the movie is
+played once on the core it was made on, which writes down each read (`run.ref`), and `movie-sync`
+gives each read here the keys the same read got there, and compares the places the run goes through.
+
+`tools/movie.py info RUN` says which core that is:
+
+| The movie | Its core | Built by |
+|---|---|---|
+| `.bk2` from BizHawk 2.2.2 to 2.11.1, mGBA core | `movie-ref-VERSION` | `scripts/build-movie-ref.sh VERSION` |
+| `.vbm` from VisualBoyAdvance-rr | `movie-ref-vba` | `scripts/build-movie-ref-vba.sh` |
+| `.bk2` from BizHawk's VBA-Next core, or an older BizHawk | none yet | |
+
+```sh
+# a .bk2
+tools/movie.py keys RUN.bk2 run.keys --after=20000         # and 20,000 frames with nothing held, for the ending
+build/host/movie-ref-2.2.2 BIOS ROM.gba run.keys run.ref 0x03000054 0x03000055 0x03000C70
+# a .vbm: the movie itself, whose header says how VBA was set
+build/host/movie-ref-vba BIOS ROM.gba RUN.vbm run.ref --after=20000 0x03000054 0x03000055 0x03000C70
+# then, for either
+GBADS_RTC_FIXED=1262304000 build/host/movie-sync ROM.zip run.ref fitted.keys \
+  --drop=269 --watch=0x03000054,0x03000055,0x03000C70
+tools/movie.py app fitted.keys script.txt --shots 300      # for the app's --input-script, a picture every 5 s
+tools/movie.py harness fitted.keys script.txt
+```
+
+- First look at `run.ref`: if the run doesn't get to its end there, the core isn't the movie's.
+  **The version matters:** Zero Mission's movie, made on 2.2.2, goes wrong after 170,000 frames on 2.3's
+  core, whose only difference there is a new cartridge's save (FF, where 2.2.2 had 00).
+- The addresses are bytes that say where the run is (here Zero Mission's area, room and mode).
+- `--drop`: the BIOS's intro, which BizHawk's movies have (about 270 frames) and GBA DS starts past. A `.vbm`
+  has none unless `info` says UsesBiosFile and not SkipBios.
+- A movie ends at its last press, often before the ending: `--after` plays on.
+- Only the references need the GBA BIOS (the fixtures' `bios/gba_bios.bin`). Here the runs match as well on
+  the built-in one (both games below), and a state from such a run loads in any case; one saved on the real
+  BIOS mostly doesn't (the game waits inside it).
+- An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
+- Not played: movies that start from a save, ones with a reset, and the gyro and tilt (buttons only).
+
+**What to do with a matched movie** is in the fixtures repository's `movies/README.md`, with where it's
+kept: look through it, then harvest a few cases from it with `tools/harvest.py` (a state a few seconds
+before each moment, and the movie's own buttons from there). It's a step of a game's work whenever a
+movie can be had. A whole run is never a regression case: it costs as much as a fifth of the suite.
+
+Done so far:
+
+| Game | Movie | Reads | Places the same |
+|---|---|---|---|
+| Metroid Fusion (USA) | Reseren's any%, TASVideos 7027, BizHawk 2.3.0 | 255,212 of 255,212 | 604 of 604 |
+| Metroid: Zero Mission (USA) | Dragonfangs' 100%, TASVideos 6446, BizHawk 2.2.2 | 234,523 of 234,523 | 570 of 570 |
+
+The `.vbm` way has been tried on a made-up movie only (219,165 frames of Zero Mission with the buttons of
+another run: it wanders, dies 30 times and starts again; every read the same, 238 of 239 places and the
+rest too brief to count). A real one, made by someone else, will say whether VBA-rr's last version plays
+older versions' movies.
+
+## Recording a session
+
+A dev build records every session: each button the game gets, from its start to its end, in
+`recordings/GAME-DATE.gbrec` in the data folder (`src/record.h` has the format). Nothing has to be
+switched on. An hour is roughly a megabyte, the folder is kept under 256 MB (the oldest go first), and a
+session cut short (the battery, a crash) is whole up to its last ten seconds. `record_play = 0` in
+gba-ds.cfg turns it off; releases never record, nor do the 3DS and the web player. A bug report's info
+says which recording it's in and at which frame, so a report's ten seconds can be widened to the session.
+
+It has what a TAS doesn't: dying, pausing, menus, loading states, wandering about. To play one again:
+
+```sh
+build/host/replay info FILE.gbrec                      # the game, the build, its states and notes
+build/host/replay check ROM.zip FILE.gbrec             # all of it, against the checksums of the game's memory
+build/host/replay state ROM.zip FILE.gbrec FRAME OUT.ss    # the game at any frame, for a case
+build/host/replay app ROM.zip FILE.gbrec DIR --from=FRAME --to=FRAME --shots=300
+```
+
+`app` writes `script.txt` for `--input-script`, `game.sav` (the ROM's battery save, put beside a copy of
+the ROM) and, unless it's from power-on, `start.ss` for `--load-state`. `check` first: if it isn't all the
+same, what's looked at isn't what the player saw. `info` saying `bios: 1` means `HARNESS_BIOS=BIOS`, and
+patches go beside the ROM as they were.
+
+What isn't replayed: cheats (`info` says how many were on), and in the app (not in `check` and `state`) the
+SNES layout's camera pans and the gyro and tilt. The second screen's own buttons (the toggle, the quick bar)
+aren't recorded. With RetroArch's or another program's save changed under a running game, all bets are off.
+
+Good moments become cases as a movie's do (the fixtures' `movies/README.md`).
+
 ## Rumble (issue #83)
 
 `tools/rumble_test.py` builds a tiny test ROM that switches the cartridge's rumble pin on and

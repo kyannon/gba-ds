@@ -246,6 +246,12 @@ void emu_set_gyro(Emu* e, int32_t value);
  * edge down, y the top edge down (away from the player), 0 level, about 0x70 the earth's pull */
 void emu_set_tilt(Emu* e, int x, int y);
 bool emu_gb_tilt(const Emu* e); /* the game's cartridge has one */
+/* what the two above were last given, as the cartridge reads it (gyro, tilt x, tilt y), and given back:
+ * a recorded session's (record.h, tools/replay.c) */
+void emu_motion(const Emu* e, int32_t v[3]);
+void emu_motion_set(Emu* e, const int32_t v[3]);
+bool emu_has_clock(Emu* e); /* the cartridge has a clock (the time of day) */
+uint32_t emu_ram_crc(Emu* e); /* a checksum of the game's work RAM */
 /* true while this core's capture has been called off (Emu.cancel) */
 bool emu_cancelled(const Emu* e);
 void emu_reset(Emu* e);
@@ -521,6 +527,17 @@ void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf);
 /* After emu_hud_grab: that grab keeps the game's backdrop colour (palette 0) line
  * by line instead of the clear colour, a sky the game paints there (Banjo-Pilot) */
 void emu_hud_grab_sky(Emu* e);
+/* After emu_hud_grab: that grab draws every line, where the renderer would skip those nothing has changed on (black in the
+ * grab: a still scene) */
+void emu_hud_grab_whole(Emu* e);
+/* While split: which of the game screen's pixels its windows hide or fade out whole (a wipe's black), as the last frame
+ * drew them: how many, 30 bytes a row with the leftmost pixel in bit 0 of the first, the colour there, and whether some
+ * row is only partly so (not a letterbox's bars). 0 where the renderer isn't mGBA's own */
+int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged);
+/* ... and whether they're a shape with sprites left in it */
+bool emu_hud_wipe_sprites(void);
+/* The HUD's renderer draws without the game's windows, from the next frame (the wipe is laid on the finished picture) */
+void emu_hud_no_windows(bool on);
 /* hud.redraw (the racing games): the backdrop's take draws every line, and a layer the split turns on or off
  * has the game's lines drawn again. Off: lines nothing changed on are kept, as before */
 void emu_hud_redraw(bool on);
@@ -564,6 +581,14 @@ void emu_hud_copy_above(int row);
 void emu_hud_rows(int rows);
 /* while the HUD split is on: the game screen's top `rows` rows black, over everything the game draws there (0: none) */
 void emu_hud_rows_black(int rows);
+/* while the HUD split is on: from row `from` down, the BG layers in layersOff off on the game screen and each line
+ * covered by tile (8x8, the picture's own format; NULL: none, the layers only off), lined up as a layer scrolled by
+ * sx, sy (the rows the HUD covered on the GBA, which the game never fills: Yoshi Topsy-Turvy's, YTT-9). from 0: off */
+void emu_hud_rows_fill(Emu* e, int from, unsigned layersOff, const uint32_t* tile, int sx, int sy);
+/* as emu_hud_rows_fill, with a picture of rows from..GBA_H-1 (GBA_W a row) instead of the tile: painted over
+ * whatever the game drew there (layersOff still turned off from row from); a pixel whose top byte is 0 is left as the
+ * game draws it (Yoshi Topsy-Turvy's bar with its apples and counter covered, YTT-9) */
+void emu_hud_rows_pic(Emu* e, int from, unsigned layersOff, const uint32_t* pic);
 /* The HUD split also draws the sprites with exactly these attributes 0-2
  * (the game's picture keeps them); n = 0: none. */
 void emu_hud_keep_exact(const uint16_t (*attrs)[3], int n);

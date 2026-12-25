@@ -53,7 +53,7 @@ static int climbMissing; /* frames in a level with no picture from the copy */
 static int climbBetween; /* frames of black since a level went, with the view still up */
 static bool climbBlackTop;
 
-SecondState sec = { .mapW = GBA_W, .mapH = GBA_H, .mapShownIdx = -1, .fadeLevel = 256, .tgWait = -1 };
+SecondState sec = { .mapW = GBA_W, .mapH = GBA_H, .mapShownIdx = -1, .fadeLevel = 256, .gameFade = 256, .gameLit = 256, .tgWait = -1 };
 
 /* GEN-7: a state GBA DS saved for this game while the second screen showed
  * the logo (its block, without a picture) leaves the picture from before the
@@ -319,6 +319,7 @@ static void map_refresh_step(void) {
 		const MapProfile* lp = sec.mc ? mapcap_profile(sec.mc) : hud.hudProf;
 		bool lf = lp && ((lp->logoIf[0].addr && memprobes_match(lp->logoIf, 2, sec.emu)) ||
 		                 (lp->logoIfOr[0].addr && memprobes_match(lp->logoIfOr, 2, sec.emu)));
+		if (lf && !sec.logoForced && hud_wiped_shut()) lf = false; /* (GEN-30: a place loading behind a closed wipe isn't a pause) */
 		if (lf) sec.logoHolding = lp->logoIfLast ? 0 : 60;
 		else if (sec.logoHolding > 0) --sec.logoHolding;
 		lf = lf || sec.logoHolding > 0;
@@ -350,6 +351,7 @@ static void map_refresh_step(void) {
 		}
 		if (sec.mapShownIdx >= 0 && sec.frame % 30 == 0 && mapcap_in_menu(sec.mc, sec.emu)) {
 			/* quit to the title: the map belongs to the old session */
+			mapcap_forget_play(sec.mc);
 			sec.mapShownIdx = -1;
 			sec.mapInactive = false;
 			sec.refresh.forceMap = true, sec.refresh.forceRoom = false;
@@ -540,6 +542,7 @@ void snapshot_hiding_sprites_poke(const SpriteRule* hide, int n, const SpriteRul
  *   HELD, HNUM  the HUD's held rows and the number over them (hud.held)
  *   HUDP the HUD picture of a pause (hud.statePic: Nicktoons Racing), GBA_W x GBA_H pixels; 153,608 bytes
  *        in every game's largest block
+ *   BACK the backdrop behind the HUD (hud.still, GEN-29): what its place is known by, then GBA_W x GBA_H pixels; 153,612 bytes
  * Put back at the next frame after the load (second_frame_start), where
  * the game's code is the same; anything else of the second screen comes
  * back from the loaded game as usual. */
@@ -605,16 +608,27 @@ void* second_state_save(size_t* n) {
 	}
 	const uint32_t* hudPic = hud_state_picture(); /* (hud.statePic: a pause's HUD, which the game doesn't keep) */
 	if (hudPic) blob_section(&b, "HUDP", hudPic, sizeof(hud.hudPx));
+	uint32_t sig;
+	const uint32_t* backPic = hud_still_picture(&sig);
+	if (!backPic) backPic = mapcap_back(sec.mc, &sig);
+	if (backPic) {
+		Blob c = { 0 };
+		blob_u32(&c, sig), blob_add(&c, backPic, (size_t) GBA_W * GBA_H * 4);
+		if (c.p) blob_section(&b, "BACK", c.p, c.n);
+		free(c.p);
+	}
+	const MapProfile* mp = sec.mc && !mapcap_busy(sec.mc) ? mapcap_profile(sec.mc) : NULL;
+	if (mp && mp->composeKeep.n) blob_section(&b, "KEEP", mp->composeKeep.p, mp->composeKeep.n);
 	*n = b.n;
 	return b.p;
 }
 
 /* the header, then MAP or SNAP (never together: the larger), TITL (32 rows at
- * most), HELD, HNUM, CARD and HUDP at their largest (crops are inside the GBA frame) */
+ * most), HELD, HNUM, CARD, HUDP, BACK and KEEP at their largest (crops are inside the GBA frame) */
 size_t second_state_max_size(void) {
 	size_t pic = (size_t) GBA_W * GBA_H * 4, map = 8 + 16 + pic * MAP_MAX_FRAMES, snap = 8 + sizeof(sec.snapShown);
 	return 12 + (map > snap ? map : snap) + (8 + 4 + (size_t) GBA_W * 32 * 4) + (8 + 4 + pic) + (8 + 8 + pic) +
-	       (8 + 4 + sizeof(hud.cardBest)) + (8 + pic);
+	       (8 + 4 + sizeof(hud.cardBest)) + (8 + pic) + (8 + 4 + pic) + (8 + COMPOSE_KEEP_MAX);
 }
 
 static const uint8_t* blob_find(const uint8_t* b, size_t n, const char* tag, uint32_t* size) {
@@ -707,9 +721,18 @@ void second_state_load(const uint8_t* b, size_t n) {
 	}
 	if (hud.hudProf && hud.hudProf->hud.statePic && (d = blob_find(b, n, "HUDP", &sz)) && sz == sizeof(hud.hudPx))
 		hud_state_picture_loaded(d);
-	if (sec.debug) fprintf(stderr, "load state: the second screen from it (%s%s%s%s%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
+	if (hud.hudProf && hud.hudProf->hud.still.dim && (d = blob_find(b, n, "BACK", &sz)) && sz == 4 + (size_t) GBA_W * GBA_H * 4)
+		hud_still_loaded(d + 4, rd32(d));
+	else if (sec.mc && (d = blob_find(b, n, "BACK", &sz)) && sz == 4 + (size_t) GBA_W * GBA_H * 4)
+		mapcap_back_set(sec.mc, d + 4, rd32(d));
+	{
+		const MapProfile* kp = sec.mc && !mapcap_busy(sec.mc) ? mapcap_profile(sec.mc) : NULL;
+		if (kp && kp->composeKeep.n && (d = blob_find(b, n, "KEEP", &sz)) && sz == kp->composeKeep.n) memcpy(kp->composeKeep.p, d, sz);
+	}
+	if (sec.debug) fprintf(stderr, "load state: the second screen from it (%s%s%s%s%s%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
 	                   blob_find(b, n, "SNAP", &sz) ? " copy" : "", blob_find(b, n, "TITL", &sz) ? " title" : "", blob_find(b, n, "CARD", &sz) ? " card" : "",
-	                   blob_find(b, n, "HELD", &sz) ? " held" : "", blob_find(b, n, "HUDP", &sz) ? " HUD" : "");
+	                   blob_find(b, n, "HELD", &sz) ? " held" : "", blob_find(b, n, "HUDP", &sz) ? " HUD" : "",
+	                   blob_find(b, n, "BACK", &sz) ? " backdrop" : "");
 }
 
 static void update_snapshot(void) {
@@ -925,6 +948,7 @@ void second_run_frame(uint32_t keys) {
 	++hud.hudAge;
 }
 
+static void fade_reset(void);
 static bool jumped; /* second_jump with neither a state loaded nor a restart after it yet: a rewind step */
 
 /* the game jumped (a state loaded, a rewind, a restart): what the Pinball
@@ -950,6 +974,7 @@ static void second_restore_drop(void) {
 void second_state_loaded(uint8_t* block, size_t n) {
 	trace_loaded(block, n);
 	jumped = false;
+	fade_reset();
 	free(restoreBlock);
 	restoreBlock = block, restoreN = n;
 	restorePending = true;
@@ -1001,6 +1026,7 @@ int second_shown(bool* dim) {
 void second_restarted(void) {
 	trace("restarted"); /* (the host reset the game, emu_reset: a replay resets it here) */
 	jumped = false;
+	fade_reset();
 	sec.mapShownIdx = -1; /* back to the logo until the next map */
 	loadStale = false;
 	tall_reset(hud.hudPx);
@@ -1278,13 +1304,197 @@ static void update_gbtwin(void) {
 	sec.mapShownIdx = 0;
 }
 
+/* (GT Advance 3 and V-Rally 3 are black for 2 1/2 seconds as a race loads: the logo came back for the last of it) */
+#define FADE_BLACK_MAX 240
+/* GEN-30: the game screen fading to black, and what shows after. Told by its colours: the whole palette getting darker,
+ * by itself or by BLDCNT, frame after frame, from a picture that had stood a while (so not an explosion's flash dying
+ * away). The second screen follows from half way down, so a game that only darkens its picture behind a menu doesn't
+ * reach it; then it's black as long as the game screen is, 4 seconds at most, and comes back in 16 frames as the game
+ * screen does (what that will be when it's all there can't be told while it fades in) */
+static struct {
+	int phase; /* 0: lit, 1: getting darker, 2: black, 3: coming back */
+	long ref, last; /* how bright the palette was before; and last frame */
+	int steady; /* frames it has stood */
+	int run, stood; /* steps down, and frames since the last one */
+	int black; /* frames in phase 2 */
+	int hold; /* second_fade_dark's */
+	int stripes; /* second_stripes */
+	bool map; /* a map comes up in the HUD's place as it lights up again, so it fades in too */
+	int waited; /* hud.comeUp.wait: frames the game screen has been lit while this one waits for the HUD */
+	int frozen; /* gameFade as the HUD's split went off, its picture held from then */
+} fade;
+
+/* hud.fadeBanks: how lit the place is, by its own palettes against what they were before */
+static struct {
+	int phase; /* 0: lit, 1: getting darker, 2: black, 3: coming back */
+	long ref, last;
+	int steady;
+	bool gone; /* black, and the HUD hasn't been drawn since */
+} place;
+
+static void fade_reset(void) {
+	memset(&fade, 0, sizeof(fade));
+	memset(&place, 0, sizeof(place));
+	fade.last = -1, fade.frozen = 256, fade.steady = 12;
+	sec.gameFade = sec.gameLit = 256;
+}
+
+void second_fade_dark(int hold) {
+	fade.phase = 2, fade.black = 0, fade.hold = hold;
+	fade.map = true;
+	sec.gameFade = 0;
+}
+
+void second_fade_hud_gone(void) {
+	if (fade.frozen <= 64 && fade.phase != 1 && !sec.logoForced) second_fade_dark(0); /* (logoForced: the logo's up already) */
+}
+bool second_fade_hud_black(void) {
+	return fade.frozen <= 64 && !hud.hudOn && fade.phase != 2;
+}
+
+/* how bright the game's colours are, all of them */
+static long fade_light(void) {
+	long n = 0;
+	for (int i = 0; i < 512; ++i) {
+		const uint16_t c = emu_read16(sec.emu, 0x05000000 + (uint32_t) i * 2);
+		n += (c & 31) + ((c >> 5) & 31) + ((c >> 10) & 31);
+	}
+	/* (BLDCNT darkening every layer that's on) */
+	const uint16_t disp = emu_read16(sec.emu, 0x04000000), bld = emu_read16(sec.emu, 0x04000050);
+	const unsigned on = (disp >> 8) & 0x1F;
+	if (((bld >> 6) & 3) == 3 && !(on & ~bld)) n = n * (16 - S_MIN(emu_read16(sec.emu, 0x04000054) & 31, 16)) / 16;
+	return n;
+}
+
+bool second_game_black(void) {
+	for (int i = 0; i < GBA_W * GBA_H; i += 7) {
+		if (emu_pixel_n(sec.emu, i) & 0xF0F0F0) return false;
+	}
+	return true;
+}
+
+static void place_step(int banks) {
+	long now = 0;
+	for (int i = 1; i < banks * 16; ++i) {
+		const uint16_t c = emu_read16(sec.emu, 0x05000000 + (uint32_t) i * 2);
+		now += (c & 31) + ((c >> 5) & 31) + ((c >> 10) & 31);
+	}
+	place.steady = now == place.last ? place.steady + 1 : 0;
+	if (place.phase == 0 && place.ref && now < place.last) place.phase = 1;
+	if (now == 0 && (place.phase == 1 || place.phase == 3)) {
+		place.phase = 2, place.gone = true;
+		hud_place_gone();
+		if (sec.debug) fprintf(stderr, "frame %llu: the place faded to black\n", (unsigned long long) sec.frame);
+	} else if (now > 0 && place.phase == 2) {
+		place.phase = 3;
+	} else if (now > 0 && place.steady >= 12) {
+		place.phase = 0, place.ref = now;
+	}
+	if (place.phase == 1 && now >= place.ref) place.phase = 0;
+	if (place.phase == 3 && hud.composed) place.gone = false;
+	place.last = now;
+}
+bool second_place_rising(void) { return place.phase == 3; }
+
+static void second_fade_step(void) {
+	if (emu_is_gb(sec.emu)) return;
+	const typeof(hud.hudProf->hud)* fh = hud.hudProf ? &hud.hudProf->hud : NULL;
+	if (fh && fh->fadeBanks) place_step(fh->fadeBanks);
+	const long now = fade_light();
+	const int was = fade.phase;
+	if (fade.last < 0) fade.last = now;
+	/* (hud.stripes: closed is black, as after a fade) */
+	fade.stripes = fh && fh->stripes ? fh->stripes(sec.emu) : 0;
+	if (fade.stripes >= GBA_W) fade.phase = 2, fade.waited = 0, fade.stripes = 0;
+	/* (hud.comeUp.cut: from a picture straight to black) */
+	if (fh && fh->comeUp.cut && (fade.phase == 0 || fade.phase == 3) && !hud.hudOn && second_game_black()) fade.phase = 2, fade.waited = 0;
+	if ((fade.phase == 0 || fade.phase == 3) && now < fade.last && fade.steady >= 12) {
+		fade.phase = 1, fade.ref = fade.last, fade.run = 1, fade.stood = 0, fade.steady = 0;
+	} else if (fade.phase == 0 || fade.phase == 3) {
+		fade.steady = labs(now - fade.last) <= fade.last / 32 ? fade.steady + 1 : 0;
+	} else if (fade.phase == 1) {
+		if (now < fade.last) ++fade.run, fade.stood = 0;
+		else ++fade.stood;
+		if (now > fade.last + fade.ref / 16 || fade.stood > 12) fade.phase = sec.gameFade < 256 && second_game_black() ? 2 : 3;
+	}
+	if (fade.phase == 1) {
+		if (fade.run >= 3 && now * 2 < fade.ref) sec.gameFade = S_MIN(sec.gameFade, (int) (now * 512 / fade.ref));
+		if (sec.gameFade < 16 && second_game_black()) fade.phase = 2;
+	}
+	if (fade.phase == 2) {
+		if (was != 2) fade.black = fade.steady = fade.waited = 0;
+		sec.gameFade = 0;
+		++fade.black;
+		if (fade.hold > 0) --fade.hold;
+		else if (fh && fh->comeUp.wait && hud_ready()) fade.phase = 3, sec.gameFade = fh->comeUp.cut ? 256 : 0;
+		else if (!second_game_black()) {
+			if (!fh || ++fade.waited > fh->comeUp.wait) fade.phase = 3;
+		} else if (fade.black > FADE_BLACK_MAX) {
+			fade.phase = 3;
+		}
+	}
+	if (fade.phase == 3) {
+		sec.gameFade = S_MIN(256, sec.gameFade + 16);
+		if (sec.gameFade == 256) fade.phase = 0;
+	}
+	/* (a fade that stops half way: back up from there) */
+	if (fade.phase == 1) sec.gameLit = fade.run >= 2 ? S_MIN(sec.gameLit, (int) (now * 256 / S_MAX(fade.ref, 1))) : sec.gameLit;
+	else sec.gameLit = S_MIN(sec.gameFade, sec.gameLit + 16);
+	/* (a HUD picture held as it was before the fade, the game paused say, and not after it; one that faded live and went
+	 * in the dark stays black till it's gone, as the next room's can be a few frames away) */
+	/* (hud.keep says which it is) */
+	if (fade.phase >= 2 && (fade.frozen > 64 || (hud.hudProf && hud.hudProf->hud.keep[0].addr)) && hud_faded_out()) fade.map = true;
+	if (fade.phase < 2) fade.map = false;
+	fade.last = now;
+	if (sec.debug && fade.phase != was && (fade.phase == 2 || was == 2 || (was == 3 && fade.phase == 0)))
+		fprintf(stderr, "frame %llu: the game screen %s\n", (unsigned long long) sec.frame, fade.phase == 2 ? "faded to black" : was == 2 ? "comes back from black" : "back");
+	if (hud.hudOn) fade.frozen = hud.hudProf && hud.hudProf->hud.fadeBy ? 256 : sec.gameFade; /* (fadeBy's is held lit) */
+}
+/* how lit the game is by the palette entry at addr, which is `full` when it's all there, 0 to 256 */
+static int fade_by(uint32_t addr, uint16_t full) {
+	const uint16_t now = emu_read16(sec.emu, addr);
+	int a = 0, b = 0;
+	for (int s = 0; s < 15; s += 5) a += (now >> s) & 31, b += (full >> s) & 31;
+	return b ? S_MIN(256, a * 256 / b) : 256;
+}
+int second_fade_step_at(void) {
+	const uint16_t c = emu_read16(sec.emu, hud.hudProf->hud.fadeAll.addr);
+	return S_MAX(c & 31, S_MAX(c >> 5 & 31, c >> 10 & 31));
+}
+int second_fade_all(void) {
+	if (!hud.hudProf || !hud.hudProf->hud.fadeAll.addr || !memprobes_match(&hud.hudProf->hud.fadeAll.when, 1, sec.emu)) return -1;
+	return fade_by(hud.hudProf->hud.fadeAll.addr, hud.hudProf->hud.fadeAll.full);
+}
+
+int second_stripes(void) {
+	return fade.stripes;
+}
+
+int second_fade_black(int shown) {
+	int lit = 256;
+	const int all = second_fade_all();
+	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP)) lit = all;
+	else if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;
+	/* (hud.fadeBanks: with the place; the last one's picture never again after the black) */
+	else if (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeBanks)
+		lit = place.phase == 1 ? (int) S_MIN(256, place.last * 256 / S_MAX(place.ref, 1)) : place.phase == 2 || place.gone ? 0 : 256;
+	else if (shown == SHOWN_HUD && hud.hudOn && fade.phase >= 2 && hud.hudProf && hud.hudProf->hud.comeUp.wait)
+		lit = hud.hudProf->hud.comeUp.cut && hud_ready() ? 256 : sec.gameFade;
+	else if (shown == SHOWN_HUD && hud.hudOn && hud.hudProf && hud.hudProf->hud.fadeBy) lit = fade_by(hud.hudProf->hud.fadeBy, hud.hudProf->hud.fadeFull);
+	/* (the HUD live fades by its own colours; its picture held, from as dark as it was) */
+	else if (shown == SHOWN_HUD && !hud.hudOn && hud.hudProf && !hud.hudProf->hud.bgLive.layers && !hud.hudProf->hud.card.tile)
+		lit = fade.frozen > 0 ? S_MIN(256, sec.gameFade * 256 / fade.frozen) : sec.gameFade;
+	return 255 - lit * 255 / 256;
+}
+
 /* The second screen's part of a frame, once the game's frame has run, in
  * this order: the map refresh, a logo-only game's screen copy, the Pinball
  * games' tall view (screens: how many there are now), the climb view (profile
  * climb), the HUD split, the fights' picture. (Was inline in game.c's frame loop.) */
 void second_step(int screens) {
 	trace("step %d %llu", screens, (unsigned long long) sec.frame);
-	if (jumped) jumped = false, hud_rewound();
+	if (jumped) jumped = false, hud_rewound(), fade_reset();
+	second_fade_step();
 	map_refresh_step();
 	if (liveOnlyProf) live_view_step(liveOnlyProf);
 
@@ -1295,7 +1505,14 @@ void second_step(int screens) {
 	}
 	if (sec.climbProf) update_climb();
 	if (gbTwinProf) update_gbtwin();
-	if (hud.hudProf) update_hud();
+	if (hud.hudProf) {
+		const bool was = hud.hudShown;
+		update_hud(), hud_wipe_step();
+		/* (hud.comeUp: up straight from the logo, with no black before it: faded in all the same. V-Rally 3, the next
+		 * stage after one that was saved) */
+		if (hud.hudOn && hud.hudShown && !was && fade.phase != 2 && sec.frame > 30 && hud.hudProf->hud.comeUp.wait && !hud.hudProf->hud.comeUp.cut)
+			fade.phase = 3, sec.gameFade = 0;
+	}
 	if (hud.combatProf) hud_combat_step();
 	trace_step_end();
 }
@@ -1366,6 +1583,7 @@ int second_idle_picture(uint32_t** px, int* w, int* h, int* sub) {
  * again: a capture as soon as it can be). sec.frame is the host's count,
  * one a pass of its loop. (Were inline in game_run_inner.) */
 void second_game_start(void) {
+	fade_reset();
 	trace("game_start");
 	sec.mc = NULL;
 	sec.frame = 0;

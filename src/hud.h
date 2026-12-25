@@ -110,6 +110,8 @@ typedef struct {
 	bool mapPlaced;
 	int mapPlX0, mapPlY0, mapPlTx, mapPlTy;
 	int mapFoundAt; /* (hudFrames it was first seen, if after the first 8) */
+	/* hud.mapAt.top with holdTile: the rows the map's sprite draws itself (n 0: not seen yet this race) */
+	int mapOwnY0, mapOwnN;
 	SpriteRule hudWorldObjs[4]; /* hud.world.objs, the same way */
 	SpriteRule hudObjs[12]; /* hudProf's hud.objs, as used (see romPatch) */
 	int hudFadeEff, hudFadeIn; /* the last full fade (2: white, 3: black); frames to fade the next backdrop in */
@@ -181,6 +183,13 @@ extern HudState hud;
 /* once a frame for a game with a HUD split (hud.hudProf): this frame's HUD
  * picture, put up through hud.hooks */
 void update_hud(void);
+void hud_wipe_step(void); /* after it, once a frame (GEN-30) */
+bool hud_wiped_shut(void); /* a wipe has closed all the way over the HUD, and the game screen hasn't opened again */
+bool hud_faded_out(void);
+/* hud.fadeBanks: the place has gone all the way to black: its map, its backdrop and the map's extent are done with */
+void hud_place_gone(void);
+/* the HUD is on the second screen, its backdrop with it */
+bool hud_ready(void); /* the game screen has faded to black (second.c) */
 /* the game went back a step of the rewind buffer, two frames (second_step after a second_jump with neither a state
  * loaded nor a restart) */
 void hud_rewound(void);
@@ -190,6 +199,10 @@ void hud_state_loaded(void);
  * up while the game is still paused */
 const uint32_t* hud_state_picture(void);
 void hud_state_picture_loaded(const void* px);
+/* hud.still: the backdrop as taken, for a state (NULL: none), with *sig what its place is known by; and one from a loaded
+ * state put up again */
+const uint32_t* hud_still_picture(uint32_t* sig);
+void hud_still_loaded(const void* px, uint32_t sig);
 /* what update_hud put onto the game picture, onto this frame's: a frame the
  * module doesn't step (second_game_pieces) */
 void hud_game_pieces(void);

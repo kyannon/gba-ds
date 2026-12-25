@@ -2937,6 +2937,15 @@ void emu_hud_rows_black(int rows) {
 	(void) rows; /* (not on armGBA: its renderer draws whole frames) */
 }
 
+/* (nor these: Yoshi Topsy-Turvy's bar on the game screen isn't painted over) */
+void emu_hud_rows_fill(Emu* e, int from, unsigned layersOff, const uint32_t* tile, int sx, int sy) {
+	(void) e, (void) from, (void) layersOff, (void) tile, (void) sx, (void) sy;
+}
+
+void emu_hud_rows_pic(Emu* e, int from, unsigned layersOff, const uint32_t* pic) {
+	(void) e, (void) from, (void) layersOff, (void) pic;
+}
+
 void emu_hud_band(bool on, bool copy, bool watch) {
 	if (on != bandOn) memset(bandNormal, 0, sizeof(bandNormal)), lastBandY0 = 0, lastBandY1 = -1;
 	bandOn = on;
@@ -3002,6 +3011,24 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 
 /* (armGBA draws a grab whole, and every line each frame, already) */
 void emu_hud_redraw(bool on) {
+	(void) on;
+}
+
+void emu_hud_grab_whole(Emu* e) {
+	(void) e; /* (armGBA draws every line of a picture it makes) */
+}
+
+bool emu_hud_wipe_sprites(void) {
+	return false;
+}
+
+int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged) {
+	(void) e;
+	*bits = NULL, *colour = 0, *ragged = false;
+	return 0; /* (not known here: the HUD stays through a wipe) */
+}
+
+void emu_hud_no_windows(bool on) {
 	(void) on;
 }
 

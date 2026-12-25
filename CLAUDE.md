@@ -44,6 +44,16 @@ it lives here:
   a part of the live screen moved over (a HUD split, a snapshot); the
   logo. Rebuilding a screen from the game's memory, or drawing anything
   new (GBA DS's font, panels, icons), is out (principles 3 and 4).
+- **Make the second screen look intentional** (principle 4, GEN-29). Where
+  a moved HUD or window would sit on a mostly black screen, propose a
+  backdrop from the game's own pictures (the level captured without
+  sprites or HUD, a skybox or one BG layer, or a pattern repeated from a
+  piece of a screen the game draws that way), held still and dimmed (or
+  greyscale), and HUD pieces at 1½ or 2 times their size where that makes
+  one layout. Use the logo on a live screen sparingly: it can read as a
+  placeholder. Write it in
+  the game's rules like any other picture; it no longer needs an entry in
+  the Philosophy page's exceptions.
 - **When unsure, show less.** If a situation can't be detected reliably,
   show the logo or keep the last good picture and list it as a known
   issue. Don't guess.
@@ -489,6 +499,20 @@ release zip, which replaces the main install.
   OBJ alone), `map NAME` (run a map capture), `logo NAME`. It writes the
   game's battery save beside the ROM (`ROM.sav`): don't run it on the fixtures'
   ROMs in place, or delete those `.sav` files after (never commit them). `HARNESS_BIOS=FILE` runs it with that GBA BIOS (the fixtures' `bios/gba_bios.bin`, issue #78), `HARNESS_SAVE=PATH` with that battery save instead (written to as the game saves; `tools/pokemon/saves.py state` uses it).
+- **A recorded run (TAS) as a check of natural play, whenever one can be had** (the owner's rule, Dec 24,
+  2026: a step of any work on a game, new or old): look in the fixtures' `movies/` first (runs matched
+  already), then ask the owner for one (`claude/features/tas-wanted-list.md` in the project says which are
+  known). `tools/movie.py` reads a `.bk2` / `.vbm`, `movie-ref-VERSION` (BizHawk's own mGBA) or
+  `movie-ref-vba` (VisualBoyAdvance's core) notes when the game reads the buttons, and
+  `build/host/movie-sync` fits the keys to this emulator by those reads (docs/TESTING.md, "Playing a
+  recorded run"). Then, as `gba-ds-tests/movies/README.md` says: play it all in the app with both screens
+  and look at it; fix what it shows; harvest a few cases (`tools/harvest.py`) for rules or situations no
+  case has; keep the movie and its fitted keys there. **A whole run is never a regression case**, and a
+  harvested case that replaces one made by poking memory takes its place.
+- **The owner's own play, recorded:** dev builds keep every session's buttons in `recordings/*.gbrec`
+  (`src/record.c`; docs/TESTING.md, "Recording a session"), which `build/host/replay` plays again exactly:
+  ask for the file when a report's ten seconds aren't enough, or for ordinary play a movie doesn't have
+  (dying, menus, loading states). Every test build has it, since every one is a `-dev` version.
 - **Players' bug reports** (the quick bar's bug button or Extras > Submit
   a Bug Report, `bug-reports/*.zip`): `GAME-DATE-info.txt` (the player's note, typed on the keyboard that comes up after the button, if any; device, system,
   screens, settings, the second screen's state, the last 48 KB of the log
@@ -737,6 +761,10 @@ release zip, which replaces the main install.
   core's core_draw show instead of the game's) and `hud.replay` (the last HUD pictures played on while the
   picture is held); neither runs where the app draws the HUD as layers, and both allocate at first use and free in
   `hud_close`.
+  Backdrops (GEN-29): `hud.still` (HudStill: the game's own layers or frame, taken once steady, dimmed, kept in states'
+  `BACK` section) behind a HUD split, `mapBack` (mapcap.c) behind a captured picture; `HudMove` has the pieces' places and
+  sizes (`q`). Wipes and fades (GEN-30) are followed in every game by `hud_wipe_step` (hud.c) and `second_fade_step`
+  (second.c); a wipe the game paints into its own picture needs `hud.stripes`.
   A profile whose `composePages` gives pages that turn on a timer (a status screen's three pages, the party's members) sets `pages` (not a marker's blinking frames: they restart with each capture, pages keep their place); it is also what a Toggle row `pages` means (GEN-14), and toggle.c's `second_page()` is the one place that says which page is up; `pagesRestart` makes them start again at the first with each new subject even with the toggle off (Golden Sun's battle Status, the one choosing first: `toggle_new_subject`). Adding a game mostly means a profile.
 - **The second-screen module**, moved out of game.c without SDL so a libretro core can call it as the app does (discussion #75; built on the branch `libretro-core`, merged into `dev` Nov 27, 2026, its full regression run green; every step in the project's `claude/discussion-75-extraction-log.md`; `docs/LIBRETRO.md` is the guide for the core, which Davey-Hughes writes): `second.c` / `second.h` (its state, `SecondState sec`: the capture's pictures, the refresh, the still, the screen copy, the climb view, the toggle's state; and its calls), `hud.c` / `hud.h` (the HUD split and the fights' picture, `HudState hud`), `twins.c` (the Pinball copies and the tall view's composer, `update_tall`, handed the app's state in a `TallEnv`), `toggle.c` (the contextual toggle's state machine and `second_page()`), `workers.c` (the copies' worker threads), `rgba.c` (`rgba_resample`, also ui.c's) and `clamp.h` (SDL's own min / max / clamp macro text, so moved code computes exactly as before: they're type-generic, int stand-ins truncated the HUD's float scaling). What a core calls, in order (tools/second_driver.c is the reference): set `sec.emu / cfg / debug / romPath`, `sec.hooks` (present, presentGba, logoLoad, logoFree) and `hud.hooks` (presentHud, presentCombat, hasCombat, saveBmp); open the game (`emu_open` with its battery save, `profile_set_rom`; `emu_set_sync_work(true)` for exact runs with no threads of the module's or the core's own for that work); `second_game_start()`, `second_open(rom, code, screens)`, a first state if any, `second_loop_start()`; each frame `second_frame_start()`, the game's frame through `second_run_frame(keys)` (the copies run around it), `second_step(screens)`, then `second_shown(&dim)` says which picture the second screen shows; a frame the module doesn't step (a frontend's run-ahead or replay): `emu_frame_aside(&emu, keys)`, then `second_game_pieces()`, nothing else; a state load (a frontend's from memory: `emu_state_load_mem_through`, its battery save written through): `second_jump()`, `second_state_loaded(block, n)` (GBA DS's block, put back at the next frame), `second_new_subject()`; a restart: `emu_reset`, `second_jump()`, `second_restarted()`; the logo changed (finished extracting, or switched): `second_logo_changed()`; `second_state_save` with states; `second_idle_picture` / `logo_draw` for the logo; `second_close()` before the game's emulator is closed (a compilation's switch: `second_drop()` then `second_open`); `profiles_shutdown()` at the core's deinit (the profiles' own workers). game.c's `ss_setup` / `ss_switch`, `run_frame`, `state_load`, `restart_game`, `logo_refresh`, `draw_game` and the end of a game call the same (game.c writes the module's state itself only to set it up, `sec.emu` / `cfg` / hooks, to count frames, `sec.frame`, the host's, and in `rebuild_textures`, which puts every picture up again after the GPU lost its textures: an app-only event), with the app's own parts around them (controls, button settings, WarioWare's sensor and screens, Android pinning, swallow keys, the SNES layout's camera pan, rewind, rumble). The app's calls can be traced (`GBADS_MODULE_TRACE`: second.c `second_trace_begin`; a core traces a state it loads from memory with `second_trace_state_mem`) and replayed by the driver; regress.py's `"driver": true` cases check they give the same pictures (docs/TESTING.md). Keep anything only the module uses `static` in its own file; the headers are the module's interface.
 - `mapcap.c` map capture on a hidden second core in a background thread.

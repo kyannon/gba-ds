@@ -2,14 +2,38 @@
 
 ## v1.9.7 (not yet released)
 
+### New games
+- **Kirby Tilt 'n' Tumble** (Korokoro Kirby, Game Boy Color): tilt with the left stick, R to jump; tap **Touch** on the second screen to tip the game by dragging on the touchscreen instead (a tap jumps). The game's logo on the second screen leans as you tilt. Game Boy games with second-screen support now show their logo there, as GBA games do.
+- **Pac-Man Collection:** the second screen shows the logo of the game you're playing (Pac-Man, Pac-Man Arrangement, Pac-Attack or Pac-Mania), and the collection's own on its menus. In Pac-Man's Scroll mode and in Pac-Man Arrangement, the whole maze is shown over both screens, as on the arcade's tall screen; in Pac-Mania, the game is on the bottom screen and the top one shows the maze above it, with the score moved to its top.
+- **The Sims Bustin' Out** (and The Sims in Japan): the town map from the pause menu's Show Map is always up on the second screen while you play.
+- **Tom and Jerry in Infurnal Escape:** the game's logo on the second screen, and in a level a map of the whole level, made from the game's own pictures, with Tom's head where he is.
+- **Yoshi Topsy-Turvy** (Yoshi's Universal Gravitation, Yoshi no Banyuuinryoku): tilt with L and R (both together flick it) while you steer Yoshi with the D-pad, or with the device's accelerometer where it has one; in a level the second screen shows the game's HUD, its sky and Yoshi turning with you, and the game screen's bar is redrawn without its apples and egg counter, with a reminder to press L and R.
+
+### Changes
+- **A second screen that looks designed, in 24 games.** Where the HUD, a map or a status screen sat on black or around the logo, it's now laid out over a picture from the game itself, dimmed or in grey and held still, and many of its pieces are 1½ or 2 times as big:
+  - **Densetsu no Stafy 1, 2 and 3, Shantae Advance: Risky Revolution, Ninja Five-O, Madagascar, Mario vs. Donkey Kong, Super Mario Advance 2 and 4:** the HUD over the stage's or level's own background. In Super Mario Advance 2 the item box moves to the second screen too.
+  - **Max Payne:** the HUD over the title menu's picture. New York Minute's timer is now at the top left.
+  - **Mario Pinball Land:** the HUD over the room you're in, in grey.
+  - **F-Zero: Maximum Velocity, F-Zero: GP Legend, F-Zero Climax, V-Rally 3, GT Advance 3 and Racing Gears Advance:** the race's HUD and course map over the course's own sky, skyline or track.
+  - **Cruis'n Velocity:** the speed, turbos, gear and revs join the time and the lap on the second screen, all larger, over the course's sky.
+  - **Car Battler Joe:** in battles, larger HP and SP meters and the radar, over the arena's sand.
+  - **Pokémon Mystery Dungeon: Red Rescue Team:** the floor map up to twice as big, in the middle, over the floor's own ground.
+  - **Lady Sia, Super Mario Advance 3 and Tony Hawk's Pro Skater 3:** the status screen or goal list over the level, in grey.
+  - **Banjo-Kazooie: Grunty's Revenge:** the status pages over the area you're in, in grey, with the area's name along the top. The name no longer shows on the game screen as you arrive.
+- **The second screen wipes and fades with the game.** In every game, when the game screen fades to black, the second screen's logo or HUD fades with it and comes back with it. When a game closes its picture with a circle, a star or another shape, the same shape closes and opens on the second screen's HUD, and Cruis'n Velocity's striped wipe closes the whole second screen. Maps and status screens that fill the second screen stay as they are.
+
 ### Fixes
+- Densetsu no Stafy 2: the HUD no longer gives way to the logo while Starfy is high up in a stage.
 - **Mega Man Battle Network 1-4 and 6 on the New Nintendo 3DS:** the chip and its description now show on the second screen while you choose chips, and in 3, 4 and 6 so does MegaMan's status, where the logo stayed before. The net's map no longer runs the console out of memory, is made in less time, comes back after a battle, and no longer slows 4 and 6 down.
 - New Nintendo 3DS: starting a game while the game list was still making its logos could leave too little memory for save states ("Load failed") and for the second screen.
 - Mega Man Battle Network 1-4 and 6: loading a save state from one battle's chip screen to another's now shows the right chip on the second screen. The last battle's stayed until you moved the cursor.
 - Mega Man Battle Network 3: a part of a net map could be drawn 2 pixels out of place.
 
 ### Known issues
+- The new second screens: a save state made in the middle of a race or stage takes its picture from that moment, so it can differ from the one you get from the start. On the New Nintendo 3DS, the HUD stays still while the game closes its picture with a circle or another shape.
+- Pokémon Mystery Dungeon: Red Rescue Team: the new floor picture has been tried in Tiny Woods only. Tony Hawk's Pro Skater 3: the picture behind the goal list has been tried in the Foundry only.
 - New Nintendo 3DS: this version's 3DS fixes (Mega Man Battle Network's chips, status and net maps, and the memory for save states) have been tried in the Azahar emulator only, not yet on a console. How fast they run there isn't known.
+- The Sims Bustin' Out: tested on the farm, the game's first lot, only. Other lots, jobs, mini-games and driving haven't been tried; where they show something else, the second screen shows the logo.
 
 ## v1.9.6 (2026-12-23)
 

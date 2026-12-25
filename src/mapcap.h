@@ -57,6 +57,10 @@ bool mapcap_request(MapCapture* mc, Emu* live);
 void mapcap_set_alt(int on);
 int mapcap_alt_view(void);
 bool mapcap_busy(MapCapture* mc);
+/* MapProfile.mapBack's backdrop as the game drew it, and what its place is known by (NULL: none, or a capture is
+ * running), and one from a saved state put back */
+const uint32_t* mapcap_back(MapCapture* mc, uint32_t* sig);
+void mapcap_back_set(MapCapture* mc, const void* px, uint32_t sig);
 /* What every capture has taken so far (the one running included, up to now), in microseconds and shadow-core frames:
  * sums that wrap (the bench's columns take differences). The game thread's, which owns the capture. */
 void mapcap_work_totals(uint32_t* us, uint32_t* frames);
@@ -81,6 +85,8 @@ bool mapcap_alt_here(MapCapture* mc, Emu* live);
 bool mapcap_paused_page(MapCapture* mc, Emu* live);
 /* The game is back on its title / file menus (profiles without a check: never). */
 bool mapcap_in_menu(MapCapture* mc, Emu* live);
+/* the game that was being played is over: no picture from its moments of play any more (a briefing's Status, MF-6) */
+void mapcap_forget_play(MapCapture* mc);
 
 /* Returns a value that changes when the player moves to a new map cell
  * (or 0 if the profile cannot tell). Used to trigger captures early. */
