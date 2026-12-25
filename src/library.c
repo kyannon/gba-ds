@@ -6488,7 +6488,7 @@ static void su_draw_top_text(Setup* s, int scr) {
 		if (s->step == 0) {
 			la_words(scr, y + px * 6, px * 6, r.w - px * 24, true);
 		} else if (s->step == 4) {
-			int bc = ui_ctr_menus() ? 8 : px * 4; /* (the 3DS: its 8-pixel font, owner Dec 24) */
+			int bc = ui_ctr_menus() ? 9 : px * 4; /* (the 3DS: its 9-pixel font, owner Dec 24) */
 			y = su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, bc,
 			                    tr("Some games show pages on the second screen, like a map and your party, or each party member in turn."), C_DIM, true);
 			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, bc,
