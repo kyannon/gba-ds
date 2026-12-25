@@ -3493,6 +3493,7 @@ static const SpriteRule topHide[2] = {
 BIG_FILE(uint32_t, worldBack, GBA_W * GBA_H)
 static int worldBackTakes; /* 0: none yet */
 static long worldBackLit;
+static bool worldBackGrey; /* in greys (Final Fantasy IV and V: the owner's request, Dec 25, 2026) */
 /* from the live state, when the game screen's BG mode is one of `modes` (bit i: mode i; a menu's isn't); the copy is left with
  * the state loaded and everything drawn */
 static void world_back_take(Emu* s, const void* state, unsigned modes, unsigned layers) {
@@ -3508,7 +3509,10 @@ static void world_back_take(Emu* s, const void* state, unsigned modes, unsigned 
 		for (int i = 0; i < GBA_W * GBA_H; ++i) lit += (long) ((fb[i] & 0xFF) + (fb[i] >> 8 & 0xFF) + (fb[i] >> 16 & 0xFF));
 		/* (the first can be of a map still fading in: the second, if it's brighter) */
 		if (lit > (long) GBA_W * GBA_H * 8 && (!worldBackTakes || lit > worldBackLit * 5 / 4)) {
-			for (int i = 0; i < GBA_W * GBA_H; ++i) back[i] = 0xFF000000 | (fb[i] >> 1 & 0x7F7F7F);
+			for (int i = 0; i < GBA_W * GBA_H; ++i) {
+				const uint32_t c = fb[i], l = ((c & 0xFF) * 77 + (c >> 8 & 0xFF) * 150 + (c >> 16 & 0xFF) * 29) >> 9;
+				back[i] = 0xFF000000 | (worldBackGrey ? l * 0x010101 : c >> 1 & 0x7F7F7F);
+			}
 			worldBackLit = lit;
 			++worldBackTakes;
 		} else if (worldBackTakes) {
@@ -11466,6 +11470,7 @@ static void ffv_party_take(Emu* s) {
 }
 
 static bool ffvMapShown;
+static uint32_t ffvMapRoom; /* the room the map last came up in, + 1 (0: none; FV-3) */
 static const char* ffv_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	ffvMapShown = false;
 	const uint32_t* const ffvParty = ffvPartyGet();
@@ -11507,6 +11512,12 @@ static const char* ffv_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		}
 	}
 	if (emu_cancelled(s)) return "called off";
+	/* (R opened it here before: the game's own menu was on its way up or down, where neither key does anything, so the
+	 * last map stays, never the party: FV-4; the owner's report, Dec 25, 2026) */
+	const uint32_t room = emu_read16(s, ffv_r(s)->room) + 1u;
+	if (map) ffvMapRoom = room;
+	else if (ffvMapRoom == room) return "the map didn't open: the last one stays";
+	else ffvMapRoom = 0;
 	/* the party screen: taken when it's what is shown, and for battles (FV-6)
 	 * with the map: for a first capture, another party, and every fourth */
 	if (!map || !ffvPartyOk || ffvPartyId != ffv_party_id(s) || ffvTakes % 4 == 0) {
@@ -11518,9 +11529,14 @@ static const char* ffv_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		}
 	}
 	++ffvTakes;
-	views_put(out, w, h, map ? ffvMap : ffvParty);
+	if (!map) views_put(out, w, h, ffvParty);
 	if (map) {
-		/* (the field behind the map: BG2, BG3: FV-3) */
+		/* its 128x128 pixels of sea and land (from 56, 16) as high as the screen, the parchment cut off above and below:
+		 * 192 columns by 128 rows of the game's screen, 1 1/4 times their size (FV-3) */
+		rgba_resample((const uint8_t*) &ffvMap[16 * GBA_W + 24], 192, 128, GBA_W * 4, (uint8_t*) out, w, h, w * 4);
+		for (int i = 0; i < w * h; ++i) out[i] |= 0xFF000000;
+		/* (the field behind the map, in greys: BG2, BG3: FV-3) */
+		worldBackGrey = true;
 		world_back_take(s, state, 1 << 1 | 1 << 2, 0xC);
 		world_back_closed(s, state, 1 << 1 | 1 << 2, 0xC);
 		world_back_round(out, w, h);
@@ -26892,7 +26908,7 @@ static void composers_forget(void) {
 	ffPartyOk = false, ffPartyId = 0, ffWorldCaptures = 0, ffMapParty = 0;
 	ff4HaveParty = false;
 	worldBackTakes = 0;
-	ffvPartyOk = false, ffvPartyId = 0, ffvTakes = 0;
+	ffvPartyOk = false, ffvPartyId = 0, ffvTakes = 0, ffvMapRoom = 0;
 	ff6PartyOk = false, ff6PartyId = 0, ff6WorldTakes = 0;
 	/* the Pokémon games' learned menu rows and map; where the party is */
 	memset(&pkMem, 0, sizeof(pkMem));
