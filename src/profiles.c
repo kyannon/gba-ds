@@ -6971,9 +6971,26 @@ typedef struct {
 	int ex0, ey0, ex1, ey1; /* what's drawn on it: its edges (in the picture, ex1 / ey1 past them) */
 	uint32_t head[24 * 16]; /* MegaMan's head, facing the camera (0: transparent) */
 	int headW, headH, headDown; /* its size; from its top to his feet */
-	uint32_t* px;     /* 0: nothing there */
+	uint32_t* px;     /* 0: nothing there; its means (mmbn_means): the top byte, how many of a window's pixels something is on */
+	uint32_t* back;   /* the net's backdrop, a screen of it, dimmed (NULL: black) */
 } MmbnMap;
 static MmbnMap mmbnMap;
+/* How bright the backdrop behind a net map is, in 256ths of the game's (0: none, black): each game's own live view sets it */
+static int mmbnBackDim;
+BIG_FILE(uint32_t, mmbnBack, GBA_W * GBA_H)
+/* (the worker) the net's backdrop into m->back: what's behind the map's own layers (BG1-3 without them) and palette 0, as the
+ * copy draws them from the job's state */
+static void mmbn_backdrop(Emu* e, const uint8_t* job, const MmbnMap* m, unsigned layers) {
+	if (!m->back) return;
+	emu_layers(e, 0xE & ~layers); /* (layers take effect as a state's registers load) */
+	emu_state_load(e, job);
+	emu_frame_blind(e, 0);
+	emu_frame(e, 0);
+	const uint32_t* fb = emu_fb(e);
+	const uint32_t k = (uint32_t) mmbnBackDim;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) m->back[i] = 0xFF000000 | (((fb[i] & 0xFF00FF) * k >> 8) & 0xFF00FF) | (((fb[i] & 0xFF00) * k >> 8) & 0xFF00);
+	emu_layers(e, 0x1F);
+}
 static pthread_t mmbnThread;
 static WorkHandoff mmbnWork;
 static uint8_t* mmbnJob; /* the state it starts from */
@@ -7180,7 +7197,7 @@ static int mmbn_group(int w, int a, int* first) {
 }
 
 /* The means a view needs, made once the map is done, over the map itself: the Z x Z window starting at each pixel (what is off the
- * map counts as 0), row after row (a window only reads pixels not yet written over), each row put in the order above. */
+ * map counts as 0) and how many of its pixels have something (the top byte), row after row (a window only reads pixels not yet written over), each row put in the order above. */
 static bool mmbn_means(MmbnMap* m) {
 	const int w = m->w, h = m->h, stride = w + 2 * MMBN_Z;
 	/* a row's channels packed 21 bits apart (a window's sums fit), then its sums over Z pixels: the last Z rows' */
@@ -7196,7 +7213,7 @@ static bool mmbn_means(MmbnMap* m) {
 		memset(line, 0, (size_t) stride * sizeof(uint64_t));
 		for (int x = 0; r < h && x < w; ++x) {
 			uint32_t c = MMBN_PX(m, x, r);
-			line[x + MMBN_PAD] = (c & 0xFF) | (uint64_t) (c >> 8 & 0xFF) << 21 | (uint64_t) (c >> 16 & 0xFF) << 42;
+			line[x + MMBN_PAD] = (c & 0xFF) | (uint64_t) (c >> 8 & 0xFF) << 21 | (uint64_t) (c >> 16 & 0xFF) << 42 | (uint64_t) (c >> 24 == 0xFF) << 56;
 		}
 		uint64_t* sum = row[r % MMBN_Z];
 		for (int x = 0; x < w + MMBN_PAD; ++x) {
@@ -7209,14 +7226,14 @@ static bool mmbn_means(MmbnMap* m) {
 			for (int k = 0; k < MMBN_Z; ++k) t += row[k][x + MMBN_PAD];
 			int a = (x + MMBN_Z) % MMBN_Z;
 			dst[begin[a] + (x - first[a]) / MMBN_Z] =
-			    0xFF000000 | (uint32_t) (t >> 42) / n << 16 | (uint32_t) (t >> 21 & 0x1FFFFF) / n << 8 | (uint32_t) (t & 0x1FFFFF) / n;
+			    (uint32_t) (t >> 56) << 24 | (uint32_t) (t >> 42 & 0x3FFF) / n << 16 | (uint32_t) (t >> 21 & 0x1FFFFF) / n << 8 | (uint32_t) (t & 0x1FFFFF) / n;
 		}
 	}
 	free(line);
 	return true;
 }
 
-/* The view for the windows starting at (left + Z x, top + Z y): runs of the rows' groups, black where a window is off the map. */
+/* The view for the windows starting at (left + Z x, top + Z y): runs of the rows' groups, 0 where a window is off the map. */
 static void mmbn_view(const MmbnMap* m, int left, int top, uint32_t* out) {
 	int first, begin = mmbn_group(m->w, left - MMBN_Z * mmbn_floor_z(left), &first);
 	/* the columns whose windows touch the map: starting from -MMBN_PAD up to its last pixel */
@@ -7227,12 +7244,12 @@ static void mmbn_view(const MmbnMap* m, int left, int top, uint32_t* out) {
 		uint32_t* dst = out + oy * GBA_W;
 		int py = top + oy * MMBN_Z;
 		if (py < -MMBN_PAD || py >= m->h) {
-			for (int ox = 0; ox < GBA_W; ++ox) dst[ox] = 0xFF000000;
+			for (int ox = 0; ox < GBA_W; ++ox) dst[ox] = 0;
 			continue;
 		}
-		for (int ox = 0; ox < x0; ++ox) dst[ox] = 0xFF000000;
+		for (int ox = 0; ox < x0; ++ox) dst[ox] = 0;
 		if (x1 > x0) memcpy(dst + x0, &MMBN_PX(m, -MMBN_PAD, py) + begin + (left + MMBN_Z * x0 - first) / MMBN_Z, (size_t) (x1 - x0) * sizeof(uint32_t));
-		for (int ox = x1; ox < GBA_W; ++ox) dst[ox] = 0xFF000000;
+		for (int ox = x1; ox < GBA_W; ++ox) dst[ox] = 0;
 	}
 }
 
@@ -7257,6 +7274,18 @@ static void mmbn_map_draw(Emu* live, uint32_t cam, int posAt, const MmbnMap* m, 
 	else if (top < m->ey0) top = m->ey0;
 	else if (top > m->ey1 - GBA_H * Z) top = m->ey1 - GBA_H * Z;
 	mmbn_view(m, left, top, out);
+	/* the net's backdrop where the map has nothing, and under its edges by as much as they cover */
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		const uint32_t c = out[i], n = c >> 24;
+		if (!m->back || n == Z * Z) {
+			out[i] = c | 0xFF000000;
+		} else if (!n) {
+			out[i] = m->back[i];
+		} else {
+			const uint32_t b = m->back[i], k = (Z * Z - n) * 256 / (Z * Z);
+			out[i] = 0xFF000000 | ((c & 0xFFFFFF) + (((b & 0xFF00FF) * k >> 8 & 0xFF00FF) | ((b & 0xFF00) * k >> 8 & 0xFF00)));
+		}
+	}
 	/* his head where he stands, at the game's size: centred on where his
 	 * sprite, at a third, would be */
 	if (m->headH) {
@@ -7341,6 +7370,7 @@ static void* mmbn_worker(void* arg) {
 			}
 	emu_layers(e, 0x1F);
 	if (!work_stopping(&mmbnWork)) {
+		mmbn_backdrop(e, mmbnJob, m, layers);
 		/* the area's edges: its last paths and panels */
 		m->ex0 = W, m->ey0 = H, m->ex1 = m->ey1 = 0;
 		for (int y = 0; y < H; ++y)
@@ -7430,6 +7460,7 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 		}
 		snprintf(mmbnRom, sizeof(mmbnRom), "%s", rom);
 		mmbnN = N;
+		m->back = mmbnBackDim ? mmbnBackGet() : NULL;
 		mmbnMapJob.map = m, mmbnMapJob.work = &mmbnWork, mmbnMapJob.thread = &mmbnThread;
 		work_begin(&mmbnWork);
 		/* in exact runs (the tests), and with no threads, made here */
@@ -8543,6 +8574,7 @@ static void* mmbn_iso_worker(void* arg) {
 			}
 	emu_layers(e, 0x1F);
 	if (!work_stopping(&R->work)) {
+		mmbn_backdrop(e, R->job, m, layers);
 		mmbn_map_edges(m);
 		mmbn_iso_head(e, G, area, pos, m);
 		mmbn_map_pad(m);
@@ -8612,6 +8644,7 @@ static const uint32_t* mmbn_iso_live_view(Emu* live, const char* rom, const Mmbn
 			return NULL;
 		}
 		snprintf(R->rom, sizeof(R->rom), "%s", rom);
+		m->back = mmbnBackDim ? mmbnBackGet() : NULL;
 		mmbnMapJob.map = m, mmbnMapJob.work = &R->work, mmbnMapJob.thread = &R->thread;
 		work_begin(&R->work);
 		if (emu_sync_work() || pthread_create(&R->thread, NULL, mmbn_iso_worker, (void*) G)) R->thread = 0, mmbn_iso_worker((void*) G);
