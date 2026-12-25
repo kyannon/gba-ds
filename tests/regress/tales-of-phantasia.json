@@ -338,16 +338,6 @@
      "shot": "start",
      "probes": [
       [
-       74,
-       386,
-       "000000"
-      ],
-      [
-       954,
-       386,
-       "000000"
-      ],
-      [
        210,
        386,
        "B5AD9C"
@@ -363,7 +353,26 @@
        "B5DEFF"
       ]
      ],
-     "what": "the little map's frame (its pillars and the MAP banner) across the screen's height, black either side"
+     "what": "the little map's frame (its pillars and the MAP banner) across the screen's height"
+    },
+    {
+     "rule": "TOP-7",
+     "what": "the field, dimmed, either side, not black",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       74,
+       386,
+       "000000"
+      ],
+      [
+       954,
+       386,
+       "000000"
+      ]
+     ]
     },
     {
      "rule": "TOP-8",
@@ -435,16 +444,6 @@
      "shot": "start",
      "probes": [
       [
-       74,
-       386,
-       "000000"
-      ],
-      [
-       954,
-       386,
-       "000000"
-      ],
-      [
        210,
        386,
        "B5AD9C"
@@ -460,7 +459,26 @@
        "B5DEFF"
       ]
      ],
-     "what": "the little map's frame (its pillars and the MAP banner) across the screen's height, black either side"
+     "what": "the little map's frame (its pillars and the MAP banner) across the screen's height"
+    },
+    {
+     "rule": "TOP-7",
+     "what": "the field, dimmed, either side, not black",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       74,
+       386,
+       "000000"
+      ],
+      [
+       954,
+       386,
+       "000000"
+      ]
+     ]
     },
     {
      "rule": "TOP-8",
@@ -669,16 +687,6 @@
      "shot": "start",
      "probes": [
       [
-       74,
-       386,
-       "000000"
-      ],
-      [
-       954,
-       386,
-       "000000"
-      ],
-      [
        210,
        386,
        "B5AD9C"
@@ -689,7 +697,26 @@
        "B5AD9C"
       ]
      ],
-     "what": "the little map's frame across the screen's height, black either side"
+     "what": "the little map's frame across the screen's height"
+    },
+    {
+     "rule": "TOP-7",
+     "what": "the field, dimmed, either side, not black",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       74,
+       386,
+       "000000"
+      ],
+      [
+       954,
+       386,
+       "000000"
+      ]
+     ]
     }
    ]
   },
@@ -714,16 +741,6 @@
      "shot": "start",
      "probes": [
       [
-       74,
-       386,
-       "000000"
-      ],
-      [
-       954,
-       386,
-       "000000"
-      ],
-      [
        210,
        386,
        "B5AD9C"
@@ -734,7 +751,26 @@
        "B5AD9C"
       ]
      ],
-     "what": "the little map's frame across the screen's height, black either side"
+     "what": "the little map's frame across the screen's height"
+    },
+    {
+     "rule": "TOP-7",
+     "what": "the field, dimmed, either side, not black",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
+      [
+       74,
+       386,
+       "000000"
+      ],
+      [
+       954,
+       386,
+       "000000"
+      ]
+     ]
     }
    ]
   },

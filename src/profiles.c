@@ -3694,7 +3694,12 @@ static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		}
 		/* the world map's little map where START opens one (TOP-7) */
 		emu_hide_sprites(s, NULL, 0);
-		if (top_map(s, out, w, h)) return NULL;
+		if (top_map(s, out, w, h)) {
+			/* (the field behind it: BG2, BG3: TOP-7) */
+			world_back_take(s, state, 1 << 1 | 1 << 2, 0xC);
+			world_back_round(out, w, h);
+			return NULL;
+		}
 		if (emu_cancelled(s)) return "called off";
 		emu_hide_sprites(s, topHide, COUNT(topHide));
 		aw_tap(s, K_SELECT, 1);
@@ -3705,6 +3710,7 @@ static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	emu_hide_sprites(s, NULL, 0);
 	if (!up) return "the menu didn't open";
 	if (emu_cancelled(s)) return "called off";
+	world_back_drop();
 	/* the boxes (their 182 pixels, 57 to 238) widened to the screen's 240: the plain columns left of each portrait
 	 * (63) and between the portrait and the name (88) each drawn 29 more times (TOP-1: the owner, Dec 19) */
 	const uint32_t* fb = emu_fb(s);

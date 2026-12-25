@@ -35,7 +35,7 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 
 **TOP-6. Game screen untouched.** Nothing leaves the game screen but the little map (TOP-8).
 
-**TOP-7. The world map.** On the world map the second screen always shows the game's little map (START): its framed MAP box with the map and the party's position (the blinking mark, taken while it shows), enlarged to fill the second screen's height (2½ times, from the box's 64 pixels to 160), on black, whether the player has it up on the game screen or not (the owner's device report, Dec 19: bug report 1). It's opened on the hidden copy and taken again about once a second, so the mark follows the party. Where START opens no map (towns, buildings), the party (TOP-1).
+**TOP-7. The world map.** On the world map the second screen always shows the game's little map (START): its framed MAP box with the map and the party's position (the blinking mark, taken while it shows), enlarged to fill the second screen's height (2½ times, from the box's 64 pixels to 160), over a dimmed, still picture of the world as the game screen had it when the map first came up (GEN-29: the land and sea alone, without the party; until v1.9.6 on black), whether the player has it up on the game screen or not (the owner's device report, Dec 19: bug report 1). It's opened on the hidden copy and taken again about once a second, so the mark follows the party. Where START opens no map (towns, buildings), the party (TOP-1).
 
 **TOP-8. The little map off the game screen.** On the world map, whenever the game has its little map up (START), its framed box (the frame, the map in it and the party's blinking mark) and START's zoom outline as it opens or closes are left off the game screen, the field drawn whole there, while the second screen shows it enlarged (TOP-7): the owner's wish of Dec 19 (slot 4). START still puts it away and brings it back in the game; only the game screen doesn't draw it.
 
@@ -62,3 +62,8 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 
 - **Dungeon maps (START).** No dungeon with a map reached: whether START's map there is the same box (TOP-7 would then cover it) is untested.
 - The game over and the credits: no state yet.
+
+## For the merge
+
+- Changelog (Changes): "Tales of Phantasia: the world map is over a dimmed picture of the world instead of black."
+- Cases: this game's. Shared code: `world_back_*` in profiles.c, new, the same commits on the four branches that use it (Final Fantasy IV, V and VI Advance, Tales of Phantasia). Fixtures: branch `game/tales-of-phantasia`.
