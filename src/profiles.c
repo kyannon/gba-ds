@@ -6977,6 +6977,9 @@ typedef struct {
 static MmbnMap mmbnMap;
 /* How bright the backdrop behind a net map is, in 256ths of the game's (0: none, black): each game's own live view sets it */
 static int mmbnBackDim;
+/* How many moments, 20 frames apart, the backdrop is chosen from, the one whose pattern stands out most (Battle Network 4's
+ * homepage fades its pattern in and out) */
+static int mmbnBackLooks = 1;
 BIG_FILE(uint32_t, mmbnBack, GBA_W * GBA_H)
 /* (the worker) the net's backdrop into m->back: what's behind the map's own layers (BG1-3 without them) and palette 0, as the
  * copy draws them from the job's state */
@@ -6985,10 +6988,20 @@ static void mmbn_backdrop(Emu* e, const uint8_t* job, const MmbnMap* m, unsigned
 	emu_layers(e, 0xE & ~layers); /* (layers take effect as a state's registers load) */
 	emu_state_load(e, job);
 	emu_frame_blind(e, 0);
-	emu_frame(e, 0);
 	const uint32_t* fb = emu_fb(e);
 	const uint32_t k = (uint32_t) mmbnBackDim;
-	for (int i = 0; i < GBA_W * GBA_H; ++i) m->back[i] = 0xFF000000 | (((fb[i] & 0xFF00FF) * k >> 8) & 0xFF00FF) | (((fb[i] & 0xFF00) * k >> 8) & 0xFF00);
+	long best = -1;
+	for (int look = 0; look < mmbnBackLooks; ++look) {
+		for (int f = 0; look && f < 19; ++f) emu_frame_blind(e, 0);
+		emu_frame(e, 0);
+		long edges = 0;
+		for (int i = 1; mmbnBackLooks > 1 && i < GBA_W * GBA_H; ++i) {
+			for (int sh = 0; sh < 24; sh += 8) edges += abs((int) (fb[i] >> sh & 0xFF) - (int) (fb[i - 1] >> sh & 0xFF));
+		}
+		if (edges <= best) continue;
+		best = edges;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) m->back[i] = 0xFF000000 | (((fb[i] & 0xFF00FF) * k >> 8) & 0xFF00FF) | (((fb[i] & 0xFF00) * k >> 8) & 0xFF00);
+	}
 	emu_layers(e, 0x1F);
 }
 static pthread_t mmbnThread;
@@ -8700,6 +8713,7 @@ static const uint32_t* mmbn4_live_view(Emu* live, const char* rom) {
 /* the fourth game's live pictures: the chip's description while choosing
  * chips (MMBN4-7), the net's maps walking about (MMBN4-6) */
 static const uint32_t* mmbn4_desc_live_view(Emu* live, const char* rom) {
+	mmbnBackDim = 154, mmbnBackLooks = 6; /* (the net map over its backdrop: MMBN4-6) */
 	const uint32_t* d = mmbn_desc_view(live, rom, &mmbnDesc[3]);
 	return d ? d : mmbn4_live_view(live, rom);
 }
