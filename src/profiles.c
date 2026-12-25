@@ -3518,6 +3518,15 @@ static void world_back_take(Emu* s, const void* state, unsigned modes, unsigned 
 	emu_layers(s, 0x1F);
 	if (emu_state_load(s, state)) emu_frame(s, 0);
 }
+/* None yet and a menu open in the game: the copy closes it (B, a few times at most) and takes the field from there */
+static void world_back_closed(Emu* s, const void* state, unsigned modes, unsigned layers) {
+	if (worldBackTakes || emu_cancelled(s) || !emu_state_load(s, state)) return;
+	emu_frame(s, 0);
+	for (int i = 0; i < 4 && !(modes >> (emu_io16(s, 0x00) & 7) & 1); ++i) aw_run(s, K_B, 4), aw_run(s, 0, 50);
+	void* st = !emu_cancelled(s) && modes >> (emu_io16(s, 0x00) & 7) & 1 ? malloc(emu_state_size(s)) : NULL;
+	if (st && emu_state_save(s, st)) world_back_take(s, st, modes, layers);
+	free(st);
+}
 /* (another picture is shown: the next map takes its own) */
 static void world_back_drop(void) {
 	worldBackTakes = 0;
