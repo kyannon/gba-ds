@@ -17590,24 +17590,6 @@ static const char* jg_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * quote is over; 0 on every other screen, the demo fights before the title included (theirs have no
  * HUD) (SFA-2, SFA-3). The same address in every release (SFA-7). */
 #define SFA3_FIGHT 0x02000199
-/* The VS screen: its orange bar (columns 104-135, 0xFF6B00) runs top to bottom with VERSUS's letters
- * down it in 0x212194; the VS emblem crosses it in rows 67-86, with that blue in its outline. The
- * card (SFA-6) keeps the bar and the emblem without the letters: their pixels painted orange */
-#define SFA3_BAR_X0 104
-#define SFA3_BAR_X1 135
-#define SFA3_EMBLEM_Y0 67
-#define SFA3_EMBLEM_Y1 86
-static void sfa3_vs_card(uint32_t* pic, int y0, int n) {
-	for (int r = 0; r < n; ++r) {
-		int y = y0 + r;
-		if (y >= SFA3_EMBLEM_Y0 && y <= SFA3_EMBLEM_Y1) continue;
-		for (int x = SFA3_BAR_X0; x <= SFA3_BAR_X1; ++x) {
-			uint32_t* p = &pic[r * GBA_W + x];
-			/* (the frame buffer's bytes are R, G, B: 0x212194 is 0x942121 here, 0xFF6B00 0x006BFF) */
-			if ((*p & 0xFFFFFF) == 0x942121) *p = (*p & 0xFF000000u) | 0x006BFF;
-		}
-	}
-}
 /* Europe (AZUP): Ubi Soft's logo before the title, so the title comes later (SFA-1, SFA-7) */
 static void sfa3_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1440 } };
@@ -24983,8 +24965,8 @@ static const MapProfile profiles[] = {
 	},
 	{
 		/* Street Fighter Alpha 3 (USA; Europe and Japan's Street Fighter Zero 3 Upper: variants,
-		 * their own titles). Logo-only but for fights, where the HUD moves to the second screen with
-		 * the VS screen's two portraits between its blocks (docs/games/street-fighter-alpha-3.md) */
+		 * their own titles). Logo-only but for fights, where the HUD moves to the second screen over
+		 * the stage and the VS screen's two portraits (docs/games/street-fighter-alpha-3.md) */
 		.codes = { "AZUE" },
 		.title = "Street Fighter Alpha 3",
 		.logoOnly = true,
@@ -25009,23 +24991,17 @@ static const MapProfile profiles[] = {
 			          { -8, 0, 8, 15, 36, 43, -1, 0, 0, 0x2 }, { 216, 0, 232, 15, 36, 43, -1, 0, 0, 0x2 } },
 			/* BG0's middle rows stay on the game screen too (SFA-4) */
 			.moves = { { 0, 32, 239, 127, 0, 0, 0, 0, true } },
-			/* between the blocks: the VS card (SFA-6), else the logo at full strength, 7/8 of its
-			 * size so it sits in rows 35-126 between them (SFA-3, GEN-1) */
-			.logoBelow = true,
-			.logoTop = 1,
-			.logoScale = { 7, 8 },
-			.logoScaleHud = true,
+			/* behind them the stage without the fighters (BG1-3), still and dimmed, and over it the VS
+			 * screen's two portraits (SFA-6, GEN-29; the owner's request, Dec 25, 2026) */
+			.black = true,
+			.still = { .layers = 0xE, .dim = 45, .sky = true },
 			/* the VS screen once its VERSUS bar and VS emblem are in place (BG0 at screen base 6 with
-			 * priority 3 there, 0xC64B), whole, behind the HUD: the two fighters' portraits, the world
-			 * map, the bar and the emblem, the HUD's bars and gauges over them (the owner's request,
-			 * Dec 8, 2026); drawn again without the -ism names and blue stripes along its bottom (the
-			 * sprites in palettes 2-5 from row 110: the bar's own are palette 1), VERSUS's letters
-			 * painted out (sfa3_vs_card), kept till the next (SFA-6) */
+			 * priority 3 there, 0xC64B): its two portraits, BG0 and BG1, without the world map (BG2, BG3)
+			 * or the bar, the emblem and the -ism names (sprites); kept till the next (SFA-6) */
 			.held = { .when = { { 0x04000008, 0x1F03, 0x0603, 2 } },
 			          .probes = { { 120, 44, 0x212194 }, { 120, 94, 0x212194 }, { 128, 76, 0x21FFFF },
 			                      { 136, 70, 0xFF6B00 }, { 100, 86, 0xFF6B00 }, { 136, 86, 0xFF6B00 } },
-			          .tol = 8, .y0 = 0, .y1 = 159, .at = 0, .edit = sfa3_vs_card,
-			          .hide = { { -64, 110, 255, 255, 0, 1023, -1, 0x3C } } },
+			          .tol = 8, .y0 = 0, .y1 = 159, .at = 0, .layers = 0x3 },
 		},
 		/* the title's lettering, cut from the whole title picture with the yellow it shows through
 		 * ALPHA's letters (tools/make_logo_masks.py, sfa3), reached with no button pressed; none of

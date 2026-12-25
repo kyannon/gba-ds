@@ -472,6 +472,17 @@ static void still_draw(const HudStill* st) {
 			}
 		}
 	}
+	/* (hud.held.layers: what's kept of the game's other screen, over it) */
+	if (hud.hudProf->hud.held.layers && hud.heldN > 0) {
+		for (int y = 0; y < hud.heldN && hud.hudProf->hud.held.at + y < GBA_H; ++y) {
+			for (int x = 0; x < GBA_W; ++x) {
+				const uint32_t c = hud.heldPic[y * GBA_W + x];
+				if (!(c >> 24)) continue;
+				uint32_t* o = &hud.hudBack[(hud.hudProf->hud.held.at + y) * 2 * HUD_CW + x * 2];
+				o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = c;
+			}
+		}
+	}
 	hud.hudBackValid = true;
 	++hud.hudBackGen;
 	bg_pal_levels(hud.hudPalRef);
@@ -2632,16 +2643,25 @@ void update_hud(void) {
 			if (probes_hit(sec.emu, h->held.probes, h->held.tol) >= (h->held.min ? h->held.min : n)) {
 				hud.heldArmed = false;
 				hud.heldN = S_MIN(h->held.y1, GBA_H - 1) - h->held.y0 + 1;
-				int nh = rule_count(h->held.hide, 2);
-				if (nh) {
-					/* (hud.held.hide: drawn again without those sprites) */
-					static uint32_t whole[GBA_W * GBA_H];
-					snapshot_hiding_sprites(h->held.hide, nh, NULL, 0, whole);
-					memcpy(hud.heldPic, whole + h->held.y0 * GBA_W, (size_t) hud.heldN * GBA_W * 4);
+				if (h->held.layers) {
+					/* (hud.held.layers: drawn again with those alone, and with none, to tell where they draw nothing) */
+					static uint32_t with[GBA_W * GBA_H], none[GBA_W * GBA_H];
+					emu_mark_backdrop(sec.emu, true);
+					emu_layers(sec.emu, h->held.layers);
+					snapshot_hiding_sprites(NULL, 0, NULL, 0, with);
+					emu_layers(sec.emu, 0);
+					snapshot_hiding_sprites(NULL, 0, NULL, 0, none);
+					emu_layers(sec.emu, 0x1F);
+					emu_mark_backdrop(sec.emu, false);
+					for (int i = 0; i < hud.heldN * GBA_W; ++i) {
+						const int at = h->held.y0 * GBA_W + i;
+						hud.heldPic[i] = with[at] == none[at] ? 0 : with[at] | 0xFF000000;
+					}
+					/* (the last fight's backdrop goes with its picture) */
+					hud.hudBackValid = still.have = still.again = false, still.quick = true, still.last = -1, still.tries = 0;
 				} else {
 					memcpy(hud.heldPic, emu_fb(sec.emu) + h->held.y0 * GBA_W, (size_t) hud.heldN * GBA_W * 4);
 				}
-				if (h->held.edit) h->held.edit(hud.heldPic, h->held.y0, hud.heldN);
 				hud.heldNumW = 0; /* (its own number is the latest till the next capture) */
 				hud.hudLogoBelowDone = false;
 				if (sec.debug) fprintf(stderr, "frame %llu: picture kept for under the HUD\n", (unsigned long long) sec.frame);

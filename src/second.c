@@ -737,6 +737,12 @@ void second_state_load(const uint8_t* b, size_t n) {
 		const typeof(hud.hudProf->hud.held)* hp = &hud.hudProf->hud.held;
 		int want = S_MIN(hp->y1, GBA_H - 1) - hp->y0 + 1;
 		if (rows == want && sz == 4 + (size_t) GBA_W * rows * 4) memcpy(hud.heldPic, d + 4, sz - 4), hud.heldN = rows;
+		/* (hud.held.layers: one an earlier version kept is the whole screen, nothing clear in it) */
+		if (hp->layers) {
+			int clear = 0;
+			for (int i = 0; i < hud.heldN * GBA_W; ++i) clear += !(hud.heldPic[i] >> 24);
+			if (!clear) hud.heldN = 0;
+		}
 	}
 	if (hud.hudProf && hud.hudProf->hud.held.over.x1 && (d = blob_find(b, n, "HNUM", &sz)) && sz >= 8) {
 		int w = (int) rd32(d), hh = (int) rd32(d + 4);
