@@ -3922,6 +3922,10 @@
     "3": [
      "us-minicannon.ss",
      "A map of ordinary size, from the turn before: after a few seconds, the Battleship's intel with the small map under its text, touching neither the text nor the weapons. Don't press anything (AW2-1)"
+    ],
+    "4": [
+     "us-low-ammo-turn.ss",
+     "The end of the computer's turn, some of your units low on ammo (the warning blinks on them). After about nine seconds your turn begins: the Rockets' intel, its text at the top and the small map under it, no warning on it. Don't press anything (AW2-1)"
     ]
    }
   }

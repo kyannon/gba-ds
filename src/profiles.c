@@ -642,6 +642,7 @@ static int awMiniW, awMiniH, awMiniAge;
  * (R), its panel at the right and its text box at the top left, or else
  * the Battle Intel's panel, centred; on AW_BG. */
 #define AW_MINI_ROWS 84 /* the rows under the text's four lines (21 squares of the map) */
+#define AW_TEXT_W 64 /* a row with this much of the window layer beside the panel is the text box's */
 static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	const AwRegion* r = aw_r(s);
 	BIG(uint32_t, pan, GBA_W * GBA_H);
@@ -705,15 +706,25 @@ static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, i
 		 * wherever the game put them (it moves both away from the cursor),
 		 * each at the game's own distance from the screen's edges */
 		int px0 = GBA_W, px1 = -1, py0 = GBA_H, py1 = -1, tx0 = GBA_W, tx1 = -1, ty0 = GBA_H, ty1 = -1;
+		/* (the text box is the wide solid block beside the panel: the low fuel and ammo warnings blinking on units in
+		 * view are in the same layer) */
+		int across[GBA_H] = { 0 }, down[GBA_W] = { 0 };
 		for (int y = 0; y < GBA_H; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
 				if (pan[y * GBA_W + x] == AW_BG || bg2[y * GBA_W + x] == AW_BG) continue;
 				if (x >= c0 && x <= c1) {
 					px0 = x < px0 ? x : px0, px1 = x > px1 ? x : px1, py0 = y < py0 ? y : py0, py1 = y > py1 ? y : py1;
 				} else {
-					tx0 = x < tx0 ? x : tx0, tx1 = x > tx1 ? x : tx1, ty0 = y < ty0 ? y : ty0, ty1 = y > ty1 ? y : ty1;
+					++across[y];
 				}
 			}
+			if (across[y] >= AW_TEXT_W) ty0 = y < ty0 ? y : ty0, ty1 = y;
+		}
+		for (int y = ty0; y <= ty1; ++y) {
+			for (int x = 0; x < GBA_W; ++x) down[x] += (x < c0 || x > c1) && pan[y * GBA_W + x] != AW_BG && bg2[y * GBA_W + x] != AW_BG;
+		}
+		for (int x = 0; x < GBA_W; ++x) {
+			if (ty1 >= ty0 && down[x] * 2 > ty1 - ty0) tx0 = x < tx0 ? x : tx0, tx1 = x;
 		}
 		int edge = px0 < GBA_W - 1 - px1 ? px0 : GBA_W - 1 - px1;
 		int pdx = (GBA_W - 1 - edge) - px1;                                  /* the panel's move */
@@ -787,6 +798,7 @@ static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, i
 				uint32_t c = pan[y * GBA_W + x];
 				if (c == AW_BG || bg2[y * GBA_W + x] == AW_BG) continue;
 				bool inPanel = x >= c0 && x <= c1;
+				if (!inPanel && (x < tx0 || x > tx1 || y < ty0 || y > ty1)) continue;
 				if (framed && !inPanel && (x < tx0 + tin[0] || x > tx1 - tin[2] || y < ty0 + tin[1] || y > ty1 - tin[3])) continue;
 				if (framed && inPanel && (x < px0 + pin[0] || x > px1 - pin[2] || y < py0 + pin[1] || y > py1 - pin[3])) continue;
 				int nx = x + (inPanel ? pdx : tdx) + ox, ny = y + (inPanel ? 0 : tdy) + oy;
