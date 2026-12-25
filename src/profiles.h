@@ -1115,7 +1115,8 @@ typedef struct MapProfile {
 			bool hideTillTake;
 			MemProbe pre[2];
 		} card;
-		/* a backdrop behind the HUD (GEN-29) instead of black or the logo */
+		/* a backdrop behind the HUD (GEN-29) instead of black or the logo; with `card`, behind the card too, where the
+		 * card has nothing (a whole-screen one: its large black areas) */
 		HudStill still;
 		/* this box of the map picture (its pixels with alpha) over the backdrop, its top left at x, y (Mario vs.
 		 * Donkey Kong: the level's box, MVDK-9); none: x1 0 */
