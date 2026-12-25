@@ -739,4 +739,7 @@ ROUNDS = {
 	"sword-of-mana": [
 		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
 	],
+	"river-city-ransom-ex": [
+		("2026-12-25", "side build logo-rcr-japan (b43e8f15)", 0),  # the logo without its panel: "rcr build looks good"
+	],
 }

@@ -22905,7 +22905,7 @@ static const MapProfile profiles[] = {
 		 * Every one of them is BG0 over the street (BG1-3, sprites), with
 		 * the top bar (name, stamina bar, money) in rows 0-15 and a black
 		 * message box at the bottom. */
-		.codes = { "BDTE", "BDTJ" },
+		.codes = { "BDTE" }, /* (Japan's BDTJ in variants[]: rcr_jpn) */
 		.title = "River City Ransom EX",
 		/* the title card's lettering (BG1, on black) above the copyright
 		 * lines; from power-on: Story, OK on the setup screen, START to
@@ -26566,7 +26566,17 @@ static void mr_eur(MapProfile* p) {
 	p->hud.backdropWhen[0].addr = 0x0201A353;
 }
 
+/* River City Ransom EX in Japan: its lettering is on a red panel, cut away by a mask, the letters' black outline kept
+ * (RCR-1); the rest is the USA's */
+static void rcr_jpn(MapProfile* p) {
+	p->logo.mask = &logoMaskRCRJ;
+	p->logo.blackIsClear = false;
+	p->logo.rev = 1; /* had the panel */
+}
+
 static const Variant variants[] = {
+	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
+	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */
 	{ "c49u", "c8kl", 0, ktt_jpn, 0x4cfb4a22 },
 	/* Pac-Man Collection's four games, each with its own logo (PMC-2) */
