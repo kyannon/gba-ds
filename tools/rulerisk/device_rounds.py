@@ -74,6 +74,7 @@ ROUNDS = {
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-24", "side build session-recorder (0c9d215a), Story Mode to the fourth battle", 2),  # no battle seen in the cave and the desert; tags on a bonus stage's UFOs (b8538b3b)
 	],
 	"yoshi-topsy-turvy": [
 		("2026-12-21", "side build 6 (b107b51c)", 0),  # tilting: the owner's choice of L and R, not a fault
@@ -198,6 +199,7 @@ ROUNDS = {
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 		("2026-12-24", "side build metroid-menu-logo (8943205a)", 0),  # "tests pass on device": the logo after a game over
 		("2026-12-24", "side build fusion-briefing-status (40fbb55a)", 0),  # "checks pass on device": the briefing's Status, the endings
+		("2026-12-24", "side build zero-mission-harvest (8bc5aba6)", 0),  # "zero mission test passes on device"
 	],
 	"warioware-inc": [
 		("2026-12-11", "side build warioware-inc (6fa38ab9) + 19 test states", 0),  # "all tests pass on device": every slot of the three releases on the RG DS Plus (BananaOS)
