@@ -55,7 +55,7 @@ def threshold(cap):
     """the coverage (0-255) a pixel needs to be drawn: FreeType's own black-and-white mode left spurs and
     two-pixel stems in some letters at 8 to 9 pixels (e like a, s scrambled); anti-aliased glyphs cut at a high
     coverage give clean one-pixel strokes there, lower ones keep larger sizes' weight"""
-    return 110 if cap <= 7 else 160 if cap <= 9 else 140 if cap <= 11 else 128
+    return 110 if cap <= 7 else 160
 
 
 def ink(f, ch, cap):

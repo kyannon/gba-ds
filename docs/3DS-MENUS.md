@@ -56,7 +56,8 @@ draws its menus for its own pixels:
   devices use Jost's italics, but slanted letters don't read at the 3DS's pixel sizes, so the 3DS's are
   upright. It's one weight throughout, Jost Medium, for labels, headings and body text alike (the
   owner, Dec 24 and 25: the bolder weights read as choppy at these sizes). Each size, 8 to 20 pixels tall, is drawn smooth by
-  FreeType and then cut at a set darkness, so every pixel is fully on or off and the strokes stay one
+  FreeType and then cut at one darkness for every size (the 8 and 9 pixel sizes' recipe, which the owner
+  liked; Dec 25), so every pixel is fully on or off and the strokes stay one
   pixel wide at the small sizes. Up to 9 pixels tall, letters are spaced evenly, a pixel apart; above
   that, by the font's own widths rounded to whole pixels, as one pixel crowded the larger letters. Below 8 pixels tall it uses
   GBA DS's own pixel font (the quick bar's), one weight. Chinese, Japanese and Korean text keeps the
