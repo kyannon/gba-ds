@@ -700,7 +700,8 @@
    "desc": "Restart from the pause menu: the logo until the race begins to fade in again",
    "rules": [
     "CNS-2",
-    "CNS-6"
+    "CNS-6",
+    "GEN-30"
    ],
    "input": [
     [
@@ -737,17 +738,18 @@
    "checks": [
     {
      "rule": "CNS-6",
-     "what": "the logo while the race starts again",
-     "type": "uniform",
+     "what": "the logo while the race starts again, dark with the game screen (GEN-30)",
+     "type": "not_uniform",
      "shot": "black",
      "screen": "second",
      "rect": [
-      40,
-      80,
-      200,
-      200
+      32,
+      64,
+      992,
+      704
      ],
-     "color": "303030"
+     "color": "303030",
+     "frac": 0.5
     },
     {
      "rule": "CNS-6",

@@ -118,6 +118,294 @@
       ]
      },
      "frac": 0.01
+    },
+    {
+     "rule": "SMA-7",
+     "what": "the level's name on top (SMA-7), as in the approved picture",
+     "type": "pixels",
+     "shot": "level",
+     "screen": "second",
+     "probes": [
+      [
+       38,
+       66,
+       "D6BD4A"
+      ],
+      [
+       346,
+       74,
+       "F7DE6B"
+      ],
+      [
+       842,
+       82,
+       "F7F77B"
+      ],
+      [
+       770,
+       94,
+       "F7F77B"
+      ],
+      [
+       698,
+       106,
+       "F7DE6B"
+      ],
+      [
+       966,
+       118,
+       "D6CEB5"
+      ]
+     ]
+    },
+    {
+     "rule": "SMA-2",
+     "what": "the lives and Dragon Coins, as in the approved picture",
+     "type": "pixels",
+     "shot": "level",
+     "screen": "second",
+     "probes": [
+      [
+       90,
+       142,
+       "FF6B4A"
+      ],
+      [
+       78,
+       158,
+       "FF6B4A"
+      ],
+      [
+       82,
+       174,
+       "FF6B4A"
+      ],
+      [
+       154,
+       198,
+       "FFFFA5"
+      ],
+      [
+       198,
+       210,
+       "FFFFA5"
+      ],
+      [
+       274,
+       222,
+       "FFFFA5"
+      ]
+     ]
+    },
+    {
+     "rule": "SMA-2",
+     "what": "TIME, as in the approved picture",
+     "type": "pixels",
+     "shot": "level",
+     "screen": "second",
+     "probes": [
+      [
+       818,
+       146,
+       "FFFFA5"
+      ],
+      [
+       890,
+       154,
+       "FFFFA5"
+      ],
+      [
+       882,
+       166,
+       "FFFFA5"
+      ],
+      [
+       826,
+       198,
+       "FFFFA5"
+      ],
+      [
+       894,
+       210,
+       "FFFFA5"
+      ],
+      [
+       946,
+       222,
+       "FFFFA5"
+      ]
+     ]
+    },
+    {
+     "rule": "SMA-2",
+     "what": "the coins, as in the approved picture",
+     "type": "pixels",
+     "shot": "level",
+     "screen": "second",
+     "probes": [
+      [
+       742,
+       570,
+       "FFFFA5"
+      ],
+      [
+       886,
+       578,
+       "FFFFFF"
+      ],
+      [
+       954,
+       582,
+       "FFFFFF"
+      ],
+      [
+       890,
+       590,
+       "FFFFFF"
+      ],
+      [
+       778,
+       598,
+       "FFFFFF"
+      ],
+      [
+       946,
+       602,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "SMA-2",
+     "what": "the score, as in the approved picture",
+     "type": "pixels",
+     "shot": "level",
+     "screen": "second",
+     "probes": [
+      [
+       690,
+       642,
+       "FFFFFF"
+      ],
+      [
+       762,
+       646,
+       "FFFFFF"
+      ],
+      [
+       858,
+       650,
+       "FFFFFF"
+      ],
+      [
+       954,
+       654,
+       "FFFFFF"
+      ],
+      [
+       906,
+       662,
+       "FFFFFF"
+      ],
+      [
+       950,
+       666,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "SMA-2",
+     "what": "the stars, as in the approved picture",
+     "type": "pixels",
+     "shot": "level",
+     "screen": "second",
+     "probes": [
+      [
+       170,
+       598,
+       "FFFFFF"
+      ],
+      [
+       194,
+       614,
+       "FFFFFF"
+      ],
+      [
+       134,
+       626,
+       "FFFFFF"
+      ],
+      [
+       82,
+       638,
+       "FF6B4A"
+      ],
+      [
+       98,
+       646,
+       "FF6B4A"
+      ],
+      [
+       242,
+       666,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "SMA-2",
+     "what": "the item box in the middle, as in the approved picture",
+     "type": "pixels",
+     "shot": "level",
+     "screen": "second",
+     "probes": [
+      [
+       482,
+       322,
+       "FFFFFF"
+      ],
+      [
+       602,
+       342,
+       "8CDEFF"
+      ],
+      [
+       526,
+       362,
+       "FFFFFF"
+      ],
+      [
+       458,
+       382,
+       "FFFFFF"
+      ],
+      [
+       498,
+       406,
+       "FFFFFF"
+      ],
+      [
+       598,
+       430,
+       "8CDEFF"
+      ]
+     ]
+    },
+    {
+     "rule": "SMA-2",
+     "what": "a backdrop behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "level",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.6
     }
    ]
   },
@@ -609,6 +897,446 @@
      "what": "A (Right) gives GBA R in the SNES layout",
      "type": "log",
      "match": "^frame \\d+: game keys 100$"
+    }
+   ]
+  },
+  {
+   "id": "sma2-us-goal",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-goal.ss",
+   "desc": "Yoshi's Island 1's goal: the HUD closes with the game's circle round Mario, then the logo as the world map comes, never the level's HUD again",
+   "rules": [
+    "GEN-30",
+    "SMA-2"
+   ],
+   "shots": {
+    "clear": 300,
+    "closing": 512,
+    "small": 536,
+    "map": 572
+   },
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "the game's wipe seen",
+     "type": "log",
+     "match": "wipe closed"
+    },
+    {
+     "rule": "GEN-30",
+     "what": "the HUD gone as the circle closes",
+     "type": "log",
+     "match": "HUD gone .closed by the wipe"
+    }
+   ]
+  },
+  {
+   "id": "sma2-us-cave-ground",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-cave.ss",
+   "desc": "Donut Plains 2: the cave's rising ground isn't taken for the backdrop: black behind the HUD",
+   "rules": [
+    "SMA-2"
+   ],
+   "shots": {
+    "rising": 300,
+    "risen": 540
+   }
+  },
+  {
+   "id": "sma2-us-boss-room",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-castle-room.ss",
+   "desc": "through the castle's red door to Iggy: the castle's backdrop stays in his room",
+   "rules": [
+    "SMA-2"
+   ],
+   "input": [
+    [
+     20,
+     "UP"
+    ],
+    [
+     26,
+     "-"
+    ]
+   ],
+   "shots": {
+    "room": 300
+   }
+  },
+  {
+   "id": "sma-us-pipe-blocks",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-pipe-walk.ss",
+   "desc": "Into a pipe in Yoshi's Island 4: the game screen breaks into blocks and fades out and in; the HUD's pieces stay whole and fade with it, and no row of the status bar shows on the game screen (the owner's report, Dec 23, 2026)",
+   "rules": [
+    "GEN-30",
+    "SMA-2"
+   ],
+   "input": [
+    [
+     2,
+     "RIGHT"
+    ],
+    [
+     150,
+     "-"
+    ]
+   ],
+   "shots": {
+    "out": 112,
+    "out2": 120,
+    "black": 136,
+    "back": 148,
+    "back2": 160,
+    "after": 190
+   },
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "black with the game screen",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    }
+   ],
+   "golden": [
+    "out",
+    "out2",
+    "black",
+    "back",
+    "back2",
+    "after"
+   ]
+  },
+  {
+   "id": "sma-us-keyhole",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-keyhole.ss",
+   "desc": "Leaving Donut Plains 1 by its keyhole: the keyhole's shape grows and shrinks on both screens, the HUD's pieces whole around it; both fade out, the status bar never on the game screen; the world map comes in on both (the owner's report, Dec 24, 2026)",
+   "rules": [
+    "GEN-30",
+    "SMA-2"
+   ],
+   "input": [
+    [
+     4,
+     "B"
+    ],
+    [
+     10,
+     "-"
+    ]
+   ],
+   "shots": {
+    "growing": 48,
+    "whole": 90,
+    "shrinking": 130,
+    "over": 149,
+    "out": 158,
+    "black": 170,
+    "back": 182,
+    "after": 200
+   },
+   "golden": [
+    "growing",
+    "whole",
+    "shrinking",
+    "over",
+    "out",
+    "black",
+    "back",
+    "after"
+   ],
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "the keyhole on the second screen",
+     "type": "uniform",
+     "shot": "whole",
+     "screen": "second",
+     "rect": [
+      340,
+      160,
+      428,
+      280
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "GEN-30",
+     "what": "black with the game screen",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    }
+   ]
+  },
+  {
+   "id": "sma-us-goal-circle",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-goal.ss",
+   "desc": "The circle closing on Mario at a level's end: closed at the second screen's top edge, no line of the backdrop left there (the owner's report, Dec 24, 2026)",
+   "rules": [
+    "GEN-30",
+    "SMA-2"
+   ],
+   "shots": {
+    "f508": 508,
+    "f513": 513,
+    "f518": 518,
+    "f523": 523,
+    "f528": 528
+   },
+   "golden": [
+    "f508",
+    "f518",
+    "f528"
+   ],
+   "checks": [
+    {
+     "rule": "SMA-2",
+     "what": "no line at the top edge",
+     "type": "uniform",
+     "shot": "f508",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      300,
+      68
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-2",
+     "what": "no line at the top edge",
+     "type": "uniform",
+     "shot": "f513",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      400,
+      68
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-2",
+     "what": "no line at the top edge",
+     "type": "uniform",
+     "shot": "f518",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      68
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-2",
+     "what": "no line at the top edge",
+     "type": "uniform",
+     "shot": "f523",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      68
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-2",
+     "what": "no line at the top edge",
+     "type": "uniform",
+     "shot": "f528",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      68
+     ],
+     "color": "000000",
+     "frac": 0.999
+    }
+   ]
+  },
+  {
+   "id": "sma-us-level-fade",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-worldmap-yi4.ss",
+   "desc": "Yoshi's Island 4 chosen on the world map: the level list fades to black with the game screen, black through MARIO START!, then the level's HUD, name and backdrop come up with the level (the owner's request, Dec 24, 2026)",
+   "rules": [
+    "SMA-1",
+    "SMA-2",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 20,
+    "out": 36,
+    "out2": 46,
+    "start": 72,
+    "in": 106,
+    "in2": 118,
+    "level": 140
+   },
+   "golden": [
+    "list",
+    "out",
+    "out2",
+    "start",
+    "in",
+    "in2",
+    "level"
+   ],
+   "checks": [
+    {
+     "rule": "SMA-1",
+     "what": "black through MARIO START!",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-1",
+     "what": "the list still there, darker",
+     "type": "not_uniform",
+     "shot": "out",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.9
+    },
+    {
+     "rule": "SMA-2",
+     "what": "the HUD and its backdrop coming up",
+     "type": "not_uniform",
+     "shot": "in",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "sma-jp-level-fade",
+   "rom": "AA2J",
+   "state": "super-mario-advance-2/jp-worldmap.ss",
+   "desc": "Japan: into Yoshi's House, the same fades",
+   "rules": [
+    "SMA-1",
+    "SMA-2",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ]
+   ],
+   "shots": {
+    "out": 36,
+    "black": 60,
+    "in": 84,
+    "level": 120
+   },
+   "golden": [
+    "out",
+    "black",
+    "in",
+    "level"
+   ],
+   "checks": [
+    {
+     "rule": "SMA-1",
+     "what": "black with the game screen",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.999
+    },
+    {
+     "rule": "SMA-2",
+     "what": "the HUD coming up",
+     "type": "not_uniform",
+     "shot": "in",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.9
     }
    ]
   }
