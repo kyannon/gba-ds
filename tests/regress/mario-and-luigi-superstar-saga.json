@@ -2087,15 +2087,42 @@
     {
      "rule": "ML-5",
      "what": "nothing at the second screen's top",
-     "type": "uniform",
+     "type": "not_pixels",
      "shot": "message",
-     "rect": [
-      472,
-      76,
-      975,
-      187
+     "screen": "second",
+     "probes": [
+      [
+       740,
+       84,
+       "29427B"
+      ],
+      [
+       780,
+       84,
+       "29427B"
+      ],
+      [
+       820,
+       84,
+       "29427B"
+      ],
+      [
+       860,
+       84,
+       "29427B"
+      ],
+      [
+       900,
+       84,
+       "29427B"
+      ],
+      [
+       940,
+       84,
+       "29427B"
+      ]
      ],
-     "color": "000000"
+     "tol": 8
     }
    ]
   },
@@ -2181,15 +2208,37 @@
     {
      "rule": "ML-5",
      "what": "no damage number at Luigi's place on the second screen",
-     "type": "uniform",
+     "type": "not_pixels",
      "shot": "hit",
-     "rect": [
-      48,
-      444,
-      131,
-      539
+     "screen": "second",
+     "probes": [
+      [
+       80,
+       496,
+       "FFD600"
+      ],
+      [
+       92,
+       512,
+       "FFD600"
+      ],
+      [
+       76,
+       528,
+       "FFD600"
+      ],
+      [
+       92,
+       528,
+       "FFD600"
+      ],
+      [
+       88,
+       532,
+       "FFD600"
+      ]
      ],
-     "color": "000000"
+     "tol": 8
     }
    ]
   },
@@ -2235,15 +2284,42 @@
     {
      "rule": "ML-5",
      "what": "no damage number at Luigi's place on the second screen",
-     "type": "uniform",
+     "type": "not_pixels",
      "shot": "hit",
-     "rect": [
-      32,
-      444,
-      131,
-      539
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       496,
+       "FFD600"
+      ],
+      [
+       92,
+       500,
+       "FFD600"
+      ],
+      [
+       56,
+       512,
+       "FFD600"
+      ],
+      [
+       60,
+       516,
+       "FFD600"
+      ],
+      [
+       56,
+       520,
+       "FFD600"
+      ],
+      [
+       44,
+       524,
+       "FFD600"
+      ]
      ],
-     "color": "000000"
+     "tol": 8
     }
    ]
   },
