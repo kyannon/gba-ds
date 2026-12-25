@@ -11290,6 +11290,8 @@ static const char* ff4_compose(Emu* s, const void* state, uint32_t* const* out, 
 		*n = 1;
 		return NULL;
 	}
+	/* (the overworld, should this turn out to be it: FF4-8) */
+	world_back_take(s, state, 1 << 2, 0xC);
 	const char* err = ff4_open_menu(s);
 	if (err) return err;
 	/* the party screen: the menu without the command list (BG1) (FF4-3),
@@ -11303,18 +11305,26 @@ static const char* ff4_compose(Emu* s, const void* state, uint32_t* const* out, 
 	/* on the overworld, the map instead (FF4-8), from this same menu */
 	static uint32_t map[128 * 128];
 	if (!ff4_map(s, map)) {
-		for (int y = 0; y < h; ++y) {
-			for (int x = 0; x < w; ++x) {
-				int mx = x - (w - 128) / 2, my = y - (h - 128) / 2;
-				out[0][y * w + x] = mx >= 0 && mx < 128 && my >= 0 && my < 128 ? (map[my * 128 + mx] | 0xFF000000) : 0xFF000000;
-			}
+		for (int i = 0; i < 128 * 128; ++i) map[i] |= 0xFF000000;
+		/* (another map, the Moon's straight from the overworld's by the Lunar Whale: its own field behind it) */
+		static uint32_t was[64];
+		int other = 0;
+		for (int i = 0; i < 64; ++i) {
+			const uint32_t c = map[(i / 8 * 16 + 8) * 128 + i % 8 * 16 + 8];
+			other += c != was[i], was[i] = c;
 		}
+		if (other > 32 && worldBackTakes && emu_state_load(s, state)) {
+			emu_frame(s, 0);
+			world_back_drop(), world_back_take(s, state, 1 << 2, 0xC);
+		}
+		world_back_map(out[0], w, h, map, 128, 128);
 		/* the party screen beside it, for the toggle */
 		views_put(out[1], w, h, pic);
 		*n = 2;
 		return NULL;
 	}
 	if (emu_cancelled(s)) return "called off";
+	world_back_drop();
 	views_put(out[0], w, h, pic);
 	*n = 1;
 	return NULL;
