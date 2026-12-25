@@ -23496,15 +23496,15 @@ static const MapProfile profiles[] = {
 		.live = { { ER_V_TITLE, 0xFF, 0, 4 } }, \
 		.menu = { { ER_V_FORGET, 0xFF, 1, 4 } }, /* (ER-5, ER-6: the logo until the plates) */ \
 		/* a battle: its plates and HP bars, BG3's top three rows of \
-		 * tiles and the bars' sprites, on the second screen with the \
-		 * logo below; kept while a command is chosen (ER-5) */ \
+		 * tiles and the bars' sprites, on the second screen over the \
+		 * battlefield (BG2), dimmed; kept while a command is chosen (ER-5) */ \
 		.hud = { \
 			.on = { { ER_PLATES, 0xFFFF, ER_PLATE, 2 }, { 0x0400000E, 0xFFFC, 0x1C08, 2 } }, \
 			.keep = { { ER_V_BATTLE, 0xFF, 1, 4 } }, \
 			.bgMask = 8, \
 			.objs = { { 0, -8, 239, 23, 0, 1023, 0 } }, \
 			.rows = 25, /* (the plates' bottom edge is row 24; BG3 below is the command bar, rows 144-159, which stays) */ \
-			.logoBelow = true, \
+			.still = { .layers = 4, .dim = 50 }, \
 		}, \
 		/* into a place or out of one, or a battle over (ER-9) */ \
 		.room = { { ER_V_PLACE, 0xFF, 0, 4 } },

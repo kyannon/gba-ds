@@ -22,7 +22,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **ER-4. Last one stays.** Where neither can be opened (a conversation, a scene, a door's fade, the debug menu), the last picture stays; before the first, the logo.
 
-**ER-5. Battles: the party's HP.** In a battle, whenever the game shows the party's name plates with their HP bars along the top of the screen (as each attack plays out, the enemies' too), they go to the second screen instead, at its top as the game draws them, the logo below (GEN-1), their bars going down as they are hit. While they're not up (choosing a command, a conversation, the victory's XP windows) the last picture of them stays; before they first show in a battle, the logo. The map or Party screen from before is dropped, and taken again once walking about resumes. *Until Nov 9, 2026: the logo for the whole battle.*
+**ER-5. Battles: the party's HP.** In a battle, whenever the game shows the party's name plates with their HP bars along the top of the screen (as each attack plays out, the enemies' too), they go to the second screen instead, at its top as the game draws them, their bars going down as they are hit. Behind them is the battlefield alone, without the fighters, at half its brightness, held still, taken as GEN-29 says. No logo. While they're not up (choosing a command, a conversation, the victory's XP windows) the last picture of them stays; before they first show in a battle, the logo. The map or Party screen from before is dropped, and taken again once walking about resumes. *Until Nov 9, 2026: the logo for the whole battle; until Dec 25, 2026: the logo below the plates, on black.*
 
 **ER-6. Title.** On the title screen (and the European release's language screen before it) the second screen shows the logo, and no captures are tried there.
 
@@ -50,3 +50,8 @@ The same addresses in both releases.
 | Party cards | 56 rows apart (0-55, 56-111, 112-159); the chosen one undimmed |
 | Battle plates | BG3 (BGxCNT 0x1C08), rows 0-24 (the plates' light bottom edge is row 24; below them BG3 has only the command bar, rows 144-159): the map entry at `0x0600E002` is 0x0212 (the first plate's corner) exactly while the plates are up, 0 with the combo track; the red bars are sprites at row 11, priority 0. (`0x0200BF71`, `0x030023AC` follow them only in some battles.) The debug menu's Combat runs battles with `0x0200CAF1` at 5 or 6, so a battle is taken as it being anything but 0 |
 | Debug menu | CodeBreaker `730051C4 0200` / `83005660 0004` (TCRF): write 4 to the screen byte in the field. Jump to Story reaches every chapter (the harness: `poke 0x03005660 2 4`) |
+
+## For the merge
+
+- Changelog (Changes): "Eragon: in battles, the party's name plates and HP bars are over the dimmed battlefield instead of the logo on black."
+- Cases: this game's only (its profile alone changed). Fixtures: branch `game/eragon`.
