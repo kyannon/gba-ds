@@ -128,6 +128,9 @@ typedef struct {
 	int q;
 	/* racing moves: only while a sprite like this is shown (Mario Pinball Land's falling item); NULL: always */
 	const SpriteRule* ifObj;
+	/* with q: drawn only while a sprite like this is shown, and nowhere else either (Dragon Ball: Advanced Adventure's
+	 * fights: a piece still sliding in from the edge of the screen would be cut off in the middle of it); NULL: always */
+	const SpriteRule* with;
 	int most; /* with q: smaller (3, then 2) if it would be wider than this many GBA pixels; 0: never */
 	int ox, oy; /* with q: and this many canvas pixels (half a GBA pixel each) further */
 	/* With q: in this room of the second screen instead, as large as fits there of 4, 3 and 2 canvas pixels, centred
@@ -195,6 +198,9 @@ typedef struct {
 	/* taken anew each time the HUD comes back over the logo (a race: its course's, never the last one's), and only
 	 * while the HUD has something drawn (hud.emptyIsOff: a course's fly-in uses the race's registers) */
 	bool anew;
+	/* the first take with no fade on is the one, wherever the view goes after; and with hud.fadeWhole it's up before the
+	 * game's fade in is over (Dragon Ball: Advanced Adventure's fights, DBA-13) */
+	bool once;
 } HudStill;
 
 /* While it's on, the BG layers in bgMask (the lowest with nothing drawn inside `empty`, and those above it), taken
@@ -1151,6 +1157,11 @@ typedef struct MapProfile {
 			MemProbe when;
 		} fadeAll;
 		uint16_t fadeFull;
+		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white): the second screen
+		 * follows it step for step, down and up, whatever it shows (a captured picture under the HUD's pieces, which
+		 * fade by themselves; a HUD's picture held through it, so `freeze` has to match meanwhile; the logo), instead of
+		 * GEN-30's own reading of the palette (Dragon Ball: Advanced Adventure: DBA-14) */
+		bool fadeWhole;
 		/* While every one of these matches (0: never), the logo goes to white and back with the game screen, step for step,
 		 * when the game fades all of it to white: by BLDCNT and BLDY, or by raising its whole palette (GEN-30 follows only
 		 * fades to black by itself) (Densetsu no Stafy: STF-7) */

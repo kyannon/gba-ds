@@ -18202,8 +18202,22 @@ static const SpriteRule dbaMenuHide[] = {
  * and RETURN (rows 1-20) left out */
 static const SpriteRule dbaLivesKeep[] = { { 24, 14, 81, 44, 0, 1023, -1, 0 } };
 static const SpriteRule dbaScoreKeep[] = { { 120, 21, 239, 44, 0, 1023, -1, 0 } };
+/* a fight's HUD where the game has it once it has slid in from the edges (never moved after): player 1's portrait,
+ * which the bars and the timer are there with, and its 武 sign, the ki gauges (DBA-13) */
+static const SpriteRule dbaBarsIn = { -1, 0, -1, 0, 896, 896, 3, 0 };
+static const SpriteRule dbaKiIn = { 0, 136, 0, 136, 976, 976, 1, 0 };
 #define DBA_BAR_ROWS 44 /* the purple bar's rows (2-41) and its shadow (42-43): the checkerboard there */
 #define DBA_BAND_Y 134 /* the name box's rows (134-159) and the row above it: the checkerboard there (DBA-3) */
+
+/* DBA_FLAGS, with a stage that's being left (Back to map) still counted as played till the game has faded it out: its bits
+ * go 14 frames before the fade begins, the stage on the screen till it's black (all five layers in mode 0, no window, as
+ * nothing out of a stage has them with bit 0 set) (DBA-14) */
+#define DBA_V_FLAGS 0xFFFF0A00
+static uint32_t dba_virt(Emu* e, uint32_t addr) {
+	if (addr != DBA_V_FLAGS) return 0;
+	const uint32_t f = emu_read32(e, DBA_FLAGS);
+	return (f & 1) && !(f & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 0x7F07) == 0x1F00 ? f | DBA_IN_PLAY : f;
+}
 
 static bool dba_menu_up(Emu* s) { return (emu_read32(s, DBA_FLAGS) & DBA_MENU) != 0; }
 
@@ -25170,6 +25184,7 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1500 } }, .layers = 0x1 },
 		/* the collectibles screen's pages, those with something on them (DBA-2, DBA-4) */
 		.composePages = dba_pages,
+		.virt = dba_virt,
 		.pages = true, /* (its pages turn: Toggle `pages`) */
 		.stillPick = STILL_FIRST,
 		.crop_w = GBA_W,
@@ -25178,7 +25193,7 @@ static const MapProfile profiles[] = {
 		.live = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE | DBA_MENU, DBA_IN_PLAY, 4 }, { DBA_HOLD, DBA_PAUSED, 0, 1 } },
 		/* out of a stage (the title and its menus, the world map, the
 		 * story's fights, GAME OVER): the logo, the picture dropped (DBA-7) */
-		.menu = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 } },
+		.menu = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 } },
 		/* the player's own collectibles screen up: the logo, not the same
 		 * screen twice; the picture back as it closes (DBA-5) */
 		.logoIf = { { DBA_FLAGS, DBA_MENU, DBA_MENU, 4 } },
@@ -25189,7 +25204,7 @@ static const MapProfile profiles[] = {
 		 * from x 164 for 9 figures to 228) leaves the game screen while a
 		 * stage is played (DBA-3) */
 		.hideSprites = { { 156, -4, 239, 6, 0, 1023, 0, 1 << 4, 0, LS_SHAPE(0, 0) } },
-		.hideWhen = { { DBA_FLAGS, DBA_IN_PLAY, DBA_IN_PLAY, 4 } },
+		.hideWhen = { { DBA_V_FLAGS, DBA_IN_PLAY, DBA_IN_PLAY, 4 } },
 		/* While a stage is played: the HUD's layer (BG0) and the ki meter's 武 sign (palette 1,
 		 * from x 3, rows 136-154 lit) leave the game screen, the health bar (the portrait, the
 		 * cloud, the bar and the name, x 0-111, rows 0-31; the bar inside the cloud from its
@@ -25207,7 +25222,7 @@ static const MapProfile profiles[] = {
 		.hud = {
 			/* (paused too: START's pause box, on BG0 in the middle, goes back onto the game
 			 * screen, the HUD staying off it: DBA-7) */
-			.on = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE, DBA_IN_PLAY, 4 } },
+			.on = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE, DBA_IN_PLAY, 4 } },
 			.bgMask = 0x1,
 			/* (the score too, which goes nowhere: hideSprites doesn't reach the game screen
 			 * while the split is on) */
@@ -25216,29 +25231,40 @@ static const MapProfile profiles[] = {
 			.mapClear = 0x000000,
 			/* One-on-one fights (DBA-13): the display in mode 1 (the fight's stage; nothing else
 			 * uses it) with no stage played (bits 5 and 6 clear): the fight's HUD, all sprites, on
-			 * the second screen whole, where the game puts it (alt.plain: not into the map
-			 * picture), the logo between its rows: along the top (rows 0-31) the portraits (32x32,
+			 * the second screen (alt.plain: not into the map picture), the arena behind it: along
+			 * the top (rows 0-31) the portraits (32x32,
 			 * tiles 896-936), the frames (832-871), bars (800-821), names (944-964) and the timer
 			 * (968), palettes 0, 1, 9, 10, 13, priority 3, the tiles from 800; along the bottom
 			 * (rows 136-159) the ki gauges (tiles 288-304, palettes 7 and 8), their 武 signs (976-
 			 * 984, palettes 14 and 15) and ends (1006, 1007), priority 1. The hit counter (palette
 			 * 14, priority 1, rows 28-48), K.O. and the fighters stay on the game screen. (The fight's
 			 * own block at 0x02029900 stays filled after it: not used.) */
-			.alt = { .on = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 }, { 0x04000000, 0x0007, 0x0001, 2 } },
+			.alt = { .on = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 }, { 0x04000000, 0x0007, 0x0001, 2 } },
 			         .bgMask = 0,
 			         .plain = true,
 			         .objs = { { -64, -64, 255, 31, 800, 1023, 3, 0 },
 			                   { -64, 128, 255, 160, 0, 1023, 1, (1 << 7) | (1 << 8) | (1 << 14) | (1 << 15) } },
-			         /* (its own moves, not the stage's: nothing moved) */
-			         .moves = { { 0, 32, 239, 127, 0, 0, 0, 0, true } } },
+			         /* the owner's layout (Dec 24, 2026): player 1's portrait and bars (x 0-105) at 1 1/2 times
+			          * their size top left, the ki gauge at its own size below them at the left edge (rows 50-68);
+			          * player 2's (x 134-239) bottom right, the gauge above them at the right edge (rows 91-109); the
+			          * timer (x 109-130) at 1 1/2 in the middle; each once the game has slid it in */
+			         .moves = { { 0, 0, 107, 31, 'X', 0, 'Y', 0, .q = 3, .with = &dbaBarsIn },
+			                    { 132, 0, 239, 31, 'X', 78, 'Y', 112, .q = 3, .with = &dbaBarsIn },
+			                    { 108, 0, 131, 31, 'X', 102, 'Y', 59, .q = 3, .with = &dbaBarsIn },
+			                    { 0, 128, 119, 159, 'X', 0, 'Y', 40, .q = 2, .with = &dbaKiIn },
+			                    { 120, 128, 239, 159, 'X', 120, 'Y', 81, .q = 2, .with = &dbaKiIn } } },
 			/* the fight's HUD picture held while the game fades it out (to white, BLDCNT 0xBF; the
 			 * stages' HUD is drawn in pieces, which this doesn't touch) (DBA-13) */
 			.freeze = { { 0x04000050, 0x0080, 0x0080, 2 } },
-			/* the logo between the fight HUD's top rows (0-31) and its bottom ones (from 136),
-			 * centred, at its own size (229x75 in the USA: it fits) (DBA-13) */
-			.logoBelow = true,
-			.logoTop = 32,
-			.logoAbove = 136,
+			/* every fade the game makes, doors, scenes, menus and fights (DBA-14) */
+			.fadeWhole = true,
+			/* behind a fight's HUD the arena and its sky, half as bright (DBA-13): taken as the fight's HUD comes
+			 * up (never in a stage, whose split is on too), one place to the fight's end (the display's mode, 1 in every
+			 * fight), each fight its own */
+			.still = { .layers = 0x3, .dim = 50, .anew = true, .once = true,
+			           .when = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 }, { 0x04000000, 0x0007, 0x0001, 2 } },
+			           .place = { { 0x04000000, 0x0007, 0, 2 } } },
+			.black = true,
 			.moves = { { 0, 0, 115, 34, 'L', 0, 'T', 0, .top = true },
 			           { 0, 120, 100, 159, 'R', 239, 'T', 8, .top = true },
 			           /* everything else BG0 holds below the health bar's rows back where it

@@ -388,6 +388,7 @@ ROUNDS = {
 		("2026-12-16", "side build 6 (29baa43f)", 0),  # "story mode and one-on-one tested and working on all regions"
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
+		("2026-12-24", "side build second-screen-map-fades 1 (8c4a0fe6)", 0),  # the fades on both screens (DBA-14): "all other tests pass on device"; then the arena behind the fights asked for (DBA-13)
 	],
 	"lord-of-the-rings-the-return-of-the-king": [
 		("2026-12-15", "side build lord-of-the-rings-the-return-of-the-king 1 (4e04841f)", 1),  # "current rules are working"; a conversation showed the logo (LOTR-8)
