@@ -396,6 +396,25 @@ tools/movie.py harness fitted.keys script.txt
 - Only the references need the GBA BIOS (the fixtures' `bios/gba_bios.bin`). Here the runs match as well on
   the built-in one (both games below), and a state from such a run loads in any case; one saved on the real
   BIOS mostly doesn't (the game waits inside it).
+- **When the places don't come out the same**, look at the readers each tool lists as it ends (whose code reads
+  the buttons, by its address, and how often). One that reads them about once a frame is the game's main loop.
+  If another reads them too (Advance Wars 2's wait for the next frame, 311 million times), a slow pass split
+  over two frames counts as two: give both tools the main loop's address, `--reader=0x08013542`.
+- **When they still don't**, the game goes by something finer than its reads: WarioWare's random numbers (one
+  microgame in a few hundred comes out different), Advance Wars 2's animations (VisualBoyAdvance is slower than a
+  GBA). Then the reference writes the movie's own states as it goes, and movie-sync loads one only where this
+  emulator has drifted from it (more than 64 bytes of EWRAM different at the same read):
+
+  ```sh
+  build/host/movie-ref-2.9.1 BIOS ROM.gba run.keys run.ref --states=600 0x03003848      # run.ref.states
+  build/host/movie-sync ROM.zip run.ref fitted.keys --drop=269 --watch=0x03003848 --states=run.ref.states
+  ```
+
+  `fitted.keys.loads` says where (`fitted.keys.d/` has the states), and `movie.py app`, `movie.py harness` and
+  `harvest.py` load them by themselves. Between two loads it's natural play as before. The places can then come
+  out differently listed (a load changes the bytes at once); what counts is that the run reaches its end: look at
+  the last pictures. A harvested case mustn't have a load inside it (harvest.py says so).
+- `movie-ref-vba --shots=60` writes pictures of the movie on the reference, to see what it does there.
 - An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
 - Not played: movies that start from a save, ones with a reset, and the gyro and tilt (buttons only).
 
@@ -410,11 +429,14 @@ Done so far:
 |---|---|---|---|
 | Metroid Fusion (USA) | Reseren's any%, TASVideos 7027, BizHawk 2.3.0 | 255,212 of 255,212 | 604 of 604 |
 | Metroid: Zero Mission (USA) | Dragonfangs' 100%, TASVideos 6446, BizHawk 2.2.2 | 234,523 of 234,523 | 570 of 570 |
+| Ninja Five-O (USA) | Memory's, TASVideos 6884, BizHawk 2.4.2 | 75,690 of 75,690 | 44 of 44 |
+| Crash Bandicoot 2: N-Tranced (USA) | Gibran's 101%, TASVideos 7186, BizHawk 2.6.2 | 217,673 of 217,673 | 168 of 170 without states (it loses the last boss), all with them (62 loads of 160) |
+| WarioWare, Inc. (USA) | Pellets and RetroEdit's, BizHawk 2.9.1 | 124,598 of 124,598 | to the credits with states (8 loads of 208) |
+| Advance Wars 2 (USA) | fetofs's, a `.vbm` | 214,720 of 214,720 passes (`--reader=0x08013542`) | the whole campaign with states (143 loads of 886) |
 
-The `.vbm` way has been tried on a made-up movie only (219,165 frames of Zero Mission with the buttons of
-another run: it wanders, dies 30 times and starts again; every read the same, 238 of 239 places and the
-rest too brief to count). A real one, made by someone else, will say whether VBA-rr's last version plays
-older versions' movies.
+The `.vbm` way was first tried on a made-up movie (219,165 frames of Zero Mission: every read the same, 238 of 239
+places); Advance Wars 2's is the first real one, made on an older VisualBoyAdvance than the reference, which plays it
+to the end.
 
 ## Recording a session
 

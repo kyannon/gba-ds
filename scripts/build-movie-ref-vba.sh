@@ -17,6 +17,8 @@ SRCS="$(cd "$DIR/src" && ls gba/*.cpp | grep -v 'remote\|GBA-arm\|GBA-thumb') co
 export FLAGS DIR
 # (two jumps past a variable's start, which today's compilers refuse)
 sed -i 's/^\(\s*\)bool8 ub = /\1bool8 ub; ub = /; s/^\(\s*\)bool wasPlayingMovie = /\1bool wasPlayingMovie; wasPlayingMovie = /' "$DIR/src/gba/V7/GBA.cpp"
+# (each read of the buttons said, with where it's from: movie_readers.h)
+sed -i 's/systemCounters\.lagged = false;/systemCounters.lagged = false, gbaKeyRead();/; 1s/^/void gbaKeyRead();\n/' "$DIR/src/gba/V7/GBAMemory.cpp"
 # shellcheck disable=SC2086
 printf '%s\n' $SRCS | xargs -P "$(nproc)" -I{} sh -c 'g++ $FLAGS -c "$DIR/src/$1" -o "$DIR/build/$(echo "$1" | tr / _).o"' _ {}
 gcc -O2 -w -c "$DIR/src/common/memgzio.c" -o "$DIR/build/memgzio.o"
