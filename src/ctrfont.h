@@ -1,4 +1,4 @@
-/* The New 3DS's menu font (rule HW-18): Jost Semi and Medium, upright (Medium for both under 12 pixels tall), on whole pixels, at fixed
+/* The New 3DS's menu font (rule HW-18): Jost Semi and Medium, upright (Medium for every style and size), on whole pixels, at fixed
  * cap heights (tools/make_ctrfont.py, src/ctrfont.c). textfont.c draws with it when tf_pixel(true):
  * anti-aliased Jost at 6 to 10 pixels tall was blurry on the 3DS's screens. */
 #ifndef GBADS_CTRFONT_H

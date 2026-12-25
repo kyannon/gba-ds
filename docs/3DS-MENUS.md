@@ -54,11 +54,11 @@ disc picture shrunk to 2 to 4 pixels. At the 3DS's pixel sizes both come out as 
 draws its menus for its own pixels:
 - **Text:** a bitmap font made from upright Jost (`tools/make_ctrfont.py` writes `src/ctrfont.c`). Other
   devices use Jost's italics, but slanted letters don't read at the 3DS's pixel sizes, so the 3DS's are
-  upright. It's one weight throughout: Jost Medium for everything up to 11 pixels tall, labels and bold
-  text included, and Jost Semi Bold (not Bold) for headings from 12 pixels up (the owner, Dec 24: the
-  bolder of the two first fonts was hard to read). Each size, 8 to 20 pixels tall, is drawn smooth by
+  upright. It's one weight throughout, Jost Medium, for labels, headings and body text alike (the
+  owner, Dec 24 and 25: the bolder weights read as choppy at these sizes). Each size, 8 to 20 pixels tall, is drawn smooth by
   FreeType and then cut at a set darkness, so every pixel is fully on or off and the strokes stay one
-  pixel wide at the small sizes. Letters are spaced evenly, a pixel apart. Below 8 pixels tall it uses
+  pixel wide at the small sizes. Up to 9 pixels tall, letters are spaced evenly, a pixel apart; above
+  that, by the font's own widths rounded to whole pixels, as one pixel crowded the larger letters. Below 8 pixels tall it uses
   GBA DS's own pixel font (the quick bar's), one weight. Chinese, Japanese and Korean text keeps the
   smooth fonts: a 1-bit kanji at that size can't be read.
 - **Bigger where there's room** (the owner, Dec 24): the settings rows' names are 10 pixels tall, the

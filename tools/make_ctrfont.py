@@ -23,7 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = {'TF_BOLD': 'Jost-600-Semi.ttf', 'TF_BODY': 'Jost-500-Medium.ttf'}
 # Under this cap height the bold style is drawn in Medium too: heavier weights' stems come out one pixel in
 # some letters and two in others there, which made labels hard to read (the owner, Dec 24, 2026)
-BOLD_FROM = 10
+EVEN_TO = 9      # up to this cap, even spacing (one pixel between inks); above, the font's own advances
+BOLD_FROM = 99   # one weight throughout: Jost Medium for both styles (owner, Dec 24 and 25; Semi Bold read as choppy)
 CAPS = [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20]
 CODEPOINTS = list(range(0x21, 0x7F)) + list(range(0xA1, 0x180)) + [
     0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2026, 0x2039, 0x203A,
@@ -137,10 +138,15 @@ def build():
                 o = OVERRIDES.get((style, cap, chr(cp)))
                 if o:
                     rows = [[1 if c == 'X' else 0 for c in r] for r in o.split('\n')]
-                x, adv = space_glyph(rows, x, top, adv, xh, gap)
+                if cap <= EVEN_TO:
+                    x, adv = space_glyph(rows, x, top, adv, xh, gap)
+                else:
+                    # (the font's own advance, rounded to a whole pixel: even spacing's one pixel between inks
+                    # crowded larger letters, an S into its c, an r into its n, owner Dec 25)
+                    adv = int(round(adv / 64.0)) * 64
                 gl.append((cp, rows, x, top, adv))
-            # the space
-            sp = int(round(f.getlength(' ') * 64))
+            # the space (whole pixels)
+            sp = int(round(f.getlength(' '))) * 64
             out.append(dict(file=fn, style=style, cap=cap, size=size, asc=asc, desc=desc, space=sp, glyphs=gl))
     return out
 

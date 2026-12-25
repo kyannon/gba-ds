@@ -365,8 +365,8 @@ One Android display spanned over two screens with a hinge.
   no three-across grid. First-time setup skips How do you play and asks only for the frame in Your
   screens. Every text names its buttons (`i18n_ctr_words`: HOME is ZL, R2 ZR, the left stick the Circle
   Pad) and a few long values are shortened. Drawn on whole pixels (Dec 23, 2026: anti-aliased Jost and
-  the scaled disc corners came out blurred there): text from `src/ctrfont.c` (upright Jost in one weight, Medium up to 11 pixels tall and Semi Bold
-  for headings above, `assets/fonts/Jost-500-Medium.ttf` / `Jost-600-Semi.ttf`, drawn on whole pixels at
+  the scaled disc corners came out blurred there): text from `src/ctrfont.c` (upright Jost Medium for every style (`assets/fonts/Jost-500-Medium.ttf`; Semi Bold, kept in
+  `assets/fonts/Jost-600-Semi.ttf` for `tools/make_ctrfont.py`'s BOLD_FROM, read as choppy, Dec 25), drawn on whole pixels at
   fixed sizes by `tools/make_ctrfont.py`: italics don't read at its pixel sizes, the owner, Dec 23, 2026,
   and the bolder weight didn't either, Dec 24; under 8 pixels tall, pixfont, one weight), its own pixel
   icons for the settings tabs and the game list's header and pixel button prompts (game.c `iconPx`,
