@@ -25149,15 +25149,15 @@ static const MapProfile profiles[] = {
 			         .plain = true,
 			         .objs = { { -64, -64, 255, 31, 800, 1023, 3, 0 },
 			                   { -64, 128, 255, 160, 0, 1023, 1, (1 << 7) | (1 << 8) | (1 << 14) | (1 << 15) } },
-			         /* the owner's layout (Dec 24, 2026): player 1's health (x 0-105) twice as big top left, player
-			          * 2's (x 134-239) twice as big bottom right, and between them (rows 64-95) the timer (x 109-130)
-			          * in the middle and the ki gauges either side, 5 pixels in from where the game has them; each
-			          * once the game has slid it in */
-			         .moves = { { 0, 0, 107, 31, 'X', 0, 'Y', 0, .q = 4, .with = &dbaBarsIn },
-			                    { 132, 0, 239, 31, 'X', 24, 'Y', 96, .q = 4, .with = &dbaBarsIn },
-			                    { 108, 0, 131, 31, 'X', 108, 'Y', 66, .q = 2, .with = &dbaBarsIn },
-			                    { 0, 128, 119, 159, 'X', 5, 'Y', 61, .q = 2, .with = &dbaKiIn },
-			                    { 120, 128, 239, 159, 'X', 115, 'Y', 61, .q = 2, .with = &dbaKiIn } } },
+			         /* the owner's layout (Dec 24, 2026): player 1's portrait and bars (x 0-105) at 1 1/2 times
+			          * their size top left, the ki gauge at its own size under the stamina bar, right of the
+			          * portrait (rows 41-59); player 2's (x 134-239) the same way bottom right, rows 100-159; the
+			          * timer (x 109-130) at 1 1/2 in the middle; each once the game has slid it in */
+			         .moves = { { 0, 0, 107, 31, 'X', 0, 'Y', 0, .q = 3, .with = &dbaBarsIn },
+			                    { 132, 0, 239, 31, 'X', 78, 'Y', 100, .q = 3, .with = &dbaBarsIn },
+			                    { 108, 0, 131, 31, 'X', 102, 'Y', 59, .q = 3, .with = &dbaBarsIn },
+			                    { 0, 128, 119, 159, 'X', 41, 'Y', 31, .q = 2, .with = &dbaKiIn },
+			                    { 120, 128, 239, 159, 'X', 79, 'Y', 131, .q = 2, .with = &dbaKiIn } } },
 			/* the fight's HUD picture held while the game fades it out (to white, BLDCNT 0xBF; the
 			 * stages' HUD is drawn in pieces, which this doesn't touch) (DBA-13) */
 			.freeze = { { 0x04000050, 0x0080, 0x0080, 2 } },
