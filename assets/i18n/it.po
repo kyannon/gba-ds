@@ -47,6 +47,9 @@ msgstr "Muovi lo stick: i tasti non valgono per questo."
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "Stati di RetroArch non trovati. In RetroArch, imposta Settings > Directory > Save States su una cartella della memoria (non in Android/data), poi sceglila qui."
 
+msgid "Same as game screen"
+msgstr "Come lo schermo di gioco"
+
 msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
 msgstr "Questo è un tasto della tastiera, e qui si impostano i pulsanti di un controller. Tocca per saltare."
 

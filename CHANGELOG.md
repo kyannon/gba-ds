@@ -5,6 +5,7 @@
 ### New games
 - **Kirby Tilt 'n' Tumble** (Korokoro Kirby, Game Boy Color): tilt with the left stick, R to jump; tap **Touch** on the second screen to tip the game by dragging on the touchscreen instead (a tap jumps). The game's logo on the second screen leans as you tilt. Game Boy games with second-screen support now show their logo there, as GBA games do.
 - **Pac-Man Collection:** the second screen shows the logo of the game you're playing (Pac-Man, Pac-Man Arrangement, Pac-Attack or Pac-Mania), and the collection's own on its menus. In Pac-Man's Scroll mode and in Pac-Man Arrangement, the whole maze is shown over both screens, as on the arcade's tall screen; in Pac-Mania, the game is on the bottom screen and the top one shows the maze above it, with the score moved to its top.
+- **Pokémon Pinball** (Game Boy Color; USA, Europe and Japan): on the Red and Blue fields, the top half is on the top screen and the bottom half on the bottom one, both live, and the ball passes from one to the other without the white flash or the pause. The flippers move wherever the ball is, a mode's timer stays on the top screen, and the pause menu opens on the bottom one with the field still up. Elsewhere, the game's logo on the second screen.
 - **The Sims Bustin' Out** (and The Sims in Japan): the town map from the pause menu's Show Map is always up on the second screen while you play.
 - **Tom and Jerry in Infurnal Escape:** the game's logo on the second screen, and in a level a map of the whole level, made from the game's own pictures, with Tom's head where he is.
 - **Yoshi Topsy-Turvy** (Yoshi's Universal Gravitation, Yoshi no Banyuuinryoku): tilt with L and R (both together flick it) while you steer Yoshi with the D-pad, or with the device's accelerometer where it has one; in a level the second screen shows the game's HUD, its sky and Yoshi turning with you, and the game screen's bar is redrawn without its apples and egg counter, with a reminder to press L and R.
@@ -21,7 +22,13 @@
   - **Lady Sia, Super Mario Advance 3 and Tony Hawk's Pro Skater 3:** the status screen or goal list over the level, in grey.
   - **Banjo-Kazooie: Grunty's Revenge:** the status pages over the area you're in, in grey, with the area's name along the top. The name no longer shows on the game screen as you arrive.
 - **The second screen wipes and fades with the game.** In every game, when the game screen fades to black, the second screen's logo or HUD fades with it and comes back with it. When a game closes its picture with a circle, a star or another shape, the same shape closes and opens on the second screen's HUD, and Cruis'n Velocity's striped wipe closes the whole second screen. Maps and status screens that fill the second screen stay as they are.
+<<<<<<< ours
 - **Densetsu no Stafy:** the logo on the second screen now fades to white and back with the game when you press START in the opening and on the title screen.
+=======
+- **Second screen scale follows the game screen.** Its new default, *Same as game screen*, counts in every game: change Game screen scale and both screens change. Pick another scale for the second screen and it keeps that one.
+- **Game Boy size at Game Boy screen counts for both screens**, the logo included, and Game Boy scale sizes both: at Fit, a game played over both fills them from top to bottom. (Kirby Tilt 'n' Tumble's leaning logo keeps the wider picture.)
+- **Game Boy games with a rumble cartridge** (Pokémon Pinball) rumble in short, gentle pulses: the RG DS Plus could freeze when its motor was worked harder.
+>>>>>>> theirs
 
 ### Fixes
 - Densetsu no Stafy: the window that opens a saved game ("Continuing from ...") shows the logo on the second screen, no longer an empty copy of the window, and its prompt is back on the game screen.
@@ -30,12 +37,15 @@
 - New Nintendo 3DS: starting a game while the game list was still making its logos could leave too little memory for save states ("Load failed") and for the second screen.
 - Mega Man Battle Network 1-4 and 6: loading a save state from one battle's chip screen to another's now shows the right chip on the second screen. The last battle's stayed until you moved the cursor.
 - Mega Man Battle Network 3: a part of a net map could be drawn 2 pixels out of place.
+- Game list: Game Boy games you have from more than one region now show their flags too.
+- In games played over both screens, changing a Display setting or swapping the screens in the pause menu no longer shows the wrong half until you go back to the game.
 
 ### Known issues
 - The new second screens: a save state made in the middle of a race or stage takes its picture from that moment, so it can differ from the one you get from the start. On the New Nintendo 3DS, the HUD stays still while the game closes its picture with a circle or another shape.
 - Pokémon Mystery Dungeon: Red Rescue Team: the new floor picture has been tried in Tiny Woods only. Tony Hawk's Pro Skater 3: the picture behind the goal list has been tried in the Foundry only.
 - New Nintendo 3DS: this version's 3DS fixes (Mega Man Battle Network's chips, status and net maps, and the memory for save states) have been tried in the Azahar emulator only, not yet on a console. How fast they run there isn't known.
 - The Sims Bustin' Out: tested on the farm, the game's first lot, only. Other lots, jobs, mini-games and driving haven't been tried; where they show something else, the second screen shows the logo.
+- Pokémon Pinball (Game Boy Color): the flippers make no sound while the ball is in the top half. In German, French, Italian or Spanish, the European version's logo keeps the English tagline.
 
 ## v1.9.6 (2026-12-23)
 

@@ -104,6 +104,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Pinball Tycoon | `A2TE` `A2TP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | No Confederate Flag (USA, Europe) |
 | Pokémon FireRed and LeafGreen (every language) | `BPRE` `BPGE` `BPRJ` `BPGJ` `BPRD` `BPGD` `BPRF` `BPGF` `BPRI` `BPGI` `BPRS` `BPGS` | the Party and the Town Map, in turn; only the Party in a battle | Radical Red 4.1, Unbound 2.1.1.1, Gaia, Saiph, Fuligin, FRLG+ 1.5.1 |
 | Pokémon Mystery Dungeon: Red Rescue Team (Pokémon Fushigi no Dungeon: Aka no Kyuujotai in Japan) | `B24E` (USA and Australia) `B24P` `B24J` | in a dungeon: the floor map, up to twice as big, and the status line, live, over the floor's own ground | |
+| Pokémon Pinball (Game Boy Color) | `cjng` (USA) `cjl9` `c9wf` | the field over both screens, its top half and its bottom half, both live; the logo elsewhere | |
 | Pokémon Pinball: Ruby & Sapphire | `BPPE` `BPPP` `BPPJ` (Japan: the original and Rev 1) | the table twice as tall over both screens, live, with the score bar | Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 |
 | Pokémon Ruby, Sapphire and Emerald (every language) | `AXVE` `AXPE` `AXVJ` `AXPJ` `AXVD` `AXPD` `AXVF` `AXPF` `AXVI` `AXPI` `AXVS` `AXPS` (Ruby, Sapphire) · `BPEE` `BPEJ` `BPED` `BPEF` `BPEI` `BPES` (Emerald) | the Party and the Pokénav's region map, in turn; only the Party in a battle | Light Platinum, Flora Sky, Glazed 9.1.0, Theta Emerald EX 1; Super MarioMon 1.5.1 and Emerald Rogue EX 2.1.1 (their own ROMs, not patches) |
 | Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big, over the track | |
@@ -1162,6 +1163,18 @@ The USA and Australia release, the European one (tried in English) and the Japan
 - **SELECT** does nothing on a dungeon's field: all it does there is hide the field to show the floor map, which the second screen already shows. In the menus it keeps its jobs (sorting items, setting a move), and in the game's own map view it still turns the view off. Playing on one screen, the game gets every button as usual.
 - **Elsewhere** (the guild, the town, the title, the story outside a dungeon), the second screen shows the logo. Leaving a dungeon, the last map goes after about a third of a second.
 - Known: with the game's Map option (Others > Game options > Dungeon) at Off, the second screen has the status line alone; at Shade, the map is dithered as the game draws it. A state saved with the game's own map view on has the game screen black until you press SELECT. A state loaded with a menu open shows the status line alone until the menu closes. Boss scenes and the end of a dungeon can keep the floor's last map for a moment; they haven't all been tried.
+
+## Pokémon Pinball (Game Boy Color)
+
+The USA, European and Japanese releases, all the same.
+
+- **On the Red and Blue fields,** the top half of the field is on the top screen and the bottom half on the bottom screen, so you see where the ball is going. Both halves are **live**, and the ball passes from one to the other without the white flash or the pause.
+- The flippers move with the buttons wherever the ball is, a mode's timer stays on the top screen, and the score is always on the bottom one.
+- **The pause menu** opens on the bottom screen with the field still up; so do the count at the end of a ball and the choice of a Pokémon to evolve.
+- Everywhere else, the bonus stages too, the game is on one screen and its logo on the other.
+- To fill both screens from top to bottom: Display > **Game Boy size** at Game Boy screen and **Game Boy scale** at Fit (see [Game Boy games](Game-Boy-games)). To play on one screen: turn off **Extend screen display**.
+- The game rumbles in short, gentle pulses (Controls > Rumble strength; 0% is off).
+- Known: the flippers make no sound while the ball is in the top half. In German, French, Italian or Spanish, the logo keeps the English tagline.
 
 ## Pokémon Pinball: Ruby & Sapphire
 

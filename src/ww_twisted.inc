@@ -1276,7 +1276,7 @@ static bool ww_bar_tap(int s, int x, int y) {
 
 /* where a point is from the wheel's centre, in GBA pixels; false if the picture has no size */
 static bool ww_dial_offset(int s, int x, int y, float* dx, float* dy, float* u) {
-	SDL_Rect pic = ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale); /* (where the wheel is drawn) */
+	SDL_Rect pic = ui_image_rect(s, GBA_W, GBA_H, map_scale()); /* (where the wheel is drawn) */
 	*u = (float) pic.w / GBA_W;
 	if (*u <= 0) return false;
 	float cx = ww.tiltCart ? GBA_W / 2.0f : WW_CX + 0.5f, cy = ww.tiltCart ? GBA_H / 2.0f : WW_CY + 0.5f; /* (a tilt cartridge: the logo's centre, YTT-4) */

@@ -297,6 +297,35 @@ typedef struct {
 	LogoSpec logo;
 } LogoFor;
 
+/* (GB-18, gbTwin.live) The other screen drawn live by the game's own routines and no more: each frame the copy takes the
+ * game's work RAM and runs, with no time passing, the routine that moves the screen's things and the one that lists its
+ * sprites, then draws the screen from its own video memory. The game's load of a screen as it goes across is run with no
+ * time passing too (EmuGbHook), so nothing stops. */
+typedef struct GbLive {
+	EmuGbAt cross;         /* the game's routine that goes to the other screen */
+	uint8_t crossIs[8];    /* its first bytes: a ROM without them there gets no such view */
+	EmuGbAt crossSkip[4];  /* what in it waits on the screen or the clock */
+	bool (*armed)(Emu* game); /* the coming frame may go across */
+	EmuGbAt move, sprites, load; /* on the copy: the things' routine, the sprites', the screen's whole load */
+	EmuGbAt clock;         /* a clock drawn first of the sprites on whichever screen the game is on: it is the top screen's alone */
+	uint16_t clockOn;      /* not 0 while there is one */
+	int clockN;            /* its sprites */
+	EmuGbAt keys;          /* on the copy of the bottom screen: what the buttons move there, which the game leaves alone from the top one */
+	struct { uint16_t from, to; } keysAt; /* its state: the copy's own then, given to the game as it comes to that screen */
+	uint8_t panel;         /* the bar's row above which it is a panel (a menu, a count) and the game stands still for it: the copy too */
+	uint16_t bank;         /* where the game keeps the number of the ROM bank it has in */
+	uint16_t list, listN;  /* the sprites' list (0xA0 bytes) and its length */
+	uint16_t lcdc, lcdcMask; /* the game's LCDC for its next frame, and what of it the bar's rows turn over bit 4 of */
+	struct { uint16_t from, to; } own[20];  /* work RAM that is each screen's own: the copy's stays (to: past the end) */
+	struct { uint16_t from, to; } game[10]; /* and the game's alone: what the copy makes of it is dropped each frame. The rest is the copy's until the game changes it */
+	uint16_t none[20];     /* pairs of bytes, 0 for the move routine: what the ball touched */
+	uint16_t moreNone;     /* one byte more */
+	struct { uint16_t from, to; } ball; /* what a change of asks for no new load */
+	uint16_t queue[2];     /* the graphics queue's next and last: made the same, empty */
+	uint16_t drawOnly;     /* a byte place may change to draw with, put back after */
+	void (*place)(Emu* copy, bool draw); /* the copy's work RAM, just taken from the game, put on its screen */
+} GbLive;
+
 typedef struct MapProfile {
 	const char* codes[4]; /* 4-char game codes this profile handles */
 	/* A Game Boy / Game Boy Color game's (GB-15, docs/GAME-BOY.md): beside each of its codes (the app's
@@ -691,6 +720,10 @@ typedef struct MapProfile {
 		/* (optional) the game's own step on the copy after the flips, every frame (the ball hidden and kept
 		 * still...): false skips the frame */
 		bool (*step)(Emu* game, Emu* copy);
+		/* (optional) true while the game is between its screens (Pokemon Pinball GBC: the palettes blanked and the
+		 * screen off round a new ball): both screens keep their last pictures (PPG-3) */
+		bool (*hold)(Emu* game);
+		const struct GbLive* live; /* (instead of the copy's own frames, or a still) */
 	} gbTwin;
 	/* A second button layout for games ported from four-face-button
 	 * consoles (Tony Hawk's: GBA L / R stand in for two face buttons). The
@@ -1529,6 +1562,8 @@ const char* profile_gb_unsupported(const MapProfile* p);
 /* The release's No-Intro name, without a revision's or reissue's mark
  * ("Mario & Luigi - Superstar Saga (USA)"); false if it has no list of dumps */
 bool profile_release_name(const char* gameCode, char* out, size_t size);
+/* The release a profile is written for, of which gameCode's is a regional variant (gameCode itself when it's that one). */
+const char* profile_base_code(const char* gameCode);
 /* A dump with no game code in its header: the code it's filed under, if its
  * CRC32 is a known one (NULL if not); _size: a file that size might be one */
 const char* profile_codeless(uint32_t crc);

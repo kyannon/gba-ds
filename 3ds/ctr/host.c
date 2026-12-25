@@ -1187,7 +1187,7 @@ int main(void) {
 	if (f) {
 		fclose(f);
 	} else if ((f = fopen(APP_DIR "/gba-ds.cfg", "w"))) {
-		fputs("# GBA DS on the 3DS\nrom_dir = " ROM_DIR "\nscale = fit\nmap_scale = fit\nrewind = 0\n", f);
+		fputs("# GBA DS on the 3DS\nrom_dir = " ROM_DIR "\nscale = fit\nrewind = 0\n", f);
 		fclose(f);
 	}
 	setenv("GBADS_HOME", APP_DIR, 1);

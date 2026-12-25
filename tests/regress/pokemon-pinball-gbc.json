@@ -1,0 +1,3825 @@
+{
+ "game": "Pokemon Pinball (GBC)",
+ "rules": "docs/games/pokemon-pinball-gbc.md",
+ "cases": [
+  {
+   "id": "ppg-us-title",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-title.ss",
+   "desc": "the title: the game on one screen, its logo on the other (PPG-6)",
+   "rules": [
+    "PPG-1",
+    "PPG-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "PPG-1",
+     "what": "no copy taken off the fields (the title)",
+     "type": "no_log",
+     "match": "gb twin: on its screen"
+    },
+    {
+     "rule": "PPG-1",
+     "what": "no copy tried off the fields",
+     "type": "no_log",
+     "match": "not on its screen"
+    }
+   ]
+  },
+  {
+   "id": "ppg-us-red-bottom",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "Red field, the ball in the bottom half: the top half a still (no ball, no bar) on the top screen, the game on the bottom (PPG-2, PPG-4)",
+   "rules": [
+    "PPG-2",
+    "PPG-4"
+   ],
+   "shots": {
+    "field": 60
+   },
+   "checks": [
+    {
+     "rule": "PPG-2",
+     "what": "the view over both screens",
+     "type": "log",
+     "match": "the other screen from the copy \\(game on the bottom\\)"
+    }
+   ]
+  },
+  {
+   "id": "ppg-us-paused",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-top-paused.ss",
+   "desc": "paused with the ball in the top half: the Save / Cancel menu on the bottom screen, the top half up on the top one (PPG-5)",
+   "rules": [
+    "PPG-5"
+   ],
+   "shots": {
+    "paused": 10,
+    "save": 30
+   },
+   "checks": [
+    {
+     "rule": "PPG-5",
+     "what": "the view kept while paused",
+     "type": "log",
+     "match": "the other screen from the copy \\(game on the top\\)"
+    }
+   ],
+   "input": [
+    [
+     12,
+     "UP"
+    ],
+    [
+     16,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "ppg-us-crossing",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-top-paused.ss",
+   "desc": "unpaused, the ball drops from the top half to the bottom: on both screens as it goes over the edge between them, in the bottom half in the next picture, the top half live after (PPG-2, PPG-3)",
+   "rules": [
+    "PPG-2",
+    "PPG-3"
+   ],
+   "input": [
+    [
+     5,
+     "A"
+    ],
+    [
+     9,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 66,
+    "over": 68,
+    "after": 69,
+    "copy": 160
+   },
+   "checks": [
+    {
+     "rule": "PPG-3",
+     "what": "the crossing with nothing stopped",
+     "type": "log",
+     "match": "the game went to the bottom screen, loaded in .* nothing stopped"
+    }
+   ]
+  },
+  {
+   "id": "ppg-logo-cjng",
+   "kind": "logo",
+   "rom": "cjng",
+   "desc": "cjng logo extraction: the title down to its bottom, Pikachu, name, tagline, the ball and its motion lines, its whites kept, the menu's letters out, the ball under \"Start\" filled (PPG-6, GB-3)",
+   "rules": [
+    "GEN-1",
+    "PPG-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ppg-us-fade",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "a ball lost and the next one brought on: both screens keep their pictures through the game's fades, at the game's own speed (PPG-3)",
+   "rules": [
+    "PPG-3"
+   ],
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 260,
+    "fading": 290,
+    "after": 316
+   },
+   "checks": []
+  },
+  {
+   "id": "ppg-us-top-bar",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "the ball shot up the lane into the top half: over the edge, then in it; the halves level with each other, the bar on the bottom screen (PPG-2, PPG-3, PPG-4)",
+   "rules": [
+    "PPG-2",
+    "PPG-3",
+    "PPG-4"
+   ],
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
+    ]
+   ],
+   "shots": {
+    "up": 344,
+    "top": 345,
+    "later": 380
+   },
+   "checks": [
+    {
+     "rule": "PPG-3",
+     "what": "the crossing with nothing stopped",
+     "type": "log",
+     "match": "the game went to the top screen, loaded in .* nothing stopped"
+    }
+   ]
+  },
+  {
+   "id": "ppg-us-ball-falls",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "the ball falling from the top half to the bottom: whole on the way, on both screens over the edge, no bar over it on the top one (PPG-2, PPG-3, PPG-4)",
+   "rules": [
+    "PPG-2",
+    "PPG-3",
+    "PPG-4"
+   ],
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
+    ]
+   ],
+   "shots": {
+    "falling": 445,
+    "over": 447,
+    "past": 450
+   },
+   "checks": [
+    {
+     "rule": "PPG-3",
+     "what": "the crossing with nothing stopped",
+     "type": "log",
+     "match": "the game went to the bottom screen, loaded in .* nothing stopped"
+    }
+   ]
+  },
+  {
+   "id": "ppg-us-flippers",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "play on the Red field, the ball low by the flippers: live, the bar going down for it (PPG-3, PPG-4)",
+   "rules": [
+    "PPG-3",
+    "PPG-4"
+   ],
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
+    ],
+    [
+     570,
+     "A+LEFT"
+    ],
+    [
+     578,
+     "-"
+    ],
+    [
+     610,
+     "A+LEFT"
+    ],
+    [
+     618,
+     "-"
+    ],
+    [
+     650,
+     "A+LEFT"
+    ],
+    [
+     658,
+     "-"
+    ]
+   ],
+   "shots": {
+    "low1": 564,
+    "low2": 570,
+    "low3": 576
+   }
+  },
+  {
+   "id": "ppg-us-blue",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-blue-play.ss",
+   "desc": "the Blue field over both screens: the ball falls to the bottom half, then up again (PPG-2, PPG-3)",
+   "rules": [
+    "PPG-2",
+    "PPG-3"
+   ],
+   "input": [
+    [
+     20,
+     "A+LEFT"
+    ],
+    [
+     28,
+     "-"
+    ],
+    [
+     60,
+     "A+LEFT"
+    ],
+    [
+     68,
+     "-"
+    ],
+    [
+     100,
+     "A+LEFT"
+    ],
+    [
+     108,
+     "-"
+    ],
+    [
+     140,
+     "A+LEFT"
+    ],
+    [
+     148,
+     "-"
+    ],
+    [
+     180,
+     "A+LEFT"
+    ],
+    [
+     188,
+     "-"
+    ],
+    [
+     220,
+     "A+LEFT"
+    ],
+    [
+     228,
+     "-"
+    ],
+    [
+     260,
+     "A+LEFT"
+    ],
+    [
+     268,
+     "-"
+    ],
+    [
+     300,
+     "A+LEFT"
+    ],
+    [
+     308,
+     "-"
+    ],
+    [
+     340,
+     "A+LEFT"
+    ],
+    [
+     348,
+     "-"
+    ],
+    [
+     380,
+     "A+LEFT"
+    ],
+    [
+     388,
+     "-"
+    ],
+    [
+     420,
+     "A+LEFT"
+    ],
+    [
+     428,
+     "-"
+    ],
+    [
+     460,
+     "A+LEFT"
+    ],
+    [
+     468,
+     "-"
+    ],
+    [
+     500,
+     "A+LEFT"
+    ],
+    [
+     508,
+     "-"
+    ],
+    [
+     540,
+     "A+LEFT"
+    ],
+    [
+     548,
+     "-"
+    ],
+    [
+     580,
+     "A+LEFT"
+    ],
+    [
+     588,
+     "-"
+    ],
+    [
+     620,
+     "A+LEFT"
+    ],
+    [
+     628,
+     "-"
+    ]
+   ],
+   "shots": {
+    "top": 30,
+    "over": 42,
+    "bottom": 60,
+    "up": 600,
+    "later": 620
+   },
+   "checks": [
+    {
+     "rule": "PPG-3",
+     "what": "the crossing with nothing stopped",
+     "type": "log",
+     "match": "the game went to the bottom screen, loaded in .* nothing stopped"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "the crossing with nothing stopped",
+     "type": "log",
+     "match": "the game went to the top screen, loaded in .* nothing stopped"
+    }
+   ]
+  },
+  {
+   "id": "ppg-us-flippers-top",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "both flippers held with the ball in the top half: they go up, and are up as the ball comes down; then paused with the ball in the bottom half (PPG-2, PPG-5)",
+   "rules": [
+    "PPG-2",
+    "PPG-5"
+   ],
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     396,
+     "A+LEFT"
+    ],
+    [
+     470,
+     "-"
+    ],
+    [
+     480,
+     "START"
+    ],
+    [
+     486,
+     "-"
+    ]
+   ],
+   "shots": {
+    "rest": 396,
+    "up": 404,
+    "down": 450,
+    "paused": 500
+   }
+  },
+  {
+   "id": "ppg-us-catch-mode",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-catch-mode.ss",
+   "desc": "catch mode, the ball falling from the top half to the bottom: the clock stays on the top screen (PPG-2)",
+   "rules": [
+    "PPG-2",
+    "PPG-3"
+   ],
+   "input": [],
+   "shots": {
+    "a": 4,
+    "b": 20,
+    "c": 60
+   },
+   "checks": []
+  },
+  {
+   "id": "ppg-us-ball-ends",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-ball-ends.ss",
+   "desc": "the end of a ball: its count on the bottom screen, the top half still up; then the next ball, both halves whole at once (PPG-5, PPG-3)",
+   "rules": [
+    "PPG-5",
+    "PPG-3"
+   ],
+   "input": [
+    [
+     70,
+     "A"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     86,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     102,
+     "A"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     118,
+     "A"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     134,
+     "A"
+    ],
+    [
+     138,
+     "-"
+    ]
+   ],
+   "shots": {
+    "count": 60,
+    "total": 110,
+    "next": 152,
+    "later": 160
+   },
+   "checks": [
+    {
+     "rule": "PPG-5",
+     "what": "the view kept through it",
+     "type": "no_log",
+     "match": "one screen again"
+    }
+   ]
+  },
+  {
+   "id": "ppg-us-gb-screen",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "the Game Boy screen size, Pixel Perfect: both halves the 160x144 alone, 5x",
+   "rules": [
+    "PPG-2",
+    "GB-2a"
+   ],
+   "config": {
+    "gb_size": "native"
+   },
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
+    ]
+   ],
+   "shots": {
+    "past": 450
+   },
+   "checks": []
+  },
+  {
+   "id": "ppg-us-gb-screen-fit",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "the Game Boy screen size with Game Boy scale at Fit alone: the second screen follows (GEN-5), both halves from the top to the bottom of their screens",
+   "rules": [
+    "PPG-2",
+    "GB-2a",
+    "GEN-5"
+   ],
+   "config": {
+    "gb_size": "native",
+    "gb_scale": "fit"
+   },
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
+    ]
+   ],
+   "shots": {
+    "past": 450
+   },
+   "checks": []
+  },
+  {
+   "id": "ppg-us-gb-size-menu",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "Game Boy size changed to Game Boy screen in the pause menu (Display's first row): both halves take the size at once",
+   "rules": [
+    "PPG-2",
+    "GB-2a"
+   ],
+   "config": {},
+   "input": [
+    [
+     210,
+     "HOME"
+    ],
+    [
+     214,
+     "-"
+    ],
+    [
+     240,
+     "R"
+    ],
+    [
+     244,
+     "-"
+    ],
+    [
+     275,
+     "RIGHT"
+    ],
+    [
+     279,
+     "-"
+    ],
+    [
+     320,
+     "HOME"
+    ],
+    [
+     324,
+     "-"
+    ]
+   ],
+   "shots": {
+    "after": 380
+   },
+   "golden": [
+    "after"
+   ],
+   "checks": []
+  },
+  {
+   "id": "ppg-us-gb-screen-own-scale",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "Second screen scale picked by the player (Pixel Perfect) keeps to it with Game Boy scale at Fit",
+   "rules": [
+    "PPG-2",
+    "GB-2a",
+    "GEN-5"
+   ],
+   "config": {
+    "gb_size": "native",
+    "gb_scale": "fit",
+    "map_scale": "integer"
+   },
+   "input": [
+    [
+     10,
+     "A+LEFT"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     50,
+     "A+LEFT"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     90,
+     "A+LEFT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     130,
+     "A+LEFT"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     170,
+     "A+LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "A+LEFT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     250,
+     "A+LEFT"
+    ],
+    [
+     258,
+     "-"
+    ],
+    [
+     290,
+     "A+LEFT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     330,
+     "A+LEFT"
+    ],
+    [
+     338,
+     "-"
+    ],
+    [
+     370,
+     "A+LEFT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     410,
+     "A+LEFT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     458,
+     "-"
+    ],
+    [
+     490,
+     "A+LEFT"
+    ],
+    [
+     498,
+     "-"
+    ],
+    [
+     530,
+     "A+LEFT"
+    ],
+    [
+     538,
+     "-"
+    ]
+   ],
+   "shots": {
+    "past": 450
+   },
+   "checks": []
+  },
+  {
+   "id": "ppg-us-title-gb-screen",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-title.ss",
+   "desc": "the title with the Game Boy screen size (Pixel Perfect): the logo on the second screen on a Game Boy screen too, the size of the game's",
+   "rules": [
+    "PPG-6",
+    "GB-2a"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [],
+   "config": {
+    "gb_size": "native"
+   }
+  },
+  {
+   "id": "ppg-us-title-gb-screen-fit",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-title.ss",
+   "desc": "the title with the Game Boy screen size (Fit): the logo on the second screen on a Game Boy screen too, the size of the game's",
+   "rules": [
+    "PPG-6",
+    "GB-2a"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [],
+   "config": {
+    "gb_size": "native",
+    "gb_scale": "fit"
+   }
+  },
+  {
+   "id": "ppg-us-rumble",
+   "rom": "cjng",
+   "state": "pokemon-pinball-gbc/us-red-bottom.ss",
+   "desc": "play with the game's motor going on and off: single pulses, with a rest between (GB-19)",
+   "rules": [
+    "GB-19"
+   ],
+   "config": {},
+   "input": [
+    [
+     5,
+     "A+LEFT"
+    ],
+    [
+     10,
+     "-"
+    ],
+    [
+     43,
+     "A+LEFT"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     95,
+     "A"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     123,
+     "A+LEFT"
+    ],
+    [
+     133,
+     "-"
+    ],
+    [
+     172,
+     "A"
+    ],
+    [
+     176,
+     "-"
+    ],
+    [
+     222,
+     "A+LEFT"
+    ],
+    [
+     229,
+     "-"
+    ],
+    [
+     281,
+     "B"
+    ],
+    [
+     290,
+     "-"
+    ],
+    [
+     304,
+     "A+LEFT"
+    ],
+    [
+     318,
+     "-"
+    ],
+    [
+     360,
+     "A+LEFT"
+    ],
+    [
+     370,
+     "-"
+    ],
+    [
+     395,
+     "DOWN"
+    ],
+    [
+     399,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     461,
+     "-"
+    ],
+    [
+     503,
+     "A+LEFT"
+    ],
+    [
+     512,
+     "-"
+    ],
+    [
+     539,
+     "A"
+    ],
+    [
+     550,
+     "-"
+    ],
+    [
+     579,
+     "B"
+    ],
+    [
+     589,
+     "-"
+    ],
+    [
+     636,
+     "B"
+    ],
+    [
+     641,
+     "-"
+    ],
+    [
+     669,
+     "A"
+    ],
+    [
+     677,
+     "-"
+    ],
+    [
+     698,
+     "A"
+    ],
+    [
+     710,
+     "-"
+    ],
+    [
+     747,
+     "A+LEFT"
+    ],
+    [
+     761,
+     "-"
+    ],
+    [
+     781,
+     "A+LEFT"
+    ],
+    [
+     794,
+     "-"
+    ],
+    [
+     834,
+     "LEFT"
+    ],
+    [
+     846,
+     "-"
+    ],
+    [
+     881,
+     "A+LEFT"
+    ],
+    [
+     885,
+     "-"
+    ],
+    [
+     933,
+     "A+LEFT"
+    ],
+    [
+     943,
+     "-"
+    ],
+    [
+     981,
+     "A"
+    ],
+    [
+     990,
+     "-"
+    ],
+    [
+     1038,
+     "LEFT"
+    ],
+    [
+     1052,
+     "-"
+    ],
+    [
+     1083,
+     "A+LEFT"
+    ],
+    [
+     1097,
+     "-"
+    ],
+    [
+     1137,
+     "A+LEFT"
+    ],
+    [
+     1143,
+     "-"
+    ],
+    [
+     1192,
+     "LEFT"
+    ],
+    [
+     1201,
+     "-"
+    ],
+    [
+     1245,
+     "A"
+    ],
+    [
+     1256,
+     "-"
+    ],
+    [
+     1269,
+     "A+LEFT"
+    ],
+    [
+     1282,
+     "-"
+    ],
+    [
+     1328,
+     "A+LEFT"
+    ],
+    [
+     1342,
+     "-"
+    ],
+    [
+     1360,
+     "A+LEFT"
+    ],
+    [
+     1367,
+     "-"
+    ],
+    [
+     1382,
+     "LEFT"
+    ],
+    [
+     1394,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 1450
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GB-19",
+     "what": "the pulses sent",
+     "match": "rumble: 7 pulses sent this run"
+    }
+   ]
+  },
+  {
+   "id": "ppg-logo-c9wf",
+   "kind": "logo",
+   "rom": "c9wf",
+   "desc": "Japan's logo: its own name over the same Pikachu and ball, the menu's letters out, the ball under them filled (PPG-6, GB-3)",
+   "rules": [
+    "GEN-1",
+    "PPG-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ppg-jp-title",
+   "rom": "c9wf",
+   "state": "pokemon-pinball-gbc/jp-title.ss",
+   "desc": "Japan: the title on one screen, its logo on the other",
+   "rules": [
+    "PPG-1",
+    "PPG-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "golden": [
+    "title"
+   ],
+   "checks": [
+    {
+     "rule": "PPG-1",
+     "what": "no copy taken off the fields",
+     "type": "no_log",
+     "match": "gb twin: on its screen"
+    }
+   ]
+  },
+  {
+   "id": "ppg-jp-red",
+   "rom": "c9wf",
+   "state": "pokemon-pinball-gbc/jp-red-start.ss",
+   "desc": "Japan, the Red field: a ball launched and played over both halves, then paused (the menu on the bottom screen)",
+   "rules": [
+    "PPG-2",
+    "PPG-3",
+    "PPG-4",
+    "PPG-5"
+   ],
+   "input": [
+    [
+     5,
+     "A+LEFT"
+    ],
+    [
+     10,
+     "-"
+    ],
+    [
+     43,
+     "A+LEFT"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     95,
+     "A"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     123,
+     "A+LEFT"
+    ],
+    [
+     133,
+     "-"
+    ],
+    [
+     172,
+     "A"
+    ],
+    [
+     176,
+     "-"
+    ],
+    [
+     222,
+     "A+LEFT"
+    ],
+    [
+     229,
+     "-"
+    ],
+    [
+     281,
+     "B"
+    ],
+    [
+     290,
+     "-"
+    ],
+    [
+     304,
+     "A+LEFT"
+    ],
+    [
+     318,
+     "-"
+    ],
+    [
+     360,
+     "A+LEFT"
+    ],
+    [
+     370,
+     "-"
+    ],
+    [
+     395,
+     "DOWN"
+    ],
+    [
+     399,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     461,
+     "-"
+    ],
+    [
+     503,
+     "A+LEFT"
+    ],
+    [
+     512,
+     "-"
+    ],
+    [
+     539,
+     "A"
+    ],
+    [
+     550,
+     "-"
+    ],
+    [
+     579,
+     "B"
+    ],
+    [
+     589,
+     "-"
+    ],
+    [
+     636,
+     "B"
+    ],
+    [
+     641,
+     "-"
+    ],
+    [
+     669,
+     "A"
+    ],
+    [
+     677,
+     "-"
+    ],
+    [
+     698,
+     "A"
+    ],
+    [
+     710,
+     "-"
+    ],
+    [
+     747,
+     "A+LEFT"
+    ],
+    [
+     761,
+     "-"
+    ],
+    [
+     781,
+     "A+LEFT"
+    ],
+    [
+     794,
+     "-"
+    ],
+    [
+     834,
+     "LEFT"
+    ],
+    [
+     846,
+     "-"
+    ],
+    [
+     881,
+     "A+LEFT"
+    ],
+    [
+     885,
+     "-"
+    ],
+    [
+     933,
+     "A+LEFT"
+    ],
+    [
+     943,
+     "-"
+    ],
+    [
+     981,
+     "A"
+    ],
+    [
+     990,
+     "-"
+    ],
+    [
+     1038,
+     "LEFT"
+    ],
+    [
+     1052,
+     "-"
+    ],
+    [
+     1083,
+     "A+LEFT"
+    ],
+    [
+     1097,
+     "-"
+    ],
+    [
+     1137,
+     "A+LEFT"
+    ],
+    [
+     1143,
+     "-"
+    ],
+    [
+     1192,
+     "LEFT"
+    ],
+    [
+     1201,
+     "-"
+    ],
+    [
+     1245,
+     "A"
+    ],
+    [
+     1256,
+     "-"
+    ],
+    [
+     1269,
+     "A+LEFT"
+    ],
+    [
+     1282,
+     "-"
+    ],
+    [
+     1328,
+     "A+LEFT"
+    ],
+    [
+     1342,
+     "-"
+    ],
+    [
+     1360,
+     "A+LEFT"
+    ],
+    [
+     1367,
+     "-"
+    ],
+    [
+     1382,
+     "LEFT"
+    ],
+    [
+     1394,
+     "-"
+    ],
+    [
+     1439,
+     "A+LEFT"
+    ],
+    [
+     1451,
+     "-"
+    ],
+    [
+     1483,
+     "DOWN"
+    ],
+    [
+     1496,
+     "-"
+    ],
+    [
+     1527,
+     "A+LEFT"
+    ],
+    [
+     1535,
+     "-"
+    ],
+    [
+     1584,
+     "A"
+    ],
+    [
+     1588,
+     "-"
+    ],
+    [
+     1630,
+     "LEFT"
+    ],
+    [
+     1642,
+     "-"
+    ],
+    [
+     1660,
+     "A+LEFT"
+    ],
+    [
+     1672,
+     "-"
+    ],
+    [
+     1695,
+     "A+LEFT"
+    ],
+    [
+     1699,
+     "-"
+    ],
+    [
+     1747,
+     "LEFT"
+    ],
+    [
+     1760,
+     "-"
+    ],
+    [
+     1804,
+     "A+LEFT"
+    ],
+    [
+     1816,
+     "-"
+    ],
+    [
+     1852,
+     "A+LEFT"
+    ],
+    [
+     1861,
+     "-"
+    ],
+    [
+     1900,
+     "A+LEFT"
+    ],
+    [
+     1912,
+     "-"
+    ],
+    [
+     1956,
+     "A"
+    ],
+    [
+     1969,
+     "-"
+    ],
+    [
+     1999,
+     "A+LEFT"
+    ],
+    [
+     2003,
+     "-"
+    ],
+    [
+     2035,
+     "A"
+    ],
+    [
+     2047,
+     "-"
+    ],
+    [
+     2094,
+     "A+LEFT"
+    ],
+    [
+     2099,
+     "-"
+    ],
+    [
+     2151,
+     "LEFT"
+    ],
+    [
+     2159,
+     "-"
+    ],
+    [
+     2175,
+     "LEFT"
+    ],
+    [
+     2189,
+     "-"
+    ],
+    [
+     2201,
+     "A+LEFT"
+    ],
+    [
+     2205,
+     "-"
+    ],
+    [
+     2251,
+     "A+LEFT"
+    ],
+    [
+     2259,
+     "-"
+    ],
+    [
+     2288,
+     "A+LEFT"
+    ],
+    [
+     2310,
+     "START"
+    ],
+    [
+     2314,
+     "-"
+    ]
+   ],
+   "shots": {
+    "early": 600,
+    "later": 1500,
+    "paused": 2370
+   },
+   "golden": [
+    "early",
+    "later",
+    "paused"
+   ],
+   "checks": [
+    {
+     "rule": "PPG-2",
+     "what": "the game on the top",
+     "type": "log",
+     "match": "the other screen from the copy|the game went to the top screen"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "a crossing up, nothing stopped",
+     "type": "log",
+     "match": "the game went to the top screen, loaded in"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "a crossing down, nothing stopped",
+     "type": "log",
+     "match": "the game went to the bottom screen, loaded in"
+    },
+    {
+     "rule": "PPG-2",
+     "what": "the copy's routines all return",
+     "type": "no_log",
+     "match": "didn't return"
+    }
+   ]
+  },
+  {
+   "id": "ppg-jp-blue",
+   "rom": "c9wf",
+   "state": "pokemon-pinball-gbc/jp-blue-start.ss",
+   "desc": "Japan, the Blue field over both screens",
+   "rules": [
+    "PPG-2",
+    "PPG-3",
+    "PPG-4"
+   ],
+   "input": [
+    [
+     5,
+     "A+LEFT"
+    ],
+    [
+     10,
+     "-"
+    ],
+    [
+     43,
+     "A+LEFT"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     95,
+     "A"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     123,
+     "A+LEFT"
+    ],
+    [
+     133,
+     "-"
+    ],
+    [
+     172,
+     "A"
+    ],
+    [
+     176,
+     "-"
+    ],
+    [
+     222,
+     "A+LEFT"
+    ],
+    [
+     229,
+     "-"
+    ],
+    [
+     281,
+     "B"
+    ],
+    [
+     290,
+     "-"
+    ],
+    [
+     304,
+     "A+LEFT"
+    ],
+    [
+     318,
+     "-"
+    ],
+    [
+     360,
+     "A+LEFT"
+    ],
+    [
+     370,
+     "-"
+    ],
+    [
+     395,
+     "DOWN"
+    ],
+    [
+     399,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     461,
+     "-"
+    ],
+    [
+     503,
+     "A+LEFT"
+    ],
+    [
+     512,
+     "-"
+    ],
+    [
+     539,
+     "A"
+    ],
+    [
+     550,
+     "-"
+    ],
+    [
+     579,
+     "B"
+    ],
+    [
+     589,
+     "-"
+    ],
+    [
+     636,
+     "B"
+    ],
+    [
+     641,
+     "-"
+    ],
+    [
+     669,
+     "A"
+    ],
+    [
+     677,
+     "-"
+    ],
+    [
+     698,
+     "A"
+    ],
+    [
+     710,
+     "-"
+    ],
+    [
+     747,
+     "A+LEFT"
+    ],
+    [
+     761,
+     "-"
+    ],
+    [
+     781,
+     "A+LEFT"
+    ],
+    [
+     794,
+     "-"
+    ],
+    [
+     834,
+     "LEFT"
+    ],
+    [
+     846,
+     "-"
+    ],
+    [
+     881,
+     "A+LEFT"
+    ],
+    [
+     885,
+     "-"
+    ],
+    [
+     933,
+     "A+LEFT"
+    ],
+    [
+     943,
+     "-"
+    ],
+    [
+     981,
+     "A"
+    ],
+    [
+     990,
+     "-"
+    ],
+    [
+     1038,
+     "LEFT"
+    ],
+    [
+     1052,
+     "-"
+    ],
+    [
+     1083,
+     "A+LEFT"
+    ],
+    [
+     1097,
+     "-"
+    ],
+    [
+     1137,
+     "A+LEFT"
+    ],
+    [
+     1143,
+     "-"
+    ],
+    [
+     1192,
+     "LEFT"
+    ],
+    [
+     1201,
+     "-"
+    ],
+    [
+     1245,
+     "A"
+    ],
+    [
+     1256,
+     "-"
+    ],
+    [
+     1269,
+     "A+LEFT"
+    ],
+    [
+     1282,
+     "-"
+    ],
+    [
+     1328,
+     "A+LEFT"
+    ],
+    [
+     1342,
+     "-"
+    ],
+    [
+     1360,
+     "A+LEFT"
+    ],
+    [
+     1367,
+     "-"
+    ],
+    [
+     1382,
+     "LEFT"
+    ],
+    [
+     1394,
+     "-"
+    ],
+    [
+     1439,
+     "A+LEFT"
+    ],
+    [
+     1451,
+     "-"
+    ],
+    [
+     1483,
+     "DOWN"
+    ],
+    [
+     1496,
+     "-"
+    ],
+    [
+     1527,
+     "A+LEFT"
+    ],
+    [
+     1535,
+     "-"
+    ],
+    [
+     1584,
+     "A"
+    ],
+    [
+     1588,
+     "-"
+    ],
+    [
+     1630,
+     "LEFT"
+    ],
+    [
+     1642,
+     "-"
+    ],
+    [
+     1660,
+     "A+LEFT"
+    ],
+    [
+     1672,
+     "-"
+    ],
+    [
+     1695,
+     "A+LEFT"
+    ],
+    [
+     1699,
+     "-"
+    ],
+    [
+     1747,
+     "LEFT"
+    ],
+    [
+     1760,
+     "-"
+    ],
+    [
+     1804,
+     "A+LEFT"
+    ],
+    [
+     1816,
+     "-"
+    ],
+    [
+     1852,
+     "A+LEFT"
+    ],
+    [
+     1861,
+     "-"
+    ],
+    [
+     1900,
+     "A+LEFT"
+    ],
+    [
+     1912,
+     "-"
+    ],
+    [
+     1956,
+     "A"
+    ],
+    [
+     1969,
+     "-"
+    ],
+    [
+     1999,
+     "A+LEFT"
+    ],
+    [
+     2003,
+     "-"
+    ],
+    [
+     2035,
+     "A"
+    ],
+    [
+     2047,
+     "-"
+    ],
+    [
+     2094,
+     "A+LEFT"
+    ],
+    [
+     2099,
+     "-"
+    ],
+    [
+     2151,
+     "LEFT"
+    ],
+    [
+     2159,
+     "-"
+    ],
+    [
+     2175,
+     "LEFT"
+    ],
+    [
+     2189,
+     "-"
+    ],
+    [
+     2201,
+     "A+LEFT"
+    ],
+    [
+     2205,
+     "-"
+    ],
+    [
+     2251,
+     "A+LEFT"
+    ],
+    [
+     2259,
+     "-"
+    ],
+    [
+     2288,
+     "A+LEFT"
+    ],
+    [
+     2301,
+     "-"
+    ],
+    [
+     2321,
+     "A+LEFT"
+    ],
+    [
+     2326,
+     "-"
+    ],
+    [
+     2353,
+     "A+LEFT"
+    ],
+    [
+     2365,
+     "-"
+    ],
+    [
+     2385,
+     "A"
+    ],
+    [
+     2399,
+     "-"
+    ],
+    [
+     2425,
+     "A+LEFT"
+    ],
+    [
+     2434,
+     "-"
+    ],
+    [
+     2478,
+     "A+LEFT"
+    ],
+    [
+     2482,
+     "-"
+    ],
+    [
+     2519,
+     "A+LEFT"
+    ],
+    [
+     2529,
+     "-"
+    ],
+    [
+     2553,
+     "A+LEFT"
+    ],
+    [
+     2561,
+     "-"
+    ]
+   ],
+   "shots": {
+    "early": 700,
+    "top": 2500
+   },
+   "golden": [
+    "early",
+    "top"
+   ],
+   "checks": [
+    {
+     "rule": "PPG-2",
+     "what": "the game on the top",
+     "type": "log",
+     "match": "the other screen from the copy|the game went to the top screen"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "a crossing up, nothing stopped",
+     "type": "log",
+     "match": "the game went to the top screen, loaded in"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "a crossing down, nothing stopped",
+     "type": "log",
+     "match": "the game went to the bottom screen, loaded in"
+    },
+    {
+     "rule": "PPG-2",
+     "what": "the copy's routines all return",
+     "type": "no_log",
+     "match": "didn't return"
+    }
+   ]
+  },
+  {
+   "id": "ppg-logo-cjl9",
+   "kind": "logo",
+   "rom": "cjl9",
+   "desc": "Europe's logo, past the language list: the USA's, its menu's letters out (PPG-6, GB-3)",
+   "rules": [
+    "GEN-1",
+    "PPG-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ppg-eu-title",
+   "rom": "cjl9",
+   "state": "pokemon-pinball-gbc/eu-de-title.ss",
+   "desc": "Europe: the title on one screen, its logo on the other",
+   "rules": [
+    "PPG-1",
+    "PPG-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "golden": [
+    "title"
+   ],
+   "checks": [
+    {
+     "rule": "PPG-1",
+     "what": "no copy taken off the fields",
+     "type": "no_log",
+     "match": "gb twin: on its screen"
+    }
+   ]
+  },
+  {
+   "id": "ppg-eu-red",
+   "rom": "cjl9",
+   "state": "pokemon-pinball-gbc/eu-red-start.ss",
+   "desc": "Europe (English), the Red field over both halves, a mode's clock on the top screen",
+   "rules": [
+    "PPG-2",
+    "PPG-3",
+    "PPG-4"
+   ],
+   "input": [
+    [
+     5,
+     "A+LEFT"
+    ],
+    [
+     10,
+     "-"
+    ],
+    [
+     43,
+     "A+LEFT"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     95,
+     "A"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     123,
+     "A+LEFT"
+    ],
+    [
+     133,
+     "-"
+    ],
+    [
+     172,
+     "A"
+    ],
+    [
+     176,
+     "-"
+    ],
+    [
+     222,
+     "A+LEFT"
+    ],
+    [
+     229,
+     "-"
+    ],
+    [
+     281,
+     "B"
+    ],
+    [
+     290,
+     "-"
+    ],
+    [
+     304,
+     "A+LEFT"
+    ],
+    [
+     318,
+     "-"
+    ],
+    [
+     360,
+     "A+LEFT"
+    ],
+    [
+     370,
+     "-"
+    ],
+    [
+     395,
+     "DOWN"
+    ],
+    [
+     399,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     461,
+     "-"
+    ],
+    [
+     503,
+     "A+LEFT"
+    ],
+    [
+     512,
+     "-"
+    ],
+    [
+     539,
+     "A"
+    ],
+    [
+     550,
+     "-"
+    ],
+    [
+     579,
+     "B"
+    ],
+    [
+     589,
+     "-"
+    ],
+    [
+     636,
+     "B"
+    ],
+    [
+     641,
+     "-"
+    ],
+    [
+     669,
+     "A"
+    ],
+    [
+     677,
+     "-"
+    ],
+    [
+     698,
+     "A"
+    ],
+    [
+     710,
+     "-"
+    ],
+    [
+     747,
+     "A+LEFT"
+    ],
+    [
+     761,
+     "-"
+    ],
+    [
+     781,
+     "A+LEFT"
+    ],
+    [
+     794,
+     "-"
+    ],
+    [
+     834,
+     "LEFT"
+    ],
+    [
+     846,
+     "-"
+    ],
+    [
+     881,
+     "A+LEFT"
+    ],
+    [
+     885,
+     "-"
+    ],
+    [
+     933,
+     "A+LEFT"
+    ],
+    [
+     943,
+     "-"
+    ],
+    [
+     981,
+     "A"
+    ],
+    [
+     990,
+     "-"
+    ],
+    [
+     1038,
+     "LEFT"
+    ],
+    [
+     1052,
+     "-"
+    ],
+    [
+     1083,
+     "A+LEFT"
+    ],
+    [
+     1097,
+     "-"
+    ],
+    [
+     1137,
+     "A+LEFT"
+    ],
+    [
+     1143,
+     "-"
+    ],
+    [
+     1192,
+     "LEFT"
+    ],
+    [
+     1201,
+     "-"
+    ],
+    [
+     1245,
+     "A"
+    ],
+    [
+     1256,
+     "-"
+    ],
+    [
+     1269,
+     "A+LEFT"
+    ],
+    [
+     1282,
+     "-"
+    ],
+    [
+     1328,
+     "A+LEFT"
+    ],
+    [
+     1342,
+     "-"
+    ],
+    [
+     1360,
+     "A+LEFT"
+    ],
+    [
+     1367,
+     "-"
+    ],
+    [
+     1382,
+     "LEFT"
+    ],
+    [
+     1394,
+     "-"
+    ],
+    [
+     1439,
+     "A+LEFT"
+    ],
+    [
+     1451,
+     "-"
+    ],
+    [
+     1483,
+     "DOWN"
+    ],
+    [
+     1496,
+     "-"
+    ],
+    [
+     1527,
+     "A+LEFT"
+    ],
+    [
+     1535,
+     "-"
+    ],
+    [
+     1584,
+     "A"
+    ],
+    [
+     1588,
+     "-"
+    ]
+   ],
+   "shots": {
+    "early": 600,
+    "clock": 1500
+   },
+   "golden": [
+    "early",
+    "clock"
+   ],
+   "checks": [
+    {
+     "rule": "PPG-2",
+     "what": "the game on the top",
+     "type": "log",
+     "match": "the other screen from the copy|the game went to the top screen"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "a crossing up, nothing stopped",
+     "type": "log",
+     "match": "the game went to the top screen, loaded in"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "a crossing down, nothing stopped",
+     "type": "log",
+     "match": "the game went to the bottom screen, loaded in"
+    },
+    {
+     "rule": "PPG-2",
+     "what": "the copy's routines all return",
+     "type": "no_log",
+     "match": "didn't return"
+    }
+   ]
+  },
+  {
+   "id": "ppg-eu-de-blue",
+   "rom": "cjl9",
+   "state": "pokemon-pinball-gbc/eu-de-blue-start.ss",
+   "desc": "Europe in German, the Blue field, then paused: its menu, Rumble row and all, on the bottom screen",
+   "rules": [
+    "PPG-2",
+    "PPG-3",
+    "PPG-4",
+    "PPG-5"
+   ],
+   "input": [
+    [
+     5,
+     "A+LEFT"
+    ],
+    [
+     10,
+     "-"
+    ],
+    [
+     43,
+     "A+LEFT"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     95,
+     "A"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     123,
+     "A+LEFT"
+    ],
+    [
+     133,
+     "-"
+    ],
+    [
+     172,
+     "A"
+    ],
+    [
+     176,
+     "-"
+    ],
+    [
+     222,
+     "A+LEFT"
+    ],
+    [
+     229,
+     "-"
+    ],
+    [
+     281,
+     "B"
+    ],
+    [
+     290,
+     "-"
+    ],
+    [
+     304,
+     "A+LEFT"
+    ],
+    [
+     318,
+     "-"
+    ],
+    [
+     360,
+     "A+LEFT"
+    ],
+    [
+     370,
+     "-"
+    ],
+    [
+     395,
+     "DOWN"
+    ],
+    [
+     399,
+     "-"
+    ],
+    [
+     450,
+     "A+LEFT"
+    ],
+    [
+     461,
+     "-"
+    ],
+    [
+     503,
+     "A+LEFT"
+    ],
+    [
+     512,
+     "-"
+    ],
+    [
+     539,
+     "A"
+    ],
+    [
+     550,
+     "-"
+    ],
+    [
+     579,
+     "B"
+    ],
+    [
+     589,
+     "-"
+    ],
+    [
+     636,
+     "B"
+    ],
+    [
+     641,
+     "-"
+    ],
+    [
+     669,
+     "A"
+    ],
+    [
+     677,
+     "-"
+    ],
+    [
+     698,
+     "A"
+    ],
+    [
+     710,
+     "-"
+    ],
+    [
+     747,
+     "A+LEFT"
+    ],
+    [
+     761,
+     "-"
+    ],
+    [
+     781,
+     "A+LEFT"
+    ],
+    [
+     794,
+     "-"
+    ],
+    [
+     834,
+     "LEFT"
+    ],
+    [
+     846,
+     "-"
+    ],
+    [
+     881,
+     "A+LEFT"
+    ],
+    [
+     885,
+     "-"
+    ],
+    [
+     933,
+     "A+LEFT"
+    ],
+    [
+     943,
+     "-"
+    ],
+    [
+     981,
+     "A"
+    ],
+    [
+     990,
+     "-"
+    ],
+    [
+     1038,
+     "LEFT"
+    ],
+    [
+     1052,
+     "-"
+    ],
+    [
+     1083,
+     "A+LEFT"
+    ],
+    [
+     1097,
+     "-"
+    ],
+    [
+     1137,
+     "A+LEFT"
+    ],
+    [
+     1143,
+     "-"
+    ],
+    [
+     1192,
+     "LEFT"
+    ],
+    [
+     1201,
+     "-"
+    ],
+    [
+     1245,
+     "A"
+    ],
+    [
+     1256,
+     "-"
+    ],
+    [
+     1269,
+     "A+LEFT"
+    ],
+    [
+     1282,
+     "-"
+    ],
+    [
+     1328,
+     "A+LEFT"
+    ],
+    [
+     1342,
+     "-"
+    ],
+    [
+     1360,
+     "A+LEFT"
+    ],
+    [
+     1367,
+     "-"
+    ],
+    [
+     1382,
+     "LEFT"
+    ],
+    [
+     1394,
+     "-"
+    ],
+    [
+     1439,
+     "A+LEFT"
+    ],
+    [
+     1451,
+     "-"
+    ],
+    [
+     1483,
+     "DOWN"
+    ],
+    [
+     1496,
+     "-"
+    ],
+    [
+     1527,
+     "A+LEFT"
+    ],
+    [
+     1535,
+     "-"
+    ],
+    [
+     1584,
+     "A"
+    ],
+    [
+     1588,
+     "-"
+    ],
+    [
+     1630,
+     "LEFT"
+    ],
+    [
+     1642,
+     "-"
+    ],
+    [
+     1660,
+     "A+LEFT"
+    ],
+    [
+     1672,
+     "-"
+    ],
+    [
+     1695,
+     "A+LEFT"
+    ],
+    [
+     1699,
+     "-"
+    ],
+    [
+     1747,
+     "LEFT"
+    ],
+    [
+     1760,
+     "-"
+    ],
+    [
+     1804,
+     "A+LEFT"
+    ],
+    [
+     1816,
+     "-"
+    ],
+    [
+     1852,
+     "A+LEFT"
+    ],
+    [
+     1861,
+     "-"
+    ],
+    [
+     1900,
+     "A+LEFT"
+    ],
+    [
+     1912,
+     "-"
+    ],
+    [
+     1956,
+     "A"
+    ],
+    [
+     1969,
+     "-"
+    ],
+    [
+     1999,
+     "A+LEFT"
+    ],
+    [
+     2003,
+     "-"
+    ],
+    [
+     2035,
+     "A"
+    ],
+    [
+     2047,
+     "-"
+    ],
+    [
+     2094,
+     "A+LEFT"
+    ],
+    [
+     2099,
+     "-"
+    ],
+    [
+     2151,
+     "LEFT"
+    ],
+    [
+     2159,
+     "-"
+    ],
+    [
+     2175,
+     "LEFT"
+    ],
+    [
+     2189,
+     "-"
+    ],
+    [
+     2201,
+     "A+LEFT"
+    ],
+    [
+     2205,
+     "-"
+    ],
+    [
+     2251,
+     "A+LEFT"
+    ],
+    [
+     2259,
+     "-"
+    ],
+    [
+     2288,
+     "A+LEFT"
+    ],
+    [
+     2301,
+     "-"
+    ],
+    [
+     2321,
+     "A+LEFT"
+    ],
+    [
+     2326,
+     "-"
+    ],
+    [
+     2353,
+     "A+LEFT"
+    ],
+    [
+     2365,
+     "-"
+    ],
+    [
+     2385,
+     "A"
+    ],
+    [
+     2399,
+     "-"
+    ],
+    [
+     2425,
+     "A+LEFT"
+    ],
+    [
+     2434,
+     "-"
+    ],
+    [
+     2478,
+     "A+LEFT"
+    ],
+    [
+     2482,
+     "-"
+    ],
+    [
+     2519,
+     "A+LEFT"
+    ],
+    [
+     2529,
+     "-"
+    ],
+    [
+     2553,
+     "A+LEFT"
+    ],
+    [
+     2561,
+     "-"
+    ],
+    [
+     2607,
+     "DOWN"
+    ],
+    [
+     2620,
+     "-"
+    ],
+    [
+     2656,
+     "LEFT"
+    ],
+    [
+     2660,
+     "-"
+    ],
+    [
+     2692,
+     "A+LEFT"
+    ],
+    [
+     2698,
+     "-"
+    ],
+    [
+     2716,
+     "A"
+    ],
+    [
+     2722,
+     "-"
+    ],
+    [
+     2766,
+     "A"
+    ],
+    [
+     2780,
+     "-"
+    ],
+    [
+     2815,
+     "A+LEFT"
+    ],
+    [
+     2822,
+     "-"
+    ],
+    [
+     2870,
+     "A+LEFT"
+    ],
+    [
+     2882,
+     "-"
+    ],
+    [
+     2893,
+     "A+LEFT"
+    ],
+    [
+     2906,
+     "-"
+    ],
+    [
+     2935,
+     "A"
+    ],
+    [
+     2945,
+     "-"
+    ],
+    [
+     2960,
+     "A"
+    ],
+    [
+     2966,
+     "-"
+    ],
+    [
+     3000,
+     "START"
+    ],
+    [
+     3004,
+     "-"
+    ]
+   ],
+   "shots": {
+    "early": 700,
+    "bar": 2500,
+    "paused": 3060
+   },
+   "golden": [
+    "early",
+    "bar",
+    "paused"
+   ],
+   "checks": [
+    {
+     "rule": "PPG-2",
+     "what": "the game on the top",
+     "type": "log",
+     "match": "the other screen from the copy|the game went to the top screen"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "a crossing up, nothing stopped",
+     "type": "log",
+     "match": "the game went to the top screen, loaded in"
+    },
+    {
+     "rule": "PPG-3",
+     "what": "a crossing down, nothing stopped",
+     "type": "log",
+     "match": "the game went to the bottom screen, loaded in"
+    },
+    {
+     "rule": "PPG-2",
+     "what": "the copy's routines all return",
+     "type": "no_log",
+     "match": "didn't return"
+    }
+   ]
+  },
+  {
+   "id": "ppg-library-flags",
+   "kind": "library",
+   "rom": "cjng",
+   "rom_files": {
+    "Pokemon Pinball (Europe).zip": "cjl9",
+    "Pokemon Pinball (Japan).zip": "c9wf"
+   },
+   "desc": "the game list with all three releases: each tile's flag, by its release's name (a Game Boy game's code has no region letter)",
+   "rules": [
+    "GEN-27"
+   ],
+   "config": {
+    "library_view": "grid"
+   },
+   "shots": {
+    "grid": 36
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ],
+   "input": []
+  },
+  {
+   "id": "ppg-library-one-region",
+   "kind": "library",
+   "rom": "cjng",
+   "desc": "the game list with the USA release alone: no flag",
+   "rules": [
+    "GEN-27"
+   ],
+   "config": {
+    "library_view": "grid"
+   },
+   "shots": {
+    "grid": 36
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ],
+   "input": []
+  }
+ ]
+}

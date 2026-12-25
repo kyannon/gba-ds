@@ -881,8 +881,8 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	/* (GB-18) a Game Boy game's other screen from a copy */
 	gbTwinProf = NULL;
 	if (sec.logoOnly && lp->gbTwin.on[0].addr && sec.cfg->tallLive && screens > 1 && emu_is_gb(sec.emu)) {
-		/* (both screens one picture size: the game screen in the GBA's frame, GB-2, as the copy's) */
-		if (!strcmp(sec.cfg->gbSize, "native") || emu_gb_border(sec.emu)) fprintf(stderr, "gb twin: off with the Game Boy screen size or the Super Game Boy border (GB-18)\n");
+		/* (the border is around the game's picture alone: the two screens' would be different sizes) */
+		if (emu_gb_border(sec.emu)) fprintf(stderr, "gb twin: off with the Super Game Boy border (GB-18)\n");
 		else if (gbtwin_open(rom, lp, sec.emu)) gbTwinProf = lp;
 	}
 	sec.overOn = false;
@@ -1246,12 +1246,40 @@ static void update_climb(void) {
 	sec.mapShownIdx = 0;
 }
 
+/* gbTwin.live: both screens' pictures from gbtwin_live, while `on` matches; while the game stands still between them
+ * (gbTwin.hold), the last ones */
+static void update_gblive(bool on) {
+	bool hold = on && gbTwinProf->gbTwin.hold && gbTwinProf->gbTwin.hold(sec.emu);
+	bool gameTop = memprobes_match(gbTwinProf->gbTwin.gameTop, 2, sec.emu);
+	if (!on || hold) gbtwin_reset(); /* (the copy taken again after) */
+	if (hold && tallLive) {
+		sec.hooks.presentGba(sec.cfg->swap ? tallTop : tallBot);
+		return;
+	}
+	if (!on || hold || !gbtwin_live(sec.emu, gameTop, tallTop, tallBot)) {
+		if (tallLive) {
+			sec.mapShownIdx = -1;
+			fprintf(stderr, "frame %llu: one screen again\n", (unsigned long long) sec.frame);
+		}
+		tallLive = false;
+		return;
+	}
+	sec.hooks.presentGba(sec.cfg->swap ? tallTop : tallBot);
+	if (!tallLive) fprintf(stderr, "frame %llu: the other screen from the copy (game on the %s)\n", (unsigned long long) sec.frame, gameTop ? "top" : "bottom");
+	tallLive = true;
+	sec.mapShownIdx = 0;
+}
+
 /* profile.gbTwin (GB-18): while `on` matches, the game's picture and the copy's (the other screen) over
  * both screens, the game's on top while gameTop matches; the copy's picture comes from the frame the
  * game has just run. Called after each frame by second_step, as update_climb. */
 static void update_gbtwin(void) {
 	bool on = memprobes_match(gbTwinProf->gbTwin.on, 3, sec.emu);
 	const uint32_t* other = NULL;
+	if (gbTwinProf->gbTwin.live) {
+		update_gblive(on);
+		return;
+	}
 	if (on && gbtwin_step(sec.emu)) other = gbtwin_picture();
 	if (!on) gbtwin_reset();
 	if (!other) {
