@@ -20776,7 +20776,7 @@ static const MapProfile profiles[] = {
 			           { 177, 9, 239, 15, 'X', 150, 'Y', 142, .q = 3, .ox = 1, .oy = 1 } },
 			.black = true,
 			/* the level's far background; not the boss rooms', whose BG2 is the turning platform (they keep the last) */
-			.still = { .layers = 1u << 2, .dim = 50, .sky = true, .wide = true, .when = { { 0x04000000, 0x0007, 0, 2 } } },
+			.still = { .layers = 1u << 2, .dim = 50, .sky = true, .wide = true, .orLayers = 1u << 3, .dimDark = 100, .when = { { 0x04000000, 0x0007, 0, 2 } } },
 			/* the status bar's rows; below them BG3 stays in the game, drawn
 			 * by it at its own priority: message and pause boxes in front,
 			 * a cave's scenery behind (until v1.4 those rows were laid

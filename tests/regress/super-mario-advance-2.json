@@ -934,14 +934,54 @@
    "id": "sma2-us-cave-ground",
    "rom": "AA2E",
    "state": "super-mario-advance-2/us-cave.ss",
-   "desc": "Donut Plains 2: the cave's rising ground isn't taken for the backdrop: black behind the HUD",
+   "desc": "Donut Plains 2: the cave's rising ground isn't taken for the backdrop: its rocks behind the HUD, at full brightness, held still",
    "rules": [
     "SMA-2"
    ],
    "shots": {
     "rising": 300,
     "risen": 540
-   }
+   },
+   "checks": [
+    {
+     "rule": "SMA-2",
+     "what": "the cave's rocks at full brightness",
+     "type": "not_uniform",
+     "shot": "rising",
+     "screen": "second",
+     "rect": [
+      640,
+      280,
+      780,
+      420
+     ],
+     "color": "000000",
+     "frac": 0.6
+    },
+    {
+     "rule": "SMA-2",
+     "what": "held still as the ground rises",
+     "type": "same",
+     "a": {
+      "shot": "rising",
+      "rect": [
+       640,
+       280,
+       780,
+       420
+      ]
+     },
+     "b": {
+      "shot": "risen",
+      "rect": [
+       640,
+       280,
+       780,
+       420
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "sma2-us-boss-room",

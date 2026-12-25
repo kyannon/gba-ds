@@ -321,7 +321,7 @@ static int rule_count(const SpriteRule* r, int max);
 static struct {
 	uint32_t *src, *cand; /* the picture as taken (before its cut, scale and dim), and the take being looked at (GBA_W x GBA_H each,
 	                       * made by hud_setup for a profile with one) */
-	int phase; /* 0: nothing asked for, 1: its layers asked for, 2: `over`'s */
+	int phase; /* 0: nothing asked for, 1: its layers asked for, 2: `over`'s, 3: `orLayers`' */
 	int next; /* frames till the next take is asked for */
 	int tries;
 	long last; /* the last take's brightness (-1: none) */
@@ -436,7 +436,13 @@ static void still_draw(const HudStill* st) {
 		while (still.rows[1] > still.rows[0] && EMPTY(still.rows[1])) --still.rows[1];
 #undef EMPTY
 	}
-	const unsigned dim = (unsigned) (st->dim * 256 + 50) / 100;
+	int pct = st->dim;
+	if (st->dimDark) {
+		int n = 0;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) n += (still.src[i] & 0xFFFFFF) != 0;
+		if (n < GBA_W * GBA_H / 2) pct = st->dimDark;
+	}
+	const unsigned dim = (unsigned) (pct * 256 + 50) / 100;
 	const bool crop = st->crop && still.rows[1] - still.rows[0] >= GBA_H / 4 && still.rows[1] - still.rows[0] < GBA_H - 4;
 	const bool part = st->from.x1 > st->from.x0 || crop;
 	int x0 = part && !crop ? st->from.x0 : 0, y0 = crop ? still.rows[0] : part ? st->from.y0 : 0;
@@ -511,6 +517,13 @@ static bool still_alike(void) {
 	return same > GBA_W * GBA_H * 3 / 4;
 }
 
+static bool still_across(const int* across) {
+	for (int i = 0; i < 8; ++i) {
+		if (across[i] < GBA_W / 8 * GBA_H / 20) return false;
+	}
+	return true;
+}
+
 /* A take is in still.cand: kept once it's as bright as the one before (the place has faded in) */
 static void still_look(const HudStill* st) {
 	long luma = 0;
@@ -541,9 +554,17 @@ static void still_look(const HudStill* st) {
 		luma += l, lit += l > 0;
 		across[i % GBA_W * 8 / GBA_W] += l > 0;
 	}
-	for (int i = 0; st->wide && i < 8; ++i) {
-		if (across[i] < GBA_W / 8 * GBA_H / 20) lit = 0;
+	if (st->wide && still.phase != 3 && !still_across(across)) {
+		if (st->orLayers) {
+			/* (hud.still.orLayers: those looked at instead) */
+			emu_hud_grab(sec.emu, st->orLayers, hud.hudGrab);
+			emu_hud_grab_whole(sec.emu);
+			still.phase = 3;
+			return;
+		}
+		lit = 0;
 	}
+	still.phase = 0;
 	luma /= GBA_W * GBA_H / 16; /* (16ths of a level, the three channels together) */
 	const bool same = still.last >= 0 && labs(luma - still.last) <= S_MAX(8, luma / 64);
 	const int all = still.rise ? second_fade_all() : -1;
@@ -604,10 +625,13 @@ static void still_grabbed(const HudStill* st) {
 		for (int i = 0; i < GBA_W * S_MIN(st->overRows, GBA_H); ++i) {
 			if ((hud.hudGrab[i] & 0xFFFFFF) != clear) still.cand[i] = hud.hudGrab[i];
 		}
+	} else if (still.phase == 3) {
+		memcpy(still.cand, hud.hudGrab, sizeof(hud.hudGrab));
+		for (int i = 0; i < GBA_W * hud.hudProf->hud.rows; ++i) still.cand[i] = 0xFF000000;
 	} else {
 		return;
 	}
-	still.phase = 0;
+	if (still.phase != 3) still.phase = 0;
 	still_look(st);
 }
 

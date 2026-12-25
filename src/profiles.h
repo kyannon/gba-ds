@@ -188,6 +188,11 @@ typedef struct {
 	bool crop;
 	/* not taken unless it reaches all the way across: a bit of moving ground isn't scenery (Super Mario Advance 2's caves) */
 	bool wide;
+	/* ... then these layers instead, below the HUD's own rows (hud.rows), when they have anything (Super Mario Advance 2's
+	 * Donut Plains 2: its rocks are on the status bar's layer) */
+	unsigned orLayers;
+	/* its brightness where less than half of it is anything but black (a cave's rocks), per cent; 0: dim */
+	int dimDark;
 	/* taken only while these match (none: once the HUD is up) */
 	MemProbe when[2];
 	/* the place: other values here are another place (none: told by the tiles of its lowest layer, looked at when the
