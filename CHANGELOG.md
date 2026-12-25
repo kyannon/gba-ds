@@ -37,6 +37,7 @@
 - Mega Man Battle Network 1-4 and 6: loading a save state from one battle's chip screen to another's now shows the right chip on the second screen. The last battle's stayed until you moved the cursor.
 - Mega Man Battle Network 3: a part of a net map could be drawn 2 pixels out of place.
 - Game list: Game Boy games you have from more than one region now show their flags too.
+- Logos: Advance Wars 2, Konami Krazy Racers and Breath of Fire (Europe) show in their full colours, no longer washed out. Sword of Mana and Yu-Gi-Oh! 7 Trials to Glory (both in Japan) are no longer cut off at the bottom, Mega Man Battle Network and Battle Network 3 Black (both in Japan) have no background left inside, and the black lines in Metroid Fusion's are solid.
 - In games played over both screens, changing a Display setting or swapping the screens in the pause menu no longer shows the wrong half until you go back to the game.
 
 ### Known issues
