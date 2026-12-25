@@ -11326,6 +11326,7 @@ static const char* ff4_compose(Emu* s, const void* state, uint32_t* const* out, 
 			emu_frame(s, 0);
 			world_back_drop(), world_back_take(s, state, 1 << 2, 0xC);
 		}
+		world_back_closed(s, state, 1 << 2, 0xC);
 		world_back_map(out[0], w, h, map, 128, 128);
 		/* the party screen beside it, for the toggle */
 		views_put(out[1], w, h, pic);
