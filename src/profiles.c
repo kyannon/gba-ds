@@ -24967,7 +24967,7 @@ static const MapProfile profiles[] = {
 			/* the arena between the top and bottom bars (GZD-7, GZD-8: gzd_live_view's picture), and behind it and
 			 * the bars the battle's ground and skyline (BG0, BG1) as it starts, dimmed (GZD-3) */
 			.mapBelow = true,
-			.still = { .layers = 3, .dim = 50, .anew = true },
+			.still = { .layers = 3, .dim = 30, .anew = true },
 			.black = true,
 		},
 		.virt = gzd_virt,
