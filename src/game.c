@@ -3199,7 +3199,46 @@ static void icon_tri(int scr, SDL_Rect box, int size, float gx, float gy, float 
 		}
 	}
 }
+/* The 3DS's tab pictures (HW-18): drawn pixel by pixel on a 12 x 12 grid for its screens, where the
+ * rectangles above, shrunk to 8 or 9 pixels, came out clipped and blurred (owner, Dec 24, 2026).
+ * '#' the picture, 'o' a cut-out (bg), '.' nothing. Drawn at a whole multiple of its size. */
+static const char* const iconPx[][12] = {
+	[PG_GAME] = {
+		"..########..", ".##########.", ".#oooooooo#.", ".#oooooooo#.", ".#oooooooo#.", ".#oooooooo#.",
+		".##########.", ".#o#####o##.", ".ooo###o#o#.", ".#o######o#.", ".##########.", "..########.." },
+	[PG_DISPLAY] = {
+		"............", "############", "#oooooooooo#", "#oooooooooo#", "#oooooooooo#", "#oooooooooo#",
+		"#oooooooooo#", "############", ".....##.....", "....####....", "...######...", "............" },
+	[PG_SCREENS] = {
+		"..########..", "..#oooooo#..", "..#oooooo#..", "..#oooooo#..", "..########..", "............",
+		"..########..", "..#oooooo#..", "..#oooooo#..", "..#oooooo#..", "..########..", "............" },
+	[PG_CONTROLS] = {
+		"............", "............", "..########..", ".##########.", "###o#####o##", "##ooo###o#o#",
+		"###o#####o##", "############", "#####..#####", ".###....###.", "............", "............" },
+	[PG_SPEED] = {
+		"............", "#.....#.....", "##....##....", "###...###...", "####..####..", "#####.#####.",
+		"#####.#####.", "####..####..", "###...###...", "##....##....", "#.....#.....", "............" },
+	[PG_MAP] = {
+		"....####....", "..########..", ".####oo####.", ".###oooo###.", ".###oooo###.", ".####oo####.",
+		"..########..", "...######...", "....####....", ".....##.....", ".....##.....", "............" },
+	[PG_MAP + 1] = { /* ICON_SYSTEM: a toolbox */
+		"............", "....####....", "...##oo##...", "############", "############", "############",
+		"ooooo##ooooo", "#####oo#####", "############", "############", "############", "............" },
+};
+static void draw_icon_px(int scr, int page, SDL_Rect box, SDL_Color fg, SDL_Color bg) {
+	int k = page == ICON_SYSTEM ? PG_MAP + 1 : page;
+	if (k < 0 || k > PG_MAP + 1) return;
+	int m = SDL_max(1, SDL_min(box.w, box.h) / 12);
+	int x0 = box.x + (box.w - 12 * m) / 2, y0 = box.y + (box.h - 12 * m) / 2;
+	for (int y = 0; y < 12; ++y)
+		for (int x = 0; x < 12; ++x) {
+			char c = iconPx[k][y][x];
+			if (c == '#' || c == 'o') ui_fill(scr, (SDL_Rect) { x0 + x * m, y0 + y * m, m, m }, c == '#' ? fg : bg);
+		}
+}
+
 static void draw_tab_icon(int scr, int page, SDL_Rect box, SDL_Color fg, SDL_Color bg) {
+	if (ui_ctr_menus()) { draw_icon_px(scr, page, box, fg, bg); return; }
 	int size = SDL_min(box.h * 68 / 100, box.w * 80 / 100);
 	SDL_Rect b = box;
 #define F(x, y, w, h, r, c) icon_fill(scr, b, size, x, y, w, h, r, c)
@@ -6208,9 +6247,10 @@ static void qp_icon(int scr, const char* const* art, int cx, int cy, int h, SDL_
 		}
 }
 static bool icon_on_sel; /* the key qp_icon_label draws on is the selected one */
+static int qp_icon_w(const char* const* art, int h);
 /* an icon and a label side by side, centred in r */
 static void qp_icon_label(int scr, SDL_Rect r, float u, const char* const* art, const char* text, int cap, SDL_Color col) {
-	int ih = cap * 3 / 2, gap = (int) (10 * u), iw = ih;
+	int ih = cap * 3 / 2, gap = (int) (10 * u), iw = qp_icon_w(art, ih); /* (the width it's drawn at: on the 3DS whole pixels make it wider than ih) */
 	int c = fit_cap_px(TF_BOLD, cap, r.w - iw - gap - (int) (24 * u), text);
 	int tw = ui_font_width(TF_BOLD, c, tr(text));
 	int x = r.x + (r.w - iw - gap - tw) / 2, cy = r.y + r.h / 2;
@@ -6365,7 +6405,7 @@ static void qp_draw(int scr) {
 	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);
 	int lh = (int) (26 * u), lw = logoH ? logoW * lh / logoH : 0, lx = (int) (20 * u);
 	if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
-	const char* hb[3] = { "L1 R1", "A", "B" };
+	const char* hb[3] = { ui_ctr_menus() ? "L R" : "L1 R1", "A", "B" };
 	const char* hw[3] = { N_("slot"), N_("choose"), N_("resume") };
 	int tw = 0;
 	for (int i = 0; i < 3; ++i) tw += hint_width(scr, hc, hb[i], hw[i]);

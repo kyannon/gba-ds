@@ -1012,6 +1012,19 @@ static int brand_lift(int h) { return h * 34 / 192; }
 static int draw_brand(int scr, int id, int x, int y, int h) {
 	if (!brandTex[id][0] && !brandTex[id][1]) return 0;
 	int w = brandW[id] * h / brandH[id];
+	if (ui_ctr_menus() && (id == BRAND_BTN_A || id == BRAND_BTN_B || id == BRAND_BTN_L1 || id == BRAND_BTN_R1)) {
+		/* the 3DS (HW-18): the prompt drawn as a pixel shape with its letter in the pixel font, where the
+		 * artwork shrunk to 12 to 14 pixels blurred; L and R as the 3DS names its shoulder buttons */
+		static const char* const letter[] = { [BRAND_BTN_A] = "A", [BRAND_BTN_B] = "B", [BRAND_BTN_L1] = "L", [BRAND_BTN_R1] = "R" };
+		bool light = ui_theme_light();
+		SDL_Color sh = light ? ui_prompt_color() : (SDL_Color) { 240, 240, 248, 255 };
+		SDL_Color ink = light ? ui_prompt_ink() : (SDL_Color) { 28, 26, 60, 255 };
+		if (id == BRAND_BTN_L1 || id == BRAND_BTN_R1) w = h * 3 / 2;
+		else w = h;
+		ui_fill_round(scr, (SDL_Rect) { x, y, w, h }, sh, h / 2);
+		ui_font_text(scr, TF_BOLD, x + w / 2, y + h / 2, SDL_max(6, h * 9 / 16), letter[id], ink, 0);
+		return w;
+	}
 	if (ui_theme_light() && (id == BRAND_BTN_A || id == BRAND_BTN_B || id == BRAND_BTN_L1 || id == BRAND_BTN_R1)) {
 		/* the light theme: the prompt as a shape in the selected key's colour, its letter white (the
 		 * artwork's white disc vanished on the light backgrounds) */
@@ -1769,13 +1782,15 @@ static void draw_sort_bar(int scr, const ListGeom* g, int scroll) {
 static const char* hdr_word(int i) {
 	return i == 0 ? tr("Settings") : i == 1 ? (ui_theme_light() ? tr("Light") : tr("Dark")) : tr("View");
 }
+/* the header words' size: the 3DS's 8-pixel font where the others' 5 units would be pixfont's 6 (owner, Dec 24) */
+static int hdr_cap(int scr) { return ui_ctr_menus() ? 8 : (int) (ui_px(scr) * 5); }
 static SDL_Rect hdr_button(int scr, int i) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	int h = px * 14, x = r.w - (int) (px * 4);
 	SDL_Rect b = { 0, (int) (px * 21 - h) / 2, 0, h };
 	for (int k = 0; k <= i; ++k) {
-		b.w = ui_label_width(scr, px * 5, hdr_word(k)) + (int) (px * 17);
+		b.w = ui_label_width(scr, hdr_cap(scr), hdr_word(k)) + (int) (px * 17);
 		x -= b.w + (k ? (int) (px * 3) : 0);
 		b.x = x;
 	}
@@ -1787,14 +1802,14 @@ static SDL_Rect view_button(int scr) { return hdr_button(scr, 2); }
 /* the box an icon is drawn in, at a header button's left; its word to the right */
 static SDL_Rect hdr_icon_box(int scr, SDL_Rect b) {
 	float px = ui_px(scr);
-	int s = px * 7;
+	int s = ui_ctr_menus() ? 9 : px * 7; /* (the 3DS: its 9 x 9 pixel pictures, below) */
 	return (SDL_Rect) { b.x + (int) (px * 4), b.y + (b.h - s) / 2, s, s };
 }
 static void hdr_word_draw(int scr, SDL_Rect b, int i) {
 	float px = ui_px(scr);
 	SDL_Rect ib = hdr_icon_box(scr, b);
 	int x0 = ib.x + ib.w + (int) (px * 2), x1 = b.x + b.w - (int) (px * 3);
-	ui_label(scr, (x0 + x1) / 2, b.y + b.h / 2, px * 5, hdr_word(i), C_TEXT);
+	ui_label(scr, (x0 + x1) / 2, b.y + b.h / 2, hdr_cap(scr), hdr_word(i), C_TEXT);
 }
 static const char* const hdrGear[] = {
 	"......XXXX......", "......XXXX......", "..XX.XXXXXX.XX..", "..XXXXXXXXXXXX..", "...XXXXXXXXXX...",
@@ -1802,6 +1817,20 @@ static const char* const hdrGear[] = {
 	"..XXXX....XXXX..", "...XXXXXXXXXX...", "..XXXXXXXXXXXX..", "..XX.XXXXXX.XX..", "......XXXX......",
 	"......XXXX......", NULL,
 };
+/* the 3DS's header pictures (HW-18), 9 x 9, drawn pixel for pixel: the others', shrunk to its 8 or 9 pixels,
+ * overlapped their words or lost their shapes (owner, Dec 24, 2026) */
+static const char* const ctrGear[] = {
+	"...XXX...", ".X.XXX.X.", ".XXXXXXX.", "XXX...XXX", "XXX...XXX", "XXX...XXX", ".XXXXXXX.", ".X.XXX.X.", "...XXX...", NULL };
+static const char* const ctrMoon[] = {
+	"..XXXX...", ".XXXX....", "XXXX.....", "XXXX.....", "XXXX.....", "XXXXX..XX", ".XXXXXXX.", "..XXXXX..", ".........", NULL };
+static const char* const ctrSun[] = {
+	"....X....", ".X.....X.", "...XXX...", "..XXXXX..", "X.XXXXX.X", "..XXXXX..", "...XXX...", ".X.....X.", "....X....", NULL };
+static const char* const ctrSquares4[] = {
+	"XXXX.XXXX", "XXXX.XXXX", "XXXX.XXXX", "XXXX.XXXX", ".........", "XXXX.XXXX", "XXXX.XXXX", "XXXX.XXXX", "XXXX.XXXX", NULL };
+static const char* const ctrSquares9[] = {
+	"XX.XX.XX.", "XX.XX.XX.", ".........", "XX.XX.XX.", "XX.XX.XX.", ".........", "XX.XX.XX.", "XX.XX.XX.", ".........", NULL };
+static const char* const ctrLines[] = {
+	".........", "XXXXXXXXX", "XXXXXXXXX", ".........", "XXXXXXXXX", "XXXXXXXXX", ".........", "XXXXXXXXX", "XXXXXXXXX", NULL };
 static void draw_art(int scr, const char* const* art, SDL_Rect box, SDL_Color c) {
 	int rows = 0;
 	while (art[rows]) ++rows;
@@ -1823,7 +1852,7 @@ static void draw_settings_button(int scr) {
 	SDL_Rect b = settings_button(scr);
 	float px = ui_px(scr);
 	ui_key(scr, b, px * 3, KEY_PLAIN);
-	draw_art(scr, hdrGear, hdr_icon_box(scr, b), ui_key_ink());
+	draw_art(scr, ui_ctr_menus() ? ctrGear : hdrGear, hdr_icon_box(scr, b), ui_key_ink());
 	hdr_word_draw(scr, b, 0);
 }
 
@@ -1834,6 +1863,10 @@ static void draw_theme_button(int scr) {
 	float px = ui_px(scr);
 	ui_key(scr, b0, px * 3, KEY_PLAIN);
 	hdr_word_draw(scr, b0, 1);
+	if (ui_ctr_menus()) {
+		draw_art(scr, ui_theme_light() ? ctrSun : ctrMoon, hdr_icon_box(scr, b0), ui_key_ink());
+		return;
+	}
 	SDL_Rect b = hdr_icon_box(scr, b0);
 	b.x -= b.w / 3, b.y -= b.h / 3, b.w += b.w * 2 / 3, b.h += b.h * 2 / 3; /* (the art below is drawn for a key that size) */
 	SDL_Color ink = ui_key_ink(), mid = ui_key_mid(KEY_PLAIN);
@@ -1862,6 +1895,10 @@ static void draw_view_button(int scr) {
 	float px = ui_px(scr);
 	ui_key(scr, b0, px * 3, KEY_PLAIN);
 	hdr_word_draw(scr, b0, 2);
+	if (ui_ctr_menus()) {
+		draw_art(scr, viewCols == 1 ? ctrSquares4 : viewCols == 2 ? ctrSquares9 : ctrLines, hdr_icon_box(scr, b0), ui_key_ink());
+		return;
+	}
 	SDL_Rect b = hdr_icon_box(scr, b0);
 	b.x -= b.w / 3, b.y -= b.h / 3, b.w += b.w * 2 / 3, b.h += b.h * 2 / 3;
 	SDL_Color ink = ui_key_ink();
@@ -2153,8 +2190,9 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			int tx = well.x + well.w + (int) (px * 4), maxW = right - tx;
 			char line[300], sub[400], when[64];
 			const MapProfile* prof = profile_find(games[i].code);
-			fit_text(line, sizeof(line), TF_BOLD, px * 6, prof && prof->title ? prof->title : games[i].name, maxW);
-			ui_font_text(scr, TF_BOLD, tx, t.y + t.h * 36 / 100, px * 6, line, C_TEXT, -1);
+			int nc = ui_ctr_menus() ? 9 : px * 6; /* (the 3DS: its 9-pixel font fits the row, owner Dec 24) */
+			fit_text(line, sizeof(line), TF_BOLD, nc, prof && prof->title ? prof->title : games[i].name, maxW);
+			ui_font_text(scr, TF_BOLD, tx, t.y + t.h * 36 / 100, nc, line, C_TEXT, -1);
 			played_text(games[i].played, when, sizeof(when));
 			if (games[i].patch[0]) {
 				char pl[300];
@@ -2163,7 +2201,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			} else {
 				snprintf(sub, sizeof(sub), "%s", when);
 			}
-			int sc = ui_ctr_menus() ? px * 5 : px * 9 / 2; /* (HW-18) */
+			int sc = ui_ctr_menus() ? 8 : px * 9 / 2; /* (HW-18) */
 			fit_text(line, sizeof(line), TF_BODY, sc, sub, maxW);
 			ui_font_text(scr, TF_BODY, tx, t.y + t.h * 72 / 100, sc, line, on ? C_TEXT : C_DIM, -1);
 			continue;
@@ -3866,14 +3904,14 @@ static void set_draw_top(const Config* cfg, int scr) {
 	else if (setHost) snprintf(kick, sizeof(kick), "%s · %s", tab, setHost->game);
 	else snprintf(kick, sizeof(kick), "%s · %s", tab, tr("All games"));
 	int y = r.y + m + (int) (px * 4);
-	ui_font_text_as_is(scr, TF_BOLD, m, y, fit_cap(TF_BOLD, (int) (px * 7), r.w - m * 2, kick), kick, ui_theme_light() ? ui_prompt_color() : C_GOLD, -1);
+	ui_font_text_as_is(scr, TF_BOLD, m, y, fit_cap(TF_BOLD, (int) (px * 8), r.w - m * 2, kick), kick, ui_theme_light() ? ui_prompt_color() : C_GOLD, -1);
 	y += (int) (px * 10);
 	if (setSel < 0 || setSel >= n) return;
 	const SetItem* it = &items[setSel];
 	char lab[160], line[1400];
 	const char* name = item_label(cfg, it, lab, sizeof(lab));
 	if (name && name[0]) {
-		int c = fit_cap(TF_BOLD, (int) (px * 12), r.w - m * 2, name);
+		int c = fit_cap(TF_BOLD, (int) (px * 14), r.w - m * 2, name); /* (larger where there's room, owner Dec 24) */
 		y += c / 2;
 		ui_font_text(scr, TF_BOLD, m, y, c, name, C_TEXT, -1);
 		y += c / 2 + (int) (px * 9);
@@ -3881,13 +3919,13 @@ static void set_draw_top(const Config* cfg, int scr) {
 	SDL_Color nc;
 	const char* note = item_note(cfg, it, line, sizeof(line), &nc);
 	if (note && note[0]) {
-		int cap = (int) (px * 9);
-		/* (a long note at a size that fits the screen) */
-		while (cap > (int) (px * 5) && y + ui_font_wrap_height(TF_BODY, r.w - m * 2, cap, note) > r.y + r.h - m) --cap;
+		int cap = (int) (px * 13), foot = !setHost && setGroup < GR_COUNT ? (int) (px * 10) : 0;
+		/* (a long note at a size that fits the screen, above the line at the foot) */
+		while (cap > (int) (px * 5) && y + ui_font_wrap_height(TF_BODY, r.w - m * 2, cap, note) > r.y + r.h - m - foot) --cap;
 		ui_font_wrap(scr, TF_BODY, m, y, r.w - m * 2, cap, note, C_TEXT);
 	}
 	if (!setHost && setGroup < GR_COUNT)
-		ui_font_text(scr, TF_BODY, m, r.h - m, (int) (px * 5), "Per-game settings are in each game's pause menu.", C_DIM, -1);
+		ui_font_text(scr, TF_BODY, m, r.h - m, (int) (px * 7), "Per-game settings are in each game's pause menu.", C_DIM, -1);
 }
 
 /* Settings, with a page sliding in (issue #112): up over the one it opened from, down off the one it
@@ -3964,14 +4002,14 @@ static void set_draw_page(const Config* cfg, int scr) {
 			ui_fill_round(scr, (SDL_Rect) { t.x + (int) (3 * u), t.y + (int) (6 * u), t.w - (int) (6 * u), t.h - (int) (6 * u) }, C_ROW, (int) (12 * u));
 			ui_fill(scr, (SDL_Rect) { t.x + (int) (3 * u), t.y + t.h - (int) (5 * u), t.w - (int) (6 * u), (int) (5 * u) }, hi);
 		}
-		int is = (int) (32 * u);
+		int is = ui_ctr_menus() ? 12 : (int) (32 * u); /* (the 3DS's pixel pictures: 12 x 12) */
 		SDL_Color ic = on ? C_TEXT : C_DIM;
 		if (ui_theme_light()) {
 			/* light theme: the icons in the menu colour (the others half way to the bar's) */
 			SDL_Color a = ui_prompt_color(), h = C_HEADER;
 			ic = on ? a : (SDL_Color) { (Uint8) ((a.r + h.r) / 2), (Uint8) ((a.g + h.g) / 2), (Uint8) ((a.b + h.b) / 2), 255 };
 		}
-		game_page_icon(scr, grIcon[i], (SDL_Rect) { t.x + t.w / 2 - is / 2, t.y + (int) (12 * u), is, is }, ic, on ? C_ROW : C_HEADER);
+		game_page_icon(scr, grIcon[i], (SDL_Rect) { t.x + t.w / 2 - is / 2, t.y + (ui_ctr_menus() ? 4 : (int) (12 * u)), is, is }, ic, on ? C_ROW : C_HEADER);
 		const char* nm = grName[i];
 		ui_font_text(scr, TF_BOLD, t.x + t.w / 2, t.y + (int) (62 * u), fit_cap(TF_BOLD, (int) ((ui_ctr_menus() ? 17 : 15) * u), t.w - (int) (6 * u), nm), nm, on ? C_TEXT : C_DIM, 0);
 	}
@@ -4036,7 +4074,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 			ui_fill_round(scr, (SDL_Rect) { r.x + 2, r.y + 2, r.w - 4, r.h - 4 }, C_BG, (int) (13 * u));
 			char t[64];
 			snprintf(t, sizeof(t), tr("More options (%d)"), it->more);
-			ui_font_text(scr, TF_BOLD, r.x + (int) (22 * u), r.y + r.h / 2, (int) (18 * u), t, sel ? C_TEXT : C_DIM, -1);
+			ui_font_text(scr, TF_BOLD, r.x + (int) (22 * u), r.y + r.h / 2, ui_ctr_menus() ? 10 : (int) (18 * u), t, sel ? C_TEXT : C_DIM, -1);
 			ui_font_text(scr, TF_BOLD, r.x + r.w - (int) (22 * u), r.y + r.h / 2, (int) (22 * u), "+", sel ? C_TEXT : C_DIM, 1);
 			y += r.h + g.gap;
 			continue;
@@ -4112,6 +4150,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 			chev = !val[0];
 		}
 		int vcap = (int) (19 * u), lcap = (int) (21 * u);
+		if (ui_ctr_menus()) { lcap = 10; vcap = 9; } /* (the 3DS: the rows have room for its 10-pixel font, owner Dec 24) */
 		int vw = 0;
 		if (sw) {
 			draw_switch(scr, ax, ly, u, swOn, dim);
@@ -5653,6 +5692,18 @@ static int la_words(int scr, int y, int cap, int maxW, bool draw) {
 }
 
 /* text broken into lines no wider than maxW, each centred on cx; returns the y under the last */
+/* setup's unit: whole pixels a unit elsewhere; on the New 3DS 2 (HW-18: 1 pixel a unit, its 240 / 192, gave it
+ * 4-pixel text and small buttons in the middle of empty space; its layouts fit 120 units' height) */
+static float su_px(int scr) {
+	if (ui_ctr_menus()) {
+		/* (the top screen, 400 x 240, carries the logo and the step's words: 1.6) */
+		if (scr != ui_touch_screen()) return 1.6f;
+		const char* e = getenv("GBADS_SU_PX");
+		return e ? (float) atof(e) : 2.0f;
+	}
+	return (float) (int) ui_px(scr);
+}
+
 static int su_wrap_centred(int scr, int font, int cx, int y, int maxW, int cap, const char* text, SDL_Color c, bool draw) {
 	char line[400], word[200];
 	const char* p = text;
@@ -5706,7 +5757,7 @@ static int su_hotkey(int scr, int x, int cy, int h, const Config* cfg, int actio
 
 /* a line of words then a hotkey, from x */
 static void su_hint(int scr, int x, int cy, int cap, const Config* cfg, int action, const char* words) {
-	int px = (int) ui_px(scr);
+	float px = su_px(scr);
 	if (!su_hotkey(scr, 0, cy, px * 7, cfg, action, false)) return;
 	ui_font_text(scr, TF_BODY, x, cy, cap, words, C_DIM, -1);
 	x += ui_font_width(TF_BODY, cap, words) + px * 2;
@@ -5794,7 +5845,7 @@ static void su_write(Setup* s) {
 /* the bottom of the touch screen: Back (Skip setup) and Next (Done) */
 static void su_buttons(Setup* s, int scr) {
 	SDL_Rect r = screens[scr].rect;
-	int px = (int) ui_px(scr), h = px * 14, w = px * 40, m = px * 6;
+	float px = su_px(scr), h = px * 14, w = px * 40, m = px * 6;
 	int y = r.h - m - h;
 	s->items[s->nItems++] = (SuItem) { { r.w - m - w * 2 - px * 3, y, w, h }, SU_ITEM_BACK, -1, 0 };
 	s->items[s->nItems++] = (SuItem) { { r.w - m - w, y, w, h }, SU_ITEM_NEXT, -1, 0 };
@@ -5803,7 +5854,7 @@ static void su_buttons(Setup* s, int scr) {
 /* the choices' keys, laid out for the step */
 static void su_layout(Setup* s, int scr, bool oneScreen) {
 	SDL_Rect r = screens[scr].rect;
-	int px = (int) ui_px(scr), m = px * 6, gap = px * 3;
+	float px = su_px(scr), m = px * 6, gap = px * 3;
 	int top = px * 18 + (oneScreen ? px * 14 + (s->step == 4 ? px * 30 : 0) : 0), bottom = r.h - m - px * 14 - px * 6;
 	int w = r.w - m * 2;
 	s->nItems = 0;
@@ -6112,7 +6163,7 @@ static void su_bar_picture(Setup* s, int scr, SDL_Rect a) {
 /* step 8: the game list, two games and a third under them, Y on the first */
 static void su_list_picture(Setup* s, int scr, SDL_Rect a) {
 	(void) s;
-	int px = (int) ui_px(scr), rh = SDL_min(px * 22, a.h / 3 - px * 2), gap = px * 3;
+	float px = su_px(scr), rh = SDL_min(px * 22, a.h / 3 - px * 2), gap = px * 3;
 	static const char* const names[3] = { N_("Game 1"), N_("Game 2"), N_("Game 3") };
 	static const char* const subs[3] = { N_("Played today"), N_("Played yesterday"), N_("Not played yet") };
 	for (int i = 0; i < 3; ++i) {
@@ -6138,7 +6189,7 @@ static void su_list_picture(Setup* s, int scr, SDL_Rect a) {
 
 /* a card's picture (steps 2, 5, 6) in the box a */
 static void su_card_icon(Setup* s, int scr, SDL_Rect a, int value, bool onAccent) {
-	int px = (int) ui_px(scr), cx = a.x + a.w / 2, cy = a.y + a.h / 2;
+	float px = su_px(scr), cx = a.x + a.w / 2, cy = a.y + a.h / 2;
 	SDL_Color ink = onAccent ? C_TEXT : su_ink();
 	int cell = SDL_max(2, SDL_min(a.w / 22, a.h / 16));
 	if (s->step == 1) {
@@ -6165,7 +6216,7 @@ static void su_card_icon(Setup* s, int scr, SDL_Rect a, int value, bool onAccent
 
 static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 	SDL_Rect r = screens[scr].rect;
-	int px = (int) ui_px(scr), m = px * 6;
+	float px = su_px(scr), m = px * 6;
 	Config* cfg = s->cfg;
 	/* the step's choices */
 	for (int i = 0; i < s->nItems; ++i) {
@@ -6193,7 +6244,16 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 			} else {
 				const I18nLang* L = s->lang[i2] >= 0 ? &i18nLangs[s->lang[i2]] : NULL;
 				const char* name = L ? L->autonym : "English";
-				if (L && L->status == I18N_MACHINE) {
+				if (L && L->status == I18N_MACHINE && ui_ctr_menus()) {
+					/* (the 3DS: one line, the note on the right, as tall rows don't fit seven to its screen) */
+					const char* note = i18n_tr_in(L->code, "machine translated");
+					int nx = b.x + px * 6 + ui_font_width_as_is(TF_BOLD, px * 5, name) + px * 4;
+					int room = b.x + b.w - px * 5 - nx, nc = px * 4;
+					while (nc > 6 && ui_font_width_as_is(TF_BODY, nc, note) > room) --nc;
+					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, cy, px * 5, name, C_TEXT, -1);
+					if (ui_font_width_as_is(TF_BODY, nc, note) <= room)
+						ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 5, cy, nc, note, sel || lit ? C_TEXT : C_DIM, 1);
+				} else if (L && L->status == I18N_MACHINE) {
 					const char* note = i18n_tr_in(L->code, "machine translated");
 					int room = b.w - px * 12, nc = px * 7 / 2, nw = ui_font_width_as_is(TF_BOLD, nc, note);
 					if (nw > room) nc = nc * room / nw;
@@ -6256,7 +6316,10 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		su_wrap_centred(scr, TF_BOLD, r.w / 2, px * 84, r.w - m * 4, px * 5, tr("Tap the screen during a game to pause it."), C_TEXT, true);
 	} else if (s->step == 6) {
 		/* the quick bar as a game draws it, over a picture, at whole pixels; the swipe's arrow beside it */
-		int top = oneScreen ? px * 46 : px * 20, room = r.h - top - px * 50, k = SDL_max(1, SDL_min((r.w - m * 2) / 240, room / 160));
+		/* (the 3DS: the picture at its own size, just under the step line; "Or press" beside Back and Next) */
+		bool ctr = ui_ctr_menus() && !oneScreen;
+		int top = oneScreen ? px * 46 : ctr ? px * 13 : px * 20, room = ctr ? r.h - top - px * 20 : r.h - top - px * 50;
+		int k = SDL_max(1, SDL_min((r.w - m * 2) / 240, room / 160));
 		int bw = 240 * k, bh = 160 * k;
 		if (bw > r.w - m * 2 || bh > room) bw = SDL_min(r.w - m * 2, room * 3 / 2), bh = bw * 2 / 3;
 		SDL_Rect a = { r.w / 2 - bw / 2, top, bw, bh };
@@ -6270,6 +6333,7 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		if (hw) {
 			int ow = ui_font_width(TF_BODY, cap, tr("Or press")) + px * 2;
 			int x = r.w / 2 - (ow + hw) / 2, y = a.y + a.h + px * 10;
+			if (ctr) x = m, y = s->items[0].r.y + s->items[0].r.h / 2;
 			ui_font_text(scr, TF_BODY, x, y, cap, tr("Or press"), C_DIM, -1);
 			su_hotkey(scr, x + ow, y, px * 7, cfg, HK_BAR, true);
 		}
@@ -6305,7 +6369,7 @@ static int su_next(int step, int dir) {
 static void su_theme_buttons(Setup* s, int scr, int by);
 static void su_draw_bottom(Setup* s, int scr, bool oneScreen) {
 	SDL_Rect r = screens[scr].rect;
-	int px = (int) ui_px(scr), m = px * 6;
+	float px = su_px(scr), m = px * 6;
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	/* a dot per step, then "First-time setup: Step N of 8" */
 	int cy = px * 9, d = px * 2, x = m;
@@ -6382,7 +6446,7 @@ static void su_screens_picture(Setup* s, int scr, SDL_Rect box) {
 /* Dark / Light (Y) and the menu colour (X), from the right edge, centred on by */
 static void su_theme_buttons(Setup* s, int scr, int by) {
 	SDL_Rect r = screens[scr].rect;
-	int px = (int) ui_px(scr), m = px * 6, h = px * 9;
+	float px = su_px(scr), m = px * 6, h = px * 9;
 	int d = h, x = r.w - m - d;
 	SDL_Color acc = ui_accent_color(AC_LIT_MID);
 	ui_fill_round(scr, (SDL_Rect) { x - px / 2, by - d / 2 - px / 2, d + px, d + px }, C_TEXT, (d + px) / 2);
@@ -6391,10 +6455,11 @@ static void su_theme_buttons(Setup* s, int scr, int by) {
 	x -= px * 2 + d * 3 / 4;
 	draw_letter_btn(scr, x, by - d * 3 / 8, d * 3 / 4, "X");
 	const char* th = ui_theme_light() ? tr("Light") : tr("Dark");
-	int tw = ui_label_width(scr, px * 4, th) + px * 8;
+	int lc = ui_ctr_menus() ? 8 : px * 4;
+	int tw = ui_label_width(scr, lc, th) + px * 8;
 	x -= px * 5 + tw;
 	ui_key(scr, (SDL_Rect) { x, by - h / 2, tw, h }, h / 2, KEY_PLAIN);
-	ui_label(scr, x + tw / 2, by, px * 4, th, C_TEXT);
+	ui_label(scr, x + tw / 2, by, lc, th, C_TEXT);
 	s->topHit[0] = (SDL_Rect) { x, by - h / 2, tw, h };
 	x -= px * 2 + d * 3 / 4;
 	draw_letter_btn(scr, x, by - d * 3 / 8, d * 3 / 4, "Y");
@@ -6402,7 +6467,7 @@ static void su_theme_buttons(Setup* s, int scr, int by) {
 
 static void su_draw_top_text(Setup* s, int scr) {
 	SDL_Rect r = screens[scr].rect;
-	int px = (int) ui_px(scr), m = px * 6;
+	float px = su_px(scr), m = px * 6;
 	bool pic = s->step == 2;
 	int logoH = px * (pic ? 26 : 40);
 	int lw = brandW[BRAND_LOGO] && brandH[BRAND_LOGO] ? brandW[BRAND_LOGO] * logoH / brandH[BRAND_LOGO] : logoH * 3;
@@ -6423,9 +6488,10 @@ static void su_draw_top_text(Setup* s, int scr) {
 		if (s->step == 0) {
 			la_words(scr, y + px * 6, px * 6, r.w - px * 24, true);
 		} else if (s->step == 4) {
-			y = su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, px * 4,
+			int bc = ui_ctr_menus() ? 8 : px * 4; /* (the 3DS: its 8-pixel font, owner Dec 24) */
+			y = su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, bc,
 			                    tr("Some games show pages on the second screen, like a map and your party, or each party member in turn."), C_DIM, true);
-			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, px * 4,
+			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, bc,
 			                tr("You can turn them yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."), C_DIM, true);
 		}
 	}
@@ -6433,7 +6499,7 @@ static void su_draw_top_text(Setup* s, int scr) {
 
 static void su_draw_top(Setup* s, int scr) {
 	SDL_Rect r = screens[scr].rect;
-	int px = (int) ui_px(scr), m = px * 6;
+	float px = su_px(scr), m = px * 6;
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	load_brand();
 	if (s->step == 3) {

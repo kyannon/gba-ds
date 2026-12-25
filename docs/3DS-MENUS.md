@@ -52,13 +52,24 @@ This happens in one place (`i18n_ctr_words`), so it covers every translated text
 letter was Jost drawn with soft grey edges, placed at fractions of a pixel. Every rounded corner was a large
 disc picture shrunk to 2 to 4 pixels. At the 3DS's pixel sizes both come out as smears. The 3DS build now
 draws its menus for its own pixels:
-- **Text:** a bitmap font made from upright Jost Bold and Medium (`tools/make_ctrfont.py` writes
-  `src/ctrfont.c`). Other devices use Jost's italics, but slanted letters don't read at the 3DS's pixel
-  sizes, so the 3DS's are upright. Each size, 8 to 20 pixels tall, is drawn by FreeType in its
-  black-and-white mode, so every pixel is fully on or off, and a few letters FreeType left unclear are
-  drawn by hand. Letters are spaced evenly, a pixel apart. Below 8 pixels tall it uses GBA DS's own pixel
-  font (the quick bar's), doubled for bold. Chinese, Japanese and Korean
-  text keeps the smooth fonts: a 1-bit kanji at that size can't be read.
+- **Text:** a bitmap font made from upright Jost (`tools/make_ctrfont.py` writes `src/ctrfont.c`). Other
+  devices use Jost's italics, but slanted letters don't read at the 3DS's pixel sizes, so the 3DS's are
+  upright. It's one weight throughout: Jost Medium for everything up to 11 pixels tall, labels and bold
+  text included, and Jost Semi Bold (not Bold) for headings from 12 pixels up (the owner, Dec 24: the
+  bolder of the two first fonts was hard to read). Each size, 8 to 20 pixels tall, is drawn smooth by
+  FreeType and then cut at a set darkness, so every pixel is fully on or off and the strokes stay one
+  pixel wide at the small sizes. Letters are spaced evenly, a pixel apart. Below 8 pixels tall it uses
+  GBA DS's own pixel font (the quick bar's), one weight. Chinese, Japanese and Korean text keeps the
+  smooth fonts: a 1-bit kanji at that size can't be read.
+- **Bigger where there's room** (the owner, Dec 24): the settings rows' names are 10 pixels tall, the
+  game list's names 9, the settings help on the top screen as large as fits, the header buttons' words 8.
+  First-time setup lays out at 2 pixels a unit on the bottom screen (1.6 on the top), so its buttons
+  and words are about twice their first size, with the quick bar picture at its own size on step 6.
+- **Icons drawn for the 3DS:** the settings tabs (12 x 12) and the game list's header (gear, moon or
+  sun, view; 9 x 9) are pixel pictures drawn for its screens, where the others' shapes, shrunk, were
+  clipped or overlapped their words. The pause menu's icons were pixel art already; they're now spaced
+  by the size they're drawn at. Button prompts (A, B, and L / R for the shoulder buttons, as the 3DS
+  names them) are drawn as pixel shapes with their letter, not shrunk artwork.
 - **Buttons and rows:** the same layers as everywhere else (the coloured ring round the chosen one, the
   dark edge under it, the border and the lighter rim, a darker body with a lighter upper part and a
   highlight along its top), drawn as whole-pixel lines. The corners are stepped pixels instead of a
@@ -68,10 +79,8 @@ draws its menus for its own pixels:
 **What stayed as it was.**
 - The quick bar already reads well: it's drawn in the game's own pixels.
 - Game options and the save state grid are unchanged.
-- First-time setup still lays out at 1 pixel a unit on the 3DS. Its smallest text now uses the pixel
-  font (6 pixels tall), which is readable but tight.
-- Pictures stay scaled smoothly: the GBA DS logo in the bottom bars, the L1 / R1 button pictures (still
-  slanted) and game logos. They are artwork, not drawn shapes.
+- Pictures stay scaled smoothly: the GBA DS logo in the bottom bars and on setup's top screen, and game
+  logos. They are artwork, not drawn shapes.
 
 ## Outstanding questions
 

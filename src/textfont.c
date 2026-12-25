@@ -204,13 +204,11 @@ static bool ctr_render(const CtrFont* f, int capPx, const char* text, TfBitmap* 
 	out->baseline = base + (capPx - f->cap) / 2;
 	return true;
 }
-/* (pixfont upright, as the 3DS's other sizes; bold: every pixel doubled to the right) */
+/* (pixfont upright and one weight for both styles, as the 3DS's other small sizes: bold doubled up came out
+ * blotchy) */
 static int pix_width(const PixFont* f, int font, const char* text) {
-	int w = pixfont_width(f, text);
-	if (font == TF_BOLD)
-		for (const char* p = text; *p; ++p)
-			if (*p != ' ') ++w;
-	return w;
+	(void) font;
+	return pixfont_width(f, text);
 }
 static bool pix_render(const PixFont* f, int font, int capPx, const char* text, TfBitmap* out) {
 	int pad = 1, w = pix_width(f, font, text) + pad * 2 + 3, h = f->height + 2, base = f->cap + 1;
@@ -223,15 +221,12 @@ static bool pix_render(const PixFont* f, int font, int capPx, const char* text, 
 			continue;
 		}
 		const PixGlyph* g = &f->g[*p - 32];
-		bool bold = font == TF_BOLD;
 		for (int y = 0; y < f->height && y < 9; ++y)
 			for (int c = 0; c < g->w; ++c)
 				if (g->row[y] & (1u << (g->w - 1 - c))) {
-					int tx = x + c;
-					a[(y + 1) * w + tx] = 255;
-					if (bold && tx + 1 < w) a[(y + 1) * w + tx + 1] = 255;
+					a[(y + 1) * w + x + c] = 255;
 				}
-		x += g->w + 1 + (bold ? 1 : 0);
+		x += g->w + 1;
 	}
 	out->alpha = a, out->w = w, out->h = h, out->left = pad;
 	out->baseline = base + (capPx - f->cap) / 2;
