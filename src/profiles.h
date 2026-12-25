@@ -201,6 +201,9 @@ typedef struct {
 	/* the first take with no fade on is the one, wherever the view goes after; and with hud.fadeWhole it's up before the
 	 * game's fade in is over (Dragon Ball: Advanced Adventure's fights, DBA-13) */
 	bool once;
+	/* the game has places in almost one shade (Super Mario Advance's sky, near white all over): the game screen counts as
+	 * blank only when it's one colour */
+	bool pale;
 } HudStill;
 
 /* While it's on, the BG layers in bgMask (the lowest with nothing drawn inside `empty`, and those above it), taken

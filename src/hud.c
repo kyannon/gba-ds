@@ -638,6 +638,14 @@ static bool still_early(void) {
 	return hud.hudProf->hud.fadeWhole && hud.hudProf->hud.still.once && hud.hudAlt && !hud.hudShown && emu_hud_grab_plain(sec.emu);
 }
 
+/* hud.still.pale: one colour all over, not just one shade */
+static bool screen_one_colour(void) {
+	int off = 0;
+	const uint32_t mid = emu_pixel_n(sec.emu, GBA_W * GBA_H / 2 + GBA_W / 2);
+	for (int i = 0; i < GBA_W * GBA_H; i += 7) off += ((emu_pixel_n(sec.emu, i) ^ mid) & 0xFFFFFF) != 0;
+	return off < GBA_W * GBA_H / 7 / 50;
+}
+
 static void still_step(const HudStill* st, bool held) {
 	if (!still.src) return;
 	const bool early = still_early();
@@ -662,7 +670,7 @@ static void still_step(const HudStill* st, bool held) {
 	}
 	if (still.rise && all >= 0) still_rise(st);
 	/* (as it comes up from black the game screen is one shade at first) */
-	const bool blank = !early && frame_is_flat(sec.emu, NULL) && wipe.phase != 1 && !(still.rise && all > 0);
+	const bool blank = !early && (st->pale ? screen_one_colour() : frame_is_flat(sec.emu, NULL)) && wipe.phase != 1 && !(still.rise && all > 0);
 	if (blank) {
 		if (++still.blank == 3) still.look = true;
 		return;
@@ -1724,8 +1732,9 @@ static void hud_compose(int band) {
 		if (emu_hud_bg_drawn()) kbg_base(hud.hudCanvas);
 		else memcpy(hud.hudCanvas, kbg.idle, sizeof(hud.hudCanvas)); /* (no frame of the layer yet) */
 		hud_base_changed(0);
-	} else if ((h->logoBelow || h->logoBehind) && (!h->still.dim || (hud.hudAlt && h->alt.mapBelow))) {
-		/* (with hud.still: only on the other layer, where there's no map picture: Super Mario Advance 4's houses) */
+	} else if ((h->logoBelow || h->logoBehind) && (!h->still.dim || (hud.hudAlt && h->alt.mapBelow) || (h->held.y1 && hud.heldN > 0))) {
+		/* (with hud.still: only on the other layer, where there's no map picture: Super Mario Advance 4's houses; or once
+		 * there's a picture kept, hud.held: Super Mario Advance's course board) */
 		if (!hud.hudLogoBelowDone) hud_make_logo_below();
 		hud_backdrop_band(hud.hudLogoBelow, HUD_KEY(2, hud.hudLogoBelowGen), c0, cn);
 		lit = true;

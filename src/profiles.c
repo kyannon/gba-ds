@@ -23328,7 +23328,11 @@ static const MapProfile profiles[] = {
 			.keep = { { 0x0400000E, 0xFFFC, 0x1900, 2 } },
 			.bgMask = 8,
 			.rows = 16,
-			.logoBelow = true,
+			.black = true,
+			.logoBelow = true, /* (under the course board, .held) */
+			/* no board kept yet (a state from before one): the level itself, without its sprites (Mario, the
+			 * hearts), still and dimmed (SMB2-1, GEN-29; the owner's request, Dec 25, 2026) */
+			.still = { .layers = 0x7, .dim = 50, .sky = true, .pale = true },
 			/* The course board before each level (all 20 levels and their
 			 * Ace Coins, BG0 in mode 1, 0x1101, at BG0HOFS 0x10 once in
 			 * place; it fades in from white): kept from its first frame
