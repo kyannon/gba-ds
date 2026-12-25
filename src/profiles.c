@@ -7854,6 +7854,7 @@ static const uint32_t* mmbn1_live_view(Emu* live, const char* rom) {
 	return d ? d : mmbn_live_view(live, rom);
 }
 static const uint32_t* mmbn2_live_view(Emu* live, const char* rom) {
+	mmbnBackDim = 102; /* (the net map over its backdrop: MMBN2-6) */
 	const uint32_t* d = mmbn_desc_view(live, rom, &mmbnDesc[1]);
 	return d ? d : mmbn_live_view(live, rom);
 }
