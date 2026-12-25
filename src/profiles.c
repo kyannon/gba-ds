@@ -19461,6 +19461,90 @@ static void ktt_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskKTTJ;
 }
 
+/* Pokemon Pinball (Game Boy Color; docs/games/pokemon-pinball-gbc.md, docs/PINBALL-GBC.md): each field is two
+ * stages, a screen each (wCurrentStage 0xD4AC: Red 0 top / 1 bottom, Blue 4 / 5; 7 and up the bonus stages),
+ * the game drawing the one the ball is in; the other comes from a copy (GB-18's gbTwin, PPG-2). Names from
+ * the pret/pokepinball disassembly. */
+#define PPG_STAGE 0xD4AC     /* wCurrentStage */
+#define PPG_BALL_YHI 0xD4B6  /* wBallYPos's high byte */
+#define PPG_SHOWN 0xD548     /* wPinballIsVisible */
+/* the game stopped, its picture blank or fading (PPG-3): between the halves (hBGP 0, or the screen off: LCDC bit 7), or
+ * wScreenState away from play (2) and a lost ball (3): a ball loaded and faded in, or faded out at its end. Read from the
+ * game and not told by the picture's brightness, which play changes too (a ball by the flippers, the other half) */
+#define PPG_STATE 0xD8F2     /* wScreenState */
+static bool ppg_hold(Emu* g) {
+	int st = emu_read8(g, PPG_STATE);
+	return (st != 2 && st != 3) || emu_read8(g, 0xFFA3) == 0 || !(emu_read8(g, 0xFF40) & 0x80);
+}
+/* the ball within a few rows of where CheckStageTransition takes it across (wBallYPos + 0x10 under 0x18, or 0xB8 and up):
+ * it moves under 8 a frame */
+static bool ppg_armed(Emu* g) {
+	uint8_t y = (uint8_t) (emu_read8(g, PPG_BALL_YHI) + 0x10);
+	return emu_read8(g, 0xD8F1) == 4 && (y < 0x28 || y >= 0xA4);
+}
+/* the copy on the other half (the stage's bit 0): the ball where it is on the field, the halves 0x88 rows apart, so it is
+ * drawn as it comes over the edge between them, and hidden where it's off this half. To be drawn in a mode (wInSpecialMode),
+ * the Red top half has the structures the mode has asked for (wRedStageStructureBackup): the game puts them in as the ball
+ * comes up, and the mode's own things use the old ones' tiles meanwhile. */
+static void ppg_place(Emu* c, bool draw) {
+	EmuGbMem m = emu_gb_mem(c);
+	uint8_t* w = m.wram - 0xC000;
+	uint8_t st = w[PPG_STAGE] ^= 1;
+	int y = w[PPG_BALL_YHI] + ((st & 1) ? -0x88 : 0x88);
+	if (y < 0 || y > 0xB8) w[PPG_SHOWN] = 0, y = 0;
+	w[PPG_BALL_YHI] = (uint8_t) y;
+	if (draw && st == 0 && w[0xD54B] && !(w[0xD7AD] & 0x80)) w[0xD4AF] = (uint8_t) ((w[0xD4AF] & 1) | w[0xD7AD]);
+}
+/* (the disassembly's names; the banks' addresses are checked by FieldVerticalTransition's first bytes) */
+static const GbLive ppgLive = {
+	.cross = { 0x6674, 3 }, /* FieldVerticalTransition */
+	.crossIs = { 0xF5, 0xFA, 0x48, 0xD5, 0xF5, 0xAF, 0xEA, 0x48 },
+	.crossSkip = { { 0x0E5D, 0 }, { 0x0588, 0 } }, /* ToggleAudioEngineUpdateMethod, EnableLCD: the screen never went off */
+	.armed = ppg_armed,
+	.move = { 0x281C, 0 },    /* ResolveGameObjectCollisions */
+	.sprites = { 0x44B7, 2 }, /* DrawSpritesForStage */
+	.load = { 0x66C2, 3 },    /* LoadStageData */
+	.clock = { 0x75A4, 5 }, .clockOn = 0xD57D, .clockN = 4, /* DrawTimer, wTimerActive */
+	.keys = { 0x6118, 3 }, .keysAt = { 0xD7AE, 0xD7B8 },    /* UpdateFlipperStates, wLeftFlipperState on */
+	.panel = 0x80,            /* (0x60: Save / Cancel, the end of a ball's bonus, the evolution's choice) */
+	.bank = 0xFFF8,           /* hLoadedROMBank */
+	.list = 0xD000, .listN = 0xD802, /* wSpriteBuffer, wSpriteBufferSize */
+	.lcdc = 0xFF9E, .lcdcMask = 0xFFAF,
+	.own = { { 0xC000, 0xC200 }, /* pictures on their way to VRAM */
+	         { 0xC500, 0xD0A0 }, /* the bar's text, wStageCollisionMap, the graphics queue, wSpriteBuffer */
+	         { 0xD200, 0xD300 }, /* the palettes */
+	         { 0xD5CA, 0xD5F3 }, /* the bar's text */
+	         { 0xD7AE, 0xD7B8 }, /* the flippers */
+	         { 0xD7EC, 0xD7F3 }, { 0xD7FA, 0xD7FD }, /* the collision map's place, the queue's */
+	         { 0xD800, 0xD860 }, /* sound effects, the sprites' count, rumble, buttons, the random numbers */
+	         { 0xDD00, 0xE000 }, /* the sound, the stack */ },
+	.game = { { 0xD400, 0xD47E }, /* the score */
+	          { 0xD4AC, 0xD4AF }, { 0xD4B3, 0xD4C9 }, /* the stage, the ball */
+	          { 0xD548, 0xD549 }, { 0xD54B, 0xD5CA }, { 0xD5F3, 0xD5F7 }, /* the ball shown, the modes, a catch */
+	          { 0xD79F, 0xD7AD }, { 0xD7AE, 0xD7EC }, { 0xD7F3, 0xD7FA } /* the tilt, the flippers, the ball's collisions */ },
+	/* wWhichVoltorb, wWhichBumper, wPinballLaunchCollision, wWhichDiglett, wBellsproutCollision, wStaryuCollision,
+	 * wSpinnerCollision, the CAVE lights, Pikachu, the board triggers, the wild Pokemon, the ball upgrades, Ditto, the
+	 * slot, the bonus railings, Slowpoke, Cloyster */
+	.none = { 0xD4CB, 0xD4D8, 0xD4DC, 0xD4ED, 0xD4FB, 0xD500, 0xD507, 0xD50D, 0xD515, 0xD51F, 0xD5C7, 0xD5F7, 0xD5FE, 0xD601, 0xD60A, 0xD630, 0xD635 },
+	.moreNone = 0xD578, /* wCollidedPointIndex */
+	.ball = { 0xD4B3, 0xD4C9 },
+	.queue = { 0xD7FB, 0xD7FC },
+	.drawOnly = 0xD4AF,       /* wStageCollisionState */
+	.place = ppg_place,
+};
+/* Japan: the same work RAM, and one routine moved. Europe (five languages): most routines moved; work RAM from 0xD7FA
+ * on 20, 17, 18 or 24 bytes further, high RAM from 0xFF98 to 0xFFC4 6 bytes (tools like romxref.py's matching, by the
+ * code that reads them). Both filled in by their variants' patches. */
+static GbLive ppgLiveJ, ppgLiveE;
+static bool ppg_hold_e(Emu* g) {
+	int st = emu_read8(g, 0xD903);
+	return (st != 2 && st != 3) || emu_read8(g, 0xFFA9) == 0 || !(emu_read8(g, 0xFF40) & 0x80);
+}
+static bool ppg_armed_e(Emu* g) {
+	uint8_t y = (uint8_t) (emu_read8(g, PPG_BALL_YHI) + 0x10);
+	return emu_read8(g, 0xD902) == 5 && (y < 0x28 || y >= 0xA4);
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -24038,6 +24122,14 @@ static const MapProfile profiles[] = {
 		.hud = {
 			/* 0x03000EC1: 00 in a stage and its pause screen (which has no HUD sprites of its own: STF-5) */
 			.on = { { 0x03000EC1, 0xFF, 0x00, 1 } },
+			/* and only while a piece of the HUD shows (tiles 256-282, palettes 0 and 1): that byte is 00 from the moment
+			 * a save is loaded, so in the mermaid's "Continuing from ..." window too, whose prompt is a sprite at the
+			 * HUD's rows and priority in palette 15 (STF-5) */
+			.onWith = { 0, 136, 239, 159, 256, 282, 0, 0x3 },
+			/* (the first heart in the game's own sprite list, a frame before it's drawn) */
+			.onSoon = { { 0x03000EC1, 0xFF, 0x00, 1 }, { 0x030025E0, 0xFF, 140, 1 }, { 0x030025E2, 0xFFFF, 0x4064, 2 }, { 0x030025E4, 0xFF00, 0x0100, 2 } },
+			.onLost = 2,
+			.goneAfter = 4,
 			/* the face, hearts, arrow, pearls and counter (rows 140-155); not a signpost's label, at the same priority but higher up */
 			.objs = { { 0, 136, 239, 159, 0, 1023, 0 } },
 			/* the hearts 1 1/2 times their size along the top, the face twice at the bottom left, the pearls and their
@@ -24047,6 +24139,9 @@ static const MapProfile profiles[] = {
 			.black = true,
 			/* the far rock wall */
 			.still = { .layers = 1u << 1, .dim = 50, .crop = true },
+			/* START's fades to white, into the title and into the file select: that byte is 2 through the ones the
+			 * opening makes by itself, from page to page (STF-7) */
+			.fadeWhite = { { 0x030011C8, 0xFF, 0x00, 1 } },
 		},
 		/* the game's own pause screen open: the logo, not the same screen twice (STF-5) */
 		.logoIf = { { 0x03000EB0, 0xFF, 0x02, 1 }, { 0x03000EB1, 0xFF, 0x10, 1 } },
@@ -25331,6 +25426,25 @@ static const MapProfile profiles[] = {
 		 * KTT: the sky left out, the light blue inside the cloud kept), above GAME START: past the "hold your Game Boy flat" screen (A, taken level) and the intro (START) (KTT-1) */
 		.logo = { .steps = { { 0, 100 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 880 } }, .layer = 0, .mask = &logoMaskKTT },
 	},
+	{
+		/* Pokemon Pinball (USA, Australia). The fields over both screens: the half the ball is in from the
+		 * game, the other from a copy (PPG-2); elsewhere the game on one screen (PPG-1). */
+		.codes = { "cjng" }, .gbId = { 0x37059bbc },
+		.title = "Pokemon Pinball (GBC)",
+		.logoOnly = true,
+		/* the title screen down to its bottom: Pikachu, the name, the tagline, the Poke Ball and its motion
+		 * lines, the menu's letters left out and the ball under "Start" drawn (logo_masks.c's PPG, PPG-6) */
+		.logo = { .steps = { { 0, 300 } }, .layer = 0, .mask = &logoMaskPPG },
+		.gbTwin = {
+			/* stages 0, 1, 4, 5 (the fields), and wCurrentScreen 0xD8F1 the pinball game, 4: the stage byte is 0 on the
+			 * title too */
+			.on = { { PPG_STAGE, 0xFA, 0x00, 1 }, { 0xD8F1, 0xFF, 0x04, 1 } },
+			.gameTop = { { PPG_STAGE, 0x01, 0x00, 1 } }, /* (a top half: the game on the top screen) */
+			.flip = { { PPG_STAGE, 0x01 } },
+			.hold = ppg_hold,
+			.live = &ppgLive, /* (both halves live, the ball crossing with nothing stopped: PPG-2, PPG-3) */
+		},
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -25360,6 +25474,41 @@ static void insert_steps(MacroStep* steps, int max, int at, const MacroStep* add
 /* European multi-language releases start with a language menu (English
  * selected): wait for it and press A, then boot as the USA release does. */
 static const MacroStep LANGUAGE_A[] = { { 0, 60 }, { K_A, 4 } };
+
+/* Pokemon Pinball (GBC), Japan (PPG-2, PPG-6) */
+static void ppg_jpn(MapProfile* p) {
+	ppgLiveJ = ppgLive;
+	ppgLiveJ.clock = (EmuGbAt) { 0x759C, 5 };
+	p->gbTwin.live = &ppgLiveJ;
+	p->logo.mask = &logoMaskPPGJ;
+}
+
+/* Europe: the language list before the title */
+static void ppg_eur(MapProfile* p) {
+	GbLive* l = &ppgLiveE;
+	*l = ppgLive;
+	l->cross = (EmuGbAt) { 0x614F, 3 };
+	l->crossSkip[0] = (EmuGbAt) { 0x0E9E, 0 }, l->crossSkip[1] = (EmuGbAt) { 0x0576, 0 };
+	l->armed = ppg_armed_e;
+	l->move = (EmuGbAt) { 0x2A91, 0 };
+	l->sprites = (EmuGbAt) { 0x45DE, 2 };
+	l->load = (EmuGbAt) { 0x619D, 3 };
+	l->clock = (EmuGbAt) { 0x753A, 5 };
+	l->keys = (EmuGbAt) { 0x5BF3, 3 };
+	l->listN = 0xD816;
+	l->lcdc = 0xFFA4, l->lcdcMask = 0xFFB5;
+	l->queue[0] = 0xD80F, l->queue[1] = 0xD810;
+	for (int i = 0; i < 20; ++i) {
+		if (l->own[i].from == 0xD7FA) l->own[i].to = 0xD811;
+		else if (l->own[i].from == 0xD800) l->own[i].from = 0xD814, l->own[i].to = 0xD872;
+	}
+	p->gbTwin.live = l;
+	p->gbTwin.on[1].addr = 0xD902, p->gbTwin.on[1].value = 5; /* (the language list is a screen more) */
+	p->gbTwin.hold = ppg_hold_e;
+	insert_steps(p->logo.steps, (int) (sizeof(p->logo.steps) / sizeof(*p->logo.steps)), 0, LANGUAGE_A, 2);
+	p->logo.mask = &logoMaskPPGP;
+	p->logo.steps[2].frames = 700; /* (the copyright, then the title) */
+}
 
 /* Banjo-Kazooie: Grunty's Revenge, Europe's English, French and German
  * release: the language list (A: English) before the title (BK-1) */
@@ -26294,6 +26443,8 @@ static const Variant variants[] = {
 	/* Yoshi Topsy-Turvy: its own steps to the title in each release (YTT-1) */
 	{ "KYGP", "KYGE", 0, yt_eur },
 	{ "KYGJ", "KYGE", 0, yt_jpn },
+	{ "c9wf", "cjng", 0, ppg_jpn, 0xb3aa1d9f },
+	{ "cjl9", "cjng", 0, ppg_eur, 0x0f26e52d },
 	{ "BP8P", "BP8E", 0, pmpa_eur },
 	{ "APDP", "APDE", 0, potd_eur },
 	{ "B24P", "B24E", 0, pmd_eur },
@@ -26851,6 +27002,12 @@ const KnownPatch* profile_patch(const uint8_t* file, size_t size, int n) {
  * sets that dump apart ("(Rev 1)", "(Virtual Console)"...): the region and
  * languages kept. NULL for a release with no list of dumps. (GEN-9's
  * patches folder.) */
+const char* profile_base_code(const char* gameCode) {
+	for (size_t i = 0; i < COUNT(variants); ++i)
+		if (!strncmp(variants[i].code, gameCode, 4)) return variants[i].base;
+	return gameCode;
+}
+
 bool profile_release_name(const char* gameCode, char* out, size_t size) {
 	const char* name = NULL;
 	for (size_t i = 0; i < COUNT(knownDumps); ++i) {

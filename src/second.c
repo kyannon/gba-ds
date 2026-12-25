@@ -909,8 +909,8 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	/* (GB-18) a Game Boy game's other screen from a copy */
 	gbTwinProf = NULL;
 	if (sec.logoOnly && lp->gbTwin.on[0].addr && sec.cfg->tallLive && screens > 1 && emu_is_gb(sec.emu)) {
-		/* (both screens one picture size: the game screen in the GBA's frame, GB-2, as the copy's) */
-		if (!strcmp(sec.cfg->gbSize, "native") || emu_gb_border(sec.emu)) fprintf(stderr, "gb twin: off with the Game Boy screen size or the Super Game Boy border (GB-18)\n");
+		/* (the border is around the game's picture alone: the two screens' would be different sizes) */
+		if (emu_gb_border(sec.emu)) fprintf(stderr, "gb twin: off with the Super Game Boy border (GB-18)\n");
 		else if (gbtwin_open(rom, lp, sec.emu)) gbTwinProf = lp;
 	}
 	sec.overOn = false;
@@ -1276,12 +1276,40 @@ static void update_climb(void) {
 	sec.mapShownIdx = 0;
 }
 
+/* gbTwin.live: both screens' pictures from gbtwin_live, while `on` matches; while the game stands still between them
+ * (gbTwin.hold), the last ones */
+static void update_gblive(bool on) {
+	bool hold = on && gbTwinProf->gbTwin.hold && gbTwinProf->gbTwin.hold(sec.emu);
+	bool gameTop = memprobes_match(gbTwinProf->gbTwin.gameTop, 2, sec.emu);
+	if (!on || hold) gbtwin_reset(); /* (the copy taken again after) */
+	if (hold && tallLive) {
+		sec.hooks.presentGba(sec.cfg->swap ? tallTop : tallBot);
+		return;
+	}
+	if (!on || hold || !gbtwin_live(sec.emu, gameTop, tallTop, tallBot)) {
+		if (tallLive) {
+			sec.mapShownIdx = -1;
+			fprintf(stderr, "frame %llu: one screen again\n", (unsigned long long) sec.frame);
+		}
+		tallLive = false;
+		return;
+	}
+	sec.hooks.presentGba(sec.cfg->swap ? tallTop : tallBot);
+	if (!tallLive) fprintf(stderr, "frame %llu: the other screen from the copy (game on the %s)\n", (unsigned long long) sec.frame, gameTop ? "top" : "bottom");
+	tallLive = true;
+	sec.mapShownIdx = 0;
+}
+
 /* profile.gbTwin (GB-18): while `on` matches, the game's picture and the copy's (the other screen) over
  * both screens, the game's on top while gameTop matches; the copy's picture comes from the frame the
  * game has just run. Called after each frame by second_step, as update_climb. */
 static void update_gbtwin(void) {
 	bool on = memprobes_match(gbTwinProf->gbTwin.on, 3, sec.emu);
 	const uint32_t* other = NULL;
+	if (gbTwinProf->gbTwin.live) {
+		update_gblive(on);
+		return;
+	}
 	if (on && gbtwin_step(sec.emu)) other = gbtwin_picture();
 	if (!on) gbtwin_reset();
 	if (!other) {
@@ -1334,7 +1362,15 @@ static struct {
 	bool gone; /* black, and the HUD hasn't been drawn since */
 } place;
 
+/* hud.fadeWhite: how white the game screen is, by its registers or its palette */
+#define WHITE_FULL (16 * 31)
+static struct {
+	int amount; /* 0 to WHITE_FULL */
+	int low, stood; /* the palette's darkest channel last frame, and how long it has been that */
+} white;
+
 static void fade_reset(void) {
+	memset(&white, 0, sizeof(white));
 	memset(&fade, 0, sizeof(fade));
 	memset(&place, 0, sizeof(place));
 	memset(&whole, 0, sizeof(whole));
@@ -1428,6 +1464,32 @@ static void whole_step(void) {
 	if (whole.amount != was || (was && whole.white != wasWhite)) sec.overDirty = true;
 }
 
+/* the darkest channel of the game's whole palette, 0 to 31: over 0 only while all of it is being raised to white, as a
+ * scene's own colours always have a channel with nothing in it */
+static int palette_low(void) {
+	int low = 31;
+	for (uint32_t i = 0; i < 512 && low; ++i) {
+		const uint16_t c = emu_read16(sec.emu, 0x05000000 + i * 2);
+		low = S_MIN(low, S_MIN(c & 31, S_MIN(c >> 5 & 31, c >> 10 & 31)));
+	}
+	return low;
+}
+
+static void white_step(const MemProbe* when) {
+	const int low = palette_low(), was = white.low;
+	white.low = low, white.stood = low == was ? white.stood + 1 : 0;
+	if (!memprobes_match(when, 2, sec.emu)) {
+		white.amount = 0;
+		return;
+	}
+	const uint16_t disp = emu_read16(sec.emu, 0x04000000), bld = emu_read16(sec.emu, 0x04000050);
+	const unsigned on = ((disp >> 8) & 0x1F) | 0x20; /* (the backdrop too: all there is while the layers are off between scenes) */
+	const int bldy = ((bld >> 6) & 3) == 2 && !(on & ~bld) ? S_MIN(emu_read16(sec.emu, 0x04000054) & 31, 16) : 0;
+	/* (the palette: from nothing up, or down from white; one that stands part way isn't a fade) */
+	const bool raised = low == 31 || (low && (!was || white.amount) && white.stood <= 12);
+	white.amount = S_MAX(bldy * 31, raised ? low * 16 : 0);
+}
+
 static void second_fade_step(void) {
 	if (emu_is_gb(sec.emu)) return;
 	const typeof(hud.hudProf->hud)* fh = hud.hudProf ? &hud.hudProf->hud : NULL;
@@ -1435,6 +1497,7 @@ static void second_fade_step(void) {
 		whole_step();
 		return;
 	}
+	if (fh && fh->fadeWhite[0].addr) white_step(fh->fadeWhite);
 	if (fh && fh->fadeBanks) place_step(fh->fadeBanks);
 	const long now = fade_light();
 	const int was = fade.phase;
@@ -1507,7 +1570,10 @@ int second_stripes(void) {
 }
 
 int second_fade_white(int shown) {
-	return whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
+	/* (hud.fadeWhole: everything but a captured picture, which has it already, under its pieces) */
+	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
+		return whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
+	return shown == SHOWN_LOGO ? white.amount * 255 / WHITE_FULL : 0;
 }
 
 int second_fade_black(int shown) {

@@ -27,7 +27,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Densetsu no Stafy 3 | `B3DJ` (Japan only) | in a stage: the HUD, larger, over the stage's own background | The Legendary Starfy 3 English v1.0.5 |
 | Digimon Racing | `BDGE` `BDGP` `BDJJ` | the whole blue frame on the game screen, LAP and the course map (twice as big) on the second; the results | |
 | DK: King of Swing (Bura Bura Donkey in Japan) | `BBKE` `BBKP` `BBKJ` | in a level: the level above the game's screen | |
-| Dragon Ball: Advanced Adventure (Dragon Ball: Advance Adventure in Japan and Korea) | `BDVE` `BDVP` `BDVJ` `BDVK` (Korea) | in a stage: the collectibles screen with the health bar, ki meter, lives and score; in one-on-one fights: the fight's HUD and the logo | |
+| Dragon Ball: Advanced Adventure (Dragon Ball: Advance Adventure in Japan and Korea) | `BDVE` `BDVP` `BDVJ` `BDVK` (Korea) | in a stage: the collectibles screen with the health bar, ki meter, lives and score; in one-on-one fights: the fight's HUD over the arena | |
 | Dragon Ball Z: Buu's Fury | `BG3E` (USA only) | the Scouter's area map; flying, the world map twice as big | |
 | Dragon Ball Z: The Legacy of Goku | `ALGE` `ALGP` (no Japanese release) | the pause menu, with the HP and Ki bars (or the counter SELECT and flying show) in place of its options | |
 | Dragon Ball Z: The Legacy of Goku II (The Legacy of Goku II International in Japan) | `ALFE` `ALFP` `ALFJ` | the Scouter's area map (before the Scouter, the Status page); flying, the world map twice as big | |
@@ -104,6 +104,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Pinball Tycoon | `A2TE` `A2TP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | No Confederate Flag (USA, Europe) |
 | Pokémon FireRed and LeafGreen (every language) | `BPRE` `BPGE` `BPRJ` `BPGJ` `BPRD` `BPGD` `BPRF` `BPGF` `BPRI` `BPGI` `BPRS` `BPGS` | the Party and the Town Map, in turn; only the Party in a battle | Radical Red 4.1, Unbound 2.1.1.1, Gaia, Saiph, Fuligin, FRLG+ 1.5.1 |
 | Pokémon Mystery Dungeon: Red Rescue Team (Pokémon Fushigi no Dungeon: Aka no Kyuujotai in Japan) | `B24E` (USA and Australia) `B24P` `B24J` | in a dungeon: the floor map, up to twice as big, and the status line, live, over the floor's own ground | |
+| Pokémon Pinball (Game Boy Color) | `cjng` (USA) `cjl9` `c9wf` | the field over both screens, its top half and its bottom half, both live; the logo elsewhere | |
 | Pokémon Pinball: Ruby & Sapphire | `BPPE` `BPPP` `BPPJ` (Japan: the original and Rev 1) | the table twice as tall over both screens, live, with the score bar | Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 |
 | Pokémon Ruby, Sapphire and Emerald (every language) | `AXVE` `AXPE` `AXVJ` `AXPJ` `AXVD` `AXPD` `AXVF` `AXPF` `AXVI` `AXPI` `AXVS` `AXPS` (Ruby, Sapphire) · `BPEE` `BPEJ` `BPED` `BPEF` `BPEI` `BPES` (Emerald) | the Party and the Pokénav's region map, in turn; only the Party in a battle | Light Platinum, Flora Sky, Glazed 9.1.0, Theta Emerald EX 1; Super MarioMon 1.5.1 and Emerald Rogue EX 2.1.1 (their own ROMs, not patches) |
 | Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big, over the track | |
@@ -336,7 +337,7 @@ The Japanese release (the only one), and the Starfy Translation Team's English t
 - **In a stage,** the HUD leaves the game screen and is laid out on the second screen: the hearts along the top at 1½ times their size, Starfy's face at the bottom left and the pearls with the total at the bottom right at twice theirs, over the stage's own far background (the rock wall in the first stage), dimmed and held still.
 - **The game's own pause screen** stays on the game screen; the second screen shows the logo while it's open, fading out and in with the game, and then the HUD again over the same picture.
 - A signpost's label, drawn near the bottom of the game screen, stays there.
-- **Elsewhere** (the opening, the title, the file select, the story scenes), the second screen shows the logo; each translation shows its own title.
+- **Elsewhere** (the opening, the title, the file select, the story scenes, the window that opens a saved game), the second screen shows the logo; each translation shows its own title. When START takes you from the opening to the title, and from there to the file select, the logo fades to white and back with the game.
 - Playing on one screen, the HUD stays on the game screen.
 - Checked in the first stage. Not tried yet: the map between stages, boss fights and the minigames.
 
@@ -393,7 +394,8 @@ Dragon Ball: Advance Adventure in Japan and Korea. The USA, European, Japanese a
 - **While you play a stage,** the second screen shows the game's collectibles screen (the one SELECT opens) with the collectibles you've found, and around it your health bar and ki meter (moving as they do in play), your lives and the score, so the game screen is left with the action alone. In a boss fight the boss's health bar moves to the top centre of the game screen.
 - The collectibles screen's pages turn every few seconds when the later ones have something on them. With the contextual toggle on, a press turns them.
 - Open the collectibles screen yourself and the second screen shows the logo, so it isn't on both.
-- **In one-on-one fights** (the story's and One-on-One mode's), the whole fight HUD moves to the second screen: the fighters' portraits, names, health bars and the timer at the top, the ki gauges at the bottom, the logo between them. The hit counter and K.O. stay on the game screen.
+- **In one-on-one fights** (the story's and One-on-One mode's), the whole fight HUD moves to the second screen, over a dimmed, still picture of the arena: your portrait, name and bars in the top left corner with your ki meter below them, your opponent's in the bottom right corner with theirs above, and the timer in the middle. The portraits, bars and timer are one and a half times as big as on the game screen. The hit counter and K.O. stay on the game screen.
+- When the game fades to black or white (a door, a menu, a scene, a fight), the second screen fades with it.
 - The title, the menus, the world map, the story's scenes and GAME OVER show the game's logo.
 - Not tried yet: the end of a stage, continuing after GAME OVER, Krillin's story and the credits.
 
@@ -1162,6 +1164,18 @@ The USA and Australia release, the European one (tried in English) and the Japan
 - **SELECT** does nothing on a dungeon's field: all it does there is hide the field to show the floor map, which the second screen already shows. In the menus it keeps its jobs (sorting items, setting a move), and in the game's own map view it still turns the view off. Playing on one screen, the game gets every button as usual.
 - **Elsewhere** (the guild, the town, the title, the story outside a dungeon), the second screen shows the logo. Leaving a dungeon, the last map goes after about a third of a second.
 - Known: with the game's Map option (Others > Game options > Dungeon) at Off, the second screen has the status line alone; at Shade, the map is dithered as the game draws it. A state saved with the game's own map view on has the game screen black until you press SELECT. A state loaded with a menu open shows the status line alone until the menu closes. Boss scenes and the end of a dungeon can keep the floor's last map for a moment; they haven't all been tried.
+
+## Pokémon Pinball (Game Boy Color)
+
+The USA, European and Japanese releases, all the same.
+
+- **On the Red and Blue fields,** the top half of the field is on the top screen and the bottom half on the bottom screen, so you see where the ball is going. Both halves are **live**, and the ball passes from one to the other without the white flash or the pause.
+- The flippers move with the buttons wherever the ball is, a mode's timer stays on the top screen, and the score is always on the bottom one.
+- **The pause menu** opens on the bottom screen with the field still up; so do the count at the end of a ball and the choice of a Pokémon to evolve.
+- Everywhere else, the bonus stages too, the game is on one screen and its logo on the other.
+- To fill both screens from top to bottom: Display > **Game Boy size** at Game Boy screen and **Game Boy scale** at Fit (see [Game Boy games](Game-Boy-games)). To play on one screen: turn off **Extend screen display**.
+- The game rumbles in short, gentle pulses (Controls > Rumble strength; 0% is off).
+- Known: the flippers make no sound while the ball is in the top half. In German, French, Italian or Spanish, the logo keeps the English tagline.
 
 ## Pokémon Pinball: Ruby & Sapphire
 

@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"8c4a0fe6": ("dragon-ball-advanced-adventure", "TIM", "INCOMPLETE"),  # device (the owner's bug report, Dec 24): the collectibles screen stood lit through a door's fade to black, and every other fade
+	"f22e9d1e": ("densetsu-no-stafy", "RAM", "OVERLOAD"),  # device (the owner's bug report, Dec 24): "in a stage" is a byte that is 00 as soon as a save is loaded: the window before the stage counted as one
 	"d05ea78c": ("cruisn-velocity", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the logo stood lit through the menus' striped wipe and the black after it
 	"76b610e2": ("pokemon-mystery-dungeon-red-rescue-team", "COPY", "STICKY"),  # device (the owner, Dec 24): the last floor's map stood lit through the stairs' fade and the new floor's
 	"76b610e2/2": ("v-rally-3", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): black for 2 1/2 seconds as a stage loads: the logo came back before the HUD
@@ -386,6 +388,7 @@ FIXES = {
 	"7dcbd066/4": ("ninja-five-o", "OAM", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): the X over a lost hostage is a sprite in the bottom row, whose HUD is a layer
 	"7dcbd066/5": ("densetsu-no-stafy-3", "GEO", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): the far layer's top rows are empty in a room with a sky
 	"7dcbd066/6": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # found while making test states (Dec 23): a cave's moving ground is on the backdrop's layer
+	"58f5aa41": ("pokemon-pinball-gbc", "PIX", "OVERLOAD"),  # device: the fades told by brightness, which a crossing and a ball by the flippers change too: play held and hurried
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -757,10 +760,13 @@ FIX_DETAIL = {
 	"1249c778": dict(rule="SMA-2", fix="sturdy"),  # the row under it
 	"1249c778/2": dict(rule="SMA-2", fix="sturdy"),  # sprites over a backdrop darkened to black
 	"1249c778/3": dict(rule="SMA-2", fix="sturdy"),  # hud.stayOr
+	"58f5aa41": dict(rule="PPG-3", fix="sturdy"),  # the game's own screen state, not the picture
 	"6111db75": dict(rule="MZM-5", fix="sturdy"),  # the game's own mode byte
 	"6111db75/2": dict(rule="MF-5", fix="sturdy"),  # the same, by release
 	"521f754a": dict(rule="MF-6", fix="sturdy"),  # only states the map was captured from
 	"098f8435": dict(rule="MZM-6", fix="sturdy"),  # the page looked at again once the pause is up
 	"4907ba61": dict(rule="MF-5", fix="patch"),  # the ending's modes added
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
+	"8c4a0fe6": dict(rule="DBA-14", fix="sturdy"),  # the fade's own registers, step for step
+	"f22e9d1e": dict(rule="STF-5", fix="sturdy"),  # the HUD's own sprites as well
 }

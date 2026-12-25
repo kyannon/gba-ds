@@ -559,7 +559,7 @@ function appWindow() {
 // come after it so they win; the pause menu's choices (states/prefs.cfg) still win over both.
 // Full Width: the pictures fill the screens' width at any resolution and detail (Pixel
 // Perfect's whole-number scale leaves a border round them, a wide one at half the detail).
-const WEB_DEFAULTS = "\n# the web player's defaults\nscale = fit\nmap_scale = fit\n";
+const WEB_DEFAULTS = "\n# the web player's defaults\nscale = fit\nmap_scale = same\n";
 function webConfig() {
   const own = P.build.files.find(([rel]) => rel === "gba-ds.cfg");
   const add = new TextEncoder().encode(WEB_DEFAULTS);

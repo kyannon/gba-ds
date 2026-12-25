@@ -5,6 +5,9 @@
 #include <mgba/internal/gb/gb.h>
 #include <mgba/internal/gb/mbc.h>
 #include <mgba/internal/gb/serialize.h>
+#include <mgba/internal/gb/io.h>
+#include <mgba/internal/gb/renderers/software.h>
+#include <mgba/internal/sm83/sm83.h>
 #include <mgba/internal/gba/renderers/video-software.h>
 #include <mgba/internal/gba/cheats.h>
 #include <mgba/internal/gba/bios.h>
@@ -975,11 +978,143 @@ static void gb_border_hide_default(Emu* e) {
 	e->gbBorderOwn = true; /* the game's own: from now on as the core draws it */
 }
 
+/* ---------------------------------------------------------------- a Game Boy routine with no time passing (GB-18) */
+
+EmuGbMem emu_gb_mem(Emu* e) {
+	EmuGbMem m = { 0 };
+	if (!e->core || e->platform != mPLATFORM_GB) return m;
+	struct GB* gb = e->core->board;
+	m.wram = gb->memory.wram, m.hram = gb->memory.hram, m.vram = gb->video.vram, m.oam = gb->video.oam.raw, m.io = gb->memory.io;
+	m.pal = gb->video.palette;
+	return m;
+}
+
+static bool gb_is_at(const struct GB* gb, const EmuGbAt* at) {
+	return gb->cpu->pc == at->pc && (at->pc < 0x4000 || gb->memory.currentBank == at->bank);
+}
+
+/* one instruction */
+static void gb_instruction(struct SM83Core* cpu) {
+	do SM83Tick(cpu);
+	while (cpu->executionState != SM83_CORE_FETCH);
+}
+
+/* The program run until it has returned past `sp`, at most `ticks` machine cycles, the clock standing: no event comes
+ * due, no interrupt is taken, the screen reads as off (LCDC bit 7) and its memory is open. */
+static bool gb_run_still(struct GB* gb, const EmuGbAt* skip, int nskip, uint16_t sp, long ticks) {
+	struct SM83Core* cpu = gb->cpu;
+	int32_t cycles = cpu->cycles, next = cpu->nextEvent;
+	bool ime = gb->memory.ime, done = false;
+	int mode = gb->video.mode;
+	uint8_t lcdc = gb->memory.io[GB_REG_LCDC];
+	gb->memory.ime = false;
+	cpu->irqPending = false, cpu->halted = false;
+	gb->video.mode = 0;
+	gb->memory.io[GB_REG_LCDC] = lcdc & 0x7F;
+	int t = cpu->tMultiplier * 4;
+	for (long left = ticks * t; left > 0;) {
+		if (cpu->sp == (uint16_t) (sp + 2)) {
+			done = true;
+			break;
+		}
+		int k = 0;
+		while (k < nskip && !gb_is_at(gb, &skip[k])) ++k;
+		if (k < nskip) {
+			cpu->pc = cpu->memory.load8(cpu, cpu->sp) | cpu->memory.load8(cpu, cpu->sp + 1) << 8;
+			cpu->sp += 2;
+			cpu->memory.setActiveRegion(cpu, cpu->pc);
+			continue;
+		}
+		cpu->cycles = cycles, cpu->nextEvent = INT32_MAX;
+		gb_instruction(cpu);
+		left -= cpu->cycles - cycles;
+	}
+	cpu->cycles = cycles, cpu->nextEvent = next;
+	gb->video.mode = mode;
+	gb->memory.io[GB_REG_LCDC] = lcdc;
+	gb->memory.ime = ime;
+	GBUpdateIRQs(gb);
+	return done;
+}
+
+/* a frame of a game with a hook, looked for: as mGBA's own runFrame, an instruction at a time */
+static void gb_hook_frame(Emu* e) {
+	struct GB* gb = e->core->board;
+	uint32_t frame = gb->video.frameCounter;
+	while (gb->video.frameCounter == frame) {
+		if (gb_is_at(gb, &e->gbHook->at)) {
+			if (e->gbHook->before) e->gbHook->before(e);
+			/* (its budget: 60 of the Game Boy's frames; it is never near it) */
+			if (!gb_run_still(gb, e->gbHook->skip, e->gbHook->nskip, gb->cpu->sp, 60L * 17556)) fprintf(stderr, "gb hook: the routine at %04x didn't return\n", e->gbHook->at.pc);
+			if (e->gbHook->after) e->gbHook->after(e);
+			continue;
+		}
+		gb_instruction(gb->cpu);
+	}
+}
+
+static uint8_t* gbReads; /* (emu_gb_watch_reads) */
+static uint8_t gbWrote[0x2000];
+static uint8_t (*gbLoad8)(struct SM83Core*, uint16_t);
+static void (*gbStore8)(struct SM83Core*, uint16_t, int8_t);
+static uint8_t gb_load8_seen(struct SM83Core* cpu, uint16_t a) {
+	if (a >= 0xC000 && a < 0xE000 && !gbWrote[a - 0xC000]) gbReads[a - 0xC000] = 1;
+	return gbLoad8(cpu, a);
+}
+static void gb_store8_seen(struct SM83Core* cpu, uint16_t a, int8_t v) {
+	if (a >= 0xC000 && a < 0xE000) gbWrote[a - 0xC000] = 1;
+	gbStore8(cpu, a, v);
+}
+void emu_gb_watch_reads(uint8_t* map, bool fresh) {
+	gbReads = map;
+	if (map && fresh) memset(gbWrote, 0, sizeof(gbWrote));
+}
+
+bool emu_gb_call(Emu* e, EmuGbAt at, const EmuGbAt* skip, int nskip, long ticks, bool* busy) {
+	struct GB* gb = e->core->board;
+	struct SM83Core* cpu = gb->cpu;
+	const uint16_t sp = 0xDFF0; /* (the copy's stack: its own, nothing below matters between calls) */
+	if (!*busy) {
+		cpu->sp = sp;
+		GBMBCSwitchBank(gb, at.bank ? at.bank : 1);
+		cpu->memory.store8(cpu, sp, 0), cpu->memory.store8(cpu, sp + 1, 1);
+		cpu->pc = at.pc;
+		cpu->executionState = SM83_CORE_FETCH;
+		cpu->memory.setActiveRegion(cpu, cpu->pc);
+	}
+	if (gbReads) gbLoad8 = cpu->memory.load8, gbStore8 = cpu->memory.store8, cpu->memory.load8 = gb_load8_seen, cpu->memory.store8 = gb_store8_seen;
+	bool done = gb_run_still(gb, skip, nskip, sp, ticks);
+	if (gbReads) cpu->memory.load8 = gbLoad8, cpu->memory.store8 = gbStore8;
+	*busy = !done;
+	return done;
+}
+
+void emu_gb_draw(Emu* e, const EmuGbScene* s, int y0, int y1, uint32_t* frame) {
+	struct GB* gb = e->core->board;
+	struct GBVideoSoftwareRenderer* r = (struct GBVideoSoftwareRenderer*) gb->video.renderer;
+	uint8_t* vram = r->d.vram;
+	union GBOAM* oam = r->d.oam;
+	mColor* out = r->outputBuffer;
+	int stride = r->outputBufferStride;
+	r->d.vram = (uint8_t*) s->vram, r->d.oam = (union GBOAM*) s->oam;
+	r->outputBuffer = (mColor*) (frame + e->picY * GBA_W + e->picX), r->outputBufferStride = GBA_W;
+	for (int i = 0; i < 64; ++i) r->d.writePalette(&r->d, i, s->pal[i]);
+	r->lcdc = s->lcdc, r->scx = s->scx, r->scy = s->scy, r->wx = s->wx, r->wy = s->wy;
+	r->currentWx = r->currentWy = 0, r->hasWindow = false;
+	for (int y = y0; y < y1; ++y) {
+		r->d.drawRange(&r->d, 0, GB_VIDEO_HORIZONTAL_PIXELS, y);
+		r->d.finishScanline(&r->d, y);
+	}
+	r->hasWindow = false, r->lastY = GB_VIDEO_VERTICAL_PIXELS, r->lastX = 0;
+	r->d.vram = vram, r->d.oam = oam, r->outputBuffer = out, r->outputBufferStride = stride;
+}
+
 void emu_frame(Emu* e, uint32_t keys) {
 	if (emu_cancelled(e)) return;
 	++e->frames;
 	e->core->setKeys(e->core, keys);
-	e->core->runFrame(e->core);
+	if (e->gbHook && e->gbHook->armed(e)) gb_hook_frame(e);
+	else e->core->runFrame(e->core);
 	if (e->rumble) {
 		EmuRumble* r = (EmuRumble*) e->rumble;
 		if (r->gbpAge < GBP_RUMBLE_FRAMES) ++r->gbpAge;

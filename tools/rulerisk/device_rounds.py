@@ -699,9 +699,23 @@ ROUNDS = {
 	"densetsu-no-stafy": [
 		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the logo for a frame between two stars
 		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+		("2026-12-24", "side build intentional-second-screen, batch 2", 1),  # a saved game's opening window counted as a stage
+		("2026-12-24", "side build issue-stafy-continue (8180e700)", 0),  # "test passes on device"
+		("2026-12-24", "side build issue-stafy-continue 2 (3740a5fd)", 0),  # "all passes on device" (START's white fades)
 	],
 	"super-mario-advance-4": [
 		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the card boxes as a level begins (and the map's wipe: a change asked for)
 		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+	],
+	"pokemon-pinball-gbc": [
+		("2026-12-22", "batch build 12 (36368352)", 2),  # a freeze at each crossing; the ball back late and further on
+		("2026-12-23", "side build 1 (8eddf566)", 2),  # "much smoother"; the music's skip, the ball glitchy going down
+		("2026-12-23", "side build 2 (6215db80)", 0),  # "music plays, ball is smooth" (and changes asked for: not faults)
+		("2026-12-24", "side build 4 (51aafbbb)", 1),  # the Game Boy screen size on the top screen only
+		("2026-12-24", "side build 5 (84788bc4)", 0),  # both halves fill their screens, live, after a restart, overlays in line: yes to all four
+		("2026-12-24", "side build 6 (6c294342)", 1),  # the logo still in the GBA frame with the Game Boy screen size
+		("2026-12-24", "side build 7 (e3874038)", 0),  # "the scaling now looks right" (a freeze with rumble came up on earlier builds, not this one)
+		("2026-12-24", "side build 9 (abd82a01)", 1),  # Europe and Japan: "logos and gameplay all look good"; no regional flags in the game list
+		("2026-12-24", "side build 10 (b36abd3c)", 0),  # "no problems on device": the flags, and no freeze with rumble since side build 8
 	],
 }
