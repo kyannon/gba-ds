@@ -63,6 +63,7 @@ static uint32_t framePx[CORE_W * CORE_H]; /* the frame, when the frontend lends 
 static int shownKind;                     /* the last frame's second screen (SHOWN_*), dimmed or not */
 static bool shownDim;
 static int shownBlack; /* second_fade_black's */
+static int shownWhite; /* second_fade_white's */
 static int shownStripes; /* second_stripes' */
 static bool viewsCleared; /* the frontend presents no views, and the map is cleared */
 static unsigned audioRate; /* the sample rate the frontend was last told (the game's at load: a copy isn't asked) */
@@ -304,6 +305,14 @@ static void core_draw(uint32_t* dst, size_t pitchPx) {
 	else core_put(other, pitchPx, NULL, 0, 0, 2, 0, shownDim);
 	for (int y = 0; shownStripes > 0 && y < CORE_HALF; ++y) { /* (2 to a pixel) */
 		memset(other + y * pitchPx + (y / 2 / STRIPE_ROWS & 1 ? CORE_W - 2 * shownStripes : 0), 0, (size_t) shownStripes * 2 * sizeof(uint32_t));
+	}
+	if (shownWhite > 0) {
+		const unsigned keep = 255 - (unsigned) shownWhite, add = (unsigned) shownWhite * 255;
+		for (int y = 0; y < CORE_HALF; ++y)
+			for (int x = 0; x < CORE_W; ++x) {
+				uint32_t q = other[y * pitchPx + x];
+				other[y * pitchPx + x] = (((q >> 16 & 0xFF) * keep + add) / 255) << 16 | (((q >> 8 & 0xFF) * keep + add) / 255) << 8 | ((q & 0xFF) * keep + add) / 255;
+			}
 	}
 	const int black = sec.blackLevel > shownBlack ? sec.blackLevel : shownBlack;
 	if (black > 0) {
@@ -820,7 +829,7 @@ bool retro_load_game(const struct retro_game_info* game) {
 	core_input_descriptors();
 	audioRate = emu_audio_rate(&emu);
 	loaded = true, looping = false;
-	shownKind = SHOWN_OFF, shownBlack = shownStripes = 0, shownDim = viewsCleared = false;
+	shownKind = SHOWN_OFF, shownBlack = shownWhite = shownStripes = 0, shownDim = viewsCleared = false;
 	return true;
 }
 
@@ -863,6 +872,7 @@ void retro_run(void) {
 	second_step(2);
 	shownKind = second_shown(&shownDim);
 	shownBlack = second_fade_black(shownKind);
+	shownWhite = second_fade_white(shownKind);
 	shownStripes = shownKind == SHOWN_OFF ? 0 : second_stripes();
 	core_output(true);
 }

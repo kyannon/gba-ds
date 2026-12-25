@@ -34,9 +34,13 @@ The game has no map. In a stage the second screen shows the HUD along its top, o
 - *Starfy Origins* (the same text): THE LEGENDARY STARFY above ORIGINS.
 - *Densetsu no Starfy* (the characters keep their Japanese names, Rob-jiisan for Old Man Lobber): THE LEGENDARY STARFY, the same lettering as *The Legendary Starfy*.
 
+**STF-7. START's fades to white.** When START cuts the opening short to the title, and when START on the title goes on to the file select, the game fades to white and back, and the logo on the second screen does the same, step for step: white when the game screen is, and back as the title or the file select comes up (the owner's rule, Dec 24, 2026, beside GEN-30's fades to black). Only the picture goes white, not the border round it. The opening's own fades to white, between its pages and into the title when nobody presses START, aren't followed: the logo stays as it is through them. It holds for the three translations too.
+
 ## For the merge
 
 Changelog, Fixes: "Densetsu no Stafy: the window that opens a saved game ("Continuing from ...") shows the logo on the second screen, no longer an empty copy of the window, and its prompt is back on the game screen."
+
+Changelog, Changes: "Densetsu no Stafy: the logo on the second screen now fades to white and back with the game when you press START in the opening and on the title screen."
 
 ## Not covered yet
 
@@ -50,6 +54,7 @@ Changelog, Fixes: "Densetsu no Stafy: the window that opens a saved game ("Conti
 |---|---|
 | Paused | 0x03000EB0, EB1, EBA: 02 10 DF while the pause screen is open, 00 playing (the same on all four ROMs) |
 | In a stage | 0x03000EC1: 00 in a stage and its pause screen, FF on the title, the file select and in a new game's story scenes; but 00 as soon as a saved game is loaded, so in the mermaid's window before the stage too. The HUD's own sprites tell those apart: the profile asks for both |
+| Fades to white | START in the opening: the whole palette raised by 1 a frame for 31 frames (no colour's lowest part is over 0 otherwise), then BLDCNT 0x00BF with BLDY 16, and down to 0 as the title comes up; START on the title: BLDCNT 0x00BF, BLDY 0 to 16 in 16 frames and back, the layers off for some frames between. 0x030011C8 is 2 through the opening's own fades to white, 0 in these |
 | Mermaid's window | DISPCNT 0x1F40 (a stage 0x1740); the prompt is sprites at priority 0, tiles 993 and 995, palette 15, x 228 and 236, row 143 |
 | Sprite list | 0x030025E0 (8 bytes a sprite), copied to the OAM for the next frame; the first heart is its first entry |
 | Stage | 0x03000EC0: 0 in the first stage |

@@ -24041,6 +24041,9 @@ static const MapProfile profiles[] = {
 			.black = true,
 			/* the far rock wall */
 			.still = { .layers = 1u << 1, .dim = 50, .crop = true },
+			/* START's fades to white, into the title and into the file select: that byte is 2 through the ones the
+			 * opening makes by itself, from page to page (STF-7) */
+			.fadeWhite = { { 0x030011C8, 0xFF, 0x00, 1 } },
 		},
 		/* the game's own pause screen open: the logo, not the same screen twice (STF-5) */
 		.logoIf = { { 0x03000EB0, 0xFF, 0x02, 1 }, { 0x03000EB1, 0xFF, 0x10, 1 } },
