@@ -56,6 +56,7 @@ FIXES = {
 	"7d5332f9/4": ("super-mario-advance-4", "OAM", "OVERLOAD"),  # device (the owner's bug report, Dec 23): the card boxes are up as a level begins too
 	"7d5332f9/5": ("densetsu-no-stafy", "REG", "OVERLOAD"),  # device (the owner's bug report, Dec 23): the pause's registers for a frame as a place loads: the logo between two stars
 	"7d5332f9/6": ("super-mario-advance-2", "GEO", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): a mosaic's block that begins in the status bar's rows ends below them: a row of it on the game screen
+	"098f8435": ("metroid-zero-mission", "RAM", "INCOMPLETE"),  # tests (a whole game played from a TAS): an item found opens the Status by itself, still saying it is on the map at first
 	"4907ba61": ("metroid-fusion", "RAM", "INCOMPLETE"),  # tests (a whole game played from a TAS): the ending's modes not among those off the game: the last map up through it
 	"4907ba61/2": ("metroid-zero-mission", "RAM", "INCOMPLETE"),  # tests (looked for after Fusion's): the same
 	"521f754a": ("metroid-fusion", "MAC", "NAV"),  # tests (a TAS replayed from power-on): the states a briefing's Status comes from kept where the pause doesn't open: the map on both screens
@@ -760,6 +761,7 @@ FIX_DETAIL = {
 	"6111db75": dict(rule="MZM-5", fix="sturdy"),  # the game's own mode byte
 	"6111db75/2": dict(rule="MF-5", fix="sturdy"),  # the same, by release
 	"521f754a": dict(rule="MF-6", fix="sturdy"),  # only states the map was captured from
+	"098f8435": dict(rule="MZM-6", fix="sturdy"),  # the page looked at again once the pause is up
 	"4907ba61": dict(rule="MF-5", fix="patch"),  # the ending's modes added
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
 	"f22e9d1e": dict(rule="STF-5", fix="sturdy"),  # the HUD's own sprites as well
