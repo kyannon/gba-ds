@@ -10,7 +10,7 @@ movie.py app KEYS OUT [--shots N]         a script for the app's --input-script 
 
 MOVIE: .bk2 / .gbmv (BizHawk, GBAHawk), .vbm (VisualBoyAdvance-rr), from power-on.
 """
-import argparse, io, struct, sys, zipfile
+import argparse, gzip, io, struct, sys, zipfile
 
 # GBA DS's bits (emu.h), and the names its scripts use
 BITS = {"A": 0, "B": 1, "Select": 2, "Start": 3, "Right": 4, "Left": 5, "Up": 6, "Down": 7, "R": 8, "L": 9}
@@ -91,7 +91,9 @@ def reference(info):
 
 
 def read_keys(path):
-    return [int(l, 16) for l in open(path) if l.strip() and l[0] != "#"]
+    """a keys file, or one kept in the fixtures (.keys.gz)"""
+    with (gzip.open(path, "rt") if path.endswith(".gz") else open(path)) as f:
+        return [int(l, 16) for l in f if l.strip() and l[0] != "#"]
 
 
 def names(k):

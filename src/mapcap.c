@@ -754,6 +754,9 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		/* the pause just opened: its map drawn and the page button taken before it's pressed (MZM-6) */
 		int g = 0;
 		while (g < 90 && !page_up(p, s, p->pageA)) emu_frame_blind(s, 0), ++g;
+		/* (the game opened it on another page itself, the Status of an item found, saying it's on the map for its
+		 * first frames only: the map from before stays up. A briefing still says it's on the map, and goes on: MF-6) */
+		if (g >= 90 && !memprobes_match(p->pageA, 2, s)) return "the pause didn't open on the map";
 		if (g < 90) for (g = 0; g < 40; ++g) emu_frame_blind(s, 0);
 	}
 	if (p->openPoke.addr && !wantPage) emu_write8(s, p->openPoke.addr, p->openPoke.value);
