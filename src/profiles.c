@@ -20860,7 +20860,9 @@ static const MapProfile profiles[] = {
 		.live = { { 0x03003DE2, 0xFF, 0x41, 1, true, 0x09 }, { 0x03003781, 0xFF, 3, 1, true, 7, true },
 		          { 0x03003CAA, 0xFF, 0, 1 }, { 0x03003759, 0xFF, 0, 1 } },
 		.captureLayers = 0x5,
-		/* (captureBack 0: black, as a live second screen is, GEN-1) */
+		/* behind the panel (and above it, under the status bar): the world map itself (BG1, without Mario, the HELP! or the
+		 * Hammer Bros.), in greys, as it is where Mario stands (SM4-1, GEN-29) */
+		.mapBack = { .layers = 0x2, .dim = 50, .grey = true, .place = { { 0x03003DE4, 0xFF, 0, 1 }, { 0x03003DE8, 0xFF, 0, 1 } } },
 		/* the L and R signs at the top corners, and the map's sprites
 		 * (Mario, HELP!, the Hammer Bros.: priority 1-3; the chosen item
 		 * is priority 0) */
@@ -20937,7 +20939,12 @@ static const MapProfile profiles[] = {
 			         .bgMask = 1,
 			         .objs = { { 1000, 1000, 1000, 1000, 1, 1, 0 } }, /* (none of the sprites there) */
 			         .moves = { { 0, 0, 239, 127, 0, 0, 0, 0, true }, { 0, 128, 239, 159, 0, 0, 'T', 0 } },
-			         .mapBelow = true },
+			         .mapBelow = true,
+			         /* a Toad House with no inventory picture yet: its three chests on the tiled orange wall (BG1, BG2),
+			          * cut inside its blue border and scaled up (SM4-4); BG1's and BG2's registers there, not a Spade
+			          * game's or a king's room's */
+			         .still = { .layers = 0x6, .dim = 50, .from = { 60, 48, 179, 127 },
+			                    .when = { { 0x0400000C, 0xFFFF, 0xDC02, 2 }, { 0x0400000A, 0xFFFF, 0xD801, 2 } } } },
 			/* the inventory, the START menu or the e-Reader menu open
 			 * there, or a house's own menu: the last picture stays */
 			.keep = { { 0x03003DE2, 0xFE, 0x40, 1, true, 0x08 } },
@@ -25798,6 +25805,7 @@ static void sma4_moved(MapProfile* p) {
 	p->hud.alt.on[0].addr -= 4;
 	p->hud.keep[0].addr -= 4;
 	p->logoIf[0].addr -= 4;
+	p->mapBack.place[0].addr -= 4, p->mapBack.place[1].addr -= 4;
 }
 static void sma4_eur(MapProfile* p) {
 	sma4_moved(p);

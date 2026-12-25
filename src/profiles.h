@@ -888,6 +888,9 @@ typedef struct MapProfile {
 			 * picture (a full GBA screen) instead of the logo (Super
 			 * Mario Advance 4: its status bar over the inventory) */
 			bool mapBelow;
+			/* On this layer, and only while its `when` matches (none: always), this backdrop instead of hud.still's or the
+			 * logo, where there's no map picture (needs hud.still too: its pictures' room) */
+			HudStill still;
 			/* the sprites that go with it on this layer instead of hud.objs (none: the same; WarioWare, Inc.: the
 			 * boombox arriving on BG1, its sprites then in the call-outs' tiles; Dragon Ball: Advanced Adventure:
 			 * its fights' HUD, all sprites, along the top and the bottom) */

@@ -345,6 +345,15 @@ static struct {
 	int box[4], boxGen; /* HudMove.fit: the piece's extent since the place changed (box[2] < box[0]: none) */
 } still = { .last = -1, .box = { GBA_W, GBA_H, -1, -1 } };
 
+/* The backdrop to look for now: hud.alt.still on the other layer, else hud.still */
+static const HudStill* still_now(void) {
+	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
+	return hud.hudAlt && h->alt.still.dim ? &h->alt.still : &h->still;
+}
+static void still_forget(void) {
+	hud.hudBackValid = still.have = still.again = false, still.quick = true, still.last = -1, still.tries = still.next = 0, still.phase = 0, still.mix = 0;
+}
+
 /* What the place is known by: hud.still.place's values, else the tiles of the backdrop's lowest layer */
 static uint32_t still_sig(const HudStill* st) {
 	uint32_t sum = 2166136261u;
@@ -709,7 +718,7 @@ void hud_still_loaded(const void* px, uint32_t sig) {
 	still.loaded = true;
 	still.sig = sig, still.have = true, still.again = still.quick = false, still.look = true, still.phase = 0;
 	hud.hudFadeEff = 0, hud.hudFadeIn = 0;
-	still_draw(&hud.hudProf->hud.still);
+	still_draw(still_now());
 }
 
 /* The scene's backdrop (Mario Kart's podium): black (GEN-1; until v1.4.11
@@ -1724,7 +1733,7 @@ static void hud_compose(int band) {
 		if (emu_hud_bg_drawn()) kbg_base(hud.hudCanvas);
 		else memcpy(hud.hudCanvas, kbg.idle, sizeof(hud.hudCanvas)); /* (no frame of the layer yet) */
 		hud_base_changed(0);
-	} else if ((h->logoBelow || h->logoBehind) && (!h->still.dim || (hud.hudAlt && h->alt.mapBelow))) {
+	} else if ((h->logoBelow || h->logoBehind) && (!h->still.dim || (hud.hudAlt && h->alt.mapBelow && !(h->alt.still.dim && hud.hudBackValid)))) {
 		/* (with hud.still: only on the other layer, where there's no map picture: Super Mario Advance 4's houses) */
 		if (!hud.hudLogoBelowDone) hud_make_logo_below();
 		hud_backdrop_band(hud.hudLogoBelow, HUD_KEY(2, hud.hudLogoBelowGen), c0, cn);
@@ -2893,8 +2902,11 @@ void update_hud(void) {
 		}
 		const bool frozenNow = (h->freeze[0].addr && memprobes_match(h->freeze, 2, sec.emu)) || (h->freezeOr[0].addr && memprobes_match(h->freezeOr, 2, sec.emu));
 		if (h->still.dim && still.src) {
-			if (still.phase && emu_hud_grabbed()) still_grabbed(&h->still);
-			still_step(&h->still, frozenNow || (h->still.anew && empty) || sec.logoForced || (hud.hudAlt && h->alt.rows && !(h->fadeBanks && !hud.hudHeldOk))); /* (logoForced: a pause screen of the game's) */
+			const HudStill* st = still_now();
+			/* (hud.alt.still: only where it's for) */
+			if (st == &h->alt.still && st->when[0].addr && still.have && !memprobes_match(st->when, 2, sec.emu)) still_forget();
+			if (still.phase && emu_hud_grabbed()) still_grabbed(st);
+			still_step(st, frozenNow || (h->still.anew && empty) || sec.logoForced || (hud.hudAlt && h->alt.rows && !(h->fadeBanks && !hud.hudHeldOk))); /* (logoForced: a pause screen of the game's) */
 		}
 		bool seeHeld = false;
 		if (see >= 0 && !alt) {
@@ -3050,6 +3062,7 @@ void update_hud(void) {
 		if (race && some) emu_hud_copy(sec.emu, cardObjs); /* (the card stays on the game screen too) */
 		hud.hudCard = card;
 		if (sec.debug && race && alt != hud.hudAlt) fprintf(stderr, "frame %llu: HUD on its other layer%s\n", (unsigned long long) sec.frame, alt ? "" : ": off");
+		if (alt != hud.hudAlt && h->alt.still.dim) still_forget();
 		hud.hudAlt = alt;
 		/* (by priority: the renderer picks the layers line by line) */
 		emu_hud_by_priority(h->bgPrioBelow);
