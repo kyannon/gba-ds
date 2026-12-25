@@ -23,7 +23,7 @@ void config_defaults(Config* c) {
 	strcpy(c->saveExt, "sav");
 	strcpy(c->stateFolder, "gbads");
 	strcpy(c->scale, "integer");
-	strcpy(c->mapScale, "same");
+	strcpy(c->mapScaleSet, "same");
 	strcpy(c->accent, "purple");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
@@ -177,7 +177,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("one_screen", oneScreen)
 	BOOL("swap", swap)
 	STR("scale", scale)
-	STR("map_scale", mapScale)
+	STR("map_scale", mapScaleSet)
 	STR("gb_size", gbSize)
 	STR("gb_scale", gbScale)
 	STR("gb_palette", gbPalette)
@@ -672,7 +672,7 @@ static const Setting settingsTable[] = {
 	{ "quick_bar_hint", "Quick bar hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "\"Swipe up for quick menu\" at a game's start." },
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "How the game's picture fills its screen." },
-	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScale), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
+	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScaleSet), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
 	{ "gb_size", "Game Boy size", SF_STR, OFFB(gbSize), ARR(chGbSize), 0, 0, 0, NULL, "Game Boy games: in a GBA's frame, or the Game Boy's own screen." },
 	{ "gb_scale", "Game Boy scale", SF_STR, OFFB(gbScale), ARR(chGbScale), 0, 0, 0, NULL, "For the Game Boy screen: how its picture fills the screen." },
 	{ "gb_palette", "Game Boy palette", SF_STR, OFFB(gbPalette), ARR(chGbPalette), 0, 0, 0, NULL, "The shades of a monochrome Game Boy game. Counts from the next start of the game." },
