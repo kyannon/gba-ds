@@ -11519,6 +11519,14 @@ static const char* ffv_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	}
 	++ffvTakes;
 	views_put(out, w, h, map ? ffvMap : ffvParty);
+	if (map) {
+		/* (the field behind the map: BG2, BG3: FV-3) */
+		world_back_take(s, state, 1 << 1 | 1 << 2, 0xC);
+		world_back_closed(s, state, 1 << 1 | 1 << 2, 0xC);
+		world_back_round(out, w, h);
+	} else {
+		world_back_drop();
+	}
 	ffvMapShown = map;
 	return NULL;
 }

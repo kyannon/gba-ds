@@ -163,7 +163,7 @@
     },
     {
      "rule": "FV-3",
-     "what": "the game's world map: its sea and its parchment border, the margins black",
+     "what": "the game's world map: its sea and its parchment border",
      "type": "pixels",
      "shot": "start",
      "probes": [
@@ -176,7 +176,16 @@
        512,
        664,
        "7B8442"
-      ],
+      ]
+     ]
+    },
+    {
+     "rule": "FV-3",
+     "what": "the field, dimmed, round it, not black",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
       [
        52,
        84,
@@ -373,7 +382,7 @@
     },
     {
      "rule": "FV-3",
-     "what": "the game's world map: its sea and its parchment border, the margins black",
+     "what": "the game's world map: its sea and its parchment border",
      "type": "pixels",
      "shot": "start",
      "probes": [
@@ -386,7 +395,16 @@
        512,
        664,
        "7B8442"
-      ],
+      ]
+     ]
+    },
+    {
+     "rule": "FV-3",
+     "what": "the field, dimmed, round it, not black",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
       [
        52,
        84,
@@ -582,7 +600,7 @@
     },
     {
      "rule": "FV-3",
-     "what": "the game's world map: its sea and its parchment border, the margins black",
+     "what": "the game's world map: its sea and its parchment border",
      "type": "pixels",
      "shot": "start",
      "probes": [
@@ -595,7 +613,16 @@
        512,
        664,
        "7B8442"
-      ],
+      ]
+     ]
+    },
+    {
+     "rule": "FV-3",
+     "what": "the field, dimmed, round it, not black",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
       [
        52,
        84,
