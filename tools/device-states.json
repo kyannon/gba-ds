@@ -2759,7 +2759,14 @@
    },
    "Dragon Ball - Advance Adventure (Japan)": {
     "1": ["jp-chow.ss", "King Castle: the collectibles screen in Japanese, pages turning; the score off the HUD (DBA-11)."],
-    "2": ["jp-chow-select.ss", "Saved with the collectibles screen open: the logo; B: the screen back (DBA-6)."]
+    "2": ["jp-chow-select.ss", "Saved with the collectibles screen open: the logo; B: the screen back (DBA-6)."],
+    "3": ["jp-nimbus-start.ss", "A stage saved, the world map: pick the next stage (A), on the Nimbus: the collectibles screen with the health bar and ki meter from the first moment, never the logo, however hard you fight (DBA-2)."],
+    "4": ["jp-nimbus-boss.ss", "A boss fight on the Nimbus about to begin: attack without a pause: the collectibles screen all the same (DBA-2)."],
+    "5": ["jp-boss-door.ss", "After a boss: run right to the door: both screens black together, no empty bar on the second (DBA-12, DBA-14)."],
+    "6": ["jp-pit-continue.ss", "Falling into a pit: CONTINUE? whole on the game screen, the logo below; choose the first line: both screens to white together (DBA-9, DBA-14)."],
+    "7": ["jp-scene-skipped.ss", "The end of Piccolo's fight: press START as the scene begins: white, then black, on both screens (DBA-14)."],
+    "8": ["jp-robot-blast.ss", "The pink robot blows up by itself: both screens to white and back together (DBA-14)."],
+    "9": ["jp-credits.ss", "The story's end: the logo; A through it to the credits (DBA-9)."]
    },
    "Dragon Ball - Advance Adventure (Korea)": {
     "1": ["kr-house.ss", "A new game's first stage: the collectibles screen with nothing found, the first page alone, not turning (DBA-4, DBA-11)."],
