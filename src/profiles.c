@@ -10534,7 +10534,8 @@ static const char* m1_compose(Emu* s, const void* state, uint32_t* const* out, i
 /* the English translation (v1.01): its title card waits for A, then the
  * Nintendo logo and the title, as in the Japanese game (M12-1, M12-11) */
 static const LogoFor m12Logos[] = {
-	{ 0x7B1FF152, "MOTHER 1+2 English v1.01", { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 300 } }, .mask = &logoMaskM12 } },
+	{ 0x7B1FF152, "MOTHER 1+2 English v1.01", { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 300 } }, .mask = &logoMaskM12,
+	  .rim = { 2, { 0xDE2908 } }, .rev = 1 } },
 };
 
 /* ------------------------------------------- Final Fantasy I & II: Dawn of Souls
@@ -23916,8 +23917,9 @@ static const MapProfile profiles[] = {
 		.pick = m12_pick,
 		/* the title's MOTHER 1+2 lettering, painted into its red on BG0
 		 * (logoMaskM12; without the copyright line below it): up from
-		 * about frame 240 until the menu picking a game (M12-1) */
-		.logo = { .steps = { { 0, 300 } }, .mask = &logoMaskM12 },
+		 * about frame 240 until the menu picking a game; rimmed in
+		 * the title's red, as it's black (M12-1; rev 1) */
+		.logo = { .steps = { { 0, 300 } }, .mask = &logoMaskM12, .rim = { 2, { 0xDE2908 } }, .rev = 1 },
 		/* (the translation: its title card first, A, then the title) */
 		.logoFor = m12Logos,
 		.nLogoFor = 1,
@@ -24808,7 +24810,7 @@ static const MapProfile profiles[] = {
 		 * picture, press START and the copyright are other palettes) (TGR-1) */
 		/* its clear pixels stored black, not the sprites' magenta backdrop, which showed round the lettering wherever
 		 * the logo is drawn smoothly scaled (rev 1: the owner's report from the device, Dec 16, 2026) */
-		.logo = { .steps = { { 0, 700 } }, .layers = 0x10, .clearBlack = true, .rev = 1,
+		.logo = { .steps = { { 0, 700 } }, .layers = 0x10, .clearBlack = true, .rim = { 1, { 0xA5A5A5 } }, .rev = 2, /* (rev 2: its grey outline) */
 		          .hide = { { -64, -64, 300, 220, 0, 1023, -1, 0xFFFF & ~(1u << 13) } } },
 		.hud = {
 			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
@@ -25678,7 +25680,9 @@ static void ww_jpn(MapProfile* p) {
 	p->logo.maxY = 139;
 	/* the lettering's soft edge, black blended into the title's yellow-green: left out, as Mario & Luigi's sky */
 	p->logo.edgeClear[0] = 0xC6D600, p->logo.edgeClear[1] = 0xADC600, p->logo.edgeClear[2] = 0x8C9C08, p->logo.edgeClear[3] = 0x526300;
-	p->logo.rev = 1;
+	/* the black lettering rimmed in the title's yellows (WWT-1) */
+	p->logo.rim.px = 2, p->logo.rim.colour[0] = 0xFFFF00, p->logo.rim.colour[1] = 0xFFDE00;
+	p->logo.rev = 2;
 }
 static void lang_menu(MapProfile* p) {
 	insert_steps(p->logo.steps, (int) COUNT(p->logo.steps), 0, LANGUAGE_A, 2);
