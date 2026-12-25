@@ -955,6 +955,392 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "cb2-us-atlasphere",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-atlasphere.ss",
+   "desc": "An Atlasphere level entered from the Warp Zone (from a 101% run): its pause screen's pages",
+   "rules": [
+    "CB2-3"
+   ],
+   "input": [
+    [
+     1,
+     "START"
+    ],
+    [
+     88,
+     "B+RIGHT+DOWN"
+    ],
+    [
+     134,
+     "B+DOWN"
+    ],
+    [
+     148,
+     "B+RIGHT+DOWN"
+    ],
+    [
+     166,
+     "RIGHT+DOWN"
+    ],
+    [
+     221,
+     "RIGHT+UP"
+    ],
+    [
+     241,
+     "B+RIGHT+UP"
+    ],
+    [
+     242,
+     "B+RIGHT+DOWN"
+    ],
+    [
+     247,
+     "B+DOWN"
+    ],
+    [
+     263,
+     "B+RIGHT+DOWN"
+    ],
+    [
+     276,
+     "B+RIGHT"
+    ],
+    [
+     283,
+     "B+RIGHT+DOWN"
+    ],
+    [
+     294,
+     "B+UP"
+    ],
+    [
+     324,
+     "UP"
+    ],
+    [
+     328,
+     "B+LEFT+UP"
+    ],
+    [
+     333,
+     "B+UP"
+    ],
+    [
+     338,
+     "UP"
+    ],
+    [
+     349,
+     "RIGHT+UP"
+    ],
+    [
+     368,
+     "UP"
+    ],
+    [
+     375,
+     "A+LEFT"
+    ],
+    [
+     385,
+     "B+LEFT"
+    ],
+    [
+     415,
+     "B+LEFT+UP"
+    ],
+    [
+     419,
+     "LEFT+UP"
+    ],
+    [
+     438,
+     "LEFT"
+    ],
+    [
+     440,
+     "B+RIGHT"
+    ],
+    [
+     490,
+     "RIGHT"
+    ],
+    [
+     504,
+     "B+LEFT+DOWN"
+    ],
+    [
+     513,
+     "B+DOWN"
+    ],
+    [
+     563,
+     "DOWN"
+    ],
+    [
+     568,
+     "B+UP"
+    ],
+    [
+     574,
+     "B+RIGHT+UP"
+    ],
+    [
+     578,
+     "B+UP"
+    ],
+    [
+     608,
+     "UP"
+    ],
+    [
+     609,
+     "RIGHT+UP"
+    ],
+    [
+     627,
+     "A+RIGHT+UP"
+    ],
+    [
+     645,
+     "RIGHT+UP"
+    ],
+    [
+     646,
+     "UP"
+    ],
+    [
+     653,
+     "RIGHT"
+    ],
+    [
+     654,
+     "B+RIGHT"
+    ],
+    [
+     672,
+     "B+RIGHT+DOWN"
+    ],
+    [
+     677,
+     "B+RIGHT"
+    ],
+    [
+     704,
+     "B+RIGHT+DOWN"
+    ],
+    [
+     730,
+     "B+DOWN"
+    ],
+    [
+     735,
+     "A+LEFT+DOWN"
+    ],
+    [
+     738,
+     "A+LEFT"
+    ],
+    [
+     745,
+     "B+LEFT"
+    ],
+    [
+     762,
+     "B+LEFT+UP"
+    ],
+    [
+     783,
+     "B+LEFT"
+    ],
+    [
+     824,
+     "B+UP"
+    ],
+    [
+     825,
+     "UP"
+    ],
+    [
+     835,
+     "B+DOWN"
+    ],
+    [
+     845,
+     "B+RIGHT+DOWN"
+    ],
+    [
+     895,
+     "RIGHT+DOWN"
+    ],
+    [
+     896,
+     "DOWN"
+    ]
+   ],
+   "shots": {
+    "play": 890
+   },
+   "checks": []
+  },
+  {
+   "id": "cb2-us-save-game",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-save-game.ss",
+   "desc": "A time trial finished and the SAVE GAME question after it (from a 101% run): the level's page, then the logo",
+   "rules": [
+    "CB2-2"
+   ],
+   "input": [
+    [
+     1,
+     "B+RIGHT"
+    ],
+    [
+     51,
+     "B+LEFT+UP"
+    ],
+    [
+     55,
+     "B+LEFT"
+    ],
+    [
+     133,
+     "B+LEFT+UP"
+    ],
+    [
+     184,
+     "B+RIGHT+UP"
+    ],
+    [
+     191,
+     "B+UP"
+    ],
+    [
+     194,
+     "A+UP"
+    ],
+    [
+     220,
+     "B+UP"
+    ],
+    [
+     231,
+     "-"
+    ],
+    [
+     237,
+     "B+LEFT+UP"
+    ],
+    [
+     259,
+     "B+UP"
+    ],
+    [
+     284,
+     "-"
+    ],
+    [
+     286,
+     "B+RIGHT"
+    ],
+    [
+     295,
+     "B+RIGHT+UP"
+    ],
+    [
+     415,
+     "B+UP"
+    ],
+    [
+     418,
+     "B+RIGHT+UP"
+    ],
+    [
+     449,
+     "B+RIGHT"
+    ],
+    [
+     453,
+     "DOWN"
+    ],
+    [
+     494,
+     "A"
+    ],
+    [
+     495,
+     "DOWN"
+    ],
+    [
+     535,
+     "-"
+    ],
+    [
+     558,
+     "RIGHT"
+    ],
+    [
+     559,
+     "-"
+    ]
+   ],
+   "shots": {
+    "level": 200,
+    "asked": 500
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle, while SAVE GAME is up",
+     "type": "uniform",
+     "shot": "asked",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "cb2-us-credits",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-credits.ss",
+   "desc": "The last boss beaten and the credits (from a 101% run): the logo",
+   "rules": [
+    "CB2-2"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "credits": 490
+   },
+   "checks": [
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "credits",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "303030"
+    }
+   ]
   }
  ]
 }

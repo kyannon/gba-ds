@@ -613,6 +613,419 @@
      "match": "wipe closed"
     }
    ]
+  },
+  {
+   "id": "nfo-us-dynamite",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-dynamite.ss",
+   "desc": "A stick of dynamite thrown at the top of the screen (from a whole run): it stays on the game screen, not among the bars",
+   "rules": [
+    "NFO-2",
+    "NFO-3"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     3,
+     "A+RIGHT"
+    ],
+    [
+     4,
+     "RIGHT+DOWN"
+    ],
+    [
+     5,
+     "A+RIGHT+DOWN"
+    ],
+    [
+     6,
+     "A+RIGHT"
+    ],
+    [
+     12,
+     "RIGHT"
+    ],
+    [
+     13,
+     "A+RIGHT"
+    ],
+    [
+     14,
+     "A+RIGHT+UP"
+    ],
+    [
+     15,
+     "RIGHT+UP"
+    ],
+    [
+     25,
+     "B+RIGHT+UP"
+    ],
+    [
+     26,
+     "RIGHT+UP"
+    ],
+    [
+     38,
+     "RIGHT+DOWN"
+    ],
+    [
+     46,
+     "A+RIGHT+DOWN"
+    ],
+    [
+     47,
+     "RIGHT+DOWN"
+    ],
+    [
+     53,
+     "A+LEFT+DOWN"
+    ],
+    [
+     54,
+     "RIGHT+DOWN"
+    ],
+    [
+     57,
+     "A+RIGHT"
+    ],
+    [
+     58,
+     "RIGHT"
+    ],
+    [
+     67,
+     "RIGHT+R"
+    ],
+    [
+     68,
+     "RIGHT"
+    ],
+    [
+     90,
+     "A+RIGHT"
+    ],
+    [
+     91,
+     "UP"
+    ],
+    [
+     92,
+     "-"
+    ]
+   ],
+   "shots": {
+    "thrown": 94,
+    "falling": 102
+   },
+   "checks": []
+  },
+  {
+   "id": "nfo-us-ninpo",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-ninpo.ss",
+   "desc": "A ninpo from its first frame to its last (from a whole run): the bars and the score live on the second screen all through, none on the game screen",
+   "rules": [
+    "NFO-2"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     108,
+     "A+B"
+    ],
+    [
+     109,
+     "A"
+    ],
+    [
+     110,
+     "-"
+    ],
+    [
+     232,
+     "UP"
+    ],
+    [
+     233,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 100,
+    "starting": 120,
+    "spell": 170,
+    "after": 250
+   },
+   "checks": []
+  },
+  {
+   "id": "nfo-us-stage-done",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-stage-done.ss",
+   "desc": "A stage's end, every hostage saved and three keys found (from a whole run): GOOD JOB! on the game screen, the keys and RESCUE DONE on the second",
+   "rules": [
+    "NFO-2",
+    "NFO-3"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "done": 250
+   },
+   "checks": []
+  },
+  {
+   "id": "nfo-us-boss-ninpo",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-boss-ninpo.ss",
+   "desc": "A ninpo in the last boss's fight (from a whole run): the boss's bar on the second screen with the others",
+   "rules": [
+    "NFO-2"
+   ],
+   "input": [
+    [
+     1,
+     "R"
+    ],
+    [
+     4,
+     "A"
+    ],
+    [
+     5,
+     "-"
+    ],
+    [
+     7,
+     "A+LEFT"
+    ],
+    [
+     8,
+     "-"
+    ],
+    [
+     11,
+     "B+RIGHT"
+    ],
+    [
+     12,
+     "-"
+    ],
+    [
+     19,
+     "A"
+    ],
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     22,
+     "-"
+    ],
+    [
+     23,
+     "A+LEFT"
+    ],
+    [
+     24,
+     "R"
+    ],
+    [
+     27,
+     "B+RIGHT+R"
+    ],
+    [
+     28,
+     "R"
+    ],
+    [
+     29,
+     "-"
+    ],
+    [
+     35,
+     "A"
+    ],
+    [
+     36,
+     "RIGHT"
+    ],
+    [
+     39,
+     "A+LEFT"
+    ],
+    [
+     40,
+     "R"
+    ],
+    [
+     43,
+     "B+RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     51,
+     "A"
+    ],
+    [
+     52,
+     "-"
+    ],
+    [
+     55,
+     "A+LEFT"
+    ],
+    [
+     56,
+     "-"
+    ],
+    [
+     59,
+     "B+RIGHT"
+    ],
+    [
+     60,
+     "-"
+    ],
+    [
+     65,
+     "RIGHT"
+    ],
+    [
+     67,
+     "A+RIGHT"
+    ],
+    [
+     68,
+     "RIGHT"
+    ],
+    [
+     75,
+     "B+RIGHT"
+    ],
+    [
+     76,
+     "RIGHT"
+    ],
+    [
+     89,
+     "A+RIGHT"
+    ],
+    [
+     90,
+     "RIGHT"
+    ],
+    [
+     96,
+     "-"
+    ],
+    [
+     101,
+     "A"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     108,
+     "A+B"
+    ],
+    [
+     109,
+     "-"
+    ],
+    [
+     125,
+     "A+B"
+    ],
+    [
+     126,
+     "-"
+    ],
+    [
+     132,
+     "RIGHT"
+    ],
+    [
+     135,
+     "RIGHT+R"
+    ],
+    [
+     138,
+     "A+RIGHT"
+    ],
+    [
+     139,
+     "RIGHT"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     141,
+     "RIGHT+R"
+    ],
+    [
+     150,
+     "R"
+    ]
+   ],
+   "shots": {
+    "spell": 140
+   },
+   "checks": []
+  },
+  {
+   "id": "nfo-us-ending",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-ending.ss",
+   "desc": "The Launch Site won, its bonuses, then the ending (from a whole run): the bars and the countdown, then the logo",
+   "rules": [
+    "NFO-2",
+    "NFO-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "bonus": 340,
+    "story": 690
+   },
+   "checks": [
+    {
+     "rule": "NFO-4",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "story",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "303030"
+    }
+   ]
   }
  ]
 }
