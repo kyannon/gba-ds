@@ -43,6 +43,12 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 FIXES = {
 	"b8538b3b": ("godzilla-domination", "REG", "INCOMPLETE"),  # device (the owner, a recorded session): the bars' tiles in another tile block in some stages: no battle seen there
 	"b8538b3b/2": ("godzilla-domination", "RAM", "INCOMPLETE"),  # device (the same session): a bonus stage's UFOs in the monsters' table, tagged 2P to 4P
+	"1ad305ba": ("ninja-five-o", "REG", "INCOMPLETE"),  # a whole TAS played here: a ninpo's kanji takes the HUD's layer, on another screen block: bars back on the game screen
+	"1ad305ba/2": ("ninja-five-o", "OAM", "OVERLOAD"),  # the same run: thrown dynamite at the bars' priority and height, taken for the HUD's
+	"1ad305ba/3": ("crash-bandicoot-2-n-tranced", "RAM", "INCOMPLETE"),  # a 101% TAS played here: SAVE GAME still has the level's part loaded
+	"1ad305ba/4": ("crash-bandicoot-2-n-tranced", "TIM", "RACE"),  # the same run: no moment with cards and three faces right at once: a card edge-on
+	"1ad305ba/5": ("advance-wars-2", "GEO", "RANGE"),  # a whole campaign (.vbm) played here: the minimap of a big map over the intel's text
+	"1ad305ba/6": ("warioware-inc", "RAM", "OVERLOAD"),  # a whole TAS played here: the ending's hall has the number of Wario's arrival
 	"f22e9d1e": ("densetsu-no-stafy", "RAM", "OVERLOAD"),  # device (the owner's bug report, Dec 24): "in a stage" is a byte that is 00 as soon as a save is loaded: the window before the stage counted as one
 	"d05ea78c": ("cruisn-velocity", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the logo stood lit through the menus' striped wipe and the black after it
 	"76b610e2": ("pokemon-mystery-dungeon-red-rescue-team", "COPY", "STICKY"),  # device (the owner, Dec 24): the last floor's map stood lit through the stairs' fade and the new floor's
@@ -767,6 +773,12 @@ FIX_DETAIL = {
 	"521f754a": dict(rule="MF-6", fix="sturdy"),  # only states the map was captured from
 	"b8538b3b": dict(rule="GZD-3", fix="sturdy"),  # the block read from the register, not one value of it
 	"b8538b3b/2": dict(rule="GZD-8", fix="sturdy"),  # what the slot holds, and the bar the game draws
+	"1ad305ba": dict(rule="NFO-2", fix="sturdy"),  # the kanji's own layer setting, as the HUD's other form
+	"1ad305ba/2": dict(rule="NFO-3", fix="sturdy"),  # the HUD's own palettes and sizes
+	"1ad305ba/3": dict(rule="CB2-2", fix="sturdy"),  # the display mode only SAVE GAME uses there
+	"1ad305ba/4": dict(rule="CB2-7", fix="sturdy"),  # the page's best moment, whatever the faces do
+	"1ad305ba/5": dict(rule="AW2-1", fix="sturdy"),  # measured against the text and the panel, for any map
+	"1ad305ba/6": dict(rule="WWI-2", fix="patch"),  # the stage's count added
 	"098f8435": dict(rule="MZM-6", fix="sturdy"),  # the page looked at again once the pause is up
 	"4907ba61": dict(rule="MF-5", fix="patch"),  # the ending's modes added
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
