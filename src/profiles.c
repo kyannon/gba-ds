@@ -20551,6 +20551,9 @@ static const MapProfile profiles[] = {
 			/* the swirl: tile 464 (480 with Cream and Tails), priority 0
 			 * (the bosses use palette 8 from tile 464 at priority 2) */
 			.card = { .tile = 464, .tileMax = 480, .pal = 8, .prio1 = 0 + 1, .whole = true, .at = 61 },
+			/* where the card has nothing, and with no card seen: the zone without its sprites, dimmed (SA2-2) */
+			.still = { .layers = 0xF, .dim = 50, .anew = true },
+			.black = true,
 			/* the rings, score and time along the bottom (SA2-3); the
 			 * lives in the bottom right corner, as far in from the right
 			 * as they are from the left on the game screen (SA2-4) */
