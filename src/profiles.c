@@ -632,6 +632,75 @@ static int aw_edge_depth(const uint32_t* bg2, int x, int y, int dx, int dy, cons
 	return -1;
 }
 
+/* The Battle Intel across the whole screen (AW2-1), from Advance Wars 2's box
+ * at x0-x1, y0-y1 of pan: its background (the game's tile) with a 1-pixel edge
+ * in the colour of its frame, its seven lines (title, heading, four armies,
+ * neutral bases) AW2_GAP rows further apart each, and AW2_WIDER columns more
+ * where a line has nothing (after the last column's line). False if it isn't
+ * laid out as that box is (Advance Wars' has a tab): the caller centres it. */
+#define AW2_BOX_W 237
+#define AW2_BOX_H 141
+#define AW2_TOP 5      /* its inside's first row, its last, its lines' first column and last */
+#define AW2_BOTTOM 134
+#define AW2_LEFT 6
+#define AW2_RIGHT 229
+#define AW2_FUNDS 171  /* from here on: the last column */
+#define AW2_GAP 4
+#define AW2_WIDER 8
+static bool aw2_intel_full(const uint32_t* pan, int x0, int y0, int x1, int y1, uint32_t* out, int w, int h) {
+	static const uint8_t cuts[7] = { 7, 35, 54, 70, 86, 102, 118 };   /* the rows go in above these */
+	static const uint8_t rules[6] = { 51, 67, 83, 99, 115, 131 };     /* the table's lines */
+	uint32_t tile[64], in[2];
+	int ax, ay;
+	if (x1 - x0 + 1 != AW2_BOX_W || y1 - y0 + 1 != AW2_BOX_H) return false;
+	const uint32_t* box = &pan[y0 * GBA_W + x0];
+	uint32_t edge = box[3 * GBA_W + AW2_BOX_W / 2], rule = box[rules[0] * GBA_W + AW2_RIGHT];
+	if (!aw_window_tile(pan, x0, y0, x1, y1, tile, &ax, &ay, in) || rule == in[0] || rule == in[1]) return false;
+	for (int k = 0; k < 6; ++k) {
+		if (box[rules[k] * GBA_W + AW2_RIGHT] != rule) return false;
+	}
+	ax -= x0, ay -= y0; /* (in the box) */
+#define AW2_TILE(x, y) tile[(((y) - ay) & 7) * 8 + (((x) - ax) & 7)]
+	int ox = (w - GBA_W) / 2, oy = (h - GBA_H) / 2, dy = 1;
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			bool rim = x == 0 || y == 0 || x == GBA_W - 1 || y == GBA_H - 1;
+			if (x + ox >= 0 && y + oy >= 0 && x + ox < w && y + oy < h) out[(y + oy) * w + x + ox] = rim ? edge : AW2_TILE(x, y);
+		}
+	}
+	int cut = 0, wide = AW2_RIGHT;
+	for (int y = AW2_TOP; y <= AW2_BOTTOM; ++y) {
+		int times = 1;
+		if (cut < 7 && y == cuts[cut]) {
+			/* the next line: where it gets wider, the middle of its longest
+			 * stretch of columns with nothing on them */
+			int end = ++cut < 7 ? cuts[cut] : AW2_BOTTOM + 1, best = 0, run = 0;
+			for (int x = AW2_FUNDS; x <= AW2_RIGHT; ++x) {
+				bool clear = true;
+				for (int yy = y; yy < end && clear; ++yy) {
+					uint32_t c = box[yy * GBA_W + x];
+					clear = c == rule || c == AW2_TILE(x, yy);
+				}
+				run = clear ? run + 1 : 0;
+				if (run > best) best = run, wide = x - run / 2;
+			}
+			times += AW2_GAP;
+		}
+		for (; times > 0; --times, ++dy) {
+			for (int x = 4; x < GBA_W - 4; ++x) {
+				int sx = x - 4 + AW2_LEFT;
+				if (sx > wide) sx = sx - AW2_WIDER > wide ? sx - AW2_WIDER : wide;
+				uint32_t c = box[y * GBA_W + sx];
+				/* (the background goes on as it is, and a row added has only the table's lines) */
+				if (c == AW2_TILE(sx, y) || (times > 1 && c != rule)) continue;
+				if (x + ox >= 0 && dy + oy >= 0 && x + ox < w && dy + oy < h) out[(dy + oy) * w + x + ox] = c;
+			}
+		}
+	}
+#undef AW2_TILE
+	return true;
+}
+
 /* the minimap as last taken (AW-1): w x h (0: none), the units' and
  * army's hash it was taken with, and how many pictures it's been kept for */
 BIG_FILE(uint32_t, awMini, GBA_W * GBA_H)
@@ -641,6 +710,8 @@ static int awMiniW, awMiniH, awMiniAge;
 /* The second screen (AW-1): the unit intel of the unit under the cursor
  * (R), its panel at the right and its text box at the top left, or else
  * the Battle Intel's panel, centred; on AW_BG. */
+#define AW_MINI_ROWS 84 /* the rows under the text's four lines (21 squares of the map) */
+#define AW_TEXT_W 64 /* a row with this much of the window layer beside the panel is the text box's */
 static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	const AwRegion* r = aw_r(s);
 	BIG(uint32_t, pan, GBA_W * GBA_H);
@@ -704,15 +775,25 @@ static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, i
 		 * wherever the game put them (it moves both away from the cursor),
 		 * each at the game's own distance from the screen's edges */
 		int px0 = GBA_W, px1 = -1, py0 = GBA_H, py1 = -1, tx0 = GBA_W, tx1 = -1, ty0 = GBA_H, ty1 = -1;
+		/* (the text box is the wide solid block beside the panel: the low fuel and ammo warnings blinking on units in
+		 * view are in the same layer) */
+		int across[GBA_H] = { 0 }, down[GBA_W] = { 0 };
 		for (int y = 0; y < GBA_H; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
 				if (pan[y * GBA_W + x] == AW_BG || bg2[y * GBA_W + x] == AW_BG) continue;
 				if (x >= c0 && x <= c1) {
 					px0 = x < px0 ? x : px0, px1 = x > px1 ? x : px1, py0 = y < py0 ? y : py0, py1 = y > py1 ? y : py1;
 				} else {
-					tx0 = x < tx0 ? x : tx0, tx1 = x > tx1 ? x : tx1, ty0 = y < ty0 ? y : ty0, ty1 = y > ty1 ? y : ty1;
+					++across[y];
 				}
 			}
+			if (across[y] >= AW_TEXT_W) ty0 = y < ty0 ? y : ty0, ty1 = y;
+		}
+		for (int y = ty0; y <= ty1; ++y) {
+			for (int x = 0; x < GBA_W; ++x) down[x] += (x < c0 || x > c1) && pan[y * GBA_W + x] != AW_BG && bg2[y * GBA_W + x] != AW_BG;
+		}
+		for (int x = 0; x < GBA_W; ++x) {
+			if (ty1 >= ty0 && down[x] * 2 > ty1 - ty0) tx0 = x < tx0 ? x : tx0, tx1 = x;
 		}
 		int edge = px0 < GBA_W - 1 - px1 ? px0 : GBA_W - 1 - px1;
 		int pdx = (GBA_W - 1 - edge) - px1;                                  /* the panel's move */
@@ -786,6 +867,7 @@ static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, i
 				uint32_t c = pan[y * GBA_W + x];
 				if (c == AW_BG || bg2[y * GBA_W + x] == AW_BG) continue;
 				bool inPanel = x >= c0 && x <= c1;
+				if (!inPanel && (x < tx0 || x > tx1 || y < ty0 || y > ty1)) continue;
 				if (framed && !inPanel && (x < tx0 + tin[0] || x > tx1 - tin[2] || y < ty0 + tin[1] || y > ty1 - tin[3])) continue;
 				if (framed && inPanel && (x < px0 + pin[0] || x > px1 - pin[2] || y < py0 + pin[1] || y > py1 - pin[3])) continue;
 				int nx = x + (inPanel ? pdx : tdx) + ox, ny = y + (inPanel ? 0 : tdy) + oy;
@@ -796,6 +878,8 @@ static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, i
 		 * edge and the panel's bottom */
 		int mx = (tx1 < 0 ? edge : tx0 + tdx) + ox, my = py1 - mh + 1 + oy;
 		if (framed) mx = 2 + ox, my = GBA_H - 2 - mh + oy; /* (a pixel in from the frame's edge) */
+		/* (a map too big for its corner: none, for every unit on it, rather than one over the text or the panel) */
+		if (mx - ox + mw > px0 + pdx || (framed && mh > AW_MINI_ROWS)) mh = 0;
 		for (int y = 0; y < mh; ++y) {
 			for (int x = 0; x < mw; ++x) {
 				int nx = mx + x, ny = my + y;
@@ -804,6 +888,7 @@ static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, i
 		}
 		return NULL;
 	}
+	if (aw2_intel_full(pan, x0, y0, x1, y1, out, w, h)) return NULL;
 	int dx = unitPanel ? (w - GBA_W) / 2 : (w - (x1 - x0 + 1)) / 2 - x0;
 	int dy = unitPanel ? (h - GBA_H) / 2 : (h - (y1 - y0 + 1)) / 2 - y0;
 	for (int y = y0; y <= y1; ++y) {
@@ -6302,7 +6387,7 @@ static bool crash_page_wait(Emu* s, uint32_t pz, CrashFaces* faces, int best, ui
  * turn is watched for it, then it's waited for. Every frame is drawn (the renderer keeps state
  * from one drawn frame to the next: a frame drawn after undrawn ones showed the gem a frame off).
  * The page is held meanwhile (its timer set back), CRASH_PAGE_WAIT frames at most; out of time,
- * the page as it is. */
+ * its best with the faces as they are, within another turn. */
 static void crash_page_best(Emu* s, uint32_t pz, CrashFaces* faces, int k, int budget) {
 	const bool kept = k < CRASH_PAGES_KEPT && faces->best[k] > 0;
 	if (kept && crash_page_wait(s, pz, faces, faces->best[k], faces->bestHash[k], 2 * CRASH_TURN)) return;
@@ -6318,7 +6403,14 @@ static void crash_page_best(Emu* s, uint32_t pz, CrashFaces* faces, int k, int b
 		if (emu_cancelled(s)) return;
 	}
 	if (k < CRASH_PAGES_KEPT) faces->best[k] = best, faces->bestHash[k] = bestHash;
-	crash_page_wait(s, pz, faces, best, bestHash, budget - f);
+	if (crash_page_wait(s, pz, faces, best, bestHash, budget - f)) return;
+	/* out of time (three faces blinking, each its own way): the panel's best, whatever the faces do */
+	for (f = 0; f < CRASH_TURN && !emu_cancelled(s); ++f) {
+		int n;
+		uint32_t h;
+		crash_page_frame(s, pz, faces, &n, &h);
+		if (n == best && h == bestHash) return;
+	}
 }
 
 /* the number of the page up */
@@ -6768,9 +6860,15 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 static const SpriteRule c2Choices = { 0, 56, 96, 140, 0, 1023, -1, 0, 0, 1 << 1 | 1 << 8, 0, 0 };
 
 static bool c2_in_level(Emu* s) {
+	if ((emu_io16(s, 0) & 7) == 4) return false; /* (SAVE GAME, asked before the level's part goes: a mode 4 picture) */
 	return emu_read8(s, C2_LEVEL + 3) == 2 || emu_read32(s, C2_PART) == C2_PART_LEVEL;
 }
 
+/* 1 outside the levels, and at SAVE GAME, asked before the level's part goes (CB2-2) */
+#define C2_V_LOGO 0xF0000001u
+static uint32_t c2_virt(Emu* s, uint32_t addr) {
+	return addr == C2_V_LOGO && ((emu_io16(s, 0) & 7) == 4 || (!emu_read8(s, C2_LEVEL + 3) && emu_read32(s, C2_PART) == C2_PART_HUB));
+}
 /* (crash_pages, in The Huge Adventure's section: CB2-3, CB2-4, CB2-7) */
 static const CrashPause c2Pause = { { 0x081D0288, 0x081CDFA4, 0x081C221C }, c2_in_level, &c2Choices };
 static const char* c2_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
@@ -16936,7 +17034,7 @@ static void mpt_band(Emu* g, const uint32_t* hud, uint32_t clear, uint32_t* px, 
 
 /* ------------------------------------------------------ Godzilla: Domination!
  *
- * A battle's HUD is all of BG3 (screen 0x1D, tiles 3, priority 0): each monster's health bar and
+ * A battle's HUD is all of BG3 (screen 0x1D, tiles 3 or 2 by the stage, priority 0): each monster's health bar and
  * name in its corner (the top two always, the bottom two with three or four monsters) and the
  * round timer at the top centre, rows 0-23 and 136-159; PAUSE is BG3 too, in the middle. */
 #define GZD_GRID 428     /* the title's first sprite tile after the lettering (the grid, Press Start) */
@@ -17001,10 +17099,26 @@ static const GzdRegion* gzd_region(Emu* e) {
 	return NULL;
 }
 
-/* a battle's HUD up: the profile's own hud.on probes (GZD-3) */
+/* a battle's HUD drawn: mode 0 with BG3 on, BG3 at the HUD's screen base and priority 0, and the HUD's own tiles in
+ * the tile block it uses (3 in some stages, 2 in others): the bars' frame (tile 1, its corner, and tile 10, its edge:
+ * their second rows), whichever bars are still drawn (a monster knocked out loses its bar) (GZD-3) */
 static bool gzd_battle(Emu* e) {
-	return (emu_io16(e, 0x00) & 0x0807) == 0x0800 && (emu_io16(e, 0x0E) & 0x1F0F) == 0x1D0C &&
-	       emu_read32(e, 0x0600C024) == 0xEEE00000 && emu_read32(e, 0x0600C144) == 0xEEEEEEEE;
+	uint16_t bg3 = emu_io16(e, 0x0E);
+	if ((emu_io16(e, 0x00) & 0x0807) != 0x0800 || (bg3 & 0x1F03) != 0x1D00) return false;
+	uint32_t tiles = 0x06000000 + ((bg3 >> 2) & 3) * 0x4000;
+	return emu_read32(e, tiles + 0x24) == 0xEEE00000 && emu_read32(e, tiles + 0x144) == 0xEEEEEEEE;
+}
+#define GZD_V_BATTLE 0xF0000001u
+static uint32_t gzd_virt(Emu* e, uint32_t addr) {
+	return addr == GZD_V_BATTLE && gzd_battle(e);
+}
+
+/* monster k in the fight: its slot of the table holds a monster (a slot without one holds other things: a bonus
+ * stage's UFOs), alive, and its bar is up (its frame's corner on BG3, in its corner of the screen) (GZD-8) */
+static bool gzd_fighting(Emu* e, uint32_t mon, int k) {
+	static const uint16_t corner[GZD_MON_N] = { 0x000, 0x026, 0x480, 0x4A6 };
+	uint8_t hp = emu_read8(e, mon + 2);
+	return hp && hp != 0xFF && emu_read8(e, mon + 3) == k + 2 && (emu_read16(e, 0x0600E800 + corner[k]) & 0x3FF) == 1;
 }
 
 /* the game's own fade: BG0 darkened (BLDCNT's brightness down on it) by BLDY's amount, 0 to 16 */
@@ -17125,6 +17239,7 @@ static void* gzd_worker(void* arg) {
 	bool topFound = false;
 	for (int ci = 0; ci < cols && !work_stopping(&gzdWork); ++ci) {
 		int x = cols > 1 ? x0 + (x1 - GBA_W - x0) * ci / (cols - 1) : x0;
+		int below = INT32_MIN; /* (going down a column: the first row the stop above didn't take) */
 		for (int k = 0; k < rows && !work_stopping(&gzdWork); ++k) {
 			int ri = ci & 1 ? rows - 1 - k : k, y = y1 - GBA_H - ri * 128;
 			if (y < y0) y = y0;
@@ -17147,11 +17262,14 @@ static void* gzd_worker(void* arg) {
 			for (int r = 0; r < GBA_H; ++r) {
 				int py = sy - y0 + r;
 				if (py < 0 || py >= y1 - y0) continue;
+				/* (the skyline goes by its own scroll: where two stops overlap, the upper one's, as going up) */
+				if (py < below) continue;
 				for (int c = 0; c < GBA_W; ++c) {
 					int qx = sx - x0 + c;
 					if (qx >= 0 && qx < x1 - x0) canvas[(size_t) py * (x1 - x0) + qx] = emu_fb(e)[r * GBA_W + c];
 				}
 			}
+			if (ci & 1) below = sy - y0 + GBA_H;
 			emu_layers(e, 0x1F);
 			emu_state_load(e, st);
 			++stops;
@@ -17272,8 +17390,7 @@ static const uint32_t* gzd_live_view(Emu* live, const char* rom) {
 	/* each monster still in the fight: its tag where it stands, faded with the arena */
 	for (int k = 0; k < GZD_MON_N; ++k) {
 		uint32_t a = GZD_MON + gzdR->off + k * 0xF8;
-		uint8_t hp = emu_read8(live, a + 2);
-		if (!hp || hp == 0xFF) continue;
+		if (!gzd_fighting(live, a, k)) continue;
 		int wx = (int32_t) emu_read32(live, a + 0x30) >> 16, wy = (int32_t) emu_read32(live, a + 0x34) >> 16;
 		int mx = ox + (wx - m->x0) * m->mw / m->w, my = oy + (wy - m->y0) * m->mh / m->h;
 		for (int r = 0; r < 8; ++r)
@@ -22265,14 +22382,22 @@ static const MapProfile profiles[] = {
 			 * countdown (NFO-2, NFO-3) */
 			.alt = { .on = { { 0x04000008, 0xFFFC, 0x1F0C, 2 }, { 0x04000000, 0x0100, 0x0100, 2 },
 			                 { 0x03003D41, 0xFF, 5, 1 }, { 0x03003D52, 0xFF, 0, 1 } },
+			         /* a ninpo, in any stage: BG0 is its kanji, on screen 26 (flickering in some), the bottom
+			          * row gone meanwhile */
+			         .onOr = { { { 0x04000008, 0xFFFF, 0x1A08, 2 }, { 0x03003D52, 0xFF, 0, 1 } } }, .onOrHold = 4,
 			         .bgMask = 0,
 			         .moves = { { 0, 0, 88, 24, 'X', 30, 'Y', 0, .q = 4 }, { 89, 0, 150, 12, 'C', 120, 'T', 110, .q = 4 },
-			                    { 89, 13, 150, 60, 'C', 120, 'T', 46, .q = 4 } } },
-			/* the bars, points or time, the boss's bar and the Launch
-			 * Site's countdown: priority 1 at the top (the stage's own
-			 * things are 2, the card and pause menu 0) */
+			                    { 89, 13, 150, 60, 'C', 120, 'T', 46, .q = 4 },
+			                    /* (a boss's bar, through a ninpo) */
+			                    { 151, 0, 239, 14, 'C', 120, 'T', 76, .q = 4 } } },
+			/* the bars, points or time and the bosses' bars (8x8, rows 4
+			 * and 14, palettes 2-6) and the Launch Site's countdown (16x32,
+			 * row 12, palette 3): priority 1 (the stage's own things are 2,
+			 * the card and pause menu 0; what's thrown or blown up is 1 too,
+			 * in other palettes) */
 			/* and the X over a hostage lost, in RESCUE's row for a second (NFO-2) */
-			.objs = { { -16, -16, 255, 24, 0, 1023, 1, 0 }, { 105, 140, 239, 159, 84, 87, 1, 1u << 2 } },
+			.objs = { { -16, 4, 255, 14, 0, 1023, 1, 0x7C, 0, 1u << 0 }, { -16, 12, 255, 12, 0, 1023, 1, 0x8, 0, 1u << 10 },
+			          { 105, 140, 239, 159, 84, 87, 1, 1u << 2 } },
 			/* twice their size, centred: the bars, with the shuriken's level and the keys under them (they are the
 			 * bottom row's), the boss's bar, the points or the time, RESCUE along the bottom (NFO-2, GEN-29) */
 			.moves = { { 0, 0, 87, 24, 'X', 30, 'Y', 0, .q = 4 }, { 0, 152, 104, 159, 'X', 30, 'Y', 48, .q = 4 },
@@ -22348,7 +22473,8 @@ static const MapProfile profiles[] = {
 			                   { { 0x03003848, 0xFF, 5, 1 }, { 0x03006520, 0xFF, 0xDC, 1 } },
 			                   { { 0x03003848, 0xFF, 6, 1 }, { 0x03006520, 0xFF, 0x5A, 1 } },
 			                   { { 0x03003848, 0xFF, 7, 1 }, { 0x03006520, 0xFF, 0x46, 1 } },
-			                   { { 0x03003848, 0xFF, 8, 1 }, { 0x03006520, 0xFF, 0x50, 1 } },
+			                   /* (the ending's hall is scene 0x50 too: none of the stage's microgames played yet, 0x030039DC) */
+			                   { { 0x03003848, 0xFF, 8, 1 }, { 0x03006520, 0xFF, 0x50, 1 }, { 0x030039DC, 0xFF, 0, 1 } },
 			                   { { 0x03004AC4, 0xFF, 6, 1, true, 7, true }, { 0x04000008, 0xFFFF, 0x1C08, 2 },
 			                     { 0x03003848, 0xFF, 1, 1 } },
 			                   { { 0x03004AC4, 0xFF, 6, 1, true, 7, true }, { 0x04000008, 0xFFFF, 0x1C08, 2 },
@@ -22484,9 +22610,10 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		/* the title, the menus, the story, the Warp Zone: the logo (CB2-2):
 		 * no level, and the hub's part loaded (a special level has no
-		 * C2_LEVEL either: CB2-3). A level, paused or not, is anything
-		 * else (no `live` probe: c2_in_level says) */
-		.menu = { { C2_LEVEL + 3, 0xFF, 0, 1 }, { C2_PART, 0, C2_PART_HUB, 4 } },
+		 * C2_LEVEL either: CB2-3), or SAVE GAME's picture (c2_virt). A
+		 * level, paused or not, is anything else (no `live` probe:
+		 * c2_in_level says) */
+		.menu = { { C2_V_LOGO, 0, 1, 4 } }, .virt = c2_virt,
 		/* paused by the player: the logo, the pages back at once after
 		 * (CB2-6): the pause screen's display, BG0 and sprites alone, BG0
 		 * on block 31 at priority 3 */
@@ -24831,12 +24958,8 @@ static const MapProfile profiles[] = {
 		.title = "Godzilla: Domination!",
 		.logoOnly = true,
 		.hud = {
-			/* a battle's HUD drawn: mode 0 with BG3 on, BG3 at the HUD's screen and tile bases and
-			 * priority 0, and the HUD's own tiles loaded there: the bars' frame (tile 1, its corner,
-			 * and tile 10, its edge: their second rows), whichever bars are still drawn (a monster
-			 * knocked out loses its bar) (GZD-3); anywhere else the logo (GZD-2) */
-			.on = { { 0x04000000, 0x0807, 0x0800, 2 }, { 0x0400000E, 0x1F0F, 0x1D0C, 2 },
-			        { 0x0600C024, 0xFFFFFFFF, 0xEEE00000, 4 }, { 0x0600C144, 0xFFFFFFFF, 0xEEEEEEEE, 4 } },
+			/* a battle's HUD drawn (gzd_battle, GZD-3); anywhere else the logo (GZD-2) */
+			.on = { { GZD_V_BATTLE, 0, 1, 4 } },
 			.bgMask = 0x8,
 			/* the middle of the screen (PAUSE, READY!, FIGHT!, WINNER!) stays on the game screen: the
 			 * bars are rows 0-23 and 136-159 (GZD-3) */
@@ -24847,6 +24970,7 @@ static const MapProfile profiles[] = {
 			.still = { .layers = 3, .dim = 50, .anew = true },
 			.black = true,
 		},
+		.virt = gzd_virt,
 		.liveView = gzd_live_view,
 		/* the title's lettering: sprites, with the grid and Press Start (sprites from tile
 		 * GZD_GRID) left out; the Licensed by Nintendo line is below maxY (GZD-1) */
