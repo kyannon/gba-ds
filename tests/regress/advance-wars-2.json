@@ -299,7 +299,7 @@
     },
     {
      "rule": "AW2-1",
-     "what": "nothing above it",
+     "what": "the window's edge along the top",
      "type": "uniform",
      "shot": "start",
      "screen": "second",
@@ -307,10 +307,25 @@
       32,
       64,
       992,
-      90
+      68
      ],
-     "color": "182438",
-     "frac": 0.97
+     "color": "F75239",
+     "frac": 1.0
+    },
+    {
+     "rule": "AW2-1",
+     "what": "the window's edge along the bottom",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      32,
+      700,
+      992,
+      704
+     ],
+     "color": "F75239",
+     "frac": 1.0
     }
    ]
   },
@@ -1549,6 +1564,20 @@
    "shots": {
     "below": 240,
     "above": 400
+   },
+   "checks": []
+  },
+  {
+   "id": "aw2-us-four-armies",
+   "rom": "AW2E",
+   "state": "advance-wars-2/us-four-armies.ss",
+   "desc": "Your turn begins with nothing under the cursor, four armies in the battle (from a whole campaign): the Battle Intel across the whole screen",
+   "rules": [
+    "AW2-1"
+   ],
+   "input": [],
+   "shots": {
+    "intel": 300
    },
    "checks": []
   }

@@ -10,6 +10,9 @@ here go by their age alone (rule_risk.py TAU), as before Dec 7, 2026.
 """
 
 ROUNDS = {
+	"advance-wars-2": [
+		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
+	],
 	"tony-hawks-pro-skater-3": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
 	],
@@ -102,6 +105,7 @@ ROUNDS = {
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 		("2026-12-24", "side build session-recorder (0c9d215a), Story Mode to the fourth battle", 2),  # no battle seen in the cave and the desert; tags on a bonus stage's UFOs (b8538b3b)
+		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
 	],
 	"yoshi-topsy-turvy": [
 		("2026-12-21", "side build 6 (b107b51c)", 0),  # tilting: the owner's choice of L and R, not a fault
@@ -234,6 +238,7 @@ ROUNDS = {
 		("2026-12-11", "side build warioware-inc (6fa38ab9) + 19 test states", 0),  # "all tests pass on device": every slot of the three releases on the RG DS Plus (BananaOS)
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
+		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
 	],
 	"warioware-twisted": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
@@ -600,6 +605,7 @@ ROUNDS = {
 		("2026-12-21", "side build crash-pause-pages 2 (2f262531)", 0),  # "all tests now pass on device"
 		("2026-12-23", "side build code-cleanup-16 (928d4757)", 0),  # "all tests pass on this device": code cleanup round 33
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
+		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
 	],
 	"crash-bandicoot-the-huge-adventure": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)
@@ -687,6 +693,7 @@ ROUNDS = {
 		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # a lost hostage's X
 		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # "looks good"
 		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
 	],
 	"mario-vs-donkey-kong": [
 		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # the toy box's B button

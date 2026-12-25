@@ -632,6 +632,75 @@ static int aw_edge_depth(const uint32_t* bg2, int x, int y, int dx, int dy, cons
 	return -1;
 }
 
+/* The Battle Intel across the whole screen (AW2-1), from Advance Wars 2's box
+ * at x0-x1, y0-y1 of pan: its background (the game's tile) with a 1-pixel edge
+ * in the colour of its frame, its seven lines (title, heading, four armies,
+ * neutral bases) AW2_GAP rows further apart each, and AW2_WIDER columns more
+ * where a line has nothing (after the last column's line). False if it isn't
+ * laid out as that box is (Advance Wars' has a tab): the caller centres it. */
+#define AW2_BOX_W 237
+#define AW2_BOX_H 141
+#define AW2_TOP 5      /* its inside's first row, its last, its lines' first column and last */
+#define AW2_BOTTOM 134
+#define AW2_LEFT 6
+#define AW2_RIGHT 229
+#define AW2_FUNDS 171  /* from here on: the last column */
+#define AW2_GAP 4
+#define AW2_WIDER 8
+static bool aw2_intel_full(const uint32_t* pan, int x0, int y0, int x1, int y1, uint32_t* out, int w, int h) {
+	static const uint8_t cuts[7] = { 7, 35, 54, 70, 86, 102, 118 };   /* the rows go in above these */
+	static const uint8_t rules[6] = { 51, 67, 83, 99, 115, 131 };     /* the table's lines */
+	uint32_t tile[64], in[2];
+	int ax, ay;
+	if (x1 - x0 + 1 != AW2_BOX_W || y1 - y0 + 1 != AW2_BOX_H) return false;
+	const uint32_t* box = &pan[y0 * GBA_W + x0];
+	uint32_t edge = box[3 * GBA_W + AW2_BOX_W / 2], rule = box[rules[0] * GBA_W + AW2_RIGHT];
+	if (!aw_window_tile(pan, x0, y0, x1, y1, tile, &ax, &ay, in) || rule == in[0] || rule == in[1]) return false;
+	for (int k = 0; k < 6; ++k) {
+		if (box[rules[k] * GBA_W + AW2_RIGHT] != rule) return false;
+	}
+	ax -= x0, ay -= y0; /* (in the box) */
+#define AW2_TILE(x, y) tile[(((y) - ay) & 7) * 8 + (((x) - ax) & 7)]
+	int ox = (w - GBA_W) / 2, oy = (h - GBA_H) / 2, dy = 1;
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			bool rim = x == 0 || y == 0 || x == GBA_W - 1 || y == GBA_H - 1;
+			if (x + ox >= 0 && y + oy >= 0 && x + ox < w && y + oy < h) out[(y + oy) * w + x + ox] = rim ? edge : AW2_TILE(x, y);
+		}
+	}
+	int cut = 0, wide = AW2_RIGHT;
+	for (int y = AW2_TOP; y <= AW2_BOTTOM; ++y) {
+		int times = 1;
+		if (cut < 7 && y == cuts[cut]) {
+			/* the next line: where it gets wider, the middle of its longest
+			 * stretch of columns with nothing on them */
+			int end = ++cut < 7 ? cuts[cut] : AW2_BOTTOM + 1, best = 0, run = 0;
+			for (int x = AW2_FUNDS; x <= AW2_RIGHT; ++x) {
+				bool clear = true;
+				for (int yy = y; yy < end && clear; ++yy) {
+					uint32_t c = box[yy * GBA_W + x];
+					clear = c == rule || c == AW2_TILE(x, yy);
+				}
+				run = clear ? run + 1 : 0;
+				if (run > best) best = run, wide = x - run / 2;
+			}
+			times += AW2_GAP;
+		}
+		for (; times > 0; --times, ++dy) {
+			for (int x = 4; x < GBA_W - 4; ++x) {
+				int sx = x - 4 + AW2_LEFT;
+				if (sx > wide) sx = sx - AW2_WIDER > wide ? sx - AW2_WIDER : wide;
+				uint32_t c = box[y * GBA_W + sx];
+				/* (the background goes on as it is, and a row added has only the table's lines) */
+				if (c == AW2_TILE(sx, y) || (times > 1 && c != rule)) continue;
+				if (x + ox >= 0 && dy + oy >= 0 && x + ox < w && dy + oy < h) out[(dy + oy) * w + x + ox] = c;
+			}
+		}
+	}
+#undef AW2_TILE
+	return true;
+}
+
 /* the minimap as last taken (AW-1): w x h (0: none), the units' and
  * army's hash it was taken with, and how many pictures it's been kept for */
 BIG_FILE(uint32_t, awMini, GBA_W * GBA_H)
@@ -819,6 +888,7 @@ static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, i
 		}
 		return NULL;
 	}
+	if (aw2_intel_full(pan, x0, y0, x1, y1, out, w, h)) return NULL;
 	int dx = unitPanel ? (w - GBA_W) / 2 : (w - (x1 - x0 + 1)) / 2 - x0;
 	int dy = unitPanel ? (h - GBA_H) / 2 : (h - (y1 - y0 + 1)) / 2 - y0;
 	for (int y = y0; y <= y1; ++y) {

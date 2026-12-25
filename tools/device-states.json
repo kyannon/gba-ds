@@ -3926,6 +3926,10 @@
     "4": [
      "us-low-ammo-turn.ss",
      "The end of the computer's turn, some of your units low on ammo (the warning blinks on them). After about nine seconds your turn begins: the Rockets' intel, its text at the top and the small map under it, no warning on it. Don't press anything (AW2-1)"
+    ],
+    "5": [
+     "us-four-armies.ss",
+     "Your turn begins, the cursor on an empty square. After about five seconds: the Battle Intel across the whole second screen, four armies, no empty band above or below it and nothing cut off at the edges. Don't press anything (AW2-1)"
     ]
    }
   }
