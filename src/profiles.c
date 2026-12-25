@@ -20087,10 +20087,10 @@ static const MapProfile profiles[] = {
 		/* the one choosing in a battle: their Status at once (the one choosing; a turn to choose) */ \
 		.room = { { GS_WHO, 0xFF, 0, 1 }, { GS_INPUT, 0xFF, 0, 1 } }, \
 		/* the emblem with its TM, BG2 over black (GS-5) */ \
-		.logo = { .wait = 420, .layer = 2, .maxY = 160, .blackIsClear = true }, \
+		.logo = { .wait = 420, .layer = 2, .maxY = 160, .blackIsClear = true, .innerBlack = 1, .rev = 1 }, \
 	},
 	GS_ROW("AGSE", "AGSF", "AGSI")
-	GS_ROW("AGSS", "AGSJ")
+	GS_ROW("AGSS") /* (Japan's AGSJ in variants[]: gs_jpn) */
 	{
 		/* Golden Sun: The Lost Age: Golden Sun's Status screens, a page
 		 * per party member: see gs2_compose */
@@ -22636,7 +22636,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering on its red cloud (BG2): the cloud's reds,
 		 * its stars and the black round it left out; PRESS START is a
 		 * sprite (CB2-1) */
-		.logo = { .steps = { { 0, 800 } }, .layer = 2, .maxY = 135, .blackIsClear = true,
+		.logo = { .steps = { { 0, 800 } }, .layer = 2, .maxY = 135, .blackIsClear = true, .innerBlack = 1, .rev = 1,
 		          .edgeClear = { 0x630000, 0x310000, 0x940000, 0xBD0000, 0xFF0000, 0xA52129, 0xAD5252, 0x632121 } },
 	},
 	{
@@ -22912,7 +22912,7 @@ static const MapProfile profiles[] = {
 		 * lines; from power-on: Story, OK on the setup screen, START to
 		 * skip the opening conversation (RCR-1) */
 		.logo = { .steps = { { 0, 400 }, { K_A, 4 }, { 0, 140 }, { K_A, 4 }, { 0, 130 }, { K_START, 6 }, { 0, 120 } },
-		          .layer = 1, .maxY = 128, .blackIsClear = true },
+		          .layer = 1, .maxY = 128, .blackIsClear = true, .innerBlack = 100, .rev = 1 }, /* (the S in RANSOM alone) */
 		/* the Status screen (pause, RIGHT to Status, A), on the street;
 		 * the panel and its text (BG0) only, on the pause tint's blue
 		 * (0x000094), without the street or the sprites (RCR-2). The pause
@@ -25970,6 +25970,17 @@ static void gs_ger(MapProfile* p) {
 	p->combat[1].addr += 0x10;
 }
 
+/* Golden Sun in Japan: the logo's subtitle has a near-black outline (GS-5) */
+static void gs_jpn(MapProfile* p) {
+	p->logo.pureBlack = true;
+}
+
+/* Castlevania: Circle of the Moon in Japan: its logo's lettering has near-black in it, kept */
+static void com_jpn(MapProfile* p) {
+	p->logo.pureBlack = true;
+	p->logo.rev = 1;
+}
+
 /* Final Fantasy Tactics Advance in Europe: a language menu first (its RAM
  * is the USA release's); in Japan the cursor's 0x30 lower (ft_cursor) */
 static void ffta_eur(MapProfile* p) {
@@ -26574,7 +26585,7 @@ static void mr_eur(MapProfile* p) {
  * (RCR-1); the rest is the USA's */
 static void rcr_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskRCRJ;
-	p->logo.blackIsClear = false;
+	p->logo.blackIsClear = false, p->logo.innerBlack = 0;
 	p->logo.rev = 1; /* had the panel */
 }
 
@@ -26636,6 +26647,7 @@ static const Variant variants[] = {
 	 * first (SMBJ-5) */
 	{ "ALUP", "ALUE", 0, smbj_eur },
 	{ "AGSD", "AGSE", 0, gs_ger },
+	{ "AGSJ", "AGSS", 0, gs_jpn },
 	/* Boktai: Europe and Japan (the USA release's addresses: bk_compose) */
 	{ "U3IP", "U3IE", 0, NULL },
 	{ "U3IJ", "U3IE", 0, NULL },
@@ -26666,7 +26678,7 @@ static const Variant variants[] = {
 	{ "AR7J", "AGWE", 0, gt2_jpn },
 	{ "ACHJ", "ACHE", -0x30, NULL },
 	{ "AAMP", "AAME", 0, NULL },
-	{ "AAMJ", "AAME", 0, NULL },
+	{ "AAMJ", "AAME", 0, com_jpn },
 	{ "BDJJ", "BDGE", 0, dr_jpn },
 	{ "BMXP", "BMXE", 0, lang_menu },
 	{ "BMXJ", "BMXE", 0, NULL },

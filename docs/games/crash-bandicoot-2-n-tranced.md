@@ -26,7 +26,7 @@ The game is played in levels reached from the Warp Zone, a column of platforms i
 
 ## Rules
 
-**CB2-1. Logo.** The logo is the title's lettering and gears (BG2), without its red cloud, the stars in it, the black round it or PRESS START. USA: taken at frame 800. Europe: A at frame 700 picks English on the language list, taken 500 frames later (the European title's own lettering, CRASH BANDICOOT 2 over the gear). Japan: taken at frame 1000, after Konami's logo (its Japanese lettering).
+**CB2-1. Logo.** The logo is the title's lettering and gears (BG2), without its red cloud, the stars in it, the black round it or PRESS START; black closed in by the logo is the logo's (the N-TRANCED sign, the gears, the letters' shadows) and stays, solid. USA: taken at frame 800. Europe: A at frame 700 picks English on the language list, taken 500 frames later (the European title's own lettering, CRASH BANDICOOT 2 over the gear). Japan: taken at frame 1000, after Konami's logo (its Japanese lettering).
 
 **CB2-2. Outside the levels: the logo.** From power-on through the logos, the language list, the title and its menu, the Load-Save screens, the story, the Warp Zone (before and after a level) and the SAVE GAME question a level can end with, the second screen shows the logo, idle (at SAVE GAME since Dec 24, 2026: before, the level's page stayed up). Leaving a level for the Warp Zone, the logo is back within a frame.
 

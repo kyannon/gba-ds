@@ -242,6 +242,11 @@ typedef struct {
 	int objMaxY; /* with layers: sprites only above this row (0: all rows); below it, the BG layers alone */
 	int lowFrom; unsigned lowLayers; /* with layers: from this row down, only these layers (0: no change) */
 	bool pressStart, blackIsClear;
+	bool pureBlack; /* with blackIsClear: only 000000 is clear, not the near-blacks: the logo's own darkest shades
+	                 * (Castlevania: Circle of the Moon in Japan, 001010) */
+	int innerBlack; /* clear areas of this many pixels or more, closed in by the logo, are solid where the title
+	                 * screen shows them black (Crash Bandicoot 2's sign; 1: every one); 0: they stay clear, as
+	                 * the holes in most games' letters should */
 	bool lightEdgeClear; /* light background around the logo, reached from the edges, is clear */
 	bool clearBlack; /* the clear pixels stored black, not the layer's backdrop colour (Max Payne's magenta,
 	                  * which showed round the lettering wherever the logo is drawn smoothly scaled: MP-1) */
