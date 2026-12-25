@@ -49,6 +49,7 @@ FIXES = {
 	"1ad305ba/4": ("crash-bandicoot-2-n-tranced", "TIM", "RACE"),  # the same run: no moment with cards and three faces right at once: a card edge-on
 	"1ad305ba/5": ("advance-wars-2", "GEO", "RANGE"),  # a whole campaign (.vbm) played here: the minimap of a big map over the intel's text
 	"1ad305ba/6": ("warioware-inc", "RAM", "OVERLOAD"),  # a whole TAS played here: the ending's hall has the number of Wario's arrival
+	"49991711": ("advance-wars-2", "GEO", "OVERLOAD"),  # the same campaign: low fuel and ammo warnings in the windows' layer, taken for the text box
 	"f22e9d1e": ("densetsu-no-stafy", "RAM", "OVERLOAD"),  # device (the owner's bug report, Dec 24): "in a stage" is a byte that is 00 as soon as a save is loaded: the window before the stage counted as one
 	"d05ea78c": ("cruisn-velocity", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the logo stood lit through the menus' striped wipe and the black after it
 	"76b610e2": ("pokemon-mystery-dungeon-red-rescue-team", "COPY", "STICKY"),  # device (the owner, Dec 24): the last floor's map stood lit through the stairs' fade and the new floor's
@@ -779,6 +780,7 @@ FIX_DETAIL = {
 	"1ad305ba/4": dict(rule="CB2-7", fix="sturdy"),  # the page's best moment, whatever the faces do
 	"1ad305ba/5": dict(rule="AW2-1", fix="sturdy"),  # measured against the text and the panel, for any map
 	"1ad305ba/6": dict(rule="WWI-2", fix="patch"),  # the stage's count added
+	"49991711": dict(rule="AW2-1", fix="sturdy"),  # the solid block alone
 	"098f8435": dict(rule="MZM-6", fix="sturdy"),  # the page looked at again once the pause is up
 	"4907ba61": dict(rule="MF-5", fix="patch"),  # the ending's modes added
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
