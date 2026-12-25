@@ -15695,25 +15695,36 @@ static const char* cbj_take(Emu* s, int which, uint32_t* win, int wb[4], int mb[
 	return NULL;
 }
 
-/* A page: the window in the middle of the screen, the money box (if any) above its right end
- * (CBJ-3) */
+/* What's inside a window (its text), without its frame, put at x0, y0 on a page: edge and rim are the frame's two colours */
+static void cbj_inside(uint32_t* out, int w, int h, const uint32_t* from, const int b[4], int x0, int y0, uint32_t edge, uint32_t rim) {
+	for (int y = 3; y <= b[3] - b[1]; ++y) {
+		for (int x = 3; x <= b[2] - b[0] - 3; ++x) {
+			const uint32_t c = from[(b[1] + y) * GBA_W + b[0] + x] & 0xFFFFFF;
+			const int ox = x0 + x, oy = y0 + y;
+			if (c == edge || c == rim || !(ox >= 0 && ox < w && oy >= 0 && oy < h)) continue;
+			if ((x < 5 || x > b[2] - b[0] - 5) && (y < 5 || y > b[3] - b[1] - 5)) continue; /* (a corner) */
+			out[oy * w + ox] = c | 0xFF000000;
+		}
+	}
+}
+
+/* A page: the window's frame round the whole screen, its text in the middle, the money (if any) above its right end, in the
+ * same frame (CBJ-3) */
 static void cbj_page(uint32_t* out, int w, int h, const uint32_t* win, const int wb[4], const uint32_t* money, const int* mb) {
-	for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000;
-	int ww = wb[2] - wb[0] + 1, wh = wb[3] - wb[1] + 1;
-	int mw = mb ? mb[2] - mb[0] + 1 : 0, mh = mb ? mb[3] - mb[1] + 1 : 0;
-	int x0 = (w - ww) / 2, y0 = (h - wh - mh) / 2;
-	for (int y = 0; y < mh; ++y) {
-		for (int x = 0; x < mw; ++x) {
-			int ox = x0 + ww - mw + x, oy = y0 + y;
-			if (ox >= 0 && ox < w && oy >= 0 && oy < h) out[oy * w + ox] = money[(mb[1] + y) * GBA_W + mb[0] + x] | 0xFF000000;
+	const int ww = wb[2] - wb[0] + 1, wh = wb[3] - wb[1] + 1, corner = 4;
+	for (int y = 0; y < h; ++y) {
+		/* (its corners as they are, its edges and white drawn on from beside them) */
+		const int sy = y < corner ? y : y >= h - corner ? wh - (h - y) : corner - 1;
+		for (int x = 0; x < w; ++x) {
+			const int sx = x < corner ? x : x >= w - corner ? ww - (w - x) : corner - 1;
+			out[y * w + x] = win[(wb[1] + sy) * GBA_W + wb[0] + sx] | 0xFF000000;
 		}
 	}
-	for (int y = 0; y < wh; ++y) {
-		for (int x = 0; x < ww; ++x) {
-			int ox = x0 + x, oy = y0 + mh + y;
-			if (ox >= 0 && ox < w && oy >= 0 && oy < h) out[oy * w + ox] = win[(wb[1] + y) * GBA_W + wb[0] + x] | 0xFF000000;
-		}
-	}
+	const uint32_t edge = win[wb[1] * GBA_W + wb[0] + corner] & 0xFFFFFF, rim = win[(wb[1] + 1) * GBA_W + wb[0] + corner] & 0xFFFFFF;
+	const int mw = mb ? mb[2] - mb[0] + 1 : 0, mh = mb ? mb[3] - mb[1] + 1 : 0;
+	const int x0 = (w - ww) / 2, y0 = (h - wh - mh) / 2;
+	if (mb) cbj_inside(out, w, h, money, mb, x0 + ww - mw, y0, edge, rim);
+	cbj_inside(out, w, h, win, wb, x0, y0 + mh, edge, rim);
 }
 
 static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
