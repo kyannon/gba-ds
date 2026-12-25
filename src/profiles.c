@@ -7850,6 +7850,7 @@ static const uint32_t* mmbn_desc_view(Emu* live, const char* rom, const MmbnDesc
 /* the games' live pictures: the chip's description while choosing chips
  * (rule 7), the net's maps walking about (rule 6) */
 static const uint32_t* mmbn1_live_view(Emu* live, const char* rom) {
+	mmbnBackDim = 102; /* (the net map over its backdrop: MMBN-6) */
 	const uint32_t* d = mmbn_desc_view(live, rom, &mmbnDesc[0]);
 	return d ? d : mmbn_live_view(live, rom);
 }
