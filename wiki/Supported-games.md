@@ -396,8 +396,9 @@ Dragon Ball: Advance Adventure in Japan and Korea. The USA, European, Japanese a
 - Open the collectibles screen yourself and the second screen shows the logo, so it isn't on both.
 - **In one-on-one fights** (the story's and One-on-One mode's), the whole fight HUD moves to the second screen, over a dimmed, still picture of the arena: your portrait, name and bars in the top left corner with your ki meter below them, your opponent's in the bottom right corner with theirs above, and the timer in the middle. The portraits, bars and timer are one and a half times as big as on the game screen. The hit counter and K.O. stay on the game screen.
 - When the game fades to black or white (a door, a menu, a scene, a fight), the second screen fades with it.
-- The title, the menus, the world map, the story's scenes and GAME OVER show the game's logo.
-- Not tried yet: the end of a stage, continuing after GAME OVER, Krillin's story and the credits.
+- The title, the menus, the world map, the story's scenes, CONTINUE?, GAME OVER and the credits show the game's logo.
+- Known: when a stage opens straight into a fight, the lives and score are the last stage's until Goku stands free for a moment. The health bar and ki meter are always live.
+- Not tried yet: continuing after GAME OVER and Krillin's story.
 
 ## Dragon Ball Z: Buu's Fury
 

@@ -18330,9 +18330,14 @@ static const SpriteRule dbaKiIn = { 0, 136, 0, 136, 976, 976, 1, 0 };
  * go 14 frames before the fade begins, the stage on the screen till it's black (all five layers in mode 0, no window, as
  * nothing out of a stage has them with bit 0 set) (DBA-14) */
 #define DBA_V_FLAGS 0xFFFF0A00
+/* 1 where the second screen is the logo: the collectibles screen up, or out of a stage and of the fights (DBA-6, DBA-9) */
+#define DBA_V_LOGO 0xFFFF0A04
 static uint32_t dba_virt(Emu* e, uint32_t addr) {
-	if (addr != DBA_V_FLAGS) return 0;
 	const uint32_t f = emu_read32(e, DBA_FLAGS);
+	if (addr == DBA_V_LOGO) return (f & DBA_MENU) || (!(dba_virt(e, DBA_V_FLAGS) & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 7) != 1);
+	if (addr != DBA_V_FLAGS) return 0;
+	/* (CONTINUE?, by the scenery it darkens behind its box: after a fall into a pit the stage's bits stay on) */
+	if ((emu_io16(e, 0x50) & 0xFF) == 0xCC) return f & ~(DBA_IN_PLAY | DBA_SCENE);
 	return (f & 1) && !(f & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 0x7F07) == 0x1F00 ? f | DBA_IN_PLAY : f;
 }
 
@@ -18478,9 +18483,13 @@ static const char* dba_pages(Emu* s, const void* state, uint32_t* const* out, in
 	uint32_t f = emu_read32(s, DBA_FLAGS);
 	if (f & DBA_MENU) return "screen already looks like the map";
 	if ((f & (DBA_IN_PLAY | DBA_SCENE)) != DBA_IN_PLAY || (emu_read8(s, DBA_HOLD) & DBA_PAUSED)) return "not in play";
-	aw_run(s, K_SELECT, 4);
+	/* pressed over and over: the game doesn't take it while Goku is in a combo, hit, or walking in (110 frames at most in
+	 * 16 such moments of a recorded run) */
 	int n = 0;
-	while (n < 30 && !dba_menu_up(s)) emu_frame(s, 0), ++n;
+	for (; n < 180 && !dba_menu_up(s); ++n) {
+		if ((emu_read32(s, DBA_FLAGS) & (DBA_IN_PLAY | DBA_SCENE)) != DBA_IN_PLAY) return "not in play";
+		emu_frame(s, n % 10 < 4 ? K_SELECT : 0);
+	}
 	if (!dba_menu_up(s)) return "map button did nothing";
 	const char* why = NULL;
 	emu_hide_sprites(s, dbaMenuHide, COUNT(dbaMenuHide));
@@ -19895,8 +19904,8 @@ static const MapProfile profiles[] = {
 		.flicker = true,
 		/* in play, the toggle's other view: the Status, opened on the hidden copy on the press (MF-7) */
 		.onPress = true, .keepView = true,
-		.logo = { .wait = 200, .pressStart = true, .wait2 = 300, .layer = 1, .maxY = 125, .blackIsClear = true,
-		          .rev = 1 /* was saved with its black fill */ },
+		.logo = { .wait = 200, .pressStart = true, .wait2 = 300, .layer = 1, .maxY = 125,
+		          .rev = 2 /* was saved with its black fill, then with its black lines see-through */ },
 		/* the HUD mini-map in the top-right corner: a 32x32 frame (tile 220)
 		 * and the blinking 8x8 position marker, both drawn on top (priority 0) */
 		.hideSprites = { { 200, -16, 239, 24, 160, 255, 0 } },
@@ -21295,8 +21304,8 @@ static const MapProfile profiles[] = {
 		.codes = { "AKWE", "AKWP" },
 		.title = "Konami Krazy Racers",
 		.logoOnly = true,
-		.logo = { .wait = 720, .pressStart = true, .wait2 = 60, .layer = 0, .maxY = 125,
-		          .holes = { { 211, 88, 235, 103 } } },
+		.logo = { .wait = 720, .pressStart = true, .wait2 = 120 /* faded in from white (KKR-1) */, .layer = 0, .maxY = 125,
+		          .holes = { { 211, 88, 235, 103 } }, .rev = 1 /* was taken pale */ },
 		.hud = {
 			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* the race's registers from the fly-over's first frame, where the game draws its
@@ -23027,8 +23036,8 @@ static const MapProfile profiles[] = {
 		.menu = { { AW_V_OFFMAP, 0xFF, 1, 4 } },
 		.room = { { AW2_CURSOR, 0xFFFF, 0, 2 } },
 		/* the title's lettering is sprites (PRESS START! below it too) */
-		.logo = { .wait = 240, .pressStart = true, .wait2 = 100, .layers = 0x10, .maxY = 92,
-		          .rev = 1 /* the first builds saved it with PRESS START! */ },
+		.logo = { .wait = 240, .pressStart = true, .wait2 = 160 /* faded in from white (AW2-6) */, .layers = 0x10, .maxY = 92,
+		          .rev = 2 /* the first builds saved it with PRESS START!, then pale */ },
 	},
 	{
 		/* Game Boy Wars Advance 1+2 (Japan): Advance Wars and Advance Wars 2,
@@ -25314,13 +25323,12 @@ static const MapProfile profiles[] = {
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
 		/* playing a stage: not in a scene, not paused, the screen not up (DBA-2, DBA-6) */
-		.live = { { DBA_FLAGS, DBA_IN_PLAY | DBA_SCENE | DBA_MENU, DBA_IN_PLAY, 4 }, { DBA_HOLD, DBA_PAUSED, 0, 1 } },
-		/* out of a stage (the title and its menus, the world map, the
-		 * story's fights, GAME OVER): the logo, the picture dropped (DBA-7) */
-		.menu = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE, 0, 4 } },
-		/* the player's own collectibles screen up: the logo, not the same
-		 * screen twice; the picture back as it closes (DBA-5) */
-		.logoIf = { { DBA_FLAGS, DBA_MENU, DBA_MENU, 4 } },
+		.live = { { DBA_V_FLAGS, DBA_IN_PLAY | DBA_SCENE | DBA_MENU, DBA_IN_PLAY, 4 }, { DBA_HOLD, DBA_PAUSED, 0, 1 } },
+		/* the title and its menus: the logo, the picture dropped (DBA-9) */
+		.menu = { { DBA_FLAGS, 1, 0, 4 } },
+		/* the player's own collectibles screen up (not the same screen twice: DBA-6), and out of a stage (the
+		 * world map, the story's telling, CONTINUE?, GAME OVER: DBA-9): the logo, the picture kept for after */
+		.logoIf = { { DBA_V_LOGO, 0, 1, 4 } },
 		.logoIfLast = true,
 		/* the score, the stage or the lives changed: taken again at once (DBA-2) */
 		.room = { { DBA_SCORE, 0, 0, 4 }, { DBA_STAGE, 0, 0, 1 }, { DBA_LIVES, 0, 0, 1 } },
@@ -25651,8 +25659,9 @@ static void bof_lang(MapProfile* p) {
 	/* the list takes no A until it has been up a while: press it a few times; then the
 	 * Ubi Soft and Capcom logos and the title's fade-in */
 	static const MacroStep steps[] = { { 0, 400 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 },
-	                                   { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 1500 } };
+	                                   { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 1620 } };
 	SET_LOGO_STEPS(p, steps);
+	p->logo.rev = 1; /* was taken half faded in */
 }
 /* Breath of Fire II in Japan: the story text first, the title only after it; its lettering
  * is sprites and BG3 (the small BREATH OF FIRE and the (R)), above the copyright (BOF2-1) */
@@ -25815,6 +25824,8 @@ static void som_eur(MapProfile* p) {
 /* and in Japan: 新約 over the title is sprites */
 static void som_jpn(MapProfile* p) {
 	p->logo.layers = 0x11;
+	p->logo.maxY = 120; /* the stroke under the lettering whole (SOM-4) */
+	p->logo.rev = 1;
 }
 
 /* Advance Wars (1 and 2) in Europe: the language menu comes up later than
@@ -26187,7 +26198,7 @@ static void ywc_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters International 2";
 	p->compose = yw_compose_jp;
 	p->virt = yw_virt_jp;
-	p->logo = (typeof(p->logo)) { .wait = 1700, .layers = 0x10, .maxY = 112 };
+	p->logo = (typeof(p->logo)) { .wait = 1700, .layers = 0x10, .maxY = 124, .rev = 1 /* was cut at 112 */ };
 }
 
 /* Harvest Moon: Friends of Mineral Town in Japan (Bokujou Monogatari:
@@ -26250,7 +26261,8 @@ static void mmbn2_jpn(MapProfile* p) {
 static void mmbn_jpn(MapProfile* p) {
 	p->logo.maxY = GBA_H;
 	p->logo.edgeClear[0] = 0x52B5FF;
-	p->logo.rev = 1;
+	p->logo.edgeClearAll = true; /* the blue between the banner and the lettering too */
+	p->logo.rev = 2;
 }
 
 /* Mega Man Battle Network 3 White (USA, Europe): its title's streaks are
@@ -26280,6 +26292,8 @@ static void mmbn3_jpn_black(MapProfile* p) {
 	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
 	p->logo.edgeClear[0] = 0x4E563E, p->logo.edgeClear[1] = 0x5F6746, p->logo.edgeClear[2] = 0x6F7756;
 	p->logo.edgeClear[3] = 0x808867, p->logo.edgeClear[4] = 0x8C946F;
+	p->logo.edgeClearAll = true; /* the streaks showing inside the logo too (not on White: its 3 has their orange) */
+	p->logo.rev = 1;
 }
 
 /* Harry Potter to Azkaban no Shuujin (Japan): the screen's byte 0x60

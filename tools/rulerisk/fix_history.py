@@ -41,6 +41,10 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"4ff90ac2": ("dragon-ball-advanced-adventure", "MAC", "NAV"),  # tests (a whole run played from a TAS, Dec 25): the hidden copy pressed SELECT once, refused in a combo or a hit: the logo through whole boss fights
+	"4ff90ac2/2": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # tests (a whole run played from a TAS, Dec 25): the boss's bar, moved on the game screen, was in the second screen's picture too
+	"4ff90ac2/3": ("dragon-ball-advanced-adventure", "RAM", "STICKY"),  # tests (a whole run played from a TAS, Dec 25): the in-play bits stay set at CONTINUE? after a fall into a pit
+	"4ff90ac2/4": ("dragon-ball-advanced-adventure", "TIM", "INCOMPLETE"),  # tests (a whole run played from a TAS, Dec 25): fades made with the whole palette, and black after a skipped scene, not followed
 	"b8538b3b": ("godzilla-domination", "REG", "INCOMPLETE"),  # device (the owner, a recorded session): the bars' tiles in another tile block in some stages: no battle seen there
 	"b8538b3b/2": ("godzilla-domination", "RAM", "INCOMPLETE"),  # device (the same session): a bonus stage's UFOs in the monsters' table, tagged 2P to 4P
 	"1ad305ba": ("ninja-five-o", "REG", "INCOMPLETE"),  # a whole TAS played here: a ninpo's kanji takes the HUD's layer, on another screen block: bars back on the game screen
@@ -398,6 +402,11 @@ FIXES = {
 	"7dcbd066/5": ("densetsu-no-stafy-3", "GEO", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): the far layer's top rows are empty in a room with a sky
 	"7dcbd066/6": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # found while making test states (Dec 23): a cave's moving ground is on the backdrop's layer
 	"58f5aa41": ("pokemon-pinball-gbc", "PIX", "OVERLOAD"),  # device: the fades told by brightness, which a crossing and a ball by the flippers change too: play held and hurried
+	"2944657f": ("advance-wars-2", "LOGO", "RACE"),  # the logo audit: the logo taken while the title faded in from white: pale
+	"2944657f/2": ("konami-krazy-racers", "LOGO", "RACE"),  # the logo audit: the same
+	"2944657f/3": ("breath-of-fire", "LOGO", "RACE"),  # the logo audit: one release's logo taken half faded in, before its TM was up
+	"2944657f/4": ("sword-of-mana", "LOGO", "RANGE"),  # the logo audit: Japan's lettering cut off at the bottom
+	"2944657f/5": ("yu-gi-oh-7-trials-to-glory", "LOGO", "RANGE"),  # the logo audit: Japan's lettering cut off at the bottom
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -787,4 +796,13 @@ FIX_DETAIL = {
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
 	"8c4a0fe6": dict(rule="DBA-14", fix="sturdy"),  # the fade's own registers, step for step
 	"f22e9d1e": dict(rule="STF-5", fix="sturdy"),  # the HUD's own sprites as well
+	"4ff90ac2": dict(rule="DBA-2", fix="sturdy"),  # pressed until taken, the last picture kept
+	"4ff90ac2/2": dict(rule="DBA-12", fix="sturdy"),  # left out by what the move is
+	"4ff90ac2/3": dict(rule="DBA-9", fix="sturdy"),  # the display's own setup there
+	"4ff90ac2/4": dict(rule="DBA-14", fix="sturdy"),  # the palette read as well
+	"2944657f": dict(rule="AW2-6", fix="patch"),  # a second longer
+	"2944657f/2": dict(rule="KKR-1", fix="patch"),  # a second longer
+	"2944657f/3": dict(rule="BOF-1", fix="patch"),  # two seconds longer
+	"2944657f/4": dict(rule="SOM-4", fix="patch"),  # the limit lower
+	"2944657f/5": dict(rule="YWC-7", fix="patch"),  # the limit lower
 }

@@ -26,7 +26,7 @@ Left for later and not done: the battle's HP and AP boxes moved to the second sc
 
 ## Rules
 
-**BOF-1. Logo.** The logo is the title's BREATH OF FIRE lettering with its flame in the I of FIRE and its ™ (BG3 of the title screen), without PRESS START and the copyright lines, and without the blue flames behind it. The same in every release (Europe's English, French and German one has one copyright line).
+**BOF-1. Logo.** The logo is the title's BREATH OF FIRE lettering with its flame in the I of FIRE and its ™ (BG3 of the title screen), without PRESS START and the copyright lines, and without the blue flames behind it. The same in every release (Europe's English, French and German one has one copyright line), white, once the title has finished fading in (that release's was taken during the fade before v1.9.7: grey, without its ™).
 
 **BOF-2. The title.** From power-on through the intro, the title and the file menu (GAME START, NEW GAME, COPY...), the second screen shows the logo, any picture from a game played before is dropped, and no captures are tried. Told by the display: the intro and the title use only BG1 and the sprites (display register 0x1200); the file menu shows no picture because SELECT opens nothing there (BOF-6).
 
