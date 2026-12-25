@@ -212,6 +212,218 @@
    ]
   },
   {
+   "id": "ff6-us-world-menu",
+   "rom": "BZ6E",
+   "state": "final-fantasy-vi-advance/us-wob.ss",
+   "desc": "START's menu opened and closed on the world map, three times (the owner's report, Dec 25, 2026): the map at its full brightness all through",
+   "rules": [
+    "FF6-10",
+    "FF6-5"
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     375,
+     "B"
+    ],
+    [
+     379,
+     "-"
+    ],
+    [
+     467,
+     "START"
+    ],
+    [
+     471,
+     "-"
+    ],
+    [
+     542,
+     "B"
+    ],
+    [
+     546,
+     "-"
+    ],
+    [
+     639,
+     "START"
+    ],
+    [
+     643,
+     "-"
+    ],
+    [
+     714,
+     "B"
+    ],
+    [
+     718,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 290,
+    "opening": 305,
+    "open": 350,
+    "closing": 416,
+    "again": 480,
+    "back": 599,
+    "third": 660
+   },
+   "golden": [
+    "open"
+   ],
+   "checks": [
+    {
+     "rule": "FF6-10",
+     "what": "the map as bright as before",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "opening",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "FF6-10",
+     "what": "the map as bright as before",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "open",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "FF6-10",
+     "what": "the map as bright as before",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "closing",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "FF6-10",
+     "what": "the map as bright as before",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "again",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "FF6-10",
+     "what": "the map as bright as before",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "FF6-10",
+     "what": "the map as bright as before",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "third",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    }
+   ]
+  },
+  {
    "id": "ff6-us-menu-open",
    "rom": "BZ6E",
    "state": "final-fantasy-vi-advance/us-wob-menu.ss",

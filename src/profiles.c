@@ -11639,6 +11639,25 @@ static bool ff6_minimap_up(Emu* s) {
 	return n >= 16;
 }
 
+/* the minimap up and at its full brightness: the game's fades to and from its menu step its palette (5) every frame or two,
+ * so it's lit once that has stood still for 10; false once it goes (faded out to the menu after all) (FF6-10) */
+static bool ff6_minimap_lit(Emu* s) {
+	uint32_t was = 0;
+	for (int f = 0, still = 0; f < 90 && still < 10; ++f) {
+		if (!ff6_minimap_up(s) || emu_cancelled(s)) return false;
+		uint32_t sum = 2166136261u;
+		int lit = 0;
+		for (int i = 1; i < 16; ++i) {
+			const uint16_t c = emu_read16(s, 0x050002A0 + i * 2);
+			sum = (sum ^ c) * 16777619u, lit += c != 0;
+		}
+		still = lit && sum == was ? still + 1 : 0;
+		was = sum;
+		aw_run(s, 0, 1);
+	}
+	return true;
+}
+
 /* on the world maps (FF6-10) */
 static bool ff6_world(Emu* s) {
 	return emu_read16(s, FF6_MAP) <= 1;
@@ -11694,17 +11713,17 @@ static const char* ff6_minimap_take(Emu* s, const void* state, uint32_t* out, in
 	emu_layers(s, 0x10); /* (sprites alone) */
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
-	bool up = ff6_minimap_up(s);
+	bool up = ff6_minimap_lit(s);
 	for (int tries = 0; tries < 6 && !up; ++tries) {
 		if (tries) {
 			aw_run(s, K_B, 4);
 			aw_run(s, 0, 40);
-			if ((up = ff6_minimap_up(s))) break;
+			if ((up = ff6_minimap_lit(s))) break;
 		}
 		if (emu_read8(s, FF6_FLAGS) & 1) {
 			aw_run(s, K_SELECT, 4);
 			aw_run(s, 0, 20);
-			up = ff6_minimap_up(s);
+			up = ff6_minimap_lit(s);
 		}
 		if (emu_cancelled(s)) return "called off";
 	}
