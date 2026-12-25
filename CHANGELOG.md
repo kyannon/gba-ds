@@ -22,13 +22,10 @@
   - **Lady Sia, Super Mario Advance 3 and Tony Hawk's Pro Skater 3:** the status screen or goal list over the level, in grey.
   - **Banjo-Kazooie: Grunty's Revenge:** the status pages over the area you're in, in grey, with the area's name along the top. The name no longer shows on the game screen as you arrive.
 - **The second screen wipes and fades with the game.** In every game, when the game screen fades to black, the second screen's logo or HUD fades with it and comes back with it. When a game closes its picture with a circle, a star or another shape, the same shape closes and opens on the second screen's HUD, and Cruis'n Velocity's striped wipe closes the whole second screen. Maps and status screens that fill the second screen stay as they are.
-<<<<<<< ours
 - **Densetsu no Stafy:** the logo on the second screen now fades to white and back with the game when you press START in the opening and on the title screen.
-=======
 - **Second screen scale follows the game screen.** Its new default, *Same as game screen*, counts in every game: change Game screen scale and both screens change. Pick another scale for the second screen and it keeps that one.
 - **Game Boy size at Game Boy screen counts for both screens**, the logo included, and Game Boy scale sizes both: at Fit, a game played over both fills them from top to bottom. (Kirby Tilt 'n' Tumble's leaning logo keeps the wider picture.)
 - **Game Boy games with a rumble cartridge** (Pokémon Pinball) rumble in short, gentle pulses: the RG DS Plus could freeze when its motor was worked harder.
->>>>>>> theirs
 
 ### Fixes
 - Densetsu no Stafy: the window that opens a saved game ("Continuing from ...") shows the logo on the second screen, no longer an empty copy of the window, and its prompt is back on the game screen.

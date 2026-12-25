@@ -481,7 +481,7 @@ static const char* game_scale(void) {
 }
 /* the second screen's scale: the game screen's, unless the player picked another for it (GEN-5) */
 static const char* map_scale(void) {
-	return strcmp(cfg->mapScale, "same") ? cfg->mapScale : game_scale();
+	return strcmp(cfg->mapScaleSet, "same") ? cfg->mapScaleSet : game_scale();
 }
 static SDL_Texture* mapTex[2];
 /* A Game Boy game's own second picture (GB-18: the other half of its field) as its 160x144 alone: with the Game Boy
@@ -4754,7 +4754,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 
 	text_add(t, "\n== Settings\n");
 	text_add(t, "layout %s, swap %d, scale %s, map_scale %s, shader %s, color_correction %d, lcd_ghosting %d, smooth %d, overlays %d (screens %d, logo %d, %s / %s), border_color %s\n", cfg->layout,
-	         cfg->swap, cfg->scale, cfg->mapScale, shaderNames[cfg->shader], cfg->colorCorrection, cfg->ghosting, cfg->filter, cfg->overlayMode, cfg->overlays, cfg->bezelLogo, cfg->bezelInner, cfg->bezelOuter, cfg->borderColor);
+	         cfg->swap, cfg->scale, cfg->mapScaleSet, shaderNames[cfg->shader], cfg->colorCorrection, cfg->ghosting, cfg->filter, cfg->overlayMode, cfg->overlays, cfg->bezelLogo, cfg->bezelInner, cfg->bezelOuter, cfg->borderColor);
 	text_add(t, "map %d, map_interval %d, pinball_live %d, toggle %d, auto_rotate %d, toggle_button %s\n", cfg->map, cfg->mapInterval, cfg->tallLive,
 	         cfg->toggle, cfg->autoRotate, cfg->toggleButton);
 	text_add(t, "rumble_strength %d, game_boy_player %d (this run: %d, %s)\n", cfg->rumbleStrength, cfg->gbp, emu_gbp, emu_gbp_found(&emu) ? "found by the game" : "not found by the game");
@@ -6008,7 +6008,7 @@ static void draw_game(void) {
 		int fadeBlack = ww_wheel_shown() || ww_gyro_shown() ? 0 : second_fade_black(shown);
 		if (fadeBlack > 0) ui_dim(s, (Uint8) fadeBlack);
 		const int fadeWhite = second_fade_white(shown);
-		if (fadeWhite > 0) ui_fill(s, ui_image_rect(s, GBA_W, GBA_H, cfg->mapScale), (SDL_Color) { 255, 255, 255, (Uint8) fadeWhite });
+		if (fadeWhite > 0) ui_fill(s, ui_image_rect(s, map_tex_w(), map_tex_h(), map_scale()), (SDL_Color) { 255, 255, 255, (Uint8) fadeWhite });
 		if (shown != SHOWN_OFF && second_stripes() > 0) draw_stripes(s, second_stripes());
 		/* whatever this screen shows: map, HUD, logo or nothing */
 		if (overlay_on(s)) draw_overlay(s, 1);

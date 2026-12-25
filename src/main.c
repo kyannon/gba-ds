@@ -149,9 +149,9 @@ int main(int argc, char** argv) {
 		/* (GEN-5) the app's own file, kept by updates, has the second screen's scale as it came before v1.9.7: the default
 		 * then, not a choice. One made in the menus is in prefs.cfg or the game's own file, below. */
 #ifdef __3DS__
-		if (!strcmp(cfg.mapScale, "fit")) strcpy(cfg.mapScale, "same");
+		if (!strcmp(cfg.mapScaleSet, "fit")) strcpy(cfg.mapScaleSet, "same");
 #else
-		if (!strcmp(cfg.mapScale, "integer")) strcpy(cfg.mapScale, "same");
+		if (!strcmp(cfg.mapScaleSet, "integer")) strcpy(cfg.mapScaleSet, "same");
 #endif
 		if (getenv("HOME")) {
 			snprintf(path, sizeof(path), "%s/.config/gba-ds/gba-ds.cfg", getenv("HOME"));
