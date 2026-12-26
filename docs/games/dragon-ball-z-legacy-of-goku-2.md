@@ -14,7 +14,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Rules
 
-**DBZ2-1. Logo.** On the title, the file menu (Select Game), the options, the intro and the opening's story text, the second screen shows the logo: DRAGON BALL Z and THE LEGACY OF GOKU II from the title screen, cut out of the picture they're painted on (none of Goku, the Androids or the sky; not the START / OPTIONS box, the ® and ™, or the copyright line).
+**DBZ2-1. Logo.** On the title, the file menu (Select Game), the options, the intro and the opening's story text, the second screen shows the logo: DRAGON BALL Z and THE LEGACY OF GOKU II from the title screen, cut out of the picture they're painted on along the lettering's own outlines, black (navy in Japan) round DRAGON BALL Z and red round the rest (none of Goku, the Androids or the sky; not the START / OPTIONS box, the ® and ™, or the copyright line).
 
 **DBZ2-2. The area map.** Walking about, once you have the Scouter, the second screen is the Scouter's map of the area (R) as the game draws it: the scouter frame, the area's shape, your dot and the other marks, centred on you as the game centres it when it opens. It's opened in the background on a silent copy of the game about once a second (and as soon as you're in a new area, GEN-6), so your dot moves as you do; your game is never paused. Its button prompts are left out (DBZ2-8).
 

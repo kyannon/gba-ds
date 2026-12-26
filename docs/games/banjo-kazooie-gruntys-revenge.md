@@ -19,7 +19,7 @@ The game has no map. Its own status screen is the pause screen (START): Banjo's 
 
 ## Rules
 
-**BK-1. Logo.** The logo is the title's lettering (Banjo-Kazooie and its ®, and the subtitle under it, as the release writes it: Grunty's Revenge, La Vendetta di Grunty, La Venganza de Grunty), without the scene behind it or Press Start. Europe's English, French and German release has the English lettering (its title is in the language chosen, and English is the first).
+**BK-1. Logo.** The logo is the title's lettering (Banjo-Kazooie and its ®, and the subtitle under it, as the release writes it: Grunty's Revenge, La Vendetta di Grunty, La Venganza de Grunty), without the scene behind it or Press Start (nor a stray pixel far below Italy's). Europe's English, French and German release has the English lettering (its title is in the language chosen, and English is the first).
 
 **BK-2. Status, two pages, the health bar held still.** While Banjo is about in Spiral Mountain or a world, the second screen shows two pages in turn, five seconds each, opened on the hidden copy and kept up to date about once a second, both over the area Banjo is in (without him or anything else that moves), in greyscale at two fifths of its brightness, held still and taken again in another area (BK-3, GEN-29):
 - the **pause screen**, as the game draws it, without its menu: the rows of Continue, Totals, Options and Save and the Jiggy beside each are left out (they're the game's choice to make, on the game screen), leaving the health bar and the notes along the top, the eggs, feathers and Hollow Honeycombs down the left and the Jiggies, Jinjos and the rest down the right;
