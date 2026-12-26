@@ -254,6 +254,7 @@ typedef struct {
 #define LOGO_STEPS 32
 
 /* How a title screen's logo is pulled out of the running game (MapProfile.logo). */
+#define STRAY_COLOURS 12 /* logo.stray.colour's */
 typedef struct {
 	int wait, wait2, layer, maxY;
 	unsigned layers; /* instead of layer: several BG layers (bit i: BG i) */
@@ -262,6 +263,8 @@ typedef struct {
 	bool pressStart, blackIsClear;
 	bool pureBlack; /* with blackIsClear: only 000000 is clear, not the near-blacks: the logo's own darkest shades
 	                 * (Castlevania: Circle of the Moon in Japan, 001010) */
+	int fillHoles; /* clear holes of up to this many pixels inside the logo, which show the title's background through its
+	                * lettering, solid in the mean colour round them (MFM-5). 0: none */
 	int innerBlack; /* clear areas of this many pixels or more, closed in by the logo, are solid where the title
 	                 * screen shows them black (Crash Bandicoot 2's sign; 1: every one); 0: they stay clear, as
 	                 * the holes in most games' letters should */
@@ -301,6 +304,12 @@ typedef struct {
 	 * can't be seen on the idle screen's grey or black: in colour[0] (0xRRGGBB), or, with colour[1] as well, in
 	 * whichever of the two is nearest on the title screen (M12-1, WWT-1, TGR-1). 0: none */
 	struct { int px; uint32_t colour[2]; } rim;
+	/* stray light pixels outside the logo's own dark outline, where the art was softened for the title's background:
+	 * edge pixels lighter than `dark` (0-255; 0: off) that touch a pixel that isn't, `depth` times over (0: 2), made as
+	 * see-through as they're mixed: the outline's colour at the mix's strength, so the edge is soft on any background
+	 * (logo.c stray_soften). `colour`: fringe colours of the game's own, whatever they touch, first; the first `drop` of
+	 * them are cleared (a line in one flat colour, no mix). `inside`: in the logo's closed shapes too, not only round it */
+	struct { int dark, depth, drop; bool inside; uint32_t colour[STRAY_COLOURS]; } stray;
 	int zoom; /* 2 or more: the logo drawn that many times its size, every pixel a whole block (CNS-1); 0: its own size */
 	/* The logo is painted into the whole title picture: render every
 	 * layer and keep the pixels inside this mask (THPS2). */
