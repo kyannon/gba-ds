@@ -3316,6 +3316,7 @@ const char* image_why(const char* path); /* image.c */
 
 SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c */
 
+static void text_cache_drop(void);
 static bool textures_from(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool smooth) {
 	out[0] = out[1] = NULL;
 	if (!s) return false;
@@ -3323,6 +3324,14 @@ static bool textures_from(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, b
 	*h = s->h;
 	for (int v = 0; v < nViews; ++v) {
 		out[v] = SDL_CreateTextureFromSurface(views[v].ren, s);
+#ifdef __3DS__
+		if (!out[v]) {
+			/* (its 12 MiB of linear memory full: the text cache's textures let go, made again as they're drawn, and
+			 * once more; setup's example picture went missing, owner Dec 25, 2026: HW-18) */
+			text_cache_drop();
+			out[v] = SDL_CreateTextureFromSurface(views[v].ren, s);
+		}
+#endif
 		if (out[v]) SDL_SetTextureBlendMode(out[v], SDL_BLENDMODE_BLEND);
 		if (out[v] && smooth) SDL_SetTextureScaleMode(out[v], SDL_ScaleModeLinear);
 	}
@@ -3373,7 +3382,22 @@ int ui_brand_exact(int screen, int id, int x, int y, int h) {
 }
 
 bool ui_load_brand(int id, SDL_Texture* out[2], int* w, int* h) {
-	return textures_from(image_load_mem(brandImages[id].png, brandImages[id].size), out, w, h, true);
+	SDL_Surface* s = image_load_mem(brandImages[id].png, brandImages[id].size);
+#ifdef __3DS__
+	/* (half size there, by averaging: the logo's 673 x 192 was a 1024 x 256 texture, a megabyte of the 12 MiB of
+	 * linear memory a copy, and no 3DS screen draws it larger than half: HW-18) */
+	if (s && s->w > 400) {
+		SDL_Surface* c = SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_ABGR8888, 0);
+		SDL_Surface* d = c ? SDL_CreateRGBSurfaceWithFormat(0, (c->w + 1) / 2, (c->h + 1) / 2, 32, SDL_PIXELFORMAT_ABGR8888) : NULL;
+		if (d) {
+			rgba_resample(c->pixels, c->w, c->h, c->pitch, d->pixels, d->w, d->h, d->pitch);
+			SDL_FreeSurface(s);
+			s = d;
+		}
+		if (c) SDL_FreeSurface(c);
+	}
+#endif
+	return textures_from(s, out, w, h, true);
 }
 
 SDL_Surface* ui_brand_surface(int id) {
