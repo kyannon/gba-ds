@@ -453,6 +453,7 @@ FIXES = {
 	"ce23c356/2": ("mega-man-battle-network-4", "LOGO", "CONTENT"),  # the logo audit: dots of the background's colour round it; Japan: the background between the letters
 	"ce23c356/3": ("medabots", "LOGO", "CONTENT"),  # the logo audit: Japan: green dots round it
 	"ce23c356/4": ("mario-pinball-land", "LOGO", "CONTENT"),  # the logo audit: blue and green dots round its border
+	"a7951651": ("mega-man-battle-network-4", "LOGO", "CONTENT"),  # device: Japan: dark red and blue specks along the emblem, the small title unreadable
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -894,7 +895,8 @@ FIX_DETAIL = {
 	"5acae14f": dict(rule="TJ-1", fix="sturdy"),  # an even outline drawn
 	"5acae14f/2": dict(rule="GT3-1", fix="patch"),  # that gap left out of the mask
 	"ce23c356": dict(rule="PK-1", fix="sturdy"),  # the edge's shades left out
-	"ce23c356/2": dict(rule="MMBN4-1", fix="sturdy"),  # the edge's shades left out
+	"ce23c356/2": dict(rule="MMBN4-1", fix="patch"),  # the edge's shades left out
 	"ce23c356/3": dict(rule="MB-1", fix="sturdy"),  # the edge's shades left out
 	"ce23c356/4": dict(rule="MPL-1", fix="sturdy"),  # the edge's shades left out
+	"a7951651": dict(rule="MMBN4-1", fix="sturdy"),  # down to the solid black
 }
