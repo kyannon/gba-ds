@@ -6054,7 +6054,9 @@ static void settings_open_in_game(int tab) {
 /* The pause menu's Cheats and Patches (issue #112): Game options' own pages, for this game. Cheats
  * switched are read again and run at once; patches switched ask to restart the game with them. */
 static bool pause_page(bool patches, enum GameExit* exitTo) {
-	bool changed = library_game_page(cfg, game_host(), romPath, emu.gameCode, patches);
+	PatchChoice started = patchStarted; /* (the page treats the choice as the game's next start: put back what this one started with) */
+	bool changed = library_game_page(cfg, game_host(), romPath, emu.gameCode, emu.fileCrc, game_screen(), patches);
+	patchStarted = started;
 	if (!patches) {
 		cheats_free(&cheats);
 		cheats_load(&cheats, cfg, romPath, emu.gameCode, gp.cheats);
@@ -6063,6 +6065,7 @@ static bool pause_page(bool patches, enum GameExit* exitTo) {
 	}
 	if (!changed) return false;
 	if (ui_confirm(game_under, NULL, tr("Restart with these patches?"), tr("Later"), tr("Restart now"), "restart with the patches")) {
+		patch_restart(); /* (carrying on from this moment where the saves stay the same) */
 		*exitTo = GAME_RELOAD;
 		return true;
 	}

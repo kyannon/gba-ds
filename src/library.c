@@ -990,6 +990,8 @@ static int optChoice;
 static int optSel = -1;       /* the game (games[]); -1: Game options isn't open */
 static GameEntry* optG;       /* its entry: games[optSel], or optOne for the pause menu's pages */
 static GameEntry optOne;      /* the running game (library_game_page) */
+static uint32_t optFileCrc; /* the running game's ROM file CRC32 (library_game_page): WS-6 picks its widescreen patches by it */
+static int optGameScreen;   /* and the screen it plays on, whose shape is offered first */
 static bool pageAlone;        /* Cheats or Patches opened on their own (the pause menu): B closes them */
 static bool optFrom;          /* this game's settings were opened from Game options: B goes back there */
 static bool optHasResume;     /* a save state to resume from */
@@ -3658,6 +3660,11 @@ static const char* note_hk(const Config* cfg, const char* r) {
 	return strchr(t, '{') ? hotkeys_text(cfg, t, buf, sizeof(buf)) : r;
 }
 
+/* Android without All files access (GbaDsActivity sets GBADS_FILES_ACCESS=0; a test sets it on the host) */
+static bool files_access_missing(void) {
+	const char* v = getenv("GBADS_FILES_ACCESS");
+	return v && !strcmp(v, "0");
+}
 static const char* item_note(const Config* cfg, const SetItem* it, char* line, size_t n, SDL_Color* col) {
 	*col = C_DIM;
 	if (it->type == IT_SYS) return sys_note(cfg, it->sys, line, n, col);
@@ -3677,6 +3684,16 @@ static const char* item_note(const Config* cfg, const SetItem* it, char* line, s
 			if (optCheatNote[0]) {
 				*col = C_GOLD;
 				return optCheatNote;
+			}
+			if (!optCheats.n && files_access_missing()) {
+				/* (issue #168: Android without All files access doesn't see "GBA DS/cheats" on the storage) */
+				char dir[1100];
+				cheats_own_dir(optLib ? optLib : cfg, dir, sizeof(dir));
+				static const char storage[] = "/storage/emulated/0/";
+				const char* d = !strncmp(dir, storage, sizeof(storage) - 1) ? dir + sizeof(storage) - 1 : dir;
+				snprintf(line, n, tr("GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"), d);
+				*col = C_GOLD;
+				return line;
 			}
 			return N_("Gets this game's cheats from libretro-database (CC BY-SA 4.0). The ones you have on stay on.");
 		}
@@ -4078,7 +4095,8 @@ static void set_draw_page(const Config* cfg, int scr) {
 		SDL_Rect c = { g.side, sy - (int) (13 * u), cw, (int) (26 * u) };
 		ui_fill_round(scr, c, (SDL_Color) { 64, 120, 220, 255 }, (int) (7 * u));
 		ui_font_text(scr, TF_BOLD, c.x + c.w / 2, sy, (int) (12 * u), chip, C_TEXT, 0);
-		ui_font_text(scr, TF_BODY, c.x + c.w + (int) (12 * u), sy, (int) (13 * u), "Changes here are for every game. Per-game settings are in each game's pause menu.", C_DIM, -1);
+		const char* t = tr("Changes here are for every game. Per-game settings are in each game's pause menu.");
+		ui_font_text(scr, TF_BODY, c.x + c.w + (int) (12 * u), sy, fit_cap(TF_BODY, (int) (13 * u), g.r.w - c.x - c.w - g.side * 2, t), t, C_DIM, -1);
 	}
 	/* the rows (Button layout: the device's picture instead) */
 	int y = g.listY, k = setGroup == GR_BUTTONS ? 0 : set_fit(cfg, &g, items, n, setTop, setSel);
@@ -4522,11 +4540,18 @@ static bool set_input(Config* cfg, int ls) {
 		return true;
 	}
 	int dy = btn_pressed(B_DOWN) ? 1 : btn_pressed(B_UP) ? -1 : 0;
+	/* held: a row every 6 frames after 18, stopping at the ends (a long list: the Cheats page) */
+	static int setRepeat;
+	bool rep = false;
+	if (dy) setRepeat = 0;
+	else if (btnNow[B_DOWN] || btnNow[B_UP]) {
+		if (++setRepeat > 18 && setRepeat % 6 == 0) dy = btnNow[B_DOWN] ? 1 : -1, rep = true;
+	} else setRepeat = 0;
 	if (dy && n) {
 		int s = setSel;
 		do s = (s + dy + n) % n;
 		while (items[s].type == IT_HEAD && s != setSel);
-		setSel = s;
+		if (!rep || (dy > 0 ? s > setSel : s < setSel)) setSel = s;
 	}
 	if (setSel < n && items[setSel].type == IT_HEAD) setSel = SDL_min(n - 1, setSel + 1);
 	if (setSel < n) {
@@ -4891,7 +4916,11 @@ static void opt_patches_rebuild(int row) {
 	patchSel = row;
 	patchStarted = patchChoice; /* (no "restart" row: the game isn't running) */
 	int sh[2][2], n = 0;
-	for (int k = 0; k < nScreens && k < 2; ++k) sh[n][0] = screens[k].rect.w, sh[n][1] = screens[k].rect.h, ++n;
+	int first = optG == &optOne ? SDL_clamp(optGameScreen, 0, SDL_max(0, nScreens - 1)) : 0; /* (in a game: its screen's shape first) */
+	for (int k = 0; k < nScreens && k < 2; ++k) {
+		int s = k == 0 ? first : (first == 0 ? 1 : 0);
+		sh[n][0] = screens[s].rect.w, sh[n][1] = screens[s].rect.h, ++n;
+	}
 	patchlist_shapes(sh, n);
 	patchlist_rebuild();
 	setSel = SDL_max(0, patchSel);
@@ -4925,7 +4954,7 @@ static void opt_patches_open(Config* cfg) {
 	patch_folder(optLib, g->path, g->code, patchDir, sizeof(patchDir), true);
 	patch_choice_load(optPatchesFile, &patchChoice);
 	optPatchesRead = true;
-	patchlist_set(g->path, g->code, 0);
+	patchlist_set(g->path, g->code, g == &optOne ? optFileCrc : 0);
 	nPatchRows = 0;
 	optPatchAt = SDL_GetTicks();
 	SDL_AtomicSet(&optPatchState, 1);
@@ -4975,7 +5004,7 @@ static void opt_patch_choose(int row, int d) {
 			snprintf(patchChoice.on[patchChoice.nOn++], sizeof(patchChoice.on[0]), "%s", file);
 		}
 		opt_patches_save();
-		fprintf(stderr, "patches: %s %s (from the game list)\n", file, on ? "switched off" : "switched on");
+		fprintf(stderr, "patches: %s %s%s\n", file, on ? "switched off" : "switched on", pageAlone ? "" : " (from the game list)");
 	} else if (r->kind == PR_DOWNLOAD) {
 		const WideEntry* e = NULL;
 		for (int i = 0; i < nWideOffer; ++i)
@@ -4996,6 +5025,7 @@ static void opt_patch_choose(int row, int d) {
 			patch_wide_alone(file);
 			if (patchChoice.nOn < PATCH_ON_MAX) snprintf(patchChoice.on[patchChoice.nOn++], sizeof(patchChoice.on[0]), "%s", file);
 			opt_patches_save();
+			fprintf(stderr, "patches: %s downloaded and switched on\n", file);
 		}
 		opt_patches_rebuild(row);
 		for (int i = 0; i < nPatchRows; ++i)
@@ -5018,6 +5048,7 @@ static void opt_patch_shift(int row, int dir) {
 	memcpy(patchChoice.on[i], patchChoice.on[j], sizeof(t));
 	memcpy(patchChoice.on[j], t, sizeof(t));
 	opt_patches_save();
+	fprintf(stderr, "patches: %s moved to %d\n", patchChoice.on[j], j + 1);
 	opt_patches_rebuild(row);
 }
 
@@ -5038,7 +5069,7 @@ static void opt_cheats_download(void) {
 	} else {
 		snprintf(optCheatNote, sizeof(optCheatNote), "%s", tr(err));
 	}
-	fprintf(stderr, "cheats: download (from the game list): %d file(s), %d cheats, %s\n", n, optCheats.n, err[0] ? err : "ok");
+	fprintf(stderr, "cheats: download: %d file(s), %d cheats, %s\n", n, optCheats.n, err[0] ? err : "ok");
 }
 
 /* ---- Game options' Load from save state: the game's states as pictures (the pause menu's
@@ -5350,7 +5381,8 @@ static int game_options_run(Config* cfg, int* sel) {
 /* The pause menu's Cheats or Patches (issue #112): Game options' own page for the running game, on its
  * own (B closes it). Cheats are kept in its file as they're switched; the game reads them again after.
  * Patches are for the next start: true when the ones on now differ from before. */
-bool library_game_page(Config* cfg, const SettingsHost* host, const char* romPath, const char* code, bool patches) {
+bool library_game_page(Config* cfg, const SettingsHost* host, const char* romPath, const char* code, uint32_t fileCrc, int gameScreen, bool patches) {
+	optFileCrc = fileCrc, optGameScreen = gameScreen;
 	optLib = cfg;
 	optSel = -1;
 	memset(&optOne, 0, sizeof(optOne));

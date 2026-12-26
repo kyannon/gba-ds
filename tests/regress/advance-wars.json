@@ -1754,7 +1754,7 @@
    "kind": "library",
    "fixed_dir": true,
    "rom": "AWRE",
-   "desc": "Settings > System > More options > Show ROM Path switched on: the row reads On (Font size: 1x), and back on the game list the other screen shows the ROM's path at its top left, over the picture (GEN-25)",
+   "desc": "Settings > System > More options > Show ROM path switched on: the row reads On (font size 1x), and back on the game list the other screen shows the ROM's path at its top left, over the picture (GEN-25)",
    "rules": [
     "GEN-21"
    ],
@@ -1818,12 +1818,6 @@
      600,
      1024,
      750
-    ],
-    [
-     0,
-     600,
-     1024,
-     768
     ]
    ],
    "checks": [
@@ -1838,30 +1832,15 @@
      "shot": "list-rom-path",
      "screen": "game",
      "rect": [
-      24,
-      734,
+      16,
+      22,
       700,
-      754
+      42
      ],
-     "color": "000000",
+     "color": "0E0E1A",
      "frac": 0.999,
      "rule": "GEN-21",
-     "what": "the path written under the hints, on the black"
-    },
-    {
-     "type": "uniform",
-     "shot": "list-rom-path",
-     "screen": "game",
-     "rect": [
-      0,
-      755,
-      1024,
-      768
-     ],
-     "color": "000000",
-     "frac": 0.999,
-     "rule": "GEN-21",
-     "what": "no coloured strip: black below the path"
+     "what": "the path written at the top left"
     }
    ]
   },
@@ -2023,34 +2002,70 @@
    "id": "aw-us-toggle-unavailable",
    "rom": "AWRE",
    "state": "advance-wars/us-title.ss",
-   "desc": "the in-game settings' Second screen page in a game the toggle and the pinball view don't apply to: Contextual toggle, Auto-rotate, Toggle button and Pinball two-screen view are greyed out and say Not available",
+   "desc": "the in-game settings' Layout tab in a game the toggle and the pinball view don't apply to: no Turning second screen pages, Toggle button or Pinball two-screen view rows (issue #112: nothing that does nothing)",
    "rules": [
     "GEN-14"
    ],
    "input": [
     [
      60,
-     "SWIPE:0.5,0.99,0.5,0.85"
+     "HOME"
     ],
     [
-     110,
-     "TAP:0.5,0.913"
-    ],
-    [
-     170,
+     62,
      "-"
     ],
     [
-     200,
-     "TAP:0.855,0.529"
+     90,
+     "DOWN"
     ],
     [
-     230,
+     92,
+     "-"
+    ],
+    [
+     95,
+     "DOWN"
+    ],
+    [
+     97,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     105,
+     "DOWN"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     170,
+     "R"
+    ],
+    [
+     172,
      "-"
     ]
    ],
    "shots": {
-    "menu": 260
+    "menu": 220
    },
    "golden_mask": [
     [
@@ -2421,7 +2436,7 @@
    "id": "aw-us-pause-menu-home-only",
    "rom": "AWRE",
    "state": "advance-wars/us-co-screen.ss",
-   "desc": "In-game pause menu on HOME key only: a tap on the touchscreen and a tap on its bottom edge don't open the menu (\"game\": the CO screen, no menu); HOME does, and in its Settings (R opens them) Controls' What opens the menu row reads HOME key only (the clock's corner masked)",
+   "desc": "In-game pause menu on HOME key only: a tap on the touchscreen and a tap on its bottom edge don't open the menu (\"game\": the CO screen, no menu); HOME does, and in its All settings, Controls' What opens the menu row reads HOME only (the clock's corner masked)",
    "rules": [
     "GEN-23"
    ],
@@ -2442,61 +2457,93 @@
      "HOME"
     ],
     [
-     86,
+     82,
      "-"
     ],
     [
-     90,
-     "R"
-    ],
-    [
-     94,
-     "-"
-    ],
-    [
-     100,
-     "R"
-    ],
-    [
-     104,
-     "-"
-    ],
-    [
-     108,
-     "R"
+     110,
+     "DOWN"
     ],
     [
      112,
      "-"
     ],
     [
-     116,
+     115,
      "DOWN"
+    ],
+    [
+     117,
+     "-"
     ],
     [
      120,
-     "-"
-    ],
-    [
-     124,
      "DOWN"
     ],
     [
-     128,
+     122,
      "-"
     ],
     [
-     132,
+     125,
      "DOWN"
     ],
     [
-     136,
+     127,
+     "-"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     180,
+     "R"
+    ],
+    [
+     182,
+     "-"
+    ],
+    [
+     185,
+     "R"
+    ],
+    [
+     187,
+     "-"
+    ],
+    [
+     210,
+     "DOWN"
+    ],
+    [
+     212,
+     "-"
+    ],
+    [
+     215,
+     "DOWN"
+    ],
+    [
+     217,
+     "-"
+    ],
+    [
+     220,
+     "DOWN"
+    ],
+    [
+     222,
      "-"
     ]
    ],
    "shots": {
     "game": 70,
-    "controls-gbp": 140
+    "controls-gbp": 240
    },
    "golden_mask": [
     [

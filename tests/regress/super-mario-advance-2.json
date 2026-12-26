@@ -783,7 +783,7 @@
    "id": "sma-us-snes-over-buttons",
    "rom": "AA2E",
    "state": "super-mario-advance-2/us-level.ss",
-   "desc": "Pause menu > Controls: A (right) set to Nothing for this game, then SNES picked under Controls in the quick bar: in a level the SNES layout decides, so A (right) gives GBA R",
+   "desc": "All settings > Controls > Button layout: A (right) set to Nothing for this game, then SNES picked under Controls in the quick bar: in a level the SNES layout decides, so A (right) gives GBA R",
    "rules": [
     "GEN-10",
     "SMA-5"
@@ -794,89 +794,129 @@
      "TAP:0.5,0.75"
     ],
     [
-     100,
-     "R"
+     110,
+     "DOWN"
     ],
     [
-     104,
+     112,
      "-"
     ],
     [
-     110,
-     "R"
+     115,
+     "DOWN"
     ],
     [
-     114,
+     117,
      "-"
     ],
     [
      120,
-     "R"
+     "DOWN"
     ],
     [
-     124,
+     122,
+     "-"
+    ],
+    [
+     125,
+     "DOWN"
+    ],
+    [
+     127,
      "-"
     ],
     [
      140,
-     "DOWN"
+     "A"
     ],
     [
-     144,
-     "-"
-    ],
-    [
-     150,
-     "DOWN"
-    ],
-    [
-     154,
-     "-"
-    ],
-    [
-     160,
-     "LEFT"
-    ],
-    [
-     164,
+     142,
      "-"
     ],
     [
      170,
-     "START"
+     "R"
     ],
     [
-     180,
+     172,
+     "-"
+    ],
+    [
+     175,
+     "R"
+    ],
+    [
+     177,
      "-"
     ],
     [
      200,
-     "SWIPE:0.5,0.99,0.5,0.85"
-    ],
-    [
-     220,
-     "TAP:0.676,0.822"
-    ],
-    [
-     240,
-     "L3"
-    ],
-    [
-     244,
-     "-"
-    ],
-    [
-     270,
      "A"
     ],
     [
+     202,
+     "-"
+    ],
+    [
+     230,
+     "LEFT"
+    ],
+    [
+     232,
+     "-"
+    ],
+    [
+     260,
+     "B"
+    ],
+    [
+     262,
+     "-"
+    ],
+    [
      280,
+     "B"
+    ],
+    [
+     282,
+     "-"
+    ],
+    [
+     300,
+     "B"
+    ],
+    [
+     302,
+     "-"
+    ],
+    [
+     340,
+     "SWIPE:0.5,0.99,0.5,0.85"
+    ],
+    [
+     360,
+     "TAP:0.676,0.822"
+    ],
+    [
+     380,
+     "L3"
+    ],
+    [
+     384,
+     "-"
+    ],
+    [
+     410,
+     "A"
+    ],
+    [
+     420,
      "-"
     ]
    ],
    "shots": {
-    "buttons": 167,
-    "end": 300
+    "buttons": 250,
+    "end": 440
    },
    "golden": [],
    "checks": [

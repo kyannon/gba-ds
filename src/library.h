@@ -37,7 +37,8 @@ typedef struct {
 } SettingsHost;
 void settings_in_game(Config* cfg, const SettingsHost* host, int tab); /* tab: 0 Display, 1 Layout, 2 Controls, 3 Play; -1 this game's changes */
 /* the pause menu's Cheats or Patches: Game options' page for the running game; true when the patches on changed */
-bool library_game_page(Config* cfg, const SettingsHost* host, const char* romPath, const char* code, bool patches);
+bool library_game_page(Config* cfg, const SettingsHost* host, const char* romPath, const char* code, uint32_t fileCrc, int gameScreen,
+                       bool patches); /* fileCrc: the ROM file's CRC32; gameScreen: the screen the game is on */
 bool library_language_ask_built(void);
 void library_setup(Config* cfg); /* first-time setup (GEN-18) */
 /* The question a game with an alternate button layout asks the first time it's played (GEN-32): the GBA's

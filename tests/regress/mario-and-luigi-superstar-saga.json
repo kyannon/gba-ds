@@ -3424,53 +3424,49 @@
     "mlssplus-v1.5-100.ips",
     "mlssplus-v1.5-100.bps"
    ],
-   "desc": "the pause menu's Patches (on the Game tab) with Superstar Saga+ as an IPS and a BPS in the game's folder: both \"Tested romhack\", the IPS selected, then A once: \"Sure?\" and the note to save first",
+   "desc": "the pause menu's Patches with Superstar Saga+ as an IPS and a BPS in the game's folder: both \"Tested romhack\", the IPS selected, then A once: switched on, numbered 1 and moved to the top",
    "rules": [
     "GEN-9"
    ],
    "input": [
     [
      120,
-     "TAP:0.5,0.3"
+     "HOME"
     ],
     [
-     126,
-     "DOWN"
-    ],
-    [
-     129,
+     122,
      "-"
-    ],
-    [
-     132,
-     "DOWN"
     ],
     [
      135,
-     "-"
-    ],
-    [
-     138,
      "DOWN"
     ],
     [
-     141,
+     137,
      "-"
     ],
     [
-     144,
-     "RIGHT"
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
     ],
     [
      147,
      "-"
     ],
     [
-     162,
+     155,
      "A"
     ],
     [
-     166,
+     157,
      "-"
     ],
     [
@@ -3578,53 +3574,49 @@
     "mlssplus-v1.5-100.ips",
     "Overlap test.ips"
    ],
-   "desc": "two patches on in the game's folder, Superstar Saga+ (IPS) then a test patch writing one of the bytes it writes: numbered 1 and 2 above the rest, \"Together: Tested romhack\", the second's name in gold with the note that they change the same bytes; then X on it and UP: moved above the first (\"Move\"), A: put down, and the top row says the patches changed since the game started",
+   "desc": "two patches on in the game's folder, Superstar Saga+ (IPS) then a test patch writing one of the bytes it writes: numbered 1 and 2 above the rest, \"Together with Tested romhack\", the second with the note that they change the same bytes; then LEFT on it: moved above the first",
    "rules": [
     "GEN-9"
    ],
    "input": [
     [
      120,
-     "TAP:0.5,0.3"
+     "HOME"
     ],
     [
-     126,
-     "DOWN"
-    ],
-    [
-     129,
+     122,
      "-"
-    ],
-    [
-     132,
-     "DOWN"
     ],
     [
      135,
-     "-"
-    ],
-    [
-     138,
      "DOWN"
     ],
     [
-     141,
+     137,
      "-"
     ],
     [
-     144,
-     "RIGHT"
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
     ],
     [
      147,
      "-"
     ],
     [
-     162,
+     155,
      "A"
     ],
     [
-     166,
+     157,
      "-"
     ],
     [
@@ -3652,35 +3644,26 @@
      "-"
     ],
     [
-     210,
-     "X"
+     198,
+     "DOWN"
     ],
     [
-     212,
+     200,
      "-"
+    ],
+    [
+     214,
+     "LEFT"
     ],
     [
      216,
-     "UP"
-    ],
-    [
-     218,
-     "-"
-    ],
-    [
-     240,
-     "A"
-    ],
-    [
-     242,
      "-"
     ]
    ],
    "shots": {
     "list": 176,
     "overlap": 204,
-    "moving": 230,
-    "moved": 250
+    "moved": 240
    },
    "checks": [
     {
@@ -3725,46 +3708,42 @@
    "input": [
     [
      120,
-     "TAP:0.5,0.3"
+     "HOME"
     ],
     [
-     126,
-     "DOWN"
-    ],
-    [
-     129,
+     122,
      "-"
-    ],
-    [
-     132,
-     "DOWN"
     ],
     [
      135,
-     "-"
-    ],
-    [
-     138,
      "DOWN"
     ],
     [
-     141,
+     137,
      "-"
     ],
     [
-     144,
-     "RIGHT"
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
     ],
     [
      147,
      "-"
     ],
     [
-     162,
+     155,
      "A"
     ],
     [
-     166,
+     157,
      "-"
     ],
     [
@@ -3789,6 +3768,14 @@
     ],
     [
      194,
+     "-"
+    ],
+    [
+     198,
+     "DOWN"
+    ],
+    [
+     200,
      "-"
     ]
    ],
@@ -3875,74 +3862,65 @@
     "mlssplus-v1.5-100.ips",
     "Overlap test.ips"
    ],
-   "desc": "touch: a tap on the second patch's number picks it up (\"Move\"), a tap on the first puts it there: the test patch first, Superstar Saga+ second",
+   "desc": "touch: a tap on the second patch (on) switches it off (issue #112; moving one by touch isn't there yet, a known issue)",
    "rules": [
     "GEN-9"
    ],
    "input": [
     [
      120,
-     "TAP:0.5,0.3"
+     "HOME"
     ],
     [
-     126,
-     "DOWN"
-    ],
-    [
-     129,
+     122,
      "-"
-    ],
-    [
-     132,
-     "DOWN"
     ],
     [
      135,
-     "-"
-    ],
-    [
-     138,
      "DOWN"
     ],
     [
-     141,
+     137,
      "-"
     ],
     [
-     144,
-     "RIGHT"
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
     ],
     [
      147,
      "-"
     ],
     [
-     162,
+     155,
      "A"
     ],
     [
-     166,
+     157,
      "-"
     ],
     [
      180,
-     "TAP:0.03,0.7396"
-    ],
-    [
-     200,
-     "TAP:0.5,0.707"
+     "TAP:0.5,0.875"
     ]
    ],
    "shots": {
-    "picked": 192,
-    "moved": 212
+    "tapped": 200
    },
    "checks": [
     {
      "rule": "GEN-9",
-     "what": "moved by touch",
+     "what": "switched off by a tap",
      "type": "log",
-     "match": "patches: Overlap test\\.ips moved to 1"
+     "match": "patches: Overlap test\\.ips switched off"
     }
    ],
    "golden_mask": [
@@ -4115,7 +4093,7 @@
   {
    "id": "ml-us-gbp-restart-now",
    "rom": "A88E",
-   "desc": "Game Boy Player switched on in the pause menu (Controls): leaving the menu asks Restart now or Discard changes; Restart now starts the game again from the top, and it finds the Game Boy Player as it boots (owner's device test, Dec 2, 2026: Restart Game alone didn't take it)",
+   "desc": "Game Boy Player switched on in the pause menu's All settings (Play, More options): leaving the menu asks Restart now or Discard changes; Restart now starts the game again from the top, and it finds the Game Boy Player as it boots (owner's device test, Dec 2, 2026: Restart Game alone didn't take it)",
    "rules": [
     "GEN-26"
    ],
@@ -4131,86 +4109,82 @@
     ],
     [
      60,
-     "TAP:0.57,0.527"
-    ],
-    [
-     80,
      "DOWN"
     ],
     [
-     83,
+     62,
      "-"
     ],
     [
-     88,
+     65,
      "DOWN"
     ],
     [
-     91,
+     67,
      "-"
     ],
     [
-     96,
+     70,
      "DOWN"
     ],
     [
-     99,
+     72,
      "-"
     ],
     [
-     104,
+     75,
      "DOWN"
     ],
     [
-     107,
+     77,
      "-"
     ],
     [
-     112,
-     "DOWN"
+     90,
+     "A"
     ],
     [
-     115,
+     92,
      "-"
     ],
     [
      120,
-     "DOWN"
+     "R"
     ],
     [
-     123,
+     122,
      "-"
     ],
     [
-     128,
-     "DOWN"
+     125,
+     "R"
     ],
     [
-     131,
+     127,
      "-"
     ],
     [
-     136,
-     "DOWN"
+     130,
+     "R"
     ],
     [
-     139,
+     132,
      "-"
     ],
     [
-     144,
+     150,
      "DOWN"
-    ],
-    [
-     147,
-     "-"
     ],
     [
      152,
-     "DOWN"
+     "-"
     ],
     [
      155,
+     "DOWN"
+    ],
+    [
+     157,
      "-"
     ],
     [
@@ -4218,61 +4192,62 @@
      "DOWN"
     ],
     [
-     163,
+     162,
      "-"
     ],
     [
-     168,
+     165,
      "DOWN"
     ],
     [
-     171,
+     167,
      "-"
     ],
     [
-     176,
-     "DOWN"
-    ],
-    [
-     179,
-     "-"
-    ],
-    [
-     184,
-     "DOWN"
-    ],
-    [
-     187,
-     "-"
-    ],
-    [
-     192,
-     "RIGHT"
-    ],
-    [
-     195,
-     "-"
-    ],
-    [
-     212,
-     "B"
-    ],
-    [
-     215,
-     "-"
-    ],
-    [
-     252,
+     180,
      "A"
     ],
     [
-     255,
+     182,
+     "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     202,
+     "-"
+    ],
+    [
+     220,
+     "B"
+    ],
+    [
+     222,
+     "-"
+    ],
+    [
+     250,
+     "B"
+    ],
+    [
+     252,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     302,
      "-"
     ]
    ],
    "shots": {
-    "prompt": 232,
-    "restarted": 552
+    "switched": 215,
+    "prompt": 280,
+    "restarted": 600
    },
    "golden": [
     "prompt"

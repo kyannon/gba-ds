@@ -1223,7 +1223,7 @@
    "id": "fz-us-cheats-stress",
    "rom": "BFZE",
    "state": "f-zero-gp-legend/us-gp-pause.ss",
-   "desc": "Extras > Cheats with a file of about 500 made-up cheats (gaps, missing codes and names, a long name, a tab, duplicates, unquoted values, entries past the 512th): the list, held DOWN, and a cheat switched on",
+   "desc": "the pause menu's Cheats with a file of about 500 made-up cheats (gaps, missing codes and names, a long name, a tab, duplicates, unquoted values, entries past the 512th): the list, held DOWN, and a cheat switched on",
    "rules": [
     "GEN-17"
    ],
@@ -1233,42 +1233,50 @@
    "input": [
     [
      60,
-     "SWIPE:0.5,0.99,0.5,0.85"
+     "HOME"
+    ],
+    [
+     62,
+     "-"
     ],
     [
      90,
-     "TAP:0.5,0.913"
+     "DOWN"
+    ],
+    [
+     92,
+     "-"
+    ],
+    [
+     95,
+     "DOWN"
+    ],
+    [
+     97,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     104,
+     "LEFT"
+    ],
+    [
+     106,
+     "-"
     ],
     [
      115,
-     "DOWN"
-    ],
-    [
-     118,
-     "-"
-    ],
-    [
-     121,
-     "DOWN"
-    ],
-    [
-     124,
-     "-"
-    ],
-    [
-     127,
-     "DOWN"
-    ],
-    [
-     130,
-     "-"
-    ],
-    [
-     133,
      "A"
     ],
     [
-     136,
+     117,
      "-"
     ],
     [
@@ -1289,7 +1297,7 @@
     ]
    ],
    "shots": {
-    "menu": 110,
+    "menu": 85,
     "list": 150,
     "held": 270,
     "switched": 300
@@ -1350,7 +1358,7 @@
    "id": "fz-us-cheats-libretro",
    "rom": "BFZE",
    "state": "f-zero-gp-legend/us-gp-pause.ss",
-   "desc": "No cheat files: Extras > Cheats opens with only \"Download cheats from libretro\"; A downloads the game's file from (a stand-in for) libretro-database, found by the game code (the ROM is named BFZE, so its title finds nothing), and the list fills; the row says Refresh, and A again fetches it again",
+   "desc": "No cheat files: the pause menu's Cheats opens with only \"Download cheats from libretro\"; A downloads the game's file from (a stand-in for) libretro-database, found by the game code (the ROM is named BFZE, so its title finds nothing), and the list fills; the row says Refresh, and A again fetches it again",
    "rules": [
     "GEN-17"
    ],
@@ -1360,42 +1368,50 @@
    "input": [
     [
      60,
-     "SWIPE:0.5,0.99,0.5,0.85"
+     "HOME"
+    ],
+    [
+     62,
+     "-"
     ],
     [
      90,
-     "TAP:0.5,0.913"
+     "DOWN"
+    ],
+    [
+     92,
+     "-"
+    ],
+    [
+     95,
+     "DOWN"
+    ],
+    [
+     97,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     104,
+     "LEFT"
+    ],
+    [
+     106,
+     "-"
     ],
     [
      115,
-     "DOWN"
-    ],
-    [
-     118,
-     "-"
-    ],
-    [
-     121,
-     "DOWN"
-    ],
-    [
-     124,
-     "-"
-    ],
-    [
-     127,
-     "DOWN"
-    ],
-    [
-     130,
-     "-"
-    ],
-    [
-     133,
      "A"
     ],
     [
-     136,
+     117,
      "-"
     ],
     [
@@ -1507,42 +1523,50 @@
    "input": [
     [
      60,
-     "SWIPE:0.5,0.99,0.5,0.85"
+     "HOME"
+    ],
+    [
+     62,
+     "-"
     ],
     [
      90,
-     "TAP:0.5,0.864"
+     "DOWN"
+    ],
+    [
+     92,
+     "-"
+    ],
+    [
+     95,
+     "DOWN"
+    ],
+    [
+     97,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     104,
+     "LEFT"
+    ],
+    [
+     106,
+     "-"
     ],
     [
      115,
-     "DOWN"
-    ],
-    [
-     118,
-     "-"
-    ],
-    [
-     121,
-     "DOWN"
-    ],
-    [
-     124,
-     "-"
-    ],
-    [
-     127,
-     "DOWN"
-    ],
-    [
-     130,
-     "-"
-    ],
-    [
-     133,
      "A"
     ],
     [
-     136,
+     117,
      "-"
     ]
    ],
@@ -1585,42 +1609,50 @@
    "input": [
     [
      60,
-     "SWIPE:0.5,0.99,0.5,0.85"
+     "HOME"
+    ],
+    [
+     62,
+     "-"
     ],
     [
      90,
-     "TAP:0.5,0.841"
+     "DOWN"
+    ],
+    [
+     92,
+     "-"
+    ],
+    [
+     95,
+     "DOWN"
+    ],
+    [
+     97,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     104,
+     "LEFT"
+    ],
+    [
+     106,
+     "-"
     ],
     [
      115,
-     "DOWN"
-    ],
-    [
-     118,
-     "-"
-    ],
-    [
-     121,
-     "DOWN"
-    ],
-    [
-     124,
-     "-"
-    ],
-    [
-     127,
-     "DOWN"
-    ],
-    [
-     130,
-     "-"
-    ],
-    [
-     133,
      "A"
     ],
     [
-     136,
+     117,
      "-"
     ]
    ],
