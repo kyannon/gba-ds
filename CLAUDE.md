@@ -431,6 +431,9 @@ release zip, which replaces the main install.
   (`tools/embed_shaders.py`: the Scaling filter's upscalers, mGBA's shader
   packs in `third_party/mgba-shaders`, run by `src/upscale.c` on SDL's
   OpenGL ES context; issue #89) and
+  `src/titles_data.h` (`tools/make_titles.py`: the names the menus show, from the rules files' Titles rows: a
+  release's version, a romhack's own title; GEN-33; every new game sold in two versions needs a row, and
+  regress.py stops without one) and
   `src/dumps_data.h` with the rules files' Dumps rows (`tools/make_dumps.py
   --dat DAT`: every official dump of each release by CRC32, from No-Intro's
   list in libretro-database (fetched with git, see the tool), the fixtures'
@@ -520,7 +523,7 @@ release zip, which replaces the main install.
   moment), `GAME-DATE-rewound.state` (~10 s before) and `GAME-DATE-keys.txt`, the game keys of every frame between,
   readable as `#` lines and runnable as a harness script that plays them
   back from the rewound state exactly (`load ./NAME.state`: harness `load`
-  takes a path with a `/` as it is). Since v1.9.7 (GEN-33) also `GAME-DATE-screens.png` (both screens as shown) and copies of
+  takes a path with a `/` as it is). Since v1.9.7 (GEN-34) also `GAME-DATE-screens.png` (both screens as shown) and copies of
   the whole `gba-ds.log`, the settings files, the game's cheat and patch choices, cheat files
   and battery save and, from a dev build, its recording (game.c `bug_extras`): look there
   before asking the player for anything. A new file GBA DS writes that a report would need

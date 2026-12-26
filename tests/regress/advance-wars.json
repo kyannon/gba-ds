@@ -2382,7 +2382,7 @@
    "desc": "first-time setup's last step, How to report a bug: the two buttons, the folder (masked: the machine's own) and the GitHub address; Done ends setup",
    "rules": [
     "GEN-18",
-    "GEN-33"
+    "GEN-34"
    ],
    "env": {
     "GBADS_LANG_ASK": "1",
@@ -2501,7 +2501,7 @@
    "state": "advance-wars/us-co-screen.ss",
    "desc": "the quick bar's bug button, START on the note's keyboard: the .zip has the states, the keys, the screens' picture, the log, the settings, the cheat file and the battery save; no password in any of them",
    "rules": [
-    "GEN-33"
+    "GEN-34"
    ],
    "cheat_files": {
     "AWRE.cht": "F-Zero - GP Legend (USA, Europe) (Code Breaker).cht"
@@ -2536,13 +2536,13 @@
    "checks": [
     {
      "type": "log",
-     "rule": "GEN-33",
+     "rule": "GEN-34",
      "what": "the report saved",
      "match": "^bug report: .*saved"
     },
     {
      "type": "report",
-     "rule": "GEN-33",
+     "rule": "GEN-34",
      "what": "what we'd ask for, and no password",
      "has": [
       "-\\d\\d\\.state$",

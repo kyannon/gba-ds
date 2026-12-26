@@ -319,6 +319,8 @@ void ui_logo_queue(const Config* c, const char* rom, const char* code, uint32_t 
 /* The game list: a ROM file's checksum (for logos made per file) not known yet is worked out on a
  * thread, not while the list draws; ui_file_crc_generation moves as each is done. */
 void ui_file_crc_async(bool on);
+/* The ROM file's own CRC32 (not as patched): 0 while it isn't known, asking for it when ask is set */
+uint32_t ui_file_crc(const Config* c, const char* rom, bool ask);
 uint32_t ui_file_crc_generation(void);
 bool ui_file_crc_pending(void);
 void ui_notice(const char* title, const char* line); /* a two-line screen on every screen, shown until the next frame is drawn */

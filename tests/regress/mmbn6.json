@@ -2377,6 +2377,45 @@
     "MMBN6-1"
    ],
    "checks": []
+  },
+  {
+   "id": "mmbn6-library-grid3",
+   "kind": "library",
+   "rom": "BR5E",
+   "desc": "the game list in three columns: the whole of \"Mega Man Battle Network 6: Cybeast Gregar\" on the tile and on the preview, a little smaller, not cut",
+   "rules": [
+    "GEN-29",
+    "GEN-33"
+   ],
+   "input": [
+    [
+     40,
+     "X"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     60,
+     "X"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "grid": 90
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ]
   }
  ]
 }

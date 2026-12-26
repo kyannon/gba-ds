@@ -5,6 +5,7 @@
 | Releases | `B3DJ` Japan |
 | Dumps | `B3DJ` cartridge `fcaf1aa8` (tested), Rev 1 `2d6e4c3b` (tested), Rev 1, Virtual Console `59ca95c6` |
 | Mods | `B3DJ` The Legendary Starfy 3 English v1.0.5 (Starfy translation patches) `7d5ec993` (tested) |
+| Titles | `7d5ec993` The Legendary Starfy 3 |
 | Profile | `src/profiles.c`: the `B3DJ` entry |
 | Tests | `tests/regress/densetsu-no-stafy-3.json` (`tools/regress.py densetsu-no-stafy-3`) |
 | Status | supported (the first stage checked, on the first release and Rev 1; the shop, Moe's House and the minigames not yet) |

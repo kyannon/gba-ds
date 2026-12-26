@@ -5795,10 +5795,10 @@
     ]
    ],
    "shots": {
-    "grid": 80
+    "titled": 80
    },
    "golden": [
-    "grid"
+    "titled"
    ],
    "golden_mask": [
     [
