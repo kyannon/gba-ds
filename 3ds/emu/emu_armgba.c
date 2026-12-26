@@ -2563,6 +2563,7 @@ static struct {
 	uint16_t grabCnt;
 	bool grabbing, grabbed;
 	bool grabSky; /* emu_hud_grab_sky: that grab keeps the game's palette 0 */
+	bool grabWhole, noWindows; /* emu_hud_grab_whole; emu_hud_no_windows */
 	uint32_t grabNeed; /* (hooks.secondCount the grab's picture has) */
 	uint32_t hudNeed; /* (and the first HUD picture after the split changed) */
 	int prioBelow;
@@ -2722,6 +2723,12 @@ static struct {
 	uint8_t n[GBA_H], sprites[GBA_H]; /* pixels wiped, and of them those with only sprites left on them */
 	bool holes[GBA_H]; /* an object window is open on it: sprites may let the picture through */
 	uint16_t colour; /* what a wiped pixel shows, BGR555 */
+	/* the last whole frame's, as the lines above are being counted again meanwhile */
+	struct {
+		int n, sprites;
+		bool holes, ragged;
+		uint16_t colour;
+	} frame;
 	bool shape; /* the sprites left have been in a part of the screen since there were any */
 } wiped;
 
@@ -2738,7 +2745,7 @@ static int window_spans(uint16_t h, int s[2][2]) {
 	return 2;
 }
 
-static void wipe_line(const struct RenderLine* l) {
+static void wipe_count(const struct RenderLine* l) {
 	const uint16_t* io = l->io;
 	const int y = l->y;
 	const uint16_t disp = io[0];
@@ -2791,6 +2798,18 @@ static void wipe_line(const struct RenderLine* l) {
 	const unsigned oc = (out >> 8) & 0x3F;
 	wiped.holes[y] = n && (disp & 0x8000) && (oc & on) && !((oc & 0x20) && !(oc & on & ~faded));
 	wiped.n[y] = (uint8_t) n;
+}
+
+static void wipe_line(const struct RenderLine* l) {
+	wipe_count(l);
+	if (l->y != GBA_H - 1) return;
+	typeof(wiped.frame) f = { .colour = wiped.colour };
+	for (int y = 0; y < GBA_H; ++y) {
+		const int of = y ? y : 1; /* (the first line follows the next, as in src/emu.c) */
+		f.n += wiped.n[of], f.sprites += wiped.sprites[of], f.holes |= wiped.holes[of];
+		f.ragged |= wiped.n[of] && wiped.n[of] < GBA_W;
+	}
+	wiped.frame = f;
 }
 
 /* Before each line is drawn: which layers the two pictures have on it. */
@@ -2853,6 +2872,7 @@ static void split_line(void* context, struct RenderLine* l) {
 		split.grabbing = true;
 		split_layers(split.grabMask, false);
 	}
+	if (y == 0) c->hooks.secondWindowless = split.grabbing ? split.grabWhole : split.noWindows ? 2 : 0;
 	/* (emu_hud_grab_sky: the second picture's backdrop the game's own on each line of the grab, a sky painted there) */
 	if (split.grabSky && split.grabbing) {
 		const struct GBA* g = (const struct GBA*) (l->vram - offsetof(struct GBA, vram));
@@ -2912,6 +2932,7 @@ static void split_frame(ArmCore* c) {
 		split.grabbing = false;
 		split.grabBuf = NULL;
 		split.grabbed = true;
+		split.grabWhole = false;
 		split_layers(split.bgMask, split.nObjs > 0 || split.nKeep > 0);
 		if (split.grabSky) c->hooks.secondBackdrop = HUD_CLEAR_555, split.grabSky = false;
 	}
@@ -2920,6 +2941,7 @@ static void split_frame(ArmCore* c) {
 static void split_release(ArmCore* c) {
 	if (split.core != c) return;
 	c->hooks.second = false;
+	c->hooks.secondWindowless = 0;
 	c->hooks.line = NULL;
 	memset(&split, 0, sizeof(split));
 	memset(&wiped, 0, sizeof(wiped));
@@ -3090,7 +3112,7 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 	split.grabCnt = 0;
 	split.grabBuf = buf;
 	split.grabbed = false;
-	split.grabSky = false;
+	split.grabSky = split.grabWhole = false;
 }
 
 /* (armGBA draws a grab whole, and every line each frame, already) */
@@ -3099,7 +3121,8 @@ void emu_hud_redraw(bool on) {
 }
 
 void emu_hud_grab_whole(Emu* e) {
-	(void) e; /* (armGBA draws every line of a picture it makes) */
+	(void) e; /* (armGBA draws every line of a picture it makes: what's left is that it's without the game's windows) */
+	split.grabWhole = true;
 }
 
 bool emu_hud_grab_plain(Emu* e) {
@@ -3112,21 +3135,16 @@ bool emu_hud_wipe_sprites(void) {
 }
 
 int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged) {
-	/* (how much, not which: *bits stays NULL, and hud.c cuts in the wipe's place) */
+	/* (how much, not which: *bits stays NULL, and hud.c fades in the wipe's place) */
 	*bits = NULL, *colour = 0, *ragged = false;
 	if (!split.core || split.core != AC(e)) return 0;
-	int n = 0, sprites = 0;
-	bool holes = false;
-	for (int y = 0; y < GBA_H; ++y) {
-		const int of = y ? y : 1; /* (the first line follows the next, as in src/emu.c) */
-		n += wiped.n[of], sprites += wiped.sprites[of], holes |= wiped.holes[of];
-		*ragged |= wiped.n[of] && wiped.n[of] < GBA_W;
-	}
+	const int n = wiped.frame.n, sprites = wiped.frame.sprites;
+	*ragged = wiped.frame.ragged;
 	if (!sprites) wiped.shape = false;
 	else if (sprites < GBA_W * GBA_H * 9 / 10) wiped.shape = true;
 	else if (!wiped.shape) return 0;
-	*colour = colour_8888(wiped.colour) & 0xFFFFFF;
-	if (holes && n * 2 > GBA_W * GBA_H) {
+	*colour = colour_8888(wiped.frame.colour) & 0xFFFFFF;
+	if (wiped.frame.holes && n * 2 > GBA_W * GBA_H) {
 		/* (sprites may be letting the picture through, a light in a dark cave: only if the game screen is that colour) */
 		int same = 0, seen = 0;
 		for (int i = 0; i < GBA_W * GBA_H; i += 7, ++seen) same += !((emu_pixel_n(e, i) ^ *colour) & 0xF0F0F0);
@@ -3136,7 +3154,7 @@ int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged) {
 }
 
 void emu_hud_no_windows(bool on) {
-	(void) on;
+	split.noWindows = on;
 }
 
 void emu_hud_grab_sky(Emu* e) {

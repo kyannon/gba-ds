@@ -310,7 +310,10 @@ static struct {
 	int stood; /* frames under way with none more or fewer */
 	bool fresh; /* the canvas was made again since it was last wiped: src isn't its picture */
 	bool on; /* the canvas has the wipe on it */
-	bool counted; /* its shape can't be drawn here: a cut in its place (hud_wipe_cut) */
+	bool counted; /* its shape can't be drawn here: a fade in its place (hud_wipe_fade) */
+	int dark; /* that fade, 0 to 256 */
+	int waited; /* frames it has waited, the wipe over, for the new scene's HUD */
+	unsigned serial; /* the HUD's picture (hudPicSerial) while the scene had no backdrop yet */
 	int tail; /* frames the HUD's renderer goes without windows after it */
 	uint32_t colour, shut; /* what it wipes to; and what it was as it closed */
 	uint32_t* src; /* the canvas without it (HUD_CW x HUD_CH, made at the first wipe) */
@@ -657,9 +660,12 @@ static void still_look(const HudStill* st) {
 	const bool same = still.last >= 0 && labs(luma - still.last) <= S_MAX(8, luma / 64);
 	const int all = still.rise ? second_fade_all() : -1;
 	const bool rising = all >= 0 && all < 256;
-	const bool brighter = still.last >= 0 && (rising ? luma > still.last : (st->anew && still.dimmed && luma > still.lit + still.lit / 32) || ((st->frame || st->anew) && luma > still.last + still.last / 8)); /* (still fading in) */
+	/* (the 3DS's takes are far apart: the last one as the place came up can be from well before it was all there) */
+	const bool paler = emu_hud_every() > 1 && !rising && still.have && still.lit && still.tries <= 8 && luma > still.lit + still.lit / 32;
+	const bool brighter = (paler && still.rise) || (still.last >= 0 && (rising ? luma > still.last : (st->anew && still.dimmed && luma > still.lit + still.lit / 32) || ((st->frame || st->anew) && luma > still.last + still.last / 8))); /* (still fading in) */
 	still.last = luma;
 	still.next = rising || (st->anew && brighter && still.quick) ? 2 : /* (the HUD's renderer draws the takes: its pieces need the frames between) */ ++still.tries > 20 ? 30 : 5;
+	if (emu_hud_every() > 1) still.next = S_MAX(still.next, emu_hud_every() + 2); /* (the 3DS draws one picture in five: the HUD's between the takes) */
 	still.held = same && !rising ? still.held + 1 : 0; /* (a fade by the palettes can take 4 frames a step) */
 	/* (hud.still.anew: a state loaded in a race at speed never holds steady: the one put up at once is it) */
 	const bool moving = st->anew && still.quick && hud.hudBackValid && still.have && still.tries > 12;
@@ -686,7 +692,7 @@ static void still_look(const HudStill* st) {
 	const bool stays = good && still.quick && !still.rise && hud.hudBackValid && had && (moving || still_alike());
 	if (good) still.rise = false;
 	if (good) still.quick = false;
-	if (stays && !(st->anew && still.wasDim && brighter)) {
+	if (stays && !paler && !(st->anew && still.wasDim && brighter)) {
 		bg_pal_levels(hud.hudPalRef);
 		return;
 	}
@@ -3575,11 +3581,32 @@ bool hud_wiped_shut(void) {
 	return hud.hudProf && hud.hudShown && wipe.phase == 2;
 }
 
-int hud_wipe_cut(void) {
-	if (!wipe.phase || !wipe.counted || !hud.hudShown || !hud.hudProf || hud.hudProf->hud.card.tile) return 0;
-	if (wipe.phase == 1 && wipe.last * 2 <= GBA_W * GBA_H) return 0;
+int hud_wipe_fade(bool* toWhite) {
 	const uint32_t c = wipe.phase == 2 ? wipe.shut : wipe.colour;
-	return (c & 0xFF) + (c >> 8 & 0xFF) + (c >> 16 & 0xFF) > 3 * 128 ? 2 : 1;
+	*toWhite = (c & 0xFF) + (c >> 8 & 0xFF) + (c >> 16 & 0xFF) > 3 * 128;
+	return wipe.dark * 255 / 256;
+}
+
+#define WIPE_UP 16 /* of 256: how much a frame may lighten it */
+#define WIPE_DOWN 32
+#define WIPE_HUD_WAIT 90
+#define WIPE_STILL 20 /* a shape that stands this long, a box of words opened over the scene, isn't faded for */
+/* wipe.dark, once a frame: down with the wipe; up with it too, but not before there's a new scene to show (its
+ * backdrop, and a picture of the HUD over it: the 3DS draws one frame in five) nor all at once */
+static void wipe_fade_step(int n) {
+	if (!wipe.counted || !hud.hudShown || !hud.hudProf || hud.hudProf->hud.card.tile) {
+		wipe.dark = 0;
+		return;
+	}
+	const int to = wipe.phase == 2 ? 256 : wipe.phase == 1 && wipe.stood <= WIPE_STILL ? n * 256 / (GBA_W * GBA_H) : 0;
+	if (hud.hudOn && !hud_ready()) wipe.serial = hud.hudPicSerial;
+	if (to >= wipe.dark) {
+		wipe.dark = to == 256 ? to : S_MIN(to, wipe.dark + WIPE_DOWN), wipe.waited = 0;
+	} else {
+		wipe.waited = to ? 0 : wipe.waited + 1;
+		if (hud.hudOn && (!hud_ready() || hud.hudPicSerial == wipe.serial) && wipe.waited < WIPE_HUD_WAIT) return;
+		wipe.dark = S_MAX(to, wipe.dark - WIPE_UP);
+	}
 }
 
 /* second.c: the game screen has faded to black: a HUD picture that's only held (the split's off, and it isn't kept for
@@ -3630,7 +3657,7 @@ void hud_wipe_step(void) {
 	const int all = GBA_W * GBA_H;
 	const bool full = n >= all - all / 100;
 	if (n) wipe.counted = !bits || hud.hooks.layers;
-	const int cutWas = hud_wipe_cut();
+	const int darkWas = wipe.dark;
 	const int way = wipe.last < 0 || n == wipe.last ? 0 : n > wipe.last ? 1 : -1;
 	const int was = wipe.phase;
 	if (way && way == wipe.way) ++wipe.run;
@@ -3653,7 +3680,6 @@ void hud_wipe_step(void) {
 	if (wipe.phase == 2 && was != 2) wipe.shut = wipe.colour;
 	if (sec.debug && wipe.phase != was) fprintf(stderr, "frame %llu: wipe %s (%d pixels, colour %06X)\n", (unsigned long long) sec.frame,
 	                                            wipe.phase == 2 ? "closed" : wipe.phase ? "under way" : "over", n, (unsigned) (wipe.colour & 0xFFFFFF));
-	if (sec.debug && !hud_wipe_cut() != !cutWas) fprintf(stderr, "frame %llu: second screen %s with the wipe\n", (unsigned long long) sec.frame, cutWas ? "cut back" : "cut");
 	if (was == 2 && wipe.phase != 2 && !hud.hudOn && hud.hudShown && hud.hudProf && !hud.hudProf->hud.card.tile &&
 	    !(hud.hudProf->hud.keep[0].addr && !keepStale && memprobes_match(hud.hudProf->hud.keep, 4, sec.emu))) {
 		/* (what comes after it has no HUD: the logo or the map at once, not the last picture again) */
@@ -3668,7 +3694,9 @@ void hud_wipe_step(void) {
 	if (wipe.phase == 1 && emu_hud_wipe_sprites()) wipe.tail = 60;
 	else if (wipe.phase || !hud.hudOn) wipe.tail = 0;
 	else if (wipe.tail) --wipe.tail;
-	emu_hud_no_windows(on || wipe.tail > 0);
+	wipe_fade_step(n);
+	if (sec.debug && wipe.dark != darkWas && (!wipe.dark || wipe.dark == 256 || !darkWas)) fprintf(stderr, "frame %llu: second screen %s\n", (unsigned long long) sec.frame, !wipe.dark ? "lit again after the wipe" : wipe.dark == 256 ? "dark with the wipe" : "darkening with the wipe");
+	emu_hud_no_windows(on || wipe.dark || wipe.tail > 0);
 	if (on) {
 		if (!wipe.src && !(wipe.src = malloc(sizeof(hud.hudCanvas)))) return;
 		if (wipe.fresh || !wipe.on) memcpy(wipe.src, hud.hudCanvas, sizeof(hud.hudCanvas));
