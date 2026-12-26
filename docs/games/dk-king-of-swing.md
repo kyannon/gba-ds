@@ -16,7 +16,7 @@ The levels are climbs: DK swings up walls of pegs, and the camera only moves up 
 
 ## Rules
 
-**DKKS-1. Logo.** The logo is the title's lettering: DK King of Swing with its crown and ™ (the sprites above the monkey, without PRESS START, the copyright line or the monkey, whose browns show between the letters), taken from power-on with START pressed through the health warning and the Nintendo and Paon screens. In Europe the language menu comes first (A: English, already chosen) and there is no health warning; the lettering is the USA's. In Japan the title comes by itself, with no health warning: its lettering, ぶらぶらドンキー with its ™, on a wooden plank, without the monkey below it.
+**DKKS-1. Logo.** The logo is the title's lettering: DK King of Swing with its crown, down to the last row of its black outline (its ™, small and black, isn't kept: it couldn't be seen on a dark screen) (the sprites above the monkey, without PRESS START, the copyright line or the monkey, whose browns show between the letters), taken from power-on with START pressed through the health warning and the Nintendo and Paon screens. In Europe the language menu comes first (A: English, already chosen) and there is no health warning; the lettering is the USA's. In Japan the title comes by itself, with no health warning: its lettering, ぶらぶらドンキー with its ™, on a wooden plank, without the monkey below it.
 
 **DKKS-2. Logo elsewhere.** The second screen shows the logo at half strength wherever the game isn't in a level: the title, the file select, the game mode menu, the world map, the Jungle Jam scenes, King K. Rool's fights (their arenas are one screen, with no DK object), the cutscenes and the menus. The game is on the top screen there, as in every game.
 

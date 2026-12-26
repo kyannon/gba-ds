@@ -602,7 +602,7 @@ Every release has been tried walking about and in a battle (USA / Europe, German
 - **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the whole party every 5 seconds (the ones in the back too, as in the game's own), starting with the character choosing (the party's first in the Fight / Switch / Flee / Status menu). While the turn plays out, it shows the logo.
 - With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
-- On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem, without its subtitle and ™.
+- On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem with its subtitle (in gold rather than the title's thin dark red, so it can be read), without the ™.
 
 ## Goodboy Galaxy
 

@@ -17912,9 +17912,12 @@ static void gzd_jpn(MapProfile* p) {
 /* the title's plaque once START has passed the opening's screens, 184 frames after the last press, as it
  * turns to face the player: where it's closest to square, its top as wide as its bottom (the owner's
  * request, Dec 16, 2026) (GSH-1) */
-#define GSH_LOGO_US { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
-#define GSH_LOGO_JP { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
-#define GSH_LOGO_EU { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 184 } }, .layer = 2, .maxY = 132 }
+/* (one frame past square, its trade mark whole, and the sides, a pixel or two off, trimmed straight) */
+#define GSH_X0 49
+#define GSH_X1 192
+#define GSH_LOGO_US { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 182 } }, .layer = 2, .maxY = 132, .minX = GSH_X0, .maxX = GSH_X1, .rev = 1 }
+#define GSH_LOGO_JP { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 180 } }, .layer = 2, .maxY = 132, .minX = GSH_X0, .maxX = GSH_X1, .rev = 1 }
+#define GSH_LOGO_EU { .steps = { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 182 } }, .layer = 2, .maxY = 132, .minX = GSH_X0, .maxX = GSH_X1, .rev = 1 }
 
 /* The game's scene: the handler it calls each frame, a pointer kept 8 bytes before its mode (0x020291A8, Japan
  * 0x02029198). The stages run under one (0x0800742D, Japan 0x08007431) whatever the mode; the opening's logos, the
@@ -20569,7 +20572,7 @@ static const MapProfile profiles[] = {
 		 * is taken from has its save check answer "one" (the veneer every
 		 * release has at 0x080382F0: movs r0, #1; bx lr) */
 		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 120 } }, .mask = &logoMaskGS2E,
-		          .patch = { { 0x080382F0, 4, gs2SaveCheck, gs2SaveOne } }, .rev = 3 /* (the test builds' logos made again) */ },
+		          .patch = { { 0x080382F0, 4, gs2SaveCheck, gs2SaveOne } }, .rev = 5 /* (the test builds' logos made again) */ },
 	},
 	{
 		/* the Status screen with the menu's Place bar over its bottom:
@@ -22262,7 +22265,7 @@ static const MapProfile profiles[] = {
 		.title = "GT Advance Championship Racing",
 		.logoOnly = true,
 		/* the title's lettering along its outline (GT1-1) */
-		.logo = { .wait = 840, .mask = &logoMaskGT1 },
+		.logo = { .wait = 840, .mask = &logoMaskGT1, .rev = 1 },
 		.hud = {
 			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* a race, not Practice, which has only the rev counter (the
@@ -22645,10 +22648,10 @@ static const MapProfile profiles[] = {
 		.title = "Lady Sia",
 		/* the title's lettering, once it has slid into place (the language
 		 * list follows at ~1050): at this frame BG2 is the lettering, BG1
-		 * its pink edge and the TM, BG0 the white behind; Press START is a
-		 * sprite (the game moves them between layers from frame to frame:
-		 * another frame needs other layers) (LS-1) */
-		.logo = { .steps = { { 0, 990 } }, .layers = 0x6, .maxY = 106 },
+		 * its pink edge and the TM, BG0 the white behind (the game moves
+		 * them between layers from frame to frame). A mask of its own,
+		 * without the pink (LS-1) */
+		.logo = { .steps = { { 0, 990 } }, .mask = &logoMaskSIA, .rev = 3 },
 		/* the pause screen, whole (LS-2). Its ring glows in a 40-frame
 		 * cycle: 10 frames plain (x 44-86, y 129-156), then three steps of
 		 * a white outline round it; taken plain (the first probes: black
@@ -23798,11 +23801,13 @@ static const MapProfile profiles[] = {
 		.room = { { DMK_V_ROOM, 0, 0, 4 } },
 		/* the title's DUEL MASTERS lettering (BG0) and its KAIJUDO SHOWDOWN
 		 * line (sprites above the menu), DMK-5 */
-		.logo = { .wait = 2300, .layers = 0x11, .maxY = 114, .minX = 12,
+		.logo = { .wait = 2300, .layers = 0x11, .maxY = 114, .minX = 6,
 			/* the lettering is BG0 and the subtitle sprites (palette 0); the
 			 * orb, the glint across the M and the translucent rays are
 			 * sprites of the other palettes (Europe also has its flags and PRESS START there) */
-			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0xFFFE, 0, 0 } }, .rev = 3 },
+			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0xFFFE, 0, 0 } },
+			/* (the subtitle's black edge fades to dark blue: cleared) */
+			.edgeClear = { 0x002942, 0x00426B }, .rev = 4 },
 	},
 	{
 		/* Duel Masters: Sempai Legends (USA): the Card Detail of the card
@@ -24189,7 +24194,7 @@ static const MapProfile profiles[] = {
 		/* the carved "eragon" alone, cut out by the owner's outline of
 		 * the word (ER-7; tools/make_logo_masks.py, er). rev 1: the boxed
 		 * strip of stone before */
-		.logo = { .wait = 1000, .mask = &logoMaskER, .rev = 1 },
+		.logo = { .wait = 1000, .mask = &logoMaskER, .rev = 2 },
 	},
 	{
 		/* the place's map, made on a copy and drawn live: see soi_live_view
@@ -24266,7 +24271,7 @@ static const MapProfile profiles[] = {
 		 * (English) first */
 		.codes = { "BENP" },
 		ER_FIELDS
-		.logo = { .steps = { { 0, 100 }, { K_A, 4 }, { 0, 1100 } }, .mask = &logoMaskER, .rev = 1 },
+		.logo = { .steps = { { 0, 100 }, { K_A, 4 }, { 0, 1100 } }, .mask = &logoMaskER, .rev = 2 },
 	},
 	{
 		/* Baldur's Gate: Dark Alliance (USA, Europe: the same addresses).
@@ -24286,7 +24291,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering cut out of its parchment map along the
 		 * logo artwork's outline (BGD-6; the European language list, sprites
 		 * below the lettering, is outside it) */
-		.logo = { .wait = 1500, .mask = &logoMaskBGD, .rev = 1 },
+		.logo = { .wait = 1500, .mask = &logoMaskBGD, .rev = 2 },
 	},
 	{
 		/* Harry Potter and the Prisoner of Azkaban (USA and Europe, one
@@ -24441,7 +24446,7 @@ static const MapProfile profiles[] = {
 		.room = { { M3_MAP, 0xFFFF, 0, 2 } },
 		/* the title's lettering (BG3, over black), past the health
 		 * warning (A) and, in the translations, their title card (A) */
-		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 1800 } }, .layer = 3, .maxY = 160, .blackIsClear = true },
+		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 1800 } }, .mask = &logoMaskM3, .rev = 1 },
 	},
 	{
 		/* MOTHER 1+2 (Japan only; the English translation is a mod of
@@ -24786,7 +24791,7 @@ static const MapProfile profiles[] = {
 		},
 		/* the title's lettering is sprites: START past the health warning and the Nintendo and
 		 * Paon screens, then the name alone above the monkey, whose browns show between the letters */
-		.logo = { .steps = { { 0, 500 }, { K_START, 8 }, { 0, 600 } }, .layers = 0x10, .maxY = 82,
+		.logo = { .steps = { { 0, 500 }, { K_START, 8 }, { 0, 600 } }, .layers = 0x10, .maxY = 85, .rev = 1,
 		          .edgeClear = { 0xD67318, 0x6B3918, 0xBD6318, 0xA55218, 0x845A18, 0xB57B63, 0xE7A584 } },
 	},
 	{
@@ -25045,7 +25050,7 @@ static const MapProfile profiles[] = {
 		/* the pause menu opened, turned or closed: at once (SLM-5) */
 		.room = { { SLM_V_SCREEN, 0xFF, 0, 4 } },
 		/* the title's lettering: スライムもりもり (sprites) over DRAGON QUEST (BG0), above PUSH START (SLM-1) */
-		.logo = { .steps = { { 0, 120 }, { K_START, 4 }, { 0, 60 }, { K_START, 4 }, { 0, 200 } }, .layers = 0x11, .maxY = 97, .objMaxY = 97 },
+		.logo = { .steps = { { 0, 120 }, { K_START, 4 }, { 0, 60 }, { K_START, 4 }, { 0, 200 } }, .layers = 0x11, .maxY = 100, .objMaxY = 97, .rev = 1 },
 	},
 	{
 		/* Custom Robo GX (Japan; played in English with its Full English v1.0.1 or v0.3
@@ -25416,7 +25421,7 @@ static const MapProfile profiles[] = {
 		.menu = { { R6S_V_OUT, 0xFF, 1, 4 } },
 		/* the title's lettering (RSP-1): painted into the title picture with the soldier and the
 		 * sky (BG2), so cut out by its shape (tools/make_logo_masks.py, ar6) */
-		.logo = { .steps = { { 0, 500 } }, .mask = &logoMaskAR6 },
+		.logo = { .steps = { { 0, 500 } }, .mask = &logoMaskAR6, .rev = 1 },
 	},
 	{
 		/* Mario Golf: Advance Tour (docs/games/mario-golf-advance.md; the other five releases are
@@ -27031,6 +27036,9 @@ static void pmd_eur(MapProfile* p) {
 	pmd_moved(p, 0x2168, 0x2010);
 }
 static void pmd_jpn(MapProfile* p) {
+	/* (the envelope over the lettering hidden; a white edge round its black kana, PMD-1) */
+	p->logo.mask = &logoMaskPMDJ, p->logo.rev = 1;
+	p->logo.hide[0] = (SpriteRule) { -64, -64, 304, 224, 0, 1023, -1, 0, 0, 0 };
 	pmd_moved(p, -0x790, 0);
 }
 
@@ -27062,7 +27070,7 @@ static void dkks_eur(MapProfile* p) {
 static void dkks_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 700 } };
 	SET_LOGO_STEPS(p, steps);
-	p->logo.maxY = 58;
+	p->logo.maxY = 58, p->logo.rev = 0;
 	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
 	dkks_moved(p, -0x400C, -0x2C60, 0x087B3000);
 }

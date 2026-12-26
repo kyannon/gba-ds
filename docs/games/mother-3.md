@@ -22,7 +22,7 @@ Asked what the game would have put on a second GBA screen: the two things a play
 
 ## Rules
 
-**M3-1. Logo.** On the title, the file screens and before the first picture, the second screen shows the logo: the title's MOTHER 3 lettering with its ®, without NEW GAME, LOAD, SOUND PLAYER or the copyright lines (BG3 of the title, over black, taken from power-on past the health warning and, in the translations, their title card). The translations keep the Japanese title, so the logo is the same in every version.
+**M3-1. Logo.** On the title, the file screens and before the first picture, the second screen shows the logo: the title's MOTHER 3 lettering with its ®, without the near-black its edges fade to (dark dots round the letters on any other colour), and without NEW GAME, LOAD, SOUND PLAYER or the copyright lines (BG3 of the title, over black, taken from power-on past the health warning and, in the translations, their title card). The translations keep the Japanese title, so the logo is the same in every version.
 
 **M3-2. The area map.** Walking about where R opens a map of the area (Tazmily and the Nowhere Islands, Mt. Oriander, New Pork City's highway...), the second screen shows that map, opened on the hidden copy: the whole screen as the game draws it, where the game opens it, with its marker of where the party is (the blinking red dot, the circle on Mt. Oriander) shown, and without the white scroll arrows at its top and bottom edges (prompts to scroll it, which the second screen can't). Entering another area, its map (or the Status, M3-3) is taken at once; otherwise again at every refresh, so the marker follows the party.
 

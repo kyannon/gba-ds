@@ -27,7 +27,10 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py MPL=full.png MPLL=fg.png MPLP=... MPLPL=... MBKJ=... MBKJL=... MBQJ=... MBQJL=...
         (Mario Pinball Land and Medarot Ni Core: GBADS_LOGO_DEBUG's .full.png of the title, and the .fg.png of its
         lettering's layers alone, BG3; BG0 and the sprites)
-    tools/make_logo_masks.py WL4=full.png WL4L=fg.png GZDJ=... GZDJL=...  (Wario Land 4 and Japan's Godzilla, the same way)
+    tools/make_logo_masks.py WL4=full.png WL4L=fg.png GZDJ=... GZDJL=... M3=... M3L=... PMDJ=... PMDJL=...  (Wario Land 4,
+        Japan's Godzilla, MOTHER 3 and Japan's Mystery Dungeon, the same way)
+    tools/make_logo_masks.py SIA=fg.png  (Lady Sia: GBADS_LOGO_DEBUG's .fg.png of BG1 and BG2 alone, taken
+        without a mask, see lady_sia)
     tools/make_logo_masks.py SIMS=ASIE.png SIMSJ=B4PJ.png  (The Sims Bustin' Out: the title frame at
         the logo's frame, see sims)
     tools/make_logo_masks.py RCRJ=BDTJ.fg.png  (River City Ransom EX, Japan: GBADS_LOGO_DEBUG's .fg.png of
@@ -314,7 +317,7 @@ def comps(m, mn):
     return np.isin(lab, [i + 1 for i, v in enumerate(s) if v >= mn])
 
 
-def gs2(a):
+def _gs2(a):
     """Golden Sun: The Lost Age (every release; its title only comes with a
     save, so the logo profile patches the save check): the emblem painted
     over a picture of the lighthouse. The gold (redder than blue) and the
@@ -338,10 +341,101 @@ def gs2(a):
     return np.isin(lab, [i + 1 for i, v in enumerate(s) if v >= 150])
 
 
+def _gs2_tidy(a, m):
+    """gs2's emblem without the sky its edges fade to (blue, or pale), the notches in the lettering's dark outline
+    filled where the title is dark there, and the white highlights inside the letters, which aren't gold, back in."""
+    r, b = a[..., 0], a[..., 2]
+    luma = (r * 3 + a[..., 1] * 6 + b) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    m = _peel(m, ((r - b < 30) & (luma > 70)) | ((r - b < 60) & (luma > 165)), 3)
+    m = _peel(m, (b > r + 4) & (luma > 26), 1)
+    m |= ~m & (_near(m) >= 5) & (luma < 110) & (r >= b) & (xs > 85)
+    lab, _ = ndimage.label(~m)
+    m |= (lab > 0) & (np.bincount(lab.ravel())[lab] <= 16) & ((xs > 92) | ((xs > 40) & (ys > 56)))
+    return _parts(m & (_near(m) >= 2), 10)
+
+
+# Golden Sun: The Lost Age's subtitle in each release: its lines' boxes in the title (x0, y0, x1, y1), then the
+# boxes inside them that hold bits of the dial or of the lettering above
+GS2_SUB = {
+    "GS2E": ([(64, 82, 146, 92)], [(62, 80, 66, 84), (62, 91, 72, 95), (134, 80, 146, 83)]),
+    "GS2D": ([(64, 91, 146, 99), (71, 98, 111, 107)], [(62, 105, 73, 110), (144, 88, 150, 95)]),
+    "GS2F": ([(67, 89, 144, 101)], [(130, 85, 146, 91)]),
+    "GS2I": ([(64, 90, 147, 99)], [(130, 86, 150, 91), (145, 86, 150, 94)]),
+    "GS2S": ([(72, 90, 132, 102), (82, 102, 140, 113)], []),
+}
+GS2_GOLD, GS2_EDGE = np.array((255, 206, 49)), np.array((41, 24, 0))
+
+
+def _gs2_drawn(m, plate, rgb):
+    """The emblem m with the subtitle's pixels rgb drawn where plate is, but not over the emblem."""
+    plate = plate & ~m
+    c = rgb.astype(int)
+    return m | plate, np.where(plate, c[..., 0] << 16 | c[..., 1] << 8 | c[..., 2], -1)
+
+
+def _gs2_sub(a, m, name):
+    """The subtitle (The Lost Age, Die Vergessene Epoche...), dark red and blended into the blue mountains in the
+    title: how much of each pixel is letter is read from its blue, against the blue round it, and the same letters
+    are drawn in the lettering's gold on a dark edge (the owner's exception, GS2-5), to be read on any background."""
+    b = a[..., 2].astype(float)
+    bg = np.maximum(ndimage.percentile_filter(b, 85, size=9), 1)
+    lines, cuts = GS2_SUB[name]
+    box = np.zeros(m.shape, bool)
+    for x0, y0, x1, y1 in lines:
+        box[y0:y1, x0:x1] = True
+    for x0, y0, x1, y1 in cuts:
+        box[y0:y1, x0:x1] = False
+    al = np.where(box, np.clip((1 - b / bg) / 0.86, 0, 1), 0)
+    al = np.where(al < 0.2, 0, np.clip((al - 0.12) / 0.68, 0, 1)) ** 0.8
+    lab, n = ndimage.label(al > 0, np.ones((3, 3)))
+    al = np.where(np.isin(lab, [i for i in range(1, n + 1) if al[lab == i].max() > 0.6]), al, 0)
+    plate = ndimage.binary_dilation(al > 0.3, np.ones((3, 3)))
+    al = al[..., None]
+    return _gs2_drawn(m, plate, (al * GS2_GOLD + (1 - al) * GS2_EDGE).round())
+
+
+def _gs2_sub_jpn(a, m):
+    """Japan's subtitle, white with a dark edge in the title: its white and grey strokes without the blue in them,
+    the faint joins of わ and れ lifted, the edge drawn dark all round."""
+    lo = a.min(axis=2).astype(int)
+    box = np.zeros(m.shape, bool)
+    box[84:97, 51:131] = True
+    grey = (a[..., 2] - a[..., 0] < 40) & box
+    lab, n = ndimage.label(grey & (lo > 150), np.ones((3, 3)))
+    let = np.isin(lab, [i for i in range(1, n + 1) if (lab == i).sum() >= 2 and lo[lab == i].max() > 200])
+    for x, y, v in ((72, 88, 140), (73, 88, 165), (74, 88, 180), (83, 88, 165), (84, 88, 150), (85, 87, 165)):
+        let[y, x], lo[y, x] = True, v
+    plate = ndimage.binary_dilation(let, np.ones((3, 3)))
+    v = np.where(let, lo, np.where(grey, np.minimum(lo, 56), 24))
+    return _gs2_drawn(m, plate, np.repeat(v[..., None], 3, axis=2))
+
+
+def gs2(a):
+    """Golden Sun: The Lost Age (USA and Europe): see _gs2, _gs2_tidy and _gs2_sub."""
+    return _gs2_sub(a, _gs2_tidy(a, _gs2(a)), "GS2E")
+
+
+def gs2_ita(a):
+    """Golden Sun: The Lost Age (Italy): as gs2."""
+    return _gs2_sub(a, _gs2_tidy(a, _gs2(a)), "GS2I")
+
+
+def gs2_jpn(a):
+    """Golden Sun: The Lost Age (Japan): as gs2, without the bits of cloud in the dial's rim at the top right."""
+    r, b = a[..., 0], a[..., 2]
+    m = _gs2_tidy(a, _gs2(a))
+    cloud = (r - b < 30) & ((r * 3 + a[..., 1] * 6 + b) / 10 > 66)
+    cloud[:25] = cloud[43:] = False
+    cloud[:, :90] = cloud[:, 114:] = False
+    return _gs2_sub_jpn(a, _parts(m & ~cloud, 10))
+
+
+
 FRAMES = {}  # the frames given on the command line, by mask name (main)
 
 
-def gs2_dial(a):
+def gs2_dial(a, name):
     """Golden Sun: The Lost Age in Germany, France and Spain: as gs2, with
     the dial filled out from the USA / Europe and Italian ones (their
     subtitles sit apart from it, so more of its ornament joins up): the
@@ -351,14 +445,14 @@ def gs2_dial(a):
     GS2I's frames in the same run."""
     if "GS2E" not in FRAMES or "GS2I" not in FRAMES:
         sys.exit("GS2D, GS2F, GS2S need GS2E and GS2I's frames too")
-    m = gs2(a)
-    us = gs2(FRAMES["GS2E"])
+    m = _gs2(a)
+    us = _gs2(FRAMES["GS2E"])
     ref = np.zeros_like(m)
     ref[8:, :-2] = us[:-8, 2:]
-    ref |= gs2(FRAMES["GS2I"])
+    ref |= _gs2(FRAMES["GS2I"])
     ref[:, 120:] = False
     ok = (a[..., 0] >= a[..., 2]) | (a.max(axis=2) < 0x60)
-    return m | (ref & ok)
+    return _gs2_sub(a, _gs2_tidy(a, m | (ref & ok)), name)
 
 
 def _from_edges(bgc):
@@ -707,7 +801,8 @@ def er(a):
     placed on the title's letters (187.5 frame pixels wide, its top left at
     26.75, 15.25: where its outline best follows the letters' edges), and
     one pixel wider all round so the carved rims (the light top edge, the
-    shadow below) come too. The frame itself isn't read."""
+    shadow below) come too, but for the near-black of the
+    deepest shadow, which came out as a ragged dark edge."""
     ink = np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "er.png")).convert("L")) >= 128
     ss, x0, y0, w = 4, 26.75, 15.25, 187.5
     h = w * ink.shape[0] / ink.shape[1]
@@ -716,7 +811,11 @@ def er(a):
     ox, oy = int(round(x0 * ss)), int(round(y0 * ss))
     big[oy:oy + sh, ox:ox + sw] = np.asarray(Image.fromarray(ink.astype(np.uint8) * 255).resize((sw, sh), Image.BILINEAR)) / 255
     m = big.reshape(H, ss, W, ss).mean(axis=(1, 3)) >= 0.5
-    return ndimage.binary_dilation(m, iterations=1)
+    luma = (a[..., 0] * 3 + a[..., 1] * 6 + a[..., 2]) / 10
+    xs = np.mgrid[0:H, 0:W][1]
+    m = _peel(ndimage.binary_dilation(m, iterations=1), luma < np.where(xs < 62, 36, 44), 3)
+    near = _near(m)
+    return _parts((m & (near >= 3)) | (~m & (near >= 6)), 12)
 
 
 def _mvdk_cut(a, below):
@@ -779,8 +878,19 @@ def bgd(a):
     edges best follow the title's). A pixel is in where the artwork
     covers 30% of it or more, so the letters' dark rims and the
     crescent's red edge come along; the TMs aren't in the artwork and
-    are left out. Only its outline is used; the pixels are the title's."""
-    return np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "bgd.png")).convert("L")) > 127
+    are left out. Only its outline is used; the pixels are the title's. Then the edge's pixels that are
+    the map's own colour there (its average round about, the lettering left out) go, but for the plaque's
+    and the apostrophe, three pixels in all."""
+    art = np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "bgd.png")).convert("L")) > 127
+    ys, xs = np.mgrid[0:H, 0:W]
+    e8 = np.ones((3, 3), bool)
+    plain = ~ndimage.binary_dilation(art, e8, iterations=2)
+    part = np.maximum(ndimage.gaussian_filter(plain.astype(float), 5), 1e-3)
+    local = np.stack([ndimage.gaussian_filter(a[..., n] * plain.astype(float), 5) / part for n in range(3)], axis=2)
+    apostrophe = art & (xs == 120) & (ys >= 23) & (ys <= 25)
+    m = _peel(art, (np.abs(a - local).sum(axis=2) < 30) & (ys > 21), 1)
+    m |= ~m & art & (_near(m) >= 6)
+    return _parts(m, 6) | apostrophe
 
 
 def rs(a):
@@ -1354,7 +1464,8 @@ def gt1_jpn(a):
 
 def gt1(a):
     """GT Advance Championship Racing (USA, Europe): yellow/silver GT ADVANCE
-    CHAMPIONSHIP RACING lettering over the car windshield/roof (GT1-1)."""
+    CHAMPIONSHIP RACING lettering over the car windshield/roof (GT1-1), the lower line on its own dark plate;
+    without the windscreen that shows between the G and the T, or its black frame right of the T."""
     r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
     lum = (r * 77 + g * 150 + b * 29) >> 8
     yy, xx = np.mgrid[:H, :W]
@@ -1365,7 +1476,15 @@ def gt1(a):
     lab, _ = ndimage.label(dark)
     touch = np.unique(lab[ndimage.binary_dilation(yellow, iterations=2) & (lab > 0)])
     outline = np.isin(lab, touch)
-    return ndimage.binary_fill_holes(outline | yellow) & box
+    m = ndimage.binary_fill_holes(outline | yellow) & box
+    luma = (r * 3 + g * 6 + b) / 10
+    screen = (luma >= 22) & (luma < 72) & (a.max(axis=2) - a.min(axis=2) < 26) & (yy >= 12) & (yy <= 36)
+    lab, _ = ndimage.label(screen & m)
+    hole = (lab > 0) & (np.bincount(lab.ravel())[lab] >= 120)
+    beside = ndimage.binary_dilation(hole, np.ones((3, 3), bool), iterations=3)
+    m = _peel(m & ~hole, screen & beside & (luma > 28), 3) & ~((yy >= 33) & (yy <= 36) & (xx >= 112))
+    m[31:34, 78:80] = m[30, 79] = False  # its last corner, beside the G
+    return _parts(m & (_near(m) >= 3), 30)
 
 
 def sfa3(a):
@@ -1397,32 +1516,109 @@ def sfa3(a):
 
 def ar6(a):
     """Tom Clancy's Rainbow Six: Rogue Spear (USA, Europe: the same title): the lettering painted
-    into the title picture with the soldier and the sky. ROGUE SPEAR: its white letters and,
-    within 4 pixels of them, their black and red outlines, with the small gaps left inside
-    filled (the letters' counters); the red crosshair with the black touching it; RAINBOW SIX's
-    red with its outline; Tom Clancy's white with its outline. The soldier's white suit left of
-    the R and the gun below the lettering stay out."""
+    into the title picture with the soldier and the sky. Its red (the crosshair, RAINBOW SIX, the line round ROGUE
+    SPEAR) and white (ROGUE SPEAR, Tom Clancy's with its apostrophe), and the black round all of it, as wide as on
+    the title (within 2.9 pixels of them), with the small gaps left inside filled (the letters' counters). The
+    soldier's white suit left of the R, his black mask and the gun stay out."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     mx, mn = a.max(axis=2), a.min(axis=2)
     ys, xs = np.mgrid[0:H, 0:W]
-    red = (r > 140) & (g < 90) & (b < 90)
-    dark = mx < 70
-    white = mn > 200
-    box = (ys >= 48) & (ys <= 108) & (xs >= 42)
-    let = white & box & (xs >= 44)
-    rs = let | (ndimage.binary_dilation(let, iterations=4) & (dark | red))
+    e8 = np.ones((3, 3), bool)
+    red = _parts((r > 95) & (g < 45) & (b < 70) & (r > g * 3.2), 3)
+    red |= (r > 150) & (g < 110) & (r > g + 60) & ndimage.binary_dilation(red, e8)
+    white = (mn > 120) & (mx - mn < 40)
+    let = (mn > 200) & (ys >= 48) & (ys <= 108) & (xs >= 44)
+    rs = let | (ndimage.binary_dilation(let, iterations=4) & ((mx < 70) | red))
     lab, n = ndimage.label(~rs)
-    sizes = ndimage.sum(~rs, lab, range(1, n + 1))
-    for i, sz in enumerate(sizes):
-        if sz < 60:
-            rs |= lab == (i + 1)
-    cross = red & (xs < 70)
-    cross = largest(ndimage.binary_dilation(cross, iterations=1) & (red | dark)) | cross
-    rb = (ys >= 42) & (ys <= 62) & (xs >= 68) & (xs <= 145)
-    rbm = ndimage.binary_dilation(red & rb, iterations=1) & (red | dark) & rb
-    tc = (ys >= 32) & (ys <= 46) & (xs >= 76) & (xs <= 145)
-    tcm = ndimage.binary_dilation(white & tc, iterations=1) & (white | dark | (mn > 150)) & tc
-    return rs | cross | rbm | tcm
+    rs |= (lab > 0) & (np.bincount(lab.ravel())[lab] < 60)
+    small = white & (ys >= 37) & (ys <= 45) & (xs >= 80) & (xs <= 134)
+    seed = _parts(red | small | (white & rs & (ys >= 51) & (ys <= 108) & (xs >= 45)), 2)
+    far = ndimage.distance_transform_edt(~seed)
+    m = seed | ((mx <= 30) & (far <= 2.9)) | (rs & ~((mx > 30) & (far > 1.5) & ~ndimage.binary_erosion(rs, e8)))
+    lab, n = ndimage.label(~m)
+    m |= (lab > 0) & (np.bincount(lab.ravel())[lab] <= 12)
+    m = _peel(m, (mx > 30) & ~seed, 2)
+    return _parts(m & (_near(m) >= 3), 20)
+
+
+def mother3(a, layer):
+    """MOTHER 3 (and its translations, whose title is the same): the lettering without the near-black its edges fade
+    to on the title's black, which came out as dark dots; its (R) kept (M3-1)."""
+    luma = (a[..., 0] * 3 + a[..., 1] * 6 + a[..., 2]) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    on = (layer > 0).any(axis=2)
+    m = _peel(on, luma < 58, 2)
+    mark = on & (luma >= 58) & (xs >= 183) & (xs <= 192) & (ys >= 26) & (ys <= 38)
+    return _parts(m & (_near(m) >= 3), 20) | mark
+
+
+def _shut(m, most):
+    """The parts of m (joined by their sides) of `most` pixels or fewer."""
+    lab, _ = ndimage.label(m)
+    return (lab > 0) & (np.bincount(lab.ravel())[lab] <= most)
+
+
+def lady_sia(a):
+    """Lady Sia: the green lettering out to its yellow line, on a one-pixel edge in the dark red the title has next to
+    that line, and the TM. The title's edge goes on from there through eight pinks to nearly white (a glow made for
+    its white background): they're left out (LS-1). Drawn: the edge where the title's own isn't dark red, and the few
+    clear or pink pixels shut in by the letters, in the colours beside them. Black is clear."""
+    a = a.astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    v = r << 16 | g << 8 | b
+    ys, xs = np.mgrid[0:H, 0:W]
+    on = (v != 0) & (ys < 110)
+    tm = on & (v == 0x5A1810) & (xs >= np.nonzero(on)[1].max() - 9)
+    core = _parts(on & ~np.isin(v, (0xEFC6DE, 0xE763A5, 0xCE397B, 0xE78CBD, 0x941842, 0xEFA5CE, 0xC6216B, 0xA55252,
+                                    0xC6637B, 0x5A1810)), 30)
+    m = core | _shut(~core, 6)
+
+    def beside(x):
+        return ndimage.convolve(x.astype(int), np.ones((3, 3), int), mode="constant") - x
+    luma = (r * 3 + g * 6 + b) / 10
+    bright = (r > 150) & (g > 140)
+    for _ in range(2):  # the soft dark dots outside the yellow line
+        edge = m & ndimage.binary_dilation(~m)
+        m &= ~(edge & ~bright & (beside(m) <= 3) & (beside(m & bright) >= 1))
+        m &= ~(edge & (luma < 62) & (beside(m & bright) >= 2) & (beside(m) <= 4))
+    m = _parts(m | (beside(m) >= 5), 30)
+    rgb, have = a.copy(), core & m
+    while (m & ~have).any():
+        got = have.copy()
+        for y, x in np.argwhere(m & ~have):
+            box = np.s_[max(0, y - 1):y + 2, max(0, x - 1):x + 2]
+            if have[box].sum() >= 2:
+                c = rgb[box][have[box]]
+                rgb[y, x] = c[np.argmin(np.abs(c - np.median(c, 0)).sum(1))]
+                got[y, x] = True
+        if (got == have).all():
+            break
+        have = got
+    ring = ndimage.binary_dilation(m) & ~m
+    ring |= _shut(~(m | ring), 6)
+    # not in the narrow gap between the S and its tail, which the edges of both sides would fill
+    ring[72, 85:103] = ring[73:79, 86:103] = False
+    rgb[ring] = (0x5A, 0x18, 0x10)
+    drawn = (m | ring) & (rgb != a).any(axis=2)
+    return m | ring | tm, np.where(drawn, rgb[..., 0] << 16 | rgb[..., 1] << 8 | rgb[..., 2], -1)
+
+
+def pmd_jpn(a, layer):
+    """Pokemon Mystery Dungeon: Red Rescue Team (Japan): the lettering's layer, and round its black kana
+    (the reading of its kanji) and TM, which can't be seen on a dark screen, one pixel of the white the lettering has
+    round it, drawn (PMD-1). The layer's own picture, without the envelope flying over it."""
+    luma = (layer[..., 0] * 3 + layer[..., 1] * 6 + layer[..., 2]) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    m = _alone(layer)
+    lab, _ = ndimage.label((layer == layer[0, 0]).all(axis=2) & (a != layer).any(axis=2))
+    m &= ~((lab > 0) & (np.bincount(lab.ravel())[lab] >= 25))  # (the sunset shut in between the letters)
+    lab, _ = ndimage.label(m & (luma < 105) & ((ys < 40) | ((xs >= 213) & (xs <= 230) & (ys >= 78) & (ys <= 92))),
+                           structure=np.ones((3, 3)))
+    kana = (lab > 0) & (np.bincount(lab.ravel())[lab] < 45)
+    edge = ndimage.binary_dilation(kana, np.ones((3, 3), bool)) & ~m
+    patch = np.full((H, W), -1, np.int64)
+    patch[edge] = 0xF8F8F8
+    return m | edge, patch
 
 
 def _dk_even(a, fill, ok, colour, reach, holes=8):
@@ -2008,8 +2204,9 @@ def ppg_jpn(a):
 MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
          ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),
          ("FF12J", lambda a: ff12(a, FRAMES["FF12JW"], FRAMES["FF12JB"], FRAMES["FF12JS"])), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
-         ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
-         ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
+         ("GS2E", gs2), ("GS2D", lambda a: gs2_dial(a, "GS2D")), ("GS2F", lambda a: gs2_dial(a, "GS2F")),
+         ("GS2I", gs2_ita), ("GS2S", lambda a: gs2_dial(a, "GS2S")),
+         ("GS2J", gs2_jpn), ("CNK", cnk), ("CNKJ", cnk_jpn),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),
          ("VR3", vr3), ("VR3J", vr3), ("GT1", gt1), ("GT1J", gt1_jpn), ("GT3", gt3), ("GT3J", gt3_jpn),
          ("NFO", nfo), ("NFOP", nfo_eur), ("AMW", amw), ("ER", er),
@@ -2031,13 +2228,15 @@ MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", son
          ("KTT", ktt_usa), ("KTTJ", ktt),
          ("TJ", tj), ("TJP", tj),
          ("MPL", lambda a: mpl(a, FRAMES["MPLL"])), ("MPLP", lambda a: mpl_eur(a, FRAMES["MPLPL"])),
+         ("M3", lambda a: mother3(a, FRAMES["M3L"])), ("PMDJ", lambda a: pmd_jpn(a, FRAMES["PMDJL"])),
+         ("SIA", lady_sia),
          ("WL4", lambda a: wl4(a, FRAMES["WL4L"])), ("GZDJ", lambda a: gzd_jpn(a, FRAMES["GZDJL"])),
          ("MBKJ", lambda a: medarot(a, FRAMES["MBKJL"])), ("MBQJ", lambda a: medarot(a, FRAMES["MBQJL"])),
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("RCRJ", rcr_jpn))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL")
+INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
 
 
 def runs(mask):
