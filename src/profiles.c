@@ -23051,7 +23051,13 @@ static const MapProfile profiles[] = {
 			.shift = wl4_clock,
 			/* the hearts top centre and the boss's bar bottom centre, at twice their size (each at a fixed offset, so nothing
 			 * shifts as the hearts or the bar change) */
-			.moves = { { 9, -8, 79, 39, 'X', 56, 'T', 7, .q = 4 },
+			.moves = {
+#ifdef GBADS_ARMGBA
+			           /* (the 3DS's HUD picture can't have its sprites elsewhere, emu_hud_shift: once at the top, the
+			            * countdown is moved to the middle as one piece) */
+			           { 80, -8, 160, 39, 'X', 80, 'Y', 56, .q = 2 },
+#endif
+			           { 9, -8, 79, 39, 'X', 56, 'T', 7, .q = 4 },
 			           { 161, -8, 239, 39, 'X', 40, 'B', 153, .q = 4 } },
 			.emptyIsOff = true,
 		},
