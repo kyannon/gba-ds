@@ -17,7 +17,7 @@ The second screen follows the other racing games' ([GT Advance 2: Rally Racing](
 
 ## Rules
 
-**SR-1. Logo.** The logo is the title screen's red SEGA RALLY CHAMPIONSHIP badge with its TM, without the white ground around it or the car below it. The three releases' titles are the same.
+**SR-1. Logo.** The logo is the title screen's red SEGA RALLY CHAMPIONSHIP badge with its TM, whole down to its lower corners, without the white ground around it or the car below it. CHAMPIONSHIP and the TM are black on the title's white, so each has a rim one pixel wide in that white (an exception to "only the game's own graphics": where the car's shadow is there, the rim is drawn). The three releases' titles are the same.
 
 **SR-2. HUD moved, not copied.** From the moment a race's picture comes up (its fade-in, before the camera swings round the car) to the moment the game clears the HUD (TIME IS UP, the finish), in Championship and Time Attack, each frame is drawn twice: the game screen without the HUD and the second screen with only the HUD, so nothing behind it is lost. The HUD is the game's top layer and the rev dial's needle. The turn signs, the 3, 2, 1, the cars and the scenery's sprites stay on the game screen.
 

@@ -55,6 +55,9 @@ extern const LogoMask logoMaskCRV;
 extern const LogoMask logoMaskCBJ, logoMaskCBJJ;
 extern const LogoMask logoMaskMMBN2J; /* Battle Network Rockman EXE 2 (Japan), MMBN2-1 */
 extern const LogoMask logoMaskMMBN3J; /* Battle Network Rockman EXE 3 (Japan), MMBN3-1 */
+extern const LogoMask logoMaskSRC; /* SEGA Rally Championship, SR-1 */
+extern const LogoMask logoMaskSA2, logoMaskSA2J; /* Sonic Advance 2 */
+extern const LogoMask logoMaskFF12, logoMaskFF12J; /* Final Fantasy I & II */
 extern const LogoMask logoMaskMRA; /* Moto Racer Advance, MRA-1 */
 extern const LogoMask logoMaskMPTE, logoMaskMPTP, logoMaskMPTJ; /* Mario Power Tennis: the lettering, by BG1's hole over the title picture */
 extern const LogoMask logoMaskMGAE, logoMaskMGAJ; /* Mario Golf: Advance Tour: the same way as Mario Power Tennis (every release but Japan's; Japan's) */
@@ -93,6 +96,8 @@ extern const LogoMask logoMaskTJ, logoMaskTJP;
 /* The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering painted into the title's glow (TSB-1) */
 extern const LogoMask logoMaskSIMS, logoMaskSIMSJ;
 extern const LogoMask logoMaskRCRJ; /* River City Ransom EX (Japan): the lettering without the title card's red panel (RCR-1) */
+/* Mario Pinball Land (USA) and Super Mario Ball (Europe), MPL-1; Medarot Ni Core Kabuto and Kuwagata (Japan), MB-1 */
+extern const LogoMask logoMaskMPL, logoMaskMPLP, logoMaskMBKJ, logoMaskMBQJ;
 extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
 
 #endif

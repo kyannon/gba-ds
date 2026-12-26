@@ -452,6 +452,20 @@ FIXES = {
 	"d2325861/4": ("dragon-ball-z-legacy-of-goku-2", "LOGO", "CONTENT"),  # the logo audit: the picture's darks taken for the lettering's outline
 	"d2325861/5": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # the logo audit: scraps of the kanji, eye and globe left by the letters
 	"d2325861/6": ("yu-gi-oh-the-sacred-cards", "LOGO", "CONTENT"),  # the logo audit: Japan: ragged black and stone left round the letters
+	"b38d2a37": ("sega-rally-championship", "LOGO", "RANGE"),  # the logo audit: the badge's lower corners and TM cut at a row
+	"b38d2a37/2": ("gt-advance-3-pro-concept-racing", "LOGO", "RANGE"),  # the logo audit: Japan: the black outline cut in places
+	"b38d2a37/3": ("tom-and-jerry-in-infurnal-escape", "LOGO", "CONTENT"),  # the logo audit: the shadows' brown left in; Jerry's arm out
+	"b38d2a37/4": ("sonic-advance-2", "LOGO", "CONTENT"),  # the logo audit: blue pixels outside the white border
+	"b38d2a37/5": ("final-fantasy-1-2-dawn-of-souls", "LOGO", "CONTENT"),  # the logo audit: the title's thin white line round black letters, with gaps
+	"b38d2a37/6": ("fire-emblem", "LOGO", "CONTENT"),  # the logo audit: Japan: the see-through shadow solid black
+	"b38d2a37/7": ("fire-emblem-fuuin-no-tsurugi", "LOGO", "CONTENT"),  # the logo audit: the see-through shadow solid black
+	"5acae14f": ("tom-and-jerry-in-infurnal-escape", "LOGO", "CONTENT"),  # device: the outline rough and broken round the characters and the lettering
+	"5acae14f/2": ("gt-advance-3-pro-concept-racing", "LOGO", "CONTENT"),  # device: the title's white left between the e and the G
+	"ce23c356": ("pokemon", "LOGO", "CONTENT"),  # the logo audit: FireRed / LeafGreen in four languages: teal or salmon dots round the version name
+	"ce23c356/2": ("mega-man-battle-network-4", "LOGO", "CONTENT"),  # the logo audit: dots of the background's colour round it; Japan: the background between the letters
+	"ce23c356/3": ("medabots", "LOGO", "CONTENT"),  # the logo audit: Japan: green dots round it
+	"ce23c356/4": ("mario-pinball-land", "LOGO", "CONTENT"),  # the logo audit: blue and green dots round its border
+	"a7951651": ("mega-man-battle-network-4", "LOGO", "CONTENT"),  # device: Japan: dark red and blue specks along the emblem, the small title unreadable
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -895,4 +909,18 @@ FIX_DETAIL = {
 	"bb8e87bf/10": dict(rule="WWI-3", fix="sturdy"),
 	"bb8e87bf/11": dict(rule="WWI-11", fix="sturdy"),
 	"a5baab78": dict(rule="SMA-4", fix="sturdy"),
+	"b38d2a37": dict(rule="SR-1", fix="sturdy"),  # the mask measured on the title
+	"b38d2a37/2": dict(rule="GT3-1", fix="patch"),  # the mask measured on the title
+	"b38d2a37/3": dict(rule="TJ-1", fix="patch"),  # the mask measured on the title
+	"b38d2a37/4": dict(rule="SA2-1", fix="sturdy"),  # the mask measured on the title
+	"b38d2a37/5": dict(rule="FF-1", fix="sturdy"),  # an even rim
+	"b38d2a37/6": dict(rule="FE-1", fix="sturdy"),  # its layer left out
+	"b38d2a37/7": dict(rule="FE6-1", fix="sturdy"),  # its layer left out
+	"5acae14f": dict(rule="TJ-1", fix="sturdy"),  # an even outline drawn
+	"5acae14f/2": dict(rule="GT3-1", fix="patch"),  # that gap left out of the mask
+	"ce23c356": dict(rule="PK-1", fix="sturdy"),  # the edge's shades left out
+	"ce23c356/2": dict(rule="MMBN4-1", fix="patch"),  # the edge's shades left out
+	"ce23c356/3": dict(rule="MB-1", fix="sturdy"),  # the edge's shades left out
+	"ce23c356/4": dict(rule="MPL-1", fix="sturdy"),  # the edge's shades left out
+	"a7951651": dict(rule="MMBN4-1", fix="sturdy"),  # down to the solid black
 }

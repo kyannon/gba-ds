@@ -55,4 +55,4 @@ YTT-8 (as WarioWare: Twisted!'s WWT-10): L and R standing in for turning the con
 - **What the flick (L and R together) does in play:** sent (YTT-5), not seen to do anything on 1-1's start; the GameShark saves (USA and Europe) would reach later chapters to look.
 - **Later chapters, bosses, the challenge modes and the ending:** the logo, as everywhere (YTT-2); not looked at one by one.
 - **The sensitivity:** 35 degrees for the stick all the way and 110 counts for the earth's pull are first guesses, to be tuned on the device.
-- **The RetroArch core:** gives the cartridge level (as for Game Boy tilt cartridges).
+- **The RetroArch core:** gives the cartridge RetroArch's accelerometer (level where it has none), in the scale of mGBA's core: 71 counts for the earth's pull, not the app's 110. A player played the European release so on an AYN Thor (PR #172); the RG DS Plus isn't tried. L and R don't tilt there.

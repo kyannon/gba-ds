@@ -1467,14 +1467,14 @@
     ]
    ],
    "shots": {
-    "ask": 30,
-    "ask-snes": 54,
+    "layouts": 30,
+    "layouts-snes": 54,
     "ask-play": 74,
     "end": 240
    },
    "golden": [
-    "ask",
-    "ask-snes",
+    "layouts",
+    "layouts-snes",
     "ask-play"
    ],
    "checks": [
