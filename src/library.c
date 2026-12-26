@@ -5995,7 +5995,7 @@ static const char* su_choice_name(const Setup* s, int group, int value, const ch
 		return N_("On-screen controls");
 	case 2:
 		if (group == 0) return value ? N_("GBA DS bezel") : N_("No frame");
-		if (group == 2) return value ? N_("Full width") : N_("Pixel perfect");
+		if (group == 2) return value ? config_fit_label(0) : N_("Pixel perfect");
 		if (ui_one_display()) return value ? N_("Both screens") : N_("Game only");
 		return value ? N_("Close to the hinge") : N_("Centered");
 	case 3:
@@ -6201,8 +6201,10 @@ static void su_pages_picture(Setup* s, int scr, SDL_Rect a, bool button) {
 		game_preview_turn(s->cfg, px, &w, &h);
 		su_canvas_tex(px, w, h, s->turnTex, &s->turnW, &s->turnH);
 	}
-	/* where a game puts it: the bottom right, 6 pixels in (toggle_button = right) */
-	SDL_Rect b = { a.x + a.w - (int) ((6 + s->turnW) * u), a.y + a.h - (int) ((7 + s->turnH) * u), (int) (s->turnW * u), (int) (s->turnH * u) };
+	/* where a game puts it: the bottom right, 6 pixels in (toggle_button = right); at twice a game's size, so it can be
+	 * made out here (the owner, Dec 25, 2026) */
+	float k = u * 2;
+	SDL_Rect b = { a.x + a.w - (int) (6 * u + s->turnW * k), a.y + a.h - (int) (7 * u + s->turnH * k), (int) (s->turnW * k), (int) (s->turnH * k) };
 	ui_image(scr, s->turnTex, s->turnW, s->turnH, "stretch", &b);
 }
 

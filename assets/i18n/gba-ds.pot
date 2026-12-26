@@ -74,7 +74,7 @@ msgid_plural "%d games found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/library.c:7025 src/library.c:7049
+#: src/library.c:7027 src/library.c:7051
 #, c-format
 msgid "%d game found."
 msgid_plural "%d games found."
@@ -562,7 +562,7 @@ msgstr ""
 msgid "B (bottom) button"
 msgstr ""
 
-#: src/game.c:1163 src/game.c:1538 src/library.c:6286
+#: src/game.c:1163 src/game.c:1538 src/library.c:6288
 msgid "Back"
 msgstr ""
 
@@ -718,7 +718,7 @@ msgstr ""
 msgid "Change for all games (%s)"
 msgstr ""
 
-#: src/library.c:6366
+#: src/library.c:6368
 msgid "Change the look in a game with"
 msgstr ""
 
@@ -1032,7 +1032,7 @@ msgstr ""
 msgid "D-pad up"
 msgstr ""
 
-#: src/config.c:626 src/library.c:1823 src/library.c:6520
+#: src/config.c:626 src/library.c:1823 src/library.c:6522
 msgid "Dark"
 msgstr ""
 
@@ -1093,7 +1093,7 @@ msgstr ""
 msgid "DMG"
 msgstr ""
 
-#: src/colorpick.c:163 src/game.c:1747 src/hotkeys.c:171 src/library.c:6286
+#: src/colorpick.c:163 src/game.c:1747 src/hotkeys.c:171 src/library.c:6288
 msgid "Done"
 msgstr ""
 
@@ -1285,13 +1285,21 @@ msgstr ""
 msgid "Feb"
 msgstr ""
 
-#: src/library.c:6444
+#: src/library.c:6446
 #, c-format
 msgid "First-time setup, step %d of %d"
 msgstr ""
 
 #: src/config.c:637
 msgid "Fit"
+msgstr ""
+
+#: src/config.c:811
+msgid "Fit to height"
+msgstr ""
+
+#: src/config.c:811 src/config.c:634 src/config.c:635
+msgid "Fit to width"
 msgstr ""
 
 #: src/library.c:3024
@@ -1314,7 +1322,7 @@ msgstr ""
 msgid "Found on this device"
 msgstr ""
 
-#: src/library.c:6357
+#: src/library.c:6359
 msgid "Frame"
 msgstr ""
 
@@ -1342,23 +1350,19 @@ msgstr ""
 msgid "Full detail"
 msgstr ""
 
-#: src/config.c:634 src/config.c:635 src/library.c:5998
-msgid "Full width"
-msgstr ""
-
 #: src/game.c:3167 src/game.c:3170 src/game.c:3178
 msgid "Game"
 msgstr ""
 
-#: src/library.c:6224
+#: src/library.c:6226
 msgid "Game 1"
 msgstr ""
 
-#: src/library.c:6224
+#: src/library.c:6226
 msgid "Game 2"
 msgstr ""
 
-#: src/library.c:6224
+#: src/library.c:6226
 msgid "Game 3"
 msgstr ""
 
@@ -1402,7 +1406,7 @@ msgstr ""
 msgid "Game only"
 msgstr ""
 
-#: src/library.c:1456 src/library.c:3146 src/library.c:4026 src/library.c:6239 ...
+#: src/library.c:1456 src/library.c:3146 src/library.c:4026 src/library.c:6241 ...
 msgid "Game options"
 msgstr ""
 
@@ -1414,7 +1418,7 @@ msgstr ""
 msgid "Game screen scale"
 msgstr ""
 
-#: src/library.c:6362
+#: src/library.c:6364
 msgid "Game screen size"
 msgstr ""
 
@@ -1452,7 +1456,7 @@ msgstr ""
 msgid "Games without second-screen support play on one screen."
 msgstr ""
 
-#: src/library.c:6781
+#: src/library.c:6783
 msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
 msgstr ""
 
@@ -1697,7 +1701,7 @@ msgstr ""
 msgid "Hardcore: On"
 msgstr ""
 
-#: src/ui.c:2061
+#: src/ui.c:2070
 msgid "Heavy. Not yet tried on this device's graphics chip, so it may not run at full speed."
 msgstr ""
 
@@ -1725,7 +1729,7 @@ msgstr ""
 msgid "Hold {rewind} to go back in time."
 msgstr ""
 
-#: src/library.c:6259
+#: src/library.c:6261
 msgid "HOME"
 msgstr ""
 
@@ -2067,7 +2071,7 @@ msgstr ""
 msgid "Logo background"
 msgstr ""
 
-#: src/config.c:815
+#: src/config.c:825
 msgid "machine translated"
 msgstr ""
 
@@ -2196,7 +2200,7 @@ msgstr ""
 msgid "Mute while fast forwarding"
 msgstr ""
 
-#: src/ui.c:2060
+#: src/ui.c:2069
 msgid "Needs OpenGL ES, which GBA DS isn't using here, so it's drawn as Sharp."
 msgstr ""
 
@@ -2204,7 +2208,7 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: src/library.c:6286
+#: src/library.c:6288
 msgid "Next"
 msgstr ""
 
@@ -2333,7 +2337,7 @@ msgstr ""
 msgid "Not on the 3DS, which doesn't have the memory for it."
 msgstr ""
 
-#: src/library.c:2090 src/library.c:6225
+#: src/library.c:2090 src/library.c:6227
 msgid "Not played yet"
 msgstr ""
 
@@ -2494,7 +2498,7 @@ msgstr ""
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr ""
 
-#: src/ui.c:4051
+#: src/ui.c:4060
 msgid "Only the first time for each game"
 msgstr ""
 
@@ -2522,11 +2526,11 @@ msgstr ""
 msgid "Opens the bezel's colors, for the game or for all games"
 msgstr ""
 
-#: src/library.c:6261 src/library.c:6265 src/library.c:6266
+#: src/library.c:6263 src/library.c:6267 src/library.c:6268
 msgid "or"
 msgstr ""
 
-#: src/library.c:6392 src/library.c:6395
+#: src/library.c:6394 src/library.c:6397
 msgid "Or press"
 msgstr ""
 
@@ -2644,11 +2648,11 @@ msgstr ""
 msgid "Play"
 msgstr ""
 
-#: src/library.c:6225
+#: src/library.c:6227
 msgid "Played today"
 msgstr ""
 
-#: src/library.c:6225
+#: src/library.c:6227
 msgid "Played yesterday"
 msgstr ""
 
@@ -2685,7 +2689,7 @@ msgstr ""
 msgid "Press a button"
 msgstr ""
 
-#: src/library.c:6783
+#: src/library.c:6785
 msgid "Press A for OK"
 msgstr ""
 
@@ -2717,11 +2721,11 @@ msgstr ""
 msgid "Press X again to delete"
 msgstr ""
 
-#: src/library.c:6549
+#: src/library.c:6551
 msgid "Press Y on a game for its per-game settings"
 msgstr ""
 
-#: src/library.c:6413
+#: src/library.c:6415
 msgid "Press Y on a game, or hold it, for its per-game settings."
 msgstr ""
 
@@ -2770,11 +2774,11 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-#: src/ui.c:4928
+#: src/ui.c:4937
 msgid "Quit GBA DS"
 msgstr ""
 
-#: src/ui.c:4928
+#: src/ui.c:4937
 msgid "Quit GBA DS?"
 msgstr ""
 
@@ -3265,7 +3269,7 @@ msgstr ""
 msgid "Screen shapes"
 msgstr ""
 
-#: src/library.c:6360
+#: src/library.c:6362
 msgid "Screens"
 msgstr ""
 
@@ -3492,7 +3496,7 @@ msgstr ""
 msgid "Signing in as %s..."
 msgstr ""
 
-#: src/library.c:6286
+#: src/library.c:6288
 msgid "Skip setup"
 msgstr ""
 
@@ -3595,7 +3599,7 @@ msgstr ""
 msgid "Some files couldn't be moved and are still in %s"
 msgstr ""
 
-#: src/library.c:6408 src/library.c:6556
+#: src/library.c:6410 src/library.c:6558
 msgid "Some games show pages on the second screen, like a map and your party, or each party member in turn."
 msgstr ""
 
@@ -3664,7 +3668,7 @@ msgstr ""
 msgid "Starting over, because the colors changed since the game was last played"
 msgstr ""
 
-#: src/ui.c:4051
+#: src/ui.c:4060
 msgid "Starting the game..."
 msgstr ""
 
@@ -3759,7 +3763,7 @@ msgstr ""
 msgid "Swap screens"
 msgstr ""
 
-#: src/library.c:6363
+#: src/library.c:6365
 msgid "Swap the screens in a game with"
 msgstr ""
 
@@ -3771,11 +3775,11 @@ msgstr ""
 msgid "Swipe up for the quick menu"
 msgstr ""
 
-#: src/library.c:6548
+#: src/library.c:6550
 msgid "Swipe up from the bottom edge for the quick bar"
 msgstr ""
 
-#: src/library.c:6413
+#: src/library.c:6415
 msgid "Swipe up from the bottom edge for the quick bar."
 msgstr ""
 
@@ -3787,7 +3791,7 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-#: src/library.c:6298
+#: src/library.c:6300
 #, c-format
 msgid "System language %s"
 msgstr ""
@@ -3808,7 +3812,7 @@ msgstr ""
 msgid "Tap or HOME"
 msgstr ""
 
-#: src/library.c:6374
+#: src/library.c:6376
 msgid "Tap the screen during a game to pause it."
 msgstr ""
 
@@ -4057,7 +4061,7 @@ msgstr ""
 msgid "Together with %s"
 msgstr ""
 
-#: src/ui.c:2059
+#: src/ui.c:2068
 msgid "Too heavy for this device's graphics chip, so it's drawn as Sharp here. It's kept for a device that can run it."
 msgstr ""
 
@@ -4085,7 +4089,7 @@ msgstr ""
 msgid "Turn button location"
 msgstr ""
 
-#: src/library.c:6779
+#: src/library.c:6781
 msgid "Turn on Dual-Stack Display"
 msgstr ""
 
@@ -4220,7 +4224,7 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: src/ui.c:1550
+#: src/ui.c:1559
 #, c-format
 msgid "Volume %d%%"
 msgstr ""
@@ -4297,7 +4301,7 @@ msgstr ""
 msgid "Where save states are kept (GBA DS only or shared with RetroArch), and GBA DS's folders."
 msgstr ""
 
-#: src/library.c:6360
+#: src/library.c:6362
 msgid "Where the pictures sit"
 msgstr ""
 
@@ -4418,7 +4422,7 @@ msgstr ""
 msgid "yesterday %s"
 msgstr ""
 
-#: src/library.c:6410 src/library.c:6558
+#: src/library.c:6412 src/library.c:6560
 msgid "You can turn them yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."
 msgstr ""
 

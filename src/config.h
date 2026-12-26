@@ -267,6 +267,8 @@ bool config_set(Config* c, const char* key, const char* val);
  * start calls it, so a bench job's options (which come back with the config) don't outlast the job. */
 void config_apply_core_env(const Config* c);
 void config_usage(const char* argv0);
+extern bool (*config_fit_height)(int which); /* the "fit" scale's picture reaches the screen's height first (ui.c) */
+const char* config_fit_label(int which);     /* "Fit to height" or "Fit to width" */
 
 /* the bottom screen's brightness as used: the top one's with brightness_match */
 static inline int config_bright_bottom(const Config* c) {

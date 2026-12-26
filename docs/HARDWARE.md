@@ -157,9 +157,9 @@ Two 640x480 screens.
 - 640x480 is the smallest layout the menus are made for (`ui.c`
   `list_part_fits`, library.c's unrounded units: 2.67 to a GBA pixel at Full
   Width).
-- Won't fix: the LCD grid shader is uneven at Full Width (non-integer scale,
+- Won't fix: the LCD grid shader is uneven at Fit to width (non-integer scale,
   issue #74).
-- Sharp at Full Width (640x427): the picture is made at 3x and shrunk, not
+- Sharp at Fit to width (640x427): the picture is made at 3x and shrunk, not
   made at 2x and stretched x1.33, which blurred every pixel's edges (`ui.c`
   `draw_pixels`: the whole multiple nearest the picture's size; a player's
   report, Dec 2026). Checked by the owner on an RG DS, Dec 18, 2026.
