@@ -8,6 +8,8 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py AR6=T_L2.png  (Rainbow Six: Rogue Spear: BG2 at frame 500)
     tools/make_logo_masks.py MPTE=title.fg.png MPTEH=T_L1.png ...  (Mario Power Tennis, each release: the title,
         and BG1 alone with magenta where it has nothing, see mpt; Mario Golf: Advance Tour's MGAE and MGAJ the same)
+    tools/make_logo_masks.py SRTOG=AOGE-frame.png  (Super Robot Taisen: Original Generation,
+        USA and Europe: the title at frame 900, see srtog)
     tools/make_logo_masks.py DKE=AL4E.png DKD=AC5E.png DKJL=AL4J.png DKJD=AC5J.png  (DemiKids and
         Devil Children: the title frame without its sprites, PUSH START: see dk)
     tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png RSDP=AY8P.png RSDI=AY8E-index.png
@@ -1687,6 +1689,29 @@ def dk_jpn(a, light=True):
     return kata | (patch >= 0), patch
 
 
+def srtog(a):
+    """Super Robot Taisen: Original Generation (USA, Europe: the same title
+    picture): its lettering and the ring round it, painted into the title's
+    one 256-colour layer over a blue sky and planet, without the copyright
+    line (SRTOG-1). The sky and planet are blue (blue well above red and
+    green); the lettering's gold, orange, pink, white rim and dark outline
+    aren't, nor is the ring's silver (light, little more blue than red) or
+    the orange planet behind the lettering. The ring's blue edge is the
+    sky's colour and is left out, as Japan's light-blue line is. Whole from
+    top to bottom (the ring's top at row 3, its bottom at 118: the owner's
+    report of Dec 26, the earlier mask cut both); no holes filled, so the
+    sky inside the ring and between the lettering's parts stays clear."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    base = ~((b > r + 20) & (b > g + 10))
+    base |= (r >= 120) & (b - r <= 75) & (g >= r - 10)
+    base |= a.max(axis=2) < 110
+    base[140:] = False
+    m = ndimage.binary_closing(base, iterations=1) & base
+    lab, n = ndimage.label(m)
+    sizes = ndimage.sum(m, lab, range(1, n + 1))
+    return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 300])
+
+
 def _keep_big(m, least):
     lab, n = ndimage.label(m)
     if not n:
@@ -2222,6 +2247,7 @@ MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", son
          ("A2T", a2t), ("BP8", bp8), ("BOFD", bofd), ("AH6", ah6), ("APL", apl),
          ("SFA3E", sfa3), ("SFA3P", sfa3), ("SFA3J", sfa3), ("RGA", rga),
          ("AR6", ar6),
+         ("SRTOG", srtog),
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
          ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
          ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),

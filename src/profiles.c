@@ -2264,6 +2264,618 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
 	return NULL;
 }
 
+/* ------------------------------------- Super Robot Taisen: Original Generation
+ *
+ * docs/games/super-robot-taisen-original-generation.md (rules rewritten Dec 25, 2026, from the owner's
+ * recorded play through episodes 1 to 4). In a battle: the window of the unit under the free cursor, made
+ * as wide as the screen; the player's unit held through its turn; in the enemy's turn the unit attacked;
+ * otherwise the Mission screen. Outside a battle: the logo. The second screen fades with the game
+ * (hud.fadeWhole). Opened on the hidden copy (srtog_compose); the same RAM in every release. */
+#define SRTOG_CURSOR 0x02019B9E /* the map cursor's x (16 bits), its y at + 2 */
+#define SRTOG_STATE 0x02023492  /* (only a refresh's trigger: its values differ from map to map) */
+#define SRTOG_PHASE 0x02019B71  /* whose turn: 0 the player's, 1 the enemy's, 2 a third side's */
+#define SRTOG_EPISODE 0x02019B61 /* the scenario's number, in a battle (the intermission's next: + 1) */
+#define SRTOG_TURNS 0x02019BAC  /* turns so far, every battle's (16 bits) */
+#define SRTOG_SCENE 0x0200194A  /* 0 the title and menus, 1 a map, 2 a battle scene, the minimap, a prologue */
+#define SRTOG_V_VIEW 0xF0000001 /* what the second screen is for, hashed: turn, scene, layers, state, cursor */
+#define SRTOG_V_ON 0xF0000002   /* 1 on a map or in scene 2 */
+#define SRTOG_V_NEVER 0xF0000003 /* 0 */
+#define SRTOG_ON { SRTOG_V_ON, 0xFF, 1, 4 }
+#define SRTOG_PAGES 2
+#define SRTOG_BG 0x00523931u    /* the windows' own blue, 0x313952 (bytes R, G, B) */
+#define SRTOG_KNOWN 48          /* the units' windows kept for the enemy's attacks (SRTOG-6) */
+
+static uint32_t srtog_virt(Emu* e, uint32_t addr) {
+	uint16_t scene = emu_read16(e, SRTOG_SCENE);
+	switch (addr) {
+	case SRTOG_V_ON: return scene == 1 || scene == 2;
+	case SRTOG_V_NEVER: return 0;
+	case SRTOG_V_VIEW: {
+		uint32_t v[5] = { emu_read8(e, SRTOG_PHASE), scene, (uint32_t) emu_read16(e, 0x04000000) & 0x1F07u,
+		                  (uint32_t) emu_read8(e, SRTOG_STATE) | (uint32_t) (emu_read16(e, 0x0400000C) & 0xFF00) << 8,
+		                  emu_read8(e, SRTOG_CURSOR) | (uint32_t) emu_read8(e, SRTOG_CURSOR + 2) << 8 };
+		uint32_t h = 2166136261u;
+		for (int k = 0; k < 5; ++k) h = (h ^ v[k]) * 16777619u;
+		return h;
+	}
+	}
+	return 0;
+}
+
+/* a window's own blue over everything else in x0..x1, y0..y1 (a page arrow, a menu: SRTOG-3, SRTOG-6) */
+static void srtog_paint(uint32_t* pic, int x0, int y0, int x1, int y1) {
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = x0; x <= x1; ++x) pic[y * GBA_W + x] = (pic[y * GBA_W + x] & 0xFF000000u) | SRTOG_BG;
+	}
+}
+
+/* B's window up on the screen (184 pixels wide, at the left or the right): 1 at the left, 2 at the
+ * right, 0 none; its edge is the frame's dark grey 0x393939 down column 183 (or 56) */
+static bool srtog_status(const uint32_t* f);
+static int srtog_window(const uint32_t* f) {
+	if (srtog_status(f)) return 0; /* (a status screen's frame runs down those columns too) */
+	for (int k = 0; k < 2; ++k) {
+		int x = k ? 56 : 183;
+		bool edge = true;
+		for (int y = 4; y < GBA_H - 4 && edge; y += 12) edge = (f[y * GBA_W + x] & 0xFFFFFF) == 0x393939;
+		if (edge) return k + 1;
+	}
+	return 0;
+}
+
+/* The cursor free on the map: nothing on BG0 (every window's, menu's, conversation's and status screen's
+ * text is there; their frames and the move range a unit shows under a resting cursor are BG1), the state
+ * as loaded: drawn with that layer alone and with none, the same.
+ * Leaves the copy at the state, all layers on, one frame on. */
+static bool srtog_free(Emu* s, const void* state, uint32_t* a, uint32_t* b) {
+	emu_layers(s, 0x01);
+	bool ok = emu_state_load(s, state);
+	if (ok) emu_frame(s, 0), emu_fb_copy(s, a);
+	emu_layers(s, 0);
+	ok = ok && emu_state_load(s, state);
+	if (ok) emu_frame(s, 0), emu_fb_copy(s, b);
+	emu_layers(s, 0x1F);
+	ok = emu_state_load(s, state) && ok;
+	emu_frame(s, 0);
+	if (!ok) return false;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		if (a[i] != b[i]) return false;
+	}
+	return true;
+}
+
+/* Another unit's window (B), 184 pixels wide at x `from` in f, made as wide as the screen into out,
+ * each box from its own frame and blue (SRTOG-4, an exception): the portrait's box (x 0-47, y 0-47)
+ * 16 wider, 8 columns of its own top and bottom frame with blue between either side of the portrait;
+ * the name and HP box (x 48-183) 40 wider, its 4-pixel right margin repeated; the pilot's box
+ * (y 48-111), SC (112-135) and Imp (136-159) 56 wider, an 8-pixel blank strip repeated, the middle
+ * of the widest (the pilot's: the gap between its two columns). False if a box has no such strip. */
+static bool srtog_blank(const uint32_t* f, int y0, int y1, int x, int w) {
+	for (int y = y0; y <= y1; ++y) {
+		for (int k = 0; k < w; ++k) {
+			if ((f[y * GBA_W + x + k] & 0xFFFFFF) != SRTOG_BG) return false;
+		}
+	}
+	return true;
+}
+
+static void srtog_cols(uint32_t* out, int* ox, const uint32_t* f, int y0, int y1, int x0, int n) {
+	for (int y = y0; y <= y1; ++y) {
+		for (int k = 0; k < n; ++k) out[y * GBA_W + *ox + k] = f[y * GBA_W + x0 + k];
+	}
+	*ox += n;
+}
+
+static bool srtog_widen(const uint32_t* f, int from, uint32_t* out) {
+	/* the top row: the portrait's box */
+	int ox = 0;
+	srtog_cols(out, &ox, f, 0, 47, from, 4);
+	for (int side = 0; side < 2; ++side) {
+		int at = ox;
+		srtog_cols(out, &ox, f, 0, 47, from + 20, 8);
+		for (int y = 4; y <= 43; ++y) {
+			for (int k = 0; k < 8; ++k) out[y * GBA_W + at + k] = 0xFF000000u | SRTOG_BG;
+		}
+		if (!side) srtog_cols(out, &ox, f, 0, 47, from + 4, 40);
+	}
+	srtog_cols(out, &ox, f, 0, 47, from + 44, 4);
+	/* ... the name and HP box: its right-most blank 4 columns */
+	int xi = -1;
+	for (int x = from + 180 - 4; x >= from + 52 && xi < 0; --x) {
+		if (srtog_blank(f, 4, 43, x, 4)) xi = x;
+	}
+	if (xi < 0) return false;
+	srtog_cols(out, &ox, f, 0, 47, from + 48, xi + 4 - (from + 48));
+	for (int k = 0; k < 10; ++k) srtog_cols(out, &ox, f, 0, 47, xi, 4);
+	srtog_cols(out, &ox, f, 0, 47, xi + 4, from + 184 - (xi + 4));
+	/* the other boxes */
+	static const int bands[3][2] = { { 48, 111 }, { 112, 135 }, { 136, 159 } };
+	for (int b = 0; b < 3; ++b) {
+		int y0 = bands[b][0], y1 = bands[b][1];
+		int best = -1, bestLen = 0, run = 0;
+		for (int x = from + 4; x <= from + 180 - 8; ++x) {
+			run = srtog_blank(f, y0 + 5, y1 - 5, x, 8) ? run + 1 : 0;
+			if (run > bestLen) bestLen = run, best = x - run + 1;
+		}
+		if (best < 0) return false;
+		xi = best + (bestLen - 1) / 2;
+		ox = 0;
+		srtog_cols(out, &ox, f, y0, y1, from, xi + 8 - from);
+		for (int k = 0; k < 7; ++k) srtog_cols(out, &ox, f, y0, y1, xi, 8);
+		srtog_cols(out, &ox, f, y0, y1, xi + 8, from + 184 - (xi + 8));
+	}
+	return true;
+}
+
+/* the battle forecast drawn (the state byte turns 2 a moment before it is, the map still up): its
+ * frame's grey at both sides, its EN label's yellow, the top's dark edge */
+static bool srtog_forecast(const uint32_t* f) {
+	return (f[62 * GBA_W + 2] & 0xFFFFFF) == 0x9C8C73 && (f[62 * GBA_W + 237] & 0xFFFFFF) == 0x9C8C73 &&
+	       (f[85 * GBA_W + 121] & 0xFFFFFF) == 0x73CEEF && (f[2 * GBA_W + 119] & 0xFFFFFF) == 0x393939;
+}
+
+/* B's terrain window on an empty square, in a corner away from the cursor: its frame's dark grey 0x393939
+ * down x 124 and 127 and at x 232 and 235 (the right), or 120 to the left; from y 4 (the top) or 64 lower
+ * (the bottom: the cursor near the map's top, the owner's report, Dec 25) */
+static bool srtog_terrain(const uint32_t* f) {
+	static const int at[6][2] = { { 124, 10 }, { 127, 10 }, { 124, 60 }, { 124, 75 }, { 232, 10 }, { 235, 10 } };
+	for (int c = 0; c < 4; ++c) {
+		int dx = (c & 1) * -120, dy = (c >> 1) * 64;
+		bool all = true;
+		for (int k = 0; k < 6 && all; ++k) all = (f[(at[k][1] + dy) * GBA_W + at[k][0] + dx] & 0xFFFFFF) == 0x393939;
+		if (all) return true;
+	}
+	return false;
+}
+
+/* a unit's status screen (A on an enemy twice, or a unit's Status): its tabs along the top, their frame's
+ * dark grey 0x393939 across rows 1 and 6 (B's window has the map's colours there) */
+static bool srtog_status(const uint32_t* f) {
+	static const int xs[4] = { 0, 79, 159, 239 };
+	for (int k = 0; k < 4; ++k) {
+		if ((f[6 * GBA_W + xs[k]] & 0xFFFFFF) != 0x393939 || (f[1 * GBA_W + xs[k]] & 0xFFFFFF) != 0x393939) return false;
+	}
+	return true;
+}
+
+/* a conversation's box, 48 rows high across the whole screen at the top or the bottom, with its portrait's
+ * box at one end: its light top edge 0xFFF7DE over the frame's dark grey 0x393939, the frame down both sides
+ * and along its bottom, and the portrait box's edge (x 44 and 47, or 192 and 195). (At the top: story scenes
+ * with a place's name, the endgame save's stress test, Dec 25) */
+static bool srtog_talk_at(const uint32_t* f, int y0) {
+#define SRTOG_PX(x, y) (f[(y) * GBA_W + (x)] & 0xFFFFFF)
+	if (SRTOG_PX(100, y0) != 0xFFF7DE || SRTOG_PX(100, y0 + 1) != 0x393939 || SRTOG_PX(0, y0 + 3) != 0x393939 ||
+	    SRTOG_PX(239, y0 + 3) != 0x393939 || SRTOG_PX(100, y0 + 47) != 0x393939)
+		return false;
+	return (SRTOG_PX(44, y0 + 2) == 0x393939 && SRTOG_PX(47, y0 + 2) == 0x393939) ||
+	       (SRTOG_PX(192, y0 + 2) == 0x393939 && SRTOG_PX(195, y0 + 2) == 0x393939);
+#undef SRTOG_PX
+}
+static bool srtog_forecast(const uint32_t* f);
+static bool srtog_mission_up(const uint32_t* f);
+/* the weapon list a unit's Attack opens: its headings' frames (dark grey 0x393939) down columns 0, 39, 119,
+ * 159, 199 and 239 at the top */
+static bool srtog_weapons(const uint32_t* f) {
+	static const int xs[] = { 0, 39, 119, 159, 199, 239 };
+	for (int k = 0; k < 6; ++k) {
+		if ((f[6 * GBA_W + xs[k]] & 0xFFFFFF) != 0x393939) return false;
+	}
+	return true;
+}
+static bool srtog_talk(const uint32_t* f) {
+	if (srtog_status(f) || srtog_forecast(f) || srtog_weapons(f) || srtog_mission_up(f)) return false;
+	return srtog_talk_at(f, 0) || srtog_talk_at(f, 112);
+}
+
+/* the Mission screen up: its frame's dark grey 0x393939 along the top and down both sides, its boxes'
+ * light edge 0xDECEB5 at either side */
+static bool srtog_mission_up(const uint32_t* f) {
+	if (srtog_status(f)) return false; /* (a unit's status screen, opened from its menu, has these too) */
+	/* (and Team Select, which the map menu can open in a battle: its title bar is in three boxes, x 40 and 200
+	 * their frames; the Mission screen's is one box) */
+	if ((f[6 * GBA_W + 40] & 0xFFFFFF) == 0x393939 || (f[6 * GBA_W + 200] & 0xFFFFFF) == 0x393939) return false;
+	static const int dark[4][2] = { { 0, 1 }, { 0, 6 }, { 239, 6 }, { 120, 1 } };
+	for (int k = 0; k < 4; ++k) {
+		if ((f[dark[k][1] * GBA_W + dark[k][0]] & 0xFFFFFF) != 0x393939) return false;
+	}
+	return (f[20 * GBA_W + 2] & 0xFFFFFF) == 0xDECEB5 && (f[20 * GBA_W + 237] & 0xFFFFFF) == 0xDECEB5;
+}
+
+/* B's window, on the copy's screen `g` just after B: widened in place (SRTOG-4); false if none */
+static bool srtog_unit_window(uint32_t* g, uint32_t* c) {
+	int at = srtog_window(g);
+	if (!at) return false;
+	int from = at == 1 ? 0 : 56;
+	if (!srtog_widen(g, from, c)) {
+		/* (a box with no blank strip to repeat: as the game draws it, in the middle) */
+		int to = (GBA_W - 184) / 2;
+		for (int y = 0; y < GBA_H; ++y) {
+			for (int x = 0; x < GBA_W; ++x) {
+				int sx = x - to + from;
+				c[y * GBA_W + x] = x >= to && x < to + 184 ? g[y * GBA_W + sx] : 0xFF000000u;
+			}
+		}
+	}
+	memcpy(g, c, GBA_W * GBA_H * 4);
+	return true;
+}
+
+/* A pilot's name, by its pixels (the white text in x0..x1, y0..y1, from its top left corner): the unit's
+ * window and the battle forecast draw it in the same font (SRTOG-6). 0: none there */
+static uint32_t srtog_name(const uint32_t* f, int x0, int y0, int x1, int y1) {
+	int bx = GBA_W, by = GBA_H, ex = -1, ey = -1;
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = x0; x <= x1; ++x) {
+			uint32_t c = f[y * GBA_W + x];
+			if ((c & 0xC0) == 0xC0 && (c & 0xC000) == 0xC000 && (c & 0xC00000) == 0xC00000) {
+				if (x < bx) bx = x;
+				if (y < by) by = y;
+				if (x > ex) ex = x;
+				if (y > ey) ey = y;
+			}
+		}
+	}
+	if (ex < 0) return 0;
+	uint32_t h = 2166136261u;
+	h = (h ^ (uint32_t) (ex - bx)) * 16777619u, h = (h ^ (uint32_t) (ey - by)) * 16777619u;
+	for (int y = by; y <= ey; ++y) {
+		for (int x = bx; x <= ex; ++x) {
+			uint32_t c = f[y * GBA_W + x];
+			bool on = (c & 0xC0) == 0xC0 && (c & 0xC000) == 0xC000 && (c & 0xC00000) == 0xC00000;
+			h = (h ^ (on ? 1u : 0u) ^ (uint32_t) ((y - by) << 8 | (x - bx)) << 1) * 16777619u;
+		}
+	}
+	return h ? h : 1;
+}
+
+/* The Mission screen (the map menu's third item), its two pages without their arrows (SRTOG-2), from the
+ * copy with the cursor free on an empty square: A (the map menu), DOWN twice, A, RIGHT the second page.
+ * None unless the Mission screen is what comes up */
+static int srtog_mission(Emu* s, uint32_t (*fresh)[GBA_W * GBA_H], int downs) {
+	aw_tap(s, K_A, 1);
+	aw_run(s, 0, 16);
+	for (int k = 0; k < downs; ++k) {
+		aw_tap(s, K_DOWN, 1);
+		aw_run(s, 0, 6);
+	}
+	aw_tap(s, K_A, 1);
+	aw_run(s, 0, 36);
+	emu_fb_copy(s, fresh[0]);
+	if (!srtog_mission_up(fresh[0])) return 0;
+	srtog_paint(fresh[0], 224, 5, 235, 17);
+	aw_tap(s, K_RIGHT, 1);
+	aw_run(s, 0, 30);
+	emu_fb_copy(s, fresh[1]);
+	srtog_paint(fresh[1], 4, 5, 15, 17);
+	return memcmp(fresh[0], fresh[1], GBA_W * GBA_H * 4) ? 2 : 1;
+}
+
+/* What the composer keeps between captures */
+static bool srtogBattle;      /* a battle under way: the cursor has been free on its map (SRTOG-1) */
+static bool srtogTurn;        /* the player's unit picked, its turn under way (SRTOG-5) */
+static bool srtogTurnTalk;    /* a conversation in its turn: held again only once the turn shows it goes on (its weapons,
+                               * a forecast, a battle scene); the battle won, the story after it is the logo's */
+static bool srtogHoverOwn;    /* the last free cursor was on the player's unit, at srtogHoverAt */
+static uint32_t srtogHoverAt;
+static bool srtogFreeLast;    /* the last capture was a free cursor at srtogHoverAt: its pictures still good */
+static bool srtogDef;         /* the enemy's attack: the unit attacked (srtogDefPic) shown (SRTOG-6), until the cursor
+                               * leaves srtogDefAt, where it was once the forecast or battle scene had gone */
+static uint32_t srtogDefAt;
+static bool srtogDefLeft;
+static bool srtogDefTalk;     /* a conversation since: the unit attacked shown again only in its battle scene */
+static uint32_t* srtogDefPic;
+static uint32_t* srtogLast[SRTOG_PAGES]; /* the pictures last shown, and how many (0: the logo) */
+static int srtogLastN;
+static uint32_t* srtogHover;  /* the window of the unit under the last free cursor */
+static uint32_t* srtogTurnPic; /* the picked unit's window (SRTOG-5) */
+static bool srtogHaveTurn;
+static uint32_t* srtogMis[SRTOG_PAGES]; /* the Mission screen as last taken (SRTOG-2) */
+static int srtogMisN;
+static bool srtogMisStale;    /* a conversation since: taken again at the next chance */
+static struct {
+	uint32_t name;
+	uint32_t* pic;
+} srtogKnown[SRTOG_KNOWN];    /* the units' windows by their pilot's name, this battle (SRTOG-6) */
+static int srtogKnownN;
+static const char* srtogWhy;
+static uint8_t srtogEpisode = 0xFF; /* the scenario and turns the kept pictures are from */
+static uint16_t srtogTurnsWas;
+static bool srtogSwept;       /* the player's units' windows taken this player's turn (srtog_sweep) */
+static uint8_t srtogPhaseWas;
+
+static void srtog_forget(void) {
+	srtogBattle = srtogTurn = srtogTurnTalk = srtogHoverOwn = srtogFreeLast = srtogDef = srtogHaveTurn = false;
+	srtogMisN = 0, srtogMisStale = false, srtogKnownN = 0, srtogSwept = false;
+}
+
+static void srtog_know(uint32_t name, const uint32_t* pic) {
+	if (!name) return;
+	int k = 0;
+	while (k < srtogKnownN && srtogKnown[k].name != name) ++k;
+	if (k == SRTOG_KNOWN) k = SRTOG_KNOWN - 1; /* (full: the last one goes) */
+	if (!srtogKnown[k].pic) srtogKnown[k].pic = malloc(GBA_W * GBA_H * 4);
+	if (!srtogKnown[k].pic) return;
+	srtogKnown[k].name = name;
+	memcpy(srtogKnown[k].pic, pic, GBA_W * GBA_H * 4);
+	if (k == srtogKnownN) ++srtogKnownN;
+}
+
+/* The Mission screen kept, taken if there's none or it's stale: from the state on the copy, the cursor free,
+ * on its square or (on a unit) on one beside it. Returns how many pages are kept */
+static int srtog_mission_kept(Emu* s, const void* state, uint32_t (*fresh)[GBA_W * GBA_H]) {
+	if (srtogMisN && !srtogMisStale) return srtogMisN;
+	static const int dirs[5] = { 0, K_RIGHT, K_LEFT, K_DOWN, K_UP };
+	for (int t = 0; t < 10 && !emu_cancelled(s); ++t) {
+		/* (the map menu's third item; or its fourth, where a battle adds one above it) */
+		int d = t >> 1, downs = 2 + (t & 1);
+		if (!emu_state_load(s, state)) break;
+		emu_frame(s, 0);
+		aw_run(s, 0, 16);
+		if (d) aw_tap(s, dirs[d], 1), aw_run(s, 0, 16);
+		int n = srtog_mission(s, fresh, downs);
+		if (!n) continue;
+		for (int k = 0; k < n; ++k) {
+			if (!srtogMis[k]) srtogMis[k] = malloc(GBA_W * GBA_H * 4);
+			if (!srtogMis[k]) return 0;
+			memcpy(srtogMis[k], fresh[k], GBA_W * GBA_H * 4);
+		}
+		srtogMisN = n, srtogMisStale = false;
+		break;
+	}
+	srtogMisStale = false; /* (tried) */
+	return srtogMisN;
+}
+
+/* the cursor's square, x and y (two 16-bit reads: a 32-bit read at 0x02019B9E is the aligned word below it,
+ * which left y out: the owner's report, Dec 25, the window stayed as the cursor went up or down) */
+static uint32_t srtog_at(Emu* s) {
+	return (uint32_t) emu_read16(s, SRTOG_CURSOR) | (uint32_t) emu_read16(s, SRTOG_CURSOR + 2) << 16;
+}
+
+/* The player's units' windows, taken on the copy for the enemy's attacks (SRTOG-6), so that a unit the cursor
+ * never stopped on is known too: from the free cursor, R jumps to the next of the player's units (the first R
+ * can stay put), B brings up its window, B puts it away; round the units until the cursor is back on one
+ * already seen. About 30 frames a unit, once a turn, while the cursor rests */
+static void srtog_sweep(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return;
+	emu_frame(s, 0);
+	aw_run(s, 0, 16);
+	uint32_t seen[40];
+	int n = 0;
+	BIG2(uint32_t, pic, 2, GBA_W * GBA_H);
+	if (!pic) return;
+	for (int k = 0; k < 40 && !emu_cancelled(s); ++k) {
+		aw_tap(s, K_R, 1);
+		aw_run(s, 0, 10);
+		uint32_t at = srtog_at(s);
+		bool again = false;
+		for (int i = 0; i < n && !again; ++i) again = seen[i] == at;
+		if (again) break;
+		seen[n++] = at;
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 22);
+		emu_fb_copy(s, pic[0]);
+		int side = srtog_window(pic[0]);
+		if (side) {
+			int from = side == 1 ? 0 : 56;
+			uint32_t name = srtog_name(pic[0], from + 4, 54, from + 100, 67);
+			srtog_unit_window(pic[0], pic[1]);
+			srtog_know(name, pic[0]);
+		}
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 10);
+	}
+}
+
+enum { SRTOG_LOGO, SRTOG_HOLD, SRTOG_MISSION, SRTOG_HOVER, SRTOG_TURN, SRTOG_PIC };
+
+static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	BIG2(uint32_t, fresh, 4, GBA_W * GBA_H);
+	if (!fresh) return "out of memory";
+	if (!srtogHover) srtogHover = malloc(GBA_W * GBA_H * 4);
+	if (!srtogTurnPic) srtogTurnPic = malloc(GBA_W * GBA_H * 4);
+	for (int k = 0; k < SRTOG_PAGES; ++k) {
+		if (!srtogLast[k]) srtogLast[k] = malloc(GBA_W * GBA_H * 4);
+		if (!srtogLast[k]) return "out of memory";
+	}
+	if (!srtogDefPic) srtogDefPic = malloc(GBA_W * GBA_H * 4);
+	if (!srtogHover || !srtogTurnPic || !srtogDefPic) return "out of memory";
+	*step = 300; /* 5 seconds a page */
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	const uint16_t scene = emu_read16(s, SRTOG_SCENE), disp = emu_io16(s, 0x00);
+	const uint8_t phase = emu_read8(s, SRTOG_PHASE);
+	const uint32_t at = srtog_at(s);
+	const uint32_t* pic = NULL;
+	int show = SRTOG_HOLD;
+	uint32_t* f = fresh[3];
+	emu_fb_copy(s, f);
+	/* another scenario, or the turns gone back: a state loaded from another moment; nothing kept is its (the
+	 * owner's report, Dec 26: slot 7's Mission screen stayed on with slot 8 loaded) */
+	{
+		uint8_t ep = emu_read8(s, SRTOG_EPISODE);
+		uint16_t turns = emu_read16(s, SRTOG_TURNS);
+		if (ep != srtogEpisode || turns < srtogTurnsWas) srtog_forget(), srtogFreeLast = false;
+		srtogEpisode = ep, srtogTurnsWas = turns;
+	}
+	const bool freeWas = srtogFreeLast;
+	if (phase != srtogPhaseWas) {
+		if (phase == 0) srtogSwept = false; /* (a new player's turn) */
+		srtogPhaseWas = phase;
+	}
+	srtogWhy = "-";
+	srtogFreeLast = false;
+	if (scene == 0 || (scene == 2 && (disp & 7) != 2 && ((disp & 0x0F00) == 0x0D00 || (disp & 0x0B00) == 0x0300))) {
+		/* the title and its menus, a prologue (BG1 off: 0x1D00), the intermission (0x1300): outside a battle
+		 * (SRTOG-1). (A story scene on a map comes before the battle's first free cursor, or after its end, with
+		 * nothing but conversations: the logo. Its layers don't tell it: BG2 is the map's grid, which a player
+		 * can turn off, the endgame save's stress test, Dec 25) */
+		srtog_forget();
+		show = SRTOG_LOGO, srtogWhy = "outside a battle";
+	} else if (!(disp & 0x0F00)) {
+		srtogWhy = "layers off";
+		/* between scenes, the layers off: as it was */
+	} else if (scene == 2 && (disp & 7) == 2) {
+		/* SELECT's minimap: the Mission screen (SRTOG-2) */
+		show = srtogBattle ? SRTOG_MISSION : SRTOG_LOGO, srtogWhy = "minimap";
+	} else if (scene == 2) {
+		srtogWhy = "battle scene";
+		/* a battle scene (BG2CNT 0x5A02, 0x5A42, 0xDA02), or a moment between: the unit held (SRTOG-5), the
+		 * unit attacked (SRTOG-6), else as it was */
+		if (srtogBattle && phase == 0 && srtogTurn && srtogHaveTurn) show = SRTOG_TURN, srtogTurnTalk = false;
+		if (srtogBattle && phase != 0 && srtogDef) show = SRTOG_PIC, pic = srtogDefPic, srtogDefAt = 0xFFFFFFFFu, srtogDefTalk = false;
+	} else if (srtog_talk(f)) {
+		/* a conversation (SRTOG-1); the Mission screen's conditions can change in one */
+		show = SRTOG_LOGO, srtogWhy = "conversation";
+		srtogMisStale = srtogMisN > 0;
+		if (srtogTurn) srtogTurnTalk = true;
+		if (srtogDef) srtogDefTalk = true;
+	} else if (phase != 0) {
+		/* the enemy's (or a third side's) turn */
+		srtogTurn = srtogHoverOwn = false;
+		if (!srtogBattle) {
+			show = SRTOG_LOGO;
+		} else if (srtog_forecast(f)) {
+			/* its attack: the unit attacked, on the forecast's right, by its pilot's name (SRTOG-6) */
+			uint32_t name = srtog_name(f, 154, 100, 236, 113);
+			show = SRTOG_MISSION, srtogDef = false, srtogWhy = "unit attacked not known";
+			for (int k = 0; k < srtogKnownN; ++k) {
+				if (srtogKnown[k].name == name) {
+					memcpy(srtogDefPic, srtogKnown[k].pic, GBA_W * GBA_H * 4);
+					pic = srtogDefPic, show = SRTOG_PIC, srtogDef = true, srtogDefAt = 0xFFFFFFFFu, srtogDefTalk = false, srtogWhy = "unit attacked";
+				}
+			}
+		} else if (srtogDef && srtogDefTalk) {
+			/* (after a conversation: as it was, the logo, until its battle scene or the next forecast; the cursor
+			 * goes back and forth between the two units while they talk) */
+			srtogWhy = "after a conversation in an attack";
+		} else if (srtogDef && !srtogDefTalk && (srtogDefAt == 0xFFFFFFFFu || at == srtogDefAt || !srtogDefLeft)) {
+			/* (the forecast or the battle scene just gone: until the cursor moves on, to the next enemy, and
+			 * one capture more: an enemy that attacks where it stands brings its forecast up a few frames
+			 * after the cursor jumps to it) */
+			if (srtogDefAt == 0xFFFFFFFFu) srtogDefAt = at, srtogDefLeft = false;
+			else if (at != srtogDefAt) srtogDefLeft = true;
+			show = SRTOG_PIC, pic = srtogDefPic;
+		} else {
+			srtogDef = false;
+			show = SRTOG_MISSION;
+		}
+	} else if (srtog_forecast(f)) {
+		/* the player's attack: its unit held (SRTOG-5) */
+		srtogDef = false;
+		if (srtogTurn && srtogHaveTurn) show = SRTOG_TURN, srtogTurnTalk = false;
+	} else {
+		srtogDef = false;
+		BIG2(uint32_t, layer, 2, GBA_W * GBA_H);
+		if (!layer) return "out of memory";
+		bool looksFree = srtog_free(s, state, layer[0], layer[1]);
+		if (looksFree && freeWas && at == srtogHoverAt && !srtogTurn) {
+			/* (still the free cursor last taken: its pictures; and once a turn, the player's units' windows) */
+			srtogFreeLast = true;
+			srtogWhy = "same square";
+			if (!srtogSwept) {
+				srtog_sweep(s, state);
+				if (emu_cancelled(s)) return "called off";
+				srtogSwept = true, srtogWhy = "same square, units swept";
+			}
+		} else if (looksFree) {
+			/* B on the copy: a unit's window or the terrain window, the cursor where it was, only with the
+			 * cursor really free; in a unit's move it takes the cursor back, aiming the weapon list */
+			/* (the cursor first left to come to rest on the copy: a state taken with a direction still held
+			 * goes on a square, and the game screen's cursor with it, or further: a capture comes again
+			 * once it's there) */
+			aw_run(s, 0, 16);
+			const bool rested = srtog_at(s) == at;
+			aw_tap(s, K_B, 1);
+			aw_run(s, 0, 30);
+			uint32_t* g = fresh[0];
+			emu_fb_copy(s, g);
+			bool still = rested && srtog_at(s) == at;
+			int side = still ? srtog_window(g) : 0;
+			bool terrain = still && !side && srtog_terrain(g);
+			if (!side && !terrain && !srtogTurn && still) {
+				/* (an enemy's range up: the first B closed it; B again) */
+				aw_tap(s, K_B, 1);
+				aw_run(s, 0, 30);
+				emu_fb_copy(s, g);
+				side = srtog_at(s) == at ? srtog_window(g) : 0;
+			}
+			if (emu_cancelled(s)) return "called off";
+			if (side) {
+				/* a unit: its window, as wide as the screen (SRTOG-4, SRTOG-7), kept by its pilot's name
+				 * (SRTOG-6). The player's? A on the copy opens its command menu (BG0), an enemy's range not */
+				int from = side == 1 ? 0 : 56;
+				uint32_t name = srtog_name(g, from + 4, 54, from + 100, 67);
+				srtog_unit_window(g, fresh[1]);
+				memcpy(srtogHover, g, GBA_W * GBA_H * 4);
+				srtog_know(name, g);
+				bool own = false;
+				size_t n = emu_state_size(s);
+				void* buf = malloc(n);
+				if (buf && emu_state_load(s, state)) {
+					emu_frame(s, 0);
+					aw_run(s, 0, 16);
+					aw_tap(s, K_A, 1);
+					aw_run(s, 0, 30);
+					own = emu_state_save(s, buf) && !srtog_free(s, buf, layer[0], layer[1]);
+				}
+				free(buf);
+				if (emu_cancelled(s)) return "called off";
+				srtogBattle = true, srtogTurn = false, srtogHoverOwn = own, srtogHoverAt = at, srtogFreeLast = true;
+				show = SRTOG_HOVER;
+				if (!srtogMisN || srtogMisStale) srtog_mission_kept(s, state, fresh);
+			} else if (terrain) {
+				/* an empty square: the Mission screen (SRTOG-2) */
+				srtogBattle = true, srtogTurn = srtogHoverOwn = false, srtogHoverAt = at, srtogFreeLast = true;
+				show = SRTOG_MISSION;
+			} else if (srtogTurn) {
+				show = srtogHaveTurn && !srtogTurnTalk ? SRTOG_TURN : SRTOG_HOLD; /* (its move or aim: SRTOG-5) */
+			} else {
+				srtogWhy = !rested ? "the cursor still moving" : still ? "B brought up no window" : "B moved the cursor";
+			}
+			if (emu_cancelled(s)) return "called off";
+		} else if (srtogTurn) {
+			/* the unit's menus, its weapons, its results (SRTOG-5) */
+			if (srtog_weapons(f)) srtogTurnTalk = false;
+			show = srtogHaveTurn && !srtogTurnTalk ? SRTOG_TURN : SRTOG_HOLD;
+			if (srtogTurnTalk) srtogWhy = "after a conversation in a turn";
+		} else if (srtogBattle && srtogHoverOwn && at == srtogHoverAt) {
+			/* its command menu, the cursor free on it a moment ago: the unit picked (SRTOG-5) */
+			memcpy(srtogTurnPic, srtogHover, GBA_W * GBA_H * 4);
+			srtogTurn = srtogHaveTurn = true, srtogTurnTalk = false;
+			show = SRTOG_TURN;
+		}
+		/* (else the map menu, a unit's window or status screen, an enemy's range: as it was) */
+		else srtogWhy = "something on BG0";
+	}
+	if (show == SRTOG_MISSION) {
+		int n = srtogBattle ? srtog_mission_kept(s, state, fresh) : 0;
+		if (emu_cancelled(s)) return "called off";
+		/* (none can be taken here, the enemy's turn after a state loaded in it: the logo) */
+		for (int k = 0; k < n; ++k) memcpy(srtogLast[k], srtogMis[k], GBA_W * GBA_H * 4);
+		srtogLastN = n;
+	} else if (show == SRTOG_HOVER || show == SRTOG_TURN || show == SRTOG_PIC) {
+		memcpy(srtogLast[0], show == SRTOG_HOVER ? srtogHover : show == SRTOG_TURN ? srtogTurnPic : pic, GBA_W * GBA_H * 4);
+		srtogLastN = 1;
+	} else if (show == SRTOG_LOGO) {
+		srtogLastN = 0;
+	}
+	/* (SRTOG_HOLD: the pictures last shown) */
+	if (getenv("GBADS_DEBUG"))
+		fprintf(stderr, "srtog: scene %d disp %04x phase %d at %08x show %d battle %d turn %d own %d def %d mis %d last %d known %d why %s\n", scene, disp,
+		        phase, at, show, srtogBattle, srtogTurn, srtogHoverOwn, srtogDef, srtogMisN, srtogLastN, srtogKnownN, srtogWhy);
+	*nOut = srtogLastN ? srtogLastN : 1;
+	for (int k = 0; k < *nOut; ++k) {
+		uint32_t* o = out[k];
+		const uint32_t* src = srtogLastN ? srtogLast[k] : NULL;
+		for (int i = 0; i < w * h; ++i) o[i] = MAP_BG_NAVY; /* (the logo goes there) */
+		for (int y = 0; src && y < GBA_H && y < h; ++y) {
+			for (int x = 0; x < GBA_W && x < w; ++x) o[y * w + x] = src[y * GBA_W + x] | 0xFF000000;
+		}
+	}
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Sword of Mana
  *
  * The second screen: the Status screen (START's ring > Status > Status),
@@ -20772,7 +21384,7 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 300 }, { K_A, 5 }, { 0, 30 }, { K_LEFT, 5 }, { 0, 10 }, { K_A, 5 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 120 } },
-		          .mask = &logoMaskMPTE, .rev = 1 },
+		          .mask = &logoMaskMPTE, .stray = { 24 }, .rev = 3 },
 	},
 	{
 		/* Muppet Pinball Mayhem: the table over both screens, live (see
@@ -21088,7 +21700,7 @@ static const MapProfile profiles[] = {
 		/* the title: SONIC ADVANCE (BG2), above the copyright line (A for
 		 * English at the language menu of a game with no save, START past
 		 * the intro) */
-		.logo = { .steps = { { 0, 60 }, { K_A, 4 }, { 0, 900 }, { K_START, 4 }, { 0, 90 } }, .layer = 2, .maxY = 120 },
+		.logo = { .steps = { { 0, 60 }, { K_A, 4 }, { 0, 900 }, { K_START, 4 }, { 0, 90 } }, .layer = 2, .maxY = 120, .stray = { .dark = 17, .depth = 3, .inside = true, .colour = { 0x292929, 0x424239, 0x424242 } }, .rev = 2 },
 		.hud = {
 			.on = { { 0x04000000, 0x0E07, 0x0E00, 2 } },
 			/* the rings, score and time; the lives (icon and count) */
@@ -21188,7 +21800,7 @@ static const MapProfile profiles[] = {
 		 * name entry (a letter, START to END, A), the intro */
 		.logo = { .steps = { { 0, 60 }, { K_A, 3 }, { 0, 69 }, { K_A, 3 }, { 0, 29 }, { K_START, 3 }, { 0, 29 },
 		                     { K_A, 3 }, { 0, 2650 } },
-		          .layer = 1, .maxY = 110 },
+		          .layer = 1, .maxY = 110, .stray = { .dark = 16, .colour = { 0xBDBDBD, 0x9C9C9C, 0xADA5A5, 0xD6DED6 } }, .rev = 2 },
 		.hud = {
 			/* the main game (not the demo, Time Attack or multiplayer), in
 			 * an act, a boss, a hub or the factory (not a bonus game), the
@@ -21631,7 +22243,7 @@ static const MapProfile profiles[] = {
 		/* the title screen settles by frame ~900 (Japan's is a little
 		 * later); BG0 holds the logo alone, with the copyright line at the
 		 * bottom (rows 147-157), so keep rows above 100 */
-		.logo = { .wait = 1000, .layer = 0, .maxY = 100 },
+		.logo = { .wait = 1000, .layer = 0, .maxY = 100, .stray = { .dark = 24, .inside = true, .colour = { 0xD6D6CE, 0x31529C } }, .rev = 2 },
 		/* The race HUD (coins, lap, item box, time, the top-4 faces, place,
 		 * the course map) is BG0, and the racers' dots on the map are the
 		 * only priority-0 sprites (karts and Lakitu are priority 1). Racing:
@@ -22963,7 +23575,7 @@ static const MapProfile profiles[] = {
 		.title = "WarioWare, Inc.: Mega Microgame$!",
 		.logoOnly = true,
 		/* the title's lettering and bomb (BG2), after the opening plays out */
-		.logo = { .wait = 6200, .layer = 2 },
+		.logo = { .wait = 6200, .layer = 2, .stray = { 24 }, .rev = 2 },
 		.hud = {
 			/* an in-between, its zooms too: the scene on BG0 (0x1C08 in every stage; microgames
 			 * leave BG0 off) once its own sprites have shown, not the stories drawn on BG0 alike.
@@ -23520,7 +24132,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering and sword (sprites), its shadow (BG1)
 		 * and axe (BG2), whole: the copyright line's and Japan's Press
 		 * start's sprites (tiles 896 on; 848 to 863 in palette 1) hidden (FE-1) */
-		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .rev = 1,
+		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .stray = { .dark = 75, .depth = 1, .colour = { 0x636B73 } }, .rev = 3,
 		          .hide = { { -64, 140, 300, 220, 896, 943, -1, 1u << 2 }, { -64, 116, 300, 220, 848, 863, -1, 1u << 1 } } },
 	},
 	{
@@ -23545,7 +24157,42 @@ static const MapProfile profiles[] = {
 		 * subtitle's ribbon (sprites, above Press start from row 121 and
 		 * the copyright line) */
 		.logo = { .wait = 300, .pressStart = true, .wait2 = 150, .layers = 0x15 /* (not BG1, the lettering's shadow: see-through on
-		          * the title, solid black here) */, .maxY = 119, .rev = 1 },
+		          * the title, solid black here) */, .maxY = 119, .stray = { .dark = 40, .inside = true, .drop = 3 /* the sword's blue line */, .colour = { 0x101073, 0x5A428C, 0x101052, 0x313973, 0x636B7B } }, .rev = 3 },
+	},
+	{
+		/* Super Robot Taisen: Original Generation (USA; Europe and Japan: variants, the same RAM). The
+		 * second screen: srtog_compose (docs/games/super-robot-taisen-original-generation.md) */
+		.codes = { "AOGE" },
+		.title = "Super Robot Taisen: Original Generation",
+		.virt = srtog_virt,
+		.composePages = srtog_compose,
+		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.stillPick = STILL_FIRST,
+		/* the turn, the scene, its layers, the map's state or the cursor changed */
+		.room = { { SRTOG_V_VIEW, 0, 0, 4 } },
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		.live = { SRTOG_ON },
+		/* off the battle map: the title, the menus between battles (the logo) */
+		.menu = { { SRTOG_V_ON, 0xFF, 0, 4 } },
+		.hud = {
+			/* nothing leaves the game screen (SRTOG-9); this is for the logo wherever there's no
+			 * picture (SRTOG-1), as Fire Emblem's */
+			.on = { SRTOG_ON },
+			.overMap = true,
+			.mapClear = MAP_BG_NAVY,
+			.logoUnder = true,
+			.logoAlways = true,
+			/* the game's fades are its whole screen's, by BLDCNT and BLDY: the second screen fades with it
+			 * (SRTOG-8, GEN-30) */
+			.fadeWhole = true,
+		},
+		/* (a fight never shows the logo alone: the forecast, or the logo under nothing; this only
+		 * gives hud.logoUnder its logo) */
+		.combat = { { SRTOG_V_NEVER, 0xFF, 1, 4 } },
+		/* the title's lettering, painted into its one layer over the sky (tools/make_logo_masks.py
+		 * srtog), at frame 900 with no button pressed */
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSRTOG, .clearBlack = true, .rev = 1 },
 	},
 	{
 		/* USA; the second screen is put together by aw_compose */
@@ -23585,7 +24232,7 @@ static const MapProfile profiles[] = {
 		.room = { { AW2_CURSOR, 0xFFFF, 0, 2 } },
 		/* the title's lettering is sprites (PRESS START! below it too) */
 		.logo = { .wait = 240, .pressStart = true, .wait2 = 160 /* faded in from white (AW2-6) */, .layers = 0x10, .maxY = 92,
-		          .rev = 2 /* the first builds saved it with PRESS START!, then pale */ },
+		          .stray = { .dark = 50, .depth = 3, .inside = true }, .rev = 4 /* the first builds saved it with PRESS START!, then pale */ },
 	},
 	{
 		/* Game Boy Wars Advance 1+2 (Japan): Advance Wars and Advance Wars 2,
@@ -23597,7 +24244,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		.pick = gbw_pick,
 		/* the title's lettering is sprites (PRESS START! below it too) */
-		.logo = { .wait = 640, .layers = 0x10, .maxY = 92 },
+		.logo = { .wait = 640, .layers = 0x10, .maxY = 92, .stray = { 50 }, .rev = 2 },
 	},
 	{
 		/* Kingdom Hearts: Chain of Memories (USA; Europe and Japan:
@@ -23882,7 +24529,7 @@ static const MapProfile profiles[] = {
 		 * (BG1), the rays and Europe's flags (the other palettes) left out */
 		.logo = { .steps = { { 0, 900 }, { K_START, 5 }, { 0, 320 }, { K_START, 5 }, { 0, 300 } },
 			.layers = 0x11, .maxY = 96,
-			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x7FFF, 0, 0 } } },
+			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x7FFF, 0, 0 } }, .stray = { .dark = 20, .inside = true }, .rev = 2 },
 	},
 	{
 		/* Yu-Gi-Oh! 7 Trials to Glory (USA): the Card View of the card under
@@ -23966,7 +24613,8 @@ static const MapProfile profiles[] = {
 		.title = "Harvest Moon: More Friends of Mineral Town",
 		HM_FIELDS
 		/* the title's sign (sprites), the other sprites hidden, as Friends of Mineral Town's (MFM-5) */
-		.logo = { .wait = 1000, .layer = 4, .rev = 1,
+		.logo = { .wait = 1000, .layer = 4, .fillHoles = 6, .stray = { .dark = 75, .depth = 3 },
+		          .holes = { { 55, 64, 59, 65 }, { 181, 65, 185, 65 } } /* white dashes beside the flowers */, .rev = 4,
 		          .hide = { { -64, -64, 300, 220, 768, 1023, -1, 0 } } },
 	},
 	{
@@ -23975,7 +24623,7 @@ static const MapProfile profiles[] = {
 		 * settings). Super Mario Bros. 2 has no map and its pause box only
 		 * the overall Ace Coin percentage: no capture, the logo, and in a
 		 * level the status bar on the second screen (SMB2-1). */
-		.codes = { "AMAE", "AMAJ" },
+		.codes = { "AMAE" },
 		.title = "Super Mario Advance",
 		/* The "map": the pause box's Ace Coin percentage (START on the
 		 * hidden copy, in a level, about once a second), which counts the
@@ -24004,7 +24652,7 @@ static const MapProfile profiles[] = {
 		 * Mario and Birdo round it, BG1 (mode 1); the choices and the
 		 * copyright line are sprites, the trees and hills BG0, the sky
 		 * BG2 (SMB2-6) */
-		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 150 } }, .layer = 1, .maxY = 140 },
+		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 150 } }, .layer = 1, .maxY = 140, .stray = { .dark = 78, .colour = { 0x847B7B, 0x948C8C, 0xADADAD, 0xB5BDBD, 0xADA59C } }, .rev = 2 },
 		/* In a level (both releases): mode 0 with BG3 on, BG3 the status
 		 * bar (0x1900, priority 0): rows 0-15 (WORLD, the level's Ace
 		 * Coins, lives, SCORE), the pause box below them on the same
@@ -24149,7 +24797,7 @@ static const MapProfile profiles[] = {
 		.room = { { MMBN4_V_HP, 0, 0, 4 }, { MMBN4_V_AREA, 0, 0, 4 }, { MMBN4_V_MONEY, 0, 0, 4 } },
 		/* the title's lettering, cut out of its backdrop (the same layer)
 		 * along its outline: each release its own mask */
-		.logo = { .wait = 450, .mask = &logoMaskMMBN4WE },
+		.logo = { .wait = 450, .mask = &logoMaskMMBN4WE, .stray = { .dark = 40, .depth = 3, .colour = { 0xEFAD8C, 0xDE5A5A, 0x8C3929 } }, .rev = 2 },
 	},
 	{
 		/* Mega Man Battle Network 6: Cybeast Gregar (USA; Falzar, Europe's and
@@ -24396,7 +25044,7 @@ static const MapProfile profiles[] = {
 		 * (tools/make_logo_masks.py mvdk): START at 600 skips the
 		 * opening film, the title up from about 120 frames on (MVDK-1).
 		 * rev 1: the greys outside the black outline left out */
-		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 300 } }, .mask = &logoMaskMVDK, .rev = 1 },
+		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 300 } }, .mask = &logoMaskMVDK, .stray = { .dark = 9 }, .rev = 3 },
 		.compose = mvdk_compose,
 		.crop_w = GBA_W, /* a GBA screen: the box at its top, black below */
 		.crop_h = GBA_H,
@@ -24912,7 +25560,7 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 		/* the lettering and the (c) line (BG0) above the sprites; START cuts the opening short (a boot's START
 		 * works from about frame 900 to 2000, and is lost at 3000 and later) */
-		.logo = { .steps = { { 0, 1300 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .maxY = 96 },
+		.logo = { .steps = { { 0, 1300 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .maxY = 96, .stray = { 20 }, .rev = 2 },
 	},
 	{
 		/* Mario Pinball Land (docs/games/mario-pinball-land.md) */
@@ -25977,10 +26625,10 @@ static const MapProfile profiles[] = {
 	/* Medabots (Metabee and Rokusho; Medarot Ni Core Kabuto and Kuwagata): see mb_pages (docs/games/medabots.md) */
 	/* (one entry per four codes: the same screens and addresses in every release) */
 #define MB_TITLE { { 0, 560 }, { K_START, 4 }, { 0, 200 } }
-#define MB_LOGO { .steps = MB_TITLE, .layers = 0x11, .maxY = 108 }
+#define MB_LOGO { .steps = MB_TITLE, .layers = 0x11, .maxY = 108, .stray = { 16 }, .rev = 2 }
 /* (Japan's fades to the green of its circuit board at the edges: cut along the lettering) */
-#define MB_LOGO_K { .steps = MB_TITLE, .mask = &logoMaskMBKJ, .rev = 1 }
-#define MB_LOGO_Q { .steps = MB_TITLE, .mask = &logoMaskMBQJ, .rev = 1 }
+#define MB_LOGO_K { .steps = MB_TITLE, .mask = &logoMaskMBKJ, .stray = { 30 }, .rev = 3 }
+#define MB_LOGO_Q { .steps = MB_TITLE, .mask = &logoMaskMBQJ, .stray = { 30 }, .rev = 3 }
 #define MB_PROFILE(TITLE, LOGO, ...) \
 	{ \
 		.codes = { __VA_ARGS__ }, \
@@ -26341,7 +26989,7 @@ static void sa2_jpn(MapProfile* p) {
  * here) (FE-1) */
 static void fe7_jpn(MapProfile* p) {
 	p->logo.layers = 0x14;
-	p->logo.rev = 2;
+	p->logo.rev = 3;
 }
 
 /* Final Fantasy VI Advance in Europe: a language screen (A: English) before
@@ -26406,6 +27054,28 @@ static void fe8_jpn(MapProfile* p) {
 }
 
 /* Fire Emblem in Japan: "Press start" comes higher, under the subtitle */
+/* Super Robot Taisen: Original Generation in Europe: the health and safety screen (A), then the
+ * USA's title picture (SRTOG-1) */
+static void srtog_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 400 }, { K_A, 4 }, { 0, 900 } };
+	SET_LOGO_STEPS(p, steps);
+}
+/* ... in Japan: the title's lettering and ring are sprites, over the planet, on its menu (START);
+ * not NEW GAME, LOAD, CONTINUE or the copyright line below (SRTOG-1) */
+static void srtog_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 600 }, { K_START, 4 }, { 0, 200 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = NULL;
+	p->logo.clearBlack = false;
+	p->logo.layers = 0x10;
+	p->logo.maxY = 121; /* the ring's lowest row is 120; the menu starts at 124 */
+	/* the blue line round the ring and the lettering's plates left out (the owner's wish of Dec 26, SRTOG-1),
+	 * as the USA's and Europe's ring has none: its two shades, the darker outside (0x00528C) and the light
+	 * blue inside it (0x1884CE), reached from outside the logo through them */
+	p->logo.edgeClear[0] = 0x1884CE;
+	p->logo.edgeClear[1] = 0x00528C;
+	p->logo.rev = 2;
+}
 
 /* Sword of Mana in Europe: the language menu (it takes A once it's faded
  * in), then the title comes by itself */
@@ -26642,7 +27312,7 @@ static void vr3_jpn(MapProfile* p) {
 /* GT Advance Championship Racing in Japan (Advance GTA): its own title; its
  * RAM from 0x03005000 0x130 lower, round 0x03001200 0x50 lower */
 static void gt1_jpn(MapProfile* p) {
-	p->logo = (typeof(p->logo)) { .wait = 720, .mask = &logoMaskGT1J };
+	p->logo = (typeof(p->logo)) { .wait = 720, .mask = &logoMaskGT1J, .stray = { 24 }, .rev = 2 };
 	p->hud.on[2].addr = 0x030011D0;
 	p->hud.freeze[0].addr = 0x03005BDC;
 	p->hud.backdropWhen[0].addr = 0x030054F8;
@@ -26652,13 +27322,26 @@ static void gt1_jpn(MapProfile* p) {
  * up by itself from frame ~600 (no disclaimer to pass); the races the same
  * (GT3-1) */
 static void gt3_jpn(MapProfile* p) {
-	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J, .rev = 2 };
+	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J, .stray = { 24 }, .rev = 4 };
 }
 
 /* GT Advance 2's Advance Rally: its mode and the stage's phase elsewhere */
 static void gt2_jpn(MapProfile* p) {
 	p->hud.on[2].addr = 0x030019E2;
 	p->hud.backdropWhen[0].addr = 0x0300626C;
+}
+
+/* Super Mario Advance in Japan: the same game; its title's picture is softened in shades of its own */
+static void sma1_jpn(MapProfile* p) {
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 78, .colour = { 0xCECEC6, 0xBDC6D6, 0xE7CEB5, 0xD6D6D6, 0xB5CEEF, 0xA5BDE7, 0xE7E7E7, 0xBDBDB5, 0xCEA58C,
+	                                                  0xA5A5A5, 0xBD9C84, 0xAD8C73 } };
+	p->logo.rev = 3;
+}
+
+/* More Friends of Mineral Town in Japan: its logo's outline is brown and dark green (MFM-5) */
+static void mfomt_jpn(MapProfile* p) {
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 125, .colour = { 0x6BB56B, 0x9CCE9C } };
+	p->logo.fillHoles = 0, memset(p->logo.holes, 0, sizeof(p->logo.holes));
 }
 
 /* Ninja Cop (Europe): its title's NINJA COP to its white outline, without
@@ -26826,10 +27509,12 @@ static void mmbn6_no_prompt(MapProfile* p) {
 }
 static void mmbn6_br5j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6GJ;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 20, .inside = true, .colour = { 0x00104A, 0x102163 } }, p->logo.rev = 2;
 	mmbn6_no_prompt(p);
 }
 static void mmbn6_br6j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6FJ;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 20, .inside = true }, p->logo.rev = 2;
 	mmbn6_no_prompt(p);
 }
 /* Wario Land Advance (Japan): its own lettering, the layer as it is (WL4-1) */
@@ -26846,18 +27531,19 @@ static void mpl_jpn(MapProfile* p) {
 /* Mega Man Battle Network 4's other releases: their own logos */
 static void mmbn4_b4be(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN4BE;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 40, .colour = { 0x31A5BD, 0x214A73, 0xDEAD94 } };
 }
 static void mmbn4_b4wp(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4WP, p->logo.rev = 1;
+	p->logo.mask = &logoMaskMMBN4WP, p->logo.stray.dark = 0, p->logo.rev = 1;
 }
 static void mmbn4_b4bp(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4BP, p->logo.rev = 1;
+	p->logo.mask = &logoMaskMMBN4BP, p->logo.stray.dark = 0, p->logo.rev = 1;
 }
 static void mmbn4_b4wj(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4WJ, p->logo.rev = 2;
+	p->logo.mask = &logoMaskMMBN4WJ, p->logo.stray.dark = 0, p->logo.rev = 2;
 }
 static void mmbn4_b4bj(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4BJ, p->logo.rev = 2;
+	p->logo.mask = &logoMaskMMBN4BJ, p->logo.stray.dark = 0, p->logo.rev = 2;
 }
 /* Battle Network Rockman EXE 2 (Japan; its Rev 1 the same): the title's
  * logo on BG3 over its own dark grid, which comes in later */
@@ -26875,7 +27561,8 @@ static void mmbn_jpn(MapProfile* p) {
 	p->logo.maxY = GBA_H;
 	p->logo.edgeClear[0] = 0x52B5FF;
 	p->logo.edgeClearAll = true; /* the blue between the banner and the lettering too */
-	p->logo.rev = 2;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 34, .inside = true, .colour = { 0x5294E7, 0x5273CE, 0x4AA5F7, 0x4A52AD, 0x63A5F7 } };
+	p->logo.rev = 3;
 }
 
 /* Mega Man Battle Network 3 White (USA, Europe): its title's streaks are
@@ -27106,6 +27793,7 @@ static void kkk_jpn(MapProfile* p) {
 /* Mario Power Tennis in Europe: the USA's RAM and code, its own logo */
 static void mpt_eur(MapProfile* p) {
 	p->logo.mask = &logoMaskMPTP;
+	p->logo.stray.dark = 0; /* (its outline is green) */
 }
 /* Mario Tennis Advance: the USA's RAM; its camera code (and all around it)
  * 0x8A12C lower. No language list; A at the title would start the game */
@@ -27115,6 +27803,7 @@ static void mpt_jpn(MapProfile* p) {
 	                                   { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 120 } };
 	SET_LOGO_STEPS(p, steps);
 	p->logo.mask = &logoMaskMPTJ;
+	p->logo.stray.dark = 0; /* (its name's white edge is meant) */
 }
 
 /* Grand Theft Auto Advance in Europe: the same game, with a language screen first (A: English) */
@@ -27338,6 +28027,10 @@ static const Variant variants[] = {
 	/* Super Mario Advance 3 in Europe: its language menu first */
 	{ "A3AP", "A3AE", 0, sm3_eur },
 	/* (Fire Emblem's addresses: FeRegion) */
+	/* Super Robot Taisen: Original Generation: Europe (its health and safety screen first, A past it;
+	 * the USA's title picture after) and Japan (its lettering sprites, on the title's menu) */
+	{ "AOGP", "AOGE", 0, srtog_eur },
+	{ "AOGJ", "AOGE", 0, srtog_jpn },
 	{ "AE7X", "AE7E", 0, lang_menu },
 	{ "AE7Y", "AE7E", 0, lang_menu },
 	{ "AE7J", "AE7E", 0, fe7_jpn },
@@ -27376,7 +28069,8 @@ static const Variant variants[] = {
 	/* (Zoids Saga II's addresses: ZlRegion) */
 	{ "AZ2J", "AZ2E", 0, NULL },
 	{ "A4NJ", "A4NE", 0, NULL },
-	{ "BFGJ", "BFGE", 0, NULL },
+	{ "BFGJ", "BFGE", 0, mfomt_jpn },
+	{ "AMAJ", "AMAE", 0, sma1_jpn },
 	/* (Mega Man Battle Network's RAM: the same in every release) */
 	{ "AREP", "AREE", 0, NULL },
 	{ "BHTJ", "BHTE", 0, hpa_jpn },
@@ -27556,6 +28250,9 @@ static void composers_forget(void) {
 	awMiniW = awMiniH = awMiniAge = 0, awMiniKey = 0;
 	/* Fire Emblem */
 	fePageKey = 0, fePageN = 0, feLastChapter = -1;
+	/* Super Robot Taisen: Original Generation */
+	srtog_forget();
+	srtogLastN = 0;
 	/* Final Fantasy Tactics Advance */
 	ftCheckerOk = false, ftPartyTries = 0;
 	ftLawsW = ftLawsH = 0, ftLawsAt = 0;
