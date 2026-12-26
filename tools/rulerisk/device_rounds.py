@@ -51,6 +51,7 @@ ROUNDS = {
 	"the-sims-bustin-out": [
 		("2026-12-21", "side build 7 (e1600e7d)", 0),  # "Sims and Pac-Man's fixes: fine"
 		("2026-12-24", "side build 19 (0db02ce3), every release", 0),  # "clean runs on all regions"
+		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 0),  # the redrawn logos: "sk8 and the sims look fine"
 	],
 	"mario-golf-advance": [
 		("2026-12-05", "side build 1", 1),  # the strokes blinked (9167efed)
@@ -63,6 +64,7 @@ ROUNDS = {
 		("2026-12-07", "side builds 7 and 8, every release", 0),  # "now working as intended for all test across all regions"
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
+		("2026-12-25", "side build logo-outlines-redrawn-2 3 (e45e1d0d)", 0),  # the redrawn logo: "this set of logos is good now"
 	],
 	# From the games' progress docs (recorded Dec 7, 2026, branch rule-risk-records)
 	"mmbn6": [
@@ -78,6 +80,7 @@ ROUNDS = {
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
 		("2026-12-23", "side build mmbn-3ds-states 1 (81707fb6)", 0),  # "works on the DS Plus"
 		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus" (and working in Azahar; no console)
+		("2026-12-25", "side build logo-hide-sprites (02c7e9f8)", 0),  # the logo whole: "otherwise a clean fix" (stray light pixels on outlines, there before: a pass of its own)
 	],
 	"pac-man-collection": [
 		("2026-12-21", "side build 6 (b107b51c)", 2),  # the logos made late, the banner's red (242f9d60)
@@ -134,6 +137,7 @@ ROUNDS = {
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-11", "side build code-cleanup-10 (d02e5ef1)", 0),  # "tests pass on device": the band after a state load (MPT-4)
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-25", "side build logo-outlines-redrawn-2 3 (e45e1d0d)", 0),  # the redrawn logo, Japan's white edge kept: "this set of logos is good now"
 	],
 	"tom-and-jerry-in-infurnal-escape": [
 		("2026-12-21", "side build 6 (b107b51c)", 1),  # the logo (8af78259)
@@ -149,6 +153,7 @@ ROUNDS = {
 	"harvest-moon-more-friends-of-mineral-town": [
 		("2026-12-03", "side build 1", 0),  # "tests all pass on device"
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+		("2026-12-25", "side build logo-hide-sprites (02c7e9f8)", 0),  # the logo whole: "otherwise a clean fix" (stray light pixels on outlines, there before: a pass of its own)
 	],
 	"nightmare-before-xmas": [
 		("2026-12-03", "build 1", 0),  # the owner: every device test worked as described
@@ -322,6 +327,9 @@ ROUNDS = {
 	"muppet-pinball-mayhem": [
 		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
+		("2026-12-25", "side build logo-outlines-redrawn-2 1 (96412e79)", 1),  # the logo: its half-covered badge "still looks way too broken"
+		("2026-12-25", "side build logo-outlines-redrawn-2 2 (4e00227c)", 1),  # the logo: PINBALL's P cut short above MAYHEM, its blue side thinning out
+		("2026-12-25", "side build logo-outlines-redrawn-2 3 (e45e1d0d)", 0),  # the redrawn logo: "this set of logos is good now"
 	],
 	"sonic-advance-3": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
@@ -405,6 +413,7 @@ ROUNDS = {
 		("2026-12-24", "side build second-screen-map-fades 1 (8c4a0fe6)", 0),  # the fades on both screens (DBA-14): "all other tests pass on device"; then the arena behind the fights asked for (DBA-13)
 		("2026-12-24", "side build second-screen-map-fades, the last (9837fa39)", 0),  # the fights' final layout (DBA-13): "it's good"
 		("2026-12-25", "side build dragon-ball-recorded-run (66368cbf)", 0),  # the five faults of the recorded run: "all tests pass on device"
+		("2026-12-25", "side build dragon-ball-dialogue (834c0d4b)", 0),  # the talk on the beach whole: "works on device"
 	],
 	"lord-of-the-rings-the-return-of-the-king": [
 		("2026-12-15", "side build lord-of-the-rings-the-return-of-the-king 1 (4e04841f)", 1),  # "current rules are working"; a conversation showed the logo (LOTR-8)
@@ -421,6 +430,7 @@ ROUNDS = {
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 1),
 		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
+		("2026-12-25", "side build logo-outlines-redrawn-2 3 (e45e1d0d)", 0),  # the redrawn logo: "this set of logos is good now"
 	],
 	"tom-clancys-rainbow-six-rogue-spear": [
 		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
@@ -511,6 +521,7 @@ ROUNDS = {
 	],
 	"fire-emblem": [
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+		("2026-12-25", "side build logo-hide-sprites (02c7e9f8)", 0),  # the logo whole: "otherwise a clean fix" (stray light pixels on outlines, there before: a pass of its own)
 	],
 	"fire-emblem-sacred-stones": [
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
@@ -520,6 +531,7 @@ ROUNDS = {
 	],
 	"harvest-moon-friends-of-mineral-town": [
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+		("2026-12-25", "side build logo-hide-sprites (02c7e9f8)", 0),  # the logo whole: "otherwise a clean fix" (stray light pixels on outlines, there before: a pass of its own)
 	],
 	"yu-gi-oh-gx-duel-academy": [
 		("2026-12-19", "side build yugioh-tales-monkey 4", 2),  # the PDA's Edit Deck showed nothing (GXDA-2); the island: the Status wanted (GXDA-9)
@@ -750,5 +762,13 @@ ROUNDS = {
 	],
 	"castlevania-circle-of-the-moon": [
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
+	],
+	"tony-hawks-pro-skater-2": [
+		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 1),  # SK8's logo fine; the title's picture still showing inside the 2 of the others'
+		("2026-12-25", "side build logo-outlines-redrawn 2 (f4edbddc)", 0),  # the redrawn logo: "merge the games"
+	],
+	"dragon-ball-z-legacy-of-goku": [
+		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 2),  # the logo: the line under BALL's second L cut off, the Z's outline uneven (and the (R) out: a change asked for)
+		("2026-12-25", "side build logo-outlines-redrawn 2 (f4edbddc)", 0),  # the redrawn logo: "merge the games"
 	],
 }

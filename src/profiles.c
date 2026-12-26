@@ -18328,8 +18328,10 @@ static const SpriteRule dbaKiIn = { 0, 136, 0, 136, 976, 976, 1, 0 };
 #define DBA_BAND_Y 134 /* the name box's rows (134-159) and the row above it: the checkerboard there (DBA-3) */
 
 /* DBA_FLAGS, with a stage that's being left (Back to map) still counted as played till the game has faded it out: its bits
- * go 14 frames before the fade begins, the stage on the screen till it's black (all five layers in mode 0, no window, as
- * nothing out of a stage has them with bit 0 set) (DBA-14) */
+ * go 14 frames before the fade begins, the stage on the screen till it's black: all five layers in mode 0, no window, and
+ * the stage's own HUD layer and the one under it (BG0CNT 0x1C08, BG1CNT 0x1D05, its mosaic aside). The story's talks have
+ * the same five layers on whenever a portrait changes, but their own BG0 and BG1 (0x4E07 or 0x4307, 0x0600): they were
+ * taken for a stage, the picture cut up as its HUD is (the owner's report, Dec 25, 2026) (DBA-9, DBA-14) */
 #define DBA_V_FLAGS 0xFFFF0A00
 /* 1 where the second screen is the logo: the collectibles screen up, or out of a stage and of the fights (DBA-6, DBA-9) */
 #define DBA_V_LOGO 0xFFFF0A04
@@ -18339,7 +18341,9 @@ static uint32_t dba_virt(Emu* e, uint32_t addr) {
 	if (addr != DBA_V_FLAGS) return 0;
 	/* (CONTINUE?, by the scenery it darkens behind its box: after a fall into a pit the stage's bits stay on) */
 	if ((emu_io16(e, 0x50) & 0xFF) == 0xCC) return f & ~(DBA_IN_PLAY | DBA_SCENE);
-	return (f & 1) && !(f & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 0x7F07) == 0x1F00 ? f | DBA_IN_PLAY : f;
+	const bool leaving = (f & 1) && !(f & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 0x7F07) == 0x1F00 &&
+	                     emu_io16(e, 0x08) == 0x1C08 && (emu_io16(e, 0x0A) & ~0x40) == 0x1D05;
+	return leaving ? f | DBA_IN_PLAY : f;
 }
 
 static bool dba_menu_up(Emu* s) { return (emu_read32(s, DBA_FLAGS) & DBA_MENU) != 0; }
@@ -20299,7 +20303,7 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 300 }, { K_A, 5 }, { 0, 30 }, { K_LEFT, 5 }, { 0, 10 }, { K_A, 5 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 120 } },
-		          .mask = &logoMaskMPTE },
+		          .mask = &logoMaskMPTE, .rev = 1 },
 	},
 	{
 		/* Muppet Pinball Mayhem: the table over both screens, live (see
@@ -20377,7 +20381,7 @@ static const MapProfile profiles[] = {
 		 * top left corner on a badge of a starburst and three bumpers: that
 		 * corner by its mask (tools/make_logo_masks.py), without the sky,
 		 * the roller coaster or the Muppets */
-		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 1 /* (cut along the official logo's outline: test builds' first cut made again) */ },
+		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 4 },
 	},
 	{
 		/* Pinball Tycoon (USA A2TE, Europe A2TP — identical code and RAM):
@@ -20755,7 +20759,7 @@ static const MapProfile profiles[] = {
 		/* the title is one full-screen picture with the badge painted in:
 		 * cut out by its shape (the USA/Europe, French and German titles are
 		 * identical), on the frame after 920 */
-		.logo = { .wait = 920, .mask = &logoMaskTHPS2 },
+		.logo = { .wait = 920, .mask = &logoMaskTHPS2, .rev = 2 },
 	/* goal sheet before a run (Free Skate, Single Session, career checklist),
 	 * without the sprites drawn over it;
 	 * back to the logo on the menus with the blue banner (main menu, skater
@@ -22817,7 +22821,7 @@ static const MapProfile profiles[] = {
 		},
 		/* the title with THE LEGACY OF GOKU, after A skips the intro: the
 		 * lettering inside its mask (DBZ-1) */
-		.logo = { .steps = { { 0, 900 }, { K_A, 9 }, { 0, 150 } }, .mask = &logoMaskDBZ },
+		.logo = { .steps = { { 0, 900 }, { K_A, 9 }, { 0, 150 } }, .mask = &logoMaskDBZ, .rev = 2 },
 	},
 	{
 		/* Dragon Ball Z: The Legacy of Goku II (USA; Japan's International
@@ -22974,8 +22978,10 @@ static const MapProfile profiles[] = {
 		.title = "Fire Emblem",
 		FE_FIELDS
 		/* the title's lettering and sword (sprites), its shadow (BG1)
-		 * and axe (BG2), not the copyright line */
-		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .maxY = 140 },
+		 * and axe (BG2), whole: the copyright line's and Japan's Press
+		 * start's sprites (tiles 896 on; 848 to 863 in palette 1) hidden (FE-1) */
+		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .rev = 1,
+		          .hide = { { -64, 140, 300, 220, 896, 943, -1, 1u << 2 }, { -64, 116, 300, 220, 848, 863, -1, 1u << 1 } } },
 	},
 	{
 		/* USA */
@@ -23396,25 +23402,24 @@ static const MapProfile profiles[] = {
 		/* the title: the logo, the map forgotten (HM-4, MFM-4) */ \
 		.menu = { { HM_V_TITLE, 0xFF, 1, 4 } },
 	{
-		/* USA, Europe; Japan: hm_jpn */
+		/* USA, Europe; Japan in variants[] */
 		.codes = { "A4NE", "A4NP", "A4ND" },
 		.title = "Harvest Moon: Friends of Mineral Town",
 		HM_FIELDS
-		/* the title's sign (sprites), without the rider at its left and
-		 * what's below it (HM-5) */
-		.logo = { .wait = 1000, .layer = 4, .minX = 46, .maxY = 96 },
+		/* the title's sign (sprites, tiles below 768), whole: the rider at
+		 * its left, the prompt, the villagers and the copyright line (768
+		 * on) hidden (HM-5) */
+		.logo = { .wait = 1000, .layer = 4, .rev = 1,
+		          .hide = { { -64, -64, 300, 220, 768, 1023, -1, 0 } } },
 	},
 	{
-		/* USA; Japan, Mineral Town no Nakama-tachi for Girl: mfm_jpn */
+		/* USA; Japan, Mineral Town no Nakama-tachi for Girl, in variants[] */
 		.codes = { "BFGE" },
 		.title = "Harvest Moon: More Friends of Mineral Town",
 		HM_FIELDS
-		/* the title's sign (sprites, palette 0 from x 41), whole, and what's below it left out; the farmer on his
-		 * horse at its left (tiles 784-799 in palette 7, the two beside him 848 in palette 3) hidden, rather
-		 * than cut off at a column, as he and the sign share x 41-52; the girl over the start prompt (768-783,
-		 * palette 8, from row 116) too, which Japan's lower sign reaches (MFM-5) */
-		.logo = { .wait = 1000, .layer = 4, .maxY = 104,
-		          .hide = { { 0, 40, 64, 110, 784, 851, -1, 1u << 7 | 1u << 3 }, { 90, 100, 130, 130, 768, 783, -1, 1u << 8 } } },
+		/* the title's sign (sprites), the other sprites hidden, as Friends of Mineral Town's (MFM-5) */
+		.logo = { .wait = 1000, .layer = 4, .rev = 1,
+		          .hide = { { -64, -64, 300, 220, 768, 1023, -1, 0 } } },
 	},
 	{
 		/* Super Mario Advance (USA and Europe; Japan, Super Mario USA +
@@ -24960,7 +24965,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering, painted into the whole title picture (BG2) where the sky (BG1)
 		 * leaves a hole: a mask (tools/make_logo_masks.py, mpt, as Mario Power Tennis's). No save:
 		 * the intro, START, the first golfer's card, A: the title (MGA-1) */
-		.logo = { .steps = { { 0, 720 }, { K_START, 3 }, { 0, 69 }, { K_A, 3 }, { 0, 90 } }, .mask = &logoMaskMGAE },
+		.logo = { .steps = { { 0, 720 }, { K_START, 3 }, { 0, 69 }, { K_A, 3 }, { 0, 90 } }, .mask = &logoMaskMGAE, .rev = 1 },
 	},
 	{
 		/* Godzilla: Domination! (USA; Europe: a variant, its logo after the language screen; Japan,
@@ -25226,7 +25231,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		/* the title's RACING GEARS ADVANCE and its flag, cut from the title picture along their outline
 		 * (tools/make_logo_masks.py, rga), up by frame ~660 with no button pressed (RGA-1) */
-		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskRGA },
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskRGA, .rev = 1 },
 		.hud = {
 			/* a race: mode 0, BG0 the HUD's (its screen block, character block and priority), and the HUD's own
 			 * POS and LAP labels in BG0's top-left and bottom-left cells (tile 0x2ED, 0x2E5, palette 14), which
@@ -25518,7 +25523,7 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 		/* the title's lettering, cut out of the title's glow by its shape (tools/make_logo_masks.py,
 		 * sims): English on the language list (A), past EA's and Maxis's screens (TSB-1) */
-		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1300 } }, .mask = &logoMaskSIMS },
+		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1300 } }, .mask = &logoMaskSIMS, .rev = 1 },
 	},
 	{
 		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). In a level, the level's map (tj_live_view, TJ-3);
@@ -25790,6 +25795,7 @@ static void ml_eur(MapProfile* p) {
  * Europe holds 0xFF, which took BG0, conversations' boxes too, off the
  * game screen walking about: DBZ-5) */
 static void dbz_eur(MapProfile* p) {
+	p->logo.mask = &logoMaskDBZP;
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 6 }, { 0, 700 }, { K_A, 9 }, { 0, 150 } };
 	SET_LOGO_STEPS(p, steps);
 	p->hud.memLayers.when[0].addr = 0x0200000C;
@@ -25815,9 +25821,6 @@ static void fe8_jpn(MapProfile* p) {
 }
 
 /* Fire Emblem in Japan: "Press start" comes higher, under the subtitle */
-static void fe_jpn(MapProfile* p) {
-	p->logo.maxY = 123;
-}
 
 /* Sword of Mana in Europe: the language menu (it takes A once it's faded
  * in), then the title comes by itself */
@@ -26219,17 +26222,6 @@ static void ywc_jpn(MapProfile* p) {
 /* Harvest Moon: Friends of Mineral Town in Japan (Bokujou Monogatari:
  * Mineral Town no Nakama-tachi): its own title sign, wider and lower, with
  * no rider beside it */
-static void hm_jpn(MapProfile* p) {
-	p->logo.minX = 0;
-	p->logo.maxY = 113;
-}
-
-/* Harvest Moon: More Friends of Mineral Town in Japan (Bokujou Monogatari:
- * Mineral Town no Nakama-tachi for Girl): its own title sign, as Friends of
- * Mineral Town's Japanese one (MFM-5) */
-static void mfm_jpn(MapProfile* p) {
-	p->logo.maxY = 126; /* (its "for ガール" badge reaches row 125; はじめから starts at 127) */
-}
 
 /* Mega Man Battle Network 6's other releases: their logos (MMBN6-1) */
 static void mmbn6_br6e(MapProfile* p) {
@@ -26241,11 +26233,19 @@ static void mmbn6_br5p(MapProfile* p) {
 static void mmbn6_br6p(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6FP;
 }
+/* Japan: PRESS START and the copyright line (all the title's sprites) hidden, as the prompt runs over the
+ * subtitle's lower edge (MMBN6-1) */
+static void mmbn6_no_prompt(MapProfile* p) {
+	p->logo.hide[0] = (SpriteRule) { -64, -64, 300, 220, 0, 1023, -1, 0 };
+	p->logo.rev = 1;
+}
 static void mmbn6_br5j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6GJ;
+	mmbn6_no_prompt(p);
 }
 static void mmbn6_br6j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6FJ;
+	mmbn6_no_prompt(p);
 }
 /* Mega Man Battle Network 4's other releases: their own logos */
 static void mmbn4_b4be(MapProfile* p) {
@@ -26730,7 +26730,7 @@ static const Variant variants[] = {
 	/* (Fire Emblem's addresses: FeRegion) */
 	{ "AE7X", "AE7E", 0, lang_menu },
 	{ "AE7Y", "AE7E", 0, lang_menu },
-	{ "AE7J", "AE7E", 0, fe_jpn },
+	{ "AE7J", "AE7E", 0, NULL },
 	{ "BE8P", "BE8E", 0, fe8_eur },
 	{ "ALGP", "ALGE", 0, dbz_eur },
 	{ "ALFP", "ALFE", 0, dbz2_eur },
@@ -26765,8 +26765,8 @@ static const Variant variants[] = {
 	{ "BY3J", "BYWE", 0, wct_jpn },
 	/* (Zoids Saga II's addresses: ZlRegion) */
 	{ "AZ2J", "AZ2E", 0, NULL },
-	{ "A4NJ", "A4NE", 0, hm_jpn },
-	{ "BFGJ", "BFGE", 0, mfm_jpn },
+	{ "A4NJ", "A4NE", 0, NULL },
+	{ "BFGJ", "BFGE", 0, NULL },
 	/* (Mega Man Battle Network's RAM: the same in every release) */
 	{ "AREP", "AREE", 0, NULL },
 	{ "BHTJ", "BHTE", 0, hpa_jpn },

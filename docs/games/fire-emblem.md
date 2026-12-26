@@ -15,7 +15,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Rules
 
-**FE-1. Logo.** Whenever the second screen has no unit's status to show (FE-3), it shows the logo (GEN-1): on the title and menus, in story scenes (FE-7), in fights and on the other armies' turns (FE-9), and on the map with the cursor on no unit or with a unit selected. (Until v1.3.2's later test builds: dark navy with the logo small and dimmed in the middle, behind the windows.)
+**FE-1. Logo.** The logo is the title's lettering with the sword and the axe behind it, whole down to their tips (in Japan with 烈火の剣 on its plate), without Press start or the copyright line. Whenever the second screen has no unit's status to show (FE-3), it shows the logo (GEN-1): on the title and menus, in story scenes (FE-7), in fights and on the other armies' turns (FE-9), and on the map with the cursor on no unit or with a unit selected. (Until v1.3.2's later test builds: dark navy with the logo small and dimmed in the middle, behind the windows.)
 
 **FE-2.** *Retired in v1.3.2's later test builds:* the terrain and goal windows moved to the second screen, with the START minimap (they stay on the game screen: FE-10; the minimap isn't shown).
 
