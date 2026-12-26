@@ -672,6 +672,8 @@ def gt3_jpn(a):
             keep |= lab == i
     m = ndimage.binary_fill_holes(ndimage.binary_closing(keep, e8)) & ~((ys >= 41) & (ys <= 42))
     m &= ~((a[..., 2] > a[..., 0] + 40) & (a[..., 0] < 0x70) & (ys >= 34) & (ys <= 42) & (xs >= 140))
+    white, _ = ndimage.label(luma >= 88)  # (the title's white, down between the e and the G)
+    m &= ~((white == white[28, 156]) & (xs >= 150) & (xs <= 159))
     return _parts(_peel(m, luma >= 100, 5), 20)
 
 
@@ -1656,7 +1658,49 @@ def tj(a):
         if (lab == i).sum() <= 5:
             words |= lab == i
     words = _parts(words, 4)
-    return tom | jerry | (words & (_near(words) > 1))
+    old = tom | jerry | (words & (_near(words) > 1))
+    # one even near-black outline round all three, drawn (the owner's word, Dec 26: the title's own is broken
+    # and fades to brown): the colours alone, smoothed, and 2 pixels of black round them
+    def smooth(k, rounds):
+        for _ in range(rounds):
+            c = _near(k)
+            k = (k & (c >= 4)) | (~k & (c >= 6))
+        return k
+
+    fill, box = ndimage.binary_fill_holes, np.ones((3, 3), bool)
+    inside = ndimage.binary_erosion(tom, box)
+    ear = tom & (xs >= 96) & (xs <= 130) & (ys <= 34) & (inside | (luma >= 40))
+    brow = inside & (xs >= 128) & (xs <= 147) & (ys >= 36) & (ys <= 50)
+    kt = _parts(smooth(fill(_parts(tom & (luma >= 62), 6) | ear | brow), 2), 40)
+    mouse = old & (xs >= 150) & (ys <= 112) & ~((luma > 150) & (b < 80))
+    kj = smooth(fill(_parts(mouse & (luma >= 46) & (ys <= 111), 4)), 1)
+    kj |= mouse & (luma >= 36) & (xs >= 172) & (ys <= 71)
+    kj |= _poly([(153, 91), (155, 90), (159, 92), (163, 89), (165, 89), (163, 95), (160, 94), (158, 95), (154, 94)])  # (his hand)
+    behind = (xs >= 174) & (xs <= 180) & (ys >= 96) & (ys <= 101) & (r > g * 2.6) & (r > 50)  # (the title behind his tail)
+    kj = _parts(kj, 8) & ~behind
+    gold &= ~kj & ~kt
+    yellow = gold & (b < r * 0.55) & (g > r * 0.68)
+    small &= old & (luma > 84) & (g > r * 0.68)
+    kw = _parts(smooth(gold | (ndimage.binary_closing(gold, box) & (luma > 84)) | small, 1), 12)
+    for _ in range(3):  # the title's grey and pink fringe round the letters
+        kw &= ~((_near(kw) < 8) & ~yellow & ~small)
+    kw &= ~((r > g * 1.22) & ~gold)
+    from PIL import ImageDraw
+    img = Image.new("L", (W_, H_), 0)
+    ImageDraw.Draw(img).line([(177, 100), (181, 98), (184, 96), (188, 95)], fill=255)
+    tail = np.asarray(img) > 0
+    tm = old & (xs >= 203) & (xs <= 210) & (ys >= 138) & (ys <= 142) & (luma > 84)
+    k = kt | kj | kw
+    keep = (ndimage.distance_transform_edt(~k) <= 2) | tail | tm
+    lab, n = ndimage.label(~keep)
+    for i in range(1, n + 1):
+        if (lab == i).sum() <= 10:
+            keep |= lab == i
+    keep &= ~behind
+    patch = np.full((H_, W_), -1, np.int64)
+    patch[keep & ~k & ~tm & (a.max(axis=2) > 0)] = 0
+    patch[keep & k & (xs >= 150) & (ys <= 111) & (r > g * 2.6) & (r > 50) & (luma < 60)] = 0
+    return keep, patch
 
 
 def sims(a):

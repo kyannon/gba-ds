@@ -25538,7 +25538,7 @@ static const MapProfile profiles[] = {
 		.live = { { TJ_V_NEVER, 0xFF, 1, 1 } }, /* (no captures: the map is the live view's) */
 		/* the first title card, Tom, Jerry and TOM and JERRY with its outline, without the rings behind them (one
 		 * picture, BG0: cut out by tools/make_logo_masks.py's tj) (TJ-1) */
-		.logo = { .steps = { { 0, 2000 } }, .mask = &logoMaskTJ, .rev = 1 },
+		.logo = { .steps = { { 0, 2000 } }, .mask = &logoMaskTJ, .rev = 2 },
 	},
 	{
 		/* Yoshi Topsy-Turvy (USA; Europe's Yoshi's Universal Gravitation and Japan's Yoshi no
@@ -26089,7 +26089,7 @@ static void gt1_jpn(MapProfile* p) {
  * up by itself from frame ~600 (no disclaimer to pass); the races the same
  * (GT3-1) */
 static void gt3_jpn(MapProfile* p) {
-	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J, .rev = 1 };
+	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J, .rev = 2 };
 }
 
 /* GT Advance 2's Advance Rally: its mode and the stage's phase elsewhere */
