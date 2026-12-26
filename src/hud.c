@@ -738,7 +738,7 @@ static void still_step(const HudStill* st, bool held) {
 		still_look(st);
 		return;
 	}
-	emu_hud_grab(sec.emu, st->layers, hud.hudGrab);
+	emu_hud_grab(sec.emu, st->offIf.addr && memprobes_match(&st->offIf, 1, sec.emu) ? st->layers & ~st->off : st->layers, hud.hudGrab);
 	emu_hud_grab_whole(sec.emu);
 	if (st->sky) emu_hud_grab_sky(sec.emu);
 	if (early) emu_hud_grab_plain(sec.emu);
@@ -3360,6 +3360,10 @@ void hud_place_gone(void) {
 	hud.hudHeldOk = hud.hudBackValid = still.have = still.again = false;
 	still.quick = true, still.last = -1, still.tries = still.next = 0, still.phase = 0, still.lit = 0;
 	still.box[0] = GBA_W, still.box[1] = GBA_H, still.box[2] = still.box[3] = -1;
+}
+
+bool hud_still_settled(void) {
+	return hud_ready() && !still.again && !still.phase;
 }
 
 bool hud_ready(void) {

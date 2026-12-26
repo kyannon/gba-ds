@@ -158,6 +158,9 @@ typedef struct {
 typedef struct {
 	/* the BG layers it's made of, as the game stacks them, no sprites */
 	unsigned layers;
+	/* less these while `offIf` matches (Sonic Advance 3: a hub's BG0 is its message boxes, an act's is scenery) */
+	unsigned off;
+	MemProbe offIf;
 	/* or the game screen itself, sprites and all, but for the HUD's and `hide` (`layers` then only tell the place) */
 	bool frame;
 	SpriteRule hide[4];

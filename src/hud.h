@@ -190,6 +190,7 @@ bool hud_faded_out(void);
 /* hud.fadeBanks: the place has gone all the way to black: its map, its backdrop and the map's extent are done with */
 void hud_place_gone(void);
 /* the HUD is on the second screen, its backdrop with it */
+bool hud_still_settled(void); /* the HUD is up over its backdrop, and that's the final take of it */
 bool hud_ready(void); /* the game screen has faded to black (second.c) */
 /* the game went back a step of the rewind buffer, two frames (second_step after a second_jump with neither a state
  * loaded nor a restart) */

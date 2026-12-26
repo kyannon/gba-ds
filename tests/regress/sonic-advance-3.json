@@ -113,8 +113,8 @@
    ],
    "shots": {
     "hub": 100,
-    "start": 222,
-    "start2": 226,
+    "start": 230,
+    "start2": 234,
     "card": 300,
     "taken": 400,
     "fading": 212,
@@ -299,6 +299,131 @@
       704
      ],
      "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "sa3-us-hub-building",
+   "rom": "B3SE",
+   "state": "sonic-advance-3/us-hub.ss",
+   "desc": "Route 99's hub: the ring by the start leads to a building, not an act; then a door in it to the Chao Playground (the owner's report: black from the ring on)",
+   "rules": [
+    "SA3-4"
+   ],
+   "input": [
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     30,
+     "A+RIGHT"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     300,
+     "LEFT"
+    ],
+    [
+     600,
+     "-"
+    ],
+    [
+     620,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "white": 163,
+    "black": 200,
+    "building": 290,
+    "door": 540,
+    "playground": 610,
+    "back": 770
+   },
+   "checks": [
+    {
+     "rule": "SA3-4",
+     "what": "white with the game screen",
+     "type": "uniform",
+     "shot": "white",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "black behind the band",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "the building behind the HUD",
+     "type": "not_uniform",
+     "shot": "building",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "white through the door",
+     "type": "uniform",
+     "shot": "door",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "another picture in the playground",
+     "type": "differs",
+     "a": {
+      "shot": "building",
+      "rect": [
+       32,
+       200,
+       992,
+       560
+      ]
+     },
+     "b": {
+      "shot": "playground",
+      "rect": [
+       32,
+       200,
+       992,
+       560
+      ]
+     },
+     "frac": 0.2
     }
    ]
   },
@@ -1337,6 +1462,129 @@
        "FFFFFF"
       ]
      ]
+    }
+   ]
+  },
+  {
+   "id": "sa3-us-zone2-ring",
+   "rom": "B3SE",
+   "state": "sonic-advance-3/us-zone2-hub.ss",
+   "desc": "Sunset Hill's hub into act 1 through its ring: white, black, then the act's card and HUD",
+   "rules": [
+    "SA3-2",
+    "SA3-4"
+   ],
+   "input": [
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     50,
+     "A+RIGHT"
+    ],
+    [
+     80,
+     "LEFT"
+    ],
+    [
+     106,
+     "A+LEFT"
+    ],
+    [
+     118,
+     "A"
+    ],
+    [
+     145,
+     "-"
+    ],
+    [
+     230,
+     "RIGHT"
+    ],
+    [
+     256,
+     "A+RIGHT"
+    ],
+    [
+     262,
+     "A"
+    ],
+    [
+     275,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     424,
+     "A+RIGHT"
+    ],
+    [
+     425,
+     "A"
+    ],
+    [
+     450,
+     "-"
+    ]
+   ],
+   "shots": {
+    "white": 531,
+    "black": 600,
+    "card": 740
+   },
+   "checks": [
+    {
+     "rule": "SA3-4",
+     "what": "white with the game screen",
+     "type": "uniform",
+     "shot": "white",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "black till the card",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "SA3-2",
+     "what": "the card taken",
+     "type": "log",
+     "match": "title card taken"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "the card and the HUD over the act",
+     "type": "not_uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000"
     }
    ]
   },

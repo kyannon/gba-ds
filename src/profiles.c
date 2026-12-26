@@ -6831,6 +6831,20 @@ static uint32_t wl4_virt(Emu* e, uint32_t addr) {
 	return 0;
 }
 
+/* ---------------------------------------------------------- Sonic Advance 3
+ *
+ * 1 while the game draws its HUD (tiles 448-511, palette 6 or 7, priority 0): not on the black card on the way into a place,
+ * whose picture isn't the place's (SA3-4) */
+#define SA3_V_HUD 0xF0000170
+static uint32_t sa3_virt(Emu* e, uint32_t addr) {
+	if (addr != SA3_V_HUD) return 0;
+	for (int i = 0; i < 128; ++i) {
+		const uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a2 = emu_read16(e, 0x07000000 + i * 8 + 4);
+		if ((a0 & 0x0300) != 0x0200 && (a2 & 0x3FF) >= 448 && (a2 & 0x3FF) < 512 && !(a2 >> 10 & 3) && (a2 >> 12 == 6 || a2 >> 12 == 7)) return 1;
+	}
+	return 0;
+}
+
 /* ---------------------------------------------------------- Mega Man Battle Network
  *
  * Walking about, the second screen is MegaMan's status and money in one
@@ -20576,6 +20590,7 @@ static const MapProfile profiles[] = {
 		.codes = { "B3SE", "B3SP", "B3SJ" },
 		.title = "Sonic Advance 3",
 		.logoOnly = true,
+		.virt = sa3_virt,
 		/* the title: SONIC ADVANCE 3 (BG1 alone; the copyright lines are
 		 * sprites). From power-on with no save: the language menu (A),
 		 * name entry (a letter, START to END, A), the intro */
@@ -20622,7 +20637,7 @@ static const MapProfile profiles[] = {
 			/* into an act through a hub's ring: to white with the game screen, then black till the act's card (SA3-4) */
 			.fadeWhite = { { 0x030008AA, 0xFF, 1, 1, true, 2, true } },
 			.fadeWhiteHud = true,
-			.still = { .layers = 0xF, .dim = 50, .anew = true },
+			.still = { .layers = 0xF, .off = 1, .offIf = { 0x030008AA, 0xFF, 1, 1, true, 2, true }, .dim = 50, .anew = true, .when = { { SA3_V_HUD, 0, 1, 1 } } }, /* (a hub's BG0: the message boxes) */
 			.black = true,
 			/* an act (SA3-3): the time half as big again, top centre; the character's icon and the rings down to just
 			 * above the card's white strip (rows 125-148). A hub (its key icon, tile 484, SA3-4): its label half as big again,
