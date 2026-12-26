@@ -3236,7 +3236,8 @@ static bool set_hidden(const char* id) {
 		 * GBA games only, always its two screens, no pinball view over both, fixed buttons with ZL for the menu */
 		static const char* const ctrNo[] = { "rewind", "rewind_seconds", "rumble_strength", "game_boy_player", "gb_size", "gb_scale",
 			                                 "gb_palette", "gb_dual", "gb_border", "gb_correction", "gb_ghosting", "gb_shader", "one_screen",
-			                                 "pinball_live", "screen_placement", "screen_match", "@map", "menu_combo" };
+			                                 "pinball_live", "screen_placement", "screen_match", "@map", "menu_combo",
+			                                 "shader", "lcd_strength" /* (no shaders: its screens are too coarse for the patterns to show, owner Dec 25) */ };
 		for (size_t i = 0; i < sizeof(ctrNo) / sizeof(*ctrNo); ++i)
 			if (!strcmp(id, ctrNo[i])) return true;
 	}
@@ -5672,7 +5673,7 @@ typedef struct {
 	int lang[LA_MAX];         /* index into i18nLangs (-1: Automatic, English) */
 	int langStart;
 	/* each step's choice per group (-1: none of them, the settings left as they are) */
-	int choice[SU_STEPS][2];
+	int choice[SU_STEPS][3];
 	bool offered[3];          /* step 2: buttons, controller, on-screen controls */
 	char padName[64];         /* step 2: an external controller's name, when one is connected */
 	SuItem items[SU_ITEMS];
@@ -5823,10 +5824,13 @@ static void su_read(Setup* s) {
 	s->choice[2][0] = c->overlayMode == OVM_OFF ? 0 : c->overlayMode == OVM_GENERATED ? 1 : -1;
 	if (ui_one_display()) s->choice[2][1] = !strcmp(c->singleLayout, "off") ? 0 : !strcmp(c->singleLayout, "auto") ? 1 : -1;
 	else s->choice[2][1] = !strcmp(c->screenPlace, "center") ? 0 : !strcmp(c->screenPlace, "no_gap") ? 1 : -1;
-	bool integer = !strcmp(c->scale, "integer"), sharp = c->filter == FILTER_SHARP;
-	if (integer && sharp && c->shader == SH_OFF && !c->colorCorrection && !c->ghosting) s->choice[3][0] = 0;
-	else if (integer && sharp && c->shader == SH_GRID && c->lcdStrength == 25 && c->colorCorrection && c->ghosting) s->choice[3][0] = 1;
-	else if (!strcmp(c->scale, "fit") && c->filter == FILTER_XBR_LV2 && c->shader == SH_OFF && !c->colorCorrection && !c->ghosting) s->choice[3][0] = 2;
+	/* (the game screen's size, owner Dec 25: Pixel perfect or Full width) */
+	s->choice[2][2] = !strcmp(c->scale, "integer") ? 0 : !strcmp(c->scale, "fit") ? 1 : -1;
+	bool ctr = ui_ctr_menus(), sharp = c->filter == FILTER_SHARP;
+	bool noShader = ctr || c->shader == SH_OFF, grid = ctr || (c->shader == SH_GRID && c->lcdStrength == 25); /* (the 3DS: no shaders) */
+	if (sharp && noShader && !c->colorCorrection && !c->ghosting) s->choice[3][0] = 0;
+	else if (sharp && grid && c->colorCorrection && c->ghosting) s->choice[3][0] = 1;
+	else if (c->filter == (ctr ? FILTER_SMOOTH : FILTER_XBR_LV2) && noShader && !c->colorCorrection && !c->ghosting) s->choice[3][0] = 2;
 	else s->choice[3][0] = -1;
 	s->choice[4][0] = turning_preset(c);
 	s->choice[5][0] = c->menuHomeOnly ? 1 : 0;
@@ -5850,7 +5854,7 @@ static void su_set(Config* cfg, const char* key, const char* val) {
 /* the step's choices, written (Next) */
 static void su_write(Setup* s) {
 	Config* c = s->cfg;
-	int v = s->choice[s->step][0], w = s->choice[s->step][1];
+	int v = s->choice[s->step][0], w = s->choice[s->step][1], z = s->choice[s->step][2];
 	switch (s->step) {
 	case 1:
 		if (v == SU_PLAY_BUTTONS) su_set(c, "left_stick_dpad", "1");
@@ -5861,13 +5865,16 @@ static void su_write(Setup* s) {
 		if (v >= 0) su_set(c, "overlays", v ? "generated" : "off");
 		if (w >= 0 && ui_one_display()) su_set(c, "single_layout", w ? "auto" : "off");
 		else if (w >= 0) su_set(c, "screen_placement", w ? "no_gap" : "center");
+		if (z >= 0) su_set(c, "scale", z ? "fit" : "integer");
 		break;
 	case 3:
 		if (v < 0) break;
-		su_set(c, "scale", v == 2 ? "fit" : "integer");
+		/* (the size is Your screens' now: owner Dec 25) */
 		su_set(c, "smooth", v == 2 ? (ui_ctr_menus() ? "1" : "xbr-lv2") : "0"); /* (the 3DS has no xBR: HW-18) */
-		su_set(c, "shader", v == 1 ? "grid" : "off");
-		if (v == 1) su_set(c, "lcd_strength", "25");
+		if (!ui_ctr_menus()) { /* (nor shaders) */
+			su_set(c, "shader", v == 1 ? "grid" : "off");
+			if (v == 1) su_set(c, "lcd_strength", "25");
+		}
 		su_set(c, "color_correction", v == 1 ? "1" : "0");
 		su_set(c, "lcd_ghosting", v == 1 ? "1" : "0");
 		break;
@@ -5929,9 +5936,13 @@ static void su_layout(Setup* s, int scr, bool oneScreen) {
 		s->items[s->nItems++] = (SuItem) { { m, y, half, h }, SU_ITEM_CHOICE, 0, 0 };
 		s->items[s->nItems++] = (SuItem) { { m + half + gap, y, half, h }, SU_ITEM_CHOICE, 0, 1 };
 		y += h + px * 16;
-		if (ui_ctr_menus()) break; /* (HW-18) */
-		s->items[s->nItems++] = (SuItem) { { m, y, half, h }, SU_ITEM_CHOICE, 1, 0 };
-		s->items[s->nItems++] = (SuItem) { { m + half + gap, y, half, h }, SU_ITEM_CHOICE, 1, 1 };
+		if (!ui_ctr_menus()) { /* (HW-18: its screens are fixed, no placement) */
+			s->items[s->nItems++] = (SuItem) { { m, y, half, h }, SU_ITEM_CHOICE, 1, 0 };
+			s->items[s->nItems++] = (SuItem) { { m + half + gap, y, half, h }, SU_ITEM_CHOICE, 1, 1 };
+			y += h + px * 16;
+		}
+		s->items[s->nItems++] = (SuItem) { { m, y, half, h }, SU_ITEM_CHOICE, 2, 0 };
+		s->items[s->nItems++] = (SuItem) { { m + half + gap, y, half, h }, SU_ITEM_CHOICE, 2, 1 };
 		break;
 	}
 	case 3: {
@@ -5984,10 +5995,11 @@ static const char* su_choice_name(const Setup* s, int group, int value, const ch
 		return N_("On-screen controls");
 	case 2:
 		if (group == 0) return value ? N_("GBA DS bezel") : N_("No frame");
+		if (group == 2) return value ? N_("Full width") : N_("Pixel perfect");
 		if (ui_one_display()) return value ? N_("Both screens") : N_("Game only");
 		return value ? N_("Close to the hinge") : N_("Centered");
 	case 3:
-		if (value == 1) *note = N_("LCD grid, GBA colors and a little blur");
+		if (value == 1) *note = ui_ctr_menus() ? N_("GBA colors and a little blur") : N_("LCD grid, GBA colors and a little blur");
 		return value == 0 ? N_("Crisp pixels") : value == 1 ? N_("Like a GBA screen") : N_("Smooth");
 	case 4: return value ? N_("Let me turn them") : N_("Turn on their own");
 	case 5: return value ? N_("HOME only") : N_("Tap or HOME");
@@ -6123,7 +6135,7 @@ static SDL_Surface* su_look_gba(int k) {
 			/* (colour correction, roughly: a GBA's screen mixed its colours and was darker) */
 			int l = (r * 3 + g * 6 + b) / 10;
 			r = (r * 7 + l * 3) / 10 * 88 / 100, g = (g * 7 + l * 3) / 10 * 88 / 100, b = (b * 7 + l * 3) / 10 * 88 / 100;
-			if (k > 1 && (x % k == k - 1 || y % k == k - 1)) r = r * 3 / 4, g = g * 3 / 4, b = b * 3 / 4;
+			if (k > 1 && !ui_ctr_menus() && (x % k == k - 1 || y % k == k - 1)) r = r * 3 / 4, g = g * 3 / 4, b = b * 3 / 4; /* (the 3DS: no grid, HW-18) */
 			row[x] = 0xFF000000u | (uint32_t) b << 16 | (uint32_t) g << 8 | (uint32_t) r;
 		}
 	}
@@ -6135,13 +6147,18 @@ static void su_look_picture(Setup* s, int scr, SDL_Rect box) {
 	int gs = ui_one_display() ? scr : (s->cfg->swap ? 1 : 0);
 	float k = SDL_min((float) box.w / screens[gs].rect.w, (float) box.h / screens[gs].rect.h);
 	int w = (int) (screens[gs].rect.w * k), h = (int) (screens[gs].rect.h * k);
-	int key = 1 + look + frame * 4 + w * 16;
+	int full = s->choice[2][2] == 1;
+	int key = 1 + look + frame * 4 + full * 8 + w * 16;
 	if (key != s->lookKey) {
 		ui_free_image(s->lookTex), ui_free_image(s->frameTex);
 		if (!s->lookBase) su_look_base(s->cfg), s->lookBase = true;
 		int pk = SDL_max(1, (w * 9 / 10) / 240);
 		int pw = look == 2 || pk < 2 ? w * 9 / 10 : 240 * pk, ph = pw * 2 / 3;
 		if (ph > h * 9 / 10) ph = h * 9 / 10, pw = ph * 3 / 2;
+		if (full) { /* (Full width, chosen on Your screens: the screen's width, or its height where that's less) */
+			pw = w, ph = w * 2 / 3;
+			if (ph > h) ph = h, pw = h * 3 / 2;
+		}
 		s->lookPic = (SDL_Rect) { (w - pw) / 2, (h - ph) / 2, pw, ph };
 		SDL_Surface* fr = NULL;
 		uint32_t inner = (uint32_t) strtoul(s->cfg->bezelInner, NULL, 16), outer = (uint32_t) strtoul(s->cfg->bezelOuter, NULL, 16);
@@ -6336,16 +6353,17 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 	/* what goes round them */
 	int cap = px * 4;
 	if (s->step == 2) {
-		SDL_Rect a = s->items[0].r, c = s->items[ui_ctr_menus() ? 0 : 2].r;
+		SDL_Rect a = s->items[0].r, z = s->items[s->nItems - 3].r; /* (the size's pair is the last before Back and Next) */
 		ui_font_text(scr, TF_BOLD, m, a.y - px * 5, cap, tr("Frame"), C_TEXT, -1);
-		if (ui_ctr_menus()) su_hint(scr, m, a.y + a.h + px * 8, cap, cfg, HK_SWAP, tr("Swap the screens in a game with"));
-		else {
-		ui_font_text(scr, TF_BOLD, m, c.y - px * 5, cap, ui_one_display() ? tr("Screens") : tr("Where the pictures sit"), C_TEXT, -1);
-		if (!ui_one_display()) su_hint(scr, m, c.y + c.h + px * 8, cap, cfg, HK_SWAP, tr("Swap the screens in a game with"));
+		if (!ui_ctr_menus()) {
+			SDL_Rect c = s->items[2].r;
+			ui_font_text(scr, TF_BOLD, m, c.y - px * 5, cap, ui_one_display() ? tr("Screens") : tr("Where the pictures sit"), C_TEXT, -1);
 		}
+		ui_font_text(scr, TF_BOLD, m, z.y - px * 5, cap, tr("Game screen size"), C_TEXT, -1);
+		if (ui_ctr_menus() || !ui_one_display()) su_hint(scr, m, z.y + z.h + px * 8, cap, cfg, HK_SWAP, tr("Swap the screens in a game with"));
 	} else if (s->step == 3) {
 		SDL_Rect a = s->items[2].r;
-		su_hint(scr, m, a.y + a.h + px * 8, cap, cfg, HK_SHADER, tr("Change the look in a game with"));
+		if (!ui_ctr_menus()) su_hint(scr, m, a.y + a.h + px * 8, cap, cfg, HK_SHADER, tr("Change the look in a game with")); /* (the 3DS: no shaders) */
 		/* one display: the look's picture under the choices (with two, it's on the other screen) */
 		if (oneScreen) {
 			int y0 = a.y + a.h + px * 18, y1 = r.h - px * 22;
@@ -6431,8 +6449,8 @@ static void su_draw_bottom(Setup* s, int scr, bool oneScreen) {
 
 /* step 3's picture: this device's two screens, the bezel round each as the choices put it */
 static void su_screens_picture(Setup* s, int scr, SDL_Rect box) {
-	int frame = s->choice[2][0] == 1, place = s->choice[2][1] == 1;
-	int key = 1 + frame * 2 + place * 4 + (ui_theme_light() ? 8 : 0);
+	int frame = s->choice[2][0] == 1, place = s->choice[2][1] == 1 && !ui_ctr_menus(), full = s->choice[2][2] == 1;
+	int key = 1 + frame * 2 + place * 4 + (ui_theme_light() ? 8 : 0) + full * 16;
 	int tw = screens[0].rect.w + screens[1].rect.w, th = SDL_max(screens[0].rect.h, screens[1].rect.h);
 	(void) tw;
 	/* stacked as on the device: the top screen over the bottom one */
@@ -6444,11 +6462,16 @@ static void su_screens_picture(Setup* s, int scr, SDL_Rect box) {
 		for (int i = 0; i < 2; ++i) {
 			int w = (int) (screens[i].rect.w * k), h = (int) (screens[i].rect.h * k);
 			if (w < 8 || h < 8) continue;
-			/* the game's picture at the largest whole multiple that leaves the bezel room, else 3:2 at 80% */
-			int pw = w * 4 / 5, ph = pw * 2 / 3;
-			if (ph > h * 4 / 5) ph = h * 4 / 5, pw = ph * 3 / 2;
+			/* the picture as the size chosen puts it on this screen (owner, Dec 25): Pixel perfect, the largest whole
+			 * multiple of 240 x 160 the screen takes, at least 1; Full width, the screen's width (its height where that's less) */
+			int sw = screens[i].rect.w, shh = screens[i].rect.h, n = SDL_max(1, SDL_min(sw / 240, shh / 160));
+			int rw = full ? sw : 240 * n, rh = full ? sw * 2 / 3 : 160 * n;
+			if (full && rh > shh) rh = shh, rw = shh * 3 / 2;
+			int pw = SDL_max(1, (int) (rw * k + 0.5f)), ph = SDL_max(1, (int) (rh * k + 0.5f));
+			if (pw > w) pw = w;
+			if (ph > h) ph = h;
 			int py = (h - ph) / 2;
-			if (place) py = i == 0 ? h - ph - h / 40 : h / 40; /* (against the hinge) */
+			if (place) py = i == 0 ? h - ph : 0; /* (against the hinge, as Close to the hinge puts it) */
 			SDL_Rect pic = { (w - pw) / 2, py, pw, ph };
 			SDL_Surface* sf = NULL;
 			uint32_t inner = (uint32_t) strtoul(s->cfg->bezelInner, NULL, 16), outer = (uint32_t) strtoul(s->cfg->bezelOuter, NULL, 16);

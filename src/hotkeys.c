@@ -97,10 +97,20 @@ static const SDL_Color C_GOLD = { 232, 200, 120, 255 };
  * and Done sit side by side under it. sel / listen are positions in it (or
  * P_RESET, P_DONE). */
 enum { E_MOD = 0, E_ACT = 1, E_HOLD = 1 + HK_COUNT, N_LIST = 1 + HK_COUNT + HOLD_COUNT };
-static const int listOrder[N_LIST] = { E_MOD, E_ACT + HK_QUIT, E_ACT + HK_GAME, E_ACT + HK_SAVE, E_ACT + HK_LOAD, E_ACT + HK_BAR,
+static const int listAll[N_LIST] = { E_MOD, E_ACT + HK_QUIT, E_ACT + HK_GAME, E_ACT + HK_SAVE, E_ACT + HK_LOAD, E_ACT + HK_BAR,
 	                                   E_ACT + HK_SWAP, E_ACT + HK_SHADER, E_ACT + HK_TOGGLE, E_HOLD + HOLD_REWIND,
 	                                   E_ACT + HK_REWIND_TOGGLE, E_HOLD + HOLD_FF, E_ACT + HK_FF_TOGGLE };
 enum { P_RESET = N_LIST, P_DONE, N_POS };
+/* the list as shown: listAll, less what this build can't do (HW-18: the New 3DS has no shaders and no rewind) */
+static int listOrder[N_LIST], nList;
+static void list_build(void) {
+	nList = 0;
+	for (int i = 0; i < N_LIST; ++i) {
+		int e = listAll[i];
+		if (i18nCtr && (e == E_ACT + HK_SHADER || e == E_HOLD + HOLD_REWIND || e == E_ACT + HK_REWIND_TOGGLE)) continue;
+		listOrder[nList++] = e;
+	}
+}
 #define LIST_VIS 8 /* rows shown at once */
 
 typedef struct {
@@ -131,11 +141,11 @@ static SDL_Rect row_rect(int scr, int vis) {
 }
 
 static void keep_visible(View_* v) {
-	if (v->sel < N_LIST) {
+	if (v->sel < nList) {
 		if (v->sel < v->top) v->top = v->sel;
 		if (v->sel >= v->top + LIST_VIS) v->top = v->sel - LIST_VIS + 1;
 	}
-	v->top = SDL_clamp(v->top, 0, N_LIST - LIST_VIS);
+	v->top = SDL_clamp(v->top, 0, nList - LIST_VIS);
 }
 
 /* the question's two answers: Hotkey + button (0), the button alone (1) */
@@ -184,13 +194,13 @@ static void draw(int scr, const View_* v) {
 	int trackY = first.y, trackH = last.y + last.h - first.y;
 	SDL_Rect track = { first.x + first.w + (int) (px * 2), trackY, (int) SDL_max(2.0f, px * 1.5f), trackH };
 	ui_fill(scr, track, C_ROW);
-	SDL_Rect thumb = { track.x, trackY + trackH * v->top / N_LIST, track.w, trackH * LIST_VIS / N_LIST };
+	SDL_Rect thumb = { track.x, trackY + trackH * v->top / nList, track.w, trackH * LIST_VIS / nList };
 	ui_fill(scr, thumb, C_EDGE);
 
 	char line[200];
 	const char* foot = NULL;
 	SDL_Color fc = C_DIM;
-	int selE = v->sel < N_LIST ? listOrder[v->sel] : -1;
+	int selE = v->sel < nList ? listOrder[v->sel] : -1;
 	if (v->note[0]) {
 		foot = v->note, fc = C_GOLD;
 	} else if (v->listen >= 0) {
@@ -364,6 +374,7 @@ static void resolve_all(const Config* cfg, View_* v) {
 }
 
 void hotkeys_run(Config* cfg) {
+	list_build();
 	View_ v = { 0 };
 	resolve_all(cfg, &v);
 	View_ start = v;
@@ -421,7 +432,7 @@ void hotkeys_run(Config* cfg) {
 			} else if (p.kind == 3 && dragY >= 0 && v.listen < 0) {
 				int dy = p.y - dragY;
 				if (abs(dy) > pitch / 2) dragged = true;
-				if (dragged) v.top = SDL_clamp(dragTop - (dy + (dy < 0 ? -pitch / 2 : pitch / 2)) / pitch, 0, N_LIST - LIST_VIS);
+				if (dragged) v.top = SDL_clamp(dragTop - (dy + (dy < 0 ? -pitch / 2 : pitch / 2)) / pitch, 0, nList - LIST_VIS);
 			} else if (p.kind == 2 && dragY >= 0) {
 				if (!dragged && v.listen < 0) {
 					/* a tap: the row under where the finger went down */
@@ -486,8 +497,8 @@ void hotkeys_run(Config* cfg) {
 					int d = k ? B_DOWN : B_UP;
 					held[k] = btnNow[d] && !blocked[d] ? held[k] + 1 : 0;
 					if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) {
-						if (v.sel >= P_RESET) v.sel = k ? v.sel : N_LIST - 1;
-						else v.sel = k ? v.sel + 1 : (v.sel + N_POS - 1) % N_POS;
+						if (v.sel >= P_RESET) v.sel = k ? v.sel : nList - 1;
+						else v.sel = k ? (v.sel + 1 >= nList ? P_RESET : v.sel + 1) : (v.sel == 0 ? P_DONE : v.sel - 1);
 						v.note[0] = 0;
 						keep_visible(&v);
 					}

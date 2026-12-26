@@ -361,10 +361,12 @@ One Android display spanned over two screens with a hinge.
   note and what the rows apply to on the top screen (`set_draw_top`; in a game, a band over its lower
   part). Hidden there: Rewind, Rewind length, Rumble strength, Game Boy Player, the Game Boy games rows,
   Screens used, Use both screens as one, Screen placement, Screen shapes, Map buttons, SELECT + START
-  opens the menu; Scaling filter steps Sharp / Smooth only. The pause menu has three switches (Fast
+  opens the menu, Shader and Shader pattern strength (no shaders at all there, `shader_now()` gives Off:
+  its screens are too coarse for the patterns to show, the owner, Dec 25, 2026), and the shader and rewind
+  hotkeys; Scaling filter steps Sharp / Smooth only. The pause menu has three switches (Fast
   forward, Swap screens, Screen scale) and three screens (Cheats, Patches, Bug report). The game list has
-  no three-across grid. First-time setup skips How do you play and asks only for the frame in Your
-  screens. Every text names its buttons (`i18n_ctr_words`: HOME is ZL, R2 ZR, the left stick the Circle
+  no three-across grid. First-time setup skips How do you play, asks for the frame and the game screen's size in Your
+  screens, and its Like a GBA screen has no LCD grid. Every text names its buttons (`i18n_ctr_words`: HOME is ZL, R2 ZR, the left stick the Circle
   Pad) and a few long values are shortened. Drawn on whole pixels (Dec 23, 2026: anti-aliased Jost and
   the scaled disc corners came out blurred there): text from `src/ctrfont.c` (upright Jost Medium for every style (`assets/fonts/Jost-500-Medium.ttf`; Semi Bold, kept in
   `assets/fonts/Jost-600-Semi.ttf` for `tools/make_ctrfont.py`'s BOLD_FROM, read as choppy, Dec 25), drawn on whole pixels at

@@ -2816,6 +2816,7 @@ static int item_at(int scr, int x, int y) {
  * dots_filter's shadows) */
 static int shader_now(void) {
 	if (ui_upscaling()) return SH_OFF; /* (an upscaler turns every shader off: issue #89) */
+	if (ui_ctr_menus()) return SH_OFF; /* (HW-18: no shaders on the 3DS, its screens too coarse for them to show: owner, Dec 25, 2026) */
 	if (emu_is_gb(&emu) && strcmp(cfg->gbShader, "same")) {
 		static const struct { const char* key; int sh; } m[] = { { "grid", SH_GRID }, { "scanlines", SH_SCANLINES }, { "soft", SH_SOFT }, { "dots", SH_GRID } };
 		for (size_t i = 0; i < sizeof(m) / sizeof(m[0]); ++i)
@@ -6280,6 +6281,7 @@ static int fit_cap_px(int face, int cap, int maxW, const char* text) {
 
 /* the shader hotkey and the quick panel's Shader: off, or back to the last one */
 static void shader_switch(bool osd) {
+	if (ui_ctr_menus()) return; /* (HW-18: no shaders there) */
 	if (ui_upscaling()) { /* (every shader is off while an upscaler is the scaling filter) */
 		if (osd) ui_osd("%s", tr("Shader off (a smoothing filter is on)"));
 		return;

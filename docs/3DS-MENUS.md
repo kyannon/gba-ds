@@ -26,18 +26,19 @@ effect on the picture can still be seen. The pause menu, the game list's second 
 help bars got larger text in the same way.
 
 **Nothing that does nothing.** The 3DS build has no rewind, no rumble motor, no Game Boy games,
-no upscaling shaders and no RetroAchievements (`3ds/README.md`, "What isn't there"). It always
+no shaders (no upscalers, and since Dec 25 no LCD grid, scanlines or subpixels either: its screens
+are too coarse for the patterns to show, so they cost speed for nothing) and no RetroAchievements (`3ds/README.md`, "What isn't there"). It always
 has exactly two screens, in a fixed position, with fixed buttons. So the 3DS menus leave out:
 
 | Where | Left out |
 |---|---|
 | Settings > Play | Rewind, Rewind length, Rumble strength, Game Boy Player |
-| Settings > Display | the Game Boy games rows; Scaling filter only steps Sharp / Smooth |
+| Settings > Display | the Game Boy games rows, Shader, Shader pattern strength; Scaling filter only steps Sharp / Smooth |
 | Settings > Layout | Screens used, Use both screens as one, Screen placement, Screen shapes |
-| Settings > Controls | Map buttons, SELECT + START opens the menu |
+| Settings > Controls | Map buttons, SELECT + START opens the menu; in Hotkeys, the shader and rewind ones |
 | Pause menu | Rewind, Shader, Achievements, Screenshot (three tiles a row instead of five) |
 | Game list | the three-across grid (names wrapped to 5 pixels); the list and two-across stay |
-| First-time setup | How do you play (always the console's buttons), Your screens' placement question |
+| First-time setup | How do you play (always the console's buttons), Your screens' placement question, the LCD grid in Like a GBA screen and the shader hotkey's hint |
 
 **The 3DS's own button names.**
 - HOME becomes ZL (GBA DS's menu button there).
@@ -97,8 +98,7 @@ draws its menus for its own pixels:
 
 1. **Sharing save states with RetroArch** (Settings > System > Saves and folders): does RetroArch's
    3DS folder work with it? If not, the row should be hidden there too.
-2. **The LCD pattern** (Settings > Display > Shader, and Shader pattern strength): does the 3DS
-   build draw it? If not, those rows go as well.
+2. **The LCD pattern**: settled (Dec 25): no shaders on the 3DS, and their rows are gone.
 3. **Brightness rows**: the console has its own brightness. Keep GBA DS's top and bottom
    brightness, or hide them?
 4. **Bug report**: it works without its 10-second history on the 3DS. Is its on-screen keyboard
@@ -140,8 +140,7 @@ Note the console model and the build's version on the bottom screen.
 8. **Readability**: send a photo of the bottom screen in Settings, the pause menu and the game
    list, held at a normal distance. Anything still hard to read goes on the list for the next
    round.
-9. **The open questions above**: if you can, try Saves and folders' RetroArch sharing, the Shader
-   row and the bug report, and say what happened.
+9. **The open questions above**: if you can, try Saves and folders' RetroArch sharing and the bug report, and say what happened.
 
 On the desktop, the same menus come up with
 `GBADS_CTR_MENUS=1 GBADS_WINDOW=400x480 GBADS_SCREENS=400x240,320x240 build/host/gba-ds ...`
