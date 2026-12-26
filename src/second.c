@@ -1557,6 +1557,8 @@ static void second_fade_step(void) {
 		fprintf(stderr, "frame %llu: the game screen %s\n", (unsigned long long) sec.frame, fade.phase == 2 ? "faded to black" : was == 2 ? "comes back from black" : "back");
 	if (hud.hudOn) fade.frozen = hud.hudProf && hud.hudProf->hud.fadeBy ? 256 : sec.gameFade; /* (fadeBy's is held lit) */
 }
+/* the game screen darkening, or black */
+bool second_fading_out(void) { return fade.phase == 1 || fade.phase == 2; }
 /* how lit the game is by the palette entry at addr, which is `full` when it's all there, 0 to 256 */
 static int fade_by(uint32_t addr, uint16_t full) {
 	const uint16_t now = emu_read16(sec.emu, addr);
@@ -1586,6 +1588,7 @@ int second_fade_white(int shown) {
 
 int second_fade_black(int shown) {
 	int lit = 256;
+	if (hud_shot_up()) return 0; /* (blackShot: its own fades) */
 	/* (hud.fadeWhole: a captured picture has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return !whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;

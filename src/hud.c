@@ -1804,7 +1804,7 @@ static void hud_compose(int band) {
 			hud_base_changed(HUD_KEY(5, plain));
 		}
 	}
-	if (lit && sec.gameFade < 256 && !hud_layers()) {
+	if (lit && sec.gameFade < 256 && !hud_shot_up() && !hud_layers()) { /* (blackShot's own fades: hud_shot_step) */
 		const uint32_t k = (uint32_t) sec.gameFade;
 		for (size_t i = c0; i < c0 + cn; ++i) {
 			const uint32_t c = hud.hudCanvas[i];
@@ -2604,47 +2604,69 @@ static void replay_step(const typeof(hud.hudProf->hud)* h) {
  * one is split. A frame is shown only if it was split and still looks like
  * racing (the first pause-menu frame is split too, and is dropped). */
 
-/* ---- MapProfile.blackShot: the game screen as a pause begins, in greys, over the HUD's picture (Jet Grind Radio, JGR-4) */
+/* ---- MapProfile.blackShot: the game screen as a pause begins, in greys, in place of the HUD's picture (Jet Grind Radio,
+ * JGR-4). One gives way to the other only in the black between: out with the game screen, in with it */
 static struct {
 	bool have;     /* px is this pause's */
 	bool play;     /* the game was seen playing (a state saved paused hasn't its moment on the screen) */
-	int level;     /* how much of it shows, 0 to 256 */
+	bool on;       /* it's the one up, not the HUD's picture */
+	int lit;       /* how bright what's up is, 0 to 256 */
+	int waited;    /* frames in the black with the game screen up again */
+	int gone;      /* frames there's been no HUD picture to go back to */
 	uint8_t px[GBA_W * GBA_H];
 } shot;
+#define SHOT_OUT 18 /* the game's own pace: black in 15 frames */
+#define SHOT_IN 16
 bool hud_shot_step(bool paused) {
 	if (hud_layers()) return false;
 	if (!paused) shot.play = true;
-	if (paused && !shot.level && !shot.have && shot.play) {
+	if (paused && !shot.have && shot.play) {
 		const uint32_t* fb = emu_fb(sec.emu);
 		for (int i = 0; i < GBA_W * GBA_H; ++i) shot.px[i] = (uint8_t) (((fb[i] & 0xFF) * 77 + (fb[i] >> 8 & 0xFF) * 150 + (fb[i] >> 16 & 0xFF) * 29) >> 8);
-		shot.have = true;
+		shot.have = true, shot.on = false, shot.lit = 256, shot.waited = 0;
 	}
 	if (!shot.have) return false;
-	const int was = shot.level;
-	shot.level = paused ? S_MIN(256, was + 16) : S_MAX(0, was - 16);
-	if (!shot.level) shot.have = false;
-	/* (the HUD's own picture as it's back alone, and under this one as it comes and goes) */
+	const bool black = second_game_black();
+	/* (the game's own state is neither in the black on the way in: said once the game screen is up again) */
+	if (black) paused = true;
+	shot.gone = paused || hud.hudShown ? 0 : shot.gone + 1;
+	const int was = shot.lit;
+	bool first = false;
+	if (shot.on != paused && shot.lit > 0) {
+		shot.lit = S_MAX(0, shot.lit - SHOT_OUT);
+	} else if (shot.on && paused && shot.lit > 0 && second_fading_out()) {
+		/* (the pause closing: with the game screen; the pause is over only in the black) */
+		shot.lit = S_MIN(shot.lit, sec.gameLit), shot.waited = 0;
+	} else if (shot.lit < 256) {
+		if (shot.lit == 0 && shot.on != paused) shot.on = paused, first = true, shot.waited = paused ? 6 : 0;
+		if (shot.lit > 0 || (!black && (!paused || ++shot.waited > 6))) shot.lit = S_MIN(256, shot.lit + SHOT_IN);
+	}
+	/* (back to the HUD's picture, or gone from the game to the logo) */
+	if (!paused && ((!shot.on && (shot.lit == 256 || shot.gone > 20)) || (shot.lit <= SHOT_IN && sec.logoForced))) {
+		shot.have = false;
+		return false;
+	}
 	static uint32_t c[HUD_CW * HUD_CH];
-	if (shot.level != was || (!paused && shot.level) || (paused && hud.hudOn)) {
-		const uint32_t on = (uint32_t) shot.level, off = 256 - on;
+	if (shot.lit != was || first || !shot.on || hud.hudOn) {
+		const uint32_t k = (uint32_t) shot.lit;
 		for (int y = 0; y < HUD_CH; ++y) {
 			for (int x = 0; x < HUD_CW; ++x) {
-				const uint32_t p = hud.hudShown ? hud.hudCanvas[y * HUD_CW + x] : 0, g = shot.px[y / 2 * GBA_W + x / 2] * on;
-				c[y * HUD_CW + x] = 0xFF000000 | ((((p & 0xFF00FF) * off + (g | g << 16)) >> 8) & 0xFF00FF) | ((((p >> 8 & 0xFF) * off + g) >> 8) << 8);
+				const uint32_t p = shot.on ? shot.px[y / 2 * GBA_W + x / 2] * 0x010101u : hud.hudShown ? hud.hudCanvas[y * HUD_CW + x] : 0;
+				c[y * HUD_CW + x] = 0xFF000000 | (((p & 0xFF00FF) * k >> 8) & 0xFF00FF) | (((p & 0x00FF00) * k >> 8) & 0x00FF00);
 			}
 		}
 		hud.hooks.presentHud(c);
 	}
-	return shot.have;
+	return true;
 }
 bool hud_shot_up(void) {
-	return shot.have && shot.level > 0;
+	return shot.have;
 }
 const uint8_t* hud_shot(void) {
-	return hud_shot_up() ? shot.px : NULL;
+	return shot.have ? shot.px : NULL;
 }
 void hud_shot_loaded(const uint8_t* px) {
-	shot.play = false, shot.have = px != NULL, shot.level = px ? 240 : 0; /* (whole at the next frame) */
+	shot.play = false, shot.have = shot.on = px != NULL, shot.lit = px ? 255 : 256, shot.waited = 7; /* (whole at the next frame) */
 	if (px) memcpy(shot.px, px, sizeof(shot.px));
 }
 
