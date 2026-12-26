@@ -449,6 +449,10 @@ FIXES = {
 	"b38d2a37/7": ("fire-emblem-fuuin-no-tsurugi", "LOGO", "CONTENT"),  # the logo audit: the see-through shadow solid black
 	"5acae14f": ("tom-and-jerry-in-infurnal-escape", "LOGO", "CONTENT"),  # device: the outline rough and broken round the characters and the lettering
 	"5acae14f/2": ("gt-advance-3-pro-concept-racing", "LOGO", "CONTENT"),  # device: the title's white left between the e and the G
+	"ce23c356": ("pokemon", "LOGO", "CONTENT"),  # the logo audit: FireRed / LeafGreen in four languages: teal or salmon dots round the version name
+	"ce23c356/2": ("mega-man-battle-network-4", "LOGO", "CONTENT"),  # the logo audit: dots of the background's colour round it; Japan: the background between the letters
+	"ce23c356/3": ("medabots", "LOGO", "CONTENT"),  # the logo audit: Japan: green dots round it
+	"ce23c356/4": ("mario-pinball-land", "LOGO", "CONTENT"),  # the logo audit: blue and green dots round its border
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -889,4 +893,8 @@ FIX_DETAIL = {
 	"b38d2a37/7": dict(rule="FE6-1", fix="sturdy"),  # its layer left out
 	"5acae14f": dict(rule="TJ-1", fix="sturdy"),  # an even outline drawn
 	"5acae14f/2": dict(rule="GT3-1", fix="patch"),  # that gap left out of the mask
+	"ce23c356": dict(rule="PK-1", fix="sturdy"),  # the edge's shades left out
+	"ce23c356/2": dict(rule="MMBN4-1", fix="sturdy"),  # the edge's shades left out
+	"ce23c356/3": dict(rule="MB-1", fix="sturdy"),  # the edge's shades left out
+	"ce23c356/4": dict(rule="MPL-1", fix="sturdy"),  # the edge's shades left out
 }
