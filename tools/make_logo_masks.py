@@ -10,11 +10,12 @@ full-screen title picture rather than drawn on a layer of their own.
         and BG1 alone with magenta where it has nothing, see mpt; Mario Golf: Advance Tour's MGAE and MGAJ the same)
     tools/make_logo_masks.py DKE=AL4E.png DKD=AC5E.png DKJL=AL4J.png DKJD=AC5J.png  (DemiKids and
         Devil Children: the title frame without its sprites, PUSH START: see dk)
-    tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png RSDI=AY8E-index.png  (the
+    tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png RSDP=AY8P.png RSDI=AY8E-index.png
+        RSDJ=AY8J.png YSCJ=AY7J.png  (the
         Yu-Gi-Oh! Sacred Cards and Reshef titles: GBADS_LOGO_DEBUG's .fg.png; RSDI from
         tools/bg8_index.py AY8E 1300 3, see rsd)
     tools/make_logo_masks.py MMBN2J=AE2J.fg.png  (Battle Network 2, Japan: BG3 alone, `layershot`'s L3 with black where
-        it's empty, see bn2_jpn); MRA=A9ME.fg.png
+        it's empty, see bn2_jpn); MMBN3J=A6BJ.fg.png; MRA=A9ME.fg.png
     tools/make_logo_masks.py KTT=c8kl.fg.png KTTJ=c49u.fg.png  (Kirby Tilt 'n' Tumble: GBADS_LOGO_DEBUG's
         .fg.png of each title, see ktt)
     tools/make_logo_masks.py TJ=AIFE.png TJP=AIFP.png  (Tom and Jerry in Infurnal Escape: the first
@@ -177,41 +178,58 @@ def dbz2(a):
     THE LEGACY OF GOKU II painted over Goku, the Androids and the sky. The
     lettering's saturated warm colours (yellow, red, the orange ball), in
     pieces of 120 pixels or more (not Goku's hair's yellow streaks or 17's
-    scarf), the dark outline beside them and what they enclose (THE LEGACY
-    OF and GOKU are black inside), but not the bits of blue sky enclosed
-    between the lines. The (R) and TM, white, are left out, as is all from
-    the START / OPTIONS box down."""
+    scarf). DRAGON BALL Z has its black outline: the title's pure black
+    beside it (the picture's own darks are blue). THE LEGACY OF, GOKU and
+    the II end on their red edge, with the black letters it closes in, not
+    the sky between the II's strokes. The (R) and TM, white, are left out,
+    as is all from the START / OPTIONS box down."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     ys, xs = np.mgrid[0:H, 0:W]
-    band = ys < 106
-    warm = comps((r - b > 100) & (r > 150) & band, 120)
-    near = ndimage.distance_transform_edt(~warm) <= 2
-    m = warm | ((a.max(axis=2) < 90) & near & band)
-    m = ndimage.binary_fill_holes(m) & ~(~m & (b > r + 20))
-    return comps(m, 150)
+    warm = comps((r - b > 100) & (r > 150) & (ys < 106), 120)
+    top = warm & (ys <= 60) & ~((ys >= 59) & (xs < 158))
+    sub = warm & ~top
+    top |= (xs - 90) ** 2 + (ys - 43) ** 2 <= 10.2 ** 2  # (the ball, its white shine too)
+    d = ndimage.distance_transform_edt(~top)
+    top |= (ys <= 60) & (((a.max(axis=2) <= 8) & (d <= 3.2)) | ((d <= 1.5) & (r >= g) & (r > b + 16)))
+    words = ndimage.binary_fill_holes(sub)
+    lab, n = ndimage.label(words & ~sub)
+    for i in range(1, n + 1):
+        hole = lab == i
+        if ((b - r)[hole] > 6).mean() > 0.5:
+            words &= ~hole
+    m = top | words
+    lab, n = ndimage.label(ndimage.binary_fill_holes(m) & ~m)
+    for i in range(1, n + 1):
+        if (lab == i).sum() <= 3:
+            m |= lab == i
+    return _parts(m, 60)
 
 
 def dbz2_jpn(a):
     """Dragon Ball Z: The Legacy of Goku II International (Japan): DRAGON
-    BALL Z and the II as in the USA's (saturated warm and its dark outline;
+    BALL Z as in the USA's (saturated warm and the title's navy beside it;
     not Goku's paler hair, at the left edge), and the subtitle band below
-    (THE LEGACY OF GOKU, the blue bar, INTERNATIONAL, on cream lines) by
-    its own colours, from its left end to the II, rows 66-93: Goku's aura
+    (THE LEGACY OF GOKU II, the blue bar, INTERNATIONAL, on cream lines) by
+    its own colours, from its left end to the II, rows 67-93: Goku's aura
     is the same cream, so the band's ends are where it stops."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     ys, xs = np.mgrid[0:H, 0:W]
     rgb = r << 16 | g << 8 | b
-    band = (ys < 96) & (xs >= 30)
-    warm = comps((r - b > 100) & (r >= 200) & band, 20)
-    near = ndimage.distance_transform_edt(~warm) <= 2
-    top = warm | ((a.max(axis=2) < 90) & near & band)
+    navy = rgb == 0x182939
+    top = _parts((r - b > 100) & (r >= 200) & (xs >= 32) & (ys < 96), 20) & (ys < 65)
+    d = ndimage.distance_transform_edt(~top)
+    top |= (navy & (d <= 3.2) & (ys <= 65)) | ((d <= 1.5) & (r > g + 20) & (r > b + 20) & (a.max(axis=2) < 235) & (ys <= 64))
     pal = [0xFFFFCE, 0x182939, 0x8C8C8C, 0xFF9C00, 0xFF7300, 0xCE6300, 0x733108, 0x2163E7, 0x21BD7B, 0x7BD6AD]
-    sub = (ys >= 66) & (ys <= 93) & (xs >= 33) & (xs <= 202) & np.isin(rgb, pal)
-    # (INTERNATIONAL's own rows start at its I: the hair shows left of it)
-    sub &= ~((ys >= 86) & (ys <= 89) & (xs < 54))
-    m = top | sub
-    m = ndimage.binary_fill_holes(m) & ~(~m & (b > r + 20))
-    return comps(m, 150)
+    sub = (ys >= 67) & (ys <= 93) & (xs >= 33) & (xs <= 202) & np.isin(rgb, pal)
+    # (INTERNATIONAL's own rows start at its I: the hair shows left of it; the picture's navy above, below and
+    # beside the band; its cream past the II)
+    sub &= ~((ys >= 85) & (ys <= 89) & (xs < 54)) & ~((ys == 67) & (xs < 138)) & ~((ys >= 91) & navy)
+    sub &= ~((xs >= 201) & (ys >= 69) & (rgb != 0xFFFFCE)) & ~((xs >= 202) & (ys >= 70)) & ~((xs < 57) & (ys >= 84) & (ys <= 89) & navy)
+    lab, n = ndimage.label(~sub)
+    for i in range(1, n + 1):
+        if (lab == i).sum() <= 5:
+            sub |= lab == i
+    return _parts(top, 60) | _parts(sub, 60)
 
 
 def bf(a):
@@ -352,6 +370,39 @@ def _parts(m, least):
 
 def _near(m):
     return ndimage.convolve(m.astype(int), np.ones((3, 3)), mode="constant") - 1
+
+
+def _peel(m, off, rounds):
+    """m without its `off` pixels reached from outside, so many deep."""
+    for _ in range(rounds):
+        m = m & ~(ndimage.binary_dilation(~m) & off)
+    return m
+
+
+def bn3_jpn(a):
+    """Battle Network Rockman EXE 3 (Japan): the lettering, swoosh (the title's code inside it), emblem, 3 and (R), from
+    BG1 and BG2 (its .fg.png): not the orange circuit board, reached from the edges or closed in by the letters, or its
+    orange blended into their black. Not by its colours alone: the 3 has them too, inside its black outline."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    e8 = np.ones((3, 3), bool)
+    board = np.isin((r << 16) | (g << 8) | b, [0xFF8400, 0xFFBD10, 0xFFA500, 0xF76B10, 0xFFE710])
+    out = _flood(board | (ys >= 136), [(48, 51), (208, 54), (187, 66), (23, 66), (199, 79)])
+    mark = (xs - 187) ** 2 + (ys - 34) ** 2 <= 5.4 ** 2
+    blend = (r >= g) & (g >= b) & (r > b + 22)
+    # (the narrow gaps inside the ro and ku, and between the two lines)
+    gaps = ((xs >= 54) & (xs <= 66) | (xs >= 20) & (xs <= 27)) & (ys >= 60) & (ys <= 76) | (ys >= 40) & (ys <= 46) & (xs < 110)
+    out |= ndimage.binary_dilation(gaps & (r > 200) & (g > 100) & (g < 200) & (b < 70), e8) & blend
+    for _ in range(4):
+        out |= ndimage.binary_dilation(out, e8) & blend
+    warm = blend & (r > g + 36)
+    out |= blend & (ys >= 43) & (ys <= 46) & (xs < 110)
+    out |= warm & ((xs >= 165) & (xs <= 182) & (ys >= 44) & (ys <= 84) & (b < 90) | (xs >= 140) & (xs <= 151) & (ys >= 74) & (ys <= 83))
+    out |= warm & (xs >= 174) & (xs <= 188) & (ys >= 40) & (ys <= 60) & (b < 110) & (r < 250) & ~((xs >= 187) & (ys >= 52)) \
+        & ndimage.binary_dilation(out, e8, iterations=2)
+    out |= ndimage.binary_dilation(out) & (r > g + 16) & (r > 0x58) & (b < 0xA0) & (b > r - 50)  # (blended into the purple)
+    m = ~out | mark
+    return m & ((_near(m) > 1) | mark)
 
 
 def bn2_jpn(a):
@@ -1338,8 +1389,17 @@ def ysc_jpn(a):
     so the outline is a stencil, tools/logo_stencils/ysc_jpn.png: drawn on
     the title frame itself (frame 1300, as GBADS_LOGO_DEBUG renders it),
     1:1, the owner's approval of Dec 19 2026. Only its outline is used; the
-    pixels are the title's. The frame isn't read."""
-    return np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "ysc_jpn.png")).convert("L")) > 127
+    pixels are the title's.
+    Then the black round the lettering, which came in ragged pieces, and
+    the stone between the katakana are taken off."""
+    m = np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "ysc_jpn.png")).convert("L")) > 127
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma = (r * 3 + g * 6 + b) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    dark = (luma < 105) & (r < g + 45)
+    m = _peel(m, dark & (ys >= 10), 4) & ~(dark & (ys >= 78) & (xs < 212)) & ~((xs >= 211) & (ys >= 93))
+    m = _parts(m | ((xs - 216) ** 2 + (ys - 100) ** 2 <= 3.7 ** 2), 6)  # (the (R), a disc)
+    return m & (_near(m) > 1)
 
 
 def rsd_jpn(a):
@@ -1353,8 +1413,24 @@ def rsd_jpn(a):
     stencil, tools/logo_stencils/rsd_jpn.png: drawn on the title frame
     itself (frame 1300, as GBADS_LOGO_DEBUG renders it), 1:1, the owner's
     approval of Dec 19 2026. Only its outline is used; the pixels are the
-    title's. The frame isn't read."""
-    return np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "rsd_jpn.png")).convert("L")) > 127
+    title's.
+    Then the black round the two lines of kanji, which came in ragged
+    pieces, and the last of the globe are taken off."""
+    m = np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "rsd_jpn.png")).convert("L")) > 127
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma = (r * 3 + g * 6 + b) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    m[50:56, 101:120] = True  # (the mo's top stroke, whole)
+    globe = (r > b + 4) & (luma < 215) & (ys >= 58) & (ys <= 66)
+    for x0, x1 in ((74, 83), (121, 131), (138, 149)):  # (seen inside three of the katakana)
+        m &= ~(globe & (xs >= x0) & (xs <= x1))
+    m &= ~((xs >= 92) & (xs <= 111) & (ys >= 72) & (ys <= 79) & ((luma < 150) | (r < g + 75)))
+    m &= ~((ys >= 111) & (xs < 64)) & ~((xs < 49) & (ys >= 72) & (ys <= 78))
+    kanji = (ys >= 11) & (ys < 48) & (xs < 180) & (luma < 120) & ~((r > 150) & (g < 60))
+    fire = (ys >= 72) & (xs < 165) & (luma < 78) & (r < 130)
+    m = _parts(_peel(m, kanji | fire, 4), 8)
+    return m & (_near(m) > 1)
+
 
 def rsd(a):
     """Yu-Gi-Oh! Reshef of Destruction (USA and Europe: RSD, the USA frame;
@@ -1368,7 +1444,11 @@ def rsd(a):
     flames use indices 160 and up, the picture behind them and seen through
     the letters' own gaps (inside R, O, D...) lower ones. Pieces with no
     white outline (the kanji's underside) are dropped, and specks of 3
-    pixels or fewer inside a letter are kept as the letter's."""
+    pixels or fewer inside a letter are kept as the letter's.
+    The scraps left by the letters are then taken off: what isn't the
+    lettering's colour in Europe's title (RSDP, its frame: the outline is
+    pure white there), pieces of the kanji and the eye above and between
+    the letters, and the kanji's red inside YU-GI-OH!'s."""
     if "RSDI" not in FRAMES:
         sys.exit("RSD needs RSDI=<the title's BG3 indices, tools/bg8_index.py ROM 1300 3 OUT.png> too")
     idx = FRAMES["RSDI"][..., 0]
@@ -1391,7 +1471,24 @@ def rsd(a):
     words = _keep_big(words, 12)
     lab, n = ndimage.label(words)
     words = np.isin(lab, [i for i in range(1, n + 1) if (white & (lab == i)).sum() >= 5])
-    return ygo | words
+    m = ygo | words
+    if "RSDP" not in FRAMES:
+        sys.exit("RSD needs RSDP=<Europe's title, AY8P.fg.png> too")
+    e = FRAMES["RSDP"]
+    rim = e.min(axis=2) >= 0xF4
+    ys, xs = np.mgrid[0:H, 0:W]
+    m &= ~((ys >= 48) & ((e[..., 0] < 0xB0) | (e[..., 2] > e[..., 0] + 8)))
+    # (x0, y0, x1, y1, whether the white outline there stays)
+    for x0, y0, x1, y1, keep in ((30, 54, 42, 57, True), (33, 64, 37, 72, True), (44, 50, 55, 57, False), (56, 50, 59, 57, True),
+                                 (134, 53, 142, 56, False), (151, 57, 158, 57, True), (162, 52, 167, 55, False),
+                                 (183, 51, 194, 56, True), (200, 57, 204, 57, False), (200, 80, 204, 90, True),
+                                 (200, 91, 206, 93, True), (213, 62, 217, 87, True), (110, 64, 117, 69, True)):
+        box = (xs >= x0) & (xs <= x1) & (ys >= y0) & (ys <= y1)
+        m &= ~(box & ~rim if keep else box)
+    m &= ~((ys < 48) & (r > 150) & (g < 150) & (b < 100) & (r - g > 70))
+    m = _parts(m, 12)
+    return m & (_near(m) > 1)
+
 
 def ktt(a, lines=None):
     """Kirby Tilt 'n' Tumble's title (layer 0; the Game Boy's picture at 40,8): the name on its cloud with
@@ -1656,7 +1753,7 @@ def ppg_jpn(a):
     return ppg_drawn(a, keep, b)
 
 
-MASKS = (("MMBN2J", bn2_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
+MASKS = (("MMBN2J", bn2_jpn), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),
@@ -1683,7 +1780,7 @@ MASKS = (("MMBN2J", bn2_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("TH
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("RCRJ", rcr_jpn))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("RSDI", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH")
+INPUTS = ("RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH")
 
 
 def runs(mask):
