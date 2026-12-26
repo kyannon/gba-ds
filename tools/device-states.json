@@ -3348,6 +3348,20 @@
     "7": ["us-r-ep4-attack.ss", "Episode 4: look at a few units, then the enemy's turn: the unit attacked (SRTOG-6)"],
     "8": ["us-end-s24.ss", "Your endgame save, map grid off, a late map with ten units and a battleship: each unit's window under the cursor; rest a second, then End Phase: whichever unit an enemy attacks, its window, even one the cursor never visited (SRTOG-4, SRTOG-6)"],
     "9": ["us-end-s3b.ss", "Your endgame save, another late map: move the cursor around, pick a unit, attack, End Phase (SRTOG-2, SRTOG-4 to SRTOG-6)"]
+   },
+   "Super Robot Taisen - Original Generation (Europe)": {
+    "1": ["eu-end-s24-t0.ss", "Europe, your endgame save (grid off), scenario 0x24: each unit's window under the cursor; rest a second, End Phase: the unit attacked (SRTOG-3, SRTOG-4, SRTOG-6)"],
+    "2": ["eu-end-s04-t0.ss", "Europe, scenario 4: an empty square shows its Mission screen; load slot 1 and move off the unit: that map's own picture (SRTOG-2)"],
+    "3": ["eu-end-s03-t0.ss", "Europe, scenario 3 (the simulator): pick Aya, attack, win: the story after it and the items got show the logo (SRTOG-1, SRTOG-5)"],
+    "4": ["eu-end-s01-t0.ss", "Europe, scenario 1: Elzam's window, the Mission screen, the minimap, End Phase: the enemy's turn (SRTOG-2, SRTOG-4, SRTOG-6)"],
+    "5": ["eu-end-intermission.ss", "Europe, the endgame save's intermission: the logo (SRTOG-1)"]
+   },
+   "Super Robot Taisen - Original Generation (Japan)": {
+    "1": ["jp-end-s24-t0.ss", "Japan, your endgame save (grid off), scenario 0x24: each unit's window under the cursor; rest a second, End Phase: the unit attacked (SRTOG-3, SRTOG-4, SRTOG-6)"],
+    "2": ["jp-end-s04-t0.ss", "Japan, scenario 4: an empty square shows its Mission screen; load slot 1 and move off the unit: that map's own picture (SRTOG-2)"],
+    "3": ["jp-end-s03-t0.ss", "Japan, scenario 3 (the simulator): pick Aya, attack, win: the story after it and the items got show the logo (SRTOG-1, SRTOG-5)"],
+    "4": ["jp-end-s01-t0.ss", "Japan, scenario 1: Elzam's window, the Mission screen, the minimap, End Phase: the enemy's turn (SRTOG-2, SRTOG-4, SRTOG-6)"],
+    "5": ["jp-end-intermission.ss", "Japan, the endgame save's intermission: the logo (SRTOG-1)"]
    }
   },
   "samurai-jack": {

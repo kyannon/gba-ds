@@ -22,9 +22,15 @@ def mark(h, sid, k, segs):
 def in_intermission(h):
     return h.u16(0x0200194A)==2 and (h.io(0)[0]&0x0B00)==0x0300
 
-def run(sid, turns=2, out='runs'):
-    out=f'{out}/{sid:02x}'; h=H(out,'/home/claude/srw/end/work.sav'); segs=[]; notes=[]
-    h.load('/home/claude/srw/end/o/inter0.ss'); h.poke(0x02019B62,1,sid)
+REL=os.environ.get('SRTOG_REL','USA')
+INTER={'USA':'/home/claude/srw/end/o/inter0.ss','Europe':'/home/claude/srw/end/o_Europe/inter.ss','Japan':'/home/claude/srw/end/o_Japan/inter.ss'}[REL]
+SAVE={'USA':'/home/claude/srw/end/work.sav','Europe':'/home/claude/srw/end/w_Europe.sav','Japan':'/home/claude/srw/end/w_Japan.sav'}[REL]
+import h as Hmod
+Hmod.ROM=f'/home/claude/srw/roms/Super_Robot_Taisen_-_Original_Generation_{REL}.gba'
+def run(sid, turns=2, out=None):
+    out=out or ('runs' if REL=='USA' else 'runs_'+REL)
+    out=f'{out}/{sid:02x}'; h=Hmod.H(out,SAVE); segs=[]; notes=[]
+    h.load(INTER); h.poke(0x02019B62,1,sid)
     h.log=[]
     for i in range(4): h.tap('DOWN')
     h.tap('A',100)

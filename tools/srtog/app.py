@@ -1,7 +1,7 @@
 import sys, json, os, subprocess, glob
 from PIL import Image, ImageDraw
 APP='/home/claude/gba-ds/build/host/gba-ds'
-ROM='/home/claude/srw/roms/Super_Robot_Taisen_-_Original_Generation_USA.gba'
+ROM='/home/claude/srw/roms/Super_Robot_Taisen_-_Original_Generation_'+os.environ.get('SRTOG_REL','USA')+'.gba'
 def play(seg, outdir, every=60, small=True):
     os.makedirs(outdir, exist_ok=True)
     for f in glob.glob(f'{outdir}/*.bmp'): os.remove(f)

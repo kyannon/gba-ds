@@ -45,9 +45,9 @@ def find(im, name, xs, ys):
         for x in xs:
             if x+w<=240 and y+h<=160 and ImageChops.difference(im.crop((x,y,x+w,y+h)),r).getbbox() is None: return (x,y)
     return None
-def prep2(im): return find(im,'ref_prep.png',range(0,131),range(0,3)) is not None
-def team(im): return same(im,(48,0,190,18),'ref_team.png')
-def proceed(im): return same(im,(0,140,110,160),'ref_proceed.png')
+def prep2(im): return any(find(im,n,range(0,131),range(0,3)) is not None for n in ('ref_prep.png','ref_prep_jp.png'))
+def team(im): return same(im,(48,0,190,18),'ref_team.png') or same(im,(48,0,190,18),'ref_team_jp.png')
+def proceed(im): return same(im,(0,140,110,160),'ref_proceed.png') or same(im,(0,140,110,160),'ref_proceed_jp.png')
 def menus(h, im):
     """the preparation menus: Team Select, every unit it lets through, Proceed: Yes. True if it did something"""
     if team(im):

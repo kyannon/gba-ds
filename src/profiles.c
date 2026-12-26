@@ -2627,7 +2627,7 @@ static void srtog_sweep(Emu* s, const void* state) {
 		int side = srtog_window(pic[0]);
 		if (side) {
 			int from = side == 1 ? 0 : 56;
-			uint32_t name = srtog_name(pic[0], from + 4, 54, from + 100, 68);
+			uint32_t name = srtog_name(pic[0], from + 4, 54, from + 100, 67);
 			srtog_unit_window(pic[0], pic[1]);
 			srtog_know(name, pic[0]);
 		}
@@ -2774,7 +2774,7 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 				/* a unit: its window, as wide as the screen (SRTOG-4, SRTOG-7), kept by its pilot's name
 				 * (SRTOG-6). The player's? A on the copy opens its command menu (BG0), an enemy's range not */
 				int from = side == 1 ? 0 : 56;
-				uint32_t name = srtog_name(g, from + 4, 54, from + 100, 68);
+				uint32_t name = srtog_name(g, from + 4, 54, from + 100, 67);
 				srtog_unit_window(g, fresh[1]);
 				memcpy(srtogHover, g, GBA_W * GBA_H * 4);
 				srtog_know(name, g);
