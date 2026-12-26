@@ -1,6 +1,18 @@
 {
  "_about": "States baked into the final dev test zip (docs: CLAUDE.md, 'Final dev build'). Each game: its releases as No-Intro names (checked against src/dumps_data.h), each with slots 1-9 -> [fixture state in gba-ds-tests/states/<game>/, what to check]. tools/make_device_states.py writes <name>.slotN.state files; scripts/build-rocknix.sh puts them in the zip's states/ folder when GBADS_DEVICE_STATES names the output folder.",
  "games": {
+  "mother-3": {
+   "Mother 3 (Japan)": {
+    "1": [
+     "jp-companion-ride.ss",
+     "Salsa and Fassad riding a capsule: after about two seconds Salsa's Status on the second screen, and it stays: no empty page for Fassad (until now every 5 seconds). Watch for 12 seconds. Don't press anything (M3-3)."
+    ],
+    "2": [
+     "jp-cactus-battle.ss",
+     "Loaded after slot 1: a story battle, the Cactus Wolf: the logo on the second screen, not Salsa's Status. Don't press anything (M3-11)."
+    ]
+   }
+  },
   "final-fantasy-iv-advance": {
    "Final Fantasy IV Advance (USA)": {
     "1": [
@@ -390,6 +402,14 @@
     "7": [
      "jp-file-select.ss",
      "Japan's file select: the logo (TMC-9)"
+    ],
+    "8": [
+     "jp-last-boss.ss",
+     "The last fight: the dungeon's map on the second screen after a second or two (TMC-2). Then load slot 9."
+    ],
+    "9": [
+     "jp-ending.ss",
+     "Loaded after slot 8: the closing story, the logo on the second screen, not the dungeon's map. Don't press anything (TMC-9)."
     ]
    }
   },
@@ -2588,8 +2608,8 @@
     "1": ["us-game0.ss", "A microgame with the logo below (1 s); then its in-between: the boombox below, the frame held on top (4 s), Catch! over the frame (5.7 s), the next microgame with the last boombox kept below (7.7 s) (WWI-2, 3, 4, 7). Load again and press START at about 8 s: PAUSE on the game screen, the boombox kept below (WWI-6). Don't press anything unless the line says to (a microgame missed is fine)."],
     "2": ["us-first-stage.ss", "The first stage's boombox arriving and its first in-between: the boombox stays below through the hand-off, no piece of it on the game screen, the frame on top (3-4 s) (WWI-2, 12); as a microgame ends, the held frame on the game screen (8 s) (WWI-10); under the next microgame the boombox goes on moving below, its last moments over and over (11.7-12.1 s) (WWI-13). Don't press anything unless the line says to (a microgame missed is fine)."],
     "3": [
-     "us-ending-hall.ss",
-     "The ending's hall (black for the first second or two): the hall and its W doors on the game screen all through, the logo on the second screen, no hall on it. Don't press anything (WWI-2, 8)."
+     "us-jimmy-face-later.ss",
+     "Jimmy's stage in a game where another was played first: a microgame (3 s), then his phone below and its happy face over the green frame on the game screen for a second and a half, then the frame empty till the next word; the game screen is never all black. Don't press anything (WWI-3, WWI-11)."
     ],
     "4": ["us-react-win.ss", "After a won microgame: the frame empty while Wario's face is still (0.4 s), his grin over it at twice its size while he reacts (1 s), empty again before the command word (2 s) (WWI-11). Load again and press START at about 0.8 s: the PAUSE menu alone over the frame, no face behind it; START again, the grin back (WWI-6)."],
     "5": ["us-crygor-first.ss", "Dr. Crygor's stage after Cut!: between microgames the frame keeps Cut!'s colours and white inner line (3.3 s), then takes the next microgame's (Reflect!: black, a grey line) once loaded (4.7-5.3 s) (WWI-14); through the game's fades either side of the next in-between the frame keeps its colours (9 s and 13 s) (WWI-14, 4). Don't press anything unless the line says to (a microgame missed is fine)."],
@@ -3663,6 +3683,28 @@
    }
   },
   "super-mario-advance-2": {
+   "Super Mario Advance 2 - Super Mario World + Mario Brothers (Japan)": {
+    "1": [
+     "jp-platform.ss",
+     "The tilting platform's boss room: the status bar on the second screen, none of it on the game screen. Don't press anything (SMA-4)."
+    ],
+    "2": [
+     "jp-bowser.ss",
+     "Bowser's last fight: the status bar on the second screen, on black, none of it on the game screen (SMA-4)."
+    ],
+    "3": [
+     "jp-castle-room.ss",
+     "A castle room whose walls move: the castle's own bricks and windows behind the status bar, bright, held still, no moving walls or lava among them. Don't press anything (SMA-2)."
+    ],
+    "4": [
+     "jp-switch-drop.ss",
+     "Mario drops on a Switch Palace's switch and the message opens: the second screen's blue checks stay whole, no black box on them. Don't press anything (SMA-3)."
+    ],
+    "5": [
+     "jp-bonus.ss",
+     "The bonus game: the logo on the second screen, not the level list (SMA-8)."
+    ]
+   },
    "Super Mario Advance 2 - Super Mario World (USA, Australia)": {
     "1": [
      "us-worldmap-yi4.ss",
@@ -3678,7 +3720,7 @@
     ],
     "4": [
      "us-cave.ss",
-     "A cave that scrolls by itself: move on with it. Black behind the HUD, and the yellow ground no longer gets into it (SMA-2)."
+     "A cave that scrolls by itself: move on with it. The cave's rocks on black behind the status bar, bright, and none of the yellow ground (SMA-2)."
     ],
     "5": [
      "us-level.ss",
@@ -3709,6 +3751,16 @@
    }
   },
   "super-mario-advance-4": {
+   "Super Mario Advance 4 - Super Mario Bros. 3 (Europe) (En,Fr,De,Es,It) (Rev 1)": {
+    "1": [
+     "eu-r1-sky.ss",
+     "A level in World 5's sky: grey cloud and blue behind the status bar, half as bright, no black holes. Don't press anything (SM4-2)."
+    ],
+    "2": [
+     "eu-r1-credits-sea.ss",
+     "The credits: names, then a scene under the sea after about three seconds: the logo on the second screen all through, no blue inventory. Don't press anything (SM4-12)."
+    ]
+   },
    "Super Mario Advance 4 - Super Mario Bros. 3 (USA)": {
     "1": [
      "us-level.ss",

@@ -50,7 +50,8 @@ def main():
         for rom, slots in man[g].items():
             # "NAME + PATCH": the states of NAME with that patch switched on in
             # Extras > Patches (a patched game's own states, paths.c game_paths_patched)
-            base = rom.split(' + ')[0]
+            # (a name can have one of its own: Super Mario Advance 2 in Japan)
+            base = rom if rom in names else rom.split(' + ')[0]
             if base not in names:
                 print(f'{g}: "{base}" is not a name in src/dumps_data.h'); bad += 1
             for slot, (fx, note) in slots.items():
