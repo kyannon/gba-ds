@@ -1532,6 +1532,861 @@
      "match": "^frame [23]\\d: game keys 001$"
     }
    ]
+  },
+  {
+   "id": "sma2-jp-platform",
+   "rom": "AA2J",
+   "state": "super-mario-advance-2/jp-platform.ss",
+   "desc": "Japan: the tilting platform's boss room beaten (from a run of all 96 exits): the status bar on the second screen, none on the game screen",
+   "rules": [
+    "SMA-4"
+   ],
+   "input": [
+    [
+     1,
+     "DOWN"
+    ]
+   ],
+   "shots": {
+    "platform": 60,
+    "cleared": 330
+   },
+   "checks": []
+  },
+  {
+   "id": "sma2-jp-lava-room",
+   "rom": "AA2J",
+   "state": "super-mario-advance-2/jp-lava-room.ss",
+   "desc": "Japan: a castle room whose lava and walls are on the scenery's layer (from a whole run): black behind the status bar, no bits of them",
+   "rules": [
+    "SMA-2"
+   ],
+   "input": [
+    [
+     1,
+     "B+RIGHT"
+    ],
+    [
+     31,
+     "A+B+RIGHT+DOWN"
+    ],
+    [
+     32,
+     "A+B+RIGHT"
+    ],
+    [
+     35,
+     "B+RIGHT"
+    ],
+    [
+     36,
+     "RIGHT"
+    ],
+    [
+     37,
+     "B"
+    ],
+    [
+     38,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     39,
+     "B"
+    ],
+    [
+     40,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     41,
+     "B"
+    ],
+    [
+     45,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     46,
+     "A+B"
+    ],
+    [
+     47,
+     "B"
+    ],
+    [
+     55,
+     "A+B"
+    ],
+    [
+     56,
+     "B"
+    ]
+   ],
+   "shots": {
+    "lava": 60
+   },
+   "checks": []
+  },
+  {
+   "id": "sma2-jp-castle-room",
+   "rom": "AA2J",
+   "state": "super-mario-advance-2/jp-castle-room.ss",
+   "desc": "Japan: a castle's room with moving walls, then its next room (from a whole run): the castle's bricks and windows, at full brightness, then the next room's own scenery",
+   "rules": [
+    "SMA-2"
+   ],
+   "input": [
+    [
+     1,
+     "B+LEFT"
+    ],
+    [
+     5,
+     "B"
+    ],
+    [
+     21,
+     "B+LEFT"
+    ],
+    [
+     36,
+     "B"
+    ],
+    [
+     44,
+     "B+LEFT"
+    ],
+    [
+     45,
+     "B"
+    ],
+    [
+     46,
+     "B+LEFT"
+    ],
+    [
+     47,
+     "B"
+    ],
+    [
+     61,
+     "B+RIGHT"
+    ],
+    [
+     62,
+     "B"
+    ],
+    [
+     63,
+     "B+RIGHT"
+    ],
+    [
+     64,
+     "B"
+    ],
+    [
+     65,
+     "B+RIGHT"
+    ],
+    [
+     66,
+     "B"
+    ],
+    [
+     67,
+     "B+RIGHT"
+    ],
+    [
+     68,
+     "B"
+    ],
+    [
+     69,
+     "B+RIGHT"
+    ],
+    [
+     70,
+     "B"
+    ],
+    [
+     86,
+     "B+LEFT"
+    ],
+    [
+     87,
+     "B"
+    ],
+    [
+     88,
+     "B+LEFT"
+    ],
+    [
+     89,
+     "B"
+    ],
+    [
+     92,
+     "A+B+LEFT"
+    ],
+    [
+     93,
+     "B+LEFT"
+    ],
+    [
+     94,
+     "A+B+LEFT"
+    ],
+    [
+     95,
+     "B+LEFT"
+    ],
+    [
+     109,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     113,
+     "B+LEFT"
+    ],
+    [
+     114,
+     "A+B+LEFT"
+    ],
+    [
+     115,
+     "B+LEFT"
+    ],
+    [
+     116,
+     "A+B+LEFT"
+    ],
+    [
+     117,
+     "B+LEFT"
+    ],
+    [
+     118,
+     "A+B+LEFT"
+    ],
+    [
+     119,
+     "B+LEFT"
+    ],
+    [
+     120,
+     "A+B+LEFT"
+    ],
+    [
+     121,
+     "B+LEFT"
+    ],
+    [
+     132,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     136,
+     "B+LEFT"
+    ],
+    [
+     137,
+     "A+B+LEFT"
+    ],
+    [
+     138,
+     "B+LEFT"
+    ],
+    [
+     139,
+     "A+B+LEFT"
+    ],
+    [
+     140,
+     "B+LEFT"
+    ],
+    [
+     141,
+     "A+B+LEFT"
+    ],
+    [
+     142,
+     "B+LEFT"
+    ],
+    [
+     143,
+     "A+B+LEFT"
+    ],
+    [
+     144,
+     "B+LEFT"
+    ],
+    [
+     145,
+     "A+B+LEFT"
+    ],
+    [
+     146,
+     "B+LEFT"
+    ],
+    [
+     152,
+     "B+RIGHT"
+    ],
+    [
+     154,
+     "B+LEFT"
+    ],
+    [
+     160,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     162,
+     "B+LEFT"
+    ],
+    [
+     163,
+     "A+B+LEFT"
+    ],
+    [
+     164,
+     "B+LEFT"
+    ],
+    [
+     190,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     191,
+     "B+LEFT"
+    ],
+    [
+     192,
+     "A+B+LEFT"
+    ],
+    [
+     193,
+     "B+LEFT"
+    ],
+    [
+     206,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     207,
+     "B+LEFT"
+    ],
+    [
+     211,
+     "A+B+LEFT"
+    ],
+    [
+     212,
+     "B"
+    ],
+    [
+     223,
+     "B+RIGHT"
+    ],
+    [
+     224,
+     "A+B+LEFT"
+    ],
+    [
+     225,
+     "B+RIGHT"
+    ],
+    [
+     227,
+     "B"
+    ],
+    [
+     229,
+     "B+RIGHT"
+    ],
+    [
+     235,
+     "B"
+    ],
+    [
+     236,
+     "B+RIGHT"
+    ],
+    [
+     243,
+     "B"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     267,
+     "SELECT"
+    ],
+    [
+     270,
+     "-"
+    ],
+    [
+     287,
+     "B"
+    ],
+    [
+     298,
+     "B+UP"
+    ],
+    [
+     299,
+     "B"
+    ],
+    [
+     303,
+     "-"
+    ],
+    [
+     353,
+     "B+RIGHT"
+    ],
+    [
+     377,
+     "B+LEFT"
+    ],
+    [
+     397,
+     "A+B+LEFT+DOWN"
+    ],
+    [
+     398,
+     "B+LEFT"
+    ],
+    [
+     400,
+     "A"
+    ]
+   ],
+   "shots": {
+    "bricks": 100,
+    "next": 400
+   },
+   "checks": []
+  },
+  {
+   "id": "sma2-jp-switch-palace",
+   "rom": "AA2J",
+   "state": "super-mario-advance-2/jp-switch-palace.ss",
+   "desc": "Japan: a Switch Palace's switch pressed (from a whole run): its message box on the game screen leaves no hole in the second screen's picture",
+   "rules": [
+    "SMA-3",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     27,
+     "A"
+    ],
+    [
+     28,
+     "-"
+    ],
+    [
+     33,
+     "RIGHT"
+    ],
+    [
+     36,
+     "-"
+    ],
+    [
+     189,
+     "B+RIGHT"
+    ],
+    [
+     272,
+     "A+B+RIGHT"
+    ],
+    [
+     273,
+     "B+RIGHT"
+    ],
+    [
+     280,
+     "B"
+    ],
+    [
+     292,
+     "B+LEFT"
+    ],
+    [
+     293,
+     "B"
+    ],
+    [
+     294,
+     "B+LEFT"
+    ],
+    [
+     295,
+     "B"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     305,
+     "B"
+    ],
+    [
+     318,
+     "B+RIGHT"
+    ],
+    [
+     319,
+     "B"
+    ],
+    [
+     320,
+     "B+RIGHT"
+    ],
+    [
+     321,
+     "B"
+    ],
+    [
+     322,
+     "B+LEFT"
+    ],
+    [
+     323,
+     "B"
+    ],
+    [
+     326,
+     "-"
+    ],
+    [
+     327,
+     "B"
+    ],
+    [
+     335,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     336,
+     "B"
+    ],
+    [
+     337,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     338,
+     "B"
+    ],
+    [
+     342,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     343,
+     "B"
+    ],
+    [
+     344,
+     "B+RIGHT+LEFT"
+    ],
+    [
+     345,
+     "B"
+    ],
+    [
+     349,
+     "A+B+DOWN"
+    ],
+    [
+     350,
+     "B"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     368,
+     "A"
+    ],
+    [
+     372,
+     "-"
+    ],
+    [
+     387,
+     "R"
+    ],
+    [
+     388,
+     "-"
+    ],
+    [
+     409,
+     "A+B"
+    ],
+    [
+     410,
+     "A"
+    ],
+    [
+     429,
+     "-"
+    ]
+   ],
+   "shots": {
+    "message": 510
+   },
+   "checks": []
+  },
+  {
+   "id": "sma2-jp-bowser",
+   "rom": "AA2J",
+   "state": "super-mario-advance-2/jp-bowser.ss",
+   "desc": "Japan: Bowser's last fight (from a whole run): the status bar on the second screen",
+   "rules": [
+    "SMA-4"
+   ],
+   "input": [
+    [
+     1,
+     "B+RIGHT"
+    ],
+    [
+     8,
+     "A+B+LEFT+DOWN"
+    ],
+    [
+     9,
+     "B"
+    ],
+    [
+     39,
+     "B+LEFT"
+    ],
+    [
+     40,
+     "B"
+    ],
+    [
+     41,
+     "B+LEFT"
+    ],
+    [
+     42,
+     "B"
+    ],
+    [
+     43,
+     "B+LEFT"
+    ],
+    [
+     44,
+     "B"
+    ],
+    [
+     45,
+     "B+LEFT"
+    ],
+    [
+     46,
+     "B"
+    ],
+    [
+     47,
+     "B+LEFT"
+    ],
+    [
+     48,
+     "B"
+    ],
+    [
+     49,
+     "B+LEFT"
+    ]
+   ],
+   "shots": {
+    "fight": 60,
+    "later": 330
+   },
+   "checks": []
+  },
+  {
+   "id": "sma2-jp-after-ghost-house",
+   "rom": "AA2J",
+   "state": "super-mario-advance-2/jp-after-ghost-house.ss",
+   "desc": "Japan: out of a Ghost House, then the next level run from its first moment (from a whole run): that level's own scenery",
+   "rules": [
+    "SMA-2"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     946,
+     "A"
+    ],
+    [
+     947,
+     "-"
+    ],
+    [
+     954,
+     "A"
+    ],
+    [
+     955,
+     "-"
+    ],
+    [
+     1063,
+     "B+LEFT"
+    ],
+    [
+     1066,
+     "B+RIGHT"
+    ],
+    [
+     1144,
+     "A+B+RIGHT+DOWN"
+    ],
+    [
+     1145,
+     "B+RIGHT"
+    ],
+    [
+     1154,
+     "B"
+    ],
+    [
+     1169,
+     "B+RIGHT"
+    ],
+    [
+     1171,
+     "RIGHT+LEFT"
+    ],
+    [
+     1172,
+     "-"
+    ],
+    [
+     1188,
+     "B"
+    ],
+    [
+     1194,
+     "B+RIGHT"
+    ],
+    [
+     1195,
+     "B"
+    ],
+    [
+     1196,
+     "B+RIGHT"
+    ],
+    [
+     1197,
+     "B"
+    ],
+    [
+     1198,
+     "B+LEFT"
+    ],
+    [
+     1199,
+     "B"
+    ]
+   ],
+   "shots": {
+    "exit": 150,
+    "level": 1200
+   },
+   "checks": []
+  },
+  {
+   "id": "sma2-jp-bonus",
+   "rom": "AA2J",
+   "state": "super-mario-advance-2/jp-worldmap.ss",
+   "desc": "Japan: the world map, then a bonus game (from a whole run) loaded: the logo, not the level list",
+   "rules": [
+    "SMA-8"
+   ],
+   "input": [
+    [
+     400,
+     "LOAD:super-mario-advance-2/jp-bonus.ss"
+    ]
+   ],
+   "shots": {
+    "bonus": 460
+   },
+   "checks": [
+    {
+     "rule": "SMA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "bonus",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "sma2-jp-ending",
+   "rom": "AA2J",
+   "state": "super-mario-advance-2/jp-worldmap.ss",
+   "desc": "Japan: the world map, then the ending after Bowser (from a whole run) loaded: the logo, not the level list",
+   "rules": [
+    "SMA-8"
+   ],
+   "input": [
+    [
+     400,
+     "LOAD:super-mario-advance-2/jp-ending.ss"
+    ]
+   ],
+   "shots": {
+    "ending": 460
+   },
+   "checks": [
+    {
+     "rule": "SMA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "ending",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "303030"
+    }
+   ]
   }
  ]
 }

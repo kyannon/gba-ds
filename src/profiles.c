@@ -50,6 +50,25 @@ static uint32_t mzm_virt(Emu* e, uint32_t addr) {
 	uint8_t m = emu_read8(e, MZM_MODE);
 	return m <= 3 || (m >= 6 && m <= 8) || m == 0x0C || m == 0x0D;
 }
+/* Super Mario Advance 2: the kind of level (the SNES game's "level mode"): 1-8 have ground on the scenery's layer, 0x10 is Bowser's last fight
+ * (kept till the next level is loaded) */
+#define SMA2_V_GROUND 0xF0000120 /* 1: a level with ground there (SMA-2) */
+#define SMA2_V_LOGO 0xF0000121   /* 1: the bonus game, the balloon ride, the ending (SMA-8) */
+static uint32_t sma2_virt(Emu* e, uint32_t addr) {
+	const char r = e->gameCode[3];
+	const uint8_t kind = emu_read8(e, r == 'J' ? 0x03004364 : r == 'P' ? 0x03004380 : 0x0300437C);
+	const uint8_t mode = emu_read8(e, r == 'J' ? 0x03002BB6 : 0x03002BC6);
+	if (addr == SMA2_V_GROUND) return kind >= 1 && kind <= 8;
+	if (addr != SMA2_V_LOGO) return 0;
+	/* (0x2B is a beaten castle's scene too. In Bowser's own room, once Peach is there: the status bar has gone up) */
+	if (kind == 0x10) {
+		/* (the last of the bosses beaten, two bytes each, and the status bar gone up) */
+		bool won = emu_read8(e, r == 'J' ? 0x030042B8 : r == 'P' ? 0x030042D4 : 0x030042D0) != 0;
+		return mode == 0x2B || (mode == 0x24 && won && emu_read16(e, 0x04000012) >= 16) || (mode >= 0x2F && mode <= 0x39);
+	}
+	return mode == 0x47 || (mode >= 0x2F && mode <= 0x41 && mode != 0x3D);
+}
+
 static uint32_t mf_virt(Emu* e, uint32_t addr) {
 	if (addr != METROID_V_OFFGAME) return 0;
 	uint8_t m = emu_read8(e, e->gameCode[3] == 'J' ? MF_MODE + 0x34 : MF_MODE);
@@ -906,6 +925,13 @@ static const char* aw_compose(Emu* s, const void* state, uint32_t* out, int w, i
 static const char* gbw_pick(Emu* e) {
 	int g = gbw_game(e);
 	return g == 1 ? "BGW1" : g == 2 ? "BGW2" : NULL;
+}
+
+/* no status bar on BG0: it's off, or it's the credits' scene under the sea (SM4-12) */
+#define SMA4_V_NOBAR 0xF0000122
+static uint32_t sma4_virt(Emu* e, uint32_t addr) {
+	if (addr != SMA4_V_NOBAR) return 0;
+	return !(emu_read16(e, 0x04000000) & 0x0100) || (emu_read16(e, 0x0400000A) & 0x0100);
 }
 
 /* Super Mario Advance 4 (USA): a revision after the first (the ROM
@@ -10342,9 +10368,7 @@ static const char* nbc_compose(Emu* s, const void* state, uint32_t* out, int w, 
  *             between two rooms, M3_MODE 6 / 7, and a dash carried into the
  *             next room, M3_MODE 0, until it stops; not in a conversation the
  *             player starts)
- *   M3_SCREEN_PTR (word) 0x0202CD88 while the battle screen of a story
- *             battle (M3_MODE 1: the Prologue's Mole Cricket) is up, else
- *             0x0202CD48 (0 on the title)
+ * A story's battle has M3_MODE 1 like a text box: told by its BG layers.
  * Sprites: the area map's scroll arrows (tiles 916-919, at its top and
  * bottom edges), the Status's L / R badges with their orange arrows (tiles
  * 592-595, either end of the portraits). */
@@ -10354,7 +10378,6 @@ static const char* nbc_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define M3_SCREEN 0x02000024
 #define M3_WHO 0x02018E92
 #define M3_SCENE 0x0200DEB7
-#define M3_SCREEN_PTR 0x02000008
 #define M3_PAGES 8
 #define M3_V_LOGO 0xF0000060 /* the title, a scene or a battle */
 #define M3_HELP_Y 128 /* the Status's help window: rows 130-159, the gap above it from 128 */
@@ -10370,7 +10393,7 @@ static bool m3_title(Emu* e) {
 /* a battle (M3-11) or a scene (M3-10): the logo */
 static bool m3_battle(Emu* e) {
 	int mode = emu_read8(e, M3_MODE);
-	return mode == 0x08 || mode == 0x09 || emu_read32(e, M3_SCREEN_PTR) == 0x0202CD88;
+	return mode == 0x08 || mode == 0x09 || (emu_read16(e, 0x0400000A) == 0x1E04 && emu_read16(e, 0x0400000E) == 0x1C0B);
 }
 
 static bool m3_scene(Emu* e) {
@@ -10438,6 +10461,17 @@ static void m3_no_help(uint32_t* px, int w) {
 	for (int y = M3_HELP_Y; y < GBA_H; ++y) {
 		for (int x = 0; x < GBA_W; ++x) px[y * w + x] = bg;
 	}
+}
+
+/* the Status's window is empty (M3-3) */
+static bool m3_no_stats(Emu* s) {
+	const uint32_t c = emu_pixel(s, 12, 34) & 0xFFFFFF;
+	for (int y = 34; y < 120; ++y) {
+		for (int x = 12; x < 228; ++x) {
+			if ((emu_pixel(s, x, y) & 0xFFFFFF) != c) return false;
+		}
+	}
+	return true;
 }
 
 /* the last first view found a map: the Status is then the toggle's other
@@ -10509,8 +10543,8 @@ static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, i
 	if (!m3_wait_mode(s, 0x0A, 120) || emu_read8(s, M3_SCREEN) != 1) return "the Status didn't open";
 	if (!m3_settle(s)) return "the Status didn't fade in";
 	int first = emu_read8(s, M3_WHO), n = 0;
-	for (; n < max; ++n) {
-		if (n) {
+	for (int who = 0; who < max; ++who) {
+		if (who) {
 			aw_run(s, K_R, 4);
 			aw_run(s, 0, 8);
 			if (!m3_settle(s)) return "the Status didn't settle";
@@ -10518,7 +10552,8 @@ static const char* m3_compose(Emu* s, const void* state, uint32_t* const* out, i
 			if (emu_read8(s, M3_WHO) == first) break; /* (round to the first again) */
 		}
 		if (emu_cancelled(s)) return "called off";
-		emu_fb_copy(s, page[n]);
+		if (who && m3_no_stats(s)) continue; /* (a companion's: an empty window) */
+		emu_fb_copy(s, page[n++]);
 	}
 	*nOut = n;
 	for (int k = 0; k < n; ++k) {
@@ -15726,7 +15761,8 @@ static const char* bof2_pages(Emu* s, const void* state, uint32_t* const* out, i
 #define TMC_MAPX 0x030010C0
 #define TMC_MAPY 0x030010C2
 #define TMC_ITEM_MAP 0x02002B43
-#define TMC_V_LOGO 0xF00000C0  /* not in the game: the title, the file select, a game over, the credits (TMC-9) */
+#define TMC_FLAG_WON 0x02002CA6 /* gSave.flags + 0xA, bit 1 */
+#define TMC_V_LOGO 0xF00000C0  /* not in the game: the title, the file select, a game over, the ending (TMC-9) */
 #define TMC_V_PLACE 0xF00000C1 /* the region of Hyrule, or a dungeon's room (TMC-6) */
 #define TMC_FRAMES 16 /* the loop of frames recorded (the longest blink cycle is ~60 frames) */
 #define TMC_FRAME_STEP 4
@@ -15742,7 +15778,8 @@ static const struct { uint8_t x0, y0, x1, y1; } tmc_regions[17] = {
 };
 
 static uint32_t tmc_virt(Emu* e, uint32_t addr) {
-	if (addr == TMC_V_LOGO) return emu_read8(e, TMC_TASK) != 2;
+	/* (the last boss beaten, a flag of the story's: set till the credits, and not in the game saved after them) */
+	if (addr == TMC_V_LOGO) return emu_read8(e, TMC_TASK) != 2 || (emu_read8(e, TMC_FLAG_WON) & 2);
 	if (addr != TMC_V_PLACE) return 0;
 	/* before the map (TMC-4) the key says so: getting it takes a new picture */
 	uint32_t noMap = ((emu_read8(e, TMC_ITEM_MAP) >> 6) & 3) == 0 ? 0x20000 : 0;
@@ -18340,6 +18377,7 @@ static const char* gg_pages(Emu* s, const void* state, uint32_t* const* out, int
 /* The microgame's frame (BG1, with BG2 before SPEED UP) behind the call-outs, once BG1 holds it
  * empty; the first stage's SPEED UP and BOSS STAGE twice as big in its middle (the command words stay where the
  * game has them on into the microgame, or they'd hop) */
+#define WWI_FACE { { 76, 69, 76, 69, 918, 918, -1, 0xF000 }, { 80, 69, 80, 69, 919, 919, -1, 0xF000 } }
 static const HudGameBack wwiGameBack = {
 	/* (0x03000C0A: 0 but while paused, as the game blanks the frame's colours) */
 	.take = { { 0x0400000A, 0xFFFF, 0x1D09, 2 }, { 0x04000000, 0x0200, 0x0200, 2 },
@@ -18350,20 +18388,16 @@ static const HudGameBack wwiGameBack = {
 	          { { 48, 116, 192, 116, 0, 255, 0, 0x3 }, 2 }, { { 59, 84, 171, 84, 0, 255, 0, 0x8000 }, 2 },
 	          { { 36, 114, 201, 135, 0, 255, 0, 0x70 }, 2 }, { { 72, 72, 136, 92, 0, 255, 0, 0x3 }, 2 } },
 	/* the faces that react after a microgame, twice as big: the first stage's TV (a sprite under it),
-	 * Jimmy's phone (0x0200098A: 0x01FF or 0x0001 while it shows a face, 0x7FFF for a typed message) and
+	 * Jimmy's phone (stages 1 and 9-10; WWI_FACE: the happy one's arm, the frown's bracket) and
 	 * Wario's desktop portrait (two palette bytes the game loads with it); not while PAUSE is up (0x03000C0A) */
 	.hudBox = { { .x0 = 93, .y0 = 20, .x1 = 146, .y1 = 59, .scale = 2, .minColour = 12,
 	              .when = { { 0x02000A80, 0xFF, 0x3D, 1 }, { 0x03000C0A, 0xFF, 0, 1 } },
 	              .with = { { 88, 52, 88, 52, 0, 918, 0, 0x1000 },
 	                        { 88, 52, 88, 52, 920, 1023, 0, 0x1000 } } },
-	            /* (only in Jimmy's stages, 1 and 9-10: his engine leaves 0x03004AC4 at 5 into the stages
-	             * after) */
 	            { .x0 = 78, .y0 = 66, .x1 = 161, .y1 = 104, .scale = 2, .minColour = 40,
-	              .when = { { 0x03003848, 0xFF, 1, 1 }, { 0x03004AC4, 0xFF, 5, 1 },
-	                        { 0x0200098A, 0xFFFF, 0x01FF, 2, true, 0x0001 }, { 0x03000C0A, 0xFF, 0, 1 } } },
+	              .when = { { 0x03003848, 0xFF, 1, 1 }, { 0x03000C0A, 0xFF, 0, 1 } }, .with = WWI_FACE },
 	            { .x0 = 78, .y0 = 66, .x1 = 161, .y1 = 104, .scale = 2, .minColour = 40,
-	              .when = { { 0x03003848, 0xFF, 9, 1, true, 10, true }, { 0x03004AC4, 0xFF, 5, 1 },
-	                        { 0x0200098A, 0xFFFF, 0x01FF, 2, true, 0x0001 }, { 0x03000C0A, 0xFF, 0, 1 } } },
+	              .when = { { 0x03003848, 0xFF, 9, 1, true, 10, true }, { 0x03000C0A, 0xFF, 0, 1 } }, .with = WWI_FACE },
 	            { .x0 = 100, .y0 = 62, .x1 = 147, .y1 = 101, .scale = 2,
 	              .when = { { 0x03003848, 0xFF, 8, 1 }, { 0x0200F0E0, 0xFF, 100, 1, true, 255, true },
 	                        { 0x0200F05E, 0xFF, 60, 1, true, 200, true }, { 0x03000C0A, 0xFF, 0, 1 } } } },
@@ -21277,6 +21311,7 @@ static const MapProfile profiles[] = {
 		/* the title, game select and file screens: modes 0x00-0x17 (title
 		 * 0x05, game select 0x09, Super Mario World's title 0x13, files 0x15) */
 		.menu = { { 0x03002BC6, 0xFF, 0x00, 1, true, 0x17, true } },
+		.logoIf = { { SMA2_V_LOGO, 1, 1, 1 } }, .virt = sma2_virt,
 		/* Peach's HELP! and the selected level's name in the list blink:
 		 * recorded, but shown still, with both (the state that covers more:
 		 * they're dark text on light) */
@@ -21306,7 +21341,7 @@ static const MapProfile profiles[] = {
 			/* the boss rooms (display mode 1, BG2 rotating): the status bar
 			 * is BG0 (0xD044), the lava BG1 */
 			.alt = { .on = { { 0x03002BC6, 0xFF, 0x24, 1 }, { 0x04000000, 0x0107, 0x0101, 2 },
-			                 { 0x04000008, 0xFFFC, 0xD044, 2 } },
+			                 { 0x04000008, 0x3FFC, 0x1044, 2 } }, /* (0x1044 in Bowser's last fight) */
 			         .bgMask = 1 },
 			/* the item in the blue box, a sprite over it (SMA-2) */
 			.objs = { { 104, -8, 128, 8, 0, 1023, 0 } },
@@ -21319,7 +21354,8 @@ static const MapProfile profiles[] = {
 			           { 177, 9, 239, 15, 'X', 150, 'Y', 142, .q = 3, .ox = 1, .oy = 1 } },
 			.black = true,
 			/* the level's far background; not the boss rooms', whose BG2 is the turning platform (they keep the last) */
-			.still = { .layers = 1u << 2, .dim = 50, .sky = true, .wide = true, .orLayers = 1u << 3, .dimDark = 100, .when = { { 0x04000000, 0x0007, 0, 2 } } },
+			.still = { .layers = 1u << 2, .dim = 50, .sky = true, .wide = true, .orLayers = 1u << 3, .dimDark = 100, .when = { { 0x04000000, 0x0007, 0, 2 } },
+			           .noneIf = { { SMA2_V_GROUND, 1, 1, 1 } } },
 			/* the status bar's rows; below them BG3 stays in the game, drawn
 			 * by it at its own priority: message and pause boxes in front,
 			 * a cave's scenery behind (until v1.4 those rows were laid
@@ -21424,8 +21460,9 @@ static const MapProfile profiles[] = {
 		 * status bar's layer, is off: no status bar, the logo; and from
 		 * the moment Mario goes into it, or into a level, from World-e's
 		 * map (its state 0x03004FC8 12, while the map closes in a circle),
-		 * SM4-11 */
-		.logoIf = { { 0x03003DE2, 0xFE, 0x08, 1 }, { 0x04000000, 0x0100, 0, 2 } },
+		 * SM4-11; and the credits, whose scene under the sea has BG0 on, its BG1 on a map of its own (SM4-12) */
+		.logoIf = { { 0x03003DE2, 0xFE, 0x08, 1 }, { SMA4_V_NOBAR, 0xFF, 1, 4 } },
+		.virt = sma4_virt,
 		.logoIfOr = { { 0x03004FC8, 0xFF, 0x0C, 1 }, { 0x0400000C, 0xFFFF, 0xDC00, 2 } },
 		/* In a level the status bar along the top (world, lives, time,
 		 * coins, score) and the P meter at the bottom left are BG0
@@ -21463,7 +21500,8 @@ static const MapProfile profiles[] = {
 			.black = true,
 			/* a level's far background (its status bar at the top: BG0's scroll 0) */
 			/* (and not World-e's map, whose own bar is on that layer) */
-			.still = { .layers = 1u << 2, .dim = 50, .when = { { 0x04000012, 0x01FF, 0, 2 }, { 0x0400000C, 0x0003, 1, 2, true, 3, true } } },
+			.still = { .layers = 1u << 2, .back = 1u << 3, .dim = 50,
+			           .when = { { 0x04000012, 0x01FF, 0, 2 }, { 0x0400000C, 0x0003, 1, 2, true, 3, true } } },
 			/* On the world map (inventory closed; 0x41) and in Toad
 			 * Houses, Spade games and kings' rooms (0x08-0x09) the status
 			 * bar along the bottom (BG0, rows 139-159: world, lives,
@@ -21478,7 +21516,7 @@ static const MapProfile profiles[] = {
 			 * SM4-10) */
 			.alt = { .on = { { 0x03003DE2, 0xFE, 0x40, 1, true, 0x08 }, { 0x03003CAA, 0xFF, 0, 1 },
 			                 { 0x04000000, 0x0300, 0x0300, 2 }, { 0x03003759, 0xFF, 0, 1 },
-			                 { 0x0400000C, 0x000C, 0, 2 } },
+			                 { 0x0400000C, 0x000C, 0, 2 }, { 0x04000008, 0x0100, 0, 2 } }, /* (BG0's: the credits' sea, SM4-12) */
 			         .bgMask = 1,
 			         .objs = { { 1000, 1000, 1000, 1000, 1, 1, 0 } }, /* (none of the sprites there) */
 			         .moves = { { 0, 0, 239, 127, 0, 0, 0, 0, true }, { 0, 128, 239, 159, 0, 0, 'T', 0 } },
@@ -26392,6 +26430,7 @@ static void sma2_jpn(MapProfile* p) {
 	p->live[0].addr -= 0x10;
 	p->live[2] = (MemProbe) { 0 };
 	p->hud.on[0].addr -= 0x10;
+	p->hud.alt.on[0].addr -= 0x10;
 	p->hud.keep[0].addr -= 0x10;
 	p->hud.stay[0].addr -= 0x10;
 	p->hud.stayOr[0].addr -= 0x10;

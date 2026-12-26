@@ -158,6 +158,8 @@ typedef struct {
 typedef struct {
 	/* the BG layers it's made of, as the game stacks them, no sprites */
 	unsigned layers;
+	/* these as well, where they're behind those: they don't tell the place (Super Mario Advance 4's plain sky) */
+	unsigned back;
 	/* less these while `offIf` matches (Sonic Advance 3: a hub's BG0 is its message boxes, an act's is scenery) */
 	unsigned off;
 	MemProbe offIf;
@@ -199,6 +201,10 @@ typedef struct {
 	int dimDark;
 	/* taken only while these match (none: once the HUD is up) */
 	MemProbe when[2];
+	/* while this matches, the place's layers aren't scenery (Super Mario Advance 2's levels with ground there): `orLayers`
+	 * at once where they're behind everything (priority 3), else the sky's colour alone (`sky`), and black where that is;
+	 * never the last place's */
+	MemProbe noneIf[1];
 	/* the place: other values here are another place (none: told by the tiles of its lowest layer, looked at when the
 	 * HUD comes back or the game screen has been blank) */
 	MemProbe place[2];
@@ -903,7 +909,7 @@ typedef struct MapProfile {
 		 * not matching): Super Mario Advance 2's boss rooms, in display
 		 * mode 1, have the status bar on BG0. Same sprites and moves. */
 		struct {
-			MemProbe on[5];
+			MemProbe on[6];
 			unsigned bgMask;
 			/* hud.overMap: in a piece that goes alone, its pure black
 			 * (stretched from the game screen over the whole picture)

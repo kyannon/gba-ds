@@ -318,6 +318,8 @@ static struct {
 /* ---- hud.still: a backdrop of the game's own, held still (GEN-29) */
 static int rule_count(const SpriteRule* r, int max);
 
+static void hud_canvas_whole(void);
+
 static struct {
 	uint32_t *src, *cand; /* the picture as taken (before its cut, scale and dim), and the take being looked at (GBA_W x GBA_H each,
 	                       * made by hud_setup for a profile with one) */
@@ -330,6 +332,7 @@ static struct {
 	uint32_t* prev; /* the last place's on the canvas (HUD_CW x HUD_CH), while the new one's fades in over it */
 	int mix; /* frames of that left, of 16 */
 	bool quick; /* a state was loaded: its first take shows at once, till one that has held steady */
+	bool none, left; /* hud.still.noneIf: the place has none */
 	bool look; /* the HUD came back, the screen was blank, or a rewind: is it another place? */
 	bool again; /* another place: taken again */
 	int blank; /* frames the game screen has been blank */
@@ -678,11 +681,12 @@ static void still_look(const HudStill* st) {
 	}
 	if (lit < GBA_W * GBA_H / 50 || !(good || (still.quick && (!hud.hudBackValid || !still.have || brighter)))) return;
 	const bool had = still.have; /* (hud.card: the card alone, on black, may be up already) */
+	const bool dimmer = luma > still.lit + still.lit / 8; /* (that one was taken as the game screen faded in) */
 	still.wasDim = still.dimmed;
 	still.have = true, still.again = !good, still.lit = luma, still.dimmed = still_fading() || second_place_rising();
 	if (good) still.last = -1, still.tries = 0;
 	/* (the one put up at once was much the same: it stays, not moved on by a few frames' scrolling) */
-	const bool stays = good && still.quick && !still.rise && hud.hudBackValid && had && (moving || still_alike());
+	const bool stays = good && still.quick && !still.rise && hud.hudBackValid && had && (moving || (!dimmer && still_alike()));
 	if (good) still.rise = false;
 	if (good) still.quick = false;
 	if (stays && !(st->anew && still.wasDim && brighter)) {
@@ -751,6 +755,24 @@ static bool still_early(void) {
 	return hud.hudProf->hud.fadeWhole && hud.hudProf->hud.still.once && hud.hudAlt && !hud.hudShown && emu_hud_grab_plain(sec.emu);
 }
 
+/* The priority of the hindmost of these layers */
+static int still_prio(unsigned layers) {
+	int low = 0;
+	for (int i = 0; i < 4; ++i) {
+		if (layers >> i & 1) low = S_MAX(low, emu_read16(sec.emu, 0x04000008 + i * 2) & 3);
+	}
+	return low;
+}
+
+/* hud.still.back's layers that are behind hud.still.layers now */
+static unsigned still_behind(const HudStill* st) {
+	unsigned m = 0;
+	for (int i = 0; i < 4; ++i) {
+		if ((st->back >> i & 1) && still_prio(1u << i) >= still_prio(st->layers)) m |= 1u << i;
+	}
+	return m;
+}
+
 /* hud.still.pale: one colour all over, not just one shade */
 static bool screen_one_colour(void) {
 	int off = 0;
@@ -792,6 +814,18 @@ static void still_step(const HudStill* st, bool held) {
 	if (held) return;
 	/* (hud.mapSeeThrough: a new one only as the map's own is taken, not with every view of the game screen between) */
 	if (hud.hudProf->hud.mapSeeThrough && still.have && !still.phase && hud.hudBackValid && !memprobes_match(hud.hudProf->live, (int) (sizeof(hud.hudProf->live) / sizeof(hud.hudProf->live[0])), sec.emu)) return;
+	const bool none = st->noneIf[0].addr && memprobes_match(st->noneIf, 1, sec.emu);
+	if (none != still.none) {
+		/* (the last place's goes at once: this one may have nothing but black) */
+		still.none = none;
+		if (none && hud.hudBackValid) {
+			if (sec.debug) fprintf(stderr, "frame %llu: no scenery here: the backdrop goes\n", (unsigned long long) sec.frame);
+			hud.hudBackValid = still.have = still.again = still.rise = false;
+			hud_canvas_whole();
+		}
+		still.left = !none && still.have;
+		if (!still.have) still.quick = true, still.phase = 0, still.last = -1, still.tries = still.next = 0;
+	}
 	if (still.have && !still.again && (still.look || st->place[0].addr) && !still.phase) {
 		still.look = false;
 		uint32_t sig = still_sig(st);
@@ -800,11 +834,20 @@ static void still_step(const HudStill* st, bool held) {
 			still.cut = st->frame || (wipe.phase == 1 && wipe.way < 0); /* (a whole screen's rooms: black in between) */
 			still.box[0] = GBA_W, still.box[1] = GBA_H, still.box[2] = still.box[3] = -1;
 			if (sec.debug) fprintf(stderr, "frame %llu: another place, maybe: the backdrop looked at again\n", (unsigned long long) sec.frame);
+			if (none && hud.hudBackValid) { /* (it may have none) */
+				hud.hudBackValid = still.have = still.again = false, still.quick = true;
+				hud_canvas_whole();
+			}
 		}
 	}
-	if ((still.have && !still.again) || still.phase || hud.hudFrames < 2) return;
+	if ((still.have && !still.again && !still.left) || still.phase || hud.hudFrames < 2) return;
 	if (still.next > 0 && --still.next > 0) return;
 	if (st->when[0].addr && !memprobes_match(st->when, 2, sec.emu)) return;
+	if (still.left) {
+		/* (out of a place without scenery, into one whose own can be taken: that one's picture isn't this place's) */
+		still.left = hud.hudBackValid = still.have = still.again = false, still.quick = true, still.last = -1, still.tries = 0;
+		hud_canvas_whole();
+	}
 	if (st->frame) {
 		if (wipe.phase) return; /* (it would have the wipe in it) */
 		still.bare = rule_count(&st->bare, 1) && oam_rule_shown(&st->bare);
@@ -814,7 +857,16 @@ static void still_step(const HudStill* st, bool held) {
 		still_look(st);
 		return;
 	}
-	emu_hud_grab(sec.emu, st->offIf.addr && memprobes_match(&st->offIf, 1, sec.emu) ? st->layers & ~st->off : st->layers, hud.hudGrab);
+	/* (not a layer the game blends into the scene: alone it's far brighter, the clouds at a Ghost House's door) */
+	const uint16_t blend = emu_read16(sec.emu, 0x04000050);
+	if (none && st->orLayers && still_prio(st->orLayers) == 3 && !((blend >> 6 & 3) == 1 && (blend & st->orLayers))) {
+		emu_hud_grab(sec.emu, st->orLayers, hud.hudGrab);
+		emu_hud_grab_whole(sec.emu);
+		still.phase = 3;
+		return;
+	}
+	const unsigned own = st->offIf.addr && memprobes_match(&st->offIf, 1, sec.emu) ? st->layers & ~st->off : st->layers;
+	emu_hud_grab(sec.emu, none ? 0 : own | still_behind(st), hud.hudGrab);
 	emu_hud_grab_whole(sec.emu);
 	if (st->sky) emu_hud_grab_sky(sec.emu);
 	if (early) emu_hud_grab_plain(sec.emu);
@@ -3431,6 +3483,7 @@ void update_hud(void) {
 	if (h->gameBack && gb.ok) {
 		int frame = __builtin_ctz(h->gameBack->bgMask);
 		if (gb.grab && emu_hud_grabbed()) game_back_take();
+		if (!hud.hudOn) gb.grab = false; /* (asked for as the split ends: it never comes, and none was asked for again) */
 		gb.streak = hud.hudOn && memprobes_match(h->gameBack->take, 3, sec.emu) ? gb.streak + 1 : 0;
 		if (gb.streak == 1) gb.fresh = false, gb.cands = 0;
 		uint32_t sig = gb.streak ? bg_hash(frame) : 0;
@@ -3587,7 +3640,7 @@ bool hud_still_settled(void) {
 }
 
 bool hud_ready(void) {
-	return hud.hudOn && hud.hudShown && (!hud.hudProf->hud.still.dim || hud.hudBackValid);
+	return hud.hudOn && hud.hudShown && (!hud.hudProf->hud.still.dim || hud.hudBackValid || still.none);
 }
 
 bool hud_faded_out(void) {
@@ -3607,6 +3660,16 @@ static bool mostly_black(void) {
 	int lit = 0;
 	for (int i = 0; i < GBA_W * GBA_H; i += 7) lit += (emu_pixel_n(sec.emu, i) & 0xF0F0F0) != 0;
 	return lit < GBA_W * GBA_H / 7 / 20;
+}
+/* The pixels wiped (n of them) are a box with the picture all round it: a message's window opening, not a wipe */
+static bool wipe_box(const uint8_t* bits, int n) {
+	int x0 = GBA_W, x1 = -1, y0 = GBA_H, y1 = -1;
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			if (bits[y * (GBA_W / 8) + (x >> 3)] >> (x & 7) & 1) x0 = S_MIN(x0, x), x1 = S_MAX(x1, x), y0 = S_MIN(y0, y), y1 = y;
+		}
+	}
+	return x0 > 0 && y0 > 0 && x1 < GBA_W - 1 && y1 < GBA_H - 1 && (x1 - x0 + 1) * (y1 - y0 + 1) == n;
 }
 static bool wipe_like(uint32_t a, uint32_t b) {
 	for (int sh = 0; sh < 24; sh += 8) {
@@ -3636,7 +3699,7 @@ void hud_wipe_step(void) {
 	if (full) wipe.phase = lit ? 0 : wipe.phase || black ? 2 : 0;
 	else if (wipe.phase == 2) wipe.phase = n ? way < 0 && !second_game_black() ? 1 : 2 : mostly_black() || map_unlit() ? 2 : 0;
 	else if (wipe.phase == 1) wipe.phase = !n || wipe.stood > WIPE_STOOD ? 0 : 1;
-	else if (n && ragged && way && wipe.run >= 2) wipe.phase = 1;
+	else if (n && ragged && way && wipe.run >= 2 && !wipe_box(bits, n)) wipe.phase = 1;
 	wipe.last = n;
 	if (wipe.phase == 2) run.first = true, run.firstGone = 0; /* (HudMove.notFirst) */
 	if (n) wipe.colour = 0xFF000000u | colour;

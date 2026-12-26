@@ -1756,6 +1756,41 @@
      "match": "toggle: not ready, ignored"
     }
    ]
+  },
+  {
+   "id": "tmc-jp-ending",
+   "rom": "BZMJ",
+   "state": "zelda-the-minish-cap/jp-last-boss.ss",
+   "desc": "Japan: the last fight (its dungeon's map), then the closing story loaded (from a whole run): the logo",
+   "rules": [
+    "TMC-9"
+   ],
+   "input": [
+    [
+     400,
+     "LOAD:zelda-the-minish-cap/jp-ending.ss"
+    ]
+   ],
+   "shots": {
+    "boss": 390,
+    "story": 560
+   },
+   "checks": [
+    {
+     "rule": "TMC-9",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "story",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "303030"
+    }
+   ]
   }
  ]
 }

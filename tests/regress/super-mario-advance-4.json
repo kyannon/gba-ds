@@ -3367,6 +3367,88 @@
     "opening",
     "level"
    ]
+  },
+  {
+   "id": "sm4-eu-r1-sky",
+   "rom": "AX4P+rev1",
+   "state": "super-mario-advance-4/eu-r1-sky.ss",
+   "desc": "Europe (Rev 1): a level in World 5's sky (from a whole run): the blue behind the clouds, no black holes",
+   "rules": [
+    "SM4-2"
+   ],
+   "input": [
+    [
+     1,
+     "A+B+LEFT"
+    ],
+    [
+     7,
+     "B+LEFT"
+    ],
+    [
+     13,
+     "A+B+LEFT"
+    ],
+    [
+     14,
+     "B+LEFT"
+    ],
+    [
+     22,
+     "B+RIGHT"
+    ],
+    [
+     28,
+     "B+RIGHT+UP"
+    ],
+    [
+     30,
+     "B+UP"
+    ],
+    [
+     48,
+     "UP"
+    ]
+   ],
+   "shots": {
+    "sky": 60
+   },
+   "checks": []
+  },
+  {
+   "id": "sm4-eu-r1-credits-sea",
+   "rom": "AX4P+rev1",
+   "state": "super-mario-advance-4/eu-r1-credits-sea.ss",
+   "desc": "Europe (Rev 1): the credits' scene under water (from a whole run): the logo, not the inventory",
+   "rules": [
+    "SM4-12"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "names": 20,
+    "sea": 200
+   },
+   "checks": [
+    {
+     "rule": "SM4-12",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "sea",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "303030"
+    }
+   ]
   }
  ]
 }
