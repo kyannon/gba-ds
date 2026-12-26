@@ -441,6 +441,8 @@ FIXES = {
 	"b38d2a37/5": ("final-fantasy-1-2-dawn-of-souls", "LOGO", "CONTENT"),  # the logo audit: the title's thin white line round black letters, with gaps
 	"b38d2a37/6": ("fire-emblem", "LOGO", "CONTENT"),  # the logo audit: Japan: the see-through shadow solid black
 	"b38d2a37/7": ("fire-emblem-fuuin-no-tsurugi", "LOGO", "CONTENT"),  # the logo audit: the see-through shadow solid black
+	"5acae14f": ("tom-and-jerry-in-infurnal-escape", "LOGO", "CONTENT"),  # device: the outline rough and broken round the characters and the lettering
+	"5acae14f/2": ("gt-advance-3-pro-concept-racing", "LOGO", "CONTENT"),  # device: the title's white left between the e and the G
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -867,10 +869,12 @@ FIX_DETAIL = {
 	"d2325861/5": dict(rule="RSD-4", fix="sturdy"),  # the mask measured on the title
 	"d2325861/6": dict(rule="YSC-5", fix="sturdy"),  # the mask measured on the title
 	"b38d2a37": dict(rule="SR-1", fix="sturdy"),  # the mask measured on the title
-	"b38d2a37/2": dict(rule="GT3-1", fix="sturdy"),  # the mask measured on the title
-	"b38d2a37/3": dict(rule="TJ-1", fix="sturdy"),  # the mask measured on the title
+	"b38d2a37/2": dict(rule="GT3-1", fix="patch"),  # the mask measured on the title
+	"b38d2a37/3": dict(rule="TJ-1", fix="patch"),  # the mask measured on the title
 	"b38d2a37/4": dict(rule="SA2-1", fix="sturdy"),  # the mask measured on the title
 	"b38d2a37/5": dict(rule="FF-1", fix="sturdy"),  # an even rim
 	"b38d2a37/6": dict(rule="FE-1", fix="sturdy"),  # its layer left out
 	"b38d2a37/7": dict(rule="FE6-1", fix="sturdy"),  # its layer left out
+	"5acae14f": dict(rule="TJ-1", fix="sturdy"),  # an even outline drawn
+	"5acae14f/2": dict(rule="GT3-1", fix="patch"),  # that gap left out of the mask
 }
