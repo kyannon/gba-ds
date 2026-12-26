@@ -10,6 +10,22 @@
     "2": [
      "jp-cactus-battle.ss",
      "Loaded after slot 1: a story battle, the Cactus Wolf: the logo on the second screen, not Salsa's Status. Don't press anything (M3-11)."
+    ],
+    "3": [
+     "jp-campfire-walk.ss",
+     "Climbing in the forest: the area's map on the second screen. Don't press anything; then load slot 4 (M3-2)."
+    ],
+    "4": [
+     "jp-campfire.ss",
+     "Loaded after slot 3: Chapter 1's campfire. The map stays for 20 seconds, then the logo, and it stays. Don't press anything (M3-10)."
+    ],
+    "5": [
+     "jp-porky.ss",
+     "Standing with the party: a Status on the second screen after a second or two. Then load slot 6 (M3-3)."
+    ],
+    "6": [
+     "jp-porky-talk.ss",
+     "Loaded after slot 5: talking to the save frog. The Status stays for 20 seconds, then the logo. Then press A, then B, then A until the text closes: about a second later the Status is back (M3-10)."
     ]
    }
   },

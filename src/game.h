@@ -24,6 +24,7 @@ void game_page_icon(int scr, int icon, SDL_Rect box, SDL_Color fg, SDL_Color bg)
  * the bar's pixel font, centred on cx, cy, into a 240 x 160 one. */
 void game_preview_bar(Config* c, uint32_t* px);
 void game_preview_turn(Config* c, uint32_t* px, int* w, int* h);
+const char* const* game_bug_icon(void); /* the quick bar's bug, rows of 'X' and '.' up to a NULL */
 void game_preview_text(uint32_t* px, int cx, int cy, bool big, const char* text, SDL_Color col);
 /* states/prefs.cfg: the pause menu's choices and the game list's Performance setting */
 void prefs_save(Config* cfg);

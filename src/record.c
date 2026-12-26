@@ -53,9 +53,10 @@ static struct {
 	pthread_cond_t cond;
 	Job *first, **last;
 	size_t queued;
-	bool quit, failed;
+	bool quit, failed, busy; /* busy: a job taken off the queue, still being written */
 	FILE* f;
-} rec = { .lock = PTHREAD_MUTEX_INITIALIZER, .cond = PTHREAD_COND_INITIALIZER };
+	pthread_cond_t idle; /* nothing left to write (record_sync) */
+} rec = { .lock = PTHREAD_MUTEX_INITIALIZER, .cond = PTHREAD_COND_INITIALIZER, .idle = PTHREAD_COND_INITIALIZER };
 
 static void write_chunk(const char* tag, const void* a, size_t an, const void* b, size_t bn) {
 	uint32_t n = (uint32_t) (an + bn);
@@ -77,6 +78,7 @@ static void* writer(void* arg) {
 		rec.first = j->next;
 		if (!rec.first) rec.last = &rec.first;
 		rec.queued -= j->n;
+		rec.busy = true;
 		pthread_mutex_unlock(&rec.lock);
 		if (j->state) {
 			size_t n = j->n - sizeof(StatHead);
@@ -90,6 +92,8 @@ static void* writer(void* arg) {
 		if (!rec.failed) fflush(rec.f);
 		free(j);
 		pthread_mutex_lock(&rec.lock);
+		rec.busy = false;
+		if (!rec.first) pthread_cond_signal(&rec.idle);
 	}
 	pthread_mutex_unlock(&rec.lock);
 	return NULL;
@@ -263,6 +267,14 @@ bool record_place(char* name, size_t n, uint64_t* frame) {
 	snprintf(name, n, "%s", rec.name);
 	*frame = rec.frame;
 	return true;
+}
+
+void record_sync(void) {
+	if (!rec.on) return;
+	flush_keys();
+	pthread_mutex_lock(&rec.lock);
+	while (rec.first || rec.busy) pthread_cond_wait(&rec.idle, &rec.lock);
+	pthread_mutex_unlock(&rec.lock);
 }
 
 void record_stop(void) {
