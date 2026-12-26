@@ -1132,6 +1132,9 @@ typedef struct MapProfile {
 		 * of the logo, as alt.mapBelow does on the other layer (Mario vs.
 		 * Donkey Kong: its pause box's top lines over the HUD) */
 		bool mapBelow;
+		/* With mapBelow: the map picture's clear pixels (alpha 0, left so by the profile's compose) show the
+		 * backdrop (hud.still), black without one (Mario Golf: Advance Tour: beside a hole's layout, MGA-7) */
+		bool mapSeeThrough;
 		/* With mapBelow: the logo drawn over the map picture too, centred between rows logoTop and
 		 * logoAbove (0: the bottom), made smaller if it doesn't fit there (Gunstar Super Heroes: the pause
 		 * screen's blue under its HUD, GSH-3) */

@@ -15464,6 +15464,21 @@ static const char* mga_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	emu_keep_sprites(s, &ball, 1);
 	emu_frame(s, 0);
 	fb_out(s, out, w, h);
+	/* the black round the layout left clear, for the dimmed course to show through (hud.mapSeeThrough): the rows and columns
+	 * with nothing on them, from each edge in */
+	int x0 = w, x1 = -1, y0 = h, y1 = -1;
+	for (int i = 0; i < w * h; ++i) {
+		if (!(out[i] & 0xFFFFFF)) continue;
+		const int x = i % w, y = i / w;
+		if (x < x0) x0 = x;
+		if (x > x1) x1 = x;
+		if (y < y0) y0 = y;
+		y1 = y;
+	}
+	for (int i = 0; i < w * h; ++i) {
+		const int x = i % w, y = i / w;
+		out[i] = x < x0 || x > x1 || y < y0 || y > y1 ? 0 : out[i] | 0xFF000000;
+	}
 	/* every sprite back for the next capture's wait (the layout's zoom watched whole, as at the first) */
 	emu_keep_sprites(s, NULL, 0);
 	return NULL;
@@ -24814,6 +24829,7 @@ static const MapProfile profiles[] = {
 			 * course as the game shows it, without its sprites, still and dimmed (GEN-29; the owner's
 			 * request, Dec 25, 2026). The layout only under the HUD: elsewhere the logo (MGA-5) */
 			.mapBelow = true,
+			.mapSeeThrough = true,
 			.mapWithHud = true,
 			.black = true,
 			.still = { .layers = 0xF, .dim = 50, .sky = true },

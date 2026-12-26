@@ -484,6 +484,15 @@ static bool still_fading(void) {
 	return eff >= 2 && (bld & 0x0F) && (emu_read16(sec.emu, 0x04000054) & 31);
 }
 
+/* The backdrop's pixel i, over the last place's while the one gives way to the other */
+static inline uint32_t still_mixed(size_t i) {
+	const uint32_t a = hud.hudBack[i];
+	if (still.mix <= 0 || !still.prev) return a;
+	const uint32_t b = still.prev[i], k = (uint32_t) still.mix * 16;
+	return 0xFF000000u | ((((a & 0xFF00FFu) * (256 - k) + (b & 0xFF00FFu) * k) >> 8) & 0xFF00FFu) |
+	       ((((a & 0x00FF00u) * (256 - k) + (b & 0x00FF00u) * k) >> 8) & 0x00FF00u);
+}
+
 /* Whether the take in still.cand is of the place still.src is: much the same colours in much the same amounts, however far
  * it has scrolled */
 static bool still_alike(void) {
@@ -669,6 +678,8 @@ static void still_step(const HudStill* st, bool held) {
 	}
 	still.blank = 0;
 	if (held) return;
+	/* (hud.mapSeeThrough: a new one only as the map's own is taken, not with every view of the game screen between) */
+	if (hud.hudProf->hud.mapSeeThrough && still.have && !still.phase && hud.hudBackValid && !memprobes_match(hud.hudProf->live, (int) (sizeof(hud.hudProf->live) / sizeof(hud.hudProf->live[0])), sec.emu)) return;
 	if (still.have && !still.again && (still.look || st->place[0].addr) && !still.phase) {
 		still.look = false;
 		uint32_t sig = still_sig(st);
@@ -1711,9 +1722,14 @@ static void hud_compose(int band) {
 		for (int y = cr0 / 2; y < cr1 / 2; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
 				uint32_t* o = &hud.hudCanvas[y * 2 * HUD_CW + x * 2];
-				o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = mp[y * GBA_W + x] | 0xFF000000;
+				const uint32_t c = mp[y * GBA_W + x];
+				if (h->mapSeeThrough && !(c >> 24) && hud.hudBackValid) {
+					const size_t i = (size_t) (y * 2 * HUD_CW + x * 2);
+					o[0] = still_mixed(i), o[1] = still_mixed(i + 1), o[HUD_CW] = still_mixed(i + HUD_CW), o[HUD_CW + 1] = still_mixed(i + HUD_CW + 1);
+				} else o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = c | 0xFF000000;
 			}
 		}
+		if (h->mapSeeThrough && still.mix > 0 && first) --still.mix;
 		/* (hud.logoOverMap: the logo over it, between logoTop and logoAbove) */
 		if (h->logoOverMap && !hud.hudAlt)
 			logo_draw_scaled(hud.hudCanvas, HUD_CW, h->logoAbove ? S_MIN(h->logoAbove * 2, HUD_CH) : HUD_CH, HUD_CW / GBA_W, h->logoTop * 2, 255, 1, 1);
@@ -1775,12 +1791,7 @@ static void hud_compose(int band) {
 				memcpy(hud.hudCanvas + c0, hud.hudBack + c0, cn * 4);
 				if (still.mix > 0 && h->still.dim) {
 					/* (hud.still: over the last place's) */
-					const unsigned k = (unsigned) still.mix * 16;
-					for (size_t i = c0; i < c0 + cn; ++i) {
-						uint32_t a = hud.hudBack[i], b = still.prev[i];
-						hud.hudCanvas[i] = 0xFF000000u | ((((a & 0xFF00FFu) * (256 - k) + (b & 0xFF00FFu) * k) >> 8) & 0xFF00FFu) |
-						                   ((((a & 0x00FF00u) * (256 - k) + (b & 0x00FF00u) * k) >> 8) & 0x00FF00u);
-					}
+					for (size_t i = c0; i < c0 + cn; ++i) hud.hudCanvas[i] = still_mixed(i);
 					if (first) --still.mix;
 					key = 0;
 				}
