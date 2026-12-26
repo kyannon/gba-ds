@@ -1478,7 +1478,8 @@
    ],
    "config": {
     "gb_size": "native",
-    "gb_shader": "same"
+    "gb_shader": "same",
+    "lcd_strength": "35"
    },
    "shots": {
     "gbs": 60
@@ -1514,7 +1515,8 @@
    ],
    "config": {
     "gb_size": "native",
-    "gb_shader": "grid"
+    "gb_shader": "grid",
+    "lcd_strength": "35"
    },
    "shots": {
     "gbs": 60
@@ -1532,7 +1534,8 @@
    ],
    "config": {
     "gb_size": "native",
-    "gb_shader": "scanlines"
+    "gb_shader": "scanlines",
+    "lcd_strength": "35"
    },
    "shots": {
     "gbs": 60
@@ -1550,7 +1553,8 @@
    ],
    "config": {
     "gb_size": "native",
-    "gb_shader": "soft"
+    "gb_shader": "soft",
+    "lcd_strength": "35"
    },
    "shots": {
     "gbs": 60
@@ -1568,7 +1572,8 @@
    ],
    "config": {
     "gb_size": "native",
-    "gb_shader": "dots"
+    "gb_shader": "dots",
+    "lcd_strength": "35"
    },
    "shots": {
     "gbs": 60
@@ -1580,7 +1585,7 @@
   {
    "id": "gb-restart-prompt",
    "rom": "g14u",
-   "desc": "Changing the palette in the pause menu: the row says Restart required; leaving the menu asks Restart now or Discard changes",
+   "desc": "Changing the palette in the pause menu's All settings (Display, More options): the row is marked This game and its help says it counts when the game starts again; leaving the menu asks Restart now or Discard changes",
    "rules": [
     "GB-6"
    ],
@@ -1596,24 +1601,140 @@
     ],
     [
      60,
-     "TAP:0.28,0.527"
+     "TAP:0.17,0.925"
     ],
     [
-     80,
-     "TAP:0.961,0.712"
+     100,
+     "DOWN"
     ],
     [
-     120,
+     102,
+     "-"
+    ],
+    [
+     105,
+     "DOWN"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     110,
+     "DOWN"
+    ],
+    [
+     112,
+     "-"
+    ],
+    [
+     115,
+     "DOWN"
+    ],
+    [
+     117,
+     "-"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     132,
+     "-"
+    ],
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     152,
+     "-"
+    ],
+    [
+     155,
+     "DOWN"
+    ],
+    [
+     157,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     162,
+     "-"
+    ],
+    [
+     165,
+     "DOWN"
+    ],
+    [
+     167,
+     "-"
+    ],
+    [
+     170,
+     "DOWN"
+    ],
+    [
+     172,
+     "-"
+    ],
+    [
+     175,
+     "DOWN"
+    ],
+    [
+     177,
+     "-"
+    ],
+    [
+     180,
+     "DOWN"
+    ],
+    [
+     182,
+     "-"
+    ],
+    [
+     185,
+     "DOWN"
+    ],
+    [
+     187,
+     "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     202,
+     "-"
+    ],
+    [
+     240,
      "B"
     ],
     [
-     122,
+     242,
+     "-"
+    ],
+    [
+     280,
+     "B"
+    ],
+    [
+     282,
      "-"
     ]
    ],
    "shots": {
-    "changed": 100,
-    "prompt": 150
+    "changed": 230,
+    "prompt": 320
    },
    "golden": [
     "changed",
@@ -1655,27 +1776,143 @@
     ],
     [
      60,
-     "TAP:0.28,0.527"
+     "TAP:0.17,0.925"
     ],
     [
-     80,
-     "TAP:0.961,0.712"
+     100,
+     "DOWN"
     ],
     [
-     120,
-     "B"
+     102,
+     "-"
     ],
     [
-     122,
+     105,
+     "DOWN"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     110,
+     "DOWN"
+    ],
+    [
+     112,
+     "-"
+    ],
+    [
+     115,
+     "DOWN"
+    ],
+    [
+     117,
+     "-"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     132,
+     "-"
+    ],
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     152,
+     "-"
+    ],
+    [
+     155,
+     "DOWN"
+    ],
+    [
+     157,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     162,
+     "-"
+    ],
+    [
+     165,
+     "DOWN"
+    ],
+    [
+     167,
      "-"
     ],
     [
      170,
+     "DOWN"
+    ],
+    [
+     172,
+     "-"
+    ],
+    [
+     175,
+     "DOWN"
+    ],
+    [
+     177,
+     "-"
+    ],
+    [
+     180,
+     "DOWN"
+    ],
+    [
+     182,
+     "-"
+    ],
+    [
+     185,
+     "DOWN"
+    ],
+    [
+     187,
+     "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     202,
+     "-"
+    ],
+    [
+     240,
+     "B"
+    ],
+    [
+     242,
+     "-"
+    ],
+    [
+     280,
+     "B"
+    ],
+    [
+     282,
+     "-"
+    ],
+    [
+     350,
      "TAP:0.5,0.837"
     ]
    ],
    "shots": {
-    "after": 220
+    "after": 400
    },
    "golden": [
     "after"
@@ -1708,27 +1945,143 @@
     ],
     [
      60,
-     "TAP:0.28,0.527"
+     "TAP:0.17,0.925"
     ],
     [
-     80,
-     "TAP:0.961,0.712"
+     100,
+     "DOWN"
     ],
     [
-     120,
-     "B"
+     102,
+     "-"
     ],
     [
-     122,
+     105,
+     "DOWN"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     110,
+     "DOWN"
+    ],
+    [
+     112,
+     "-"
+    ],
+    [
+     115,
+     "DOWN"
+    ],
+    [
+     117,
+     "-"
+    ],
+    [
+     130,
+     "A"
+    ],
+    [
+     132,
+     "-"
+    ],
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     152,
+     "-"
+    ],
+    [
+     155,
+     "DOWN"
+    ],
+    [
+     157,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     162,
+     "-"
+    ],
+    [
+     165,
+     "DOWN"
+    ],
+    [
+     167,
      "-"
     ],
     [
      170,
+     "DOWN"
+    ],
+    [
+     172,
+     "-"
+    ],
+    [
+     175,
+     "DOWN"
+    ],
+    [
+     177,
+     "-"
+    ],
+    [
+     180,
+     "DOWN"
+    ],
+    [
+     182,
+     "-"
+    ],
+    [
+     185,
+     "DOWN"
+    ],
+    [
+     187,
+     "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     202,
+     "-"
+    ],
+    [
+     240,
+     "B"
+    ],
+    [
+     242,
+     "-"
+    ],
+    [
+     280,
+     "B"
+    ],
+    [
+     282,
+     "-"
+    ],
+    [
+     350,
      "TAP:0.5,0.793"
     ]
    ],
    "shots": {
-    "after": 300
+    "after": 480
    },
    "golden": [
     "after"

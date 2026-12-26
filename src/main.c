@@ -191,6 +191,7 @@ int main(int argc, char** argv) {
 		if (d) closedir(d);
 	}
 	mkdirs(cfg.stateDir);
+	configBase = cfg; /* (Settings' "Default" layer in a game) */
 	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg.stateDir);
 	/* (map_interval and show_fps were left to gba-ds.cfg until v1.5.4; the game list's Settings can change them now) */
 	config_load_file(&cfg, path);
@@ -201,11 +202,11 @@ int main(int argc, char** argv) {
 	snprintf(path, sizeof(path), "%s/hotkeys.cfg", cfg.stateDir);
 	config_load_file(&cfg, path);
 	config_parse_args(&cfg, argc, argv);
-	/* Settings > Screens > Layout: One screen (issue #159): one screen whatever
+	/* Settings > Layout > Screens used: One screen (issue #159): one screen whatever
 	 * else asks for two, launch.sh's --layout=dual on BananaOS included (the
 	 * player's choice in the app, over a launcher's guess) */
 	if (cfg.oneScreen && strcmp(cfg.layout, "single")) {
-		fprintf(stderr, "screens: one screen (Settings > Screens > Layout), not layout %s\n", cfg.layout);
+		fprintf(stderr, "screens: one screen (Settings > Layout > Screens used), not layout %s\n", cfg.layout);
 		strcpy(cfg.layout, "single");
 	}
 	if (firstInstall && library_language_ask_built()) {
@@ -268,7 +269,7 @@ int main(int argc, char** argv) {
 	ui_language_changed(); /* (the fonts the language's script needs) */
 	ui_accent(cfg.accent);
 	ui_theme(cfg.lightTheme);
-	ui_brightness(cfg.brightTop, cfg.brightBottom);
+	ui_brightness(cfg.brightTop, config_bright_bottom(&cfg));
 	tMain = trace_since("main: language fonts, colours and brightness", tMain);
 	ra_init(&cfg); /* signs in to RetroAchievements in the background */
 	update_init(&cfg, exeDir, argc, argv);

@@ -1758,34 +1758,70 @@
    "id": "ff4-us-toggle-available",
    "rom": "BZ4E",
    "state": "final-fantasy-iv-advance/us-overworld.ss",
-   "desc": "the in-game settings' Second screen page in a game the toggle applies to: Contextual toggle is a normal row (Auto-rotate and Toggle button follow it)",
+   "desc": "the in-game settings' Layout tab in a game the toggle applies to: Turning second screen pages is a normal row",
    "rules": [
     "GEN-14"
    ],
    "input": [
     [
      60,
-     "SWIPE:0.5,0.99,0.5,0.85"
+     "HOME"
     ],
     [
-     110,
-     "TAP:0.5,0.864"
-    ],
-    [
-     170,
+     62,
      "-"
     ],
     [
-     200,
-     "TAP:0.855,0.529"
+     90,
+     "DOWN"
     ],
     [
-     230,
+     92,
+     "-"
+    ],
+    [
+     95,
+     "DOWN"
+    ],
+    [
+     97,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     105,
+     "DOWN"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     170,
+     "R"
+    ],
+    [
+     172,
      "-"
     ]
    ],
    "shots": {
-    "menu": 260
+    "menu": 220
    },
    "golden_mask": [
     [

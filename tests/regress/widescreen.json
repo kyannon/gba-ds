@@ -149,7 +149,8 @@
     "WS-3"
    ],
    "config": {
-    "scale": "stretch"
+    "scale": "stretch",
+    "map_scale": "integer"
    },
    "patch": "GBA DS Widescreen Test (16-9).ips",
    "shots": {
@@ -266,7 +267,8 @@
     "WS-3"
    ],
    "config": {
-    "scale": "stretch"
+    "scale": "stretch",
+    "map_scale": "integer"
    },
    "patch": "GBA DS Widescreen Test (4-3).ips",
    "shots": {
@@ -407,7 +409,7 @@
    "id": "ws-offer",
    "rom": "ZWSE",
    "widescreen_list": true,
-   "desc": "no patch yet; the Patches menu (pause, Game tab) with GBA DS's list of widescreen patches: the test ROM's 4:3 offered to download, the RG DS Plus's screens being 4:3; nothing else in the folder",
+   "desc": "no patch yet; the Patches menu with GBA DS's list of widescreen patches: the test ROM's 4:3 offered to download, the RG DS Plus's screens being 4:3; nothing else in the folder",
    "rules": [
     "WS-6"
    ],
@@ -415,46 +417,42 @@
    "input": [
     [
      120,
-     "TAP:0.5,0.3"
+     "HOME"
     ],
     [
-     126,
-     "DOWN"
-    ],
-    [
-     129,
+     122,
      "-"
-    ],
-    [
-     132,
-     "DOWN"
     ],
     [
      135,
-     "-"
-    ],
-    [
-     138,
      "DOWN"
     ],
     [
-     141,
+     137,
      "-"
     ],
     [
-     144,
-     "RIGHT"
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
     ],
     [
      147,
      "-"
     ],
     [
-     162,
+     155,
      "A"
     ],
     [
-     166,
+     157,
      "-"
     ]
    ],
@@ -491,7 +489,7 @@
    "id": "ws-download",
    "rom": "ZWSE",
    "widescreen_list": true,
-   "desc": "ws-offer, then the offer chosen (A, then A again for Sure?): downloaded into the game's patches folder, checked, switched on, the game restarted with it at 240x180",
+   "desc": "ws-offer, then the offer chosen (A, then B and Restart now): downloaded into the game's patches folder, checked, switched on, the game restarted with it at 240x180",
    "rules": [
     "WS-6",
     "WS-1"
@@ -500,46 +498,42 @@
    "input": [
     [
      120,
-     "TAP:0.5,0.3"
+     "HOME"
     ],
     [
-     126,
-     "DOWN"
-    ],
-    [
-     129,
+     122,
      "-"
-    ],
-    [
-     132,
-     "DOWN"
     ],
     [
      135,
-     "-"
-    ],
-    [
-     138,
      "DOWN"
     ],
     [
-     141,
+     137,
      "-"
     ],
     [
-     144,
-     "RIGHT"
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
     ],
     [
      147,
      "-"
     ],
     [
-     162,
+     155,
      "A"
     ],
     [
-     166,
+     157,
      "-"
     ],
     [
@@ -568,16 +562,32 @@
     ],
     [
      220,
+     "B"
+    ],
+    [
+     222,
+     "-"
+    ],
+    [
+     250,
+     "RIGHT"
+    ],
+    [
+     252,
+     "-"
+    ],
+    [
+     258,
      "A"
     ],
     [
-     223,
+     260,
      "-"
     ]
    ],
    "shots": {
-    "armed": 210,
-    "after": 600
+    "armed": 240,
+    "after": 640
    },
    "golden": [
     "after"
@@ -627,46 +637,42 @@
    "input": [
     [
      120,
-     "TAP:0.5,0.3"
+     "HOME"
     ],
     [
-     126,
-     "DOWN"
-    ],
-    [
-     129,
+     122,
      "-"
-    ],
-    [
-     132,
-     "DOWN"
     ],
     [
      135,
-     "-"
-    ],
-    [
-     138,
      "DOWN"
     ],
     [
-     141,
+     137,
      "-"
     ],
     [
-     144,
-     "RIGHT"
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
     ],
     [
      147,
      "-"
     ],
     [
-     162,
+     155,
      "A"
     ],
     [
-     166,
+     157,
      "-"
     ]
    ],
@@ -698,46 +704,42 @@
    "input": [
     [
      120,
-     "TAP:0.5,0.3"
+     "HOME"
     ],
     [
-     126,
-     "DOWN"
-    ],
-    [
-     129,
+     122,
      "-"
-    ],
-    [
-     132,
-     "DOWN"
     ],
     [
      135,
-     "-"
-    ],
-    [
-     138,
      "DOWN"
     ],
     [
-     141,
+     137,
      "-"
     ],
     [
-     144,
-     "RIGHT"
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
     ],
     [
      147,
      "-"
     ],
     [
-     162,
+     155,
      "A"
     ],
     [
-     166,
+     157,
      "-"
     ],
     [
@@ -774,16 +776,32 @@
     ],
     [
      220,
+     "B"
+    ],
+    [
+     222,
+     "-"
+    ],
+    [
+     250,
+     "RIGHT"
+    ],
+    [
+     252,
+     "-"
+    ],
+    [
+     258,
      "A"
     ],
     [
-     223,
+     260,
      "-"
     ]
    ],
    "shots": {
     "list": 198,
-    "after": 600
+    "after": 640
    },
    "checks": [
     {

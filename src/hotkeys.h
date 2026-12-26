@@ -21,6 +21,12 @@ void hotkeys_resolve(const Config* cfg, int* mod, int btn[HK_COUNT], bool log);
  * it does the action, the button alone (or with the hotkey, when no action
  * has it) is held. */
 void hotkeys_resolve_holds(const Config* cfg, int mod, int hold[HOLD_COUNT], bool log);
+/* A button as help text names it ("HOME", "D-pad up"; "no button set" for -1). */
+const char* hotkeys_button_name(int b, char* out, size_t n);
+/* Help text with the player's own hotkeys put in for {toggle}, {swap}, {shader}, {bar}, {save},
+ * {load}, {quit}, {game} ("HOME + A") and {ff}, {rewind} (the held button); in itself when it has
+ * none, else out. Give it translated text. */
+const char* hotkeys_text(const Config* cfg, const char* in, char* out, size_t n);
 /* Settings > Hotkeys: a screen of its own, until Done. */
 void hotkeys_run(Config* cfg);
 

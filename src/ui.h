@@ -44,10 +44,18 @@ extern int nScreens;
 enum {
 	B_A, B_B, B_X, B_Y, B_START, B_SELECT, B_HOME, B_L, B_R, B_L2, B_R2, B_L3,
 	B_UP, B_DOWN, B_LEFT, B_RIGHT,
-	B_R3, /* (last: the web player's bits for the others stay where they were) */
+	B_R3, /* (the web player's bits for the others stay where they were) */
+	/* the sticks pushed one way (issue #112: hotkeys of their own); the left
+	 * one is also the D-pad while left_stick_dpad has it */
+	B_LS_UP, B_LS_DOWN, B_LS_LEFT, B_LS_RIGHT, B_RS_UP, B_RS_DOWN, B_RS_LEFT, B_RS_RIGHT,
 	B_COUNT
 };
 extern bool btnNow[B_COUNT], btnPrev[B_COUNT];
+/* What a screen of its own (Hotkeys, Map buttons) draws on the other screen
+ * after ui_clear, so it isn't left black: set by whoever opens it (the game
+ * list's Settings), NULL for nothing. */
+void ui_set_backdrop(void (*draw)(void* arg), void* arg);
+void ui_draw_backdrop(void);
 static inline bool btn_pressed(int b) {
 	return btnNow[b] && !btnPrev[b];
 }
@@ -218,6 +226,21 @@ void ui_rumble_once(float level, int ms);
 void ui_brightness(int top, int bottom); /* each screen's brightness, 20..100: dims this app's picture only */
 bool ui_theme_light(void);
 SDL_Color ui_key_ink(void);          /* text and icons on a key */
+/* the menus' background: the theme's colour and a fine pattern of dots (the whole screen: r is where) */
+void ui_backdrop(int screen, SDL_Rect r);
+void ui_backdrop_drop(void); /* (its textures made again: the GPU lost them) */
+SDL_Color ui_sel_ink(void);
+/* transitions (issue #112): a layer sliding up (opening) or down (closing), tabs sideways */
+enum { UI_SLIDE_UP = 1, UI_SLIDE_DOWN, UI_SLIDE_LEFT, UI_SLIDE_RIGHT };
+void ui_pointer_fence(void); /* taps made before now dropped (and a finger still down, until it touches again) */
+void ui_transition(int screen, int kind);
+int ui_slide_kind(int screen);  /* the one running on screen, or 0 */
+float ui_slide_t(int screen);   /* 0 to 1 (eased); 1 when none runs */
+void ui_slide(int screen, int dx, int dy, const SDL_Rect* clipLocal);
+bool ui_confirm_quit(void (*under)(void*), void* arg); /* "Quit GBA DS?": true to quit */
+bool ui_confirm(void (*under)(void*), void* arg, const char* title, const char* no, const char* yes, const char* logName);
+SDL_Color ui_prompt_color(void); /* a button prompt's disc or pill */
+SDL_Color ui_prompt_ink(void);   /* its letter */          /* icons on the selected key (drawn as the other theme's key) */
 void ui_key_palette(int state, SDL_Color* border, SDL_Color* rim, SDL_Color* hi, SDL_Color* lo, SDL_Color* edge, SDL_Color* ring); /* a key's colours */
 SDL_Color ui_key_mid(int state);    /* about the key's colour (for cut-outs) */
 /* Text in Jost (textfont.h: TF_BOLD for labels and headings, TF_BODY for
@@ -247,6 +270,7 @@ void ui_text(int screen, int x, int y, int px, const char* s, SDL_Color c);
 int ui_text_width(const char* s, int px);
 void ui_text_center(int screen, int cx, int y, int px, const char* s, SDL_Color c);
 /* Pixel size for text so that it is legible on this screen. */
+bool ui_ctr_menus(void); /* the New 3DS's menus (HW-18): its own text sizes, rows and words */
 float ui_px(int screen); /* the layout unit: screen height / 192 (4 at 768), at least 2 */
 
 /* Loads a BMP into one texture per view. Returns false if missing. */
@@ -255,6 +279,11 @@ bool ui_load_image(const char* path, SDL_Texture* out[2], int* w, int* h, bool s
 bool ui_load_surface(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool smooth);
 /* One of the built-in images (BRAND_* in brand.h), smooth-scaled. */
 bool ui_load_brand(int id, SDL_Texture* out[2], int* w, int* h);
+int ui_brand_exact(int screen, int id, int x, int y, int h); /* shrunk to h rows by averaging, drawn 1:1; the width */
+/* the brand art's picture (the caller frees it) */
+SDL_Surface* ui_brand_surface(int id);
+/* the device's name when it can be told (first-time setup), or NULL */
+const char* ui_device_name(void);
 void ui_free_image(SDL_Texture* tex[2]);
 /* A game's title logo: <asset_dir>/logos/<CODE>.png|.bmp|.jpg if the user
  * put one there; else a scraped one in logo_folder named after the ROM file;

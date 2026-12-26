@@ -10,9 +10,9 @@ While you're on that screen, the other screen isn't dimmed, so you see the bezel
 
 ## GBA DS's own bezel
 
-Out of the box, GBA DS draws a bezel round the picture: a dark grey bezel (`#1A1A1A`) on the navy of the GBA DS logo's outline (`#102060`), with the logo in the bezel by the hinge (below the picture on the top screen, above it on the bottom screen; with **Screen placement: Closest to gap**, once, below the picture on the bottom screen). It's drawn whatever the screen shows, the second screen's logo too.
+Out of the box, GBA DS draws a bezel round the picture: a dark grey bezel (`#1A1A1A`) on the navy of the GBA DS logo's outline (`#102060`), with the logo in the bezel by the hinge (below the picture on the top screen, above it on the bottom screen; with **Screen placement: Close to the hinge**, once, below the picture on the bottom screen). It's drawn whatever the screen shows, the second screen's logo too.
 
-It's drawn by the app for your screens and the scaling you use, so it fits any device and any setting. Where there's little room (Full Width, or the sides in Pixel Perfect on a 4:3 screen), you see only the part of the bezel that fits, and the logo shrinks or is left out; with Stretch or Edge stretch, or Zoom on a 4:3 screen, the picture fills the screen and there's no bezel.
+It's drawn by the app for your screens and the scaling you use, so it fits any device and any setting. Where there's little room (Fit to screen, or the sides in Pixel Perfect on a 4:3 screen), you see only the part of the bezel that fits, and the logo shrinks or is left out; with Stretch or Edge stretch, or Zoom on a 4:3 screen, the picture fills the screen and there's no bezel.
 
 ### Picking its colours
 
@@ -34,7 +34,7 @@ A file's name is made of these parts, in this order, joined by dashes; only `<sc
 
 - `<CODE>`: the game's code, e.g. `A2CE` (Aria of Sorrow, USA), for an overlay for that game only. Each region has its own code: see the table in [[Supported games]].
 - `<screen>`: `top` or `bottom`.
-- `<scale>`: the scaling of the picture on that screen, for an overlay for that scaling only: `integer` (Pixel Perfect), `fit` (Full Width), `zoom`, `stretch` or `edges` (Edge stretch).
+- `<scale>`: the scaling of the picture on that screen, for an overlay for that scaling only: `integer` (Pixel Perfect), `fit` (Fit to screen), `zoom`, `stretch` or `edges` (Edge stretch).
 - `<shapes>`: **Screen shapes** (pause menu → Screens; experimental), for an overlay for that setting only: `aspect` (Match aspect ratios) or `size` (Match sizes and shapes). Only looked for while that setting is on and your two screens' shapes differ. With **Keep device shapes**, or two screens of a shape (the RG DS), names with a `<shapes>` part are left alone, so the overlays you have keep working as they are.
 
 For each screen the most specific file found is used, so a game's own overlay beats a global one, and one made for your scaling and screen shapes beats one without them:
@@ -52,7 +52,7 @@ For each screen the most specific file found is used, so a game's own overlay be
 
 For example, on an AYN Thor with Stretch and **Match aspect ratios**: on the top screen, `top-stretch-aspect.png` is used if you have it, then `top-aspect.png`, then `top-stretch.png`, then `top.png`.
 
-**With Screen placement: Closest to gap** (pause menu → Screens) and Pixel Perfect or Full Width, the pictures sit against the hinge instead of in the middle, so an overlay made for a centred picture would cover part of the game. While that's on, every name above gets `-no_gap` at the end (`top-no_gap.png`, `bottom-integer-no_gap.png`, `<CODE>-top-fit-no_gap.png`...), and overlays without it are left alone; a screen with none of its `-no_gap` files gets the Generated bezel in its usual colours, which follows the picture. On the RG DS Plus, the transparent area is then x=32, y=128, 960×640 on the top screen and x=32, y=0, 960×640 on the bottom one with Pixel Perfect, and x=0, y=86 / y=0, 1024×682 with Full Width; on the RG DS, x=80, y=160 / y=0, 480×320, and x=0, y=54 / y=0, 640×426. With Zoom or Stretch the picture fills the screen's height and doesn't move, so the usual names are used.
+**With Screen placement: Close to the hinge** (pause menu → Screens) and Pixel Perfect or Fit to screen, the pictures sit against the hinge instead of in the middle, so an overlay made for a centred picture would cover part of the game. While that's on, every name above gets `-no_gap` at the end (`top-no_gap.png`, `bottom-integer-no_gap.png`, `<CODE>-top-fit-no_gap.png`...), and overlays without it are left alone; a screen with none of its `-no_gap` files gets the Generated bezel in its usual colours, which follows the picture. On the RG DS Plus, the transparent area is then x=32, y=128, 960×640 on the top screen and x=32, y=0, 960×640 on the bottom one with Pixel Perfect, and x=0, y=86 / y=0, 1024×682 with Fit to screen; on the RG DS, x=80, y=160 / y=0, 480×320, and x=0, y=54 / y=0, 640×426. With Zoom or Stretch the picture fills the screen's height and doesn't move, so the usual names are used.
 
 Overlays named the old way still work: `primary` (the game's screen) and `secondary` (the second screen) in place of `top` and `bottom`, and these follow their picture when you swap screens. At each step, a `top` / `bottom` file is used first.
 
@@ -64,7 +64,7 @@ Areas to keep transparent, where the game or map picture is (the same for every 
 | Scaling | RG DS Plus (1024×768) | RG DS (640×480) |
 |---|---|---|
 | Pixel Perfect (`integer`) | x=32, y=64, 960×640 | x=80, y=80, 480×320 |
-| Full Width (`fit`) | x=0, y=43, 1024×682 | x=0, y=27, 640×426 |
+| Fit to screen (`fit`) | x=0, y=43, 1024×682 | x=0, y=27, 640×426 |
 | Zoom, Stretch | the whole screen | the whole screen |
 
 **With Screen shapes on** (screens of different shapes, such as the AYN Thor's 1920×1080 top screen over its 1240×1080 bottom one), the wider screen's picture goes in a smaller area first, and its scaling then works inside that area as it would on a whole screen:

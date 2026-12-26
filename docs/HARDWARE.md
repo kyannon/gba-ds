@@ -50,7 +50,7 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   (`SDL_KMSDRM_FIRST`, `--touch-map=screen`), backlight back on, Banana's
   paths, `.srm` saves in `/data/saves/gba` (CLAUDE.md, "Device facts").
   `GBADS_BANANA_VIDEO=evdev / offscreen` are the slow fallbacks. With Settings >
-  Screens > Layout: One screen (`one_screen`, GEN-28, issue #159) the bottom panel's
+  Layout > Screens used: One screen (`one_screen`, GEN-28, issue #159) the bottom panel's
   backlight stays off and `--layout=dual` isn't passed (`one_screen` in launch.sh).
   The backlight to turn on is the first line of `/run/banana/panel-off`: from
   BananaOS 0.8.1 `run-port` writes the panel's connector (`DSI-1`) on a second
@@ -157,9 +157,9 @@ Two 640x480 screens.
 - 640x480 is the smallest layout the menus are made for (`ui.c`
   `list_part_fits`, library.c's unrounded units: 2.67 to a GBA pixel at Full
   Width).
-- Won't fix: the LCD grid shader is uneven at Full Width (non-integer scale,
+- Won't fix: the LCD grid shader is uneven at Fit to screen (non-integer scale,
   issue #74).
-- Sharp at Full Width (640x427): the picture is made at 3x and shrunk, not
+- Sharp at Fit to screen (640x427): the picture is made at 3x and shrunk, not
   made at 2x and stretched x1.33, which blurred every pixel's edges (`ui.c`
   `draw_pixels`: the whole multiple nearest the picture's size; a player's
   report, Dec 2026). Checked by the owner on an RG DS, Dec 18, 2026.
@@ -355,6 +355,28 @@ One Android display spanned over two screens with a hinge.
   and "3DS SHA-256" annotations) and, without a console, as a desktop program on
   armGBA by `.github/workflows/3ds-sim.yml` (`3ds/sim`), which also plays a test
   ROM; `3ds/test/dualrun.py` compares it with the libmgba app.
+- **Its menus** (issue #112's, Dec 17, 2026; `ui_ctr_menus()`, always on in its build; on the desktop
+  `GBADS_CTR_MENUS=1` with 400 x 240 and 320 x 240 screens tests them): text large enough for its 320 x 240
+  bottom screen, and nothing it can't do. Settings use a larger unit (five rows), with the chosen row's
+  note and what the rows apply to on the top screen (`set_draw_top`; in a game, a band over its lower
+  part). Hidden there: Rewind, Rewind length, Rumble strength, Game Boy Player, the Game Boy games rows,
+  Screens used, Use both screens as one, Screen placement, Screen shapes, Map buttons, SELECT + START
+  opens the menu, Shader and Shader pattern strength (no shaders at all there, `shader_now()` gives Off:
+  its screens are too coarse for the patterns to show, the owner, Dec 25, 2026), and the shader and rewind
+  hotkeys; Scaling filter steps Sharp / Smooth only. The pause menu has three switches (Fast
+  forward, Swap screens, Screen scale) and three screens (Cheats, Patches, Bug report). The game list has
+  no three-across grid. First-time setup skips How do you play, asks for the frame and the game screen's size in Your
+  screens, and its Like a GBA screen has no LCD grid. Every text names its buttons (`i18n_ctr_words`: HOME is ZL, R2 ZR, the left stick the Circle
+  Pad) and a few long values are shortened. Drawn on whole pixels (Dec 23, 2026: anti-aliased Jost and
+  the scaled disc corners came out blurred there): text from `src/ctrfont.c` (upright Jost Medium for every style (`assets/fonts/Jost-500-Medium.ttf`; Semi Bold, kept in
+  `assets/fonts/Jost-600-Semi.ttf` for `tools/make_ctrfont.py`'s BOLD_FROM, read as choppy, Dec 25), drawn on whole pixels at
+  fixed sizes by `tools/make_ctrfont.py`: italics don't read at its pixel sizes, the owner, Dec 23, 2026,
+  and the bolder weight didn't either, Dec 24; under 8 pixels tall, pixfont, one weight), its own pixel
+  icons for the settings tabs and the game list's header and pixel button prompts (game.c `iconPx`,
+  library.c `ctrGear`..., Dec 24), larger text where there's room and first-time setup at 2 pixels a unit
+  (library.c `su_px`), every
+  rounded shape's corners stepped (`fill_round_px`) and keys in whole-pixel layers (`key_px`); Chinese,
+  Japanese and Korean stay anti-aliased. Why, and what to check: `docs/3DS-MENUS.md`.
 - *Tested:* the contributor, desktop and the Azahar emulator (0.0.8-dev); a
   player (cmyksoda), 0.0.7-alpha on a New 2DS XL, 78 of 81 games from power-on
   (PR #52, Nov 26, 2026). Not on a console by the owner.

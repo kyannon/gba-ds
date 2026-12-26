@@ -406,6 +406,9 @@ def run_app(case, args, workdir):
                # the first-run language question (issue #92, GEN-18) is never asked unless a case
                # asks for it (a release version's build would ask it in every fresh state folder)
                GBADS_LANG_ASK="0",
+               # screens slide in and out over real time (issue #112): off, so each picture is
+               # the same on every run
+               GBADS_NO_SLIDE="1",
                # nor a game's button layout (GEN-32), which every case of a game with two would meet
                GBADS_CONTROLS_ASK="0",
                # a dev build records every session (src/record.h): not the cases'

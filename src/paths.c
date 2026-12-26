@@ -721,7 +721,7 @@ void data_dir_setup(const char* defDir, const char* record, const char* want, bo
 			if (!is_dir(now) && is_dir(parent)) mkdirs(now);
 			if (!is_dir(now) || !can_write(now)) {
 				fprintf(stderr, "data folder: can't reach %s: using %s for now\n", now, defDir);
-				snprintf(dataNote, sizeof(dataNote), tr("Can't reach GBA DS's folder, using %s for now: %s"), defDir, now);
+				snprintf(dataNote, sizeof(dataNote), tr("Can't reach GBA DS's folder, so using %s for now (%s)"), defDir, now);
 				snprintf(out, n, "%s", defDir);
 				mkdirs(defDir);
 				return;
@@ -745,13 +745,13 @@ void data_dir_setup(const char* defDir, const char* record, const char* want, bo
 		}
 		if (!is_dir(parent)) {
 			fprintf(stderr, "data folder: %s isn't there (for %s): staying in %s\n", parent, to, now);
-			snprintf(dataNote, sizeof(dataNote), tr("Chosen folder not found, files not moved: %s"), to);
+			snprintf(dataNote, sizeof(dataNote), tr("Chosen folder not found, so no files were moved (%s)"), to);
 		} else if (nested) {
 			fprintf(stderr, "data folder: %s is inside %s's own folders: staying there\n", to, now);
-			snprintf(dataNote, sizeof(dataNote), tr("Chosen folder is inside GBA DS's own, files not moved: %s"), to);
+			snprintf(dataNote, sizeof(dataNote), tr("The chosen folder is inside GBA DS's folder, so no files were moved (%s)"), to);
 		} else if ((mkdirs(to), !is_dir(to)) || !can_write(to)) {
 			fprintf(stderr, "data folder: can't write in %s: staying in %s\n", to, now);
-			snprintf(dataNote, sizeof(dataNote), tr("Can't save in the chosen folder, files not moved: %s"), to);
+			snprintf(dataNote, sizeof(dataNote), tr("Can't save in the chosen folder, so no files were moved (%s)"), to);
 		} else {
 			char states[1100];
 			snprintf(states, sizeof(states), "%s/states", to);
@@ -764,7 +764,7 @@ void data_dir_setup(const char* defDir, const char* record, const char* want, bo
 				snprintf(a, sizeof(a), "%s/states", now);
 				int fails = move_tree(a, states);
 				if (fails) {
-					snprintf(dataNote, sizeof(dataNote), tr("Couldn't move GBA DS's files, they stay in %s"), now);
+					snprintf(dataNote, sizeof(dataNote), tr("Couldn't move GBA DS's files, so they stay in %s"), now);
 					rmdir(to);
 					if (!is_dir(now) || !can_write(now)) snprintf(out, n, "%s", defDir), mkdirs(defDir);
 					return;
@@ -797,7 +797,7 @@ void data_dir_setup(const char* defDir, const char* record, const char* want, bo
 					/* (a folder of the player's, once empty) */
 					if (!same_dir(now, defDir)) rmdir(now);
 				}
-				if (fails) snprintf(dataNote, sizeof(dataNote), tr("Some files couldn't be moved, they're still in %s"), now);
+				if (fails) snprintf(dataNote, sizeof(dataNote), tr("Some files couldn't be moved and are still in %s"), now);
 				fprintf(stderr, "data folder: moved%s\n", fails ? ", some files left (above)" : "");
 			}
 			snprintf(out, n, "%s", to);

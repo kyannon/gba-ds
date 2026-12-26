@@ -17,6 +17,8 @@ static const char* const hotkeyDefaults[HK_COUNT] = { "start", "b", "r", "l", "x
 const char* const holdNames[HOLD_COUNT] = { "rewind_button", "fast_forward_button" };
 static const char* const holdDefaults[HOLD_COUNT] = { "l2", "r2" };
 
+Config configBase;
+
 void config_defaults(Config* c) {
 	memset(c, 0, sizeof(*c));
 	strcpy(c->layout, "auto");
@@ -110,9 +112,10 @@ void config_defaults(Config* c) {
 	c->homeButton = -1;
 	c->leftStickDpad = true;
 	c->turboRate = 15;
-	c->rumbleStrength = 100;
+	c->rumbleStrength = 50;
 	c->brightTop = c->brightBottom = 100;
-	c->lcdStrength = 35;
+	c->brightMatch = true;
+	c->lcdStrength = 25;
 	strcpy(c->gbSize, "gba");
 	strcpy(c->gbScale, "integer");
 	strcpy(c->gbPalette, "own");
@@ -276,6 +279,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("record_play", recordPlay)
 	BOOL("keep_sound", keepSound)
 	BOOL("audio_auto", audioAuto)
+	BOOL("show_all_options", showAllOptions)
 	INT("rewind_seconds", rewindSeconds)
 	INT("map_interval", mapInterval)
 	INT("capture_throttle", captureThrottle)
@@ -305,6 +309,15 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("hotkey", hotkey)
 	if (!strcmp(key, "hotkey_fps")) return true; /* (a test build's: the quick menu has the FPS counter) */
 	if (!strncmp(key, "hotkey_", 7)) {
+		size_t kl = strlen(key);
+		if (kl > 13 && !strcmp(key + kl - 6, "_alone")) {
+			for (int i = 0; i < HK_COUNT; ++i) {
+				if (strlen(hotkeyNames[i]) == kl - 13 && !strncmp(key + 7, hotkeyNames[i], kl - 13)) {
+					c->hotkeyAlone[i] = atoi(val) != 0 || !strcasecmp(val, "true") || !strcasecmp(val, "on");
+					return true;
+				}
+			}
+		}
 		for (int i = 0; i < HK_COUNT; ++i) {
 			if (strcmp(key + 7, hotkeyNames[i])) continue;
 			snprintf(c->hotkeyBtn[i], sizeof(c->hotkeyBtn[i]), "%s", val);
@@ -395,11 +408,12 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	INT("turbo_rate", turboRate)
 	INT("rumble_strength", rumbleStrength)
 	BOOL("game_boy_player", gbp)
+	BOOL("brightness_match", brightMatch)
 	INT("brightness_top", brightTop)
 	INT("brightness_bottom", brightBottom)
 	if (!strncmp(key, "button_", 7)) {
-		static const char* const faces[10] = { "right", "bottom", "top", "left", "l", "r", "dpad_up", "dpad_down", "dpad_left", "dpad_right" };
-		for (int i = 0; i < 10; ++i) {
+		static const char* const faces[12] = { "right", "bottom", "top", "left", "l", "r", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "start", "select" };
+		for (int i = 0; i < 12; ++i) {
 			if (strcmp(key + 7, faces[i])) continue;
 			snprintf(c->faceBtn[i], sizeof(c->faceBtn[i]), "%s", val);
 			for (char* q = c->faceBtn[i]; *q; ++q) *q = (char) tolower((unsigned char) *q);
@@ -448,8 +462,8 @@ static const char* const perGameKeys[] = {
 	"bezel_outer", "shader", "lcd_strength", "color_correction", "lcd_ghosting", "frame_buffer", "match_display", "map",
 	"map_interval", "logo_background", "custom_logos", "pinball_live", "toggle", "auto_rotate", "toggle_button", "rewind", "rewind_seconds",
 	"fast_forward", "ff_speed", "ff_mute", "ff_rewind_signs", "cpu_boost", "ab_swap", "show_fps", "audio_latency", "screen_match", "screen_placement",
-	"save_on_quit", "auto_load", "left_stick_dpad", "pause_menu", "turbo_rate", "rumble_strength", "game_boy_player", "brightness_top", "brightness_bottom", "button_right", "button_bottom", "button_top", "button_left",
-	"button_l", "button_r", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
+	"save_on_quit", "auto_load", "left_stick_dpad", "pause_menu", "turbo_rate", "rumble_strength", "game_boy_player", "brightness_match", "brightness_top", "brightness_bottom", "button_right", "button_bottom", "button_top", "button_left",
+	"button_l", "button_r", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "button_start", "button_select",
 };
 
 bool config_key_per_game(const char* key) {
@@ -606,7 +620,8 @@ void config_usage(const char* argv0) {
 
 #define OFFB(f) offsetof(Config, f), sizeof(((Config*) 0)->f)
 #define ARR(a) a, (int) (sizeof(a) / sizeof(a[0]))
-static const SettingChoice chPauseMenu[] = { { "tap", "Tap screen or HOME key", 0 }, { "home", "HOME key only", 1 } };
+static const SettingChoice chCombo[] = { { "none", "Off", 0 }, { "select+start", "On", 0 } };
+static const SettingChoice chPauseMenu[] = { { "tap", "Tap the screen or HOME", 0 }, { "home", "HOME only", 1 } };
 static const SettingChoice chLogoBg[] = { { "grey", "Dark grey", 0 }, { "black", "Black", 1 } };
 static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Light", 1 } };
 static const SettingChoice chAccent[] = {
@@ -616,20 +631,20 @@ static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
 static const SettingChoice chShown[] = { { "0", "Supported games only", 0 }, { "1", "All games", 1 } };
 static const SettingChoice chTags[] = { { "0", "Plain", 0 }, { "1", "With tags, like (USA)", 1 } };
 static const SettingChoice chLogos[] = { { "pixelated", "Pixelated", CL_PIXELATED }, { "full", "Full detail", CL_FULL }, { N_("off"), "Not used", CL_OFF } };
-static const SettingChoice chScale[] = { { "integer", "Pixel Perfect", 0 }, { "fit", "Full Width", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
-static const SettingChoice chMapScale[] = { { "same", "Same as game screen", 0 }, { "integer", "Pixel Perfect", 0 }, { "fit", "Full Width", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
+static const SettingChoice chMapScale[] = { { "same", "Same as game screen", 0 }, { "integer", "Pixel perfect", 0 }, { "fit", "Fit to screen", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
+static const SettingChoice chScale[] = { { "integer", "Pixel perfect", 0 }, { "fit", "Fit to screen", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
 static const SettingChoice chGbSize[] = { { "gba", "GBA frame", 0 }, { "native", "Game Boy screen", 0 } };
-static const SettingChoice chGbScale[] = { { "integer", "Pixel Perfect", 0 }, { "fit", "Fit", 0 }, { "stretch", "Stretch", 0 } };
+static const SettingChoice chGbScale[] = { { "integer", "Pixel perfect", 0 }, { "fit", "Fit", 0 }, { "stretch", "Stretch", 0 } };
 static const SettingChoice chGbPalette[] = {
-	{ "own", "Game's own", 0 }, { "dmg", "DMG", 0 }, { "pocket", "Pocket", 0 }, { "light", "Light", 0 }, { "gray", "Grayscale", 0 }, { "sgb", "Super Game Boy", 0 },
+	{ "own", "The game's own", 0 }, { "dmg", "DMG", 0 }, { "pocket", "Pocket", 0 }, { "light", "Light", 0 }, { "gray", "Grayscale", 0 }, { "sgb", "Super Game Boy", 0 },
 };
 static const SettingChoice chGbBorder[] = { { "none", "None", 0 }, { "sgb", "Super Game Boy", 0 } };
-static const SettingChoice chGbDual[] = { { "colour", "In colour", 0 }, { "mono", "In monochrome", 0 } };
+static const SettingChoice chGbDual[] = { { "colour", "In colour", 0 }, { "mono", "In black and white", 0 } };
 static const SettingChoice chGbCorrection[] = { { "same", "As GBA", 0 }, { "off", "Off", 0 }, { "gbc", "Game Boy Color", 0 }, { "gba", "Game Boy Advance", 0 } };
 static const SettingChoice chGbGhosting[] = { { "same", "As GBA", 0 }, { "off", "Off", 0 }, { "light", "Light", 0 }, { "smart", "Smart", 0 }, { "strong", "Strong", 0 } };
-static const SettingChoice chGbShader[] = { { "same", "As GBA", 0 }, { "off", "Off", 0 }, { "grid", "LCD Grid", 0 }, { "scanlines", "Scanlines", 0 }, { "soft", "Soft Cells", 0 }, { "dots", "Dot matrix", 0 } };
+static const SettingChoice chGbShader[] = { { "same", "As GBA", 0 }, { "off", "Off", 0 }, { "grid", "LCD grid", 0 }, { "scanlines", "Scanlines", 0 }, { "soft", "Soft cells", 0 }, { "dots", "Dot matrix", 0 } };
 static const SettingChoice chShader[] = {
-	{ N_("off"), "Off", SH_OFF }, { "grid", "LCD Grid", SH_GRID }, { "scanlines", "Scanlines", SH_SCANLINES }, { "soft", "Soft Cells", SH_SOFT },
+	{ N_("off"), "Off", SH_OFF }, { "grid", "LCD grid", SH_GRID }, { "scanlines", "Scanlines", SH_SCANLINES }, { "soft", "Soft cells", SH_SOFT },
 	{ "subpixels-light", "Subpixels (Light)", SH_SUB_LIGHT }, { "subpixels", "Subpixels", SH_SUB }, { "subpixels-strong", "Subpixels (Strong)", SH_SUB_STRONG },
 };
 static const SettingChoice chFilter[] = {
@@ -641,7 +656,7 @@ static const SettingChoice chSwap[] = { { "0", "Game on top", 0 }, { "1", "Game 
 static const SettingChoice chOneScreen[] = { { "0", "Automatic", 0 }, { "1", "One screen", 1 } };
 static const SettingChoice chMatch[] = { { "keep", "Keep device shapes", 0 }, { "aspect", "Match aspect ratios", 0 }, { "size", "Match sizes and shapes", 0 } };
 static const SettingChoice chToggleBtn[] = { { "left", "Left", 0 }, { "center", "Center", 0 }, { "right", "Right", 0 }, { "off", "Off", 0 } };
-static const SettingChoice chPlace[] = { { "center", "Centered", 0 }, { "no_gap", "Closest to gap", 0 } };
+static const SettingChoice chPlace[] = { { "center", "Centered", 0 }, { "no_gap", "Close to the hinge", 0 } };
 static const SettingChoice chSingleLayout[] = { { "off", "Game only", 0 }, { "auto", "Both, automatic", 0 }, { "side", "Side by side", 0 }, { "stacked", "Stacked", 0 } };
 static const SettingChoice chPadCover[] = { { "auto", "Automatic", 0 }, { "on", "On", 0 }, { "off", "Off", 0 } };
 static const SettingChoice chSingleSize[] = { { "equal", "Equal", 0 }, { "medium", "Medium", 0 }, { "small", "Small", 0 } };
@@ -657,55 +672,58 @@ static const SettingChoice chTurbo[] = { { "10", "Slow (10 a second)", 10 }, { "
 static const SettingChoice chFF[] = { { N_("off"), "Off", 0 }, { "2", "2x", 2 }, { "3", "3x", 3 }, { "4", "4x", 4 }, { "5", "5x", 5 }, { "max", "As fast as it goes", 0 } };
 static const SettingChoice chRewind[] = { { "10", "10 s", 10 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 }, { "120", "2 minutes", 120 }, { "300", "5 minutes", 300 } };
 static const SettingChoice chLatency[] = { { "32", "32 ms", 32 }, { "64", "64 ms", 64 }, { "96", "96 ms", 96 }, { "128", "128 ms", 128 }, { "192", "192 ms", 192 } };
-static const SettingChoice chPerf[] = { { "system", "Let the System Decide", 0 }, { "max", "Set to Max", 1 } };
+static const SettingChoice chPerf[] = { { "system", "Let the system decide", 0 }, { "max", "Max", 1 } };
 /* Automatic, English, then every catalogue by its own name (i18n_data.h: made from the .po files in assets/i18n) */
 static const SettingChoice chLanguage[] = { { "auto", "Automatic", 0 }, { "en", "English", 0 }, I18N_CHOICES };
 static const SettingChoice chInterval[] = { { "30", "Every 0.5 s", 30 }, { "60", "Every second", 60 }, { "90", "Every 1.5 s", 90 }, { "180", "Every 3 s", 180 } };
 
 static const Setting settingsTable[] = {
-	{ "language", "Language", SF_STR, OFFB(language), ARR(chLanguage), 0, 0, 0, NULL, "Automatic follows the system. Text that isn't translated yet stays in English." },
+	{ "language", "Language", SF_STR, OFFB(language), ARR(chLanguage), 0, 0, 0, NULL, "Automatic follows your system's language. Anything not translated yet stays in English." },
 	{ "show_all", "Games shown", SF_BOOL, OFFB(showAll), ARR(chShown), 0, 0, 0, NULL, "Games without second-screen support play on one screen." },
 	{ "name_tags", "Game names", SF_BOOL, OFFB(nameTags), ARR(chTags), 0, 0, 0, NULL, "Tags in a ROM's file name, like (USA) or (En,Fr,De)." },
+	{ "show_all_options", "Always show all options", SF_BOOL, OFFB(showAllOptions), ARR(chOnOff), 0, 0, 0, NULL, "Every Settings tab opens with its advanced options showing." },
 	{ "save_on_quit", "Save on quit", SF_BOOL, OFFB(autoSave), ARR(chOnOff), 0, 0, 0, NULL, "Closing a game saves where you are." },
 	{ "auto_load", "Auto-load", SF_BOOL, OFFB(autoLoad), ARR(chOnOff), 0, 0, 0, NULL, "Starting a game picks up where you closed it." },
 	{ "custom_logos", "Custom logos", SF_INT, OFFB(customLogos), ARR(chLogos), 0, 0, 0, NULL, "Your own and scraped logos on the second screen." },
-	{ "quick_bar_hint", "Quick bar hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "\"Swipe up for quick menu\" at a game's start." },
+	{ "quick_bar_hint", "Quick bar hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "Shows \"Swipe up for the quick menu\" when a game starts." },
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "How the game's picture fills its screen." },
 	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScaleSet), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
-	{ "gb_size", "Game Boy size", SF_STR, OFFB(gbSize), ARR(chGbSize), 0, 0, 0, NULL, "Game Boy games: in a GBA's frame, or the Game Boy's own screen." },
-	{ "gb_scale", "Game Boy scale", SF_STR, OFFB(gbScale), ARR(chGbScale), 0, 0, 0, NULL, "For the Game Boy screen: how its picture fills the screen." },
-	{ "gb_palette", "Game Boy palette", SF_STR, OFFB(gbPalette), ARR(chGbPalette), 0, 0, 0, NULL, "The shades of a monochrome Game Boy game. Counts from the next start of the game." },
-	{ "gb_correction", "Game Boy color correction", SF_STR, OFFB(gbCorrection), ARR(chGbCorrection), 0, 0, 0, NULL, "Colors of a Game Boy game: as set for GBA games, none, or as a Game Boy Color or a Game Boy Advance screen showed them." },
-	{ "gb_ghosting", "Game Boy ghosting", SF_STR, OFFB(gbGhosting), ARR(chGbGhosting), 0, 0, 0, NULL, "Moving things leave a trail on a Game Boy game: as set for GBA games, none, a light one, only for flicker, or a long one." },
-	{ "gb_shader", "Game Boy shader", SF_STR, OFFB(gbShader), ARR(chGbShader), 0, 0, 0, NULL, "The pattern over a Game Boy game: as set for GBA games, none, a grid, scanlines, soft cells, or a Game Boy's dot matrix with its shadows." },
-	{ "gb_border", "Game Boy border", SF_STR, OFFB(gbBorder), ARR(chGbBorder), 0, 0, 0, NULL, "The border a Super Game Boy showed around a game that supports it: none, or the game's own. Counts from the next start of the game." },
-	{ "gb_dual", "Dual-mode games", SF_STR, OFFB(gbDual), ARR(chGbDual), 0, 0, 0, NULL, "Games made for both a Game Boy and a Game Boy Color: in colour, or as on a Game Boy. Counts from the next start." },
+	{ "gb_size", "GB size", SF_STR, OFFB(gbSize), ARR(chGbSize), 0, 0, 0, NULL, "Show Game Boy games inside a GBA frame, or on their own screen." },
+	{ "gb_scale", "GB scale", SF_STR, OFFB(gbScale), ARR(chGbScale), 0, 0, 0, NULL, "How the Game Boy picture fills the screen." },
+	{ "gb_palette", "GB palette", SF_STR, OFFB(gbPalette), ARR(chGbPalette), 0, 0, 0, NULL, "The colors of black-and-white Game Boy games. Takes effect when the game starts again." },
+	{ "gb_correction", "GB color correction", SF_STR, OFFB(gbCorrection), ARR(chGbCorrection), 0, 0, 0, NULL, "Colors for Game Boy games. The same as GBA games, none, or as a Game Boy Color or a GBA screen showed them." },
+	{ "gb_ghosting", "GB ghosting", SF_STR, OFFB(gbGhosting), ARR(chGbGhosting), 0, 0, 0, NULL, "Motion blur for Game Boy games. The same as GBA games, none, light, flicker only, or long." },
+	{ "gb_shader", "GB shader", SF_STR, OFFB(gbShader), ARR(chGbShader), 0, 0, 0, NULL, "The pattern over Game Boy games. The same as GBA games, none, a grid, scanlines, soft cells, or a Game Boy dot matrix." },
+	{ "gb_border", "GB border", SF_STR, OFFB(gbBorder), ARR(chGbBorder), 0, 0, 0, NULL, "The Super Game Boy border around games that have one. Takes effect when the game starts again." },
+	{ "gb_dual", "Dual-mode games", SF_STR, OFFB(gbDual), ARR(chGbDual), 0, 0, 0, NULL, "Games made for both Game Boy and Game Boy Color, in color or as on a Game Boy. Takes effect when the game starts again." },
 	{ "shader", "Shader", SF_INT, OFFB(shader), ARR(chShader), 0, 0, 0, NULL, "A pattern over every pixel, on both screens." },
-	{ "lcd_strength", "Pattern strength", SF_INT, OFFB(lcdStrength), NULL, 0, 0, 100, 5, "%", "How dark the grid, scanlines and soft cells are." },
-	{ "color_correction", "Color correction", SF_BOOL, OFFB(colorCorrection), ARR(chOnOff), 0, 0, 0, NULL, "Colors as a Game Boy Advance's screen showed them." },
-	{ "lcd_ghosting", "LCD ghosting", SF_BOOL, OFFB(ghosting), ARR(chOnOff), 0, 0, 0, NULL, "Moving things leave a short trail, as on a GBA." },
-	{ "smooth", "Scaling filter", SF_INT, OFFB(filter), ARR(chFilter), 0, 0, 0, NULL, "How the game's pixels are enlarged: sharp, blurry, or redrawn with rounded edges by an upscaling filter. An upscaling filter turns every shader off." },
+	{ "lcd_strength", "Shader pattern strength", SF_INT, OFFB(lcdStrength), NULL, 0, 0, 100, 5, "%", "How strong the grid, scanlines and soft cells are." },
+	{ "color_correction", "Color correction", SF_BOOL, OFFB(colorCorrection), ARR(chOnOff), 0, 0, 0, NULL, "Colors as they looked on a real GBA screen." },
+	{ "lcd_ghosting", "LCD ghosting", SF_BOOL, OFFB(ghosting), ARR(chOnOff), 0, 0, 0, NULL, "Moving things leave a short trail, like on a GBA." },
+	{ "smooth", "Scaling filter", SF_INT, OFFB(filter), ARR(chFilter), 0, 0, 0, NULL, "How the game's pixels are enlarged. Sharp, blurry, or redrawn with smoother edges. Smoothing filters turn the shader off." },
 
-	{ "one_screen", "Layout", SF_BOOL, OFFB(oneScreen), ARR(chOneScreen), 0, 0, 0, NULL, "One screen: GBA DS uses only one screen, as on a device that has one. Counts from the next start of GBA DS." },
-	{ "swap", "Screens", SF_BOOL, OFFB(swap), ARR(chSwap), 0, 0, 0, NULL, "Which screen the game is on." },
-	{ "screen_match", "Screen shapes", SF_STR, OFFB(screenMatch), ARR(chMatch), 0, 0, 0, NULL, "Only when your two screens differ in shape. Experimental." },
+	{ "one_screen", "Screens used", SF_BOOL, OFFB(oneScreen), ARR(chOneScreen), 0, 0, 0, NULL, "One screen makes GBA DS use only one screen, as on a one-screen device. Takes effect the next time GBA DS starts." },
+	{ "swap", "Gameplay screen", SF_BOOL, OFFB(swap), ARR(chSwap), 0, 0, 0, NULL, "Which screen the game is on." },
+	{ "screen_match", "Screen shapes", SF_STR, OFFB(screenMatch), ARR(chMatch), 0, 0, 0, NULL, "Only when your two screens are different shapes. Experimental." },
 	{ "screen_placement", "Screen placement", SF_STR, OFFB(screenPlace), ARR(chPlace), 0, 0, 0, NULL, "Pictures in the middle of their screens, or close together." },
-	{ "single_layout", "One display", SF_STR, OFFB(singleLayout), ARR(chSingleLayout), 0, 0, 0, NULL, "With one display: the game alone (flip to the second screen), or both screens on it." },
-	{ "single_size", "Second screen size", SF_STR, OFFB(singleSize), ARR(chSingleSize), 0, 0, 0, NULL, "With both screens on one display: how much of it the second screen gets." },
-	{ "pad_cover", "Controller over the screen", SF_STR, OFFB(padCover), ARR(chPadCover), 0, 0, 0, NULL, "A controller that folds over the bottom of a phone held upright, such as the 8BitDo FlipPad: the screens move up above it. Automatic: while one is plugged in." },
-	{ "overlays", "Overlays", SF_INT, OFFB(overlayMode), ARR(chOverlays), 0, 0, 0, NULL, "GBA DS's bezel, or your own PNGs, round the picture." },
-	{ "overlay_screens", "Overlays on", SF_INT, OFFB(overlays), ARR(chOvlScreens), 0, 0, 0, NULL, "Which screens have them." },
-	{ "bezel_logo", "Bezel logo", SF_BOOL, OFFB(bezelLogo), ARR(chOnOff), 0, 0, 0, NULL, "The GBA DS logo in the generated bezel." },
-	{ "show_fps", "Show FPS", SF_BOOL, OFFB(showFps), ARR(chOnOff), 0, 0, 0, NULL, "Frames a second above the game, all the time." },
+	{ "single_layout", "Layout", SF_STR, OFFB(singleLayout), ARR(chSingleLayout), 0, 0, 0, NULL, "With one display, show the game alone (flip to the second screen) or both screens on it." },
+	{ "single_size", "Second screen size", SF_STR, OFFB(singleSize), ARR(chSingleSize), 0, 0, 0, NULL, "With both screens on one display, how much space the second screen gets." },
+	{ "pad_cover", "Controller over the screen", SF_STR, OFFB(padCover), ARR(chPadCover), 0, 0, 0, NULL, "For a controller that covers the bottom of a phone held upright, like the 8BitDo FlipPad. The screens move up above it." },
+	{ "overlays", "Bezel", SF_INT, OFFB(overlayMode), ARR(chOverlays), 0, 0, 0, NULL, "A frame around the picture, GBA DS's own or your own images." },
+	{ "overlay_screens", "Bezel on", SF_INT, OFFB(overlays), ARR(chOvlScreens), 0, 0, 0, NULL, "Which screens have a bezel." },
+	{ "bezel_logo", "Bezel logo", SF_BOOL, OFFB(bezelLogo), ARR(chOnOff), 0, 0, 0, NULL, "The GBA DS logo on the bezel." },
+	{ "show_fps", "Show FPS", SF_BOOL, OFFB(showFps), ARR(chOnOff), 0, 0, 0, NULL, "Shows frames per second above the game." },
 
-	{ "theme", "Light/dark mode", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "The menus' buttons: dark grey, or light grey like the web player's." },
-	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected, with a dark and a light version of each." },
-	{ "brightness_top", "Top screen brightness", SF_INT, OFFB(brightTop), NULL, 0, 20, 100, 10, "%", "Darkens the top screen, in this app only: the device's own brightness is left alone (and this can't go above it)." },
-	{ "brightness_bottom", "Bottom screen brightness", SF_INT, OFFB(brightBottom), NULL, 0, 20, 100, 10, "%", "Darkens the bottom screen, in this app only: the device's own brightness is left alone (and this can't go above it)." },
-	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },
-	{ "pause_menu", "In-game pause menu", SF_BOOL, OFFB(menuHomeOnly), ARR(chPauseMenu), 0, 0, 0, NULL, "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game." },
-	{ "ab_swap", "A and B buttons", SF_BOOL, OFFB(abSwap), ARR(chAB), 0, 0, 0, NULL, "GBA A on the right button, or on the bottom one." },
+	{ "theme", "Menu look", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "The menus' buttons, dark grey or light grey like the web player's." },
+	{ "accent", "Menu color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The color the menus use for what's selected." },
+	{ "brightness_match", "Match screen brightness", SF_BOOL, OFFB(brightMatch), ARR(chOnOff), 0, 0, 0, NULL, "The bottom screen uses the top screen's brightness." },
+	{ "brightness_top", "Top screen brightness", SF_INT, OFFB(brightTop), NULL, 0, 20, 100, 10, "%", "Darkens the top screen within GBA DS only. Your device's own brightness isn't changed." },
+	{ "brightness_bottom", "Bottom screen brightness", SF_INT, OFFB(brightBottom), NULL, 0, 20, 100, 10, "%", "Darkens the bottom screen within GBA DS only. Your device's own brightness isn't changed." },
+	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off means the left stick does nothing in games." },
+	{ "pause_menu", "What opens the menu", SF_BOOL, OFFB(menuHomeOnly), ARR(chPauseMenu), 0, 0, 0, NULL, "What opens this menu during a game. With HOME key only, touching the screen doesn't pause." },
+	{ "menu_combo", "SELECT + START opens the menu", SF_STR, OFFB(menuCombo), ARR(chCombo), 0, 0, 0, NULL, "Hold SELECT and START together to open this menu, for controllers without a HOME button." },
+	{ "ab_swap", "A and B buttons", SF_BOOL, OFFB(abSwap), ARR(chAB), 0, 0, 0, NULL, "Put GBA A on the right button, or on the bottom one." },
 	{ "button_right", "A (right) button", SF_STR, OFFB(faceBtn[0]), ARR(chFace), 0, 0, 0, NULL, "What the right face button gives the game." },
 	{ "button_bottom", "B (bottom) button", SF_STR, OFFB(faceBtn[1]), ARR(chFace), 0, 0, 0, NULL, "What the bottom face button gives the game." },
 	{ "button_top", "X (top) button", SF_STR, OFFB(faceBtn[2]), ARR(chFace), 0, 0, 0, NULL, "What the top face button gives the game." },
@@ -716,37 +734,40 @@ static const Setting settingsTable[] = {
 	{ "button_dpad_down", "D-pad down", SF_STR, OFFB(faceBtn[7]), ARR(chFace), 0, 0, 0, NULL, "What D-pad down gives the game." },
 	{ "button_dpad_left", "D-pad left", SF_STR, OFFB(faceBtn[8]), ARR(chFace), 0, 0, 0, NULL, "What D-pad left gives the game." },
 	{ "button_dpad_right", "D-pad right", SF_STR, OFFB(faceBtn[9]), ARR(chFace), 0, 0, 0, NULL, "What D-pad right gives the game." },
-	{ "turbo_rate", "Turbo speed", SF_INT, OFFB(turboRate), ARR(chTurbo), 0, 0, 0, NULL, "How fast Turbo A and Turbo B press." },
-	{ "rumble_strength", "Rumble strength", SF_INT, OFFB(rumbleStrength), NULL, 0, 0, 100, 10, "%", "How hard the device's motor runs in games that rumble. Off at 0%." },
-	{ "game_boy_player", "Game Boy Player", SF_BOOL, OFFB(gbp), ARR(chOnOff), 0, 0, 0, NULL, "Games run as on a Game Boy Player, so the ones made for it rumble: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Counts from the next start of the game." },
+	{ "button_start", "Start button", SF_STR, OFFB(faceBtn[10]), ARR(chFace), 0, 0, 0, NULL, "What Start gives the game." },
+	{ "button_select", "Select button", SF_STR, OFFB(faceBtn[11]), ARR(chFace), 0, 0, 0, NULL, "What Select gives the game." },
+	{ "turbo_rate", "Turbo speed", SF_INT, OFFB(turboRate), ARR(chTurbo), 0, 0, 0, NULL, "How fast the turbo buttons press." },
+	{ "rumble_strength", "Rumble strength", SF_INT, OFFB(rumbleStrength), NULL, 0, 0, 100, 10, "%", "How strongly the device vibrates in games that rumble. Set it to 0 to turn it off." },
+	{ "game_boy_player", "Game Boy Player", SF_BOOL, OFFB(gbp), ARR(chOnOff), 0, 0, 0, NULL, "Runs games as on a Game Boy Player, so games made for it can rumble (Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4). Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Takes effect when the game starts again." },
 
-	{ "match_display", "Match display rate", SF_BOOL, OFFB(matchDisplay), ARR(chOnOff), 0, 0, 0, NULL, "Run at the display's rate: no small regular stutter." },
-	{ "frame_buffer", "Frame buffer", SF_BOOL, OFFB(frameBuffer), ARR(chOnOff), 0, 0, 0, NULL, "Smoother, one frame more input delay." },
+	{ "match_display", "Match display rate", SF_BOOL, OFFB(matchDisplay), ARR(chOnOff), 0, 0, 0, NULL, "Runs at your display's rate, so there's no small regular stutter." },
+	{ "frame_buffer", "Frame buffer", SF_BOOL, OFFB(frameBuffer), ARR(chOnOff), 0, 0, 0, NULL, "Smoother, with one frame more input delay." },
 #ifdef __3DS__
 	/* (each step back a state of 0.8 MiB: 30 seconds of them are the console's memory many times over; game.c's rewind_setup keeps it off) */
-	{ "rewind", "Rewind", SF_BOOL, OFFB(rewind), ARR(chOnOff), 0, 0, 0, NULL, "Not on the 3DS: there's no memory for it." },
+	{ "rewind", "Rewind", SF_BOOL, OFFB(rewind), ARR(chOnOff), 0, 0, 0, NULL, "Not on the 3DS, which doesn't have the memory for it." },
 #else
-	{ "rewind", "Rewind", SF_BOOL, OFFB(rewind), ARR(chOnOff), 0, 0, 0, NULL, "Hold L2 to go back in time." },
+	{ "rewind", "Rewind", SF_BOOL, OFFB(rewind), ARR(chOnOff), 0, 0, 0, NULL, "Hold {rewind} to go back in time." },
 #endif
-	{ "rewind_seconds", "Rewind length", SF_INT, OFFB(rewindSeconds), ARR(chRewind), 0, 0, 0, N_(" s"), "How far back it goes." },
+	{ "rewind_seconds", "Rewind length", SF_INT, OFFB(rewindSeconds), ARR(chRewind), 0, 0, 0, N_(" s"), "How far back you can rewind." },
 #ifdef __3DS__
-	{ "fast_forward", "Fast forward", SF_FF, OFFB(fastForward), ARR(chFF), 0, 0, 0, NULL, "Hold ZR to play faster." },
+	{ "fast_forward", "Fast forward", SF_FF, OFFB(fastForward), ARR(chFF), 0, 0, 0, NULL, "Hold {ff} to play faster." },
 #else
-	{ "fast_forward", "Fast forward", SF_FF, OFFB(fastForward), ARR(chFF), 0, 0, 0, NULL, "Hold R2 to play faster." },
+	{ "fast_forward", "Fast forward", SF_FF, OFFB(fastForward), ARR(chFF), 0, 0, 0, NULL, "Hold {ff} to play faster." },
 #endif
-	{ "ff_mute", "Mute while fast forwarding", SF_BOOL, OFFB(ffMute), ARR(chOnOff), 0, 0, 0, NULL, "No sound while the game is fast-forwarded." },
-	{ "ff_rewind_signs", "Rewind/Fast Forward on-screen indicators", SF_BOOL, OFFB(ffRewindSigns), ARR(chOnOff), 0, 0, 0, NULL, "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner." },
+	{ "ff_mute", "Mute while fast forwarding", SF_BOOL, OFFB(ffMute), ARR(chOnOff), 0, 0, 0, NULL, "No sound while fast forwarding." },
+	{ "ff_rewind_signs", "Rewind and fast forward signs", SF_BOOL, OFFB(ffRewindSigns), ARR(chOnOff), 0, 0, 0, NULL, "Shows when you're rewinding or fast forwarding. With two screens it's a box in the middle of the second screen, and with one it's a small sign in a top corner." },
 	{ "audio_latency", "Sound delay", SF_INT, OFFB(audioLatency), ARR(chLatency), 0, 0, 0, N_(" ms"), "Raise it if the sound crackles." },
-	{ "performance", "Performance", SF_BOOL, OFFB(perfMax), ARR(chPerf), 0, 0, 0, NULL, "Max: full speed, a warmer device and a shorter battery." },
-	{ "cpu_boost", "Faster CPU", SF_BOOL, OFFB(cpuBoost), ARR(chOnOff), 0, 0, 0, NULL, "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to." },
+	{ "audio_auto", "Raise sound delay on dropouts", SF_BOOL, OFFB(audioAuto), ARR(chOnOff), 0, 0, 0, NULL, "If the sound keeps cutting out, the delay goes up a step for the rest of the game." },
+	{ "performance", "Performance", SF_BOOL, OFFB(perfMax), ARR(chPerf), 0, 0, 0, NULL, "Max runs at full speed, but the device gets warmer and the battery runs down faster." },
+	{ "cpu_boost", "Faster CPU", SF_BOOL, OFFB(cpuBoost), ARR(chOnOff), 0, 0, 0, NULL, "For games that ran slowly on a GBA. A faster CPU makes them run as smoothly as intended." },
 
-	{ "map", "Second screen", SF_BOOL, OFFB(map), ARR(chOnOff), 0, 0, 0, NULL, "Off: every game plays like an ordinary GBA game." },
-	{ "logo_background", "Logo background", SF_BOOL, OFFB(logoBlack), ARR(chLogoBg), 0, 0, 0, NULL, "Behind the logo when it's all the second screen shows. Black blends into OLED screens." },
+	{ "map", "Second screen", SF_BOOL, OFFB(map), ARR(chOnOff), 0, 0, 0, NULL, "Off means every game plays like an ordinary GBA game." },
+	{ "logo_background", "Logo background", SF_BOOL, OFFB(logoBlack), ARR(chLogoBg), 0, 0, 0, NULL, "Behind the logo when it's all the second screen shows. Black blends in on OLED screens." },
 	{ "map_interval", "Map refresh", SF_INT, OFFB(mapInterval), ARR(chInterval), 0, 0, 0, NULL, "Shorter can make the sound crackle on a slow device." },
-	{ "toggle", "Contextual toggle", SF_BOOL, OFFB(toggle), ARR(chOnOff), 0, 0, 0, NULL, "Turn the second screen's pages or view by hand: HOME + A, or its button." },
-	{ "auto_rotate", "Auto-rotate", SF_BOOL, OFFB(autoRotate), ARR(chOnOff), 0, 0, 0, NULL, "Timed pages keep turning by themselves. Off: a page stays until you press." },
-	{ "toggle_button", "Toggle button", SF_STR, OFFB(toggleButton), ARR(chToggleBtn), 0, 0, 0, NULL, "Where it sits on the second screen, in games with something to turn." },
-	{ "pinball_live", "Pinball two-screen view", SF_BOOL, OFFB(tallLive), ARR(chOnOff), 0, 0, 0, NULL, "Off for slower devices: the table on one screen. Close and restart GBA DS to apply." },
+	{ "toggle", "Turn pages by hand", SF_BOOL, OFFB(toggle), ARR(chOnOff), 0, 0, 0, NULL, "Turn the second screen's pages yourself, with {toggle} or the turn button." },
+	{ "auto_rotate", "Pages turn on their own", SF_BOOL, OFFB(autoRotate), ARR(chOnOff), 0, 0, 0, NULL, "Timed pages keep turning on their own. Off means a page stays until you turn it." },
+	{ "toggle_button", "Turn button location", SF_STR, OFFB(toggleButton), ARR(chToggleBtn), 0, 0, 0, NULL, "Where the turn button sits on the second screen, in games that have pages." },
+	{ "pinball_live", "Use both screens as one", SF_BOOL, OFFB(tallLive), ARR(chOnOff), 0, 0, 0, NULL, "Spreads some games over both screens as one view (Pokémon Pinball, Sonic Pinball Party, DK: King of Swing, Mario Power Tennis). Turn it off on slower devices. Takes effect after you restart GBA DS." },
 };
 
 const Setting* config_setting(const char* key) {
@@ -757,7 +778,7 @@ const Setting* config_setting(const char* key) {
 
 /* what a face button gives the game with nothing chosen: ab_swap's layout */
 static const char* face_default(const Config* c, int i) {
-	static const char* const own[10] = { "a", "b", "none", "none", "l", "r", "up", "down", "left", "right" };
+	static const char* const own[12] = { "a", "b", "none", "none", "l", "r", "up", "down", "left", "right", "start", "select" };
 	return i == 0 ? (c->abSwap ? "b" : "a") : i == 1 ? (c->abSwap ? "a" : "b") : own[i];
 }
 
@@ -824,6 +845,11 @@ bool config_setting_step(Config* c, const Setting* s, int dir) {
 		return true;
 	}
 	int i = config_setting_index(c, s), to;
+	if (i18nCtr && !strcmp(s->key, "smooth")) {
+		/* HW-18: the upscaling filters are OpenGL ES programs the 3DS hasn't (each draws as Sharp): Sharp and Smooth */
+		setting_set_index(c, s, i == 0 ? 1 : 0);
+		return true;
+	}
 	if (i < 0 && s->field == SF_INT) {
 		/* a number gba-ds.cfg gave that isn't on the list: the next one up or down */
 		int v = *(const int*) ((const char*) c + s->off);
