@@ -1421,6 +1421,9 @@ typedef struct MapProfile {
 			 * speech balloon, palette 15, while a box's text, palette 9,
 			 * is up: ML-5, issue #31) */
 			int gamePal;
+			/* the probes are checked again on each line down to this one, above what they're for (0: the first alone;
+			 * Dragon Ball Z: its boxes are copied in while the first lines are drawn, DBZ-5) */
+			int line;
 		} memLayers;
 	} hud;
 

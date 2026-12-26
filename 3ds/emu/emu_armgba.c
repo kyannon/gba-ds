@@ -2572,6 +2572,7 @@ static struct {
 	unsigned baseMask, memLayers;
 	uint32_t memAddr[2], memMask[2], memVal[2];
 	int memSize[2], memN;
+	int memLine; /* the last line it's checked at */
 	bool memAny;
 	int memGamePal;
 	unsigned memLineOff;
@@ -2851,7 +2852,7 @@ static void split_line(void* context, struct RenderLine* l) {
 			if (!split.grabbing) split_layers(m, objs);
 		}
 	}
-	if (y == 0 && split.memN) {
+	if (y <= split.memLine && split.memN) {
 		/* emu_hud_mem_layers: decided as the frame starts drawing */
 		bool match = !split.memAny;
 		for (int i = 0; i < split.memN && match != split.memAny; ++i) match = (split_read(split.memAddr[i], split.memSize[i]) & split.memMask[i]) == split.memVal[i];
@@ -3109,7 +3110,8 @@ void emu_hud_keep_bgs(unsigned mask) {
 }
 
 void emu_hud_mem_layers(const uint32_t addr[2], const uint32_t mask[2], const uint32_t value[2], const int size[2], int n, bool any,
-                        unsigned layers, int gamePal) {
+                        unsigned layers, int gamePal, int line) {
+	split.memLine = line;
 	split.memN = n < 0 ? 0 : n > 2 ? 2 : n;
 	split.memGamePal = split.memN ? gamePal : 0;
 	split.memLineOff = 0;

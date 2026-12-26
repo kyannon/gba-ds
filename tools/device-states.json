@@ -4054,7 +4054,29 @@
     ],
     "4": [
      "us-last-words.ss",
-     "Frieza's last words. Press A over and over (about 20 seconds) until the story's words on a starry sky: the logo comes on with them, not the pause menu (DBZ-1)."
+     "Frieza's last words. Tap A fast, without a break, until the story's words on a starry sky: the logo comes on with them, not the pause menu (which stayed if the explosion was skipped at once) (DBZ-1)."
+    ],
+    "5": [
+     "us-talk-flying.ss",
+     "Loaded after slot 1: a message, then Ginyu speaking, while Goku flies. Press A through them: every text box is on the game screen, whole (until now they went to the second screen), and the counter stays as it was (DBZ-5)."
+    ]
+   },
+   "Dragon Ball Z - The Legacy of Goku (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-hell.ss",
+     "Flying in Hell. Don't press anything: the counter 03/12 with its round icon on the second screen, and nothing at the game screen's top left (DBZ-4)."
+    ],
+    "2": [
+     "eu-king-kai-talk.ss",
+     "Loaded after slot 1: King Kai talking. Don't press anything: the bars whole on the second screen (until now only their two ends), and no bit of them above the text box (DBZ-3)."
+    ],
+    "3": [
+     "eu-next-place.ss",
+     "Loaded after slot 1: Ginyu speaking while Goku flies. Press A through the talk (about 20 seconds): every text box on the game screen, the counter as it was, also while the screen goes black; it goes when the spaceship shows (DBZ-3, DBZ-5)."
+    ],
+    "4": [
+     "eu-last-words.ss",
+     "Loaded after slot 1: the last words after the last fight. Tap A fast, without a break, until the story's words on a starry sky: the logo comes on with them, not the pause menu (which stayed if the explosion was skipped at once) (DBZ-1)."
     ]
    }
   },

@@ -22,7 +22,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **DBZ-4. The counter, when the game shows it.** While SELECT is held, or while Goku flies (R, which uses up what the counter counts), the game shows a counter at its top left instead of the bars: an icon and a count, such as 00/06. The second screen shows it in their place, live, and the bars again once the game does; it never shows on the game screen, not even on the frame it comes up; only the counter (its icon sprite and its box), not whatever else is in that corner (a ki blast, a squirrel, even one between the icon and the box). (Until v1.4.5's later test builds, the counter was always on the second screen, below the bars.)
 
-**DBZ-5. Elsewhere.** In the game's own pause menu and its screens, and in the story's pictures and scenes, the second screen keeps the last picture (without the bars where the game shows none). Conversations and anything else over the field stay on the game screen, their boxes and text whole, in every release. (Until the Legacy of Goku II branch's first test build, the European release read the counter's flag at the USA's address, where it holds 0xFF: walking about, BG0 always went with the HUD, so a conversation's box and text left the game screen and the bars went with them.)
+**DBZ-5. Elsewhere.** In the game's own pause menu and its screens, and in the story's pictures and scenes, the second screen keeps the last picture (without the bars where the game shows none). Conversations and anything else over the field stay on the game screen, their boxes and text whole, in every release, also when someone speaks while Goku flies or SELECT is held (until Dec 26, 2026 the text box went to the second screen then); the counter stays on the second screen as it was meanwhile. (Until the Legacy of Goku II branch's first test build, the European release read the counter's flag at the USA's address, where it holds 0xFF: walking about, BG0 always went with the HUD, so a conversation's box and text left the game screen and the bars went with them.)
 
 **DBZ-6. One screen.** With one screen, the game plays as it is.
 
@@ -32,13 +32,15 @@ DBZ-1's Z is an exception to the philosophy's "only the game's own graphics": ab
 
 ## Not covered yet
 
-Tried in the USA release from the owner's reports (the title, the pause menu, walking about, charging ki and a conversation on the first island), and in the European release from a new game (the opening on the first island: walking about, SELECT's counter, Gohan's first conversation). Every area, the fights and the ending were played through with a recorded run of the USA release (Dec 26, 2026). In Europe they're untried: its code is the same there.
+Tried in the USA release from the owner's reports (the title, the pause menu, walking about, charging ki and a conversation on the first island), and in the European release from a new game (the opening on the first island: walking about, SELECT's counter, Gohan's first conversation). Every area, the fights and the ending were played through with a recorded run of the USA release (Dec 26, 2026). In Europe the same run's buttons go as far as Frieza's last forms (`gba-ds-tests/movies/`), and the end of the fight was played with Goku's health kept full, to the credits.
 
 ## Facts found so far (for sessions)
 
 | What | Where / value (USA) |
 |---|---|
 | Walking about | DISPCNT `0x1F40`, BG0CNT `0x1C00` |
+| BG0's boxes | its map (`0x0600E000`): the counter's box is columns 3 to 9, rows 1 to 3, its corner (tile `0x64`) at `0x0600E046`; conversations' and messages' boxes start at row 2 or lower. Copied in as late as line 12 of the picture |
+| Goku's health | `0x0200FA30` (Europe), its most `0x0200FA34`, a word each; `0x030007CC` is a copy for the bars |
 | Pause menu | DISPCNT `0x1F00`, BG0CNT `0x1C0F`: BG1 the text, BG2 the panels (translucent over BG3), BG3 the title art, the cursor a sprite |
 | Options panel | the bottom-left panel: border at x 9 / 150, y 81 / 150; inside x 11-147, y 84-147 |
 | Credits | DISPCNT `0x0D20`, BG0CNT `0x1C0C` |

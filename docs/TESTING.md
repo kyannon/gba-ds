@@ -439,6 +439,10 @@ tools/movie.py harness fitted.keys script.txt
 - A state from a run on the real BIOS is mostly saved inside it, and doesn't load without it. For a case or a device
   slot, `outside_bios` (`tools/scout/outside_bios.c`) runs it on to the game's own code, less than a hundred
   instructions on, and saves it there: that one loads on either BIOS (Dragon Ball Z: The Legacy of Goku).
+- **A movie on another release of its game** (The Legacy of Goku's, from the USA, on Europe): give movie-sync the
+  other release's ROM and a REF whose start is that release's own (Europe's language menu: a few hundred lines
+  `1 000`, six of `1 001` for A, then the movie's lines that read the buttons). With the same language and code it
+  went 11 of the 14 minutes, through 100 places in the same order, with no state loaded.
 - An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
 - Not played: movies that start from a save, ones with a reset, and the gyro and tilt (buttons only).
 

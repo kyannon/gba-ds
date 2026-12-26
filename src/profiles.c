@@ -2381,6 +2381,7 @@ static const char* som_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define DBZ_FIELD_DISP 0x1F40
 #define DBZ_PAUSE_DISP 0x1F00
 #define DBZ_PAUSE_BG0 0x1C0F
+#define DBZ_BOX 0x0600E046 /* BG0's map at 3,1: the counter's box has its corner there (tile 0x64); conversations' and messages' boxes all start lower */
 #define DBZ_COUNTER 0x0200384C /* bit 0x08: the counter at the top left, not the bars */
 /* the options panel's inside */
 #define DBZ_PANEL_X0 11
@@ -23335,9 +23336,11 @@ static const MapProfile profiles[] = {
 			        { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2, true, DBZ_PAUSE_DISP }, { 0x04000008, 0xFFFF, 0x1C00, 2, true, DBZ_PAUSE_BG0 } },
 			/* SELECT held or flying, walking about: the counter instead,
 			 * its box on BG0 (which has nothing else then) and its icon a
-			 * sprite (DBZ-4); decided as each frame starts drawing, since
-			 * the game sets the flag and draws the box in the same vblank */
-			.memLayers = { .when = { { DBZ_COUNTER, 0x08, 0x08, 1 }, { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2 } }, .bgMask = 0x01 },
+			 * sprite (DBZ-4). By the box itself: the game's own flag for the
+			 * counter stays on when someone speaks while he flies (that box
+			 * stays on the game screen, DBZ-5), and goes off before the box
+			 * as a scene fades. The game copies its boxes in by line 12 */
+			.memLayers = { .when = { { DBZ_BOX, 0xFFFF, 0x0064, 2 }, { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2 } }, .bgMask = 0x01, .line = 14 },
 			/* the HP / Ki bars (four sprites at the top left) or the
 			 * counter's icon leave the game screen for the middle of the
 			 * empty options panel, over the picture (DBZ-3): by where they
@@ -23353,6 +23356,8 @@ static const MapProfile profiles[] = {
 			.layout = { { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2 }, { 0x04000008, 0xFFFF, 0x1C00, 2 } },
 			/* (held while the whole screen is black: DBZ-3) */
 			.freeze = { { 0x05000000, 0xFFFF, 0, 2 } },
+			/* (and the counter while a conversation has its box's place) */
+			.freezeOr = { { DBZ_COUNTER, 0x08, 0x08, 1 }, { DBZ_BOX, 0xFFFF, 0, 2 } },
 			.freezePieces = true,
 			.overMap = true,
 			.mapClear = 0x000000,
@@ -26399,7 +26404,7 @@ static void dbz_eur(MapProfile* p) {
 	p->logo.mask = &logoMaskDBZP;
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 6 }, { 0, 700 }, { K_A, 9 }, { 0, 150 } };
 	SET_LOGO_STEPS(p, steps);
-	p->hud.memLayers.when[0].addr = 0x0200000C;
+	p->hud.freezeOr[0].addr = 0x0200000C;
 }
 /* Dragon Ball Z: The Legacy of Goku II in Europe: a language menu first
  * (A: English), then the title on its own (no intro); its zone and area

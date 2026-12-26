@@ -421,7 +421,7 @@ The USA and European releases.
 - The pause menu's list of options is left out. In its place goes whatever the game shows at the game screen's top left, moved off it, live: the **HP and Ki bars**, or, while you hold SELECT or fly, the **counter** the game shows in their place.
 - In the game's own pause menu and its screens, the second screen keeps its picture. On the title and menus, and through the credits, it shows the logo.
 - The title screen paints Goku's hair over the Z, so in the logo the Z is drawn again there, in the game's own colours, to the official logo's shape.
-- The USA release has been played through to the credits. In the European release, anything past the first island hasn't been tried yet.
+- Both releases have been played through to the credits.
 
 ## Dragon Ball Z: The Legacy of Goku II
 
