@@ -13493,7 +13493,7 @@ done:
 	return err;
 }
 
-/* ---------------------------------------------------------- Pokémon (preliminary: FireRed / LeafGreen, Ruby / Sapphire / Emerald)
+/* ---------------------------------------------------------- Pokémon (FireRed / LeafGreen, Ruby / Sapphire / Emerald)
  *
  * Experiment for the branch pokemon-preliminary (docs/pokemon-ideas.md). The
  * second screen is the game's own Party screen and region map (the Pokénav's
@@ -20159,7 +20159,7 @@ static const MapProfile profiles[] = {
 			.keep = { { 0xC101, 1 }, { 0xC103, 1 } },  /* (the room drawn, and up: the copy's own) */
 		},
 	},
-	/* PRELIMINARY (pokemon-preliminary): see docs/pokemon-ideas.md. One entry per engine (the USA and Europe releases) */
+	/* Pokémon (docs/games/pokemon.md, docs/pokemon-ideas.md). One entry per engine and language group; each version's name is in the Titles row (GEN-33) */
 #define PK_PROFILE(ENGINE_LOGO, TITLE, ...) \
 	{ \
 		.codes = { __VA_ARGS__ }, \
@@ -20177,16 +20177,16 @@ static const MapProfile profiles[] = {
 		.logoFor = pkLogos, \
 		.nLogoFor = (int) COUNT(pkLogos), \
 	},
-	PK_PROFILE(PK_LOGO_FRLG, "Pokemon FireRed / LeafGreen (preliminary)", "BPRE", "BPGE", "BPRJ", "BPGJ")
-	PK_PROFILE(PK_LOGO_FR_DF, "Pokemon FireRed / LeafGreen (preliminary, German, French)", "BPRD", "BPRF")
-	PK_PROFILE(PK_LOGO_LG_DF, "Pokemon FireRed / LeafGreen (preliminary, German, French)", "BPGD", "BPGF")
-	PK_PROFILE(PK_LOGO_FR_IS, "Pokemon FireRed / LeafGreen (preliminary, Italian, Spanish)", "BPRI", "BPRS")
-	PK_PROFILE(PK_LOGO_LG_IS, "Pokemon FireRed / LeafGreen (preliminary, Italian, Spanish)", "BPGI", "BPGS")
-	PK_PROFILE(PK_LOGO_RS4, "Pokemon Ruby / Sapphire (preliminary)", "AXVE", "AXPE", "AXVJ", "AXPJ")
-	PK_PROFILE(PK_LOGO_RS4, "Pokemon Ruby / Sapphire (preliminary, German, French)", "AXVD", "AXPD", "AXVF", "AXPF")
-	PK_PROFILE(PK_LOGO_RS4, "Pokemon Ruby / Sapphire (preliminary, Italian, Spanish)", "AXVI", "AXPI", "AXVS", "AXPS")
-	PK_PROFILE(PK_LOGO_RSE3, "Pokemon Emerald (preliminary)", "BPEE", "BPEJ", "BPED", "BPEF")
-	PK_PROFILE(PK_LOGO_RSE3, "Pokemon Emerald (preliminary, Italian, Spanish)", "BPEI", "BPES")
+	PK_PROFILE(PK_LOGO_FRLG, "Pokemon FireRed / LeafGreen", "BPRE", "BPGE", "BPRJ", "BPGJ")
+	PK_PROFILE(PK_LOGO_FR_DF, "Pokemon FireRed / LeafGreen", "BPRD", "BPRF")
+	PK_PROFILE(PK_LOGO_LG_DF, "Pokemon FireRed / LeafGreen", "BPGD", "BPGF")
+	PK_PROFILE(PK_LOGO_FR_IS, "Pokemon FireRed / LeafGreen", "BPRI", "BPRS")
+	PK_PROFILE(PK_LOGO_LG_IS, "Pokemon FireRed / LeafGreen", "BPGI", "BPGS")
+	PK_PROFILE(PK_LOGO_RS4, "Pokemon Ruby / Sapphire", "AXVE", "AXPE", "AXVJ", "AXPJ")
+	PK_PROFILE(PK_LOGO_RS4, "Pokemon Ruby / Sapphire", "AXVD", "AXPD", "AXVF", "AXPF")
+	PK_PROFILE(PK_LOGO_RS4, "Pokemon Ruby / Sapphire", "AXVI", "AXPI", "AXVS", "AXPS")
+	PK_PROFILE(PK_LOGO_RSE3, "Pokemon Emerald", "BPEE", "BPEJ", "BPED", "BPEF")
+	PK_PROFILE(PK_LOGO_RSE3, "Pokemon Emerald", "BPEI", "BPES")
 	{
 		.codes = { "A2CE" },
 		.title = "Castlevania: Aria of Sorrow",
@@ -27727,6 +27727,28 @@ DumpKind profile_dump(const char* gameCode, uint32_t crc, const char** name) {
 		return knownDumps[i].tested ? DUMP_TESTED : DUMP_OFFICIAL;
 	}
 	return listed ? DUMP_MODIFIED : DUMP_UNLISTED;
+}
+
+/* GEN-33: the rules files' Titles rows */
+#include "titles_data.h"
+
+const char* profile_title(const char* gameCode) {
+	for (size_t i = 0; i < COUNT(releaseTitles); ++i)
+		if (!strncmp(releaseTitles[i].code, gameCode, 4)) return releaseTitles[i].title;
+	const MapProfile* p = profile_find(gameCode);
+	return p ? p->title : NULL;
+}
+
+bool profile_has_mod_titles(const char* gameCode) {
+	for (size_t i = 0; i < COUNT(modTitles); ++i)
+		if (!strncmp(modTitles[i].code, gameCode, 4)) return true;
+	return false;
+}
+
+const char* profile_mod_title(const char* gameCode, uint32_t fileCrc) {
+	for (size_t i = 0; fileCrc && i < COUNT(modTitles); ++i)
+		if (modTitles[i].crc == fileCrc && !strncmp(modTitles[i].code, gameCode, 4)) return modTitles[i].title;
+	return NULL;
 }
 
 bool profile_known_mod(const char* gameCode, uint32_t crc) {

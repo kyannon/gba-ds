@@ -4,6 +4,7 @@
 |---|---|
 | Releases | `AL4E` Light Version (USA) · `AC5E` Dark Version (USA) · `AL4J` Shin Megami Tensei: Devil Children Hikari no Sho (Japan) · `AC5J` Shin Megami Tensei: Devil Children Yami no Sho (Japan): two versions of one game, the same screens in every release found |
 | Dumps | `AL4E` cartridge `dc4357c4` (tested) · `AC5E` cartridge `1bab58bd` (tested) · `AL4J` cartridge `5d7ee5af` (tested) · `AC5J` cartridge `e0e153b7` (tested) |
+| Titles | `AL4E` DemiKids: Light Version · `AL4J` DemiKids: Light Version · `AC5E` DemiKids: Dark Version · `AC5J` DemiKids: Dark Version |
 | Profile | `src/profiles.c`: the `DK_PROFILE` entries, one for the USA's two codes and one for Japan's (`dk_pages`) |
 | Tests | `tests/regress/demikids.json` (`tools/regress.py demikids`) |
 | Toggle | `pages`: one page per ally on a Status screen (DK-3, DK-4) · GEN-14 |
