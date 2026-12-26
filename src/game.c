@@ -1662,7 +1662,7 @@ static void pg_draw(int scr, const char* title, int nHints, const char* const* b
 	snprintf(t, sizeof(t), "\u2039  %s", tr(title));
 	ui_font_text_as_is(scr, TF_BOLD, g.head.x + (int) (4 * u), g.head.y + g.head.h / 2, (int) (21 * u), t, C_TEXT, -1);
 	ui_fill(scr, g.help, ui_accent_color(AC_HEADER));
-	int hc = (int) ((ui_ctr_menus() ? 16 : 13) * u), cy = g.help.y + g.help.h / 2;
+	int hc = ui_ctr_menus() ? 7 : (int) (13 * u), cy = g.help.y + g.help.h / 2; /* (the 3DS: Settings' size, HW-18) */
 	static SDL_Texture* logoT[2];
 	static int logoW, logoH;
 	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);
@@ -2913,12 +2913,41 @@ static const uint32_t* ghost_frame(const uint32_t* fb, int mode) {
 	return ghostOut;
 }
 
+/* HW-18: the New 3DS's prompts as the rest of its menus draw them (library.c draw_brand): a disc for a letter, a pill for
+ * a longer name, each name of "L R" its own, the name in the prompt's ink as it is (the owner, Dec 25, 2026: the
+ * pause menu's square keys looked worse, and their letters came out dark on the light theme's blue); the width */
+static int ctr_prompts(int scr, int x, int cy, int cap, const char* btn, bool draw) {
+	int h = SDL_max(9, cap * 2 - 2), x0 = x; /* (12 for the bars' 7: the size of Settings' prompts) */
+	char tok[16];
+	for (const char* p = btn; *p;) {
+		while (*p == ' ') ++p;
+		int n = 0;
+		while (p[n] && p[n] != ' ' && n < 15) tok[n] = p[n], ++n;
+		tok[n] = 0, p += n;
+		if (!n) break;
+		int tc = 6, w = n == 1 ? h : ui_font_width(TF_BOLD, tc, tok) + h * 2 / 3;
+		if (draw) {
+			ui_fill_round(scr, (SDL_Rect) { x, cy - h / 2, w, h }, ui_prompt_color(), h / 2);
+			ui_font_text_as_is(scr, TF_BOLD, x + w / 2, cy, tc, tok, ui_prompt_ink(), 0);
+		}
+		x += w + 1;
+	}
+	return x - x0 - (x > x0 ? 1 : 0);
+}
+
 static int hint_width(int scr, int cap, const char* btn, const char* words) {
+	if (ui_ctr_menus()) return ctr_prompts(scr, 0, 0, cap, btn, false) + cap / 2 + 3 + ui_font_width(TF_BODY, cap, words) + cap * 2;
 	return ui_label_width(scr, cap, btn) + cap + cap / 2 + ui_font_width(TF_BODY, cap, words) + cap * 2;
 }
 
 /* a small button prompt ("A", "L1") and its words after it; returns the x after them */
 static int draw_btn_hint(int scr, int x, int cy, int cap, const char* btn, const char* words) {
+	if (ui_ctr_menus()) {
+		/* (the words a few pixels clear of the disc: text within 2 of a light disc takes its ink) */
+		int bw = ctr_prompts(scr, x, cy, cap, btn, true) + 3;
+		ui_font_text(scr, TF_BODY, x + bw + cap / 2, cy, cap, words, ui_theme_light() ? C_DIS : C_TEXT, -1);
+		return x + bw + cap / 2 + ui_font_width(TF_BODY, cap, words) + cap * 2;
+	}
 	int bw = ui_label_width(scr, cap, btn) + cap;
 	ui_fill_round(scr, (SDL_Rect) { x, cy - cap, bw, cap * 2 }, ui_prompt_color(), cap / 2);
 	ui_label(scr, x + bw / 2, cy, cap, btn, ui_prompt_ink());
@@ -6545,7 +6574,7 @@ static void qp_draw(int scr) {
 	}
 	/* the help bar, and a note over it when there's one */
 	ui_fill(scr, g.help, ui_accent_color(AC_HEADER));
-	int hc = (int) (13 * u), cy = g.help.y + g.help.h / 2;
+	int hc = ui_ctr_menus() ? 7 : (int) (13 * u), cy = g.help.y + g.help.h / 2; /* (the 3DS: Settings' size, HW-18) */
 	/* GBA DS's logo at the left, the buttons at the right */
 	static SDL_Texture* logoT[2];
 	static int logoW, logoH;
@@ -6736,7 +6765,7 @@ static void st_draw(int scr) {
 	qp_icon_label(scr, g.btn[1], u, icon_load, b1, (int) (19 * u), item_enabled(M_LOAD) ? C_TEXT : C_DIS);
 	/* the bar: the logo, a note, the buttons */
 	ui_fill(scr, g.help, ui_accent_color(AC_HEADER));
-	int hc = (int) (13 * u), cy = g.help.y + g.help.h / 2;
+	int hc = ui_ctr_menus() ? 7 : (int) (13 * u), cy = g.help.y + g.help.h / 2; /* (the 3DS: Settings' size, HW-18) */
 	static SDL_Texture* logoT[2];
 	static int logoW, logoH;
 	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);

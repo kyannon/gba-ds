@@ -4544,7 +4544,8 @@ static void key_layer(int screen, SDL_Rect r, SDL_Color c) {
 	 * a dark one big enough to hold text (a panel, a chip) keeps its text as it is */
 	if (c.a < 190) return;
 	bool light = c.r + c.g + c.b > 3 * 170;
-	if (r.w * r.h > 90000 || (r.h >= 16 && r.w >= 16 && r.w * r.h >= 400)) key_add(screen, r, light); /* (a button prompt's disc too) */
+	/* (a button prompt's disc too: on the 3DS as small as 9 pixels, HW-18; missed, its letter took the bar's ink under it) */
+	if (r.w * r.h > 90000 || (r.h >= 16 && r.w >= 16 && r.w * r.h >= 400) || (i18nCtr && r.h >= 7 && r.w >= 7)) key_add(screen, r, light);
 }
 
 static SDL_Color key_text_color(int screen, int x, int y, SDL_Color c) {
