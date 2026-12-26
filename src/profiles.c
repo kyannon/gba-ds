@@ -20299,7 +20299,7 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 300 }, { K_A, 5 }, { 0, 30 }, { K_LEFT, 5 }, { 0, 10 }, { K_A, 5 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 120 } },
-		          .mask = &logoMaskMPTE },
+		          .mask = &logoMaskMPTE, .rev = 1 },
 	},
 	{
 		/* Muppet Pinball Mayhem: the table over both screens, live (see
@@ -20377,7 +20377,7 @@ static const MapProfile profiles[] = {
 		 * top left corner on a badge of a starburst and three bumpers: that
 		 * corner by its mask (tools/make_logo_masks.py), without the sky,
 		 * the roller coaster or the Muppets */
-		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 1 /* (cut along the official logo's outline: test builds' first cut made again) */ },
+		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 2 },
 	},
 	{
 		/* Pinball Tycoon (USA A2TE, Europe A2TP — identical code and RAM):
@@ -24961,7 +24961,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering, painted into the whole title picture (BG2) where the sky (BG1)
 		 * leaves a hole: a mask (tools/make_logo_masks.py, mpt, as Mario Power Tennis's). No save:
 		 * the intro, START, the first golfer's card, A: the title (MGA-1) */
-		.logo = { .steps = { { 0, 720 }, { K_START, 3 }, { 0, 69 }, { K_A, 3 }, { 0, 90 } }, .mask = &logoMaskMGAE },
+		.logo = { .steps = { { 0, 720 }, { K_START, 3 }, { 0, 69 }, { K_A, 3 }, { 0, 90 } }, .mask = &logoMaskMGAE, .rev = 1 },
 	},
 	{
 		/* Godzilla: Domination! (USA; Europe: a variant, its logo after the language screen; Japan,
@@ -25227,7 +25227,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		/* the title's RACING GEARS ADVANCE and its flag, cut from the title picture along their outline
 		 * (tools/make_logo_masks.py, rga), up by frame ~660 with no button pressed (RGA-1) */
-		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskRGA },
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskRGA, .rev = 1 },
 		.hud = {
 			/* a race: mode 0, BG0 the HUD's (its screen block, character block and priority), and the HUD's own
 			 * POS and LAP labels in BG0's top-left and bottom-left cells (tile 0x2ED, 0x2E5, palette 14), which
