@@ -341,7 +341,6 @@ const uint32_t* map_px(int idx) {
 	return idx == STILL_IDX ? (sec.stillValid ? sec.stillPx : NULL) : sec.mapRes.frames[idx];
 }
 
-static bool second_fading_out(void);
 static void map_refresh_step(void) {
 	{
 		/* (logoIf: the logo for now, SM4-11; a logo-only game's from its HUD's profile) */
@@ -1554,7 +1553,7 @@ static void second_fade_step(void) {
 	if (hud.hudOn) fade.frozen = hud.hudProf && hud.hudProf->hud.fadeBy ? 256 : sec.gameFade; /* (fadeBy's is held lit) */
 }
 /* the game screen darkening, or black */
-static bool second_fading_out(void) { return fade.phase == 1 || fade.phase == 2; }
+bool second_fading_out(void) { return fade.phase == 1 || fade.phase == 2; }
 /* how lit the game is by the palette entry at addr, which is `full` when it's all there, 0 to 256 */
 static int fade_by(uint32_t addr, uint16_t full) {
 	const uint16_t now = emu_read16(sec.emu, addr);
