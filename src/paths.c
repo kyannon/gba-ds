@@ -823,3 +823,58 @@ void data_dir_setup(const char* defDir, const char* record, const char* want, bo
 		}
 	}
 }
+
+/* ------------------------------------------------ the log of a run that crashed (GEN-34) */
+
+/* what the lines of buf say: 1 the run is going, 2 it closed, 3 it crashed (on_crash's line), 0 nothing. The last one counts. */
+static int run_state(char* buf, int state, bool* version) {
+	for (char *l = buf, *next; l && *l; l = next) {
+		next = strchr(l, '\n');
+		if (next) *next++ = 0;
+		if (!strcmp(l, RUN_STARTED) || !strcmp(l, RUN_BACK)) state = 1;
+		else if (!strcmp(l, RUN_CLOSED) || !strcmp(l, RUN_AWAY)) state = 2;
+		else if (!strncmp(l, "crashed: signal ", 16)) state = 3;
+		else if (!strncmp(l, "GBA DS ", 7)) *version = true;
+	}
+	return state;
+}
+
+void crash_log_keep(const char* appDir) {
+	char prev[1200], crash[1200];
+	snprintf(prev, sizeof(prev), "%s/gba-ds-previous.log", appDir);
+	snprintf(crash, sizeof(crash), "%s/gba-ds-crash.log", appDir);
+	FILE* f = fopen(prev, "rb");
+	if (!f) return;
+	/* its first 64 KB and its last 512 KB: a log with GBADS_DEBUG can be very long */
+	enum { HEAD = 64 << 10, TAIL = 512 << 10 };
+	char* buf = malloc(TAIL + 1);
+	bool version = false;
+	int state = 0;
+	if (buf) {
+		size_t n = fread(buf, 1, HEAD, f);
+		for (size_t i = 0; i < n; ++i) if (!buf[i]) buf[i] = ' ';
+		buf[n] = 0;
+		state = run_state(buf, state, &version);
+		fseek(f, 0, SEEK_END);
+		long size = ftell(f), from = size - TAIL;
+		if (size > HEAD) {
+			fseek(f, from > 0 ? from : 0, SEEK_SET);
+			n = fread(buf, 1, TAIL, f);
+			for (size_t i = 0; i < n; ++i) if (!buf[i]) buf[i] = ' ';
+			buf[n] = 0;
+			state = run_state(buf, state, &version);
+		}
+		free(buf);
+	}
+	fclose(f);
+	/* (no line of these, but GBA DS did start: a version from before them, closed as far as anyone can tell) */
+	if (state == 1 || state == 3 || (!state && !version)) {
+		remove(crash); /* (rename doesn't replace a file everywhere) */
+		if (rename(prev, crash) == 0) {
+			fprintf(stderr, "the run before this one %s: its log is kept as gba-ds-crash.log\n",
+			        state == 3 ? "crashed" : state == 1 ? "ended without closing" : "didn't get as far as GBA DS");
+			return;
+		}
+	}
+	remove(prev);
+}

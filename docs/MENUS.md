@@ -251,7 +251,7 @@ menu. Game options' **Patches** are read on a thread while the page slides in
 (`opt_patches_open` / `opt_patches_done`); "Reading the patches..." shows only
 if that outlasts the slide by 250 ms.
 
-**First-time setup** (GEN-18; boards 01-08, and step 9, how to report a bug: `su_report_picture`): library.c `library_setup`, run by
+**First-time setup** (GEN-18; boards 01-08, and step 9, Spotted a bug?: `su_report_picture`): library.c `library_setup`, run by
 `library_run` and game.c's first pause while `language_asked` is 0, and by
 System > Run setup again (`@setup`). Nine steps (`Setup`, `su_*`): the other
 screen draws the logo, the step's title, the GitHub address and Dark / Light (Y)

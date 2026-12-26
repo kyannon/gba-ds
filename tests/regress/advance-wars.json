@@ -2499,7 +2499,7 @@
    "id": "aw-us-bug-report",
    "rom": "AWRE",
    "state": "advance-wars/us-co-screen.ss",
-   "desc": "the quick bar's bug button, START on the note's keyboard: the .zip has the states, the keys, the screens' picture, the log, the settings, the cheat file and the battery save; no password in any of them",
+   "desc": "the quick bar's bug button, START on the note's keyboard: the .zip has the states, the keys, the screens' picture, the log, the settings, the cheat file and the battery save, and the log of the run before, which crashed; no password in any of them",
    "rules": [
     "GEN-34"
    ],
@@ -2552,7 +2552,8 @@
       "-screens\\.png$",
       "^gba-ds\\.cfg$",
       "^cheats/AWRE",
-      "^saves/"
+      "^saves/",
+      "^gba-ds-crash\\.log$"
      ],
      "lacks": [
       "\\.gba$",
@@ -2564,8 +2565,66 @@
      ],
      "texts": {
       "^gba-ds\\.cfg$": "^ra_password = \\(left out",
-      "-info\\.txt$": "^== Files in this report"
+      "-info\\.txt$": "^== Files in this report",
+      "^gba-ds-crash\\.log$": "^crashed: signal 11"
      }
+    }
+   ],
+   "previous_log": [
+    "GBA DS 1.9.7-dev",
+    "run: started",
+    "ra: password=hunter2secret",
+    "crashed: signal 11; backtrace:",
+    "./gba-ds(+0x1234)"
+   ]
+  },
+  {
+   "id": "aw-us-bug-report-closed",
+   "rom": "AWRE",
+   "state": "advance-wars/us-co-screen.ss",
+   "desc": "a bug report when the run before closed: no crash log in it",
+   "rules": [
+    "GEN-34"
+   ],
+   "previous_log": [
+    "GBA DS 1.9.7-dev",
+    "run: started",
+    "run: closed",
+    "screens: put back"
+   ],
+   "input": [
+    [
+     200,
+     "SWIPE:0.5,0.99,0.5,0.85"
+    ],
+    [
+     230,
+     "TAP:0.678,0.913"
+    ],
+    [
+     260,
+     "START"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 320
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "report",
+     "rule": "GEN-34",
+     "what": "no crash log",
+     "has": [
+      "-info\\.txt$"
+     ],
+     "lacks": [
+      "crash"
+     ]
     }
    ]
   },

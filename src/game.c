@@ -4095,6 +4095,9 @@ static const char bugReadme[] =
 	"\n"
 	"  - gba-ds.log                the log of this run (launch.log too on\n"
 	"                              Android)\n"
+	"  - gba-ds-crash.log          the log of the last run that crashed or was\n"
+	"                              cut off, if there was one (log-prev.txt,\n"
+	"                              the run before, on the 3DS)\n"
 	"  - gba-ds.cfg, data-folder.cfg and states/*.cfg\n"
 	"                              GBA DS's settings and this game's own\n"
 	"  - states/GAME.cheats, states/GAME.patches, cheats/\n"
@@ -4151,10 +4154,15 @@ static const char bugReadme[] =
 	"  - A photo of the device, if what you see isn't in the report's\n"
 	"    screens.png (a flicker, a wrong color, a menu).\n"
 	"\n"
-	"If GBA DS crashes, won't start, or a game won't load (so there's no way\n"
-	"to make a report), attach gba-ds.log instead: it's in the GBA DS folder,\n"
-	"next to this bug-reports folder. Say which system you use (ROCKNIX,\n"
-	"BananaOS, Anbernic's own system, Android) and which device.\n"
+	"If GBA DS crashed: start it again, open any game and make a report. The\n"
+	"report has the log of the run that crashed. In your note, say what you\n"
+	"were doing when it crashed.\n"
+	"\n"
+	"If GBA DS won't start, or no game loads (so there's no way to make a\n"
+	"report), attach gba-ds.log and, if it's there, gba-ds-crash.log instead:\n"
+	"they're in the GBA DS folder, next to this bug-reports folder. Say which\n"
+	"system you use (ROCKNIX, BananaOS, Anbernic's own system, Android) and\n"
+	"which device.\n"
 	"\n"
 	"Please don't attach game ROMs or BIOS files.\n";
 
@@ -4327,6 +4335,10 @@ static void log_path(char* out, size_t size) {
 	out[0] = 0;
 #ifdef __ANDROID__
 	if (android_home()) snprintf(out, size, "%s/gba-ds.log", android_home());
+#elif defined(__3DS__)
+	char dir[1024];
+	app_dir(dir, sizeof(dir));
+	snprintf(out, size, "%s/log.txt", dir); /* (host.c's name for it) */
 #else
 	struct stat st;
 	if (fstat(2, &st) == 0 && S_ISREG(st.st_mode)) {
@@ -4832,6 +4844,22 @@ static void bug_extras(void) {
 	bug_zip_file("gba-ds.log", path, BUG_LOGFILE, 0);
 	if (!path[0]) text_add(&bugZip.list, "gba-ds.log: not found\n");
 	app_dir(app, sizeof(app));
+	/* the last run that ended without closing (paths.c crash_log_keep): what a crash left */
+	snprintf(path, sizeof(path), "%s/gba-ds-crash.log", app);
+	{
+		struct stat st;
+		struct tm tm;
+		char when[40];
+		if (stat(path, &st) == 0 && localtime_r(&st.st_mtime, &tm)) {
+			strftime(when, sizeof(when), "%Y-%m-%d %H:%M", &tm);
+			text_add(&bugZip.list, "(the next one: a run that ended without closing, its log last written %s)\n", when);
+		}
+	}
+	bug_zip_file("gba-ds-crash.log", path, BUG_LOGFILE, 0);
+#ifdef __3DS__
+	snprintf(path, sizeof(path), "%s/log-prev.txt", app);
+	bug_zip_file("log-prev.txt", path, BUG_LOGFILE, 0);
+#endif
 #ifdef __ANDROID__
 	snprintf(path, sizeof(path), "%s/launch.log", app);
 	bug_zip_file("launch.log", path, BUG_LOGFILE, 0);

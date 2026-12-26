@@ -331,7 +331,8 @@ gbads_rumble=enabled`).
   the rule it checks. Coordinates are in a screen's own 1024x768 pixels;
   `screen` is `game` or `second` (the default).
 
-A case's `"cfg"` (a list of lines) is written as its own `gba-ds.cfg` and read instead of the app folder's.
+A case's `"cfg"` (a list of lines) is written as its own `gba-ds.cfg` and read instead of the app folder's. Its `"previous_log"` (a list of lines) is the run before's log, as launch.sh
+puts it aside (GEN-34).
 
 Check types:
 

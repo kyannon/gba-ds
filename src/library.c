@@ -5937,7 +5937,7 @@ static const char* const su_report_words = N_("Make a report as soon as you see 
 static const char* su_title(const Setup* s) {
 	static const char* const t[SU_STEPS] = { N_("Choose your language"), N_("How do you play?"), N_("Your screens"),
 		                                     N_("How should games look?"), N_("Second screen pages"), N_("How do you want to pause?"),
-		                                     N_("The quick bar"), N_("Per-game settings"), N_("How to report a bug") };
+		                                     N_("The quick bar"), N_("Per-game settings"), N_("Spotted a bug?") };
 	return t[s->step];
 }
 
@@ -6395,7 +6395,11 @@ static void su_report_picture(Setup* s, int scr, SDL_Rect a) {
 		SDL_Rect r = { a.x, a.y + i * (rh + gap), a.w, rh };
 		/* (a sunken panel, not a key: there's nothing to press here) */
 		ui_fill_round(scr, r, ui_theme_light() ? (SDL_Color) { 255, 255, 255, 90 } : (SDL_Color) { 0, 0, 0, 70 }, px * 3);
-		int d = px * 10, x = r.x + px * 5, y1 = r.y + rh * (i == 0 && rh >= px * 30 && a.w < px * 130 ? 20 : 30) / 100, y2 = r.y + rh * 70 / 100, cap = px * 4;
+		int d = px * 10, x = r.x + px * 5, cap = px * 4;
+		/* the step and its words under it, close together, in the middle of the panel as one block (the first step's
+		 * keys are taller than words); on a narrow screen the first has two rows of keys */
+		int apart = SDL_min((int) (px * (i == 0 ? 12 : 9)), rh * 48 / 100), y1 = r.y + rh / 2 - apart / 2 - (i == 0 ? px * 2 : 0), y2 = y1 + apart;
+		if (i == 0 && rh >= px * 30 && a.w < px * 130) y1 = r.y + rh * 20 / 100;
 		char num[4];
 		snprintf(num, sizeof(num), "%d", i + 1);
 		ui_fill_round(scr, (SDL_Rect) { x, r.y + (rh - d) / 2, d, d }, ui_accent_color(AC_LIT_MID), d / 2);

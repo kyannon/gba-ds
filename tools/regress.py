@@ -432,6 +432,11 @@ def run_app(case, args, workdir):
         env["GBADS_CHEATS_URL"] = base + "files/"
     else:
         env["GBADS_CHEATS_INDEX_URL"] = env["GBADS_CHEATS_URL"] = "http://127.0.0.1:9/"
+    if case.get("previous_log"):  # GEN-34: the run before's log (a list of lines), as launch.sh puts it aside
+        env["GBADS_HOME"] = os.path.join(workdir, "home")
+        os.makedirs(env["GBADS_HOME"], exist_ok=True)
+        with open(os.path.join(env["GBADS_HOME"], "gba-ds-previous.log"), "w") as f:
+            f.write("\n".join(case["previous_log"]) + "\n")
     if case.get("cfg"):  # the case's own gba-ds.cfg (a list of lines)
         env["GBADS_CONFIG"] = os.path.join(workdir, "gba-ds.cfg")
         with open(env["GBADS_CONFIG"], "w") as f:

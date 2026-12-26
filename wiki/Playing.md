@@ -133,7 +133,7 @@ Swipe down, or tap anywhere off its buttons, to put the bar away (tap again for 
 - every button the game got in between (`-keys.txt`): each press and lift, and how long it was held;
 - your note, if you typed one, then your device and system, which ROM you're playing (whether it's an unchanged copy of the game or a patched or modified one, from its checksum), GBA DS's settings and the end of the log (`-info.txt`);
 - a picture of both screens (`-screens.png`), without the menu or the quick bar (not on the New Nintendo 3DS);
-- copies of the whole log, GBA DS's settings files and this game's own settings, its cheat and patch choices, its cheat files, its battery save, and any buttons you set with Map Buttons.
+- copies of the whole log, the log of the last run that crashed (if one did), GBA DS's settings files and this game's own settings, its cheat and patch choices, its cheat files, its battery save, and any buttons you set with Map Buttons.
 
 The game itself (the ROM) is never in it. Passwords and sign-in tokens are taken out of the log and the settings. File and folder names, and your RetroAchievements user name, can be in them. Anyone can read what you attach to an issue on GitHub, so look through the `.zip` first if that matters to you.
 

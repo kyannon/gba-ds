@@ -524,7 +524,8 @@ release zip, which replaces the main install.
   readable as `#` lines and runnable as a harness script that plays them
   back from the rewound state exactly (`load ./NAME.state`: harness `load`
   takes a path with a `/` as it is). Since v1.9.7 (GEN-34) also `GAME-DATE-screens.png` (both screens as shown) and copies of
-  the whole `gba-ds.log`, the settings files, the game's cheat and patch choices, cheat files
+  the whole `gba-ds.log`, `gba-ds-crash.log` (the last run that ended without closing: paths.c
+  `crash_log_keep`; a crash's backtrace is at its end), the settings files, the game's cheat and patch choices, cheat files
   and battery save and, from a dev build, its recording (game.c `bug_extras`): look there
   before asking the player for anything. A new file GBA DS writes that a report would need
   goes into `bug_extras`, that rule and the `README.txt` text (`bugReadme`). Unzip, then in that folder
