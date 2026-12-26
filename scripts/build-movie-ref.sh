@@ -13,7 +13,9 @@ VER=${1:-2.3}
 # 2.2.2's differs from the next commit only in a new cartridge's save, 00 for FF: Zero Mission's run goes
 # wrong after 170,000 frames on the other)
 case $VER in
-1.11.6) COMMIT=3343f6c16 ;;
+1.11.6 | 1.11.7) COMMIT=3343f6c16 ;;
+2.1 | 2.1.1) COMMIT=1af4a4539 ;;
+2.2 | 2.2.1) COMMIT=c3e9258bc ;;
 2.2.2) COMMIT=714e5210 ;;
 2.3) COMMIT=c4dfb265 ;;
 2.3.1) COMMIT=db0041340ff260424f38772df4f286fc3907c1c8 ;;
@@ -48,7 +50,7 @@ BIZ="$DIR/src/platform/bizhawk"
 # (its sources and settings as BizHawk's own makefile has them; a commit before that one had both: CMake)
 MAK=$BIZ/base.mak
 [ -f "$MAK" ] || MAK=$BIZ/mingw/Makefile
-if [ "$VER" = 1.11.6 ]; then # (mGBA 0.4: its own layout, as its mingw/Makefile lists it)
+if [ "${VER%.*}" = 1.11 ]; then # (mGBA 0.4: its own layout, as its mingw/Makefile lists it)
 	FLAGS="-std=gnu99 -fgnu89-inline -w -fcommon -DRESAMPLE_LIBRARY=RESAMPLE_BLIP_BUF -DHAVE_LOCALTIME_R -DMINIMAL_CORE=2 -DDISABLE_THREADING -DHAVE_LOCALE -DOLD_API"
 	SRCS="$(grep -oh -- '\.\./\.\./\.\./[^ ]*\.c' "$MAK" | sed "s#\.\./\.\./\.\.#$DIR/src#" | sort -u) $DIR/src/platform/posix/memory.c"
 	sed 's/^\(\s*\)ctx->lagged = FALSE;/&\n\1key_read(\&ctx->cpu);/;/^static void RotationCB/,/^}/s/^.*key_read.*$//;/^static void LightCB/,/^}/s/^.*key_read.*$//' "$BIZ/bizinterface.c" > "$DIR/build/bizinterface.c"
@@ -59,7 +61,7 @@ if [ "$VER" = 1.11.6 ]; then # (mGBA 0.4: its own layout, as its mingw/Makefile 
 	# shellcheck disable=SC2086
 	gcc -O2 $FLAGS -DBIZINTERFACE="\"$PWD/$DIR/build/bizinterface.c\"" -I"$DIR/src" -I"$DIR/src/arm" \
 		-o "build/host/movie-ref-$VER" tools/movie_ref.c "$DIR"/build/o/*.o -lm
-elif [ "$VER" != 2.3 ] && [ "$VER" != 2.2.2 ] && grep -q '^SRCS' "$MAK" 2>/dev/null; then
+elif [ "$VER" != 2.3 ] && [ "${VER#2.1}" = "$VER" -o "${VER#2.1?}" != "$VER" ] && [ "${VER%.*}" != 2.2 ] && [ "$VER" != 2.2 ] && grep -q '^SRCS' "$MAK" 2>/dev/null; then
 	FLAGS="-std=gnu99 -w -fcommon -DHAVE_LOCALE -fvisibility=hidden $(grep -oh -- '-D[A-Za-z_0-9=]*' "$MAK" | sort -u | tr '\n' ' ')"
 	[ -f "$DIR/src/util/audio-resampler.c" ] || FLAGS="$FLAGS -DRESAMPLE_LIBRARY=RESAMPLE_BLIP_BUF"
 	SRCS="$(grep -oh -- '$(ROOT_DIR)/[^ %]*\.c' "$MAK" | sed "s#\$(ROOT_DIR)#$DIR/src#" | grep -v 'platform/\(bizhawk\|windows\)' | sort -u) $DIR/src/platform/posix/memory.c"
