@@ -3339,9 +3339,13 @@
   },
   "super-robot-taisen-original-generation": {
    "Super Robot Taisen - Original Generation (USA)": {
-    "1": ["us-mission1-end.state", "The first mission's last attack, at its forecast (the owner's save, Dec 20): Start, then the mission's end and the next chapter; the logo from the conversation on (SRTOG-1, SRTOG-6)"],
-    "2": ["us-chapter2.state", "The second chapter's map, the player's turn: units' windows, the Mission screen on empty squares (SRTOG-2 to SRTOG-4)"],
-    "3": ["us-m2-r01.state", "Mission 2's start (the owner's report, Dec 22), the cursor on Ryusei: his window; several units later in the mission; End Phase: the Mission screen through the enemy's turn (SRTOG-2, SRTOG-11)"]
+    "1": ["us-r-hover-own.ss", "Episode 1, the player's turn (the owner's recording, Dec 25): the cursor on Elzam shows his window, as wide as the screen; pick him (A) and it stays through his whole turn (SRTOG-4, SRTOG-5, SRTOG-7). An empty square: the Mission screen (SRTOG-2)"],
+    "2": ["us-mission1-end.state", "The first mission's last attack, at its forecast (the owner's save, Dec 20): Elzam's window through the attack; then the conversations, the intermission and the next episode: the logo (SRTOG-1, SRTOG-5)"],
+    "3": ["us-r-enemy-turn.ss", "Episode 2, just before End Phase (the owner's recording): the enemy's turn shows the Mission screen; when an enemy attacks Ryusei, his window, through the battle scene; the second screen fades with the game (SRTOG-2, SRTOG-6, SRTOG-8)"],
+    "4": ["us-r-player-attack.ss", "Episode 2, the player's turn: pick Ryusei, attack: his window through the forecast and the battle scene (SRTOG-5)"],
+    "5": ["us-r-pretalk.ss", "Episode 1's talk on the battle map before the battle: the logo until the cursor is free (SRTOG-1)"],
+    "6": ["us-r-minimap.ss", "Episode 4, the player's turn: SELECT's minimap shows the Mission screen (SRTOG-2)"],
+    "7": ["us-r-ep4-attack.ss", "Episode 4: look at a few units, then the enemy's turn: the unit attacked (SRTOG-6)"]
    }
   },
   "samurai-jack": {
