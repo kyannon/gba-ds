@@ -419,9 +419,9 @@ The USA and European releases.
 
 - **Walking about,** the second screen is the game's **pause menu** (START) as it draws it: Level, Experience and To Next Level at the top, HP, Ki and Time at the bottom right. It's opened in the background in a silent copy of the game about once a second; your game is never paused.
 - The pause menu's list of options is left out. In its place goes whatever the game shows at the game screen's top left, moved off it, live: the **HP and Ki bars**, or, while you hold SELECT or fly, the **counter** the game shows in their place.
-- In the game's own pause menu and its screens, the second screen keeps its picture. On the title and menus it shows the logo.
+- In the game's own pause menu and its screens, the second screen keeps its picture. On the title and menus, and through the credits, it shows the logo.
 - The title screen paints Goku's hair over the Z, so in the logo the Z is drawn again there, in the game's own colours, to the official logo's shape.
-- Not tried yet: fights and later areas (in the European release, anything past the first island).
+- The USA release has been played through to the credits. In the European release, anything past the first island hasn't been tried yet.
 
 ## Dragon Ball Z: The Legacy of Goku II
 
