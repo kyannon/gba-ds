@@ -17,6 +17,7 @@ ROUNDS = {
 	],
 	"tony-hawks-pro-skater-3": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+		("2026-12-26", "side build logo-outlines-redrawn-7 1 (ee4ba512)", 0),  # the redrawn logo: "all of these look good"
 	],
 	"super-mario-advance-3": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
@@ -119,6 +120,7 @@ ROUNDS = {
 		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
 		("2026-12-25", "side build dark-screens 1", 0),  # a change of look asked for
 		("2026-12-25", "side build dark-screens 2", 0),  # not mentioned again: fine
+		("2026-12-26", "side build logo-outlines-redrawn-7 1 (ee4ba512)", 0),  # the redrawn logo: "all of these look good"
 	],
 	"yoshi-topsy-turvy": [
 		("2026-12-21", "side build 6 (b107b51c)", 0),  # tilting: the owner's choice of L and R, not a fault
@@ -608,6 +610,7 @@ ROUNDS = {
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 		("2026-12-25", "side build dark-screens 1", 1),  # the pause's change of pictures choppy
 		("2026-12-25", "side build dark-screens 2", 0),  # not mentioned again: fine
+		("2026-12-26", "side build logo-outlines-redrawn-7 1 (ee4ba512)", 0),  # the redrawn logo: "all of these look good"
 	],
 	"medabots": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
@@ -855,6 +858,7 @@ ROUNDS = {
 	"wario-land-4": [
 		("2026-12-25", "side build dark-screens 1", 2),  # the countdown on both screens as it opens, and on the game screen as the boss is beaten
 		("2026-12-25", "side build dark-screens 2", 0),  # not mentioned again: fine
+		("2026-12-26", "side build logo-outlines-redrawn-7 1 (ee4ba512)", 0),  # the redrawn logo: "all of these look good"
 	],
 	"dragon-ball-z-buus-fury": [
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"

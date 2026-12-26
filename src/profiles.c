@@ -17883,8 +17883,9 @@ static void gzd_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1500 } };
 	SET_LOGO_STEPS(p, steps);
 	p->logo.hide[0].tileMin = GZD_GRID_J;
-	p->logo.maxY = 119; /* (its silver star reaches row 116; Press Start is from row 120) */
-	memset(p->logo.edgeClear, 0, sizeof p->logo.edgeClear); /* (no blue rim: its lettering kept whole) */
+	p->logo.maxY = 119; /* (its silver star reaches row 116) */
+	p->logo.mask = &logoMaskGZDJ, p->logo.rev = 2; /* (cut inside its blue rim) */
+	memset(p->logo.edgeClear, 0, sizeof p->logo.edgeClear); /* (the USA's rim) */
 }
 
 /* ---------------------------------------------------------------- Gunstar Super Heroes
@@ -21265,7 +21266,7 @@ static const MapProfile profiles[] = {
 		.title = "Tony Hawk's Pro Skater 3",
 		/* like THPS2's: one full-screen picture with the badge painted in
 		 * (the same in all three releases), steady from frame 540 to 640 */
-		.logo = { .wait = 590, .mask = &logoMaskTHPS3 },
+		.logo = { .wait = 590, .mask = &logoMaskTHPS3, .rev = 1 },
 		/* The "map" is the goal list (pause, View Goals), captured while
 		 * skating (DISPCNT 0x1C40: BG2, BG3, sprites; menus add BG0),
 		 * recognised by its VIEW GOALS heading (cyan sprite text). Only the
@@ -23048,7 +23049,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering and its TM: BG0 alone (PUSH START, the
 		 * car and the copyright line are sprites), up once START has
 		 * skipped the intro (WL4-1) */
-		.logo = { .steps = { { 0, 900 }, { K_START, 4 }, { 0, 240 } }, .layers = 0x1, .maxY = 160 },
+		.logo = { .steps = { { 0, 900 }, { K_START, 4 }, { 0, 240 } }, .mask = &logoMaskWL4, .rev = 1 },
 		/* the pause screen, once it has slid into place: the menu's three
 		 * frames (cyan along row 18, black while it slides) and the name
 		 * plate's edge and inside, the same in every passage and both
@@ -25630,7 +25631,9 @@ static const MapProfile profiles[] = {
 		 * screens, its own skate and shadow in the art too (JGR-1) */
 		.logo = { .steps = { { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 },
 		                     { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 260 } },
-		          .layers = 0x10, .maxY = 128 },
+		          /* (the skater behind it, tile 58, hidden; the USA's pinkish edge cleared) */
+		          .layers = 0x10, .maxY = 128, .hide = { { -64, -64, 239, 159, 58, 58, -1 } },
+		          .edgeClear = { 0xB59484, 0xA57B73 }, .rev = 1 },
 		.compose = jg_compose,
 		.virt = jg_virt,
 		.crop_w = GBA_W,
@@ -26804,6 +26807,10 @@ static void mmbn6_br6j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6FJ;
 	mmbn6_no_prompt(p);
 }
+/* Wario Land Advance (Japan): its own lettering, the layer as it is (WL4-1) */
+static void wl4_jpn(MapProfile* p) {
+	p->logo.mask = NULL, p->logo.layers = 0x1, p->logo.maxY = 160, p->logo.rev = 0;
+}
 /* Mario Pinball Land: Super Mario Ball's own logos (MPL-1); Japan's is its layer as it is (BG3) */
 static void mpl_eur(MapProfile* p) {
 	p->logo.mask = &logoMaskMPLP;
@@ -27292,7 +27299,7 @@ static const Variant variants[] = {
 	{ "BKZI", "BKZE", 0, bk_ita },
 	{ "BKZS", "BKZE", 0, bk_eu },
 	{ "ANXP", "ANXE", 0, nfo_eur },
-	{ "AWAJ", "AWAE", 0, NULL },
+	{ "AWAJ", "AWAE", 0, wl4_jpn },
 	{ "AC8P", "AC8E", 0, c2_eur },
 	{ "AC8J", "AC8E", 0, c2_jpn },
 	{ "AZWP", "AZWE", 0, wwi_eur },

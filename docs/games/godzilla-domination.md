@@ -25,7 +25,7 @@ Asked what the game would have put on a second GBA screen: Godzilla: Domination!
 
 ## Rules
 
-**GZD-1. Logo.** The logo is the title's lettering, sprites taken alone: GODZILLA DOMINATION! with its ® (USA, and Europe after its language screen), without the blue rim round its black outline (the owner, Dec 5, 2026: on the second screen's black the outline itself doesn't show, which is fine), ゴジラ 怪獣大乱闘 アドバンス on its silver star with its ™ (Japan), without the grid of cyan lines behind Press Start, Press Start, the Licensed by Nintendo line or the monsters' picture behind.
+**GZD-1. Logo.** The logo is the title's lettering, sprites taken alone: GODZILLA DOMINATION! with its ® (USA, and Europe after its language screen), without the blue rim round its black outline (the owner, Dec 5, 2026: on the second screen's black the outline itself doesn't show, which is fine), ゴジラ 怪獣大乱闘 アドバンス on its silver star (Japan: also without the blue round it, nor its ™, which is dark blue on that blue and can't be read off the title), without the grid of cyan lines behind Press Start, Press Start, the Licensed by Nintendo line or the monsters' picture behind.
 
 **GZD-2. Outside battles: the logo.** From power-on through the company screens (Infogrames and Atari, or Atari Japan; WayForward), Europe's language screen, the title, the main menu (Story Mode, VS Mode, Custom Mode, Options) and its pages, Japan's choice of rules, the monster select, Custom Mode's four slots, Story Mode's news scenes, the VS screen before a battle, the battle results, Game Over (Continue / Quit) and the credits, the second screen shows the logo, idle (GEN-1). No captures are tried.
 
