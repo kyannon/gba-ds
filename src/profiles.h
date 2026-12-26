@@ -779,6 +779,15 @@ typedef struct MapProfile {
 			uint32_t right, bottom, top, left;
 			uint32_t pan;
 			MemProbe when[3];
+			/* (A Link to the Past) START and SELECT too: what they give where the layout applies (0: their own),
+			 * and the shoulders the GBA's own L and R. `menus`: screens of the game (its item screen, its maps)
+			 * where the layout applies but for the right button, which gives menuRight. With startSelect a
+			 * button keeps the layout it was pressed in until it's let go, so a press that opens or ends a
+			 * conversation isn't a new press of something else in it. */
+			bool startSelect;
+			uint32_t start, select;
+			uint32_t menuRight;
+			MemProbe menus[3];
 		} snes;
 	} controls;
 	/* frames between captures instead of map_interval when fewer (0: the

@@ -20381,6 +20381,17 @@ static const MapProfile profiles[] = {
 		 * rates) in its frame where it shows most; the X marking the goal
 		 * fades red to white: at its reddest */
 		.animFrames = 8, .animStep = 4, .mapStill = true, .stillPick = STILL_RED,
+		/* SNES layout (LTTP-7): A (right) acts (GBA R), B (bottom) swings the sword, Y (left) uses the item
+		 * (GBA A), X (top) opens the map (GBA L), START the items (GBA SELECT), SELECT the save menu (GBA
+		 * START); while Link is in play (main modes 7 indoors, 8-0x0B outdoors, whatever the sub-mode), and on
+		 * the item screen and the maps (mode 0x0E, sub-modes 1, 3 and 7), where A gives GBA A. Not in
+		 * conversations (sub-mode 2) or the save menu (0x0B), nor in Four Swords. The same in every release. */
+		.controls = { .snes = {
+			.right = K_R, .bottom = K_B, .left = K_A, .top = K_L,
+			.startSelect = true, .start = K_SELECT, .select = K_START,
+			.when = { { 0x03000010, 0xFF, 0x02, 1 }, { 0x03002BDC, 0xFF, 0x07, 1, true, 0x0B, true } },
+			.menuRight = K_A,
+			.menus = { { 0x03000010, 0xFF, 0x02, 1 }, { 0x03002BDC, 0xFF, 0x0E, 1 }, { 0x03002BDD, 0x09, 0x01, 1 } } } },
 	},
 	{
 		/* the game's Map tab, taken from a hidden copy: the map of Hyrule, or

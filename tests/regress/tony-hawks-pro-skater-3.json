@@ -173,11 +173,11 @@
     ]
    ],
    "shots": {
-    "ask-ps": 54,
+    "layouts-ps": 54,
     "end": 120
    },
    "golden": [
-    "ask-ps"
+    "layouts-ps"
    ],
    "checks": [
     {

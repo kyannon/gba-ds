@@ -1820,11 +1820,11 @@
     ]
    ],
    "shots": {
-    "ask": 30,
+    "layouts": 30,
     "end": 120
    },
    "golden": [
-    "ask"
+    "layouts"
    ],
    "checks": [
     {

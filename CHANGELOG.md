@@ -41,7 +41,11 @@
 - **Second screen scale follows the game screen.** Its new default, *Same as game screen*, counts in every game: change Game screen scale and both screens change. Pick another scale for the second screen and it keeps that one.
 - **Game Boy size at Game Boy screen counts for both screens**, the logo included, and Game Boy scale sizes both: at Fit, a game played over both fills them from top to bottom. (Kirby Tilt 'n' Tumble's leaning logo keeps the wider picture.)
 - **Game Boy games with a rumble cartridge** (Pokémon Pinball) rumble in short, gentle pulses: the RG DS Plus could freeze when its motor was worked harder.
-- **Pick your buttons the first time you play:** Tony Hawk's Pro Skater 2 and 3 and Super Mario Advance 2 and 3 now ask which buttons you want before the game starts: the GBA's, or the PlayStation's (Tony Hawk) or Super Nintendo's (Super Mario). If you already picked a layout for a game, it doesn't ask. You can change it at any time in the quick bar.
+- **Pick your buttons the first time you play:** Tony Hawk's Pro Skater 2 and 3, Super Mario Advance 2 and 3 and The Legend of Zelda: A Link to the Past now ask which buttons you want before the game starts: the GBA's, or the PlayStation's (Tony Hawk) or Super Nintendo's (Super Mario and Zelda). If you already picked a layout for a game, it doesn't ask. You can change it at any time in the quick bar.
+- **The Legend of Zelda: A Link to the Past:** a new SNES layout, under Controls in the quick bar. A acts, B swings the sword, Y uses the item, X opens the map, START opens the items and SELECT the save menu. Conversations, the save menu and the file menus keep your usual buttons.
+
+### RetroArch core
+- **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy, Kirby Tilt 'n' Tumble and other Game Boy tilt cartridges are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on. It's off by default; leave it off on the RG DS Plus, which it can freeze.
 
 ### Fixes
 - Final Fantasy V Advance: opening the menu on the world map no longer shows the party on the second screen for a moment.
@@ -68,6 +72,7 @@
 - New Nintendo 3DS: this version's 3DS fixes (Mega Man Battle Network's chips, status and net maps, and the memory for save states) have been tried in the Azahar emulator only, not yet on a console. How fast they run there isn't known.
 - The Sims Bustin' Out: tested on the farm, the game's first lot, only. Other lots, jobs, mini-games and driving haven't been tried; where they show something else, the second screen shows the logo.
 - Pokémon Pinball (Game Boy Color): the flippers make no sound while the ball is in the top half. In German, French, Italian or Spanish, the European version's logo keeps the English tagline.
+- The Legend of Zelda: A Link to the Past: with the SNES layout, the game's own messages and item screen still name the GBA's buttons.
 
 ## v1.9.6 (2026-12-23)
 

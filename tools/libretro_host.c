@@ -118,6 +118,14 @@
  *   --foreign              a core without the test hooks (mGBA's): no trace, no
  *                          T4 or its views, kind -1 in frames.txt; its frames
  *                          may be RGB565
+ *   --sensors X,Y,Z        a frontend with motion sensors, held at these readings:
+ *                          the accelerometer's X and Y in g, the gyro's Z in
+ *                          radians a second (0 from one that isn't on). Each
+ *                          one turned on must be off again after the unload
+ *                          ("sensors: ...")
+ *   --motor                a frontend with a rumble motor: its commands
+ *                          counted, and it must be still after the unload
+ *                          ("motor: ...")
  *   --rtc FILE             FILE (a 48-byte .rtc) into the core's
  *                          RETRO_MEMORY_RTC after the load, as RetroArch loads
  *                          a .rtc, the cartridge clock held at FILE's time
@@ -241,7 +249,8 @@ static struct {
 	int mode, ahead;     /* (ahead: runahead's, preemptive's, netplay's or second's N, rewind's K) */
 	const char* compare; /* --compare DIR */
 	const char* rtc;     /* --rtc FILE */
-	bool views, noPhase, noContext, noSwfb, noSaveDir, noSystemDir, rzip, foreign, gb;
+	bool views, noPhase, noContext, noSwfb, noSaveDir, noSystemDir, rzip, foreign, gb, sensors, motor;
+	float sensor[3]; /* --sensors X,Y,Z */
 	long mapBy;     /* --map-by FRAME (0: none) */
 	long dropEvery; /* --drop-copy-every N (0: never) */
 	const char* options[HOST_OPTIONS]; /* --option KEY=VALUE */
@@ -252,10 +261,11 @@ static struct {
 typedef struct {
 	long frame;
 	char what;       /* 'o' --option-at, 's' --shot-at, 'c' --cheat-at, 'r' --reset-at, 'l' --load-at, 'w' --expect-wram, 'd' --dump-state,
-	                  * 'b' --rewind-at */
-	const char* arg; /* KEY=VALUE, NAME, CODE, FILE or OFFSET:HEX */
+	                  * 'b' --rewind-at, 'p' --expect-pixel */
+	const char* arg; /* KEY=VALUE, NAME, CODE, FILE, OFFSET:HEX or X,Y:HEX */
 	unsigned index;  /* (a cheat's) */
 	size_t offset;   /* (--expect-wram's, and the byte) */
+	unsigned x, y, rgb; /* (--expect-pixel's) */
 	uint8_t byte;
 	bool done;
 	bool same; /* (--dump-state's :same-instance) */
@@ -562,6 +572,41 @@ static bool host_set_av_info(const struct retro_system_av_info* av) {
 	return true;
 }
 
+/* ---- --sensors and --motor: the frontend's motion sensors and rumble motor */
+static bool accelOn, gyroOn, accelUsed, gyroUsed;
+static uint16_t motorNow[2], motorMost;
+static long motorCalls;
+static bool host_sensor_state(unsigned port, enum retro_sensor_action action, unsigned rate) {
+	switch (action) {
+	case RETRO_SENSOR_ACCELEROMETER_ENABLE: accelOn = accelUsed = true; return true;
+	case RETRO_SENSOR_ACCELEROMETER_DISABLE: accelOn = false; return true;
+	case RETRO_SENSOR_GYROSCOPE_ENABLE: gyroOn = gyroUsed = true; return true;
+	case RETRO_SENSOR_GYROSCOPE_DISABLE: gyroOn = false; return true;
+	default: return false;
+	}
+}
+static float host_sensor_input(unsigned port, unsigned id) {
+	if (accelOn && id == RETRO_SENSOR_ACCELEROMETER_X) return opt.sensor[0];
+	if (accelOn && id == RETRO_SENSOR_ACCELEROMETER_Y) return opt.sensor[1];
+	if (gyroOn && id == RETRO_SENSOR_GYROSCOPE_Z) return opt.sensor[2];
+	return 0;
+}
+static bool host_motor(unsigned port, enum retro_rumble_effect effect, uint16_t strength) {
+	++motorCalls, motorNow[effect == RETRO_RUMBLE_WEAK] = strength;
+	if (strength > motorMost) motorMost = strength;
+	return true;
+}
+static void host_motion_end(void) {
+	if (opt.sensors) {
+		printf("libretro-host: sensors: accelerometer %s, gyro %s\n", accelUsed ? "used" : "not used", gyroUsed ? "used" : "not used");
+		if (accelOn || gyroOn) host_fail("sensors: the %s left on after the unload", accelOn ? "accelerometer" : "gyro");
+	}
+	if (opt.motor) {
+		printf("libretro-host: motor: %ld commands, the strongest %u of 65535\n", motorCalls, motorMost);
+		if (motorNow[0] || motorNow[1]) host_fail("motor: left running after the unload");
+	}
+}
+
 static bool host_environment(unsigned cmd, void* data) {
 	switch (cmd) {
 	case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
@@ -605,6 +650,14 @@ static bool host_environment(unsigned cmd, void* data) {
 		if (data)
 			*(int*) data = (hidden || videoOff ? 0 : RETRO_AV_ENABLE_VIDEO) | (hidden || audioOff ? 0 : RETRO_AV_ENABLE_AUDIO) |
 			               (context != RETRO_SAVESTATE_CONTEXT_NORMAL ? RETRO_AV_ENABLE_FAST_SAVESTATES : 0);
+		return true;
+	case RETRO_ENVIRONMENT_GET_SENSOR_INTERFACE:
+		if (!opt.sensors) return false;
+		*(struct retro_sensor_interface*) data = (struct retro_sensor_interface) { host_sensor_state, host_sensor_input };
+		return true;
+	case RETRO_ENVIRONMENT_GET_RUMBLE_INTERFACE:
+		if (!opt.motor) return false;
+		((struct retro_rumble_interface*) data)->set_rumble_state = host_motor;
 		return true;
 	case RETRO_ENVIRONMENT_GET_VIDEO_VIEWS_STATUS:
 		if (!data) return false;
@@ -1000,6 +1053,16 @@ static void host_expect_wram(size_t offset, uint8_t want) {
 	free(b);
 }
 
+/* the game's own pixel (240 x 160) in the last frame sent: the middle of its square in the game's half */
+static void host_expect_pixel(unsigned x, unsigned y, unsigned want) {
+	if (frameW != HOST_W || frameH != HOST_H) {
+		host_fail("pixel: frame %ld: a %ux%u frame, not the two screens", frameNo, frameW, frameH);
+		return;
+	}
+	uint32_t got = frame[(size_t) ((gameBelow ? HOST_H / 2 : 0) + y * 2 + 1) * HOST_W + x * 2 + 1] & 0xFFFFFF;
+	if (got != want) host_fail("pixel: frame %ld: the game's %u,%u is %06X, not %06X", frameNo, x, y, got, want);
+}
+
 /* A state file as RetroArch writes one (task_save.c, rzip_stream.c): a
  * RASTATE, version 1, of the MEM block (name, u32 size, the bytes padded to
  * 8) and END, in RZIP version 1: 131072-byte chunks, each a u32 size and a
@@ -1165,7 +1228,7 @@ static void host_reset(void) {
 
 static const char* host_at_name(char what) {
 	return what == 'o' ? "option" : what == 's' ? "shot" : what == 'c' ? "cheat" : what == 'l' ? "load" : what == 'w' ? "expect-wram" :
-	       what == 'd' ? "dump-state" : what == 'b' ? "rewind" : "reset";
+	       what == 'd' ? "dump-state" : what == 'b' ? "rewind" : what == 'p' ? "expect-pixel" : "reset";
 }
 
 /* The --*-at actions due now (frameNo frames run): the shots (of the frame
@@ -1180,6 +1243,7 @@ static void host_due(bool shots) {
 		else if (a->what == 'c') core.cheatSet(a->index, true, a->arg), host_jumped();
 		else if (a->what == 'l') host_load(a->arg);
 		else if (a->what == 'w') host_expect_wram(a->offset, a->byte);
+		else if (a->what == 'p') host_expect_pixel(a->x, a->y, a->rgb);
 		else if (a->what == 'b') rewindLeft = opt.ahead;
 		else host_reset();
 		if (a->what == 'c') printf("libretro-host: after frame %ld: cheat %u %s\n", frameNo, a->index, a->arg);
@@ -1208,6 +1272,10 @@ static bool host_parse_at(char what, const char* v) {
 		byte = strtoul(hex, &end, 16);
 		if (end == hex || *end || byte > 0xFF) return false;
 		a->offset = offset, a->byte = (uint8_t) byte;
+	}
+	if (what == 'p') {
+		int n = 0;
+		if (sscanf(a->arg, "%u,%u:%6x%n", &a->x, &a->y, &a->rgb, &n) != 3 || a->arg[n] || a->x >= 240 || a->y >= 160) return false;
 	}
 	if (what == 'd') { /* (FILE:same-instance: argv's string, which a program may change, cut before it) */
 		size_t len = strlen(a->arg), sl = strlen(":same-instance");
@@ -1570,6 +1638,7 @@ static int host_usage(const char* me) {
 	        "       [--mode plain|serialize|runahead=N|preemptive=N|netplay=N|second=N|rewind=K] [--compare DIR]\n"
 	        "       [--option KEY=VALUE]... [--views on|off] [--no-phase] [--no-context] [--no-swfb] [--no-save-dir]\n"
 	        "       [--no-system-dir] [--rzip] [--map-by FRAME] [--drop-copy-every N] [--foreign] [--rtc FILE]\n"
+	        "       [--sensors X,Y,Z] [--motor] [--expect-pixel FRAME:X,Y:RRGGBB]...\n"
 	        "       [--option-at FRAME:KEY=VALUE]...\n"
 	        "       [--shot-at FRAME:NAME]... [--cheat-at FRAME:INDEX:CODE]... [--reset-at FRAME]... [--load-at FRAME:FILE]...\n"
 	        "       [--expect-wram FRAME:OFFSET:HEX]... [--dump-state FRAME:FILE[:same-instance]]... [--rewind-at FRAME]...\n",
@@ -1964,6 +2033,9 @@ int main(int argc, char** argv) {
 		else if (!strcmp(a, "--reset-at") && host_parse_at('r', v)) ++i;
 		else if (!strcmp(a, "--load-at") && host_parse_at('l', v)) ++i;
 		else if (!strcmp(a, "--expect-wram") && host_parse_at('w', v)) ++i;
+		else if (!strcmp(a, "--expect-pixel") && host_parse_at('p', v)) ++i;
+		else if (!strcmp(a, "--sensors") && v && sscanf(v, "%f,%f,%f", &opt.sensor[0], &opt.sensor[1], &opt.sensor[2]) == 3) opt.sensors = true, ++i;
+		else if (!strcmp(a, "--motor")) opt.motor = true;
 		else if (!strcmp(a, "--dump-state") && host_parse_at('d', v)) ++i;
 		else if (!strcmp(a, "--rewind-at") && host_parse_at('b', v)) ++i;
 		else if (!strcmp(a, "--rzip")) opt.rzip = true;
@@ -2089,7 +2161,7 @@ int main(int argc, char** argv) {
 	if (!rc) host_due(false); /* (the last frame's, before the game is unloaded) */
 	for (int i = 0; !rc && i < atN; ++i)
 		if (!at[i].done)
-			host_fail("at: --%s%s %ld: the run ended after %ld frames", host_at_name(at[i].what), strchr("wd", at[i].what) ? "" : "-at", at[i].frame, frameNo);
+			host_fail("at: --%s%s %ld: the run ended after %ld frames", host_at_name(at[i].what), strchr("wdp", at[i].what) ? "" : "-at", at[i].frame, frameNo);
 	if (opt.mapBy && !mapAt) host_fail("map-by: no map (SHOWN_MAP) shown after frame %ld and by frame %ld", mapFrom, opt.mapBy);
 	else if (opt.mapBy) printf("libretro-host: map-by: a map shown at frame %ld (the last load or reset before frame %ld: after frame %ld)\n", mapAt, opt.mapBy, mapFrom);
 	if (opt.mode == MODE_PREEMPTIVE || opt.mode == MODE_NETPLAY)
@@ -2106,6 +2178,7 @@ int main(int argc, char** argv) {
 	if (opt.rtc) host_write_rtc();
 	host_copy_destroy(); /* (RetroArch's unload hook: the copy first) */
 	core.unloadGame();
+	host_motion_end();
 	core.deinit();
 	dlclose(dl);
 	host_extract_remove();
