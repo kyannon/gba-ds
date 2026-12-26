@@ -21495,7 +21495,10 @@ static const MapProfile profiles[] = {
 			          { 126, -2, 130, 3, 0, 1023, 0, 0, 0, 1u << 2 },
 			          { 64, 4, 80, 13, 0, 1023, 0, 0, 0, 0xFu << 8 },
 			          { 146, 4, 164, 13, 0, 1023, 0, 0, 0, 0xFu << 8 },
-			          { 150, 80, 239, 159, 0, 1023, 0, 0, 0, 1u << 0 } },
+			          { 150, 80, 239, 149, 0, 1023, 0, 0, 0, 1u << 0 },
+			          /* (from row 150 a hub's place names come up, a letter a sprite, right into the dots' columns: they have
+			           * their own palette, never the HUD's) */
+			          { 150, 150, 239, 159, 0, 1023, 0, 1u << 15, 0, 1u << 0 } },
 			.layout = { { 0x0600C434, 0x03FF, 1, 2, true, 0x3FF, true } },
 			/* the course map (the hub's too) in the bottom-right corner,
 			 * twice as big on every course (CNK-4): up to 62x62 (Velo's

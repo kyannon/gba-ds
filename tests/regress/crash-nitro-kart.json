@@ -257,6 +257,35 @@
    ]
   },
   {
+   "id": "cnk-us-hub-label",
+   "rom": "BCNE",
+   "state": "crash-nitro-kart/us-hub-label.ss",
+   "desc": "beside a warp pad in the ice hub, its name up (the owner's report): NASH'S CHALLENGE whole on the game screen, no letter of it on the second",
+   "rules": [
+    "CNK-3",
+    "CNK-4"
+   ],
+   "shots": {
+    "label": 60
+   },
+   "checks": [
+    {
+     "rule": "CNK-3",
+     "what": "the name's last letter on the game screen",
+     "type": "not_uniform",
+     "shot": "label",
+     "screen": "game",
+     "rect": [
+      748,
+      664,
+      784,
+      696
+     ],
+     "color": "F8F8F8"
+    }
+   ]
+  },
+  {
    "id": "cnk-eu-race",
    "rom": "BCNP",
    "state": "crash-nitro-kart/eu-race-start.ss",
