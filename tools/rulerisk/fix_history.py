@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"a5baab78": ("super-mario-advance-2", "RAM", "INCOMPLETE", "device: a beaten castle's own fade (mode 0x28) not held: the bar back on the game screen for it, in every release"),
 	"bb8e87bf": ("super-mario-advance-2", "REG", "REGION"),  # tests: a whole TAS played here (Dec 26): BG0's screen block 0x10 lower in Japan, and another value in Bowser's fight: the bar back on the game screen
 	"bb8e87bf/2": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # tests: the same run: some levels have ground on the scenery's layer: told by the game's own kind of level
 	"bb8e87bf/3": ("super-mario-advance-2", "PIX", "OVERLOAD"),  # tests: the same run: a message box opening taken for a wipe: a hole in the second screen
@@ -893,4 +894,5 @@ FIX_DETAIL = {
 	"bb8e87bf/9": dict(rule="TMC-9", fix="sturdy"),
 	"bb8e87bf/10": dict(rule="WWI-3", fix="sturdy"),
 	"bb8e87bf/11": dict(rule="WWI-11", fix="sturdy"),
+	"a5baab78": dict(rule="SMA-4", fix="sturdy"),
 }
