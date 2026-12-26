@@ -1691,16 +1691,22 @@ def dk_jpn(a, light=True):
 
 def srtog(a):
     """Super Robot Taisen: Original Generation (USA, Europe: the same title
-    picture): its lettering, painted into the title's one 256-colour layer
-    over a blue sky and planet, without the ring behind it or the copyright
-    line. The sky and planet are blue (blue well above red and green); the
-    lettering's gold, orange, pink, white rim and dark outline aren't."""
+    picture): its lettering and the ring round it, painted into the title's
+    one 256-colour layer over a blue sky and planet, without the copyright
+    line (SRTOG-1). The sky and planet are blue (blue well above red and
+    green); the lettering's gold, orange, pink, white rim and dark outline
+    aren't, nor is the ring's silver (light, little more blue than red) or
+    the orange planet behind the lettering. The ring's blue edge is the
+    sky's colour and is left out, as Japan's light-blue line is. Whole from
+    top to bottom (the ring's top at row 3, its bottom at 118: the owner's
+    report of Dec 26, the earlier mask cut both); no holes filled, so the
+    sky inside the ring and between the lettering's parts stays clear."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    m = ~((b > r + 20) & (b > g + 10))
-    m[:22] = False
-    m[118:] = False
-    m = ndimage.binary_closing(m, iterations=2)
-    m = ndimage.binary_fill_holes(m)
+    base = ~((b > r + 20) & (b > g + 10))
+    base |= (r >= 120) & (b - r <= 75) & (g >= r - 10)
+    base |= a.max(axis=2) < 110
+    base[140:] = False
+    m = ndimage.binary_closing(base, iterations=1) & base
     lab, n = ndimage.label(m)
     sizes = ndimage.sum(m, lab, range(1, n + 1))
     return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 300])

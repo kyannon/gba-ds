@@ -24187,7 +24187,7 @@ static const MapProfile profiles[] = {
 		.combat = { { SRTOG_V_NEVER, 0xFF, 1, 4 } },
 		/* the title's lettering, painted into its one layer over the sky (tools/make_logo_masks.py
 		 * srtog), at frame 900 with no button pressed */
-		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSRTOG, .clearBlack = true },
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSRTOG, .clearBlack = true, .rev = 1 },
 	},
 	{
 		/* USA; the second screen is put together by aw_compose */
@@ -27060,7 +27060,13 @@ static void srtog_jpn(MapProfile* p) {
 	p->logo.mask = NULL;
 	p->logo.clearBlack = false;
 	p->logo.layers = 0x10;
-	p->logo.maxY = 117;
+	p->logo.maxY = 121; /* the ring's lowest row is 120; the menu starts at 124 */
+	/* the blue line round the ring and the lettering's plates left out (the owner's wish of Dec 26, SRTOG-1),
+	 * as the USA's and Europe's ring has none: its two shades, the darker outside (0x00528C) and the light
+	 * blue inside it (0x1884CE), reached from outside the logo through them */
+	p->logo.edgeClear[0] = 0x1884CE;
+	p->logo.edgeClear[1] = 0x00528C;
+	p->logo.rev = 2;
 }
 
 /* Sword of Mana in Europe: the language menu (it takes A once it's faded
