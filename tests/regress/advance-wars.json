@@ -2187,13 +2187,21 @@
     [
      254,
      "-"
+    ],
+    [
+     270,
+     "START"
+    ],
+    [
+     274,
+     "-"
     ]
    ],
    "shots": {
-    "lang-ask": 30,
-    "lang-ask-english": 70,
-    "setup-step2": 95,
-    "setup-step4-gba": 145,
+    "lang-ask-of9": 30,
+    "lang-ask-english-of9": 70,
+    "setup-step2-of9": 95,
+    "setup-step4-gba-of9": 145,
     "lang-kept": 310
    },
    "checks": [
@@ -2317,12 +2325,20 @@
     [
      380,
      "-"
+    ],
+    [
+     392,
+     "START"
+    ],
+    [
+     396,
+     "-"
     ]
    ],
    "shots": {
     "lang-game": 190,
-    "lang-pause-ask": 250,
-    "lang-pause-menu": 422
+    "lang-pause-ask-of9": 250,
+    "lang-pause-menu": 438
    },
    "checks": [
     {
@@ -2357,6 +2373,200 @@
      140,
      70
     ]
+   ]
+  },
+  {
+   "id": "aw-setup-bug-report",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "first-time setup's last step, How to report a bug: the two buttons, the folder (masked: the machine's own) and the GitHub address; Done ends setup",
+   "rules": [
+    "GEN-18",
+    "GEN-33"
+   ],
+   "env": {
+    "GBADS_LANG_ASK": "1",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "",
+    "LC_MESSAGES": "",
+    "LANGUAGE": ""
+   },
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     76,
+     "START"
+    ],
+    [
+     80,
+     "-"
+    ],
+    [
+     92,
+     "START"
+    ],
+    [
+     96,
+     "-"
+    ],
+    [
+     108,
+     "START"
+    ],
+    [
+     112,
+     "-"
+    ],
+    [
+     124,
+     "START"
+    ],
+    [
+     128,
+     "-"
+    ],
+    [
+     140,
+     "START"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     156,
+     "START"
+    ],
+    [
+     160,
+     "-"
+    ],
+    [
+     210,
+     "START"
+    ],
+    [
+     214,
+     "-"
+    ]
+   ],
+   "shots": {
+    "setup-report": 195,
+    "end": 250
+   },
+   "golden": [
+    "setup-report"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "the ninth step",
+     "match": "^setup: step 9"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "setup done",
+     "match": "^setup: done"
+    }
+   ],
+   "golden_mask": [
+    [
+     100,
+     1130,
+     990,
+     1176
+    ]
+   ]
+  },
+  {
+   "id": "aw-us-bug-report",
+   "rom": "AWRE",
+   "state": "advance-wars/us-co-screen.ss",
+   "desc": "the quick bar's bug button, START on the note's keyboard: the .zip has the states, the keys, the screens' picture, the log, the settings, the cheat file and the battery save; no password in any of them",
+   "rules": [
+    "GEN-33"
+   ],
+   "cheat_files": {
+    "AWRE.cht": "F-Zero - GP Legend (USA, Europe) (Code Breaker).cht"
+   },
+   "cfg": [
+    "# my password is hunter2secret",
+    "ra_password = hunter2secret",
+    "overlays = off"
+   ],
+   "input": [
+    [
+     200,
+     "SWIPE:0.5,0.99,0.5,0.85"
+    ],
+    [
+     230,
+     "TAP:0.678,0.913"
+    ],
+    [
+     260,
+     "START"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 320
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-33",
+     "what": "the report saved",
+     "match": "^bug report: .*saved"
+    },
+    {
+     "type": "report",
+     "rule": "GEN-33",
+     "what": "what we'd ask for, and no password",
+     "has": [
+      "-\\d\\d\\.state$",
+      "-rewound\\.state$",
+      "-keys\\.txt$",
+      "-info\\.txt$",
+      "-screens\\.png$",
+      "^gba-ds\\.cfg$",
+      "^cheats/AWRE",
+      "^saves/"
+     ],
+     "lacks": [
+      "\\.gba$",
+      "AWRE\\.zip$",
+      "login\\.cfg"
+     ],
+     "secret": [
+      "hunter2secret"
+     ],
+     "texts": {
+      "^gba-ds\\.cfg$": "^ra_password = \\(left out",
+      "-info\\.txt$": "^== Files in this report"
+     }
+    }
    ]
   },
   {

@@ -37,7 +37,7 @@ Switch the check off with **Settings > System > Updates > Automatic checks**, or
 
 ## Logs and bug reports
 
-The log (`gba-ds.log`) and **Submit a Bug Report** stay on your device. A bug report is a `.zip` in the `bug-reports` folder, and nothing sends it: you attach it to a GitHub issue if you choose to. It holds your note, the device and system, the settings, a save state of the moment and one from about ten seconds before, the buttons you pressed in between, and the end of the log, with any line that mentions a password or token left out. Anything you attach to a public issue is public.
+The log (`gba-ds.log`) and **Submit a Bug Report** stay on your device. A bug report is a `.zip` in the `bug-reports` folder, and nothing sends it: you attach it to a GitHub issue if you choose to. It holds your note, the device and system, the settings, a save state of the moment and one from about ten seconds before, the buttons you pressed in between, a picture of both screens, and copies of the log, GBA DS's settings files, and the game's cheats, patch choices and battery save. Passwords and sign-in tokens are taken out. File and folder names, and your RetroAchievements user name, can be in it. The game itself (the ROM) never is. Anything you attach to a public issue is public.
 
 ## The browser version
 

@@ -430,6 +430,10 @@ def run_app(case, args, workdir):
         env["GBADS_CHEATS_URL"] = base + "files/"
     else:
         env["GBADS_CHEATS_INDEX_URL"] = env["GBADS_CHEATS_URL"] = "http://127.0.0.1:9/"
+    if case.get("cfg"):  # the case's own gba-ds.cfg (a list of lines)
+        env["GBADS_CONFIG"] = os.path.join(workdir, "gba-ds.cfg")
+        with open(env["GBADS_CONFIG"], "w") as f:
+            f.write("\n".join(case["cfg"]) + "\n")
     env.update({k: str(v) for k, v in case.get("env", {}).items()})  # (a case's own: GBADS_TOGGLE_WAIT...)
     # "driver": true (or --driver): the app traces its calls into the second-screen module, and
     # tools/second_driver.c replays them with the module alone (discussion #75): see driver_check
@@ -657,6 +661,20 @@ def check(run, chk):
         with open(path, "rb") as f:
             head = f.read(max(len(want), 8))
         return head.startswith(want), "%s starts %r" % (chk["path"], head)
+    if t == "report":  # the case's last bug report (GEN-33): files it has or lacks, texts in them, texts in none
+        import glob, zipfile
+        zips = sorted(glob.glob(os.path.join(run.dir, "**", "bug-reports", "*.zip"), recursive=True))
+        if not zips:
+            return False, "no bug report"
+        with zipfile.ZipFile(zips[-1]) as z:
+            files = {n: z.read(n) for n in z.namelist()}
+        bad = ["lacks /%s/" % m for m in chk.get("has", []) if not any(re.search(m, n) for n in files)]
+        bad += ["has /%s/" % m for m in chk.get("lacks", []) if any(re.search(m, n) for n in files)]
+        bad += ["%s has %r" % (n, x) for x in chk.get("secret", []) for n, b in files.items() if x.encode() in b]
+        for m, want in chk.get("texts", {}).items():
+            if not any(re.search(m, n) and re.search(want, b.decode("utf-8", "replace"), re.M) for n, b in files.items()):
+                bad.append("no /%s/ in /%s/" % (want, m))
+        return not bad, "the report " + ("; ".join(bad) if bad else "has its %d files" % len(files))
     if t == "image_size":  # a picture the app saved (a BMP or PNG: the resume picture, GB-13) has this size
         path = os.path.join(run.ra_states or run.dir, chk["path"])
         if not os.path.exists(path):

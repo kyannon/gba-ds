@@ -44,6 +44,7 @@ void record_motion(void);          /* the cartridge's sensors, once they're set 
 void record_jump(void);            /* the next frame doesn't follow from the last one */
 void record_note(const char* text);
 bool record_place(char* name, size_t n, uint64_t* frame); /* the file being written and the frame it's at */
+void record_sync(void);            /* everything so far is in the file (a bug report takes a copy) */
 void record_stop(void);
 #else
 static inline bool record_wanted(bool s) { (void) s; return false; }
@@ -54,6 +55,7 @@ static inline void record_motion(void) {}
 static inline void record_jump(void) {}
 static inline void record_note(const char* t) { (void) t; }
 static inline bool record_place(char* s, size_t n, uint64_t* f) { (void) s, (void) n, (void) f; return false; }
+static inline void record_sync(void) {}
 static inline void record_stop(void) {}
 #endif
 

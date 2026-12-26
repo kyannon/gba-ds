@@ -5683,9 +5683,9 @@ bool library_language_ask_built(void) {
 
 #define LA_MAX 24
 
-/* First-time setup (GEN-18; issue #112's boards 01-08): eight steps, every
+/* First-time setup (GEN-18; issue #112's boards 01-08, and bug reports): nine steps, every
  * choice an ordinary all-games setting, written as Next leaves its step. */
-enum { SU_STEPS = 8 };
+enum { SU_STEPS = 9 };
 enum { SU_ITEM_CHOICE, SU_ITEM_BACK, SU_ITEM_NEXT };
 enum { SU_PLAY_BUTTONS, SU_PLAY_PAD, SU_PLAY_TOUCH };
 #define SU_ITEMS (LA_MAX + 4)
@@ -5842,10 +5842,13 @@ static SDL_Color su_ink(void) {
 	return ui_theme_light() ? (SDL_Color) { 22, 28, 80, 255 } : C_TEXT;
 }
 
+/* (step 9, under its title) */
+static const char* const su_report_words = N_("Make a report as soon as you see the problem. It stays on your device until you send it.");
+
 static const char* su_title(const Setup* s) {
 	static const char* const t[SU_STEPS] = { N_("Choose your language"), N_("How do you play?"), N_("Your screens"),
 		                                     N_("How should games look?"), N_("Second screen pages"), N_("How do you want to pause?"),
-		                                     N_("The quick bar"), N_("Per-game settings") };
+		                                     N_("The quick bar"), N_("Per-game settings"), N_("How to report a bug") };
 	return t[s->step];
 }
 
@@ -6278,6 +6281,78 @@ static void su_list_picture(Setup* s, int scr, SDL_Rect a) {
 	}
 }
 
+/* text no wider than maxW: smaller to fit, then (a path) its start left out; returns the width */
+static int su_fit_text(int scr, int font, int x, int cy, int cap, int maxW, const char* text, SDL_Color c, bool draw) {
+	int least = SDL_max(ui_ctr_menus() ? 8 : 10, cap * 3 / 5);
+	while (cap > least && ui_font_width_as_is(font, cap, text) > maxW) --cap;
+	char buf[1200];
+	snprintf(buf, sizeof(buf), "%s", text);
+	const char* p = text;
+	while (*p && ui_font_width_as_is(font, cap, buf) > maxW) {
+		++p;
+		while (((unsigned char) *p & 0xC0) == 0x80) ++p; /* (whole characters) */
+		snprintf(buf, sizeof(buf), "\xE2\x80\xA6%s", p);
+	}
+	if (draw) ui_font_text_as_is(scr, font, x, cy, cap, buf, c, -1);
+	return ui_font_width_as_is(font, cap, buf);
+}
+
+/* step 9: a bug report in three numbered rows: the two buttons as they look, the folder, the address (GEN-33) */
+static void su_report_picture(Setup* s, int scr, SDL_Rect a) {
+	float px = su_px(scr);
+	int gap = px * 3, rh = SDL_min((a.h - gap * 2) / 3, (int) (px * 44));
+	static const char* const words[3] = { N_("Press the bug button"), N_("Find the ZIP file on your device"), N_("Attach it to a new issue on GitHub") };
+	for (int i = 0; i < 3; ++i) {
+		SDL_Rect r = { a.x, a.y + i * (rh + gap), a.w, rh };
+		/* (a sunken panel, not a key: there's nothing to press here) */
+		ui_fill_round(scr, r, ui_theme_light() ? (SDL_Color) { 255, 255, 255, 90 } : (SDL_Color) { 0, 0, 0, 70 }, px * 3);
+		int d = px * 10, x = r.x + px * 5, y1 = r.y + rh * (i == 0 && rh >= px * 30 && a.w < px * 130 ? 20 : 30) / 100, y2 = r.y + rh * 70 / 100, cap = px * 4;
+		char num[4];
+		snprintf(num, sizeof(num), "%d", i + 1);
+		ui_fill_round(scr, (SDL_Rect) { x, r.y + (rh - d) / 2, d, d }, ui_accent_color(AC_LIT_MID), d / 2);
+		ui_font_text_as_is(scr, TF_BOLD, x + d / 2, r.y + rh / 2, px * 5, num, (SDL_Color) { 20, 20, 36, 255 }, 0);
+		x += d + px * 5;
+		int room = r.x + r.w - px * 4 - x;
+		su_fit_text(scr, TF_BOLD, x, y1, px * 5, room, tr(words[i]), C_TEXT, true);
+		if (i == 0) {
+			/* Quick bar [bug]  or  Pause menu [Bug report]; on a narrow screen the pause menu's under the quick bar's */
+			const char *bar = tr("Quick bar"), *orW = tr("or"), *menu = tr("Pause menu"), *key = tr("Bug report");
+			int kh = SDL_min((int) (px * 13), rh * 48 / 100), sp = px * 3, x0 = x, w1, w2, wo, bw;
+			bool two = false;
+			for (;;) {
+				int kw = kh * 3 / 2;
+				bw = ui_font_width_as_is(TF_BOLD, cap, key) + (int) (px * 6);
+				w1 = ui_font_width_as_is(TF_BODY, cap, bar) + sp + kw;
+				wo = ui_font_width_as_is(TF_BODY, cap, orW) + sp * 3;
+				w2 = ui_font_width_as_is(TF_BODY, cap, menu) + sp + bw;
+				if ((two ? SDL_max(w1 + wo, w2) : w1 + wo + w2) <= room || cap <= 8) break;
+				if (!two && rh >= px * 30) two = true, kh = SDL_min(kh, rh * 26 / 100);
+				else --cap;
+			}
+			int kw = kh * 3 / 2, ya = two ? r.y + rh * 52 / 100 : y2, yb = two ? r.y + rh * 82 / 100 : y2;
+			ui_font_text_as_is(scr, TF_BODY, x, ya, cap, bar, C_DIM, -1), x += ui_font_width_as_is(TF_BODY, cap, bar) + sp;
+			ui_key(scr, (SDL_Rect) { x, ya - kh / 2, kw, kh }, px * 2, KEY_PLAIN);
+			su_pix_icon(scr, game_bug_icon(), x + kw / 2, ya, SDL_max(1, kh * 3 / 4 / 14), su_ink());
+			x += kw + sp * 3 / 2;
+			ui_font_text_as_is(scr, TF_BODY, x, ya, cap, orW, C_DIM, -1);
+			x = two ? x0 : x0 + w1 + wo;
+			ui_font_text_as_is(scr, TF_BODY, x, yb, cap, menu, C_DIM, -1), x += ui_font_width_as_is(TF_BODY, cap, menu) + sp;
+			ui_key(scr, (SDL_Rect) { x, yb - kh / 2, bw, kh }, px * 2, KEY_PLAIN);
+			ui_font_text_as_is(scr, TF_BOLD, x + bw / 2, yb, cap, key, C_TEXT, 0);
+		} else if (i == 1) {
+#ifdef __wasi__
+			su_fit_text(scr, TF_BODY, x, y2, cap, room, tr("Your browser downloads it"), C_DIM, true);
+#else
+			char dir[1100];
+			snprintf(dir, sizeof(dir), "%s/bug-reports", s->cfg->assetDir);
+			su_fit_text(scr, TF_BODY, x, y2, cap, room, dir, C_DIM, true);
+#endif
+		} else {
+			su_fit_text(scr, TF_BODY, x, y2, cap, room, "github.com/kyannon/gba-ds/issues", C_DIM, true);
+		}
+	}
+}
+
 /* a card's picture (steps 2, 5, 6) in the box a */
 static void su_card_icon(Setup* s, int scr, SDL_Rect a, int value, bool onAccent) {
 	float px = su_px(scr), cx = a.x + a.w / 2, cy = a.y + a.h / 2;
@@ -6433,6 +6508,10 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		/* the game list: two games and a third, Y on the first */
 		int top = oneScreen ? px * 46 : px * 24, w = SDL_min(r.w - m * 2, px * 150);
 		su_list_picture(s, scr, (SDL_Rect) { r.w / 2 - w / 2, top, w, r.h - top - px * 34 });
+	} else if (s->step == 8) {
+		int w = SDL_min(r.w - m * 2, (int) (px * 260));
+		int top = oneScreen ? su_wrap_centred(scr, TF_BODY, r.w / 2, px * 32, r.w - m * 4, cap, tr(su_report_words), C_DIM, true) + px * 4 : (int) (px * 18);
+		su_report_picture(s, scr, (SDL_Rect) { r.w / 2 - w / 2, top, w, s->items[0].r.y - px * 5 - top });
 	}
 	if (oneScreen) {
 		/* (no other screen: the title over the choices) */
@@ -6463,7 +6542,7 @@ static void su_draw_bottom(Setup* s, int scr, bool oneScreen) {
 	SDL_Rect r = screens[scr].rect;
 	float px = su_px(scr), m = px * 6;
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
-	/* a dot per step, then "First-time setup: Step N of 8" */
+	/* a dot per step, then "First-time setup, step N of 9" */
 	int cy = px * 9, d = px * 2, x = m;
 	int shown = 0, at = 0;
 	for (int i = 0; i < SU_STEPS; ++i) {
@@ -6569,7 +6648,7 @@ static void su_draw_top_text(Setup* s, int scr) {
 	int logoH = px * (pic ? 26 : 40);
 	int lw = brandW[BRAND_LOGO] && brandH[BRAND_LOGO] ? brandW[BRAND_LOGO] * logoH / brandH[BRAND_LOGO] : logoH * 3;
 	int cx = pic ? m + lw / 2 + px * 4 : r.w / 2;
-	int ly = s->step == 0 ? px * 16 : s->step == 4 ? px * 24 : px * 40;
+	int ly = s->step == 0 ? px * 16 : s->step == 4 || s->step == 8 ? px * 24 : px * 40;
 	if (pic) ly = px * 48;
 	draw_brand(scr, BRAND_LOGO, cx - lw / 2, ly, logoH);
 	int ty = ly + logoH + px * 4;
@@ -6582,7 +6661,9 @@ static void su_draw_top_text(Setup* s, int scr) {
 		const char* t = s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar")
 		              : s->step == 7 ? tr("Press Y on a game for its per-game settings") : tr(su_title(s));
 		int y = su_wrap_centred(scr, TF_BOLD, r.w / 2, ty, maxW, px * 8, t, C_TEXT, true);
-		if (s->step == 0) {
+		if (s->step == 8) {
+			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, ui_ctr_menus() ? 9 : px * 4, tr(su_report_words), C_DIM, true);
+		} else if (s->step == 0) {
 			la_words(scr, y + px * 6, px * 6, r.w - px * 24, true);
 		} else if (s->step == 4) {
 			int bc = ui_ctr_menus() ? 9 : px * 4; /* (the 3DS: its 9-pixel font, owner Dec 24) */

@@ -8,7 +8,7 @@ When there's a problem, the log reports it every 5 seconds: audio underruns, slo
 
 **More detail:** on ROCKNIX, add a line `export GBADS_DEBUG=1` near the top of `gba-ds/launch.sh` (after the `#!` line). The log then also records every button, key and touch (with raw joystick button numbers), map captures, control-scheme switches and HUD changes. Remove the line afterwards; the log grows quickly.
 
-When reporting a bug, attach `gba-ds.log` from a run where it happened, and say which game and region. If it happened in a game, a bug report from the quick bar helps most: swipe up from the bottom of the touchscreen right after it happens and press the bug button (or pause and choose Submit a Bug Report on the Game tab), then attach the `.zip` from `bug-reports` too (see [Playing](Playing#the-quick-bar-and-bug-reports)).
+The best thing to send is a bug report, which has the log and your settings in it: swipe up from the bottom of the touchscreen right after it happens and press the bug button (or pause and choose Submit a Bug Report on the Game tab), then attach the `.zip` from the `bug-reports` folder to [a new issue on GitHub](https://github.com/kyannon/gba-ds/issues/new) (see [Playing](Playing#the-quick-bar-and-bug-reports)). If GBA DS closes by itself, won't start, or a game won't load, attach `gba-ds.log` instead, before you start GBA DS again (each start replaces it), and say which device, system and game.
 
 ## GBA DS closes straight away, with no log
 
