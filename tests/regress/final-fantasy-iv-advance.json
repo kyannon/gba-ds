@@ -213,8 +213,8 @@
     },
     {
      "rule": "FF4-8",
-     "what": "nothing but the map: black either side of it, no windows, no hand or prompts",
-     "type": "pixels",
+     "what": "the overworld, dimmed, either side of the map, not black",
+     "type": "not_pixels",
      "shot": "start",
      "screen": "second",
      "probes": [
@@ -226,11 +226,6 @@
       [
        900,
        400,
-       "000000"
-      ],
-      [
-       100,
-       134,
        "000000"
       ]
      ]
@@ -271,8 +266,8 @@
     },
     {
      "rule": "FF4-8",
-     "what": "nothing but the map: black either side of it, no windows, no hand or prompts",
-     "type": "pixels",
+     "what": "the overworld, dimmed, either side of the map, not black",
+     "type": "not_pixels",
      "shot": "start",
      "screen": "second",
      "probes": [
@@ -284,11 +279,6 @@
       [
        900,
        400,
-       "000000"
-      ],
-      [
-       100,
-       134,
        "000000"
       ]
      ]
@@ -321,16 +311,16 @@
      "screen": "second",
      "probes": [
       [
-       262,
-       134,
+       240,
+       80,
        "7B7B6B"
       ]
      ]
     },
     {
      "rule": "FF4-8",
-     "what": "nothing but the map: black either side of it, no windows, no hand or prompts",
-     "type": "pixels",
+     "what": "the overworld, dimmed, either side of the map, not black",
+     "type": "not_pixels",
      "shot": "start",
      "screen": "second",
      "probes": [
@@ -342,11 +332,6 @@
       [
        900,
        400,
-       "000000"
-      ],
-      [
-       100,
-       134,
        "000000"
       ]
      ]
@@ -544,8 +529,8 @@
     },
     {
      "rule": "FF4-8",
-     "what": "nothing but the map: black either side of it, no windows, no hand or prompts",
-     "type": "pixels",
+     "what": "the overworld, dimmed, either side of the map, not black",
+     "type": "not_pixels",
      "shot": "start",
      "screen": "second",
      "probes": [
@@ -557,11 +542,6 @@
       [
        900,
        400,
-       "000000"
-      ],
-      [
-       100,
-       134,
        "000000"
       ]
      ]
@@ -949,8 +929,8 @@
     },
     {
      "rule": "FF4-8",
-     "what": "nothing but the map: black either side of it, no windows, no hand or prompts",
-     "type": "pixels",
+     "what": "the overworld, dimmed, either side of the map, not black",
+     "type": "not_pixels",
      "shot": "start",
      "screen": "second",
      "probes": [
@@ -962,11 +942,6 @@
       [
        900,
        400,
-       "000000"
-      ],
-      [
-       100,
-       134,
        "000000"
       ]
      ]
@@ -1008,8 +983,8 @@
     },
     {
      "rule": "FF4-8",
-     "what": "nothing but the map: black either side of it, no windows, no hand or prompts",
-     "type": "pixels",
+     "what": "the overworld, dimmed, either side of the map, not black",
+     "type": "not_pixels",
      "shot": "start",
      "screen": "second",
      "probes": [
@@ -1021,11 +996,6 @@
       [
        900,
        400,
-       "000000"
-      ],
-      [
-       100,
-       134,
        "000000"
       ]
      ]

@@ -419,6 +419,12 @@ FIXES = {
 	"5b0be026": ("tony-hawks-pro-skater-2", "LOGO", "RANGE"),  # the logo audit: the mask's oval too far right: the white rim cut off; SK8's rays cut short
 	"5b0be026/2": ("the-sims-bustin-out", "LOGO", "CONTENT"),  # the logo audit: the TM's T missing, the title's glow left between and under the letters
 	"5b0be026/3": ("dragon-ball-z-legacy-of-goku", "LOGO", "CONTENT"),  # the logo audit: the letters' navy shadow in the mask; Europe with the USA's (R) cut out of its blue
+	"b28800cc": ("eragon", "TIM", "RACE"),  # device (Dec 25): an attack's sequence taken with the health bars as it ended
+	"bde74aef": ("final-fantasy-v-advance", "TIM", "RACE"),  # device (Dec 25): the party screen for a moment as the menu opened on the world map
+	"ae80108c": ("final-fantasy-vi-advance", "TIM", "RACE"),  # device (Dec 25): the map taken in the menu's fade: dark after it
+	"e96cb55b": ("wario-land-4", "GEO", "RANGE"),  # device (Dec 25): the countdown back on the game screen as it slid off the top
+	"93a4651e": ("crash-nitro-kart", "OAM", "OVERLOAD"),  # device (Dec 25): a place name's letter taken for a dot of the map
+	"798c85d4": ("sonic-advance-3", "TIM", "INCOMPLETE"),  # device (Dec 25): a ring into a part of the hub with no card: black for good
 	"3e243839": ("mario-power-tennis", "LOGO", "CONTENT"),  # the logo audit: the sky layer's hole as the mask: clouds and houses along the lettering
 	"3e243839/2": ("mario-golf-advance", "LOGO", "CONTENT"),  # the logo audit: the sky layer's hole as the mask: sky, trees and castle along the lettering
 	"3e243839/3": ("muppet-pinball-mayhem", "LOGO", "RANGE"),  # the logo audit: another drawing's outline as the mask: MAYHEM's M and a bumper cut
@@ -844,6 +850,12 @@ FIX_DETAIL = {
 	"5b0be026": dict(rule="TH2-3", fix="sturdy"),  # the mask measured on the title
 	"5b0be026/2": dict(rule="TSB-1", fix="sturdy"),  # the mask measured on the title
 	"5b0be026/3": dict(rule="DBZ-1", fix="sturdy"),  # the mask measured on the title
+	"b28800cc": dict(rule="ER-5", fix="sturdy"),  # held until the arrows are gone and the bars all drawn
+	"bde74aef": dict(rule="FV-4", fix="sturdy"),  # the last map kept while the menu opens
+	"ae80108c": dict(rule="FF6-10", fix="sturdy"),  # waits for the palette's fade
+	"e96cb55b": dict(rule="WL4-9", fix="sturdy"),  # its sprites told by their tiles, wherever they are
+	"93a4651e": dict(rule="CNK-3", fix="patch"),  # the lowest rows by the HUD's palette
+	"798c85d4": dict(rule="SA3-4", fix="sturdy"),  # the new place's own picture waited for
 	"3e243839": dict(rule="MPT-1", fix="sturdy"),  # the mask measured on the title
 	"3e243839/2": dict(rule="MGA-1", fix="sturdy"),  # the mask measured on the title
 	"3e243839/3": dict(rule="MPM-1", fix="sturdy"),  # the mask measured on the title
