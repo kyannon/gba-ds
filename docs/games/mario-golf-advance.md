@@ -19,7 +19,7 @@ The owner's request: on the course, most of the HUD goes to the second screen. W
 
 ## Rules
 
-**MGA-1. Logo.** The second screen's logo is the title's lettering: "Mario Golf Advance Tour" with the golfer's silhouette and the ™ (Japan's "Mario Golf GBA Tour" with its ®), without the characters, the sky or the copyright line. The title paints it into its whole picture, the sky laid over it with a hole where the lettering is, so it's cut out by a mask of that hole (as Mario Power Tennis's).
+**MGA-1. Logo.** The second screen's logo is the title's lettering: "Mario Golf Advance Tour" with the golfer's silhouette and the ™ (Japan's "Mario Golf GBA Tour" with its ®), without the characters, the sky, the trees and the castle (or a fringe of them along the edges and between the letters) or the copyright line. The title paints it into its whole picture, the sky laid over it with a hole where the lettering is, so it's cut out by a mask of that hole (as Mario Power Tennis's).
 
 **MGA-2. The HUD on the second screen.** On the course, whenever the game draws its HUD (aiming from above, swinging from behind the golfer, the ball in flight, on and around the green), these pieces of it are on the second screen and not on the game screen, as the game draws them, live:
 - the course's emblem with the hole's number, and PAR and PIN (the distance to the pin), from the top left;

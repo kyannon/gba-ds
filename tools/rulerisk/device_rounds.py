@@ -66,6 +66,7 @@ ROUNDS = {
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 		("2026-12-25", "side build dark-screens 1", 0),  # a change of look asked for
 		("2026-12-25", "side build dark-screens 2", 0),  # not mentioned again: fine
+		("2026-12-25", "side build logo-outlines-redrawn-2 3 (e45e1d0d)", 0),  # the redrawn logo: "this set of logos is good now"
 	],
 	# From the games' progress docs (recorded Dec 7, 2026, branch rule-risk-records)
 	"mmbn6": [
@@ -142,6 +143,7 @@ ROUNDS = {
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-11", "side build code-cleanup-10 (d02e5ef1)", 0),  # "tests pass on device": the band after a state load (MPT-4)
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-25", "side build logo-outlines-redrawn-2 3 (e45e1d0d)", 0),  # the redrawn logo, Japan's white edge kept: "this set of logos is good now"
 	],
 	"tom-and-jerry-in-infurnal-escape": [
 		("2026-12-21", "side build 6 (b107b51c)", 1),  # the logo (8af78259)
@@ -335,6 +337,9 @@ ROUNDS = {
 	"muppet-pinball-mayhem": [
 		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
+		("2026-12-25", "side build logo-outlines-redrawn-2 1 (96412e79)", 1),  # the logo: its half-covered badge "still looks way too broken"
+		("2026-12-25", "side build logo-outlines-redrawn-2 2 (4e00227c)", 1),  # the logo: PINBALL's P cut short above MAYHEM, its blue side thinning out
+		("2026-12-25", "side build logo-outlines-redrawn-2 3 (e45e1d0d)", 0),  # the redrawn logo: "this set of logos is good now"
 	],
 	"sonic-advance-3": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
@@ -355,6 +360,7 @@ ROUNDS = {
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
+		("2026-12-25", "side build logo-outlines-redrawn-3 1 (8876d540)", 0),  # the redrawn logo: "these logos look good"
 	],
 	"mario-party-advance": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
@@ -414,6 +420,7 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 1", 1),  # two rows of the hub's trophies and keys left on the game screen
 		("2026-12-25", "side build dark-screens 2", 1),  # a place name's last letter on the second screen
 		("2026-12-25", "side build dark-screens 3", 0),  # "tests all pass on device"
+		("2026-12-25", "side build logo-outlines-redrawn-3 1 (8876d540)", 0),  # the redrawn logo: "these logos look good"
 	],
 	"dragon-ball-advanced-adventure": [
 		("2026-12-15", "side build 1 (776ebca2)", 0),  # "rules work on device"; then a layout change asked for (side build 2)
@@ -426,6 +433,7 @@ ROUNDS = {
 		("2026-12-24", "side build second-screen-map-fades 1 (8c4a0fe6)", 0),  # the fades on both screens (DBA-14): "all other tests pass on device"; then the arena behind the fights asked for (DBA-13)
 		("2026-12-24", "side build second-screen-map-fades, the last (9837fa39)", 0),  # the fights' final layout (DBA-13): "it's good"
 		("2026-12-25", "side build dragon-ball-recorded-run (66368cbf)", 0),  # the five faults of the recorded run: "all tests pass on device"
+		("2026-12-25", "side build dragon-ball-dialogue (834c0d4b)", 0),  # the talk on the beach whole: "works on device"
 	],
 	"lord-of-the-rings-the-return-of-the-king": [
 		("2026-12-15", "side build lord-of-the-rings-the-return-of-the-king 1 (4e04841f)", 1),  # "current rules are working"; a conversation showed the logo (LOTR-8)
@@ -442,6 +450,7 @@ ROUNDS = {
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 1),
 		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
+		("2026-12-25", "side build logo-outlines-redrawn-2 3 (e45e1d0d)", 0),  # the redrawn logo: "this set of logos is good now"
 	],
 	"tom-clancys-rainbow-six-rogue-spear": [
 		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
@@ -485,6 +494,7 @@ ROUNDS = {
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+		("2026-12-25", "side build logo-outlines-redrawn-3 1 (8876d540)", 0),  # the redrawn logo: "these logos look good"
 	],
 	"smugglers-run": [
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
@@ -569,6 +579,7 @@ ROUNDS = {
 	"demikids": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
+		("2026-12-25", "side build logo-outlines-redrawn-3 1 (8876d540)", 0),  # the redrawn logo: "these logos look good"
 	],
 	"goodboy-galaxy": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
@@ -700,6 +711,7 @@ ROUNDS = {
 		("2026-12-23", "side build mmbn-3ds-states 1 (81707fb6)", 0),  # "works on the DS Plus"
 		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus" (and working in Azahar; no console)
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
+		("2026-12-25", "side build logo-outlines-redrawn-3 1 (8876d540)", 0),  # the redrawn logo: "these logos look good"
 	],
 	"mega-man-battle-network-3": [
 		("2026-12-21", "side build mmbn-chip-card 1 (d582488d)", 0),  # "descriptions look good"

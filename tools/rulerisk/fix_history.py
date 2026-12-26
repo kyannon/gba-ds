@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"ac936b15": ("dragon-ball-advanced-adventure", "REG", "OVERLOAD"),  # device (the owner's bug report, Dec 25): a stage being left told by DISPCNT alone, which the story's talks share while a portrait changes: the picture cut up as the HUD
 	"4ff90ac2": ("dragon-ball-advanced-adventure", "MAC", "NAV"),  # tests (a whole run played from a TAS, Dec 25): the hidden copy pressed SELECT once, refused in a combo or a hit: the logo through whole boss fights
 	"4ff90ac2/2": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # tests (a whole run played from a TAS, Dec 25): the boss's bar, moved on the game screen, was in the second screen's picture too
 	"4ff90ac2/3": ("dragon-ball-advanced-adventure", "RAM", "STICKY"),  # tests (a whole run played from a TAS, Dec 25): the in-play bits stay set at CONTINUE? after a fall into a pit
@@ -424,6 +425,15 @@ FIXES = {
 	"e96cb55b": ("wario-land-4", "GEO", "RANGE"),  # device (Dec 25): the countdown back on the game screen as it slid off the top
 	"93a4651e": ("crash-nitro-kart", "OAM", "OVERLOAD"),  # device (Dec 25): a place name's letter taken for a dot of the map
 	"798c85d4": ("sonic-advance-3", "TIM", "INCOMPLETE"),  # device (Dec 25): a ring into a part of the hub with no card: black for good
+	"3e243839": ("mario-power-tennis", "LOGO", "CONTENT"),  # the logo audit: the sky layer's hole as the mask: clouds and houses along the lettering
+	"3e243839/2": ("mario-golf-advance", "LOGO", "CONTENT"),  # the logo audit: the sky layer's hole as the mask: sky, trees and castle along the lettering
+	"3e243839/3": ("muppet-pinball-mayhem", "LOGO", "RANGE"),  # the logo audit: another drawing's outline as the mask: MAYHEM's M and a bumper cut
+	"3e243839/4": ("racing-gears-advance", "LOGO", "RANGE"),  # the logo audit: the mask inside the light rim: cut off in places
+	"fa14e7e0": ("mega-man-battle-network-2", "LOGO", "CONTENT"),  # the logo audit: Japan: the grid's near-black cleared with the lettering's outline; the streak left in
+	"fa14e7e0/2": ("moto-racer-advance", "LOGO", "CONTENT"),  # the logo audit: the letters' white cleared with the title's white ground
+	"fa14e7e0/3": ("car-battler-joe", "LOGO", "CONTENT"),  # the logo audit: the drop shadow, burst and glove left in scraps
+	"fa14e7e0/4": ("demikids", "LOGO", "CONTENT"),  # the logo audit: Japan's red dots of the do not taken for lettering; outlines picked by colour, uneven
+	"fa14e7e0/5": ("crash-nitro-kart", "LOGO", "CONTENT"),  # the logo audit: the swirl between the spokes, the purple fringe left in
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -813,6 +823,7 @@ FIX_DETAIL = {
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
 	"8c4a0fe6": dict(rule="DBA-14", fix="sturdy"),  # the fade's own registers, step for step
 	"f22e9d1e": dict(rule="STF-5", fix="sturdy"),  # the HUD's own sprites as well
+	"ac936b15": dict(rule="DBA-9", fix="sturdy"),  # the stage's own layers as well, checked over a whole run and the talks it skips
 	"4ff90ac2": dict(rule="DBA-2", fix="sturdy"),  # pressed until taken, the last picture kept
 	"4ff90ac2/2": dict(rule="DBA-12", fix="sturdy"),  # left out by what the move is
 	"4ff90ac2/3": dict(rule="DBA-9", fix="sturdy"),  # the display's own setup there
@@ -839,4 +850,13 @@ FIX_DETAIL = {
 	"e96cb55b": dict(rule="WL4-9", fix="sturdy"),  # its sprites told by their tiles, wherever they are
 	"93a4651e": dict(rule="CNK-3", fix="patch"),  # the lowest rows by the HUD's palette
 	"798c85d4": dict(rule="SA3-4", fix="sturdy"),  # the new place's own picture waited for
+	"3e243839": dict(rule="MPT-1", fix="sturdy"),  # the mask measured on the title
+	"3e243839/2": dict(rule="MGA-1", fix="sturdy"),  # the mask measured on the title
+	"3e243839/3": dict(rule="MPM-1", fix="sturdy"),  # the mask measured on the title
+	"3e243839/4": dict(rule="RGA-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0": dict(rule="MMBN2-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/2": dict(rule="MRA-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/3": dict(rule="CBJ-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/4": dict(rule="DK-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/5": dict(rule="CNK-1", fix="sturdy"),  # the mask measured on the title
 }

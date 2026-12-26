@@ -18392,10 +18392,10 @@ static const HudGameBack wwiGameBack = {
 #define DK_US_STEPS { { 0, 83 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 120 } }
 #define DK_JP_STEPS { { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 70 } }
 #define DK_NO_SPRITES { { -64, -64, 300, 230, 0, 1023, -1, 0 } }
-#define DK_LOGO_L { .steps = DK_US_STEPS, .mask = &logoMaskDKE, .hide = DK_NO_SPRITES, .rev = 1 }
-#define DK_LOGO_D { .steps = DK_US_STEPS, .mask = &logoMaskDKD, .hide = DK_NO_SPRITES, .rev = 1 }
-#define DK_LOGO_JL { .steps = DK_JP_STEPS, .mask = &logoMaskDKJL, .hide = DK_NO_SPRITES, .rev = 1 }
-#define DK_LOGO_JD { .steps = DK_JP_STEPS, .mask = &logoMaskDKJD, .hide = DK_NO_SPRITES, .rev = 1 }
+#define DK_LOGO_L { .steps = DK_US_STEPS, .mask = &logoMaskDKE, .hide = DK_NO_SPRITES, .rev = 2 }
+#define DK_LOGO_D { .steps = DK_US_STEPS, .mask = &logoMaskDKD, .hide = DK_NO_SPRITES, .rev = 2 }
+#define DK_LOGO_JL { .steps = DK_JP_STEPS, .mask = &logoMaskDKJL, .hide = DK_NO_SPRITES, .rev = 2 }
+#define DK_LOGO_JD { .steps = DK_JP_STEPS, .mask = &logoMaskDKJD, .hide = DK_NO_SPRITES, .rev = 2 }
 
 static bool dk_field(Emu* s) { return emu_read16(s, 0x0400000A) == 0x1D81; }
 static bool dk_battle(Emu* s) { return (emu_read16(s, 0x04000008) & 0xFF03) == 0x4C03; }
@@ -18720,8 +18720,10 @@ static const SpriteRule dbaKiIn = { 0, 136, 0, 136, 976, 976, 1, 0 };
 #define DBA_BAND_Y 134 /* the name box's rows (134-159) and the row above it: the checkerboard there (DBA-3) */
 
 /* DBA_FLAGS, with a stage that's being left (Back to map) still counted as played till the game has faded it out: its bits
- * go 14 frames before the fade begins, the stage on the screen till it's black (all five layers in mode 0, no window, as
- * nothing out of a stage has them with bit 0 set) (DBA-14) */
+ * go 14 frames before the fade begins, the stage on the screen till it's black: all five layers in mode 0, no window, and
+ * the stage's own HUD layer and the one under it (BG0CNT 0x1C08, BG1CNT 0x1D05, its mosaic aside). The story's talks have
+ * the same five layers on whenever a portrait changes, but their own BG0 and BG1 (0x4E07 or 0x4307, 0x0600): they were
+ * taken for a stage, the picture cut up as its HUD is (the owner's report, Dec 25, 2026) (DBA-9, DBA-14) */
 #define DBA_V_FLAGS 0xFFFF0A00
 /* 1 where the second screen is the logo: the collectibles screen up, or out of a stage and of the fights (DBA-6, DBA-9) */
 #define DBA_V_LOGO 0xFFFF0A04
@@ -18731,7 +18733,9 @@ static uint32_t dba_virt(Emu* e, uint32_t addr) {
 	if (addr != DBA_V_FLAGS) return 0;
 	/* (CONTINUE?, by the scenery it darkens behind its box: after a fall into a pit the stage's bits stay on) */
 	if ((emu_io16(e, 0x50) & 0xFF) == 0xCC) return f & ~(DBA_IN_PLAY | DBA_SCENE);
-	return (f & 1) && !(f & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 0x7F07) == 0x1F00 ? f | DBA_IN_PLAY : f;
+	const bool leaving = (f & 1) && !(f & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 0x7F07) == 0x1F00 &&
+	                     emu_io16(e, 0x08) == 0x1C08 && (emu_io16(e, 0x0A) & ~0x40) == 0x1D05;
+	return leaving ? f | DBA_IN_PLAY : f;
 }
 
 static bool dba_menu_up(Emu* s) { return (emu_read32(s, DBA_FLAGS) & DBA_MENU) != 0; }
@@ -20691,7 +20695,7 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 300 }, { K_A, 5 }, { 0, 30 }, { K_LEFT, 5 }, { 0, 10 }, { K_A, 5 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 120 } },
-		          .mask = &logoMaskMPTE },
+		          .mask = &logoMaskMPTE, .rev = 1 },
 	},
 	{
 		/* Muppet Pinball Mayhem: the table over both screens, live (see
@@ -20769,7 +20773,7 @@ static const MapProfile profiles[] = {
 		 * top left corner on a badge of a starburst and three bumpers: that
 		 * corner by its mask (tools/make_logo_masks.py), without the sky,
 		 * the roller coaster or the Muppets */
-		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 1 /* (cut along the official logo's outline: test builds' first cut made again) */ },
+		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 4 },
 	},
 	{
 		/* Pinball Tycoon (USA A2TE, Europe A2TP — identical code and RAM):
@@ -22010,7 +22014,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		/* the title is one bitmap (mode 4) from frame ~880: the tyre and
 		 * lettering inside the mask, the swirl behind left out (CNK-1) */
-		.logo = { .wait = 950, .mask = &logoMaskCNK },
+		.logo = { .wait = 950, .mask = &logoMaskCNK, .rev = 1 },
 		.hud = {
 			/* driving: the course map's cell filled (CNK-2), and the game's
 			 * fade-in done (0x03002A5B: 0xB0-0xF0 as a race fades in through
@@ -25041,7 +25045,7 @@ static const MapProfile profiles[] = {
 		},
 		/* the title's lettering, painted into its picture with Joe: a mask; PRESS START (sprites
 		 * below it) left out (CBJ-1) */
-		.logo = { .wait = 720, .mask = &logoMaskCBJ, .hide = { { -64, 96, 255, 159, 0, 1023, -1, 0 } } },
+		.logo = { .wait = 720, .mask = &logoMaskCBJ, .hide = { { -64, 96, 255, 159, 0, 1023, -1, 0 } }, .rev = 1 },
 	},
 	{
 		/* Shantae Advance: Risky Revolution (docs/games/shantae-advance-risky-revolution.md): the 2024
@@ -25427,7 +25431,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering, painted into the whole title picture (BG2) where the sky (BG1)
 		 * leaves a hole: a mask (tools/make_logo_masks.py, mpt, as Mario Power Tennis's). No save:
 		 * the intro, START, the first golfer's card, A: the title (MGA-1) */
-		.logo = { .steps = { { 0, 720 }, { K_START, 3 }, { 0, 69 }, { K_A, 3 }, { 0, 90 } }, .mask = &logoMaskMGAE },
+		.logo = { .steps = { { 0, 720 }, { K_START, 3 }, { 0, 69 }, { K_A, 3 }, { 0, 90 } }, .mask = &logoMaskMGAE, .rev = 1 },
 	},
 	{
 		/* Godzilla: Domination! (USA; Europe: a variant, its logo after the language screen; Japan,
@@ -25689,7 +25693,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		/* the title's RACING GEARS ADVANCE and its flag, cut from the title picture along their outline
 		 * (tools/make_logo_masks.py, rga), up by frame ~660 with no button pressed (RGA-1) */
-		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskRGA },
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskRGA, .rev = 1 },
 		.hud = {
 			/* a race: mode 0, BG0 the HUD's (its screen block, character block and priority), and the HUD's own
 			 * POS and LAP labels in BG0's top-left and bottom-left cells (tile 0x2ED, 0x2E5, palette 14), which
@@ -25735,7 +25739,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		/* the title's MRA and Motoracer Advance, the mode-4 picture alone (PRESS START is a sprite), its white ground
 		 * clear; up from frame ~1560, from power-on with no button pressed (MRA-1) */
-		.logo = { .steps = { { 0, 1640 } }, .layer = 2, .maxY = 150, .lightEdgeClear = true },
+		.logo = { .steps = { { 0, 1640 } }, .mask = &logoMaskMRA, .rev = 1 },
 		.hud = {
 			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* a race: mode 1, BG0 the HUD's (screen block 30, character block 3, priority 0), and the top bar's left
@@ -26726,9 +26730,11 @@ static void mmbn4_b4bj(MapProfile* p) {
  * logo on BG3 over its own dark grid, which comes in later */
 static void mmbn2_jpn(MapProfile* p) {
 	p->logo.wait = 560;
+	p->logo.mask = &logoMaskMMBN2J;
 	p->logo.maxY = 140;
-	p->logo.edgeClear[0] = 0x080808, p->logo.edgeClear[1] = 0x214A29;
-	p->logo.edgeClear[2] = 0x316329, p->logo.edgeClear[3] = 0x4A7B39;
+	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear)); /* (the USA's grid) */
+	p->logo.hide[0] = (SpriteRule) { -64, -64, 300, 230, 0, 1023, -1, 0 }; /* PRESS START, over the emblem */
+	p->logo.rev = 1;
 }
 /* Battle Network Rockman EXE (Japan): its logo, ロックマン エグゼ, fills
  * BG3 with the blue behind it (MMBN-1) */
