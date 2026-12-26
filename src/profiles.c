@@ -2381,13 +2381,15 @@ static bool srtog_forecast(const uint32_t* f) {
 	       (f[85 * GBA_W + 121] & 0xFFFFFF) == 0x73CEEF && (f[2 * GBA_W + 119] & 0xFFFFFF) == 0x393939;
 }
 
-/* B's terrain window on an empty square (at the top, right or left of the cursor): its frame's dark grey
- * 0x393939 down x 124 and 127 and at x 232 and 235, or at the left down x 4 and 7 and at 112 and 115 */
+/* B's terrain window on an empty square, in a corner away from the cursor: its frame's dark grey 0x393939
+ * down x 124 and 127 and at x 232 and 235 (the right), or 120 to the left; from y 4 (the top) or 64 lower
+ * (the bottom: the cursor near the map's top, the owner's report, Dec 25) */
 static bool srtog_terrain(const uint32_t* f) {
 	static const int at[6][2] = { { 124, 10 }, { 127, 10 }, { 124, 60 }, { 124, 75 }, { 232, 10 }, { 235, 10 } };
-	for (int side = 0; side < 2; ++side) {
+	for (int c = 0; c < 4; ++c) {
+		int dx = (c & 1) * -120, dy = (c >> 1) * 64;
 		bool all = true;
-		for (int k = 0; k < 6 && all; ++k) all = (f[at[k][1] * GBA_W + at[k][0] - side * 120] & 0xFFFFFF) == 0x393939;
+		for (int k = 0; k < 6 && all; ++k) all = (f[(at[k][1] + dy) * GBA_W + at[k][0] + dx] & 0xFFFFFF) == 0x393939;
 		if (all) return true;
 	}
 	return false;
@@ -2514,6 +2516,7 @@ static struct {
 	uint32_t* pic;
 } srtogKnown[SRTOG_KNOWN];    /* the units' windows by their pilot's name, this battle (SRTOG-6) */
 static int srtogKnownN;
+static const char* srtogWhy;
 
 static void srtog_forget(void) {
 	srtogBattle = srtogTurn = srtogHoverOwn = srtogFreeLast = srtogDef = srtogHaveTurn = false;
@@ -2556,6 +2559,12 @@ static int srtog_mission_kept(Emu* s, const void* state, uint32_t (*fresh)[GBA_W
 	return srtogMisN;
 }
 
+/* the cursor's square, x and y (two 16-bit reads: a 32-bit read at 0x02019B9E is the aligned word below it,
+ * which left y out: the owner's report, Dec 25, the window stayed as the cursor went up or down) */
+static uint32_t srtog_at(Emu* s) {
+	return (uint32_t) emu_read16(s, SRTOG_CURSOR) | (uint32_t) emu_read16(s, SRTOG_CURSOR + 2) << 16;
+}
+
 enum { SRTOG_LOGO, SRTOG_HOLD, SRTOG_MISSION, SRTOG_HOVER, SRTOG_TURN, SRTOG_PIC };
 
 static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
@@ -2574,12 +2583,13 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 	emu_frame(s, 0);
 	const uint16_t scene = emu_read16(s, SRTOG_SCENE), disp = emu_io16(s, 0x00);
 	const uint8_t phase = emu_read8(s, SRTOG_PHASE);
-	const uint32_t at = emu_read32(s, SRTOG_CURSOR) & 0xFFFF00FFu;
+	const uint32_t at = srtog_at(s);
 	const uint32_t* pic = NULL;
 	int show = SRTOG_HOLD;
 	uint32_t* f = fresh[3];
 	emu_fb_copy(s, f);
 	const bool freeWas = srtogFreeLast;
+	srtogWhy = "-";
 	srtogFreeLast = false;
 	if (scene == 0 || (scene == 2 && (disp & 7) != 2 && ((disp & 0x0F00) == 0x0D00 || (disp & 0x0B00) == 0x0300)) ||
 	    (scene == 1 && (disp & 0x0F00) && !(disp & 0x0400))) {
@@ -2639,23 +2649,36 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 		if (looksFree && freeWas && at == srtogHoverAt && !srtogTurn) {
 			/* (still the free cursor last taken: its pictures) */
 			srtogFreeLast = true;
+			srtogWhy = "same square";
 		} else if (looksFree) {
 			/* B on the copy: a unit's window or the terrain window, the cursor where it was, only with the
 			 * cursor really free; in a unit's move it takes the cursor back, aiming the weapon list */
+			/* (the cursor first left to come to rest on the copy: a state taken with a direction still held
+			 * goes on a square, and the game screen's cursor with it, or further: a capture comes again
+			 * once it's there) */
 			aw_run(s, 0, 16);
+			const bool rested = srtog_at(s) == at;
 			aw_tap(s, K_B, 1);
 			aw_run(s, 0, 30);
 			uint32_t* g = fresh[0];
 			emu_fb_copy(s, g);
-			bool still = (emu_read32(s, SRTOG_CURSOR) & 0xFFFF00FFu) == at;
+			bool still = rested && srtog_at(s) == at;
 			int side = still ? srtog_window(g) : 0;
 			bool terrain = still && !side && srtog_terrain(g);
+			if (still && !side && !terrain && !srtogTurn) {
+				/* (any other window B brings up with the cursor at rest, wherever it is: the terrain's. Not in a
+				 * unit's turn: in its move, B on its own square brings back its command menu) */
+				size_t n = emu_state_size(s);
+				void* buf = malloc(n);
+				terrain = buf && emu_state_save(s, buf) && !srtog_free(s, buf, layer[0], layer[1]);
+				free(buf);
+			}
 			if (!side && !terrain && !srtogTurn && still) {
 				/* (an enemy's range up: the first B closed it; B again) */
 				aw_tap(s, K_B, 1);
 				aw_run(s, 0, 30);
 				emu_fb_copy(s, g);
-				side = (emu_read32(s, SRTOG_CURSOR) & 0xFFFF00FFu) == at ? srtog_window(g) : 0;
+				side = srtog_at(s) == at ? srtog_window(g) : 0;
 			}
 			if (emu_cancelled(s)) return "called off";
 			if (side) {
@@ -2688,6 +2711,8 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 				show = SRTOG_MISSION;
 			} else if (srtogTurn) {
 				show = srtogHaveTurn ? SRTOG_TURN : SRTOG_HOLD; /* (its move or aim: SRTOG-5) */
+			} else {
+				srtogWhy = !rested ? "the cursor still moving" : still ? "B brought up no window" : "B moved the cursor";
 			}
 			if (emu_cancelled(s)) return "called off";
 		} else if (srtogTurn) {
@@ -2700,6 +2725,7 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 			show = SRTOG_TURN;
 		}
 		/* (else the map menu, a unit's window or status screen, an enemy's range: as it was) */
+		else srtogWhy = "something on BG0";
 	}
 	if (show == SRTOG_MISSION) {
 		int n = srtogBattle ? srtog_mission_kept(s, state, fresh) : 0;
@@ -2714,6 +2740,9 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 		srtogLastN = 0;
 	}
 	/* (SRTOG_HOLD: the pictures last shown) */
+	if (getenv("GBADS_DEBUG"))
+		fprintf(stderr, "srtog: scene %d disp %04x phase %d at %08x show %d battle %d turn %d own %d def %d mis %d last %d why %s\n", scene, disp,
+		        phase, at, show, srtogBattle, srtogTurn, srtogHoverOwn, srtogDef, srtogMisN, srtogLastN, srtogWhy);
 	*nOut = srtogLastN ? srtogLastN : 1;
 	for (int k = 0; k < *nOut; ++k) {
 		uint32_t* o = out[k];

@@ -980,6 +980,175 @@
    ]
   },
   {
+   "id": "srtog-us-walk",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-r-walk.ss",
+   "desc": "the cursor walked over empty squares and an enemy, up and down too (the owner's report, Dec 25: the enemy's window stayed as the cursor went up; a read of the cursor left its y out) (the owner's recorded play, from frame 6440)",
+   "rules": [
+    "SRTOG-2",
+    "SRTOG-4"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     250,
+     "RIGHT"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     300,
+     "RIGHT"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     350,
+     "UP"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     400,
+     "UP"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     450,
+     "UP"
+    ],
+    [
+     454,
+     "-"
+    ],
+    [
+     500,
+     "UP"
+    ],
+    [
+     504,
+     "-"
+    ],
+    [
+     550,
+     "LEFT"
+    ],
+    [
+     554,
+     "-"
+    ],
+    [
+     600,
+     "LEFT"
+    ],
+    [
+     604,
+     "-"
+    ],
+    [
+     650,
+     "DOWN"
+    ],
+    [
+     654,
+     "-"
+    ],
+    [
+     700,
+     "DOWN"
+    ]
+   ],
+   "shots": {
+    "empty": 595,
+    "enemy": 645,
+    "down": 695
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-4",
+     "what": "the enemy's window, the cursor moved up onto it",
+     "type": "not_uniform",
+     "shot": "enemy",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "the Mission screen again, the cursor moved down off it",
+     "type": "differs",
+     "a": {
+      "shot": "enemy",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "... as on the empty square before it",
+     "type": "differs",
+     "a": {
+      "shot": "enemy",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "empty",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
    "id": "srtog-us-intermission",
    "rom": "AOGE",
    "state": "super-robot-taisen-original-generation/us-r-intermission.ss",
