@@ -52,6 +52,7 @@ FIXES = {
 	"5ada0f35/2": ("dragon-ball-z-legacy-of-goku", "TIM", "CONTENT"),  # tests: the same run: the counter taken black while the screen is black between two places
 	"5ada0f35/3": ("dragon-ball-z-legacy-of-goku", "REG", "INCOMPLETE"),  # tests: the same run: the pause menu through the credits
 	"5ada0f35/4": ("river-city-ransom-ex", "TIM", "RACE"),  # tests: a whole TAS played here: the top bar gone from the game screen, a stale one on the second in shops and the item list
+	"45b3ed72": ("dragon-ball-z-legacy-of-goku", "RAM", "OVERLOAD"),  # tests: the USA's TAS played on Europe: the counter's flag stays on through a conversation in flight: its text off the game screen
 	"bb8e87bf/7": ("mother-3", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: a pointer some story battles don't set: told by the battle's BG layers
 	"bb8e87bf/8": ("mother-3", "MAC", "CONTENT"),  # tests: the same run: a companion's Status is an empty window
 	"b320aed9": ("mother-3", "RAM", "INCOMPLETE"),  # tests: the same run: long story scenes with no scene mark kept the last map or Status: the logo after 20 seconds of talk
@@ -967,4 +968,5 @@ FIX_DETAIL = {
 	"5ada0f35/2": dict(rule="DBZ-3", fix="patch"),  # held while the palette is black
 	"5ada0f35/3": dict(rule="DBZ-1", fix="patch"),  # the credits' own screen setup
 	"5ada0f35/4": dict(rule="RCR-2", fix="sturdy"),  # live, not from the capture
+	"45b3ed72": dict(rule="DBZ-5", fix="sturdy"),  # by the counter's own box on BG0
 }
