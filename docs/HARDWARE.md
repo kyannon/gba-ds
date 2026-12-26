@@ -67,7 +67,9 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   (`docs/devices.csv`), for `screen_match = size`.
 - Rumble: the built-in motor is a force-feedback input device SDL lists as
   haptic (`ui.c`, issue #83). The RG DS Plus freezes when it's commanded often
-  (WWT-11, GB-19): those games send single short pulses.
+  (WWT-11, GB-19): those games send single short pulses. The RetroArch core's
+  Rumble option sends the game's level as it comes, so it is off by default and
+  its text says to leave it off here.
 - Known issue: unsupported games play without Banana's own second screen.
 - *Tested:* every build, by the owner (v1.9.6 on the wiki). A player, issue #61 (Nov 19).
 

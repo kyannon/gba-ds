@@ -400,7 +400,8 @@ static uint32_t core_keys(void) {
 /* ---- The cartridge's motion sensors and motor, through the frontend's
  * interfaces, in mGBA's libretro core's scales. The sensors are asked for at
  * the first frame (the frontend's input may not be up at the load), and only
- * for a game played with them. */
+ * for a game played with them (any Game Boy tilt cartridge, with a profile or
+ * not: GB-17). */
 #define SENSOR_RATE 60
 static retro_set_sensor_state_t sensorSetCb;
 static retro_sensor_get_input_t sensorGetCb;
@@ -413,11 +414,12 @@ static void core_motion_open(void) {
 	struct retro_sensor_interface si = { 0 };
 	struct retro_rumble_interface ri = { 0 };
 	if (envCb(RETRO_ENVIRONMENT_GET_RUMBLE_INTERFACE, &ri)) rumbleCb = ri.set_rumble_state;
-	if (!p || (!p->tiltDial && !p->gyroDial)) return;
+	bool tilt = (p && p->tiltDial) || emu_gb_tilt(&emu), gyro = p && p->gyroDial;
+	if (!tilt && !gyro) return;
 	if (envCb(RETRO_ENVIRONMENT_GET_SENSOR_INTERFACE, &si) && si.set_sensor_state && si.get_sensor_input) {
 		sensorSetCb = si.set_sensor_state, sensorGetCb = si.get_sensor_input;
-		accelOn = p->tiltDial && sensorSetCb(0, RETRO_SENSOR_ACCELEROMETER_ENABLE, SENSOR_RATE);
-		gyroOn = p->gyroDial && sensorSetCb(0, RETRO_SENSOR_GYROSCOPE_ENABLE, SENSOR_RATE);
+		accelOn = tilt && sensorSetCb(0, RETRO_SENSOR_ACCELEROMETER_ENABLE, SENSOR_RATE);
+		gyroOn = gyro && sensorSetCb(0, RETRO_SENSOR_GYROSCOPE_ENABLE, SENSOR_RATE);
 	}
 	if (!accelOn && !gyroOn) core_log(RETRO_LOG_WARN, "GBA DS: the game is played with a motion sensor, and the frontend has none\n");
 }

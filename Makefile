@@ -188,7 +188,8 @@ $(OUT)/libretro-host: tools/libretro_host.c tools/png.c src/*.h third_party/libr
 # The core's checks (CI: .github/workflows/module.yml): it exports only retro_*, and the host plays
 # tests/libretro/gb-test-rom.txt on tools/make_gb_test_rom.py's ROMs as each kind of frontend does,
 # the serialize, run-ahead and netplay runs compared with the plain one, and a clock given to the
-# clock ROM's cartridge must reach the game and come back. The runs' folders are in
+# clock ROM's cartridge must reach the game and come back. The tilt ROM's square must be
+# where a ball would roll with the frontend's accelerometer tipped each way (GB-17). The runs' folders are in
 # $(OUT)/core-check, their working directory (the core makes no file outside them)
 CHECK_DIR = $(abspath $(OUT))/core-check
 core-check: $(OUT)/$(CORE_NAME) $(OUT)/libretro-host
@@ -215,4 +216,11 @@ core-check: $(OUT)/$(CORE_NAME) $(OUT)/libretro-host
 	run views-off gbads-test.gb --views off --no-swfb && \
 	run plain-gbc gbads-test.gbc && \
 	run clock gbads-test-clock.gb --rtc $(abspath $(OUT))/gbtest/gbads-test-clock.rtc && \
+	run tilt-level gbads-test-tilt.gb --sensors 0,0,0 --expect-pixel 300:120,76:000000 && \
+	run tilt-right gbads-test-tilt.gb --sensors -0.25,0,0 --expect-pixel 300:156,76:000000 && \
+	run tilt-left gbads-test-tilt.gb --sensors 0.25,0,0 --expect-pixel 300:85,76:000000 && \
+	run tilt-top gbads-test-tilt.gb --sensors 0,-0.25,0 --expect-pixel 300:120,41:000000 && \
+	run tilt-bottom gbads-test-tilt.gb --sensors 0,0.25,0 --expect-pixel 300:120,112:000000 && \
+	run tilt-runahead gbads-test-tilt.gb --mode runahead=2 --sensors -0.25,0,0 --expect-pixel 300:156,76:000000 && \
+	run tilt-second gbads-test-tilt.gb --mode second=2 --sensors -0.25,0,0 --expect-pixel 300:156,76:000000 && \
 	echo "core-check: $$n host runs passed"

@@ -264,7 +264,13 @@ can't play as the app does (the two-screen views and the toggle, which the core 
 `LOAD:` lines, which the core makes as the quick bar's loads, with `second_new_subject`);
 `"pictures"` compares the pictures but not the trace (the pause menu's restart, which the
 core hasn't). Without the two files the check isn't made; the regression workflow builds both.
-`make core-check` checks the core on its own, with no fixtures.
+`make core-check` checks the core on its own, with no fixtures. Its tilt runs give the core a
+frontend with motion sensors (`libretro-host --sensors X,Y,Z`: the accelerometer's X and Y in g,
+the gyro's Z in radians a second) and look for the tilt ROM's square where a ball would roll
+(`--expect-pixel`); any run with `--sensors` fails if the core leaves a sensor on when the game is
+unloaded. `--motor` is a frontend with a motor: it counts the commands sent, and fails if the motor
+is left running (try it with `tools/rumble_test.py`'s ROM or Drill Dozer, and `--option
+gbads_rumble=enabled`).
 
 ## Writing a case
 
