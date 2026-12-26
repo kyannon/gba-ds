@@ -415,6 +415,9 @@ FIXES = {
 	"26bd791f/2": ("harvest-moon-friends-of-mineral-town", "LOGO", "RANGE"),  # the logo audit: the sign's left end cut off to keep the farmer out; Japan's last row
 	"26bd791f/3": ("harvest-moon-more-friends-of-mineral-town", "LOGO", "RANGE"),  # the logo audit: Japan's last row cut off
 	"26bd791f/4": ("mmbn6", "LOGO", "CONTENT"),  # the logo audit: Japan: the tops of PRESS START in the lettering
+	"5b0be026": ("tony-hawks-pro-skater-2", "LOGO", "RANGE"),  # the logo audit: the mask's oval too far right: the white rim cut off; SK8's rays cut short
+	"5b0be026/2": ("the-sims-bustin-out", "LOGO", "CONTENT"),  # the logo audit: the TM's T missing, the title's glow left between and under the letters
+	"5b0be026/3": ("dragon-ball-z-legacy-of-goku", "LOGO", "CONTENT"),  # the logo audit: the letters' navy shadow in the mask; Europe with the USA's (R) cut out of its blue
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -821,4 +824,7 @@ FIX_DETAIL = {
 	"26bd791f/2": dict(rule="HM-5", fix="sturdy"),  # the sprites hidden, no limit
 	"26bd791f/3": dict(rule="MFM-5", fix="sturdy"),  # the sprites hidden, no limit
 	"26bd791f/4": dict(rule="MMBN6-1", fix="sturdy"),  # the sprites hidden, no limit
+	"5b0be026": dict(rule="TH2-3", fix="sturdy"),  # the mask measured on the title
+	"5b0be026/2": dict(rule="TSB-1", fix="sturdy"),  # the mask measured on the title
+	"5b0be026/3": dict(rule="DBZ-1", fix="sturdy"),  # the mask measured on the title
 }
