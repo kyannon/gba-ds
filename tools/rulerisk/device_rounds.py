@@ -426,6 +426,7 @@ ROUNDS = {
 		("2026-12-24", "side build intentional-second-screen 5 (7c4e470a)", 0),  # "now works well"
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-26", "side build movie-finds-2 (3fcf16d6)", 1),
+		("2026-12-26", "side build movie-finds-2 (41f60c4f)", 0),  # "all slots pass"
 	],
 	"crash-nitro-kart": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
