@@ -519,11 +519,16 @@ release zip, which replaces the main install.
 - **Players' bug reports** (the quick bar's bug button or Extras > Submit
   a Bug Report, `bug-reports/*.zip`): `GAME-DATE-info.txt` (the player's note, typed on the keyboard that comes up after the button, if any; device, system,
   screens, settings, the second screen's state, the last 48 KB of the log
-  without lines mentioning passwords or tokens), `GAME-DATE.state` (that
+  without lines mentioning passwords or tokens, and a list of the zip's files), `GAME-DATE.state` (that
   moment), `GAME-DATE-rewound.state` (~10 s before) and `GAME-DATE-keys.txt`, the game keys of every frame between,
   readable as `#` lines and runnable as a harness script that plays them
   back from the rewound state exactly (`load ./NAME.state`: harness `load`
-  takes a path with a `/` as it is). Unzip, then in that folder
+  takes a path with a `/` as it is). Since v1.9.7 (GEN-34) also `GAME-DATE-screens.png` (both screens as shown) and copies of
+  the whole `gba-ds.log`, `gba-ds-crash.log` (the last run that ended without closing: paths.c
+  `crash_log_keep`; a crash's backtrace is at its end), the settings files, the game's cheat and patch choices, cheat files
+  and battery save and, from a dev build, its recording (game.c `bug_extras`): look there
+  before asking the player for anything. A new file GBA DS writes that a report would need
+  goes into `bug_extras`, that rule and the `README.txt` text (`bugReadme`). Unzip, then in that folder
   `harness ROM OUT GAME-DATE-keys.txt` (add `dumpram` / `shot` lines to
   look). Checked: the RAM after the replay equals the `.state`'s, frame
   buffer on or off. Not replayed: cheats (the header says how many were

@@ -4062,13 +4062,16 @@ __attribute__((export_name("web_load_state"))) int web_load_state(const char* pa
 }
 #endif
 
-/* ---------------------------------------------------------------- bug reports
+/* ---------------------------------------------------------------- bug reports (GEN-34)
  *
  * The quick bar's bug button: <asset_dir>/bug-reports/GAME-DATE_TIME.zip
  * holding the game now (GAME-DATE_TIME.state), 10 seconds before
  * (...-rewound.state) and every key the game got in between
  * (...-keys.txt: the presses and lifts to read, then the same as a
- * harness script that plays it back from the rewound state, exactly). */
+ * harness script that plays it back from the rewound state, exactly), and
+ * what the screens showed (...-screens.png). With them, under the names
+ * they have in GBA DS's folder, copies of the log, the settings and the
+ * game's own files (bug_extras). */
 
 /* README.txt in the bug-reports folder: how to send a report (written with
  * the first report, if it isn't there; replaced when the text changes) */
@@ -4083,18 +4086,41 @@ static const char bugReadme[] =
 	"  - GAME-DATE.state           the game at the moment you made the report\n"
 	"  - GAME-DATE-rewound.state   the game about 10 seconds before\n"
 	"  - GAME-DATE-keys.txt        every button you pressed in between\n"
+	"  - GAME-DATE-screens.png     what both screens showed\n"
 	"  - GAME-DATE-info.txt        your note (if you typed one), your device,\n"
-	"                              system, screens and settings, and the end\n"
-	"                              of GBA DS's log\n"
+	"                              system, screens and settings, the end of\n"
+	"                              GBA DS's log, and a list of these files\n"
 	"\n"
-	"In the pinball games' two-screen view, also what both screens showed\n"
-	"(GAME-DATE-tall.png, with the two extra copies' own pictures), the\n"
-	"view's last 10 seconds (GAME-DATE-tall.txt) and the copies themselves\n"
-	"(GAME-DATE-copy0.state, -copy1.state).\n"
+	"and copies of these files, where you have them:\n"
+	"\n"
+	"  - gba-ds.log                the log of this run (launch.log too on\n"
+	"                              Android)\n"
+	"  - gba-ds-crash.log          the log of the last run that crashed or was\n"
+	"                              cut off, if there was one (log-prev.txt,\n"
+	"                              the run before, on the 3DS)\n"
+	"  - gba-ds.cfg, data-folder.cfg and states/*.cfg\n"
+	"                              GBA DS's settings and this game's own\n"
+	"  - states/GAME.cheats, states/GAME.patches, cheats/\n"
+	"                              which cheats and patches are on, and this\n"
+	"                              game's cheat files\n"
+	"  - states/controllers.txt, states/keys.txt\n"
+	"                              buttons set with Map Buttons\n"
+	"  - saves/                    this game's battery save\n"
+	"  - recordings/               test builds only: the buttons pressed since\n"
+	"                              the game started\n"
+	"\n"
+	"In the pinball games' two-screen view, also the two extra copies'\n"
+	"pictures (GAME-DATE-tall.png), the view's last 10 seconds\n"
+	"(GAME-DATE-tall.txt) and the copies themselves (GAME-DATE-copy0.state,\n"
+	"-copy1.state).\n"
 	"\n"
 	"With these, the problem can be played back exactly as it happened.\n"
-	"Your game itself (the ROM) is not in the report, and lines of the log\n"
-	"that mention passwords or tokens are left out.\n"
+	"\n"
+	"Your game itself (the ROM) is not in the report. Passwords and sign-in\n"
+	"tokens are taken out of the log and the settings. File and folder names\n"
+	"and your RetroAchievements user name can be in them. Anyone can read\n"
+	"what you attach to an issue on GitHub, so look through the zip first if\n"
+	"that matters to you.\n"
 	"\n"
 	"\n"
 	"How to send a report\n"
@@ -4125,15 +4151,18 @@ static const char bugReadme[] =
 	"  - What you expected to see instead. For the second screen, say what\n"
 	"    you'd like it to show there and when.\n"
 	"  - Whether it happens every time, and how to make it happen again.\n"
-	"  - Photos or screenshots of both screens, if it's something you see.\n"
-	"    A photo of the device is fine.\n"
-	"  - Anything you changed in Settings or gba-ds.cfg, and whether cheats\n"
-	"    were on.\n"
+	"  - A photo of the device, if what you see isn't in the report's\n"
+	"    screens.png (a flicker, a wrong color, a menu).\n"
 	"\n"
-	"If GBA DS crashes, won't start, or a game won't load (so there's no way\n"
-	"to make a report), attach gba-ds.log instead: it's in the GBA DS folder,\n"
-	"next to this bug-reports folder. Say which system you use (ROCKNIX,\n"
-	"BananaOS, Anbernic's own system, Android) and which device.\n"
+	"If GBA DS crashed: start it again, open any game and make a report. The\n"
+	"report has the log of the run that crashed. In your note, say what you\n"
+	"were doing when it crashed.\n"
+	"\n"
+	"If GBA DS won't start, or no game loads (so there's no way to make a\n"
+	"report), attach gba-ds.log and, if it's there, gba-ds-crash.log instead:\n"
+	"they're in the GBA DS folder, next to this bug-reports folder. Say which\n"
+	"system you use (ROCKNIX, BananaOS, Anbernic's own system, Android) and\n"
+	"which device.\n"
 	"\n"
 	"Please don't attach game ROMs or BIOS files.\n";
 
@@ -4174,6 +4203,9 @@ static void put32(FILE* f, uint32_t v) {
 	put16(f, v & 0xFFFF), put16(f, v >> 16);
 }
 
+#define BUG_OWN 9    /* the files a report makes itself */
+#define BUG_FILES 48 /* with the copies (bug_extras) */
+
 /* A .zip of n files, stored (states don't shrink much, and it needs no zlib). */
 static bool zip_write(const char* path, const char* const* names, uint8_t* const* data, const size_t* sizes, int n) {
 	FILE* f = fopen(path, "wb");
@@ -4183,7 +4215,8 @@ static bool zip_write(const char* path, const char* const* names, uint8_t* const
 	localtime_r(&now, &tm);
 	unsigned dosTime = (tm.tm_hour << 11) | (tm.tm_min << 5) | (tm.tm_sec / 2);
 	unsigned dosDate = ((tm.tm_year - 80) << 9) | ((tm.tm_mon + 1) << 5) | tm.tm_mday;
-	uint32_t offs[8], crcs[8];
+	uint32_t offs[BUG_FILES], crcs[BUG_FILES];
+	if (n > BUG_FILES) n = BUG_FILES;
 	for (int i = 0; i < n; ++i) {
 		offs[i] = (uint32_t) ftell(f);
 		crcs[i] = crc32_of(data[i], sizes[i]);
@@ -4259,11 +4292,53 @@ static void read_line(const char* path, char* out, size_t size) {
 	fclose(f);
 }
 
+/* the app's folder, as main.c finds it (GBADS_HOME when run from a copy), or "" */
+static void app_dir(char* out, size_t size) {
+	out[0] = 0;
+#ifdef __ANDROID__
+	if (android_home()) snprintf(out, size, "%s", android_home());
+#else
+	const char* home = getenv("GBADS_HOME");
+	if (home && home[0]) {
+		snprintf(out, size, "%s", home);
+		return;
+	}
+	ssize_t n = readlink("/proc/self/exe", out, size - 1);
+	out[n > 0 ? n : 0] = 0;
+	char* slash = strrchr(out, '/');
+	if (slash) *slash = 0;
+	else out[0] = 0;
+#endif
+}
+
+/* a line that may hold a password or a sign-in token (in any case) */
+static bool line_private(const char* p, size_t n) {
+	static const char* const words[] = { "password", "token" };
+	for (int w = 0; w < 2; ++w) {
+		size_t k = strlen(words[w]);
+		for (size_t i = 0; i + k <= n; ++i)
+			if (!strncasecmp(p + i, words[w], k)) return true;
+	}
+	return false;
+}
+
+static void log_flush(void) {
+#ifdef __3DS__
+	host_log_flush();
+#else
+	fflush(stderr);
+#endif
+}
+
 /* where the log (stderr) is being written, or "" */
 static void log_path(char* out, size_t size) {
 	out[0] = 0;
 #ifdef __ANDROID__
 	if (android_home()) snprintf(out, size, "%s/gba-ds.log", android_home());
+#elif defined(__3DS__)
+	char dir[1024];
+	app_dir(dir, sizeof(dir));
+	snprintf(out, size, "%s/log.txt", dir); /* (host.c's name for it) */
 #else
 	struct stat st;
 	if (fstat(2, &st) == 0 && S_ISREG(st.st_mode)) {
@@ -4272,18 +4347,9 @@ static void log_path(char* out, size_t size) {
 		if (out[0]) return;
 	}
 	/* launch.sh hands the output to `cat >> gba-ds.log` through a pipe (so the game never waits on the
-	 * card): the log is then gba-ds.log in the app's folder (GBADS_HOME when run from a copy, as main.c) */
-	char dir[1024] = "";
-	const char* home = getenv("GBADS_HOME");
-	if (home && home[0]) {
-		snprintf(dir, sizeof(dir), "%s", home);
-	} else {
-		ssize_t n = readlink("/proc/self/exe", dir, sizeof(dir) - 1);
-		dir[n > 0 ? n : 0] = 0;
-		char* slash = strrchr(dir, '/');
-		if (slash) *slash = 0;
-		else dir[0] = 0;
-	}
+	 * card): the log is then gba-ds.log in the app's folder */
+	char dir[1024];
+	app_dir(dir, sizeof(dir));
 	if (!dir[0]) return;
 	snprintf(out, size, "%s/gba-ds.log", dir);
 	if (stat(out, &st) != 0 || !S_ISREG(st.st_mode)) out[0] = 0;
@@ -4385,11 +4451,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	char lp[1024];
 	log_path(lp, sizeof(lp));
 	text_add(t, "\n== The end of the log%s%s\n", lp[0] ? ", " : " (not found)", lp);
-#ifdef __3DS__
-	host_log_flush();
-#else
-	fflush(stderr);
-#endif
+	log_flush();
 	FILE* lf = lp[0] ? fopen(lp, "rb") : NULL;
 	if (!lf) return;
 	fseek(lf, 0, SEEK_END);
@@ -4401,7 +4463,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	size_t bigCap = 0;
 	if (n > keep && getline(&big, &bigCap, lf) < 0) n = 0; /* (from the next whole line; nothing after it: none) */
 	while (getline(&big, &bigCap, lf) > 0) {
-		if (strstr(big, "password") || strstr(big, "token")) continue;
+		if (line_private(big, strlen(big))) continue;
 		text_add(t, "%s", big);
 	}
 	free(big);
@@ -4414,8 +4476,12 @@ static struct {
 	bool pending;
 	int nf;
 	uint64_t back;
-	char names[8][340], paths[8][1500], zip[1500], base[300];
+	char names[BUG_OWN][340], paths[BUG_OWN][1500], zip[1500], base[300];
+	char rec[1500]; /* a dev build's recording, by its path: closed already if the game ends before the note does */
 } bugPend;
+
+static bool shotPending; /* (below: a screenshot is due, so draw_osd draws nothing) */
+static void draw_game(void);
 
 static bool bug_report(char* out, size_t outSize) {
 	if (bugPend.pending) {
@@ -4587,8 +4653,25 @@ static bool bug_report(char* out, size_t outSize) {
 	}
 
 	/* kept for bug_finish, which zips them with the player's note */
-	const char* names[8] = { name[0], name[1], name[2], name[3], xname[0], xname[1], xname[2], xname[3] };
-	const char* paths[8] = { tmp[0], tmp[1], tmp[2], tmp[3], xtmp[0], xtmp[1], xtmp[2], xtmp[3] };
+	const char* names[BUG_OWN] = { name[0], name[1], name[2], name[3], xname[0], xname[1], xname[2], xname[3] };
+	const char* paths[BUG_OWN] = { tmp[0], tmp[1], tmp[2], tmp[3], xtmp[0], xtmp[1], xtmp[2], xtmp[3] };
+
+#ifndef __3DS__ /* (HW-18: no screenshots there) */
+	/* what the screens show, bezels and all, without the menu, the quick bar or a message: drawn again, read back
+	 * and never shown (the next frame starts with ui_clear, as this one does) */
+	char sname[340], stmp[1500];
+	snprintf(sname, sizeof(sname), "%s-screens.png", base);
+	snprintf(stmp, sizeof(stmp), "%s/%s", dir, sname);
+	if (ok) {
+		bool shotWas = shotPending;
+		shotPending = true; /* (draw_osd: no message in it) */
+		ui_clear();
+		draw_game();
+		shotPending = shotWas;
+		if (ui_screenshot_stacked(stmp)) names[nf] = sname, paths[nf] = stmp, ++nf;
+		else remove(stmp);
+	}
+#endif
 	if (!ok) {
 		for (int i = 0; i < nf; ++i) remove(paths[i]);
 		fprintf(stderr, "bug report: %s failed\n", zip);
@@ -4598,6 +4681,12 @@ static bool bug_report(char* out, size_t outSize) {
 	bugPend.pending = true;
 	bugPend.nf = nf;
 	bugPend.back = to - from;
+	bugPend.rec[0] = 0;
+	{
+		char rn[400];
+		uint64_t rf;
+		if (record_place(rn, sizeof(rn), &rf)) snprintf(bugPend.rec, sizeof(bugPend.rec), "%s/recordings/%s", cfg->assetDir, rn);
+	}
 	for (int i = 0; i < nf; ++i) {
 		snprintf(bugPend.names[i], sizeof(bugPend.names[i]), "%s", names[i]);
 		snprintf(bugPend.paths[i], sizeof(bugPend.paths[i]), "%s", paths[i]);
@@ -4608,8 +4697,211 @@ static bool bug_report(char* out, size_t outSize) {
 	return true;
 }
 
+/* ---- the copies that go with a report: the log, the settings, the game's own files */
+
+#define BUG_LOG_HEAD (512u << 10)  /* a long log: its start (the system, the screens, the settings)... */
+#define BUG_LOG_TAIL (3u << 20)    /* ...and its end */
+#define BUG_COPY_MAX (1u << 20)    /* any other file */
+#define BUG_REC_MAX (8u << 20)     /* a dev build's recording */
+#define BUG_ZIP_MAX (24u << 20)    /* GitHub takes a .zip of up to 25 MB */
+
+static struct {
+	char name[BUG_FILES][340];
+	uint8_t* data[BUG_FILES];
+	size_t size[BUG_FILES];
+	int n;
+	size_t total;
+	Text list; /* for the info file: what's in the report, and what isn't and why */
+} bugZip;
+
+/* takes data over (freed here if it doesn't go in) */
+static bool bug_zip_add(const char* name, uint8_t* data, size_t size) {
+	if (!data) return false;
+	bool room = bugZip.total + size <= BUG_ZIP_MAX;
+	if (bugZip.n >= BUG_FILES || !room) {
+		text_add(&bugZip.list, "%s: left out, the report would be too large (%zu bytes)\n", name, size);
+		free(data);
+		return false;
+	}
+	char* o = bugZip.name[bugZip.n];
+	snprintf(o, sizeof(bugZip.name[0]), "%s", name);
+	for (int i = 0; i < bugZip.n; ++i) {
+		if (strcmp(bugZip.name[i], o)) continue;
+		snprintf(o, sizeof(bugZip.name[0]), "%d-%s", bugZip.n, name); /* (two of a name, from two folders) */
+		break;
+	}
+	bugZip.data[bugZip.n] = data, bugZip.size[bugZip.n] = size;
+	bugZip.total += size;
+	++bugZip.n;
+	text_add(&bugZip.list, "%s: %zu bytes\n", o, size);
+	return true;
+}
+
+/* A text file without its passwords and tokens: "key = (left out)" for a setting (that it was set is worth
+ * knowing), the whole line otherwise. Takes b over. */
+static uint8_t* text_private(uint8_t* b, size_t* size) {
+	static const char gone[] = "(left out: a password or a token)";
+	size_t n = *size, o = 0, at = 0, extra = 0;
+	for (size_t i = 0; i < n;) { /* (how much longer it can get) */
+		const uint8_t* nl = memchr(b + i, '\n', n - i);
+		size_t e = nl ? (size_t) (nl - b) + 1 : n;
+		if (line_private((const char*) b + i, e - i)) extra += sizeof(gone) + 2;
+		i = e;
+	}
+	if (!extra) return b;
+	uint8_t* out = malloc(n + extra);
+	if (!out) {
+		free(b);
+		return NULL; /* (never as it was) */
+	}
+	while (at < n) {
+		const uint8_t* nl = memchr(b + at, '\n', n - at);
+		size_t e = nl ? (size_t) (nl - b) + 1 : n;
+		if (!line_private((const char*) b + at, e - at)) {
+			memcpy(out + o, b + at, e - at), o += e - at;
+		} else {
+			/* a setting's name: letters, digits and _ up to the =, a # before it or not */
+			size_t k = at;
+			while (k < e && (b[k] == ' ' || b[k] == '\t' || b[k] == '#')) ++k;
+			size_t k0 = k;
+			while (k < e && (isalnum(b[k]) || b[k] == '_')) ++k;
+			bool key = k > k0;
+			while (k < e && (b[k] == ' ' || b[k] == '\t')) ++k;
+			if (key && k < e && b[k] == '=') memcpy(out + o, b + at, k + 1 - at), o += k + 1 - at, out[o++] = ' ';
+			memcpy(out + o, gone, sizeof(gone) - 1), o += sizeof(gone) - 1;
+			out[o++] = '\n';
+		}
+		at = e;
+	}
+	free(b);
+	*size = o;
+	return out;
+}
+
+/* a log, whole or (a very long one) its start and its end */
+static uint8_t* log_read(const char* path, size_t* size) {
+	*size = 0;
+	FILE* f = fopen(path, "rb");
+	if (!f) return NULL;
+	fseek(f, 0, SEEK_END);
+	long n = ftell(f);
+	fseek(f, 0, SEEK_SET);
+	static const char cut[] = "\n\n--- (the middle of this long log is left out) ---\n\n";
+	bool whole = n <= (long) (BUG_LOG_HEAD + BUG_LOG_TAIL);
+	size_t head = whole ? (size_t) SDL_max(n, 0) : BUG_LOG_HEAD, tail = whole ? 0 : BUG_LOG_TAIL;
+	uint8_t* b = n > 0 ? malloc(head + sizeof(cut) + tail) : NULL;
+	size_t k = 0;
+	if (b) {
+		k = fread(b, 1, head, f);
+		if (!whole) {
+			/* (whole lines on both sides: a cut one could hide what line_private looks for) */
+			while (k && b[k - 1] != '\n') --k;
+			memcpy(b + k, cut, sizeof(cut) - 1), k += sizeof(cut) - 1;
+			fseek(f, n - (long) tail, SEEK_SET);
+			size_t t = fread(b + k, 1, tail, f);
+			const uint8_t* nl = memchr(b + k, '\n', t);
+			size_t skip = nl ? (size_t) (nl - (b + k)) + 1 : t;
+			memmove(b + k, b + k + skip, t - skip);
+			k += t - skip;
+		}
+	}
+	fclose(f);
+	if (!k) free(b), b = NULL;
+	*size = k;
+	return b;
+}
+
+typedef enum { BUG_COPY, BUG_SETTINGS, BUG_LOGFILE } BugKind;
+/* a copy of a file, if it's there: a settings file and a log without passwords and tokens */
+static void bug_zip_file(const char* name, const char* path, BugKind kind, size_t max) {
+	struct stat st;
+	if (!path[0] || stat(path, &st) != 0 || !S_ISREG(st.st_mode) || st.st_size <= 0) return; /* (none: nothing to say) */
+	if (kind != BUG_LOGFILE && (size_t) st.st_size > max) {
+		text_add(&bugZip.list, "%s: left out, too large (%lld bytes): %s\n", name, (long long) st.st_size, path);
+		return;
+	}
+	size_t n = 0;
+	uint8_t* b = kind == BUG_LOGFILE ? log_read(path, &n) : read_whole(path, &n);
+	if (b && kind != BUG_COPY) b = text_private(b, &n);
+	if (!b) text_add(&bugZip.list, "%s: couldn't be read: %s\n", name, path);
+	else bug_zip_add(name, b, n);
+}
+/* the same, in a folder of the .zip under its own name */
+static void bug_zip_in(const char* folder, const char* path, BugKind kind, size_t max) {
+	char name[340];
+	const char* slash = strrchr(path, '/');
+	snprintf(name, sizeof(name), "%s/%s", folder, slash ? slash + 1 : path);
+	bug_zip_file(name, path, kind, max);
+}
+
+/* What we'd otherwise have to ask the player for: the log and the settings for a bug in the app, the game's own
+ * files for one in a game. Named as in GBA DS's folder. Never the ROM, a BIOS or the RetroAchievements sign-in
+ * (states/ra). */
+static void bug_extras(void) {
+	char app[1024], path[1200];
+	log_flush();
+	log_path(path, sizeof(path));
+	bug_zip_file("gba-ds.log", path, BUG_LOGFILE, 0);
+	if (!path[0]) text_add(&bugZip.list, "gba-ds.log: not found\n");
+	app_dir(app, sizeof(app));
+	/* the last run that ended without closing (paths.c crash_log_keep): what a crash left */
+	snprintf(path, sizeof(path), "%s/gba-ds-crash.log", app);
+	{
+		struct stat st;
+		struct tm tm;
+		char when[40];
+		if (stat(path, &st) == 0 && localtime_r(&st.st_mtime, &tm)) {
+			strftime(when, sizeof(when), "%Y-%m-%d %H:%M", &tm);
+			text_add(&bugZip.list, "(the next one: a run that ended without closing, its log last written %s)\n", when);
+		}
+	}
+	bug_zip_file("gba-ds-crash.log", path, BUG_LOGFILE, 0);
+#ifdef __3DS__
+	snprintf(path, sizeof(path), "%s/log-prev.txt", app);
+	bug_zip_file("log-prev.txt", path, BUG_LOGFILE, 0);
+#endif
+#ifdef __ANDROID__
+	snprintf(path, sizeof(path), "%s/launch.log", app);
+	bug_zip_file("launch.log", path, BUG_LOGFILE, 0);
+#endif
+	/* the settings, as main.c reads them */
+	const char* one = getenv("GBADS_CONFIG");
+	if (one) {
+		bug_zip_file("gba-ds.cfg", one, BUG_SETTINGS, BUG_COPY_MAX);
+	} else {
+		snprintf(path, sizeof(path), "%s/gba-ds.cfg", app);
+		bug_zip_file("gba-ds.cfg", path, BUG_SETTINGS, BUG_COPY_MAX);
+		if (getenv("HOME")) {
+			snprintf(path, sizeof(path), "%s/.config/gba-ds/gba-ds.cfg", getenv("HOME"));
+			bug_zip_file("home/gba-ds.cfg", path, BUG_SETTINGS, BUG_COPY_MAX);
+		}
+#ifndef __ANDROID__
+		snprintf(path, sizeof(path), "%s/data-folder.cfg", app);
+		bug_zip_file("data-folder.cfg", path, BUG_SETTINGS, BUG_COPY_MAX);
+#endif
+	}
+	static const char* const menus[] = { "prefs.cfg", "library.cfg", "hotkeys.cfg" };
+	for (int i = 0; i < 3; ++i) {
+		snprintf(path, sizeof(path), "%s/%s", cfg->stateDir, menus[i]);
+		bug_zip_in("states", path, BUG_SETTINGS, BUG_COPY_MAX);
+	}
+	bug_zip_in("states", gp.settings, BUG_SETTINGS, BUG_COPY_MAX);
+	static const char* const maps[] = { "controllers.txt", "keys.txt" };
+	for (int i = 0; i < 2; ++i) {
+		snprintf(path, sizeof(path), "%s/%s", cfg->stateDir, maps[i]);
+		bug_zip_in("states", path, BUG_COPY, BUG_COPY_MAX);
+	}
+	/* the game's */
+	bug_zip_in("states", gp.patches, BUG_COPY, BUG_COPY_MAX);
+	bug_zip_in("states", gp.cheats, BUG_COPY, BUG_COPY_MAX);
+	for (int i = 0; i < cheats.nFiles; ++i) bug_zip_in("cheats", cheats.files[i].path, BUG_COPY, BUG_COPY_MAX);
+	bug_zip_in("saves", gp.sav, BUG_COPY, BUG_COPY_MAX);
+	record_sync();
+	bug_zip_in("recordings", bugPend.rec, BUG_COPY, BUG_REC_MAX);
+}
+
 /* The report's files into one .zip, with the player's note (if any) at the
- * top of its info file. */
+ * top of its info file and the list of the files at its end. */
 static bool bug_finish(const char* note, char* out, size_t outSize) {
 	if (!bugPend.pending) {
 		snprintf(out, outSize, tr("Couldn't save the bug report."));
@@ -4617,35 +4909,47 @@ static bool bug_finish(const char* note, char* out, size_t outSize) {
 	}
 	bugPend.pending = false;
 	bool ok = true;
-	uint8_t* data[8] = { 0 };
-	size_t sizes[8] = { 0 };
-	const char* names[8];
+	memset(&bugZip, 0, sizeof(bugZip));
 	for (int i = 0; i < bugPend.nf; ++i) {
-		names[i] = bugPend.names[i];
-		ok = ok && (data[i] = read_whole(bugPend.paths[i], &sizes[i])) != NULL;
+		size_t n = 0;
+		uint8_t* b = read_whole(bugPend.paths[i], &n);
+		ok = ok && bug_zip_add(bugPend.names[i], b, n);
 	}
+	if (ok) bug_extras();
 	/* (the info file is the fourth: the note after its first line) */
-	if (ok && note && note[0]) {
-		const char* nl = memchr(data[3], '\n', sizes[3]);
-		size_t head = nl ? (size_t) (nl - (const char*) data[3]) + 1 : 0;
+	if (ok) {
+		const char* was = (const char*) bugZip.data[3];
+		size_t wasN = bugZip.size[3];
+		const char* nl = memchr(was, '\n', wasN);
+		size_t head = nl ? (size_t) (nl - was) + 1 : 0;
 		Text t = { 0 };
-		text_add(&t, "%.*s\n== Note from the player\n%s\n", (int) head, (const char*) data[3], note);
-		if (t.s) {
-			size_t n = t.n + sizes[3] - head;
-			uint8_t* m = malloc(n);
-			if (m) {
-				memcpy(m, t.s, t.n);
-				memcpy(m + t.n, data[3] + head, sizes[3] - head);
-				free(data[3]), data[3] = m, sizes[3] = n;
-			}
-			free(t.s);
+		if (note && note[0]) text_add(&t, "\n== Note from the player\n%s\n", note);
+		size_t n = wasN + t.n + 64 + bugZip.list.n;
+		char* m = malloc(n);
+		if (m) {
+			size_t k = 0;
+			memcpy(m, was, head), k = head;
+			if (t.n) memcpy(m + k, t.s, t.n), k += t.n;
+			memcpy(m + k, was + head, wasN - head), k += wasN - head;
+			k += (size_t) snprintf(m + k, n - k, "\n== Files in this report\n");
+			if (bugZip.list.n) memcpy(m + k, bugZip.list.s, bugZip.list.n), k += bugZip.list.n;
+			free(bugZip.data[3]), bugZip.data[3] = (uint8_t*) m, bugZip.size[3] = k;
 		}
+		free(t.s);
 	}
-	if (ok) ok = zip_write(bugPend.zip, names, data, sizes, bugPend.nf);
-	for (int i = 0; i < bugPend.nf; ++i) free(data[i]), remove(bugPend.paths[i]);
+	if (ok) {
+		const char* names[BUG_FILES];
+		for (int i = 0; i < bugZip.n; ++i) names[i] = bugZip.name[i];
+		ok = zip_write(bugPend.zip, names, bugZip.data, bugZip.size, bugZip.n);
+	}
+	for (int i = 0; i < bugPend.nf; ++i) remove(bugPend.paths[i]);
+	for (int i = 0; i < bugZip.n; ++i) free(bugZip.data[i]);
+	free(bugZip.list.s);
+	int files = bugZip.n;
+	memset(&bugZip, 0, sizeof(bugZip));
 	if (!ok) remove(bugPend.zip);
-	fprintf(stderr, "bug report: %s %s (%llu frames back%s)\n", bugPend.zip, ok ? "saved" : "failed", (unsigned long long) bugPend.back,
-	        note && note[0] ? ", with a note" : "");
+	fprintf(stderr, "bug report: %s %s (%d files, %llu frames back%s)\n", bugPend.zip, ok ? "saved" : "failed", files,
+	        (unsigned long long) bugPend.back, note && note[0] ? ", with a note" : "");
 	if (ok) snprintf(out, outSize, "bug-reports/%s.zip", bugPend.base);
 	else snprintf(out, outSize, tr("Couldn't save the bug report."));
 	return ok;
@@ -4888,6 +5192,9 @@ void game_preview_bar(Config* c, uint32_t* px) {
 	cvBuf = barPx, cvRows = GBA_H;
 	barShown = shownWas;
 	cfg = was;
+}
+const char* const* game_bug_icon(void) {
+	return icon_bug;
 }
 void game_preview_turn(Config* c, uint32_t* px, int* w, int* h) {
 	(void) c;
