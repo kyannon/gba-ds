@@ -344,29 +344,44 @@ def cnk_jpn(a):
 
 
 def amw(a):
-    """Muppet Pinball Mayhem (USA, Europe): the name on its badge (the
-    starburst, three bumpers and the swoosh under MAYHEM) in the title
-    picture's top left corner. The shape is tools/logo_masks/amw.png, made
-    from a high-resolution copy of the logo with a transparent background,
-    scaled to the title's (146x94 from its top left, a pixel to the right)
-    less its ball, which the title doesn't have, and the places where the
-    title's Muppets and roller coaster are drawn in front (the swoosh's tail,
-    the right bumper's foot): the sky, the coaster and the Muppets left out.
-    Its right side is drawn along the title's own edges (MPM-1)."""
+    """Muppet Pinball Mayhem (USA, Europe): the three words with their blue outlines, without the badge behind them
+    (its bumpers, starbursts and swoosh are partly behind the title's Muppets and roller coaster). Each word: a rough
+    shape round it, what isn't blue taken off from outside until the outline stops it; the P of PINBALL and the E of
+    MUPPET, whose outlines have a gap, filled in. Drawn: the title showing in the U and between the E and T, in the
+    letters' navy, and the line under the P's foot (MPM-1)."""
     from PIL import ImageDraw
-    shape = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                               "logo_masks", "amw.png")).convert("L")) > 127
-    m = shape[:a.shape[0], :a.shape[1]].copy()
-    ys, xs = np.mgrid[0:H, 0:W]
-    # the right side, by the title's own edges: MAYHEM's M with its blue side whole, the right bumper round
-    # (its foot is behind a Muppet) without the sky and coaster by it
-    m &= ~((xs >= 86) & (ys >= 45) & (ys < 80) & (xs < 112))
-    im = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(im).polygon([(86, 45), (105, 45), (105, 50), (104, 54), (102, 57), (100, 61), (99, 65), (98, 70), (86, 70)], fill=255)
-    m |= np.asarray(im) > 0
-    m &= ~((xs >= 86) & (ys >= 71) | (xs >= 78) & (ys >= 72))
-    bump = ((xs - 123.7) / 13.9) ** 2 + ((ys - 16.2) / 9.4) ** 2 <= 1
-    return (m & ((xs < 119) | bump)) | bump
+
+    def shape(points):
+        im = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(im).polygon(points, fill=255)
+        return np.asarray(im) > 0
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    blue = (b > r + 34) & (b > g - 12)
+    words = ([(41, 5), (56, 4), (72, 4), (88, 5), (100, 6), (111, 8), (111, 11), (109, 13), (109, 21), (107, 22), (100, 22),
+              (96, 21), (86, 20), (70, 19), (41, 19)],
+             [(33, 29), (37, 26), (46, 24), (56, 22), (70, 21), (92, 20), (101, 21), (102, 29), (107, 30), (106, 35), (105, 36),
+              (104, 37), (91, 37), (82, 38), (74, 40), (66, 42), (50, 43), (40, 44), (35, 41), (33, 36)],
+             [(25, 50), (30, 47), (38, 45), (50, 44), (62, 44), (80, 44), (100, 44), (105, 44), (105, 52), (103, 57), (100, 63),
+              (99, 70), (89, 70), (84, 70), (74, 67), (60, 65), (25, 64)])
+    gaps = shape([(88, 6), (98, 6), (98, 20), (92, 20), (88, 18)]) \
+        | shape([(37, 28), (46, 28), (47, 37), (43, 38), (42, 44), (40, 44), (37, 36)])
+    m = np.zeros((H, W), bool)
+    for w in words:
+        z = shape(w)
+        lab, _ = ndimage.label(np.pad(~(z & blue), 1, constant_values=True))
+        k = (z & (lab != lab[0, 0])[1:-1, 1:-1]) | (z & gaps)
+        lab, n = ndimage.label(k, structure=np.ones((3, 3)))
+        sizes = ndimage.sum(k, lab, range(1, n + 1))
+        m |= np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 60])
+    for x, y in ((47, 18), (107, 30), (82, 38), (44, 43), (105, 44)):  # (loose pixels at the edge)
+        m[y, x] = False
+    patch = np.full((H, W), -1, np.int64)
+    patch[9:13, 61] = 0x3142BD
+    patch[9:12, 62] = 0x3142BD
+    patch[15, 98:101] = 0x3118A5
+    patch[17, 99:101] = 0x3118A5
+    patch[44, 39:44] = 0x3142BD
+    return m | (patch >= 0), patch
 
 
 def nfo(a):
