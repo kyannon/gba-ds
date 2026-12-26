@@ -4153,7 +4153,7 @@ static void ca_draw(int scr, CtlAsk* a) {
 	if (a->pick == CA_ALT)
 		ca_lines(scr, cx, ca_box(scr, 0, 147, 0, 0).y, body, (int) (u * 9), maxW,
 		         a->q->autoLayout ? N_("This selection overrides your own button mapping, but switches back to your default buttons in menus with button prompts.")
-		                          : N_("This selection overrides your own button remapping."), C_TEXT);
+		                          : N_("This selection overrides your own button mapping."), C_TEXT);
 	SDL_Rect b = ca_rect(scr, CA_PLAY);
 	ui_key(scr, b, (int) (u * 3), a->sel == CA_PLAY ? KEY_SEL : KEY_PLAIN);
 	la_line(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2, (int) (u * 6), b.w - (int) (u * 8), N_("Play game"), C_TEXT, false);

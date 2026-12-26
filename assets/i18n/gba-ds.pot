@@ -3476,7 +3476,7 @@ msgid "This selection overrides your own button mapping, but switches back to yo
 msgstr ""
 
 #: src/library.c:4156
-msgid "This selection overrides your own button remapping."
+msgid "This selection overrides your own button mapping."
 msgstr ""
 
 #: src/game.c:6420
