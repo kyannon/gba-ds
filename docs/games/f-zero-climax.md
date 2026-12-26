@@ -25,7 +25,7 @@ It runs on F-Zero: GP Legend's engine, and its second screen is GP Legend's ([FZ
 
 **FZC-3. Racing: game screen.** The game screen keeps the speed where the game draws it (bottom right) and RANK, moved to the bottom left, where the course map was.
 
-**FZC-4. Racing: second screen.** On the second screen, dark, with the HUD's pieces on it: the POWER meter at the top centre; the course map at the bottom centre, twice as big and whole, with the racers' dots on it (the game draws the map every other frame and the dots every frame, so the map is held steady between and the dots move every frame); LAST (laps left) in the top left corner; on the right the time and the KO count, moved up into POWER's place.
+**FZC-4. Racing: second screen.** On the second screen: the POWER meter at the top centre; the course map twice as big and whole, in the middle of the room between POWER and the bottom edge, with the racers' dots on it (the game draws the map every other frame and the dots every frame, so the map is held steady between and the dots move every frame); LAST (laps left) in the top left corner; on the right the time and the KO count, moved up into POWER's place. Behind them is the course's own ground plane with its sky and skyline, without the track, the machines or anything else on it, held still at just under half brightness, taken as the race comes up (GEN-29) and kept through the pause and YOU LOST; another race takes its own.
 
 **FZC-5. Pause.** The pause menu (CONTINUE, GIVE UP) stays on the game screen; the HUD stays on the second screen.
 

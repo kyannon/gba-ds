@@ -149,7 +149,7 @@
     },
     {
      "rule": "GBW-3",
-     "what": "nothing above it",
+     "what": "the window's edge along the top",
      "type": "uniform",
      "shot": "start",
      "screen": "second",
@@ -157,10 +157,25 @@
       32,
       64,
       992,
-      90
+      68
      ],
-     "color": "182438",
-     "frac": 0.97
+     "color": "F75239",
+     "frac": 1.0
+    },
+    {
+     "rule": "GBW-3",
+     "what": "the window's edge along the bottom",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      32,
+      700,
+      992,
+      704
+     ],
+     "color": "F75239",
+     "frac": 1.0
     }
    ]
   },

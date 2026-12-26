@@ -20,7 +20,7 @@ WarioWare: Twisted! is played by turning the console: its cartridge has a gyro s
 
 ## Rules
 
-**WWT-1. Logo.** The logo (GEN-1) is the title's lettering: in the USA, WarioWare with its bomb and the vortex, and TWISTED!, without PRESS START! or the copyright line; in Japan, まわる (Mawaru) and メイドインワリオ with its TM, without PRESS START! or the copyright line.
+**WWT-1. Logo.** The logo (GEN-1) is the title's lettering: in the USA, WarioWare with its bomb and the vortex, and TWISTED!, without PRESS START! or the copyright line; in Japan, まわる (Mawaru) and メイドインワリオ with its TM, without PRESS START! or the copyright line, and with a two-pixel rim round all of it in the two yellows of the title's rings, as they are there (above まわる, which touches the top of the title screen, the nearest yellow): its black lettering couldn't be read on the idle screen's grey, or seen at all on black (an exception to "only the game's own graphics": the owner's choice, Dec 25, 2026).
 
 **WWT-2. Gyro mode.** Every start of the game is in Gyro mode, and so is every load of a state: the mode is never kept in a state or a setting. The second screen is the logo at full strength on white, in every part of the game (the title, the menus, the microgames), and it tilts with the device: the gyro sensor's turning (WWT-6) is added up into an angle, in the direction the game turns (the same way as the Touch mode wheel, WWT-4), and the angle eases back to level when the device is still. Whatever the touchscreen is touched for (WWT-8), the game gets only the device's gyro sensor (WWT-6), never the dial's.
 

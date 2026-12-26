@@ -17,7 +17,7 @@ Japan's release has its own code (`AYEJ`); the USA's and Europe's are `BTG`. Eur
 
 ## Rules
 
-**TGR-1. Logo.** The logo is the title screen's TOP GEAR rally lettering (TG rally in TG Rally), without the car's picture, the red glow behind the lettering, press START or the copyright. The USA's, Europe's and Japan's are the same; Europe's Top Gear Rally's title comes after its language list. Round the lettering the logo is clear, with no colour of its own: no purple fringe where it's drawn smoothly scaled (the owner's report from the device, Dec 16, 2026).
+**TGR-1. Logo.** The logo is the title screen's TOP GEAR rally lettering (TG rally in TG Rally), without the car's picture, the red glow behind the lettering, press START or the copyright. The USA's, Europe's and Japan's are the same; Europe's Top Gear Rally's title comes after its language list. Round the lettering the logo is clear, with no colour of its own: no purple fringe where it's drawn smoothly scaled (the owner's report from the device, Dec 16, 2026). In every release a one-pixel grey outline (A5A5A5) goes round it, since its black TOP GEAR is hard to see on the idle screen's grey and mostly gone on black (an exception to "only the game's own graphics": the owner's choice, Dec 25, 2026).
 
 **TGR-2. HUD moved, not copied.** From the first frame of a race (the start lights) to the moment the game takes the HUD down, in every mode (Championship, Arcade, Time Trial), each frame is drawn twice: the game screen without the HUD and the second screen with only the HUD, so nothing behind it is lost. The HUD is the game's pieces in its corners and the clock. The cars, the start lights, the rain, the roadside things and the turn signs stay on the game screen.
 

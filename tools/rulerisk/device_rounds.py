@@ -10,6 +10,37 @@ here go by their age alone (rule_risk.py TAU), as before Dec 7, 2026.
 """
 
 ROUNDS = {
+	"advance-wars-2": [
+		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
+		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
+	],
+	"tony-hawks-pro-skater-3": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+	],
+	"super-mario-advance-3": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+	],
+	"f-zero-climax": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+	],
+	"f-zero-gp-legend": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+	],
+	"f-zero-maximum-velocity": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+	],
+	"lady-sia": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
+	],
+	"gt-advance-3-pro-concept-racing": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 1),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
+	],
+	"v-rally-3": [
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 2),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
+	],
 	"slime-morimori-dragon-quest": [
 		("2026-12-08", "side build 2", 2),  # the logo after walking back a room, slow paused pages (d7a10be2)
 		("2026-12-09", "side build 4 (52d33fb)", 0),  # "works great in testing"
@@ -74,6 +105,8 @@ ROUNDS = {
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-24", "side build session-recorder (0c9d215a), Story Mode to the fourth battle", 2),  # no battle seen in the cave and the desert; tags on a bonus stage's UFOs (b8538b3b)
+		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
 	],
 	"yoshi-topsy-turvy": [
 		("2026-12-21", "side build 6 (b107b51c)", 0),  # tilting: the owner's choice of L and R, not a fault
@@ -175,6 +208,8 @@ ROUNDS = {
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # a change asked for (GEN-30: the fade), not a fault
+		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
 	],
 	# The v1.9 final dev build (69668266), Dec 8, 2026: the owner's "all tests pass on this build"
 	"golden-sun": [
@@ -183,6 +218,7 @@ ROUNDS = {
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
 	],
 	"golden-sun-2": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
@@ -193,22 +229,27 @@ ROUNDS = {
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 		("2026-12-24", "side build metroid-menu-logo (8943205a)", 0),  # "tests pass on device": the logo after a game over
 		("2026-12-24", "side build fusion-briefing-status (40fbb55a)", 0),  # "checks pass on device": the briefing's Status, the endings
+		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
 	],
 	"metroid-zero-mission": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 		("2026-12-24", "side build metroid-menu-logo (8943205a)", 0),  # "tests pass on device": the logo after a game over
 		("2026-12-24", "side build fusion-briefing-status (40fbb55a)", 0),  # "checks pass on device": the briefing's Status, the endings
+		("2026-12-24", "side build zero-mission-harvest (8bc5aba6)", 0),  # "zero mission test passes on device"
 	],
 	"warioware-inc": [
 		("2026-12-11", "side build warioware-inc (6fa38ab9) + 19 test states", 0),  # "all tests pass on device": every slot of the three releases on the RG DS Plus (BananaOS)
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
+		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
 	],
 	"warioware-twisted": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
+		("2026-12-25", "side build logo-outlines (c57c5acb)", 0),  # the outlined logo: "merge them"
 	],
 	"breath-of-fire": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
+		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
 	],
 	"breath-of-fire-ii": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
@@ -238,6 +279,7 @@ ROUNDS = {
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
 		("2026-12-23", "side build mmbn-3ds-states 1 (81707fb6)", 0),  # "works on the DS Plus"
 		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus" (and working in Azahar; no console)
+		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
 	],
 	"final-fantasy-iv-advance": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
@@ -265,6 +307,9 @@ ROUNDS = {
 		("2026-12-10", "side build 3 (c31342f)", 1),  # the bug report: the health figure's hurt flash left on the game screen (Europe)
 		("2026-12-10", "side build 4 (f1f48d8)", 0),  # every slot passed; played to level 3 with no faults (the owner)
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # a change asked for (GEN-30: the fade), not a fault
+		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # a change asked for (the doorways' fade), not a fault
+		("2026-12-24", "side build intentional-second-screen 4 (1249c778)", 0),  # "max payne is good"
 	],
 	"duel-masters-shadow-of-the-code": [
 		("2026-12-08", "side build 1 (56c366fd)", 2),  # the opponent's turn kept a card; B on a prize pack kept it (slot 5 was the test state, not a fault)
@@ -284,12 +329,15 @@ ROUNDS = {
 	"pokemon-mystery-dungeon-red-rescue-team": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 1),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
 	],
 	"kurukuru-kururin": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
 	],
 	"car-battler-joe": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
 	],
 	"mario-party-advance": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
@@ -306,6 +354,7 @@ ROUNDS = {
 	"konami-krazy-racers": [
 		("2026-12-11", "side build racing-games (597d9d5f)", 0),  # "all tests pass on device": the seven racing games and the older HUD-split games
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
 	],
 	"banjo-pilot": [
 		("2026-12-11", "side build racing-games (597d9d5f)", 0),  # "all tests pass on device": the seven racing games and the older HUD-split games
@@ -325,12 +374,22 @@ ROUNDS = {
 	],
 	"cruisn-velocity": [
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 1),  # the logo lit through the menus' striped wipe
+		("2026-12-24", "side build intentional-second-screen batch 2 round 4 (d05ea78c)", 0),  # "both good"
 	],
 	"mario-pinball-land": [
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # rooms looking broken without their sprites
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the cannon's view in grey
+		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
 	],
 	"super-mario-advance-2": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # a row of the status bar in a blocky fade (and the pieces' blocks: a change asked for)
+		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 2),  # a line at the top edge as the circle closes; the keyhole's shape missing, and biting the pieces
+		("2026-12-24", "side build intentional-second-screen 4 (1249c778)", 0),  # a change asked for (the level list's fade), not a fault
+		("2026-12-24", "side build intentional-second-screen 5 (7c4e470a)", 0),  # "now works well"
 	],
 	"crash-nitro-kart": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
@@ -343,6 +402,9 @@ ROUNDS = {
 		("2026-12-16", "side build 6 (29baa43f)", 0),  # "story mode and one-on-one tested and working on all regions"
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
+		("2026-12-24", "side build second-screen-map-fades 1 (8c4a0fe6)", 0),  # the fades on both screens (DBA-14): "all other tests pass on device"; then the arena behind the fights asked for (DBA-13)
+		("2026-12-24", "side build second-screen-map-fades, the last (9837fa39)", 0),  # the fights' final layout (DBA-13): "it's good"
+		("2026-12-25", "side build dragon-ball-recorded-run (66368cbf)", 0),  # the five faults of the recorded run: "all tests pass on device"
 	],
 	"lord-of-the-rings-the-return-of-the-king": [
 		("2026-12-15", "side build lord-of-the-rings-the-return-of-the-king 1 (4e04841f)", 1),  # "current rules are working"; a conversation showed the logo (LOTR-8)
@@ -357,6 +419,8 @@ ROUNDS = {
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
 		("2026-12-17", "side build 2 (972ba9e3), USA", 0),  # the weapon's icon (RGA-4): "works"
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 1),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
 	],
 	"tom-clancys-rainbow-six-rogue-spear": [
 		("2026-12-15", "side build 1 (06607175), both releases", 0),  # "all tests pass on device"
@@ -408,12 +472,16 @@ ROUNDS = {
 		("2026-12-16", "side build racing-batch-dec16 1 (7fa3d3dd)", 3),  # the logo's purple fringe (TGR-1); Arcade's timer label and checkpoint flag on the game screen, its scenery black (TGR-4)
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
+		("2026-12-25", "side build logo-outlines (c57c5acb)", 0),  # the outlined logo: "merge them"
 	],
 	"mario-and-luigi-superstar-saga": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 	],
 	"banjo-kazooie-gruntys-revenge": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
+		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # (a change asked for: the name to the top, BK-6)
+		("2026-12-24", "side build intentional-second-screen batch 2 round 4 (d05ea78c)", 0),  # "both good"
 	],
 	"eragon": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
@@ -426,6 +494,7 @@ ROUNDS = {
 	"mother-1-2": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
+		("2026-12-25", "side build logo-outlines (c57c5acb)", 0),  # the outlined logo: "merge them"
 	],
 	"tactics-ogre": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
@@ -547,6 +616,8 @@ ROUNDS = {
 		("2026-12-21", "side build crash-pause-pages 2 (2f262531)", 0),  # "all tests now pass on device"
 		("2026-12-23", "side build code-cleanup-16 (928d4757)", 0),  # "all tests pass on this device": code cleanup round 33
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
+		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
+		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
 	],
 	"crash-bandicoot-the-huge-adventure": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)
@@ -601,6 +672,7 @@ ROUNDS = {
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
 		("2026-12-23", "side build mmbn-3ds-states 1 (81707fb6)", 0),  # "works on the DS Plus"
 		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus" (and working in Azahar; no console)
+		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
 	],
 	"yu-gi-oh-the-eternal-duelist-soul": [
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
@@ -613,11 +685,70 @@ ROUNDS = {
 	],
 	"yu-gi-oh-7-trials-to-glory": [
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
+		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
 	],
 	"samurai-jack": [
 		("2026-12-21", "side build 1 (8be06d3a)", 0),  # "everything works as expected" (and a change asked for, SJ-5: not a fault)
 		("2026-12-21", "side build 2 (b7296175)", 0),  # "all tests pass on device"
 		("2026-12-23", "side build code-cleanup-16 (928d4757)", 0),  # "all tests pass on this device": code cleanup round 33
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
+	],
+	"densetsu-no-stafy-2": [
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # the backdrop on boards, in talks and on menus
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the logo while Starfy is high up
+		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+	],
+	"densetsu-no-stafy-3": [
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 2),  # boards; a black band behind a room
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the HUD on the game screen for a frame
+		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+	],
+	"ninja-five-o": [
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # a lost hostage's X
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # "looks good"
+		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
+	],
+	"mario-vs-donkey-kong": [
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # the toy box's B button
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # "looks good"
+		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+	],
+	"shantae-advance-risky-revolution": [
+		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 0),  # "fine as-is" (and a change asked for, SAR-5)
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # "looks good"
+		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+	],
+	"densetsu-no-stafy": [
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the logo for a frame between two stars
+		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+		("2026-12-24", "side build intentional-second-screen, batch 2", 1),  # a saved game's opening window counted as a stage
+		("2026-12-24", "side build issue-stafy-continue (8180e700)", 0),  # "test passes on device"
+		("2026-12-24", "side build issue-stafy-continue 2 (3740a5fd)", 0),  # "all passes on device" (START's white fades)
+	],
+	"super-mario-advance-4": [
+		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the card boxes as a level begins (and the map's wipe: a change asked for)
+		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+	],
+	"pokemon-pinball-gbc": [
+		("2026-12-22", "batch build 12 (36368352)", 2),  # a freeze at each crossing; the ball back late and further on
+		("2026-12-23", "side build 1 (8eddf566)", 2),  # "much smoother"; the music's skip, the ball glitchy going down
+		("2026-12-23", "side build 2 (6215db80)", 0),  # "music plays, ball is smooth" (and changes asked for: not faults)
+		("2026-12-24", "side build 4 (51aafbbb)", 1),  # the Game Boy screen size on the top screen only
+		("2026-12-24", "side build 5 (84788bc4)", 0),  # both halves fill their screens, live, after a restart, overlays in line: yes to all four
+		("2026-12-24", "side build 6 (6c294342)", 1),  # the logo still in the GBA frame with the Game Boy screen size
+		("2026-12-24", "side build 7 (e3874038)", 0),  # "the scaling now looks right" (a freeze with rumble came up on earlier builds, not this one)
+		("2026-12-24", "side build 9 (abd82a01)", 1),  # Europe and Japan: "logos and gameplay all look good"; no regional flags in the game list
+		("2026-12-24", "side build 10 (b36abd3c)", 0),  # "no problems on device": the flags, and no freeze with rumble since side build 8
+	],
+	"sword-of-mana": [
+		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
+	],
+	"river-city-ransom-ex": [
+		("2026-12-25", "side build logo-rcr-japan (b43e8f15)", 0),  # the logo without its panel: "rcr build looks good"
+		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
+	],
+	"castlevania-circle-of-the-moon": [
+		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
 	],
 }

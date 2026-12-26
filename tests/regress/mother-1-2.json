@@ -202,10 +202,11 @@
    "state": "mother-1-2/jp-m2-start.ss",
    "desc": "MOTHER 2 picked: its Nintendo logo",
    "rules": [
-    "M12-3"
+    "M12-3",
+    "GEN-30"
    ],
    "shots": {
-    "start": 60,
+    "start": 150,
     "later": 400
    },
    "checks": [

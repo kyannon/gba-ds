@@ -296,7 +296,13 @@ static bool game_code(const char* path, const struct stat* st, char code[5]) {
 		memcpy(code, c->code, 5);
 		return true;
 	}
-	if (!emu_rom_file_code(path, code)) {
+	if (emu_is_archive_name(path) && st->st_size >= 64 * 1024 * 1024) /* (before it's opened: the last line if it never ends) */
+		fprintf(stderr, "library: looking in %s (%lld MB)\n", path, (long long) st->st_size / (1024 * 1024));
+	Uint32 t0 = SDL_GetTicks();
+	bool found = emu_rom_file_code(path, code);
+	Uint32 took = SDL_GetTicks() - t0;
+	if (took >= 1000) fprintf(stderr, "library: %s took %u ms to look at\n", path, (unsigned) took); /* (issue #171) */
+	if (!found) {
 		if (emu_is_archive_name(path)) fprintf(stderr, "library: no GBA or Game Boy ROM in %s\n", path);
 		return false;
 	}
@@ -313,9 +319,8 @@ static bool game_code(const char* path, const struct stat* st, char code[5]) {
 		code_cache_add(&n);
 	}
 	codeCacheDirty = true;
-#ifdef __3DS__
 	/* (kept as it goes: a first reading of a large folder that's cut
-	 * short isn't started over) */
+	 * short isn't started over: the 3DS's SD card, or an app closed part way, issue #171) */
 	static int unsaved;
 	if (++unsaved >= 100 && scanCfg) {
 		unsaved = 0;
@@ -324,7 +329,6 @@ static bool game_code(const char* path, const struct stat* st, char code[5]) {
 		codeCacheAll = false;
 		codeCacheDirty = true;
 	}
-#endif
 	return true;
 }
 
@@ -638,6 +642,28 @@ static int region_flag(char c) {
 	return -1;
 }
 
+/* A game's flag, before asking whether another region's is there (GEN-27). A Game Boy game's code says nothing of its
+ * region (GB-15): the first one its release's name gives does. */
+static int game_region_flag(const char* code) {
+	if (!profile_code_is_gb(code)) return region_flag(code[3]);
+	static const struct { const char* name; char letter; } regions[] = {
+		{ "USA", 'E' }, { "Japan", 'J' }, { "Europe", 'P' }, { "France", 'F' }, { "Germany", 'D' },
+		{ "Italy", 'I' }, { "Netherlands", 'H' }, { "Spain", 'S' }, { "Korea", 'K' },
+	};
+	char name[256];
+	const char* p = profile_release_name(code, name, sizeof(name)) ? strchr(name, '(') : NULL;
+	for (size_t i = 0; p && i < sizeof(regions) / sizeof(*regions); ++i)
+		if (!strncmp(p + 1, regions[i].name, strlen(regions[i].name))) return region_flag(regions[i].letter);
+	return -1;
+}
+
+/* two codes of one game, whatever their regions */
+static bool same_game(const char* a, const char* b) {
+	if (profile_code_is_gb(a) != profile_code_is_gb(b)) return false;
+	if (profile_code_is_gb(a)) return !strncmp(profile_base_code(a), profile_base_code(b), 4);
+	return !strncmp(a, b, 3);
+}
+
 /* ------------------------------------------- ROM checksums (GEN-8) */
 /* Is the selected game's ROM the game as released, a romhack GBA DS knows,
  * or modified? Its CRC32 against the known dumps and mods (profile_dump).
@@ -911,14 +937,15 @@ static void scan(Config* cfg) {
 	code_cache_save(cfg);
 	sort_games(cfg);
 	/* Region flags, only where the library holds the same game from more
-	 * than one region: same first three code letters, different last one. */
+	 * than one region (GEN-27) */
 	for (int i = 0; i < nGames; ++i) {
 		games[i].flag = -1;
-		int mine = region_flag(games[i].code[3]);
+		int mine = game_region_flag(games[i].code);
 		if (mine < 0) continue;
 		for (int j = 0; j < nGames; ++j) {
-			if (j != i && !strncmp(games[i].code, games[j].code, 3) && region_flag(games[j].code[3]) >= 0 &&
-			    region_flag(games[j].code[3]) != mine) {
+			if (j == i || !same_game(games[i].code, games[j].code)) continue;
+			int other = game_region_flag(games[j].code);
+			if (other >= 0 && other != mine) {
 				games[i].flag = mine;
 				break;
 			}

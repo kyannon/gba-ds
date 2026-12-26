@@ -30,6 +30,9 @@ def main():
     a = ap.parse_args()
     op = gzip.open if a.keys.endswith(".gz") else open
     keys = [int(l, 16) for l in op(a.keys, "rt") if l.strip() and l[0] != "#"]
+    sys.path.insert(0, os.path.join(HERE, "tools"))
+    from movie import read_loads
+    loads = read_loads(a.keys)
     moments = []
     for l in open(a.moments):
         w = l.split("#")[0].split(None, 3)
@@ -48,9 +51,10 @@ def main():
         if last >= len(keys):
             sys.exit("the run is %d frames long" % len(keys))
         while i <= last:
+            script += ["load " + loads[i]] if i in loads else []
             script += ["save " + n for n in saves.get(i, [])]
             j = i + 1
-            while j <= last and keys[j] == keys[i] and j not in saves:
+            while j <= last and keys[j] == keys[i] and j not in saves and j not in loads:
                 j += 1
             script.append("hold %s %d" % (names(keys[i]), j - i))
             i = j
@@ -65,6 +69,9 @@ def main():
             if not os.path.exists(st):
                 sys.exit("%s: no state came (the harness failed?)" % name)
             shutil.copy(st, os.path.join(a.outdir, name + ".ss"))
+            for f in loads:
+                if at < f < at + length:
+                    print("%s: the movie's own state is loaded %d frames in (it had drifted there): end it before, or start after" % (name, f - at))
             inp, was = [], None
             for n in range(length):
                 k = keys[at + n] if at + n < len(keys) else 0

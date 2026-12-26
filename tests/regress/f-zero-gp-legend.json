@@ -1165,8 +1165,8 @@
     },
     {
      "rule": "FZ-4",
-     "what": "no stray map rows left of the map",
-     "type": "uniform",
+     "what": "no stray map rows left of the map (its white track)",
+     "type": "not_uniform",
      "shot": "two",
      "screen": "second",
      "rect": [
@@ -1175,8 +1175,8 @@
       240,
       470
      ],
-     "color": "10101A",
-     "frac": 0.999
+     "color": "FFFFFF",
+     "frac": 0.002
     }
    ]
   },

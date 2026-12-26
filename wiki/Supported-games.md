@@ -5,12 +5,12 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Advance Wars (Game Boy Wars Advance in Japan) | `AWRE` `AWRP` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars 2) | in battles: the intel of the unit under the cursor, or the battle intel | |
 | Advance Wars 2: Black Hole Rising (Game Boy Wars Advance 2 in Japan) | `AW2E` `AW2P` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars) | in battles: the intel of the unit under the cursor, or the battle intel | |
 | Baldur's Gate: Dark Alliance | `BGDE` `BGDP` | the area's map (made from the game's own screens), a red X where you are | |
-| Banjo-Kazooie: Grunty's Revenge | `BKZE` (USA and Europe) `BKZX` `BKZI` `BKZS` (no Japanese release) | the pause screen and the world's Totals, in turn, Banjo's health on both | |
+| Banjo-Kazooie: Grunty's Revenge | `BKZE` (USA and Europe) `BKZX` `BKZI` `BKZS` (no Japanese release) | the pause screen and the world's Totals, in turn, Banjo's health and the area's name on both, over the area in grey | |
 | Banjo-Pilot | `BAJE` `BAJP` | while racing, the lap and the course map with every racer's head, twice as big, over the course's scenery | |
 | Boktai: The Sun Is in Your Hand (Bokura no Taiyou in Japan) | `U3IE` `U3IP` `U3IJ` | the game's Map, with its clock and the sunrise and sunset times | |
 | Breath of Fire (Ryuu no Senshi in Japan) | `ABFE` `ABFP` `ABFJ` `ABFX` (Europe's English, French and German release) | the world map on the overworld, the party overview elsewhere and in battles | |
 | Breath of Fire II (Shimei no Ko in Japan) | `AB2E` `AB2P` `AB2J` | the world map on the overworld, the party overview elsewhere and in battles | |
-| Car Battler Joe (Gekitou! Car Battler Go!! in Japan) | `ACBE` `ACBJ` (no European release) | on foot: the Machine and Player status windows, in turn, the money above the Player one; in battles: HP and SP, and the radar twice as big | |
+| Car Battler Joe (Gekitou! Car Battler Go!! in Japan) | `ACBE` `ACBJ` (no European release) | on foot: the Machine and Player status windows, in turn, the money above the Player one; in battles: HP, SP and the radar twice as big, over the arena's sand | |
 | Cartoon Network Speedway | `ANRE` | the race HUD: time, points, star score, stars, lap and the course map twice as big | |
 | Castlevania: Aria of Sorrow | `A2CE` `A2CP` `A2CJ` | map | JonataGuitar's Recolor v1.02 and Symphony of the Colors (USA) |
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
@@ -20,14 +20,14 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan) | `ACQE` `ACQP` `ACUJ` | in a level: the pause screen without its choices, its crystals, powers, gems, relics and time trial turning; the logo while paused | |
 | Crash Bandicoot Purple: Ripto's Rampage (Crash Bandicoot Fusion in Europe, Crash Bandicoot Advance: Wakuwaku Tomodachi Daisakusen! in Japan) | `BD4E` `BD4P` `BKDJ` | in play: the HUD (fruit, gems, crystals) in a column at twice its size, over the area's own scenery, dimmed | Fusion's Polish and Brazilian Portuguese translations |
 | Crash Nitro Kart (Crash Bandicoot Bakusou! Nitro Cart in Japan) | `BCNE` `BCNP` `BCNJ` | the race HUD: time, wumpa fruit, lap, the leaders and the course map twice as big; the race rankings | |
-| Cruis'n Velocity | `ACFE` (USA and Europe) | in a race: the time and the lap | |
+| Cruis'n Velocity | `ACFE` (USA and Europe) | in a race: the time, the lap, the speed and the revs, over the course's sky | |
 | DemiKids (Shin Megami Tensei: Devil Children in Japan) | `AL4E` `AC5E` (Light, Dark) `AL4J` `AC5J` (Hikari no Sho, Yami no Sho; no European release) | walking around: the Vinecom's Status, an ally at a time; in battles: the battle's Status | |
-| Densetsu no Stafy | `ASTJ` (Japan only) | in a stage: the HUD and the logo | The Starfy Translation Team's The Legendary Starfy v1.1, Starfy Origins v1.1 and Densetsu no Starfy v1.1 |
-| Densetsu no Stafy 2 | `AVFJ` (Japan only) | in a stage: the HUD and the logo | The Legendary Starfy 2 English v0.9.9 |
-| Densetsu no Stafy 3 | `B3DJ` (Japan only) | in a stage: the HUD and the logo | The Legendary Starfy 3 English v1.0.5 |
+| Densetsu no Stafy | `ASTJ` (Japan only) | in a stage: the HUD, larger, over the stage's own background | The Starfy Translation Team's The Legendary Starfy v1.1, Starfy Origins v1.1 and Densetsu no Starfy v1.1 |
+| Densetsu no Stafy 2 | `AVFJ` (Japan only) | in a stage: the HUD, larger, over the stage's own background | The Legendary Starfy 2 English v0.9.9 |
+| Densetsu no Stafy 3 | `B3DJ` (Japan only) | in a stage: the HUD, larger, over the stage's own background | The Legendary Starfy 3 English v1.0.5 |
 | Digimon Racing | `BDGE` `BDGP` `BDJJ` | the whole blue frame on the game screen, LAP and the course map (twice as big) on the second; the results | |
 | DK: King of Swing (Bura Bura Donkey in Japan) | `BBKE` `BBKP` `BBKJ` | in a level: the level above the game's screen | |
-| Dragon Ball: Advanced Adventure (Dragon Ball: Advance Adventure in Japan and Korea) | `BDVE` `BDVP` `BDVJ` `BDVK` (Korea) | in a stage: the collectibles screen with the health bar, ki meter, lives and score; in one-on-one fights: the fight's HUD and the logo | |
+| Dragon Ball: Advanced Adventure (Dragon Ball: Advance Adventure in Japan and Korea) | `BDVE` `BDVP` `BDVJ` `BDVK` (Korea) | in a stage: the collectibles screen with the health bar, ki meter, lives and score; in one-on-one fights: the fight's HUD over the arena | |
 | Dragon Ball Z: Buu's Fury | `BG3E` (USA only) | the Scouter's area map; flying, the world map twice as big | |
 | Dragon Ball Z: The Legacy of Goku | `ALGE` `ALGP` (no Japanese release) | the pause menu, with the HP and Ki bars (or the counter SELECT and flying show) in place of its options | |
 | Dragon Ball Z: The Legacy of Goku II (The Legacy of Goku II International in Japan) | `ALFE` `ALFP` `ALFJ` | the Scouter's area map (before the Scouter, the Status page); flying, the world map twice as big | |
@@ -35,9 +35,9 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Duel Masters: Sempai Legends | `AA9E` `AA9P` | Card Detail of the card under the cursor; walking around, Map & Objective | |
 | Duel Masters: Shadow of the Code | `BDUE` `BDUP` | Card Details of the card under the cursor | |
 | Eragon | `BENE` `BENP` (no Japanese release) | the Party screen, every card lit; the map where L opens one; in battles, the party's HP bars | |
-| F-Zero Climax | `BFTJ` (Japan only) | the race HUD, with the course map twice as big | F-Zero Climax English Patch 1.1 |
-| F-Zero: GP Legend (F-Zero: Falcon Densetsu in Japan) | `BFZE` `BFZP` `BFZJ` | the race HUD, with the course map twice as big | |
-| F-Zero: Maximum Velocity (F-Zero for Game Boy Advance in Japan) | `AFZE` (USA and Europe) `AFZJ` (China: `AFZC`) | the race HUD, with the course map twice as big | |
+| F-Zero Climax | `BFTJ` (Japan only) | the race HUD, with the course map twice as big, over the course's skyline | F-Zero Climax English Patch 1.1 |
+| F-Zero: GP Legend (F-Zero: Falcon Densetsu in Japan) | `BFZE` `BFZP` `BFZJ` | the race HUD, with the course map twice as big, over the course's skyline | |
+| F-Zero: Maximum Velocity (F-Zero for Game Boy Advance in Japan) | `AFZE` (USA and Europe) `AFZJ` (China: `AFZC`) | the race HUD, with the course map twice as big, over the course's skyline | |
 | Final Fantasy I & II: Dawn of Souls (Final Fantasy I, II Advance in Japan) | `BFFE` `BFFP` `BFFJ` | the Enlarged Map on the world map, the party screen elsewhere and in battles (both games) | |
 | Final Fantasy IV Advance | `BZ4E` `BZ4P` `BZ4J` | the world map from Sight on the overworld, the party screen elsewhere and in battles | |
 | Final Fantasy Tactics Advance | `AFXE` `AFXP` `AFXJ` | in battles: the Status of the unit under the cursor, or the turn order and Laws; on the world map: today's Laws | |
@@ -53,7 +53,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 | GT Advance Championship Racing (Advance GTA in Japan) | `ACAE` (USA and Europe) `AG7J` | the race's HUD over the course's own scenery, with the course map twice as big | |
 | GT Advance 2: Rally Racing (Advance Rally in Japan) | `AGWE` `AGWP` `AR7J` | the stage's HUD over the stage's own scenery, with the stage gauge twice as big | |
-| GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big | |
+| GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big, over the course's sky | |
 | Gunstar Super Heroes (Gunstar Future Heroes in Europe) | `BHGE` `BGXJ` `BHGP` | in a stage: the HUD, over the pause screen's blue with the logo; a black bar in its place on the game screen | |
 | Hardcore Pinball | `AH6E` (USA and Europe) (no Japanese release) | the table twice as tall over both screens, live, with the score |  |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
@@ -67,20 +67,20 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Kirby: Nightmare in Dream Land (Hoshi no Kirby: Yume no Izumi Deluxe in Japan) | `A7KE` `A7KP` `A7KJ` | in a level: the pause page for Kirby's copy ability | |
 | Konami Krazy Racers (Konami Wai Wai Racing Advance in Japan) | `AKWE` `AKWP` `AKWJ` | the race's HUD, with the course map twice as big | |
 | Kurukuru Kururin | `AKRP` `AKRJ` (no USA release) | in a level: the HUD and the logo over the level's scenery | |
-| Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart; the HUD off the game screen | |
+| Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart, over the level in grey; the HUD off the game screen | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
 | The Lord of the Rings: The Return of the King (Ou no Kikan in Japan) | `BLRE` (USA and Europe) `BLRJ` | in a level: the hero's stats page; with the START menu on the stats, the backpack | |
 | The Lord of the Rings: The Two Towers (Futatsu no Tou in Japan) | `ALPE` (USA and Europe) `ALPJ` | in a level: the hero's Statistics page; with the START menu open, the page you're not looking at | |
-| Madagascar | `BGZE` `BGZP` `BGZX` `BGZI` `BGZH` `BGZS` `BGZJ` | in a level: the coins, the alert meter, the level's counter and the characters' health | |
-| Max Payne (Max Payne Advance in Europe) | `BMEE` `BMEP` | in play: the HUD at twice its size (also while paused); the logo elsewhere | |
+| Madagascar | `BGZE` `BGZP` `BGZX` `BGZI` `BGZH` `BGZS` `BGZJ` | in a level: the coins, the alert meter, the level's counter and the characters' health, over the level's scenery | |
+| Max Payne (Max Payne Advance in Europe) | `BMEE` `BMEP` | in play: the HUD at twice its size over the title menu's picture (also while paused); the logo elsewhere | |
 | Mario Golf: Advance Tour (Mario Golf: GBA Tour in Japan) | `BMGE` `BMGU` `BMGP` `BMGF` `BMGD` `BMGI` `BMGS` `BMGJ` | on the course: the HUD (the hole, par and pin, wind, strokes, club, lie and shot) over the hole's layout with the ball's mark | |
 | Mario Kart: Super Circuit (Mario Kart Advance in Japan) | `AMKE` `AMKP` `AMKJ` | the race HUD, results and podium | Better colors (USA, Europe) |
 | Mario & Luigi: Superstar Saga (Mario & Luigi RPG in Japan) | `A88E` `A88P` `A88J` | Bros. Info of the brother you're controlling; in battles, the boxes and meters | [Superstar Saga+](#mario--luigi-superstar-saga) v1.5 (100%; its 80% and 60% versions untested) |
 | Mario Party Advance | `B8ME` `B8MP` `B8MJ` | on the board: the Map and Quest Data in turn | |
-| Mario Pinball Land (Super Mario Ball in Europe and Japan) | `BMVE` (USA and Australia) `BMVP` `BMVJ` | in a room: the whole HUD, as when paused, with the logo | |
+| Mario Pinball Land (Super Mario Ball in Europe and Japan) | `BMVE` (USA and Australia) `BMVP` `BMVJ` | in a room: the whole HUD, as when paused, over the room in grey | |
 | Mario Power Tennis (Mario Tennis: Power Tour in North America, Mario Tennis Advance in Japan) | `BTME` (USA and Australia) `BTMP` `BTMJ` | in a match: the court over both screens, standing still, with the last score under it | |
-| Mario vs. Donkey Kong | `BM5E` `BM5P` `BM5J` | in levels: the HUD (lives, score, presents or TOY blocks, Mini-Marios, Donkey Kong's hits, time), and the level with its high score | |
+| Mario vs. Donkey Kong | `BM5E` `BM5P` `BM5J` | in levels: the HUD (lives, score, presents or TOY blocks, Mini-Marios, Donkey Kong's hits, time), and the level with its high score, over the level's scenery | |
 | Medabots (Medarot Ni Core in Japan) | `A8BE` `A9BE` (Metabee, Rokusho) `A8BP` `A9BP` `A8BS` `A9BS` (Spain) `A5KJ` `A5QJ` (Kabuto, Kuwagata) | walking around: each Medabot's BUILD screen, in turn; in battles: the Status of the Medabot choosing its command | |
 | Mega Man Battle Network (Battle Network Rockman EXE in Japan) | `AREE` `AREP` `AREJ` | MegaMan's status (level, HP, armor, buster) with your money, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 2 (Battle Network Rockman EXE 2 in Japan) | `AE2E` `AM2P` `AE2J` | MegaMan's status (level, HP, style, buster) with your money, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
@@ -95,7 +95,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
 | Nicktoons Racing | `ANQE` `ANQP` | the race HUD: lap, times, the leading racers and the course map twice as big; the results | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
-| Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
+| Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD at twice its size over the stage's scenery (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
 | Ottifanten Pinball | `BOFD` (Germany only) | the table twice as tall over both screens, live, with the balls and score |  |
 | Pac-Man Collection | `APCE` `APCP` `APCJ` (and the Virtual Console dumps) | the logo of the game you're playing; Pac-Man's Scroll mode and Pac-Man Arrangement: the whole maze over both screens; Pac-Mania: the maze above the game on the top screen, the game on the bottom | |
 | Pac-Man Pinball Advance | `BP8E` `BP8P` (no Japanese release) | the table twice as tall over both screens, live, with the lives, score and marquee |  |
@@ -103,15 +103,16 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | The Pinball of the Dead | `APDE` `APDP` `AZOJ` | the table twice as tall over both screens, live, with the score and balls |  |
 | Pinball Tycoon | `A2TE` `A2TP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | No Confederate Flag (USA, Europe) |
 | Pokémon FireRed and LeafGreen (every language) | `BPRE` `BPGE` `BPRJ` `BPGJ` `BPRD` `BPGD` `BPRF` `BPGF` `BPRI` `BPGI` `BPRS` `BPGS` | the Party and the Town Map, in turn; only the Party in a battle | Radical Red 4.1, Unbound 2.1.1.1, Gaia, Saiph, Fuligin, FRLG+ 1.5.1 |
-| Pokémon Mystery Dungeon: Red Rescue Team (Pokémon Fushigi no Dungeon: Aka no Kyuujotai in Japan) | `B24E` (USA and Australia) `B24P` `B24J` | in a dungeon: the floor map and the status line, live | |
+| Pokémon Mystery Dungeon: Red Rescue Team (Pokémon Fushigi no Dungeon: Aka no Kyuujotai in Japan) | `B24E` (USA and Australia) `B24P` `B24J` | in a dungeon: the floor map, up to twice as big, and the status line, live, over the floor's own ground | |
+| Pokémon Pinball (Game Boy Color) | `cjng` (USA) `cjl9` `c9wf` | the field over both screens, its top half and its bottom half, both live; the logo elsewhere | |
 | Pokémon Pinball: Ruby & Sapphire | `BPPE` `BPPP` `BPPJ` (Japan: the original and Rev 1) | the table twice as tall over both screens, live, with the score bar | Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 |
 | Pokémon Ruby, Sapphire and Emerald (every language) | `AXVE` `AXPE` `AXVJ` `AXPJ` `AXVD` `AXPD` `AXVF` `AXPF` `AXVI` `AXPI` `AXVS` `AXPS` (Ruby, Sapphire) · `BPEE` `BPEJ` `BPED` `BPEF` `BPEI` `BPES` (Emerald) | the Party and the Pokénav's region map, in turn; only the Party in a battle | Light Platinum, Flora Sky, Glazed 9.1.0, Theta Emerald EX 1; Super MarioMon 1.5.1 and Emerald Rogue EX 2.1.1 (their own ROMs, not patches) |
-| Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big | |
+| Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big, over the track | |
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
 | Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
 | SEGA Rally Championship | `AYLE` `AYLJ` (English) `AYLP` | in a race: the whole HUD, with the rev dial, gear and speed twice as big | |
-| Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD and the logo | |
+| Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD at twice its size over the area's sky and sea | |
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
 | The Sims Bustin' Out (The Sims in Japan) | `ASIE` (USA and Europe) `B4PJ` | while you play, the town map from the pause menu's Show Map, your Sim marked on it | |
@@ -129,9 +130,9 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Summon Night: Swordcraft Story (Craft Sword Monogatari in Japan) | `AB4E` `AB4J` (no European release) | the Status screen, with where you are | |
 | Summon Night: Swordcraft Story 2 (Craft Sword Monogatari 2 in Japan) | `BSKE` `BSKJ` (no European release) | the Status screen | |
 | Super Mario Advance (Super Mario USA + Mario Brothers in Japan) | `AMAE` (USA and Europe) `AMAJ` | in levels: the status bar, and the course board with the Ace Coin percentage kept up to date | SNES color restoration v1.2 (USA, Japan; with or without its two optional patches), voice removal (USA and Europe) |
-| Super Mario Advance 2: Super Mario World | `AA2E` `AA2P` `AA2J` | the SELECT menu on the world map; the status bar in levels; optional SNES layout | Super Mario World Color Restoration v0.91 (USA, Europe), voice removal (USA, Europe) |
-| Super Mario Advance 3: Yoshi's Island | `A3AE` `A3AP` `A3AJ` | the status screen in levels; a world's score page on its panel; optional SNES layout | Colour restoration (USA, Europe), voice removal (USA, Europe) |
-| Super Mario Advance 4: Super Mario Bros. 3 | `AX4E` `AX4P` `AX4J` | the item inventory and status bar on the world map; the status bar and P meter in levels | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
+| Super Mario Advance 2: Super Mario World | `AA2E` `AA2P` `AA2J` | the SELECT menu on the world map; the status bar and item box, larger, over the level's background in levels; optional SNES layout | Super Mario World Color Restoration v0.91 (USA, Europe), voice removal (USA, Europe) |
+| Super Mario Advance 3: Yoshi's Island | `A3AE` `A3AP` `A3AJ` | the status screen in levels, over the level's background in grey; a world's score page on its panel; optional SNES layout | Colour restoration (USA, Europe), voice removal (USA, Europe) |
+| Super Mario Advance 4: Super Mario Bros. 3 | `AX4E` `AX4P` `AX4J` | the item inventory and status bar on the world map; the status bar and P meter, larger, over the level's background in levels | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
 | Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
@@ -140,9 +141,9 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Tom and Jerry in Infurnal Escape | `AIFE` `AIFP` (no Japanese release) | in a level, a map of the whole level made from the game's own pictures, Tom's head where he is; the Final Confrontation, a still of its arena | |
 | Tom Clancy's Rainbow Six: Rogue Spear | `AR6E` `AR6P` (no Japanese release) | in a mission: the mission map; with the map open, the objectives | |
 | Tony Hawk's Pro Skater 2 (SK8 in Japan) | `ATHE` (USA and Europe) `ATHF` `ATHD` `ATHJ` | the goal sheet for the current run | |
-| Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list; optional four-button layout | |
+| Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list, over the level in grey; optional four-button layout | |
 | Top Gear Rally (TG Rally in one of its European releases) | `BTGE` `BTGX` `BTGP` (TG Rally) `AYEJ` | in a race: the HUD, with the map twice as big | |
-| V-Rally 3 | `AVRE` `AVRP` `AVRJ` | the stage's HUD, with the course map twice as big | |
+| V-Rally 3 | `AVRE` `AVRP` `AVRJ` | the stage's HUD, with the course map twice as big, over the stage's sky and hills | |
 | Wario Land 4 (Wario Land Advance in Japan) | `AWAE` (USA and Europe) `AWAJ` | in levels: the pause screen, with the hearts, money, coins and the treasures found; in boss fights: the HUD | Color palette enhancement 1.1 (USA and Europe) |
 | WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
 | WarioWare: Twisted! (Mawaru Made in Wario in Japan) | `RZWE` `RZWJ` (no European release tried) | the logo on white, tilting with the device's gyro; in Touch mode, the game's menu wheel turning with your finger | |
@@ -205,7 +206,8 @@ Known issues: making a big area's map takes up to about 2 seconds on the RG DS P
 
 The USA and Europe release, Europe's English, French and German release, and the Italian and Spanish releases.
 
-- **While you play,** the second screen shows two of the game's own screens in turn, five seconds each: the **pause screen** (START) without its menu, with Banjo's health, the notes, eggs, feathers, Hollow Honeycombs, Jiggies, Jinjos and the rest; and the **Totals** page for the world you're in (what you've found there out of what there is), with Banjo's health bar at the top left in place of the world's name, so it stays put as the pages turn. They're opened in the background on a silent copy of the game about once a second, and again as soon as you go into another area; your game is never paused. Both are shown on black, without the level behind them.
+- **While you play,** the second screen shows two of the game's own screens in turn, five seconds each: the **pause screen** (START) without its menu, with Banjo's health, the notes, eggs, feathers, Hollow Honeycombs, Jiggies, Jinjos and the rest; and the **Totals** page for the world you're in (what you've found there out of what there is), with Banjo's health bar at the same place at the top left, so it stays put as the pages turn. They're opened in the background on a silent copy of the game about once a second, and again as soon as you go into another area; your game is never paused. Behind both is the area you're in, in grey, held still.
+- **The area's name,** which the game shows in orange for a moment as you arrive, is at the top of the second screen instead, and stays there until you go into another area. After loading an older save state it's the world's name, in white, until then.
 - Pausing in the game, and conversations and scenes, keep the last pictures on the second screen.
 - At the title, on the file screen and in the opening story, the second screen shows the logo: the title's lettering.
 - Not tried yet: the mini-games, the boss fights and Mumbo's transformations.
@@ -255,7 +257,7 @@ The USA release and Gekitou! Car Battler Go!! in Japan.
 
 - **Walking about** in a town or a building, the second screen shows the game's own **Machine** window (the car, its chassis, engine and body, its three weapons and its MaxHP) and then its **Player** window (Joe's licence rank, gems, level, EXP and EXP to the next level), five seconds each, with the money box above the Player window. Both come from the START menu's Status, opened on a hidden copy of the game, and are taken again after a battle, a shop or a menu closing. The contextual toggle turns between them by hand.
 - With the game's own Player or Machine window open, the second screen shows the other one. The money box stays above the Player window while the START menu shows it too: one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page.
-- **In a battle or a driving practice**, the HP and SP meters move from the arena's corner to the top of the second screen, and the radar, with the dots of the enemies in its range, is drawn twice as big below them, with no logo (another exception). The green arrows pointing at enemies off screen stay on the game screen. While the battle shows a message, the last picture stays.
+- **In a battle or a driving practice**, the HP and SP meters move from the arena's corner to the top corners of the second screen at twice their size, and the radar, with the dots of the enemies in its range, is drawn twice as big below them, over the arena's own sand, dimmed and held still. The green arrows pointing at enemies off screen stay on the game screen. While the battle shows a message, the last picture stays.
 - Conversations, shops and scenes keep the last picture. The title, its menu, the opening and the naming screens show the logo: the title's lettering.
 - Known: the map where you choose the next destination, the driving stages between towns and later battles (with weapons) haven't been tried yet.
 
@@ -316,11 +318,12 @@ The HUD is moved off the game screen rather than copied, as in Mario Kart: Super
 
 The one release, for the USA and Europe. Added by cmyksoda (pull request #98).
 
-- **In a race,** the second screen shows the time and the lap box, each where the game draws it, over the logo; they slide in with the game's own as the course's intro ends. The game screen keeps the rest: your place, the speed and turbos, the gear and rev bar, the start lights, WRONG WAY and the checkpoint signs.
-- **Paused,** the PAUSED page is on the game screen and the second screen keeps the time and lap as they were; they go live again when the race carries on. Quitting the race brings the logo back.
+- **In a race,** the second screen shows the game's four boxes at 1½ times their size: the lap at the top, the time in the middle, the speed and turbos in the bottom left corner and the gear and rev bar in the bottom right one, over the course's own sky and far scenery, dimmed and held still. They come up together once the course's intro ends. The game screen keeps the rest: your place, the start lights, WRONG WAY and the checkpoint signs.
+- **Paused,** the PAUSED page is on the game screen and the second screen keeps its boxes as they were; they go live again when the race carries on. Quitting the race brings the logo back.
 - **The finish:** the game clears its time box to 00 00 00 just after the line. Instead, from the line to the end of the results page, the box shows the race's total time (the results page's total, added up right even where the page misprints it) and the lap box stays on the last lap.
 - **Elsewhere** (the title, the menus, the race's intro page, the standings, GAME OVER), the second screen shows the logo.
-- Playing on one screen, the time and the lap box stay on the game screen.
+- The striped wipe that closes the game's pages closes the second screen too, at the same moment.
+- Playing on one screen, the four boxes stay on the game screen.
 - Not tried yet: the cup's podium after a race won in a cup, the tracks after Vegas, and Multi Player.
 
 ## DemiKids
@@ -331,10 +334,10 @@ Walking around, the second screen shows the Vinecom's Status: your allies, one d
 
 The Japanese release (the only one), and the Starfy Translation Team's English translation v1.1 in all three versions: *The Legendary Starfy*, *Starfy Origins* and *Densetsu no Starfy* (which keeps the characters' Japanese names), as patched ROMs or as `.bps` patches on the Japanese ROM. Added by cmyksoda (pull request #101).
 
-- **In a stage,** the second screen shows the HUD along its top, on black, with the game's logo in the middle: Starfy's face at the left, the hearts in the middle, and the pearls with the total at the right. The game screen has none of it.
-- **The game's own pause screen** stays on the game screen; the second screen shows the logo while it's open, and the HUD again when you go back to the stage, at once.
+- **In a stage,** the HUD leaves the game screen and is laid out on the second screen: the hearts along the top at 1½ times their size, Starfy's face at the bottom left and the pearls with the total at the bottom right at twice theirs, over the stage's own far background (the rock wall in the first stage), dimmed and held still.
+- **The game's own pause screen** stays on the game screen; the second screen shows the logo while it's open, fading out and in with the game, and then the HUD again over the same picture.
 - A signpost's label, drawn near the bottom of the game screen, stays there.
-- **Elsewhere** (the opening, the title, the file select, the story scenes), the second screen shows the logo; each translation shows its own title.
+- **Elsewhere** (the opening, the title, the file select, the story scenes, the window that opens a saved game), the second screen shows the logo; each translation shows its own title. When START takes you from the opening to the title, and from there to the file select, the logo fades to white and back with the game.
 - Playing on one screen, the HUD stays on the game screen.
 - Checked in the first stage. Not tried yet: the map between stages, boss fights and the minigames.
 
@@ -342,20 +345,20 @@ The Japanese release (the only one), and the Starfy Translation Team's English t
 
 The Japanese release (the only one), and the English patch v0.9.9 (*The Legendary Starfy 2*), as a patched ROM or as a `.bps` patch on the Japanese ROM. Added by cmyksoda (pull request #101).
 
-- **In a stage,** the second screen shows the HUD along its top, on the same rows as in the first game, on black, with the game's logo in the middle: Starfy's face at the left, the hearts in the middle, and the pearls with the total at the right. The game screen has none of it.
-- **The game's own pause screen** stays on the game screen; the second screen shows the logo while it's open, and the HUD again when you go back to the stage, at once.
-- **Elsewhere** (the opening, the title, the file select, the story scenes), the second screen shows the logo; the English patch shows its own title.
+- **In a stage,** the HUD leaves the game screen and is laid out on the second screen: the hearts along the top at 1½ times their size, Starfy's face at the bottom left and the pearls with the total at the bottom right at twice theirs, over the stage's own water, dimmed and held still.
+- **The game's own pause screen** stays on the game screen; the second screen shows the logo while it's open, fading out and in with the game, and then the HUD again over the same picture.
+- **Elsewhere** (the opening, the title, the file select, the story scenes, conversations, and a signpost's board while you read it), the second screen shows the logo; the English patch shows its own title.
 - Playing on one screen, the HUD stays on the game screen.
-- Checked in the first stage. Not tried yet: boss fights, the minigames and signposts' boards.
+- Checked in the first stage. Not tried yet: boss fights and the minigames.
 
 ## Densetsu no Stafy 3
 
 The Japanese release (the first release and Rev 1), and the English patch v1.0.5 (*The Legendary Starfy 3*), as a patched ROM or as a `.bps` patch on the Japanese ROM. Added by cmyksoda (pull request #101).
 
-- **In a stage,** the second screen shows the HUD along its top, on the same rows as in the other two games (the game draws it two rows lower), on black, with the game's logo in the middle: Starfy's face at the left, the hearts in the middle, and the pearls with the total at the right. The game screen has none of it.
-- **The game's own pause screen** stays on the game screen; the second screen shows the logo while it's open, and the HUD again when you go back to the stage, at once.
+- **In a stage,** the HUD leaves the game screen and is laid out on the second screen: the hearts along the top at 1½ times their size, Starfy's face at the bottom left and the pearls with the total at the bottom right at twice theirs, over the stage's own far background (the deep sea in the first stage), dimmed and held still.
+- **The game's own pause screen** stays on the game screen; the second screen shows the logo while it's open, fading out and in with the game, and then the HUD again over the same picture.
 - **Conversations:** through a stage's opening conversation and the walk-off after it, the second screen shows the logo, and the HUD arrives when the game draws its own. While a character talks in a stage, the game hides its HUD and so does the second screen, leaving the logo; the HUD comes back with the game's.
-- **Signposts:** a signpost's board stays whole on the game screen, with its button prompts.
+- **Signposts:** a signpost's board stays whole on the game screen, with its button prompts; the second screen shows the logo while you read it.
 - **Elsewhere** (the opening, the title, the file select, the story scenes), the second screen shows the logo; the English patch shows its own title.
 - Playing on one screen, the HUD stays on the game screen.
 - Checked in the first stage. Not tried yet: the shop, boss fights and the minigames.
@@ -391,9 +394,11 @@ Dragon Ball: Advance Adventure in Japan and Korea. The USA, European, Japanese a
 - **While you play a stage,** the second screen shows the game's collectibles screen (the one SELECT opens) with the collectibles you've found, and around it your health bar and ki meter (moving as they do in play), your lives and the score, so the game screen is left with the action alone. In a boss fight the boss's health bar moves to the top centre of the game screen.
 - The collectibles screen's pages turn every few seconds when the later ones have something on them. With the contextual toggle on, a press turns them.
 - Open the collectibles screen yourself and the second screen shows the logo, so it isn't on both.
-- **In one-on-one fights** (the story's and One-on-One mode's), the whole fight HUD moves to the second screen: the fighters' portraits, names, health bars and the timer at the top, the ki gauges at the bottom, the logo between them. The hit counter and K.O. stay on the game screen.
-- The title, the menus, the world map, the story's scenes and GAME OVER show the game's logo.
-- Not tried yet: the end of a stage, continuing after GAME OVER, Krillin's story and the credits.
+- **In one-on-one fights** (the story's and One-on-One mode's), the whole fight HUD moves to the second screen, over a dimmed, still picture of the arena: your portrait, name and bars in the top left corner with your ki meter below them, your opponent's in the bottom right corner with theirs above, and the timer in the middle. The portraits, bars and timer are one and a half times as big as on the game screen. The hit counter and K.O. stay on the game screen.
+- When the game fades to black or white (a door, a menu, a scene, a fight), the second screen fades with it.
+- The title, the menus, the world map, the story's scenes, CONTINUE?, GAME OVER and the credits show the game's logo.
+- Known: when a stage opens straight into a fight, the lives and score are the last stage's until Goku stands free for a moment. The health bar and ki meter are always live.
+- Not tried yet: continuing after GAME OVER and Krillin's story.
 
 ## Dragon Ball Z: Buu's Fury
 
@@ -477,7 +482,7 @@ The same second screen as F-Zero: GP Legend's: the HUD is moved off the game scr
 
 - **Racing:**
   - The game screen keeps your **speed** where the game draws it (bottom right) and shows your **RANK** in the bottom-left corner, where the course map was.
-  - The second screen has the **POWER** meter at the top centre, LAST (laps left) in the top-left corner, the time and KO count on the right, and the **course map**, whole and twice as big, with every racer's dot, at the bottom centre. The game draws the map only every other frame, so it's held steady here and the dots move every frame.
+  - The second screen has the **POWER** meter at the top centre, LAST (laps left) in the top-left corner, the time and KO count on the right, and the **course map**, whole and twice as big, with every racer's dot, in the middle. The game draws the map only every other frame, so it's held steady here and the dots move every frame. Behind them is the course's own ground and skyline, without the track or the machines, dimmed and held still.
 - The game's **pause menu** stays on the game screen, with the HUD on the second screen.
 - Past the finish line and through GIVE UP's YOU LOST the HUD stays; the logo comes back with the RESULTS and stays through the standings, and in the menus, on the course card and in the course fly-in.
 - With one screen (`layout = single`), the HUD stays where the game draws it.
@@ -490,7 +495,7 @@ As with Mario Kart: Super Circuit, the HUD is moved off the game screen rather t
 
 - **Racing** (Grand Prix, Story, Time Trial, Training):
   - The game screen keeps the **speedometer** where the game draws it (bottom right) and shows your **RANK** in the bottom-left corner, where the course map was.
-  - The second screen has the **POWER** meter at the top centre, SPARE MACHINE and LAST (laps left) in the top-left corner (in Training, where LAST is alone, in the corner itself), the time, lap times and KO count in the top-right corner, and the **course map** with every racer's dot, twice as big, at the bottom centre. The game draws the map only every other frame, so it blinks on the GBA; here it's held steady, with the dots moving every frame.
+  - The second screen has the **POWER** meter at the top centre, SPARE MACHINE and LAST (laps left) in the top-left corner (in Training, where LAST is alone, in the corner itself), the time, lap times and KO count in the top-right corner, and the **course map** with every racer's dot, twice as big, in the middle. The game draws the map only every other frame, so it blinks on the GBA; here it's held steady, with the dots moving every frame. Behind them is the course's own ground and skyline, without the track or the machines, dimmed and held still.
   - In Time Trial there's no RANK: the BEST TIME goes to the second screen's top-left corner instead, with LAST under it.
 - The game's **pause menu** stays on the game screen, with the HUD on the second screen.
 - Everywhere else (the menus, a story's objective screen and scenes, the course name as a race fades in, the RESULTS once a race ends or after GIVE UP) the second screen shows the logo.
@@ -503,7 +508,7 @@ The same second screen as F-Zero: GP Legend's: the HUD is moved off the game scr
 
 - **Racing** (Grand Prix and Training):
   - The game screen keeps your **speed** where the game draws it (top right), the CHECK sign under a machine close behind, and your **RANK** with the race's limit (1/15, then /10, /7, /5, red when you're outside it) in the bottom-left corner, where the course map was.
-  - The second screen has the **POW** meter at the top centre with **BOOST** and its three marks just under it, SPARE MACHINES and LAST (laps left) in the top-left corner (in Training, LAST alone in the corner), the time with each lap's time under it in the top-right corner, and the **course map**, twice as big, at the bottom centre. The game draws the map only every other frame, so it blinks on the GBA; here it's held steady, with your dot moving every frame.
+  - The second screen has the **POW** meter at the top centre with **BOOST** and its three marks just under it, SPARE MACHINES and LAST (laps left) in the top-left corner (in Training, LAST alone in the corner), the time with each lap's time under it in the top-right corner, and the **course map**, twice as big, in the middle. The game draws the map only every other frame, so it blinks on the GBA; here it's held steady, with your dot moving every frame. Behind them is the course's own ground and skyline, without the track or the machines, dimmed and held still.
 - The game's **pause menu** stays on the game screen, with the HUD on the second screen.
 - On **YOU LOST** (after GIVE UP, after RANK OUT, or once a destroyed machine's wreck has been circled), the HUD stays on the second screen until A takes the game on to the results.
 - Everywhere else (the title and menus, the course name as a race fades in, the end of a race once the HUD's gone, while the camera circles a destroyed machine, the results) the second screen shows the logo, the title's lettering.
@@ -650,7 +655,7 @@ The HUD is moved off the game screen rather than copied, so nothing behind it is
 
 - **Racing** (Championship races and licence tests, Quick Race, Time Attack, Drift-Combo, Practice and the Extra modes):
   - The game screen keeps the **rev counter** with your speed and gear (bottom right) and your **place** (POSITION) in the top-left corner.
-  - The second screen has **TOTAL TIME** and **LAP** along the top, **LAP-TIME** (TIME LIMIT in a licence test, MAX-COMBO in Drift-Combo) at the bottom left, and the **course map** with every car's dot, twice as big, in the middle.
+  - The second screen has **TOTAL TIME** and **LAP** along the top, **LAP-TIME** (TIME LIMIT in a licence test, MAX-COMBO in Drift-Combo) at the bottom left, and the **course map** with every car's dot, twice as big, in the middle, over the course's own sky and scenery, dimmed and held still.
   - The countdown, the corner signs, WRONG WAY, a finished lap's time and GOAL! are drawn over the track and stay on the game screen.
 - The game's **pause menu** stays on the game screen, with the HUD on the second screen.
 - Everywhere else (the menus, loading, the replay and results after a race) the second screen shows the logo, the title's GT3 ADVANCE lettering.
@@ -766,7 +771,7 @@ The European and Japanese releases. Every level of the adventure has been starte
 
 The USA and European releases (one each, in English, French, German, Spanish, Italian and Dutch). Every level has been tried; the spells (water, fire and air) and the bonus levels haven't been yet.
 
-- **In a level,** the second screen shows the game's own **pause screen** (START) as a status screen: Sia's lives, the gems and the rescued villagers, the level's time, the ring and the heart (her health). It's opened in the background on a silent copy of the game about once a second; your game is never paused. The pause menu's lines (Pause and its choice, with the arrows) are left out, and the ring is shown without the glow the game pulses round it.
+- **In a level,** the second screen shows the game's own **pause screen** (START) as a status screen: Sia's lives, the gems and the rescued villagers, the level's time, the ring and the heart (her health). It's opened in the background on a silent copy of the game about once a second; your game is never paused. Behind it is the level itself in grey, held still, without Sia or anything else that moves. The pause menu's lines (Pause and its choice, with the arrows) are left out, and the ring is shown without the glow the game pulses round it.
 - **The HUD leaves the game screen:** the lives, gems, villagers, ring and heart the game puts up during play (for a few seconds as a level starts, as Sia picks something up, the heart while she's hurt) aren't drawn on the game screen, since the second screen has them. Only while you play: the game's own pause screen, the menus, the scenes and the credits are drawn whole.
 - Pausing in the game, and conversations that don't let the pause screen open, keep the last picture on the second screen.
 - At the title, in the menus and story scenes, on the maps between levels, in the jail ("Continue?") and in the credits, the second screen shows the logo: the title's lettering.
@@ -813,7 +818,7 @@ Known issues: dying, the end of a level, the credits, the Forge and the Ent Wate
 
 All seven releases: the USA, Europe's English release, Europe's French, German and Portuguese release, Italy, the Netherlands, Spain and Japan.
 
-- **In a level** (the Adventure's levels, the training levels and the bonus levels), the HUD moves to the second screen, each piece where the game draws it: the coins top right, the alert meter top centre, the level's own counter (and a bonus level's time), and the characters' portraits and health bars at the bottom. The logo sits in the middle. The level on the game screen is clear of them.
+- **In a level** (the Adventure's levels, the training levels and the bonus levels), the HUD moves to the second screen: the characters' portraits and health bars at the bottom at 1½ times their size, and the rest where the game draws it: the coins top right, the alert meter top centre, the level's own counter and a bonus level's time. Behind them is the level's own far scenery (the zoo's trees, the sea and sky on the ship), dimmed and held still. The level on the game screen is clear of them.
 - The pause leaf and the conversations stay on the game screen; the second screen keeps the HUD meanwhile.
 - Everywhere else (the title, the menus, the level list, the story's pictures, "Please wait") the second screen shows the logo: the title's lettering.
 - Known: the credits, losing a level and the bonus levels after the first haven't been tried yet.
@@ -822,10 +827,10 @@ All seven releases: the USA, Europe's English release, Europe's French, German a
 
 The USA and Europe (Max Payne Advance).
 
-- **In play**, the HUD leaves the game screen and goes along the bottom of the second screen at twice its size: the health figure, the bullet-time hourglass and the painkillers at the left, the ammo and the weapon's name at the right, and in New York Minute the timer at the top right. The game's logo sits at the top left.
-- The HUD stays as it is while the game is paused and while the screen fades through a doorway. Message boxes and the weapon wheel stay on the game screen.
+- **In play**, the HUD leaves the game screen and goes along the bottom of the second screen at twice its size: the health figure, the bullet-time hourglass and the painkillers at the left, the ammo and the weapon's name at the right, and in New York Minute the timer at the top left. Behind it is the title menu's own picture (Max, the city's skyline and the red glow), dimmed and held still.
+- The HUD stays as it is while the game is paused, and fades with the game screen through a doorway. Message boxes and the weapon wheel stay on the game screen.
 - Everywhere else (menus, comics, Continue Game) the second screen shows the logo.
-- Known: the HUD fades with the screen as Max dies; the levels after the third, the end of a chapter and the credits haven't been tried yet.
+- Known: the first time the game is started, the picture behind the HUD takes a few seconds to be made, and the HUD is on black until then; the levels after the third, the end of a chapter and the credits haven't been tried yet.
 
 ## Mario Golf: Advance Tour
 
@@ -878,7 +883,7 @@ The USA, European and Japanese releases.
 
 Mario Pinball Land in the USA and Australia, Super Mario Ball in Europe and Japan. Added by cmyksoda (pull request #97).
 
-- **In a room** (a table, a boss's room, Toad's shop, a mini game), in the adventure or in Time Attack, the second screen shows the game's HUD on black with the logo in the middle, each piece where the game draws it: the stars and the score along the top with your lives (Time Attack's timer in their place), the coins and blue coins at the bottom left, the B button and the item slot at the bottom right. An item falling into the slot falls there too. The game screen shows the table alone.
+- **In a room** (a table, a boss's room, Toad's shop, a mini game), in the adventure or in Time Attack, the second screen shows the game's HUD: the stars and the score along the top with your lives (Time Attack's timer in their place), and in the bottom corners, twice their size, the coins at the left and the B button with the item slot at the right. An item falling into the slot falls there too. Behind it is the room itself in grey, as it was when you came in, without the ball. The game screen shows the table alone.
 - **The whole HUD, as when paused.** Playing, the game shows your lives, the score and the blue coins only for a moment after one of them changes, and slides them off again; pausing brings them all in. The second screen always has them where the pause puts them, with the numbers as they are now. What a room leaves out even when paused stays out (the score in Toad's shop, the lives in Time Attack). When a number gains a digit, it can sit a little off for a split second.
 - Toad running round the table, the item roulette, the pause menu, a shop's price and the target game's counter stay on the game screen.
 - **Elsewhere** (the title, the world select, the ball falling through the drain, the bonus screens, Time Attack's level select and best times), the second screen shows the logo.
@@ -905,8 +910,8 @@ The USA, European and Japanese releases.
 
 The game has no status screen of its own, so in a level its HUD is moved off the game screen rather than copied: the game screen shows the whole level, so a switch, a ladder or a ledge at the top is never hidden.
 
-- **In a level** (both parts of each level, the Mini-Mario levels, the Donkey Kong fights, the Plus worlds and the last fights): the second screen has the **HUD** along its top as the game draws it: Mario's **lives**, the **score** with the **presents** found under it (the **T, O and Y blocks** in a Mini-Mario level), the **time**, and in the fights and Mini-Mario levels the **Mini-Marios** and Donkey Kong's **hits** left.
-- In the middle of the second screen is the pause box's **LEVEL** and **HI SCORE** lines: which level you're on and the score to beat for its star. It's opened in the background on a silent copy of the game as each level starts; your game is never paused. CONTINUE, RETRY and EXIT LEVEL are left out, and so is the star the game spins beside LEVEL.
+- **In a level** (both parts of each level, the Mini-Mario levels, the Donkey Kong fights, the Plus worlds and the last fights): the second screen has the **HUD**: Mario's **lives** and the **time** in the top corners at twice their size; the **score** in the middle at 1½ times its size, with the **presents** found under it (the **T, O and Y blocks** in a Mini-Mario level); and in the fights and Mini-Mario levels the **Mini-Marios** and Donkey Kong's **hits** left in a row below. Behind them is the level's own scenery without its platforms, dimmed and held still.
+- At the bottom of the second screen is the pause box's **LEVEL** and **HI SCORE** lines: which level you're on and the score to beat for its star. It's opened in the background on a silent copy of the game as each level starts; your game is never paused. CONTINUE, RETRY and EXIT LEVEL are left out, and so is the star the game spins beside LEVEL.
 - As a level starts (the camera's pan and HERE WE GO!) the second screen shows the logo, then the HUD as soon as the game puts it up.
 - **Paused** (START), at a **help sign** and as you lose a life, the second screen stays as it was. In the **level viewer** (L+R) the HUD stays on the second screen and the arrows on the game screen.
 - Everywhere else (the opening and other films, the title, the menus, the level select, the how-to demo before a level, results, the bonus games) the second screen shows the logo.
@@ -1059,8 +1064,8 @@ The USA release and Europe's, Ninja Cop.
 
 The game has no status screen of its own, so in a stage its HUD is moved off the game screen rather than copied: the game screen shows the whole stage, with nothing over it.
 
-- **In a stage** (every mission, the boss fights, Time Trial): the second screen has the **health and ninpo bars** and the **score** (the **time** in Time Trial) along the top, with the **boss's bar** at the top right in a boss fight and the Launch Site's **countdown** in the middle; just under them, the row the game draws at the bottom of the screen: the **shuriken** and its level, the **keys** you've found and **RESCUE** with the hostages still to save. The game's lettering (NINJA FIVE-O, or NINJA COP) is below them.
-- Through a doorway, the game takes its HUD away as the circle closes and draws it back as it opens; the second screen follows it.
+- **In a stage** (every mission, the boss fights, Time Trial): the second screen has the HUD at twice its size, laid out down the middle: the **health and ninpo bars** at the top, the **shuriken** and its level with the **keys** you've found under them, the **score** (the **time** in Time Trial), and **RESCUE** with the hostages still to save along the bottom. In a boss fight the **boss's bar** is above the score, and the Launch Site's **countdown** is under the two bars. Behind them is the stage's own far scenery (the night skyline at the airport), dimmed and held still.
+- Through a doorway, the circle closes and opens on the second screen too, over the new room's scenery.
 - The **STAGE** card, the boss's introduction, the **pause menu**, the closing circle as the ninja dies and the Launch Site's red fade stay on the game screen.
 - Everywhere else (the opening and its demo, the title, the menus, the briefings, MISSION FAILED) the second screen shows the logo.
 - With one screen (`layout = single`), the HUD stays where the game draws it.
@@ -1154,12 +1159,24 @@ Every release in every language (English, Japanese, German, French, Italian and 
 
 The USA and Australia release, the European one (tried in English) and the Japanese one (Pokémon Fushigi no Dungeon: Aka no Kyuujotai), all the same. Added by cmyksoda (pull request #94).
 
-- **In a dungeon,** the second screen shows the game's own floor map and status line (the floor, your level, HP and its bar), live, with the dot for where you are. The status line is centred at the top; the map is where the game draws it, so it fills out as you explore. The game screen shows the field alone, with the game's black line down its left edge as on a GBA.
+- **In a dungeon,** the second screen shows the game's own floor map and status line (the floor, your level, HP and its bar), live, with the dot for where you are. The status line is centred at the top and the map in the middle below it, as large as what you've explored allows: twice its size on a new floor, then 1½ times, then its own. Behind them is the floor's own ground, dimmed and held still. The game screen shows the field alone, with the game's black line down its left edge as on a GBA.
 - **Menus and messages** stay on the game screen. The status line stays on the second screen, over the map as it was, and keeps up with your HP and belly while a menu is open. The box that tells you what just happened (a move used, an item picked up) is on the game screen while the map carries on.
-- **The stairs:** the old floor's map stays through the fade and the new floor's banner, until the new floor's map comes up.
+- **The stairs:** the old floor's map fades out with the field, the second screen stays black through the new floor's banner, and the new floor's ground fades in with it. The map comes up as soon as the game draws it, after any words the floor starts with.
 - **SELECT** does nothing on a dungeon's field: all it does there is hide the field to show the floor map, which the second screen already shows. In the menus it keeps its jobs (sorting items, setting a move), and in the game's own map view it still turns the view off. Playing on one screen, the game gets every button as usual.
 - **Elsewhere** (the guild, the town, the title, the story outside a dungeon), the second screen shows the logo. Leaving a dungeon, the last map goes after about a third of a second.
 - Known: with the game's Map option (Others > Game options > Dungeon) at Off, the second screen has the status line alone; at Shade, the map is dithered as the game draws it. A state saved with the game's own map view on has the game screen black until you press SELECT. A state loaded with a menu open shows the status line alone until the menu closes. Boss scenes and the end of a dungeon can keep the floor's last map for a moment; they haven't all been tried.
+
+## Pokémon Pinball (Game Boy Color)
+
+The USA, European and Japanese releases, all the same.
+
+- **On the Red and Blue fields,** the top half of the field is on the top screen and the bottom half on the bottom screen, so you see where the ball is going. Both halves are **live**, and the ball passes from one to the other without the white flash or the pause.
+- The flippers move with the buttons wherever the ball is, a mode's timer stays on the top screen, and the score is always on the bottom one.
+- **The pause menu** opens on the bottom screen with the field still up; so do the count at the end of a ball and the choice of a Pokémon to evolve.
+- Everywhere else, the bonus stages too, the game is on one screen and its logo on the other.
+- To fill both screens from top to bottom: Display > **Game Boy size** at Game Boy screen and **Game Boy scale** at Fit (see [Game Boy games](Game-Boy-games)). To play on one screen: turn off **Extend screen display**.
+- The game rumbles in short, gentle pulses (Controls > Rumble strength; 0% is off).
+- Known: the flippers make no sound while the ball is in the top half. In German, French, Italian or Spanish, the logo keeps the English tagline.
 
 ## Pokémon Pinball: Ruby & Sapphire
 
@@ -1179,7 +1196,7 @@ The USA, European and Japanese releases (the Japanese one's Rev 1 too), all the 
 
 The USA and European releases.
 
-- **In a race** (Championship, Quick Run and Practice): the whole HUD is on the second screen as the game draws it: your place and damage along the top, laps and speed along the bottom, and the course map with every racer's dot in the middle, twice as big. The game's messages (THIS WAY!, FINAL LAP!, FINISHED!), the music's name and the pause menu stay on the game screen.
+- **In a race** (Championship, Quick Run and Practice): the whole HUD is on the second screen as the game draws it: your place and damage along the top, laps and speed along the bottom, and the course map with every racer's dot in the middle, twice as big. Behind it is the track from above as the race starts, without the cars, dimmed and held still. The game's messages (THIS WAY!, FINAL LAP!, FINISHED!), the music's name and the pause menu stay on the game screen.
 - **Everywhere else** (the title, the menus, the starting grid, the race rankings): the game's logo.
 
 Known issues: link play hasn't been tried.
@@ -1226,9 +1243,9 @@ Known issues: link play hasn't been tried.
 
 Limited Run Games' 2024 cartridge (the game's only release). Its header has no game code, so GBA DS knows the ROM by its checksum: a copy changed in the file itself plays as an unsupported game, while a patch switched on in the pause menu's Patches keeps the game supported. Added by cmyksoda (pull request #103).
 
-- **In play,** the second screen shows the HUD in the same corners as on the game screen, on black, with the game's logo in the middle: the held item's circle with the magic bar below it and the hearts at the top left, the gems with the dance indicator at the top right. The game screen has none of it.
+- **In play,** the HUD leaves the game screen and is on the second screen at twice its size: the held item's circle with the magic bar below it at the top left, the hearts beside them, and the gems with the dance indicator at the bottom right, over the area's own sky and sea, dimmed and held still.
 - **Talks:** for a signpost or a character, the HUD slides off the top of the second screen as the game slides it away, and back down after; while it's gone, the second screen shows the logo.
-- **The game's own pause screen** stays on the game screen; the second screen shows the logo while it's open, at once (no fade), and the HUD again as you go back to play.
+- **The game's own pause screen** stays on the game screen; the second screen shows the logo while it's open, fading out and in with the game, and the HUD again as you go back to play.
 - **During the airship fight** the airship's top, which the game draws under the gem counter, shows whole on the game screen.
 - **Elsewhere** (the title, the file select, the opening and the town's scenes), the second screen shows the logo.
 - Playing on one screen, the HUD stays on the game screen.
@@ -1365,15 +1382,15 @@ The USA release and the Japanese one (Craft Sword Monogatari 2); there was no Eu
 
 ## Super Mario Advance 2: Super Mario World
 
-- **On the world map,** the second screen shows the SELECT menu: the list of levels on the island with your time and score, kept up to date as you move around, held still (Peach's HELP! and the level you're on are shown, not blinking). It's captured in the background like the other games' maps; the game itself is never paused.
-- **In a level,** the status bar (lives, Dragon Coins, time, coins and score) moves to the second screen, under the level's name (kept from the world map's list as you went in), with the logo below it. The logo is Super Mario World's own, from its title screen. The blue item box stays at the top of the game screen, with your reserve item in it. Message boxes and the pause box stay on the game screen. The status bar stays there through doors and pipes.
+- **On the world map,** the second screen shows the SELECT menu: the list of levels on the island with your time and score, kept up to date as you move around, held still (Peach's HELP! and the level you're on are shown, not blinking). It's captured in the background like the other games' maps; the game itself is never paused. As you go into a level it fades out with the map.
+- **In a level,** the status bar moves to the second screen at 1½ times its size, under the level's name (kept from the world map's list as you went in): the lives and Dragon Coins at the top left, the time at the top right, the stars at the bottom left, the coins and score at the bottom right, and the blue item box with your reserve item in the middle at twice its size. Behind them is the level's own background (the hills in Yoshi's Island 4), dimmed and held still; black where that is black, as in a cave. Message boxes and the pause box stay on the game screen. The status bar stays there through doors and pipes.
 - An optional **SNES layout** is under **Controls** in the quick bar (swipe up from the bottom of the touchscreen): see [Playing](Playing#buttons).
 
 ## Super Mario Advance 3: Yoshi's Island
 
 The USA, European and Japanese releases.
 
-- **In a level,** the second screen shows the game's own **status screen** (SELECT): the world's points, the level's high score, the stars, red coins and flowers you've found in it, your points so far, and your lives, coins, stars and items. It's kept up to date about once a second. The item cursor and the arrows beside the items are left out.
+- **In a level,** the second screen shows the game's own **status screen** (SELECT): the world's points, the level's high score, the stars, red coins and flowers you've found in it, your points so far, and your lives, coins, stars and items. It's kept up to date about once a second. Behind it is the level's own background in grey, held still. The item cursor and the arrows beside the items are left out.
 - **On a world's panel** (where you pick a level), it shows that world's **score page**, as SCORE shows it: every level's score and the world's total, over the map's scenery (without Yoshi, the levels' markers or the #1 box). It's taken again when you come back from a level or pick another world.
 - While you have the status screen or the score page open on the game screen, the second screen shows the logo, so they're not on both screens.
 - On the title, the file menu, the opening, the island map, the bonus games and in Mario Bros., the second screen shows the logo.
@@ -1384,7 +1401,7 @@ The USA, European and Japanese releases.
 
 - **On the world map,** the status bar (world, lives, coins, score and your three cards) moves from the bottom of the game screen to the top of the second screen, so the whole map shows. Below it is your item inventory, the panel L opens, as the game draws it, kept up to date as you walk about, win items in Toad Houses and use them. It's captured in the background like the other games' maps; the game itself is never paused.
 - **In Toad Houses, Spade games and the kings' rooms,** the status bar moves the same way, above your inventory. So it does on World-e's map (the e-Reader levels), where the status bar stays put on the second screen while the inventory opens and closes; in World-e's castle hall, which has no status bar, the logo.
-- **In a level** (airships, boss rooms, World 8's tanks and Bowser's castle too), the status bar (world, lives, time, coins and score; in World-e's levels the coin count too) moves to the top of the second screen and the P meter to the middle of its bottom, with the logo between them. LEVEL CLEARED! and the card you win stay on the game screen. The status bar stays there through pipes, doors and bonus rooms.
+- **In a level** (airships, boss rooms, World 8's tanks and Bowser's castle too), the status bar and the P meter move to the second screen: the P meter at the top at twice its size, the time and lives under it, WORLD at the bottom left (in World-e's levels with the coin count above it) and the coins and score at the bottom right, at 1½ times theirs. Behind them is the level's own far background, dimmed and held still; black where that is black, as in a fortress. LEVEL CLEARED! and the card you win stay on the game screen, and as a level ends the three card boxes are in the middle of the second screen. The status bar stays there through pipes, doors and bonus rooms.
 - The logo is Super Mario Bros. 3's own, from its title screen.
 - Tried on the USA cartridge and its Rev 1, Europe's cartridge, Rev 1 and Virtual Console dump, and Japan's cartridge; the other revisions and dumps (Switch Online, Japan's Rev 1 and 2) are expected to work the same. So does the game's other set of colours, which some colour patches pick.
 
@@ -1457,7 +1474,7 @@ Known issues: Mission Failed, the ending, Multiplayer and Lone Wolf haven't been
 
 ## Tony Hawk's Pro Skater 3
 
-- **During a run** the second screen shows the level's goal list (the pause menu's View Goals), on black, brought up in the background like the other games' maps and kept up to date as you go; the game is never paused. Back at the menus, it shows the logo again.
+- **During a run** the second screen shows the level's goal list (the pause menu's View Goals), over the level itself in grey, held still, brought up in the background like the other games' maps and kept up to date as you go; the game is never paused. Back at the menus, it shows the logo again.
 - The four-button layout under **Controls**: GBA, Four buttons, or Auto (four buttons while skating), as for Tony Hawk's Pro Skater 2.
 
 ## Top Gear Rally (TG Rally)
@@ -1477,7 +1494,7 @@ The HUD is moved off the game screen rather than copied, so nothing behind it is
 
 - **Driving** (Time Trial, V-Rally Mode and V-Rally Cross):
   - The game screen keeps the **rev counter** with your gear and speed (bottom left), the **pace-note arrows** (top centre), and your **place** (POS) in the top-left corner, where BEST TIME was.
-  - The second screen has **BEST TIME** (or the green CHECK POINT split) in the top-left corner with **LAP** under it in V-Rally Cross, the **stage clock** in the top-right corner, V-Rally Mode's **damage lights** down the right edge, and the **course map** with every car's dot, twice as big, at the bottom centre.
+  - The second screen has **BEST TIME** (or the green CHECK POINT split) in the top-left corner with **LAP** under it in V-Rally Cross, the **stage clock** in the top-right corner, V-Rally Mode's **damage lights** down the right edge, and the **course map** with every car's dot, twice as big, at the bottom centre. Behind them are the stage's own sky, clouds and hills, dimmed and held still. As a stage loads, the second screen stays black until the HUD is ready, then fades in, a moment after the game screen.
   - The countdown, NEW RECORD, the hazard boards and, in the in-car view, the dashboard are part of the game's picture and stay on the game screen.
 - The game's **pause menu** stays on the game screen, with the HUD on the second screen.
 - Everywhere else (the intro, the menus, the service station, loading, the results after a stage or race, the save screen) the second screen shows the logo, the title lettering from the main menu.

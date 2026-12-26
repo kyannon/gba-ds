@@ -197,8 +197,8 @@
     },
     {
      "rule": "LS-2",
-     "what": "no Pause or menu line: those rows black",
-     "type": "uniform",
+     "what": "no Pause or menu line on it",
+     "type": "not_uniform",
      "screen": "second",
      "rect": [
       0,
@@ -206,8 +206,9 @@
       1024,
       545
      ],
-     "color": "000000",
-     "shot": "level"
+     "color": "EFEFEF",
+     "shot": "level",
+     "frac": 0.002
     }
    ]
   },
@@ -247,8 +248,8 @@
     },
     {
      "rule": "LS-2",
-     "what": "no Pause or menu line: those rows black",
-     "type": "uniform",
+     "what": "no Pause or menu line on it",
+     "type": "not_uniform",
      "screen": "second",
      "rect": [
       0,
@@ -256,8 +257,9 @@
       1024,
       545
      ],
-     "color": "000000",
-     "shot": "later"
+     "color": "EFEFEF",
+     "shot": "later",
+     "frac": 0.002
     },
     {
      "rule": "LS-2",
@@ -277,31 +279,32 @@
     {
      "rule": "LS-2",
      "what": "the ring plain, without its glow",
-     "type": "pixels",
+     "type": "not_pixels",
      "screen": "second",
      "probes": [
       [
        278,
        578,
-       "000000"
+       "FFFFFF"
       ],
       [
        202,
        638,
-       "000000"
+       "FFFFFF"
       ],
       [
        282,
        694,
-       "000000"
+       "FFFFFF"
       ],
       [
        370,
        682,
-       "000000"
+       "FFFFFF"
       ]
      ],
-     "shot": "later"
+     "shot": "later",
+     "tol": 60
     }
    ]
   },
@@ -379,8 +382,8 @@
     },
     {
      "rule": "LS-2",
-     "what": "no Pause or menu line: those rows black",
-     "type": "uniform",
+     "what": "no Pause or menu line on it",
+     "type": "not_uniform",
      "screen": "second",
      "rect": [
       0,
@@ -388,8 +391,9 @@
       1024,
       545
      ],
-     "color": "000000",
-     "shot": "level"
+     "color": "EFEFEF",
+     "shot": "level",
+     "frac": 0.002
     },
     {
      "rule": "LS-4",
@@ -580,8 +584,8 @@
     },
     {
      "rule": "LS-5",
-     "what": "still the status picture (its black rows), not the level",
-     "type": "uniform",
+     "what": "still the status picture, no lettering in its middle rows",
+     "type": "not_uniform",
      "screen": "second",
      "rect": [
       0,
@@ -589,37 +593,39 @@
       1024,
       545
      ],
-     "color": "000000",
-     "shot": "conversation"
+     "color": "EFEFEF",
+     "shot": "conversation",
+     "frac": 0.002
     },
     {
      "rule": "LS-2",
      "what": "the ring plain, without its glow",
-     "type": "pixels",
+     "type": "not_pixels",
      "screen": "second",
      "probes": [
       [
        278,
        578,
-       "000000"
+       "FFFFFF"
       ],
       [
        202,
        638,
-       "000000"
+       "FFFFFF"
       ],
       [
        282,
        694,
-       "000000"
+       "FFFFFF"
       ],
       [
        370,
        682,
-       "000000"
+       "FFFFFF"
       ]
      ],
-     "shot": "conversation"
+     "shot": "conversation",
+     "tol": 60
     }
    ]
   },
@@ -658,8 +664,8 @@
     },
     {
      "rule": "LS-2",
-     "what": "no Pause or menu line: those rows black",
-     "type": "uniform",
+     "what": "no Pause or menu line on it",
+     "type": "not_uniform",
      "screen": "second",
      "rect": [
       0,
@@ -667,37 +673,39 @@
       1024,
       545
      ],
-     "color": "000000",
-     "shot": "later"
+     "color": "EFEFEF",
+     "shot": "later",
+     "frac": 0.002
     },
     {
      "rule": "LS-2",
      "what": "the ring plain, without its glow",
-     "type": "pixels",
+     "type": "not_pixels",
      "screen": "second",
      "probes": [
       [
        278,
        578,
-       "000000"
+       "FFFFFF"
       ],
       [
        202,
        638,
-       "000000"
+       "FFFFFF"
       ],
       [
        282,
        694,
-       "000000"
+       "FFFFFF"
       ],
       [
        370,
        682,
-       "000000"
+       "FFFFFF"
       ]
      ],
-     "shot": "later"
+     "shot": "later",
+     "tol": 60
     }
    ]
   },
@@ -1824,7 +1832,7 @@
    "checks": [
     {
      "rule": "LS-2",
-     "what": "no platform on the status picture (black where the game left it, above the ring)",
+     "what": "no platform on the status picture (the cave's backdrop where the game left it, above the ring)",
      "type": "pixels",
      "shot": "status",
      "screen": "second",
@@ -1832,17 +1840,17 @@
       [
        274,
        546,
-       "000000"
+       "252525"
       ],
       [
        394,
        554,
-       "000000"
+       "5C5C5C"
       ],
       [
        234,
        538,
-       "000000"
+       "252525"
       ]
      ]
     },

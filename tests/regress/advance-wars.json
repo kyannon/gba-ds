@@ -2345,6 +2345,52 @@
    ]
   },
   {
+   "id": "aw-scan-archives",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "the game list's scan with archives beside the game (issue #171): a ROM named .bin in a zip is listed; a zip of files with other endings, and one whose file is larger than any ROM (65 MB of padding), aren't unpacked to look for one",
+   "rules": [
+    "GEN-31"
+   ],
+   "archives": {
+    "Bin.zip": {
+     "readme.txt": 0,
+     "game.bin": 0
+    },
+    "Chips.zip": {
+     "chip.ic1": 0,
+     "chip.ic2": 0
+    },
+    "Disc.zip": {
+     "disc.gba": 65
+    }
+   },
+   "shots": {
+    "end": 40
+   },
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-31",
+     "what": "the game and the .bin one listed",
+     "match": "library: 2 game\\(s\\), 4 file"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-31",
+     "what": "other files not looked into",
+     "match": "library: no GBA or Game Boy ROM in .*Chips.zip"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-31",
+     "what": "a file too large not unpacked",
+     "match": "library: no GBA or Game Boy ROM in .*Disc.zip"
+    }
+   ],
+   "golden": []
+  },
+  {
    "id": "aw-lang-not-asked",
    "kind": "library",
    "rom": "AWRE",

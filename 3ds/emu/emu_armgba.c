@@ -2937,10 +2937,11 @@ void emu_hud_rows_black(int rows) {
 	(void) rows; /* (not on armGBA: its renderer draws whole frames) */
 }
 
-/* (not on armGBA either: the game's rows drawn over with a tile or a picture need mGBA's per-line renderer) */
+/* (nor these: Yoshi Topsy-Turvy's bar on the game screen isn't painted over) */
 void emu_hud_rows_fill(Emu* e, int from, unsigned layersOff, const uint32_t* tile, int sx, int sy) {
 	(void) e, (void) from, (void) layersOff, (void) tile, (void) sx, (void) sy;
 }
+
 void emu_hud_rows_pic(Emu* e, int from, unsigned layersOff, const uint32_t* pic) {
 	(void) e, (void) from, (void) layersOff, (void) pic;
 }
@@ -3010,6 +3011,29 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 
 /* (armGBA draws a grab whole, and every line each frame, already) */
 void emu_hud_redraw(bool on) {
+	(void) on;
+}
+
+void emu_hud_grab_whole(Emu* e) {
+	(void) e; /* (armGBA draws every line of a picture it makes) */
+}
+
+bool emu_hud_grab_plain(Emu* e) {
+	(void) e;
+	return false; /* (its pictures have the game's fade in them) */
+}
+
+bool emu_hud_wipe_sprites(void) {
+	return false;
+}
+
+int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged) {
+	(void) e;
+	*bits = NULL, *colour = 0, *ragged = false;
+	return 0; /* (not known here: the HUD stays through a wipe) */
+}
+
+void emu_hud_no_windows(bool on) {
 	(void) on;
 }
 
@@ -3085,6 +3109,20 @@ void emu_set_gyro(Emu* e, int32_t value) {
 bool emu_gb_state_keep(Emu* e, void* into, const void* from, bool vram, const EmuGbRange* ram, int n) {
 	(void) e, (void) into, (void) from, (void) vram, (void) ram, (void) n;
 	return false;
+}
+EmuGbMem emu_gb_mem(Emu* e) {
+	(void) e;
+	return (EmuGbMem) { 0 };
+}
+bool emu_gb_call(Emu* e, EmuGbAt at, const EmuGbAt* skip, int nskip, long ticks, bool* busy) {
+	(void) e, (void) at, (void) skip, (void) nskip, (void) ticks, (void) busy;
+	return false;
+}
+void emu_gb_watch_reads(uint8_t* map, bool fresh) {
+	(void) map, (void) fresh;
+}
+void emu_gb_draw(Emu* e, const EmuGbScene* s, int y0, int y1, uint32_t* frame) {
+	(void) e, (void) s, (void) y0, (void) y1, (void) frame;
 }
 /* (GB-17: no Game Boy games here) */
 void emu_set_tilt(Emu* e, int x, int y) {

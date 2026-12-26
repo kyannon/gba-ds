@@ -113,7 +113,7 @@
    "id": "nfo-us-stage-card",
    "rom": "ANXE",
    "state": "ninja-five-o/us-stage-card.ss",
-   "desc": "the Bank's first stage starting: STAGE 1 on the game screen, the HUD on the second with the logo below",
+   "desc": "the Bank's first stage starting: STAGE 1 on the game screen, the HUD on the second",
    "rules": [
     "NFO-2",
     "NFO-3"
@@ -150,6 +150,177 @@
      "what": "the HUD on the second screen",
      "type": "log",
      "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NFO-2",
+     "what": "the bars, centred at the top, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       178,
+       98,
+       "ADADAD"
+      ],
+      [
+       234,
+       114,
+       "FF8C00"
+      ],
+      [
+       258,
+       130,
+       "FFB500"
+      ],
+      [
+       290,
+       146,
+       "FF4A00"
+      ],
+      [
+       346,
+       194,
+       "ADADAD"
+      ],
+      [
+       846,
+       238,
+       "ADADAD"
+      ]
+     ]
+    },
+    {
+     "rule": "NFO-2",
+     "what": "the shuriken's level under them, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       282,
+       258,
+       "39DEFF"
+      ],
+      [
+       294,
+       274,
+       "39DEFF"
+      ],
+      [
+       418,
+       282,
+       "FFFFFF"
+      ],
+      [
+       294,
+       298,
+       "009CFF"
+      ],
+      [
+       378,
+       306,
+       "FFFFFF"
+      ],
+      [
+       342,
+       318,
+       "39DEFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NFO-2",
+     "what": "the score, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       442,
+       514,
+       "FFFFFF"
+      ],
+      [
+       442,
+       526,
+       "FFFFFF"
+      ],
+      [
+       438,
+       534,
+       "FFFFFF"
+      ],
+      [
+       446,
+       542,
+       "FFFFFF"
+      ],
+      [
+       490,
+       550,
+       "FFFFFF"
+      ],
+      [
+       590,
+       558,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NFO-2",
+     "what": "RESCUE along the bottom, as in the approved picture",
+     "type": "pixels",
+     "shot": "play",
+     "screen": "second",
+     "probes": [
+      [
+       170,
+       626,
+       "FFFFFF"
+      ],
+      [
+       718,
+       630,
+       "ADADAD"
+      ],
+      [
+       334,
+       642,
+       "FFFFFF"
+      ],
+      [
+       838,
+       650,
+       "FFFFFF"
+      ],
+      [
+       574,
+       658,
+       "FFFFFF"
+      ],
+      [
+       854,
+       662,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "NFO-2",
+     "what": "a backdrop behind the HUD, not black",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.6
     }
    ],
    "input": [
@@ -167,7 +338,7 @@
    "id": "nfo-us-doorway",
    "rom": "ANXE",
    "state": "ninja-five-o/us-doorway.ss",
-   "desc": "the owner's state: through a doorway between rooms; the circle closes and opens on the game screen, the HUD taken away and drawn back on the second screen with the logo at full strength throughout (no flash of the idle logo)",
+   "desc": "the owner's state: through a doorway between rooms; the circle closes and opens on the game screen, the HUD taken away and drawn back on the second screen over its backdrop (no flash of the idle logo)",
    "rules": [
     "NFO-2"
    ],
@@ -250,7 +421,7 @@
    "id": "nfo-us-launch-site",
    "rom": "ANXE",
    "state": "ninja-five-o/us-launch-site.ss",
-   "desc": "the Launch Site: its countdown's red figures on the second screen with the bars, over the logo's top",
+   "desc": "the Launch Site: its countdown's red figures on the second screen under the bars",
    "rules": [
     "NFO-2"
    ],
@@ -359,7 +530,7 @@
    "id": "nfo-eu-airport",
    "rom": "ANXP",
    "state": "ninja-five-o/eu-airport.ss",
-   "desc": "Ninja Cop, the Airport's second stage: the same HUD on the second screen, Ninja Cop's logo below",
+   "desc": "Ninja Cop, the Airport's second stage: the same HUD on the second screen",
    "rules": [
     "NFO-2",
     "NFO-6"
@@ -373,6 +544,470 @@
      "what": "the HUD on the second screen",
      "type": "log",
      "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "nfo-us-hostage-lost",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-hostage-lost.ss",
+   "desc": "the owner's report (Dec 23, 2026), its keys replayed: through a door, the HUD closing and opening with the game's circle; the last hostage killed: the red X in RESCUE's row on the second screen, the row still while it blinks",
+   "rules": [
+    "NFO-2",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     114,
+     "A"
+    ],
+    [
+     133,
+     "A+B"
+    ],
+    [
+     135,
+     "B"
+    ],
+    [
+     141,
+     "-"
+    ],
+    [
+     147,
+     "-"
+    ]
+   ],
+   "shots": {
+    "closing": 10,
+    "opening": 36,
+    "x": 180,
+    "blink": 185,
+    "done": 240
+   },
+   "checks": [
+    {
+     "rule": "GEN-30",
+     "what": "the game's wipe seen",
+     "type": "log",
+     "match": "wipe closed"
+    }
+   ]
+  },
+  {
+   "id": "nfo-us-dynamite",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-dynamite.ss",
+   "desc": "A stick of dynamite thrown at the top of the screen (from a whole run): it stays on the game screen, not among the bars",
+   "rules": [
+    "NFO-2",
+    "NFO-3"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     3,
+     "A+RIGHT"
+    ],
+    [
+     4,
+     "RIGHT+DOWN"
+    ],
+    [
+     5,
+     "A+RIGHT+DOWN"
+    ],
+    [
+     6,
+     "A+RIGHT"
+    ],
+    [
+     12,
+     "RIGHT"
+    ],
+    [
+     13,
+     "A+RIGHT"
+    ],
+    [
+     14,
+     "A+RIGHT+UP"
+    ],
+    [
+     15,
+     "RIGHT+UP"
+    ],
+    [
+     25,
+     "B+RIGHT+UP"
+    ],
+    [
+     26,
+     "RIGHT+UP"
+    ],
+    [
+     38,
+     "RIGHT+DOWN"
+    ],
+    [
+     46,
+     "A+RIGHT+DOWN"
+    ],
+    [
+     47,
+     "RIGHT+DOWN"
+    ],
+    [
+     53,
+     "A+LEFT+DOWN"
+    ],
+    [
+     54,
+     "RIGHT+DOWN"
+    ],
+    [
+     57,
+     "A+RIGHT"
+    ],
+    [
+     58,
+     "RIGHT"
+    ],
+    [
+     67,
+     "RIGHT+R"
+    ],
+    [
+     68,
+     "RIGHT"
+    ],
+    [
+     90,
+     "A+RIGHT"
+    ],
+    [
+     91,
+     "UP"
+    ],
+    [
+     92,
+     "-"
+    ]
+   ],
+   "shots": {
+    "thrown": 94,
+    "falling": 102
+   },
+   "checks": []
+  },
+  {
+   "id": "nfo-us-ninpo",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-ninpo.ss",
+   "desc": "A ninpo from its first frame to its last (from a whole run): the bars and the score live on the second screen all through, none on the game screen",
+   "rules": [
+    "NFO-2"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     108,
+     "A+B"
+    ],
+    [
+     109,
+     "A"
+    ],
+    [
+     110,
+     "-"
+    ],
+    [
+     232,
+     "UP"
+    ],
+    [
+     233,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 100,
+    "starting": 120,
+    "spell": 170,
+    "after": 250
+   },
+   "checks": []
+  },
+  {
+   "id": "nfo-us-stage-done",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-stage-done.ss",
+   "desc": "A stage's end, every hostage saved and three keys found (from a whole run): GOOD JOB! on the game screen, the keys and RESCUE DONE on the second",
+   "rules": [
+    "NFO-2",
+    "NFO-3"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "done": 250
+   },
+   "checks": []
+  },
+  {
+   "id": "nfo-us-boss-ninpo",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-boss-ninpo.ss",
+   "desc": "A ninpo in the last boss's fight (from a whole run): the boss's bar on the second screen with the others",
+   "rules": [
+    "NFO-2"
+   ],
+   "input": [
+    [
+     1,
+     "R"
+    ],
+    [
+     4,
+     "A"
+    ],
+    [
+     5,
+     "-"
+    ],
+    [
+     7,
+     "A+LEFT"
+    ],
+    [
+     8,
+     "-"
+    ],
+    [
+     11,
+     "B+RIGHT"
+    ],
+    [
+     12,
+     "-"
+    ],
+    [
+     19,
+     "A"
+    ],
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     22,
+     "-"
+    ],
+    [
+     23,
+     "A+LEFT"
+    ],
+    [
+     24,
+     "R"
+    ],
+    [
+     27,
+     "B+RIGHT+R"
+    ],
+    [
+     28,
+     "R"
+    ],
+    [
+     29,
+     "-"
+    ],
+    [
+     35,
+     "A"
+    ],
+    [
+     36,
+     "RIGHT"
+    ],
+    [
+     39,
+     "A+LEFT"
+    ],
+    [
+     40,
+     "R"
+    ],
+    [
+     43,
+     "B+RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     51,
+     "A"
+    ],
+    [
+     52,
+     "-"
+    ],
+    [
+     55,
+     "A+LEFT"
+    ],
+    [
+     56,
+     "-"
+    ],
+    [
+     59,
+     "B+RIGHT"
+    ],
+    [
+     60,
+     "-"
+    ],
+    [
+     65,
+     "RIGHT"
+    ],
+    [
+     67,
+     "A+RIGHT"
+    ],
+    [
+     68,
+     "RIGHT"
+    ],
+    [
+     75,
+     "B+RIGHT"
+    ],
+    [
+     76,
+     "RIGHT"
+    ],
+    [
+     89,
+     "A+RIGHT"
+    ],
+    [
+     90,
+     "RIGHT"
+    ],
+    [
+     96,
+     "-"
+    ],
+    [
+     101,
+     "A"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     108,
+     "A+B"
+    ],
+    [
+     109,
+     "-"
+    ],
+    [
+     125,
+     "A+B"
+    ],
+    [
+     126,
+     "-"
+    ],
+    [
+     132,
+     "RIGHT"
+    ],
+    [
+     135,
+     "RIGHT+R"
+    ],
+    [
+     138,
+     "A+RIGHT"
+    ],
+    [
+     139,
+     "RIGHT"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     141,
+     "RIGHT+R"
+    ],
+    [
+     150,
+     "R"
+    ]
+   ],
+   "shots": {
+    "spell": 140
+   },
+   "checks": []
+  },
+  {
+   "id": "nfo-us-ending",
+   "rom": "ANXE",
+   "state": "ninja-five-o/us-ending.ss",
+   "desc": "The Launch Site won, its bonuses, then the ending (from a whole run): the bars and the countdown, then the logo",
+   "rules": [
+    "NFO-2",
+    "NFO-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "bonus": 340,
+    "story": 690
+   },
+   "checks": [
+    {
+     "rule": "NFO-4",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "story",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "303030"
     }
    ]
   }

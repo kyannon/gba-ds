@@ -34,6 +34,9 @@ uint32_t logo_mod_crc(const char* code, uint32_t romCrc);
  * logoPerRom) per ROM file, by fileCrc (0: not known, the code's), so
  * romhacks that share a code each get their own; a patched game is its base
  * ROM file, so it has the base's. */
+/* LogoSpec.back: the title screen kept beside the logo in outPng, into px (GBA_W x GBA_H, the core's pixel format); false:
+ * not made (yet) */
+bool logo_back_load(const char* outPng, uint32_t* px);
 void logo_cache_path(const char* stateDir, const char* code, uint32_t romCrc, uint32_t fileCrc, char* out, size_t n);
 
 /* Background queue: extracts outPng if it doesn't exist yet, from the known

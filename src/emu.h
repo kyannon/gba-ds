@@ -101,6 +101,7 @@ typedef struct Emu {
 	 * frames don't run, so whatever the capture waits for gives up at
 	 * once; emu_cancelled says so, so it keeps nothing of that run */
 	volatile bool* cancel;
+	const struct EmuGbHook* gbHook; /* (GB-18) a Game Boy game's routine run with no time passing (emu_frame), NULL: none */
 } Emu;
 
 /* The picture is read and painted through these, never through fbRaw: a core may keep it some other way than as
@@ -245,6 +246,12 @@ void emu_set_gyro(Emu* e, int32_t value);
  * edge down, y the top edge down (away from the player), 0 level, about 0x70 the earth's pull */
 void emu_set_tilt(Emu* e, int x, int y);
 bool emu_gb_tilt(const Emu* e); /* the game's cartridge has one */
+/* what the two above were last given, as the cartridge reads it (gyro, tilt x, tilt y), and given back:
+ * a recorded session's (record.h, tools/replay.c) */
+void emu_motion(const Emu* e, int32_t v[3]);
+void emu_motion_set(Emu* e, const int32_t v[3]);
+bool emu_has_clock(Emu* e); /* the cartridge has a clock (the time of day) */
+uint32_t emu_ram_crc(Emu* e); /* a checksum of the game's work RAM */
 /* true while this core's capture has been called off (Emu.cancel) */
 bool emu_cancelled(const Emu* e);
 void emu_reset(Emu* e);
@@ -255,6 +262,36 @@ bool emu_state_patch32(Emu* e, void* state, uint32_t addr, uint32_t orig, uint32
 /* (GB-18) a part of a Game Boy game's RAM: addr as emu_read8 takes it (GB_BANK for a work RAM bank) */
 typedef struct { uint32_t addr; uint16_t len; } EmuGbRange;
 bool emu_gb_state_keep(Emu* e, void* into, const void* from, bool vram, const EmuGbRange* ram, int n);
+/* (GB-18) A place in a Game Boy game's program: an address, and its ROM bank from 0x4000 up. */
+typedef struct { uint16_t pc; uint8_t bank; } EmuGbAt;
+/* A routine of the game's that emu_frame runs with no time passing on the Game Boy, its screen reading as off, the
+ * routines in `skip` returned from at once: Pokemon Pinball's load of a field's other half. The program and its memory
+ * are the game's own. armed: whether this frame may come to it (it is looked for one instruction at a time then);
+ * before, after: called as it is reached and once it has returned. */
+typedef struct EmuGbHook {
+	EmuGbAt at;
+	const EmuGbAt* skip;
+	int nskip;
+	bool (*armed)(Emu* e);
+	void (*before)(Emu* e);
+	void (*after)(Emu* e);
+} EmuGbHook;
+/* a Game Boy core's own memory, to read and write in place (NULLs for a GBA core) */
+typedef struct {
+	uint8_t *wram, *hram, *vram, *oam, *io; /* 0x8000 (8 banks), 0x7F, 0x4000 (2 banks), 0xA0, 0x80 */
+	uint16_t* pal;                          /* 32 colours of the background, 32 of the sprites */
+} EmuGbMem;
+EmuGbMem emu_gb_mem(Emu* e);
+/* A copy's routine called with no time passing and no interrupts, its screen reading as off: at most `ticks` machine
+ * cycles of it now; true once it has returned. *busy: false to start it, true while there is more of it to run. */
+bool emu_gb_call(Emu* e, EmuGbAt at, const EmuGbAt* skip, int nskip, long ticks, bool* busy);
+/* While map is set, the addresses of work RAM (0xC000 to 0xDFFF, a byte each) that calls read before writing them are
+ * marked in it; fresh: what was written before now is forgotten. */
+void emu_gb_watch_reads(uint8_t* map, bool fresh);
+/* Rows y0 to y1 - 1 of the Game Boy's screen drawn from the memory given, with e's renderer (a copy's, that runs no
+ * frames of its own), into a GBA frame at the Game Boy picture's place. */
+typedef struct { const uint8_t *vram, *oam; const uint16_t* pal; uint8_t lcdc, scx, scy, wx, wy; } EmuGbScene;
+void emu_gb_draw(Emu* e, const EmuGbScene* s, int y0, int y1, uint32_t* frame);
 bool emu_state_save(Emu* e, void* buf);
 bool emu_state_load(Emu* e, const void* buf);
 /* Rewind (mGBA's, one buffer of `entries` states for one core): append a
@@ -490,6 +527,20 @@ void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf);
 /* After emu_hud_grab: that grab keeps the game's backdrop colour (palette 0) line
  * by line instead of the clear colour, a sky the game paints there (Banjo-Pilot) */
 void emu_hud_grab_sky(Emu* e);
+/* After emu_hud_grab: that grab draws every line, where the renderer would skip those nothing has changed on (black in the
+ * grab: a still scene) */
+void emu_hud_grab_whole(Emu* e);
+/* ... and as the game has its colours before its blending, so a fade isn't in it; false: not here (armGBA), it is. With no
+ * grab asked for it only says which */
+bool emu_hud_grab_plain(Emu* e);
+/* While split: which of the game screen's pixels its windows hide or fade out whole (a wipe's black), as the last frame
+ * drew them: how many, 30 bytes a row with the leftmost pixel in bit 0 of the first, the colour there, and whether some
+ * row is only partly so (not a letterbox's bars). 0 where the renderer isn't mGBA's own */
+int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged);
+/* ... and whether they're a shape with sprites left in it */
+bool emu_hud_wipe_sprites(void);
+/* The HUD's renderer draws without the game's windows, from the next frame (the wipe is laid on the finished picture) */
+void emu_hud_no_windows(bool on);
 /* hud.redraw (the racing games): the backdrop's take draws every line, and a layer the split turns on or off
  * has the game's lines drawn again. Off: lines nothing changed on are kept, as before */
 void emu_hud_redraw(bool on);

@@ -14,7 +14,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Rules
 
-**TH3-1. Goal list during a run.** During a run the second screen shows the level's goal list (the pause menu's View Goals) on black, brought up on the hidden copy and kept up to date.
+**TH3-1. Goal list during a run.** During a run the second screen shows the level's goal list (the pause menu's View Goals) in the middle of the screen, over the level itself (without the skater or the score, in greyscale at three tenths of its brightness, held still from the run's start: GEN-29), brought up on the hidden copy and kept up to date.
 
 **TH3-2. Logo at the menus.** Back at the menus the second screen shows the logo.
 

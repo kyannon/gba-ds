@@ -22,7 +22,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **CVC-4. Last good map stays.** When the map can't be opened, the last good map stays up.
 
-**CVC-5. Logo before the first map.** Until the first map is captured, and at the title and file menus, the second screen shows the logo.
+**CVC-5. Logo before the first map.** Until the first map is captured, and at the title and file menus, the second screen shows the logo. It's the title's lettering without the black round it; in Japan the near-black in and round its lettering is the logo's own and stays.
 
 ## Not covered yet
 

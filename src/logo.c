@@ -75,6 +75,74 @@ static void layer_set(Emu* e, unsigned mask) {
 	emu_layers(e, mask);
 }
 
+/* ---- LogoSpec.back: the title screen as a backdrop */
+
+static void back_path(const char* outPng, char* path, size_t n) {
+	snprintf(path, n, "%s.title", outPng);
+}
+
+/* c at pct per cent of its brightness */
+static uint32_t back_shade(uint32_t c, int pct) {
+	uint32_t o = 0xFF000000u;
+	for (int sh = 0; sh < 24; sh += 8) o |= (((c >> sh) & 0xFF) * (unsigned) pct / 100) << sh;
+	return o;
+}
+
+/* Made from the title screen in state st (e is left with every layer on, at another frame), three bytes a pixel */
+static void back_make(Emu* e, const LogoSpec* L, const void* st, const char* outPng) {
+	const size_t n = GBA_W * GBA_H;
+	uint32_t* pic = malloc(4 * n * sizeof(uint32_t));
+	uint8_t* rgb = malloc(n * 3);
+	if (pic && rgb) {
+		/* the whole frame, `under` alone, `below` alone, the logo's layer alone (its backdrop marked) */
+		const unsigned set[4] = { 0x1F, L->back.under, L->back.below, 1u << L->layer };
+		for (int k = 0; k < 4; ++k) {
+			emu_mark_backdrop(e, k == 3);
+			emu_layers(e, set[k]);
+			emu_state_load(e, st);
+			emu_frame(e, 0);
+			memcpy(pic + k * n, emu_fb(e), n * 4);
+		}
+		const uint32_t *full = pic, *under = pic + n, *below = pic + 2 * n, *logo = pic + 3 * n;
+		/* (the logo's layer alone: its first pixel is its backdrop's) */
+		for (int y = 0; y < GBA_H; ++y) {
+			for (int x = 0; x < GBA_W; ++x) {
+				const size_t i = (size_t) y * GBA_W + x;
+				uint32_t c = full[i];
+				bool out = y >= L->back.top && (logo[i] & 0xFFFFFF) != (logo[0] & 0xFFFFFF);
+				for (int b = 0; b < 2; ++b)
+					out |= x >= L->back.box[b].x0 && x <= L->back.box[b].x1 && y >= L->back.box[b].y0 && y <= L->back.box[b].y1;
+				if (y < L->back.top) c = back_shade(under[i] & 0xFFFFFF ? under[i] : below[i], L->back.pct);
+				else if (out) c = y <= L->back.shade ? back_shade(under[i], L->back.pct) : under[i];
+				rgb[i * 3] = c & 0xFF, rgb[i * 3 + 1] = (c >> 8) & 0xFF, rgb[i * 3 + 2] = (c >> 16) & 0xFF;
+			}
+		}
+		emu_mark_backdrop(e, false);
+		char path[1100], tmp[1200];
+		back_path(outPng, path, sizeof(path));
+		snprintf(tmp, sizeof(tmp), "%s.%lx.tmp", path, (unsigned long) (uintptr_t) &cancelAll);
+		FILE* f = fopen(tmp, "wb");
+		bool ok = f && fwrite(rgb, 3, n, f) == n;
+		if (f) ok &= fclose(f) == 0;
+		if (!ok || rename(tmp, path) != 0) unlink(tmp), fprintf(stderr, "logo: the title screen's picture wasn't written\n");
+	}
+	free(pic), free(rgb);
+}
+
+bool logo_back_load(const char* outPng, uint32_t* px) {
+	char path[1100];
+	back_path(outPng, path, sizeof(path));
+	FILE* f = fopen(path, "rb");
+	if (!f) return false;
+	const size_t n = GBA_W * GBA_H;
+	uint8_t* rgb = malloc(n * 3);
+	bool ok = rgb && fread(rgb, 3, n, f) == n;
+	fclose(f);
+	for (size_t i = 0; ok && i < n; ++i) px[i] = 0xFF000000u | (uint32_t) rgb[i * 3 + 2] << 16 | (uint32_t) rgb[i * 3 + 1] << 8 | rgb[i * 3];
+	free(rgb);
+	return ok;
+}
+
 static bool openFailed; /* the last extraction didn't get as far as running the game */
 /* the profile's sprites to leave out, for the render that follows */
 static void logo_hide(Emu* e, const LogoSpec* L) {
@@ -234,6 +302,65 @@ void logo_fresh_forget(const char* path) {
 	pthread_mutex_unlock(&freshLock);
 }
 
+/* logo.innerBlack: the clear areas the logo closes in (no way out to the picture's edge, up, down, left or
+ * right), solid where the title screen is black, in the title's shade */
+static void inner_black(const LogoSpec* L, uint8_t* opaque, uint32_t* fg, const uint32_t* title) {
+	uint8_t* seen = calloc(GBA_W * GBA_H, 1);
+	int* area = malloc(sizeof(int) * GBA_W * GBA_H);
+	for (int s = 0; seen && area && s < GBA_W * GBA_H; ++s) {
+		if (opaque[s] || seen[s]) continue;
+		int n = 0;
+		bool out = false;
+		area[n++] = s, seen[s] = 1;
+		for (int k = 0; k < n; ++k) {
+			int i = area[k], x = i % GBA_W, y = i / GBA_W;
+			if (x == 0 || y == 0 || x == GBA_W - 1 || y == GBA_H - 1) out = true;
+			const int nb[4] = { x > 0 ? i - 1 : -1, x < GBA_W - 1 ? i + 1 : -1, y > 0 ? i - GBA_W : -1, y < GBA_H - 1 ? i + GBA_W : -1 };
+			for (int q = 0; q < 4; ++q) {
+				if (nb[q] >= 0 && !opaque[nb[q]] && !seen[nb[q]]) seen[nb[q]] = 1, area[n++] = nb[q];
+			}
+		}
+		if (out || n < L->innerBlack) continue;
+		/* (seen, so an area made solid isn't looked at again) */
+		for (int k = 0; k < n; ++k) {
+			uint32_t t = title[area[k]];
+			if ((t & 0xFF) < 24 && ((t >> 8) & 0xFF) < 24 && ((t >> 16) & 0xFF) < 24) opaque[area[k]] = 1, fg[area[k]] = t;
+		}
+	}
+	free(seen);
+	free(area);
+}
+
+/* a pixel of the logo (past the screen's edge: none) */
+static bool logo_at(const uint8_t* opaque, int x, int y) {
+	return x >= 0 && y >= 0 && x < GBA_W && y < GBA_H && opaque[y * GBA_W + x];
+}
+
+/* logo.rim: the pixel at x, y, which isn't the logo's, into o: the line's colour within rim.px of the logo
+ * (rounded: 1 takes the corners, 2 all but the far ones), clear black further out */
+static void rim_pixel(const LogoSpec* L, const uint8_t* opaque, const uint32_t* title, int x, int y, uint8_t* o) {
+	int px = L->rim.px;
+	bool on = false;
+	for (int dy = -px; dy <= px && !on; ++dy) {
+		for (int dx = -px; dx <= px && !on; ++dx) on = dx * dx + dy * dy <= px * px + 1 && logo_at(opaque, x + dx, y + dy);
+	}
+	o[0] = o[1] = o[2] = o[3] = 0;
+	if (!on) return;
+	uint32_t c = L->rim.colour[0];
+	int best = 1 << 30;
+	/* (the title's pixel nearest the one on the screen here, or at its edge, that is one of the two colours) */
+	int cx = x < 0 ? 0 : x >= GBA_W ? GBA_W - 1 : x, cy = y < 0 ? 0 : y >= GBA_H ? GBA_H - 1 : y;
+	for (int Y = title ? cy - 8 : GBA_H; Y <= cy + 8 && Y < GBA_H; ++Y) {
+		for (int X = cx - 8; X <= cx + 8 && X < GBA_W; ++X) {
+			int d = (X - cx) * (X - cx) + (Y - cy) * (Y - cy);
+			if (X < 0 || Y < 0 || d >= best) continue;
+			uint32_t t = title[Y * GBA_W + X], rgb = (t & 0xFF) << 16 | (t & 0xFF00) | (t >> 16 & 0xFF);
+			if (rgb == L->rim.colour[0] || rgb == L->rim.colour[1]) c = rgb, best = d;
+		}
+	}
+	o[0] = c >> 16 & 0xFF, o[1] = c >> 8 & 0xFF, o[2] = c & 0xFF, o[3] = 255;
+}
+
 /* want: the ROM's CRC32 as played must be this known mod's, or (0) not a known
  * mod's (GEN-20); NULL: any ROM */
 static bool extract(const char* romPath, const char* gameCode, const char* outPng, const uint32_t* want) {
@@ -317,6 +444,14 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		return false;
 	}
 	emu_state_save(&e, st);
+	uint32_t* title = NULL; /* (logo.rim in two colours, logo.innerBlack: the whole title screen, to see what's where) */
+	if (((L->rim.px && L->rim.colour[1]) || L->innerBlack) && (title = malloc(GBA_W * GBA_H * 4))) {
+		layers(&e, -2);
+		emu_state_load(&e, st);
+		emu_frame(&e, 0);
+		memcpy(title, emu_fb(&e), GBA_W * GBA_H * 4);
+	}
+	if (L->back.under) back_make(&e, L, st, outPng);
 	/* (a pixel of the logo's layer the backdrop's colour is still the
 	 * logo's: Sonic Advance 3's white glow on white) */
 	emu_mark_backdrop(&e, true);
@@ -390,7 +525,8 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		for (int x = L->minX; x < maxX; ++x) {
 			uint32_t c = fg[y * GBA_W + x];
 			bool clear = inMask ? !inMask[y * GBA_W + x] : c == back[y * GBA_W + x];
-			if (L->blackIsClear && (c & 0xFF) < 24 && ((c >> 8) & 0xFF) < 24 && ((c >> 16) & 0xFF) < 24) clear = true;
+			int dark = L->pureBlack ? 1 : 24;
+			if (L->blackIsClear && (int) (c & 0xFF) < dark && (int) ((c >> 8) & 0xFF) < dark && (int) ((c >> 16) & 0xFF) < dark) clear = true;
 			for (int h = 0; h < 2; ++h) {
 				const typeof(L->holes[0])* hb = &L->holes[h];
 				if (hb->x1 > hb->x0 && x >= hb->x0 && x <= hb->x1 && y >= hb->y0 && y <= hb->y1) clear = true;
@@ -545,6 +681,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		}
 		free(shade);
 	}
+	if (L->innerBlack && title) inner_black(L, opaque, fg, title);
 	for (int y = 0; y < maxY; ++y) {
 		for (int x = 0; x < GBA_W; ++x) {
 			if (!opaque[y * GBA_W + x]) continue;
@@ -557,13 +694,19 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	}
 	bool ok = false;
 	if (count >= 400) {
+		/* (logo.rim: room for it on every side, past the screen's edge too) */
+		x0 -= L->rim.px, y0 -= L->rim.px, x1 += L->rim.px, y1 += L->rim.px;
 		int w = x1 - x0 + 1, h = y1 - y0 + 1;
 		uint8_t* rgba = malloc((size_t) w * h * 4);
 		for (int y = 0; rgba && y < h; ++y) {
 			for (int x = 0; x < w; ++x) {
+				uint8_t* o = &rgba[(y * w + x) * 4];
+				if (L->rim.px && !logo_at(opaque, x0 + x, y0 + y)) {
+					rim_pixel(L, opaque, title, x0 + x, y0 + y, o);
+					continue;
+				}
 				int i = (y0 + y) * GBA_W + x0 + x;
 				uint32_t c = fg[i];
-				uint8_t* o = &rgba[(y * w + x) * 4];
 				o[0] = c & 0xFF;
 				o[1] = (c >> 8) & 0xFF;
 				o[2] = (c >> 16) & 0xFF;
@@ -587,6 +730,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 			free(fg);
 			free(opaque);
 			free(inMask);
+			free(title);
 			return false;
 		}
 		/* (the temporary file is this process's and this copy of the code's
@@ -612,6 +756,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	free(fg);
 	free(opaque);
 	free(inMask);
+	free(title);
 	return ok;
 }
 

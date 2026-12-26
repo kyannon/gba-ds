@@ -47,6 +47,9 @@ msgstr "Mova o analógico: teclas não valem para este."
 msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
 msgstr "Os estados do RetroArch não foram encontrados. No RetroArch, defina Settings > Directory > Save States como uma pasta do seu armazenamento (fora de Android/data) e depois escolha-a aqui."
 
+msgid "Same as game screen"
+msgstr "Como a tela do jogo"
+
 msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
 msgstr "Essa é uma tecla do teclado, e aqui estão sendo definidos os botões de um controle. Toque para pular."
 

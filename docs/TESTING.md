@@ -190,7 +190,9 @@ instead of the game, with the case's ROM the only one in it (`--rom_dir`),
 and takes its shots and input as an app case does (GEN-8: what the panel
 says about the ROM). `"rom_files": {"NAME": "FIXTURE"}` puts other ROMs
 from the fixtures' `roms/` in its folder too, each named NAME (the list
-sorts by name), for a list with two versions of a game (GEN-20). The game list shows the app's version at the top
+sorts by name), for a list with two versions of a game (GEN-20). `"archives": {"NAME.zip":
+{"FILE": MB}}` makes zips there of the case's own ROM under other names, with that many MB
+of zeros after it (GEN-31). The game list shows the app's version at the top
 screen's bottom right, so these cases leave it out of the comparison:
 `"golden_mask": [[700, 720, 1024, 768]]` (rects painted over in both
 pictures before they're compared; any case can use it). A fifth item, a shot's name
@@ -397,6 +399,25 @@ tools/movie.py harness fitted.keys script.txt
 - Only the references need the GBA BIOS (the fixtures' `bios/gba_bios.bin`). Here the runs match as well on
   the built-in one (both games below), and a state from such a run loads in any case; one saved on the real
   BIOS mostly doesn't (the game waits inside it).
+- **When the places don't come out the same**, look at the readers each tool lists as it ends (whose code reads
+  the buttons, by its address, and how often). One that reads them about once a frame is the game's main loop.
+  If another reads them too (Advance Wars 2's wait for the next frame, 311 million times), a slow pass split
+  over two frames counts as two: give both tools the main loop's address, `--reader=0x08013542`.
+- **When they still don't**, the game goes by something finer than its reads: WarioWare's random numbers (one
+  microgame in a few hundred comes out different), Advance Wars 2's animations (VisualBoyAdvance is slower than a
+  GBA). Then the reference writes the movie's own states as it goes, and movie-sync loads one only where this
+  emulator has drifted from it (more than 64 bytes of EWRAM different at the same read):
+
+  ```sh
+  build/host/movie-ref-2.9.1 BIOS ROM.gba run.keys run.ref --states=600 0x03003848      # run.ref.states
+  build/host/movie-sync ROM.zip run.ref fitted.keys --drop=269 --watch=0x03003848 --states=run.ref.states
+  ```
+
+  `fitted.keys.loads` says where (`fitted.keys.d/` has the states), and `movie.py app`, `movie.py harness` and
+  `harvest.py` load them by themselves. Between two loads it's natural play as before. The places can then come
+  out differently listed (a load changes the bytes at once); what counts is that the run reaches its end: look at
+  the last pictures. A harvested case mustn't have a load inside it (harvest.py says so).
+- `movie-ref-vba --shots=60` writes pictures of the movie on the reference, to see what it does there.
 - An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
 - Not played: movies that start from a save, ones with a reset, and the gyro and tilt (buttons only).
 
@@ -411,11 +432,44 @@ Done so far:
 |---|---|---|---|
 | Metroid Fusion (USA) | Reseren's any%, TASVideos 7027, BizHawk 2.3.0 | 255,212 of 255,212 | 604 of 604 |
 | Metroid: Zero Mission (USA) | Dragonfangs' 100%, TASVideos 6446, BizHawk 2.2.2 | 234,523 of 234,523 | 570 of 570 |
+| Ninja Five-O (USA) | Memory's, TASVideos 6884, BizHawk 2.4.2 | 75,690 of 75,690 | 44 of 44 |
+| Crash Bandicoot 2: N-Tranced (USA) | Gibran's 101%, TASVideos 7186, BizHawk 2.6.2 | 217,673 of 217,673 | 168 of 170 without states (it loses the last boss), all with them (62 loads of 160) |
+| WarioWare, Inc. (USA) | Pellets and RetroEdit's, BizHawk 2.9.1 | 124,598 of 124,598 | to the credits with states (8 loads of 208) |
+| Advance Wars 2 (USA) | fetofs's, a `.vbm` | 214,720 of 214,720 passes (`--reader=0x08013542`) | the whole campaign with states (143 loads of 886) |
+| Dragon Ball: Advance Adventure (Japan) | WarHippy's any%, TASVideos 6786, BizHawk 2.4.2 | 135,816 of 135,816 (`--reader=0x0810BFB2`) | to the credits with states (42 loads of 65) |
 
-The `.vbm` way has been tried on a made-up movie only (219,165 frames of Zero Mission with the buttons of
-another run: it wanders, dies 30 times and starts again; every read the same, 238 of 239 places and the
-rest too brief to count). A real one, made by someone else, will say whether VBA-rr's last version plays
-older versions' movies.
+The `.vbm` way was first tried on a made-up movie (219,165 frames of Zero Mission: every read the same, 238 of 239
+places); Advance Wars 2's is the first real one, made on an older VisualBoyAdvance than the reference, which plays it
+to the end.
+
+## Recording a session
+
+A dev build records every session: each button the game gets, from its start to its end, in
+`recordings/GAME-DATE.gbrec` in the data folder (`src/record.h` has the format). Nothing has to be
+switched on. An hour is roughly a megabyte, the folder is kept under 256 MB (the oldest go first), and a
+session cut short (the battery, a crash) is whole up to its last ten seconds. `record_play = 0` in
+gba-ds.cfg turns it off; releases never record, nor do the 3DS and the web player. A bug report's info
+says which recording it's in and at which frame, so a report's ten seconds can be widened to the session.
+
+It has what a TAS doesn't: dying, pausing, menus, loading states, wandering about. To play one again:
+
+```sh
+build/host/replay info FILE.gbrec                      # the game, the build, its states and notes
+build/host/replay check ROM.zip FILE.gbrec             # all of it, against the checksums of the game's memory
+build/host/replay state ROM.zip FILE.gbrec FRAME OUT.ss    # the game at any frame, for a case
+build/host/replay app ROM.zip FILE.gbrec DIR --from=FRAME --to=FRAME --shots=300
+```
+
+`app` writes `script.txt` for `--input-script`, `game.sav` (the ROM's battery save, put beside a copy of
+the ROM) and, unless it's from power-on, `start.ss` for `--load-state`. `check` first: if it isn't all the
+same, what's looked at isn't what the player saw. `info` saying `bios: 1` means `HARNESS_BIOS=BIOS`, and
+patches go beside the ROM as they were.
+
+What isn't replayed: cheats (`info` says how many were on), and in the app (not in `check` and `state`) the
+SNES layout's camera pans and the gyro and tilt. The second screen's own buttons (the toggle, the quick bar)
+aren't recorded. With RetroArch's or another program's save changed under a running game, all bets are off.
+
+Good moments become cases as a movie's do (the fixtures' `movies/README.md`).
 
 ## Rumble (issue #83)
 

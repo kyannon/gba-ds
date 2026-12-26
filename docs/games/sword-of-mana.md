@@ -20,7 +20,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **SOM-3. HUD trimmed.** On the game screen the HUD's portrait and HP / MP figures are hidden; the charge bar under them stays.
 
-**SOM-4. Title.** On the title screen the second screen shows the logo, and no captures are tried there.
+**SOM-4. Title.** On the title screen the second screen shows the logo, and no captures are tried there. Japan's logo is whole, down to the long stroke under 聖剣伝説 (cut off flat before v1.9.7).
 
 ## Not covered yet
 

@@ -215,6 +215,14 @@ def run_app(case, args, workdir):
     romdir = os.path.join(workdir, "rom")
     os.makedirs(romdir)
     os.symlink(rom, os.path.join(romdir, case["rom"] + ".zip"))
+    # "archives" {a .zip's name in the game list's folder: {a file name in it: MB of padding}}: zips made
+    # here of the case's own ROM under other names (issue #171: an archive the scan mustn't unpack)
+    for name, inside in case.get("archives", {}).items():
+        with zipfile.ZipFile(rom) as src:
+            data = src.read(src.namelist()[0])
+        with zipfile.ZipFile(os.path.join(romdir, name), "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
+            for inner, pad in inside.items():
+                z.writestr(inner, data + bytes(pad << 20))
     # "rom_files" {a file name in the game list's folder: a ROM fixture's name}: other ROMs listed beside it
     for name, other in case.get("rom_files", {}).items():
         src = os.path.join(args.fixtures, "roms", other + ".zip")
@@ -395,7 +403,9 @@ def run_app(case, args, workdir):
                GBADS_LANG_ASK="0",
                # screens slide in and out over real time (issue #112): off, so each picture is
                # the same on every run
-               GBADS_NO_SLIDE="1")
+               GBADS_NO_SLIDE="1",
+               # a dev build records every session (src/record.h): not the cases'
+               GBADS_RECORD="0")
     if not args.paced:
         # (as fast as it goes, drawing only the frames a screenshot or a
         # touch needs: the same pictures, in under half the time)

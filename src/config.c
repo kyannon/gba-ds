@@ -25,7 +25,7 @@ void config_defaults(Config* c) {
 	strcpy(c->saveExt, "sav");
 	strcpy(c->stateFolder, "gbads");
 	strcpy(c->scale, "integer");
-	strcpy(c->mapScale, "same");
+	strcpy(c->mapScaleSet, "same");
 	strcpy(c->accent, "purple");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
@@ -54,6 +54,7 @@ void config_defaults(Config* c) {
 	strcpy(c->toggleButton, "left");
 	c->customLogos = CL_PIXELATED;
 	c->rewind = true;
+	c->recordPlay = true;
 	c->rewindSeconds = 30;
 	c->overlayMode = OVM_GENERATED;
 	c->overlays = OVL_BOTH;
@@ -179,7 +180,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("one_screen", oneScreen)
 	BOOL("swap", swap)
 	STR("scale", scale)
-	STR("map_scale", mapScale)
+	STR("map_scale", mapScaleSet)
 	STR("gb_size", gbSize)
 	STR("gb_scale", gbScale)
 	STR("gb_palette", gbPalette)
@@ -275,6 +276,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("match_display", matchDisplay)
 	BOOL("hud_layers", hudLayers)
 	BOOL("rewind", rewind)
+	BOOL("record_play", recordPlay)
 	BOOL("keep_sound", keepSound)
 	BOOL("audio_auto", audioAuto)
 	BOOL("show_all_options", showAllOptions)
@@ -686,7 +688,7 @@ static const Setting settingsTable[] = {
 	{ "quick_bar_hint", "Quick bar hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "Shows \"Swipe up for the quick menu\" when a game starts." },
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "How the game's picture fills its screen." },
-	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScale), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
+	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScaleSet), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
 	{ "gb_size", "GB size", SF_STR, OFFB(gbSize), ARR(chGbSize), 0, 0, 0, NULL, "Show Game Boy games inside a GBA frame, or on their own screen." },
 	{ "gb_scale", "GB scale", SF_STR, OFFB(gbScale), ARR(chGbScale), 0, 0, 0, NULL, "How the Game Boy picture fills the screen." },
 	{ "gb_palette", "GB palette", SF_STR, OFFB(gbPalette), ARR(chGbPalette), 0, 0, 0, NULL, "The colors of black-and-white Game Boy games. Takes effect when the game starts again." },

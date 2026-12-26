@@ -613,10 +613,10 @@
     "gb_scale": "integer"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ],
    "checks": [
     {
@@ -624,7 +624,7 @@
      "rule": "GB-2a",
      "what": "5x: the picture is 800x720, centred",
      "screen": "game",
-     "shot": "s",
+     "shot": "gbs",
      "probes": [
       [
        100,
@@ -653,7 +653,7 @@
      "rule": "GB-2a",
      "what": "the picture fills 112-912 by 24-744",
      "screen": "game",
-     "shot": "s",
+     "shot": "gbs",
      "probes": [
       [
        116,
@@ -682,9 +682,9 @@
      "rule": "GB-3",
      "what": "the second screen is idle grey, 303030",
      "screen": "second",
-     "shot": "s",
+     "shot": "gbs",
      "rect": [
-      100,
+      120,
       100,
       900,
       600
@@ -706,10 +706,10 @@
     "gb_scale": "fit"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ],
    "checks": [
     {
@@ -717,7 +717,7 @@
      "rule": "GB-2a",
      "what": "Fit keeps the 10:9 shape: black either side",
      "screen": "game",
-     "shot": "s",
+     "shot": "gbs",
      "probes": [
       [
        50,
@@ -736,7 +736,7 @@
      "rule": "GB-2a",
      "what": "Fit fills the screen's height",
      "screen": "game",
-     "shot": "s",
+     "shot": "gbs",
      "probes": [
       [
        500,
@@ -765,9 +765,9 @@
      "rule": "GB-3",
      "what": "the second screen is idle grey, 303030",
      "screen": "second",
-     "shot": "s",
+     "shot": "gbs",
      "rect": [
-      100,
+      120,
       100,
       900,
       600
@@ -789,10 +789,10 @@
     "gb_scale": "stretch"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ],
    "checks": [
     {
@@ -800,7 +800,7 @@
      "rule": "GB-2a",
      "what": "Stretch fills the whole screen",
      "screen": "game",
-     "shot": "s",
+     "shot": "gbs",
      "probes": [
       [
        3,
@@ -829,9 +829,9 @@
      "rule": "GB-3",
      "what": "the second screen is idle grey, 303030",
      "screen": "second",
-     "shot": "s",
+     "shot": "gbs",
      "rect": [
-      100,
+      120,
       100,
       900,
       600
@@ -1482,10 +1482,10 @@
     "lcd_strength": "35"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
@@ -1500,10 +1500,10 @@
     "gb_shader": "off"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
@@ -1519,10 +1519,10 @@
     "lcd_strength": "35"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
@@ -1538,10 +1538,10 @@
     "lcd_strength": "35"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
@@ -1557,10 +1557,10 @@
     "lcd_strength": "35"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
@@ -1576,10 +1576,10 @@
     "lcd_strength": "35"
    },
    "shots": {
-    "s": 60
+    "gbs": 60
    },
    "golden": [
-    "s"
+    "gbs"
    ]
   },
   {
@@ -2661,37 +2661,27 @@
   {
    "id": "gb-twin-native-size",
    "rom": "glba",
-   "desc": "With Display > Game Boy size at Game Boy screen the copy isn't run (its picture would be another size than the game's): one screen, the second idle, and the log says why (GB-18)",
+   "desc": "With Display > Game Boy size at Game Boy screen both rooms are the 160x144 alone, both in Game Boy scale: here Fit, from the top to the bottom of the screens (GB-18, GB-2a)",
    "rules": [
-    "GB-18"
+    "GB-18",
+    "GB-2a"
    ],
    "config": {
-    "gb_size": "native"
+    "gb_size": "native",
+    "gb_scale": "fit"
    },
    "shots": {
-    "s": 60
+    "both": 60
    },
-   "golden": [],
+   "golden": [
+    "both"
+   ],
    "checks": [
-    {
-     "type": "uniform",
-     "rule": "GB-18",
-     "what": "the second screen idle grey",
-     "screen": "second",
-     "shot": "s",
-     "rect": [
-      100,
-      100,
-      900,
-      600
-     ],
-     "color": "303030"
-    },
     {
      "type": "log",
      "rule": "GB-18",
-     "what": "why",
-     "match": "gb twin: off with the Game Boy screen size"
+     "what": "both screens, the game on the top",
+     "match": "the other screen from the copy \\(game on the top\\)"
     }
    ]
   }

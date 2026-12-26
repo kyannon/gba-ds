@@ -10,7 +10,7 @@ movie.py app KEYS OUT [--shots N]         a script for the app's --input-script 
 
 MOVIE: .bk2 / .gbmv (BizHawk, GBAHawk), .vbm (VisualBoyAdvance-rr), from power-on.
 """
-import argparse, io, struct, sys, zipfile
+import argparse, gzip, io, os, struct, sys, zipfile
 
 # GBA DS's bits (emu.h), and the names its scripts use
 BITS = {"A": 0, "B": 1, "Select": 2, "Start": 3, "Right": 4, "Left": 5, "Up": 6, "Down": 7, "R": 8, "L": 9}
@@ -91,7 +91,19 @@ def reference(info):
 
 
 def read_keys(path):
-    return [int(l, 16) for l in open(path) if l.strip() and l[0] != "#"]
+    """a keys file, or one kept in the fixtures (.keys.gz)"""
+    with (gzip.open(path, "rt") if path.endswith(".gz") else open(path)) as f:
+        return [int(l, 16) for l in f if l.strip() and l[0] != "#"]
+
+
+def read_loads(path):
+    """the movie's own states that movie-sync loaded where the run had drifted (KEYS.loads beside the keys):
+    {frame: file}"""
+    path = (path[:-3] if path.endswith(".gz") else path) + ".loads"
+    if not os.path.exists(path):
+        return {}
+    here = os.path.dirname(os.path.abspath(path))
+    return {int(f): os.path.join(here, p) for f, p in (l.split(None, 1) for l in open(path).read().splitlines() if l.strip())}
 
 
 def names(k):
@@ -123,15 +135,18 @@ def main():
         open(a.out, "w").write("".join("%03x\n" % k for k in fr[a.drop:] + [0] * a.after))
         return
     fr, out, i = read_keys(a.file), [], 0
+    loads = read_loads(a.file)
     # the app takes a script line's keys a frame later than the harness does
     app = a.what == "app"
     last = None
     while i < len(fr):
         j = i + 1
-        while j < len(fr) and fr[j] == fr[i] and not (a.shots and j % a.shots == 0):
+        while j < len(fr) and fr[j] == fr[i] and not (a.shots and j % a.shots == 0) and j not in loads:
             j += 1
         if a.shots and i % a.shots == 0 and i:
             out.append("%d SHOT:s%07d.bmp" % (i, i) if app else "shot s%07d" % i)
+        if i in loads:
+            out.append(("%d LOAD:%s" % (i + 1, loads[i])) if app else "load " + loads[i])
         if not app:
             out.append("hold %s %d" % (names(fr[i]), j - i))
         elif fr[i] != last:

@@ -690,7 +690,7 @@ static int move_tree(const char* from, const char* to) {
 }
 
 /* GBA DS's own folders on Linux (the app folder's other files are the program) */
-static const char* const dataEntries[] = { "states", "cheats", "overlays", "logos", "patches", "bug-reports", "screenshots" };
+static const char* const dataEntries[] = { "states", "cheats", "overlays", "logos", "patches", "bug-reports", "screenshots", "recordings" };
 /* the ones the zip has (with a README.txt): an update puts them back in the app folder */
 static const char* const shippedEntries[] = { "cheats", "overlays", "logos", "patches" };
 
