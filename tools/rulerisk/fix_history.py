@@ -41,6 +41,17 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"bb8e87bf": ("super-mario-advance-2", "REG", "REGION"),  # tests: a whole TAS played here (Dec 26): BG0's screen block 0x10 lower in Japan, and another value in Bowser's fight: the bar back on the game screen
+	"bb8e87bf/2": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # tests: the same run: some levels have ground on the scenery's layer: told by the game's own kind of level
+	"bb8e87bf/3": ("super-mario-advance-2", "PIX", "OVERLOAD"),  # tests: the same run: a message box opening taken for a wipe: a hole in the second screen
+	"bb8e87bf/4": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # tests: the same run: the bonus game, balloon ride and ending counted as the world map
+	"bb8e87bf/5": ("super-mario-advance-4", "GEO", "INCOMPLETE"),  # tests: a whole TAS played here: World 5's sky and a fortress's far pillars on a layer not taken
+	"bb8e87bf/6": ("super-mario-advance-4", "REG", "OVERLOAD"),  # tests: the same run: the credits' sea scene has the world map's layers on: the inventory
+	"bb8e87bf/7": ("mother-3", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: a pointer some story battles don't set: told by the battle's BG layers
+	"bb8e87bf/8": ("mother-3", "MAC", "CONTENT"),  # tests: the same run: a companion's Status is an empty window
+	"bb8e87bf/9": ("zelda-the-minish-cap", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last dungeon still loaded through the closing story
+	"bb8e87bf/10": ("warioware-inc", "TIM", "RACE"),  # tests: a TAS of every microgame played here: a take asked for as the split ended was waited for ever after: no frame for whole stages
+	"bb8e87bf/11": ("warioware-inc", "RAM", "WRONGVAR"),  # tests: the same run: a byte in memory handed out as the game goes: the faces' own sprites instead
 	"ac936b15": ("dragon-ball-advanced-adventure", "REG", "OVERLOAD"),  # device (the owner's bug report, Dec 25): a stage being left told by DISPCNT alone, which the story's talks share while a portrait changes: the picture cut up as the HUD
 	"4ff90ac2": ("dragon-ball-advanced-adventure", "MAC", "NAV"),  # tests (a whole run played from a TAS, Dec 25): the hidden copy pressed SELECT once, refused in a combo or a hit: the logo through whole boss fights
 	"4ff90ac2/2": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # tests (a whole run played from a TAS, Dec 25): the boss's bar, moved on the game screen, was in the second screen's picture too
@@ -871,4 +882,15 @@ FIX_DETAIL = {
 	"d2325861/4": dict(rule="DBZ2-1", fix="sturdy"),  # the mask measured on the title
 	"d2325861/5": dict(rule="RSD-4", fix="sturdy"),  # the mask measured on the title
 	"d2325861/6": dict(rule="YSC-5", fix="sturdy"),  # the mask measured on the title
+	"bb8e87bf": dict(rule="SMA-4", fix="sturdy"),
+	"bb8e87bf/2": dict(rule="SMA-2", fix="sturdy"),
+	"bb8e87bf/3": dict(rule="SMA-3", fix="sturdy"),
+	"bb8e87bf/4": dict(rule="SMA-8", fix="sturdy"),
+	"bb8e87bf/5": dict(rule="SM4-2", fix="sturdy"),
+	"bb8e87bf/6": dict(rule="SM4-12", fix="sturdy"),
+	"bb8e87bf/7": dict(rule="M3-11", fix="sturdy"),
+	"bb8e87bf/8": dict(rule="M3-3", fix="sturdy"),
+	"bb8e87bf/9": dict(rule="TMC-9", fix="sturdy"),
+	"bb8e87bf/10": dict(rule="WWI-3", fix="sturdy"),
+	"bb8e87bf/11": dict(rule="WWI-11", fix="sturdy"),
 }

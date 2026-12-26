@@ -13,6 +13,7 @@ ROUNDS = {
 	"advance-wars-2": [
 		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
 		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
+		("2026-12-25", "side build movie-finds (3a6fc6b5)", 0),  # "resized box looks good"
 	],
 	"tony-hawks-pro-skater-3": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
