@@ -76,8 +76,3 @@ The same addresses in both releases.
 | Level | header at the pointer in `0x030035B4`; per layer a rectangle in 16-px blocks at header + 2 + 4 × the half at header + 0x10 + 2 × layer: the tavern 73 × 77, the cellar 90 × 89. The camera stops a pixel short of width − 240 / height − 160; past the top or left it shows garbage |
 | The hero | his position (fixed point, ~1/170 px) is in an entity whose address changes (`0x0201AC38` / `0x0201AC3C` in some states, nothing there in others); a write he can't walk to (through a table or wall) is undone |
 | Title | BG2 a bitmap: the parchment map with the lettering painted in; the lettering in the box x 32-211, y 6-96 (the crescent's tip at y 93) |
-
-## For the merge
-
-- Changelog (Changes): "Baldur's Gate: Dark Alliance: the map of Eldrith's Watch fills the second screen, with the game's sky behind it, instead of a small picture on black."
-- Cases: this game's; and spyro-season-of-ice and spyro-attack-of-the-rhynocs, whose maps use the same helper (`bgd_lay`). Fixtures: branch `game/baldurs-gate-dark-alliance`.

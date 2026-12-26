@@ -71,8 +71,3 @@ The engine is the fourth game's; dism-exe/bn6f (a disassembly of Cybeast Falzar,
 | The net's maps | the paths are BG2, raised floors and walls BG1, the backdrop BG3; on a homepage (area 0x88, any sub-area) BG3 is its patterned floor, kept |
 | Warp | `0x02011BB0` (Japan `0x02011FB0`): +0x10 a warp asked for, +0x11 its index (from 1), +0x12 its kind, +0x14 the warp table; the game state's mode 0x10 makes it. Lan's homepage's warp to Central Area 1 is `0x0806CEA0` in Gregar (USA, Europe), `0x0806C024` in Falzar, USA, `0x0806E918` in Gregar, Japan |
 | Custom screen (MMBN6-7) | `0x020364C0`: +0 4 while it's up, +1 its step (4 the chips, 0x18 R's description, 8 going, 0x14 fighting), +7 the cursor (0-4 the chips, 0x0A OK) |
-
-## For the merge
-
-- Changelog (Changes): "Mega Man Battle Network 6 (Gregar and Falzar): the net maps are over a dimmed picture of the net's own patterned backdrop instead of black."
-- Cases: shared code changed: the five Battle Network games' map drawing (profiles.c, `mmbn_*`), the same commit on their five branches, off for a game until its own live view sets `mmbnBackDim`. Cases to run at the merge: mega-man-battle-network, -2, -3, -4 and mmbn6. Fixtures: branch `game/mmbn6`.

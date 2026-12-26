@@ -60,8 +60,3 @@ Every level of every passage was loaded in both releases (on a passage's level s
 | Boss fights | the boss's health: Spoiled Rotten 0x0300014D, Cractus 0x03000255 (set to 1, the next hit beats it; the game checks it only on a hit). 0x03000003 goes 4 to 6 as a boss is beaten. The countdown's figures: tile 128, palette 4, at (96, 2) once in place (WL4_V_CLOCKSET); it slides up from row 50 over the frames before. A beaten boss's record: 0x3F (0x08 opens the door again) |
 | Debug | 0x03000C3C = 8 in a level: free movement (tcrf.net); L+UP there clears the level with all four pieces and the Keyzer |
 | Title | the lettering is BG0 alone, up about 240 frames after START skips the intro (START at frame 900) |
-
-## For the merge
-
-- Changelog (Changes): "Wario Land 4: in boss fights the second screen shows a dimmed picture of the room instead of the logo on black, with Wario's hearts and the boss's health bar larger, top and bottom centre, and the countdown in the middle, its opening too, never on the game screen."
-- Cases: shared code changed: `hud.shift` (hud.c, emu.c `emu_hud_shift`), which only this game sets. Cases to run at the merge: this game's, mario-pinball-land, gt-advance-3 (the same sprite list code). Fixtures: branch `game/wario-land-4`.

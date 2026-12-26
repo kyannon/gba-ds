@@ -51,8 +51,3 @@ Tried in Leaf Forest act 1 (Sonic) in all three releases, from the owner's bug r
 | RAM (USA) | from the SAT-R/sa2 decompilation's literal pools (its non-matching assembly's labels are the USA ROM's addresses): gCurrentLevel 0x030055B4 (zone * 4 + act; 2 the boss), gGameMode 0x030054CC, gPlayer 0x030059E0 (+8 x, +0xC y, 24.8), gCamera 0x03005960 (x, y), gRingCount 0x030053F0, gNumLives 0x03005448, gBldRegs 0x030018E8; the course time 0x030053E4 (frames; 35950 is a few frames from TIME OVER). gLoadedSaveGame 0x03005B64 points to the save (0x02002658 on the fixtures' game): +7 unlockedLevels[5], +0x13 unlockedCharacters (31: all) |
 | Reaching places | with unlockedCharacters 31 and unlockedLevels 28 written on the title, GAME START opens character select with all five and then the course select (RIGHT steps act by act: 1-1, 1-2, 2-1...). The goal: interactable 46 (a column of goal triggers) in the act's list in EWRAM (7-byte entries); putting the player 120 pixels before it, the camera too, and holding RIGHT runs into it. The results then lead into the boss after act 2 |
 | Boot | a language menu (A: the highlighted language); with no save, name entry (a letter, then START to END and A); SEGA and Sonic Team, then the title about 900 frames after the name; the logo is BG2 alone |
-
-## For the merge
-
-- Changelog (Changes): "Sonic Advance 2: the zone card and HUD on the second screen are over a dimmed picture of the act, instead of black or the logo."
-- Cases: shared code changed: `hud.card` with `hud.still` (hud.c, second.c), the same commit on the three Sonic Advance branches. Cases to run at the merge: sonic-advance, sonic-advance-2, sonic-advance-3 (the only games with `hud.card`). Fixtures: branch `game/sonic-advance-2`.

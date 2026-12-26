@@ -56,8 +56,3 @@ The title (the logo, SFA-1) is up about frames 900-1320 (USA), 1260-1620 (Europe
 - **Dramatic Battle** (two against one, a third health bar), **Survival**, **World Tour**, **Final Battle**: not reached. The same HUD is expected (SFA-3); whether Survival shows a VS screen before each fight isn't known: if it doesn't, the card of the fight before stays.
 - **Training's own menu**: not found (START and SELECT didn't open it); its fights follow SFA-3.
 - **The endings, credits, Option and Score Ranking**: not reached past the menu; the logo is expected (SFA-2).
-
-## For the merge
-
-- Changelog (Changes): "Street Fighter Alpha 3: in a fight, the second screen shows the stage, dimmed, behind the two portraits and the health bars, instead of the world map and the orange stripe on black."
-- Cases: shared code changed: `hud.held.layers` in, `hud.held.edit` and `hud.held.hide` out, which only this game used (profiles.h, hud.c, second.c). Cases to run at the merge: this game's and super-mario-advance (the other game with `hud.held`). Fixtures: branch `game/street-fighter-alpha-3`.

@@ -10,7 +10,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Boktai: The Sun Is in Your Hand (Bokura no Taiyou in Japan) | `U3IE` `U3IP` `U3IJ` | the game's Map, with its clock and the sunrise and sunset times | |
 | Breath of Fire (Ryuu no Senshi in Japan) | `ABFE` `ABFP` `ABFJ` `ABFX` (Europe's English, French and German release) | the world map on the overworld, the party overview elsewhere and in battles | |
 | Breath of Fire II (Shimei no Ko in Japan) | `AB2E` `AB2P` `AB2J` | the world map on the overworld, the party overview elsewhere and in battles | |
-| Car Battler Joe (Gekitou! Car Battler Go!! in Japan) | `ACBE` `ACBJ` (no European release) | on foot: the Machine and Player status windows, in turn, the money above the Player one; in battles: HP, SP and the radar twice as big, over the arena's sand | |
+| Car Battler Joe (Gekitou! Car Battler Go!! in Japan) | `ACBE` `ACBJ` (no European release) | on foot: the Machine and Player status windows, in turn, the money in the Player one; in battles: HP, SP and the radar twice as big, over the arena's sand | |
 | Cartoon Network Speedway | `ANRE` | the race HUD: time, points, star score, stars, lap and the course map twice as big | |
 | Castlevania: Aria of Sorrow | `A2CE` `A2CP` `A2CJ` | map | JonataGuitar's Recolor v1.02 and Symphony of the Colors (USA) |
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
@@ -42,7 +42,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Final Fantasy IV Advance | `BZ4E` `BZ4P` `BZ4J` | the world map from Sight on the overworld, the party screen elsewhere and in battles | |
 | Final Fantasy Tactics Advance | `AFXE` `AFXP` `AFXJ` | in battles: the Status of the unit under the cursor, or the turn order and Laws; on the world map: today's Laws | |
 | Final Fantasy V Advance | `BZ5E` `BZ5P` `BZ5J` | the world map on the world map and the airship, the party screen elsewhere and in battles | |
-| Final Fantasy VI Advance | `BZ6E` `BZ6P` `BZ6J` | the minimap, twice as big, on the world map and the airship; the party screen elsewhere and in battles | |
+| Final Fantasy VI Advance | `BZ6E` `BZ6P` `BZ6J` | the minimap, enlarged, on the world map and the airship; the party screen elsewhere and in battles | |
 | Fire Emblem (Rekka no Ken in Japan) | `AE7E` `AE7X` (English, French, German) `AE7Y` (English, Spanish, Italian) `AE7J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: The Sacred Stones (Seima no Kouseki in Japan) | `BE8E` `BE8P` `BE8J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: Fuuin no Tsurugi (The Binding Blade) | `AFEJ` (Japan only) | on the map: the status of the unit under the cursor | FE6 Localization v1.2.1 (English) |
@@ -126,7 +126,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Spyro 2: Season of Flame | `A2SE` `A2SP` | in the Dragon Realms: a map of the whole area, following Spyro, the lives counter's head where he is; the logo through a portal | |
 | Spyro: Attack of the Rhynocs (Spyro Adventure in Europe) | `AOWE` `AOWP` | in the world: a map of the whole place, following Spyro, the icon of the breath he has selected where he is | |
 | Spyro: Season of Ice (Spyro Advance in Japan) | `ASYE` `ASYP` `A4SJ` | in the Fairy Homes and levels: a map of the whole place, following Spyro (Japan: the game's own map); in the Sparx levels (USA): the level's map | |
-| Street Fighter Alpha 3 | `AZUE` `AZUP` `AZUJ` (Japan: Street Fighter Zero 3 Upper) | in a fight: the health bars, timer and -ism gauges, over the VS screen from before it | |
+| Street Fighter Alpha 3 | `AZUE` `AZUP` `AZUJ` (Japan: Street Fighter Zero 3 Upper) | in a fight: the health bars, timer and -ism gauges, over the two portraits and the stage | |
 | Summon Night: Swordcraft Story (Craft Sword Monogatari in Japan) | `AB4E` `AB4J` (no European release) | the Status screen, with where you are | |
 | Summon Night: Swordcraft Story 2 (Craft Sword Monogatari 2 in Japan) | `BSKE` `BSKJ` (no European release) | the Status screen | |
 | Super Mario Advance (Super Mario USA + Mario Brothers in Japan) | `AMAE` (USA and Europe) `AMAJ` | in levels: the status bar, and the course board with the Ace Coin percentage kept up to date | SNES color restoration v1.2 (USA, Japan; with or without its two optional patches), voice removal (USA and Europe) |
@@ -200,7 +200,7 @@ The USA and European releases.
 
 The game has no map, so GBA DS makes one. Each time you arrive in an area, a copy of the game, running silently beside yours, looks over the whole area a screen at a time; the second screen then shows the area's floors, walls and furniture at a quarter of their size, following you and stopping at the area's edges, with a red X where you are: the one the game puts on an unusable quick slot. Rooms you haven't reached yet are on it too. Enemies, barrels and pots aren't. The logo shows on the title, while the map is being made, and at GAME OVER.
 
-Known issues: making a big area's map takes up to about 2 seconds on the RG DS Plus, and the game pauses for that moment as you arrive; doors you open aren't shown open until you come back to the area. Eldrith's Watch, the last boss's arena, is shown on the game's blue background colour, as the scenery behind it isn't part of the map.
+Known issues: making a big area's map takes up to about 2 seconds on the RG DS Plus, and the game pauses for that moment as you arrive; doors you open aren't shown open until you come back to the area. the sky around Eldrith's Watch, the last boss's arena, is a still picture.
 
 ## Banjo-Kazooie: Grunty's Revenge
 
@@ -255,8 +255,8 @@ The USA, European and Japanese (Shimei no Ko) releases.
 
 The USA release and Gekitou! Car Battler Go!! in Japan.
 
-- **Walking about** in a town or a building, the second screen shows the game's own **Machine** window (the car, its chassis, engine and body, its three weapons and its MaxHP) and then its **Player** window (Joe's licence rank, gems, level, EXP and EXP to the next level), five seconds each, with the money box above the Player window. Both come from the START menu's Status, opened on a hidden copy of the game, and are taken again after a battle, a shop or a menu closing. The contextual toggle turns between them by hand.
-- With the game's own Player or Machine window open, the second screen shows the other one. The money box stays above the Player window while the START menu shows it too: one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page.
+- **Walking about** in a town or a building, the second screen shows the game's own **Machine** window (the car, its chassis, engine and body, its three weapons and its MaxHP) and then its **Player** window (Joe's licence rank, gems, level, EXP and EXP to the next level), five seconds each, with the money in the Player window. The windows fill the screen. Both come from the START menu's Status, opened on a hidden copy of the game, and are taken again after a battle, a shop or a menu closing. The contextual toggle turns between them by hand.
+- With the game's own Player or Machine window open, the second screen shows the other one. The money stays in the Player window while the START menu shows it too: one of the exceptions on the [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) page.
 - **In a battle or a driving practice**, the HP and SP meters move from the arena's corner to the top corners of the second screen at twice their size, and the radar, with the dots of the enemies in its range, is drawn twice as big below them, over the arena's own sand, dimmed and held still. The green arrows pointing at enemies off screen stay on the game screen. While the battle shows a message, the last picture stays.
 - Conversations, shops and scenes keep the last picture. The title, its menu, the opening and the naming screens show the logo: the title's lettering.
 - Known: the map where you choose the next destination, the driving stages between towns and later battles (with weapons) haven't been tried yet.
@@ -308,7 +308,7 @@ The HUD is moved off the game screen rather than copied, as in Mario Kart: Super
 - **Driving** (races, Time Trial and the Adventure hub):
   - The game screen shows the track and the karts, with the **item** you hold (top centre) and your **place** (bottom left) where the game draws them, and the turn signs and the countdown.
   - The second screen has the time, wumpa fruit and lap along the top (on the hub, your trophies and keys), the **top-four faces** with their places down the left, and the **course map** with every racer's dot, twice as big on every course.
-  - Behind it all is a dimmed picture of the course's own sky and scenery, captured once each race has faded in. (On the hub, whose sky is a plain colour, it's mostly dark.)
+  - Behind it all is a dimmed picture of the course's own sky and scenery, captured once each race has faded in. On the hub it's the cloudy sky and the arena's wall, and the trophies, keys and map are in the middle of the screen.
 - **After the finish**, RACE RANKINGS is shown on the second screen while the karts drive on, until you press A.
 - The game's **pause menu** stays on the game screen, with the last HUD on the second screen. TRY AGAIN, the title and the menus show the logo.
 - With one screen (`layout = single`), the HUD stays where the game draws it.
@@ -406,7 +406,7 @@ The USA release (the only one; the double pack with Dragon Ball GT: Transformati
 
 - **Walking about,** the second screen is the **Scouter's map** of the area you're in (SELECT), as the game draws it, centred on you. It's opened in the background in a silent copy of the game about once a second, and as soon as you reach a new area, so your dot moves as you do; your game is never paused.
 - **Inside shops,** where the game's Scouter has no map, the last map stays, dimmed.
-- **Flying over the world,** the small world map at the top right of the game screen moves to the second screen, twice as big, with your arrow on it.
+- **Flying over the world,** the small world map at the top right of the game screen moves to the second screen, twice as big, with your arrow on it, over the game's own sky, dimmed.
 - The map's button prompts (the scroll arrows and the L and R letters) are left out.
 - The HUD stays on the game screen.
 - In conversations, at save circles, and in the game's own pause menu and Scouter, the second screen keeps its picture. On the title, the menus and the opening story it shows the logo, each letter with its black outline.
@@ -428,7 +428,7 @@ The USA, European and Japanese (International) releases.
 
 - **Walking about,** the second screen is the **Scouter's map** of the area you're in (R), as the game draws it, centred on you. It's opened in the background in a silent copy of the game about once a second, and as soon as you reach a new area, so your dot moves as you do; your game is never paused.
 - **Before you have the Scouter,** the second screen is the pause menu's **Status page** (START) instead: your fighter's level, HP, EP, stats and experience.
-- **Flying over the world,** the small world map at the top right of the game screen moves to the second screen, twice as big, with your arrow on it.
+- **Flying over the world,** the small world map at the top right of the game screen moves to the second screen, twice as big, with your arrow on it, over the game's own sky, dimmed.
 - The map's and the Status page's button prompts (L, R and the arrows for scrolling and turning pages) are left out.
 - The HP and EP bars stay on the game screen.
 - In conversations, at save points, and in the game's own pause menu, map and Dragon Radar, the second screen keeps its picture. On the title and menus it shows the logo.
@@ -471,7 +471,7 @@ USA and Europe (English, French, German, Spanish and Italian).
 
 - **In towns, houses, caves and castles,** the second screen is the game's **Party screen** (START, Party): each member's portrait, name, HP and XP bars, focus and level, and your gold. It's opened in the background in a silent copy of the game about once a second; your game is never paused. The game dims every card but the chosen one; on the second screen they're all lit.
 - **Wherever L opens the map** (the overworld between places, and wild places such as the Hadarac desert), the second screen is that **map**, with Eragon's figure where you are.
-- **In battles,** the party's name plates and HP bars move from the top of the game screen to the top of the second screen whenever the game shows them, as attacks play out; while you choose a command, they stay there as they last were. Before they first show in a battle, the logo.
+- **In battles,** the party's name plates and HP bars move from the top of the game screen to the top of the second screen whenever the game shows them, as attacks play out; while you choose a command, they stay there as they last were. Behind them is the battlefield, dimmed. Before they first show in a battle, the logo.
 - In conversations and scenes the second screen keeps its picture. The title and Europe's language screen show the logo: the carved "eragon" alone.
 - After you leave the game's own menu or map, the second screen can take a few seconds to catch up (the game ignores START and L for about two seconds then).
 - Not tried yet: Saphira's flying, boss battles, Farthen Dûr and the ending.
@@ -533,17 +533,17 @@ A new second screen since v1.3.2, replacing the earlier one (which moved the gam
 
 ## Final Fantasy IV Advance
 
-On the overworld the second screen shows the world map the Sight spell opens (the towns and a marker where the party is), without the windows around it. It works even when nobody has Sight: the map is made on a hidden copy of the game, where Rosa is put first in the party with Sight, so your own game isn't touched. Everywhere else (towns, castles, caves) it shows the party screen from START's menu without the command list: each character's portrait, level, class, HP and MP, the place, the play time and the gil. It follows you (taken again every few seconds and when you enter a new area or leave a battle). In a battle it shows the party screen from just before. On the title it shows the logo; in conversations, shops and scenes the last picture stays.
+On the overworld the second screen shows the world map the Sight spell opens (the towns and a marker where the party is), without the windows around it, as tall as the screen, over a dimmed picture of the overworld in grey. It works even when nobody has Sight: the map is made on a hidden copy of the game, where Rosa is put first in the party with Sight, so your own game isn't touched. Everywhere else (towns, castles, caves) it shows the party screen from START's menu without the command list: each character's portrait, level, class, HP and MP, the place, the play time and the gil. It follows you (taken again every few seconds and when you enter a new area or leave a battle). In a battle it shows the party screen from just before. On the title it shows the logo; in conversations, shops and scenes the last picture stays.
 
 Known: after a game over the last picture stays until the title.
 
 ## Final Fantasy V Advance
 
-On the world map and the airship the second screen shows the game's own world map (the one R opens). Everywhere else (towns, castles, dungeons) it shows the party screen from START's menu: the four characters with their jobs, levels, HP and MP, where you are, the play time and the gil; where the list of commands would be, the big party window goes on, so there is no empty box. It follows you (taken again every few seconds and on every new map). In a battle it shows the party as it was just before (the HP and play time don't change until the battle's over). On the title and the file screens, and after a game over, it shows the logo; in conversations, shops and scenes the last picture stays.
+On the world map and the airship the second screen shows the game's own world map (the one R opens), as tall as the screen, over a dimmed picture of the world in grey. It stays while you open the menu. Everywhere else (towns, castles, dungeons) it shows the party screen from START's menu: the four characters with their jobs, levels, HP and MP, where you are, the play time and the gil; where the list of commands would be, the big party window goes on, so there is no empty box. It follows you (taken again every few seconds and on every new map). In a battle it shows the party as it was just before (the HP and play time don't change until the battle's over). On the title and the file screens, and after a game over, it shows the logo; in conversations, shops and scenes the last picture stays.
 
 ## Final Fantasy VI Advance
 
-On the world map and the airship the second screen shows the game's own minimap (the small map the game draws in the corner of the game screen, which SELECT shows or hides) twice as big, on black. It follows the party's marker, shows whether or not SELECT has the corner minimap on, and is taken off the game screen's corner, so the same map isn't on both screens. Everywhere else (towns, dungeons) it shows the party screen from START's menu: the portraits, levels, HP and MP, where you are, and the play time, steps and gil, without the command list. In a battle the party screen from before the battle stays up (its HP and MP don't change during it), and the minimap comes back once the battle is over. On the title and after a game over (every character in the battle at 0 HP) it shows the logo.
+On the world map and the airship the second screen shows the game's own minimap (the small map the game draws in the corner of the game screen, which SELECT shows or hides) as tall as the screen, over a dimmed picture of the world. It follows the party's marker, shows whether or not SELECT has the corner minimap on, and is taken off the game screen's corner, so the same map isn't on both screens. Everywhere else (towns, dungeons) it shows the party screen from START's menu: the portraits, levels, HP and MP, where you are, and the play time, steps and gil, without the command list. In a battle the party screen from before the battle stays up (its HP and MP don't change during it), and the minimap comes back once the battle is over. On the title and after a game over (every character in the battle at 0 HP) it shows the logo.
 
 Known: the empty frame of START's command window stays on the party screen. Conversations and scenes keep the last picture. A party that's out in a way other than HP 0 (turned to stone) isn't noticed. The World of Ruin, the airship and the Europe and Japan world maps haven't been checked on the device.
 
@@ -578,7 +578,7 @@ The Japanese game, and in English as The Binding Blade with the FE6 Localization
 The USA and European releases, and the Japanese one (Gojira: Kaijuu Dairantou Advance).
 
 - **In a battle** (Story Mode or Custom Mode, two to four monsters), the health bars move to the second screen, each with its monster's name in the corner where the game puts it, with the round's timer at the top. The city on the game screen is clear of them.
-- Between the bars, the whole city the battle is in, shrunk to fit, with each monster's tag from the battle results (1P red, 2P blue, 3P magenta, 4P green) where it stands. GBA DS makes it from the game's own screens with a second copy of the game, when the battle starts and again every 10 seconds (so wrecked buildings show up), with the logo there for the moment it takes.
+- Between the bars, the whole city the battle is in, shrunk to fit, with each monster's tag from the battle results (1P red, 2P blue, 3P magenta, 4P green) where it stands. GBA DS makes it from the game's own screens with a second copy of the game, when the battle starts and again every 10 seconds (so wrecked buildings show up), with only a dimmed picture of the city there for the moment it takes. The dimmed city stays behind the bars and the map.
 - READY!, FIGHT!, PAUSE, WINNER! and DEFEAT! stay on the game screen.
 - Everywhere else (the title, the menus, the monster select, Story Mode's news scenes, the results, Game Over) the second screen shows the logo: the title's lettering.
 - Link battles (VS Mode), later Story Mode battles and cities, and the credits haven't been tried yet.
@@ -665,7 +665,7 @@ Known issues: link play and the Wireframe and Radio Con extra modes haven't been
 
 ## Gunstar Super Heroes
 
-In a stage, the HUD (health, weapons, score) moves to the top of the second screen, over the pause screen's own blue with the game's logo in it, and stays there all through the stage (held as it was in conversations and between areas); on the game screen a black bar takes the HUD's place. Pausing fades the second screen to black until you go on playing. On the title, the stage cards and in the story's scenes it shows the logo. Gunstar Super Heroes in the USA and Japan, and Gunstar Future Heroes in Europe.
+In a stage, the HUD (health, weapons, score) moves to the top of the second screen, over the pause screen's own blue with the game's logo in it, and stays there all through the stage (held as it was in conversations and between areas); on the game screen a black bar takes the HUD's place. While you're paused, the second screen is the pause screen's own blue. On the title, the stage cards and in the story's scenes it shows the logo. Gunstar Super Heroes in the USA and Japan, and Gunstar Future Heroes in Europe.
 
 ## Hardcore Pinball
 
@@ -716,7 +716,7 @@ USA and Europe (one ROM: English, French and German) and Japan.
 
 ## Jet Grind Radio
 
-While you skate, the second screen shows the area's map from the pause screen, with the arrow where you are, and the health and spray meter, the can count and the countdown in a row below it, off the game screen. Pausing fades the second screen to black until you go on skating. On the title and through the comic scenes it shows the logo. Jet Grind Radio in the USA and Jet Set Radio in Europe.
+While you skate, the second screen shows the area's map from the pause screen, with the arrow where you are, and the health and spray meter, the can count and the countdown in a row below it, off the game screen. While you're paused, the second screen shows the moment you paused at, in greys. On the title and through the comic scenes it shows the logo. Jet Grind Radio in the USA and Jet Set Radio in Europe.
 
 ## Kingdom Hearts: Chain of Memories
 
@@ -837,10 +837,10 @@ The USA and Europe (Max Payne Advance).
 All eight releases: USA, Australia, Europe, France, Germany, Italy, Spain, and Japan's Mario Golf: GBA Tour.
 
 - **On the course** (aiming, swinging, the ball in flight, the green, Camera View and the layout view), most of the HUD moves to the second screen, each piece in its own corner as on the game screen: the hole's emblem with PAR and PIN, the wind with your strokes so far, the club, the ball's lie and the kind of shot (with Power's count of shots left when you change shot with B), and where the ball will be struck (bigger while you hold B for Impact Marker Mode). While the game fades from one view to another, the HUD on the second screen stays as it is.
-- **Behind them is the hole's layout**, the game's own view of the whole hole (SELECT twice while aiming), with the ball's small mark where it lies. It's opened out of sight each time you can aim, so it follows your ball from shot to shot and putt to putt; during a shot it stays as it was when the shot started.
+- **Behind them is the hole's layout**, the game's own view of the whole hole (SELECT twice while aiming), with the ball's small mark where it lies, and a dimmed picture of the course on either side of it. It's opened out of sight each time you can aim, so it follows your ball from shot to shot and putt to putt; during a shot it stays as it was when the shot started.
 - Everything that points at the course stays on the game screen: the arrow at the landing spot with its distance and height, the aim's dashed line, and the arrow that marks the spot as you swing. So do Camera View's prompts, the messages in the middle of the screen ("Fairway", "Nice shot!") and the swing meter along the bottom, which you time your presses against, with the club's carry and the distance flown that the game draws on it.
 - Everywhere else (the title, the menus, the story's clubs, the hole's fly-over, the pause menu) the second screen shows the logo.
-- Known: a state loaded in the middle of a shot (or with Camera View or the layout view open) shows the logo behind the HUD until the next shot starts. What comes between holes, the end of a round, Match play, Doubles, Speed Golf, Club Slots, Training and the story's tournaments haven't been tried yet.
+- Known: a state loaded in the middle of a shot (or with Camera View or the layout view open) shows only the dimmed course behind the HUD until the next shot starts. What comes between holes, the end of a round, Match play, Doubles, Speed Golf, Club Slots, Training and the story's tournaments haven't been tried yet.
 
 ## Mario Kart: Super Circuit
 
@@ -856,7 +856,7 @@ The HUD is moved off the game screen rather than copied: GBA DS draws each frame
   - The second screen has the coins, lap and time along the top, the **top-four faces** centred down the left, and the **course map** with every racer's dot, twice as big (1.5× if a course's map wouldn't fit comfortably), in the middle.
   - Behind it all is a dimmed picture of the course's own sky and scenery, captured as each race starts.
 - **After the finish**, the lap times and the results table are shown on the second screen.
-- **After a cup**, the podium's CONGRATULATIONS!, the cup name, your portrait, place, rank and cup table move to the second screen, on black; the podium, crowd and trophy stay on the game screen.
+- **After a cup**, the podium's CONGRATULATIONS!, the cup name, your portrait, place, rank and cup table move to the second screen, over a dimmed picture of the podium's scene; the podium, crowd and trophy stay on the game screen.
 - The game's **pause menu** stays on the game screen, with the last HUD below it. In the menus, the second screen shows the logo.
 - With one screen (`layout = single`), the HUD stays where the game draws it.
 
@@ -865,7 +865,7 @@ The HUD is moved off the game screen rather than copied: GBA DS draws each frame
 The USA, European and Japanese (Mario & Luigi RPG) releases.
 
 - **Walking about,** the second screen is the **Bros. Info** screen (SELECT's menu, the third icon), as the game draws it but without the L and R prompts under the portrait, filling the screen: the page of the brother you're controlling, the one in front. Swap them with START and the page follows within a moment. It's opened in the background in a silent copy of the game about once a second; your game is never paused.
-- **In battles,** the second screen has the battle's boxes and meters, over the logo: Mario's and Luigi's HP and BP at the top left, what the highlighted block does at the top right, the buttons at the bottom right, and the menus that open on the right side (the item list, the Bros. Attacks list) where they are on the game screen. The game screen keeps the command blocks and the A prompt over the brother whose turn it is, the damage numbers, the enemy's name while you aim, and everything else. Speech balloons in a battle, a boss's own messages and the results after it stay on the game screen. Tried in the story's first battles, late battles and boss battles.
+- **In battles,** the second screen has the battle's boxes and meters, over the battle's own scenery, dimmed (as the star that starts a battle grows, Bros. Info fades to white, and the scenery comes up from it): Mario's and Luigi's HP and BP at the top left, what the highlighted block does at the top right, the buttons at the bottom right, and the menus that open on the right side (the item list, the Bros. Attacks list) where they are on the game screen. The game screen keeps the command blocks and the A prompt over the brother whose turn it is, the damage numbers, the enemy's name while you aim, and everything else. Speech balloons in a battle, a boss's own messages and the results after it stay on the game screen. Tried in the story's first battles, late battles and boss battles.
 - On the title, the second screen shows the logo; in scenes, conversations and the game's own menus it keeps its picture.
 - Not tried yet: the European and Japanese releases beyond the Koopa Cruiser (walking about and its battles were tried in both).
 - **Superstar Saga+** (the romhack, v1.5, its 100% patch for the USA release; its 80% and 60% versions haven't been tried) works the same, with the mod's own names and numbers on Bros. Info and in the battle boxes (its items, its attacks' BP). Don't load a save state made on the unchanged game into the mod, or the other way round: a conversation in progress comes out garbled. Battery saves are fine.
@@ -928,7 +928,7 @@ The USA, European and Japanese (Battle Network Rockman EXE) releases.
 
 Walking about in the real world, the second screen shows the PET's MegaMan screen with your money above it, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's level, his HP, his armor and his buster's Attack, Rapid and Charge, and the zenny counter from the PET's menu. They're put together in one frame across the whole screen, between the money counter's own orange edges: MegaMan.exe and his level at the top, the rest of the MegaMan screen in the middle, and your money below it; the MegaMan screen's question box and cursor are left out.
 
-On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. The game has no map, so GBA DS draws one as you arrive (about two seconds after a warp): a hidden copy of the game draws the whole area from the layout the game holds for it, in the game's own tiles, paths and panels only. Navis, viruses, Mystery Data and the net's sky aren't on it.
+On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. The game has no map, so GBA DS draws one as you arrive (about two seconds after a warp): a hidden copy of the game draws the whole area from the layout the game holds for it, in the game's own tiles, paths and panels only. Navis, viruses, Mystery Data and the net's sky aren't on it. Behind it is the area's own patterned backdrop, dimmed (the first game's Internet areas have a black one, so they stay black).
 
 Battles play on the game screen as the game draws them: the field, the custom screen with its chips and cursor, the tutorials' messages and arrows, and the results. The second screen shows MegaMan's status and money as they were when the battle began (his HP there is the one he went in with; his HP in the battle is on the game screen), taken again as the battle ends. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
@@ -942,7 +942,7 @@ The USA, European and Japanese (Battle Network Rockman EXE 2) releases, and the 
 
 Walking about in the real world, the second screen shows the PET's MegaMan screen with your money above it, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's level, his HP, his style once he has one (with its V2 or V3) and his buster's Attack, Rapid and Charge, with the money from the PET's menu. They're put together in one frame across the whole screen, between the money box's own orange edges: MegaMan.exe and his level at the top, the rest of the MegaMan screen in the middle, and your money below it; the MegaMan screen's question box and cursor are left out, and lights the game flashes while you have a PowerUP to use are shown steady.
 
-On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's sky aren't on it; on a homepage, its patterned floor is part of the sky, so only the floor's outline is. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status and money as they were when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
+On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's sky aren't on it (the net's patterned backdrop is behind it, dimmed); on a homepage, its patterned floor is part of the sky, so only the floor's outline is. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status and money as they were when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
 While you choose chips in a battle, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the screen; it follows the cursor, keeps the last chip with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
@@ -969,7 +969,7 @@ Blue and White, the USA and European releases, and Battle Network Rockman EXE 3 
 
 Walking about in the real world, the second screen shows the PET's MegaMan screen, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's HP, MegaMan in the style he wears, and his Mega Buster's Attack, Speed, Charge and charged shot. The screen's own menu (Current status, NaviCust, the styles) is left out, and in its place, on the screen's grid, are the ZENNY and BUG FRAG boxes from the PET's menu. White's PET is blue, Blue's grey, as in the game.
 
-On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's sky aren't on it. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
+On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's sky aren't on it. Behind it is the net's own patterned backdrop, dimmed. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
 While you choose chips in a battle, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the screen; it follows the cursor, keeps the last chip with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
@@ -981,7 +981,7 @@ Red Sun and Blue Moon, the USA and European releases, and Rockman EXE 4: Tournam
 
 Walking about in the real world, the second screen shows the PET's MegaMan screen, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's HP, MegaMan with the souls he has won around him, and his Mega Buster's Attack, Speed, Charge and charged shot. The screen's own menu (My status, NaviCust, records) and its arrow to the next page are left out, and in their place, on the screen's grid, are the ZENNY and BUG FRAG boxes from START's menu. Red Sun's PET is red, Blue Moon's purple, as in the game.
 
-On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data, a homepage's link mats and the net's backdrop aren't on it. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
+On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data, and a homepage's link mats aren't on it. Behind it is the net's own patterned backdrop, dimmed. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
 While you choose chips in a battle, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the screen; it follows the cursor, keeps the last chip with the cursor on OK or ADD, and gives way to MegaMan's status once the fighting starts.
 
@@ -993,7 +993,7 @@ Cybeast Gregar and Cybeast Falzar, the USA and European releases, and Rockman EX
 
 Walking about in the real world, the second screen shows the PET's STATUS screen, kept up to date about once a second (and at once when your HP, money or area changes): MegaMan's HP, MegaMan as he looks now, and his buster's Attack, Speed, Charge and charged shot. The screen's own menu (NaviCust, Records) and its arrow to the next page are left out, and in their place, on the screen's green, are the ZENNY and BUGFRAGS parts of START's menu box.
 
-On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, Mystery Data and the net's backdrop aren't on it; a homepage's patterned floor is. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
+On the net, the second screen shows a map of the area you're in, at a third of the game's size, centred on MegaMan and following him, stopping at the area's edges; his head, facing you, marks where he is. Navis, viruses, and Mystery Data aren't on it; a homepage's patterned floor is. Behind it is the net's own patterned backdrop, dimmed. Battles play on the game screen as the game draws them; the second screen shows MegaMan's status as it was when the battle began. In conversations, scenes, the PET's menus and shops it keeps the last picture; at the title and on the game over screen, the logo.
 
 While you choose chips in a battle, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the screen; it follows the cursor, keeps the last chip with the cursor on OK, and gives way to MegaMan's status once the fighting starts.
 
@@ -1064,7 +1064,7 @@ The USA release and Europe's, Ninja Cop.
 
 The game has no status screen of its own, so in a stage its HUD is moved off the game screen rather than copied: the game screen shows the whole stage, with nothing over it.
 
-- **In a stage** (every mission, the boss fights, Time Trial): the second screen has the HUD at twice its size, laid out down the middle: the **health and ninpo bars** at the top, the **shuriken** and its level with the **keys** you've found under them, the **score** (the **time** in Time Trial), and **RESCUE** with the hostages still to save along the bottom. In a boss fight the **boss's bar** is above the score, and the Launch Site's **countdown** is under the two bars. Behind them is the stage's own far scenery (the night skyline at the airport), dimmed and held still.
+- **In a stage** (every mission, the boss fights, Time Trial): the second screen has the HUD at twice its size, laid out down the middle: the **health and ninpo bars** at the top, the **shuriken** and its level with the **keys** you've found under them, the **score** (the **time** in Time Trial), and **RESCUE** with the hostages still to save along the bottom. In a boss fight the **boss's bar** is above the score, and the Launch Site's **countdown** is under the two bars. Behind them is the stage's own far scenery (the night skyline at the airport), dimmed and held still. After you load a state in a room with no view outside, it's the room itself.
 - Through a doorway, the circle closes and opens on the second screen too, over the new room's scenery.
 - The **STAGE** card, the boss's introduction, the **pause menu**, the closing circle as the ninja dies and the Launch Site's red fade stay on the game screen.
 - Everywhere else (the opening and its demo, the title, the menus, the briefings, MISSION FAILED) the second screen shows the logo.
@@ -1280,7 +1280,7 @@ Known issues: link play hasn't been tried.
 
 The USA, European and Japanese releases, tried in every zone and with every character.
 
-- As each level starts, the second screen keeps the game's **zone card** (the stripe with the character's name, the zone's name and the act), taken as its name passes the middle, on black.
+- As each level starts, the second screen keeps the game's **zone card** (the stripe with the character's name, the zone's name and the act), taken as its name passes the middle, over a dimmed picture of the level.
 - In the level, the **rings, score and time** move from the game screen to the top right of the second screen, over the card, with the **lives** just below.
 - The act's results stay on the game screen. On the title and menus, the second screen shows the logo.
 - Pause and boss fights keep the card and the moved HUD on the second screen. In Secret Base Zone the card and HUD there are darkened with the level, and light up with it.
@@ -1290,19 +1290,19 @@ The USA, European and Japanese releases, tried in every zone and with every char
 
 The USA, European and Japanese releases, tried in every zone and with every character.
 
-- As each act or boss starts, the second screen keeps the game's **zone card** (the zone's name, its emblem and the row of zone icons, on the character's colour and black), the whole screen as the game draws it, once it has settled.
+- As each act or boss starts, the second screen keeps the game's **zone card** (the zone's name, its emblem and the row of zone icons, on the character's colour and black), the whole screen as the game draws it, once it has settled, over a dimmed picture of the act.
 - In the level, the **rings, score and time** move from the top of the game screen to the bottom left of the second screen, over the card's colour, and the **lives** from the bottom left to the card's bottom right. They stay there under water, through the act's results and in boss fights.
-- The pause window and the act's results stay on the game screen. On the title, menus and the zone map, the second screen shows the logo; after loading a state mid-act that wasn't saved with the card, the logo stays (above the moved HUD) until the next act's card.
+- The pause window and the act's results stay on the game screen. On the title, menus and the zone map, the second screen shows the logo; after loading a state mid-act that wasn't saved with the card, the moved HUD is over the act's picture alone until the next act's card.
 - Not tried yet: special stages, True Area 53, Time Attack, multiplayer and the Tiny Chao Garden.
 
 ## Sonic Advance 3
 
 The USA, European and Japanese releases, tried in every zone's first act and the hubs so far.
 
-- As each act or boss starts, the second screen keeps the game's **act card**: its white band with the zone's name, the team and the act, as it settles at the bottom of the screen, on black.
-- In the act, the **rings, time and lives** move from the game screen to the same places on the second screen, over the card.
-- In a zone's **hub**, there's no card: the second screen shows the logo, with the hub's **key count, lives and zone label** moved there.
-- PAUSE and the act's results stay on the game screen. On the title, menus and the demo, the second screen shows the logo; after loading a state mid-act that wasn't saved with the card, the logo stays (with the moved HUD) until the next act's card.
+- As each act or boss starts, the second screen keeps the game's **act card**: its white band with the zone's name, the team and the act, as it settles at the bottom of the screen, over a dimmed picture of the act.
+- In the act, the **rings, time and lives** move from the game screen to the second screen: the time larger at the top, the rings and lives above and on the card's white band.
+- In a zone's **hub**, there's no card: the second screen shows a dimmed picture of the hub, with its **zone label** at the top and its **key count and lives** at the bottom. Jumping into a ring, it fades to white with the game screen, then shows the place you arrive in.
+- PAUSE and the act's results stay on the game screen. On the title, menus and the demo, the second screen shows the logo; after loading a state mid-act that wasn't saved with the card, the moved HUD is over the act's picture alone until the next act's card.
 - Not tried yet: bonus games, special stages, water, other teams, Altar Emerald, Time Attack and multiplayer.
 
 ## Sonic Pinball Party
@@ -1348,7 +1348,7 @@ In the Sparx levels (USA), the map is of the level, with Sparx's portrait where 
 The USA and European releases, and the Japanese one (Street Fighter Zero 3 Upper).
 
 - **In a fight** (Arcade, Training), the HUD moves to the second screen: both health bars and guard meters, the portraits and names, the timer, the score and the rounds won at the top, and both -ism gauges at the bottom, each where the game puts it. The stage on the game screen is clear of them.
-- Behind them, the VS screen the game shows before the fight, kept for the fight: the two fighters' portraits, the bar and the VS emblem. Until there's been one (a state loaded in the middle of a fight), the logo between them on black.
+- Behind them, the two fighters' portraits from the VS screen before the fight, over a dimmed picture of the stage. Until there's been a VS screen (a state loaded in the middle of a fight), the stage alone.
 - ROUND, FIGHT, the hit counter, KNOCKOUT, PERFECT, the round's bonus tally and the pause box stay on the game screen. Paused, the HUD stays on the second screen as it was.
 - Everywhere else (the title, the menus, the player and -ism select, Arcade's profile and map, the VS screen, the win and lose quotes, the continue count, the demo fights) the second screen shows the logo: the title's lettering.
 - Known: loading a state saved while the game is paused shows the logo until you unpause. VS Mode, Dramatic Battle, Survival, World Tour and the endings haven't been tried yet.
@@ -1376,14 +1376,14 @@ The USA release and the Japanese one (Craft Sword Monogatari 2); there was no Eu
 
 - **In Super Mario Bros. 2's levels** (the Yoshi Challenge too), the status bar along the top (world and level, the level's Ace Coins, lives and score) moves to the top of the second screen, so the game screen shows the level there. The hearts stay by Mario on the game screen, and so does the pause box.
 - **Below the status bar** is the course board the game shows before each level: every level, starred once its five Ace Coins are found. It's kept from the moment the game shows it, trimmed a little at the top and bottom to fit. Its Ace Coin percentage is kept up to date as you find coins: it's taken from the pause screen in the background about once a second (in the pause screen's own, slightly smaller digits); your game is never paused. The level boxes are as they were before the level: a level's new star shows on the next board.
-- A state saved by GBA DS keeps the board. Loaded from an older state or another emulator, the logo is under the status bar until the next board.
+- A state saved by GBA DS keeps the board. Loaded from an older state or another emulator, a dimmed picture of the level is under the status bar until the next board.
 - **Everywhere else** (the title and menus, choosing a player, the board and level card before each level, the Bonus Chance, and the Mario Bros. arcade game) the second screen shows the logo, from the title screen.
 - The Japanese release (Super Mario USA + Mario Brothers) works the same.
 
 ## Super Mario Advance 2: Super Mario World
 
 - **On the world map,** the second screen shows the SELECT menu: the list of levels on the island with your time and score, kept up to date as you move around, held still (Peach's HELP! and the level you're on are shown, not blinking). It's captured in the background like the other games' maps; the game itself is never paused. As you go into a level it fades out with the map.
-- **In a level,** the status bar moves to the second screen at 1½ times its size, under the level's name (kept from the world map's list as you went in): the lives and Dragon Coins at the top left, the time at the top right, the stars at the bottom left, the coins and score at the bottom right, and the blue item box with your reserve item in the middle at twice its size. Behind them is the level's own background (the hills in Yoshi's Island 4), dimmed and held still; black where that is black, as in a cave. Message boxes and the pause box stay on the game screen. The status bar stays there through doors and pipes.
+- **In a level,** the status bar moves to the second screen at 1½ times its size, under the level's name (kept from the world map's list as you went in): the lives and Dragon Coins at the top left, the time at the top right, the stars at the bottom left, the coins and score at the bottom right, and the blue item box with your reserve item in the middle at twice its size. Behind them is the level's own background (the hills in Yoshi's Island 4), dimmed and held still; where that is black, as in a cave, the cave's own rocks. Message boxes and the pause box stay on the game screen. The status bar stays there through doors and pipes.
 - An optional **SNES layout** is under **Controls** in the quick bar (swipe up from the bottom of the touchscreen): see [Playing](Playing#buttons).
 
 ## Super Mario Advance 3: Yoshi's Island
@@ -1399,8 +1399,8 @@ The USA, European and Japanese releases.
 
 ## Super Mario Advance 4: Super Mario Bros. 3
 
-- **On the world map,** the status bar (world, lives, coins, score and your three cards) moves from the bottom of the game screen to the top of the second screen, so the whole map shows. Below it is your item inventory, the panel L opens, as the game draws it, kept up to date as you walk about, win items in Toad Houses and use them. It's captured in the background like the other games' maps; the game itself is never paused.
-- **In Toad Houses, Spade games and the kings' rooms,** the status bar moves the same way, above your inventory. So it does on World-e's map (the e-Reader levels), where the status bar stays put on the second screen while the inventory opens and closes; in World-e's castle hall, which has no status bar, the logo.
+- **On the world map,** the status bar (world, lives, coins, score and your three cards) moves from the bottom of the game screen to the top of the second screen, so the whole map shows. Below it is your item inventory, the panel L opens, as the game draws it, kept up to date as you walk about, win items in Toad Houses and use them. Behind both is the world map, in grey. It's captured in the background like the other games' maps; the game itself is never paused.
+- **In Toad Houses, Spade games and the kings' rooms,** the status bar moves the same way, above your inventory (in a Toad House before there's been one, above its chests). So it does on World-e's map (the e-Reader levels), where the status bar stays put on the second screen while the inventory opens and closes; in World-e's castle hall, which has no status bar, the logo.
 - **In a level** (airships, boss rooms, World 8's tanks and Bowser's castle too), the status bar and the P meter move to the second screen: the P meter at the top at twice its size, the time and lives under it, WORLD at the bottom left (in World-e's levels with the coin count above it) and the coins and score at the bottom right, at 1½ times theirs. Behind them is the level's own far background, dimmed and held still; black where that is black, as in a fortress. LEVEL CLEARED! and the card you win stay on the game screen, and as a level ends the three card boxes are in the middle of the second screen. The status bar stays there through pipes, doors and bonus rooms.
 - The logo is Super Mario Bros. 3's own, from its title screen.
 - Tried on the USA cartridge and its Rev 1, Europe's cartridge, Rev 1 and Virtual Console dump, and Japan's cartridge; the other revisions and dumps (Switch Online, Japan's Rev 1 and 2) are expected to work the same. So does the game's other set of colours, which some colour patches pick.
@@ -1408,7 +1408,7 @@ The USA, European and Japanese releases.
 ## Super Monkey Ball Jr.
 
 - **Before each floor** the game shows it turning. The second screen keeps that preview's first picture, dimmed, through the floor, so you can see the whole floor while you play it.
-- **In play,** the score, lives, timer and bananas move there from the top of the game screen, over the preview. READY, GO!, GOAL!, FALL OUT and a Bonus floor's BANANA(S) LEFT stay on the game screen. The small floor number at the bottom left is left out (the preview shows it), and on a Bonus floor BONUS FLOOR moves above the preview's floor number.
+- **In play,** the score, lives, timer and bananas move there from the top of the game screen, over the preview. READY, GO!, GOAL!, FALL OUT and a Bonus floor's BANANA(S) LEFT stay on the game screen. After you load a state during a floor, a dimmed picture of the floor is there until the next preview (the ball can be in it). The small floor number at the bottom left is left out (the preview shows it), and on a Bonus floor BONUS FLOOR moves above the preview's floor number.
 - **The title, the menus** and a mode's Congratulations show the logo.
 - Played through Beginner with its extra floors on the USA release; Europe's tried on its first floors. Not yet tried: Advanced and Expert, the minigames.
 
@@ -1425,9 +1425,9 @@ Profile contributed by LucasAlexandrou.
 The USA and Japanese (Tactics Ogre Gaiden) releases have both been tried.
 
 - **In a battle,** with your cursor on a unit (yours, a guest or the enemy's), the second screen shows its details, the screen B opens on it: three pages, 2.5 seconds each (stats, element, alignment, equipment and talents; the talents' costs; the Emblems). An enemy's are in the game's green. It follows as soon as your cursor stops on another square. Its START:DATA label and blinking arrows are left out.
-- **On an empty square,** nothing about a unit: the battle's Winning Condition at the top, its Losing Condition at the bottom and the place's name in the middle, on black. Training has no conditions, so there it's the logo.
+- **On an empty square,** nothing about a unit: the place's name, the battle's Winning Condition and its Losing Condition, one under the other, on one of the game's own boxes drawn out to fill the screen. Training has no conditions, so there it's the logo.
 - It's brought up in the background on a silent copy of the game; your game is never paused or touched. While a unit moves or acts and in scenes, the last pictures stay. During the enemy's phase, the logo, until your next turn starts; and once the battle is won or lost (Training and Quest Mode too), through Congratulations! (or Game Over) and the scene after.
-- **On the world map**, the HELP text SELECT opens on the location under your cursor, or on where your army is when the cursor is between locations, in the middle of a black screen.
+- **On the world map**, the HELP text SELECT opens on the location under your cursor, or on where your army is when the cursor is between locations, on its own box, drawn out to fill the screen.
 - **In Organize**, the details of the unit under your cursor, their three pages in turn.
 - Out of battle, where there's nothing to show (the world map's command bar and other menus, shops, Training's setup, Organize's own menu, the opening and the ending), the logo.
 - Not tried yet: persuasion, the Japanese release's Quest Mode and suspended battles, and link-cable play.
@@ -1436,7 +1436,7 @@ The USA and Japanese (Tactics Ogre Gaiden) releases have both been tried.
 
 The USA, European and Japanese releases have all been tried.
 
-- **On the world map,** the second screen always shows the game's little map (START), enlarged to fill it, with your party's position. It's left off the game screen, whether you have it up or not.
+- **On the world map,** the second screen always shows the game's little map (START), enlarged to fill its height, with your party's position, over a dimmed picture of the world. It's left off the game screen, whether you have it up or not.
 - **Walking about elsewhere** (towns, buildings), your party's boxes from the menu (portrait, level, HP, TP and the experience to the next level), widened to the screen's width, without the menu's command list.
 - **With the menu open** (and on the name entry), the logo. In conversations, scenes and battles the last picture stays.
 - Battles run at 30 frames a second, as on a GBA.
@@ -1508,7 +1508,7 @@ The USA and European release and the Japanese one (Wario Land Advance), tried in
 
 - **In a level,** the second screen shows the game's own **pause screen**, kept up to date about once a second: your hearts, the money you carry, the level's coins against its best, the jewel with the gem pieces you've found, the Keyzer, the CD and the level's name. The pause screen's menu is left out (the wall runs up to the top). A gem piece, the Keyzer or the CD found, or a heart gained or lost, shows at once.
 - In a level, the **hearts and coins** are taken off the game screen, as the second screen has them; the escape's **countdown** stays on the game screen. The game's own pause screen (START) shows them as usual.
-- In **boss fights,** the fight's opening plays on the game screen; once the countdown has settled at the top, the **hearts, the countdown and the boss's health bar** move to the top of the second screen, above the logo, until CLEAR!. TIME UP!! stays on the game screen.
+- In **boss fights,** the **hearts, the countdown and the boss's health bar** are on the second screen from the start of the fight until CLEAR!: the hearts at the top and the bar at the bottom, twice as big, and the countdown in the middle, over a dimmed picture of the room. TIME UP!! stays on the game screen.
 - On the title, the hub, a passage's level select, the Item Shop, the mini-games and the Sound Room, and from the moment Wario loses his last heart, the second screen shows the logo.
 - Not tried yet: Hard difficulty and the ending.
 

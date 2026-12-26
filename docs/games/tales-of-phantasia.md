@@ -62,8 +62,3 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 
 - **Dungeon maps (START).** No dungeon with a map reached: whether START's map there is the same box (TOP-7 would then cover it) is untested.
 - The game over and the credits: no state yet.
-
-## For the merge
-
-- Changelog (Changes): "Tales of Phantasia: the world map is over a dimmed picture of the world instead of black."
-- Cases: this game's. Shared code: `world_back_*` in profiles.c, new, the same commits on the four branches that use it (Final Fantasy IV, V and VI Advance, Tales of Phantasia). Fixtures: branch `game/tales-of-phantasia`.

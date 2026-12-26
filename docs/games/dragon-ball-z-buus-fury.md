@@ -53,8 +53,3 @@ Tried with the owner's save (Kid Buu Saga, West City: Goku at level 200, all fiv
 | Flying | DISPCNT `0x1741` (mode 1), the world in perspective with an inset map at the top right: its outline BG0 rows 6-51, x 168-230 (blended, BLDCNT `0x1641`, BLDALPHA `0x1006`), BG0's haze over the horizon from row 56; your arrow an 8x8 sprite (priority 0); the help bar sprites at row 136 (priority 1) |
 | Title | DISPCNT `0x0200`, BG1 alone (the logo painted into the picture), from about frame 800 with no input; Select Game `0x1240` |
 | Save | 8 KB EEPROM; GameFAQs' raw `.sps` dumps of it are already in mGBA's byte order (copy as `.sav`) |
-
-## For the merge
-
-- Changelog (Changes): "Dragon Ball Z: Buu's Fury: while flying, the map of the world is over the game's own sky, dimmed, on the second screen, instead of a dark background."
-- Cases: this game's only (its profile alone changed). Fixtures: branch `game/dragon-ball-z-buus-fury`.

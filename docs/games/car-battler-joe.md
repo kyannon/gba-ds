@@ -53,8 +53,3 @@ Both releases: the screen number is the byte at 0x03001AC4 (TCRF's debug menu co
 - **Battles with weapons, later towns and later windows** (more parts, gems, a licence rank) are the same windows with other text; they haven't been tried.
 - **A conversation's own menus** (yes / no, a shop's list) keep the last pages (CBJ-6); none has been tried yet.
 - **The battle's results and a game over** have no case.
-
-## For the merge
-
-- Changelog (Changes): "Car Battler Joe: the Machine and Player windows fill the whole second screen, with the money in the Player window, instead of small windows on black."
-- Cases: this game's only (its profile alone changed). Fixtures: branch `game/car-battler-joe`.

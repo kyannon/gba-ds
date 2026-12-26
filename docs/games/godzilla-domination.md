@@ -61,8 +61,3 @@ The title's lettering is the sprites with tiles 0 to 427 (Japan 0 to 537), 256 c
 - **Later Story Mode battles** (after the fourth, two against two in the desert), the credits: not reached. The same HUD is expected (GZD-3); the credits should show the logo (GZD-2).
 - **Europe in French, German, Italian and Spanish**: only English was tried; the HUD is the same layer.
 - **Options' Timer: off** (no timer at the top centre) and **Ally DMG**: not tried.
-
-## For the merge
-
-- Changelog (Changes): "Godzilla: Domination!: in battles a dimmed picture of the city is behind the health bars and the arena on the second screen, instead of black or the logo."
-- Cases: shared code changed: `hud.mapBelow` with `hud.still` (hud.c, hud_compose: the profile's live picture over the backdrop; only this game sets both). Cases to run at the merge: godzilla-domination, and gunstar-super-heroes, mario-golf-advance and mario-vs-donkey-kong for `mapBelow`. gzd-us-battle-end failed on dev before this (112 pixels of a tag: a stale golden), approved here. Fixtures: branch `game/godzilla-domination`.

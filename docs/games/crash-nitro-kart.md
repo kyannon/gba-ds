@@ -59,8 +59,3 @@ Other addresses found (for tests and later rules): the player's lap count 0x0300
 ## Exceptions
 
 - The course map drawn twice as big (as Mario Kart's and the F-Zero games'): a GBA pixel per 2x2 of the second screen's GBA screen, so still the game's own picture at its own resolution.
-
-## For the merge
-
-- Changelog (Changes): "Crash Nitro Kart: on the Adventure hub, the second screen shows the arena's cloudy blue sky and wall, dimmed, behind the map, instead of black, with the trophies, keys and map centred, and none of them left on the game screen."
-- Cases: shared code changed: `hud.mapAt.mid` (profiles.h, hud.c `map_place`), which only this game sets. Cases to run at the merge: this game's and f-zero-gp-legend's (`hud.mapAt`). Fixtures: branch `game/crash-nitro-kart`.

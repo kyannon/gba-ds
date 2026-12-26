@@ -51,8 +51,3 @@ Tried in the USA release with a save at the Northern Mountains (Gohan at level 3
 | Title | DISPCNT `0x0C00`, BG2 alone (the logo painted into the picture); Select Game `0x1E40`; intro `0x0800` |
 | Debug menu | hold START on the title with `0x0202B32D` = 2 (Japan `0x0202B371`); Map Test's Zone / Area / Variation (rows 3-5) and A: a field with every fighter |
 | A save point's menu | START there is Save (harmless on the hidden copy, which has no battery save) |
-
-## For the merge
-
-- Changelog (Changes): "Dragon Ball Z: The Legacy of Goku II: while flying, the map of the world is over the game's own sky, dimmed, on the second screen, instead of a dark background."
-- Cases: this game's only (its profile alone changed). Fixtures: branch `game/dragon-ball-z-legacy-of-goku-2`.

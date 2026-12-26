@@ -52,8 +52,3 @@ Asked what the game would have put on a second GBA screen: the one screen a play
 ## How the states were made
 
 All from the owner's GameShark saves (`tools/sharkport.py`: `saves/BZ6E-gogo-wob.sav` from GameFAQs, notes: "Start game in WoB near Narshe right after Kefka battle w/Gogo/Umaro in party"; `saves/BZ6P-kefkas-tower.sav`: file 1 in Kefka's Tower, four characters at level 99; `saves/BZ6J-narshe-mines.sav`: file 1 with Terra and two Imperial soldiers in the Narshe mines), loaded in the app (the harness has no battery save: Load Game, file 1, Yes) and played on in the harness. The title's states are from power-on (a press of A through each screen). The minimap's states (Nov 18, 2026): `us-wob-gogo.ss` (the corner minimap on), `us-wob-gogo-hidden.ss` (SELECT pressed once: the player's hidden it). Battles: LEFT and RIGHT (UP and DOWN in the dungeons) until the encounter, `us-wob-battle.ss`, `eu-kefka-tower-battle.ss`, `jp-narshe-mines-battle.ss`.
-
-## For the merge
-
-- Changelog (Changes): "Final Fantasy VI Advance: the world's minimap fills the second screen's height, over a dimmed picture of the world instead of black." (Fixes): "Final Fantasy VI Advance: the world map on the second screen no longer comes up dark after opening or closing the menu."
-- Cases: this game's. Shared code: `world_back_*` in profiles.c, new, the same commits on the four branches that use it (Final Fantasy IV, V and VI Advance, Tales of Phantasia). Fixtures: branch `game/final-fantasy-vi-advance`.

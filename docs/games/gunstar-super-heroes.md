@@ -41,8 +41,3 @@ The game's mode byte, `0x020291B0` (USA and Europe; Japan `0x020291A0`): `6` pla
 ## How the states were made
 
 All from power-on in the harness, START every 100 frames (Europe: English first) into the first stage, RIGHT held a second: `stage1`, then START: `paused`. In the USA also `title` (the plaque settled), `stage-select` (EARTH's card) and `story` (the scene before the stage), and from `stage1`, LEFT and B held 40 frames at a time: `area2` (after 30 of them, the second area's orb room) and `area3` (after 50, the factory).
-
-## For the merge
-
-- Changelog (Changes): "Gunstar Super Heroes: paused, the second screen is the pause screen's own blue instead of black, and the pause screen is whole on the game screen, without the black strip along its top."
-- Cases: shared code changed: `blackTo`, a colour for `blackIf` (profiles.h, second.c, second.h, game.c, libretro.c), which only this game sets. Cases to run at the merge: this game's and jet-grind-radio's (the other game with `blackIf`). `blackTo` holds until the game screen comes back from black and isn't dimmed with it (second.c `second_fading_out`, `second_fade_black`; hud.c `hud_compose`'s lit base). Fixtures: branch `game/gunstar-super-heroes`.

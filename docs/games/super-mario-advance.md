@@ -42,8 +42,3 @@ Modelled on Super Mario Advance 2 and 4 ([SMA rules](super-mario-advance-2.md), 
 ## Known issues
 
 - Virtual Console dumps (USA/Europe and Japan) not tried: expected to behave as the cartridges.
-
-## For the merge
-
-- Changelog (Changes): "Super Mario Advance: until the course board has been shown (a state loaded in a level), the second screen shows the level, dimmed, behind the status bar, instead of the logo on black."
-- Cases: shared code changed: `hud.held` over `hud.still` once there's a picture, and `hud.still.pale` (profiles.h, hud.c), which only this game sets. Cases to run at the merge: this game's and street-fighter-alpha-3 (the other game with `hud.held`). Fixtures: branch `game/super-mario-advance`.

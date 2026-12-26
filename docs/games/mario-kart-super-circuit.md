@@ -38,8 +38,3 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 - Europe and Japan are checked at a race's start and on the menus; their last lap, results, podium and pause haven't been run.
 - Time Trial (its ghost), Quick Run and Battle mode haven't been tried.
 - Link play needs a link cable: not tried.
-
-## For the merge
-
-- Changelog (Changes): "Mario Kart: Super Circuit: the cup podium's words and table are over the podium's own scene, dimmed, instead of black."
-- Cases: this game's; src/hud.c changed (hud.scene.layers, nothing without it): the HUD games' cases. Fixtures: branch `game/mario-kart-super-circuit`.

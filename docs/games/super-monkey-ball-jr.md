@@ -59,8 +59,3 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 
 - The minigames (Monkey Bowling, Fight, Golf...), Multiplayer, the results, game over and the credits.
 - The whole turning view played over and over (the owner's first wish): an exception for the owner to decide.
-
-## For the merge
-
-- Changelog (Changes): "Super Monkey Ball Jr.: until a floor's preview has been shown (a state loaded during a floor), the second screen shows the floor, dimmed, behind the HUD, instead of black."
-- Cases: no shared code changed. Known issue for the changelog: the ball can be in that picture. Fixtures: branch `game/super-monkey-ball-jr`.

@@ -37,8 +37,3 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 - Europe has a level only, Japan the world map and a level; their castles, doors and message boxes haven't been run.
 - Ghost houses, Yoshi's houses, the Star Road and Special Zone, boss fights (Koopalings and Bowser's final fight) and the ending haven't been tried; castle rooms and doors are checked in the USA.
-
-## For the merge
-
-- Changelog (Changes): "Super Mario World: Super Mario Advance 2: in caves, the second screen shows the cave's rocks at full brightness behind the status bar, instead of black."
-- Cases: shared code changed: `hud.still.orLayers` and `.dimDark` (profiles.h, hud.c), which only this game sets, in code every game with `hud.still` runs (`still_look`, `still_grabbed`). Cases to run at the merge: this game's and, for the shared part, the other games with `hud.still`. Fixtures: branch `game/super-mario-advance-2`.

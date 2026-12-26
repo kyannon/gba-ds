@@ -41,8 +41,3 @@ Tried in Neo Green Hill Zone (both acts, Sonic) from the owner's USA states, and
 | RAM (Europe) | from the SAT-R/sa1 decompilation (it builds the European ROM) and its literal pools: gCurrentLevel 0x0300514C (zone * 2 + act; 12 the X Zone), gSelectedCharacter 0x03005084, gGameMode 0x0300505C, gPlayer 0x03005A20 (+0 x, +4 y, 24.8), gCamera 0x030059D0 (x, y: halfwords), gRingCount 0x03004FEC, gNumLives 0x03005024, gCourseTime 0x03005034, the save (gLoadedSaveGame, a struct) 0x03005160: +8 unlockedLevels (4 halfwords) |
 | Reaching places | with unlockedLevels 13 written on the title, GAME START and a character open the course select (DOWN steps act by act). The goal: interactable 0 in the act's list in EWRAM (7-byte entries; a column of them across the goal, Neo Green Hill act 1's at x 12184); putting the player and the camera 120 pixels before it and holding RIGHT runs into it. Act 2's boss: put 700 pixels before that column (Neo Green Hill's at 10864) and hold RIGHT |
 | Boot | a language menu (A: English) on a game with no save; START skips the intro; the title waits for START, then plays a demo of Neo Green Hill (with its card and DEMO label) |
-
-## For the merge
-
-- Changelog (Changes): "Sonic Advance: the zone card and HUD on the second screen are over a dimmed picture of the level, instead of black or the logo."
-- Cases: shared code changed: `hud.card` with `hud.still` (hud.c, second.c), the same commit on the three Sonic Advance branches. Cases to run at the merge: sonic-advance, sonic-advance-2, sonic-advance-3 (the only games with `hud.card`). Fixtures: branch `game/sonic-advance`.

@@ -58,8 +58,3 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 - Japan's world map and Organize (TO-10, TO-11) are checked on states reached by playing on from to-jp-victory (its first two battles won with memory edits: the enemy leader set to 1 HP beside Kybard) and on a battery save the game wrote there (`saves/ATOJ-scabellum-lv2.sav`: Scabellum, level 2). Japan's Organize reads 0 at the out-of-battle byte (the USA's 17), so there it's told by the battle's phase (0 out of battle). Later Japanese locations and a full roster haven't been tried.
 - The world map's HELP for the player's own location finds the army's flag (a sprite); a location whose flag stands somewhere else, or a map with no flag (late in the story?), keeps the last picture. Towns and the world map's other screens (shops, the Warren-like menus) haven't been looked at beyond Organize.
 - The owner's GameShark save (`saves/ATOE-formido-lv6-gameshark.sav` in the fixtures: Fermin, level 6, at Formido, 13 units, cheat-raised levels and Goth) reaches the world map, Organize and Training.
-
-## For the merge
-
-- Changelog (Changes): "Tactics Ogre: the battle's conditions and the world map's HELP fill the second screen as one of the game's own boxes, instead of boxes on black."
-- Cases: this game's only (its profile alone changed). Fixtures: branch `game/tactics-ogre`.

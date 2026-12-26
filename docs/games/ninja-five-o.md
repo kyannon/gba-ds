@@ -41,8 +41,3 @@ A whole game (Memory's TAS, 16 minutes, `movies/ninja-five-o/` in the fixtures) 
 ## Not covered yet
 
 - **"???" difficulty.** Unlocked by finishing the game; not seen.
-
-## For the merge
-
-- Changelog (Changes): "Ninja Five-O: after loading a state in a room with no view outside, the second screen shows the room, dimmed, behind the HUD, instead of black."
-- Cases: shared code changed: `hud.still.orLayers` (profiles.h, hud.c): the same change as `game/super-mario-advance-2`'s with `still_off` / `still_moved` added, so merge that one first and keep this branch's side of any conflict. Cases to run at the merge: this game's and super-mario-advance-2's. Fixtures: branch `game/ninja-five-o`.

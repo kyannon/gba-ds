@@ -42,8 +42,3 @@ The screens are told apart by the display's layers and one sprite each, the same
 ## How the states were made
 
 All from power-on in the harness, A every 90 frames through the opening: `title` (the title, settled), `comic` (the opening's comic, USA), `tutorial` (the tutorial's first street, UP held to skate), `paused` (START there).
-
-## For the merge
-
-- Changelog (Changes): "Jet Grind Radio: paused, the second screen shows the moment you paused at, in greys, instead of black."
-- Cases: shared code changed: `blackShot` for `blackIf` (profiles.h, hud.c, hud.h, second.c; a SHOT section in states), which only this game sets. Cases to run at the merge: this game's and gunstar-super-heroes' (the other game with `blackIf`). It's an exception for the Philosophy page's list (the player's character on the second screen). Fixtures: branch `game/jet-grind-radio`.

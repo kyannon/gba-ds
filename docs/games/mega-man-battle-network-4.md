@@ -66,8 +66,3 @@ The engine is the first two games', grown: BN6's (dism-exe/bn6f, a disassembly o
 | New games | from the title: START, A (NEW GAME), then A about every 8 frames for 7,000 frames: Lan in his room with his PET on the desk. Set down at (-3, 37), UP+RIGHT for 10 frames and A: he takes it, and START's menu opens. R in front of his desk (the same spot) jacks in |
 | Title | BG1 the lettering on its backdrop (the backdrop streaked in the version's colours, Japan's a gradient with the emblem's ring), BG0 the copyright, sprites PRESS START; a shine runs over the lettering. Up by frame 400 |
 | Custom screen (MMBN4-7) | `0x02036440` (its own layout: +0 4 and +1 4 while it's up (+1 8 going); +2: 4 the chips to choose from, 0x18 R's description, 8 the cursor on OK or ADD; +0xA, +0xB the cursor). Layers with R's description up: BG0 the box (from row 96, its tab higher at the left), its text sprites; BG3 the custom screen; the box's arrow a sprite (x 229-238, rows 143-155). Every chip's description is one page: 349 chip descriptions in Red Sun's and Blue Moon's text (from 0x74D000), each `E7 02 F0 ... E6 01 E5`: one key-wait each, at most three lines |
-
-## For the merge
-
-- Changelog (Changes): "Mega Man Battle Network 4 (Red Sun and Blue Moon): the net maps are over a dimmed picture of the net's own patterned backdrop instead of black."
-- Cases: shared code changed: the five Battle Network games' map drawing (profiles.c, `mmbn_*`), the same commit on their five branches, off for a game until its own live view sets `mmbnBackDim`. Cases to run at the merge: mega-man-battle-network, -2, -3, -4 and mmbn6. Fixtures: branch `game/mega-man-battle-network-4`.

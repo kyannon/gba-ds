@@ -49,8 +49,3 @@ The game has no map the second screen could show; making one would be drawing so
 Europe's battle (a Gold Dragon in the Lunar Subterrane) was reached by walking the corridor away from the save pad in the harness: the pad's own room has no encounters.
 
 All in the harness from a title state made in the app (the game's battery save goes in the state): the game's Load Game, then the data slot. USA: the GameFAQs saves "AK FF4 Saves Volume I" (slot 1 near the start on the world map, 2 characters; slot 2 in the Lunar Subterrane, 5 characters, in the green window colour). Europe: a GameFAQs save in the Lunar Subterrane B7 at level 99. Japan: a save at the start. The saves work in every release: the Europe one loaded in the Japanese ROM gives the Japanese menu late in the game. (The two `.duc` files in the owner's upload are Nintendo DS saves, for Final Fantasy IV DS: not used.)
-
-## For the merge
-
-- Changelog (Changes): "Final Fantasy IV Advance: the world map fills the second screen's height, over a dimmed picture of the overworld, in greys, instead of black."
-- Cases: this game's. Shared code: `world_back_*` in profiles.c, new, the same commit on the four branches that use it (Final Fantasy IV, V and VI Advance, Tales of Phantasia). Fixtures: branch `game/final-fantasy-iv-advance`.

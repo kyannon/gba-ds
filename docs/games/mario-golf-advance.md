@@ -62,8 +62,3 @@ The profile reads one byte of memory, the shot's phase; otherwise only the displ
 ## Not covered yet
 
 Holing out and what comes between holes (the scorecard), the end of a round and its results, Match play, Doubles, Speed Golf, Club Slots, Training, the story's tournaments, multiplayer, Power Shots and the credits: no states of them yet. The hole's layout is checked in USA only (the other releases' SELECT is the same code). Japan's, Europe's and the other releases' states are the first hole's fly-over and aim only.
-
-## For the merge
-
-- Changelog (Changes): "Mario Golf: Advance Tour: the course, dimmed, is behind the hole's layout and the HUD, instead of black."
-- Cases: shared code changed (hud.c): `hud.mapSeeThrough`, set by this game only, and the backdrop's cross-fade moved into `still_mixed` (same sums). Cases to run at the merge: this game's, `super-mario-advance-4`, `mega-man-battle-network`. Fixtures: branch `game/mario-golf-advance`.

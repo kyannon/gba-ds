@@ -56,8 +56,3 @@ All from the owner's GameShark saves (`saves/BZ5E-endgame.sav`, `BZ5P-endgame.sa
 ## Cross-checked against
 
 samurai goroh's GameFAQs RAM list for the USA release (v2.3, 2019; the owner's copy, not kept in the repo), after the profile was written: the party records (base 0x0200DAB4 + 8: sprite/id, job, level, HP and MP at +0x10..+0x16, stride 0x64) and the battle's true character structs (HP at 0x0201EE04, stride 0x94) match it. Its screen byte 0x020096E0 (03 title, 12 Load Game, 05 field and the opening scenes, 07 START's menu, 0A battle) agrees with FV-2, FV-5 and FV-6 on the USA and Japan states. Its room words (0x0200E2AE / E2B0) number the maps differently from the 0x0200EA7E the profile watches, which works the same in all three releases. The list is for the USA release only: Europe's addresses (shifted) were found by experiment.
-
-## For the merge
-
-- Changelog (Changes): "Final Fantasy V Advance: the world map fills the second screen's height, over a dimmed picture of the world, in greys, instead of black." (Fixes): "Final Fantasy V Advance: opening the menu on the world map no longer shows the party on the second screen for a moment instead of the map."
-- Cases: this game's. Shared code: `world_back_*` in profiles.c, new, the same commits on the four branches that use it (Final Fantasy IV, V and VI Advance, Tales of Phantasia). Fixtures: branch `game/final-fantasy-v-advance`.

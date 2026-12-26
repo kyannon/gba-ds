@@ -21,6 +21,20 @@
   - **Pokémon Mystery Dungeon: Red Rescue Team:** the floor map up to twice as big, in the middle, over the floor's own ground.
   - **Lady Sia, Super Mario Advance 3 and Tony Hawk's Pro Skater 3:** the status screen or goal list over the level, in grey.
   - **Banjo-Kazooie: Grunty's Revenge:** the status pages over the area you're in, in grey, with the area's name along the top. The name no longer shows on the game screen as you arrive.
+- **Fewer black second screens, in 32 games.** Where the second screen was black, or a map or the HUD sat on black or on the logo, there's now a picture from the game, dimmed or in grey:
+  - **Mega Man Battle Network 1-4 and 6:** the net's maps are over the net's own patterned backdrop. (The first game's Internet areas have a black one, so they stay black.)
+  - **Final Fantasy IV, V and VI Advance and Tales of Phantasia:** the world map is as tall as the screen, over the world you're walking on.
+  - **Dragon Ball Z: Buu's Fury and The Legacy of Goku II:** while you fly, the map is over the sky.
+  - **Sonic Advance 1, 2 and 3:** the act's card and the HUD are over the act. In Sonic Advance 3 the time is larger, and the hubs show a picture of the hub instead of the logo.
+  - **Wario Land 4:** in boss fights, the hearts and the boss's health bar are larger, over the room, with the countdown in the middle. All of it is on the second screen from the start of the fight.
+  - **Eragon, Godzilla: Domination! and Mario & Luigi: Superstar Saga:** in battles, the meters are over the battlefield. In Mario & Luigi, Bros. Info fades to white as a battle starts.
+  - **Street Fighter Alpha 3:** in a fight, the two portraits are over the stage, no longer over the world map.
+  - **Crash Nitro Kart, Mario Golf: Advance Tour and Mario Kart: Super Circuit:** the hub's map, the hole's layout and the podium's table are over the scenery. In Crash Nitro Kart's hubs, the trophies, keys and map are centred.
+  - **Super Mario Advance 1, 2 and 4:** the level behind the status bar after loading a state (1), the cave's rocks in caves (2), and the world map in grey behind your items (4).
+  - **Ninja Five-O and Super Monkey Ball Jr.:** after loading a state, the room or the floor you're in. (In Super Monkey Ball Jr. the ball can be in the picture.)
+  - **Car Battler Joe and Tactics Ogre:** the status windows, the battle's conditions and the world map's HELP fill the whole screen.
+  - **Baldur's Gate: Dark Alliance:** the map of Eldrith's Watch fills the screen, with the sky around it.
+  - **Gunstar Super Heroes and Jet Grind Radio, paused:** the pause screen's own blue in Gunstar; the moment you paused at, in grey, in Jet Grind Radio.
 - **The second screen wipes and fades with the game.** In every game, when the game screen fades to black, the second screen's logo or HUD fades with it and comes back with it. When a game closes its picture with a circle, a star or another shape, the same shape closes and opens on the second screen's HUD, and Cruis'n Velocity's striped wipe closes the whole second screen. Maps and status screens that fill the second screen stay as they are, except in Dragon Ball: Advanced Adventure.
 - **Dragon Ball: Advanced Adventure:** a new second screen for one-on-one fights: the fighters' portraits and health bars in opposite corners and the timer in the middle, all one and a half times as big, with the ki meters, over a dimmed picture of the arena.
 - **Densetsu no Stafy:** the logo on the second screen now fades to white and back with the game when you press START in the opening and on the title screen.
@@ -29,6 +43,10 @@
 - **Game Boy games with a rumble cartridge** (Pokémon Pinball) rumble in short, gentle pulses: the RG DS Plus could freeze when its motor was worked harder.
 
 ### Fixes
+- Final Fantasy V Advance: opening the menu on the world map no longer shows the party on the second screen for a moment.
+- Final Fantasy VI Advance: the world map on the second screen no longer comes up dark after you open or close the menu.
+- Gunstar Super Heroes: the pause screen no longer has a black strip along its top.
+- Crash Nitro Kart: on the hubs, the last rows of the trophies and keys are no longer left on the game screen, and a long place name is no longer split between the screens.
 - Densetsu no Stafy: the window that opens a saved game ("Continuing from ...") shows the logo on the second screen, no longer an empty copy of the window, and its prompt is back on the game screen.
 - Dragon Ball: Advanced Adventure: when the game fades to black or white (doors, menus, scenes, fights), the second screen now fades with it.
 - Dragon Ball: Advanced Adventure: the collectibles screen and Goku's health bar now stay up through boss fights and long combos, where the logo could take their place. CONTINUE? is whole on the game screen after a fall into a pit, and a beaten boss's empty bar no longer shows on the second screen as you leave.
