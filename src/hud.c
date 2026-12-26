@@ -3135,6 +3135,8 @@ void update_hud(void) {
 		}
 		if (!memprobes_match(h->on, 1, sec.emu)) {
 			for (int m = 0; m < 4; ++m) changed |= hud.pieces[m].valid, hud.pieces[m].valid = false;
+		} else if (hud.hudOn && race && (h->freeze[0].addr || h->freezeOr[0].addr) && hud_frozen(h)) {
+			/* (hud.freeze: the pieces as they were, a fade between two places: River City Ransom EX's bar) */
 		} else if (hud.hudOn && race) {
 			changed = hud_take_pieces(h);
 			/* moves whose pieces stay on the game screen (toGame): what the split's layers hold that

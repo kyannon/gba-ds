@@ -4037,6 +4037,48 @@
      "Your turn begins, the cursor on an empty square. After about five seconds: the Battle Intel across the whole second screen, four armies, no empty band above or below it and nothing cut off at the edges. Don't press anything (AW2-1)"
     ]
    }
+  },
+  "dragon-ball-z-legacy-of-goku": {
+   "Dragon Ball Z - The Legacy of Goku (USA)": {
+    "1": [
+     "us-hell.ss",
+     "Flying in Hell. Don't press anything: the counter 05/12 with its round icon on the second screen, and nothing at the game screen's top left (until now the icon stayed there) (DBZ-4)."
+    ],
+    "2": [
+     "us-king-kai-talk.ss",
+     "Loaded after slot 1: King Kai talking. Don't press anything: the bars whole on the second screen, and no bit of them above the text box (DBZ-3)."
+    ],
+    "3": [
+     "us-next-place.ss",
+     "Loaded after slot 1: the game screen goes black, then shows a spaceship. Don't press anything: the counter stays as it was through the black (until now a black blob for half a second), and goes when the ship shows (DBZ-3)."
+    ],
+    "4": [
+     "us-last-words.ss",
+     "Frieza's last words. Press A over and over (about 20 seconds) until the story's words on a starry sky: the logo comes on with them, not the pause menu (DBZ-1)."
+    ]
+   }
+  },
+  "river-city-ransom-ex": {
+   "River City Ransom EX (USA)": {
+    "1": [
+     "us-street.ss",
+     "On the street: the Status with the name, stamina and money above it. Hold RIGHT for about 13 seconds into the next street: the bar stays lit while the game screen goes dark (RCR-2)."
+    ],
+    "2": [
+     "us-shop-list.ss",
+     "Loaded after slot 1: in a shop. Wait for OK / Cancel, press A, wait for OK / Cancel again, press A: the money on the second screen goes from 49075.50 to 48875.50 at once. (The stats under it are still slot 1's: they follow on the street) (RCR-2)."
+    ],
+    "3": [
+     "us-item-list.ss",
+     "Loaded after slot 1: the item list. Press A (Use), and A again after each message: the stamina bar on the second screen goes from green to yellow (RCR-2)."
+    ]
+   },
+   "Downtown - Nekketsu Monogatari EX (Japan)": {
+    "1": [
+     "jp-street.ss",
+     "On the street: the Status with its bar. Press START, then A (the item list): the bar stays on the second screen and isn't on the game's (RCR-2, RCR-3)."
+    ]
+   }
   }
  }
 }

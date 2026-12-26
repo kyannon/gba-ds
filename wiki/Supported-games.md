@@ -1216,11 +1216,11 @@ The USA and European releases (the European one in English, French, German, Span
 
 The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 
-- **On the street,** the second screen shows the **Status screen** (pause, Status): your name, stamina bar and money along the top, and your stats, on a plain blue background. Its message box along the bottom is left black. It's opened in the background in a silent copy of the game about once a second; your game is never paused.
-- The **bar along the top of the game screen** (name, stamina, money) isn't drawn, on the street or in the pause menu, so the street shows there instead. The message box along the bottom stays.
+- **On the street,** the second screen shows the **Status screen** (pause, Status): your stats on a plain blue background, with your name, stamina bar and money along the top, live: the money goes down as you buy. Its message box along the bottom is left black. It's opened in the background in a silent copy of the game about once a second; your game is never paused.
+- The **bar along the top of the game screen** (name, stamina, money) moves to the second screen, on the street, in shops and in the pause menu, so the street shows there instead. Stats that change in the pause menu follow once you're back on the street. The message box along the bottom stays.
 - At the Story / Manage Data menu, the title card and through a story's opening conversation, the second screen shows the logo.
 - With one screen (`layout = single`), the top bar stays where the game draws it.
-- Shops, restaurants and two players haven't been tried yet.
+- Restaurants and two players haven't been tried yet.
 
 ## Samurai Jack: The Amulet of Time
 

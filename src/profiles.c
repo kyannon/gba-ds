@@ -23324,6 +23324,8 @@ static const MapProfile profiles[] = {
 		.live = { { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2 }, { 0x04000008, 0xFFFF, 0x1C00, 2 } },
 		/* the title (its picture, then Press Start): the logo (DBZ-1) */
 		.menu = { { 0x04000000, 0xFFFF, 0x0404, 2, true, 0x0900 } },
+		/* the credits: the logo too (DBZ-1) */
+		.logoIf = { { 0x04000000, 0xFFFF, 0x0D20, 2 }, { 0x04000008, 0xFFFF, 0x1C0C, 2 } },
 		.hud = {
 			/* walking about, and in the pause menu (where the bars stay
 			 * on the second screen as last seen) */
@@ -23336,16 +23338,21 @@ static const MapProfile profiles[] = {
 			 * sprite (DBZ-4); decided as each frame starts drawing, since
 			 * the game sets the flag and draws the box in the same vblank */
 			.memLayers = { .when = { { DBZ_COUNTER, 0x08, 0x08, 1 }, { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2 } }, .bgMask = 0x01 },
-			/* the HP / Ki bars (sprites 0-3 at the top left, palettes 14
-			 * and 15), or the counter's icon (palette 15, at 6,12) leave
-			 * the game screen for the middle of the empty options panel,
-			 * over the picture (DBZ-3) */
+			/* the HP / Ki bars (four sprites at the top left) or the
+			 * counter's icon leave the game screen for the middle of the
+			 * empty options panel, over the picture (DBZ-3): by where they
+			 * are, always the same places; their palettes are whichever the
+			 * game has free there */
 			/* (any tiles: in a conversation the portrait takes the first,
 			 * and the bars' move up) */
-			.objs = { { 4, 6, 90, 12, 0, 1023, 1, (1u << 14) | (1u << 15) } },
+			.objs = { { 8, 8, 8, 8, 0, 1023, 1, .shapes = 1u << 1 }, { 24, 8, 24, 8, 0, 1023, 1, .shapes = 1u << 1 },
+			          { 40, 8, 40, 8, 0, 1023, 1, .shapes = 1u << 6 }, { 72, 8, 72, 8, 0, 1023, 1, .shapes = 1u << 1 },
+			          { 6, 12, 6, 12, 0, 1023, 1, .shapes = 1u << 1 } },
 			/* (taken again only walking about: kept as they were in the
 			 * pause menu) */
 			.layout = { { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2 }, { 0x04000008, 0xFFFF, 0x1C00, 2 } },
+			/* (held while the whole screen is black: DBZ-3) */
+			.freeze = { { 0x05000000, 0xFFFF, 0, 2 } },
 			.overMap = true,
 			.mapClear = 0x000000,
 			/* (taken once it's held still two frames: as SELECT's counter
@@ -23472,15 +23479,22 @@ static const MapProfile profiles[] = {
 		.captureBack = 18 << 10,
 		.captureHide = { { -512, -256, 511, 255, 0, 1023, -1 } },
 		/* the message box along the bottom (rows 128-159: "Alex's
-		 * status", OK, Name) left black, without its text (RCR-2) */
-		.glyphs = { { 0, 128, 240, 32, -1, { 0x000000 } } },
+		 * status", OK, Name) left black, without its text, and the top
+		 * bar's rows for the live one (RCR-2) */
+		.glyphs = { { 0, 128, 240, 32, -1, { 0x000000 } }, { 0, 0, 240, 16, -1, { 0x000000 } } },
 		.hud = {
 			/* the top bar leaves the game screen on the street and in the
-			 * pause screens (RCR-3); the Status capture shows it */
+			 * pause screens (RCR-3) for its place on the Status capture, live (RCR-2) */
 			.on = { { 0x0300496E, 0xFF, 5, 1, true, 15, true } },
 			.bgMask = 0x1,
 			.rows = 16,
-			.drop = true,
+			.overMap = true,
+			.mapClear = 0x000000,
+			/* (held as it was while the game fades between two streets: darkened
+			 * by BLDY, then its palette black) */
+			.freeze = { { 0x04000054, 0x1F, 1, 1, true, 0x1F, true } },
+			.freezeOr = { { 0x05000002, 0xFFFF, 0, 2 } },
+			.moves = { { 0, 0, 239, 15, .asIs = true } },
 		},
 	},
 	/* Fire Emblem, The Sacred Stones and Fuuin no Tsurugi: the same engine and second screen (see

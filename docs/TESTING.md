@@ -381,6 +381,7 @@ gives each read here the keys the same read got there, and compares the places t
 | The movie | Its core | Built by |
 |---|---|---|
 | `.bk2` from BizHawk 2.2.2 to 2.11.1, mGBA core | `movie-ref-VERSION` | `scripts/build-movie-ref.sh VERSION` |
+| `.bk2` from BizHawk 1.11.6, mGBA core (0.4) | `movie-ref-1.11.6` | `scripts/build-movie-ref.sh 1.11.6` |
 | `.vbm` from VisualBoyAdvance-rr | `movie-ref-vba` | `scripts/build-movie-ref-vba.sh` |
 | `.bk2` from BizHawk's VBA-Next core, or an older BizHawk | none yet | |
 
@@ -432,7 +433,12 @@ tools/movie.py harness fitted.keys script.txt
   and give the case `"bios"` only if it needs it.
 - **BizHawk up to 2.2.2 starts a cartridge with a save of zeros**: give the app and the tools one
   (`head -c 131072 /dev/zero > zero.sav`), or the game starts by formatting it and the run drifts.
-- `movie-ref-vba --shots=60` writes pictures of the movie on the reference, to see what it does there.
+- `--shots=600` on any reference (but 2.2.2's and 2.3's) writes a picture every 600 frames, to see what the movie does there. **Look at
+  these first**: a movie that goes wrong on its own core was made on another (River City Ransom EX's file says 2.8 and,
+  as the original, 2.9: on 2.8 it reaches the ending, on 2.9.1 it's lost after 15 minutes).
+- A state from a run on the real BIOS is mostly saved inside it, and doesn't load without it. For a case or a device
+  slot, `outside_bios` (`tools/scout/outside_bios.c`) runs it on to the game's own code, less than a hundred
+  instructions on, and saves it there: that one loads on either BIOS (Dragon Ball Z: The Legacy of Goku).
 - An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
 - Not played: movies that start from a save, ones with a reset, and the gyro and tilt (buttons only).
 

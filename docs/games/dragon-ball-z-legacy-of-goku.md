@@ -14,15 +14,15 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Rules
 
-**DBZ-1. Logo.** On the title, the menus and in the intro, the second screen shows the logo: DRAGON BALL Z and THE LEGACY OF GOKU from the title screen, without Goku, the FUNimation badge, the copyright lines or the letters' navy shadow on the title's blue; and without the ® beside the Z on the USA's title (the owner's decision, Dec 25, 2026). The title paints Goku's hair over the Z's lower left corner (the game never draws the Z without it), so that corner is drawn again in the game's own red and black, and the Z has a black outline of one thickness all round: see Exceptions.
+**DBZ-1. Logo.** On the title, the menus and in the intro, the second screen shows the logo, and through the credits after the last fight: DRAGON BALL Z and THE LEGACY OF GOKU from the title screen, without Goku, the FUNimation badge, the copyright lines or the letters' navy shadow on the title's blue; and without the ® beside the Z on the USA's title (the owner's decision, Dec 25, 2026). The title paints Goku's hair over the Z's lower left corner (the game never draws the Z without it), so that corner is drawn again in the game's own red and black, and the Z has a black outline of one thickness all round: see Exceptions.
 
 **DBZ-2. The pause menu, always.** Walking about, the second screen is the pause menu (START) as the game draws it: Level, Experience and To Next Level at the top, HP, Ki and Time at the bottom right. It's opened in the background on a silent copy of the game about once a second; your game is never paused. Its list of options (Quests to Exit, with the cursor) is left out: the panel is there, empty, for the HUD (DBZ-3).
 
-**DBZ-3. The top-left HUD, as the game has it.** Walking about, whatever the game shows at the game screen's top left leaves it for the middle of that empty panel, live: the HP and Ki bars, whole in a conversation too (where the game's box covers them), or, in their place, the counter (DBZ-4). Only one of them is there at a time, as on the game screen.
+**DBZ-3. The top-left HUD, as the game has it.** Walking about, whatever the game shows at the game screen's top left leaves it for the middle of that empty panel, live: the HP and Ki bars, whole in a conversation too (where the game's box covers them), or, in their place, the counter (DBZ-4). Only one of them is there at a time, as on the game screen. They're whole in every area, whatever colours the game gives them there. When the game screen goes black between two places, they stay as they were until the picture goes on.
 
 **DBZ-4. The counter, when the game shows it.** While SELECT is held, or while Goku flies (R, which uses up what the counter counts), the game shows a counter at its top left instead of the bars: an icon and a count, such as 00/06. The second screen shows it in their place, live, and the bars again once the game does; it never shows on the game screen, not even on the frame it comes up; only the counter (its icon sprite and its box), not whatever else is in that corner (a ki blast, a squirrel, even one between the icon and the box). (Until v1.4.5's later test builds, the counter was always on the second screen, below the bars.)
 
-**DBZ-5. Elsewhere.** In the game's own pause menu and its screens, the second screen keeps the last picture. Conversations and anything else over the field stay on the game screen, their boxes and text whole, in every release. (Until the Legacy of Goku II branch's first test build, the European release read the counter's flag at the USA's address, where it holds 0xFF: walking about, BG0 always went with the HUD, so a conversation's box and text left the game screen and the bars went with them.)
+**DBZ-5. Elsewhere.** In the game's own pause menu and its screens, and in the story's pictures and scenes, the second screen keeps the last picture (without the bars where the game shows none). Conversations and anything else over the field stay on the game screen, their boxes and text whole, in every release. (Until the Legacy of Goku II branch's first test build, the European release read the counter's flag at the USA's address, where it holds 0xFF: walking about, BG0 always went with the HUD, so a conversation's box and text left the game screen and the bars went with them.)
 
 **DBZ-6. One screen.** With one screen, the game plays as it is.
 
@@ -32,7 +32,7 @@ DBZ-1's Z is an exception to the philosophy's "only the game's own graphics": ab
 
 ## Not covered yet
 
-Tried in the USA release from the owner's reports (the title, the pause menu, walking about, charging ki and a conversation on the first island), and in the European release from a new game (the opening on the first island: walking about, SELECT's counter, Gohan's first conversation). Fights, other areas and the game's ending aren't tried yet; in a situation that keeps the field's display setup they get the same treatment, untried.
+Tried in the USA release from the owner's reports (the title, the pause menu, walking about, charging ki and a conversation on the first island), and in the European release from a new game (the opening on the first island: walking about, SELECT's counter, Gohan's first conversation). Every area, the fights and the ending were played through with a recorded run of the USA release (Dec 26, 2026). In Europe they're untried: its code is the same there.
 
 ## Facts found so far (for sessions)
 
@@ -41,8 +41,11 @@ Tried in the USA release from the owner's reports (the title, the pause menu, wa
 | Walking about | DISPCNT `0x1F40`, BG0CNT `0x1C00` |
 | Pause menu | DISPCNT `0x1F00`, BG0CNT `0x1C0F`: BG1 the text, BG2 the panels (translucent over BG3), BG3 the title art, the cursor a sprite |
 | Options panel | the bottom-left panel: border at x 9 / 150, y 81 / 150; inside x 11-147, y 84-147 |
+| Credits | DISPCNT `0x0D20`, BG0CNT `0x1C0C` |
+| Story pictures | DISPCNT `0x0800` (BG3 alone) |
+| Black between two places | the field's display setup, the whole palette black (the backdrop, `0x05000000`, is white otherwise) |
 | Title | mode 4 (DISPCNT `0x0404`) with the subtitle, then mode 0 (`0x0900`, BG3 the picture, BG0 Press Start); A skips the intro |
-| HP / Ki bars | four sprites at y 8, x 8-87 (palettes 14, 15, priority 1); tiles 1-16, or 17-32 in a conversation (the portrait takes the first) |
-| SELECT's counter | with SELECT held or flying (R): an icon sprite (palette 15) at 6,12 and a box on BG0 (BG0 has nothing else walking about but conversations' boxes); `0x0200384C` bit `0x08` is set while it's shown, the bars back when it clears; Europe `0x0200000C` (the same block, 0x3840 lower; the USA's address holds 0xFF there) |
+| HP / Ki bars | four sprites, priority 1, always at 8,8 24,8 40,8 72,8; their palettes are the first ones free (14, 15; with other characters about, any from 8); tiles 1-16, or 17-32 in a conversation (the portrait takes the first) |
+| SELECT's counter | with SELECT held or flying (R): an icon sprite at 6,12 (palette 15, or 11 in Hell's fields: the first one free) and a box on BG0 (BG0 has nothing else walking about but conversations' boxes); `0x0200384C` bit `0x08` is set while it's shown, the bars back when it clears; Europe `0x0200000C` (the same block, 0x3840 lower; the USA's address holds 0xFF there) |
 | The count | `0x030007AD` (what flying uses up; set it to fly in tests: `us-flying.ss` was made by poking it to 6); Europe `0x030007A9` |
 | Talking | A, facing someone: on the first island, Gohan (his first conversation, "Daddy, ..."), up and right of where Goku starts |

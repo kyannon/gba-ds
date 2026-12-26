@@ -1214,7 +1214,7 @@ typedef struct MapProfile {
 		/* While every one of these matches, the HUD picture on the second
 		 * screen isn't drawn again: the last one stays (Super Mario
 		 * Advance 4: World-e's status bar sliding off and back as the
-		 * inventory opens and closes, SM4-8) */
+		 * inventory opens and closes, SM4-8). hud.overMap: its pieces (River City Ransom EX's bar in a fade, RCR-2) */
 		MemProbe freeze[2];
 		/* A palette entry that says how far the game's fade is, its colour in full in fadeFull: the held picture is darkened
 		 * as much (GEN-30; Max Payne's doorways, whose fade is over in 8 frames) */
