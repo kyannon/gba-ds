@@ -44,7 +44,7 @@
 - **Pick your buttons the first time you play:** Tony Hawk's Pro Skater 2 and 3 and Super Mario Advance 2 and 3 now ask which buttons you want before the game starts: the GBA's, or the PlayStation's (Tony Hawk) or Super Nintendo's (Super Mario). If you already picked a layout for a game, it doesn't ask. You can change it at any time in the quick bar.
 
 ### RetroArch core
-- **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy and Kirby Tilt 'n' Tumble are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on (off by default).
+- **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy, Kirby Tilt 'n' Tumble and other Game Boy tilt cartridges are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on. It's off by default; leave it off on the RG DS Plus, which it can freeze.
 
 ### Fixes
 - Final Fantasy V Advance: opening the menu on the world map no longer shows the party on the second screen for a moment.
