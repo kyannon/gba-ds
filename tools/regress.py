@@ -33,6 +33,8 @@ compared exactly (a case can allow a tolerance). See docs/TESTING.md.
 import argparse, fnmatch, glob, html, json, os, re, shutil, struct, subprocess, sys, tempfile, time, zipfile
 from concurrent.futures import ThreadPoolExecutor
 
+import make_titles
+
 try:
     from PIL import Image, ImageChops
 except ImportError:
@@ -920,9 +922,9 @@ def main():
                 return
             args.only = (args.only or []) + slugs
     cases = load_cases(args.only)
-    bad = toggle_lint(cases)
+    bad = toggle_lint(cases) + make_titles.lint()  # (GEN-33: every version of a game has its own name)
     if bad:
-        print("Toggle lint (GEN-14):")
+        print("Rules files (GEN-14, GEN-33):")
         for b in bad:
             print("  " + b)
         sys.exit(1)
