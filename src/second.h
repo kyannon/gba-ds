@@ -63,6 +63,8 @@ typedef struct {
 	uint32_t blackTo;       /* ... to this colour, over the picture alone (0: black, over the whole screen) */
 	int blackLevel;         /* the profile's blackIf: the second screen this dark, 0 (as it is) to 255 (black) */
 	int logoHolding;        /* frames logoIf's logo is held after it stops matching */
+	int logoLongRun;        /* frames logoLong.when has matched */
+	int logoLongGap;        /* frames since it, or .pause, last did */
 	bool overOn, overDirty; /* the HUD's pieces over the map (hud.overMap); the picture to be uploaded again */
 	bool liveOn;            /* a profile's own live picture is up (liveView): drawn as it is */
 	const uint32_t* livePx; /* (with liveOn) that picture, GBA_W x GBA_H: hud.mapBelow's base when there's one (Godzilla: Domination!'s arena, GZD-7) */

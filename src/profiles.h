@@ -846,6 +846,10 @@ typedef struct MapProfile {
 	 * has no status bar (SM4-11) */
 	MemProbe logoIf[2];
 	MemProbe logoIfOr[2]; /* or while every one of these matches */
+	/* or once `when` has matched for `frames` frames (59.73 a second), till neither it nor `pause` has matched for `gap`
+	 * frames in a row; `pause` only holds the count, and so does a shorter gap: Mother 3's scenes that the game doesn't
+	 * mark, which look like a conversation (M3-10) */
+	struct { MemProbe when, pause; int frames, gap; } logoLong;
 	/* when they stop, the last picture at once (a pause screen closing), not the logo till a new one */
 	bool logoIfLast;
 	/* While these match (a pause), the whole second screen fades to black over a quarter of a second,
