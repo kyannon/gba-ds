@@ -16,7 +16,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **TH3-1. Goal list during a run.** During a run the second screen shows the level's goal list (the pause menu's View Goals) in the middle of the screen, over the level itself (without the skater or the score, in greyscale at three tenths of its brightness, held still from the run's start: GEN-29), brought up on the hidden copy and kept up to date.
 
-**TH3-2. Logo at the menus.** Back at the menus the second screen shows the logo.
+**TH3-2. Logo at the menus.** Back at the menus the second screen shows the logo. The logo is the title's oval badge with the lettering over it, its edge a smooth oval without the navy it fades to on the title's blue.
 
 **TH3-3. Controls picker.** The quick bar's Controls (as TH2-4) offers GBA, Four buttons or Auto (four buttons while skating). The first time the game is played it asks which (GEN-32), its PlayStation being Auto.
 

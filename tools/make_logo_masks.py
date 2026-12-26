@@ -27,6 +27,7 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py MPL=full.png MPLL=fg.png MPLP=... MPLPL=... MBKJ=... MBKJL=... MBQJ=... MBQJL=...
         (Mario Pinball Land and Medarot Ni Core: GBADS_LOGO_DEBUG's .full.png of the title, and the .fg.png of its
         lettering's layers alone, BG3; BG0 and the sprites)
+    tools/make_logo_masks.py WL4=full.png WL4L=fg.png GZDJ=... GZDJL=...  (Wario Land 4 and Japan's Godzilla, the same way)
     tools/make_logo_masks.py SIMS=ASIE.png SIMSJ=B4PJ.png  (The Sims Bustin' Out: the title frame at
         the logo's frame, see sims)
     tools/make_logo_masks.py RCRJ=BDTJ.fg.png  (River City Ransom EX, Japan: GBADS_LOGO_DEBUG's .fg.png of
@@ -134,14 +135,33 @@ def sk8(a):
 
 def thps3(a):
     """Tony Hawk's Pro Skater 3 (USA/Europe, France, Germany: the same
-    picture): everything on the band between the black bars that isn't the
-    saturated blue behind the badge, holes filled."""
+    picture): the oval badge, its edge measured on the title (its dark right end, beside the 3, is no part of the
+    same ellipse: a shape of its own), and the lettering out to its yellow outline, without the navy the edges
+    fade to on the title's blue."""
+    r, b = a[..., 0], a[..., 2]
+    luma = (r * 3 + a[..., 1] * 6 + b) / 10
+    m = oval([(20, 58.6), (40, 47.6), (60, 41.6), (80, 37), (100, 34.8), (120, 34.6), (140, 35), (160, 37.6), (170, 39.6),
+              (180, 42.6), (30, 100.3), (40, 105.3), (60, 110.4), (80, 113.8), (100, 116.3), (120, 117.3), (140, 116.4),
+              (160, 114), (170, 112)]) <= 1
+    m |= _poly([(224, 62), (229, 64), (231, 67), (232, 70), (232, 74), (232, 79), (231, 83), (229, 86), (226, 90), (224, 91)])
+    m |= ndimage.binary_fill_holes(largest((r > b + 45) & (luma > 78)))
+    return _parts(m & (_near(m) >= 3), 30)
+
+
+def wl4(a, layer):
+    """Wario Land 4 (USA and Europe): the lettering without the light tan pixels outside its dark outline, and along
+    the bottom the browner ones too (WL4-1)."""
+    ys = np.mgrid[0:H, 0:W][0]
+    m = _cut(_alone(layer), _colours(a, [0xAD9473, 0xAD9463]))
+    return _parts(_peel(m, _colours(a, [0x947B52, 0x6B5A42]) & (ys >= 50), 2), 12)
+
+
+def gzd_jpn(a, layer):
+    """Gojira: Kaijuu Dairantou Advance (Japan): the lettering and its star without the blue their edges fade to, nor
+    the TM, which is all that blue (GZD-1). (`layer`: the sprites alone, black where they're clear)"""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    ys, xs = np.mgrid[0:H, 0:W]
-    band = (ys >= 24) & (ys < 136)
-    blue = (b - r > 45) & (b > g)
-    m = largest(band & ~blue)
-    return ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=1))
+    on = ((layer > 0).any(axis=2) | ((layer == 0) & (a == 0)).all(axis=2)) & (np.mgrid[0:H, 0:W][0] < 119)
+    return _parts(_cut(on, (b > r + 18) & (b > g + 14)), 30)
 
 
 def dbz(a):
@@ -2011,12 +2031,13 @@ MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", son
          ("KTT", ktt_usa), ("KTTJ", ktt),
          ("TJ", tj), ("TJP", tj),
          ("MPL", lambda a: mpl(a, FRAMES["MPLL"])), ("MPLP", lambda a: mpl_eur(a, FRAMES["MPLPL"])),
+         ("WL4", lambda a: wl4(a, FRAMES["WL4L"])), ("GZDJ", lambda a: gzd_jpn(a, FRAMES["GZDJL"])),
          ("MBKJ", lambda a: medarot(a, FRAMES["MBKJL"])), ("MBQJ", lambda a: medarot(a, FRAMES["MBQJL"])),
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("RCRJ", rcr_jpn))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL")
+INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL")
 
 
 def runs(mask):
