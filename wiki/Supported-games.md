@@ -68,7 +68,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Konami Krazy Racers (Konami Wai Wai Racing Advance in Japan) | `AKWE` `AKWP` `AKWJ` | the race's HUD, with the course map twice as big | |
 | Kurukuru Kururin | `AKRP` `AKRJ` (no USA release) | in a level: the HUD and the logo over the level's scenery | |
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart, over the level in grey; the HUD off the game screen | |
-| The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps | Voice removal (USA, Europe) |
+| The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps; optional SNES layout | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
 | The Lord of the Rings: The Return of the King (Ou no Kikan in Japan) | `BLRE` (USA and Europe) `BLRJ` | in a level: the hero's stats page; with the START menu on the stats, the backpack | |
 | The Lord of the Rings: The Two Towers (Futatsu no Tou in Japan) | `ALPE` (USA and Europe) `ALPJ` | in a level: the hero's Statistics page; with the START menu open, the page you're not looking at | |
@@ -784,6 +784,7 @@ The USA and European releases (one each, in English, French, German, Spanish, It
 - The map is shown still, with everything that blinks on it (the floor buttons, Link's and the goal's markers) showing at once; the X marking where to go is shown red.
 - Where L does nothing (houses, caves, dungeons without their map), the last map stays up, dimmed.
 - After Save and Quit, the second screen goes back to the logo.
+- An optional **SNES layout** is under **Controls** in the quick bar (swipe up from the bottom of the touchscreen): see [Playing](Playing#buttons). The game's own messages and item screen still name the GBA's buttons.
 
 ## The Legend of Zelda: The Minish Cap
 

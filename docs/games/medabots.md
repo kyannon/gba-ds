@@ -22,7 +22,7 @@ Walking around, B opens a menu whose first item is the **MEDAWATCH**; its first 
 
 ## Rules
 
-**MB-1. Logo.** The logo is the title's lettering: BG0's emblem and the MEDABOTS outline with the sprites' letters and the version under them (Metabee Version, Rokusho Version; in Japan メダロット弐 CORE with Kabuto Version or Kuwagata Version), each release its own; without the green circuit board behind it, PRESS START or the copyright lines.
+**MB-1. Logo.** The logo is the title's lettering: BG0's emblem and the MEDABOTS outline with the sprites' letters and the version under them (Metabee Version, Rokusho Version; in Japan メダロット弐 CORE with Kabuto Version or Kuwagata Version), each release its own; without the green circuit board behind it (nor, in Japan, the dotted green and grey the lettering's edge fades to on it; the emblem keeps its own dark green line), PRESS START or the copyright lines.
 
 **MB-2. Walking around: each Medabot's BUILD screen.** While the player walks around with the Medawatch, the second screen shows, opened on the hidden copy (B's menu, MEDAWATCH, MEDABOTS, a Medabot's pod and A), the BUILD screen of each Medabot the player owns, in the pods' order (down each column of three, then the next column), one page each, turning every 5 seconds (Auto-rotate, GEN-14; by hand with the toggle). Left out, as they're for the hidden copy and not the player: the REBUILD and DETAILS prompts under the name plate (painted over with the screen's own hexagon background) and the arrows either side of the medal (Philosophy, "nothing there should make you look twice"). The screens are taken as soon as the player walks around, again every few seconds, and at once on coming back from a battle.
 

@@ -23,7 +23,7 @@ Asked what a Pokémon game would have put on a second GBA screen: the two screen
 
 ## Rules
 
-**PK-1. Logo.** Whenever the second screen has no Party to show (PK-2), it shows the logo: on the title and the menu, in a new game before the first Pokémon, in the intro and in scenes, and in a fight, when the Party hasn't been shown yet. It's the game's own title logo (the lettering and its version name, without PRESS START and the copyright line), taken from this ROM's own title screen. A romhack has its own (PK-7).
+**PK-1. Logo.** Whenever the second screen has no Party to show (PK-2), it shows the logo: on the title and the menu, in a new game before the first Pokémon, in the intro and in scenes, and in a fight, when the Party hasn't been shown yet. It's the game's own title logo (the lettering and its version name, without PRESS START and the copyright line), taken from this ROM's own title screen. In FireRed and LeafGreen in German, French, Italian and Spanish the version name keeps its dark outline, without the teal or salmon it fades to on the title's background. A romhack has its own (PK-7).
 
 **PK-2. Party.** With Pokémon in the party and the START menu open to the player, the second screen shows the game's Party screen, filling the screen, with all six slots as the game draws them (HP bars, levels, status, held items), the cursor on no Pokémon and without the "Choose a Pokémon." box or CANCEL. Once shown it stays through scenes and fights (the game's START menu can't be opened in them), as it was last taken, until it can be taken again (PK-6). It's taken again when anything about the party changes (a Pokémon's HP, status, level or species), within a second or two of the change.
 

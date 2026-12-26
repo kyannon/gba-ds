@@ -6949,7 +6949,7 @@ static int ca_art_at(int art, float x, float y) {
 	return 0;
 }
 
-/* the same with a line in the marks' colour round each button (white buttons on the light theme's pale keys) */
+/* the same with a line in the marks' colour round each button (white buttons on a pale key: the light theme's, the dark theme's selected one) */
 static int ca_art_lined_at(int art, float x, float y) {
 	static const float d[8][2] = { { 5, 0 }, { -5, 0 }, { 0, 5 }, { 0, -5 }, { 3.5f, 3.5f }, { -3.5f, 3.5f }, { 3.5f, -3.5f }, { -3.5f, -3.5f } };
 	int at = ca_art_at(art, x, y);
@@ -6997,7 +6997,7 @@ typedef struct {
 	Uint32 since; /* when the question came up */
 	int pick, sel; /* the layout picked; the key the buttons are on (pick, or CA_PLAY) */
 	int artW, artH;
-	SDL_Texture* art[2][2][2]; /* [layout][picked][view] */
+	SDL_Texture* art[2][2][2]; /* [layout][lined][view] */
 } CtlAsk;
 
 static void ca_free(CtlAsk* a) {
@@ -7097,7 +7097,7 @@ static void ca_draw(int scr, CtlAsk* a) {
 		ca_free(a);
 		for (int i = 0; i < 2; ++i)
 			for (int k = 0; k < 2; ++k)
-				ca_art_make(i == CA_GBA ? CA_ART_GBA : a->q->playstation ? CA_ART_PS : CA_ART_SNES, artW, artH, !k && ui_theme_light(), a->art[i][k]);
+				ca_art_make(i == CA_GBA ? CA_ART_GBA : a->q->playstation ? CA_ART_PS : CA_ART_SNES, artW, artH, k == 1, a->art[i][k]);
 		a->artW = artW, a->artH = artH;
 	}
 	static const struct { const char* s; int x, y, cap; } letters[2][4] = {
@@ -7109,7 +7109,8 @@ static void ca_draw(int scr, CtlAsk* a) {
 		bool picked = a->pick == i;
 		ui_key(scr, b, (int) (u * 3), a->sel == i ? KEY_SEL : picked ? KEY_LIT : KEY_PLAIN);
 		SDL_Rect art = { b.x + (b.w - artW) / 2, b.y + (int) (u * 7), artW, artH };
-		if (a->art[i][picked][0] || a->art[i][picked][1]) ui_image(scr, a->art[i][picked], artW, artH, "stretch", &art);
+		SDL_Texture** pic = a->art[i][ui_theme_light() ? !picked : a->sel == i];
+		if (pic[0] || pic[1]) ui_image(scr, pic, artW, artH, "stretch", &art);
 		if (i == CA_GBA || !a->q->playstation) {
 			for (int k = 0; k < 4; ++k)
 				ui_font_text_as_is(scr, TF_BOLD, art.x + letters[i][k].x * artW / CA_ART_W, art.y + letters[i][k].y * artH / CA_ART_H,

@@ -115,7 +115,7 @@ On the five settings tabs, a row changed with **A** (or a tap, with the **This g
 
 ## The quick bar and bug reports
 
-Swipe up from the bottom edge of the touchscreen for the quick bar, or press **L3** (or HOME + X); press it again, or swipe down, to put it away. The game keeps running underneath it. The bar is drawn inside the second screen's picture at the GBA's own resolution (240x160, scaled up with the picture, in pixel letters), in your menu **Color** with the same raised buttons as the menus. In games with another button layout (the Tony Hawk's games, Super Mario Advance 2 and 3), **Controls** is at its top: see [Buttons](#buttons). In the Boktai games the top row is **Sun** instead: **Dark**, **-**, **+** and **Full** set the sunlight the cartridge's sun sensor reads, 0 to 10, with the level between the buttons. Under that are the time, the frames per second (about 59.7 is full speed) and the battery level, then five buttons, and under them a line for messages (State saved. and the like):
+Swipe up from the bottom edge of the touchscreen for the quick bar, or press **L3** (or HOME + X); press it again, or swipe down, to put it away. The game keeps running underneath it. The bar is drawn inside the second screen's picture at the GBA's own resolution (240x160, scaled up with the picture, in pixel letters), in your menu **Color** with the same raised buttons as the menus. In games with another button layout (the Tony Hawk's games, Super Mario Advance 2 and 3, A Link to the Past), **Controls** is at its top: see [Buttons](#buttons). In the Boktai games the top row is **Sun** instead: **Dark**, **-**, **+** and **Full** set the sunlight the cartridge's sun sensor reads, 0 to 10, with the level between the buttons. Under that are the time, the frames per second (about 59.7 is full speed) and the battery level, then five buttons, and under them a line for messages (State saved. and the like):
 - **Save State** (floppy disk) and **Load State** (folder): the quick state, a slot of its own, apart from the pause menu's ten (Load is greyed out until you've saved one). HOME + R1 / L1 save and load it too.
 - **Settings** (gear): the pause menu.
 - **Bug Report** (bug): see below.
@@ -222,6 +222,13 @@ Mario keeps facing the way he was while the camera pans; walking ends the pan, a
 - L1 and R1 lock the aim.
 
 START pauses and SELECT opens the status screen, as on the GBA. On the island map, a world's panel, in the bonus games and the menus, the buttons are the GBA's (A enters a level and confirms, B goes back). **GBA** keeps the GBA layout everywhere.
+
+**SNES layout (The Legend of Zelda: A Link to the Past).** Under **Controls** in the quick bar, **SNES** gives the game the Super Nintendo's buttons while you play:
+- right (A) talks, reads, lifts, pulls and dashes; bottom (B) swings the sword; left (Y) uses your item; top (X) opens the map;
+- START opens the item screen and SELECT the save menu (the GBA version has them the other way round);
+- L1 and R1, which did nothing on the SNES, still open the map and act, as on the GBA.
+
+START, A or B closes the item screen; X or B closes a map. In conversations, the save menu and the title and file menus, the buttons are your usual ones, so A chooses. The game's own words still name the GBA's buttons: when it says to press A for an item, that's Y, and R is A. **GBA** keeps the GBA layout everywhere.
 
 The choice is remembered per game.
 

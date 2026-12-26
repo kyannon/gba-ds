@@ -14075,6 +14075,12 @@ static uint32_t pk_virt(Emu* e, uint32_t addr) {
 #define PK_S3 { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 } }
 #define PK_S4 { { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 }, { 0, 100 }, { K_START, 3 } }
 #define PK_LOGO_FRLG { .steps = PK_S3, .wait = 100, .layer = 0, .rev = 1 }
+/* (in Europe's languages the version name's outline fades to the title's teal or salmon: those cleared, PK-1) */
+#define PK_LOGO_EDGE(...) { .steps = PK_S3, .wait = 100, .layer = 0, .edgeClear = { __VA_ARGS__ }, .rev = 2 }
+#define PK_LOGO_FR_DF PK_LOGO_EDGE(0x399C8C, 0x398C84, 0x317B73, 0x316B63, 0x295A5A, 0x214242)
+#define PK_LOGO_LG_DF PK_LOGO_EDGE(0x945A42, 0x634231, 0x523931, 0xDE7B5A)
+#define PK_LOGO_FR_IS PK_LOGO_EDGE(0x318C84, 0x39847B, 0x29635A, 0x183131)
+#define PK_LOGO_LG_IS PK_LOGO_EDGE(0x9C5A4A, 0x5A3931, 0xDE7B5A)
 #define PK_LOGO_RSE3 { .steps = PK_S3, .wait = 100, .layers = 0x14, .maxY = 100, .rev = 1 }
 #define PK_LOGO_RS4 { .steps = PK_S4, .wait = 100, .layers = 0x14, .maxY = 100, .rev = 1 }
 static const LogoFor pkLogos[] = {
@@ -17836,8 +17842,9 @@ static void gzd_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1500 } };
 	SET_LOGO_STEPS(p, steps);
 	p->logo.hide[0].tileMin = GZD_GRID_J;
-	p->logo.maxY = 119; /* (its silver star reaches row 116; Press Start is from row 120) */
-	memset(p->logo.edgeClear, 0, sizeof p->logo.edgeClear); /* (no blue rim: its lettering kept whole) */
+	p->logo.maxY = 119; /* (its silver star reaches row 116) */
+	p->logo.mask = &logoMaskGZDJ, p->logo.rev = 2; /* (cut inside its blue rim) */
+	memset(p->logo.edgeClear, 0, sizeof p->logo.edgeClear); /* (the USA's rim) */
 }
 
 /* ---------------------------------------------------------------- Gunstar Super Heroes
@@ -20133,8 +20140,10 @@ static const MapProfile profiles[] = {
 		.nLogoFor = (int) COUNT(pkLogos), \
 	},
 	PK_PROFILE(PK_LOGO_FRLG, "Pokemon FireRed / LeafGreen", "BPRE", "BPGE", "BPRJ", "BPGJ")
-	PK_PROFILE(PK_LOGO_FRLG, "Pokemon FireRed / LeafGreen", "BPRD", "BPGD", "BPRF", "BPGF")
-	PK_PROFILE(PK_LOGO_FRLG, "Pokemon FireRed / LeafGreen", "BPRI", "BPGI", "BPRS", "BPGS")
+	PK_PROFILE(PK_LOGO_FR_DF, "Pokemon FireRed / LeafGreen", "BPRD", "BPRF")
+	PK_PROFILE(PK_LOGO_LG_DF, "Pokemon FireRed / LeafGreen", "BPGD", "BPGF")
+	PK_PROFILE(PK_LOGO_FR_IS, "Pokemon FireRed / LeafGreen", "BPRI", "BPRS")
+	PK_PROFILE(PK_LOGO_LG_IS, "Pokemon FireRed / LeafGreen", "BPGI", "BPGS")
 	PK_PROFILE(PK_LOGO_RS4, "Pokemon Ruby / Sapphire", "AXVE", "AXPE", "AXVJ", "AXPJ")
 	PK_PROFILE(PK_LOGO_RS4, "Pokemon Ruby / Sapphire", "AXVD", "AXPD", "AXVF", "AXPF")
 	PK_PROFILE(PK_LOGO_RS4, "Pokemon Ruby / Sapphire", "AXVI", "AXPI", "AXVS", "AXPS")
@@ -20373,6 +20382,17 @@ static const MapProfile profiles[] = {
 		 * rates) in its frame where it shows most; the X marking the goal
 		 * fades red to white: at its reddest */
 		.animFrames = 8, .animStep = 4, .mapStill = true, .stillPick = STILL_RED,
+		/* SNES layout (LTTP-7): A (right) acts (GBA R), B (bottom) swings the sword, Y (left) uses the item
+		 * (GBA A), X (top) opens the map (GBA L), START the items (GBA SELECT), SELECT the save menu (GBA
+		 * START); while Link is in play (main modes 7 indoors, 8-0x0B outdoors, whatever the sub-mode), and on
+		 * the item screen and the maps (mode 0x0E, sub-modes 1, 3 and 7), where A gives GBA A. Not in
+		 * conversations (sub-mode 2) or the save menu (0x0B), nor in Four Swords. The same in every release. */
+		.controls = { .snes = {
+			.right = K_R, .bottom = K_B, .left = K_A, .top = K_L,
+			.startSelect = true, .start = K_SELECT, .select = K_START,
+			.when = { { 0x03000010, 0xFF, 0x02, 1 }, { 0x03002BDC, 0xFF, 0x07, 1, true, 0x0B, true } },
+			.menuRight = K_A,
+			.menus = { { 0x03000010, 0xFF, 0x02, 1 }, { 0x03002BDC, 0xFF, 0x0E, 1 }, { 0x03002BDD, 0x09, 0x01, 1 } } } },
 	},
 	{
 		/* the game's Map tab, taken from a hidden copy: the map of Hyrule, or
@@ -21208,7 +21228,7 @@ static const MapProfile profiles[] = {
 		.title = "Tony Hawk's Pro Skater 3",
 		/* like THPS2's: one full-screen picture with the badge painted in
 		 * (the same in all three releases), steady from frame 540 to 640 */
-		.logo = { .wait = 590, .mask = &logoMaskTHPS3 },
+		.logo = { .wait = 590, .mask = &logoMaskTHPS3, .rev = 1 },
 		/* The "map" is the goal list (pause, View Goals), captured while
 		 * skating (DISPCNT 0x1C40: BG2, BG3, sprites; menus add BG0),
 		 * recognised by its VIEW GOALS heading (cyan sprite text). Only the
@@ -22987,7 +23007,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering and its TM: BG0 alone (PUSH START, the
 		 * car and the copyright line are sprites), up once START has
 		 * skipped the intro (WL4-1) */
-		.logo = { .steps = { { 0, 900 }, { K_START, 4 }, { 0, 240 } }, .layers = 0x1, .maxY = 160 },
+		.logo = { .steps = { { 0, 900 }, { K_START, 4 }, { 0, 240 } }, .mask = &logoMaskWL4, .rev = 1 },
 		/* the pause screen, once it has slid into place: the menu's three
 		 * frames (cyan along row 18, black while it slides) and the name
 		 * plate's edge and inside, the same in every passage and both
@@ -24832,8 +24852,8 @@ static const MapProfile profiles[] = {
 		.codes = { "BMVE" },
 		.title = "Mario Pinball Land",
 		.logoOnly = true,
-		/* START cuts the intro film short: the title's lettering alone on BG3 (PRESS START is sprites) */
-		.logo = { .steps = { { 0, 1200 }, { K_START, 4 }, { 0, 300 } }, .layer = 3 },
+		/* START cuts the intro film short: the title's lettering alone on BG3 (PRESS START is sprites), cut along its yellow border */
+		.logo = { .steps = { { 0, 1200 }, { K_START, 4 }, { 0, 300 } }, .mask = &logoMaskMPL, .rev = 1 },
 		.hud = {
 			/* a room: not the title (BG3), with the item slot's frame, which the ball bonus screens lack (the star counter's
 			 * icon leaves 4 s into a Time Attack run) */
@@ -25569,7 +25589,9 @@ static const MapProfile profiles[] = {
 		 * screens, its own skate and shadow in the art too (JGR-1) */
 		.logo = { .steps = { { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 },
 		                     { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 260 } },
-		          .layers = 0x10, .maxY = 128 },
+		          /* (the skater behind it, tile 58, hidden; the USA's pinkish edge cleared) */
+		          .layers = 0x10, .maxY = 128, .hide = { { -64, -64, 239, 159, 58, 58, -1 } },
+		          .edgeClear = { 0xB59484, 0xA57B73 }, .rev = 1 },
 		.compose = jg_compose,
 		.virt = jg_virt,
 		.crop_w = GBA_W,
@@ -25887,13 +25909,18 @@ static const MapProfile profiles[] = {
 	},
 	/* Medabots (Metabee and Rokusho; Medarot Ni Core Kabuto and Kuwagata): see mb_pages (docs/games/medabots.md) */
 	/* (one entry per four codes: the same screens and addresses in every release) */
-#define MB_PROFILE(TITLE, ...) \
+#define MB_TITLE { { 0, 560 }, { K_START, 4 }, { 0, 200 } }
+#define MB_LOGO { .steps = MB_TITLE, .layers = 0x11, .maxY = 108 }
+/* (Japan's fades to the green of its circuit board at the edges: cut along the lettering) */
+#define MB_LOGO_K { .steps = MB_TITLE, .mask = &logoMaskMBKJ, .rev = 1 }
+#define MB_LOGO_Q { .steps = MB_TITLE, .mask = &logoMaskMBQJ, .rev = 1 }
+#define MB_PROFILE(TITLE, LOGO, ...) \
 	{ \
 		.codes = { __VA_ARGS__ }, \
 		.title = TITLE, \
 		/* the title's lettering: BG0's emblem and outline with the sprites' letters and version, \
 		 * above PRESS START (MB-1) */ \
-		.logo = { .steps = { { 0, 560 }, { K_START, 4 }, { 0, 200 } }, .layers = 0x11, .maxY = 108 }, \
+		.logo = LOGO, \
 		/* each Medabot's BUILD screen walking around, the battle's Status on the player's turn (MB-2, MB-3) */ \
 		.composePages = mb_pages, \
 		.pages = true, /* (its pages turn: Toggle `pages`) */ \
@@ -25908,9 +25935,10 @@ static const MapProfile profiles[] = {
 		/* the dial coming up (or going), into or out of a battle: taken again at once (MB-3) */ \
 		.room = { { MB_DIAL_OFF, 0, 0, 1 }, { 0x0400000E, 0, 0, 2 } }, \
 	},
-	MB_PROFILE("Medabots", "A8BE", "A8BP", "A8BS")
-	MB_PROFILE("Medabots", "A9BE", "A9BP", "A9BS")
-	MB_PROFILE("Medarot Ni Core", "A5KJ", "A5QJ")
+	MB_PROFILE("Medabots", MB_LOGO, "A8BE", "A8BP", "A8BS")
+	MB_PROFILE("Medabots", MB_LOGO, "A9BE", "A9BP", "A9BS")
+	MB_PROFILE("Medarot Ni Core", MB_LOGO_K, "A5KJ")
+	MB_PROFILE("Medarot Ni Core", MB_LOGO_Q, "A5QJ")
 	{
 		/* The Lord of the Rings: The Two Towers (USA and Europe in one ROM): in a level the Statistics page
 		 * from START's menu, the Backpack the other view; with the menu open, the page it isn't showing;
@@ -26738,21 +26766,32 @@ static void mmbn6_br6j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6FJ;
 	mmbn6_no_prompt(p);
 }
+/* Wario Land Advance (Japan): its own lettering, the layer as it is (WL4-1) */
+static void wl4_jpn(MapProfile* p) {
+	p->logo.mask = NULL, p->logo.layers = 0x1, p->logo.maxY = 160, p->logo.rev = 0;
+}
+/* Mario Pinball Land: Super Mario Ball's own logos (MPL-1); Japan's is its layer as it is (BG3) */
+static void mpl_eur(MapProfile* p) {
+	p->logo.mask = &logoMaskMPLP;
+}
+static void mpl_jpn(MapProfile* p) {
+	p->logo.mask = NULL, p->logo.layer = 3, p->logo.rev = 0;
+}
 /* Mega Man Battle Network 4's other releases: their own logos */
 static void mmbn4_b4be(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN4BE;
 }
 static void mmbn4_b4wp(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4WP;
+	p->logo.mask = &logoMaskMMBN4WP, p->logo.rev = 1;
 }
 static void mmbn4_b4bp(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4BP;
+	p->logo.mask = &logoMaskMMBN4BP, p->logo.rev = 1;
 }
 static void mmbn4_b4wj(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4WJ;
+	p->logo.mask = &logoMaskMMBN4WJ, p->logo.rev = 2;
 }
 static void mmbn4_b4bj(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4BJ;
+	p->logo.mask = &logoMaskMMBN4BJ, p->logo.rev = 2;
 }
 /* Battle Network Rockman EXE 2 (Japan; its Rev 1 the same): the title's
  * logo on BG3 over its own dark grid, which comes in later */
@@ -27114,8 +27153,8 @@ static const Variant variants[] = {
 	{ "B24P", "B24E", 0, pmd_eur },
 	{ "B24J", "B24E", 0, pmd_jpn },
 	/* Mario Pinball Land: Super Mario Ball in Europe and Japan; the same intro, palettes and sprites, so nothing to move */
-	{ "BMVP", "BMVE", 0, NULL },
-	{ "BMVJ", "BMVE", 0, NULL },
+	{ "BMVP", "BMVE", 0, mpl_eur },
+	{ "BMVJ", "BMVE", 0, mpl_jpn },
 	/* Mario Party Advance: Europe and Japan, the USA release's addresses */
 	{ "B8MP", "B8ME", 0, mpa_eur },
 	{ "B8MJ", "B8ME", 0, NULL },
@@ -27219,7 +27258,7 @@ static const Variant variants[] = {
 	{ "BKZI", "BKZE", 0, bk_ita },
 	{ "BKZS", "BKZE", 0, bk_eu },
 	{ "ANXP", "ANXE", 0, nfo_eur },
-	{ "AWAJ", "AWAE", 0, NULL },
+	{ "AWAJ", "AWAE", 0, wl4_jpn },
 	{ "AC8P", "AC8E", 0, c2_eur },
 	{ "AC8J", "AC8E", 0, c2_jpn },
 	{ "AZWP", "AZWE", 0, wwi_eur },

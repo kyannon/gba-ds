@@ -3214,7 +3214,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			ui_font_text(scr, TF_BOLD, pr.x + tw / 2, cy, tc, txt, (SDL_Color) { 20, 16, 36, 255 }, 0);
 		}
 		if (sel) {
-			const char* ctl = (!strncmp(key, "button_", 7) && ctlProf) ? (ctlProf->controls.snes.bottom ? N_("With SNES picked under Controls in the quick bar, the SNES layout is used instead in levels."): N_("With Four buttons picked under Controls in the quick bar, the four-button layout is used instead.")) : NULL;
+			const char* ctl = (!strncmp(key, "button_", 7) && ctlProf) ? (ctlProf->controls.snes.startSelect ? N_("With SNES picked under Controls in the quick bar, the SNES layout is used instead while you play.") : ctlProf->controls.snes.bottom ? N_("With SNES picked under Controls in the quick bar, the SNES layout is used instead in levels."): N_("With Four buttons picked under Controls in the quick bar, the four-button layout is used instead.")) : NULL;
 			note = off ? off : fNote ? fNote : has ? N_("This game has its own value. Press X, or go past the last choice, to use the all-games value"): ctl ? ctl : st->note;
 		}
 	}
@@ -3597,7 +3597,8 @@ static void tall_flush(void) {
 static int game_screen(void);
 enum { CTL_GBA, CTL_FOUR, CTL_AUTO };
 static const char* const ctlNames[] = { "gba", "four", "auto" };
-static bool snesHere; /* SNES layout: the game is where it applies (controls.snes.when: in a level) */
+enum { SNES_NOT, SNES_PLAY, SNES_MENUS };
+static int snesHere; /* SNES layout: the game is where it applies (controls.snes.when: in a level; .menus) */
 static int ctlMode;
 static bool ctlPlaying; /* Auto: the player is controlling the character */
 static char ctlPath[1400];
@@ -4938,9 +4939,33 @@ static double audioSpeed = 1.0; /* emulated time per real time */
  * live read while a present is held up: issue #36). Pulses (the hotkey tapped
  * alone, the menu combo) are added by the loop. */
 #define HELD_IN(b) (now[b] && !suppress[b])
+/* A layout with START and SELECT of its own (controls.snes.startSelect: A Link to the Past, LTTP-7): every button
+ * keeps the layout it was pressed in until it's let go. asGame: the buttons reach the game (not a hotkey's). */
+static uint32_t snes_held_keys(const bool* now, bool asGame, int modBtn, int comboHold) {
+	static int8_t at[FB_COUNT]; /* the SNES_ each button went down in, + 1; 0 up */
+	const typeof(ctlProf->controls.snes)* sn = &ctlProf->controls.snes;
+	/* by position, as fb_keys_in */
+	const int phys[FB_COUNT] = { cfg->abSwap ? B_B : B_A, cfg->abSwap ? B_A : B_B, B_X, B_Y, B_L, B_R, B_UP, B_DOWN, B_LEFT, B_RIGHT, B_START, B_SELECT };
+	const uint32_t snes[FB_COUNT] = { sn->right, sn->bottom, sn->top, sn->left, K_L, K_R, K_UP, K_DOWN, K_LEFT, K_RIGHT, sn->start, sn->select };
+	uint32_t keys = 0;
+	for (int i = 0; i < FB_COUNT; ++i) {
+		int b = phys[i];
+		if (!HELD_IN(b)) {
+			at[i] = 0;
+			continue;
+		}
+		if (!at[i]) at[i] = (int8_t) (snesHere + 1);
+		if (!asGame || ((i == FB_START || i == FB_SELECT) && (modBtn == b || comboHold == b))) continue;
+		int in = at[i] - 1;
+		keys |= in == SNES_NOT ? fb_key(i) : in == SNES_MENUS && i == FB_RIGHT ? sn->menuRight : snes[i];
+	}
+	return keys;
+}
 static uint32_t build_keys(const bool* now, int modBtn, bool modIsGame, bool ffMod, int comboHold) {
 	uint32_t keys = 0;
-	if (!now[modBtn] || modIsGame || ffMod) {
+	const bool asGame = !now[modBtn] || modIsGame || ffMod;
+	if (ctl_four() && ctl_snes() && ctlProf->controls.snes.startSelect) return snes_held_keys(now, asGame, modBtn, comboHold);
+	if (asGame) {
 		/* the SNES layout only where it applies (Super Mario Advance 2: in
 		 * a level; on the world map R switches Mario and Luigi, and only A
 		 * enters a level) */
@@ -7093,7 +7118,7 @@ static void ss_setup(const char* rom, const char* code) {
 		ctlProf = ctl_profile(code);
 		tallSupported = cp && cp->logoOnly && (cp->tall.on[0].addr || cp->climb.on[0].addr);
 		cpuBoostSupported = cp && cp->cpuSpeed > 0 && cp->cpuSpeed != 100 && emu_cpu_speed_supported();
-		snesHere = false;
+		snesHere = SNES_NOT;
 		fb_load(); /* GEN-10 */
 		if (ctlProf) {
 			ctl_load();
@@ -8662,7 +8687,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 		/* ---- the second screen: map refresh, screen copy, tall view, HUD, fights (second.c) */
 		second_step(nScreens);
-		if (ctl_snes()) snesHere = memprobes_match(ctlProf->controls.snes.when, 3, &emu);
+		if (ctl_snes()) {
+			const typeof(ctlProf->controls.snes)* sn = &ctlProf->controls.snes;
+			snesHere = memprobes_match(sn->when, 3, &emu) ? SNES_PLAY : sn->menus[0].addr && memprobes_match(sn->menus, 3, &emu) ? SNES_MENUS : SNES_NOT;
+		}
 		if (ctlProf) {
 			/* switch after a few frames in the new state, not on one odd frame */
 			static int ctlStreak;

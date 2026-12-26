@@ -26,7 +26,21 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **LTTP-6. Still, with every marker showing.** The map never animates (the other games' maps always do): everything that blinks on the game's map screen (the floor buttons, Link's and the goal's markers, the room brackets), each at its own rate, is shown in its visible state, all at once and without moving. The X marking where to go, which fades between red and white, is shown at its reddest.
 
+**LTTP-7. SNES layout.** The quick bar has Controls: GBA or SNES; the first time the game is played it asks which (GEN-32). SNES puts the buttons where the SNES game had them. While Link is in play:
+
+| Button | Does | GBA button |
+|---|---|---|
+| A (right) | talks, reads, lifts, pulls, dashes | R |
+| B (bottom) | swings the sword | B |
+| Y (left) | uses the item | A |
+| X (top) | opens the map | L |
+| START | opens the item screen | SELECT |
+| SELECT | opens the save menu | START |
+
+L and R, which did nothing on the SNES, keep the GBA's map and action. On the item screen and the maps the buttons are the same, but A gives GBA A, the button those screens go by: START, A or B closes the item screen, X or B a map (outdoors X first shows the whole world, as L does). In conversations, the save menu, the title and file menus, after a game over and in Four Swords the buttons are the player's own (GEN-10), so A chooses. A button held as the game goes from one to the other keeps what it was giving until it's let go: the press that talks to someone doesn't also skip their first words, and the one that ends a talk doesn't start another. GBA keeps the GBA layout everywhere. Every release.
+
 ## Not covered yet
 
 - Europe and Japan are checked in a house, outdoors and on the file menus; their dungeons haven't been run.
+- With the SNES layout, the game's own words and the item screen still name the GBA's buttons ("Press the A Button to light torches" is Y; the item screen's A and R): they are the game's own (GEN-2).
 - The Dark World's map outdoors, and dungeons past the first ones (Hyrule Castle and the floors case), haven't been tried.

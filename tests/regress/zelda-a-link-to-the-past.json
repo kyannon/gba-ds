@@ -506,6 +506,666 @@
     }
    ],
    "patch_on": "lozalttpgba_voice removal(E)0.1.ips"
+  },
+  {
+   "id": "lttp-us-controls-ask",
+   "rom": "AZLE",
+   "state": "zelda-a-link-to-the-past/us-castle.ss",
+   "desc": "the first time the game is played: the button layouts; RIGHT picks Super Nintendo, START starts the game",
+   "rules": [
+    "GEN-32",
+    "LTTP-7"
+   ],
+   "env": {
+    "GBADS_CONTROLS_ASK": "1"
+   },
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ask": 30,
+    "ask-snes": 54,
+    "end": 120
+   },
+   "golden": [
+    "ask",
+    "ask-snes"
+   ],
+   "checks": [
+    {
+     "rule": "GEN-32",
+     "what": "asked",
+     "type": "log",
+     "match": "^controls: asking \\(first time played\\), GBA or Super Nintendo$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "the SNES layout in use",
+     "type": "log",
+     "match": "^controls: snes$"
+    }
+   ]
+  },
+  {
+   "id": "lttp-us-snes-play",
+   "rom": "AZLE",
+   "state": "zelda-a-link-to-the-past/us-castle.ss",
+   "desc": "SNES, in play: A acts (GBA R), B swings the sword (GBA B), Y uses the item (GBA A); L and R stay the GBA's; X the map (GBA L)",
+   "rules": [
+    "LTTP-7"
+   ],
+   "controls": "snes",
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     70,
+     "B"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     110,
+     "Y"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     180,
+     "R"
+    ],
+    [
+     186,
+     "-"
+    ],
+    [
+     230,
+     "X"
+    ],
+    [
+     236,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 256
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "LTTP-7",
+     "what": "A (right): GBA R",
+     "type": "log",
+     "match": "^frame 39: game keys 100$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "B (bottom): GBA B",
+     "type": "log",
+     "match": "^frame 69: game keys 002$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "Y (left): GBA A",
+     "type": "log",
+     "match": "^frame 109: game keys 001$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "R: GBA R",
+     "type": "log",
+     "match": "^frame 179: game keys 100$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "X (top): GBA L",
+     "type": "log",
+     "match": "^frame 229: game keys 200$"
+    }
+   ]
+  },
+  {
+   "id": "lttp-us-snes-outdoors",
+   "rom": "AZLE",
+   "state": "zelda-a-link-to-the-past/us-outdoors.ss",
+   "desc": "SNES, in play: A acts (GBA R), B swings the sword (GBA B), Y uses the item (GBA A); L and R stay the GBA's; X the map (GBA L)",
+   "rules": [
+    "LTTP-7"
+   ],
+   "controls": "snes",
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     70,
+     "B"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     110,
+     "Y"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     180,
+     "R"
+    ],
+    [
+     186,
+     "-"
+    ],
+    [
+     230,
+     "X"
+    ],
+    [
+     236,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 256
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "LTTP-7",
+     "what": "A (right): GBA R",
+     "type": "log",
+     "match": "^frame 39: game keys 100$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "B (bottom): GBA B",
+     "type": "log",
+     "match": "^frame 69: game keys 002$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "Y (left): GBA A",
+     "type": "log",
+     "match": "^frame 109: game keys 001$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "R: GBA R",
+     "type": "log",
+     "match": "^frame 179: game keys 100$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "X (top): GBA L",
+     "type": "log",
+     "match": "^frame 229: game keys 200$"
+    }
+   ]
+  },
+  {
+   "id": "lttp-eu-snes-play",
+   "rom": "AZLP",
+   "state": "zelda-a-link-to-the-past/eu-outdoors.ss",
+   "desc": "SNES, in play: A acts (GBA R), B swings the sword (GBA B), Y uses the item (GBA A); L and R stay the GBA's; X the map (GBA L)",
+   "rules": [
+    "LTTP-7"
+   ],
+   "controls": "snes",
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     70,
+     "B"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     110,
+     "Y"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     180,
+     "R"
+    ],
+    [
+     186,
+     "-"
+    ],
+    [
+     230,
+     "X"
+    ],
+    [
+     236,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 256
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "LTTP-7",
+     "what": "A (right): GBA R",
+     "type": "log",
+     "match": "^frame 39: game keys 100$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "B (bottom): GBA B",
+     "type": "log",
+     "match": "^frame 69: game keys 002$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "Y (left): GBA A",
+     "type": "log",
+     "match": "^frame 109: game keys 001$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "R: GBA R",
+     "type": "log",
+     "match": "^frame 179: game keys 100$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "X (top): GBA L",
+     "type": "log",
+     "match": "^frame 229: game keys 200$"
+    }
+   ]
+  },
+  {
+   "id": "lttp-jp-snes-play",
+   "rom": "AZLJ",
+   "state": "zelda-a-link-to-the-past/jp-outdoors.ss",
+   "desc": "SNES, in play: A acts (GBA R), B swings the sword (GBA B), Y uses the item (GBA A); L and R stay the GBA's; X the map (GBA L)",
+   "rules": [
+    "LTTP-7"
+   ],
+   "controls": "snes",
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     70,
+     "B"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     110,
+     "Y"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     180,
+     "R"
+    ],
+    [
+     186,
+     "-"
+    ],
+    [
+     230,
+     "X"
+    ],
+    [
+     236,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 256
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "LTTP-7",
+     "what": "A (right): GBA R",
+     "type": "log",
+     "match": "^frame 39: game keys 100$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "B (bottom): GBA B",
+     "type": "log",
+     "match": "^frame 69: game keys 002$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "Y (left): GBA A",
+     "type": "log",
+     "match": "^frame 109: game keys 001$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "R: GBA R",
+     "type": "log",
+     "match": "^frame 179: game keys 100$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "X (top): GBA L",
+     "type": "log",
+     "match": "^frame 229: game keys 200$"
+    }
+   ]
+  },
+  {
+   "id": "lttp-us-snes-menus",
+   "rom": "AZLE",
+   "state": "zelda-a-link-to-the-past/us-castle.ss",
+   "desc": "SNES: START opens the item screen and closes it; SELECT opens the save menu, where A chooses",
+   "rules": [
+    "LTTP-7"
+   ],
+   "controls": "snes",
+   "input": [
+    [
+     40,
+     "START"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     110,
+     "START"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     180,
+     "SELECT"
+    ],
+    [
+     186,
+     "-"
+    ],
+    [
+     250,
+     "A"
+    ],
+    [
+     256,
+     "-"
+    ]
+   ],
+   "shots": {
+    "items": 100,
+    "closed": 170,
+    "save": 240,
+    "end": 320
+   },
+   "golden": [
+    "items",
+    "closed",
+    "save",
+    "end"
+   ],
+   "checks": [
+    {
+     "rule": "LTTP-7",
+     "what": "START: GBA SELECT",
+     "type": "log",
+     "match": "^frame 39: game keys 004$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "START on the item screen: GBA SELECT, closing it",
+     "type": "log",
+     "match": "^frame 109: game keys 004$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "SELECT: GBA START",
+     "type": "log",
+     "match": "^frame 179: game keys 008$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "A in the save menu: GBA A",
+     "type": "log",
+     "match": "^frame 249: game keys 001$"
+    }
+   ]
+  },
+  {
+   "id": "lttp-us-snes-items-a",
+   "rom": "AZLE",
+   "state": "zelda-a-link-to-the-past/us-castle.ss",
+   "desc": "SNES: on the item screen A gives GBA A, which closes it",
+   "rules": [
+    "LTTP-7"
+   ],
+   "controls": "snes",
+   "input": [
+    [
+     40,
+     "START"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     110,
+     "A"
+    ],
+    [
+     116,
+     "-"
+    ]
+   ],
+   "shots": {
+    "closed": 180
+   },
+   "golden": [
+    "closed"
+   ],
+   "checks": [
+    {
+     "rule": "LTTP-7",
+     "what": "A on the item screen: GBA A",
+     "type": "log",
+     "match": "^frame 109: game keys 001$"
+    }
+   ]
+  },
+  {
+   "id": "lttp-us-snes-talk",
+   "rom": "AZLE",
+   "state": "zelda-a-link-to-the-past/us-lamp-message.ss",
+   "desc": "SNES: A ends a message as GBA A and, held on, stays that (no action by itself); pressed again it acts (GBA R)",
+   "rules": [
+    "LTTP-7"
+   ],
+   "controls": "snes",
+   "input": [
+    [
+     250,
+     "A"
+    ],
+    [
+     330,
+     "-"
+    ],
+    [
+     360,
+     "A"
+    ],
+    [
+     366,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 386
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "LTTP-7",
+     "what": "A in a message: GBA A",
+     "type": "log",
+     "match": "^frame 249: game keys 001$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "held past the message's end: still GBA A until let go",
+     "type": "log",
+     "match": "^frame 329: game keys 000$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "in play again: GBA R",
+     "type": "log",
+     "match": "^frame 359: game keys 100$"
+    }
+   ]
+  },
+  {
+   "id": "lttp-us-snes-file",
+   "rom": "AZLE",
+   "state": "zelda-a-link-to-the-past/us-file-select.ss",
+   "desc": "SNES picked: the file menu has the GBA's buttons",
+   "rules": [
+    "LTTP-7"
+   ],
+   "controls": "snes",
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     46,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 66
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "LTTP-7",
+     "what": "A: GBA A",
+     "type": "log",
+     "match": "^frame 39: game keys 001$"
+    }
+   ]
+  },
+  {
+   "id": "lttp-us-gba-play",
+   "rom": "AZLE",
+   "state": "zelda-a-link-to-the-past/us-castle.ss",
+   "desc": "GBA picked: the GBA's buttons in play",
+   "rules": [
+    "LTTP-7"
+   ],
+   "controls": "gba",
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     110,
+     "START"
+    ],
+    [
+     116,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 136
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "LTTP-7",
+     "what": "A: GBA A",
+     "type": "log",
+     "match": "^frame 39: game keys 001$"
+    },
+    {
+     "rule": "LTTP-7",
+     "what": "START: GBA START",
+     "type": "log",
+     "match": "^frame 109: game keys 008$"
+    }
+   ]
   }
  ]
 }
