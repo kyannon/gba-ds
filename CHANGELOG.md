@@ -49,7 +49,7 @@
 - **Yu-Gi-Oh! WCT 2006 - Battle City,** a romhack of Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006, is now supported. The second screen shows the game's logo on its cheat menu, in the menus and in the opponent's turn, where it was empty before. The game list shows it under its own title.
 - **Bug reports have everything in one ZIP file:** a picture of both screens, the whole log, your settings, and the game's cheats, patch choices and battery save. Passwords and sign-in tokens are taken out, and the game itself (the ROM) is never in it.
 - **After a crash or a freeze,** start GBA DS again, open any game and make a bug report: it now has the log of the run that crashed.
-- **First-time setup** ends with a new step that shows how to make a bug report, where to find it on your device and where to send it.
+- **First-time setup shows what you're choosing:** the top screen now changes with every choice. Setup is six steps, and tells you which menu to use to change your screen layout, the look of games and your controls later. Three reminders follow it: the quick bar, per-game settings, and how to make a bug report and where to send it.
 
 ### RetroArch core
 - **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy, Kirby Tilt 'n' Tumble and other Game Boy tilt cartridges are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on. It's off by default; leave it off on the RG DS Plus, which it can freeze.
