@@ -23961,7 +23961,8 @@ static const MapProfile profiles[] = {
 		.title = "Harvest Moon: More Friends of Mineral Town",
 		HM_FIELDS
 		/* the title's sign (sprites), the other sprites hidden, as Friends of Mineral Town's (MFM-5) */
-		.logo = { .wait = 1000, .layer = 4, .stray = { .dark = 75, .depth = 3 }, .rev = 3,
+		.logo = { .wait = 1000, .layer = 4, .fillHoles = 6, .stray = { .dark = 75, .depth = 3 },
+		          .holes = { { 55, 64, 59, 65 }, { 181, 65, 185, 65 } } /* white dashes beside the flowers */, .rev = 4,
 		          .hide = { { -64, -64, 300, 220, 768, 1023, -1, 0 } } },
 	},
 	{
@@ -26656,12 +26657,15 @@ static void gt2_jpn(MapProfile* p) {
 
 /* Super Mario Advance in Japan: the same game; its title's picture is softened in shades of its own */
 static void sma1_jpn(MapProfile* p) {
-	p->logo.stray = (typeof(p->logo.stray)) { .dark = 78, .colour = { 0xCECEC6, 0xBDC6D6, 0xE7CEB5, 0xD6D6D6 } };
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 78, .colour = { 0xCECEC6, 0xBDC6D6, 0xE7CEB5, 0xD6D6D6, 0xB5CEEF, 0xA5BDE7, 0xE7E7E7, 0xBDBDB5, 0xCEA58C,
+	                                                  0xA5A5A5, 0xBD9C84, 0xAD8C73 } };
+	p->logo.rev = 3;
 }
 
 /* More Friends of Mineral Town in Japan: its logo's outline is brown and dark green (MFM-5) */
 static void mfomt_jpn(MapProfile* p) {
 	p->logo.stray = (typeof(p->logo.stray)) { .dark = 125, .colour = { 0x6BB56B, 0x9CCE9C } };
+	p->logo.fillHoles = 0, memset(p->logo.holes, 0, sizeof(p->logo.holes));
 }
 
 /* Ninja Cop (Europe): its title's NINJA COP to its white outline, without

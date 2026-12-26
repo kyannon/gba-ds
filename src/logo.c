@@ -331,6 +331,45 @@ static void inner_black(const LogoSpec* L, uint8_t* opaque, uint32_t* fg, const 
 	free(area);
 }
 
+static int stray_piece(const uint8_t* on, bool want, bool diag, int s, uint8_t* seen, int* area);
+
+/* logo.fillHoles: the clear pieces of up to that many pixels closed in by the logo, solid in the mean colour of the logo's
+ * pixels beside each */
+static void fill_holes(const LogoSpec* L, uint8_t* opaque, uint32_t* fg) {
+	enum { N = GBA_W * GBA_H };
+	uint8_t* seen = calloc(N, 1);
+	uint8_t* was = malloc(N);
+	int* area = malloc(sizeof(int) * N);
+	if (seen && was && area) {
+		memcpy(was, opaque, N);
+		for (int s = 0; s < N; ++s) {
+			if (was[s] || seen[s]) continue;
+			int n = stray_piece(was, false, false, s, seen, area);
+			bool edge = false;
+			for (int k = 0; n <= L->fillHoles && k < n; ++k) {
+				int x = area[k] % GBA_W, y = area[k] / GBA_W;
+				edge |= !x || !y || x == GBA_W - 1 || y == GBA_H - 1;
+			}
+			if (n > L->fillHoles || edge) continue;
+			for (int k = 0; k < n; ++k) {
+				const int side[4] = { area[k] - 1, area[k] + 1, area[k] - GBA_W, area[k] + GBA_W };
+				int c[3] = { 0 }, m = 0;
+				for (int j = 0; j < 4; ++j) {
+					if (!was[side[j]]) continue;
+					++m;
+					for (int q = 0; q < 3; ++q) c[q] += fg[side[j]] >> q * 8 & 0xFF;
+				}
+				if (!m) continue; /* (its middle: none that small has one) */
+				fg[area[k]] = 0xFF000000u | (uint32_t) (c[2] / m) << 16 | (uint32_t) (c[1] / m) << 8 | (uint32_t) (c[0] / m);
+				opaque[area[k]] = 1;
+			}
+		}
+	}
+	free(seen);
+	free(was);
+	free(area);
+}
+
 /* logo.stray's flood fill: the piece of `on` (or, with !want, of what isn't) that holds pixel s, into area, marked
  * in seen; corners count where diag. Its size */
 static int stray_piece(const uint8_t* on, bool want, bool diag, int s, uint8_t* seen, int* area) {
@@ -352,7 +391,7 @@ static int stray_piece(const uint8_t* on, bool want, bool diag, int s, uint8_t* 
 /* a pixel of one of logo.stray's first n colours (as near as edgeClear's) */
 static bool stray_colour(const LogoSpec* L, uint32_t c, int n) {
 	int r = c & 0xFF, g = (c >> 8) & 0xFF, b = (c >> 16) & 0xFF;
-	for (int k = 0; k < n && k < 6 && L->stray.colour[k]; ++k) {
+	for (int k = 0; k < n && k < STRAY_COLOURS && L->stray.colour[k]; ++k) {
 		uint32_t e = L->stray.colour[k];
 		if (abs(r - (int) (e >> 16 & 0xFF)) + abs(g - (int) (e >> 8 & 0xFF)) + abs(b - (int) (e & 0xFF)) < 20) return true;
 	}
@@ -438,7 +477,7 @@ static int stray_soften(const LogoSpec* L, const uint8_t* opaque, const uint8_t*
 			if (score < best) best = score, off = res, a = t, colour = f[j];
 		}
 	}
-	if (best >= 1e9f || (off > UNLIKE && stray_colour(L, fg[i], 6))) return 0;
+	if (best >= 1e9f || (off > UNLIKE && stray_colour(L, fg[i], STRAY_COLOURS))) return 0;
 	fg[i] = 0xFF000000u | colour;
 	return (int) (a * 255 + 0.5f);
 }
@@ -471,7 +510,7 @@ static void stray_clear(const LogoSpec* L, uint8_t* opaque, uint32_t* fg, const 
 			}
 			int n = 0;
 			for (int i = 0; i < N; ++i) {
-				if (!opaque[i] || !big[i] || (byColour ? !stray_colour(L, fg[i], 6) : lum[i] <= L->stray.dark)) continue;
+				if (!opaque[i] || !big[i] || (byColour ? !stray_colour(L, fg[i], STRAY_COLOURS) : lum[i] <= L->stray.dark)) continue;
 				int x = i % GBA_W, y = i / GBA_W;
 				if (!(x == 0 || y == 0 || x == GBA_W - 1 || y == GBA_H - 1 || out[i - 1] || out[i + 1] || out[i - GBA_W] || out[i + GBA_W])) continue;
 				bool outline = byColour;
@@ -868,6 +907,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		free(shade);
 	}
 	if (L->innerBlack && title) inner_black(L, opaque, fg, title);
+	if (L->fillHoles) fill_holes(L, opaque, fg);
 	uint8_t* soft = L->stray.dark && title ? malloc(GBA_W * GBA_H) : NULL; /* (logo.stray: how solid each pixel is) */
 	if (soft) memset(soft, 255, GBA_W * GBA_H), stray_clear(L, opaque, fg, title, soft);
 	for (int y = 0; y < maxY; ++y) {
