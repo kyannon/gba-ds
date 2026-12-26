@@ -489,6 +489,42 @@ FIXES = {
 	"756087e8/11": ("mother-3", "LOGO", "CONTENT"),  # the logo audit: dark dots along the edge
 	"756087e8/12": ("pokemon-mystery-dungeon-red-rescue-team", "LOGO", "CONTENT"),  # the logo audit: Japan: the black kana unreadable on black
 	"9b71ec92": ("lady-sia", "LOGO", "CONTENT"),  # device: a ragged pink glow round it
+	"fe190a9b": ("advance-wars-2", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/2": ("densetsu-no-stafy-3", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/3": ("duel-masters-shadow-of-the-code", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/4": ("fire-emblem", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/5": ("fire-emblem-fuuin-no-tsurugi", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/6": ("game-boy-wars-advance-1-2", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/7": ("gt-advance-3-pro-concept-racing", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/8": ("gt-advance-championship-racing", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/9": ("harvest-moon-more-friends-of-mineral-town", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/10": ("mario-kart-super-circuit", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/11": ("mario-power-tennis", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/12": ("mario-vs-donkey-kong", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/13": ("medabots", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/14": ("mega-man-battle-network", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/15": ("mega-man-battle-network-4", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/16": ("mmbn6", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/17": ("sonic-advance", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/18": ("sonic-advance-3", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/19": ("super-mario-advance", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"fe190a9b/20": ("warioware-inc", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"c3de5c43": ("densetsu-no-stafy-3", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/2": ("gt-advance-3-pro-concept-racing", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/3": ("gt-advance-championship-racing", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/4": ("harvest-moon-more-friends-of-mineral-town", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/5": ("mario-kart-super-circuit", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/6": ("mario-power-tennis", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/7": ("mario-vs-donkey-kong", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/8": ("medabots", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/9": ("mega-man-battle-network", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/10": ("mega-man-battle-network-4", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/11": ("mmbn6", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/12": ("sonic-advance", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/13": ("sonic-advance-3", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/14": ("super-mario-advance", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"092ffaa7": ("harvest-moon-more-friends-of-mineral-town", "LOGO", "CONTENT"),  # device: black dots in its letters, holes in the title's art
+	"092ffaa7/2": ("super-mario-advance", "LOGO", "CONTENT"),  # device: stray pixels left on Japan's
 	"4e16125c": ("super-robot-taisen-original-generation", "LOGO", "RANGE"),  # device (the owner, side build 22): all three logos cut at the top or bottom
 	"4e16125c/2": ("super-robot-taisen-original-generation", "LOGO", "CONTENT"),  # device (the owner, side build 22): Japan's blue line round the ring
 }
@@ -971,6 +1007,42 @@ FIX_DETAIL = {
 	"5ada0f35/3": dict(rule="DBZ-1", fix="patch"),  # the credits' own screen setup
 	"5ada0f35/4": dict(rule="RCR-2", fix="sturdy"),  # live, not from the capture
 	"45b3ed72": dict(rule="DBZ-5", fix="sturdy"),  # by the counter's own box on BG0
+	"fe190a9b": dict(rule="AW2-6", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/2": dict(rule="ST3-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/3": dict(rule="DMS-4", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/4": dict(rule="FE-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/5": dict(rule="FE6-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/6": dict(rule="GBW-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/7": dict(rule="GT3-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/8": dict(rule="GT1-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/9": dict(rule="MFM-5", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/10": dict(rule="MK-6", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/11": dict(rule="MPT-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/12": dict(rule="MVDK-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/13": dict(rule="MB-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/14": dict(rule="MMBN-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/15": dict(rule="MMBN4-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/16": dict(rule="MMBN6-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/17": dict(rule="SA-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/18": dict(rule="SA3-1", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/19": dict(rule="SMB2-6", fix="sturdy"),  # logo.stray, down to the outline
+	"fe190a9b/20": dict(rule="WWI-1", fix="sturdy"),  # logo.stray, down to the outline
+	"c3de5c43": dict(rule="ST3-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/2": dict(rule="GT3-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/3": dict(rule="GT1-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/4": dict(rule="MFM-5", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/5": dict(rule="MK-6", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/6": dict(rule="MPT-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/7": dict(rule="MVDK-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/8": dict(rule="MB-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/9": dict(rule="MMBN-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/10": dict(rule="MMBN4-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/11": dict(rule="MMBN6-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/12": dict(rule="SA-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/13": dict(rule="SA3-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/14": dict(rule="SMB2-6", fix="sturdy"),  # the pixels softened (stray_soften)
+	"092ffaa7": dict(rule="MFM-5", fix="sturdy"),  # logo.fillHoles
+	"092ffaa7/2": dict(rule="SMB2-6", fix="patch"),  # more colours on its list
 	"4e16125c": dict(rule="SRTOG-1", fix="sturdy"),  # the whole ring measured on the title
 	"4e16125c/2": dict(rule="SRTOG-1", fix="sturdy"),  # the edge's shades left out
 }
