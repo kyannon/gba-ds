@@ -158,6 +158,8 @@ typedef struct {
 typedef struct {
 	/* the BG layers it's made of, as the game stacks them, no sprites */
 	unsigned layers;
+	/* these as well, where they're behind those: they don't tell the place (Super Mario Advance 4's plain sky) */
+	unsigned back;
 	/* less these while `offIf` matches (Sonic Advance 3: a hub's BG0 is its message boxes, an act's is scenery) */
 	unsigned off;
 	MemProbe offIf;
@@ -199,6 +201,10 @@ typedef struct {
 	int dimDark;
 	/* taken only while these match (none: once the HUD is up) */
 	MemProbe when[2];
+	/* while this matches, the place's layers aren't scenery (Super Mario Advance 2's levels with ground there): `orLayers`
+	 * at once where they're behind everything (priority 3), else the sky's colour alone (`sky`), and black where that is;
+	 * never the last place's */
+	MemProbe noneIf[1];
 	/* the place: other values here are another place (none: told by the tiles of its lowest layer, looked at when the
 	 * HUD comes back or the game screen has been blank) */
 	MemProbe place[2];
@@ -912,7 +918,7 @@ typedef struct MapProfile {
 		 * not matching): Super Mario Advance 2's boss rooms, in display
 		 * mode 1, have the status bar on BG0. Same sprites and moves. */
 		struct {
-			MemProbe on[5];
+			MemProbe on[6];
 			unsigned bgMask;
 			/* hud.overMap: in a piece that goes alone, its pure black
 			 * (stretched from the game screen over the whole picture)
@@ -1614,6 +1620,13 @@ typedef enum {
 } DumpKind;
 /* name: No-Intro's name of the dump, or the mod's (NULL when not known) */
 DumpKind profile_dump(const char* gameCode, uint32_t crc, const char** name);
+/* The name the menus show for a release (GEN-33): with its version where the game is sold in more than one
+ * ("Medabots: Metabee Version"), else its profile's title; NULL with no profile */
+const char* profile_title(const char* gameCode);
+/* The title of its own a known romhack has ("Super MarioMon"), by the ROM file's own CRC32, not as patched
+ * (NULL: not one); and whether any romhack of this release has one, so whether that CRC32 is worth reading */
+const char* profile_mod_title(const char* gameCode, uint32_t fileCrc);
+bool profile_has_mod_titles(const char* gameCode);
 /* A mod in the game's Mods row: it keeps a logo of its own (GEN-20) */
 bool profile_known_mod(const char* gameCode, uint32_t crc);
 /* A Game Boy / Game Boy Color game (its code is the app's own, lower case: emu_rom_code), and whether

@@ -18,6 +18,7 @@
 #include "video/render.h"
 
 #include "bench.h"
+#include "clamp.h"
 #include "emu.h"
 #ifdef __3DS__
 #include "host.h"
@@ -2721,6 +2722,7 @@ static bool bg_line_has_pal(const uint16_t* io, const uint8_t* vramBytes, int bg
  * from the line's registers, without the pixels: this runs on the thread that draws, for every line */
 static struct {
 	uint8_t n[GBA_H], sprites[GBA_H]; /* pixels wiped, and of them those with only sprites left on them */
+	uint8_t x0[GBA_H], x1[GBA_H]; /* the first and last of them */
 	bool holes[GBA_H]; /* an object window is open on it: sprites may let the picture through */
 	uint16_t colour; /* what a wiped pixel shows, BGR555 */
 	/* the last whole frame's, as the lines above are being counted again meanwhile */
@@ -2775,10 +2777,11 @@ static void wipe_count(const struct RenderLine* l) {
 	const int px[3] = { len[0], len[1] - both, GBA_W - len[0] - len[1] + both };
 	const unsigned in = io[0x48 >> 1], out = io[0x4A >> 1];
 	const unsigned ctl[3] = { in & 0x3F, (in >> 8) & 0x3F, out & 0x3F };
-	int n = 0;
+	int n = 0, x0 = GBA_W - 1, x1 = 0;
 	for (int w = 0; w < 3; ++w) {
 		const unsigned c = ctl[w];
 		if (!px[w]) continue;
+		const int was = n;
 		if (dark && (c & 0x20) && (c & on) == 0x10) {
 			n += px[w], wiped.sprites[y] = (uint8_t) (wiped.sprites[y] + px[w]), wiped.colour = 0;
 		} else if (!(c & on) || ((c & 0x20) && !(c & on & ~faded))) {
@@ -2794,21 +2797,31 @@ static void wipe_count(const struct RenderLine* l) {
 			}
 			n += px[w], wiped.colour = (uint16_t) back;
 		}
+		if (n == was) continue;
+		if (w == 2) x0 = 0, x1 = GBA_W - 1; /* (outside the windows: up to the edges, near enough) */
+		for (int i = 0; w < 2 && i < k[w]; ++i) {
+			if (s[w][i][1] > s[w][i][0]) x0 = S_MIN(x0, s[w][i][0]), x1 = S_MAX(x1, s[w][i][1] - 1);
+		}
 	}
 	const unsigned oc = (out >> 8) & 0x3F;
 	wiped.holes[y] = n && (disp & 0x8000) && (oc & on) && !((oc & 0x20) && !(oc & on & ~faded));
 	wiped.n[y] = (uint8_t) n;
+	wiped.x0[y] = (uint8_t) x0, wiped.x1[y] = (uint8_t) x1;
 }
 
 static void wipe_line(const struct RenderLine* l) {
 	wipe_count(l);
 	if (l->y != GBA_H - 1) return;
 	typeof(wiped.frame) f = { .colour = wiped.colour };
+	int x0 = GBA_W, x1 = -1, y0 = GBA_H, y1 = -1;
 	for (int y = 0; y < GBA_H; ++y) {
 		const int of = y ? y : 1; /* (the first line follows the next, as in src/emu.c) */
 		f.n += wiped.n[of], f.sprites += wiped.sprites[of], f.holes |= wiped.holes[of];
 		f.ragged |= wiped.n[of] && wiped.n[of] < GBA_W;
+		if (wiped.n[of]) x0 = S_MIN(x0, wiped.x0[of]), x1 = S_MAX(x1, wiped.x1[of]), y0 = S_MIN(y0, y), y1 = y;
 	}
+	/* (a box with the picture all round it, a message's window opening, isn't a wipe: hud.c's wipe_box, without the pixels) */
+	if (x0 > 0 && y0 > 0 && x1 < GBA_W - 1 && y1 < GBA_H - 1 && (x1 - x0 + 1) * (y1 - y0 + 1) == f.n) f.ragged = false;
 	wiped.frame = f;
 }
 

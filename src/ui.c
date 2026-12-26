@@ -3564,7 +3564,7 @@ static void* file_crc_worker(void* arg) {
 #endif
 	pthread_mutex_lock(&fileCrcLock);
 	for (;;) {
-		while (!nFileCrcQueue) pthread_cond_wait(&fileCrcWake, &fileCrcLock);
+		while (!nFileCrcQueue || !fileCrcAsync) pthread_cond_wait(&fileCrcWake, &fileCrcLock);
 		char rom[1200];
 		snprintf(rom, sizeof(rom), "%s", fileCrcQueue[--nFileCrcQueue]); /* (the newest) */
 		snprintf(fileCrcBusy, sizeof(fileCrcBusy), "%s", rom);
@@ -3586,7 +3586,10 @@ static void* file_crc_worker(void* arg) {
 void ui_file_crc_async(bool on) {
 #ifndef __wasi__
 	/* (not with GBADS_SYNC: the regression tests want it done there and then) */
+	pthread_mutex_lock(&fileCrcLock);
 	fileCrcAsync = on && !(getenv("GBADS_SYNC") && atoi(getenv("GBADS_SYNC")));
+	if (fileCrcAsync) pthread_cond_signal(&fileCrcWake); /* (what was left waits while a game is played: no reads of the card behind it) */
+	pthread_mutex_unlock(&fileCrcLock);
 #else
 	(void) on;
 #endif
@@ -3664,6 +3667,9 @@ static uint32_t rom_file_crc_ex(const Config* c, const char* rom, bool compute, 
 }
 static uint32_t rom_file_crc(const Config* c, const char* rom, bool compute) {
 	return rom_file_crc_ex(c, rom, compute, NULL);
+}
+uint32_t ui_file_crc(const Config* c, const char* rom, bool ask) {
+	return rom_file_crc(c, rom, ask);
 }
 
 /* The logo this run has just made, as image_load would give it, from memory (NULL if it isn't the one kept: logo_fresh_copy). */

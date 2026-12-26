@@ -98,6 +98,10 @@ extern const LogoMask logoMaskSIMS, logoMaskSIMSJ;
 extern const LogoMask logoMaskRCRJ; /* River City Ransom EX (Japan): the lettering without the title card's red panel (RCR-1) */
 /* Mario Pinball Land (USA) and Super Mario Ball (Europe), MPL-1; Medarot Ni Core Kabuto and Kuwagata (Japan), MB-1 */
 extern const LogoMask logoMaskMPL, logoMaskMPLP, logoMaskMBKJ, logoMaskMBQJ;
+extern const LogoMask logoMaskM3; /* MOTHER 3 and its translations, M3-1 */
+extern const LogoMask logoMaskSIA; /* Lady Sia: without the pink glow, LS-1 */
+extern const LogoMask logoMaskPMDJ; /* Pokemon Mystery Dungeon: Red Rescue Team (Japan): white round its black kana, PMD-1 */
+extern const LogoMask logoMaskWL4, logoMaskGZDJ; /* Wario Land 4 (USA, Europe), WL4-1; Gojira: Kaijuu Dairantou Advance (Japan), GZD-1 */
 extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
 
 #endif

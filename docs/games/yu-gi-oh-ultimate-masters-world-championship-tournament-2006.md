@@ -4,6 +4,8 @@
 |---|---|
 | Releases | `BY6E` USA · `BY6P` Europe (Ultimate Masters Edition) |
 | Dumps | `BY6E` cartridge `f968a196` (tested) · `BY6P` cartridge `cede4060` (tested) |
+| Mods | `BY6E` WCT 2006 - Battle City v1.0.3 `798c146c` (tested), WCT 2006 - Battle City v1.0.2 `6c0d5cb5`, WCT 2006 - Battle City v1.0.1 `3c50ee07`, WCT 2006 - Battle City v1.0 `cd7101b0` |
+| Titles | `798c146c` Yu-Gi-Oh! WCT 2006 - Battle City · `6c0d5cb5` Yu-Gi-Oh! WCT 2006 - Battle City · `3c50ee07` Yu-Gi-Oh! WCT 2006 - Battle City · `cd7101b0` Yu-Gi-Oh! WCT 2006 - Battle City |
 | Profile | `src/profiles.c`: the `BY6E` entry (um6_compose, um6_virt); variant `BY6P` (um6_eur): the same screens and addresses, its language menu first |
 | Tests | `tests/regress/yu-gi-oh-ultimate-masters-world-championship-tournament-2006.json` (`tools/regress.py yu-gi-oh-ultimate-masters-world-championship-tournament-2006`) |
 | Status | tried on the device (USA and Europe); merged into `dev` |
@@ -32,6 +34,8 @@ This game is a sequel on the same ideas as [Yu-Gi-Oh! The Eternal Duelist Soul](
 
 **UM6-7. Game screen untouched.** Nothing leaves the game screen.
 
+**UM6-8. Battle City, a romhack.** WCT 2006 - Battle City (aishwarya25252's romhack of the USA release: the Mods row) follows UM6-1 to UM6-7 as the USA release does, with its own duelists, decks and portraits, and with any of its life points (4000, 8000 or 16000). It opens on a cheat menu of its own, which waits for START: the second screen shows the logo there (UM6-4). Its logo is the title screen's, the same as the USA release's (UM6-6), taken after START on that menu. The game list calls it Yu-Gi-Oh! WCT 2006 - Battle City (GEN-33). (Tried on the device, v1.0.3, Dec 26, 2026.)
+
 ## Facts about the game
 
 - The display registers tell the screens apart: the duel field `BG0CNT 0x1F08`, `BG1CNT 0x1E09` (its banners, attacks, summons, phase menu and questions too), Deck Edit `0x1C0A` `0x1D09` (its grid, list, command bar and Card View alike; DISPCNT `0x1D00` for the grid, `0x3F00` with the command bar, `0x1F00` in Card View), a duel's own Card View `0x0086` `0x4104` (DISPCNT `0x1F40`). The title, the main menu and the Campaign screens have other values. Card View, wherever it's opened, is told by fixed pixels: the dark olive of its text panel (`423918`) at four places and the black round the card.
@@ -43,6 +47,8 @@ This game is a sequel on the same ideas as [Yu-Gi-Oh! The Eternal Duelist Soul](
 - B on the free cursor opens the phase menu (Main Phase 1, Battle Phase, End Phase) and A on the End Phase ends the turn after its confirmation.
 - In Deck Edit, A on a card opens a command bar (lock, Detail, S), Detail first chosen; A again opens Card View.
 - The USA and Europe ROMs differ in their header only.
+- Battle City keeps the USA release's code, RAM and screens; its changes are the duelists, decks, portraits and pictures, and a cheat menu that runs before the game (the ROM's first instruction jumps to it). The menu's life points are written once, as a duel starts, to the same two addresses. It reads the buttons slowly and misses some presses of 1 to 4 frames, so the logo's steps hold START for 20.
+- Battle City v1.0.3's BPS (CRC32 of the patched ROM `798c146c`) is made for the wrong game: its source is Worldwide Edition USA (`AYWE`, `39b5e771`), not this one. Applied to that ROM it gives a whole Battle City ROM with this game's code (`BY6E`). It is refused on this game's ROM, which the romhack's own readme says to use. The three earlier versions are UPS files made for this game's USA ROM.
 
 ## Known issues
 
@@ -51,8 +57,10 @@ This game is a sequel on the same ideas as [Yu-Gi-Oh! The Eternal Duelist Soul](
 - Choosing the monster to attack, or a target for a card's effect: A brings up no commands there, so the last Card View stays.
 - A card that changes under a cursor that hasn't moved (the hand closing up after a summon, a card flipped face-up) shows at the next refresh, about a second later.
 - Link Battle hasn't been tried (it needs a second GBA).
+- Battle City's own: with "All duelists unlocked" or "All packs unlocked" on in its cheat menu, the title offers only New Game, even with a save. The save is still there until a new game is saved over it: start again with those two off and Continue is back.
 - The Japanese release (Yu-Gi-Oh! Duel Monsters Expert 2006, `BY6J`) isn't supported yet.
 
 ## Not covered yet
 
 - A duel's card lists (Graveyard and the others), choosing a target, and Link Battle.
+- Battle City: a duel against each of its 25 duelists (Espa Roba's was played, start to finish), and its three earlier versions beyond the USA release's own cases, which all pass on them (they're *known*, not *tested*).

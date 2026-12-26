@@ -4,6 +4,7 @@
 |---|---|
 | Releases | `BTGE` USA · `BTGX` Europe (Top Gear Rally) · `BTGP` Europe (TG Rally) · `AYEJ` Japan |
 | Dumps | `BTGE` cartridge `4dd90762` (tested) · `BTGX` cartridge `86ad4007` (tested) · `BTGP` cartridge `be67d878` (tested) · `AYEJ` cartridge `c457c5db` (tested) |
+| Titles | `BTGP` TG Rally |
 | Profile | `src/profiles.c`: the `BTGE` entry (`BTGX`, `BTGP`, `AYEJ` variants: `tgr_eur`, none, `tgr_jpn`) |
 | Tests | `tests/regress/top-gear-rally.json` (`tools/regress.py top-gear-rally`) |
 | Toggle | none |

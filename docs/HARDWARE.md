@@ -386,7 +386,8 @@ One Android display spanned over two screens with a hinge.
   shape made with sprites alone (the object window) isn't followed. On the desktop `--hud_layers=1` does the same.
 - *Tested:* the contributor, desktop and the Azahar emulator (0.0.8-dev); a
   player (cmyksoda), 0.0.7-alpha on a New 2DS XL, 78 of 81 games from power-on
-  (PR #52, Nov 26, 2026). Not on a console by the owner.
+  (PR #52, Nov 26, 2026); the owner, the Azahar emulator (0.1.1-dev, the wipes' fades,
+  Dec 26, 2026). Not on a console by the owner.
 
 ## Adding a device
 

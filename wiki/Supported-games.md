@@ -154,7 +154,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Yu-Gi-Oh! Reshef of Destruction (Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin in Japan) | `AY8E` `AY8P` `AY8J` | Details of the card under the cursor; the Status while walking about | |
 | Yu-Gi-Oh! GX: Duel Academy (Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King! in Japan) | `BYGE` `BYGP` `BYGJ` | Detail Screen of the card under the cursor; the PDA's Status about the island | |
 | Yu-Gi-Oh! World Championship Tournament 2004 (Yu-Gi-Oh! Duel Monsters Expert 3 in Japan) | `BYWE` `BYWP` `BY3J` | Card View of the card under the cursor | |
-| Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006 | `BY6E` `BY6P` | Card View of the card under the cursor | |
+| Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006 | `BY6E` `BY6P` | Card View of the card under the cursor | WCT 2006 - Battle City v1.0.3 (USA) |
 | Yu-Gi-Oh! 7 Trials to Glory: World Championship Tournament 2005 (Yu-Gi-Oh! Duel Monsters International 2 in Japan) | `BY7E` `BYIJ` | Card View of the card under the cursor | |
 | Zoids: Legacy (Zoids Saga II in Japan) | `AZ2E` `AZ2J` (no European release) | the map screen; in battles, the Status of the Zoid choosing | |
 
@@ -171,7 +171,8 @@ Romhacks and patched ROMs aren't in it, so a ROM manager will call them unknown:
 GBA DS knows a game by its code, which romhacks and patches of a supported game usually keep, so they start with the game's second screen. Whether it works depends on what the mod changes: new text, items, stats and colours are usually fine, while a mod that changes the screens GBA DS shows (a redrawn menu or map) can leave the second screen wrong or blank.
 
 - **Tested romhacks and patches** (colour restorations, voice removals...) are in the table's last column, on the row of the game they're made from, with what's different in the game's section. GBA DS knows them by their checksum, and they're tested like the games. They aren't counted as games of their own.
-- **Any other patched or modified ROM** runs with the game's second screen, untested. The game list says so under the game's logo ("Romhack: ..." for one GBA DS knows, "Modified ROM" for any other), once it has read the ROM the first time you select it, and bug reports say the same, so if the second screen goes wrong in a mod, send one. To ask for a romhack to be supported, open an issue with a link to it.
+- **A romhack with its own title** is listed by that title, with the game it's made from under it: "Super MarioMon", then "Romhack of Pokemon Emerald". This is for romhacks GBA DS knows that are ROMs of their own; a game with a patch switched on keeps its own name. The first time a romhack is on the screen, its title can take a moment to appear.
+- **Any other patched or modified ROM** runs with the game's second screen, untested. The game list says so under the game's name ("Romhack ..." for one GBA DS knows, "Modified ROM" for any other), once it has read the ROM the first time you select it, and bug reports say the same, so if the second screen goes wrong in a mod, send one. To ask for a romhack to be supported, open an issue with a link to it.
 - **Patches GBA DS knows:** besides the tested ones, GBA DS knows a list of colour, voice and translation patches for other games too (some not supported yet), so the Patches menu can name them and say when one is made for another version of the game (a `.ips` file can't say which version it's for, so this is the only warning you'll get).
 - **Patch files:** put the patch (`.ips`, `.ups`, `.bps` or `.xdelta`) in the game's folder in GBA DS's `patches` folder (GBA DS makes it, named after the game: `patches/Mario & Luigi - Superstar Saga (USA)`) and switch it on in the pause menu's Patches (Game tab), which says whether it's a tested romhack (see [Patches](Playing#patches)). A ROM you've already patched works too.
 - Save states made on the unchanged game shouldn't be loaded into a mod of it, or the other way round.
@@ -601,7 +602,7 @@ Every release has been tried walking about and in a battle (USA / Europe, German
 - **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the whole party every 5 seconds (the ones in the back too, as in the game's own), starting with the character choosing (the party's first in the Fight / Switch / Flee / Status menu). While the turn plays out, it shows the logo.
 - With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
-- On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem, without its subtitle and ™.
+- On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem with its subtitle (in gold rather than the title's thin dark red, so it can be read), without the ™.
 
 ## Goodboy Galaxy
 
@@ -1589,6 +1590,9 @@ The USA and Europe releases. Tried on the device in both releases, in Free Duel 
 - Where there's nothing to look at (an empty zone, a pile, a face-down card of the opponent's, a phase or an attack playing out, a question the game asks), the last card stays.
 - **When the opponent's turn begins,** the second screen shows the logo, through their turn, until your cursor is on a card again.
 - On the title screen, the menus and the conversations, and from the moment a duel is won or lost, the second screen shows the logo.
+- **WCT 2006 - Battle City,** a romhack of the USA release, works the same way, with any of its life points settings (4000, 8000 or 16000).
+  - Version 1.0.3's `.bps` file only goes on **Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel (USA)**, although its readme says Ultimate Masters. The `.ups` files of the earlier versions go on Ultimate Masters (USA).
+  - With "All duelists unlocked" or "All packs unlocked" on in its cheat menu, the title shows only New Game. Your save is still there: don't start a new game over it. Start again with both off and Continue is back.
 - Known issues: a duel's card lists (the Graveyard...) keep the last card; the Japanese release isn't supported yet.
 
 ## Yu-Gi-Oh! 7 Trials to Glory: World Championship Tournament 2005

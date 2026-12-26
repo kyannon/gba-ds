@@ -33,7 +33,7 @@ Not done: the duel's other views (the field as a 3D scene, the zones of the oppo
 
 **DMK-4. Logo elsewhere.** Out of the duels and the card lists (the title, the menus, conversations, the overworld, the coin flip before a duel, the Gizmo's other pages, the shops), the second screen shows the logo, idle, and the last Card Details is forgotten; so it is from the moment a duel ends (the winner's line, the prize, the way back to the overworld).
 
-**DMK-5. Logo.** The logo is the title screen's DUEL MASTERS lettering with its KAIJUDO SHOWDOWN line (the title's BG0 and its subtitle's sprites, nothing else: the title's other sprites, the orb, the glint, the translucent rays, the language flags and PRESS START, are left out), without the characters, the sun, the menu and the copyright line.
+**DMK-5. Logo.** The logo is the title screen's DUEL MASTERS lettering with its KAIJUDO SHOWDOWN line (the title's BG0 and its subtitle's sprites, nothing else: the title's other sprites, the orb, the glint, the translucent rays, the language flags and PRESS START, are left out), without the characters, the sun, the menu and the copyright line, the dark blue the subtitle's edge fades to, or the two small black ™ marks (they couldn't be seen on a dark screen).
 
 **DMK-6. Game screen untouched.** Nothing leaves the game screen.
 
