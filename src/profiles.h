@@ -1216,7 +1216,7 @@ typedef struct MapProfile {
 		 * Advance 4: World-e's status bar sliding off and back as the
 		 * inventory opens and closes, SM4-8) */
 		MemProbe freeze[2];
-		/* hud.overMap: `freeze` holds its pieces as they were (River City Ransom EX's bar in a fade, RCR-2). Not in
+		/* hud.overMap: `freeze` holds its pieces as they were (Dragon Ball Z: The Legacy of Goku's, DBZ-3). Not in
 		 * Dragon Ball: Advanced Adventure, whose pieces go on through its freeze */
 		bool freezePieces;
 		/* A palette entry that says how far the game's fade is, its colour in full in fadeFull: the held picture is darkened

@@ -4084,7 +4084,7 @@
    "River City Ransom EX (USA)": {
     "1": [
      "us-street.ss",
-     "On the street: the Status with the name, stamina and money above it. Hold RIGHT for about 13 seconds into the next street: the bar stays lit while the game screen goes dark (RCR-2)."
+     "On the street: the Status with the name, stamina and money above it. Hold RIGHT for about 13 seconds into the next street: the whole second screen goes dark and comes back with the game screen (RCR-6)."
     ],
     "2": [
      "us-shop-list.ss",

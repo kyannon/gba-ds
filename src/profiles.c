@@ -23478,9 +23478,13 @@ static const MapProfile profiles[] = {
 		.settleMax = 90, .openWithin = 60, .stableFrames = 3, .maxDiff = 40,
 		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
 		.mem = { { 0x0300496E, 0xFF, 9, 1 } },
-		.live = { { 0x0300496E, 0xFF, 5, 1 } },
-		/* the title card, the Story / Manage Data menu (RCR-4) */
+		/* (not in a fade: the picture would have it in it, RCR-6) */
+		.live = { { 0x0300496E, 0xFF, 5, 1 }, { 0x04000054, 0x1F, 0, 1 } },
+		/* the title card, the ending's photo (2), the Story / Manage Data menu (RCR-4) */
 		.menu = { { 0x0300496E, 0xFF, 1, 1, true, 3, true } },
+		/* the ending's words over black: the story over, and nobody there
+		 * (the first of the characters' records, 0x80 when there's one) (RCR-4) */
+		.logoIf = { { 0x020003C0, 0xFF, 0xFF, 1 }, { 0x03004D88, 0xFF, 0, 1 } },
 		.captureLayers = 0x1,
 		.captureBack = 18 << 10,
 		.captureHide = { { -512, -256, 511, 255, 0, 1023, -1 } },
@@ -23496,11 +23500,9 @@ static const MapProfile profiles[] = {
 			.rows = 16,
 			.overMap = true,
 			.mapClear = 0x000000,
-			/* (held as it was while the game fades between two streets: darkened
-			 * by BLDY, then its palette black) */
-			.freeze = { { 0x04000054, 0x1F, 1, 1, true, 0x1F, true } },
-			.freezeOr = { { 0x05000002, 0xFFFF, 0, 2 } },
-			.freezePieces = true,
+			/* every fade the game makes (all of it by BLDY, 16 steps, then its
+			 * palette black and its layers off till the next place) (RCR-6) */
+			.fadeWhole = true,
 			.moves = { { 0, 0, 239, 15, .asIs = true } },
 		},
 	},

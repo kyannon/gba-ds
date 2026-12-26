@@ -841,6 +841,7 @@ ROUNDS = {
 	"river-city-ransom-ex": [
 		("2026-12-25", "side build logo-rcr-japan (b43e8f15)", 0),  # the logo without its panel: "rcr build looks good"
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
+		("2026-12-26", "side build movie-finds-3 (4ab2d283)", 0),  # "looks good other than the fades": the second screen to fade with the game's, a change asked for
 	],
 	"castlevania-circle-of-the-moon": [
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
@@ -852,6 +853,7 @@ ROUNDS = {
 	"dragon-ball-z-legacy-of-goku": [
 		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 2),  # the logo: the line under BALL's second L cut off, the Z's outline uneven (and the (R) out: a change asked for)
 		("2026-12-25", "side build logo-outlines-redrawn 2 (f4edbddc)", 0),  # the redrawn logo: "merge the games"
+		("2026-12-26", "side build movie-finds-3 (4ab2d283)", 0),  # "looked good on both regions"
 	],
 	"sonic-advance": [
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"

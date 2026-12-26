@@ -711,9 +711,9 @@
    "id": "rcr-us-next-street",
    "rom": "BDTE",
    "state": "river-city-ransom-ex/us-next-street.ss",
-   "desc": "walking into the next street (from a whole run): the bar stays as it was while the game screen goes dark",
+   "desc": "walking into the next street (from a whole run): the Status and its bar go dark with the game screen, and are black when it is",
    "rules": [
-    "RCR-2"
+    "RCR-6"
    ],
    "input": [
     [
@@ -761,15 +761,30 @@
     "fading": 203,
     "black": 213
    },
-   "checks": []
+   "checks": [
+    {
+     "rule": "RCR-6",
+     "what": "the second screen, black",
+     "type": "uniform",
+     "shot": "black",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "000000"
+    }
+   ]
   },
   {
    "id": "rcr-us-ending",
    "rom": "BDTE",
    "state": "river-city-ransom-ex/us-ending.ss",
-   "desc": "the ending's photo (from a whole run): the logo",
+   "desc": "the ending's words, the black after them and the photo (from a whole run): the logo, black with the game",
    "rules": [
-    "RCR-4"
+    "RCR-4",
+    "RCR-6"
    ],
    "input": [
     [
@@ -778,6 +793,8 @@
     ]
    ],
    "shots": {
+    "words": 120,
+    "black": 282,
     "photo": 450
    },
    "checks": [
@@ -827,6 +844,41 @@
     "items": 240
    },
    "checks": []
+  },
+  {
+   "id": "rcr-jp-next-street",
+   "rom": "BDTJ",
+   "state": "river-city-ransom-ex/jp-street.ss",
+   "desc": "Japan, walking into the next street: the second screen black with the game screen, then back",
+   "rules": [
+    "RCR-6"
+   ],
+   "input": [
+    [
+     60,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "fading": 735,
+    "black": 750,
+    "back": 790
+   },
+   "checks": [
+    {
+     "rule": "RCR-6",
+     "what": "the second screen, black",
+     "type": "uniform",
+     "shot": "black",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "000000"
+    }
+   ]
   }
  ]
 }
