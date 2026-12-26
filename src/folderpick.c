@@ -139,7 +139,7 @@ static SDL_Rect btn_rect(int scr, const View_* v, int b) {
 static void draw(int scr, const View_* v, const char* title, bool showCount, const char* autoLabel) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	ui_label(scr, r.w / 2, px * 11, px * 6, title, C_TEXT);
 	/* the folder shown, its start left out (…/) when it's too long */
 	int maxW = r.w - px * 20;
@@ -201,7 +201,7 @@ static void draw(int scr, const View_* v, const char* title, bool showCount, con
 		SDL_Rect br = btn_rect(scr, v, b);
 		bool on = v->sel < 0 && v->btn == b;
 		ui_key(scr, br, px * 3, on ? KEY_SEL : KEY_PLAIN);
-		ui_label(scr, br.x + br.w / 2, br.y + br.h / 2, px * 5, b == BTN_CANCEL ? "Cancel" : b == BTN_USE ? "Use This Folder" : autoLabel,
+		ui_label(scr, br.x + br.w / 2, br.y + br.h / 2, px * 5, b == BTN_CANCEL ? "Cancel" : b == BTN_USE ? "Use this folder" : autoLabel,
 		         on ? C_TEXT : ink);
 	}
 }
@@ -316,7 +316,7 @@ FolderPick folder_pick(const char* title, const char* start, const char* count, 
 			result = FOLDER_AUTO, finished = true;
 		} else if (act == -10 - BTN_USE) {
 			if (access(v->path, W_OK) != 0) {
-				snprintf(v->note, sizeof(v->note), "%s", tr("GBA DS can't save in this folder: choose another"));
+				snprintf(v->note, sizeof(v->note), "%s", tr("GBA DS can't save in this folder. Choose another"));
 			} else {
 				snprintf(out, n, "%s", v->path);
 				result = FOLDER_CHOSEN, finished = true;
@@ -324,6 +324,7 @@ FolderPick folder_pick(const char* title, const char* start, const char* count, 
 		}
 
 		ui_clear();
+		ui_draw_backdrop(); /* (the other screen: whatever opened the picker gives it) */
 		draw(ui_touch_screen(), v, title, showCount, autoLabel); /* (on the menu's screen only, as Settings is) */
 		ui_present();
 		SDL_Delay(15);

@@ -60,6 +60,14 @@ int nViews;
 Screen screens[2];
 int nScreens;
 bool btnNow[B_COUNT], btnPrev[B_COUNT];
+static void (*backdropDraw)(void*);
+static void* backdropArg;
+void ui_set_backdrop(void (*draw)(void* arg), void* arg) {
+	backdropDraw = draw, backdropArg = arg;
+}
+void ui_draw_backdrop(void) {
+	if (backdropDraw) backdropDraw(backdropArg);
+}
 volatile int uiQuit;
 
 static Config* cfg;
@@ -159,7 +167,7 @@ static void script_virtual_pad(void);
 
 static uint32_t parse_btns(const char* s) {
 	static const char* names[B_COUNT] = { "A", "B", "X", "Y", "START", "SELECT", "HOME", "L", "R", "L2", "R2", "L3",
-		                                  "UP", "DOWN", "LEFT", "RIGHT", "R3" };
+		                                  "UP", "DOWN", "LEFT", "RIGHT", "R3", "LSUP", "LSDOWN", "LSLEFT", "LSRIGHT", "RSUP", "RSDOWN", "RSLEFT", "RSRIGHT" };
 	uint32_t m = 0;
 	char buf[128];
 	snprintf(buf, sizeof(buf), "%s", s);
@@ -735,9 +743,17 @@ static void open_pads(void) {
 	check_flip_pad();
 }
 
+/* The New 3DS's menus (HW-18): always in its build; on the desktop with GBADS_CTR_MENUS=1 (with screens of
+ * 400 x 240 and 320 x 240), to see and test them without a console */
+bool ui_ctr_menus(void) {
+	return i18nCtr;
+}
+
 bool ui_init(Config* c, bool wantDual) {
 	double tUi = trace_ms();
 	cfg = c;
+	if (getenv("GBADS_CTR_MENUS") && atoi(getenv("GBADS_CTR_MENUS")) > 0) i18nCtr = true;
+	tf_pixel(i18nCtr); /* (HW-18: the 3DS's text on whole pixels) */
 	debug = getenv("GBADS_DEBUG") != NULL;
 	SDL_SetHint(SDL_HINT_APP_NAME, "GBA DS");
 	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, cfg->filter == FILTER_SMOOTH ? "linear" : "nearest");
@@ -1316,7 +1332,12 @@ static int view_of_window(Uint32 id) {
 	return -1;
 }
 
+static bool fenceUntilDown; /* ui_pointer_fence: lifts and moves dropped until a new touch */
 static void queue_pointer(int kind, int view, float px, float py, bool normalized) {
+	if (fenceUntilDown) {
+		if (kind != 1) return;
+		fenceUntilDown = false;
+	}
 #ifdef __ANDROID__
 	if (kind == 1) android_perf_input();
 #endif
@@ -1371,7 +1392,26 @@ static void queue_pointer(int kind, int view, float px, float py, bool normalize
 	}
 }
 
+static void evdev_touch_poll(void);
+/* Taps made before now go (issue #112: a double tap that started a game opened its pause menu once it
+ * was up): what the touchscreen has sent so far is read and dropped, SDL's queued touches too, and a
+ * finger still down counts only once it's lifted and touches again. */
+void ui_pointer_fence(void) {
+	evdev_touch_poll();
+	SDL_PumpEvents();
+	SDL_FlushEvents(SDL_FINGERDOWN, SDL_FINGERMOTION);
+	SDL_FlushEvents(SDL_MOUSEMOTION, SDL_MOUSEWHEEL);
+	pqHead = pqTail;
+	fenceUntilDown = true;
+}
+
+static bool slide_running(void);
 bool ui_next_pointer(Pointer* p) {
+	if (slide_running()) {
+		/* (a screen still coming in: no touch reaches it before it's there; issue #112) */
+		pqHead = pqTail;
+		return false;
+	}
 	if (pqHead == pqTail) return false;
 	*p = pq[pqHead];
 	pqHead = (pqHead + 1) % PQ;
@@ -1611,6 +1651,7 @@ bool ui_events(void) {
 		case SDL_RENDER_TARGETS_RESET:
 			fprintf(stderr, "the renderer was reset (%s)\n", ev.type == SDL_RENDER_DEVICE_RESET ? "device" : "targets");
 			renderReset = true;
+			if (ev.type == SDL_RENDER_DEVICE_RESET) ui_backdrop_drop(); /* (the dots' textures went with it) */
 			break;
 		case SDL_APP_DIDENTERFOREGROUND:
 			trace("sdl: did enter foreground");
@@ -1740,6 +1781,7 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 	memset(btnNow, 0, sizeof(bool) * B_COUNT);
 	bool phys[SDL_CONTROLLER_BUTTON_MAX] = { 0 };
 	bool l2 = false, r2 = false;
+	bool stick[8] = { 0 }; /* B_LS_UP.. B_RS_RIGHT */
 	float sx = 0, sy = 0;
 	for (int p = 0; p < 8; ++p) {
 		SDL_GameController* gc = pads[p];
@@ -1792,6 +1834,14 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 #endif
 		int lx = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX);
 		int ly = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY);
+		for (int sI = 0; sI < 2; ++sI) {
+			int ax = SDL_GameControllerGetAxis(gc, sI ? SDL_CONTROLLER_AXIS_RIGHTX : SDL_CONTROLLER_AXIS_LEFTX);
+			int ay = SDL_GameControllerGetAxis(gc, sI ? SDL_CONTROLLER_AXIS_RIGHTY : SDL_CONTROLLER_AXIS_LEFTY);
+			if (ay < -16000) stick[sI * 4 + 0] = true;
+			if (ay > 16000) stick[sI * 4 + 1] = true;
+			if (ax < -16000) stick[sI * 4 + 2] = true;
+			if (ax > 16000) stick[sI * 4 + 3] = true;
+		}
 		if (fabsf(lx / 32767.0f) + fabsf(ly / 32767.0f) > fabsf(sx) + fabsf(sy)) sx = SDL_clamp(lx / 32767.0f, -1.0f, 1.0f), sy = SDL_clamp(ly / 32767.0f, -1.0f, 1.0f);
 		if (stickDpad) { /* (left_stick_dpad: off in a game, the stick does nothing there) */
 			if (lx < -16000) phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT] = true;
@@ -1837,6 +1887,7 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 	btnNow[B_LEFT] = phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT];
 	btnNow[B_RIGHT] = phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT];
 	btnNow[B_R3] = phys[SDL_CONTROLLER_BUTTON_RIGHTSTICK];
+	for (int i = 0; i < 8; ++i) btnNow[B_LS_UP + i] = stick[i];
 
 	/* the built-in keys (desktop testing, and devices whose HOME key arrives as a key) */
 	if (builtin_key(k, SDL_SCANCODE_X)) btnNow[B_A] = true;
@@ -2005,9 +2056,9 @@ int ui_filter_fit(int filter) {
 const char* ui_filter_note(int filter, bool* grey) {
 	int fit = ui_filter_fit(filter);
 	*grey = fit == UPSCALE_TOO_HEAVY || fit == UPSCALE_NO_GL;
-	if (fit == UPSCALE_TOO_HEAVY) return N_("Too heavy for this device's graphics chip: drawn as Sharp here. Kept for a device that can run it.");
-	if (fit == UPSCALE_NO_GL) return N_("Needs OpenGL ES, which GBA DS isn't drawing with here: drawn as Sharp.");
-	if (fit == UPSCALE_UNTRIED) return N_("Heavy: not yet tried on this device's graphics chip, so it may not run at full speed.");
+	if (fit == UPSCALE_TOO_HEAVY) return N_("Too heavy for this device's graphics chip, so it's drawn as Sharp here. It's kept for a device that can run it.");
+	if (fit == UPSCALE_NO_GL) return N_("Needs OpenGL ES, which GBA DS isn't using here, so it's drawn as Sharp.");
+	if (fit == UPSCALE_UNTRIED) return N_("Heavy. Not yet tried on this device's graphics chip, so it may not run at full speed.");
 	return NULL;
 }
 bool ui_upscaling(void) {
@@ -3164,6 +3215,44 @@ void ui_fill(int screen, SDL_Rect r, SDL_Color c) {
 	SDL_RenderFillRect(ren, &r);
 }
 
+static bool textures_from(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool smooth);
+static int themeLight;
+/* The menus' background (issue #112): the theme's colour with a fine pattern of dots over it */
+static SDL_Texture* dotTex[2][2];
+static int dotW[2], dotH[2], dotKey[2];
+void ui_backdrop(int screen, SDL_Rect r) {
+	ui_fill(screen, r, ui_accent_color(AC_BG));
+	int sw = screens[screen].rect.w, sh = screens[screen].rect.h, t = themeLight ? 1 : 0;
+	int step = SDL_max(3, (int) (ui_px(screen) * 0.9f + 0.5f)), key = step * 2 + t;
+	if (!dotTex[t][0] || dotW[t] < sw || dotH[t] < sh || dotKey[t] != key) {
+		if (dotTex[t][0]) ui_free_image(dotTex[t]);
+		int w = SDL_max(sw, dotW[t]), h = SDL_max(sh, dotH[t]);
+		SDL_Surface* srf = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
+		if (!srf) return;
+		SDL_FillRect(srf, NULL, 0);
+		Uint32 dot = themeLight ? SDL_MapRGBA(srf->format, 40, 44, 90, 26) : SDL_MapRGBA(srf->format, 255, 255, 255, 14);
+		for (int y = step / 2; y < h; y += step)
+			for (int x = step / 2; x < w; x += step) ((Uint32*) ((Uint8*) srf->pixels + y * srf->pitch))[x] = dot;
+		int tw, th;
+		textures_from(srf, dotTex[t], &tw, &th, false);
+		dotW[t] = tw, dotH[t] = th, dotKey[t] = key;
+	}
+	if (dotTex[t][0]) {
+		SDL_Rect a = { 0, 0, dotW[t], dotH[t] };
+		bool keep = inKey;
+		inKey = true; /* (not a layer of its own) */
+		ui_image(screen, dotTex[t], dotW[t], dotH[t], "stretch", &a);
+		inKey = keep;
+		(void) r;
+	}
+}
+void ui_backdrop_drop(void) {
+	for (int t = 0; t < 2; ++t) {
+		if (dotTex[t][0] || dotTex[t][1]) ui_free_image(dotTex[t]);
+		dotW[t] = dotH[t] = 0;
+	}
+}
+
 void ui_dim(int screen, Uint8 alpha) {
 	ui_fill(screen, (SDL_Rect) { 0, 0, screens[screen].rect.w, screens[screen].rect.h }, (SDL_Color) { 0, 0, 0, alpha });
 }
@@ -3173,6 +3262,7 @@ float ui_px(int screen) {
 	/* (240 lines a screen: the unit as it is, 1.25, or nothing fits) */
 	return screens[screen].rect.h / 192.0f;
 #else
+	if (i18nCtr) return screens[screen].rect.h / 192.0f; /* (the 3DS's, tested on the desktop: HW-18) */
 	if (stripMode && screen == 0) return stripPx;
 	/* the game list on one display: on a part much taller than wide its sizes follow the
 	 * width, so the header's buttons fit (GEN-19) */
@@ -3226,6 +3316,7 @@ const char* image_why(const char* path); /* image.c */
 
 SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c */
 
+static void text_cache_drop(void);
 static bool textures_from(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool smooth) {
 	out[0] = out[1] = NULL;
 	if (!s) return false;
@@ -3233,6 +3324,14 @@ static bool textures_from(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, b
 	*h = s->h;
 	for (int v = 0; v < nViews; ++v) {
 		out[v] = SDL_CreateTextureFromSurface(views[v].ren, s);
+#ifdef __3DS__
+		if (!out[v]) {
+			/* (its 12 MiB of linear memory full: the text cache's textures let go, made again as they're drawn, and
+			 * once more; setup's example picture went missing, owner Dec 25, 2026: HW-18) */
+			text_cache_drop();
+			out[v] = SDL_CreateTextureFromSurface(views[v].ren, s);
+		}
+#endif
 		if (out[v]) SDL_SetTextureBlendMode(out[v], SDL_BLENDMODE_BLEND);
 		if (out[v] && smooth) SDL_SetTextureScaleMode(out[v], SDL_ScaleModeLinear);
 	}
@@ -3248,8 +3347,101 @@ bool ui_load_surface(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool s
 	return textures_from(s, out, w, h, smooth);
 }
 
+/* A brand picture shrunk to exactly h rows by averaging (rgba_resample), drawn at x, y pixel for pixel; the
+ * width drawn. For the 3DS's small logos (HW-18), where the large picture squeezed by the GPU lost whole rows
+ * and columns (owner, Dec 25, 2026). */
+int ui_brand_exact(int screen, int id, int x, int y, int h) {
+	static struct { int id, h, w; SDL_Texture* t[2]; } cache[6];
+	static int next;
+	if (h <= 0) return 0;
+	int k = -1;
+	for (int i = 0; i < 6; ++i)
+		if (cache[i].t[0] && cache[i].id == id && cache[i].h == h) k = i;
+	if (k < 0) {
+		SDL_Surface* s = image_load_mem(brandImages[id].png, brandImages[id].size);
+		SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_ABGR8888, 0) : NULL;
+		if (s) SDL_FreeSurface(s);
+		if (!c) return 0;
+		int w = SDL_max(1, (c->w * h + c->h / 2) / c->h);
+		SDL_Surface* d = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ABGR8888);
+		if (!d) {
+			SDL_FreeSurface(c);
+			return 0;
+		}
+		rgba_resample(c->pixels, c->w, c->h, c->pitch, d->pixels, w, h, d->pitch);
+		SDL_FreeSurface(c);
+		k = next;
+		next = (next + 1) % 6;
+		if (cache[k].t[0] || cache[k].t[1]) ui_free_image(cache[k].t);
+		int tw, th;
+		textures_from(d, cache[k].t, &tw, &th, false);
+		cache[k].id = id, cache[k].h = h, cache[k].w = w;
+	}
+	ui_image(screen, cache[k].t, cache[k].w, h, "stretch", &(SDL_Rect) { x, y, cache[k].w, h });
+	return cache[k].w;
+}
+
 bool ui_load_brand(int id, SDL_Texture* out[2], int* w, int* h) {
-	return textures_from(image_load_mem(brandImages[id].png, brandImages[id].size), out, w, h, true);
+	SDL_Surface* s = image_load_mem(brandImages[id].png, brandImages[id].size);
+#ifdef __3DS__
+	/* (half size there, by averaging: the logo's 673 x 192 was a 1024 x 256 texture, a megabyte of the 12 MiB of
+	 * linear memory a copy, and no 3DS screen draws it larger than half: HW-18) */
+	if (s && s->w > 400) {
+		SDL_Surface* c = SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_ABGR8888, 0);
+		SDL_Surface* d = c ? SDL_CreateRGBSurfaceWithFormat(0, (c->w + 1) / 2, (c->h + 1) / 2, 32, SDL_PIXELFORMAT_ABGR8888) : NULL;
+		if (d) {
+			rgba_resample(c->pixels, c->w, c->h, c->pitch, d->pixels, d->w, d->h, d->pitch);
+			SDL_FreeSurface(s);
+			s = d;
+		}
+		if (c) SDL_FreeSurface(c);
+	}
+#endif
+	return textures_from(s, out, w, h, true);
+}
+
+SDL_Surface* ui_brand_surface(int id) {
+	return image_load_mem(brandImages[id].png, brandImages[id].size);
+}
+
+/* The device's name, for first-time setup (GEN-18): Android's maker and model; the Linux device tree's
+ * model; else a dual-screen handheld known by its two screens (not on a desktop). NULL: not known. */
+const char* ui_device_name(void) {
+	static char name[128];
+	name[0] = 0;
+#ifdef __ANDROID__
+	char maker[PROP_VALUE_MAX] = "", model[PROP_VALUE_MAX] = "";
+	__system_property_get("ro.product.manufacturer", maker);
+	__system_property_get("ro.product.model", model);
+	if (model[0]) {
+		if (maker[0] && SDL_strncasecmp(model, maker, strlen(maker))) {
+			snprintf(name, sizeof(name), "%s %s", maker, model);
+			name[0] = (char) toupper((unsigned char) name[0]);
+		} else {
+			snprintf(name, sizeof(name), "%s", model);
+		}
+		return name;
+	}
+#elif defined(__linux__)
+	FILE* f = fopen("/proc/device-tree/model", "r");
+	if (f) {
+		size_t k = fread(name, 1, sizeof(name) - 1, f);
+		name[k] = 0;
+		name[strcspn(name, "\r\n")] = 0;
+		fclose(f);
+		if (name[0] && strchr(name, ' ')) return name;
+		name[0] = 0;
+	}
+#endif
+#if defined(__ANDROID__) || defined(__aarch64__) || defined(__arm__)
+	if (nScreens == 2) {
+		for (int i = 0; i < (int) SDL_arraysize(knownDevices); ++i)
+			if (same_res(screens[0].rect.w, screens[0].rect.h, knownDevices[i].tw, knownDevices[i].th) &&
+			    same_res(screens[1].rect.w, screens[1].rect.h, knownDevices[i].bw, knownDevices[i].bh))
+				return knownDevices[i].name;
+	}
+#endif
+	return NULL;
 }
 
 void ui_free_image(SDL_Texture* tex[2]) {
@@ -3828,7 +4020,7 @@ void ui_notice(const char* title, const char* line) {
 	for (int scr = 0; scr < nScreens; ++scr) {
 		SDL_Rect r = screens[scr].rect;
 		float px = ui_px(scr);
-		ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, ui_accent_color(AC_BG));
+		ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 		ui_label(scr, r.w / 2, r.h / 2 - px * 6, px * 6, title, (SDL_Color) { 236, 236, 244, 255 });
 		if (line && *line) ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 8, px * 4, line, (SDL_Color) { 140, 140, 172, 255 }, 0);
 	}
@@ -3856,7 +4048,7 @@ void ui_game_prepare(const Config* c, const char* rom) {
 	if (!needCrc && ui_logo_source(c, rom, code, 0, logoFile, sizeof(logoFile)) == LOGO_EXTRACTED) needLogo = !file_there(logoFile) && !logo_failed(logoFile);
 	if (!needCrc && !needLogo) return;
 	trace("game prepare: first start of this ROM file (checksum %s, logo %s)", needCrc ? "needed" : "known", needLogo ? "needed" : "there");
-	ui_notice("Initializing game...", tr("Only the first time for each game"));
+	ui_notice("Starting the game...", tr("Only the first time for each game"));
 	if (needCrc) {
 		fprintf(stderr, "initializing %s: reading the ROM for its checksum\n", rom);
 		rom_file_crc(c, rom, true);
@@ -4104,6 +4296,21 @@ static SDL_Texture* disc_texture(int view) {
 	return discTex[view];
 }
 
+/* HW-18: a rounded rectangle on whole pixels (the New 3DS: the disc texture's corners, scaled down to a few
+ * pixels, came out blurred): each corner row inset by a whole number of pixels, no blending. rows: how many of
+ * r's rows (from the top) to draw, the corners keeping the full radius (fill_round_top's strip). */
+static void fill_round_px(int screen, SDL_Rect r, SDL_Color c, int radius, int rows, bool bottom) {
+	int zone = SDL_min(radius, r.h / 2);
+	for (int i = 0; i < SDL_min(zone, rows); ++i) {
+		float dy = radius - i - 0.5f;
+		int in = (int) (radius - sqrtf(SDL_max(0.0f, radius * radius - dy * dy)) + 0.5f);
+		ui_fill(screen, (SDL_Rect) { r.x + in, r.y + i, r.w - 2 * in, 1 }, c);
+		if (bottom) ui_fill(screen, (SDL_Rect) { r.x + in, r.y + r.h - 1 - i, r.w - 2 * in, 1 }, c);
+	}
+	int mid = (bottom ? r.h - 2 * zone : SDL_min(rows, r.h) - zone);
+	if (mid > 0) ui_fill(screen, (SDL_Rect) { r.x, r.y + zone, r.w, mid }, c);
+}
+
 void ui_fill_round(int screen, SDL_Rect r, SDL_Color c, int radius) {
 	if (!inKey) key_layer(screen, r, c);
 	RECORD(screen, OP_ROUND) {
@@ -4113,6 +4320,10 @@ void ui_fill_round(int screen, SDL_Rect r, SDL_Color c, int radius) {
 	radius = SDL_min(radius, SDL_min(r.w, r.h) / 2);
 	if (radius <= 0) {
 		ui_fill(screen, r, c);
+		return;
+	}
+	if (i18nCtr) {
+		fill_round_px(screen, r, c, radius, r.h, true);
 		return;
 	}
 	/* the middle as three non-overlapping rects (so translucent fills stay even) */
@@ -4146,6 +4357,10 @@ static void fill_round_top(int screen, SDL_Rect r, SDL_Color c, int radius) {
 		ui_fill(screen, r, c);
 		return;
 	}
+	if (i18nCtr) { /* (HW-18) */
+		fill_round_px(screen, (SDL_Rect) { r.x, r.y, r.w, SDL_max(r.h, radius * 2) }, c, radius, r.h, false);
+		return;
+	}
 	int zone = SDL_min(r.h, radius); /* the rows that have a corner in them */
 	ui_fill(screen, (SDL_Rect) { r.x + radius, r.y, r.w - 2 * radius, r.h }, c);
 	if (r.h > radius) {
@@ -4171,7 +4386,6 @@ static void fill_round_top(int screen, SDL_Rect r, SDL_Color c, int radius) {
  * Light: the web player's pale grey keys. Text on a plain key in the light
  * theme is drawn in dark ink: ui_key notes where the keys are, and
  * ui_font_text turns light colours inside one into ink. */
-static int themeLight;
 static int accentIdx;
 static SDL_Color accentSet[AC_COUNT];
 static bool accentValid;
@@ -4247,6 +4461,14 @@ static void accent_build(void) {
 	}
 	accentSet[AC_HI] = hi;
 	accentSet[AC_HI_INK] = hiInk;
+	if (themeLight) {
+		/* the light theme's backgrounds (issue #112): a pale tint of the accent, the bars a shade lighter */
+		float hue = accents[accentIdx].hue;
+		accentSet[AC_BG] = hsl_to_rgb(hue, 0.32f, 0.93f, 255);
+		accentSet[AC_HEADER] = hsl_to_rgb(hue, 0.36f, 0.965f, 255);
+		accentSet[AC_ROW] = hsl_to_rgb(hue, 0.30f, 0.88f, 255);
+		accentSet[AC_EDGE] = hsl_to_rgb(hue, 0.30f, 0.78f, 255);
+	}
 	accentValid = true;
 }
 void ui_accent(const char* id) {
@@ -4266,35 +4488,59 @@ void ui_theme(int light) {
 bool ui_theme_light(void) {
 	return themeLight;
 }
+static SDL_Color mix_white(SDL_Color c, int pct) {
+	return (SDL_Color) { (Uint8) (c.r + (255 - c.r) * pct / 100), (Uint8) (c.g + (255 - c.g) * pct / 100), (Uint8) (c.b + (255 - c.b) * pct / 100), c.a };
+}
 SDL_Color ui_key_ink(void) {
 	return themeLight ? (SDL_Color) { 69, 71, 90, 255 } : (SDL_Color) { 238, 240, 255, 255 };
 }
+/* The selected key is drawn as the other theme's plain key (issue #112: a light key on the
+ * dark theme, a dark one on the light theme), with the accent's ring round it */
+static bool key_light(int state) {
+	return state == KEY_SEL ? !themeLight : state == KEY_PLAIN ? themeLight : false;
+}
+/* a button prompt's disc or pill: white on the dark theme; the selected key's colour on the light one
+ * (its letter white: a white disc vanished on the light backgrounds) */
+SDL_Color ui_prompt_color(void) {
+	return themeLight ? ui_key_mid(KEY_SEL) : (SDL_Color) { 236, 236, 244, 255 };
+}
+SDL_Color ui_prompt_ink(void) {
+	return themeLight ? (SDL_Color) { 255, 255, 255, 255 } : (SDL_Color) { 20, 16, 36, 255 };
+}
+SDL_Color ui_sel_ink(void) {
+	return themeLight ? (SDL_Color) { 238, 240, 255, 255 } : (SDL_Color) { 69, 71, 90, 255 };
+}
 SDL_Color ui_key_mid(int state) {
-	if (state == KEY_SEL) return ui_accent_color(AC_SEL_MID);
 	if (state == KEY_LIT) return ui_accent_color(AC_LIT_MID);
-	return themeLight ? (SDL_Color) { 205, 206, 212, 255 } : (SDL_Color) { 53, 54, 62, 255 };
+	if (state == KEY_SEL && themeLight) return mix_white(ui_accent_color(AC_SEL_MID), 18);
+	return key_light(state) ? (SDL_Color) { 205, 206, 212, 255 } : (SDL_Color) { 53, 54, 62, 255 };
 }
 
 /* What was drawn this frame that decides how text on it is coloured, in drawing
  * order: plain keys (ink on them in the light theme) and anything else big
  * enough to be what the text is on (a panel, a selected key): the last one under
  * the text wins, so a panel over the game list isn't "a key" for its text. */
-#define KEYS_MAX 240
-typedef struct { SDL_Rect r; bool plain; } KeyLayer;
+#define KEYS_MAX 512
+typedef struct { SDL_Rect r; bool plain; } KeyLayer; /* (plain: a light key, its text in ink) */
 static KeyLayer keyRects[2][KEYS_MAX];
 
 static void key_add(int screen, SDL_Rect r, bool plain) {
-	if (!themeLight || screen < 0 || screen > 1) return;
+	if (screen < 0 || screen > 1) return;
 	if (keyCount[screen] >= KEYS_MAX) return;
 	keyRects[screen][keyCount[screen]++] = (KeyLayer) { r, plain };
 }
 /* a big opaque fill that isn't a key: a panel, the dimming */
 static void key_layer(int screen, SDL_Rect r, SDL_Color c) {
-	if (c.a >= 190 && r.w * r.h > 90000) key_add(screen, r, false);
+	/* a light fill (the light theme's background and bars) is a light layer: text on it in ink;
+	 * a dark one big enough to hold text (a panel, a chip) keeps its text as it is */
+	if (c.a < 190) return;
+	bool light = c.r + c.g + c.b > 3 * 170;
+	/* (a button prompt's disc too: on the 3DS as small as 9 pixels, HW-18; missed, its letter took the bar's ink under it) */
+	if (r.w * r.h > 90000 || (r.h >= 16 && r.w >= 16 && r.w * r.h >= 400) || (i18nCtr && r.h >= 7 && r.w >= 7)) key_add(screen, r, light);
 }
 
 static SDL_Color key_text_color(int screen, int x, int y, SDL_Color c) {
-	if (!themeLight || screen < 0 || screen > 1) return c;
+	if (screen < 0 || screen > 1) return c;
 	bool in = false;
 	for (int i = keyCount[screen] - 1; i >= 0; --i) {
 		SDL_Rect r = keyRects[screen][i].r;
@@ -4317,13 +4563,15 @@ static SDL_Color key_text_color(int screen, int x, int y, SDL_Color c) {
  * body, the edge under it and (selected keys) the ring round it. */
 void ui_key_palette(int state, SDL_Color* border, SDL_Color* rim, SDL_Color* hi, SDL_Color* lo, SDL_Color* edge, SDL_Color* ring) {
 	*ring = ui_accent_color(AC_SEL_RING);
-	if (state == KEY_SEL) {
-		*border = *rim = ui_accent_color(AC_SEL_BORDER);
-		*hi = ui_accent_color(AC_SEL_HI), *lo = ui_accent_color(AC_SEL_LO), *edge = ui_accent_color(AC_SEL_EDGE);
-	} else if (state == KEY_LIT) {
+	if (state == KEY_LIT) {
 		*border = *rim = ui_accent_color(AC_LIT_BORDER);
 		*hi = ui_accent_color(AC_LIT_HI), *lo = ui_accent_color(AC_LIT_LO), *edge = ui_accent_color(AC_LIT_EDGE);
-	} else if (themeLight) {
+	} else if (state == KEY_SEL && themeLight) {
+		/* the light theme's selected key: the menu colour, a little lighter (the owner, Dec 7) */
+		*border = *rim = mix_white(ui_accent_color(AC_SEL_BORDER), 25);
+		*hi = mix_white(ui_accent_color(AC_SEL_HI), 18), *lo = mix_white(ui_accent_color(AC_SEL_LO), 18);
+		*edge = mix_white(ui_accent_color(AC_SEL_EDGE), 12);
+	} else if (key_light(state)) {
 		*border = (SDL_Color) { 171, 173, 181, 255 }, *rim = *border;
 		*hi = (SDL_Color) { 222, 223, 228, 255 }, *lo = (SDL_Color) { 190, 192, 199, 255 }, *edge = (SDL_Color) { 141, 143, 152, 255 };
 	} else {
@@ -4332,7 +4580,36 @@ void ui_key_palette(int state, SDL_Color* border, SDL_Color* rim, SDL_Color* hi,
 	}
 }
 
+/* HW-18: the New 3DS's key, drawn for its pixels: the same layers as ui_key (the ring, the edge under it, the
+ * border and rim, a darker body with a lighter upper part) as whole-pixel lines and steps, no gradient bands */
+static void key_px(int screen, SDL_Rect r, int radius, int state) {
+	SDL_Color border, rim, hi, lo, edge, ring;
+	ui_key_palette(state, &border, &rim, &hi, &lo, &edge, &ring);
+	int lift = r.h >= 18 ? 2 : 1;
+	radius = SDL_clamp(radius, 2, 4);
+	if (state == KEY_SEL) ui_fill_round(screen, (SDL_Rect) { r.x - 2, r.y - 2, r.w + 4, r.h + 4 + lift }, ring, radius + 2);
+	ui_fill_round(screen, (SDL_Rect) { r.x, r.y + lift, r.w, r.h }, edge, radius);
+	ui_fill_round(screen, r, border, radius);
+	ui_fill_round(screen, (SDL_Rect) { r.x + 1, r.y + 1, r.w - 2, r.h - 2 }, rim, radius - 1);
+	int in = state != KEY_LIT && !key_light(state) ? 2 : 1;
+	SDL_Rect b = { r.x + in, r.y + in, r.w - in * 2, r.h - in * 2 };
+	ui_fill_round(screen, b, lo, SDL_max(1, radius - in));
+	/* the upper part a step lighter (the gradient's middle), and a highlight row along its top */
+	SDL_Color mid = { (Uint8) ((lo.r * 3 + hi.r) / 4), (Uint8) ((lo.g * 3 + hi.g) / 4), (Uint8) ((lo.b * 3 + hi.b) / 4), 255 };
+	SDL_Color top = { (Uint8) ((lo.r + hi.r) / 2), (Uint8) ((lo.g + hi.g) / 2), (Uint8) ((lo.b + hi.b) / 2), 255 };
+	fill_round_top(screen, (SDL_Rect) { b.x, b.y, b.w, b.h * 45 / 100 }, mid, SDL_max(1, radius - in));
+	int ti = SDL_max(1, radius - in);
+	ui_fill(screen, (SDL_Rect) { b.x + ti, b.y, b.w - 2 * ti, 1 }, top);
+}
+
 void ui_key(int screen, SDL_Rect r, int radius, int state) {
+	if (i18nCtr) {
+		inKey = true;
+		key_px(screen, r, radius, state);
+		inKey = false;
+		key_add(screen, r, key_light(state));
+		return;
+	}
 	inKey = true;
 	int lift = SDL_max(2, SDL_min(r.h / 14, 5));
 	SDL_Color border, rim, hi, lo, edge, ring;
@@ -4345,7 +4622,7 @@ void ui_key(int screen, SDL_Rect r, int radius, int state) {
 	ui_fill_round(screen, (SDL_Rect) { r.x, r.y + lift, r.w, r.h }, edge, radius);
 	ui_fill_round(screen, r, border, radius);
 	ui_fill_round(screen, (SDL_Rect) { r.x + 1, r.y + 1, r.w - 2, r.h - 2 }, rim, SDL_max(1, radius - 1));
-	int in = state == KEY_PLAIN && !themeLight ? 2 : 1;
+	int in = state != KEY_LIT && !key_light(state) ? 2 : 1;
 	ui_fill_round(screen, (SDL_Rect) { r.x + in + 1, r.y + in + 1, r.w - (in + 1) * 2, r.h - (in + 1) * 2 }, lo, SDL_max(1, radius - in - 1));
 	/* (a flat face: only 30% of the way from lo to hi at the top) */
 	hi = (SDL_Color) { lo.r + (hi.r - lo.r) * 3 / 10, lo.g + (hi.g - lo.g) * 3 / 10, lo.b + (hi.b - lo.b) * 3 / 10, 255 };
@@ -4358,7 +4635,7 @@ void ui_key(int screen, SDL_Rect r, int radius, int state) {
 		fill_round_top(screen, band, m, SDL_max(1, radius - in - 1));
 	}
 	inKey = false;
-	key_add(screen, r, state == KEY_PLAIN);
+	key_add(screen, r, key_light(state));
 }
 
 /* ---------------------------------------------------------- text in Jost
@@ -4371,7 +4648,12 @@ typedef struct {
 	int w, h, baseline, left;
 	uint64_t used;
 } TextEntry;
+#ifdef __3DS__
+#define TEXT_CACHE 128 /* (its linear memory is 12 MiB: HW-18) */
+struct SDL_Texture* host_alpha_texture(const unsigned char* alpha, int w, int h);
+#else
 #define TEXT_CACHE 192
+#endif
 static TextEntry textCache[TEXT_CACHE];
 
 static void text_cache_drop(void) {
@@ -4403,6 +4685,15 @@ static TextEntry* text_entry(int view, int font, int cap, const char* text) {
 	slot->used = ++textUse;
 	TfBitmap b;
 	if (slot->text && tf_render(font, cap, text, &b)) {
+#ifdef __3DS__
+		/* (a byte a pixel there, not four: HW-18) */
+		slot->tex = host_alpha_texture(b.alpha, b.w, b.h);
+		if (slot->tex) {
+			slot->w = b.w, slot->h = b.h, slot->baseline = b.baseline, slot->left = b.left;
+			tf_free(&b);
+			return slot;
+		}
+#endif
 		SDL_Surface* surf = SDL_CreateRGBSurfaceWithFormat(0, b.w, b.h, 32, SDL_PIXELFORMAT_ARGB8888);
 		if (surf) {
 			for (int y = 0; y < b.h; ++y) {
@@ -4630,4 +4921,123 @@ int ui_font_wrap_around(int screen, int font, int x, int y, int width, int capPx
 }
 int ui_font_wrap_height(int font, int width, int capPx, const char* text) {
 	return wrap_impl(0, font, 0, 0, width, capPx, text, (SDL_Color) { 0, 0, 0, 0 }, 0, width, false);
+}
+
+/* "Quit GBA DS?" (issue #112): asked before anything closes GBA DS. under draws what's behind it each
+ * frame (NULL: the menus' background); true to quit. Taps made before it shows are thrown away. */
+bool ui_confirm_quit(void (*under)(void*), void* arg) {
+	return ui_confirm(under, arg, tr("Quit GBA DS?"), tr("Cancel"), tr("Quit GBA DS"), "quit GBA DS");
+}
+/* The same big question for anything else: title, the "no" and the "yes" keys (no chosen first); what
+ * goes in the log */
+bool ui_confirm(void (*under)(void*), void* arg, const char* title, const char* no, const char* yes, const char* logName) {
+	int sel = 0, press = -1; /* 0 no, 1 yes */
+	bool answer = false, done = false;
+	Pointer p;
+	while (ui_next_pointer(&p)) {}
+	ui_read_buttons();
+	ui_read_buttons();
+	fprintf(stderr, "asked: %s?\n", logName);
+	while (!done && ui_events()) {
+		ui_tick();
+		ui_read_buttons();
+		int s = ui_touch_screen();
+		SDL_Rect sr = screens[s].rect;
+		float u = SDL_min(sr.h / 768.0f, sr.w / 600.0f);
+		int bw = SDL_min(sr.w - (int) (60 * u), (int) (720 * u)), bh = (int) (300 * u);
+		SDL_Rect box = { (sr.w - bw) / 2, (sr.h - bh) / 2, bw, bh };
+		int kg = (int) (16 * u), kh = (int) (96 * u), kw = (bw - kg * 3) / 2;
+		SDL_Rect key[2] = { { box.x + kg, box.y + bh - kg - kh, kw, kh }, { box.x + kg * 2 + kw, box.y + bh - kg - kh, kw, kh } };
+		if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) sel ^= 1;
+		if (btn_pressed(B_A) || btn_pressed(B_START)) answer = sel == 1, done = true;
+		if (btn_pressed(B_B) || btn_released(B_HOME)) answer = false, done = true;
+		while (ui_next_pointer(&p)) {
+			if (p.screen != s) continue;
+			SDL_Point q = { p.x, p.y };
+			int hit = SDL_PointInRect(&q, &key[0]) ? 0 : SDL_PointInRect(&q, &key[1]) ? 1 : -1;
+			if (p.kind == 1) {
+				press = hit;
+				if (hit < 0 && !SDL_PointInRect(&q, &box)) answer = false, done = true; /* (outside: no) */
+			} else if (p.kind == 2) {
+				if (hit >= 0 && hit == press) sel = hit, answer = hit == 1, done = true;
+				press = -1;
+			}
+		}
+		ui_clear();
+		if (under) under(arg);
+		else
+			for (int i = 0; i < nScreens; ++i) ui_backdrop(i, (SDL_Rect) { 0, 0, screens[i].rect.w, screens[i].rect.h });
+		for (int i = 0; i < nScreens; ++i) ui_dim(i, 160);
+		int rad = (int) (18 * u);
+		ui_fill_round(s, (SDL_Rect) { box.x - 3, box.y - 3, box.w + 6, box.h + 6 }, ui_accent_color(AC_SEL_RING), rad + 3);
+		ui_fill_round(s, box, ui_accent_color(AC_HEADER), rad);
+		SDL_Color txt = { 236, 236, 244, 255 };
+		char tl[200];
+		int tcap = (int) (46 * u);
+		while (tcap > (int) (24 * u) && ui_font_width(TF_BOLD, tcap, title) > box.w - (int) (40 * u)) tcap -= (int) (2 * u) + 1;
+		snprintf(tl, sizeof(tl), "%s", title);
+		ui_font_text(s, TF_BOLD, box.x + box.w / 2, box.y + (bh - kh - kg) / 2, tcap, tl, txt, 0);
+		const char* const label[2] = { no, yes };
+		for (int i = 0; i < 2; ++i) {
+			ui_key(s, key[i], (int) (14 * u), i == sel ? KEY_SEL : KEY_PLAIN);
+			ui_font_text(s, TF_BOLD, key[i].x + key[i].w / 2, key[i].y + key[i].h / 2, (int) (26 * u), label[i], txt, 0);
+		}
+		ui_present();
+		SDL_Delay(15);
+	}
+	ui_read_buttons();
+	ui_read_buttons();
+	while (ui_next_pointer(&p)) {}
+	fprintf(stderr, "%s: %s\n", logName, answer ? "yes" : "no");
+	return answer;
+}
+
+/* ---------------------------------------------------------- transitions (issue #112)
+ * A layer slides up over the screen it opens from, back down as it closes; Settings' tabs slide
+ * sideways. The caller draws what's underneath, then the layer through ui_slide's offset. Touches
+ * are thrown away while one runs, and the taps waiting when it starts with them. */
+#define SLIDE_MS 180
+static int slideKind[2];
+static Uint32 slideT0[2];
+static bool slide_running(void) {
+	for (int s = 0; s < 2; ++s)
+		if (slideKind[s] && SDL_GetTicks() - slideT0[s] < SLIDE_MS) return true;
+	return false;
+}
+void ui_transition(int screen, int kind) {
+	if (screen < 0 || screen > 1 || screen >= nScreens) return;
+	if (views[screens[screen].view].retained || getenv("GBADS_NO_SLIDE")) return; /* (drawn from recorded ops: no viewport) */
+	slideKind[screen] = kind;
+	slideT0[screen] = SDL_GetTicks();
+	pqHead = pqTail; /* (taps made before: dropped) */
+}
+int ui_slide_kind(int screen) {
+	return screen >= 0 && screen < 2 && slideKind[screen] && SDL_GetTicks() - slideT0[screen] < SLIDE_MS ? slideKind[screen] : 0;
+}
+/* how far along: 0 just started, 1 done (eased out) */
+float ui_slide_t(int screen) {
+	if (!ui_slide_kind(screen)) return 1.0f;
+	float t = (float) (SDL_GetTicks() - slideT0[screen]) / SLIDE_MS;
+	t = 1.0f - t;
+	return 1.0f - t * t * t;
+}
+/* what's drawn on screen from now on moved by dx, dy and cut to clipLocal (NULL: the screen); 0, 0 and
+ * NULL back to normal */
+void ui_slide(int screen, int dx, int dy, const SDL_Rect* clipLocal) {
+	Screen* s = &screens[screen];
+	if (views[s->view].retained) return;
+	SDL_Renderer* ren = views[s->view].ren;
+	if (!dx && !dy && !clipLocal) {
+		SDL_RenderSetViewport(ren, NULL);
+		SDL_RenderSetClipRect(ren, NULL);
+		return;
+	}
+	int vw, vh;
+	SDL_RenderGetLogicalSize(ren, &vw, &vh);
+	if (!vw) SDL_GetRendererOutputSize(ren, &vw, &vh);
+	SDL_Rect vp = { dx, dy, vw, vh };
+	SDL_RenderSetViewport(ren, &vp);
+	SDL_Rect c = clipLocal ? *clipLocal : (SDL_Rect) { 0, 0, s->rect.w, s->rect.h };
+	c.x += s->rect.x - dx, c.y += s->rect.y - dy;
+	SDL_RenderSetClipRect(ren, &c);
 }

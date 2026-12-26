@@ -86,7 +86,7 @@ fi
 DATA=$(sed -n 's/^[[:space:]]*data_dir[[:space:]]*=[[:space:]]*//p' "$DIR/data-folder.cfg" 2>/dev/null | tail -n 1 | sed 's:/*[[:space:]]*$::')
 case "$DATA" in /*) [ -d "$(dirname "$DATA")" ] || DATA="$DIR" ;; *) DATA="$DIR" ;; esac
 
-# Settings > Screens > Layout: One screen (issue #159; HW-1, HW-3): the app
+# Settings > Layout > Screens used: One screen (issue #159; HW-1, HW-3): the app
 # uses one screen, so the second panel is left as the system had it. Chosen
 # in the app (prefs.cfg in the states folder) or one_screen = 1 in gba-ds.cfg.
 one_screen() {
@@ -301,7 +301,7 @@ fi
 # Second screen on and in place for the run (stock ROCKNIX keeps it off),
 # put back afterwards; see screens.sh. The trap also covers being killed.
 if one_screen; then
-	echo "screens: one screen (Settings > Screens > Layout): the second screen left as it is" >> "$DIR/gba-ds.log"
+	echo "screens: one screen (Settings > Layout > Screens used): the second screen left as it is" >> "$DIR/gba-ds.log"
 else
 	bash "$DIR/screens.sh" on >> "$DIR/gba-ds.log" 2>&1
 fi

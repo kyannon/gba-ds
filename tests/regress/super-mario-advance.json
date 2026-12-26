@@ -32,7 +32,7 @@
     },
     {
      "rule": "SMB2-1",
-     "what": "no board kept yet: the logo below the status bar, nothing of a board",
+     "what": "no board kept yet: nothing of a board",
      "type": "not_uniform",
      "shot": "start",
      "screen": "second",
@@ -44,6 +44,21 @@
      ],
      "color": "FFF7BD",
      "frac": 0.9
+    },
+    {
+     "rule": "SMB2-1",
+     "what": "no board kept yet: the level, dimmed, not black",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      200,
+      980,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.05
     }
    ]
   },
@@ -547,7 +562,7 @@
     },
     {
      "rule": "SMB2-1",
-     "what": "no board kept yet: the logo below the status bar, nothing of a board",
+     "what": "no board kept yet: nothing of a board",
      "type": "not_uniform",
      "shot": "start",
      "screen": "second",
@@ -600,7 +615,7 @@
     },
     {
      "rule": "SMB2-1",
-     "what": "no board kept yet: the logo below the status bar, nothing of a board",
+     "what": "no board kept yet: nothing of a board",
      "type": "not_uniform",
      "shot": "start",
      "screen": "second",
@@ -656,7 +671,7 @@
     },
     {
      "rule": "SMB2-1",
-     "what": "no board kept yet: the logo below the status bar, nothing of a board",
+     "what": "no board kept yet: nothing of a board",
      "type": "not_uniform",
      "shot": "start",
      "screen": "second",
@@ -712,7 +727,7 @@
     },
     {
      "rule": "SMB2-1",
-     "what": "no board kept yet: the logo below the status bar, nothing of a board",
+     "what": "no board kept yet: nothing of a board",
      "type": "not_uniform",
      "shot": "start",
      "screen": "second",

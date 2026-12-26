@@ -675,53 +675,49 @@
    "id": "mf-us-patch-carry-on",
    "rom": "AMTE",
    "state": "metroid-fusion/us-play.ss",
-   "desc": "the game paused, Patches (on the Game tab), the colour improvement switched on with the separate battery save and states switches off: \"Sure?\" says it carries on from here; A: the game reopens with it and goes on from that very moment (the menu was up: the game as it was, in the patch's colours where it draws them again)",
+   "desc": "the game paused, Patches, the colour improvement switched on with the separate battery save and states switches off: B leaves the page and asks to restart with the patches; Restart now: the game reopens with it and goes on from that very moment (the menu was up: the game as it was, in the patch's colours where it draws them again)",
    "rules": [
     "GEN-9"
    ],
    "input": [
     [
      120,
-     "TAP:0.5,0.3"
+     "HOME"
     ],
     [
-     126,
-     "DOWN"
-    ],
-    [
-     129,
+     122,
      "-"
-    ],
-    [
-     132,
-     "DOWN"
     ],
     [
      135,
-     "-"
-    ],
-    [
-     138,
      "DOWN"
     ],
     [
-     141,
+     137,
      "-"
     ],
     [
-     144,
-     "RIGHT"
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
     ],
     [
      147,
      "-"
     ],
     [
-     162,
+     155,
      "A"
     ],
     [
-     166,
+     157,
      "-"
     ],
     [
@@ -750,10 +746,26 @@
     ],
     [
      220,
-     "A"
+     "B"
     ],
     [
      222,
+     "-"
+    ],
+    [
+     250,
+     "RIGHT"
+    ],
+    [
+     252,
+     "-"
+    ],
+    [
+     258,
+     "A"
+    ],
+    [
+     260,
      "-"
     ]
    ],
@@ -762,8 +774,8 @@
    ],
    "patch_separate": false,
    "shots": {
-    "armed": 210,
-    "after": 300
+    "armed": 240,
+    "after": 340
    },
    "checks": [
     {
@@ -799,46 +811,42 @@
    "input": [
     [
      120,
-     "TAP:0.5,0.3"
+     "HOME"
     ],
     [
-     126,
-     "DOWN"
-    ],
-    [
-     129,
+     122,
      "-"
-    ],
-    [
-     132,
-     "DOWN"
     ],
     [
      135,
-     "-"
-    ],
-    [
-     138,
      "DOWN"
     ],
     [
-     141,
+     137,
      "-"
     ],
     [
-     144,
-     "RIGHT"
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
     ],
     [
      147,
      "-"
     ],
     [
-     162,
+     155,
      "A"
     ],
     [
-     166,
+     157,
      "-"
     ],
     [
@@ -867,10 +875,26 @@
     ],
     [
      220,
-     "A"
+     "B"
     ],
     [
      222,
+     "-"
+    ],
+    [
+     250,
+     "RIGHT"
+    ],
+    [
+     252,
+     "-"
+    ],
+    [
+     258,
+     "A"
+    ],
+    [
+     260,
      "-"
     ]
    ],
@@ -879,8 +903,8 @@
    ],
    "patch_separate": true,
    "shots": {
-    "armed": 210,
-    "after": 300
+    "armed": 240,
+    "after": 340
    },
    "checks": [
     {
@@ -909,7 +933,7 @@
    "id": "mf-us-buttons",
    "rom": "AMTE",
    "state": "metroid-fusion/us-play.ss",
-   "desc": "Pause menu > Controls: B (bottom) set to GBA A and Y (left) to GBA B for this game, then B and Y pressed in the game",
+   "desc": "All settings > Controls > Button layout: B (bottom) set to GBA A and Y (left) to GBA B for this game, then B and Y pressed in the game",
    "rules": [
     "GEN-10"
    ],
@@ -919,129 +943,169 @@
      "TAP:0.5,0.75"
     ],
     [
-     100,
-     "R"
+     110,
+     "DOWN"
     ],
     [
-     104,
+     112,
      "-"
     ],
     [
-     110,
-     "R"
+     115,
+     "DOWN"
     ],
     [
-     114,
+     117,
      "-"
     ],
     [
      120,
-     "R"
+     "DOWN"
     ],
     [
-     124,
+     122,
+     "-"
+    ],
+    [
+     125,
+     "DOWN"
+    ],
+    [
+     127,
      "-"
     ],
     [
      140,
-     "DOWN"
+     "A"
     ],
     [
-     144,
-     "-"
-    ],
-    [
-     150,
-     "DOWN"
-    ],
-    [
-     154,
-     "-"
-    ],
-    [
-     160,
-     "DOWN"
-    ],
-    [
-     164,
+     142,
      "-"
     ],
     [
      170,
-     "LEFT"
+     "R"
     ],
     [
-     174,
+     172,
      "-"
     ],
     [
-     180,
-     "DOWN"
+     175,
+     "R"
     ],
     [
-     184,
-     "-"
-    ],
-    [
-     190,
-     "DOWN"
-    ],
-    [
-     194,
+     177,
      "-"
     ],
     [
      200,
-     "RIGHT"
+     "A"
     ],
     [
-     204,
+     202,
      "-"
     ],
     [
-     210,
-     "RIGHT"
+     230,
+     "DOWN"
     ],
     [
-     214,
+     232,
      "-"
     ],
     [
      240,
-     "START"
+     "LEFT"
+    ],
+    [
+     242,
+     "-"
     ],
     [
      250,
+     "DOWN"
+    ],
+    [
+     252,
      "-"
     ],
     [
-     280,
+     255,
+     "DOWN"
+    ],
+    [
+     257,
+     "-"
+    ],
+    [
+     270,
+     "RIGHT"
+    ],
+    [
+     272,
+     "-"
+    ],
+    [
+     275,
+     "RIGHT"
+    ],
+    [
+     277,
+     "-"
+    ],
+    [
+     300,
      "B"
     ],
     [
-     290,
+     302,
      "-"
     ],
     [
-     310,
-     "Y"
+     320,
+     "B"
     ],
     [
-     320,
+     322,
      "-"
     ],
     [
      340,
+     "B"
+    ],
+    [
+     342,
+     "-"
+    ],
+    [
+     400,
+     "B"
+    ],
+    [
+     410,
+     "-"
+    ],
+    [
+     430,
+     "Y"
+    ],
+    [
+     440,
+     "-"
+    ],
+    [
+     460,
      "X"
     ],
     [
-     350,
+     470,
      "-"
     ]
    ],
    "shots": {
-    "buttons": 225,
-    "end": 370
+    "buttons": 290,
+    "end": 490
    },
    "golden": [],
    "checks": [

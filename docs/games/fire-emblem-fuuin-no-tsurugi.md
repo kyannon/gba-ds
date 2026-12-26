@@ -24,7 +24,7 @@ Asked what the game would have put on a second GBA screen: what a player keeps o
 
 ## Rules
 
-**FE6-1. Logo.** Whenever the second screen has no unit's status to show (FE6-2), it shows the logo (the title's: the sword, FIRE EMBLEM, the lettering with its shadow and the subtitle's ribbon, without Press start or the copyright line): on the title and menus, the preparations before a chapter, in story scenes (FE6-3), in fights and on the other armies' turns (FE6-4), and on the map with the cursor on no unit or with a unit selected. (FE-1.)
+**FE6-1. Logo.** Whenever the second screen has no unit's status to show (FE6-2), it shows the logo (the title's: the sword, FIRE EMBLEM, the lettering and the subtitle's ribbon, without the lettering's shadow (see-through on the title, it came out solid black), Press start or the copyright line): on the title and menus, the preparations before a chapter, in story scenes (FE6-3), in fights and on the other armies' turns (FE6-4), and on the map with the cursor on no unit or with a unit selected. (FE-1.)
 
 **FE6-2. Unit status.** With the cursor free on a unit, yours or another army's, the second screen is that unit's status screen (R), as the game draws it, filling the screen, turning through its three pages every 5 seconds (from the page the game last showed); taken again only when the cursor or a unit changes. Once a unit is selected (moving it, its menu, the forecast) the logo comes back until the cursor is free again. (FE-3.)
 

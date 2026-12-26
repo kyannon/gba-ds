@@ -314,7 +314,7 @@ static void core_draw(uint32_t* dst, size_t pitchPx) {
 				other[y * pitchPx + x] = (((q >> 16 & 0xFF) * keep + add) / 255) << 16 | (((q >> 8 & 0xFF) * keep + add) / 255) << 8 | ((q & 0xFF) * keep + add) / 255;
 			}
 	}
-	const int black = sec.blackLevel > shownBlack ? sec.blackLevel : shownBlack;
+	const int black = sec.blackLevel > shownBlack && !sec.blackTo ? sec.blackLevel : shownBlack;
 	if (black > 0) {
 		/* (the profile's blackIf, as the app draws it: black at that alpha over the second screen) */
 		unsigned keep = 255 - (unsigned) black;
@@ -322,6 +322,16 @@ static void core_draw(uint32_t* dst, size_t pitchPx) {
 			for (int x = 0; x < CORE_W; ++x) {
 				uint32_t q = other[y * pitchPx + x];
 				other[y * pitchPx + x] = ((q >> 16 & 0xFF) * keep / 255) << 16 | ((q >> 8 & 0xFF) * keep / 255) << 8 | (q & 0xFF) * keep / 255;
+			}
+	}
+	if (sec.blackLevel > 0 && sec.blackTo) {
+		/* (the profile's blackIf to a colour, 0xAABBGGRR) */
+		const unsigned on = (unsigned) sec.blackLevel, keep = 255 - on;
+		const unsigned r = (sec.blackTo & 0xFF) * on, g = (sec.blackTo >> 8 & 0xFF) * on, b = (sec.blackTo >> 16 & 0xFF) * on;
+		for (int y = 0; y < CORE_HALF; ++y)
+			for (int x = 0; x < CORE_W; ++x) {
+				const uint32_t q = other[y * pitchPx + x];
+				other[y * pitchPx + x] = (((q >> 16 & 0xFF) * keep + r) / 255) << 16 | (((q >> 8 & 0xFF) * keep + g) / 255) << 8 | ((q & 0xFF) * keep + b) / 255;
 			}
 	}
 }

@@ -6,13 +6,20 @@ full-screen title picture rather than drawn on a layer of their own.
     (writes out/logo.png.fg.png: the exact title frame GBA DS renders)
     tools/make_logo_masks.py THPS2=THPS2-frame.png [SK8=SK8-frame.png] [THPS3=...] [AMW=...] [SAR=...] [CBJ=...]
     tools/make_logo_masks.py AR6=T_L2.png  (Rainbow Six: Rogue Spear: BG2 at frame 500)
-    tools/make_logo_masks.py MPTE=T_L1.png ...  (Mario Power Tennis: BG1 alone, see mpt)
-    tools/make_logo_masks.py MGAE=T_L1.png MGAJ=T_L1.png  (Mario Golf: Advance Tour, the same: mpt)
+    tools/make_logo_masks.py MPTE=title.fg.png MPTEH=T_L1.png ...  (Mario Power Tennis, each release: the title,
+        and BG1 alone with magenta where it has nothing, see mpt; Mario Golf: Advance Tour's MGAE and MGAJ the same)
     tools/make_logo_masks.py DKE=AL4E.png DKD=AC5E.png DKJL=AL4J.png DKJD=AC5J.png  (DemiKids and
         Devil Children: the title frame without its sprites, PUSH START: see dk)
-    tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png RSDI=AY8E-index.png  (the
+    tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png RSDP=AY8P.png RSDI=AY8E-index.png
+        RSDJ=AY8J.png YSCJ=AY7J.png  (the
         Yu-Gi-Oh! Sacred Cards and Reshef titles: GBADS_LOGO_DEBUG's .fg.png; RSDI from
         tools/bg8_index.py AY8E 1300 3, see rsd)
+    tools/make_logo_masks.py MMBN2J=AE2J.fg.png  (Battle Network 2, Japan: BG3 alone, `layershot`'s L3 with black where
+        it's empty, see bn2_jpn); MMBN3J=A6BJ.fg.png; MRA=A9ME.fg.png
+    tools/make_logo_masks.py SRC=AYLE.png SA2=A2NE_L2.png SA2J=A2NJ_L2.png GT3J=A2GJ.png  (the title's frame; Sonic
+        Advance 2's logo layer alone, see sonic2)
+    tools/make_logo_masks.py FF12=BFFE.png FF12W=BFFE_L1.png FF12B=BFFE_L3.png FF12J=BFFJ.png FF12JW=BFFJ_L1.png
+        FF12JB=BFFJ_L2.png FF12JS=BFFJ_L3.png  (the title's frame and its layers alone, see ff12)
     tools/make_logo_masks.py KTT=c8kl.fg.png KTTJ=c49u.fg.png  (Kirby Tilt 'n' Tumble: GBADS_LOGO_DEBUG's
         .fg.png of each title, see ktt)
     tools/make_logo_masks.py TJ=AIFE.png TJP=AIFP.png  (Tom and Jerry in Infurnal Escape: the first
@@ -175,41 +182,58 @@ def dbz2(a):
     THE LEGACY OF GOKU II painted over Goku, the Androids and the sky. The
     lettering's saturated warm colours (yellow, red, the orange ball), in
     pieces of 120 pixels or more (not Goku's hair's yellow streaks or 17's
-    scarf), the dark outline beside them and what they enclose (THE LEGACY
-    OF and GOKU are black inside), but not the bits of blue sky enclosed
-    between the lines. The (R) and TM, white, are left out, as is all from
-    the START / OPTIONS box down."""
+    scarf). DRAGON BALL Z has its black outline: the title's pure black
+    beside it (the picture's own darks are blue). THE LEGACY OF, GOKU and
+    the II end on their red edge, with the black letters it closes in, not
+    the sky between the II's strokes. The (R) and TM, white, are left out,
+    as is all from the START / OPTIONS box down."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     ys, xs = np.mgrid[0:H, 0:W]
-    band = ys < 106
-    warm = comps((r - b > 100) & (r > 150) & band, 120)
-    near = ndimage.distance_transform_edt(~warm) <= 2
-    m = warm | ((a.max(axis=2) < 90) & near & band)
-    m = ndimage.binary_fill_holes(m) & ~(~m & (b > r + 20))
-    return comps(m, 150)
+    warm = comps((r - b > 100) & (r > 150) & (ys < 106), 120)
+    top = warm & (ys <= 60) & ~((ys >= 59) & (xs < 158))
+    sub = warm & ~top
+    top |= (xs - 90) ** 2 + (ys - 43) ** 2 <= 10.2 ** 2  # (the ball, its white shine too)
+    d = ndimage.distance_transform_edt(~top)
+    top |= (ys <= 60) & (((a.max(axis=2) <= 8) & (d <= 3.2)) | ((d <= 1.5) & (r >= g) & (r > b + 16)))
+    words = ndimage.binary_fill_holes(sub)
+    lab, n = ndimage.label(words & ~sub)
+    for i in range(1, n + 1):
+        hole = lab == i
+        if ((b - r)[hole] > 6).mean() > 0.5:
+            words &= ~hole
+    m = top | words
+    lab, n = ndimage.label(ndimage.binary_fill_holes(m) & ~m)
+    for i in range(1, n + 1):
+        if (lab == i).sum() <= 3:
+            m |= lab == i
+    return _parts(m, 60)
 
 
 def dbz2_jpn(a):
     """Dragon Ball Z: The Legacy of Goku II International (Japan): DRAGON
-    BALL Z and the II as in the USA's (saturated warm and its dark outline;
+    BALL Z as in the USA's (saturated warm and the title's navy beside it;
     not Goku's paler hair, at the left edge), and the subtitle band below
-    (THE LEGACY OF GOKU, the blue bar, INTERNATIONAL, on cream lines) by
-    its own colours, from its left end to the II, rows 66-93: Goku's aura
+    (THE LEGACY OF GOKU II, the blue bar, INTERNATIONAL, on cream lines) by
+    its own colours, from its left end to the II, rows 67-93: Goku's aura
     is the same cream, so the band's ends are where it stops."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     ys, xs = np.mgrid[0:H, 0:W]
     rgb = r << 16 | g << 8 | b
-    band = (ys < 96) & (xs >= 30)
-    warm = comps((r - b > 100) & (r >= 200) & band, 20)
-    near = ndimage.distance_transform_edt(~warm) <= 2
-    top = warm | ((a.max(axis=2) < 90) & near & band)
+    navy = rgb == 0x182939
+    top = _parts((r - b > 100) & (r >= 200) & (xs >= 32) & (ys < 96), 20) & (ys < 65)
+    d = ndimage.distance_transform_edt(~top)
+    top |= (navy & (d <= 3.2) & (ys <= 65)) | ((d <= 1.5) & (r > g + 20) & (r > b + 20) & (a.max(axis=2) < 235) & (ys <= 64))
     pal = [0xFFFFCE, 0x182939, 0x8C8C8C, 0xFF9C00, 0xFF7300, 0xCE6300, 0x733108, 0x2163E7, 0x21BD7B, 0x7BD6AD]
-    sub = (ys >= 66) & (ys <= 93) & (xs >= 33) & (xs <= 202) & np.isin(rgb, pal)
-    # (INTERNATIONAL's own rows start at its I: the hair shows left of it)
-    sub &= ~((ys >= 86) & (ys <= 89) & (xs < 54))
-    m = top | sub
-    m = ndimage.binary_fill_holes(m) & ~(~m & (b > r + 20))
-    return comps(m, 150)
+    sub = (ys >= 67) & (ys <= 93) & (xs >= 33) & (xs <= 202) & np.isin(rgb, pal)
+    # (INTERNATIONAL's own rows start at its I: the hair shows left of it; the picture's navy above, below and
+    # beside the band; its cream past the II)
+    sub &= ~((ys >= 85) & (ys <= 89) & (xs < 54)) & ~((ys == 67) & (xs < 138)) & ~((ys >= 91) & navy)
+    sub &= ~((xs >= 201) & (ys >= 69) & (rgb != 0xFFFFCE)) & ~((xs >= 202) & (ys >= 70)) & ~((xs < 57) & (ys >= 84) & (ys <= 89) & navy)
+    lab, n = ndimage.label(~sub)
+    for i in range(1, n + 1):
+        if (lab == i).sum() <= 5:
+            sub |= lab == i
+    return _parts(top, 60) | _parts(sub, 60)
 
 
 def bf(a):
@@ -328,33 +352,233 @@ def _from_edges(bgc):
     return keep & (nb >= 2)
 
 
+def _flood(p, seeds=()):
+    """What `p` reaches from the frame's edges (4-connected), and from the seeds (x, y)."""
+    lab, _ = ndimage.label(np.pad(p, 1, constant_values=True))
+    return np.isin(lab, [lab[0, 0]] + [lab[y + 1, x + 1] for x, y in seeds])[1:-1, 1:-1] & p
+
+
+def _poly(points):
+    from PIL import ImageDraw
+    im = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(im).polygon(points, fill=255)
+    return np.asarray(im) > 0
+
+
+def _parts(m, least):
+    """m's parts (8-connected) of at least so many pixels."""
+    lab, n = ndimage.label(m, structure=np.ones((3, 3)))
+    sizes = ndimage.sum(m, lab, range(1, n + 1))
+    return np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= least])
+
+
+def _near(m):
+    return ndimage.convolve(m.astype(int), np.ones((3, 3)), mode="constant") - 1
+
+
+def _peel(m, off, rounds):
+    """m without its `off` pixels reached from outside, so many deep."""
+    for _ in range(rounds):
+        m = m & ~(ndimage.binary_dilation(~m) & off)
+    return m
+
+
+def bn3_jpn(a):
+    """Battle Network Rockman EXE 3 (Japan): the lettering, swoosh (the title's code inside it), emblem, 3 and (R), from
+    BG1 and BG2 (its .fg.png): not the orange circuit board, reached from the edges or closed in by the letters, or its
+    orange blended into their black. Not by its colours alone: the 3 has them too, inside its black outline."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    e8 = np.ones((3, 3), bool)
+    board = np.isin((r << 16) | (g << 8) | b, [0xFF8400, 0xFFBD10, 0xFFA500, 0xF76B10, 0xFFE710])
+    out = _flood(board | (ys >= 136), [(48, 51), (208, 54), (187, 66), (23, 66), (199, 79)])
+    mark = (xs - 187) ** 2 + (ys - 34) ** 2 <= 5.4 ** 2
+    blend = (r >= g) & (g >= b) & (r > b + 22)
+    # (the narrow gaps inside the ro and ku, and between the two lines)
+    gaps = ((xs >= 54) & (xs <= 66) | (xs >= 20) & (xs <= 27)) & (ys >= 60) & (ys <= 76) | (ys >= 40) & (ys <= 46) & (xs < 110)
+    out |= ndimage.binary_dilation(gaps & (r > 200) & (g > 100) & (g < 200) & (b < 70), e8) & blend
+    for _ in range(4):
+        out |= ndimage.binary_dilation(out, e8) & blend
+    warm = blend & (r > g + 36)
+    out |= blend & (ys >= 43) & (ys <= 46) & (xs < 110)
+    out |= warm & ((xs >= 165) & (xs <= 182) & (ys >= 44) & (ys <= 84) & (b < 90) | (xs >= 140) & (xs <= 151) & (ys >= 74) & (ys <= 83))
+    out |= warm & (xs >= 174) & (xs <= 188) & (ys >= 40) & (ys <= 60) & (b < 110) & (r < 250) & ~((xs >= 187) & (ys >= 52)) \
+        & ndimage.binary_dilation(out, e8, iterations=2)
+    out |= ndimage.binary_dilation(out) & (r > g + 16) & (r > 0x58) & (b < 0xA0) & (b > r - 50)  # (blended into the purple)
+    m = ~out | mark
+    return m & ((_near(m) > 1) | mark)
+
+
+def sega_rally(a):
+    """SEGA Rally Championship: the red badge out to its outer red line, whole down to its lower corners (the car's roof
+    starts beside them), CHAMPIONSHIP and the TM in black, each with a rim one pixel wide in the title's white."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma = (r * 3 + g * 6 + b) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    e8 = np.ones((3, 3), bool)
+    arch = 47.5 + ((xs - 120) / 84.) ** 2 * 19.5  # (the badge's lower line)
+    red = (r > 200) & (g < 130) & (b < 130) & (ys <= 68) & (xs <= 214) & (ys <= arch + 3)
+    badge = ndimage.binary_fill_holes(_parts(red, 200))
+    text = (ys >= arch - 2) & (ys <= 56.6 + ((xs - 118) / 47.) ** 2 * 6) & (xs >= 68) & (xs <= 168)
+    ink = (luma < 150) & (text | (xs >= 215) & (xs <= 228) & (ys >= 60) & (ys <= 68)) & ~badge
+    rim = ndimage.binary_dilation(ink, e8) & ~ink & ~badge
+    patch = np.full((H, W), -1, np.int64)
+    patch[rim & (a.min(axis=2) < 255)] = 0xFFFFFF
+    return badge | ink | rim, patch
+
+
+def sonic2(a):
+    """Sonic Advance 2: the logo's own layer (BG2: SA2, and SA2J for Japan's, black where it's empty) out to its white
+    border, without the blue its border was smoothed into the sky with."""
+    ys = np.mgrid[0:H, 0:W][0]
+    m = ~_flood(a.max(axis=2) == 0) & (ys < 120)
+    return _peel(m, (a[..., 2] > a[..., 0] + 50) & (a[..., 2] > 0xC0), 3)
+
+
+def ff12(a, word, banner, small=None):
+    """Final Fantasy I & II: Dawn of Souls, and I, II Advance (Japan): the black lettering with an even white rim of two
+    pixels, as IV, V and VI Advance have (the title's own line is one pixel, broken, and grey in places), the banner
+    under it with its white frame of two, and Japan's small katakana with a rim of one. `word`, `banner` and `small`:
+    their layers alone (FF12W, FF12B; FF12JW, FF12JB, FF12JS), the backdrop's colour where they're empty. The rim is
+    the title's white ground, drawn where the crystal or a figure is behind it, or the title's line is grey."""
+    e8 = np.ones((3, 3), bool)
+
+    def layer(f):
+        return (f != f[0, 0]).any(axis=2), (f[..., 0] * 3 + f[..., 1] * 6 + f[..., 2]) / 10
+    on, luma = layer(word)
+    ink = on & (luma < 165)
+    m = ndimage.distance_transform_edt(~ink) <= 2.0
+    box, _ = layer(banner)
+    m |= ndimage.binary_dilation(box, e8)
+    if small is not None:
+        on, luma = layer(small)
+        dark = on & (luma < 165)
+        m |= ndimage.binary_dilation(dark, e8)
+        ink |= dark
+    patch = np.full((H, W), -1, np.int64)
+    patch[m & ~ink & ~box & (a.min(axis=2) < 255)] = 0xFFFFFF
+    return m, patch
+
+
+def bn2_jpn(a):
+    """Battle Network Rockman EXE 2 (Japan): the lettering, swoosh, emblem, 2 and TM out to their white border, from
+    BG3 alone (its .fg.png; inside the swoosh it's empty, 000000, where the title's code scrolls behind it): not
+    the grid, the streak of light behind it, or the grid closed in above the small tsu."""
+    v = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    grid = np.isin(v, [0x080808, 0x214A29, 0x316329, 0x4A7B39, 0x000800, 0x001000, 0x000000])
+    ys, xs = np.mgrid[0:H, 0:W]
+    rows = (ys >= 53) & (ys <= 73)
+    streak = rows & ((v == v[:, 3:4]) & (xs < 24) | (v == v[:, 236:237]) & (xs > 220) | (xs < 3) | (xs > 236))
+    out = _flood((grid & (ys < 140)) | streak | (ys >= 134), [(50, 46)])
+    mx = a.max(axis=2)
+    for _ in range(2):
+        out |= ndimage.binary_dilation(out) & ((mx < 130) | rows & (xs > 220) & (mx < 200))
+    return ~out & (v != 0)
+
+
+def mra(a):
+    """Moto Racer Advance: the big MRA, white inside its grey edge, out to that edge's dark line (its soft shadow on
+    the title's white left out), and Motoracer Advance in black with a rim one pixel wide in the title's white."""
+    luma = (a[..., 0] * 3 + a[..., 1] * 6 + a[..., 2]) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    e8 = np.ones((3, 3), bool)
+    line = (luma < 140) & (ys <= 114)
+    out = ndimage.binary_dilation(_flood(~ndimage.binary_dilation(line, e8)), e8) & ~line
+    for _ in range(4):  # (the M's two narrow arches)
+        out |= ndimage.binary_dilation(out, e8) & (luma >= 178) & ~line & (ys > 78) & (ys < 112)
+    big = ~out & (ys <= 114) & ~((xs >= 177) & (xs <= 181) & (ys >= 90) & (ys <= 95) & (luma > 110))
+    text = (luma < 205) & (ys >= 118) & (ys <= 133)
+    rim = ndimage.binary_dilation(text, e8) & ~text & ~big
+    patch = np.full((H, W), -1, np.int64)
+    patch[rim & (a.min(axis=2) < 255)] = 0xFFFFFF
+    return big | text | rim, patch
+
+
 def cnk(a):
     """Crash Nitro Kart (USA, Europe): the tyre, lettering, flame and TM over
     a blue swirl. The swirl is blue with more green than red; the tyre is
-    lavender, with more red than green."""
+    lavender, with more red than green. The swirl between the wheel's spokes
+    is out too, and the black dots round the flame."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    return _from_edges((g > r) & (b >= r + 20))
+    mx = a.max(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    m = ~_flood((g > r) & (b >= r + 20))
+    hub = (xs >= 80) & (xs <= 158) & (ys >= 57) & (ys <= 97)
+    gaps = _parts(hub & (b > r + 14) & (g >= r) & (b >= 0x48), 5)
+    m &= ~(gaps | (ndimage.binary_dilation(gaps) & hub & (b > r + 4) & (g >= r - 4)))
+    for _ in range(3):
+        m &= ~(ndimage.binary_dilation(_flood(~m)) & (mx < 0x48) & (xs >= 196) & (ys < 84))
+    m &= ~((ys >= 149) & (mx > 0x60))  # (a streak of the swirl's light under the tyre)
+    m = _parts(m, 12)
+    return m & (_near(m) > 2)
 
 
 def cnk_jpn(a):
     """Crash Bandicoot Bakusou! Nitro Cart (Japan): its tyre and lettering
-    over purple space (blue well above green, red at least green)."""
+    over purple space (blue well above green, red at least green), without
+    the purple blended into its edges, or the blue light by the tyre and TM."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    return _from_edges((b >= r + 20) & (b >= g + 30) & (r >= g))
+    ys, xs = np.mgrid[0:H, 0:W]
+    m = ~_flood(((b >= r + 20) & (b >= g + 30)) | ((b > r + 20) & (xs > 186)))
+    purple = ((b >= g + 22) & (r >= g + 10) & (b >= r * 0.62)) | ((b > r + 20) & (b > g + 10))
+    for _ in range(3):
+        m &= ~(ndimage.binary_dilation(~m, border_value=1) & purple)
+    m &= ~((xs >= 190) & (b > g + 20) & (b > r - 30))
+    tm = (xs >= 199) & (xs <= 216) & (ys >= 87) & (ys <= 97)
+    m &= ~tm | ((r > 170) & (g < 90) & (b < 110))
+    m &= ~((xs >= 194) & (ys >= 80) & ~tm & (b > r + 10) & (b > g + 10))
+    m = _parts(m, 8)
+    return m & ((_near(m) > 2) | tm)
 
 
 def amw(a):
-    """Muppet Pinball Mayhem (USA, Europe): the name on its badge (the
-    starburst, three bumpers and the swoosh under MAYHEM) in the title
-    picture's top left corner. The shape is tools/logo_masks/amw.png, made
-    from a high-resolution copy of the logo with a transparent background,
-    scaled to the title's (146x94 from its top left, a pixel to the right)
-    less its ball, which the title doesn't have, and the places where the
-    title's Muppets and roller coaster are drawn in front (the swoosh's tail,
-    the right bumper's foot): the sky, the coaster and the Muppets left out."""
-    shape = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                               "logo_masks", "amw.png")).convert("L")) > 127
-    return shape[:a.shape[0], :a.shape[1]]
+    """Muppet Pinball Mayhem (USA, Europe): the three words with their blue outlines, without the badge behind them
+    (its bumpers, starbursts and swoosh are partly behind the title's Muppets and roller coaster). Each word: a rough
+    shape round it, what isn't blue taken off from outside until the outline stops it; the P of PINBALL and the E of
+    MUPPET, whose outlines have a gap, filled in. Drawn: the title showing in the U and between the E and T, in the
+    letters' navy, and the P's foot and its blue side down to MAYHEM, where the badge covers them (MPM-1)."""
+    from PIL import ImageDraw
+
+    def shape(points):
+        im = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(im).polygon(points, fill=255)
+        return np.asarray(im) > 0
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    blue = (b > r + 34) & (b > g - 12)
+    words = ([(41, 5), (56, 4), (72, 4), (88, 5), (100, 6), (111, 8), (111, 11), (109, 13), (109, 21), (107, 22), (100, 22),
+              (96, 21), (86, 20), (70, 19), (41, 19)],
+             [(33, 29), (37, 26), (46, 24), (56, 22), (70, 21), (92, 20), (101, 21), (102, 29), (107, 30), (106, 35), (105, 36),
+              (104, 37), (91, 37), (82, 38), (74, 40), (66, 42), (50, 43), (40, 44), (35, 41), (33, 36)],
+             [(25, 50), (30, 47), (38, 45), (50, 44), (62, 44), (80, 44), (100, 44), (105, 44), (105, 52), (103, 57), (100, 63),
+              (99, 70), (89, 70), (84, 70), (74, 67), (60, 65), (25, 64)])
+    gaps = shape([(88, 6), (98, 6), (98, 20), (92, 20), (88, 18)]) \
+        | shape([(37, 28), (46, 28), (47, 37), (43, 38), (42, 44), (40, 44), (37, 36)])
+    m = np.zeros((H, W), bool)
+    for w in words:
+        z = shape(w)
+        lab, _ = ndimage.label(np.pad(~(z & blue), 1, constant_values=True))
+        k = (z & (lab != lab[0, 0])[1:-1, 1:-1]) | (z & gaps)
+        lab, n = ndimage.label(k, structure=np.ones((3, 3)))
+        sizes = ndimage.sum(k, lab, range(1, n + 1))
+        m |= np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 60])
+    for x, y in ((47, 18), (107, 30), (82, 38), (44, 43), (105, 44)):  # (loose pixels at the edge)
+        m[y, x] = False
+    m[44, 39:44] = True  # (the P's foot)
+    patch = np.full((H, W), -1, np.int64)
+    patch[9:13, 61] = 0x3142BD
+    patch[9:12, 62] = 0x3142BD
+    patch[15, 98:101] = 0x3118A5
+    patch[17, 99:101] = 0x3118A5
+    # the P runs down behind MAYHEM: the one row between them, where the swoosh crosses it, and the notch under it
+    patch[45, 39:44] = (0x3142BD, 0x94B5DE, 0xFFFFFF, 0xFFFFFF, 0x52EFEF)
+    patch[46, 43] = 0x3118A5
+    # its blue side, as thick down to MAYHEM as above (the starburst covers it there)
+    patch[41, 35:38] = (0x3118A5, 0x3142BD, 0x3118A5)
+    patch[42, 35:39] = (0x3118A5, 0x3118A5, 0x3142BD, 0x3118A5)
+    for y in (43, 44, 45):
+        patch[y, 36:39] = (0x3118A5, 0x3142BD, 0x3118A5)
+    patch[46, 36] = 0x3118A5
+    return m | (patch >= 0), patch
 
 
 def nfo(a):
@@ -408,14 +632,13 @@ def vr3(a):
 
 
 def rga(a):
-    """Racing Gears Advance (USA, Europe): RACING GEARS ADVANCE in white
-    and orange with a dark brown outline, and the chequered flag behind it,
-    painted into the title picture over a night sky (blue at least 12 above
-    red); the strip of small lettering along the top (rows 0-15), the car
-    left of x 70 and everything below row 84 left out."""
-    r, b = a[..., 0], a[..., 2]
+    """Racing Gears Advance (USA, Europe): RACING GEARS ADVANCE in white and orange on its dark brown
+    shape with the chequered flag, painted into the title picture over a night sky, with the light rim round all
+    of it: whatever the sky's dark blues and blacks reach from the picture's edges is out, up to the rim. The strip
+    of small lettering along the top, the car and what's below row 84 are left out."""
+    mx = a.max(axis=2)
     ys, xs = np.mgrid[0:H, 0:W]
-    return largest(_from_edges((b >= r + 12) | (ys < 16) | (ys > 84) | (xs < 70)))
+    return largest(_from_edges((mx < 125) | ((a[..., 2] > a[..., 0] + 40) & (mx < 175)) | (ys < 16) | (ys > 84) | (xs < 66)))
 
 
 def gt3(a):
@@ -434,14 +657,24 @@ def gt3(a):
 
 
 def gt3_jpn(a):
-    """Advance GT2 (GT Advance 3 in Japan): its lettering outlined in black
-    over the highway and sky, everything inside the outline, and the bar
-    under it with its katakana (rows 44-52) whole; the highway's loose dark
-    streaks (under 400 pixels) left out."""
+    """Advance GT2 (GT Advance 3 in Japan): Advance, GT2 and the bar under them with its katakana, each out to its own
+    black outline: the dark lines above the car that don't run on into the picture's edges, what they close in, and
+    not the white glow round them or the road's blue between them."""
+    luma = (a[..., 0] * 3 + a[..., 1] * 6 + a[..., 2]) / 10
+    sat = a.max(axis=2) - a.min(axis=2)
     ys, xs = np.mgrid[0:H, 0:W]
-    m = _from_edges((a.max(axis=2) >= 0x60) | (ys >= 53) | (ys < 5) | (xs < 12))
-    m |= (ys >= 44) & (ys <= 52) & (xs >= 12) & (xs <= 231)
-    return comps(m, 400)
+    e8 = np.ones((3, 3), bool)
+    lab, n = ndimage.label((luma < 92) & (sat < 60) & (ys <= 53), structure=e8)
+    keep = np.zeros((H, W), bool)
+    for i in range(1, n + 1):
+        y, x = np.nonzero(lab == i)
+        if len(y) >= 4 and x.min() >= 8 and x.max() <= 233 and y.min() >= 5 and not (x.max() < 34 and y.min() < 38):
+            keep |= lab == i
+    m = ndimage.binary_fill_holes(ndimage.binary_closing(keep, e8)) & ~((ys >= 41) & (ys <= 42))
+    m &= ~((a[..., 2] > a[..., 0] + 40) & (a[..., 0] < 0x70) & (ys >= 34) & (ys <= 42) & (xs >= 140))
+    white, _ = ndimage.label(luma >= 88)  # (the title's white, down between the e and the G)
+    m &= ~((white == white[28, 156]) & (xs >= 150) & (xs <= 159))
+    return _parts(_peel(m, luma >= 100, 5), 20)
 
 
 def er(a):
@@ -564,34 +797,53 @@ def sar(a):
 
 
 
-def _cbj(a, xmax, ymax, cut, jpn):
-    """Car Battler Joe's lettering and badge, painted into one title picture with Joe: what the
-    title's light background (and, in Japan, not the yellow burst behind 激闘!) reaches from the
-    frame's edges is out, so is everything right of xmax and below ymax, and Joe's fist where it
-    reaches the badge's top right corner (the polygon `cut`); the largest part, holes filled."""
-    from PIL import ImageDraw
-    luma = 0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]
-    bgc = luma >= 170
-    if jpn:
-        bgc &= ~((a[..., 0] > 240) & (a[..., 1] > 240) & (a[..., 2] < 80))
-    poly = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(poly).polygon(cut, fill=255)
-    cutm = np.asarray(poly) > 0
-    bgc = bgc | cutm
-    bgc[:, xmax:] = True
-    bgc[ymax:] = True
-    logo = _from_edges(bgc) & ~cutm
-    return ndimage.binary_fill_holes(largest(logo))
+def _cbj(a, ymax, burst, shadow, fist, cut, keep, through):
+    """Car Battler Joe's lettering and badge, painted into one title picture with Joe: out goes what the title's light
+    background, the yellow `burst` behind and the lilac drop `shadow` reach from the frame's edges, Joe's `fist` and
+    the scraps beside it (`cut`), the light pixels blended into the background at the edge, and the background seen
+    through the machine (`through`). `keep`: the badge's own light top. The largest part."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma, sat, mn = (r * 3 + g * 6 + b) / 10, a.max(axis=2) - a.min(axis=2), a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    pale = (mn >= 212) | ((luma >= 200) & (sat <= 18))
+    out = _flood((pale | burst | shadow | cut | _poly(fist) | (xs >= 135) | (ys >= ymax)) & ~keep)
+    pipe = (b > r + 14) & (luma < 225)
+    for _ in range(3):
+        out |= ndimage.binary_dilation(out) & ~keep & (((luma >= 150) & (sat <= 30) & ~pipe) | shadow | burst)
+    m = largest(_parts(~out & ~cut & ~through, 1))
+    return m & (_near(m) > 1)
 
 
 def cbj(a):
-    """Car Battler Joe (USA): CAR BATTLER JOE and its badge."""
-    return _cbj(a, 138, 100, [(118, 0), (160, 0), (160, 40), (134, 32), (124, 16)], False)
+    """Car Battler Joe (USA): CAR BATTLER JOE and its badge, without its drop shadow."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma, mn = (r * 3 + g * 6 + b) / 10, a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    burst = (r > 225) & (g > 170) & (b < 140) & (xs >= 114) & (ys >= 55)
+    shadow = (b > g + 10) & (r > g) & (b > r) & (luma > 95)
+    cut = ((xs >= 116) & (ys >= 54)) | ((xs >= 115) & (ys >= 62)) | ((ys <= 17) & (xs >= 121)) | (ys <= 16) \
+        | ((ys >= 54) & (xs <= 32)) | ((ys >= 62) & (xs >= 113) & (ys <= 65))
+    through = ((mn >= 196) | ((luma >= 170) & (b > g + 4) & (r > g))) & (ys >= 62) & ~((xs >= 48) & (xs <= 87) & (ys <= 78))
+    return _cbj(a, 104, burst, shadow, [(123, 0), (160, 0), (160, 42), (135, 42), (134, 27), (130, 22), (124, 19), (124, 16),
+                                        (121, 15)], cut, _poly([(20, 19), (121, 19), (121, 21), (20, 21)]), through)
 
 
 def cbj_jpn(a):
     """Gekitou! Car Battler Go!! (Japan): 激闘! カーバトラー GO!! and its badge, down to its tip."""
-    return _cbj(a, 135, 131, [(112, 0), (160, 0), (160, 45), (126, 40), (117, 32), (113, 17)], True)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma, sat, mn = (r * 3 + g * 6 + b) / 10, a.max(axis=2) - a.min(axis=2), a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    burst = (r > 225) & (g > 170) & (b < 140) & (xs >= 72) & (ys >= 48)
+    yellow = (r > 200) & (g > 200) & (b < 150)
+    cut = ((ys <= 21) & (xs >= 66)) | ((ys <= 21) & (ys >= 20) & ~yellow & (xs < 66)) | ((xs >= 125) & (ys <= 39) & (sat > 30)) \
+        | ((xs >= 70) & (ys >= 112) & (r > 150) & (r > b + 60)) | ((ys == 53) & (xs >= 104) & (luma > 140))
+    # (not GO, the long stroke of the to, the !! or the tip)
+    through = (mn >= 214) & (ys >= 62) & ~((xs >= 40) & (xs <= 84) & (ys <= 99)) \
+        & ~((xs >= 74) & (xs <= np.where(ys > 99, 79, 82)) & (ys <= 113)) & ~((xs >= 85) & (xs <= 99) & (ys >= 68) & (ys <= 92)) \
+        & ~((xs >= 60) & (xs <= 76) & (ys >= 106))
+    return _cbj(a, 131, burst, np.zeros((H, W), bool), [(105, 0), (160, 0), (160, 45), (130, 37), (119, 37), (116, 30), (121, 22),
+                                                        (119, 20), (105, 20)], cut, _poly([(60, 23), (116, 23), (112, 28), (60, 28)]), through)
+
 
 CRV_ARM = [(216, 91), (224, 84), (230.5, 80), (232.5, 82.5), (218, 97), (214.5, 94.5)]
 
@@ -728,6 +980,112 @@ def mmbn6(a):
     lab, n = ndimage.label(m)
     sizes = ndimage.sum(m, lab, range(1, n + 1))
     return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 8])
+
+
+def peel(m, good, rounds=5):
+    """m less its outermost pixels that aren't the outline's own (good), a layer at a time: the background and the
+    shades between it and the outline."""
+    m = m.copy()
+    for _ in range(rounds):
+        edge = m & ndimage.binary_dilation(~np.pad(m, 1), iterations=1)[1:-1, 1:-1]
+        bad = edge & ~good
+        if not bad.any():
+            break
+        m &= ~bad
+    return m
+
+
+def lone(m, light, least=4):
+    """m less its light edge pixels with fewer than `least` of the eight round them in it: specks along the edge."""
+    m = m.copy()
+    for _ in range(3):
+        n = ndimage.convolve(m.astype(int), np.ones((3, 3), int), mode="constant") - 1
+        bad = m & light & (n < least)
+        if not bad.any():
+            break
+        m &= ~bad
+    return m
+
+
+def mpt_us(a, hole):
+    """Mario Tennis: Power Tour (USA): the title's lettering out to its own dark outline (MPT-1). a: the title frame;
+    hole: BG1 alone (see mpt), which gives the lettering's place, with a ring of sky, cloud and houses round it."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    good = ((a.max(axis=2) < 118) & (b < r + 28)) | ((r < 45) & (g >= 98) & (b > 120) & (b < 215))  # (and the I's blue)
+    m = mpt(hole) & ~((b > 125) & (r < 50) & (g < 92))  # (the sky between the letters)
+    return comps(peel(m, good), 20)
+
+
+def mpt_eur(a, hole):
+    """Mario Power Tennis (Europe): as mpt_us, its outline dark green; the grey shadow under it out."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    good = ((g > r + 10) & (g > b + 5) & (g < 115)) | ((a.max(axis=2) < 40) & (b < r + 20))
+    m = mpt(hole) & ~((b > 190) & (r < 40) & (g < 100))
+    return comps(peel(m, good), 20)
+
+
+def mpt_jpn(a, hole):
+    """Mario Tennis Advance (Japan): as mpt_us, its outline silver grey, Advance's black. The name in katakana,
+    black on a cloud, gets a rim of the cloud's white one pixel wide, drawn where the title has sky there."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    name = (ys >= 49) & (ys <= 58) & (xs <= 100)
+    script = (xs >= 95) & (ys >= 46) | (xs >= 214) & (ys >= 38)  # (Advance, where it's clear of the letters above)
+    sky = (b > r + 28) & ~((g >= 120) & (b > 200) & (r < 60))  # (not the I's blue)
+    bad = sky | ((mn > 212) & ~script) | ((mn > 212) & (xs < 118) & (ys > 50)) | (script & (mx - mn > 42)) \
+        | ((xs >= 206) & (ys < 46) & (r > g + 40) & (b < 110)) | ((xs >= 206) & (ys < 46) & (mx - mn > 60) & (xs > 211))
+    m = mpt(hole) & ~name & ~((b > 130) & (r < 50) & (g < 100))
+    m = comps(peel(m, ~bad, 6), 20)
+    # Advance: pen strokes in greys and black, sloping up to the right over coloured houses (the cloud at its left
+    # end is white, the pen's end there grey)
+    pen = ((mx - mn <= 24) | ((mx < 75) & (mx - mn < 42) & (b < r + 24))) & (xs >= 95) & (ys <= 70 - (xs - 95) * 0.155) \
+        & ~((mn > 200) & (xs < 116) & (ys >= 57)) & ~((mn > 200) & (xs < 102))
+    lab, n = ndimage.label(pen, structure=np.ones((3, 3)))
+    sizes = ndimage.sum(pen, lab, range(1, n + 1))
+    pen = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 25])
+    free = (ys >= 48) | ((xs >= 216) & (ys >= 38))
+    m = lone((m & ~free) | (pen & free), mx > 90, 3) & ~((ys >= 44) & (xs >= 95) & (mx - mn > 55))
+    m |= mpt(hole) & (mn > 190) & (xs >= 213) & (xs <= 220) & (ys >= 13) & (ys <= 18)  # (the TM)
+    kana = name & (ys >= 51) & (ys <= 56) & (mx < 150) & (b < r + 40)
+    rim = ndimage.binary_dilation(kana, np.ones((3, 3), bool)) & ~kana & ~m
+    patch = np.full((H, W), -1, np.int64)
+    patch[rim] = 0xFFFFFF
+    return m | kana | rim, patch
+
+
+def mga_us(a, hole):
+    """Mario Golf: Advance Tour (every release but Japan's): the lettering, the golfer and the plate, out to their own
+    edges: black, gold, and the golfer's and plate's lilac greys; the TM as it is."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    # (the golfer's and plate's lilac greys, the letters' gold edges and black, and the letters' own colours)
+    good = ((mx < 110) & (b < r + 25) & (g < r + 16)) | ((r > 140) & (g > 115) & (b < r - 25) & (g > r - 60)) \
+        | ((b >= r + 5) & (b <= r + 26) & (g >= r - 5) & (mx > 110)) | ((xs < 80) & (mx - mn <= 24) & (mn < 250)) \
+        | ((r > 150) & (g < 48) & (b < 60)) | ((g > 130) & (r > 70) & (r < 150) & (b < 80)) \
+        | ((xs >= 100) & (xs <= 126) & (ys >= 16) & (r > 40) & (r < 105) & (g > 85) & (g < 150) & (b > 140) & (b < 205))
+    tm = (xs >= 217) & (ys >= 38) & (ys <= 45)
+    sky = ((b > 180) & (r < 60)) | ((r > 200) & (g > 50) & (g < 180) & (b > 30) & (b < 170) & (g < r - 55) & (b > g - 60)) \
+        | ((b > 215) & (b > r + 40))
+    m = mpt(hole) & (ys <= 66) & (xs <= 232)  # (the last columns: holes for a tree, not the logo)
+    # the castle, between the L and the F and under the O and the G
+    sky |= (xs >= 198) & (xs <= 207) & (ys >= 14) & (ys <= 34) & (((r > 130) & (g < 120)) | (mn > 150))
+    sky |= (ys >= 43) & (((xs >= 144) & (xs <= 160)) | ((xs >= 168) & (xs <= 188))) & (ys <= 46) & (r > g + 35)
+    keep = comps(lone(peel(m & ~sky & ~tm, good, 6), mn > 150), 12)
+    return keep | (m & tm & ((mx < 110) | (mn > 200)))
+
+
+def mga_jpn(a, hole):
+    """Mario Golf: GBA Tour (Japan): as mga_us, its edges lavender, purple and navy; the (R) as it is."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    good = ((g <= r + np.where(r < 140, 34, 8)) & (b >= r + 6) & (mn < 246)) | ((mx < 80) & (g < r + 14))
+    mark = (xs - 212) ** 2 + (ys - 38) ** 2 <= 34
+    sky = ((b > 180) & (r < 60) & (g > 90)) | ((r > 200) & (g > 90) & (g < 150) & (b > 60) & (b < 110))
+    sky |= (mn > 250) & (xs >= 28) & (xs <= 48) & (ys >= 38) & (ys <= 50)  # (the cloud between the golfer's legs)
+    return comps(lone(peel(mpt(hole) & ~sky & ~mark, good, 6), mn > 150), 12) | mark
 
 
 def mpt(a):
@@ -955,111 +1313,69 @@ def ar6(a):
     return rs | cross | rbm | tcm
 
 
-def _dk_grow(seed, into, steps):
-    """seed grown up to `steps` pixels (8-connected) through `into` pixels"""
-    m = seed.copy()
-    for _ in range(steps):
-        m |= ndimage.binary_dilation(m, np.ones((3, 3))) & into
-    return m
-
-
-def _dk_small_holes(m, most):
+def _dk_even(a, fill, ok, colour, reach, holes=8):
+    """DemiKids' lettering `fill` with an outline of one thickness (`reach`): the title's own pixels where they're the
+    outline's (`ok`), `colour` where its background shows through it or it stops short; holes up to `holes` pixels
+    closed. The mask, each pixel's colour, and which are drawn (not the title's)."""
+    m = ndimage.distance_transform_edt(~fill) <= reach
     lab, n = ndimage.label(~m)
-    sizes = ndimage.sum(~m, lab, range(1, n + 1))
-    for i, sz in enumerate(sizes):
-        if sz <= most:
-            m |= lab == (i + 1)
-    return m
+    for i in range(1, n + 1):
+        if (lab == i).sum() <= holes:
+            m |= lab == i
+    rgb = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    return m, np.where(fill | ok, rgb, colour), m & ~(fill | ok)
 
 
 def dk(a):
     """DemiKids (Light and Dark Version, USA: the same title but for the sphere's colour): the title
-    picture's DemiKids lettering (its orange-to-yellow letters and their dark outline, without the
+    picture's DemiKids lettering (its orange-to-yellow letters and their black outline, without the
     red kanji above Kids), the sphere below it with its "Light Version" / "Dark Version" lettering
     across it, the lettering moved down to sit directly above the version's, over the sphere's top
     (the owner's request, Dec 17, 2026): drawn by the mask itself there (patchAt / patchRgb), from
-    the title picture. The sphere is a circle centred at 118.7, 93, radius 38.2 (measured on both
-    releases' title), its rim pixels kept only where they're the sphere's own red, blue or grey."""
+    the title picture. The sphere is a circle centred at 118.7, 93 (measured on both releases' title)."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    mx, mn = a.max(axis=2), a.min(axis=2)
-    ys, xs = np.mgrid[0:H, 0:W]
+    mx = a.max(axis=2)
     luma = (r * 3 + g * 6 + b) // 10
+    ys, xs = np.mgrid[0:H, 0:W]
     warm = (r >= 0xA0) & (b < 0x50) & (g >= 0x40)
-
-    def lettering(box, grow=0):
-        fill = warm & box
-        o1 = ndimage.binary_dilation(fill, iterations=1) & (luma < 120) & box
-        o2 = ndimage.binary_dilation(fill | o1, iterations=1) & (mx < 0x50) & box
-        m = fill | o1 | o2
-        if grow:  # the version's thicker outline, shaded: up to `grow` pixels of darker colours
-            m |= _dk_grow(fill, (luma < 130) & (mx - mn < 100) & box, grow)  # (not the sphere's own dark red or blue)
-        return _dk_small_holes(m, 4)
-
-    name = lettering(ys < 52)
-    vbox = (ys >= 78) & (ys <= 104) & (xs >= 60) & (xs <= 170)  # (the boy's hair from 172 on, Light)
-    version = largest_n(lettering(vbox, 2), 40)
+    brown = (luma < 90) & (r >= g) & (g >= b)
+    name, name_rgb, _ = _dk_even(a, _parts(warm & (ys >= 17) & (ys < 52) & ~((ys < 22) & (xs > 172)), 12),
+                              (mx < 0x28) | (brown & (r > b + 16)), 0x000000, 2.0)
+    version, version_rgb, drawn = _dk_even(a, _parts(warm & (ys >= 84) & (ys <= 99) & (xs >= 68) & (xs <= 170), 6), brown,
+                                           0x211810, 2.0)
     d = np.hypot(xs - 118.7, ys - 93.0)
-    sphere = (r - np.maximum(g, b) > 50) | (b - np.maximum(r, g) > 60) | ((mx - mn < 40) & (mx >= 0x70) & (mx <= 0xE0))
-    disc = (d <= 38.2) & ((d <= 36.5) | sphere)
-    vy = np.nonzero(version.any(axis=1))[0].min()
-    ny = np.nonzero(name.any(axis=1))[0].max()
-    dy = vy - 1 - ny
+    disc = (d <= 37.7) & ~((d > 35.8) & (g > r + 6) & (g >= b - 14))  # (Light: the teal behind, at its red rim)
     patch = np.full((H, W), -1, dtype=np.int64)
+    patch[drawn] = version_rgb[drawn]
+    dy = np.nonzero(version.any(axis=1))[0].min() - 1 - np.nonzero(name.any(axis=1))[0].max()
     py, px = np.nonzero(name)
-    rgb = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
-    patch[py + dy, px] = rgb[py, px]
-    mask = disc | version | (patch >= 0)
-    return mask, patch
-
-
-def largest_n(m, least):
-    """the parts of m (8-connected) of `least` pixels or more"""
-    lab, n = ndimage.label(m, np.ones((3, 3)))
-    sizes = ndimage.sum(m, lab, range(1, n + 1))
-    keep = np.zeros_like(m)
-    for i, sz in enumerate(sizes):
-        if sz >= least:
-            keep |= lab == (i + 1)
-    return keep
+    patch[py + dy, px] = name_rgb[py, px]
+    return disc | version | (patch >= 0), patch
 
 
 def dk_jpn(a, light=True):
     """Shin Megami Tensei: Devil Children, Hikari no Sho and Yami no Sho (Japan): the title picture's
-    gold katakana (デビルチルドレン) with their thick black outline, and below them, where the title has
-    them, the book's name (光の書 in black with a white outline, 闇の書 in white with a black one);
-    not the red 真・女神転生 above, the wings or the emblem between (the owner's request, Dec 17, 2026), the
-    book's name moved up to sit just under the katakana."""
+    gold katakana (デビルチルドレン, its small dots red) with their thick black outline, and below them the
+    book's name (光の書 in black with a white outline, 闇の書 in white with a black one); not the red
+    真・女神転生 above, the wings, the emblem between or the boys' hair beside them (the owner's request,
+    Dec 17, 2026), the book's name moved up to sit just under the katakana."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     mx, mn = a.max(axis=2), a.min(axis=2)
     ys, xs = np.mgrid[0:H, 0:W]
-    warm = (r >= 0xA0) & (b < 0x60) & (g >= 0x40)
-    kbox = (ys >= 28) & (ys <= 74) & (xs >= 50) & (xs <= 190)
-    fill = largest_n(warm & kbox, 30)
-    kata = _dk_small_holes(_dk_grow(fill, (mx < 0x60) & kbox, 4), 6)
-    bbox = (ys >= 95) & (ys <= 132) & (xs >= 76) & (xs <= 168)  # (the emblem above ends at row 94)
-    dark = (mx < 0x50) & bbox
-    lab, n = ndimage.label(dark, np.ones((3, 3)))
-    for i in range(1, n + 1):
-        part = lab == i
-        pys, pxs = np.nonzero(part)
-        if pxs.min() <= 77 or pxs.max() >= 167 or len(pxs) < 4:  # the silhouettes beside it
-            dark &= ~part
+    gold = (r >= 0x84) & (b < 0x60) & (r > b + 0x60) & (g <= r + 8) & (ys >= 33) & (ys <= 69) & (xs >= 58) & (xs <= 185) \
+        & ~((xs >= 179) & (ys >= 55))
+    kata, kata_rgb, drawn = _dk_even(a, _parts(gold, 4), mx < 0x50, 0x000000, 2.3)
+    box = (ys >= 95) & (ys <= 123) & (xs >= 80) & (xs <= 165)
     if light:
-        # 光の書: black letters, their white outline (up to 2 pixels out, the light ones)
-        book = dark | (_dk_grow(dark, bbox, 2) & (mn >= 0xB8))
-    else:
-        # 闇の書: grey-white letters inside a thick black outline: what the black encloses, but the
-        # background's lilac showing through a letter's counter
-        filled = ndimage.binary_fill_holes(ndimage.binary_closing(dark, np.ones((3, 3)), iterations=2)) & bbox
-        book = dark | (filled & ((b - r) < 25))
-    book = largest_n(_dk_small_holes(book, 6), 40)
-    # the book's name moved up to sit just under the katakana (the owner's request, Dec 17, 2026: the
-    # emblem between them is left out, so the gap closes), drawn by the mask there
-    dy = np.nonzero(kata.any(axis=1))[0].max() + 2 - np.nonzero(book.any(axis=1))[0].min()
+        book, book_rgb, _ = _dk_even(a, _parts((mx < 0x70) & box, 8), mn >= 0xB8, 0xFFFFFF, 2.0, 4)
+    else:  # (what the black closes in, but the background's lilac in a letter's counter)
+        book = ndimage.binary_fill_holes(_parts((mx < 0x50) & box, 8)) & ((b - r < 25) | (mn > 150))
+        book_rgb = (r << 16) | (g << 8) | b
     patch = np.full((H, W), -1, dtype=np.int64)
+    patch[drawn] = kata_rgb[drawn]
+    dy = np.nonzero(kata.any(axis=1))[0].max() + 2 - np.nonzero(book.any(axis=1))[0].min()
     py, px = np.nonzero(book)
-    rgb = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
-    patch[py + dy, px] = rgb[py, px]
+    patch[py + dy, px] = book_rgb[py, px]
     return kata | (patch >= 0), patch
 
 
@@ -1138,8 +1454,17 @@ def ysc_jpn(a):
     so the outline is a stencil, tools/logo_stencils/ysc_jpn.png: drawn on
     the title frame itself (frame 1300, as GBADS_LOGO_DEBUG renders it),
     1:1, the owner's approval of Dec 19 2026. Only its outline is used; the
-    pixels are the title's. The frame isn't read."""
-    return np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "ysc_jpn.png")).convert("L")) > 127
+    pixels are the title's.
+    Then the black round the lettering, which came in ragged pieces, and
+    the stone between the katakana are taken off."""
+    m = np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "ysc_jpn.png")).convert("L")) > 127
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma = (r * 3 + g * 6 + b) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    dark = (luma < 105) & (r < g + 45)
+    m = _peel(m, dark & (ys >= 10), 4) & ~(dark & (ys >= 78) & (xs < 212)) & ~((xs >= 211) & (ys >= 93))
+    m = _parts(m | ((xs - 216) ** 2 + (ys - 100) ** 2 <= 3.7 ** 2), 6)  # (the (R), a disc)
+    return m & (_near(m) > 1)
 
 
 def rsd_jpn(a):
@@ -1153,8 +1478,24 @@ def rsd_jpn(a):
     stencil, tools/logo_stencils/rsd_jpn.png: drawn on the title frame
     itself (frame 1300, as GBADS_LOGO_DEBUG renders it), 1:1, the owner's
     approval of Dec 19 2026. Only its outline is used; the pixels are the
-    title's. The frame isn't read."""
-    return np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "rsd_jpn.png")).convert("L")) > 127
+    title's.
+    Then the black round the two lines of kanji, which came in ragged
+    pieces, and the last of the globe are taken off."""
+    m = np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", "rsd_jpn.png")).convert("L")) > 127
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma = (r * 3 + g * 6 + b) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    m[50:56, 101:120] = True  # (the mo's top stroke, whole)
+    globe = (r > b + 4) & (luma < 215) & (ys >= 58) & (ys <= 66)
+    for x0, x1 in ((74, 83), (121, 131), (138, 149)):  # (seen inside three of the katakana)
+        m &= ~(globe & (xs >= x0) & (xs <= x1))
+    m &= ~((xs >= 92) & (xs <= 111) & (ys >= 72) & (ys <= 79) & ((luma < 150) | (r < g + 75)))
+    m &= ~((ys >= 111) & (xs < 64)) & ~((xs < 49) & (ys >= 72) & (ys <= 78))
+    kanji = (ys >= 11) & (ys < 48) & (xs < 180) & (luma < 120) & ~((r > 150) & (g < 60))
+    fire = (ys >= 72) & (xs < 165) & (luma < 78) & (r < 130)
+    m = _parts(_peel(m, kanji | fire, 4), 8)
+    return m & (_near(m) > 1)
+
 
 def rsd(a):
     """Yu-Gi-Oh! Reshef of Destruction (USA and Europe: RSD, the USA frame;
@@ -1168,7 +1509,11 @@ def rsd(a):
     flames use indices 160 and up, the picture behind them and seen through
     the letters' own gaps (inside R, O, D...) lower ones. Pieces with no
     white outline (the kanji's underside) are dropped, and specks of 3
-    pixels or fewer inside a letter are kept as the letter's."""
+    pixels or fewer inside a letter are kept as the letter's.
+    The scraps left by the letters are then taken off: what isn't the
+    lettering's colour in Europe's title (RSDP, its frame: the outline is
+    pure white there), pieces of the kanji and the eye above and between
+    the letters, and the kanji's red inside YU-GI-OH!'s."""
     if "RSDI" not in FRAMES:
         sys.exit("RSD needs RSDI=<the title's BG3 indices, tools/bg8_index.py ROM 1300 3 OUT.png> too")
     idx = FRAMES["RSDI"][..., 0]
@@ -1191,7 +1536,24 @@ def rsd(a):
     words = _keep_big(words, 12)
     lab, n = ndimage.label(words)
     words = np.isin(lab, [i for i in range(1, n + 1) if (white & (lab == i)).sum() >= 5])
-    return ygo | words
+    m = ygo | words
+    if "RSDP" not in FRAMES:
+        sys.exit("RSD needs RSDP=<Europe's title, AY8P.fg.png> too")
+    e = FRAMES["RSDP"]
+    rim = e.min(axis=2) >= 0xF4
+    ys, xs = np.mgrid[0:H, 0:W]
+    m &= ~((ys >= 48) & ((e[..., 0] < 0xB0) | (e[..., 2] > e[..., 0] + 8)))
+    # (x0, y0, x1, y1, whether the white outline there stays)
+    for x0, y0, x1, y1, keep in ((30, 54, 42, 57, True), (33, 64, 37, 72, True), (44, 50, 55, 57, False), (56, 50, 59, 57, True),
+                                 (134, 53, 142, 56, False), (151, 57, 158, 57, True), (162, 52, 167, 55, False),
+                                 (183, 51, 194, 56, True), (200, 57, 204, 57, False), (200, 80, 204, 90, True),
+                                 (200, 91, 206, 93, True), (213, 62, 217, 87, True), (110, 64, 117, 69, True)):
+        box = (xs >= x0) & (xs <= x1) & (ys >= y0) & (ys <= y1)
+        m &= ~(box & ~rim if keep else box)
+    m &= ~((ys < 48) & (r > 150) & (g < 150) & (b < 100) & (r - g > 70))
+    m = _parts(m, 12)
+    return m & (_near(m) > 1)
+
 
 def ktt(a, lines=None):
     """Kirby Tilt 'n' Tumble's title (layer 0; the Game Boy's picture at 40,8): the name on its cloud with
@@ -1224,14 +1586,16 @@ def ktt_usa(a):
 
 def tj(a):
     """Tom and Jerry in Infurnal Escape (USA, Europe): the first title card, one picture (BG0) of Tom,
-    Jerry and TOM and JERRY over orange rings (TJ-1). Kept: Tom, Jerry and the lettering with its dark
-    outline and shadow; left out: the rings (the owner's note, Dec 21: the characters in, only the
+    Jerry and TOM and JERRY over orange rings (TJ-1). Kept: Tom, Jerry and the lettering with its grey
+    and near-black outline; left out: the rings and the brown shadows on them (the owner's note, Dec 21: the characters in, only the
     background out). The rings are circles about the screen's middle (120, 80), one colour at each
     distance: that colour is the median of the ring-coloured pixels (orange to brown: green under half of
     red, blue under a quarter) at that distance, filled in from its neighbours where Tom covers it; a
     pixel 30 or more off it is the picture's, its holes filled and specks under 40 pixels dropped. Where
     Tom and Jerry darken the rings (a shadow: the ring's colour scaled by one factor) at the picture's
-    edge, above the lettering, it is peeled off (four pixels); the lettering keeps its outline whole."""
+    edge, above the lettering, it is peeled off. That finds Tom; the last brown at his edge is peeled off down to his black
+    outline. Jerry is as brown as the rings: a shape round him, and the lettering its yellow with the grey and near-black
+    beside it."""
     H_, W_ = a.shape[:2]
     a = a.astype(float)
     yy, xx = np.mgrid[0:H_, 0:W_]
@@ -1265,7 +1629,80 @@ def tj(a):
     for _ in range(4):
         edge = fg & ~ndimage.binary_erosion(fg, np.ones((3, 3), bool))
         fg &= ~(edge & shadow & above)
-    return specks(ndimage.binary_opening(fg, np.ones((2, 2), bool)))
+    tom = specks(ndimage.binary_opening(fg, np.ones((2, 2), bool)))
+    a = a.astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma, sat = (r * 3 + g * 6 + b) / 10, a.max(axis=2) - a.min(axis=2)
+    ys, xs = np.mgrid[0:H_, 0:W_]
+    tom &= (ys < 108) & (xs <= 149)
+    tom = _peel(tom, (r > b + 26) & (r > g * 1.45) & ~((r > 170) & (g > 95) & (b > 85)), 30)
+    tom = _parts(tom & ~((ys >= 101) & (luma > 150) & (b < 110)), 60)
+    jerry = _poly([(180, 67), (181, 64), (184, 63), (187, 63), (187, 70), (190, 70), (199, 70), (200, 72), (200, 78), (197, 83),
+                   (193, 86), (188, 87), (181, 88), (181, 97), (185, 95), (188, 95), (188, 96), (184, 98), (181, 101), (184, 102),
+                   (184, 107), (182, 110), (178, 111), (172, 110), (160, 111), (151, 111), (151, 104), (153, 102), (155, 102),
+                   (156, 104), (160, 102), (160, 96), (156, 97), (151, 93), (153, 90), (156, 89), (159, 91), (161, 88), (165, 86),
+                   (169, 85), (167, 81), (165, 79), (165, 76), (167, 75), (170, 76), (170, 72), (172, 70), (174, 68)])
+    jerry &= ~((luma > 150) & (b < 80))
+    jerry = _parts(_peel(jerry, ((r > g * 2.4) & (r > 50)) | ((r > 150) & (b < 50)), 6), 60)
+    room = (ys >= 105) & (ys <= 145) & (xs >= 22) & (xs <= 214) & ~jerry & ~tom & ~((xs < 122) & (ys < 107) & (xs > 100))
+    gold = _parts((r > 150) & (g > 110) & (b < 130) & (r > b + 60) & room, 20)
+    near = ndimage.distance_transform_edt(~gold) <= 2.3
+    small = (xs >= 97) & (xs <= 120) & (ys >= 111) & (ys <= 132) & (xs + ys <= 250)  # ("and")
+    words = gold | ((g > r * 0.68) & (luma > 84) & (luma < 205) & room & (near | small))
+    words |= (xs >= 203) & (xs <= 210) & (ys >= 138) & (ys <= 142) & (sat < 62) & (luma > 84)  # (the TM)
+    # their dark outline: the near-black beside them, not the brown it fades to
+    big = _parts(words, 12)
+    words |= (luma < 36) & (r < 0x48) & room & (ndimage.distance_transform_edt(~big) <= 4.3)
+    lab, n = ndimage.label(~words)
+    for i in range(1, n + 1):
+        if (lab == i).sum() <= 5:
+            words |= lab == i
+    words = _parts(words, 4)
+    old = tom | jerry | (words & (_near(words) > 1))
+    # one even near-black outline round all three, drawn (the owner's word, Dec 26: the title's own is broken
+    # and fades to brown): the colours alone, smoothed, and 2 pixels of black round them
+    def smooth(k, rounds):
+        for _ in range(rounds):
+            c = _near(k)
+            k = (k & (c >= 4)) | (~k & (c >= 6))
+        return k
+
+    fill, box = ndimage.binary_fill_holes, np.ones((3, 3), bool)
+    inside = ndimage.binary_erosion(tom, box)
+    ear = tom & (xs >= 96) & (xs <= 130) & (ys <= 34) & (inside | (luma >= 40))
+    brow = inside & (xs >= 128) & (xs <= 147) & (ys >= 36) & (ys <= 50)
+    kt = _parts(smooth(fill(_parts(tom & (luma >= 62), 6) | ear | brow), 2), 40)
+    mouse = old & (xs >= 150) & (ys <= 112) & ~((luma > 150) & (b < 80))
+    kj = smooth(fill(_parts(mouse & (luma >= 46) & (ys <= 111), 4)), 1)
+    kj |= mouse & (luma >= 36) & (xs >= 172) & (ys <= 71)
+    kj |= _poly([(153, 91), (155, 90), (159, 92), (163, 89), (165, 89), (163, 95), (160, 94), (158, 95), (154, 94)])  # (his hand)
+    behind = (xs >= 174) & (xs <= 180) & (ys >= 96) & (ys <= 101) & (r > g * 2.6) & (r > 50)  # (the title behind his tail)
+    kj = _parts(kj, 8) & ~behind
+    gold &= ~kj & ~kt
+    yellow = gold & (b < r * 0.55) & (g > r * 0.68)
+    small &= old & (luma > 84) & (g > r * 0.68)
+    kw = _parts(smooth(gold | (ndimage.binary_closing(gold, box) & (luma > 84)) | small, 1), 12)
+    for _ in range(3):  # the title's grey and pink fringe round the letters
+        kw &= ~((_near(kw) < 8) & ~yellow & ~small)
+    kw &= ~((r > g * 1.22) & ~gold)
+    from PIL import ImageDraw
+    img = Image.new("L", (W_, H_), 0)
+    ImageDraw.Draw(img).line([(177, 100), (181, 98), (184, 96), (188, 95)], fill=255)
+    tail = np.asarray(img) > 0
+    tm = old & (xs >= 203) & (xs <= 210) & (ys >= 138) & (ys <= 142) & (luma > 84)
+    k = kt | kj | kw
+    keep = (ndimage.distance_transform_edt(~k) <= 2) | tail | tm
+    lab, n = ndimage.label(~keep)
+    for i in range(1, n + 1):
+        if (lab == i).sum() <= 10:
+            keep |= lab == i
+    keep &= ~behind
+    patch = np.full((H_, W_), -1, np.int64)
+    patch[keep & ~k & ~tm & (a.max(axis=2) > 0)] = 0
+    patch[keep & k & (xs >= 150) & (ys <= 111) & (r > g * 2.6) & (r > 50) & (luma < 60)] = 0
+    return keep, patch
+
+
 def sims(a):
     """The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering is painted
     into BG2 with the title's dark red, purple and blue glow behind it (TSB-1). The glow is
@@ -1456,7 +1893,9 @@ def ppg_jpn(a):
     return ppg_drawn(a, keep, b)
 
 
-MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
+MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
+         ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),
+         ("FF12J", lambda a: ff12(a, FRAMES["FF12JW"], FRAMES["FF12JB"], FRAMES["FF12JS"])), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),
@@ -1466,8 +1905,9 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP"
          ("M12", m12), ("CBJ", cbj), ("CBJJ", cbj_jpn),
          ("MMBN4WE", mmbn4_usa), ("MMBN4BE", mmbn4_usa), ("MMBN4WP", mmbn4_eur), ("MMBN4BP", mmbn4_eur),
          ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn),
-         ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt),
-         ("MGAE", mpt), ("MGAJ", mpt),
+         ("MPTE", lambda a: mpt_us(a, FRAMES["MPTEH"])), ("MPTP", lambda a: mpt_eur(a, FRAMES["MPTPH"])),
+         ("MPTJ", lambda a: mpt_jpn(a, FRAMES["MPTJH"])),
+         ("MGAE", lambda a: mga_us(a, FRAMES["MGAEH"])), ("MGAJ", lambda a: mga_jpn(a, FRAMES["MGAJH"])),
          ("MMBN6GE", mmbn6), ("MMBN6FE", mmbn6), ("MMBN6GP", mmbn6), ("MMBN6FP", mmbn6),
          ("MMBN6GJ", mmbn6), ("MMBN6FJ", mmbn6),
          ("A2T", a2t), ("BP8", bp8), ("BOFD", bofd), ("AH6", ah6), ("APL", apl),
@@ -1482,7 +1922,7 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP"
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("RCRJ", rcr_jpn))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("RSDI",)
+INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH")
 
 
 def runs(mask):

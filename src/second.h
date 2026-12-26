@@ -60,6 +60,7 @@ typedef struct {
 	bool logoForced;        /* the profile's logoIf matches (or held): the logo for now */
 	int gameLit;            /* ... and from the first step down, not from half way: beside pieces that fade by themselves */
 	int gameFade;           /* GEN-30: how lit the game screen is as it fades to black and back, 256 (as it is) to 0 */
+	uint32_t blackTo;       /* ... to this colour, over the picture alone (0: black, over the whole screen) */
 	int blackLevel;         /* the profile's blackIf: the second screen this dark, 0 (as it is) to 255 (black) */
 	int logoHolding;        /* frames logoIf's logo is held after it stops matching */
 	bool overOn, overDirty; /* the HUD's pieces over the map (hud.overMap); the picture to be uploaded again */
@@ -209,6 +210,7 @@ bool second_place_rising(void);
 int second_fade_step_at(void); /* its step, 31 (none) to 0: no colour is over it */
 /* the game screen is black all over */
 bool second_game_black(void);
+bool second_fading_out(void); /* the game screen darkening, or black */
 /* the idle second screen's picture (the logo on grey, or plain grey for a
  * Game Boy game): IDLE_PIC with *px (malloc'd, *w x *h, *sub pixels per GBA
  * pixel); IDLE_PIC_2X the same at 2x as the HUD's picture is (HUD_CW x HUD_CH,

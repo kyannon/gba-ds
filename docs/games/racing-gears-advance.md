@@ -17,7 +17,7 @@ The second screen follows the other racing games' ([V-Rally 3](v-rally-3.md), [M
 
 ## Rules
 
-**RGA-1. Logo.** The logo is the title screen's RACING GEARS ADVANCE, in white and orange with its dark outline and the chequered flag behind it, cut from the title picture along its outline (without the small lettering along the top, the car or PRESS START). Europe's title comes after its language list and its first "Saving" screen, which the hidden copy passes with A; the logo is the same.
+**RGA-1. Logo.** The logo is the title screen's RACING GEARS ADVANCE, in white and orange on its dark shape with the chequered flag, and the light rim round all of it, cut from the title picture along that rim (without the small lettering along the top, the car or PRESS START). Europe's title comes after its language list and its first "Saving" screen, which the hidden copy passes with A; the logo is the same.
 
 **RGA-2. HUD moved, not copied.** From the first frame of a race (the countdown) to the black screen after FINISHED!, in Championship, Quick Run and Practice, each frame is drawn twice: the game screen without the HUD and the second screen with only the HUD, so nothing behind it is lost. The HUD is the game's top layer and the racers' dots on the course map. The cars, the countdown, THIS WAY's arrow and everything else over the track stay on the game screen.
 

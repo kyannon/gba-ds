@@ -14,7 +14,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Rules
 
-**DBZ2-1. Logo.** On the title, the file menu (Select Game), the options, the intro and the opening's story text, the second screen shows the logo: DRAGON BALL Z and THE LEGACY OF GOKU II from the title screen, cut out of the picture they're painted on (none of Goku, the Androids or the sky; not the START / OPTIONS box, the ® and ™, or the copyright line).
+**DBZ2-1. Logo.** On the title, the file menu (Select Game), the options, the intro and the opening's story text, the second screen shows the logo: DRAGON BALL Z and THE LEGACY OF GOKU II from the title screen, cut out of the picture they're painted on along the lettering's own outlines, black (navy in Japan) round DRAGON BALL Z and red round the rest (none of Goku, the Androids or the sky; not the START / OPTIONS box, the ® and ™, or the copyright line).
 
 **DBZ2-2. The area map.** Walking about, once you have the Scouter, the second screen is the Scouter's map of the area (R) as the game draws it: the scouter frame, the area's shape, your dot and the other marks, centred on you as the game centres it when it opens. It's opened in the background on a silent copy of the game about once a second (and as soon as you're in a new area, GEN-6), so your dot moves as you do; your game is never paused. Its button prompts are left out (DBZ2-8).
 
@@ -24,7 +24,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **DBZ2-5. Elsewhere, the last picture.** In a conversation, at a save point's menu (Save / Switch Characters), in the game's own pause menu, map, Dragon Radar or any other screen of its own, and wherever neither R nor START opens anything (a scene played on the field), the second screen keeps the last picture; before the first, the logo.
 
-**DBZ2-6. Flying.** Flying over the world (after reading a World Map sign), the small map of the world at the game screen's top right (its outline, your arrow and the places' marks) moves to the second screen, twice as big and in the middle, on the plain dark background; the game screen goes on without it, the haze over the horizon below it as the game draws it. The map of the area you left is forgotten: landing in an area brings that area's map. (An exception to the second screen being drawn at the game's size, as the racing games' course maps are: the small map is hard to read at its own size.) The world map's frame is grown from what's drawn: if your arrow goes past the outline's edge, the picture moves a few pixels to stay in the middle.
+**DBZ2-6. Flying.** Flying over the world (after reading a World Map sign), the small map of the world at the game screen's top right (its outline, your arrow and the places' marks) moves to the second screen, twice as big and in the middle, over a dimmed, still piece of the sky the game shows as the flight begins (its blue and clouds, scaled up to fill the screen: GEN-29; until v1.9.6 a plain dark background); the game screen goes on without it, the haze over the horizon below it as the game draws it. The map of the area you left is forgotten: landing in an area brings that area's map. (An exception to the second screen being drawn at the game's size, as the racing games' course maps are: the small map is hard to read at its own size.) The world map's frame is grown from what's drawn: if your arrow goes past the outline's edge, the picture moves a few pixels to stay in the middle.
 
 **DBZ2-7. One screen.** With one screen, the game plays as it is.
 
