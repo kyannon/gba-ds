@@ -19,7 +19,7 @@ START pauses a level on the area's map: an isometric picture of the area on a gr
 
 ## Rules
 
-**JGR-1. Logo.** The logo is the title's JET GRIND RADIO graffiti (JET SET RADIO in Europe), sprites, the whole of it down to its bottom spike (the owner's note, Dec 17, 2026: it was cut off), without the rooftops behind it or the menu below.
+**JGR-1. Logo.** The logo is the title's JET GRIND RADIO graffiti (JET SET RADIO in Europe), sprites, the whole of it down to its bottom spike (the owner's note, Dec 17, 2026: it was cut off), without the rooftops behind it, the skater whose feet show under it, the pinkish edge it fades to in the USA, or the menu below.
 
 **JGR-2. Skating: the area's map.** While the player skates a level (the tutorial's streets too), the second screen shows the pause screen's map, opened on the hidden copy: the green splash, the area's map and the arrow where Beat is, with its GRAFFITI LEFT box and count when the area has graffiti to spray (the owner's bug report, Dec 17, 2026: it was hidden with the commands), without SLEEP, RADIO, RESUME or RETRY (the pause screen's commands, for the hidden copy, not the player: Philosophy, "nothing there should make you look twice"). It's taken on a frame with the arrow shown (it blinks), as soon as the player skates and again every few seconds.
 

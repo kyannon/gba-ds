@@ -16,7 +16,7 @@ Modelled on Lady Sia ([LS rules](lady-sia.md)): the game's own pause screen, ope
 
 ## Rules
 
-**WL4-1. Logo.** The logo (GEN-1) is the title's lettering with its ™: WARIO LAND 4 in the USA and Europe, ワリオランドアドバンス (Wario Land Advance) in Japan, without PUSH START, the desert, Wario's car or the copyright line.
+**WL4-1. Logo.** The logo (GEN-1) is the title's lettering with its ™: WARIO LAND 4 in the USA and Europe, ワリオランドアドバンス (Wario Land Advance) in Japan, cut along its dark outline (no light dots outside it), without PUSH START, the desert, Wario's car or the copyright line.
 
 **WL4-2. In a level: the pause screen.** While Wario is in a level (any of the Entry, Emerald, Ruby, Topaz, Sapphire and Golden passages' levels, the Hall of Hieroglyphs too, and in any of Wario's forms: swimming, on fire, fat, frozen, zombie, a snowball, bouncy, puffy, a bat or flattened), the second screen shows the game's pause screen (START), opened on the hidden copy and taken again about once a second, as the game draws it once it has slid fully into place: the bar with Wario's hearts and heart meter, the money he carries and the level's coins against its best, the wall below it with the jewel (each of the four gem pieces found so far in its place), the Keyzer once he has it and the CD once he has it (in the passages that have one: not the Hall of Hieroglyphs or the Golden Passage), and the plate with the level's name. The menu along the top (RETURN, QUIT, GIVE UP and the pointing hand) is left out: the wall's bricks, which the game draws behind it, show there instead, so the wall runs from the top of the screen; the rest is where the game draws it.
 
