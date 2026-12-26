@@ -856,4 +856,7 @@ ROUNDS = {
 	"final-fantasy-1-2-dawn-of-souls": [
 		("2026-12-26", "side build logo-outlines-redrawn-5 1 (c3517bc5)", 0),  # the redrawn logo: "otherwise these all look good"
 	],
+	"zelda-a-link-to-the-past": [
+		("2026-12-26", "side build zelda-snes-layout 1 (e7c6b497)", 0),  # the SNES layout: "tested and working as desired on device"
+	],
 }
