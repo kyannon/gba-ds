@@ -6,8 +6,8 @@ full-screen title picture rather than drawn on a layer of their own.
     (writes out/logo.png.fg.png: the exact title frame GBA DS renders)
     tools/make_logo_masks.py THPS2=THPS2-frame.png [SK8=SK8-frame.png] [THPS3=...] [AMW=...] [SAR=...] [CBJ=...]
     tools/make_logo_masks.py AR6=T_L2.png  (Rainbow Six: Rogue Spear: BG2 at frame 500)
-    tools/make_logo_masks.py MPTE=T_L1.png ...  (Mario Power Tennis: BG1 alone, see mpt)
-    tools/make_logo_masks.py MGAE=T_L1.png MGAJ=T_L1.png  (Mario Golf: Advance Tour, the same: mpt)
+    tools/make_logo_masks.py MPTE=title.fg.png MPTEH=T_L1.png ...  (Mario Power Tennis, each release: the title,
+        and BG1 alone with magenta where it has nothing, see mpt; Mario Golf: Advance Tour's MGAE and MGAJ the same)
     tools/make_logo_masks.py DKE=AL4E.png DKD=AC5E.png DKJL=AL4J.png DKJD=AC5J.png  (DemiKids and
         Devil Children: the title frame without its sprites, PUSH START: see dk)
     tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png RSDI=AY8E-index.png  (the
@@ -344,17 +344,53 @@ def cnk_jpn(a):
 
 
 def amw(a):
-    """Muppet Pinball Mayhem (USA, Europe): the name on its badge (the
-    starburst, three bumpers and the swoosh under MAYHEM) in the title
-    picture's top left corner. The shape is tools/logo_masks/amw.png, made
-    from a high-resolution copy of the logo with a transparent background,
-    scaled to the title's (146x94 from its top left, a pixel to the right)
-    less its ball, which the title doesn't have, and the places where the
-    title's Muppets and roller coaster are drawn in front (the swoosh's tail,
-    the right bumper's foot): the sky, the coaster and the Muppets left out."""
-    shape = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                               "logo_masks", "amw.png")).convert("L")) > 127
-    return shape[:a.shape[0], :a.shape[1]]
+    """Muppet Pinball Mayhem (USA, Europe): the three words with their blue outlines, without the badge behind them
+    (its bumpers, starbursts and swoosh are partly behind the title's Muppets and roller coaster). Each word: a rough
+    shape round it, what isn't blue taken off from outside until the outline stops it; the P of PINBALL and the E of
+    MUPPET, whose outlines have a gap, filled in. Drawn: the title showing in the U and between the E and T, in the
+    letters' navy, and the P's foot and its blue side down to MAYHEM, where the badge covers them (MPM-1)."""
+    from PIL import ImageDraw
+
+    def shape(points):
+        im = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(im).polygon(points, fill=255)
+        return np.asarray(im) > 0
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    blue = (b > r + 34) & (b > g - 12)
+    words = ([(41, 5), (56, 4), (72, 4), (88, 5), (100, 6), (111, 8), (111, 11), (109, 13), (109, 21), (107, 22), (100, 22),
+              (96, 21), (86, 20), (70, 19), (41, 19)],
+             [(33, 29), (37, 26), (46, 24), (56, 22), (70, 21), (92, 20), (101, 21), (102, 29), (107, 30), (106, 35), (105, 36),
+              (104, 37), (91, 37), (82, 38), (74, 40), (66, 42), (50, 43), (40, 44), (35, 41), (33, 36)],
+             [(25, 50), (30, 47), (38, 45), (50, 44), (62, 44), (80, 44), (100, 44), (105, 44), (105, 52), (103, 57), (100, 63),
+              (99, 70), (89, 70), (84, 70), (74, 67), (60, 65), (25, 64)])
+    gaps = shape([(88, 6), (98, 6), (98, 20), (92, 20), (88, 18)]) \
+        | shape([(37, 28), (46, 28), (47, 37), (43, 38), (42, 44), (40, 44), (37, 36)])
+    m = np.zeros((H, W), bool)
+    for w in words:
+        z = shape(w)
+        lab, _ = ndimage.label(np.pad(~(z & blue), 1, constant_values=True))
+        k = (z & (lab != lab[0, 0])[1:-1, 1:-1]) | (z & gaps)
+        lab, n = ndimage.label(k, structure=np.ones((3, 3)))
+        sizes = ndimage.sum(k, lab, range(1, n + 1))
+        m |= np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 60])
+    for x, y in ((47, 18), (107, 30), (82, 38), (44, 43), (105, 44)):  # (loose pixels at the edge)
+        m[y, x] = False
+    m[44, 39:44] = True  # (the P's foot)
+    patch = np.full((H, W), -1, np.int64)
+    patch[9:13, 61] = 0x3142BD
+    patch[9:12, 62] = 0x3142BD
+    patch[15, 98:101] = 0x3118A5
+    patch[17, 99:101] = 0x3118A5
+    # the P runs down behind MAYHEM: the one row between them, where the swoosh crosses it, and the notch under it
+    patch[45, 39:44] = (0x3142BD, 0x94B5DE, 0xFFFFFF, 0xFFFFFF, 0x52EFEF)
+    patch[46, 43] = 0x3118A5
+    # its blue side, as thick down to MAYHEM as above (the starburst covers it there)
+    patch[41, 35:38] = (0x3118A5, 0x3142BD, 0x3118A5)
+    patch[42, 35:39] = (0x3118A5, 0x3118A5, 0x3142BD, 0x3118A5)
+    for y in (43, 44, 45):
+        patch[y, 36:39] = (0x3118A5, 0x3142BD, 0x3118A5)
+    patch[46, 36] = 0x3118A5
+    return m | (patch >= 0), patch
 
 
 def nfo(a):
@@ -408,14 +444,13 @@ def vr3(a):
 
 
 def rga(a):
-    """Racing Gears Advance (USA, Europe): RACING GEARS ADVANCE in white
-    and orange with a dark brown outline, and the chequered flag behind it,
-    painted into the title picture over a night sky (blue at least 12 above
-    red); the strip of small lettering along the top (rows 0-15), the car
-    left of x 70 and everything below row 84 left out."""
-    r, b = a[..., 0], a[..., 2]
+    """Racing Gears Advance (USA, Europe): RACING GEARS ADVANCE in white and orange on its dark brown
+    shape with the chequered flag, painted into the title picture over a night sky, with the light rim round all
+    of it: whatever the sky's dark blues and blacks reach from the picture's edges is out, up to the rim. The strip
+    of small lettering along the top, the car and what's below row 84 are left out."""
+    mx = a.max(axis=2)
     ys, xs = np.mgrid[0:H, 0:W]
-    return largest(_from_edges((b >= r + 12) | (ys < 16) | (ys > 84) | (xs < 70)))
+    return largest(_from_edges((mx < 125) | ((a[..., 2] > a[..., 0] + 40) & (mx < 175)) | (ys < 16) | (ys > 84) | (xs < 66)))
 
 
 def gt3(a):
@@ -728,6 +763,112 @@ def mmbn6(a):
     lab, n = ndimage.label(m)
     sizes = ndimage.sum(m, lab, range(1, n + 1))
     return np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 8])
+
+
+def peel(m, good, rounds=5):
+    """m less its outermost pixels that aren't the outline's own (good), a layer at a time: the background and the
+    shades between it and the outline."""
+    m = m.copy()
+    for _ in range(rounds):
+        edge = m & ndimage.binary_dilation(~np.pad(m, 1), iterations=1)[1:-1, 1:-1]
+        bad = edge & ~good
+        if not bad.any():
+            break
+        m &= ~bad
+    return m
+
+
+def lone(m, light, least=4):
+    """m less its light edge pixels with fewer than `least` of the eight round them in it: specks along the edge."""
+    m = m.copy()
+    for _ in range(3):
+        n = ndimage.convolve(m.astype(int), np.ones((3, 3), int), mode="constant") - 1
+        bad = m & light & (n < least)
+        if not bad.any():
+            break
+        m &= ~bad
+    return m
+
+
+def mpt_us(a, hole):
+    """Mario Tennis: Power Tour (USA): the title's lettering out to its own dark outline (MPT-1). a: the title frame;
+    hole: BG1 alone (see mpt), which gives the lettering's place, with a ring of sky, cloud and houses round it."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    good = ((a.max(axis=2) < 118) & (b < r + 28)) | ((r < 45) & (g >= 98) & (b > 120) & (b < 215))  # (and the I's blue)
+    m = mpt(hole) & ~((b > 125) & (r < 50) & (g < 92))  # (the sky between the letters)
+    return comps(peel(m, good), 20)
+
+
+def mpt_eur(a, hole):
+    """Mario Power Tennis (Europe): as mpt_us, its outline dark green; the grey shadow under it out."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    good = ((g > r + 10) & (g > b + 5) & (g < 115)) | ((a.max(axis=2) < 40) & (b < r + 20))
+    m = mpt(hole) & ~((b > 190) & (r < 40) & (g < 100))
+    return comps(peel(m, good), 20)
+
+
+def mpt_jpn(a, hole):
+    """Mario Tennis Advance (Japan): as mpt_us, its outline silver grey, Advance's black. The name in katakana,
+    black on a cloud, gets a rim of the cloud's white one pixel wide, drawn where the title has sky there."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    name = (ys >= 49) & (ys <= 58) & (xs <= 100)
+    script = (xs >= 95) & (ys >= 46) | (xs >= 214) & (ys >= 38)  # (Advance, where it's clear of the letters above)
+    sky = (b > r + 28) & ~((g >= 120) & (b > 200) & (r < 60))  # (not the I's blue)
+    bad = sky | ((mn > 212) & ~script) | ((mn > 212) & (xs < 118) & (ys > 50)) | (script & (mx - mn > 42)) \
+        | ((xs >= 206) & (ys < 46) & (r > g + 40) & (b < 110)) | ((xs >= 206) & (ys < 46) & (mx - mn > 60) & (xs > 211))
+    m = mpt(hole) & ~name & ~((b > 130) & (r < 50) & (g < 100))
+    m = comps(peel(m, ~bad, 6), 20)
+    # Advance: pen strokes in greys and black, sloping up to the right over coloured houses (the cloud at its left
+    # end is white, the pen's end there grey)
+    pen = ((mx - mn <= 24) | ((mx < 75) & (mx - mn < 42) & (b < r + 24))) & (xs >= 95) & (ys <= 70 - (xs - 95) * 0.155) \
+        & ~((mn > 200) & (xs < 116) & (ys >= 57)) & ~((mn > 200) & (xs < 102))
+    lab, n = ndimage.label(pen, structure=np.ones((3, 3)))
+    sizes = ndimage.sum(pen, lab, range(1, n + 1))
+    pen = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 25])
+    free = (ys >= 48) | ((xs >= 216) & (ys >= 38))
+    m = lone((m & ~free) | (pen & free), mx > 90, 3) & ~((ys >= 44) & (xs >= 95) & (mx - mn > 55))
+    m |= mpt(hole) & (mn > 190) & (xs >= 213) & (xs <= 220) & (ys >= 13) & (ys <= 18)  # (the TM)
+    kana = name & (ys >= 51) & (ys <= 56) & (mx < 150) & (b < r + 40)
+    rim = ndimage.binary_dilation(kana, np.ones((3, 3), bool)) & ~kana & ~m
+    patch = np.full((H, W), -1, np.int64)
+    patch[rim] = 0xFFFFFF
+    return m | kana | rim, patch
+
+
+def mga_us(a, hole):
+    """Mario Golf: Advance Tour (every release but Japan's): the lettering, the golfer and the plate, out to their own
+    edges: black, gold, and the golfer's and plate's lilac greys; the TM as it is."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    # (the golfer's and plate's lilac greys, the letters' gold edges and black, and the letters' own colours)
+    good = ((mx < 110) & (b < r + 25) & (g < r + 16)) | ((r > 140) & (g > 115) & (b < r - 25) & (g > r - 60)) \
+        | ((b >= r + 5) & (b <= r + 26) & (g >= r - 5) & (mx > 110)) | ((xs < 80) & (mx - mn <= 24) & (mn < 250)) \
+        | ((r > 150) & (g < 48) & (b < 60)) | ((g > 130) & (r > 70) & (r < 150) & (b < 80)) \
+        | ((xs >= 100) & (xs <= 126) & (ys >= 16) & (r > 40) & (r < 105) & (g > 85) & (g < 150) & (b > 140) & (b < 205))
+    tm = (xs >= 217) & (ys >= 38) & (ys <= 45)
+    sky = ((b > 180) & (r < 60)) | ((r > 200) & (g > 50) & (g < 180) & (b > 30) & (b < 170) & (g < r - 55) & (b > g - 60)) \
+        | ((b > 215) & (b > r + 40))
+    m = mpt(hole) & (ys <= 66) & (xs <= 232)  # (the last columns: holes for a tree, not the logo)
+    # the castle, between the L and the F and under the O and the G
+    sky |= (xs >= 198) & (xs <= 207) & (ys >= 14) & (ys <= 34) & (((r > 130) & (g < 120)) | (mn > 150))
+    sky |= (ys >= 43) & (((xs >= 144) & (xs <= 160)) | ((xs >= 168) & (xs <= 188))) & (ys <= 46) & (r > g + 35)
+    keep = comps(lone(peel(m & ~sky & ~tm, good, 6), mn > 150), 12)
+    return keep | (m & tm & ((mx < 110) | (mn > 200)))
+
+
+def mga_jpn(a, hole):
+    """Mario Golf: GBA Tour (Japan): as mga_us, its edges lavender, purple and navy; the (R) as it is."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    good = ((g <= r + np.where(r < 140, 34, 8)) & (b >= r + 6) & (mn < 246)) | ((mx < 80) & (g < r + 14))
+    mark = (xs - 212) ** 2 + (ys - 38) ** 2 <= 34
+    sky = ((b > 180) & (r < 60) & (g > 90)) | ((r > 200) & (g > 90) & (g < 150) & (b > 60) & (b < 110))
+    sky |= (mn > 250) & (xs >= 28) & (xs <= 48) & (ys >= 38) & (ys <= 50)  # (the cloud between the golfer's legs)
+    return comps(lone(peel(mpt(hole) & ~sky & ~mark, good, 6), mn > 150), 12) | mark
 
 
 def mpt(a):
@@ -1466,8 +1607,9 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP"
          ("M12", m12), ("CBJ", cbj), ("CBJJ", cbj_jpn),
          ("MMBN4WE", mmbn4_usa), ("MMBN4BE", mmbn4_usa), ("MMBN4WP", mmbn4_eur), ("MMBN4BP", mmbn4_eur),
          ("MMBN4WJ", mmbn4_jpn), ("MMBN4BJ", mmbn4_jpn),
-         ("MPTE", mpt), ("MPTP", mpt), ("MPTJ", mpt),
-         ("MGAE", mpt), ("MGAJ", mpt),
+         ("MPTE", lambda a: mpt_us(a, FRAMES["MPTEH"])), ("MPTP", lambda a: mpt_eur(a, FRAMES["MPTPH"])),
+         ("MPTJ", lambda a: mpt_jpn(a, FRAMES["MPTJH"])),
+         ("MGAE", lambda a: mga_us(a, FRAMES["MGAEH"])), ("MGAJ", lambda a: mga_jpn(a, FRAMES["MGAJH"])),
          ("MMBN6GE", mmbn6), ("MMBN6FE", mmbn6), ("MMBN6GP", mmbn6), ("MMBN6FP", mmbn6),
          ("MMBN6GJ", mmbn6), ("MMBN6FJ", mmbn6),
          ("A2T", a2t), ("BP8", bp8), ("BOFD", bofd), ("AH6", ah6), ("APL", apl),
@@ -1482,7 +1624,7 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP"
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("RCRJ", rcr_jpn))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("RSDI",)
+INPUTS = ("RSDI", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH")
 
 
 def runs(mask):

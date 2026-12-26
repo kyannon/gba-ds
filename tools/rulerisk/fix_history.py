@@ -419,6 +419,10 @@ FIXES = {
 	"5b0be026": ("tony-hawks-pro-skater-2", "LOGO", "RANGE"),  # the logo audit: the mask's oval too far right: the white rim cut off; SK8's rays cut short
 	"5b0be026/2": ("the-sims-bustin-out", "LOGO", "CONTENT"),  # the logo audit: the TM's T missing, the title's glow left between and under the letters
 	"5b0be026/3": ("dragon-ball-z-legacy-of-goku", "LOGO", "CONTENT"),  # the logo audit: the letters' navy shadow in the mask; Europe with the USA's (R) cut out of its blue
+	"3e243839": ("mario-power-tennis", "LOGO", "CONTENT"),  # the logo audit: the sky layer's hole as the mask: clouds and houses along the lettering
+	"3e243839/2": ("mario-golf-advance", "LOGO", "CONTENT"),  # the logo audit: the sky layer's hole as the mask: sky, trees and castle along the lettering
+	"3e243839/3": ("muppet-pinball-mayhem", "LOGO", "RANGE"),  # the logo audit: another drawing's outline as the mask: MAYHEM's M and a bumper cut
+	"3e243839/4": ("racing-gears-advance", "LOGO", "RANGE"),  # the logo audit: the mask inside the light rim: cut off in places
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -829,4 +833,8 @@ FIX_DETAIL = {
 	"5b0be026": dict(rule="TH2-3", fix="sturdy"),  # the mask measured on the title
 	"5b0be026/2": dict(rule="TSB-1", fix="sturdy"),  # the mask measured on the title
 	"5b0be026/3": dict(rule="DBZ-1", fix="sturdy"),  # the mask measured on the title
+	"3e243839": dict(rule="MPT-1", fix="sturdy"),  # the mask measured on the title
+	"3e243839/2": dict(rule="MGA-1", fix="sturdy"),  # the mask measured on the title
+	"3e243839/3": dict(rule="MPM-1", fix="sturdy"),  # the mask measured on the title
+	"3e243839/4": dict(rule="RGA-1", fix="sturdy"),  # the mask measured on the title
 }
