@@ -976,6 +976,13 @@ void second_run_frame(uint32_t keys) {
 	++hud.hudAge;
 }
 
+/* MapProfile.whiteIf */
+static struct {
+	int level; /* 0 to 255 */
+	int back;  /* frames left of the way back; 0: not on it */
+	int waited;
+	bool up;   /* going up, or white */
+} wipeWhite;
 static void fade_reset(void);
 static bool jumped; /* second_jump with neither a state loaded nor a restart after it yet: a rewind step */
 
@@ -1376,6 +1383,7 @@ static void fade_reset(void) {
 	memset(&whole, 0, sizeof(whole));
 	fade.last = -1, fade.frozen = 256, fade.steady = 12;
 	sec.gameFade = sec.gameLit = 256;
+	memset(&wipeWhite, 0, sizeof(wipeWhite));
 }
 
 void second_fade_dark(int hold) {
@@ -1569,7 +1577,24 @@ int second_stripes(void) {
 	return fade.stripes;
 }
 
+#define WIPE_BACK 16
+#define WIPE_WAIT 180 /* (nothing came of it) */
+static void wipe_white_step(void) {
+	const MapProfile* lp = sec.mc ? mapcap_profile(sec.mc) : hud.hudProf;
+	if (!lp || !lp->whiteIf[0].addr) return;
+	if (memprobes_match(lp->whiteIf, 2, sec.emu)) {
+		if (!wipeWhite.up) wipeWhite.level = 0;
+		wipeWhite.up = true, wipeWhite.back = wipeWhite.waited = 0;
+	} else if (wipeWhite.up) {
+		++wipeWhite.waited;
+		if (wipeWhite.level >= 255 && ((hud.hudOn && hud.hudShown && hud.hudBackValid) || wipeWhite.waited > WIPE_WAIT)) wipeWhite.up = false, wipeWhite.back = WIPE_BACK;
+	}
+	if (wipeWhite.up) wipeWhite.level = S_MIN(255, wipeWhite.level + (255 + lp->whiteFrames - 1) / lp->whiteFrames);
+	else if (wipeWhite.back > 0) wipeWhite.level = 255 * --wipeWhite.back / WIPE_BACK;
+}
+
 int second_fade_white(int shown) {
+	if (wipeWhite.level > 0 && shown != SHOWN_OFF) return wipeWhite.level;
 	/* (hud.fadeWhole: everything but a captured picture, which has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
@@ -1578,6 +1603,7 @@ int second_fade_white(int shown) {
 
 int second_fade_black(int shown) {
 	int lit = 256;
+	if (wipeWhite.level > 0) return 0; /* (whiteIf: to white, not black) */
 	/* (hud.fadeWhole: a captured picture has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return !whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
@@ -1616,7 +1642,7 @@ void second_step(int screens) {
 	if (gbTwinProf) update_gbtwin();
 	if (hud.hudProf) {
 		const bool was = hud.hudShown;
-		update_hud(), hud_wipe_step();
+		update_hud(), hud_wipe_step(), wipe_white_step();
 		/* (hud.comeUp: up straight from the logo, with no black before it: faded in all the same. V-Rally 3, the next
 		 * stage after one that was saved) */
 		if (hud.hudOn && hud.hudShown && !was && fade.phase != 2 && sec.frame > 30 && hud.hudProf->hud.comeUp.wait && !hud.hudProf->hud.comeUp.cut)

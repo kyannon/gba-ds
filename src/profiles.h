@@ -816,6 +816,11 @@ typedef struct MapProfile {
 	 * whatever it shows, and back as they stop: Jet Grind Radio's and Gunstar Super Heroes' pause screens
 	 * (second.c's sec.blackLevel, drawn by game.c and the libretro core) */
 	MemProbe blackIf[2];
+	/* While these match, the second screen, whatever it shows, goes to white over whiteFrames frames; white until the HUD
+	 * and its backdrop (hud.still) are up, then back in 16 (Mario & Luigi: Superstar Saga: the star that wipes the field
+	 * away before a battle, ML-3) */
+	MemProbe whiteIf[2];
+	int whiteFrames;
 	/* Keys the game doesn't get while every `when` probe matches, with two screens only: a button whose
 	 * only job there is what the second screen already shows (Pokemon Mystery Dungeon's SELECT, the floor map) */
 	struct { uint16_t keys; MemProbe when[4]; } swallow;

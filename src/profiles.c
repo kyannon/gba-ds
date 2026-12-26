@@ -2542,6 +2542,16 @@ static const char* bf_compose(Emu* s, const void* state, uint32_t* out, int w, i
 /* BG3's tile map entries at the top right box's right edge (row 1,
  * column 29) and the bottom box's (row 18): palette 8 while a box is there */
 #define ML_BOX_TOP 0x0600F87A
+/* The palette the game draws with and fades by, a buffer: the star that wipes the field away before a battle has a ramp of
+ * its own colour here (0, c, 2c, 3c) as it grows, whatever that colour is; then the battle comes in from it, these two at
+ * 0x498C, 0x18C6 again once it's all in (the same in every release) (ML-3) */
+#define ML_PALBUF 0x02000260
+#define ML_V_STAR 0xF0000164
+static uint32_t ml_virt(Emu* e, uint32_t addr) {
+	if (addr != ML_V_STAR) return 0;
+	const uint16_t c = emu_read16(e, ML_PALBUF + 2);
+	return !emu_read16(e, ML_PALBUF) && c && emu_read16(e, ML_PALBUF + 4) == 2 * c && emu_read16(e, ML_PALBUF + 6) == 3 * c;
+}
 #define ML_BOX_BOTTOM 0x0600FC7A
 enum { ML_OTHER, ML_FIELD, ML_MENU, ML_BROS };
 static int ml_screen(Emu* s) {
@@ -22586,6 +22596,10 @@ static const MapProfile profiles[] = {
 		.live = { { ML_STATE, 0xFFFF, ML_WALKING, 2 } },
 		/* a battle, the title: the logo (ML-1, ML-3) */
 		.menu = { { ML_STATE, 0xFF, 3, 1, true, 2 } },
+		/* the star before a battle: to white as it grows, the battle's screen in from white (ML-3) */
+		.virt = ml_virt,
+		.whiteIf = { { ML_V_STAR, 0, 1, 4 } },
+		.whiteFrames = 90,
 		/* the brothers swapped (START): taken again at once */
 		.room = { { ML_LEAD, 0xFF, 0, 1 } },
 		/* the title's MARIO & LUIGI (BG2) and SUPERSTAR SAGA (sprites),
@@ -22634,7 +22648,7 @@ static const MapProfile profiles[] = {
 			 * 1-21) stays on the game screen, out of their way */
 			.moves = { { 0, 120, 117, 159, 'L', 0, 'T', 0 }, { 0, 0, 103, 22, 0, 0, 0, 0, true } },
 			/* behind them the battle's own scenery (BG0 the far, BG1 the near), dimmed (ML-3) */
-			.still = { .layers = 3, .dim = 50 },
+			.still = { .layers = 3, .dim = 50, .when = { { ML_PALBUF, 0xFFFFFFFF, 0x18C6498C, 4 } } }, /* (not in the star's colour) */
 		},
 	},
 	{

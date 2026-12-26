@@ -672,6 +672,147 @@
    }
   },
   {
+   "id": "ml-us-star-to-white",
+   "rom": "A88E",
+   "state": "mario-and-luigi-superstar-saga/us-into-battle.ss",
+   "desc": "walking about into a battle: Bros. Info to white as the star grows, white, then the battle's scenery in its own colours in from white",
+   "rules": [
+    "ML-3"
+   ],
+   "input": [
+    [
+     0,
+     "RIGHT"
+    ],
+    [
+     5,
+     "RIGHT+DOWN"
+    ],
+    [
+     7,
+     "DOWN"
+    ],
+    [
+     17,
+     "A+DOWN"
+    ],
+    [
+     23,
+     "A"
+    ],
+    [
+     27,
+     "-"
+    ],
+    [
+     44,
+     "A"
+    ],
+    [
+     52,
+     "-"
+    ],
+    [
+     73,
+     "A"
+    ],
+    [
+     81,
+     "-"
+    ],
+    [
+     94,
+     "A"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     203,
+     "UP"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     247,
+     "A"
+    ],
+    [
+     266,
+     "-"
+    ],
+    [
+     456,
+     "A"
+    ],
+    [
+     465,
+     "-"
+    ],
+    [
+     479,
+     "A"
+    ],
+    [
+     487,
+     "-"
+    ],
+    [
+     511,
+     "A"
+    ],
+    [
+     518,
+     "-"
+    ]
+   ],
+   "shots": {
+    "growing": 290,
+    "white": 350,
+    "coming": 390,
+    "battle": 420
+   },
+   "golden": [
+    "growing",
+    "coming",
+    "battle"
+   ],
+   "checks": [
+    {
+     "rule": "ML-3",
+     "what": "white while the game screen is the star's colour",
+     "type": "uniform",
+     "shot": "white",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "rule": "ML-3",
+     "what": "the scenery up, not white",
+     "type": "not_uniform",
+     "shot": "battle",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "FFFFFF",
+     "frac": 0.05
+    }
+   ]
+  },
+  {
    "id": "ml-us-tutorial-bros-attack",
    "rom": "A88E",
    "state": "mario-and-luigi-superstar-saga/us-tutorial-bros-attack.ss",
