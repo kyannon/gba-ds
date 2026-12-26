@@ -1212,9 +1212,9 @@
    "id": "um6-bc-library",
    "rom": "BY6E+battle-city",
    "kind": "library",
-   "desc": "the game list with Battle City: \"Romhack: WCT 2006 - Battle City\"",
+   "desc": "the game list with Battle City: its own title, with the game it is made from under it",
    "rules": [
-    "GEN-8",
+    "GEN-33",
     "UM6-8"
    ],
    "shots": {
@@ -1287,7 +1287,7 @@
      "rule": "UM6-8",
      "what": "the romhack, known and tested",
      "type": "log",
-     "match": "ROM: CRC32 798c146c, a mod GBA DS is tested on \\(WCT 2006 - Battle City\\)"
+     "match": "ROM: CRC32 798c146c, a mod GBA DS is tested on \\(WCT 2006 - Battle City v1\\.0\\.3\\)"
     }
    ]
   },
@@ -1917,7 +1917,7 @@
      "rule": "UM6-8",
      "what": "the romhack, known and tested",
      "type": "log",
-     "match": "ROM: CRC32 798c146c, a mod GBA DS is tested on \\(WCT 2006 - Battle City\\); patched"
+     "match": "ROM: CRC32 798c146c, a mod GBA DS is tested on \\(WCT 2006 - Battle City v1\\.0\\.3\\); patched"
     }
    ],
    "patch_on": "WCT 2006 - Battle City.bps"

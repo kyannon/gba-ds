@@ -4,7 +4,8 @@
 |---|---|
 | Releases | `BY6E` USA · `BY6P` Europe (Ultimate Masters Edition) |
 | Dumps | `BY6E` cartridge `f968a196` (tested) · `BY6P` cartridge `cede4060` (tested) |
-| Mods | `BY6E` WCT 2006 - Battle City `798c146c` (tested), WCT 2006 - Battle City v1.0.2 `6c0d5cb5`, WCT 2006 - Battle City v1.0.1 `3c50ee07`, WCT 2006 - Battle City v1.0 `cd7101b0` |
+| Mods | `BY6E` WCT 2006 - Battle City v1.0.3 `798c146c` (tested), WCT 2006 - Battle City v1.0.2 `6c0d5cb5`, WCT 2006 - Battle City v1.0.1 `3c50ee07`, WCT 2006 - Battle City v1.0 `cd7101b0` |
+| Titles | `798c146c` Yu-Gi-Oh! WCT 2006 - Battle City · `6c0d5cb5` Yu-Gi-Oh! WCT 2006 - Battle City · `3c50ee07` Yu-Gi-Oh! WCT 2006 - Battle City · `cd7101b0` Yu-Gi-Oh! WCT 2006 - Battle City |
 | Profile | `src/profiles.c`: the `BY6E` entry (um6_compose, um6_virt); variant `BY6P` (um6_eur): the same screens and addresses, its language menu first |
 | Tests | `tests/regress/yu-gi-oh-ultimate-masters-world-championship-tournament-2006.json` (`tools/regress.py yu-gi-oh-ultimate-masters-world-championship-tournament-2006`) |
 | Status | tried on the device (USA and Europe); merged into `dev` |
@@ -33,7 +34,7 @@ This game is a sequel on the same ideas as [Yu-Gi-Oh! The Eternal Duelist Soul](
 
 **UM6-7. Game screen untouched.** Nothing leaves the game screen.
 
-**UM6-8. Battle City, a romhack.** WCT 2006 - Battle City (aishwarya25252's romhack of the USA release: the Mods row) follows UM6-1 to UM6-7 as the USA release does, with its own duelists, decks and portraits, and with any of its life points (4000, 8000 or 16000). It opens on a cheat menu of its own, which waits for START: the second screen shows the logo there (UM6-4). Its logo is the title screen's, the same as the USA release's (UM6-6), taken after START on that menu.
+**UM6-8. Battle City, a romhack.** WCT 2006 - Battle City (aishwarya25252's romhack of the USA release: the Mods row) follows UM6-1 to UM6-7 as the USA release does, with its own duelists, decks and portraits, and with any of its life points (4000, 8000 or 16000). It opens on a cheat menu of its own, which waits for START: the second screen shows the logo there (UM6-4). Its logo is the title screen's, the same as the USA release's (UM6-6), taken after START on that menu. The game list calls it Yu-Gi-Oh! WCT 2006 - Battle City (GEN-33). (Tried on the device, v1.0.3, Dec 26, 2026.)
 
 ## Facts about the game
 
@@ -47,7 +48,7 @@ This game is a sequel on the same ideas as [Yu-Gi-Oh! The Eternal Duelist Soul](
 - In Deck Edit, A on a card opens a command bar (lock, Detail, S), Detail first chosen; A again opens Card View.
 - The USA and Europe ROMs differ in their header only.
 - Battle City keeps the USA release's code, RAM and screens; its changes are the duelists, decks, portraits and pictures, and a cheat menu that runs before the game (the ROM's first instruction jumps to it). The menu's life points are written once, as a duel starts, to the same two addresses. It reads the buttons slowly and misses some presses of 1 to 4 frames, so the logo's steps hold START for 20.
-- Battle City's BPS (CRC32 of the patched ROM `798c146c`) is made for the wrong game: its source is Worldwide Edition USA (`AYWE`, `39b5e771`), not this one. Applied to that ROM it gives a whole Battle City ROM with this game's code (`BY6E`). Applied to this game's ROM, patchers refuse it. The three earlier versions are UPS files made for this game's USA ROM.
+- Battle City v1.0.3's BPS (CRC32 of the patched ROM `798c146c`) is made for the wrong game: its source is Worldwide Edition USA (`AYWE`, `39b5e771`), not this one. Applied to that ROM it gives a whole Battle City ROM with this game's code (`BY6E`). It is refused on this game's ROM, which the romhack's own readme says to use. The three earlier versions are UPS files made for this game's USA ROM.
 
 ## Known issues
 
@@ -63,10 +64,3 @@ This game is a sequel on the same ideas as [Yu-Gi-Oh! The Eternal Duelist Soul](
 
 - A duel's card lists (Graveyard and the others), choosing a target, and Link Battle.
 - Battle City: a duel against each of its 25 duelists (Espa Roba's was played, start to finish), and its three earlier versions beyond the USA release's own cases, which all pass on them (they're *known*, not *tested*).
-
-## For the merge
-
-- **Changelog** (Changes): **Yu-Gi-Oh! WCT 2006 - Battle City**, a romhack of Ultimate Masters: World Championship Tournament 2006, is now supported: the second screen shows the game's logo on its cheat menu, menus and the opponent's turns, where it was empty before. The game list says "Romhack: WCT 2006 - Battle City".
-- **Wiki**, `Supported-games.md`: in the table's last column for this game, `WCT 2006 - Battle City (USA)`; in its section:
-  - **WCT 2006 - Battle City,** a romhack of the USA release, works the same way, with any of its life points settings. Its newest `.bps` file is made for the wrong game: put it on **Yu-Gi-Oh! Worldwide Edition (USA)**, not on Ultimate Masters. The earlier `.ups` files go on Ultimate Masters (USA). With "All duelists unlocked" or "All packs unlocked" on, its title shows only New Game: your save is still there, so don't start a new game over it; turn the two off and Continue is back.
-- **Titles row** (GEN-33, once `game-list-titles` is in `dev`): this mod's name for the game list, then run `tools/make_titles.py` and update `um6-bc-library`'s golden. For example: `` | Titles | `798c146c` WCT 2006 - Battle City · `6c0d5cb5` WCT 2006 - Battle City · `3c50ee07` WCT 2006 - Battle City · `cd7101b0` WCT 2006 - Battle City | ``. The title screen itself still says Ultimate Masters.

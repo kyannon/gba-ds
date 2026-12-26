@@ -45,6 +45,7 @@
 - **The Legend of Zelda: A Link to the Past:** a new SNES layout, under Controls in the quick bar. A acts, B swings the sword, Y uses the item, X opens the map, START opens the items and SELECT the save menu. Conversations, the save menu and the file menus keep your usual buttons.
 - **Clearer names in the game list:** games sold in more than one version say which one you have (Pokémon, Medabots, DemiKids, and Mega Man Battle Network 3, 4 and 6). A romhack that GBA DS knows, with a title of its own, is listed by that title, with the game it's made from under it ("Super MarioMon", then "Romhack of Pokemon Emerald"). The Pokémon games no longer say "(preliminary)". The first time the list opens, a romhack's title can take a moment to appear; on the 3DS it can keep the original game's name.
 - **A to Z goes by the names in the list,** not the ROM files' names.
+- **Yu-Gi-Oh! WCT 2006 - Battle City,** a romhack of Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006, is now supported. The second screen shows the game's logo on its cheat menu, in the menus and in the opponent's turn, where it was empty before. The game list shows it under its own title.
 
 ### RetroArch core
 - **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy, Kirby Tilt 'n' Tumble and other Game Boy tilt cartridges are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on. It's off by default; leave it off on the RG DS Plus, which it can freeze.

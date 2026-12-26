@@ -696,7 +696,7 @@ static const KnownDump knownDumps[] = {
 	{ "BPRE", 0xfba55dd8, true, true, "Radical Red 4.1" },
 	{ "BY6E", 0x3c50ee07, false, true, "WCT 2006 - Battle City v1.0.1" },
 	{ "BY6E", 0x6c0d5cb5, false, true, "WCT 2006 - Battle City v1.0.2" },
-	{ "BY6E", 0x798c146c, true, true, "WCT 2006 - Battle City" },
+	{ "BY6E", 0x798c146c, true, true, "WCT 2006 - Battle City v1.0.3" },
 	{ "BY6E", 0xcd7101b0, false, true, "WCT 2006 - Battle City v1.0" },
 };
 /* docs/patches.md: patches known by their file's checksum (tools/patch_id.py),

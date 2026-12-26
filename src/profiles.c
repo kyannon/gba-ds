@@ -4420,7 +4420,7 @@ static const char* um6_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * ROM's CRC32 as played. */
 #define UM6_BATTLE_CITY_LOGO { .steps = { { 0, 100 }, { K_START, 20 }, { 0, 700 } }, .layers = 0x01, .maxY = 120 }
 static const LogoFor um6Logos[] = {
-	{ 0x798C146C, "WCT 2006 - Battle City (the BPS)", UM6_BATTLE_CITY_LOGO },
+	{ 0x798C146C, "WCT 2006 - Battle City v1.0.3", UM6_BATTLE_CITY_LOGO },
 	{ 0x6C0D5CB5, "WCT 2006 - Battle City v1.0.2", UM6_BATTLE_CITY_LOGO },
 	{ 0x3C50EE07, "WCT 2006 - Battle City v1.0.1", UM6_BATTLE_CITY_LOGO },
 };
