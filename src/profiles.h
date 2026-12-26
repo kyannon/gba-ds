@@ -1167,6 +1167,10 @@ typedef struct MapProfile {
 		 * when the game fades all of it to white: by BLDCNT and BLDY, or by raising its whole palette (GEN-30 follows only
 		 * fades to black by itself) (Densetsu no Stafy: STF-7) */
 		MemProbe fadeWhite[2];
+		/* With fadeWhite: a HUD over its backdrop (hud.still) goes to white too, and from white to black as the game leaves it,
+		 * till the next place's title card or backdrop is there: never the last place's picture again (Sonic Advance 3: into
+		 * an act through its ring, SA3-4) */
+		bool fadeWhiteHud;
 		/* Or while every one of these matches (0: none): a second reason to hold it (Max Payne: its pause
 		 * box, MP-3, beside its doorways' fades in `freeze`) */
 		MemProbe freezeOr[2];

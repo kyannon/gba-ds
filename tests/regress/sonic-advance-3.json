@@ -116,7 +116,9 @@
     "start": 222,
     "start2": 226,
     "card": 300,
-    "taken": 400
+    "taken": 400,
+    "fading": 212,
+    "white": 217
    },
    "checks": [
     {
@@ -267,6 +269,34 @@
       624,
       192,
       690
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "all white with the game screen",
+     "type": "uniform",
+     "shot": "white",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "then black till the card",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
      ],
      "color": "000000"
     }

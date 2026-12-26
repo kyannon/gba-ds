@@ -1367,7 +1367,12 @@ static struct {
 static struct {
 	int amount; /* 0 to WHITE_FULL */
 	int low, stood; /* the palette's darkest channel last frame, and how long it has been that */
+	/* hud.fadeWhiteHud: it has been all white: frames since it left it (black by WHITE_OUT), and the backdrop then */
+	bool gone, card;
+	int since;
+	unsigned back;
 } white;
+#define WHITE_OUT 8
 
 static void fade_reset(void) {
 	memset(&white, 0, sizeof(white));
@@ -1478,7 +1483,8 @@ static int palette_low(void) {
 static void white_step(const MemProbe* when) {
 	const int low = palette_low(), was = white.low;
 	white.low = low, white.stood = low == was ? white.stood + 1 : 0;
-	if (!memprobes_match(when, 2, sec.emu)) {
+	/* (hud.fadeWhiteHud: one under way to its end, though the place is another by then) */
+	if (!(white.amount && hud.hudProf->hud.fadeWhiteHud) && !memprobes_match(when, 2, sec.emu)) {
 		white.amount = 0;
 		return;
 	}
@@ -1490,6 +1496,14 @@ static void white_step(const MemProbe* when) {
 	white.amount = S_MAX(bldy * 31, raised ? low * 16 : 0);
 }
 
+/* hud.fadeWhiteHud: white, then black, till there's a new picture */
+static void white_hud_step(void) {
+	const bool card = hud.cardTaken && !white.card;
+	white.card = hud.cardTaken;
+	if (white.amount >= WHITE_FULL) white.gone = true, white.since = 0, white.back = hud.hudBackGen;
+	else if (white.gone && (++white.since > 900 || card || (hud.hudBackValid && hud.hudBackGen != white.back))) white.gone = false;
+}
+
 static void second_fade_step(void) {
 	if (emu_is_gb(sec.emu)) return;
 	const typeof(hud.hudProf->hud)* fh = hud.hudProf ? &hud.hudProf->hud : NULL;
@@ -1498,6 +1512,7 @@ static void second_fade_step(void) {
 		return;
 	}
 	if (fh && fh->fadeWhite[0].addr) white_step(fh->fadeWhite);
+	if (fh && fh->fadeWhiteHud) white_hud_step();
 	if (fh && fh->fadeBanks) place_step(fh->fadeBanks);
 	const long now = fade_light();
 	const int was = fade.phase;
@@ -1573,7 +1588,9 @@ int second_fade_white(int shown) {
 	/* (hud.fadeWhole: everything but a captured picture, which has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
-	return shown == SHOWN_LOGO ? white.amount * 255 / WHITE_FULL : 0;
+	const bool too = shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeWhiteHud;
+	if (too && white.gone) return 255; /* (then to black over it) */
+	return shown == SHOWN_LOGO || too ? white.amount * 255 / WHITE_FULL : 0;
 }
 
 int second_fade_black(int shown) {
@@ -1581,6 +1598,7 @@ int second_fade_black(int shown) {
 	/* (hud.fadeWhole: a captured picture has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return !whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
+	if (white.gone && white.since && shown == SHOWN_HUD) return S_MIN(white.since, WHITE_OUT) * 255 / WHITE_OUT; /* (hud.fadeWhiteHud) */
 	const int all = second_fade_all();
 	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP)) lit = all;
 	else if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;

@@ -20619,6 +20619,9 @@ static const MapProfile profiles[] = {
 			          .hideTillTake = true,
 			          .pre = { { 0x03002BF8, 0xFFFF, 0x3FEF, 2 }, { 0x03002BFC, 0x1F, 16, 2 } } },
 			/* behind the card and the HUD: the act, or the hub, without its sprites, dimmed (SA3-2, SA3-4) */
+			/* into an act through a hub's ring: to white with the game screen, then black till the act's card (SA3-4) */
+			.fadeWhite = { { 0x030008AA, 0xFF, 1, 1, true, 2, true } },
+			.fadeWhiteHud = true,
 			.still = { .layers = 0xF, .dim = 50, .anew = true },
 			.black = true,
 			/* an act (SA3-3): the time half as big again, top centre; the character's icon and the rings down to just
