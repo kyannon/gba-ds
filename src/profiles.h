@@ -301,6 +301,12 @@ typedef struct {
 	 * can't be seen on the idle screen's grey or black: in colour[0] (0xRRGGBB), or, with colour[1] as well, in
 	 * whichever of the two is nearest on the title screen (M12-1, WWT-1, TGR-1). 0: none */
 	struct { int px; uint32_t colour[2]; } rim;
+	/* stray light pixels outside the logo's own dark outline, where the art was softened for the title's background:
+	 * a pixel at the logo's edge, lighter than `dark` (0-255) and touching one that isn't, is clear, `depth` pixels
+	 * deep at most (0: 2). Before that, edge pixels of these colours (0xRRGGBB), however many deep: shades the rule
+	 * can't tell. From outside the logo, or with `inside` from its closed shapes too; never in pieces under 300 pixels
+	 * (a TM). dark 0: none */
+	struct { int dark, depth; bool inside; uint32_t colour[6]; } stray;
 	int zoom; /* 2 or more: the logo drawn that many times its size, every pixel a whole block (CNS-1); 0: its own size */
 	/* The logo is painted into the whole title picture: render every
 	 * layer and keep the pixels inside this mask (THPS2). */

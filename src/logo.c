@@ -331,6 +331,89 @@ static void inner_black(const LogoSpec* L, uint8_t* opaque, uint32_t* fg, const 
 	free(area);
 }
 
+/* logo.stray's flood fill: the piece of `on` (or, with !want, of what isn't) that holds pixel s, into area, marked
+ * in seen; corners count where diag. Its size */
+static int stray_piece(const uint8_t* on, bool want, bool diag, int s, uint8_t* seen, int* area) {
+	int n = 0;
+	area[n++] = s, seen[s] = 1;
+	for (int k = 0; k < n; ++k) {
+		int x = area[k] % GBA_W, y = area[k] / GBA_W;
+		for (int dy = -1; dy <= 1; ++dy) {
+			for (int dx = -1; dx <= 1; ++dx) {
+				int nx = x + dx, ny = y + dy, j = ny * GBA_W + nx;
+				if ((!diag && dx && dy) || nx < 0 || ny < 0 || nx >= GBA_W || ny >= GBA_H || seen[j] || !on[j] == want) continue;
+				seen[j] = 1, area[n++] = j;
+			}
+		}
+	}
+	return n;
+}
+
+/* a pixel of one of logo.stray's own colours (as near as edgeClear's) */
+static bool stray_colour(const LogoSpec* L, uint32_t c) {
+	int r = c & 0xFF, g = (c >> 8) & 0xFF, b = (c >> 16) & 0xFF;
+	for (int k = 0; k < 6 && L->stray.colour[k]; ++k) {
+		uint32_t e = L->stray.colour[k];
+		if (abs(r - (int) (e >> 16 & 0xFF)) + abs(g - (int) (e >> 8 & 0xFF)) + abs(b - (int) (e & 0xFF)) < 20) return true;
+	}
+	return false;
+}
+
+/* logo.stray: the light pixels outside the logo's dark outline cleared, down to the outline */
+static void stray_clear(const LogoSpec* L, uint8_t* opaque, const uint32_t* fg) {
+	enum { N = GBA_W * GBA_H, WHOLE = 300, CRUMB = 6 };
+	uint8_t* mem = calloc(N, 4); /* lum, big, seen, out */
+	int* area = malloc(sizeof(int) * N);
+	if (mem && area) {
+		uint8_t *lum = mem, *big = mem + N, *seen = mem + 2 * N, *out = mem + 3 * N;
+		for (int i = 0; i < N; ++i) lum[i] = ((fg[i] & 0xFF) * 77 + (fg[i] >> 8 & 0xFF) * 150 + (fg[i] >> 16 & 0xFF) * 29) >> 8;
+		for (int i = 0; i < N; ++i) {
+			if (!opaque[i] || seen[i]) continue;
+			/* (joined by their sides: a TM can touch the fringe at a corner, Made in Wario's) */
+			int n = stray_piece(opaque, true, false, i, seen, area);
+			for (int k = 0; n >= WHOLE && k < n; ++k) big[area[k]] = 1;
+		}
+		int depth = L->stray.depth ? L->stray.depth : 2;
+		bool byColour = L->stray.colour[0] != 0; /* (its own colours first, till none is left at the edge) */
+		for (int d = 0; d < depth;) {
+			memset(seen, 0, N), memset(out, 0, N);
+			for (int i = 0; i < N; ++i) {
+				int x = i % GBA_W, y = i / GBA_W;
+				if (opaque[i] || seen[i] || (!L->stray.inside && x && y && x < GBA_W - 1 && y < GBA_H - 1)) continue;
+				int n = stray_piece(opaque, false, false, i, seen, area);
+				for (int k = 0; k < n; ++k) out[area[k]] = 1;
+			}
+			int n = 0;
+			for (int i = 0; i < N; ++i) {
+				if (!opaque[i] || !big[i] || (byColour ? !stray_colour(L, fg[i]) : lum[i] <= L->stray.dark)) continue;
+				int x = i % GBA_W, y = i / GBA_W;
+				if (!(x == 0 || y == 0 || x == GBA_W - 1 || y == GBA_H - 1 || out[i - 1] || out[i + 1] || out[i - GBA_W] || out[i + GBA_W])) continue;
+				bool outline = byColour;
+				for (int j = 0; j < 9 && !outline; ++j) {
+					int nx = x + j % 3 - 1, ny = y + j / 3 - 1, at = ny * GBA_W + nx;
+					outline = nx >= 0 && ny >= 0 && nx < GBA_W && ny < GBA_H && opaque[at] && lum[at] <= L->stray.dark;
+				}
+				if (outline) area[n++] = i;
+			}
+			for (int k = 0; k < n; ++k) opaque[area[k]] = 0;
+			if (byColour) byColour = n > 0;
+			else if (n) ++d;
+			else break;
+		}
+		/* (and the crumbs that cut off) */
+		memset(seen, 0, N);
+		for (int i = 0; i < N; ++i) {
+			if (!opaque[i] || seen[i]) continue;
+			int n = stray_piece(opaque, true, true, i, seen, area);
+			for (int k = 0; n < CRUMB && k < n; ++k) {
+				if (big[area[k]]) opaque[area[k]] = 0;
+			}
+		}
+	}
+	free(mem);
+	free(area);
+}
+
 /* a pixel of the logo (past the screen's edge: none) */
 static bool logo_at(const uint8_t* opaque, int x, int y) {
 	return x >= 0 && y >= 0 && x < GBA_W && y < GBA_H && opaque[y * GBA_W + x];
@@ -682,6 +765,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		free(shade);
 	}
 	if (L->innerBlack && title) inner_black(L, opaque, fg, title);
+	if (L->stray.dark) stray_clear(L, opaque, fg);
 	for (int y = 0; y < maxY; ++y) {
 		for (int x = 0; x < GBA_W; ++x) {
 			if (!opaque[y * GBA_W + x]) continue;

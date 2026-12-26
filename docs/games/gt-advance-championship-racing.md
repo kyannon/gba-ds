@@ -17,7 +17,7 @@ The second screen follows the other racing games' ([Mario Kart: Super Circuit](m
 
 ## Rules
 
-**GT1-1. Logo.** The logo is the title screen's lettering, taken from power-on: GT ADVANCE CHAMPIONSHIP RACING in yellow and black (USA, Europe) and Advance GTA with its bar and katakana (Japan), each cut out of the title picture along its outline (`src/logo_masks.c`), none of the car behind it, nor the windscreen between the G and the T. ADVANCE is black on the lettering's own dark plate, as on the title.
+**GT1-1. Logo.** The logo is the title screen's lettering, taken from power-on: GT ADVANCE CHAMPIONSHIP RACING in yellow and black (USA, Europe) and Advance GTA with its bar and katakana (Japan), each cut out of the title picture along its outline (`src/logo_masks.c`), none of the car behind it, nor the windscreen between the G and the T. ADVANCE is black on the lettering's own dark plate, as on the title. In Japan, the logo stops at its own outline: the pixels outside it, softened for the title's background (lighter than the outline), are left out, as they show as stray dots on a dark screen (the owner's list, Dec 26, 2026).
 
 **GT1-2. HUD moved, not copied.** While a race is on (Championship, Quick Race, Time Attack: from the moment the race's picture comes up, before the start lights, to the moment the game leaves the race), each frame is drawn twice: the game screen without the HUD pieces that leave it, and the second screen with only those, so nothing behind them is lost. The HUD is the game's top bar and figures, the course map with its dots, and the bottom bar (LAPTIME, the rev counter's dial). What the game puts over the track stays on the game screen: the course's name and the start lights, WRONG WAY, the cars and the pause menu.
 

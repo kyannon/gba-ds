@@ -16,7 +16,7 @@ The two games each run their own code at their own RAM addresses; which one is r
 
 ## Rules
 
-**GBW-1. The compilation's menus.** On the compilation's title and the screen picking a game, the second screen shows the logo (the compilation's title lettering, GAME BOY WARS ADVANCE 1+2, without PRESS START!). Both games use this logo on their own titles and menus too.
+**GBW-1. The compilation's menus.** On the compilation's title and the screen picking a game, the second screen shows the logo (the compilation's title lettering, GAME BOY WARS ADVANCE 1+2, without PRESS START!). Both games use this logo on their own titles and menus too. The logo stops at its own outline: the pixels outside it, softened for the title's background (the grey and blue dots round 1+2), are left out, as they show as stray dots on a dark screen (the owner's list, Dec 26, 2026).
 
 **GBW-2. Game 1 is Advance Wars.** Once Game Boy Wars Advance is picked, the second screen follows [Advance Wars' rules](advance-wars.md) (AW-1 to AW-8), the computer's turn included (AW-4, AW2-4: the logo from ending your turn; in game 1 from the banner's end until v1.4.2's last test builds), with its known issue (won't fix): in Field Training the tutorial blocks SELECT and START, so the panels can't be brought up.
 

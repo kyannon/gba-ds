@@ -25,7 +25,7 @@ This is Friends of Mineral Town played as the girl, on the same engine: the same
 
 **MFM-4. Title.** On the title screen, the opening before it and the naming screens of a new game (the game's mode 0x78), the second screen shows the logo, any town map is forgotten, and no captures are tried there.
 
-**MFM-5. Logo.** The logo is the title screen's wooden sign (sprites), whole: HARVEST MOON with its More Friends of Mineral Town ribbon and the sign's posts, without the farmer on his horse at its left (he stands in front of the sign's left edge, so his sprites are left out rather than the sign cut short), the start prompt, the girl above it and the villagers. In Japan, 牧場物語 with its furigana, the ミネラルタウンのなかまたち ribbon and its "for ガール" badge. Frame 1000 from power-on.
+**MFM-5. Logo.** The logo is the title screen's wooden sign (sprites), whole: HARVEST MOON with its More Friends of Mineral Town ribbon and the sign's posts, without the farmer on his horse at its left (he stands in front of the sign's left edge, so his sprites are left out rather than the sign cut short), the start prompt, the girl above it and the villagers. In Japan, 牧場物語 with its furigana, the ミネラルタウンのなかまたち ribbon and its "for ガール" badge. Frame 1000 from power-on. The logo stops at its own outline: the pixels outside it, softened for the title's background (the white along the sign, or the light green round Japan's title), are left out, as they show as stray dots on a dark screen (the owner's list, Dec 26, 2026).
 
 **MFM-6. Game screen untouched.** Nothing leaves the game screen.
 
