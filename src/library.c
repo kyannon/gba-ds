@@ -6031,11 +6031,30 @@ static void su_buttons(Setup* s, int scr) {
 }
 
 /* the choices' keys, laid out for the step */
+/* step 5's two sentences: what the pages are (the other screen, or one display's top), how they turn (under the keys) */
+static const char* const su_pages_what = N_("Some games show pages on the second screen, like a map and your party, or each party member in turn.");
+static const char* const su_pages_how = N_("You can turn pages yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you.");
+static int su_pages_cap(int scr) {
+	return ui_ctr_menus() ? 12 : su_px(scr) * 11 / 2;
+}
+static int su_pages_words(int scr, int y, const char* text, bool draw) {
+	SDL_Rect r = screens[scr].rect;
+	float px = su_px(scr);
+	int maxW = SDL_min(r.w - px * 16, (int) (px * 210));
+	return su_wrap_centred(scr, TF_BODY, r.w / 2, y, maxW, su_pages_cap(scr), tr(text), C_DIM, draw);
+}
+
 static void su_layout(Setup* s, int scr, bool oneScreen) {
 	SDL_Rect r = screens[scr].rect;
 	float px = su_px(scr), m = px * 6, gap = px * 3;
-	int top = px * 18 + (oneScreen ? px * 14 + (s->step == 4 ? px * 30 : 0) : 0), bottom = r.h - m - px * 14 - px * 6;
+	int top = px * 18 + (oneScreen ? px * 14 : 0), bottom = r.h - m - px * 14 - px * 6;
 	int w = r.w - m * 2;
+	if (s->step == 4) {
+		if (oneScreen) top = su_pages_words(scr, px * 30, su_pages_what, false) + px * 4;
+		bottom -= su_pages_words(scr, 0, su_pages_how, false) + px;
+	} else if (s->step == 5 && oneScreen) {
+		bottom -= px * 9; /* (the line under the keys) */
+	}
 	s->nItems = 0;
 	s->onePic = (SDL_Rect) { 0, 0, 0, 0 };
 	if (oneScreen && (s->step == 1 || s->step == 4 || s->step == 5)) {
@@ -6992,6 +7011,8 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 	}
 	/* what goes round them */
 	int cap = px * 4;
+	const char* later = NULL; /* where to change the step's settings later, and its line's middle */
+	int laterY = 0;
 	if (s->step == 2) {
 		SDL_Rect a = s->items[0].r, z = s->items[s->nItems - 3].r; /* (the size's pair is the last before Back and Next) */
 		ui_font_text(scr, TF_BOLD, m, a.y - px * 5, cap, tr("Frame"), C_TEXT, -1);
@@ -7001,15 +7022,24 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		}
 		ui_font_text(scr, TF_BOLD, m, z.y - px * 5, cap, tr("Game screen size"), C_TEXT, -1);
 		if (ui_ctr_menus() || !ui_one_display()) su_hint(scr, m, z.y + z.h + px * 8, cap, cfg, HK_SWAP, tr("Swap the screens in a game with"));
+		later = ui_ctr_menus() ? N_("Change this later in the Layout menu.") : N_("You can change your screen layout later in the Layout menu."); /* (the 3DS: one short line fits) */
+		laterY = z.y + z.h + px * (ui_ctr_menus() ? 15 : ui_one_display() ? 8 : 17);
 	} else if (s->step == 3) {
 		SDL_Rect a = s->items[2].r;
 		if (!ui_ctr_menus()) su_hint(scr, m, a.y + a.h + px * 8, cap, cfg, HK_SHADER, tr("Change the look in a game with")); /* (the 3DS: no shaders) */
+		later = ui_ctr_menus() ? N_("You can change scaler settings later in the Display menu.") : N_("You can change shader and scaler settings later in the Display menu.");
+		laterY = a.y + a.h + px * (ui_ctr_menus() ? 8 : 17);
 		/* one display: the look's picture under the choices (with two, it's on the other screen) */
 		if (oneScreen) {
-			int y0 = a.y + a.h + px * 18, y1 = r.h - px * 22;
+			int y0 = a.y + a.h + px * 26, y1 = r.h - px * 22;
 			if (y1 - y0 > px * 30) su_look_picture(s, scr, (SDL_Rect) { m, y0, r.w - m * 2, y1 - y0 });
 		}
-	} else if (s->step == 5 && s->nItems == 2) {
+	} else if (s->step == 4) {
+		su_pages_words(scr, s->items[1].r.y + s->items[1].r.h + px * 4, su_pages_how, true);
+	} else if (s->step == 5 && s->nItems > 2) {
+		later = ui_ctr_menus() ? N_("Change this and hotkeys later in the Controls menu.") : N_("You can change hotkeys and other settings like this later in the Controls menu.");
+		laterY = s->items[0].r.y + s->items[0].r.h + px * 8;
+	} else if (s->step == 5) {
 		su_pix_icon(scr, suIconFinger, r.w / 2, px * 60, px * 3, su_ink());
 		su_wrap_centred(scr, TF_BOLD, r.w / 2, px * 84, r.w - m * 4, px * 5, tr("Tap the screen during a game to pause it."), C_TEXT, true);
 	} else if (s->step == 6) {
@@ -7044,16 +7074,19 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		int top = oneScreen ? su_wrap_centred(scr, TF_BODY, r.w / 2, px * 20, r.w - m * 4, cap, tr(su_report_words), C_DIM, true) + px * 4 : (int) m;
 		su_report_picture(s, scr, (SDL_Rect) { r.w / 2 - w / 2, top, w, s->items[0].r.y - px * 5 - top });
 	}
+	if (later) {
+		/* (a little smaller to stay on one line, else on as many as it needs) */
+		const char* t = tr(later);
+		int lc = cap, room = r.w - m * 2;
+		while (lc > SDL_max(8, cap * 3 / 4) && ui_font_width_as_is(TF_BODY, lc, t) > room) --lc;
+		if (ui_font_width_as_is(TF_BODY, lc, t) <= room) ui_font_text_as_is(scr, TF_BODY, m, laterY, lc, t, C_DIM, -1);
+		else ui_font_wrap(scr, TF_BODY, m, laterY - lc, room, lc, t, C_DIM);
+	}
 	if (s->onePic.w) su_step_picture(s, scr, s->onePic);
 	if (oneScreen) {
 		/* (no other screen: the title over the choices) */
 		if (!s->onePic.w || s->step == 4) ui_font_text(scr, TF_BOLD, m, s->step >= SU_SETUP ? px * 11 : px * 23, px * 7, tr(su_title(s)), C_TEXT, -1);
-		if (s->step == 4) {
-			int y = su_wrap_centred(scr, TF_BODY, r.w / 2, px * 30, r.w - m * 4, cap,
-			                        tr("Some games show pages on the second screen, like a map and your party, or each party member in turn."), C_DIM, true);
-			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 2, r.w - m * 4, cap,
-			                tr("You can turn them yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."), C_DIM, true);
-		}
+		if (s->step == 4) su_pages_words(scr, px * 30, su_pages_what, true);
 		if (s->step == 6 || s->step == 7)
 			su_wrap_centred(scr, TF_BODY, r.w / 2, px * 22, r.w - m * 4, cap, s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar.") : tr("Press Y on a game, or hold it, for its per-game settings."), C_DIM, true);
 	}
@@ -7208,17 +7241,12 @@ static void su_draw_top_text(Setup* s, int scr) {
 static void su_draw_top_pages(Setup* s, int scr) {
 	SDL_Rect r = screens[scr].rect;
 	float px = su_px(scr), m = px * 8;
-	int bc = ui_ctr_menus() ? 9 : px * 4, room = r.h - px * 18, maxW = SDL_min(r.w - m * 2, (int) (px * 200));
-	const char* one = tr("Some games show pages on the second screen, like a map and your party, or each party member in turn.");
-	const char* two = tr("You can turn them yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you.");
-	int th = su_wrap_centred(scr, TF_BODY, 0, 0, maxW, bc, one, C_DIM, false) + px * 3 + su_wrap_centred(scr, TF_BODY, 0, 0, maxW, bc, two, C_DIM, false);
+	int room = r.h - px * 18, th = su_pages_words(scr, 0, su_pages_what, false);
 	SDL_Rect a = su_page_rect((SDL_Rect) { 0, 0, SDL_max(240, r.w * 58 / 100), SDL_min(room - th - px * 18, r.h * 60 / 100) });
-	int y = (room - a.h - px * 8 - th) / 2 + px;
-	a.x = r.w - m - a.w, a.y = y;
+	a.x = r.w - m - a.w, a.y = (room - a.h - px * 8 - th) / 2 + px;
 	su_pages_picture(s, scr, a);
 	su_screen_words(scr, (SDL_Rect) { m, a.y, a.x - m - px * 6, a.h }, true, tr(su_title(s)));
-	y = su_wrap_centred(scr, TF_BODY, r.w / 2, a.y + a.h + px * 8, maxW, bc, one, C_DIM, true);
-	su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 3, maxW, bc, two, C_DIM, true);
+	su_pages_words(scr, a.y + a.h + px * 8, su_pages_what, true);
 }
 
 static void su_draw_top(Setup* s, int scr) {

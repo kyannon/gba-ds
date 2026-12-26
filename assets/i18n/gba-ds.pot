@@ -74,7 +74,7 @@ msgid_plural "%d games found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/library.c:8049 src/library.c:8073
+#: src/library.c:8077 src/library.c:8101
 #, c-format
 msgid "%d game found."
 msgid_plural "%d games found."
@@ -522,7 +522,7 @@ msgstr ""
 msgid "Asked only the first time. B goes back."
 msgstr ""
 
-#: src/library.c:6827
+#: src/library.c:6846
 msgid "Attach it to a new issue on GitHub"
 msgstr ""
 
@@ -566,7 +566,7 @@ msgstr ""
 msgid "B (bottom) button"
 msgstr ""
 
-#: src/game.c:1164 src/game.c:1539 src/library.c:6918
+#: src/game.c:1164 src/game.c:1539 src/library.c:6937
 msgid "Back"
 msgstr ""
 
@@ -627,7 +627,7 @@ msgstr ""
 msgid "Blue"
 msgstr ""
 
-#: src/config.c:664 src/library.c:6147
+#: src/config.c:664 src/library.c:6166
 msgid "Both screens"
 msgstr ""
 
@@ -643,7 +643,7 @@ msgstr ""
 msgid "Bottom screen brightness"
 msgstr ""
 
-#: src/game.c:1806 src/game.c:6919 src/library.c:6846
+#: src/game.c:1806 src/game.c:6919 src/library.c:6865
 msgid "Bug report"
 msgstr ""
 
@@ -671,7 +671,7 @@ msgstr ""
 msgid "Buttons mapped"
 msgstr ""
 
-#: src/library.c:6141
+#: src/library.c:6160
 msgid "Buttons on this device"
 msgstr ""
 
@@ -713,7 +713,7 @@ msgstr ""
 msgid "Center"
 msgstr ""
 
-#: src/config.c:659 src/library.c:6148
+#: src/config.c:659 src/library.c:6167
 msgid "Centered"
 msgstr ""
 
@@ -722,8 +722,16 @@ msgstr ""
 msgid "Change for all games (%s)"
 msgstr ""
 
-#: src/library.c:7006
+#: src/library.c:7029
 msgid "Change the look in a game with"
+msgstr ""
+
+#: src/library.c:7040
+msgid "Change this and hotkeys later in the Controls menu."
+msgstr ""
+
+#: src/library.c:7025
+msgid "Change this later in the Layout menu."
 msgstr ""
 
 #: src/library.c:2223
@@ -760,7 +768,7 @@ msgstr ""
 msgid "Check the account in EmulationStation's RetroAchievements settings"
 msgstr ""
 
-#: src/library.c:7628 src/library.c:7629
+#: src/library.c:7656 src/library.c:7657
 msgid "Choose"
 msgstr ""
 
@@ -809,7 +817,7 @@ msgstr ""
 msgid "Choose what each of this device's buttons does."
 msgstr ""
 
-#: src/library.c:7642
+#: src/library.c:7670
 msgid "Choose your control scheme"
 msgstr ""
 
@@ -843,7 +851,7 @@ msgstr ""
 msgid "Close GBA DS"
 msgstr ""
 
-#: src/config.c:659 src/library.c:6148
+#: src/config.c:659 src/library.c:6167
 msgid "Close to the hinge"
 msgstr ""
 
@@ -1000,7 +1008,7 @@ msgstr ""
 msgid "Couldn't write to %s."
 msgstr ""
 
-#: src/library.c:6151
+#: src/library.c:6170
 msgid "Crisp pixels"
 msgstr ""
 
@@ -1044,7 +1052,7 @@ msgstr ""
 msgid "D-pad up"
 msgstr ""
 
-#: src/config.c:626 src/library.c:1898 src/library.c:7168
+#: src/config.c:626 src/library.c:1898 src/library.c:7201
 msgid "Dark"
 msgstr ""
 
@@ -1068,7 +1076,7 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-#: src/library.c:7670
+#: src/library.c:7698
 msgid "Default (GBA)"
 msgstr ""
 
@@ -1109,7 +1117,7 @@ msgstr ""
 msgid "DMG"
 msgstr ""
 
-#: src/colorpick.c:163 src/game.c:1748 src/hotkeys.c:171 src/library.c:6918
+#: src/colorpick.c:163 src/game.c:1748 src/hotkeys.c:171 src/library.c:6937
 msgid "Done"
 msgstr ""
 
@@ -1232,7 +1240,7 @@ msgstr ""
 msgid "Every Settings tab opens with its advanced options showing."
 msgstr ""
 
-#: src/library.c:6142
+#: src/library.c:6161
 msgid "External controller"
 msgstr ""
 
@@ -1301,11 +1309,11 @@ msgstr ""
 msgid "Feb"
 msgstr ""
 
-#: src/library.c:6827
+#: src/library.c:6846
 msgid "Find the ZIP file on your device"
 msgstr ""
 
-#: src/library.c:7091
+#: src/library.c:7124
 #, c-format
 msgid "First-time setup, step %d of %d"
 msgstr ""
@@ -1314,7 +1322,7 @@ msgstr ""
 msgid "Fit"
 msgstr ""
 
-#: src/config.c:634 src/config.c:635 src/library.c:6146
+#: src/config.c:634 src/config.c:635 src/library.c:6165
 msgid "Fit to screen"
 msgstr ""
 
@@ -1334,11 +1342,11 @@ msgstr ""
 msgid "For games that ran slowly on a GBA. A faster CPU makes them run as smoothly as intended."
 msgstr ""
 
-#: src/library.c:6141
+#: src/library.c:6160
 msgid "Found on this device"
 msgstr ""
 
-#: src/library.c:6997
+#: src/library.c:7018
 msgid "Frame"
 msgstr ""
 
@@ -1370,15 +1378,15 @@ msgstr ""
 msgid "Game"
 msgstr ""
 
-#: src/library.c:6784
+#: src/library.c:6803
 msgid "Game 1"
 msgstr ""
 
-#: src/library.c:6784
+#: src/library.c:6803
 msgid "Game 2"
 msgstr ""
 
-#: src/library.c:6784
+#: src/library.c:6803
 msgid "Game 3"
 msgstr ""
 
@@ -1418,11 +1426,11 @@ msgstr ""
 msgid "Game on top"
 msgstr ""
 
-#: src/config.c:660 src/library.c:6147
+#: src/config.c:660 src/library.c:6166
 msgid "Game only"
 msgstr ""
 
-#: src/library.c:1531 src/library.c:3237 src/library.c:4132 src/library.c:6799 ...
+#: src/library.c:1531 src/library.c:3237 src/library.c:4132 src/library.c:6818 ...
 msgid "Game options"
 msgstr ""
 
@@ -1434,7 +1442,7 @@ msgstr ""
 msgid "Game screen scale"
 msgstr ""
 
-#: src/library.c:7002
+#: src/library.c:7023
 msgid "Game screen size"
 msgstr ""
 
@@ -1472,7 +1480,7 @@ msgstr ""
 msgid "Games without second-screen support play on one screen."
 msgstr ""
 
-#: src/library.c:7795
+#: src/library.c:7823
 msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
 msgstr ""
 
@@ -1524,7 +1532,7 @@ msgstr ""
 msgid "GBA BIOS: Your own"
 msgstr ""
 
-#: src/library.c:6150
+#: src/library.c:6169
 msgid "GBA colors and a little blur"
 msgstr ""
 
@@ -1532,7 +1540,7 @@ msgstr ""
 msgid "GBA Down"
 msgstr ""
 
-#: src/library.c:6145
+#: src/library.c:6164
 msgid "GBA DS bezel"
 msgstr ""
 
@@ -1745,7 +1753,7 @@ msgstr ""
 msgid "Hold {rewind} to go back in time."
 msgstr ""
 
-#: src/library.c:6637 src/library.c:6891
+#: src/library.c:6656 src/library.c:6910
 msgid "HOME"
 msgstr ""
 
@@ -1753,7 +1761,7 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: src/config.c:624 src/library.c:6153
+#: src/config.c:624 src/library.c:6172
 msgid "HOME only"
 msgstr ""
 
@@ -1781,7 +1789,7 @@ msgstr ""
 msgid "How fast the turbo buttons press."
 msgstr ""
 
-#: src/library.c:5946 src/library.c:6271 src/library.c:6272
+#: src/library.c:5946 src/library.c:6290 src/library.c:6291
 msgid "How should games look?"
 msgstr ""
 
@@ -1941,7 +1949,7 @@ msgstr ""
 msgid "LCD grid"
 msgstr ""
 
-#: src/library.c:6150
+#: src/library.c:6169
 msgid "LCD grid, GBA colors and a little blur"
 msgstr ""
 
@@ -2005,7 +2013,7 @@ msgstr ""
 msgid "left stick up"
 msgstr ""
 
-#: src/library.c:3361 src/library.c:6152
+#: src/library.c:3361 src/library.c:6171
 msgid "Let me turn them"
 msgstr ""
 
@@ -2033,7 +2041,7 @@ msgstr ""
 msgid "Like a GBA"
 msgstr ""
 
-#: src/library.c:6151
+#: src/library.c:6170
 msgid "Like a GBA screen"
 msgstr ""
 
@@ -2228,7 +2236,7 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: src/library.c:6918
+#: src/library.c:6937
 msgid "Next"
 msgstr ""
 
@@ -2257,7 +2265,7 @@ msgstr ""
 msgid "No folders in this one"
 msgstr ""
 
-#: src/library.c:6145
+#: src/library.c:6164
 msgid "No frame"
 msgstr ""
 
@@ -2357,7 +2365,7 @@ msgstr ""
 msgid "Not on the 3DS, which doesn't have the memory for it."
 msgstr ""
 
-#: src/library.c:2165 src/library.c:6785
+#: src/library.c:2165 src/library.c:6804
 msgid "Not played yet"
 msgstr ""
 
@@ -2474,7 +2482,7 @@ msgstr ""
 msgid "on"
 msgstr ""
 
-#: src/library.c:6143
+#: src/library.c:6162
 msgid "On-screen controls"
 msgstr ""
 
@@ -2546,11 +2554,11 @@ msgstr ""
 msgid "Opens the bezel's colors, for the game or for all games"
 msgstr ""
 
-#: src/library.c:6846 src/library.c:6893 src/library.c:6897 src/library.c:6898
+#: src/library.c:6865 src/library.c:6912 src/library.c:6916 src/library.c:6917
 msgid "or"
 msgstr ""
 
-#: src/library.c:7032 src/library.c:7035
+#: src/library.c:7062 src/library.c:7065
 msgid "Or press"
 msgstr ""
 
@@ -2582,7 +2590,7 @@ msgstr ""
 msgid "Pages turn on their own"
 msgstr ""
 
-#: src/library.c:6981
+#: src/library.c:7000
 msgid "Pages usually turn themselves every five seconds."
 msgstr ""
 
@@ -2624,7 +2632,7 @@ msgstr ""
 msgid "Patches changed. Carrying on from where you were"
 msgstr ""
 
-#: src/library.c:6846
+#: src/library.c:6865
 msgid "Pause menu"
 msgstr ""
 
@@ -2660,7 +2668,7 @@ msgstr ""
 msgid "Pinned. The bar stays up."
 msgstr ""
 
-#: src/config.c:634 src/config.c:635 src/config.c:637 src/library.c:6146
+#: src/config.c:634 src/config.c:635 src/config.c:637 src/library.c:6165
 msgid "Pixel perfect"
 msgstr ""
 
@@ -2676,15 +2684,15 @@ msgstr ""
 msgid "Play"
 msgstr ""
 
-#: src/library.c:7633 src/library.c:7679
+#: src/library.c:7661 src/library.c:7707
 msgid "Play game"
 msgstr ""
 
-#: src/library.c:6785
+#: src/library.c:6804
 msgid "Played today"
 msgstr ""
 
-#: src/library.c:6785
+#: src/library.c:6804
 msgid "Played yesterday"
 msgstr ""
 
@@ -2692,7 +2700,7 @@ msgstr ""
 msgid "Playing without achievements this time"
 msgstr ""
 
-#: src/library.c:7670
+#: src/library.c:7698
 msgid "PlayStation"
 msgstr ""
 
@@ -2725,7 +2733,7 @@ msgstr ""
 msgid "Press a button"
 msgstr ""
 
-#: src/library.c:7797
+#: src/library.c:7825
 msgid "Press A for OK"
 msgstr ""
 
@@ -2745,7 +2753,7 @@ msgstr ""
 msgid "Press once to start and again to stop"
 msgstr ""
 
-#: src/library.c:6827
+#: src/library.c:6846
 msgid "Press the bug button"
 msgstr ""
 
@@ -2761,11 +2769,11 @@ msgstr ""
 msgid "Press X again to delete"
 msgstr ""
 
-#: src/library.c:7197
+#: src/library.c:7230
 msgid "Press Y on a game for its per-game settings"
 msgstr ""
 
-#: src/library.c:7058
+#: src/library.c:7091
 msgid "Press Y on a game, or hold it, for its per-game settings."
 msgstr ""
 
@@ -2802,7 +2810,7 @@ msgstr ""
 msgid "Put GBA A on the right button, or on the bottom one."
 msgstr ""
 
-#: src/library.c:6846
+#: src/library.c:6865
 msgid "Quick bar"
 msgstr ""
 
@@ -3318,7 +3326,7 @@ msgstr ""
 msgid "Screen shapes"
 msgstr ""
 
-#: src/library.c:7000
+#: src/library.c:7021
 msgid "Screens"
 msgstr ""
 
@@ -3545,7 +3553,7 @@ msgstr ""
 msgid "Signing in as %s..."
 msgstr ""
 
-#: src/library.c:6918
+#: src/library.c:6937
 msgid "Skip setup"
 msgstr ""
 
@@ -3631,7 +3639,7 @@ msgstr ""
 msgid "Smart"
 msgstr ""
 
-#: src/config.c:651 src/library.c:6151
+#: src/config.c:651 src/library.c:6170
 msgid "Smooth"
 msgstr ""
 
@@ -3648,7 +3656,7 @@ msgstr ""
 msgid "Some files couldn't be moved and are still in %s"
 msgstr ""
 
-#: src/library.c:7053 src/library.c:7212
+#: src/library.c:6035
 msgid "Some games show pages on the second screen, like a map and your party, or each party member in turn."
 msgstr ""
 
@@ -3804,7 +3812,7 @@ msgstr ""
 msgid "Super Game Boy"
 msgstr ""
 
-#: src/library.c:7670
+#: src/library.c:7698
 msgid "Super Nintendo"
 msgstr ""
 
@@ -3820,7 +3828,7 @@ msgstr ""
 msgid "Swap screens"
 msgstr ""
 
-#: src/library.c:7003
+#: src/library.c:7024
 msgid "Swap the screens in a game with"
 msgstr ""
 
@@ -3832,11 +3840,11 @@ msgstr ""
 msgid "Swipe up for the quick menu"
 msgstr ""
 
-#: src/library.c:7196
+#: src/library.c:7229
 msgid "Swipe up from the bottom edge for the quick bar"
 msgstr ""
 
-#: src/library.c:7058
+#: src/library.c:7091
 msgid "Swipe up from the bottom edge for the quick bar."
 msgstr ""
 
@@ -3848,7 +3856,7 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-#: src/library.c:6930
+#: src/library.c:6949
 #, c-format
 msgid "System language %s"
 msgstr ""
@@ -3865,11 +3873,11 @@ msgstr ""
 msgid "Takes effect after you restart GBA DS"
 msgstr ""
 
-#: src/library.c:6153
+#: src/library.c:6172
 msgid "Tap or HOME"
 msgstr ""
 
-#: src/library.c:7014
+#: src/library.c:7044
 msgid "Tap the screen during a game to pause it."
 msgstr ""
 
@@ -4078,11 +4086,11 @@ msgstr ""
 msgid "This is GBA DS v%s."
 msgstr ""
 
-#: src/library.c:7675
+#: src/library.c:7703
 msgid "This selection overrides your own button mapping, but switches back to your default buttons in menus with button prompts."
 msgstr ""
 
-#: src/library.c:7676
+#: src/library.c:7704
 msgid "This selection overrides your own button mapping."
 msgstr ""
 
@@ -4154,7 +4162,7 @@ msgstr ""
 msgid "Turn button location"
 msgstr ""
 
-#: src/library.c:7793
+#: src/library.c:7821
 msgid "Turn on Dual-Stack Display"
 msgstr ""
 
@@ -4162,7 +4170,7 @@ msgstr ""
 msgid "Turn on fast forward first"
 msgstr ""
 
-#: src/library.c:3361 src/library.c:6152
+#: src/library.c:3361 src/library.c:6171
 msgid "Turn on their own"
 msgstr ""
 
@@ -4285,7 +4293,7 @@ msgstr ""
 msgid "Uses the top screen's brightness. Turn off Match screen brightness to set it separately"
 msgstr ""
 
-#: src/library.c:6142
+#: src/library.c:6161
 msgid "via USB or Bluetooth"
 msgstr ""
 
@@ -4370,7 +4378,7 @@ msgstr ""
 msgid "Where save states are kept (GBA DS only or shared with RetroArch), and GBA DS's folders."
 msgstr ""
 
-#: src/library.c:7000
+#: src/library.c:7021
 msgid "Where the pictures sit"
 msgstr ""
 
@@ -4495,12 +4503,28 @@ msgstr ""
 msgid "yesterday %s"
 msgstr ""
 
-#: src/library.c:7643
+#: src/library.c:7040
+msgid "You can change hotkeys and other settings like this later in the Controls menu."
+msgstr ""
+
+#: src/library.c:7030
+msgid "You can change scaler settings later in the Display menu."
+msgstr ""
+
+#: src/library.c:7030
+msgid "You can change shader and scaler settings later in the Display menu."
+msgstr ""
+
+#: src/library.c:7671
 msgid "You can change this at any time in the quick bar."
 msgstr ""
 
-#: src/library.c:7055 src/library.c:7213
-msgid "You can turn them yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."
+#: src/library.c:7025
+msgid "You can change your screen layout later in the Layout menu."
+msgstr ""
+
+#: src/library.c:6036
+msgid "You can turn pages yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."
 msgstr ""
 
 #: src/library.c:2547
@@ -4508,7 +4532,7 @@ msgstr ""
 msgid "You have v%s. Check for a new version, then download and install it."
 msgstr ""
 
-#: src/library.c:6871
+#: src/library.c:6890
 msgid "Your browser downloads it"
 msgstr ""
 

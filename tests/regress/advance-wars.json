@@ -2201,7 +2201,7 @@
     "lang-ask-of6": 30,
     "lang-ask-english-of6": 70,
     "setup-step2-of6": 95,
-    "setup-step4-gba-of6": 145,
+    "setup-step4-gba-help": 145,
     "lang-kept": 310
    },
    "checks": [
@@ -2379,7 +2379,7 @@
    "id": "aw-setup-pictures",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "first-time setup's other screen follows the choice: step 2's monitor and controller for External controller (step 6 then starts on HOME only), step 5's map with the turn button for Let me turn them, step 6 with one finger, then two for Tap or HOME; Done writes setup as done and opens the reminders, the first with no step counter, theme or colour",
+   "desc": "first-time setup's other screen follows the choice: step 2's monitor and controller for External controller (step 6 then starts on HOME only), step 5's map with the turn button for Let me turn them, step 6 with one finger, then two for Tap or HOME; under the choices of steps 3, 4 and 6, the menu that changes them later, and under step 5's how pages turn; Done writes setup as done and opens the reminders, the first with no step counter, theme or colour",
    "rules": [
     "GEN-18"
    ],
@@ -2490,9 +2490,11 @@
    ],
    "shots": {
     "setup-pad": 100,
-    "setup-turn": 200,
-    "setup-home": 240,
-    "setup-tap": 290,
+    "setup-screens": 122,
+    "setup-look": 138,
+    "setup-turn-help": 200,
+    "setup-home-help": 240,
+    "setup-tap-help": 290,
     "setup-reminder": 340
    },
    "checks": [
