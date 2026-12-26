@@ -205,13 +205,15 @@ Changes work straight away and are kept in `states/<game>.cfg` for this game, or
 
 In games with a layout under **Controls** in the quick bar (below), the four-button or SNES layout decides the face buttons wherever it's in use, and your Buttons choices everywhere else.
 
+The first time you play one of these games, GBA DS asks which layout you want: **Default (GBA)**, or the console the game came from, **Super Nintendo** or **PlayStation** (the **Auto** layout below). You can change it at any time in the quick bar.
+
 **Four-button layout (Tony Hawk's Pro Skater 2 and 3).** The GBA version uses L and R for two of the console games' four face buttons. Swipe up from the bottom of the touchscreen for the [quick bar](#the-quick-bar-and-bug-reports) and tap a layout under **Controls**, at its top:
 - **GBA**: the layout above.
 - **Four buttons**: like the console games. Top = GBA A (grind), bottom = GBA B (ollie), left = GBA L (flip), right = GBA R (grab). L1 / R1 still work as L / R.
 - **Auto**: four buttons while you're skating, the GBA layout everywhere else (menus, pause, goal sheets, results), so A and B confirm and go back as the game expects. The tile for the layout in use right now is outlined.
 
 **SNES layout (Super Mario Advance 2).** Under **Controls** in the quick bar, **SNES** gives Super Mario World the Super Nintendo's buttons in levels:
-- bottom (B) jumps, left (Y) runs and carries, right (A) and top (X) spin-jump;
+- bottom (B) jumps, left (Y) and top (X) run and carry, right (A) spin-jumps;
 - **L1 pans the camera left and R1 pans it right**, as on the SNES, without moving Mario. (In the GBA version L pans the way Mario faces.)
 
 Mario keeps facing the way he was while the camera pans; walking ends the pan, as on the SNES. While the game is paused, on the world map, in the SELECT menu and the menus, the buttons are the GBA's (A enters a level and confirms, R switches between Mario and Luigi). **GBA** keeps the GBA layout everywhere.
