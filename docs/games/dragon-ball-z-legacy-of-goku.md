@@ -14,7 +14,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Rules
 
-**DBZ-1. Logo.** On the title, the menus and in the intro, the second screen shows the logo: DRAGON BALL Z and THE LEGACY OF GOKU from the title screen, without Goku, the FUNimation badge or the copyright lines. The title paints Goku's hair over the Z's lower left (the game never draws the Z without it), so there the Z is drawn again, in the game's own red and black, to the shape of the Dragon Ball Z logo's Z (the owner's SVG of it, fitted onto the game's Z): see Exceptions.
+**DBZ-1. Logo.** On the title, the menus and in the intro, the second screen shows the logo: DRAGON BALL Z and THE LEGACY OF GOKU from the title screen, without Goku, the FUNimation badge, the copyright lines or the letters' navy shadow on the title's blue; with the ® beside the Z in the USA, whose title has one, and none in Europe. The title paints Goku's hair over the Z's lower left (the game never draws the Z without it), so there the Z is drawn again, in the game's own red and black, to the shape of the Dragon Ball Z logo's Z (the owner's SVG of it, fitted onto the game's Z): see Exceptions.
 
 **DBZ-2. The pause menu, always.** Walking about, the second screen is the pause menu (START) as the game draws it: Level, Experience and To Next Level at the top, HP, Ki and Time at the bottom right. It's opened in the background on a silent copy of the game about once a second; your game is never paused. Its list of options (Quests to Exit, with the cursor) is left out: the panel is there, empty, for the HUD (DBZ-3).
 

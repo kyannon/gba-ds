@@ -21,7 +21,7 @@ typedef struct LogoMask {
 extern const LogoMask logoMaskTHPS2;
 extern const LogoMask logoMaskSK8;
 extern const LogoMask logoMaskTHPS3;
-extern const LogoMask logoMaskDBZ;
+extern const LogoMask logoMaskDBZ, logoMaskDBZP; /* (Europe's title has no (R) beside the Z) */
 /* Golden Sun: The Lost Age, each release's */
 extern const LogoMask logoMaskGS2E, logoMaskGS2D, logoMaskGS2F, logoMaskGS2I, logoMaskGS2S, logoMaskGS2J;
 /* Crash Nitro Kart (USA, Europe), and Japan's */
