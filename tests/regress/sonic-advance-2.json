@@ -156,26 +156,50 @@
     },
     {
      "rule": "SA2-2",
-     "what": "the card kept in play",
+     "what": "the card's blue kept in play",
      "type": "same",
      "a": {
       "shot": "card",
       "rect": [
-       200,
-       0,
-       1023,
-       600
+       32,
+       500,
+       300,
+       570
       ]
      },
      "b": {
       "shot": "play",
       "rect": [
-       200,
-       0,
-       1023,
-       600
+       32,
+       500,
+       300,
+       570
       ]
      }
+    },
+    {
+     "rule": "SA2-2",
+     "what": "the act behind the card in play",
+     "type": "differs",
+     "a": {
+      "shot": "wipe",
+      "rect": [
+       520,
+       230,
+       800,
+       330
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       520,
+       230,
+       800,
+       330
+      ]
+     },
+     "frac": 0.5
     },
     {
      "rule": "SA2-3",

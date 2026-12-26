@@ -672,6 +672,147 @@
    }
   },
   {
+   "id": "ml-us-star-to-white",
+   "rom": "A88E",
+   "state": "mario-and-luigi-superstar-saga/us-into-battle.ss",
+   "desc": "walking about into a battle: Bros. Info to white as the star grows, white, then the battle's scenery in its own colours in from white",
+   "rules": [
+    "ML-3"
+   ],
+   "input": [
+    [
+     0,
+     "RIGHT"
+    ],
+    [
+     5,
+     "RIGHT+DOWN"
+    ],
+    [
+     7,
+     "DOWN"
+    ],
+    [
+     17,
+     "A+DOWN"
+    ],
+    [
+     23,
+     "A"
+    ],
+    [
+     27,
+     "-"
+    ],
+    [
+     44,
+     "A"
+    ],
+    [
+     52,
+     "-"
+    ],
+    [
+     73,
+     "A"
+    ],
+    [
+     81,
+     "-"
+    ],
+    [
+     94,
+     "A"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     203,
+     "UP"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     247,
+     "A"
+    ],
+    [
+     266,
+     "-"
+    ],
+    [
+     456,
+     "A"
+    ],
+    [
+     465,
+     "-"
+    ],
+    [
+     479,
+     "A"
+    ],
+    [
+     487,
+     "-"
+    ],
+    [
+     511,
+     "A"
+    ],
+    [
+     518,
+     "-"
+    ]
+   ],
+   "shots": {
+    "growing": 290,
+    "white": 350,
+    "coming": 390,
+    "battle": 420
+   },
+   "golden": [
+    "growing",
+    "coming",
+    "battle"
+   ],
+   "checks": [
+    {
+     "rule": "ML-3",
+     "what": "white while the game screen is the star's colour",
+     "type": "uniform",
+     "shot": "white",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "rule": "ML-3",
+     "what": "the scenery up, not white",
+     "type": "not_uniform",
+     "shot": "battle",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "FFFFFF",
+     "frac": 0.05
+    }
+   ]
+  },
+  {
    "id": "ml-us-tutorial-bros-attack",
    "rom": "A88E",
    "state": "mario-and-luigi-superstar-saga/us-tutorial-bros-attack.ss",
@@ -2087,15 +2228,42 @@
     {
      "rule": "ML-5",
      "what": "nothing at the second screen's top",
-     "type": "uniform",
+     "type": "not_pixels",
      "shot": "message",
-     "rect": [
-      472,
-      76,
-      975,
-      187
+     "screen": "second",
+     "probes": [
+      [
+       740,
+       84,
+       "29427B"
+      ],
+      [
+       780,
+       84,
+       "29427B"
+      ],
+      [
+       820,
+       84,
+       "29427B"
+      ],
+      [
+       860,
+       84,
+       "29427B"
+      ],
+      [
+       900,
+       84,
+       "29427B"
+      ],
+      [
+       940,
+       84,
+       "29427B"
+      ]
      ],
-     "color": "000000"
+     "tol": 8
     }
    ]
   },
@@ -2181,15 +2349,37 @@
     {
      "rule": "ML-5",
      "what": "no damage number at Luigi's place on the second screen",
-     "type": "uniform",
+     "type": "not_pixels",
      "shot": "hit",
-     "rect": [
-      48,
-      444,
-      131,
-      539
+     "screen": "second",
+     "probes": [
+      [
+       80,
+       496,
+       "FFD600"
+      ],
+      [
+       92,
+       512,
+       "FFD600"
+      ],
+      [
+       76,
+       528,
+       "FFD600"
+      ],
+      [
+       92,
+       528,
+       "FFD600"
+      ],
+      [
+       88,
+       532,
+       "FFD600"
+      ]
      ],
-     "color": "000000"
+     "tol": 8
     }
    ]
   },
@@ -2235,15 +2425,42 @@
     {
      "rule": "ML-5",
      "what": "no damage number at Luigi's place on the second screen",
-     "type": "uniform",
+     "type": "not_pixels",
      "shot": "hit",
-     "rect": [
-      32,
-      444,
-      131,
-      539
+     "screen": "second",
+     "probes": [
+      [
+       52,
+       496,
+       "FFD600"
+      ],
+      [
+       92,
+       500,
+       "FFD600"
+      ],
+      [
+       56,
+       512,
+       "FFD600"
+      ],
+      [
+       60,
+       516,
+       "FFD600"
+      ],
+      [
+       56,
+       520,
+       "FFD600"
+      ],
+      [
+       44,
+       524,
+       "FFD600"
+      ]
      ],
-     "color": "000000"
+     "tol": 8
     }
    ]
   },

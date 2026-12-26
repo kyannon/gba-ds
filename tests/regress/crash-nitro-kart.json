@@ -237,7 +237,53 @@
    "shots": {
     "start": 60,
     "driving": 400
-   }
+   },
+   "checks": [
+    {
+     "rule": "CNK-4",
+     "what": "the arena's sky behind the map, not black",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      40,
+      80,
+      300,
+      340
+     ],
+     "color": "000000",
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "cnk-us-hub-label",
+   "rom": "BCNE",
+   "state": "crash-nitro-kart/us-hub-label.ss",
+   "desc": "beside a warp pad in the ice hub, its name up (the owner's report): NASH'S CHALLENGE whole on the game screen, no letter of it on the second",
+   "rules": [
+    "CNK-3",
+    "CNK-4"
+   ],
+   "shots": {
+    "label": 60
+   },
+   "checks": [
+    {
+     "rule": "CNK-3",
+     "what": "the name's last letter on the game screen",
+     "type": "not_uniform",
+     "shot": "label",
+     "screen": "game",
+     "rect": [
+      748,
+      664,
+      784,
+      696
+     ],
+     "color": "F8F8F8"
+    }
+   ]
   },
   {
    "id": "cnk-eu-race",

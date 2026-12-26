@@ -163,7 +163,7 @@
     },
     {
      "rule": "FV-3",
-     "what": "the game's world map: its sea and its parchment border, the margins black",
+     "what": "the game's world map: its sea and its parchment border",
      "type": "pixels",
      "shot": "start",
      "probes": [
@@ -173,10 +173,24 @@
        "10319C"
       ],
       [
-       512,
-       664,
+       160,
+       464,
        "7B8442"
       ],
+      [
+       512,
+       694,
+       "10319C"
+      ]
+     ]
+    },
+    {
+     "rule": "FV-3",
+     "what": "the field, dimmed, round it, not black",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
       [
        52,
        84,
@@ -201,6 +215,194 @@
        "FFFFFF"
       ]
      ]
+    }
+   ]
+  },
+  {
+   "id": "fv-world-menu-opening",
+   "rom": "BZ5E",
+   "state": "final-fantasy-v-advance/us-world.ss",
+   "desc": "START's menu opened and closed on the world map, three times (the owner's report, Dec 25, 2026): the map all through, never the party",
+   "rules": [
+    "FV-3",
+    "FV-4"
+   ],
+   "input": [
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     375,
+     "B"
+    ],
+    [
+     379,
+     "-"
+    ],
+    [
+     467,
+     "START"
+    ],
+    [
+     471,
+     "-"
+    ],
+    [
+     542,
+     "B"
+    ],
+    [
+     546,
+     "-"
+    ],
+    [
+     639,
+     "START"
+    ],
+    [
+     643,
+     "-"
+    ],
+    [
+     714,
+     "B"
+    ],
+    [
+     718,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 290,
+    "opening": 310,
+    "dark": 333,
+    "up": 365,
+    "again": 500,
+    "third": 672
+   },
+   "golden": [
+    "up"
+   ],
+   "checks": [
+    {
+     "rule": "FV-4",
+     "what": "the map as it was, not the party",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "opening",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "FV-4",
+     "what": "the map as it was, not the party",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "dark",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "FV-4",
+     "what": "the map as it was, not the party",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "up",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "FV-4",
+     "what": "the map as it was, not the party",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "again",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "FV-4",
+     "what": "the map as it was, not the party",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "third",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
     }
    ]
   },
@@ -373,7 +575,7 @@
     },
     {
      "rule": "FV-3",
-     "what": "the game's world map: its sea and its parchment border, the margins black",
+     "what": "the game's world map: its sea and its parchment border",
      "type": "pixels",
      "shot": "start",
      "probes": [
@@ -383,10 +585,24 @@
        "10319C"
       ],
       [
-       512,
-       664,
+       160,
+       464,
        "7B8442"
       ],
+      [
+       512,
+       694,
+       "10319C"
+      ]
+     ]
+    },
+    {
+     "rule": "FV-3",
+     "what": "the field, dimmed, round it, not black",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
       [
        52,
        84,
@@ -582,7 +798,7 @@
     },
     {
      "rule": "FV-3",
-     "what": "the game's world map: its sea and its parchment border, the margins black",
+     "what": "the game's world map: its sea and its parchment border",
      "type": "pixels",
      "shot": "start",
      "probes": [
@@ -592,10 +808,24 @@
        "10319C"
       ],
       [
-       512,
-       664,
+       160,
+       464,
        "7B8442"
       ],
+      [
+       512,
+       694,
+       "10319C"
+      ]
+     ]
+    },
+    {
+     "rule": "FV-3",
+     "what": "the field, dimmed, round it, not black",
+     "type": "not_pixels",
+     "shot": "start",
+     "screen": "second",
+     "probes": [
       [
        52,
        84,

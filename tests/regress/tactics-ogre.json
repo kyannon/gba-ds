@@ -480,31 +480,31 @@
     },
     {
      "rule": "TO-9",
-     "what": "black between the top box and the place",
+     "what": "the box's parchment between the top box and the place",
      "type": "uniform",
      "shot": "start",
      "rect": [
-      0,
+      60,
       232,
-      1024,
+      960,
       326
      ],
-     "color": "000000",
-     "frac": 0.99
+     "color": "FFFF8C",
+     "frac": 0.5
     },
     {
      "rule": "TO-9",
-     "what": "black between the place and the bottom box",
+     "what": "the box's parchment between the place and the bottom box",
      "type": "uniform",
      "shot": "start",
      "rect": [
-      0,
+      60,
       442,
-      1024,
+      960,
       538
      ],
-     "color": "000000",
-     "frac": 0.99
+     "color": "FFFF8C",
+     "frac": 0.5
     },
     {
      "rule": "TO-9",
@@ -1282,31 +1282,31 @@
     },
     {
      "rule": "TO-10",
-     "what": "black above",
+     "what": "the box's parchment above",
      "type": "uniform",
      "shot": "start",
      "rect": [
-      0,
-      0,
-      1024,
+      60,
+      100,
+      960,
       200
      ],
-     "color": "000000",
-     "frac": 0.99
+     "color": "FFFF8C",
+     "frac": 0.5
     },
     {
      "rule": "TO-10",
-     "what": "black below",
+     "what": "the box's parchment below",
      "type": "uniform",
      "shot": "start",
      "rect": [
-      0,
+      60,
       570,
-      1024,
-      768
+      960,
+      690
      ],
-     "color": "000000",
-     "frac": 0.99
+     "color": "FFFF8C",
+     "frac": 0.5
     }
    ]
   },
@@ -2023,31 +2023,31 @@
     },
     {
      "rule": "TO-10",
-     "what": "black above",
+     "what": "the box's parchment above",
      "type": "uniform",
      "shot": "start",
      "rect": [
-      0,
-      0,
-      1024,
+      60,
+      100,
+      960,
       200
      ],
-     "color": "000000",
-     "frac": 0.99
+     "color": "FFFF8C",
+     "frac": 0.5
     },
     {
      "rule": "TO-10",
-     "what": "black below",
+     "what": "the box's parchment below",
      "type": "uniform",
      "shot": "start",
      "rect": [
-      0,
+      60,
       570,
-      1024,
-      768
+      960,
+      690
      ],
-     "color": "000000",
-     "frac": 0.99
+     "color": "FFFF8C",
+     "frac": 0.5
     }
    ]
   },

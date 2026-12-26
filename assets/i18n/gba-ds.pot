@@ -83,7 +83,7 @@ msgid_plural "%d RetroArch states here"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/game.c:5080 src/game.c:7441 src/game.c:7783 src/game.c:7790 ...
+#: src/game.c:5080 src/game.c:7445 src/game.c:7787 src/game.c:7794 ...
 #, c-format
 msgid "%s"
 msgstr ""
@@ -234,7 +234,7 @@ msgstr ""
 msgid "A controller that folds over the bottom of a phone held upright, such as the 8BitDo FlipPad: the screens move up above it. Automatic: while one is plugged in."
 msgstr ""
 
-#: src/game.c:1073 src/game.c:7053
+#: src/game.c:1073 src/game.c:7057
 msgid "A few seconds"
 msgstr ""
 
@@ -282,11 +282,11 @@ msgstr ""
 msgid "Adds GBA DS to the emulators for Game Boy Advance games in EmulationStation. Pick it for one game (its Advanced Game Options > Emulator) or for all of them (the system's advanced settings). The other emulators keep working as before."
 msgstr ""
 
-#: src/game.c:6364
+#: src/game.c:6368
 msgid "Again for casual: the game restarts"
 msgstr ""
 
-#: src/game.c:6364
+#: src/game.c:6368
 msgid "Again for hardcore: restarts, no cheats, loads or fast forward"
 msgstr ""
 
@@ -307,7 +307,7 @@ msgstr ""
 msgid "Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."
 msgstr ""
 
-#: src/game.c:6228
+#: src/game.c:6232
 msgid "Already the value for all games"
 msgstr ""
 
@@ -526,7 +526,7 @@ msgstr ""
 msgid "Bug report saved in bug-reports."
 msgstr ""
 
-#: src/game.c:7439
+#: src/game.c:7443
 msgid "Bug reports aren't available in hardcore mode."
 msgstr ""
 
@@ -617,12 +617,12 @@ msgstr ""
 msgid "Choose how to show both screens first"
 msgstr ""
 
-#: src/game.c:6366
+#: src/game.c:6370
 #, c-format
 msgid "Choose it again to close %s: %s"
 msgstr ""
 
-#: src/game.c:6365
+#: src/game.c:6369
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr ""
 
@@ -788,7 +788,7 @@ msgstr ""
 msgid "Couldn't load the achievements"
 msgstr ""
 
-#: src/game.c:7008
+#: src/game.c:7012
 msgid "Couldn't load the game"
 msgstr ""
 
@@ -926,7 +926,7 @@ msgstr ""
 msgid "Deleted the settings of 1 game."
 msgstr ""
 
-#: src/game.c:6286
+#: src/game.c:6290
 msgid "Discard changes"
 msgstr ""
 
@@ -1052,11 +1052,11 @@ msgstr ""
 msgid "Fast forward (hold)"
 msgstr ""
 
-#: src/game.c:7778
+#: src/game.c:7782
 msgid "Fast forward is off in the settings."
 msgstr ""
 
-#: src/game.c:7777
+#: src/game.c:7781
 msgid "Fast forward isn't available in hardcore mode."
 msgstr ""
 
@@ -1193,7 +1193,7 @@ msgstr ""
 msgid "Game Boy Player"
 msgstr ""
 
-#: src/game.c:6284
+#: src/game.c:6288
 msgid "Game Boy Player counts when the game starts again."
 msgstr ""
 
@@ -1229,7 +1229,7 @@ msgstr ""
 msgid "Game only"
 msgstr ""
 
-#: src/game.c:6446
+#: src/game.c:6450
 msgid "Game restarted"
 msgstr ""
 
@@ -1472,11 +1472,11 @@ msgstr ""
 msgid "Green"
 msgstr ""
 
-#: src/game.c:6453
+#: src/game.c:6457
 msgid "Hardcore is off while a RetroAchievements proxy app is used"
 msgstr ""
 
-#: src/game.c:6466
+#: src/game.c:6470
 msgid "Hardcore needs this game's achievements"
 msgstr ""
 
@@ -1772,7 +1772,7 @@ msgstr ""
 msgid "Like a GBA"
 msgstr ""
 
-#: src/game.c:6427
+#: src/game.c:6431
 msgid "Load failed"
 msgstr ""
 
@@ -1789,7 +1789,7 @@ msgstr ""
 msgid "Load State %d"
 msgstr ""
 
-#: src/game.c:7053
+#: src/game.c:7057
 msgid "Loading achievements..."
 msgstr ""
 
@@ -1934,7 +1934,7 @@ msgstr ""
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr ""
 
-#: src/game.c:6385
+#: src/game.c:6389
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr ""
 
@@ -1962,7 +1962,7 @@ msgstr ""
 msgid "No patches here yet"
 msgstr ""
 
-#: src/game.c:7430 src/game.c:7763
+#: src/game.c:7434 src/game.c:7767
 msgid "No quick state saved yet."
 msgstr ""
 
@@ -2026,7 +2026,7 @@ msgstr ""
 msgid "Not available with the Super Game Boy border: the colors are the Super Game Boy's"
 msgstr ""
 
-#: src/game.c:4383 src/game.c:6384 src/game.c:6406 src/game.c:6433 ...
+#: src/game.c:4383 src/game.c:6388 src/game.c:6410 src/game.c:6437 ...
 msgid "Not in hardcore mode (Achievements)"
 msgstr ""
 
@@ -2038,15 +2038,15 @@ msgstr ""
 msgid "Not on the 3DS: there's no memory for it."
 msgstr ""
 
-#: src/game.c:7205
+#: src/game.c:7209
 msgid "Not resumed: RetroArch's automatic state is from another of its GBA cores. To share states, set RetroArch's GBA core to mGBA."
 msgstr ""
 
-#: src/game.c:7207
+#: src/game.c:7211
 msgid "Not resumed: the automatic state was saved with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS."
 msgstr ""
 
-#: src/game.c:7209
+#: src/game.c:7213
 msgid "Not resumed: the automatic state was saved without a GBA BIOS, and GBA DS is set to use yours. Switch it off in Settings > System > GBA BIOS."
 msgstr ""
 
@@ -2066,7 +2066,7 @@ msgstr ""
 msgid "Nothing mapped"
 msgstr ""
 
-#: src/game.c:6408
+#: src/game.c:6412
 #, c-format
 msgid "Nothing saved in slot %d yet"
 msgstr ""
@@ -2281,7 +2281,7 @@ msgstr ""
 msgid "Patches"
 msgstr ""
 
-#: src/game.c:7197
+#: src/game.c:7201
 msgid "Patches changed"
 msgstr ""
 
@@ -2289,7 +2289,7 @@ msgstr ""
 msgid "Patches changed since the game started"
 msgstr ""
 
-#: src/game.c:7197
+#: src/game.c:7201
 msgid "Patches changed: carrying on from where you were"
 msgstr ""
 
@@ -2317,7 +2317,7 @@ msgstr ""
 msgid "Pink"
 msgstr ""
 
-#: src/game.c:7458
+#: src/game.c:7462
 msgid "Pinned: the bar stays up."
 msgstr ""
 
@@ -2525,15 +2525,15 @@ msgstr ""
 msgid "Restart Game"
 msgstr ""
 
-#: src/game.c:6286
+#: src/game.c:6290
 msgid "Restart now"
 msgstr ""
 
-#: src/game.c:3677 src/game.c:6283
+#: src/game.c:3677 src/game.c:6287
 msgid "Restart required"
 msgstr ""
 
-#: src/game.c:6285
+#: src/game.c:6289
 msgid "Restarting starts it from the top."
 msgstr ""
 
@@ -2541,11 +2541,11 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
-#: src/game.c:7202
+#: src/game.c:7206
 msgid "Resumed in casual mode (hardcore resumes from the menu). Tap or HOME for the menu"
 msgstr ""
 
-#: src/game.c:7202
+#: src/game.c:7206
 msgid "Resumed. Tap or HOME for the menu"
 msgstr ""
 
@@ -2614,11 +2614,11 @@ msgstr ""
 msgid "Rewind (hold)"
 msgstr ""
 
-#: src/game.c:7773
+#: src/game.c:7777
 msgid "Rewind is off in the settings."
 msgstr ""
 
-#: src/game.c:7772
+#: src/game.c:7776
 msgid "Rewind isn't available in hardcore mode."
 msgstr ""
 
@@ -2688,7 +2688,7 @@ msgstr ""
 msgid "Run at the display's rate: no small regular stutter."
 msgstr ""
 
-#: src/game.c:6239
+#: src/game.c:6243
 msgid "Same as all games again"
 msgstr ""
 
@@ -2696,11 +2696,11 @@ msgstr ""
 msgid "Same as game screen"
 msgstr ""
 
-#: src/game.c:6401
+#: src/game.c:6405
 msgid "Save failed"
 msgstr ""
 
-#: src/game.c:7426 src/game.c:7760
+#: src/game.c:7430 src/game.c:7764
 msgid "Save failed."
 msgstr ""
 
@@ -2745,15 +2745,15 @@ msgstr ""
 msgid "Save States: Shared with RetroArch"
 msgstr ""
 
-#: src/game.c:6418
+#: src/game.c:6422
 msgid "Saved by another emulator: can't load it"
 msgstr ""
 
-#: src/game.c:6164
+#: src/game.c:6168
 msgid "Saved for all games"
 msgstr ""
 
-#: src/game.c:6164
+#: src/game.c:6168
 msgid "Saved for this game"
 msgstr ""
 
@@ -2761,7 +2761,7 @@ msgstr ""
 msgid "Saved for when a patch is on"
 msgstr ""
 
-#: src/game.c:6423
+#: src/game.c:6427
 msgid "Saved with a GBA BIOS: see Settings > System"
 msgstr ""
 
@@ -2769,7 +2769,7 @@ msgstr ""
 msgid "Saved with a GBA BIOS: see Settings > System > GBA BIOS."
 msgstr ""
 
-#: src/game.c:6425
+#: src/game.c:6429
 msgid "Saved without a GBA BIOS: see Settings > System"
 msgstr ""
 
@@ -2850,11 +2850,11 @@ msgstr ""
 msgid "Screens"
 msgstr ""
 
-#: src/game.c:6498
+#: src/game.c:6502
 msgid "Screenshot failed"
 msgstr ""
 
-#: src/game.c:6498
+#: src/game.c:6502
 msgid "Screenshot saved"
 msgstr ""
 
@@ -2923,15 +2923,15 @@ msgstr ""
 msgid "Shader: LCD Grid"
 msgstr ""
 
-#: src/game.c:2946 src/game.c:7790
+#: src/game.c:2946 src/game.c:7794
 msgid "Shader: Off"
 msgstr ""
 
-#: src/game.c:7783
+#: src/game.c:7787
 msgid "Shader: Off (scaling filter)"
 msgstr ""
 
-#: src/game.c:7790
+#: src/game.c:7794
 msgid "Shader: On"
 msgstr ""
 
@@ -3046,7 +3046,7 @@ msgstr ""
 msgid "Skipped in %d s if nothing is pressed"
 msgstr ""
 
-#: src/game.c:6411
+#: src/game.c:6415
 #, c-format
 msgid "Slot %d loaded"
 msgstr ""
@@ -3131,7 +3131,7 @@ msgstr ""
 msgid "Sound delay"
 msgstr ""
 
-#: src/game.c:6722
+#: src/game.c:6726
 #, c-format
 msgid "Sound delay raised to %d ms: the sound kept breaking up"
 msgstr ""
@@ -3160,20 +3160,20 @@ msgstr ""
 msgid "Starting a game picks up where you closed it."
 msgstr ""
 
-#: src/game.c:7199
+#: src/game.c:7203
 msgid "Starting over: the colors were changed since the game was last played"
 msgstr ""
 
-#: src/game.c:7431 src/game.c:7764
+#: src/game.c:7435 src/game.c:7768
 msgid "State loaded."
 msgstr ""
 
-#: src/game.c:6397
+#: src/game.c:6401
 #, c-format
 msgid "State saved to slot %d"
 msgstr ""
 
-#: src/game.c:7426 src/game.c:7760
+#: src/game.c:7430 src/game.c:7764
 msgid "State saved."
 msgstr ""
 
@@ -3286,7 +3286,7 @@ msgstr ""
 msgid "Take Screenshot"
 msgstr ""
 
-#: src/game.c:6156
+#: src/game.c:6160
 msgid "Takes effect after you close and restart GBA DS"
 msgstr ""
 
@@ -3294,7 +3294,7 @@ msgstr ""
 msgid "Tap \"Supported\" to see every game."
 msgstr ""
 
-#: src/game.c:7445
+#: src/game.c:7449
 msgid "Tap again to close GBA DS."
 msgstr ""
 
@@ -3302,7 +3302,7 @@ msgstr ""
 msgid "Tap screen or HOME key"
 msgstr ""
 
-#: src/game.c:7212
+#: src/game.c:7216
 msgid "Tap the screen or press HOME for the menu"
 msgstr ""
 
@@ -3368,7 +3368,7 @@ msgstr ""
 msgid "The download was incomplete. Try again."
 msgstr ""
 
-#: src/game.c:6366
+#: src/game.c:6370
 msgid "the game"
 msgstr ""
 
@@ -3401,7 +3401,7 @@ msgstr ""
 msgid "The menus' color for what's selected, with a dark and a light version of each."
 msgstr ""
 
-#: src/game.c:6284
+#: src/game.c:6288
 msgid "The new colors count when the game starts again."
 msgstr ""
 
@@ -3479,7 +3479,7 @@ msgstr ""
 msgid "This selection overrides your own button mapping."
 msgstr ""
 
-#: src/game.c:6420
+#: src/game.c:6424
 msgid "This state can't be read"
 msgstr ""
 
@@ -3578,11 +3578,11 @@ msgstr ""
 msgid "Unlocks will be sent when the connection is back"
 msgstr ""
 
-#: src/game.c:7458
+#: src/game.c:7462
 msgid "Unpinned: the bar hides after 5 seconds."
 msgstr ""
 
-#: src/game.c:6363
+#: src/game.c:6367
 msgid "unsaved progress is lost"
 msgstr ""
 
@@ -3821,7 +3821,7 @@ msgstr ""
 msgid "Your own PNGs in gba-ds/overlays/. A screen without one gets the generated bezel in its default colors."
 msgstr ""
 
-#: src/game.c:6363
+#: src/game.c:6367
 msgid "your place is saved"
 msgstr ""
 
