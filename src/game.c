@@ -383,6 +383,7 @@ static const MapProfile* pickProf; /* a compilation's profile (pick), or NULL */
 static const char* logo_code(void) {
 	return pickProf && pickProf->logoPerPick && sec.subCode[0] ? sec.subCode : emu.gameCode;
 }
+static const char* game_title(void);
 /* what the ROM is, by its CRC32 (the log, bug reports) */
 static const char* dump_text(char* buf, size_t n) {
 	const char* name;
@@ -3677,7 +3678,7 @@ static void ctl_ask_first(void) {
 	if (file_exists(ctlPath)) return;
 	bool alt = false;
 	const bool hasAuto = ctl_tiles() > CTL_AUTO;
-	const ControlsAsk q = { romPath, emu.gameCode, emu.romCrc, ctlProf->title, !ctl_snes(), hasAuto };
+	const ControlsAsk q = { romPath, emu.gameCode, emu.romCrc, game_title(), !ctl_snes(), hasAuto };
 	if (!library_controls_ask(cfg, &q, &alt)) return;
 	ctlMode = !alt ? CTL_GBA : hasAuto ? CTL_AUTO : CTL_FOUR;
 	mkdirs(cfg->stateDir);
@@ -4333,7 +4334,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	text_add(t, "\n== Game\n");
 	const MapProfile* prof = profile_find(sec.subCode);
 	text_add(t, "ROM: %s (%s%s%s), %s\n", gp.base, emu.gameCode, strcmp(sec.subCode, emu.gameCode) ? ", playing " : "",
-	         strcmp(sec.subCode, emu.gameCode) ? sec.subCode : "", prof ? prof->title : "no profile");
+	         strcmp(sec.subCode, emu.gameCode) ? sec.subCode : "", prof ? profile_title(sec.subCode) : "no profile");
 	{
 		char d[640];
 		text_add(t, "ROM dump: %s\n", dump_text(d, sizeof(d)));
@@ -5695,7 +5696,7 @@ static void draw_game(void) {
 			SDL_Rect area = ui_image_rect(s, map_tex_w(), map_tex_h(), map_scale());
 			int in = area.w / 10;
 			area = (SDL_Rect) { area.x + in, area.y + in, area.w - in * 2, area.h - in * 2 };
-			if (tp) ui_title_block(s, area, tp->title, (int) (ui_px(s) * 14), (SDL_Color) { 236, 236, 244, 255 });
+			if (tp) ui_title_block(s, area, game_title(), (int) (ui_px(s) * 14), (SDL_Color) { 236, 236, 244, 255 });
 		}
 		/* (GEN-30: fading with the game screen, the picture and not the bezel) */
 		int fadeBlack = ww_wheel_shown() || ww_gyro_shown() ? 0 : second_fade_black(shown);
@@ -6062,10 +6063,11 @@ static void sh_action(const char* id) {
 	}
 	activate(!strcmp(id, "@patches") ? M_PATCHES : M_CHEATS, &unused);
 }
-/* the game's name in the menus (issue #112, as the game list: GEN-25): its profile's title, else the file's */
+/* the game's name in the menus (issue #112, as the game list: GEN-33): a romhack's own title, the release's, else the file's */
 static const char* game_title(void) {
-	const MapProfile* p = profile_find(emu.gameCode);
-	return p && p->title ? p->title : gp.base[0] ? gp.base : "this game";
+	const char* t = profile_mod_title(emu.gameCode, emu.fileCrc); /* (GEN-33) */
+	if (!t) t = profile_title(emu.gameCode);
+	return t ? t : gp.base[0] ? gp.base : "this game";
 }
 static SettingsHost* game_host(void) {
 	static SettingsHost host;

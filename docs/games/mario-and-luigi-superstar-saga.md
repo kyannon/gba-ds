@@ -5,6 +5,7 @@
 | Releases | `A88E` USA · `A88P` Europe (English, French, German, Spanish, Italian) · `A88J` Japan (Mario & Luigi RPG) |
 | Dumps | `A88E` cartridge `e718d850` (tested), Virtual Console `f87ea3c3` · `A88P` cartridge `170cc574` (tested), Virtual Console `6a5bd4f0` · `A88J` cartridge `4ef93d41` (tested), Virtual Console `bee3055a` |
 | Mods | `A88E` Superstar Saga+ v1.5 (100%) `ba4791f4` (tested), Superstar Saga+ v1.5 (80%) `10edf89c`, Superstar Saga+ v1.5 (60%) `e9f4ab5e` |
+| Titles | `ba4791f4` Superstar Saga+ (100%) · `10edf89c` Superstar Saga+ (80%) · `e9f4ab5e` Superstar Saga+ (60%) |
 | Profile | `src/profiles.c`: the `A88E` entry (`ml_compose`); variants `A88P` (its language menu), `A88J` |
 | Tests | `tests/regress/mario-and-luigi-superstar-saga.json` (`tools/regress.py mario-and-luigi-superstar-saga`) |
 | Toggle | `views`, `ONPRESS`: the Bros. Info of the brother in front (ML-2) and the other brother's · GEN-14 |
