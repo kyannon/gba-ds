@@ -1296,7 +1296,7 @@
     {
      "type": "file",
      "path": "mGBA/AWRE.state.auto.png",
-     "starts": "PNG",
+     "starts": "\u0089PNG",
      "rule": "GEN-13",
      "what": "its thumbnail"
     },
@@ -1336,7 +1336,7 @@
     {
      "type": "file",
      "path": "AWRE.state.auto.png",
-     "starts": "PNG",
+     "starts": "\u0089PNG",
      "rule": "GEN-13",
      "what": "its thumbnail"
     }
@@ -2198,10 +2198,10 @@
     ]
    ],
    "shots": {
-    "lang-ask-of9": 30,
-    "lang-ask-english-of9": 70,
-    "setup-step2-of9": 95,
-    "setup-step4-gba-of9": 145,
+    "lang-ask-of6": 30,
+    "lang-ask-english-of6": 70,
+    "setup-step2-of6": 95,
+    "setup-step4-gba-of6": 145,
     "lang-kept": 310
    },
    "checks": [
@@ -2337,7 +2337,7 @@
    ],
    "shots": {
     "lang-game": 190,
-    "lang-pause-ask-of9": 250,
+    "lang-pause-ask-of6": 250,
     "lang-pause-menu": 438
    },
    "checks": [
@@ -2376,10 +2376,151 @@
    ]
   },
   {
+   "id": "aw-setup-pictures",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "first-time setup's other screen follows the choice: step 2's monitor and controller for External controller (step 6 then starts on HOME only), step 5's map with the turn button for Let me turn them, step 6 with one finger, then two for Tap or HOME; Done writes setup as done and opens the reminders, the first with no step counter, theme or colour",
+   "rules": [
+    "GEN-18"
+   ],
+   "env": {
+    "GBADS_LANG_ASK": "1",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "",
+    "LC_MESSAGES": "",
+    "LANGUAGE": ""
+   },
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     60,
+     "RIGHT"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     76,
+     "A"
+    ],
+    [
+     80,
+     "-"
+    ],
+    [
+     110,
+     "START"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     126,
+     "START"
+    ],
+    [
+     130,
+     "-"
+    ],
+    [
+     142,
+     "START"
+    ],
+    [
+     146,
+     "-"
+    ],
+    [
+     158,
+     "DOWN"
+    ],
+    [
+     162,
+     "-"
+    ],
+    [
+     174,
+     "A"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     210,
+     "START"
+    ],
+    [
+     214,
+     "-"
+    ],
+    [
+     250,
+     "LEFT"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     266,
+     "A"
+    ],
+    [
+     270,
+     "-"
+    ],
+    [
+     300,
+     "START"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "setup-pad": 100,
+    "setup-turn": 200,
+    "setup-home": 240,
+    "setup-tap": 290,
+    "setup-reminder": 340
+   },
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "the pages turned by hand",
+     "match": "^setup: toggle = 1"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "setup done at step 6",
+     "match": "^setup: done"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "the reminders after it",
+     "match": "^setup: reminder 1"
+    }
+   ]
+  },
+  {
    "id": "aw-setup-bug-report",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "first-time setup's last step, How to report a bug: the two buttons, the folder (masked: the machine's own) and the GitHub address; Done ends setup",
+   "desc": "the last reminder after first-time setup, Spotted a bug?: the two buttons, the folder (masked: the machine's own) and the GitHub address; Done opens the game list",
    "rules": [
     "GEN-18",
     "GEN-34"
@@ -2466,18 +2607,18 @@
     ]
    ],
    "shots": {
-    "setup-report": 195,
+    "setup-report-of6": 195,
     "end": 250
    },
    "golden": [
-    "setup-report"
+    "setup-report-of6"
    ],
    "checks": [
     {
      "type": "log",
      "rule": "GEN-18",
-     "what": "the ninth step",
-     "match": "^setup: step 9"
+     "what": "the third reminder",
+     "match": "^setup: reminder 3"
     },
     {
      "type": "log",
@@ -2489,9 +2630,9 @@
    "golden_mask": [
     [
      100,
-     1118,
+     1066,
      990,
-     1176
+     1124
     ]
    ]
   },
