@@ -5,6 +5,7 @@
 | Releases | `AVFJ` Japan |
 | Dumps | `AVFJ` cartridge `ea73eb54` (tested), Virtual Console `bb1370f1` |
 | Mods | `AVFJ` The Legendary Starfy 2 English v0.9.9 (Starfy translation patches) `ec61d726` (tested) |
+| Titles | `ec61d726` The Legendary Starfy 2 |
 | Profile | `src/profiles.c`: the `AVFJ` entry |
 | Tests | `tests/regress/densetsu-no-stafy-2.json` (`tools/regress.py densetsu-no-stafy-2`) |
 | Status | supported (the first stage checked; the stage select, the shop and the minigames not yet) |

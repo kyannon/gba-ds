@@ -4,6 +4,7 @@
 |---|---|
 | Releases | `BR5E` Cybeast Gregar, USA · `BR6E` Cybeast Falzar, USA · `BR5P` Cybeast Gregar, Europe · `BR6P` Cybeast Falzar, Europe · `BR5J` Dennoujuu Gregar, Japan · `BR6J` Dennoujuu Falzar, Japan |
 | Dumps | `BR5E` cartridge `79452182` (tested), Virtual Console `e7e546fe` · `BR6E` cartridge `dee6f2a9` (tested), Virtual Console `c2a21be3` · `BR5P` cartridge `25c29efb` (tested), Virtual Console `bb62f987` · `BR6P` cartridge `13183967` (tested), Virtual Console `8104e85a` · `BR5J` cartridge `6285918a` (tested), Virtual Console `d0fdbefb` · `BR6J` cartridge `2dfb603e` (tested), Virtual Console `36c9dd6f` |
+| Titles | `BR5E` Mega Man Battle Network 6: Cybeast Gregar · `BR5P` Mega Man Battle Network 6: Cybeast Gregar · `BR5J` Mega Man Battle Network 6: Cybeast Gregar · `BR6E` Mega Man Battle Network 6: Cybeast Falzar · `BR6P` Mega Man Battle Network 6: Cybeast Falzar · `BR6J` Mega Man Battle Network 6: Cybeast Falzar |
 | Profile | `src/profiles.c`: the `BR5E` entry (`mmbn6_compose`, `mmbn6_virt`, `mmbn6_live_view`); variants `BR6E`, `BR5P`, `BR6P`, `BR5J`, `BR6J` (their logos; Japan's own blocks: `mmbn6_jpn`) |
 | Tests | `tests/regress/mmbn6.json` (`tools/regress.py mmbn6`) |
 | Toggle | `none` |

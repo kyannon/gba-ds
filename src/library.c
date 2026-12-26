@@ -28,6 +28,7 @@
 
 #include <ctype.h>
 #include <dirent.h>
+#include <limits.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -54,6 +55,9 @@ typedef struct {
 	PatchChoice patchOn; /* the ones switched on in its patches folder */
 	bool fav;            /* a favorite: listed first, whatever the sort */
 	long long played;    /* when it was last started (seconds), 0: never */
+	const char* title;    /* the name it's sorted by (titles_for_sort), NULL: name (the entries move) */
+	const char* modTitle; /* a romhack's own title (GEN-33: entry_title), NULL: none, or not known yet */
+	unsigned modAsked;    /* ui_file_crc_generation() + 1 as it was last looked for, 0: never, MOD_NONE: known */
 	signed char custom;  /* 3DS: whether it has a logo of the player's own or a scraped one: 0 not asked yet, 1 no, 2 yes */
 } GameEntry;
 
@@ -162,10 +166,12 @@ static int cmp_games(const void* a, const void* b) {
 	const GameEntry *x = a, *y = b;
 	if (x->fav != y->fav) return x->fav ? -1 : 1;
 	if (sortMode == 1 && x->played != y->played) return x->played > y->played ? -1 : 1;
-	int c = strcasecmp(x->name, y->name);
+	int c = strcasecmp(x->title ? x->title : x->name, y->title ? y->title : y->name); /* (as shown: GEN-33) */
+	if (!c) c = strcasecmp(x->name, y->name);
 	return c ? c : strcmp(x->path, y->path);
 }
 
+static void titles_for_sort(void);
 static void sort_games(const Config* cfg) {
 	marks_load(cfg);
 	for (int i = 0; i < nGames; ++i) {
@@ -173,6 +179,7 @@ static void sort_games(const Config* cfg) {
 		games[i].fav = m && m->fav;
 		games[i].played = m ? m->played : 0;
 	}
+	titles_for_sort();
 	qsort(games, nGames, sizeof(*games), cmp_games);
 }
 
@@ -848,6 +855,50 @@ static uint32_t known_crc(const GameEntry* g) {
 	return crc;
 }
 
+/* The game's name as the menus show it (GEN-33): a romhack's own title, with *of the name of the game it's
+ * made from; else the release's (its version in it); else the file's. A romhack is known by its file's checksum,
+ * worked out in the background the first time it's asked for: the release's name until then. */
+#define MOD_NONE UINT_MAX
+static bool titleFound; /* a romhack's title came after the list was sorted: titles_resort */
+static const char* entry_title_ex(GameEntry* g, const char** of, bool ask) {
+	if (of) *of = NULL;
+	const char* title = profile_title(g->code);
+	if (!title) return g->name;
+	unsigned gen = ui_file_crc_generation() + 1;
+	if (g->modAsked != gen && g->modAsked != MOD_NONE && crcCfg) {
+		uint32_t crc = 0;
+		if (ask) g->modAsked = gen;
+		if (!profile_has_mod_titles(g->code) || (crc = ui_file_crc(crcCfg, g->path, ask))) g->modAsked = MOD_NONE; /* (settled) */
+		g->modTitle = profile_mod_title(g->code, crc);
+		if (g->modTitle) titleFound = true;
+	}
+	if (!g->modTitle) return title;
+	if (of) *of = title;
+	return g->modTitle;
+}
+static const char* entry_title(GameEntry* g, const char** of) {
+#ifdef __3DS__
+	return entry_title_ex(g, of, false); /* (game_crc: no whole ROMs read for the list on the console) */
+#else
+	return entry_title_ex(g, of, true);
+#endif
+}
+
+/* The names the list is sorted by, A to Z: as they are shown. Every game that could be a romhack with its own title
+ * is asked for, on the screen or not (not where that would be a read there and then, in the web player). */
+static void titles_for_sort(void) {
+	for (int i = 0; i < nGames; ++i) {
+		GameEntry* g = &games[i];
+#ifdef __wasi__
+		const char* t = entry_title_ex(g, NULL, false);
+#else
+		const char* t = entry_title(g, NULL);
+#endif
+		g->title = t == g->name ? NULL : t;
+	}
+	titleFound = false;
+}
+
 /* The known mod the game is, or 0: its logo is its own (GEN-20) */
 static uint32_t logo_mod_of(const GameEntry* g) {
 	uint32_t crc = known_crc(g);
@@ -1415,9 +1466,26 @@ static int draw_title_right(int scr, SDL_Rect area, const char* title, int font,
 	return top + (n - 1) * lineH + cap / 2;
 }
 
-/* the note under the game's logo: a romhack, or a modified ROM (GEN-8), patched by a patch
+static void rom_note(GameEntry* g, char* line, size_t n, bool titled);
+/* the note under the game's name: a romhack, or a modified ROM (GEN-8), patched by a patch
  * file beside it or not (GEN-9); "" for none */
 static void game_note(GameEntry* g, char* line, size_t n) {
+	line[0] = 0;
+	const char* of;
+	entry_title(g, &of);
+	if (of) { /* (GEN-33: what the romhack is made from, then anything else there is to say) */
+		snprintf(line, n, tr("Romhack of %s"), of);
+		size_t l = strlen(line);
+		if (l + 8 < n) {
+			const char* dot = "  \xC2\xB7  ";
+			rom_note(g, line + l + strlen(dot), n - l - strlen(dot), true);
+			if (line[l + strlen(dot)]) memcpy(line + l, dot, strlen(dot));
+		}
+		return;
+	}
+	rom_note(g, line, n, false);
+}
+static void rom_note(GameEntry* g, char* line, size_t n, bool titled) {
 	line[0] = 0;
 	uint32_t crc;
 	int patch = PATCH_NONE;
@@ -1435,8 +1503,13 @@ static void game_note(GameEntry* g, char* line, size_t n) {
 		if (!profile_gb_dump_known(crc)) snprintf(line, n, "%s", patch == PATCH_APPLIED ? tr("Patched ROM, not a known copy") : tr("Modified ROM, not a known copy"));
 	} else {
 		switch (profile_dump(g->code, crc, &name)) {
-		case DUMP_MOD_TESTED: snprintf(line, n, tr("Romhack %s%s"), name, from); break;
-		case DUMP_MOD: snprintf(line, n, tr("Romhack %s%s, untested"), name, from); break;
+		case DUMP_MOD_TESTED:
+			if (!titled || patch == PATCH_APPLIED) snprintf(line, n, tr("Romhack %s%s"), name, from);
+			break;
+		case DUMP_MOD:
+			if (titled && patch != PATCH_APPLIED) snprintf(line, n, "%s", tr("untested"));
+			else snprintf(line, n, tr("Romhack %s%s, untested"), name, from);
+			break;
 		case DUMP_MODIFIED:
 			if (patch == PATCH_APPLIED) snprintf(line, n, tr("Patched, so the second screen may not work"));
 			else snprintf(line, n, tr("Modified ROM, so the second screen may not work"));
@@ -1513,8 +1586,7 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
 	} else if (g->supported) {
 		/* the game's name, as the line under it is written (GEN-25) */
-		const MapProfile* prof = profile_find(g->code);
-		if (prof && prof->title) draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BODY, px * 5, C_TEXT, 0);
+		draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, entry_title(g, NULL), TF_BODY, px * 5, C_TEXT, 0);
 	}
 	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "This game uses one screen", C_DIM, 1);
 	/* the line between the logos and the hints: the save state on the left (in place of its
@@ -1623,12 +1695,13 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
 	}
 	int x = SDL_max(m, box.x), maxW = r.w - x - m;
-	/* its name (the profile's title), the note under it */
-	const MapProfile* prof = profile_find(g->code);
-	const char* title = prof && prof->title ? prof->title : g->name;
+	/* its name (GEN-33), the note under it */
+	const char* title = entry_title(g, NULL);
 	char line[300];
-	fit_text(line, sizeof(line), TF_BOLD, nameCap, title, maxW);
-	ui_font_text(scr, TF_BOLD, x, nameY, nameCap, line, C_TEXT, -1);
+	int tc = nameCap; /* (GEN-33: a name a little too long is drawn a little smaller, so its version isn't cut off) */
+	while (tc > nameCap * 3 / 4 && ui_font_width_as_is(TF_BOLD, tc, title) > maxW) --tc;
+	fit_text(line, sizeof(line), TF_BOLD, tc, title, maxW);
+	ui_font_text(scr, TF_BOLD, x, nameY, tc, line, C_TEXT, -1);
 	if (note[0]) {
 		fit_text(line, sizeof(line), TF_BODY, noteCap, note, maxW);
 		ui_font_text(scr, TF_BODY, x, noteY, noteCap, line, C_DIM, -1);
@@ -2106,11 +2179,11 @@ static void played_text(long long t, char* out, size_t n) {
 	else strftime(out, n, "%b %-d, %Y", &a);
 }
 
-/* a name on up to two lines that fit maxW, the second cut with "..." (the grids' titles, GEN-29) */
-static void two_lines(const char* name, int font, int cap, int maxW, char* l1, char* l2, size_t n) {
+/* a name on up to two lines that fit maxW, the second cut with "..." (the grids' titles, GEN-29); true if it was cut */
+static bool two_lines(const char* name, int font, int cap, int maxW, char* l1, char* l2, size_t n) {
 	l2[0] = 0;
 	snprintf(l1, n, "%s", name);
-	if (ui_font_width(font, cap, l1) <= maxW) return;
+	if (ui_font_width(font, cap, l1) <= maxW) return false;
 	/* the most words that fit on the first line */
 	size_t len = strlen(name), best = 0;
 	for (size_t i = 1; i < len; ++i) {
@@ -2122,10 +2195,11 @@ static void two_lines(const char* name, int font, int cap, int maxW, char* l1, c
 	}
 	if (!best) { /* (one long word) */
 		fit_text(l1, n, font, cap, name, maxW);
-		return;
+		return true;
 	}
 	snprintf(l1, n, "%.*s", (int) best, name);
 	fit_text(l2, n, font, cap, name + best + 1, maxW);
+	return strcmp(l2, name + best + 1) != 0;
 }
 
 /* the help bar's prompts (GEN-29), tappable: X Change view, SELECT Settings, B Quit */
@@ -2231,9 +2305,9 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			}
 			int tx = well.x + well.w + (int) (px * 4), maxW = right - tx;
 			char line[300], sub[400], when[64];
-			const MapProfile* prof = profile_find(games[i].code);
+			const char *of, *title = entry_title(&games[i], &of);
 			int nc = ui_ctr_menus() ? 9 : px * 6; /* (the 3DS: its 9-pixel font fits the row, owner Dec 24) */
-			fit_text(line, sizeof(line), TF_BOLD, nc, prof && prof->title ? prof->title : games[i].name, maxW);
+			fit_text(line, sizeof(line), TF_BOLD, nc, title, maxW);
 			ui_font_text(scr, TF_BOLD, tx, t.y + t.h * 36 / 100, nc, line, C_TEXT, -1);
 			played_text(games[i].played, when, sizeof(when));
 			if (games[i].patch[0]) {
@@ -2242,6 +2316,12 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 				snprintf(sub, sizeof(sub), "%s  ·  %s", when, pl);
 			} else {
 				snprintf(sub, sizeof(sub), "%s", when);
+			}
+			if (of) { /* (GEN-33: a romhack with its own title says what it's made from first) */
+				char rest[sizeof(sub)], made[200];
+				snprintf(rest, sizeof(rest), "%s", sub);
+				snprintf(made, sizeof(made), tr("Romhack of %s"), of);
+				snprintf(sub, sizeof(sub), "%s  ·  %.180s", made, rest);
 			}
 			int sc = ui_ctr_menus() ? 8 : px * 9 / 2; /* (HW-18) */
 			fit_text(line, sizeof(line), TF_BODY, sc, sub, maxW);
@@ -2266,13 +2346,22 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "One screen only", C_TEXT);
 		}
 		char l1[300], l2[300];
-		const MapProfile* prof = profile_find(games[i].code);
+		const char *of, *title = entry_title(&games[i], &of);
 		int cap = viewCols == 3 ? px * 9 / 2 : px * 5;
-		two_lines(prof && prof->title ? prof->title : games[i].name, TF_BOLD, cap, well.w, l1, l2, sizeof(l1));
+		/* (GEN-33: a little smaller where that keeps the whole name, its version at its end) */
+		int full = cap;
+		while (two_lines(title, TF_BOLD, cap, well.w, l1, l2, sizeof(l1)) && cap > full * 3 / 4) --cap;
 		/* (two lines a cap and a half apart, so a name that wraps stays inside the tile) */
 		int ty = well.y + well.h + (int) (px * 1.5f) + cap * 4 / 5;
 		ui_font_text(scr, TF_BOLD, well.x, ty, cap, l1, C_TEXT, -1);
 		if (l2[0]) ui_font_text(scr, TF_BOLD, well.x, ty + cap * 3 / 2, cap, l2, C_TEXT, -1);
+		else if (of) { /* (GEN-33: a romhack's title that leaves the second line free) */
+			char made[200];
+			int sc = cap * 4 / 5;
+			snprintf(made, sizeof(made), tr("Romhack of %s"), of);
+			fit_text(l2, sizeof(l2), TF_BODY, sc, made, well.w);
+			ui_font_text(scr, TF_BODY, well.x, ty + cap * 3 / 2, sc, l2, on ? C_TEXT : C_DIM, -1);
+		}
 	}
 	draw_sort_bar(scr, &g, scroll);
 	/* header and help bar drawn last so the games scroll under them */
@@ -5334,8 +5423,7 @@ static int game_options_run(Config* cfg, int* sel) {
 	optChoice = OPT_NONE;
 	optFrom = false;
 	GameEntry* g = &games[optSel];
-	const MapProfile* prof = profile_find(g->code);
-	snprintf(optName, sizeof(optName), "%s", prof && prof->title ? prof->title : g->name);
+	snprintf(optName, sizeof(optName), "%s", entry_title(g, NULL));
 	optPatchesRead = false;
 	optCol = 0;
 	opt_states_scan();
@@ -5388,9 +5476,10 @@ bool library_game_page(Config* cfg, const SettingsHost* host, const char* romPat
 	memset(&optOne, 0, sizeof(optOne));
 	snprintf(optOne.path, sizeof(optOne.path), "%s", romPath);
 	snprintf(optOne.code, sizeof(optOne.code), "%s", code);
-	const MapProfile* prof = profile_find(code);
+	const char* title = profile_mod_title(code, fileCrc); /* (GEN-33) */
+	if (!title) title = profile_title(code);
 	const char* base = strrchr(romPath, '/');
-	snprintf(optOne.name, sizeof(optOne.name), "%s", prof && prof->title ? prof->title : base ? base + 1 : romPath);
+	snprintf(optOne.name, sizeof(optOne.name), "%s", title ? title : base ? base + 1 : romPath);
 	snprintf(optName, sizeof(optName), "%s", optOne.name);
 	optG = &optOne;
 	pageAlone = true;
@@ -7213,6 +7302,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	 * kept and only the game just played is looked at again (its patches
 	 * can be switched in the game: GEN-9). Issue #49: a big library took a
 	 * while each time. */
+	ui_file_crc_async(true); /* (no whole-ROM reads on the list's own thread, its sorting included) */
 	if (library_changed(cfg)) {
 		trace("library: scanning the ROM folders");
 		scan(cfg);
@@ -7261,7 +7351,6 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 #ifdef __wasi__
 	int listFrames = 0;
 #endif
-	ui_file_crc_async(true); /* (no whole-ROM reads while the list draws) */
 	bool firstListFrame = true;
 	double tWaitLogo = 0;
 	homeCarried = btnNow[B_HOME];
@@ -7291,6 +7380,16 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		} else if (ui_file_crc_generation() != fileCrcSeen) { /* a ROM file's checksum was worked out (its logo's name) */
 			fileCrcSeen = ui_file_crc_generation();
 			retry_tiles_without_logo();
+			for (int i = 0; i < nGames; ++i) entry_title(&games[i], NULL); /* (asked for again: the queue holds only so many) */
+		}
+		/* GEN-33: the romhacks' titles are known: each to its place, once, the selected game staying where it is on
+		 * the screen (not under a finger, or with a menu open) */
+		if (titleFound && !ui_file_crc_pending() && !pressed && !settingsOpen && !updatesOpen && waiting < 0 && sel >= 0) {
+			ListGeom lg = list_geom(ls);
+			int row = sel / lg.cols;
+			sel = resort(cfg, sel);
+			scroll = keep_visible(ls, sel, clamp_scroll(ls, scroll + (sel / lg.cols - row) * lg.rowH));
+			prioSel = -2;
 		}
 		if (!ui_events()) {
 			quit = true;

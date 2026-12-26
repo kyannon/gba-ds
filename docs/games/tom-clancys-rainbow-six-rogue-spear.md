@@ -19,7 +19,7 @@ Rogue Spear is a squad shooter seen from above. In a mission the player looks th
 
 ## Rules
 
-**RSP-1. Logo.** The logo is the title screen's lettering, painted into the title picture with the soldier and the sky: the red crosshair, Tom Clancy's, RAINBOW SIX and ROGUE SPEAR in white with their black and red outlines, cut out by their shape; never the soldier, his gun or the sky. Taken at frame 500 from power-on, when the title is at full brightness (it fades out from frame 545). The same picture in both releases.
+**RSP-1. Logo.** The logo is the title screen's lettering, painted into the title picture with the soldier and the sky: the red crosshair, Tom Clancy's, RAINBOW SIX and ROGUE SPEAR in white with their black and red outlines, cut out by their shape, with the title's black round all of it, two or three pixels wide; never the soldier, his gun or the sky. Taken at frame 500 from power-on, when the title is at full brightness (it fades out from frame 545). The same picture in both releases.
 
 **RSP-2. Outside a mission: the logo.** From power-on through the Ubi Soft and Red Storm screens, the title, the language, the main menu (Single Player, Multiplayer, Options, Credits), a slot, the difficulty, the mode (Campaign, Lone Wolf), Choose Mission, the briefing's pages, the team and kit screen, Mission Complete and the debriefing, the second screen shows the logo at half strength, on dark grey (GEN-1), and what it showed in the last mission is forgotten.
 

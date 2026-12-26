@@ -5,6 +5,7 @@
 | Releases | `ASTJ` Japan |
 | Dumps | `ASTJ` cartridge `fae94c8b` (tested) |
 | Mods | `ASTJ` The Legendary Starfy v1.1 (Starfy Translation Team) `e324050c` (tested), Starfy Origins v1.1 (Starfy Translation Team) `f7cb8ee3` (tested), Densetsu no Starfy v1.1 (Starfy Translation Team; Japanese names kept) `a047b091` (tested) |
+| Titles | `e324050c` The Legendary Starfy · `f7cb8ee3` The Legendary Starfy Origins |
 | Profile | `src/profiles.c`: the `ASTJ` entry |
 | Tests | `tests/regress/densetsu-no-stafy.json` (`tools/regress.py densetsu-no-stafy`) |
 | Status | supported (the first stage checked; the map between stages, boss fights and the minigames not yet) |

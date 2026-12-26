@@ -41,6 +41,18 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"a5baab78": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # device: a beaten castle's own fade (mode 0x28) not held: the bar back on the game screen for it, in every release
+	"bb8e87bf": ("super-mario-advance-2", "REG", "REGION"),  # tests: a whole TAS played here (Dec 26): BG0's screen block 0x10 lower in Japan, and another value in Bowser's fight: the bar back on the game screen
+	"bb8e87bf/2": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # tests: the same run: some levels have ground on the scenery's layer: told by the game's own kind of level
+	"bb8e87bf/3": ("super-mario-advance-2", "PIX", "OVERLOAD"),  # tests: the same run: a message box opening taken for a wipe: a hole in the second screen
+	"bb8e87bf/4": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # tests: the same run: the bonus game, balloon ride and ending counted as the world map
+	"bb8e87bf/5": ("super-mario-advance-4", "GEO", "INCOMPLETE"),  # tests: a whole TAS played here: World 5's sky and a fortress's far pillars on a layer not taken
+	"bb8e87bf/6": ("super-mario-advance-4", "REG", "OVERLOAD"),  # tests: the same run: the credits' sea scene has the world map's layers on: the inventory
+	"bb8e87bf/7": ("mother-3", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: a pointer some story battles don't set: told by the battle's BG layers
+	"bb8e87bf/8": ("mother-3", "MAC", "CONTENT"),  # tests: the same run: a companion's Status is an empty window
+	"bb8e87bf/9": ("zelda-the-minish-cap", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last dungeon still loaded through the closing story
+	"bb8e87bf/10": ("warioware-inc", "TIM", "RACE"),  # tests: a TAS of every microgame played here: a take asked for as the split ended was waited for ever after: no frame for whole stages
+	"bb8e87bf/11": ("warioware-inc", "RAM", "WRONGVAR"),  # tests: the same run: a byte in memory handed out as the game goes: the faces' own sprites instead
 	"ac936b15": ("dragon-ball-advanced-adventure", "REG", "OVERLOAD"),  # device (the owner's bug report, Dec 25): a stage being left told by DISPCNT alone, which the story's talks share while a portrait changes: the picture cut up as the HUD
 	"4ff90ac2": ("dragon-ball-advanced-adventure", "MAC", "NAV"),  # tests (a whole run played from a TAS, Dec 25): the hidden copy pressed SELECT once, refused in a combo or a hit: the logo through whole boss fights
 	"4ff90ac2/2": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # tests (a whole run played from a TAS, Dec 25): the boss's bar, moved on the game screen, was in the second screen's picture too
@@ -458,6 +470,19 @@ FIXES = {
 	"ad47d600/2": ("godzilla-domination", "LOGO", "CONTENT"),  # the logo audit: Japan: a blue rim
 	"ad47d600/3": ("wario-land-4", "LOGO", "CONTENT"),  # the logo audit: tan dots outside its outline
 	"ad47d600/4": ("tony-hawks-pro-skater-3", "LOGO", "CONTENT"),  # the logo audit: the oval's edge ragged
+	"756087e8": ("dk-king-of-swing", "LOGO", "CONTENT"),  # the logo audit: the bottom row cut off (USA, Europe)
+	"756087e8/2": ("lady-sia", "LOGO", "CONTENT"),  # the logo audit: its lowest point cut off
+	"756087e8/3": ("slime-morimori-dragon-quest", "LOGO", "CONTENT"),  # the logo audit: the emblem cut off at the bottom
+	"756087e8/4": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),  # the logo audit: cut at the left, blue specks round the subtitle
+	"756087e8/5": ("gunstar-super-heroes", "LOGO", "CONTENT"),  # the logo audit: crooked sides
+	"756087e8/6": ("golden-sun-2", "LOGO", "CONTENT"),  # the logo audit: see-through spots and sky in it
+	"756087e8/7": ("tom-clancys-rainbow-six-rogue-spear", "LOGO", "CONTENT"),  # the logo audit: its black outline incomplete
+	"756087e8/8": ("gt-advance-championship-racing", "LOGO", "CONTENT"),  # the logo audit: the windscreen between the G and the T
+	"756087e8/9": ("baldurs-gate-dark-alliance", "LOGO", "CONTENT"),  # the logo audit: map colours along the edge
+	"756087e8/10": ("eragon", "LOGO", "CONTENT"),  # the logo audit: a ragged shadow edge
+	"756087e8/11": ("mother-3", "LOGO", "CONTENT"),  # the logo audit: dark dots along the edge
+	"756087e8/12": ("pokemon-mystery-dungeon-red-rescue-team", "LOGO", "CONTENT"),  # the logo audit: Japan: the black kana unreadable on black
+	"9b71ec92": ("lady-sia", "LOGO", "CONTENT"),  # device: a ragged pink glow round it
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -889,6 +914,18 @@ FIX_DETAIL = {
 	"d2325861/4": dict(rule="DBZ2-1", fix="sturdy"),  # the mask measured on the title
 	"d2325861/5": dict(rule="RSD-4", fix="sturdy"),  # the mask measured on the title
 	"d2325861/6": dict(rule="YSC-5", fix="sturdy"),  # the mask measured on the title
+	"bb8e87bf": dict(rule="SMA-4", fix="sturdy"),
+	"bb8e87bf/2": dict(rule="SMA-2", fix="sturdy"),
+	"bb8e87bf/3": dict(rule="SMA-3", fix="sturdy"),
+	"bb8e87bf/4": dict(rule="SMA-8", fix="sturdy"),
+	"bb8e87bf/5": dict(rule="SM4-2", fix="sturdy"),
+	"bb8e87bf/6": dict(rule="SM4-12", fix="sturdy"),
+	"bb8e87bf/7": dict(rule="M3-11", fix="sturdy"),
+	"bb8e87bf/8": dict(rule="M3-3", fix="sturdy"),
+	"bb8e87bf/9": dict(rule="TMC-9", fix="sturdy"),
+	"bb8e87bf/10": dict(rule="WWI-3", fix="sturdy"),
+	"bb8e87bf/11": dict(rule="WWI-11", fix="sturdy"),
+	"a5baab78": dict(rule="SMA-4", fix="sturdy"),
 	"b38d2a37": dict(rule="SR-1", fix="sturdy"),  # the mask measured on the title
 	"b38d2a37/2": dict(rule="GT3-1", fix="patch"),  # the mask measured on the title
 	"b38d2a37/3": dict(rule="TJ-1", fix="patch"),  # the mask measured on the title
@@ -907,4 +944,17 @@ FIX_DETAIL = {
 	"ad47d600/2": dict(rule="GZD-1", fix="sturdy"),  # measured on the title
 	"ad47d600/3": dict(rule="WL4-1", fix="sturdy"),  # measured on the title
 	"ad47d600/4": dict(rule="TH3-2", fix="sturdy"),  # measured on the title
+	"756087e8": dict(rule="DKKS-1", fix="sturdy"),  # a lower limit
+	"756087e8/2": dict(rule="LS-1", fix="sturdy"),  # a lower limit
+	"756087e8/3": dict(rule="SLM-1", fix="sturdy"),  # a lower limit
+	"756087e8/4": dict(rule="DMK-5", fix="sturdy"),  # the limit moved, the shades cleared
+	"756087e8/5": dict(rule="GSH-1", fix="patch"),  # another frame, the sides trimmed
+	"756087e8/6": dict(rule="GS2-5", fix="patch"),  # by shade, with limits
+	"756087e8/7": dict(rule="RSP-1", fix="sturdy"),  # measured from the lettering
+	"756087e8/8": dict(rule="GT1-1", fix="patch"),  # that gap left out of the mask
+	"756087e8/9": dict(rule="BGD-6", fix="sturdy"),  # the edge's shades left out
+	"756087e8/10": dict(rule="ER-7", fix="sturdy"),  # the edge's shades left out
+	"756087e8/11": dict(rule="M3-1", fix="sturdy"),  # a mask of its own
+	"756087e8/12": dict(rule="PMD-1", fix="sturdy"),  # a white edge drawn
+	"9b71ec92": dict(rule="LS-1", fix="sturdy"),  # a mask of its own, one even edge
 }

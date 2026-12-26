@@ -4055,6 +4055,63 @@
      "frac": 0.5
     }
    ]
+  },
+  {
+   "id": "pk-mariomon-library",
+   "kind": "library",
+   "rom": "BPEE+mariomon",
+   "desc": "the game list with Super MarioMon: its own title, \"Romhack of Pokemon Emerald\" under it on the preview and in the list, then its Game options under that title",
+   "rules": [
+    "GEN-25",
+    "GEN-29",
+    "GEN-33"
+   ],
+   "input": [
+    [
+     60,
+     "Y"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 40,
+    "options": 130
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ],
+   "golden": [
+    "list",
+    "options"
+   ]
+  },
+  {
+   "id": "pk-emerald-library",
+   "kind": "library",
+   "rom": "BPEE",
+   "desc": "the game list with Emerald itself: \"Pokemon Emerald\", no subtitle, no \"(preliminary)\"",
+   "rules": [
+    "GEN-33"
+   ],
+   "shots": {
+    "list": 40
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ]
+   ]
   }
  ]
 }

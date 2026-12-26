@@ -3423,13 +3423,13 @@
    "id": "mlp-library",
    "kind": "library",
    "rom": "A88E+mlssplus-100",
-   "desc": "the game list with Superstar Saga+ (100%): \"Romhack: Superstar Saga+ v1.5 (100%)\" under the game's logo",
+   "desc": "the game list with Superstar Saga+ (100%): \"Superstar Saga+ (100%)\", with \"Romhack of Mario & Luigi: Superstar Saga\" under it (GEN-33)",
    "rules": [
     "GEN-8",
     "ML-6"
    ],
    "shots": {
-    "list": 40
+    "titled": 40
    },
    "golden_mask": [
     [

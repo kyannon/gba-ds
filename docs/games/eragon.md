@@ -26,7 +26,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **ER-6. Title.** On the title screen (and the European release's language screen before it) the second screen shows the logo, and no captures are tried there.
 
-**ER-7. Logo.** The logo is the title's carved "eragon" alone, cut out of the stone it's carved into along the owner's outline of the word (the film's logo), one pixel wider so its carved rims come too; no ™, sparkles, PRESS START or copyright lines. *Until Nov 9, 2026: the word on its strip of stone, with the ™.*
+**ER-7. Logo.** The logo is the title's carved "eragon" alone, cut out of the stone it's carved into along the owner's outline of the word (the film's logo), one pixel wider so its carved rims come too, without the near-black of its deepest shadow; no ™, sparkles, PRESS START or copyright lines. *Until Nov 9, 2026: the word on its strip of stone, with the ™.*
 
 **ER-8. Game screen.** Nothing leaves the game screen but the battle plates (ER-5); the combo track that takes their place while a command is chosen stays.
 

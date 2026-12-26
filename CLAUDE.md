@@ -431,6 +431,9 @@ release zip, which replaces the main install.
   (`tools/embed_shaders.py`: the Scaling filter's upscalers, mGBA's shader
   packs in `third_party/mgba-shaders`, run by `src/upscale.c` on SDL's
   OpenGL ES context; issue #89) and
+  `src/titles_data.h` (`tools/make_titles.py`: the names the menus show, from the rules files' Titles rows: a
+  release's version, a romhack's own title; GEN-33; every new game sold in two versions needs a row, and
+  regress.py stops without one) and
   `src/dumps_data.h` with the rules files' Dumps rows (`tools/make_dumps.py
   --dat DAT`: every official dump of each release by CRC32, from No-Intro's
   list in libretro-database (fetched with git, see the tool), the fixtures'
