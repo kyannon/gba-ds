@@ -26,7 +26,7 @@
   - **Final Fantasy IV, V and VI Advance and Tales of Phantasia:** the world map is as tall as the screen, over the world you're walking on.
   - **Dragon Ball Z: Buu's Fury and The Legacy of Goku II:** while you fly, the map is over the sky.
   - **Sonic Advance 1, 2 and 3:** the act's card and the HUD are over the act. In Sonic Advance 3 the time is larger, and the hubs show a picture of the hub instead of the logo.
-  - **Wario Land 4:** in boss fights, the hearts and the boss's health bar are larger, over the room, with the countdown in the middle. All of it is on the second screen from the start of the fight.
+  - **Wario Land 4:** in boss fights, the hearts and the boss's health bar are larger, over the room, with the countdown in the middle. All of it is on the second screen from the start of the fight. (On the New Nintendo 3DS, the countdown moves to the middle only once it has reached the top of the screen.)
   - **Eragon, Godzilla: Domination! and Mario & Luigi: Superstar Saga:** in battles, the meters are over the battlefield. In Mario & Luigi, Bros. Info fades to white as a battle starts.
   - **Street Fighter Alpha 3:** in a fight, the two portraits are over the stage, no longer over the world map.
   - **Crash Nitro Kart, Mario Golf: Advance Tour and Mario Kart: Super Circuit:** the hub's map, the hole's layout and the podium's table are over the scenery. In Crash Nitro Kart's hubs, the trophies, keys and map are centred.
