@@ -37,7 +37,7 @@ Checked against the [philosophy](../../wiki/Philosophy.md): the game's own scree
 
 **TMC-8. Where the menu won't open.** While the game won't open its menu (a conversation, a cutscene, a door's fade, a boss's entrance), or while Link isn't in play (the game's own menu open, a room being loaded), the last picture stays; before the first, the logo (GEN-3).
 
-**TMC-9. Title, file select, game over and credits: the logo.** On the title, the file select (and in Europe the Language menu), after a game over and in the credits, the second screen shows the logo, and the map of the last game is forgotten (another file is another map): no captures are tried there, and the first one is taken once play begins.
+**TMC-9. Title, file select, game over and the ending: the logo.** On the title, the file select (and in Europe the Language menu), after a game over, and from the last boss's defeat through the closing story to the end of the credits, the second screen shows the logo (until Dec 26, 2026 the closing story kept Dark Hyrule Castle's map, two minutes of it). A game saved after the credits goes on from before the last boss, with its map, and the map of the last game is forgotten (another file is another map): no captures are tried there, and the first one is taken once play begins.
 
 **TMC-10. The logo.** The logo is the title's lettering: "THE LEGEND OF ZELDA" with "The Minish Cap" below it (sprites on the title; the sword's pommel at the lower left is cut off), and in Japan "ZELDA" with "ゼルダの伝説" and "ふしぎのぼうし" and the bird in its hat (ZELDA is a background layer there, the rest sprites), without the forest, the light rays, the ribbon or the "PRESS START" and copyright lines.
 
@@ -45,13 +45,12 @@ Checked against the [philosophy](../../wiki/Philosophy.md): the game's own scree
 
 ## Not covered yet
 
-- Japan has no save of its own: its tests run on states made from a new game with the USA endgame's save data copied in (the same addresses), so its first hours are as untested as the others'. Europe and Japan have no Language-menu or game-over state.
+- Japan has no save of its own: most of its tests run on states made from a new game with the USA endgame's save data copied in (the same addresses). The whole Japanese game was played through with a recorded run on Dec 26, 2026 (Tompa's, 80 minutes), looked at every five seconds: every dungeon's map, the regions, the Cloud Tops (whose name the game's own map leaves out) and the Vaati fights came out as the rules say. Europe and Japan have no Language-menu or game-over state.
 - The tests run on states made by warping Link (Hyrule Town, Deepwood Shrine; and, from the owner's Deepwood Shrine and North Hyrule Field states, the Cave of Flames, the Fortress of Winds, the Temple of Droplets, the Palace of Winds and Dark Hyrule Castle with and without their maps, the Royal Crypt, Dark Hyrule Castle's grounds and the stone Hyrule Town, with the story flags of Vaati's takeover set), not on a played game: crossing into another region or room (TMC-6's speed), a house or a cave, and leaving a dungeon are checked by hand on the device.
-- Game over and the credits (TMC-9), and the Language menu in Europe, have no state yet.
+- A game over (TMC-9), and the Language menu in Europe, have no state yet.
 - The map with the menu refused (TMC-8) is covered by the game's own menu being open and by Ezlo talking in the Minish Woods; a cutscene isn't.
 - Dark Hyrule Castle's grounds: the area has the map flag of a dungeon, but on the warped state the game's own Map tab shows the Castle Garden's map of Hyrule (as the second screen does); a played game's grounds should confirm it.
 - Europe is checked from the end of the game (the Hyrule Town area and a dungeon); the first hours aren't.
-- The Cloud Tops and the Vaati fights haven't been tried. Link as a Minish has only the Minish Woods (a device state), not the Minish world's houses and paths.
 
 ## Facts found so far (for sessions)
 
