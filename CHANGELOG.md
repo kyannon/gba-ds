@@ -28,6 +28,9 @@
 - **Game Boy size at Game Boy screen counts for both screens**, the logo included, and Game Boy scale sizes both: at Fit, a game played over both fills them from top to bottom. (Kirby Tilt 'n' Tumble's leaning logo keeps the wider picture.)
 - **Game Boy games with a rumble cartridge** (Pokémon Pinball) rumble in short, gentle pulses: the RG DS Plus could freeze when its motor was worked harder.
 
+### RetroArch core
+- **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy and Kirby Tilt 'n' Tumble are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on (off by default).
+
 ### Fixes
 - Densetsu no Stafy: the window that opens a saved game ("Continuing from ...") shows the logo on the second screen, no longer an empty copy of the window, and its prompt is back on the game screen.
 - Dragon Ball: Advanced Adventure: when the game fades to black or white (doors, menus, scenes, fights), the second screen now fades with it.

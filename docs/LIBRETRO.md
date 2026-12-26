@@ -73,7 +73,8 @@ execution phase are in no release yet.
 The core's options are Second Screen (`map`), Map Refresh (`mapInterval`),
 Screens (`swap`), Separate Screens (off: no views, the packed frame only; see
 below), Use BIOS File (the system folder's `gba_bios.bin`), Solar
-Sensor Level and Background Captures (off: `emu_set_sync_work(true)`); the
+Sensor Level, Rumble (`emu_rumble_level` to the rumble interface, as it comes;
+off by default: WWT-11, GB-19) and Background Captures (off: `emu_set_sync_work(true)`); the
 two-screen views and the toggle stay off (`tallLive` 0, `toggle` 0). The
 module's folder (`stateDir`: the extracted logos, in its `logos/`) is the save
 folder's `gba-ds`, else the system folder's.
@@ -673,8 +674,8 @@ check runs it on the driver cases (docs/TESTING.md).
 - **What the app does that a core leaves out**, by design or for later: the
   player's own and scraped logos (GEN-11), the bezels and overlays, the SNES
   layout's camera pan in Super Mario Advance 2 (the app writes into the game's
-  memory for it), WarioWare: Twisted!'s sensor screens, rumble
-  (`emu_rumble_level`, which a core could hand to the rumble interface), the
+  memory for it), WarioWare: Twisted!'s sensor screens (the
+  core gives the game the frontend's sensors, `emu_motion_set`), the
   Super Game Boy border, Game Boy palettes (`emu_gb_colours`, GB-6 and GB-7), and
   GBA DS's own run-ahead-like frame worker.
 - **The RG DS Plus on GammaOS** (tried Dec 1, 2026, the Android core from the
