@@ -25,7 +25,7 @@ Why the town map: the game has three screens of its own that a second screen cou
 
 **HM-4. Title.** On the title screen, the opening before it and the naming screens of a new game (the game's mode 0x78), the second screen shows the logo, any town map is forgotten, and no captures are tried there.
 
-**HM-5. Logo.** The logo is the title screen's wooden sign (sprites): HARVEST MOON with its Friends of Mineral Town board and posts, without the farmer on his horse at its left, the start prompt and the villagers. In Japan, 牧場物語 with its furigana and the ミネラルタウンのなかまたち banner. Frame 1000 from power-on.
+**HM-5. Logo.** The logo is the title screen's wooden sign (sprites): HARVEST MOON with its Friends of Mineral Town board and posts, whole, without the farmer on his horse at its left, the start prompt and the villagers. In Japan, 牧場物語 with its furigana and the ミネラルタウンのなかまたち banner. Frame 1000 from power-on.
 
 **HM-6. Game screen untouched.** Nothing leaves the game screen.
 

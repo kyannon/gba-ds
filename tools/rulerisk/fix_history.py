@@ -411,6 +411,10 @@ FIXES = {
 	"95dec8b4/2": ("golden-sun", "LOGO", "CONTENT"),  # the logo audit: black pixels inside the emblem see-through; Japan's subtitle outline too
 	"95dec8b4/3": ("crash-bandicoot-2-n-tranced", "LOGO", "CONTENT"),  # the logo audit: the black sign and gears see-through
 	"95dec8b4/4": ("river-city-ransom-ex", "LOGO", "CONTENT"),  # the logo audit: the black S in RANSOM see-through
+	"26bd791f": ("fire-emblem", "LOGO", "RANGE"),  # the logo audit: the axe (Japan: the sword too) cut off at the bottom to keep the prompt or copyright line out
+	"26bd791f/2": ("harvest-moon-friends-of-mineral-town", "LOGO", "RANGE"),  # the logo audit: the sign's left end cut off to keep the farmer out; Japan's last row
+	"26bd791f/3": ("harvest-moon-more-friends-of-mineral-town", "LOGO", "RANGE"),  # the logo audit: Japan's last row cut off
+	"26bd791f/4": ("mmbn6", "LOGO", "CONTENT"),  # the logo audit: Japan: the tops of PRESS START in the lettering
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -813,4 +817,8 @@ FIX_DETAIL = {
 	"95dec8b4/2": dict(rule="GS-5", fix="sturdy"),  # closed-in black solid; Japan: only 000000 clear
 	"95dec8b4/3": dict(rule="CB2-1", fix="sturdy"),  # closed-in black solid
 	"95dec8b4/4": dict(rule="RCR-1", fix="sturdy"),  # closed-in black of 100 pixels or more solid
+	"26bd791f": dict(rule="FE-1", fix="sturdy"),  # the sprites hidden, no limit
+	"26bd791f/2": dict(rule="HM-5", fix="sturdy"),  # the sprites hidden, no limit
+	"26bd791f/3": dict(rule="MFM-5", fix="sturdy"),  # the sprites hidden, no limit
+	"26bd791f/4": dict(rule="MMBN6-1", fix="sturdy"),  # the sprites hidden, no limit
 }
