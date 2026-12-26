@@ -3345,7 +3345,9 @@
     "4": ["us-r-player-attack.ss", "Episode 2, the player's turn: pick Ryusei, attack: his window through the forecast and the battle scene (SRTOG-5)"],
     "5": ["us-r-pretalk.ss", "Episode 1's talk on the battle map before the battle: the logo until the cursor is free (SRTOG-1)"],
     "6": ["us-r-minimap.ss", "Episode 4, the player's turn: SELECT's minimap shows the Mission screen (SRTOG-2)"],
-    "7": ["us-r-ep4-attack.ss", "Episode 4: look at a few units, then the enemy's turn: the unit attacked (SRTOG-6)"]
+    "7": ["us-r-ep4-attack.ss", "Episode 4: look at a few units, then the enemy's turn: the unit attacked (SRTOG-6)"],
+    "8": ["us-end-s24.ss", "Your endgame save, map grid off, a late map with ten units and a battleship: each unit's window under the cursor; rest a second, then End Phase: whichever unit an enemy attacks, its window, even one the cursor never visited (SRTOG-4, SRTOG-6)"],
+    "9": ["us-end-s3b.ss", "Your endgame save, another late map: move the cursor around, pick a unit, attack, End Phase (SRTOG-2, SRTOG-4 to SRTOG-6)"]
    }
   },
   "samurai-jack": {

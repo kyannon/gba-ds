@@ -2250,7 +2250,7 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
 #define SRTOG_ON { SRTOG_V_ON, 0xFF, 1, 4 }
 #define SRTOG_PAGES 2
 #define SRTOG_BG 0x00523931u    /* the windows' own blue, 0x313952 (bytes R, G, B) */
-#define SRTOG_KNOWN 24          /* the units' windows kept for the enemy's attacks (SRTOG-6) */
+#define SRTOG_KNOWN 48          /* the units' windows kept for the enemy's attacks (SRTOG-6) */
 
 static uint32_t srtog_virt(Emu* e, uint32_t addr) {
 	uint16_t scene = emu_read16(e, SRTOG_SCENE);
@@ -2405,17 +2405,42 @@ static bool srtog_status(const uint32_t* f) {
 	return true;
 }
 
-/* a conversation's box along the bottom (on the map, before, between and after fights): its frame's dark
- * grey 0x393939 at both ends and along the bottom, its light top edge 0xDECEB5's paler 0xFFF7DE */
+/* a conversation's box, 48 rows high across the whole screen at the top or the bottom, with its portrait's
+ * box at one end: its light top edge 0xFFF7DE over the frame's dark grey 0x393939, the frame down both sides
+ * and along its bottom, and the portrait box's edge (x 44 and 47, or 192 and 195). (At the top: story scenes
+ * with a place's name, the endgame save's stress test, Dec 25) */
+static bool srtog_talk_at(const uint32_t* f, int y0) {
+#define SRTOG_PX(x, y) (f[(y) * GBA_W + (x)] & 0xFFFFFF)
+	if (SRTOG_PX(100, y0) != 0xFFF7DE || SRTOG_PX(100, y0 + 1) != 0x393939 || SRTOG_PX(0, y0 + 3) != 0x393939 ||
+	    SRTOG_PX(239, y0 + 3) != 0x393939 || SRTOG_PX(100, y0 + 47) != 0x393939)
+		return false;
+	return (SRTOG_PX(44, y0 + 2) == 0x393939 && SRTOG_PX(47, y0 + 2) == 0x393939) ||
+	       (SRTOG_PX(192, y0 + 2) == 0x393939 && SRTOG_PX(195, y0 + 2) == 0x393939);
+#undef SRTOG_PX
+}
+static bool srtog_forecast(const uint32_t* f);
+static bool srtog_mission_up(const uint32_t* f);
+/* the weapon list a unit's Attack opens: its headings' frames (dark grey 0x393939) down columns 0, 39, 119,
+ * 159, 199 and 239 at the top */
+static bool srtog_weapons(const uint32_t* f) {
+	static const int xs[] = { 0, 39, 119, 159, 199, 239 };
+	for (int k = 0; k < 6; ++k) {
+		if ((f[6 * GBA_W + xs[k]] & 0xFFFFFF) != 0x393939) return false;
+	}
+	return true;
+}
 static bool srtog_talk(const uint32_t* f) {
-	return !srtog_status(f) && (f[112 * GBA_W + 0] & 0xFFFFFF) == 0x393939 && (f[113 * GBA_W + 239] & 0xFFFFFF) == 0x393939 &&
-	       (f[159 * GBA_W + 100] & 0xFFFFFF) == 0x393939 && (f[112 * GBA_W + 100] & 0xFFFFFF) == 0xFFF7DE;
+	if (srtog_status(f) || srtog_forecast(f) || srtog_weapons(f) || srtog_mission_up(f)) return false;
+	return srtog_talk_at(f, 0) || srtog_talk_at(f, 112);
 }
 
 /* the Mission screen up: its frame's dark grey 0x393939 along the top and down both sides, its boxes'
  * light edge 0xDECEB5 at either side */
 static bool srtog_mission_up(const uint32_t* f) {
 	if (srtog_status(f)) return false; /* (a unit's status screen, opened from its menu, has these too) */
+	/* (and Team Select, which the map menu can open in a battle: its title bar is in three boxes, x 40 and 200
+	 * their frames; the Mission screen's is one box) */
+	if ((f[6 * GBA_W + 40] & 0xFFFFFF) == 0x393939 || (f[6 * GBA_W + 200] & 0xFFFFFF) == 0x393939) return false;
 	static const int dark[4][2] = { { 0, 1 }, { 0, 6 }, { 239, 6 }, { 120, 1 } };
 	for (int k = 0; k < 4; ++k) {
 		if ((f[dark[k][1] * GBA_W + dark[k][0]] & 0xFFFFFF) != 0x393939) return false;
@@ -2473,13 +2498,13 @@ static uint32_t srtog_name(const uint32_t* f, int x0, int y0, int x1, int y1) {
 /* The Mission screen (the map menu's third item), its two pages without their arrows (SRTOG-2), from the
  * copy with the cursor free on an empty square: A (the map menu), DOWN twice, A, RIGHT the second page.
  * None unless the Mission screen is what comes up */
-static int srtog_mission(Emu* s, uint32_t (*fresh)[GBA_W * GBA_H]) {
+static int srtog_mission(Emu* s, uint32_t (*fresh)[GBA_W * GBA_H], int downs) {
 	aw_tap(s, K_A, 1);
 	aw_run(s, 0, 16);
-	aw_tap(s, K_DOWN, 1);
-	aw_run(s, 0, 6);
-	aw_tap(s, K_DOWN, 1);
-	aw_run(s, 0, 6);
+	for (int k = 0; k < downs; ++k) {
+		aw_tap(s, K_DOWN, 1);
+		aw_run(s, 0, 6);
+	}
 	aw_tap(s, K_A, 1);
 	aw_run(s, 0, 36);
 	emu_fb_copy(s, fresh[0]);
@@ -2495,6 +2520,8 @@ static int srtog_mission(Emu* s, uint32_t (*fresh)[GBA_W * GBA_H]) {
 /* What the composer keeps between captures */
 static bool srtogBattle;      /* a battle under way: the cursor has been free on its map (SRTOG-1) */
 static bool srtogTurn;        /* the player's unit picked, its turn under way (SRTOG-5) */
+static bool srtogTurnTalk;    /* a conversation in its turn: held again only once the turn shows it goes on (its weapons,
+                               * a forecast, a battle scene); the battle won, the story after it is the logo's */
 static bool srtogHoverOwn;    /* the last free cursor was on the player's unit, at srtogHoverAt */
 static uint32_t srtogHoverAt;
 static bool srtogFreeLast;    /* the last capture was a free cursor at srtogHoverAt: its pictures still good */
@@ -2502,6 +2529,7 @@ static bool srtogDef;         /* the enemy's attack: the unit attacked (srtogDef
                                * leaves srtogDefAt, where it was once the forecast or battle scene had gone */
 static uint32_t srtogDefAt;
 static bool srtogDefLeft;
+static bool srtogDefTalk;     /* a conversation since: the unit attacked shown again only in its battle scene */
 static uint32_t* srtogDefPic;
 static uint32_t* srtogLast[SRTOG_PAGES]; /* the pictures last shown, and how many (0: the logo) */
 static int srtogLastN;
@@ -2517,10 +2545,12 @@ static struct {
 } srtogKnown[SRTOG_KNOWN];    /* the units' windows by their pilot's name, this battle (SRTOG-6) */
 static int srtogKnownN;
 static const char* srtogWhy;
+static bool srtogSwept;       /* the player's units' windows taken this player's turn (srtog_sweep) */
+static uint8_t srtogPhaseWas;
 
 static void srtog_forget(void) {
-	srtogBattle = srtogTurn = srtogHoverOwn = srtogFreeLast = srtogDef = srtogHaveTurn = false;
-	srtogMisN = 0, srtogMisStale = false, srtogKnownN = 0;
+	srtogBattle = srtogTurn = srtogTurnTalk = srtogHoverOwn = srtogFreeLast = srtogDef = srtogHaveTurn = false;
+	srtogMisN = 0, srtogMisStale = false, srtogKnownN = 0, srtogSwept = false;
 }
 
 static void srtog_know(uint32_t name, const uint32_t* pic) {
@@ -2540,12 +2570,14 @@ static void srtog_know(uint32_t name, const uint32_t* pic) {
 static int srtog_mission_kept(Emu* s, const void* state, uint32_t (*fresh)[GBA_W * GBA_H]) {
 	if (srtogMisN && !srtogMisStale) return srtogMisN;
 	static const int dirs[5] = { 0, K_RIGHT, K_LEFT, K_DOWN, K_UP };
-	for (int d = 0; d < 5 && !emu_cancelled(s); ++d) {
+	for (int t = 0; t < 10 && !emu_cancelled(s); ++t) {
+		/* (the map menu's third item; or its fourth, where a battle adds one above it) */
+		int d = t >> 1, downs = 2 + (t & 1);
 		if (!emu_state_load(s, state)) break;
 		emu_frame(s, 0);
 		aw_run(s, 0, 16);
 		if (d) aw_tap(s, dirs[d], 1), aw_run(s, 0, 16);
-		int n = srtog_mission(s, fresh);
+		int n = srtog_mission(s, fresh, downs);
 		if (!n) continue;
 		for (int k = 0; k < n; ++k) {
 			if (!srtogMis[k]) srtogMis[k] = malloc(GBA_W * GBA_H * 4);
@@ -2563,6 +2595,41 @@ static int srtog_mission_kept(Emu* s, const void* state, uint32_t (*fresh)[GBA_W
  * which left y out: the owner's report, Dec 25, the window stayed as the cursor went up or down) */
 static uint32_t srtog_at(Emu* s) {
 	return (uint32_t) emu_read16(s, SRTOG_CURSOR) | (uint32_t) emu_read16(s, SRTOG_CURSOR + 2) << 16;
+}
+
+/* The player's units' windows, taken on the copy for the enemy's attacks (SRTOG-6), so that a unit the cursor
+ * never stopped on is known too: from the free cursor, R jumps to the next of the player's units (the first R
+ * can stay put), B brings up its window, B puts it away; round the units until the cursor is back on one
+ * already seen. About 30 frames a unit, once a turn, while the cursor rests */
+static void srtog_sweep(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return;
+	emu_frame(s, 0);
+	aw_run(s, 0, 16);
+	uint32_t seen[40];
+	int n = 0;
+	BIG2(uint32_t, pic, 2, GBA_W * GBA_H);
+	if (!pic) return;
+	for (int k = 0; k < 40 && !emu_cancelled(s); ++k) {
+		aw_tap(s, K_R, 1);
+		aw_run(s, 0, 10);
+		uint32_t at = srtog_at(s);
+		bool again = false;
+		for (int i = 0; i < n && !again; ++i) again = seen[i] == at;
+		if (again) break;
+		seen[n++] = at;
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 22);
+		emu_fb_copy(s, pic[0]);
+		int side = srtog_window(pic[0]);
+		if (side) {
+			int from = side == 1 ? 0 : 56;
+			uint32_t name = srtog_name(pic[0], from + 4, 54, from + 100, 68);
+			srtog_unit_window(pic[0], pic[1]);
+			srtog_know(name, pic[0]);
+		}
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 10);
+	}
 }
 
 enum { SRTOG_LOGO, SRTOG_HOLD, SRTOG_MISSION, SRTOG_HOVER, SRTOG_TURN, SRTOG_PIC };
@@ -2589,28 +2656,37 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 	uint32_t* f = fresh[3];
 	emu_fb_copy(s, f);
 	const bool freeWas = srtogFreeLast;
+	if (phase != srtogPhaseWas) {
+		if (phase == 0) srtogSwept = false; /* (a new player's turn) */
+		srtogPhaseWas = phase;
+	}
 	srtogWhy = "-";
 	srtogFreeLast = false;
-	if (scene == 0 || (scene == 2 && (disp & 7) != 2 && ((disp & 0x0F00) == 0x0D00 || (disp & 0x0B00) == 0x0300)) ||
-	    (scene == 1 && (disp & 0x0F00) && !(disp & 0x0400))) {
-		/* the title and its menus, a prologue (BG1 off: 0x1D00), the intermission (0x1300), a story scene on a
-		 * map (BG2 off: 0x1B00, 0x1800, 0x1900): outside a battle (SRTOG-1) */
+	if (scene == 0 || (scene == 2 && (disp & 7) != 2 && ((disp & 0x0F00) == 0x0D00 || (disp & 0x0B00) == 0x0300))) {
+		/* the title and its menus, a prologue (BG1 off: 0x1D00), the intermission (0x1300): outside a battle
+		 * (SRTOG-1). (A story scene on a map comes before the battle's first free cursor, or after its end, with
+		 * nothing but conversations: the logo. Its layers don't tell it: BG2 is the map's grid, which a player
+		 * can turn off, the endgame save's stress test, Dec 25) */
 		srtog_forget();
-		show = SRTOG_LOGO;
+		show = SRTOG_LOGO, srtogWhy = "outside a battle";
 	} else if (!(disp & 0x0F00)) {
+		srtogWhy = "layers off";
 		/* between scenes, the layers off: as it was */
 	} else if (scene == 2 && (disp & 7) == 2) {
 		/* SELECT's minimap: the Mission screen (SRTOG-2) */
-		show = srtogBattle ? SRTOG_MISSION : SRTOG_LOGO;
+		show = srtogBattle ? SRTOG_MISSION : SRTOG_LOGO, srtogWhy = "minimap";
 	} else if (scene == 2) {
+		srtogWhy = "battle scene";
 		/* a battle scene (BG2CNT 0x5A02, 0x5A42, 0xDA02), or a moment between: the unit held (SRTOG-5), the
 		 * unit attacked (SRTOG-6), else as it was */
-		if (srtogBattle && phase == 0 && srtogTurn && srtogHaveTurn) show = SRTOG_TURN;
-		if (srtogBattle && phase != 0 && srtogDef) show = SRTOG_PIC, pic = srtogDefPic, srtogDefAt = 0xFFFFFFFFu;
+		if (srtogBattle && phase == 0 && srtogTurn && srtogHaveTurn) show = SRTOG_TURN, srtogTurnTalk = false;
+		if (srtogBattle && phase != 0 && srtogDef) show = SRTOG_PIC, pic = srtogDefPic, srtogDefAt = 0xFFFFFFFFu, srtogDefTalk = false;
 	} else if (srtog_talk(f)) {
 		/* a conversation (SRTOG-1); the Mission screen's conditions can change in one */
-		show = SRTOG_LOGO;
+		show = SRTOG_LOGO, srtogWhy = "conversation";
 		srtogMisStale = srtogMisN > 0;
+		if (srtogTurn) srtogTurnTalk = true;
+		if (srtogDef) srtogDefTalk = true;
 	} else if (phase != 0) {
 		/* the enemy's (or a third side's) turn */
 		srtogTurn = srtogHoverOwn = false;
@@ -2619,14 +2695,18 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 		} else if (srtog_forecast(f)) {
 			/* its attack: the unit attacked, on the forecast's right, by its pilot's name (SRTOG-6) */
 			uint32_t name = srtog_name(f, 154, 100, 236, 113);
-			show = SRTOG_MISSION, srtogDef = false;
+			show = SRTOG_MISSION, srtogDef = false, srtogWhy = "unit attacked not known";
 			for (int k = 0; k < srtogKnownN; ++k) {
 				if (srtogKnown[k].name == name) {
 					memcpy(srtogDefPic, srtogKnown[k].pic, GBA_W * GBA_H * 4);
-					pic = srtogDefPic, show = SRTOG_PIC, srtogDef = true, srtogDefAt = 0xFFFFFFFFu;
+					pic = srtogDefPic, show = SRTOG_PIC, srtogDef = true, srtogDefAt = 0xFFFFFFFFu, srtogDefTalk = false, srtogWhy = "unit attacked";
 				}
 			}
-		} else if (srtogDef && (srtogDefAt == 0xFFFFFFFFu || at == srtogDefAt || !srtogDefLeft)) {
+		} else if (srtogDef && srtogDefTalk) {
+			/* (after a conversation: as it was, the logo, until its battle scene or the next forecast; the cursor
+			 * goes back and forth between the two units while they talk) */
+			srtogWhy = "after a conversation in an attack";
+		} else if (srtogDef && !srtogDefTalk && (srtogDefAt == 0xFFFFFFFFu || at == srtogDefAt || !srtogDefLeft)) {
 			/* (the forecast or the battle scene just gone: until the cursor moves on, to the next enemy, and
 			 * one capture more: an enemy that attacks where it stands brings its forecast up a few frames
 			 * after the cursor jumps to it) */
@@ -2640,16 +2720,21 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 	} else if (srtog_forecast(f)) {
 		/* the player's attack: its unit held (SRTOG-5) */
 		srtogDef = false;
-		if (srtogTurn && srtogHaveTurn) show = SRTOG_TURN;
+		if (srtogTurn && srtogHaveTurn) show = SRTOG_TURN, srtogTurnTalk = false;
 	} else {
 		srtogDef = false;
 		BIG2(uint32_t, layer, 2, GBA_W * GBA_H);
 		if (!layer) return "out of memory";
 		bool looksFree = srtog_free(s, state, layer[0], layer[1]);
 		if (looksFree && freeWas && at == srtogHoverAt && !srtogTurn) {
-			/* (still the free cursor last taken: its pictures) */
+			/* (still the free cursor last taken: its pictures; and once a turn, the player's units' windows) */
 			srtogFreeLast = true;
 			srtogWhy = "same square";
+			if (!srtogSwept) {
+				srtog_sweep(s, state);
+				if (emu_cancelled(s)) return "called off";
+				srtogSwept = true, srtogWhy = "same square, units swept";
+			}
 		} else if (looksFree) {
 			/* B on the copy: a unit's window or the terrain window, the cursor where it was, only with the
 			 * cursor really free; in a unit's move it takes the cursor back, aiming the weapon list */
@@ -2665,14 +2750,6 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 			bool still = rested && srtog_at(s) == at;
 			int side = still ? srtog_window(g) : 0;
 			bool terrain = still && !side && srtog_terrain(g);
-			if (still && !side && !terrain && !srtogTurn) {
-				/* (any other window B brings up with the cursor at rest, wherever it is: the terrain's. Not in a
-				 * unit's turn: in its move, B on its own square brings back its command menu) */
-				size_t n = emu_state_size(s);
-				void* buf = malloc(n);
-				terrain = buf && emu_state_save(s, buf) && !srtog_free(s, buf, layer[0], layer[1]);
-				free(buf);
-			}
 			if (!side && !terrain && !srtogTurn && still) {
 				/* (an enemy's range up: the first B closed it; B again) */
 				aw_tap(s, K_B, 1);
@@ -2707,21 +2784,22 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 			} else if (terrain) {
 				/* an empty square: the Mission screen (SRTOG-2) */
 				srtogBattle = true, srtogTurn = srtogHoverOwn = false, srtogHoverAt = at, srtogFreeLast = true;
-				if (srtogMisStale) srtogMisN = 0;
 				show = SRTOG_MISSION;
 			} else if (srtogTurn) {
-				show = srtogHaveTurn ? SRTOG_TURN : SRTOG_HOLD; /* (its move or aim: SRTOG-5) */
+				show = srtogHaveTurn && !srtogTurnTalk ? SRTOG_TURN : SRTOG_HOLD; /* (its move or aim: SRTOG-5) */
 			} else {
 				srtogWhy = !rested ? "the cursor still moving" : still ? "B brought up no window" : "B moved the cursor";
 			}
 			if (emu_cancelled(s)) return "called off";
 		} else if (srtogTurn) {
 			/* the unit's menus, its weapons, its results (SRTOG-5) */
-			show = srtogHaveTurn ? SRTOG_TURN : SRTOG_HOLD;
+			if (srtog_weapons(f)) srtogTurnTalk = false;
+			show = srtogHaveTurn && !srtogTurnTalk ? SRTOG_TURN : SRTOG_HOLD;
+			if (srtogTurnTalk) srtogWhy = "after a conversation in a turn";
 		} else if (srtogBattle && srtogHoverOwn && at == srtogHoverAt) {
 			/* its command menu, the cursor free on it a moment ago: the unit picked (SRTOG-5) */
 			memcpy(srtogTurnPic, srtogHover, GBA_W * GBA_H * 4);
-			srtogTurn = srtogHaveTurn = true;
+			srtogTurn = srtogHaveTurn = true, srtogTurnTalk = false;
 			show = SRTOG_TURN;
 		}
 		/* (else the map menu, a unit's window or status screen, an enemy's range: as it was) */
@@ -2741,8 +2819,8 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 	}
 	/* (SRTOG_HOLD: the pictures last shown) */
 	if (getenv("GBADS_DEBUG"))
-		fprintf(stderr, "srtog: scene %d disp %04x phase %d at %08x show %d battle %d turn %d own %d def %d mis %d last %d why %s\n", scene, disp,
-		        phase, at, show, srtogBattle, srtogTurn, srtogHoverOwn, srtogDef, srtogMisN, srtogLastN, srtogWhy);
+		fprintf(stderr, "srtog: scene %d disp %04x phase %d at %08x show %d battle %d turn %d own %d def %d mis %d last %d known %d why %s\n", scene, disp,
+		        phase, at, show, srtogBattle, srtogTurn, srtogHoverOwn, srtogDef, srtogMisN, srtogLastN, srtogKnownN, srtogWhy);
 	*nOut = srtogLastN ? srtogLastN : 1;
 	for (int k = 0; k < *nOut; ++k) {
 		uint32_t* o = out[k];
