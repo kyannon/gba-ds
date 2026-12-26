@@ -2387,6 +2387,95 @@
      "color": "303030"
     }
    ]
+  },
+  {
+   "id": "sma2-jp-castle-won",
+   "rom": "AA2J",
+   "state": "super-mario-advance-2/jp-castle-won.ss",
+   "desc": "Japan: a castle's boss beaten, COURSE CLEAR!, then the fade to the castle falling (from a whole run): the status bar fades on the second screen, none of it on the game screen",
+   "rules": [
+    "SMA-4"
+   ],
+   "input": [],
+   "shots": {
+    "clear": 120,
+    "fading": 244,
+    "castle": 300
+   },
+   "checks": [
+    {
+     "rule": "SMA-4",
+     "what": "no status bar on the game screen as it fades",
+     "type": "uniform",
+     "shot": "fading",
+     "screen": "game",
+     "rect": [
+      40,
+      68,
+      984,
+      120
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "sma2-us-bowser",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-bowser.ss",
+   "desc": "USA: Bowser's last fight (reached by pointing the ROM's doors at it): the status bar on the second screen",
+   "rules": [
+    "SMA-4"
+   ],
+   "input": [],
+   "shots": {
+    "fight": 60,
+    "later": 180
+   },
+   "checks": []
+  },
+  {
+   "id": "sma2-us-platform",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-platform.ss",
+   "desc": "USA: the tilting platform's boss room (reached the same way): the status bar on the second screen",
+   "rules": [
+    "SMA-4"
+   ],
+   "input": [],
+   "shots": {
+    "platform": 60
+   },
+   "checks": []
+  },
+  {
+   "id": "sma2-eu-bowser",
+   "rom": "AA2P",
+   "state": "super-mario-advance-2/eu-bowser.ss",
+   "desc": "Europe: Bowser's last fight (reached by pointing the ROM's doors at it): the status bar on the second screen",
+   "rules": [
+    "SMA-4"
+   ],
+   "input": [],
+   "shots": {
+    "fight": 60,
+    "later": 180
+   },
+   "checks": []
+  },
+  {
+   "id": "sma2-eu-platform",
+   "rom": "AA2P",
+   "state": "super-mario-advance-2/eu-platform.ss",
+   "desc": "Europe: the tilting platform's boss room (reached the same way): the status bar on the second screen",
+   "rules": [
+    "SMA-4"
+   ],
+   "input": [],
+   "shots": {
+    "platform": 60
+   },
+   "checks": []
   }
  ]
 }

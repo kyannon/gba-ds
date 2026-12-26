@@ -54,11 +54,15 @@ static uint32_t mzm_virt(Emu* e, uint32_t addr) {
  * (kept till the next level is loaded) */
 #define SMA2_V_GROUND 0xF0000120 /* 1: a level with ground there (SMA-2) */
 #define SMA2_V_LOGO 0xF0000121   /* 1: the bonus game, the balloon ride, the ending (SMA-8) */
+#define SMA2_V_LEAVE 0xF0000123  /* 1: out of a level: by a keyhole or dying (0x1B), or to a beaten castle's scene (0x28, 0x29) */
+#define SMA2_V_FADE 0xF0000124   /* 1: every fade between the map and a level, inside one, or out of a beaten castle */
 static uint32_t sma2_virt(Emu* e, uint32_t addr) {
 	const char r = e->gameCode[3];
 	const uint8_t kind = emu_read8(e, r == 'J' ? 0x03004364 : r == 'P' ? 0x03004380 : 0x0300437C);
 	const uint8_t mode = emu_read8(e, r == 'J' ? 0x03002BB6 : 0x03002BC6);
 	if (addr == SMA2_V_GROUND) return kind >= 1 && kind <= 8;
+	if (addr == SMA2_V_LEAVE) return mode == 0x1B || mode == 0x28 || mode == 0x29;
+	if (addr == SMA2_V_FADE) return (mode >= 0x1B && mode <= 0x23) || mode == 0x28 || mode == 0x29;
 	if (addr != SMA2_V_LOGO) return 0;
 	/* (0x2B is a beaten castle's scene too. In Bowser's own room, once Peach is there: the status bar has gone up) */
 	if (kind == 0x10) {
@@ -21328,13 +21332,13 @@ static const MapProfile profiles[] = {
 			 * map's into a level: on only from a level), the level loading
 			 * again (0x20-0x23) */
 			.stay = { { 0x03002BC6, 0xFF, 0x1F, 1, true, 0x23, true } },
-			/* ... and the fade out of a level, left by a keyhole or by dying (0x1B; SMA-2: the status bar never on both) */
-			.stayOr = { { 0x03002BC6, 0xFF, 0x1B, 1 } },
+			/* ... and the fade out of a level, left by a keyhole or by dying (0x1B) or by beating a castle (0x28; SMA-2, SMA-4: the status bar never on both) */
+			.stayOr = { { SMA2_V_LEAVE, 1, 1, 1 } },
 			/* from the world map, as the level starts to fade in */
 			.onSoon = { { 0x03002BC6, 0xFF, 0x23, 1 }, { 0x0400000E, 0xFFFC, 0xDC44, 2 }, { 0x04000000, 0x0800, 0x0800, 2 } },
 			/* every fade between the map and a level, and inside one: each step takes as much from every colour, and this
 			 * one is the same on the map and in every level, in every release */
-			.fadeAll = { 0x05000222, 0x7FFF, { 0x03002BC6, 0xFF, 0x1B, 1, true, 0x23, true } },
+			.fadeAll = { 0x05000222, 0x7FFF, { SMA2_V_FADE, 1, 1, 1 } },
 			/* to the world map (0x1B, 0x1D) or the title it goes */
 			.keep = { { 0x03002BC6, 0xFF, 0x1F, 1, true, 0x23, true } },
 			.bgMask = 8,
@@ -26433,9 +26437,7 @@ static void sma2_jpn(MapProfile* p) {
 	p->hud.alt.on[0].addr -= 0x10;
 	p->hud.keep[0].addr -= 0x10;
 	p->hud.stay[0].addr -= 0x10;
-	p->hud.stayOr[0].addr -= 0x10;
 	p->hud.onSoon[0].addr -= 0x10;
-	p->hud.fadeAll.when.addr -= 0x10;
 	p->menu[0].addr -= 0x10;
 	p->controls.snes.when[0].addr -= 0x10;
 	p->controls.snes.when[2].addr -= 0x10;

@@ -3685,8 +3685,8 @@
   "super-mario-advance-2": {
    "Super Mario Advance 2 - Super Mario World + Mario Brothers (Japan)": {
     "1": [
-     "jp-platform.ss",
-     "The tilting platform's boss room: the status bar on the second screen, none of it on the game screen. Don't press anything (SMA-4)."
+     "jp-castle-won.ss",
+     "A castle's boss beaten: COURSE CLEAR!, and after about four seconds both screens fade out and the castle scene comes in. The status bar fades on the second screen, and never shows on the game screen. Don't press anything (SMA-4)."
     ],
     "2": [
      "jp-bowser.ss",
@@ -3719,8 +3719,8 @@
      "The castle's red door, to the boss: press UP. Iggy's room keeps the castle's backdrop (SMA-2)."
     ],
     "4": [
-     "us-cave.ss",
-     "A cave that scrolls by itself: move on with it. The cave's rocks on black behind the status bar, bright, and none of the yellow ground (SMA-2)."
+     "us-bowser.ss",
+     "Bowser's last fight: the status bar on the second screen, on black, none of it on the game screen. Don't press anything (SMA-4)."
     ],
     "5": [
      "us-level.ss",
@@ -3747,6 +3747,10 @@
     "1": [
      "eu-level.ss",
      "Europe, a level: the same (SMA-2)."
+    ],
+    "2": [
+     "eu-bowser.ss",
+     "Bowser's last fight: the status bar on the second screen, on black, none of it on the game screen. Don't press anything (SMA-4)."
     ]
    }
   },
