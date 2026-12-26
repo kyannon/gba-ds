@@ -32,8 +32,8 @@ src/logo_masks.c, so one can be redone without the other games' ROMs.
 
 Only the outline (which pixels are logo) goes into the source; the pixels
 themselves are taken from the ROM when the logo is extracted, but for any a
-mask draws itself (Dragon Ball Z's rebuilt Z: patchAt / patchRgb, from
-tools/dbz-z.json, made by tools/dbz_fit_z.py). Needs Pillow, numpy and scipy.
+mask draws itself (Dragon Ball Z's Z where Goku's hair covers it: patchAt /
+patchRgb, see dbz). Needs Pillow, numpy and scipy.
 """
 import os
 import sys
@@ -95,8 +95,11 @@ def thps2(a):
                   & (xs >= 176) & (ys > 50) & (ys < 102))
     line = (mx < 75) & (ndimage.distance_transform_edt(~red) <= 2.3)
     two = ndimage.binary_fill_holes(red | line)
+    # the title's picture behind it, brown, shows through the 2's bend, inside its black outline: out
+    brown = ndimage.binary_opening((a[..., 0] >= a[..., 2] + 8) & (mx >= 24) & (mx < 90) & (xs >= 194) & (xs <= 206)
+                                   & (ys >= 57) & (ys <= 70), np.ones((2, 2), bool)) & (ndimage.distance_transform_edt(~red) > 1.5)
     end = np.where(red.any(axis=1), W - 1 - np.argmax(red[:, ::-1], axis=1), 0)[:, None]
-    return largest(ndimage.binary_fill_holes((ell & ((xs <= 178) | (xs <= end))) | two))
+    return largest(ndimage.binary_fill_holes((ell & ((xs <= 178) | (xs <= end))) | two)) & ~brown
 
 
 def sk8(a):
@@ -131,60 +134,41 @@ def thps3(a):
     return ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=1))
 
 
-def dbz_render(polys):
-    """Polygons in frame pixels to a bool mask, even-odd, 4x4 supersampled."""
-    from PIL import ImageDraw
-    im = np.zeros((H * 4, W * 4), bool)
-    for p in polys:
-        layer = Image.new('L', (W * 4, H * 4), 0)
-        ImageDraw.Draw(layer).polygon([(x * 4, y * 4) for x, y in p], fill=255)
-        im ^= np.asarray(layer) > 0
-    return im.reshape(H, 4, W, 4).mean(axis=(1, 3)) >= 0.5
-
-
 def dbz(a):
-    """Dragon Ball Z: The Legacy of Goku (USA; Europe's has no (R)): DRAGON BALL Z and THE
-    LEGACY OF GOKU, without the blue behind them, their navy shadow on it, or Goku, whose hair is
-    painted over the Z's lower left (a solid black mass, unlike the letters'
-    thin outlines) and who's below it. Where his hair was, the Z is drawn
-    again (the owner's exception to DBZ-1): its shape from the owner's SVG
-    of the logo, fitted onto the game's Z (tools/dbz_fit_z.py, saved in
-    tools/dbz-z.json), in the game's own red and outline black.
-    Returns the mask and the drawn pixels (0xRRGGBB, -1 elsewhere)."""
-    import json
+    """Dragon Ball Z: The Legacy of Goku (USA, Europe): DRAGON BALL Z and THE LEGACY OF GOKU, without the blue
+    behind them, their navy shadow on it, the (R) or Goku. His hair is painted over the Z's lower left corner, so
+    that corner is drawn again (an exception, DBZ-1): the Z's left edge goes on in the line it has above the hair,
+    down to its bottom edge, in the title's own red, black and the dark red between them. The rest of the Z is the
+    title's, with a black outline of one thickness all round: where the title's is thinner, or lost in the shadow,
+    black is drawn. Returns the mask and the drawn pixels (0xRRGGBB, -1 elsewhere)."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     ys, xs = np.mgrid[0:H, 0:W]
     mx = a.max(axis=2)
-    band = ys < 100
-    dark = mx < 80
+    zside = (xs > 164) | ((ys >= 66) & (xs >= 155))  # the Z's part of the picture
     blue = (b > r + 24) & (b > g + 8)
-    dark &= ~blue
+    dark = (mx < 80) & ~blue
+    band = (ys < 100) & ~zside
     core = band & ~blue & ~dark
-    hair = ndimage.binary_dilation(ndimage.binary_opening(dark & band, iterations=2) & (xs >= 148) & (ys >= 45), iterations=1)
-    skin = (r > 180) & (g > 110) & (b > 80) & (r - b < 140) & (xs >= 148) & (ys >= 50)
-    goku = hair | ((xs >= 150) & (ys >= 68)) | ndimage.binary_dilation(skin, iterations=1)
-    core &= ~goku
-    outline = dark & ndimage.binary_dilation(core, iterations=2) & ~goku
-    m = ndimage.binary_fill_holes(core | outline) & ~blue & ~goku & band
+    m = ndimage.binary_fill_holes(core | (dark & ndimage.binary_dilation(core, iterations=2))) & ~blue & band
     lab, n = ndimage.label(m, structure=np.ones((3, 3)))
     sizes = ndimage.sum(m, lab, range(1, n + 1))
-    m = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 6])
-    # the Z again where Goku covered it
-    z = json.load(open(os.path.join(ROOT, "tools", "dbz-z.json")))
-    zo, zr = dbz_render(z["outline"]), dbz_render(z["red"])
-    seen = zo & m
+    m = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 6])
+    # the Z's red as the title has it, and the corner under the hair: its left edge's line, the bottom at row 66
+    own = comps(zside & (r > 170) & (g < 60) & (b < 60) & (ys < 67) & (xs < 228), 60)  # (the hair parts it in two)
+    edge = 183 + (43 - ys) * 0.727
+    corner = (ys >= 52) & (ys <= 66) & (xs <= 196) & (xs >= edge) & ~((ys < 54) & (xs > 193))
+    z = own | corner
+    near = ndimage.distance_transform_edt(~z)
+    line = (near > 0) & (near <= 2.3) & (ys <= 68)
+    soft = line & (r > b + 40) & (mx < 170) & ~((xs < 196) & (ys >= 55))  # (the title's dark red at the red's edge)
     pick = lambda sel: tuple(int(v) for v in np.median(a[sel], axis=0))
-    red = pick(zr & seen & (r > 170) & (g < 90))
-    black = pick(zo & ~zr & seen & (mx < 80))
-    near = np.abs(a - np.array(red)).sum(axis=2) < 90
-    hair3 = ndimage.binary_dilation(ndimage.binary_opening(dark & band, iterations=2) & (xs >= 148) & (ys >= 45), iterations=3)
-    under = (hair3 | ((xs >= 150) & (ys >= 62))) & (xs >= 150) & (ys >= 40)
-    fill = (zo & ~m & (ys >= 40) & (xs >= 150)) | (zr & m & ~near & (ys >= 45) & (xs >= 150)) | (zo & under)
-    m = (m & ~(under & ~zo)) | fill
+    red, black = pick(own & (r > 230)), pick(line & dark & (r >= b) & (mx < 40) & (xs > 196))
     patch = np.full((H, W), -1, np.int64)
-    patch[fill & zr] = red[0] << 16 | red[1] << 8 | red[2]
-    patch[fill & ~zr] = black[0] << 16 | black[1] << 8 | black[2]
-    return m, patch
+    patch[corner & (np.abs(a - np.array(red)).sum(axis=2) > 24)] = red[0] << 16 | red[1] << 8 | red[2]
+    keep = line & (soft | ((mx < 45) & (b <= r + 8) & ~((xs < 196) & (ys >= 55))))
+    patch[line & ~keep] = black[0] << 16 | black[1] << 8 | black[2]
+    return m | z | line, patch
+
 
 def dbz2(a):
     """Dragon Ball Z: The Legacy of Goku II (USA, Europe): DRAGON BALL Z and

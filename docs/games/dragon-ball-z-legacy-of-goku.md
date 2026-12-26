@@ -14,7 +14,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Rules
 
-**DBZ-1. Logo.** On the title, the menus and in the intro, the second screen shows the logo: DRAGON BALL Z and THE LEGACY OF GOKU from the title screen, without Goku, the FUNimation badge, the copyright lines or the letters' navy shadow on the title's blue; with the ® beside the Z in the USA, whose title has one, and none in Europe. The title paints Goku's hair over the Z's lower left (the game never draws the Z without it), so there the Z is drawn again, in the game's own red and black, to the shape of the Dragon Ball Z logo's Z (the owner's SVG of it, fitted onto the game's Z): see Exceptions.
+**DBZ-1. Logo.** On the title, the menus and in the intro, the second screen shows the logo: DRAGON BALL Z and THE LEGACY OF GOKU from the title screen, without Goku, the FUNimation badge, the copyright lines or the letters' navy shadow on the title's blue; and without the ® beside the Z on the USA's title (the owner's decision, Dec 25, 2026). The title paints Goku's hair over the Z's lower left corner (the game never draws the Z without it), so that corner is drawn again in the game's own red and black, and the Z has a black outline of one thickness all round: see Exceptions.
 
 **DBZ-2. The pause menu, always.** Walking about, the second screen is the pause menu (START) as the game draws it: Level, Experience and To Next Level at the top, HP, Ki and Time at the bottom right. It's opened in the background on a silent copy of the game about once a second; your game is never paused. Its list of options (Quests to Exit, with the cursor) is left out: the panel is there, empty, for the HUD (DBZ-3).
 
@@ -28,7 +28,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Exceptions
 
-DBZ-1's rebuilt Z is an exception to the philosophy's "only the game's own graphics": about 730 of the logo's pixels, where Goku's hair covers the Z, aren't the game's. The owner's request (Oct 31, 2026), with the official logo's Z as the reference, so the logo reads as the game's own. Its shape comes from the owner's SVG, fitted onto the game's Z where the hair doesn't cover it (`tools/dbz_fit_z.py`, kept in `tools/dbz-z.json`); its colours are the game's (its Z's red and outline black); `tools/make_logo_masks.py` stores the drawn pixels with the mask (`patchAt` / `patchRgb`).
+DBZ-1's Z is an exception to the philosophy's "only the game's own graphics": about 500 of the logo's pixels aren't the game's. Most are the corner under Goku's hair: the Z's left edge carried on in the line it has above the hair, down to its bottom edge. The rest are the parts of its outline that are thin on the title, or lost in its shadow. The colours are the game's own (the Z's red and its outline's black). The owner asked for the whole Z on Oct 31, 2026, and for the cleaner outline on Dec 25, 2026. `tools/make_logo_masks.py` (`dbz`) works the shape out from the title and stores the drawn pixels with the mask (`patchAt` / `patchRgb`). Until Dec 25, 2026 the Z's shape came from the owner's SVG of the logo, which didn't quite fit the game's Z.
 
 ## Not covered yet
 

@@ -20755,7 +20755,7 @@ static const MapProfile profiles[] = {
 		/* the title is one full-screen picture with the badge painted in:
 		 * cut out by its shape (the USA/Europe, French and German titles are
 		 * identical), on the frame after 920 */
-		.logo = { .wait = 920, .mask = &logoMaskTHPS2, .rev = 1 },
+		.logo = { .wait = 920, .mask = &logoMaskTHPS2, .rev = 2 },
 	/* goal sheet before a run (Free Skate, Single Session, career checklist),
 	 * without the sprites drawn over it;
 	 * back to the logo on the menus with the blue banner (main menu, skater
@@ -22817,7 +22817,7 @@ static const MapProfile profiles[] = {
 		},
 		/* the title with THE LEGACY OF GOKU, after A skips the intro: the
 		 * lettering inside its mask (DBZ-1) */
-		.logo = { .steps = { { 0, 900 }, { K_A, 9 }, { 0, 150 } }, .mask = &logoMaskDBZ, .rev = 1 },
+		.logo = { .steps = { { 0, 900 }, { K_A, 9 }, { 0, 150 } }, .mask = &logoMaskDBZ, .rev = 2 },
 	},
 	{
 		/* Dragon Ball Z: The Legacy of Goku II (USA; Japan's International
