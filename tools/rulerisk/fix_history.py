@@ -48,6 +48,10 @@ FIXES = {
 	"bb8e87bf/4": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # tests: the same run: the bonus game, balloon ride and ending counted as the world map
 	"bb8e87bf/5": ("super-mario-advance-4", "GEO", "INCOMPLETE"),  # tests: a whole TAS played here: World 5's sky and a fortress's far pillars on a layer not taken
 	"bb8e87bf/6": ("super-mario-advance-4", "REG", "OVERLOAD"),  # tests: the same run: the credits' sea scene has the world map's layers on: the inventory
+	"5ada0f35": ("dragon-ball-z-legacy-of-goku", "OAM", "INCOMPLETE"),  # tests: a whole TAS played here: the counter's icon and the bars in other palettes in some areas
+	"5ada0f35/2": ("dragon-ball-z-legacy-of-goku", "TIM", "CONTENT"),  # tests: the same run: the counter taken black while the screen is black between two places
+	"5ada0f35/3": ("dragon-ball-z-legacy-of-goku", "REG", "INCOMPLETE"),  # tests: the same run: the pause menu through the credits
+	"5ada0f35/4": ("river-city-ransom-ex", "TIM", "RACE"),  # tests: a whole TAS played here: the top bar gone from the game screen, a stale one on the second in shops and the item list
 	"bb8e87bf/7": ("mother-3", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: a pointer some story battles don't set: told by the battle's BG layers
 	"bb8e87bf/8": ("mother-3", "MAC", "CONTENT"),  # tests: the same run: a companion's Status is an empty window
 	"b320aed9": ("mother-3", "RAM", "INCOMPLETE"),  # tests: the same run: long story scenes with no scene mark kept the last map or Status: the logo after 20 seconds of talk
@@ -959,4 +963,8 @@ FIX_DETAIL = {
 	"756087e8/11": dict(rule="M3-1", fix="sturdy"),  # a mask of its own
 	"756087e8/12": dict(rule="PMD-1", fix="sturdy"),  # a white edge drawn
 	"9b71ec92": dict(rule="LS-1", fix="sturdy"),  # a mask of its own, one even edge
+	"5ada0f35": dict(rule="DBZ-3", fix="sturdy"),  # by place, size and priority
+	"5ada0f35/2": dict(rule="DBZ-3", fix="patch"),  # held while the palette is black
+	"5ada0f35/3": dict(rule="DBZ-1", fix="patch"),  # the credits' own screen setup
+	"5ada0f35/4": dict(rule="RCR-2", fix="sturdy"),  # live, not from the capture
 }
