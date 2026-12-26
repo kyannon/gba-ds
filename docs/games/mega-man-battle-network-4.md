@@ -4,6 +4,7 @@
 |---|---|
 | Releases | `B4WE` Red Sun, USA (and the Wii U Virtual Console) · `B4BE` Blue Moon, USA (and the Wii U Virtual Console) · `B4WP` Red Sun, Europe · `B4BP` Blue Moon, Europe · `B4WJ` Tournament Red Sun, Japan · `B4BJ` Tournament Blue Moon, Japan |
 | Dumps | `B4WE` cartridge `2120695c` (tested), Virtual Console `12e7ab52` (tested) · `B4BE` cartridge `758a46e9` (tested), Virtual Console `739b7ec4` (tested) · `B4WP` cartridge `0cb136c2` (tested), Virtual Console `cb3bbf74` (tested) · `B4BP` cartridge `48758316` (tested), Virtual Console `ad89f27d` (tested) · `B4WJ` cartridge `6a51907d` (tested), Rev 1 `cf0e8b05` (tested), Rev 1, Virtual Console `bfe9ac96` · `B4BJ` cartridge `ed7c5b50` (tested), Rev 1 `709bbf07` |
+| Titles | `B4WE` Mega Man Battle Network 4: Red Sun · `B4WP` Mega Man Battle Network 4: Red Sun · `B4WJ` Mega Man Battle Network 4: Red Sun · `B4BE` Mega Man Battle Network 4: Blue Moon · `B4BP` Mega Man Battle Network 4: Blue Moon · `B4BJ` Mega Man Battle Network 4: Blue Moon |
 | Profile | `src/profiles.c`: the `B4WE` entry (`mmbn4_compose`, `mmbn4_virt`); variants `B4BE`, `B4WP`, `B4BP`, `B4WJ`, `B4BJ` (their logos) |
 | Tests | `tests/regress/mega-man-battle-network-4.json` (`tools/regress.py mega-man-battle-network-4`) |
 | Toggle | `none` |

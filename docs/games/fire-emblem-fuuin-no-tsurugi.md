@@ -5,6 +5,7 @@
 | Releases | `AFEJ` Japan (the only release; played in English with the FE6 Localization fan translation, a mod of it) |
 | Dumps | `AFEJ` cartridge `d38763e1` (tested), Virtual Console `f8af3359` |
 | Mods | `AFEJ` English v1.2.1 (FE6 Localization fan translation) `197de10b` (tested) |
+| Titles | `197de10b` Fire Emblem: The Binding Blade |
 | Profile | `src/profiles.c`: the `AFEJ` entry (Fire Emblem's `fe_virt` / `fe_compose`; its addresses in `feRegions`) |
 | Tests | `tests/regress/fire-emblem-fuuin-no-tsurugi.json` (`tools/regress.py fire-emblem-fuuin-no-tsurugi`) |
 | Toggle | `pages`: a unit's three pages (FE6-2) · GEN-14 |

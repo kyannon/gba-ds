@@ -4,6 +4,7 @@
 |---|---|
 | Releases | `A8BE` Metabee (USA) · `A8BP` Metabee (Europe) · `A8BS` Metabee (Spain) · `A9BE` Rokusho (USA) · `A9BP` Rokusho (Europe) · `A9BS` Rokusho (Spain) · `A5KJ` Medarot Ni Core: Kabuto (Japan) · `A5QJ` Medarot Ni Core: Kuwagata (Japan): two versions of one game, every release with the same addresses and screens. Not covered (no dump in the fixtures): the Virtual Console dumps of `A8BP`, `A9BP`, `A9BE`, `A5KJ` (Rev 1) and `A5QJ` |
 | Dumps | `A8BE` cartridge `59f208fc` (tested), Virtual Console `dff9a0b1` (tested) · `A8BP` cartridge `50927f3e` (tested), Virtual Console `3524f206` · `A8BS` cartridge `7e907ec8` (tested) · `A9BE` cartridge `e144ded2` (tested), Virtual Console `c90732d5` · `A9BP` cartridge `a519feb5` (tested), Virtual Console `e37a0705` · `A9BS` cartridge `046d86c4` (tested) · `A5KJ` cartridge `3fcaf2d0` (tested), Rev 1 `3f15feaa` (tested), Rev 1, Virtual Console `f74c1fa3` · `A5QJ` cartridge `285fe485` (tested), Virtual Console `2c613def` |
+| Titles | `A8BE` Medabots: Metabee Version · `A8BP` Medabots: Metabee Version · `A8BS` Medabots: Metabee Version · `A9BE` Medabots: Rokusho Version · `A9BP` Medabots: Rokusho Version · `A9BS` Medabots: Rokusho Version · `A5KJ` Medabots: Kabuto Version · `A5QJ` Medabots: Kuwagata Version |
 | Profile | `src/profiles.c`: the `MB_PROFILE` entries, three for the eight codes (`mb_pages`) |
 | Tests | `tests/regress/medabots.json` (`tools/regress.py medabots`) |
 | Toggle | `pages`: one BUILD screen per Medabot owned (MB-2) · GEN-14 |
