@@ -1596,6 +1596,8 @@ def lady_sia(a):
         have = got
     ring = ndimage.binary_dilation(m) & ~m
     ring |= _shut(~(m | ring), 6)
+    # not in the narrow gap between the S and its tail, which the edges of both sides would fill
+    ring[72, 85:103] = ring[73:79, 86:103] = False
     rgb[ring] = (0x5A, 0x18, 0x10)
     drawn = (m | ring) & (rgb != a).any(axis=2)
     return m | ring | tm, np.where(drawn, rgb[..., 0] << 16 | rgb[..., 1] << 8 | rgb[..., 2], -1)

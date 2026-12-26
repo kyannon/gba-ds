@@ -22609,7 +22609,7 @@ static const MapProfile profiles[] = {
 		 * its pink edge and the TM, BG0 the white behind (the game moves
 		 * them between layers from frame to frame). A mask of its own,
 		 * without the pink (LS-1) */
-		.logo = { .steps = { { 0, 990 } }, .mask = &logoMaskSIA, .rev = 2 },
+		.logo = { .steps = { { 0, 990 } }, .mask = &logoMaskSIA, .rev = 3 },
 		/* the pause screen, whole (LS-2). Its ring glows in a 40-frame
 		 * cycle: 10 frames plain (x 44-86, y 129-156), then three steps of
 		 * a white outline round it; taken plain (the first probes: black
