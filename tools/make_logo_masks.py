@@ -1025,7 +1025,8 @@ def mmbn4_jpn(a):
     where it turns): a pixel is backdrop when its colour is one of the
     picture's edge columns' within two rows of it. Out too: the edge's shades
     between that and black, and the backdrop seen between the letters, in pieces
-    of 3 pixels up. The thin ROCKMAN EXE line is all such shades: only its lightest go."""
+    of 3 pixels up, and the emblem's edge down to its solid black. The small ROCKMAN EXE over it is left out
+    (the owner's word, Dec 26: too small and soft to read)."""
     cols = list(range(4)) + list(range(W - 4, W))
     k = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
     bg = np.zeros(k.shape, bool)
@@ -1042,14 +1043,21 @@ def mmbn4_jpn(a):
         share[y] = size[y] / np.linalg.norm(a[y][cols].mean(axis=0))
     ys, xs = np.mgrid[0:H, 0:W]
     m = _from_edges(bg | (ys >= 142))  # (the copyright line below)
-    thin = (ys >= 26) & (ys <= 33) & (xs >= 26) & (xs <= 97)
+    title = (ys >= 26) & (ys <= 33) & (xs >= 26) & (xs <= 97)
     lower = (ys >= 77) & (ys <= 108) & (xs <= 176)  # (the lower line of lettering has the backdrop's blue or red in it)
-    seen = (same | ((share > 0.8) & rim & (ys < 77) & (xs <= 112))) & ~(thin & ~same) & m
+    seen = (same | ((share > 0.8) & rim & (ys < 77) & (xs <= 112))) & m
     lab, n = ndimage.label(seen)
     count = np.bincount(lab.ravel(), minlength=n + 1)
     above = np.bincount(lab[~lower], minlength=n + 1)
-    m &= ~((lab > 0) & (count[lab] >= 3) & (above[lab] > 0))
-    return _parts(_cut(m, (rim | same) & (~thin | (share > 0.85))), 4)
+    m &= ~((lab > 0) & (count[lab] >= 3) & (above[lab] > 0)) & ~title
+    m = _cut(m, rim | same)
+    # the emblem's own edge: down to its solid black. Not beside the lettering and the 4, whose edges are silver
+    emblem = (ys >= 109) | ((ys <= 37) & (xs + ys <= 218)) | ((ys >= 64) & (xs >= 183))
+    emblem |= ((ys >= 100) & (xs <= 66)) | ((ys >= 23) & (xs >= 195))
+    luma = (a[..., 0] * 3 + a[..., 1] * 6 + a[..., 2]) / 10
+    bright = ndimage.binary_dilation(ndimage.binary_opening(m & (luma > 90), np.ones((3, 3), bool)), np.ones((3, 3), bool))
+    m = _peel(m, emblem & ~bright & (a.max(axis=2) > 0x10), 3)  # (the ring's gold and the 4 are kept)
+    return _parts(m, 12)
 
 
 def mmbn6(a):

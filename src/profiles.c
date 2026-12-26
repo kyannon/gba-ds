@@ -26770,10 +26770,10 @@ static void mmbn4_b4bp(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN4BP, p->logo.rev = 1;
 }
 static void mmbn4_b4wj(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4WJ, p->logo.rev = 1;
+	p->logo.mask = &logoMaskMMBN4WJ, p->logo.rev = 2;
 }
 static void mmbn4_b4bj(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4BJ, p->logo.rev = 1;
+	p->logo.mask = &logoMaskMMBN4BJ, p->logo.rev = 2;
 }
 /* Battle Network Rockman EXE 2 (Japan; its Rev 1 the same): the title's
  * logo on BG3 over its own dark grid, which comes in later */
