@@ -2243,6 +2243,8 @@ static const char* fe_compose(Emu* s, const void* state, uint32_t* const* out, i
 #define SRTOG_CURSOR 0x02019B9E /* the map cursor's x (16 bits), its y at + 2 */
 #define SRTOG_STATE 0x02023492  /* (only a refresh's trigger: its values differ from map to map) */
 #define SRTOG_PHASE 0x02019B71  /* whose turn: 0 the player's, 1 the enemy's, 2 a third side's */
+#define SRTOG_EPISODE 0x02019B61 /* the scenario's number, in a battle (the intermission's next: + 1) */
+#define SRTOG_TURNS 0x02019BAC  /* turns so far, every battle's (16 bits) */
 #define SRTOG_SCENE 0x0200194A  /* 0 the title and menus, 1 a map, 2 a battle scene, the minimap, a prologue */
 #define SRTOG_V_VIEW 0xF0000001 /* what the second screen is for, hashed: turn, scene, layers, state, cursor */
 #define SRTOG_V_ON 0xF0000002   /* 1 on a map or in scene 2 */
@@ -2545,6 +2547,8 @@ static struct {
 } srtogKnown[SRTOG_KNOWN];    /* the units' windows by their pilot's name, this battle (SRTOG-6) */
 static int srtogKnownN;
 static const char* srtogWhy;
+static uint8_t srtogEpisode = 0xFF; /* the scenario and turns the kept pictures are from */
+static uint16_t srtogTurnsWas;
 static bool srtogSwept;       /* the player's units' windows taken this player's turn (srtog_sweep) */
 static uint8_t srtogPhaseWas;
 
@@ -2655,6 +2659,14 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 	int show = SRTOG_HOLD;
 	uint32_t* f = fresh[3];
 	emu_fb_copy(s, f);
+	/* another scenario, or the turns gone back: a state loaded from another moment; nothing kept is its (the
+	 * owner's report, Dec 26: slot 7's Mission screen stayed on with slot 8 loaded) */
+	{
+		uint8_t ep = emu_read8(s, SRTOG_EPISODE);
+		uint16_t turns = emu_read16(s, SRTOG_TURNS);
+		if (ep != srtogEpisode || turns < srtogTurnsWas) srtog_forget(), srtogFreeLast = false;
+		srtogEpisode = ep, srtogTurnsWas = turns;
+	}
 	const bool freeWas = srtogFreeLast;
 	if (phase != srtogPhaseWas) {
 		if (phase == 0) srtogSwept = false; /* (a new player's turn) */

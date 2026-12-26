@@ -3582,6 +3582,134 @@
      "frac": 0.9
     }
    ]
+  },
+  {
+   "id": "srtog-us-load-other",
+   "rom": "AOGE",
+   "state": "super-robot-taisen-original-generation/us-r-ep4-attack.ss",
+   "desc": "slot 7 (episode 4): the cursor onto an empty square, its Mission screen; then slot 8 (the endgame save, scenario 0x24) loaded and the cursor moved off the unit: that scenario's own window or Mission screen, not episode 4's (the owner's report, Dec 26)",
+   "rules": [
+    "SRTOG-2",
+    "SRTOG-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     4,
+     "-"
+    ],
+    [
+     34,
+     "A"
+    ],
+    [
+     38,
+     "-"
+    ],
+    [
+     68,
+     "A"
+    ],
+    [
+     72,
+     "-"
+    ],
+    [
+     102,
+     "RIGHT"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     118,
+     "-"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     140,
+     "RIGHT"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     334,
+     "-"
+    ],
+    [
+     344,
+     "LOAD:super-robot-taisen-original-generation/us-end-s24.ss"
+    ],
+    [
+     414,
+     "RIGHT"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     454,
+     "RIGHT"
+    ],
+    [
+     458,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ep4": 330,
+    "loaded": 674
+   },
+   "checks": [
+    {
+     "rule": "SRTOG-2",
+     "what": "episode 4's Mission screen first",
+     "type": "not_uniform",
+     "shot": "ep4",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG-2",
+     "what": "another picture once the other state is loaded",
+     "type": "differs",
+     "a": {
+      "shot": "ep4",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "loaded",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.01
+    }
+   ]
   }
  ]
 }
