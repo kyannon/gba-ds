@@ -503,6 +503,20 @@ FIXES = {
 	"fe190a9b/18": ("sonic-advance-3", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
 	"fe190a9b/19": ("super-mario-advance", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
 	"fe190a9b/20": ("warioware-inc", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"c3de5c43": ("densetsu-no-stafy-3", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/2": ("gt-advance-3-pro-concept-racing", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/3": ("gt-advance-championship-racing", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/4": ("harvest-moon-more-friends-of-mineral-town", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/5": ("mario-kart-super-circuit", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/6": ("mario-power-tennis", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/7": ("mario-vs-donkey-kong", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/8": ("medabots", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/9": ("mega-man-battle-network", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/10": ("mega-man-battle-network-4", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/11": ("mmbn6", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/12": ("sonic-advance", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/13": ("sonic-advance-3", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"c3de5c43/14": ("super-mario-advance", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -997,4 +1011,18 @@ FIX_DETAIL = {
 	"fe190a9b/18": dict(rule="SA3-1", fix="sturdy"),  # logo.stray, down to the outline
 	"fe190a9b/19": dict(rule="SMB2-6", fix="sturdy"),  # logo.stray, down to the outline
 	"fe190a9b/20": dict(rule="WWI-1", fix="sturdy"),  # logo.stray, down to the outline
+	"c3de5c43": dict(rule="ST3-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/2": dict(rule="GT3-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/3": dict(rule="GT1-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/4": dict(rule="MFM-5", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/5": dict(rule="MK-6", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/6": dict(rule="MPT-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/7": dict(rule="MVDK-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/8": dict(rule="MB-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/9": dict(rule="MMBN-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/10": dict(rule="MMBN4-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/11": dict(rule="MMBN6-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/12": dict(rule="SA-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/13": dict(rule="SA3-1", fix="sturdy"),  # the pixels softened (stray_soften)
+	"c3de5c43/14": dict(rule="SMB2-6", fix="sturdy"),  # the pixels softened (stray_soften)
 }
