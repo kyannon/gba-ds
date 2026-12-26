@@ -423,6 +423,11 @@ FIXES = {
 	"3e243839/2": ("mario-golf-advance", "LOGO", "CONTENT"),  # the logo audit: the sky layer's hole as the mask: sky, trees and castle along the lettering
 	"3e243839/3": ("muppet-pinball-mayhem", "LOGO", "RANGE"),  # the logo audit: another drawing's outline as the mask: MAYHEM's M and a bumper cut
 	"3e243839/4": ("racing-gears-advance", "LOGO", "RANGE"),  # the logo audit: the mask inside the light rim: cut off in places
+	"fa14e7e0": ("mega-man-battle-network-2", "LOGO", "CONTENT"),  # the logo audit: Japan: the grid's near-black cleared with the lettering's outline; the streak left in
+	"fa14e7e0/2": ("moto-racer-advance", "LOGO", "CONTENT"),  # the logo audit: the letters' white cleared with the title's white ground
+	"fa14e7e0/3": ("car-battler-joe", "LOGO", "CONTENT"),  # the logo audit: the drop shadow, burst and glove left in scraps
+	"fa14e7e0/4": ("demikids", "LOGO", "CONTENT"),  # the logo audit: Japan's red dots of the do not taken for lettering; outlines picked by colour, uneven
+	"fa14e7e0/5": ("crash-nitro-kart", "LOGO", "CONTENT"),  # the logo audit: the swirl between the spokes, the purple fringe left in
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -837,4 +842,9 @@ FIX_DETAIL = {
 	"3e243839/2": dict(rule="MGA-1", fix="sturdy"),  # the mask measured on the title
 	"3e243839/3": dict(rule="MPM-1", fix="sturdy"),  # the mask measured on the title
 	"3e243839/4": dict(rule="RGA-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0": dict(rule="MMBN2-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/2": dict(rule="MRA-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/3": dict(rule="CBJ-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/4": dict(rule="DK-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/5": dict(rule="CNK-1", fix="sturdy"),  # the mask measured on the title
 }

@@ -16,7 +16,7 @@ The second screen follows [Mario Kart: Super Circuit](mario-kart-super-circuit.m
 
 ## Rules
 
-**CNK-1. Logo.** The logo is the title's tyre with the lettering, the flame and ™, without the swirl behind it, taken from power-on (Japan: its own title, the tyre and its Japanese lettering, without the space behind). Only the logo's outline is stored in GBA DS (`src/logo_masks.c`); its pixels come from the game.
+**CNK-1. Logo.** The logo is the title's tyre with the lettering, the flame and ™, without the swirl behind it or between the wheel's spokes, taken from power-on (Japan: its own title, the tyre and its Japanese lettering, without the space behind or its purple along the edges). Only the logo's outline is stored in GBA DS (`src/logo_masks.c`); its pixels come from the game.
 
 **CNK-2. HUD moved, not copied.** While driving (a race of any kind, Time Trial, the Adventure hub: whenever the game draws its course map in the bottom-right corner), each frame is drawn twice: the game screen without the HUD and the second screen with only the HUD, so nothing behind the HUD is lost. It starts once the game has faded the course in (the HUD is up a few frames before that), so the scenery behind the map (CNK-4) isn't taken half faded. The HUD is the game's top layer (BG0) and its priority-0 sprites in the HUD's places: the place numbers by the faces, the wumpa icon, the hub's trophy and key, the racers' dots on the map. The item you hold, the countdown lights (also as they fly off at GO) and everything over the track stay on the game screen.
 
