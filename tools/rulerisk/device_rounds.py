@@ -51,6 +51,7 @@ ROUNDS = {
 	"the-sims-bustin-out": [
 		("2026-12-21", "side build 7 (e1600e7d)", 0),  # "Sims and Pac-Man's fixes: fine"
 		("2026-12-24", "side build 19 (0db02ce3), every release", 0),  # "clean runs on all regions"
+		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 0),  # the redrawn logos: "sk8 and the sims look fine"
 	],
 	"mario-golf-advance": [
 		("2026-12-05", "side build 1", 1),  # the strokes blinked (9167efed)
@@ -754,5 +755,13 @@ ROUNDS = {
 	],
 	"castlevania-circle-of-the-moon": [
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
+	],
+	"tony-hawks-pro-skater-2": [
+		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 1),  # SK8's logo fine; the title's picture still showing inside the 2 of the others'
+		("2026-12-25", "side build logo-outlines-redrawn 2 (f4edbddc)", 0),  # the redrawn logo: "merge the games"
+	],
+	"dragon-ball-z-legacy-of-goku": [
+		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 2),  # the logo: the line under BALL's second L cut off, the Z's outline uneven (and the (R) out: a change asked for)
+		("2026-12-25", "side build logo-outlines-redrawn 2 (f4edbddc)", 0),  # the redrawn logo: "merge the games"
 	],
 }

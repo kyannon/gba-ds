@@ -32,8 +32,8 @@ src/logo_masks.c, so one can be redone without the other games' ROMs.
 
 Only the outline (which pixels are logo) goes into the source; the pixels
 themselves are taken from the ROM when the logo is extracted, but for any a
-mask draws itself (Dragon Ball Z's rebuilt Z: patchAt / patchRgb, from
-tools/dbz-z.json, made by tools/dbz_fit_z.py). Needs Pillow, numpy and scipy.
+mask draws itself (Dragon Ball Z's Z where Goku's hair covers it: patchAt /
+patchRgb, see dbz). Needs Pillow, numpy and scipy.
 """
 import os
 import sys
@@ -71,37 +71,54 @@ def largest(m):
     return lab == (1 + int(np.argmax(sizes)))
 
 
+def oval(pts):
+    """The upright ellipse through points on its edge (least squares), as a test of a pixel's place: 1 on the edge."""
+    p = np.array(pts, float)
+    x, y = p[:, 0] - 120, p[:, 1] - 80
+    a, b, c, d = np.linalg.lstsq(np.c_[x * x, y * y, x, y], np.ones(len(p)), rcond=None)[0]
+    cx, cy = -c / (2 * a), -d / (2 * b)
+    k = 1 + c * c / (4 * a) + d * d / (4 * b)
+    ys, xs = np.mgrid[0:H, 0:W]
+    return ((xs - cx - 120) ** 2 * a + (ys - cy - 80) ** 2 * b) / k
+
+
 def thps2(a):
     """Tony Hawk's Pro Skater 2 (USA/Europe, France, Germany): the oval badge
-    with its white rim, plus the red 2 and its emblem sticking out right."""
-    mx, mn = a.max(axis=2), a.min(axis=2)
+    with its white rim, plus the red 2 with its black outline and the skull in
+    its bend. The oval's edge is measured on the title (points on the rim's
+    outer edge, left and right); right of the 2's own strokes it's behind them."""
+    mx = a.max(axis=2)
     ys, xs = np.mgrid[0:H, 0:W]
-    rim = (mn > 170) & (mx - mn < 60) & (ys > 35) & (ys < 125)
-    cx, cy, ax, by = fit_ellipse(rim, [range(28, 165)])
-    m = ((xs - cx) / (ax + 0.8)) ** 2 + ((ys - cy) / (by + 0.8)) ** 2 <= 1
-    red = (a[..., 0] > 170) & (a[..., 1] < 100) & (a[..., 2] < 120) & (xs > cx + 40) & (ys > cy - by - 12) & (ys < cy + by + 6)
-    red = largest(ndimage.binary_dilation(red, iterations=1))
-    yy, xx = np.nonzero(red)
-    em = (mn > 140) & (xs >= xx.min() - 3) & (xs <= xx.max()) & (ys >= yy.min() - 3) & (ys <= yy.min() + 16)
-    red = ndimage.binary_dilation(ndimage.binary_closing(red | em, iterations=1), iterations=1)
-    return largest(ndimage.binary_fill_holes(m | red))
+    ell = oval([(24, 77.5), (30, 69), (30, 87), (40, 62), (40, 94), (50, 57), (50, 98.5), (60, 54.5), (60, 101.5),
+                (70, 52.5), (70, 103.5), (88, 50.5), (88, 105.5), (170, 54), (170, 102.5)]) <= 1
+    red = largest((a[..., 0] > 150) & (a[..., 1] < 125) & (a[..., 2] > 60) & (a[..., 2] < 150) & (a[..., 0] - a[..., 1] > 90)
+                  & (xs >= 176) & (ys > 50) & (ys < 102))
+    line = (mx < 75) & (ndimage.distance_transform_edt(~red) <= 2.3)
+    two = ndimage.binary_fill_holes(red | line)
+    # the title's picture behind it, brown, shows through the 2's bend, inside its black outline: out
+    brown = ndimage.binary_opening((a[..., 0] >= a[..., 2] + 8) & (mx >= 24) & (mx < 90) & (xs >= 194) & (xs <= 206)
+                                   & (ys >= 57) & (ys <= 70), np.ones((2, 2), bool)) & (ndimage.distance_transform_edt(~red) > 1.5)
+    end = np.where(red.any(axis=1), W - 1 - np.argmax(red[:, ::-1], axis=1), 0)[:, None]
+    return largest(ndimage.binary_fill_holes((ell & ((xs <= 178) | (xs <= end))) | two)) & ~brown
 
 
 def sk8(a):
-    """SK8 (Japan): the oval badge, the lettering that breaks out of it and the
-    yellow starburst behind."""
+    """SK8 (Japan): the oval badge with the lettering inside it, and the yellow starburst's eight
+    rays, whole: each ray is the title's yellows and oranges inside a wedge from the badge to its tip."""
+    from PIL import ImageDraw
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    mx, mn = a.max(axis=2), a.min(axis=2)
+    ell = oval([(24, 80), (214.5, 80), (60, 53.5), (60, 106.5), (190, 57.5), (190, 102.5), (118, 46), (118, 114.5)]) <= 1
+    warm = (r > 150) & (g > 100) & (b < 130) & (r - b > 60)
     ys, xs = np.mgrid[0:H, 0:W]
-    rim = (mn > 150) & (mx - mn < 50) & (ys > 45) & (ys < 115) & (xs > 15) & (xs < 225)
-    cx, cy, ax, by = fit_ellipse(rim, [range(30, 90), range(170, 212)])
-    ell = ((xs - cx) / (ax + 0.8)) ** 2 + ((ys - cy) / (by + 0.8)) ** 2 <= 1
-    near = (ys >= cy - by - 10) & (ys <= cy + by + 2)
-    logo = ((r > 190) & (g > 150) & (b < 100)) | ((r > 150) & (g < 70) & (b < 80)) | ((mx < 45) & near) | ((mn > 190) & near)
-    lab, _ = ndimage.label(logo | ell, structure=np.ones((3, 3)))
-    keep = np.unique(lab[ell])
-    m = np.isin(lab, keep[keep > 0])
-    m = ndimage.binary_opening(m, iterations=1) | ell
+    ell &= ~((xs > 185) & (a.max(axis=2) < np.where((xs > 205) & (ys < 77), 115, 80)))  # (the badge's dark shadow at its right)
+    m = ell.copy()
+    for tip, p, q in (((70, 32), (82, 54), (102, 54)), ((109, 36), (109, 56), (121, 56)), ((134, 36), (122, 56), (135, 56)),
+                      ((184, 22), (138, 58), (162, 52)), ((55, 135), (80, 104), (96, 112)), ((109, 118), (108, 106), (116, 106)),
+                      ((134, 118), (129, 106), (135, 106)), ((175, 123), (152, 106), (166, 108))):
+        im = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(im).polygon([tip, p, q], fill=255)
+        wedge = ndimage.binary_dilation(np.asarray(im) > 0, np.ones((3, 3), bool))
+        m |= ndimage.binary_closing(warm & wedge, np.ones((3, 3), bool)) & wedge
     return largest(ndimage.binary_fill_holes(m))
 
 
@@ -117,59 +134,41 @@ def thps3(a):
     return ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=1))
 
 
-def dbz_render(polys):
-    """Polygons in frame pixels to a bool mask, even-odd, 4x4 supersampled."""
-    from PIL import ImageDraw
-    im = np.zeros((H * 4, W * 4), bool)
-    for p in polys:
-        layer = Image.new('L', (W * 4, H * 4), 0)
-        ImageDraw.Draw(layer).polygon([(x * 4, y * 4) for x, y in p], fill=255)
-        im ^= np.asarray(layer) > 0
-    return im.reshape(H, 4, W, 4).mean(axis=(1, 3)) >= 0.5
-
-
 def dbz(a):
-    """Dragon Ball Z: The Legacy of Goku (USA, Europe): DRAGON BALL Z and THE
-    LEGACY OF GOKU, without the blue behind them or Goku, whose hair is
-    painted over the Z's lower left (a solid black mass, unlike the letters'
-    thin outlines) and who's below it. Where his hair was, the Z is drawn
-    again (the owner's exception to DBZ-1): its shape from the owner's SVG
-    of the logo, fitted onto the game's Z (tools/dbz_fit_z.py, saved in
-    tools/dbz-z.json), in the game's own red and outline black.
-    Returns the mask and the drawn pixels (0xRRGGBB, -1 elsewhere)."""
-    import json
+    """Dragon Ball Z: The Legacy of Goku (USA, Europe): DRAGON BALL Z and THE LEGACY OF GOKU, without the blue
+    behind them, their navy shadow on it, the (R) or Goku. His hair is painted over the Z's lower left corner, so
+    that corner is drawn again (an exception, DBZ-1): the Z's left edge goes on in the line it has above the hair,
+    down to its bottom edge, in the title's own red, black and the dark red between them. The rest of the Z is the
+    title's, with a black outline of one thickness all round: where the title's is thinner, or lost in the shadow,
+    black is drawn. Returns the mask and the drawn pixels (0xRRGGBB, -1 elsewhere)."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     ys, xs = np.mgrid[0:H, 0:W]
     mx = a.max(axis=2)
-    band = ys < 100
-    dark = mx < 80
-    blue = (b > r + 30) & (b > g + 10) & ~dark
+    zside = (xs > 164) | ((ys >= 66) & (xs >= 155))  # the Z's part of the picture
+    blue = (b > r + 24) & (b > g + 8)
+    dark = (mx < 80) & ~blue
+    band = (ys < 100) & ~zside
     core = band & ~blue & ~dark
-    hair = ndimage.binary_dilation(ndimage.binary_opening(dark & band, iterations=2) & (xs >= 148) & (ys >= 45), iterations=1)
-    skin = (r > 180) & (g > 110) & (b > 80) & (r - b < 140) & (xs >= 148) & (ys >= 50)
-    goku = hair | ((xs >= 150) & (ys >= 68)) | ndimage.binary_dilation(skin, iterations=1)
-    core &= ~goku
-    outline = dark & ndimage.binary_dilation(core, iterations=2) & ~goku
-    m = ndimage.binary_fill_holes(core | outline) & ~blue & ~goku & band
+    m = ndimage.binary_fill_holes(core | (dark & ndimage.binary_dilation(core, iterations=2))) & ~blue & band
     lab, n = ndimage.label(m, structure=np.ones((3, 3)))
     sizes = ndimage.sum(m, lab, range(1, n + 1))
-    m = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 6])
-    # the Z again where Goku covered it
-    z = json.load(open(os.path.join(ROOT, "tools", "dbz-z.json")))
-    zo, zr = dbz_render(z["outline"]), dbz_render(z["red"])
-    seen = zo & m
+    m = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 6])
+    # the Z's red as the title has it, and the corner under the hair: its left edge's line, the bottom at row 66
+    own = comps(zside & (r > 170) & (g < 60) & (b < 60) & (ys < 67) & (xs < 228), 60)  # (the hair parts it in two)
+    edge = 183 + (43 - ys) * 0.727
+    corner = (ys >= 52) & (ys <= 66) & (xs <= 196) & (xs >= edge) & ~((ys < 54) & (xs > 193))
+    z = own | corner
+    near = ndimage.distance_transform_edt(~z)
+    line = (near > 0) & (near <= 2.3) & (ys <= 68)
+    soft = line & (r > b + 40) & (mx < 170) & ~((xs < 196) & (ys >= 55))  # (the title's dark red at the red's edge)
     pick = lambda sel: tuple(int(v) for v in np.median(a[sel], axis=0))
-    red = pick(zr & seen & (r > 170) & (g < 90))
-    black = pick(zo & ~zr & seen & (mx < 80))
-    near = np.abs(a - np.array(red)).sum(axis=2) < 90
-    hair3 = ndimage.binary_dilation(ndimage.binary_opening(dark & band, iterations=2) & (xs >= 148) & (ys >= 45), iterations=3)
-    under = (hair3 | ((xs >= 150) & (ys >= 62))) & (xs >= 150) & (ys >= 40)
-    fill = (zo & ~m & (ys >= 40) & (xs >= 150)) | (zr & m & ~near & (ys >= 45) & (xs >= 150)) | (zo & under)
-    m = (m & ~(under & ~zo)) | fill
+    red, black = pick(own & (r > 230)), pick(line & dark & (r >= b) & (mx < 40) & (xs > 196))
     patch = np.full((H, W), -1, np.int64)
-    patch[fill & zr] = red[0] << 16 | red[1] << 8 | red[2]
-    patch[fill & ~zr] = black[0] << 16 | black[1] << 8 | black[2]
-    return m, patch
+    patch[corner & (np.abs(a - np.array(red)).sum(axis=2) > 24)] = red[0] << 16 | red[1] << 8 | red[2]
+    keep = line & (soft | ((mx < 45) & (b <= r + 8) & ~((xs < 196) & (ys >= 55))))
+    patch[line & ~keep] = black[0] << 16 | black[1] << 8 | black[2]
+    return m | z | line, patch
+
 
 def dbz2(a):
     """Dragon Ball Z: The Legacy of Goku II (USA, Europe): DRAGON BALL Z and
@@ -1288,7 +1287,15 @@ def sims(a):
     keep = np.isin(lab2, [i + 1 for i, s in enumerate(sizes) if s >= 6])
     keep = ndimage.binary_fill_holes(keep)
     nb = ndimage.convolve(keep.astype(int), np.ones((3, 3), int), mode="constant") - keep
-    return keep & (nb >= 2) & (xx >= 56) & (xx <= 184)
+    keep &= (nb >= 2) & (xx >= 56) & (xx <= 184)
+    # the glow's dark blues and near-blacks shut in between the letters or left under them go too (not the dark red
+    # shadow of BUSTIN' OUT); and in, by their own boxes, the USA's whole TM and the dot of Japan's name
+    keep &= ~((a.max(axis=2) < 80) & (r <= b + 8))
+    keep = comps(keep, 6)
+    if (r[90:112] > b[90:112] + 90).sum() > 200:
+        keep = comps(keep & ~((yy >= 84) & (b > r + 8)), 6) | (keep & (yy < 84))
+        return keep | ((b > 100) & (yy >= 36) & (yy <= 43) & (xx >= 162) & (xx <= 174))
+    return (keep & (yy < 90)) | ((g > 70) & (yy >= 79) & (yy <= 83) & (xx >= 112) & (xx <= 117))
 
 def rcr_jpn(a):
     """Downtown Nekketsu Monogatari EX (Japan's River City Ransom EX): the lettering with its black
@@ -1449,7 +1456,7 @@ def ppg_jpn(a):
     return ppg_drawn(a, keep, b)
 
 
-MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
+MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),

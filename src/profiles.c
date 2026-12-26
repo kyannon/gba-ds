@@ -20755,7 +20755,7 @@ static const MapProfile profiles[] = {
 		/* the title is one full-screen picture with the badge painted in:
 		 * cut out by its shape (the USA/Europe, French and German titles are
 		 * identical), on the frame after 920 */
-		.logo = { .wait = 920, .mask = &logoMaskTHPS2 },
+		.logo = { .wait = 920, .mask = &logoMaskTHPS2, .rev = 2 },
 	/* goal sheet before a run (Free Skate, Single Session, career checklist),
 	 * without the sprites drawn over it;
 	 * back to the logo on the menus with the blue banner (main menu, skater
@@ -22817,7 +22817,7 @@ static const MapProfile profiles[] = {
 		},
 		/* the title with THE LEGACY OF GOKU, after A skips the intro: the
 		 * lettering inside its mask (DBZ-1) */
-		.logo = { .steps = { { 0, 900 }, { K_A, 9 }, { 0, 150 } }, .mask = &logoMaskDBZ },
+		.logo = { .steps = { { 0, 900 }, { K_A, 9 }, { 0, 150 } }, .mask = &logoMaskDBZ, .rev = 2 },
 	},
 	{
 		/* Dragon Ball Z: The Legacy of Goku II (USA; Japan's International
@@ -25519,7 +25519,7 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 		/* the title's lettering, cut out of the title's glow by its shape (tools/make_logo_masks.py,
 		 * sims): English on the language list (A), past EA's and Maxis's screens (TSB-1) */
-		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1300 } }, .mask = &logoMaskSIMS },
+		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1300 } }, .mask = &logoMaskSIMS, .rev = 1 },
 	},
 	{
 		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). In a level, the level's map (tj_live_view, TJ-3);
@@ -25791,6 +25791,7 @@ static void ml_eur(MapProfile* p) {
  * Europe holds 0xFF, which took BG0, conversations' boxes too, off the
  * game screen walking about: DBZ-5) */
 static void dbz_eur(MapProfile* p) {
+	p->logo.mask = &logoMaskDBZP;
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 6 }, { 0, 700 }, { K_A, 9 }, { 0, 150 } };
 	SET_LOGO_STEPS(p, steps);
 	p->hud.memLayers.when[0].addr = 0x0200000C;
