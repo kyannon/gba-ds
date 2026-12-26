@@ -27,7 +27,7 @@ Left for later: the destination map between towns (a screen of its own, where th
 
 ## Rules
 
-**CBJ-1. Logo.** The logo is the title's lettering, cut from the title picture it's painted into: CAR BATTLER JOE with its badge (USA), and 激闘! カーバトラー GO!! with its badge (Japan), without Joe, his fist where it reaches the lettering's top right corner, the stars, the burst behind, the lettering's lilac drop shadow (USA), the background seen through the machine's pipes, PRESS START (USA) or スタートボタンをおしてね! (Japan) and the copyright lines.
+**CBJ-1. Logo.** The logo is the title's lettering, cut from the title picture it's painted into: CAR BATTLER JOE with its badge (USA), and 激闘! カーバトラー GO!! with its badge (Japan), without Joe, his fist where it reaches the lettering's top right corner, the stars, the burst behind, the lettering's lilac drop shadow (USA), the background seen through the machine's pipes, PRESS START (USA) or スタートボタンをおしてね! (Japan) and the copyright lines. The logo's edge is soft (in the USA, down to the bottom of CAR BATTLER): a pixel outside its outline, mixed with the title's background there, is the outline's colour, see-through by as much as it was background, so it shows neither stray dots on a dark screen nor a jagged edge on a light one (the owner's decision, Dec 26, 2026).
 
 **CBJ-2. Title and naming: the logo.** From power-on through the company logos, the title, the START menu (Begin New Game, Battle League, Settings), the opening movie and the naming screens (Joe's, G-COM's), the second screen shows the logo and drops any picture from a game played before. No captures are tried. Told by the game's screen number (the byte at 0x03001AC4, the one TCRF's debug-menu code sets).
 

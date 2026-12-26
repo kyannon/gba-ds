@@ -398,6 +398,16 @@ static bool stray_colour(const LogoSpec* L, uint32_t c, int n) {
 	return false;
 }
 
+/* inside logo.stray's boxes (or it has none) */
+static bool stray_in(const LogoSpec* L, int x, int y) {
+	bool any = false;
+	for (int k = 0; k < 2 && L->stray.box[k].x1; ++k) {
+		any = true;
+		if (x >= L->stray.box[k].x0 && x <= L->stray.box[k].x1 && y >= L->stray.box[k].y0 && y <= L->stray.box[k].y1) return true;
+	}
+	return !any;
+}
+
 static int stray_lum(uint32_t c) {
 	return (int) (((c & 0xFF) * 77 + (c >> 8 & 0xFF) * 150 + (c >> 16 & 0xFF) * 29) >> 8);
 }
@@ -436,7 +446,7 @@ static int stray_soften(const LogoSpec* L, const uint8_t* opaque, const uint8_t*
 			if (x + dx >= 0 && y + dy >= 0 && x + dx < GBA_W && y + dy < GBA_H) close |= opaque[i + dy * GBA_W + dx];
 		}
 	}
-	if (!close) {
+	if (!close && !L->stray.mixed) {
 		int n = 0;
 		for (int j = 0; j < nf; ++j) {
 			if (stray_lum(f[j]) <= L->stray.dark) f[n++] = f[j];
@@ -473,11 +483,12 @@ static int stray_soften(const LogoSpec* L, const uint8_t* opaque, const uint8_t*
 				if (o < 0) o = -o;
 				if (o > res) res = o;
 			}
-			float score = res + (beside ? 0 : stray_lum(f[j]) * 0.05f) + (1 - t) * 12 /* (the nearer colour) */ + (k >= nb ? 6 : 0);
+			float score = res + (beside ? 0 : stray_lum(f[j]) * 0.05f) + (1 - t) * 12 /* (the nearer colour) */ + (k >= nb ? 6 : 0) -
+			              (L->stray.listed && stray_lum(f[j]) <= L->stray.dark ? 40 : 0);
 			if (score < best) best = score, off = res, a = t, colour = f[j];
 		}
 	}
-	if (best >= 1e9f || (off > UNLIKE && stray_colour(L, fg[i], STRAY_COLOURS))) return 0;
+	if (best >= 1e9f || (off > UNLIKE && !L->stray.mixed && stray_colour(L, fg[i], STRAY_COLOURS))) return 0;
 	fg[i] = 0xFF000000u | colour;
 	return (int) (a * 255 + 0.5f);
 }
@@ -496,11 +507,11 @@ static void stray_clear(const LogoSpec* L, uint8_t* opaque, uint32_t* fg, const 
 			if (!opaque[i] || seen[i]) continue;
 			/* (joined by their sides: a TM can touch the fringe at a corner, Made in Wario's) */
 			int n = stray_piece(opaque, true, false, i, seen, area);
-			for (int k = 0; n >= WHOLE && k < n; ++k) big[area[k]] = 1;
+			for (int k = 0; n >= WHOLE && k < n; ++k) big[area[k]] = stray_in(L, area[k] % GBA_W, area[k] / GBA_W);
 		}
 		int depth = L->stray.depth ? L->stray.depth : 2;
 		bool byColour = L->stray.colour[0] != 0; /* (its own colours first, till none is left at the edge) */
-		for (int d = 0; d < depth;) {
+		for (int d = 0; d < depth && (byColour || !L->stray.listed);) {
 			memset(seen, 0, N), memset(out, 0, N);
 			for (int i = 0; i < N; ++i) {
 				int x = i % GBA_W, y = i / GBA_W;
@@ -530,7 +541,7 @@ static void stray_clear(const LogoSpec* L, uint8_t* opaque, uint32_t* fg, const 
 		for (int i = 0; i < N; ++i) {
 			if (!opaque[i] || seen[i]) continue;
 			int n = stray_piece(opaque, true, true, i, seen, area);
-			for (int k = 0; n < CRUMB && k < n; ++k) {
+			for (int k = 0; !L->stray.mixed && n < CRUMB && k < n; ++k) {
 				if (big[area[k]] && lum[area[k]] > L->stray.dark) opaque[area[k]] = 0;
 			}
 		}
@@ -545,12 +556,85 @@ static void stray_clear(const LogoSpec* L, uint8_t* opaque, uint32_t* fg, const 
 		for (int i = 0; i < N; ++i) {
 			if (!opaque[i] || seen[i]) continue;
 			int n = stray_piece(opaque, true, true, i, seen, area);
-			for (int k = 0; n < CRUMB && k < n; ++k) {
+			for (int k = 0; !L->stray.mixed && n < CRUMB && k < n; ++k) {
 				if (big[area[k]]) opaque[area[k]] = 0;
 			}
 		}
 	}
 	free(mem);
+	free(area);
+}
+
+/* logo.stray.any: every pixel at the logo's edge that is a mix of a pixel beside it and the title's picture there, depth
+ * pixels in (0: 1), made as see-through as it's mixed */
+static void stray_any(const LogoSpec* L, uint8_t* opaque, uint32_t* fg, const uint32_t* title, uint8_t* soft) {
+	enum { N = GBA_W * GBA_H, MOST = 96, FAR = 60, WHOLE = 60 };
+	uint8_t* mem = calloc(N, 5); /* was, out, seen, big, solid */
+	uint32_t* to = malloc(sizeof(uint32_t) * N);
+	int* area = malloc(sizeof(int) * N);
+	if (mem && to && area) {
+		uint8_t *was = mem, *out = mem + N, *seen = mem + 2 * N, *big = mem + 3 * N, *solid = mem + 4 * N;
+		memcpy(was, opaque, N), memcpy(solid, opaque, N);
+		for (int i = 0; i < N; ++i) {
+			if (!opaque[i] || seen[i]) continue;
+			int n = stray_piece(opaque, true, false, i, seen, area);
+			for (int k = 0; n >= WHOLE && k < n; ++k) big[area[k]] = stray_in(L, area[k] % GBA_W, area[k] / GBA_W);
+		}
+		for (int d = 0; d < (L->stray.depth ? L->stray.depth : 1); ++d) {
+			memset(seen, 0, N), memset(out, 0, N);
+			for (int i = 0; i < N; ++i) {
+				int x = i % GBA_W, y = i / GBA_W;
+				if (solid[i] || seen[i] || (!L->stray.inside && x && y && x < GBA_W - 1 && y < GBA_H - 1)) continue;
+				int n = stray_piece(solid, false, false, i, seen, area);
+				for (int k = 0; k < n; ++k) out[area[k]] = 1;
+			}
+			int n = 0;
+			for (int i = 0; i < N; ++i) {
+				int x = i % GBA_W, y = i / GBA_W;
+				if (!solid[i] || !big[i] || soft[i] != 255) continue;
+				if (x && y && x < GBA_W - 1 && y < GBA_H - 1 && !out[i - 1] && !out[i + 1] && !out[i - GBA_W] && !out[i + GBA_W]) continue;
+				uint32_t b[MOST];
+				int cnt = 0, nb = 0;
+				static const int reach[] = { 2, 3, 5, 8 };
+				for (int k = 0; k < 4 && (!k || cnt < 4); ++k) nb = stray_near(title, was, false, x, y, reach[k], b, MOST, &cnt);
+				float best = 1e9f;
+				for (int j = 0; j < 9; ++j) {
+					int nx = x + j % 3 - 1, ny = y + j / 3 - 1, at = ny * GBA_W + nx;
+					if (at == i || nx < 0 || ny < 0 || nx >= GBA_W || ny >= GBA_H || !solid[at]) continue;
+					for (int k = 0; k < nb; ++k) {
+						float d2 = 0, dc = 0, res = 0;
+						for (int c = 0; c < 24; c += 8) {
+							float bg = (float) (int) (b[k] >> c & 0xFF), v = (float) (int) (fg[at] >> c & 0xFF) - bg;
+							d2 += v * v, dc += v * ((float) (int) (fg[i] >> c & 0xFF) - bg);
+						}
+						if (d2 < FAR * FAR) continue;
+						float t = dc < 0 ? 0 : dc / d2;
+						if (t > 0.93f) continue; /* (as good as the pixel beside it) */
+						for (int c = 0; c < 24; c += 8) {
+							float bg = (float) (int) (b[k] >> c & 0xFF);
+							float o = (float) (int) (fg[i] >> c & 0xFF) - bg - ((float) (int) (fg[at] >> c & 0xFF) - bg) * t;
+							if (o < 0) o = -o;
+							if (o > res) res = o;
+						}
+						float score = res + (1 - t) * 6;
+						if (res > L->stray.any || score >= best) continue;
+						best = score;
+						to[i] = (uint32_t) (t * 255 + 0.5f) << 24 | (fg[at] & 0xFFFFFF);
+					}
+				}
+				if (best < 1e9f) area[n++] = i;
+			}
+			for (int k = 0; k < n; ++k) {
+				int i = area[k];
+				soft[i] = (uint8_t) (to[i] >> 24), solid[i] = 0;
+				fg[i] = 0xFF000000u | (to[i] & 0xFFFFFF);
+				if (!soft[i]) opaque[i] = 0;
+			}
+			if (!n) break;
+		}
+	}
+	free(mem);
+	free(to);
 	free(area);
 }
 
@@ -668,7 +752,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	}
 	emu_state_save(&e, st);
 	uint32_t* title = NULL; /* (logo.rim in two colours, logo.innerBlack: the whole title screen, to see what's where) */
-	if (((L->rim.px && L->rim.colour[1]) || L->innerBlack || L->stray.dark || getenv("GBADS_LOGO_DEBUG")) && (title = malloc(GBA_W * GBA_H * 4))) {
+	if (((L->rim.px && L->rim.colour[1]) || L->innerBlack || L->stray.dark || L->stray.any || getenv("GBADS_LOGO_DEBUG")) && (title = malloc(GBA_W * GBA_H * 4))) {
 		layers(&e, -2);
 		emu_state_load(&e, st);
 		emu_frame(&e, 0);
@@ -752,9 +836,9 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 			bool clear = inMask ? !inMask[y * GBA_W + x] : c == back[y * GBA_W + x];
 			int dark = L->pureBlack ? 1 : 24;
 			if (L->blackIsClear && (int) (c & 0xFF) < dark && (int) ((c >> 8) & 0xFF) < dark && (int) ((c >> 16) & 0xFF) < dark) clear = true;
-			for (int h = 0; h < 2; ++h) {
+			for (int h = 0; h < 4; ++h) {
 				const typeof(L->holes[0])* hb = &L->holes[h];
-				if (hb->x1 > hb->x0 && x >= hb->x0 && x <= hb->x1 && y >= hb->y0 && y <= hb->y1) clear = true;
+				if (hb->x1 && x >= hb->x0 && x <= hb->x1 && y >= hb->y0 && y <= hb->y1) clear = true;
 			}
 			if (!clear) opaque[y * GBA_W + x] = 1;
 		}
@@ -908,8 +992,10 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	}
 	if (L->innerBlack && title) inner_black(L, opaque, fg, title);
 	if (L->fillHoles) fill_holes(L, opaque, fg);
-	uint8_t* soft = L->stray.dark && title ? malloc(GBA_W * GBA_H) : NULL; /* (logo.stray: how solid each pixel is) */
-	if (soft) memset(soft, 255, GBA_W * GBA_H), stray_clear(L, opaque, fg, title, soft);
+	uint8_t* soft = (L->stray.dark || L->stray.any) && title ? malloc(GBA_W * GBA_H) : NULL; /* (logo.stray: how solid each pixel is) */
+	if (soft) memset(soft, 255, GBA_W * GBA_H);
+	if (soft && L->stray.dark) stray_clear(L, opaque, fg, title, soft);
+	if (soft && L->stray.any) stray_any(L, opaque, fg, title, soft);
 	for (int y = 0; y < maxY; ++y) {
 		for (int x = 0; x < GBA_W; ++x) {
 			if (!opaque[y * GBA_W + x]) continue;

@@ -7705,6 +7705,8 @@ static void c2_eur(MapProfile* p) {
 static void c2_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1000 } };
 	SET_LOGO_STEPS(p, steps);
+	p->logo.stray = (typeof(p->logo.stray)) { .any = 25, .depth = 2 }; /* (a teal title behind) */
+	p->logo.rev += 1;
 }
 
 /* ---------------------------------------------------------- Wario Land 4
@@ -16951,6 +16953,7 @@ static const char* cbj_pages(Emu* s, const void* state, uint32_t* const* out, in
 static void cbj_jpn_logo(MapProfile* p) {
 	p->listName = "Gekitou! Car Battler Go!! (Japan)";
 	p->logo.mask = &logoMaskCBJJ;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 45, .colour = { 0x8C8C8C, 0x949494, 0x9C9C9C, 0x848C94, 0x8CADC6 } };
 }
 
 /* ---------------------------------------- Slime Morimori Dragon Quest
@@ -19068,7 +19071,8 @@ static const HudGameBack wwiGameBack = {
 #define DK_US_STEPS { { 0, 83 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 120 } }
 #define DK_JP_STEPS { { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 70 } }
 #define DK_NO_SPRITES { { -64, -64, 300, 230, 0, 1023, -1, 0 } }
-#define DK_LOGO_L { .steps = DK_US_STEPS, .mask = &logoMaskDKE, .hide = DK_NO_SPRITES, .rev = 2 }
+#define DK_LOGO_L { .steps = DK_US_STEPS, .mask = &logoMaskDKE, .hide = DK_NO_SPRITES, .fillHoles = 4, \
+	.stray = { .dark = 1, .colour = { 0x4A4A42, 0x6B4242, 0x423131 } }, .rev = 3 }
 #define DK_LOGO_D { .steps = DK_US_STEPS, .mask = &logoMaskDKD, .hide = DK_NO_SPRITES, .rev = 2 }
 #define DK_LOGO_JL { .steps = DK_JP_STEPS, .mask = &logoMaskDKJL, .hide = DK_NO_SPRITES, .rev = 2 }
 #define DK_LOGO_JD { .steps = DK_JP_STEPS, .mask = &logoMaskDKJD, .hide = DK_NO_SPRITES, .rev = 2 }
@@ -20829,7 +20833,7 @@ static const MapProfile profiles[] = {
 		.minProbes = 3, .tolerance = 8,
 		.bgColor = 0x29007B, .minForeground = 12,
 		.mem = { { 0x03002C68, 0xFF, 0x02, 1 } },
-		.logo = { .wait = 1700, .layer = 1, .maxY = 160 },
+		.logo = { .wait = 1700, .layer = 1, .maxY = 160, .stray = { .dark = 1, .inside = true, .colour = { 0xFFF76B, 0xFFFFBD, 0xFFC631 } }, .rev = 1 },
 		.animFrames = 8, .animStep = 4, .animCycle = 90, /* glow pulse: 84 frames */
 	},
 	{
@@ -21336,7 +21340,9 @@ static const MapProfile profiles[] = {
 		 * on its badge (BG2, down to row 141), without PRESS START
 		 * (sprites) or the copyright lines (BG1 from row 137: from row 122
 		 * down, the badge alone) */
-		.logo = { .steps = { { 0, 300 }, { K_A, 6 }, { 0, 1000 } }, .layers = 0x06, .maxY = 142, .lowFrom = 122, .lowLayers = 0x04, .rev = 1 },
+		.logo = { .steps = { { 0, 300 }, { K_A, 6 }, { 0, 1000 } }, .layers = 0x06, .maxY = 142, .lowFrom = 122, .lowLayers = 0x04,
+		          .stray = { .dark = 1, .mixed = true, .colour = { 0xC6CEA5, 0xBDBDBD, 0xADB5B5, 0x8C9494, 0x737B7B, 0xDEE7C6 },
+		                     .box = { { 72, 0, 172, 33 }, { 84, 110, 156, 159 } } } /* (the badge's rays, top and bottom) */, .rev = 2 },
 	},
 	{
 		/* Mario Power Tennis (Mario Tennis: Power Tour, Mario Tennis Advance):
@@ -22707,7 +22713,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		/* the title is one bitmap (mode 4) from frame ~880: the tyre and
 		 * lettering inside the mask, the swirl behind left out (CNK-1) */
-		.logo = { .wait = 950, .mask = &logoMaskCNK, .rev = 1 },
+		.logo = { .wait = 950, .mask = &logoMaskCNK, .holes = { { 65, 133, 65, 133 } } /* a grey dot beside the tyre */, .rev = 2 },
 		.hud = {
 			/* driving: the course map's cell filled (CNK-2), and the game's
 			 * fade-in done (0x03002A5B: 0xB0-0xF0 as a race fades in through
@@ -23554,7 +23560,7 @@ static const MapProfile profiles[] = {
 		.title = "Goodboy Galaxy",
 		/* the title's GOODBOY GALAXY, sprites above the stars (GG-1): A for English on the language
 		 * screen, A again past the opening */
-		.logo = { .steps = { { 0, 90 }, { K_A, 4 }, { 0, 90 }, { K_A, 4 }, { 0, 90 } }, .layers = 0x10, .maxY = 46 }, /* (46: not the star twinkling below GALAXY, from row 48: the owner's note, Dec 18, 2026) */
+		.logo = { .steps = { { 0, 90 }, { K_A, 4 }, { 0, 90 }, { K_A, 4 }, { 0, 90 } }, .layers = 0x10, .maxY = 46, .stray = { .dark = 1, .inside = true, .mixed = true, .colour = { 0xBD316B, 0x8C218C } }, .rev = 1 }, /* (46: not the star twinkling below GALAXY, from row 48: the owner's note, Dec 18, 2026) */
 		/* every page of START's pause screen, MAP first, TASKS last: MAP shown, the toggle turning through
 		 * them (Toggle `views`: GG-2) */
 		.composePages = gg_pages,
@@ -23664,7 +23670,8 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 200 },
 		                     { K_A, 4 }, { 0, 36 }, { K_A, 4 }, { 0, 36 }, { K_A, 4 }, { 0, 36 }, { K_A, 4 }, { 0, 36 },
 		                     { K_A, 4 }, { 0, 36 }, { K_A, 4 }, { 0, 36 }, { K_A, 4 }, { 0, 36 }, { 0, 20 } },
-		          .layers = 0x5, .maxY = 151, .rev = 1 },
+		          .layers = 0x5, .maxY = 151,
+		          .stray = { .dark = 1, .inside = true, .mixed = true, .colour = { 0x6B6321, 0x5A5239, 0x423929 } }, .rev = 2 },
 		.logoOnly = true,
 		.gyroDial = true,
 	},
@@ -24390,7 +24397,7 @@ static const MapProfile profiles[] = {
 		/* the title picture's YU-GI-OH! RESHEF OF DESTRUCTION, its lettering
 		 * alone (painted on the picture: a mask, tools/make_logo_masks.py rsd),
 		 * without the kanji or the picture behind it (RSD-4) */
-		.logo = { .wait = 1300, .mask = &logoMaskRSD, .maxY = 130, .rev = 2 },
+		.logo = { .wait = 1300, .mask = &logoMaskRSD, .maxY = 130, .holes = { { 177, 48, 179, 50 }, { 167, 56, 167, 56 } } /* red dots beside the lettering */, .rev = 3 },
 	},
 	{
 		/* Yu-Gi-Oh! GX: Duel Academy (USA; Europe and Japan's Duel Monsters
@@ -24409,7 +24416,7 @@ static const MapProfile profiles[] = {
 		.room = { { GXDA_V_ROOM, 0, 0, 4 } },
 		/* the title's emblem (BG1) over Duel Academy and the sky, above New
 		 * Game and the copyright lines (GXDA-6) */
-		.logo = { .wait = 1400, .layer = 1, .maxY = 132 },
+		.logo = { .wait = 1400, .layer = 1, .maxY = 132, .holes = { { 0, 0, 239, 23 }, { 211, 99, 217, 102 } } /* the small SHONEN JUMP'S and the second (TM) */, .rev = 1 },
 	},
 	{
 		/* Super Monkey Ball Jr. (USA; Europe, its mode elsewhere): the floor's preview,
@@ -24823,7 +24830,8 @@ static const MapProfile profiles[] = {
 		.room = { { MMBN6_V_HP, 0, 0, 4 }, { MMBN6_V_AREA, 0, 0, 4 }, { MMBN6_V_MONEY, 0, 0, 4 }, { MMBN6_V_BUGS, 0, 0, 4 } },
 		/* the title's lettering, cut out of its backdrop (the same layer)
 		 * along its outline: each release its own mask */
-		.logo = { .wait = 450, .mask = &logoMaskMMBN6GE },
+		.logo = { .wait = 450, .mask = &logoMaskMMBN6GE, .stray = { .dark = 34, .inside = true,
+		          .colour = { 0xC6C6DE, 0xCECEE7, 0xBDBDD6, 0xDED6E7, 0x9C9CCE, 0x7373BD, 0x394284, 0x39395A } }, .rev = 1 },
 	},
 	/* Eragon (docs/games/eragon.md): the overworld's map, or the Party screen in towns and
 	 * dungeons: see er_compose. USA and Europe (its row after Final Fantasy VI's) the same but
@@ -25157,9 +25165,11 @@ static const MapProfile profiles[] = {
 		                     { K_START, 3 }, { 0, 1100 } },
 		          .layers = 0x18, .maxY = 120,
 		          /* the tan and brown blends round the yellow outline (the
-		           * sun's colours dithered in) are clear, so the outline
-		           * is the edge (BT-5) */
-		          .edgeClear = { 0x8C634A, 0xC68C63, 0x7B524A, 0xDEA542 }, .rev = 1 },
+		           * sun's colours dithered in) are see-through, so the
+		           * outline is the edge (BT-5) */
+		          .stray = { .dark = 1, .inside = true, .mixed = true,
+		                     .colour = { 0xBD8C5A, 0x8C6B52, 0xB58473, 0x84635A, 0xA56308, 0xBD8410, 0xB57B47, 0xDE8C10 } },
+		          .holes = { { 213, 80, 239, 100 } } /* (the brown (TM)) */, .rev = 2 },
 	},
 	{
 		/* the area's map, made on a copy and drawn live: see s2_live_view
@@ -25279,7 +25289,7 @@ static const MapProfile profiles[] = {
 		/* the title's scroll and lettering (BG0), without the water behind
 		 * it or PRESS START (BG1), nor the water's light blue round the
 		 * scroll's edges (AR-1) */
-		.logo = { .steps = { { 0, 1000 } }, .layer = 0, .cyanEdgeClear = true, .rev = 1 },
+		.logo = { .steps = { { 0, 1000 } }, .layer = 0, .cyanEdgeClear = true, .stray = { .any = 30, .depth = 2 }, .rev = 2 },
 	},
 	{
 		/* Rebelstar: Tactical Command (Europe, in English, French, German,
@@ -25497,7 +25507,7 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 		/* START cuts the long opening short: the title ~70 frames later, its
 		 * lettering on BG0 above the PRESS START sprites and the copyright */
-		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .maxY = 96 },
+		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .maxY = 96, .stray = { .dark = 20, .colour = { 0x395A94, 0x63636B, 0x6B6363, 0x182931 } }, .rev = 1 },
 	},
 	{
 		/* Densetsu no Stafy 2 (docs/games/densetsu-no-stafy-2.md), and the Starfy Translation
@@ -25786,7 +25796,7 @@ static const MapProfile profiles[] = {
 		},
 		/* the title's lettering, painted into its picture with Joe: a mask; PRESS START (sprites
 		 * below it) left out (CBJ-1) */
-		.logo = { .wait = 720, .mask = &logoMaskCBJ, .hide = { { -64, 96, 255, 159, 0, 1023, -1, 0 } }, .rev = 1 },
+		.logo = { .wait = 720, .mask = &logoMaskCBJ, .hide = { { -64, 96, 255, 159, 0, 1023, -1, 0 } }, .stray = { .dark = 50, .box = { { 0, 0, 239, 66 } } }, .rev = 2 },
 	},
 	{
 		/* Shantae Advance: Risky Revolution (docs/games/shantae-advance-risky-revolution.md): the 2024
@@ -26293,7 +26303,7 @@ static const MapProfile profiles[] = {
 		},
 		/* the title's lettering (MADAGASCAR and its ™): sprites above row 86, Start Game and View
 		 * Credits below; reached with no button pressed, the intro going on by itself (MDG-1) */
-		.logo = { .steps = { { 0, 1100 } }, .layers = 0x10, .maxY = 86 },
+		.logo = { .steps = { { 0, 1100 } }, .layers = 0x10, .maxY = 86, .stray = { .dark = 1, .inside = true, .mixed = true, .colour = { 0x313939 } }, .rev = 1 },
 	},
 	{
 		/* Jet Grind Radio (USA) and Jet Set Radio (Europe): skating, the pause screen's map with the
@@ -26482,7 +26492,8 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		/* the title's MRA and Motoracer Advance, the mode-4 picture alone (PRESS START is a sprite), its white ground
 		 * clear; up from frame ~1560, from power-on with no button pressed (MRA-1) */
-		.logo = { .steps = { { 0, 1640 } }, .mask = &logoMaskMRA, .rev = 1 },
+		.logo = { .steps = { { 0, 1640 } }, .mask = &logoMaskMRA, .stray = { .dark = 52, .inside = true,
+		          .box = { { 0, 0, 239, 118 } } } /* (not the name's white edge below) */, .rev = 2 },
 		.hud = {
 			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* a race: mode 1, BG0 the HUD's (screen block 30, character block 3, priority 0), and the top bar's left
@@ -26911,6 +26922,22 @@ static void ww_jpn(MapProfile* p) {
 	/* the black lettering rimmed in the title's yellows (WWT-1) */
 	p->logo.rim.px = 2, p->logo.rim.colour[0] = 0xFFFF00, p->logo.rim.colour[1] = 0xFFDE00;
 	p->logo.rev = 2;
+	memset(&p->logo.stray, 0, sizeof(p->logo.stray));
+}
+/* Aria of Sorrow (Japan): its own logo, with none of the USA's yellow in its edge */
+static void aos_jpn(MapProfile* p) {
+	memset(&p->logo.stray, 0, sizeof(p->logo.stray));
+}
+/* Boktai (Japan): its own browns round the outline, its (TM) further right */
+static void bt_jpn(MapProfile* p) {
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 1, .inside = true, .mixed = true,
+		.colour = { 0x84635A, 0xB58473, 0x734A42, 0xCE9C63, 0xB57B42, 0xAD734A } };
+	p->logo.holes[0].x0 = 215, p->logo.holes[0].y0 = 76, p->logo.holes[0].y1 = 90;
+}
+/* Mario & Luigi: Superstar Saga (Japan): the sky in its logo's edge */
+static void ml_jpn_logo(MapProfile* p) {
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 52, .depth = 1 };
+	p->logo.rev += 1;
 }
 static void lang_menu(MapProfile* p) {
 	insert_steps(p->logo.steps, (int) COUNT(p->logo.steps), 0, LANGUAGE_A, 2);
@@ -27248,6 +27275,8 @@ static void ffta_eur(MapProfile* p) {
 static void ffta_jpn(MapProfile* p) {
 	p->room[0].addr -= 0x30;
 	p->room[1].addr -= 0x30;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 1, .inside = true, .mixed = true, .colour = { 0xC6F7BD } };
+	p->logo.rev += 1;
 }
 
 /* Tony Hawk's Pro Skater 3: the goal list's heading, VOIR OBJ. / ZIELE ZEIGEN */
@@ -27288,6 +27317,7 @@ static void cnk_jpn(MapProfile* p) {
 	p->hud.keep[0].addr += 0x30;
 	p->logo.wait = 1110;
 	p->logo.mask = &logoMaskCNKJ;
+	memset(p->logo.holes, 0, sizeof(p->logo.holes));
 }
 
 /* Digimon Racing in Japan: no language list, its own title (デジモンレーシング
@@ -27445,18 +27475,21 @@ static void rsd_jpn(MapProfile* p) {
 	p->virt = rsd_virt_jp;
 	/* its lettering alone, painted on the picture: a stencil
 	 * (tools/make_logo_masks.py rsd_jpn, RSD-4) */
-	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskRSDJ, .maxY = 130, .rev = 2 };
+	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskRSDJ, .maxY = 130,
+		.stray = { .dark = 38, .depth = 1, .box = { { 0, 50, 212, 74 } } }, .rev = 3 };
 }
 /* Yu-Gi-Oh! Reshef of Destruction (Europe): The Sacred Cards' language
  * screen (ycs_eur), its lettering where the USA release has it (RSD-4) */
 static void rsd_eur(MapProfile* p) {
 	ycs_eur(p);
 	p->logo.mask = &logoMaskRSD;
+	memset(&p->logo.holes[1], 0, sizeof(p->logo.holes[1]));
 }
 /* Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King! (Japan): Duel Academy's
  * screens, its own title (GXDA-6, GXDA-8) */
 static void gxda_jpn(MapProfile* p) {
 	p->title = "Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King!";
+	memset(p->logo.holes, 0, sizeof(p->logo.holes));
 }
 /* Yu-Gi-Oh! Duel Monsters 5 Expert 1 (Japan), The Eternal Duelist Soul's
  * original: the same second screen with its own screens' registers, pixels
@@ -27494,12 +27527,14 @@ static void ywc_jpn(MapProfile* p) {
 /* Mega Man Battle Network 6's other releases: their logos (MMBN6-1) */
 static void mmbn6_br6e(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6FE;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 34, .inside = true, .colour = { 0xE7CEE7, 0xDEC6DE, 0xDED6E7, 0xCEBDBD, 0x734263, 0x7B526B, 0x84636B, 0x5A424A } };
 }
 static void mmbn6_br5p(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6GP;
 }
 static void mmbn6_br6p(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6FP;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 34, .inside = true, .colour = { 0xE7CEE7, 0xDEC6DE, 0xDED6E7, 0xCEBDBD, 0x734263, 0x7B526B, 0x84636B, 0x5A424A } };
 }
 /* Japan: PRESS START and the copyright line (all the title's sprites) hidden, as the prompt runs over the
  * subtitle's lower edge (MMBN6-1) */
@@ -27519,14 +27554,16 @@ static void mmbn6_br6j(MapProfile* p) {
 }
 /* Wario Land Advance (Japan): its own lettering, the layer as it is (WL4-1) */
 static void wl4_jpn(MapProfile* p) {
-	p->logo.mask = NULL, p->logo.layers = 0x1, p->logo.maxY = 160, p->logo.rev = 0;
+	p->logo.mask = NULL, p->logo.layers = 0x1, p->logo.maxY = 160, p->logo.rev = 1;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 1, .mixed = true, .colour = { 0x7B5200, 0x947300, 0x633900 }, .box = { { 0, 55, 212, 70 } } };
 }
 /* Mario Pinball Land: Super Mario Ball's own logos (MPL-1); Japan's is its layer as it is (BG3) */
 static void mpl_eur(MapProfile* p) {
 	p->logo.mask = &logoMaskMPLP;
 }
 static void mpl_jpn(MapProfile* p) {
-	p->logo.mask = NULL, p->logo.layer = 3, p->logo.rev = 0;
+	p->logo.mask = NULL, p->logo.layer = 3, p->logo.rev = 1;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 45, .inside = true };
 }
 /* Mega Man Battle Network 4's other releases: their own logos */
 static void mmbn4_b4be(MapProfile* p) {
@@ -27571,6 +27608,8 @@ static void mmbn3_white(MapProfile* p) {
 	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
 	p->logo.edgeClear[0] = 0xB9B1BD, p->logo.edgeClear[1] = 0xCAC2CA, p->logo.edgeClear[2] = 0xD2CED6;
 	p->logo.edgeClear[3] = 0xDADADE, p->logo.edgeClear[4] = 0xE7E7E7;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 1, .colour = { 0xDECECE, 0xEFE7B5, 0xC6B5B5, 0xB5B5CE } };
+	p->logo.rev += 1;
 }
 /* Battle Network Rockman EXE 3 (Japan): its logo, バトルネットワーク
  * ロックマン エグゼ 3 with its emblem, on BG2 over an orange circuit board,
@@ -27823,6 +27862,8 @@ static void mp_eur(MapProfile* p) {
 /* Mario Golf: GBA Tour: its own title's lettering */
 static void mga_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskMGAJ;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 64, .depth = 2, .inside = true, .box = { { 0, 0, 57, 52 } } }; /* (the golfer's) */
+	p->logo.rev += 1;
 }
 
 /* Pac-Man Pinball Advance in Europe (BP8P): same camera/OAM RAM as BP8E,
@@ -27948,7 +27989,7 @@ static const Variant variants[] = {
 	{ "AGSJ", "AGSS", 0, gs_jpn },
 	/* Boktai: Europe and Japan (the USA release's addresses: bk_compose) */
 	{ "U3IP", "U3IE", 0, NULL },
-	{ "U3IJ", "U3IE", 0, NULL },
+	{ "U3IJ", "U3IE", 0, bt_jpn },
 	/* Golden Sun: The Lost Age's other releases */
 	{ "AGFD", "AGFE", 0, gs2_ger },
 	{ "AGFF", "AGFE", 0, gs2_fra },
@@ -27971,7 +28012,7 @@ static const Variant variants[] = {
 	{ "A2GJ", "A2GE", 0, gt3_jpn },
 	{ "AG7J", "ACAE", 0, gt1_jpn },
 	{ "A2CP", "A2CE", 0, lang_menu },
-	{ "A2CJ", "A2CE", -0x30, NULL },
+	{ "A2CJ", "A2CE", -0x30, aos_jpn },
 	{ "ACHP", "ACHE", 0, NULL },
 	{ "AR7J", "AGWE", 0, gt2_jpn },
 	{ "ACHJ", "ACHE", -0x30, NULL },
@@ -28039,7 +28080,7 @@ static const Variant variants[] = {
 	{ "ALFP", "ALFE", 0, dbz2_eur },
 	{ "ALFJ", "ALFE", 0, dbz2_jpn },
 	{ "A88P", "A88E", 0, ml_eur },
-	{ "A88J", "A88E", 0, NULL },
+	{ "A88J", "A88E", 0, ml_jpn_logo },
 	{ "BE8J", "BE8E", 0, fe8_jpn },
 	{ "AWRP", "AWRE", 0, aw_eur },
 	/* (the same RAM as the USA release; a language menu first too) */
