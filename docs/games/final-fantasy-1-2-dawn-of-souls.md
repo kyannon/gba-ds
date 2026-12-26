@@ -21,7 +21,7 @@ Asked what the games would have put on a second GBA screen: the two things a pla
 
 ## Rules
 
-**FF-1. Logo.** The logo is the cartridge's title: its FINAL FANTASY I & II lettering (BG1) and the DAWN OF SOULS bar under it (BG3), without the crystal, the two heroes' pictures behind it, PRESS START or the copyright lines. In the Japanese release, FINAL FANTASY I・II with the ADVANCE bar and ファイナルファンタジー under it (BG1 to BG3). Europe's title comes after its language screen (English, A). The same logo for both games.
+**FF-1. Logo.** The logo is the cartridge's title: its FINAL FANTASY I & II lettering (BG1) and the DAWN OF SOULS bar under it (BG3), without the crystal, the two heroes' pictures behind it, PRESS START or the copyright lines. In the Japanese release, FINAL FANTASY I・II with the ADVANCE bar and ファイナルファンタジー under it (BG1 to BG3). The lettering is black, so it has an even white rim of two pixels, as IV, V and VI Advance's have, the bar a frame as wide, and ファイナルファンタジー a rim of one: the title's own line is one pixel wide, with gaps, and grey in places (an exception to "only the game's own graphics": the rim is drawn). Europe's title comes after its language screen (English, A). The same logo for both games.
 
 **FF-2. Outside the games.** On the cartridge's title, its Title Select screen and the Bestiary, the second screen shows the logo, any pictures from a game played before are dropped, and no captures are tried there. Told by neither game's memory being set up: each release keeps a pointer to each game's memory, set only while that game runs (USA 0x02000584 for Final Fantasy, 0x0200099C for Final Fantasy II; Europe 0x020004D0 and 0x0200080C; Japan 0x020004F8 and 0x02000904).
 

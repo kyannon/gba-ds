@@ -16,6 +16,10 @@ full-screen title picture rather than drawn on a layer of their own.
         tools/bg8_index.py AY8E 1300 3, see rsd)
     tools/make_logo_masks.py MMBN2J=AE2J.fg.png  (Battle Network 2, Japan: BG3 alone, `layershot`'s L3 with black where
         it's empty, see bn2_jpn); MMBN3J=A6BJ.fg.png; MRA=A9ME.fg.png
+    tools/make_logo_masks.py SRC=AYLE.png SA2=A2NE_L2.png SA2J=A2NJ_L2.png GT3J=A2GJ.png  (the title's frame; Sonic
+        Advance 2's logo layer alone, see sonic2)
+    tools/make_logo_masks.py FF12=BFFE.png FF12W=BFFE_L1.png FF12B=BFFE_L3.png FF12J=BFFJ.png FF12JW=BFFJ_L1.png
+        FF12JB=BFFJ_L2.png FF12JS=BFFJ_L3.png  (the title's frame and its layers alone, see ff12)
     tools/make_logo_masks.py KTT=c8kl.fg.png KTTJ=c49u.fg.png  (Kirby Tilt 'n' Tumble: GBADS_LOGO_DEBUG's
         .fg.png of each title, see ktt)
     tools/make_logo_masks.py TJ=AIFE.png TJP=AIFP.png  (Tom and Jerry in Infurnal Escape: the first
@@ -405,6 +409,57 @@ def bn3_jpn(a):
     return m & ((_near(m) > 1) | mark)
 
 
+def sega_rally(a):
+    """SEGA Rally Championship: the red badge out to its outer red line, whole down to its lower corners (the car's roof
+    starts beside them), CHAMPIONSHIP and the TM in black, each with a rim one pixel wide in the title's white."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma = (r * 3 + g * 6 + b) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    e8 = np.ones((3, 3), bool)
+    arch = 47.5 + ((xs - 120) / 84.) ** 2 * 19.5  # (the badge's lower line)
+    red = (r > 200) & (g < 130) & (b < 130) & (ys <= 68) & (xs <= 214) & (ys <= arch + 3)
+    badge = ndimage.binary_fill_holes(_parts(red, 200))
+    text = (ys >= arch - 2) & (ys <= 56.6 + ((xs - 118) / 47.) ** 2 * 6) & (xs >= 68) & (xs <= 168)
+    ink = (luma < 150) & (text | (xs >= 215) & (xs <= 228) & (ys >= 60) & (ys <= 68)) & ~badge
+    rim = ndimage.binary_dilation(ink, e8) & ~ink & ~badge
+    patch = np.full((H, W), -1, np.int64)
+    patch[rim & (a.min(axis=2) < 255)] = 0xFFFFFF
+    return badge | ink | rim, patch
+
+
+def sonic2(a):
+    """Sonic Advance 2: the logo's own layer (BG2: SA2, and SA2J for Japan's, black where it's empty) out to its white
+    border, without the blue its border was smoothed into the sky with."""
+    ys = np.mgrid[0:H, 0:W][0]
+    m = ~_flood(a.max(axis=2) == 0) & (ys < 120)
+    return _peel(m, (a[..., 2] > a[..., 0] + 50) & (a[..., 2] > 0xC0), 3)
+
+
+def ff12(a, word, banner, small=None):
+    """Final Fantasy I & II: Dawn of Souls, and I, II Advance (Japan): the black lettering with an even white rim of two
+    pixels, as IV, V and VI Advance have (the title's own line is one pixel, broken, and grey in places), the banner
+    under it with its white frame of two, and Japan's small katakana with a rim of one. `word`, `banner` and `small`:
+    their layers alone (FF12W, FF12B; FF12JW, FF12JB, FF12JS), the backdrop's colour where they're empty. The rim is
+    the title's white ground, drawn where the crystal or a figure is behind it, or the title's line is grey."""
+    e8 = np.ones((3, 3), bool)
+
+    def layer(f):
+        return (f != f[0, 0]).any(axis=2), (f[..., 0] * 3 + f[..., 1] * 6 + f[..., 2]) / 10
+    on, luma = layer(word)
+    ink = on & (luma < 165)
+    m = ndimage.distance_transform_edt(~ink) <= 2.0
+    box, _ = layer(banner)
+    m |= ndimage.binary_dilation(box, e8)
+    if small is not None:
+        on, luma = layer(small)
+        dark = on & (luma < 165)
+        m |= ndimage.binary_dilation(dark, e8)
+        ink |= dark
+    patch = np.full((H, W), -1, np.int64)
+    patch[m & ~ink & ~box & (a.min(axis=2) < 255)] = 0xFFFFFF
+    return m, patch
+
+
 def bn2_jpn(a):
     """Battle Network Rockman EXE 2 (Japan): the lettering, swoosh, emblem, 2 and TM out to their white border, from
     BG3 alone (its .fg.png; inside the swoosh it's empty, 000000, where the title's code scrolls behind it): not
@@ -602,14 +657,22 @@ def gt3(a):
 
 
 def gt3_jpn(a):
-    """Advance GT2 (GT Advance 3 in Japan): its lettering outlined in black
-    over the highway and sky, everything inside the outline, and the bar
-    under it with its katakana (rows 44-52) whole; the highway's loose dark
-    streaks (under 400 pixels) left out."""
+    """Advance GT2 (GT Advance 3 in Japan): Advance, GT2 and the bar under them with its katakana, each out to its own
+    black outline: the dark lines above the car that don't run on into the picture's edges, what they close in, and
+    not the white glow round them or the road's blue between them."""
+    luma = (a[..., 0] * 3 + a[..., 1] * 6 + a[..., 2]) / 10
+    sat = a.max(axis=2) - a.min(axis=2)
     ys, xs = np.mgrid[0:H, 0:W]
-    m = _from_edges((a.max(axis=2) >= 0x60) | (ys >= 53) | (ys < 5) | (xs < 12))
-    m |= (ys >= 44) & (ys <= 52) & (xs >= 12) & (xs <= 231)
-    return comps(m, 400)
+    e8 = np.ones((3, 3), bool)
+    lab, n = ndimage.label((luma < 92) & (sat < 60) & (ys <= 53), structure=e8)
+    keep = np.zeros((H, W), bool)
+    for i in range(1, n + 1):
+        y, x = np.nonzero(lab == i)
+        if len(y) >= 4 and x.min() >= 8 and x.max() <= 233 and y.min() >= 5 and not (x.max() < 34 and y.min() < 38):
+            keep |= lab == i
+    m = ndimage.binary_fill_holes(ndimage.binary_closing(keep, e8)) & ~((ys >= 41) & (ys <= 42))
+    m &= ~((a[..., 2] > a[..., 0] + 40) & (a[..., 0] < 0x70) & (ys >= 34) & (ys <= 42) & (xs >= 140))
+    return _parts(_peel(m, luma >= 100, 5), 20)
 
 
 def er(a):
@@ -1521,14 +1584,16 @@ def ktt_usa(a):
 
 def tj(a):
     """Tom and Jerry in Infurnal Escape (USA, Europe): the first title card, one picture (BG0) of Tom,
-    Jerry and TOM and JERRY over orange rings (TJ-1). Kept: Tom, Jerry and the lettering with its dark
-    outline and shadow; left out: the rings (the owner's note, Dec 21: the characters in, only the
+    Jerry and TOM and JERRY over orange rings (TJ-1). Kept: Tom, Jerry and the lettering with its grey
+    and near-black outline; left out: the rings and the brown shadows on them (the owner's note, Dec 21: the characters in, only the
     background out). The rings are circles about the screen's middle (120, 80), one colour at each
     distance: that colour is the median of the ring-coloured pixels (orange to brown: green under half of
     red, blue under a quarter) at that distance, filled in from its neighbours where Tom covers it; a
     pixel 30 or more off it is the picture's, its holes filled and specks under 40 pixels dropped. Where
     Tom and Jerry darken the rings (a shadow: the ring's colour scaled by one factor) at the picture's
-    edge, above the lettering, it is peeled off (four pixels); the lettering keeps its outline whole."""
+    edge, above the lettering, it is peeled off. That finds Tom; the last brown at his edge is peeled off down to his black
+    outline. Jerry is as brown as the rings: a shape round him, and the lettering its yellow with the grey and near-black
+    beside it."""
     H_, W_ = a.shape[:2]
     a = a.astype(float)
     yy, xx = np.mgrid[0:H_, 0:W_]
@@ -1562,7 +1627,38 @@ def tj(a):
     for _ in range(4):
         edge = fg & ~ndimage.binary_erosion(fg, np.ones((3, 3), bool))
         fg &= ~(edge & shadow & above)
-    return specks(ndimage.binary_opening(fg, np.ones((2, 2), bool)))
+    tom = specks(ndimage.binary_opening(fg, np.ones((2, 2), bool)))
+    a = a.astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma, sat = (r * 3 + g * 6 + b) / 10, a.max(axis=2) - a.min(axis=2)
+    ys, xs = np.mgrid[0:H_, 0:W_]
+    tom &= (ys < 108) & (xs <= 149)
+    tom = _peel(tom, (r > b + 26) & (r > g * 1.45) & ~((r > 170) & (g > 95) & (b > 85)), 30)
+    tom = _parts(tom & ~((ys >= 101) & (luma > 150) & (b < 110)), 60)
+    jerry = _poly([(180, 67), (181, 64), (184, 63), (187, 63), (187, 70), (190, 70), (199, 70), (200, 72), (200, 78), (197, 83),
+                   (193, 86), (188, 87), (181, 88), (181, 97), (185, 95), (188, 95), (188, 96), (184, 98), (181, 101), (184, 102),
+                   (184, 107), (182, 110), (178, 111), (172, 110), (160, 111), (151, 111), (151, 104), (153, 102), (155, 102),
+                   (156, 104), (160, 102), (160, 96), (156, 97), (151, 93), (153, 90), (156, 89), (159, 91), (161, 88), (165, 86),
+                   (169, 85), (167, 81), (165, 79), (165, 76), (167, 75), (170, 76), (170, 72), (172, 70), (174, 68)])
+    jerry &= ~((luma > 150) & (b < 80))
+    jerry = _parts(_peel(jerry, ((r > g * 2.4) & (r > 50)) | ((r > 150) & (b < 50)), 6), 60)
+    room = (ys >= 105) & (ys <= 145) & (xs >= 22) & (xs <= 214) & ~jerry & ~tom & ~((xs < 122) & (ys < 107) & (xs > 100))
+    gold = _parts((r > 150) & (g > 110) & (b < 130) & (r > b + 60) & room, 20)
+    near = ndimage.distance_transform_edt(~gold) <= 2.3
+    small = (xs >= 97) & (xs <= 120) & (ys >= 111) & (ys <= 132) & (xs + ys <= 250)  # ("and")
+    words = gold | ((g > r * 0.68) & (luma > 84) & (luma < 205) & room & (near | small))
+    words |= (xs >= 203) & (xs <= 210) & (ys >= 138) & (ys <= 142) & (sat < 62) & (luma > 84)  # (the TM)
+    # their dark outline: the near-black beside them, not the brown it fades to
+    big = _parts(words, 12)
+    words |= (luma < 36) & (r < 0x48) & room & (ndimage.distance_transform_edt(~big) <= 4.3)
+    lab, n = ndimage.label(~words)
+    for i in range(1, n + 1):
+        if (lab == i).sum() <= 5:
+            words |= lab == i
+    words = _parts(words, 4)
+    return tom | jerry | (words & (_near(words) > 1))
+
+
 def sims(a):
     """The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering is painted
     into BG2 with the title's dark red, purple and blue glow behind it (TSB-1). The glow is
@@ -1753,7 +1849,9 @@ def ppg_jpn(a):
     return ppg_drawn(a, keep, b)
 
 
-MASKS = (("MMBN2J", bn2_jpn), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
+MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
+         ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),
+         ("FF12J", lambda a: ff12(a, FRAMES["FF12JW"], FRAMES["FF12JB"], FRAMES["FF12JS"])), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),
@@ -1780,7 +1878,7 @@ MASKS = (("MMBN2J", bn2_jpn), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("RCRJ", rcr_jpn))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH")
+INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH")
 
 
 def runs(mask):

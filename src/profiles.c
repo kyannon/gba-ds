@@ -20652,7 +20652,7 @@ static const MapProfile profiles[] = {
 		 * sprites: rings, score and time top left (palette 6 from tile
 		 * 484), the lives bottom left (the face palette 0, tile 508; the
 		 * count palette 6, tile 488). docs/games/sonic-advance-2.md */
-		.codes = { "A2NE", "A2NP", "A2NJ" },
+		.codes = { "A2NE", "A2NP" },
 		.title = "Sonic Advance 2",
 		.logoOnly = true,
 		/* the title: SONIC ADVANCE 2 (BG2 alone; the sky BG1, the
@@ -20660,7 +20660,7 @@ static const MapProfile profiles[] = {
 		 * menu (A), name entry (a letter, START to END, A), the intro */
 		.logo = { .steps = { { 0, 60 }, { K_A, 4 }, { 0, 80 }, { K_DOWN, 5 }, { 0, 9 }, { K_RIGHT, 6 }, { 0, 24 },
 		                     { K_A, 5 }, { 0, 11 }, { K_START, 7 }, { 0, 32 }, { K_A, 8 }, { 0, 1000 } },
-		          .layer = 2, .maxY = 120 },
+		          .mask = &logoMaskSA2, .rev = 1 },
 		.hud = {
 			/* in a level: mode 0 with BG1-3 (BG0 goes off with water on
 			 * screen, SA2-7; the language menu has BG0-2, the rest mode 1) */
@@ -21947,9 +21947,8 @@ static const MapProfile profiles[] = {
 		.title = "SEGA Rally Championship",
 		.logoOnly = true,
 		/* the title's SEGA RALLY CHAMPIONSHIP badge, BG0 above the car, its white ground clear (SR-1) */
-		/* (the badge's lower corners reach row 67; the car's roof, rows 61-67 under its middle, left out) */
-		.logo = { .steps = { { 0, 900 } }, .layer = 0, .maxY = 67, .lightEdgeClear = true,
-		          .holes = { { 64, 61, 176, 67 } } },
+		/* (a mask: the badge's lower corners and the car's roof share rows) */
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSRC, .rev = 1 },
 		.hud = {
 			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* a race: mode 1, BG0 the HUD's (screen block 30, character block 2, priority 0), and TOTAL TIME's T in
@@ -23004,7 +23003,8 @@ static const MapProfile profiles[] = {
 		 * shadow (BG1) and the sword (BG2), with FIRE EMBLEM and the
 		 * subtitle's ribbon (sprites, above Press start from row 121 and
 		 * the copyright line) */
-		.logo = { .wait = 300, .pressStart = true, .wait2 = 150, .layers = 0x17, .maxY = 119 },
+		.logo = { .wait = 300, .pressStart = true, .wait2 = 150, .layers = 0x15 /* (not BG1, the lettering's shadow: see-through on
+		          * the title, solid black here) */, .maxY = 119, .rev = 1 },
 	},
 	{
 		/* USA; the second screen is put together by aw_compose */
@@ -23990,7 +23990,7 @@ static const MapProfile profiles[] = {
 		/* another map, a battle over: taken again at once (FF-5, FF-8) */
 		.room = { { FF_V_MAP, 0xFF, 0, 4 }, { FF_BATTLE, 0xFF, 0, 1 } },
 		/* the title's lettering (BG1) and DAWN OF SOULS bar (BG3) */
-		.logo = { .steps = { { 0, 1000 } }, .layers = 0x0A, .maxY = 130 },
+		.logo = { .steps = { { 0, 1000 } }, .mask = &logoMaskFF12, .rev = 1 },
 	},
 	{
 		/* Final Fantasy IV Advance (BZ4E; BZ4P, BZ4J below): START's menu
@@ -25538,7 +25538,7 @@ static const MapProfile profiles[] = {
 		.live = { { TJ_V_NEVER, 0xFF, 1, 1 } }, /* (no captures: the map is the live view's) */
 		/* the first title card, Tom, Jerry and TOM and JERRY with its outline, without the rings behind them (one
 		 * picture, BG0: cut out by tools/make_logo_masks.py's tj) (TJ-1) */
-		.logo = { .steps = { { 0, 2000 } }, .mask = &logoMaskTJ },
+		.logo = { .steps = { { 0, 2000 } }, .mask = &logoMaskTJ, .rev = 1 },
 	},
 	{
 		/* Yoshi Topsy-Turvy (USA; Europe's Yoshi's Universal Gravitation and Japan's Yoshi no
@@ -25768,7 +25768,17 @@ static void ffv_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 static void ff_jpn(MapProfile* p) {
-	p->logo.layers = 0x0E;
+	p->logo.mask = &logoMaskFF12J;
+}
+/* Sonic Advance 2 in Japan: the USA's game, its own logo */
+static void sa2_jpn(MapProfile* p) {
+	p->logo.mask = &logoMaskSA2J;
+}
+/* Fire Emblem in Japan: as the USA's, without BG1, its lettering's shadow (see-through on the title, solid black
+ * here) (FE-1) */
+static void fe7_jpn(MapProfile* p) {
+	p->logo.layers = 0x14;
+	p->logo.rev = 2;
 }
 
 /* Final Fantasy VI Advance in Europe: a language screen (A: English) before
@@ -26079,7 +26089,7 @@ static void gt1_jpn(MapProfile* p) {
  * up by itself from frame ~600 (no disclaimer to pass); the races the same
  * (GT3-1) */
 static void gt3_jpn(MapProfile* p) {
-	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J };
+	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J, .rev = 1 };
 }
 
 /* GT Advance 2's Advance Rally: its mode and the stage's phase elsewhere */
@@ -26753,7 +26763,7 @@ static const Variant variants[] = {
 	/* (Fire Emblem's addresses: FeRegion) */
 	{ "AE7X", "AE7E", 0, lang_menu },
 	{ "AE7Y", "AE7E", 0, lang_menu },
-	{ "AE7J", "AE7E", 0, NULL },
+	{ "AE7J", "AE7E", 0, fe7_jpn },
 	{ "BE8P", "BE8E", 0, fe8_eur },
 	{ "ALGP", "ALGE", 0, dbz_eur },
 	{ "ALFP", "ALFE", 0, dbz2_eur },
@@ -26798,6 +26808,7 @@ static const Variant variants[] = {
 	/* (Final Fantasy I & II's addresses: FfRegion) */
 	{ "BFFP", "BFFE", 0, ff_eur },
 	{ "BFFJ", "BFFE", 0, ff_jpn },
+	{ "A2NJ", "A2NE", 0, sa2_jpn },
 	/* (Final Fantasy IV Advance: the same addresses and windows in every release) */
 	{ "BZ4P", "BZ4E", 0, ff4_eur },
 	{ "BZ4J", "BZ4E", 0, NULL },
