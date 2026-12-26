@@ -2876,6 +2876,511 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Super Robot Taisen: Original Generation 2
+ *
+ * The second screen (docs/games/super-robot-taisen-original-generation-2.md): OG1's rules (srtog_compose
+ * above) with OG2's own memory and screens. Its windows are framed in 0x181818 and 0xEFF7EF round a dark green
+ * 0x182918 with a grid 0x184A00 every 8 pixels; B's unit window is 216 by 96 at the top left or right; the map
+ * menu's Mission and Btl Mastery screens are boxes at x 72 to 239 beside the menu; the cursor on a unit shows
+ * its HP and EN in a bar on BG0. The same memory in the USA and Japan. */
+#define SROG2_CURSOR 0x0201A8F0  /* the map cursor's x (16 bits), its y at + 2 */
+#define SROG2_PHASE 0x0201A8C1   /* whose turn: 0 the player's, 1 the enemy's, 2 a third side's */
+#define SROG2_EPISODE 0x0201A8B1 /* the scenario's number, in a battle (the intermission's: the last one's) */
+#define SROG2_TURNS 0x0201A8F4   /* the battle's turns so far (16 bits) */
+#define SROG2_SCENE 0x02001B4A   /* 0 the title and menus, 1 a map (story scenes too), 2 a battle scene, the
+                                  * minimap, the intermission */
+#define SROG2_V_VIEW 0xF0000001
+#define SROG2_V_ON 0xF0000002
+#define SROG2_V_NEVER 0xF0000003
+#define SROG2_ON { SROG2_V_ON, 0xFF, 1, 4 }
+#define SROG2_D 0x181818u        /* the frames' dark edge */
+#define SROG2_L 0xEFF7EFu        /* ... and light one */
+#define SROG2_WW 216             /* B's window: 216 by 96 */
+#define SROG2_WH 96
+#define SROG2_KNOWN 48
+
+static uint32_t srog2_virt(Emu* e, uint32_t addr) {
+	uint16_t scene = emu_read16(e, SROG2_SCENE);
+	switch (addr) {
+	case SROG2_V_ON: return scene == 1 || scene == 2;
+	case SROG2_V_NEVER: return 0;
+	case SROG2_V_VIEW: {
+		uint32_t v[4] = { emu_read8(e, SROG2_PHASE), scene,
+		                  (uint32_t) emu_read16(e, 0x04000000) & 0x1F07u | (uint32_t) (emu_read16(e, 0x0400000C) & 0xFF00) << 8,
+		                  emu_read8(e, SROG2_CURSOR) | (uint32_t) emu_read8(e, SROG2_CURSOR + 2) << 8 };
+		uint32_t h = 2166136261u;
+		for (int k = 0; k < 4; ++k) h = (h ^ v[k]) * 16777619u;
+		return h;
+	}
+	}
+	return 0;
+}
+
+#define SROG2_PX(x, y) (f[(y) * GBA_W + (x)] & 0xFFFFFF)
+
+/* B's window up: 1 at the left (x 0-215), 2 at the right (24-239), 0 none: its outer frame's dark edge down
+ * both sides of each of its two rows of boxes */
+static int srog2_window(const uint32_t* f) {
+	for (int k = 0; k < 2; ++k) {
+		int x0 = k ? 24 : 0, x1 = x0 + SROG2_WW - 1;
+		bool edge = true;
+		for (int y = 8; y <= 88 && edge; y += 8) {
+			if (y > 40 && y < 56) continue; /* (the rows' frames across) */
+			edge = SROG2_PX(x0, y) == SROG2_D && SROG2_PX(x0 + 2, y) == SROG2_D && SROG2_PX(x1, y) == SROG2_D && SROG2_PX(x1 - 2, y) == SROG2_D;
+		}
+		if (edge) return k + 1;
+	}
+	return 0;
+}
+
+/* B's terrain window on an empty square, 120 by 88 in a corner away from the cursor: x 4 or 116, y 4 or 68 */
+static bool srog2_terrain(const uint32_t* f) {
+	for (int c = 0; c < 4; ++c) {
+		int x0 = c & 1 ? 116 : 4, y0 = c >> 1 ? 68 : 4;
+		static const int at[6][2] = { { 2, 6 }, { 39, 6 }, { 117, 6 }, { 2, 80 }, { 117, 80 }, { 60, 40 } };
+		bool all = true;
+		for (int k = 0; k < 6 && all; ++k) all = SROG2_PX(x0 + at[k][0], y0 + at[k][1]) == SROG2_D;
+		if (all) return true;
+	}
+	return false;
+}
+
+/* the battle forecast (an enemy's attack, or the player's): the gauges' strip at the top (rows 0-23), two
+ * boxes across (24-95) and three below (96-159), x 88 and 152 their frames */
+static bool srog2_forecast(const uint32_t* f) {
+	static const int xs[8] = { 85, 87, 88, 90, 149, 151, 152, 154 };
+	for (int k = 0; k < 8; ++k) {
+		if (SROG2_PX(xs[k], 120) != SROG2_D) return false;
+	}
+	return SROG2_PX(119, 60) == SROG2_D && SROG2_PX(120, 60) == SROG2_D && SROG2_PX(0, 60) == SROG2_D &&
+	       SROG2_PX(239, 60) == SROG2_D && SROG2_PX(60, 23) == SROG2_D && SROG2_PX(60, 24) == SROG2_D;
+}
+
+/* the map menu's Mission screen (its box from row 24 to 91, the losing condition's below) or Btl Mastery's
+ * (to 119): the menu's frame (x 69, 71), the boxes' (72, 74, 237, 239). 1 Mission, 2 Btl Mastery, 0 neither */
+static int srog2_mission_up(const uint32_t* f) {
+	static const int xs[6] = { 69, 71, 72, 74, 237, 239 };
+	for (int k = 0; k < 6; ++k) {
+		if (SROG2_PX(xs[k], 40) != SROG2_D || SROG2_PX(xs[k], 60) != SROG2_D) return 0; /* (their edges dotted at 26-31) */
+	}
+	if (SROG2_PX(150, 24) != SROG2_D) return 0;
+	if (SROG2_PX(150, 91) == SROG2_D && SROG2_PX(150, 92) == SROG2_D) return 1;
+	if (SROG2_PX(150, 119) == SROG2_D && SROG2_PX(150, 120) == SROG2_D) return 2;
+	return 0;
+}
+
+/* a conversation's box, 48 rows across the whole screen at the top or the bottom, its portrait's box at one
+ * end (x 0-47 or 192-239): the frame's dark edge along its top and bottom and down both sides, the light one
+ * under its top, the portrait box's edge */
+static bool srog2_talk_at(const uint32_t* f, int y0) {
+	if (SROG2_PX(100, y0) != SROG2_D || SROG2_PX(100, y0 + 1) != SROG2_L || SROG2_PX(100, y0 + 47) != SROG2_D) return false;
+	if (SROG2_PX(0, y0 + 20) != SROG2_D || SROG2_PX(2, y0 + 20) != SROG2_D || SROG2_PX(237, y0 + 20) != SROG2_D ||
+	    SROG2_PX(239, y0 + 20) != SROG2_D)
+		return false;
+	return (SROG2_PX(45, y0 + 20) == SROG2_D && SROG2_PX(47, y0 + 20) == SROG2_D) ||
+	       (SROG2_PX(189, y0 + 20) == SROG2_D && SROG2_PX(191, y0 + 20) == SROG2_D);
+}
+static bool srog2_talk(const uint32_t* f) {
+	if (srog2_forecast(f) || srog2_mission_up(f) || srog2_window(f)) return false;
+	return srog2_talk_at(f, 0) || srog2_talk_at(f, 112);
+}
+
+/* The cursor free on the map: BG0 (the text of every window, menu, conversation and status screen) drawn alone
+ * and not at all the same, but for the HP and EN bar the cursor on a unit brings up (on BG0 too), in a corner:
+ * at most 120 columns of the top or bottom 16 rows. Leaves the copy at the state, all layers on, one frame on */
+static bool srog2_free(Emu* s, const void* state, uint32_t* a, uint32_t* b) {
+	emu_layers(s, 0x01);
+	bool ok = emu_state_load(s, state);
+	if (ok) emu_frame(s, 0), emu_fb_copy(s, a);
+	emu_layers(s, 0);
+	ok = ok && emu_state_load(s, state);
+	if (ok) emu_frame(s, 0), emu_fb_copy(s, b);
+	emu_layers(s, 0x1F);
+	ok = emu_state_load(s, state) && ok;
+	emu_frame(s, 0);
+	if (!ok) return false;
+	int x0 = GBA_W, x1 = -1;
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			if (a[y * GBA_W + x] == b[y * GBA_W + x]) continue;
+			if (y >= 16 && y < GBA_H - 16) return false;
+			if (x < x0) x0 = x;
+			if (x > x1) x1 = x;
+		}
+	}
+	return x1 < 0 || x1 - x0 < 120;
+}
+
+/* B's window (216 by 96 at x `from` in f) made as wide as the screen (an exception, SRTOG2-7), each row of boxes
+ * 24 wider by an 8-column strip of its own background (the grid's period) repeated three times: the longest run
+ * of background-only columns in the row's boxes but the portrait's, the strip in its middle on the grid's
+ * columns. Put in the middle of a black picture's height. False if a row has no such strip */
+static bool srog2_bgcol(const uint32_t* f, int x, int y0, int y1) {
+	for (int y = y0; y <= y1; ++y) {
+		uint32_t c = SROG2_PX(x, y);
+		if (c != 0x182918u && c != 0x184A00u) return false;
+	}
+	return true;
+}
+static bool srog2_widen(const uint32_t* f, int from, uint32_t* out) {
+	const int top = (GBA_H - SROG2_WH) / 2;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = 0xFF000000u;
+	for (int band = 0; band < 2; ++band) {
+		int y0 = band * 48, best = -1, bestLen = 0, run = 0;
+		for (int x = from + (band ? 4 : 52); x <= from + SROG2_WW - 5; ++x) {
+			run = srog2_bgcol(f, x, y0 + 4, y0 + 43) ? run + 1 : 0;
+			if (run > bestLen) bestLen = run, best = x - run + 1;
+		}
+		/* the strip: 8 columns on the grid's (its lines at x = 7 mod 8 from the window's edge) within the run */
+		int xi = -1;
+		for (int x = best; best >= 0 && x + 8 <= best + bestLen && xi < 0; ++x) {
+			if (((x - from) & 7) == 0) xi = x;
+		}
+		if (xi < 0) return false;
+		for (int y = y0; y < y0 + 48; ++y) {
+			uint32_t* o = out + (top + y) * GBA_W;
+			int ox = 0;
+			for (int x = from; x < xi + 8; ++x) o[ox++] = f[y * GBA_W + x];
+			for (int r = 0; r < 3; ++r) {
+				for (int k = 0; k < 8; ++k) o[ox++] = f[y * GBA_W + xi + k];
+			}
+			for (int x = xi + 8; x < from + SROG2_WW; ++x) o[ox++] = f[y * GBA_W + x];
+		}
+	}
+	return true;
+}
+
+/* B's window, on the copy's screen `g`: made the second screen's picture in place (SRTOG2-4); false if none */
+static bool srog2_unit_window(uint32_t* g, uint32_t* c) {
+	int at = srog2_window(g);
+	if (!at) return false;
+	int from = at == 1 ? 0 : 24;
+	if (!srog2_widen(g, from, c)) {
+		/* (a row with no strip to repeat: as the game draws it, in the middle) */
+		const int top = (GBA_H - SROG2_WH) / 2, to = (GBA_W - SROG2_WW) / 2;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) c[i] = 0xFF000000u;
+		for (int y = 0; y < SROG2_WH; ++y) {
+			for (int x = 0; x < SROG2_WW; ++x) c[(top + y) * GBA_W + to + x] = g[y * GBA_W + from + x];
+		}
+	}
+	memcpy(g, c, GBA_W * GBA_H * 4);
+	return true;
+}
+
+/* the pilot's name in B's window (its first line) */
+static uint32_t srog2_window_name(const uint32_t* g, int side) {
+	int from = side == 1 ? 0 : 24;
+	return srtog_name(g, from + 48, 2, from + 117, 15);
+}
+
+/* The map menu's two screens about the battle (SRTOG2-2), from the copy with the cursor free on an empty
+ * square: A (the map menu), DOWN `downs` times, A: the Mission screen; B, DOWN, A: Btl Mastery. Each one's boxes
+ * (x 72-239, y 24-159), without the menu beside them, in the middle of a black picture. 0 unless the Mission
+ * screen is what comes up */
+static void srog2_card(const uint32_t* g, uint32_t* out) {
+	const int w = 168, h = 136, ox = (GBA_W - w) / 2, oy = (GBA_H - h) / 2;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = 0xFF000000u;
+	for (int y = 0; y < h; ++y) {
+		for (int x = 0; x < w; ++x) out[(oy + y) * GBA_W + ox + x] = g[(24 + y) * GBA_W + 72 + x];
+	}
+}
+static int srog2_mission(Emu* s, uint32_t (*fresh)[GBA_W * GBA_H], int downs) {
+	aw_tap(s, K_A, 1);
+	aw_run(s, 0, 16);
+	for (int k = 0; k < downs; ++k) {
+		aw_tap(s, K_DOWN, 1);
+		aw_run(s, 0, 6);
+	}
+	aw_tap(s, K_A, 1);
+	aw_run(s, 0, 36);
+	emu_fb_copy(s, fresh[2]);
+	if (srog2_mission_up(fresh[2]) != 1) return 0;
+	srog2_card(fresh[2], fresh[0]);
+	aw_tap(s, K_B, 1);
+	aw_run(s, 0, 20);
+	aw_tap(s, K_DOWN, 1);
+	aw_run(s, 0, 6);
+	aw_tap(s, K_A, 1);
+	aw_run(s, 0, 36);
+	emu_fb_copy(s, fresh[2]);
+	if (srog2_mission_up(fresh[2]) != 2) return 1;
+	srog2_card(fresh[2], fresh[1]);
+	return 2;
+}
+
+/* What the composer keeps between captures (as srtog's) */
+static bool srog2Battle, srog2Turn, srog2TurnTalk, srog2HoverOwn, srog2FreeLast, srog2Def, srog2DefLeft, srog2DefTalk;
+static bool srog2HaveTurn, srog2MisStale, srog2Swept;
+static uint32_t srog2HoverAt, srog2DefAt;
+static uint32_t* srog2DefPic;
+static uint32_t* srog2Last[SRTOG_PAGES];
+static int srog2LastN;
+static uint32_t* srog2Hover;
+static uint32_t* srog2TurnPic;
+static uint32_t* srog2Mis[SRTOG_PAGES];
+static int srog2MisN;
+static struct {
+	uint32_t name;
+	uint32_t* pic;
+} srog2Known[SROG2_KNOWN];
+static int srog2KnownN;
+static const char* srog2Why;
+static uint8_t srog2Episode = 0xFF;
+static uint16_t srog2TurnsWas;
+static uint8_t srog2PhaseWas;
+
+static void srog2_forget(void) {
+	srog2Battle = srog2Turn = srog2TurnTalk = srog2HoverOwn = srog2FreeLast = srog2Def = srog2HaveTurn = false;
+	srog2MisN = 0, srog2MisStale = false, srog2KnownN = 0, srog2Swept = false;
+}
+
+static void srog2_know(uint32_t name, const uint32_t* pic) {
+	if (!name) return;
+	int k = 0;
+	while (k < srog2KnownN && srog2Known[k].name != name) ++k;
+	if (k == SROG2_KNOWN) k = SROG2_KNOWN - 1;
+	if (!srog2Known[k].pic) srog2Known[k].pic = malloc(GBA_W * GBA_H * 4);
+	if (!srog2Known[k].pic) return;
+	srog2Known[k].name = name;
+	memcpy(srog2Known[k].pic, pic, GBA_W * GBA_H * 4);
+	if (k == srog2KnownN) ++srog2KnownN;
+}
+
+static int srog2_mission_kept(Emu* s, const void* state, uint32_t (*fresh)[GBA_W * GBA_H]) {
+	if (srog2MisN && !srog2MisStale) return srog2MisN;
+	static const int dirs[5] = { 0, K_RIGHT, K_LEFT, K_DOWN, K_UP };
+	for (int t = 0; t < 10 && !emu_cancelled(s); ++t) {
+		int d = t >> 1, downs = 2 + (t & 1);
+		if (!emu_state_load(s, state)) break;
+		emu_frame(s, 0);
+		aw_run(s, 0, 16);
+		if (d) aw_tap(s, dirs[d], 1), aw_run(s, 0, 16);
+		int n = srog2_mission(s, fresh, downs);
+		if (!n) continue;
+		for (int k = 0; k < n; ++k) {
+			if (!srog2Mis[k]) srog2Mis[k] = malloc(GBA_W * GBA_H * 4);
+			if (!srog2Mis[k]) return 0;
+			memcpy(srog2Mis[k], fresh[k], GBA_W * GBA_H * 4);
+		}
+		srog2MisN = n, srog2MisStale = false;
+		break;
+	}
+	srog2MisStale = false;
+	return srog2MisN;
+}
+
+static uint32_t srog2_at(Emu* s) {
+	return (uint32_t) emu_read16(s, SROG2_CURSOR) | (uint32_t) emu_read16(s, SROG2_CURSOR + 2) << 16;
+}
+
+/* The player's units' windows for the enemy's attacks (SRTOG2-6): R from one to the next, B its window */
+static void srog2_sweep(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return;
+	emu_frame(s, 0);
+	aw_run(s, 0, 16);
+	uint32_t seen[40];
+	int n = 0;
+	BIG2(uint32_t, pic, 2, GBA_W * GBA_H);
+	if (!pic) return;
+	for (int k = 0; k < 40 && !emu_cancelled(s); ++k) {
+		aw_tap(s, K_R, 1);
+		aw_run(s, 0, 10);
+		uint32_t at = srog2_at(s);
+		bool again = false;
+		for (int i = 0; i < n && !again; ++i) again = seen[i] == at;
+		if (again) break;
+		seen[n++] = at;
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 22);
+		emu_fb_copy(s, pic[0]);
+		int side = srog2_window(pic[0]);
+		if (side) {
+			uint32_t name = srog2_window_name(pic[0], side);
+			srog2_unit_window(pic[0], pic[1]);
+			srog2_know(name, pic[0]);
+		}
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 10);
+	}
+}
+
+static const char* srog2_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	BIG2(uint32_t, fresh, 4, GBA_W * GBA_H);
+	if (!fresh) return "out of memory";
+	if (!srog2Hover) srog2Hover = malloc(GBA_W * GBA_H * 4);
+	if (!srog2TurnPic) srog2TurnPic = malloc(GBA_W * GBA_H * 4);
+	for (int k = 0; k < SRTOG_PAGES; ++k) {
+		if (!srog2Last[k]) srog2Last[k] = malloc(GBA_W * GBA_H * 4);
+		if (!srog2Last[k]) return "out of memory";
+	}
+	if (!srog2DefPic) srog2DefPic = malloc(GBA_W * GBA_H * 4);
+	if (!srog2Hover || !srog2TurnPic || !srog2DefPic) return "out of memory";
+	*step = 300; /* 5 seconds a page */
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	const uint16_t scene = emu_read16(s, SROG2_SCENE), disp = emu_io16(s, 0x00);
+	const uint8_t phase = emu_read8(s, SROG2_PHASE);
+	const uint32_t at = srog2_at(s);
+	const uint32_t* pic = NULL;
+	int show = SRTOG_HOLD;
+	uint32_t* f = fresh[3];
+	emu_fb_copy(s, f);
+	/* another scenario, or the turns gone back: a state loaded from another moment (as SRTOG's) */
+	{
+		uint8_t ep = emu_read8(s, SROG2_EPISODE);
+		uint16_t turns = emu_read16(s, SROG2_TURNS);
+		if (ep != srog2Episode || turns < srog2TurnsWas) srog2_forget(), srog2FreeLast = false;
+		srog2Episode = ep, srog2TurnsWas = turns;
+	}
+	const bool freeWas = srog2FreeLast;
+	if (phase != srog2PhaseWas) {
+		if (phase == 0) srog2Swept = false;
+		srog2PhaseWas = phase;
+	}
+	srog2Why = "-";
+	srog2FreeLast = false;
+	const bool minimap = scene == 2 && (disp & 0x0F07) == 0x0800; /* (SELECT's: BG3 alone) */
+	if (scene == 0 || (scene == 2 && !minimap && ((disp & 0x0F00) == 0x0D00 || (disp & 0x0B00) == 0x0300))) {
+		/* the title and its menus, the intermission (0x1300), a prologue: outside a battle (SRTOG2-1) */
+		srog2_forget();
+		show = SRTOG_LOGO, srog2Why = "outside a battle";
+	} else if (!(disp & 0x0F00)) {
+		srog2Why = "layers off";
+	} else if (minimap) {
+		show = srog2Battle ? SRTOG_MISSION : SRTOG_LOGO, srog2Why = "minimap";
+	} else if (scene == 2) {
+		srog2Why = "battle scene";
+		if (srog2Battle && phase == 0 && srog2Turn && srog2HaveTurn) show = SRTOG_TURN, srog2TurnTalk = false;
+		if (srog2Battle && phase != 0 && srog2Def) show = SRTOG_PIC, pic = srog2DefPic, srog2DefAt = 0xFFFFFFFFu, srog2DefTalk = false;
+	} else if (srog2_talk(f)) {
+		show = SRTOG_LOGO, srog2Why = "conversation";
+		srog2MisStale = srog2MisN > 0;
+		if (srog2Turn) srog2TurnTalk = true;
+		if (srog2Def) srog2DefTalk = true;
+	} else if (phase != 0) {
+		srog2Turn = srog2HoverOwn = false;
+		if (!srog2Battle) {
+			show = SRTOG_LOGO;
+		} else if (srog2_forecast(f)) {
+			/* its attack: the unit attacked, on the forecast's right, by its pilot's name (SRTOG2-6) */
+			uint32_t name = srtog_name(f, 152, 98, 236, 111);
+			show = SRTOG_MISSION, srog2Def = false, srog2Why = "unit attacked not known";
+			for (int k = 0; k < srog2KnownN; ++k) {
+				if (srog2Known[k].name == name) {
+					memcpy(srog2DefPic, srog2Known[k].pic, GBA_W * GBA_H * 4);
+					pic = srog2DefPic, show = SRTOG_PIC, srog2Def = true, srog2DefAt = 0xFFFFFFFFu, srog2DefTalk = false;
+					srog2Why = "unit attacked";
+				}
+			}
+		} else if (srog2Def && srog2DefTalk) {
+			srog2Why = "after a conversation in an attack";
+		} else if (srog2Def && !srog2DefTalk && (srog2DefAt == 0xFFFFFFFFu || at == srog2DefAt || !srog2DefLeft)) {
+			if (srog2DefAt == 0xFFFFFFFFu) srog2DefAt = at, srog2DefLeft = false;
+			else if (at != srog2DefAt) srog2DefLeft = true;
+			show = SRTOG_PIC, pic = srog2DefPic;
+		} else {
+			srog2Def = false;
+			show = SRTOG_MISSION;
+		}
+	} else if (srog2_forecast(f)) {
+		srog2Def = false;
+		if (srog2Turn && srog2HaveTurn) show = SRTOG_TURN, srog2TurnTalk = false;
+	} else {
+		srog2Def = false;
+		BIG2(uint32_t, layer, 2, GBA_W * GBA_H);
+		if (!layer) return "out of memory";
+		bool looksFree = srog2_free(s, state, layer[0], layer[1]);
+		if (looksFree && freeWas && at == srog2HoverAt && !srog2Turn) {
+			srog2FreeLast = true;
+			srog2Why = "same square";
+			if (!srog2Swept) {
+				srog2_sweep(s, state);
+				if (emu_cancelled(s)) return "called off";
+				srog2Swept = true, srog2Why = "same square, units swept";
+			}
+		} else if (looksFree) {
+			aw_run(s, 0, 16);
+			const bool rested = srog2_at(s) == at;
+			aw_tap(s, K_B, 1);
+			aw_run(s, 0, 30);
+			uint32_t* g = fresh[0];
+			emu_fb_copy(s, g);
+			bool still = rested && srog2_at(s) == at;
+			int side = still ? srog2_window(g) : 0;
+			bool terrain = still && !side && srog2_terrain(g);
+			if (!side && !terrain && !srog2Turn && still) {
+				aw_tap(s, K_B, 1);
+				aw_run(s, 0, 30);
+				emu_fb_copy(s, g);
+				side = srog2_at(s) == at ? srog2_window(g) : 0;
+			}
+			if (emu_cancelled(s)) return "called off";
+			if (side) {
+				uint32_t name = srog2_window_name(g, side);
+				srog2_unit_window(g, fresh[1]);
+				memcpy(srog2Hover, g, GBA_W * GBA_H * 4);
+				srog2_know(name, g);
+				/* the player's? A on the copy opens its command menu (BG0); an enemy's, its range */
+				bool own = false;
+				size_t n = emu_state_size(s);
+				void* buf = malloc(n);
+				if (buf && emu_state_load(s, state)) {
+					emu_frame(s, 0);
+					aw_run(s, 0, 16);
+					aw_tap(s, K_A, 1);
+					aw_run(s, 0, 30);
+					own = emu_state_save(s, buf) && !srog2_free(s, buf, layer[0], layer[1]);
+				}
+				free(buf);
+				if (emu_cancelled(s)) return "called off";
+				srog2Battle = true, srog2Turn = false, srog2HoverOwn = own, srog2HoverAt = at, srog2FreeLast = true;
+				show = SRTOG_HOVER;
+				if (!srog2MisN || srog2MisStale) srog2_mission_kept(s, state, fresh);
+			} else if (terrain) {
+				srog2Battle = true, srog2Turn = srog2HoverOwn = false, srog2HoverAt = at, srog2FreeLast = true;
+				show = SRTOG_MISSION;
+			} else if (srog2Turn) {
+				show = srog2HaveTurn && !srog2TurnTalk ? SRTOG_TURN : SRTOG_HOLD;
+			} else {
+				srog2Why = !rested ? "the cursor still moving" : still ? "B brought up no window" : "B moved the cursor";
+			}
+			if (emu_cancelled(s)) return "called off";
+		} else if (srog2Turn) {
+			show = srog2HaveTurn && !srog2TurnTalk ? SRTOG_TURN : SRTOG_HOLD;
+			if (srog2TurnTalk) srog2Why = "after a conversation in a turn";
+		} else if (srog2Battle && srog2HoverOwn && at == srog2HoverAt) {
+			memcpy(srog2TurnPic, srog2Hover, GBA_W * GBA_H * 4);
+			srog2Turn = srog2HaveTurn = true, srog2TurnTalk = false;
+			show = SRTOG_TURN;
+		} else srog2Why = "something on BG0";
+	}
+	if (show == SRTOG_MISSION) {
+		int n = srog2Battle ? srog2_mission_kept(s, state, fresh) : 0;
+		if (emu_cancelled(s)) return "called off";
+		for (int k = 0; k < n; ++k) memcpy(srog2Last[k], srog2Mis[k], GBA_W * GBA_H * 4);
+		srog2LastN = n;
+	} else if (show == SRTOG_HOVER || show == SRTOG_TURN || show == SRTOG_PIC) {
+		memcpy(srog2Last[0], show == SRTOG_HOVER ? srog2Hover : show == SRTOG_TURN ? srog2TurnPic : pic, GBA_W * GBA_H * 4);
+		srog2LastN = 1;
+	} else if (show == SRTOG_LOGO) {
+		srog2LastN = 0;
+	}
+	if (getenv("GBADS_DEBUG"))
+		fprintf(stderr, "srog2: scene %d disp %04x phase %d at %08x show %d battle %d turn %d own %d def %d mis %d last %d known %d why %s\n", scene,
+		        disp, phase, at, show, srog2Battle, srog2Turn, srog2HoverOwn, srog2Def, srog2MisN, srog2LastN, srog2KnownN, srog2Why);
+	*nOut = srog2LastN ? srog2LastN : 1;
+	for (int k = 0; k < *nOut; ++k) {
+		uint32_t* o = out[k];
+		const uint32_t* src = srog2LastN ? srog2Last[k] : NULL;
+		for (int i = 0; i < w * h; ++i) o[i] = MAP_BG_NAVY;
+		for (int y = 0; src && y < GBA_H && y < h; ++y) {
+			for (int x = 0; x < GBA_W && x < w; ++x) o[y * w + x] = src[y * GBA_W + x] | 0xFF000000;
+		}
+	}
+	return NULL;
+}
+#undef SROG2_PX
+
 /* ---------------------------------------------------------- Sword of Mana
  *
  * The second screen: the Status screen (START's ring > Status > Status),
@@ -24195,6 +24700,34 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSRTOG, .clearBlack = true, .rev = 1 },
 	},
 	{
+		/* Super Robot Taisen: Original Generation 2 (USA; Japan: a variant, the same RAM). The second screen:
+		 * srog2_compose (docs/games/super-robot-taisen-original-generation-2.md) */
+		.codes = { "B2RE" },
+		.title = "Super Robot Taisen: Original Generation 2",
+		.virt = srog2_virt,
+		.composePages = srog2_compose,
+		.pages = true, /* (its pages turn: Toggle `pages`) */
+		.stillPick = STILL_FIRST,
+		.room = { { SROG2_V_VIEW, 0, 0, 4 } },
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { SROG2_ON },
+		.menu = { { SROG2_V_ON, 0xFF, 0, 4 } },
+		.hud = {
+			/* nothing leaves the game screen (SRTOG2-9); the logo wherever there's no picture (SRTOG2-1) */
+			.on = { SROG2_ON },
+			.overMap = true,
+			.mapClear = MAP_BG_NAVY,
+			.logoUnder = true,
+			.logoAlways = true,
+			.fadeWhole = true, /* (SRTOG2-8, GEN-30) */
+		},
+		.combat = { { SROG2_V_NEVER, 0xFF, 1, 4 } },
+		/* the title's lettering and ring: sprites (as the copyright line below them), past the health and
+		 * safety screen (A) */
+		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1100 } }, .layers = 0x10, .maxY = 140, .rev = 1 },
+	},
+	{
 		/* USA; the second screen is put together by aw_compose */
 		.codes = { "AWRE" },
 		.title = "Advance Wars",
@@ -28011,6 +28544,7 @@ static const Variant variants[] = {
 	 * the USA's title picture after) and Japan (its lettering sprites, on the title's menu) */
 	{ "AOGP", "AOGE", 0, srtog_eur },
 	{ "AOGJ", "AOGE", 0, srtog_jpn },
+	{ "B2RJ", "B2RE", 0, NULL },
 	{ "AE7X", "AE7E", 0, lang_menu },
 	{ "AE7Y", "AE7E", 0, lang_menu },
 	{ "AE7J", "AE7E", 0, fe7_jpn },
@@ -28232,6 +28766,9 @@ static void composers_forget(void) {
 	/* Super Robot Taisen: Original Generation */
 	srtog_forget();
 	srtogLastN = 0;
+	/* Super Robot Taisen: Original Generation 2 */
+	srog2_forget();
+	srog2LastN = 0;
 	/* Final Fantasy Tactics Advance */
 	ftCheckerOk = false, ftPartyTries = 0;
 	ftLawsW = ftLawsH = 0, ftLawsAt = 0;

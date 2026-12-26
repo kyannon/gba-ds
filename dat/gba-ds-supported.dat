@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 602 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 604 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3337,6 +3337,18 @@ game (
 	region "USA"
 	serial "AOGE"
 	rom ( name "Super Robot Taisen - Original Generation (USA).gba" size 16777216 crc 58E86266 md5 7146102BB4D37865198DBE6881D2AF9A sha1 8512206D86B3E25D86E71FBFF6C56705B1BB6428 serial "AOGE" )
+)
+game (
+	name "Super Robot Taisen - Original Generation 2 (Japan)"
+	region "Japan"
+	serial "B2RJ"
+	rom ( name "Super Robot Taisen - Original Generation 2 (Japan).gba" size 16777216 crc A608800F md5 B817219C91FAEDD9FE53F7C226FF0364 sha1 2254B7EF4C3E16062797EE872510941249F173C5 serial "B2RJ" )
+)
+game (
+	name "Super Robot Taisen - Original Generation 2 (USA)"
+	region "USA"
+	serial "B2RE"
+	rom ( name "Super Robot Taisen - Original Generation 2 (USA).gba" size 16777216 crc 2AEE0380 md5 F3D168D87D3E2AE25DBEC012471CD9B5 sha1 7610191AB48B27D368C5FBC1DCF2672EE49F408C serial "B2RE" )
 )
 game (
 	name "Sword of Mana (Europe) (Es,It)"
