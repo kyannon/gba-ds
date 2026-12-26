@@ -22974,8 +22974,10 @@ static const MapProfile profiles[] = {
 		.title = "Fire Emblem",
 		FE_FIELDS
 		/* the title's lettering and sword (sprites), its shadow (BG1)
-		 * and axe (BG2), not the copyright line */
-		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .maxY = 140 },
+		 * and axe (BG2), whole: the copyright line's and Japan's Press
+		 * start's sprites (tiles 896 on; 848 to 863 in palette 1) hidden (FE-1) */
+		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .rev = 1,
+		          .hide = { { -64, 140, 300, 220, 896, 943, -1, 1u << 2 }, { -64, 116, 300, 220, 848, 863, -1, 1u << 1 } } },
 	},
 	{
 		/* USA */
@@ -23396,25 +23398,24 @@ static const MapProfile profiles[] = {
 		/* the title: the logo, the map forgotten (HM-4, MFM-4) */ \
 		.menu = { { HM_V_TITLE, 0xFF, 1, 4 } },
 	{
-		/* USA, Europe; Japan: hm_jpn */
+		/* USA, Europe; Japan in variants[] */
 		.codes = { "A4NE", "A4NP", "A4ND" },
 		.title = "Harvest Moon: Friends of Mineral Town",
 		HM_FIELDS
-		/* the title's sign (sprites), without the rider at its left and
-		 * what's below it (HM-5) */
-		.logo = { .wait = 1000, .layer = 4, .minX = 46, .maxY = 96 },
+		/* the title's sign (sprites, tiles below 768), whole: the rider at
+		 * its left, the prompt, the villagers and the copyright line (768
+		 * on) hidden (HM-5) */
+		.logo = { .wait = 1000, .layer = 4, .rev = 1,
+		          .hide = { { -64, -64, 300, 220, 768, 1023, -1, 0 } } },
 	},
 	{
-		/* USA; Japan, Mineral Town no Nakama-tachi for Girl: mfm_jpn */
+		/* USA; Japan, Mineral Town no Nakama-tachi for Girl, in variants[] */
 		.codes = { "BFGE" },
 		.title = "Harvest Moon: More Friends of Mineral Town",
 		HM_FIELDS
-		/* the title's sign (sprites, palette 0 from x 41), whole, and what's below it left out; the farmer on his
-		 * horse at its left (tiles 784-799 in palette 7, the two beside him 848 in palette 3) hidden, rather
-		 * than cut off at a column, as he and the sign share x 41-52; the girl over the start prompt (768-783,
-		 * palette 8, from row 116) too, which Japan's lower sign reaches (MFM-5) */
-		.logo = { .wait = 1000, .layer = 4, .maxY = 104,
-		          .hide = { { 0, 40, 64, 110, 784, 851, -1, 1u << 7 | 1u << 3 }, { 90, 100, 130, 130, 768, 783, -1, 1u << 8 } } },
+		/* the title's sign (sprites), the other sprites hidden, as Friends of Mineral Town's (MFM-5) */
+		.logo = { .wait = 1000, .layer = 4, .rev = 1,
+		          .hide = { { -64, -64, 300, 220, 768, 1023, -1, 0 } } },
 	},
 	{
 		/* Super Mario Advance (USA and Europe; Japan, Super Mario USA +
@@ -25815,9 +25816,6 @@ static void fe8_jpn(MapProfile* p) {
 }
 
 /* Fire Emblem in Japan: "Press start" comes higher, under the subtitle */
-static void fe_jpn(MapProfile* p) {
-	p->logo.maxY = 123;
-}
 
 /* Sword of Mana in Europe: the language menu (it takes A once it's faded
  * in), then the title comes by itself */
@@ -26219,17 +26217,6 @@ static void ywc_jpn(MapProfile* p) {
 /* Harvest Moon: Friends of Mineral Town in Japan (Bokujou Monogatari:
  * Mineral Town no Nakama-tachi): its own title sign, wider and lower, with
  * no rider beside it */
-static void hm_jpn(MapProfile* p) {
-	p->logo.minX = 0;
-	p->logo.maxY = 113;
-}
-
-/* Harvest Moon: More Friends of Mineral Town in Japan (Bokujou Monogatari:
- * Mineral Town no Nakama-tachi for Girl): its own title sign, as Friends of
- * Mineral Town's Japanese one (MFM-5) */
-static void mfm_jpn(MapProfile* p) {
-	p->logo.maxY = 126; /* (its "for ガール" badge reaches row 125; はじめから starts at 127) */
-}
 
 /* Mega Man Battle Network 6's other releases: their logos (MMBN6-1) */
 static void mmbn6_br6e(MapProfile* p) {
@@ -26241,11 +26228,19 @@ static void mmbn6_br5p(MapProfile* p) {
 static void mmbn6_br6p(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6FP;
 }
+/* Japan: PRESS START and the copyright line (all the title's sprites) hidden, as the prompt runs over the
+ * subtitle's lower edge (MMBN6-1) */
+static void mmbn6_no_prompt(MapProfile* p) {
+	p->logo.hide[0] = (SpriteRule) { -64, -64, 300, 220, 0, 1023, -1, 0 };
+	p->logo.rev = 1;
+}
 static void mmbn6_br5j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6GJ;
+	mmbn6_no_prompt(p);
 }
 static void mmbn6_br6j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6FJ;
+	mmbn6_no_prompt(p);
 }
 /* Mega Man Battle Network 4's other releases: their own logos */
 static void mmbn4_b4be(MapProfile* p) {
@@ -26730,7 +26725,7 @@ static const Variant variants[] = {
 	/* (Fire Emblem's addresses: FeRegion) */
 	{ "AE7X", "AE7E", 0, lang_menu },
 	{ "AE7Y", "AE7E", 0, lang_menu },
-	{ "AE7J", "AE7E", 0, fe_jpn },
+	{ "AE7J", "AE7E", 0, NULL },
 	{ "BE8P", "BE8E", 0, fe8_eur },
 	{ "ALGP", "ALGE", 0, dbz_eur },
 	{ "ALFP", "ALFE", 0, dbz2_eur },
@@ -26765,8 +26760,8 @@ static const Variant variants[] = {
 	{ "BY3J", "BYWE", 0, wct_jpn },
 	/* (Zoids Saga II's addresses: ZlRegion) */
 	{ "AZ2J", "AZ2E", 0, NULL },
-	{ "A4NJ", "A4NE", 0, hm_jpn },
-	{ "BFGJ", "BFGE", 0, mfm_jpn },
+	{ "A4NJ", "A4NE", 0, NULL },
+	{ "BFGJ", "BFGE", 0, NULL },
 	/* (Mega Man Battle Network's RAM: the same in every release) */
 	{ "AREP", "AREE", 0, NULL },
 	{ "BHTJ", "BHTE", 0, hpa_jpn },
