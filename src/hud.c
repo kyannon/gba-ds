@@ -332,6 +332,7 @@ static struct {
 	uint32_t* prev; /* the last place's on the canvas (HUD_CW x HUD_CH), while the new one's fades in over it */
 	int mix; /* frames of that left, of 16 */
 	bool quick; /* a state was loaded: its first take shows at once, till one that has held steady */
+	int peak; /* its brightest dot */
 	bool none, left; /* hud.still.noneIf: the place has none */
 	bool look; /* the HUD came back, the screen was blank, or a rewind: is it another place? */
 	bool again; /* another place: taken again */
@@ -616,7 +617,7 @@ static bool still_across(const int* across) {
 /* A take is in still.cand: kept once it's as bright as the one before (the place has faded in) */
 static void still_look(const HudStill* st) {
 	long luma = 0;
-	int lit = 0;
+	int lit = 0, peak = 0;
 	const uint32_t clear = emu_hud_clear();
 	for (int y = 0; st->fill && y < GBA_H; ++y) {
 		uint32_t* row = &still.cand[y * GBA_W];
@@ -640,7 +641,7 @@ static void still_look(const HudStill* st) {
 		uint32_t c = still.cand[i];
 		if ((c & 0xFFFFFF) == clear) c = still.cand[i] = 0xFF000000;
 		int l = (int) ((c & 0xFF) + ((c >> 8) & 0xFF) + ((c >> 16) & 0xFF));
-		luma += l, lit += l > 0;
+		luma += l, lit += l > 0, peak = S_MAX(peak, l);
 		across[i % GBA_W * 8 / GBA_W] += l > 0;
 	}
 	if (st->wide && still.phase != 3 && !still_across(across)) {
@@ -681,9 +682,9 @@ static void still_look(const HudStill* st) {
 	}
 	if (lit < GBA_W * GBA_H / 50 || !(good || (still.quick && (!hud.hudBackValid || !still.have || brighter)))) return;
 	const bool had = still.have; /* (hud.card: the card alone, on black, may be up already) */
-	const bool dimmer = luma > still.lit + still.lit / 8; /* (that one was taken as the game screen faded in) */
+	const bool dimmer = peak > still.peak + still.peak / 8; /* (its brightest dot was darker: taken as the game screen faded in) */
 	still.wasDim = still.dimmed;
-	still.have = true, still.again = !good, still.lit = luma, still.dimmed = still_fading() || second_place_rising();
+	still.have = true, still.again = !good, still.lit = luma, still.peak = peak, still.dimmed = still_fading() || second_place_rising();
 	if (good) still.last = -1, still.tries = 0;
 	/* (the one put up at once was much the same: it stays, not moved on by a few frames' scrolling) */
 	const bool stays = good && still.quick && !still.rise && hud.hudBackValid && had && (moving || (!dimmer && still_alike()));
