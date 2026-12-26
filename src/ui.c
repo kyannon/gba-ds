@@ -1024,16 +1024,7 @@ float ui_screen_ppi(int screen) {
  * against the edge nearest the other screen: a top screen's bottom), so a
  * picture that goes on over both (Pokémon Pinball's table) carries on
  * across. Nothing when the shapes already match. */
-/* config_fit_height (config.h): the "fit" scale's picture on this screen reaches its height first: a screen wider than 3:2 */
-static bool fit_height(int which) {
-	if (nScreens < 1) return false;
-	int gs = nScreens > 1 && cfg && cfg->swap ? 1 : 0, i = which && nScreens > 1 ? 1 - gs : gs;
-	SDL_Rect p = screens[i].pic.w > 0 ? screens[i].pic : screens[i].rect;
-	return p.w * 2 > p.h * 3;
-}
-
 void ui_layout_pictures(void) {
-	config_fit_height = fit_height;
 	/* screen_placement = no_gap (issue #46): with two screens, the top one's
 	 * pictures against its bottom edge and the bottom one's against its
 	 * top, so the two are as close together as they can be */

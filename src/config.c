@@ -631,8 +631,8 @@ static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
 static const SettingChoice chShown[] = { { "0", "Supported games only", 0 }, { "1", "All games", 1 } };
 static const SettingChoice chTags[] = { { "0", "Plain", 0 }, { "1", "With tags, like (USA)", 1 } };
 static const SettingChoice chLogos[] = { { "pixelated", "Pixelated", CL_PIXELATED }, { "full", "Full detail", CL_FULL }, { N_("off"), "Not used", CL_OFF } };
-static const SettingChoice chMapScale[] = { { "same", "Same as game screen", 0 }, { "integer", "Pixel perfect", 0 }, { "fit", "Fit to width", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
-static const SettingChoice chScale[] = { { "integer", "Pixel perfect", 0 }, { "fit", "Fit to width", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
+static const SettingChoice chMapScale[] = { { "same", "Same as game screen", 0 }, { "integer", "Pixel perfect", 0 }, { "fit", "Fit to screen", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
+static const SettingChoice chScale[] = { { "integer", "Pixel perfect", 0 }, { "fit", "Fit to screen", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
 static const SettingChoice chGbSize[] = { { "gba", "GBA frame", 0 }, { "native", "Game Boy screen", 0 } };
 static const SettingChoice chGbScale[] = { { "integer", "Pixel perfect", 0 }, { "fit", "Fit", 0 }, { "stretch", "Stretch", 0 } };
 static const SettingChoice chGbPalette[] = {
@@ -803,20 +803,10 @@ int config_setting_index(const Config* c, const Setting* s) {
 	return -1;
 }
 
-/* "fit" named for the edge the picture reaches first on its screen (the owner, Dec 25, 2026): Fit to height on a screen
- * wider than the GBA's 3:2 (the 3DS's top screen), Fit to width on a narrower one (4:3). which: 0 the game's screen,
- * 1 the other; config_fit_height, set by ui.c, says which it is (NULL: width) */
-bool (*config_fit_height)(int which);
-const char* config_fit_label(int which) {
-	return config_fit_height && config_fit_height(which) ? N_("Fit to height") : N_("Fit to width");
-}
-
 void config_setting_text(const Config* c, const Setting* s, char* out, size_t n) {
 	int i = config_setting_index(c, s);
 	if (i >= 0) {
 		const char* label = s->choices[i].label;
-		if (!strcmp(s->choices[i].value ? s->choices[i].value : "", "fit") && (!strcmp(s->key, "scale") || !strcmp(s->key, "map_scale")))
-			label = config_fit_label(!strcmp(s->key, "map_scale"));
 		/* (a machine-translated language's name ends with " (machine translated)", tools/i18n.py: that
 		 * note is said in the language in use) */
 		static const char note[] = " (machine translated)";

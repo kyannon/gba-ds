@@ -5995,7 +5995,7 @@ static const char* su_choice_name(const Setup* s, int group, int value, const ch
 		return N_("On-screen controls");
 	case 2:
 		if (group == 0) return value ? N_("GBA DS bezel") : N_("No frame");
-		if (group == 2) return value ? config_fit_label(0) : N_("Pixel perfect");
+		if (group == 2) return value ? N_("Fit to screen") : N_("Pixel perfect");
 		if (ui_one_display()) return value ? N_("Both screens") : N_("Game only");
 		return value ? N_("Close to the hinge") : N_("Centered");
 	case 3:
