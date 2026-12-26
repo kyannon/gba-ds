@@ -20377,7 +20377,7 @@ static const MapProfile profiles[] = {
 		 * top left corner on a badge of a starburst and three bumpers: that
 		 * corner by its mask (tools/make_logo_masks.py), without the sky,
 		 * the roller coaster or the Muppets */
-		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 3 },
+		.logo = { .wait = 2300, .mask = &logoMaskAMW, .rev = 4 },
 	},
 	{
 		/* Pinball Tycoon (USA A2TE, Europe A2TP — identical code and RAM):

@@ -348,7 +348,7 @@ def amw(a):
     (its bumpers, starbursts and swoosh are partly behind the title's Muppets and roller coaster). Each word: a rough
     shape round it, what isn't blue taken off from outside until the outline stops it; the P of PINBALL and the E of
     MUPPET, whose outlines have a gap, filled in. Drawn: the title showing in the U and between the E and T, in the
-    letters' navy, and the line under the P's foot (MPM-1)."""
+    letters' navy, and the P's foot and its blue side down to MAYHEM, where the badge covers them (MPM-1)."""
     from PIL import ImageDraw
 
     def shape(points):
@@ -375,12 +375,21 @@ def amw(a):
         m |= np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 60])
     for x, y in ((47, 18), (107, 30), (82, 38), (44, 43), (105, 44)):  # (loose pixels at the edge)
         m[y, x] = False
+    m[44, 39:44] = True  # (the P's foot)
     patch = np.full((H, W), -1, np.int64)
     patch[9:13, 61] = 0x3142BD
     patch[9:12, 62] = 0x3142BD
     patch[15, 98:101] = 0x3118A5
     patch[17, 99:101] = 0x3118A5
-    patch[44, 39:44] = 0x3142BD
+    # the P runs down behind MAYHEM: the one row between them, where the swoosh crosses it, and the notch under it
+    patch[45, 39:44] = (0x3142BD, 0x94B5DE, 0xFFFFFF, 0xFFFFFF, 0x52EFEF)
+    patch[46, 43] = 0x3118A5
+    # its blue side, as thick down to MAYHEM as above (the starburst covers it there)
+    patch[41, 35:38] = (0x3118A5, 0x3142BD, 0x3118A5)
+    patch[42, 35:39] = (0x3118A5, 0x3118A5, 0x3142BD, 0x3118A5)
+    for y in (43, 44, 45):
+        patch[y, 36:39] = (0x3118A5, 0x3142BD, 0x3118A5)
+    patch[46, 36] = 0x3118A5
     return m | (patch >= 0), patch
 
 
