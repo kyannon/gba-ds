@@ -26,9 +26,9 @@ The game is played in levels reached from the Warp Zone, a column of platforms i
 
 ## Rules
 
-**CB2-1. Logo.** The logo is the title's lettering and gears (BG2), without its red cloud, the stars in it, the black round it or PRESS START. USA: taken at frame 800. Europe: A at frame 700 picks English on the language list, taken 500 frames later (the European title's own lettering, CRASH BANDICOOT 2 over the gear). Japan: taken at frame 1000, after Konami's logo (its Japanese lettering).
+**CB2-1. Logo.** The logo is the title's lettering and gears (BG2), without its red cloud, the stars in it, the black round it or PRESS START; black closed in by the logo is the logo's (the N-TRANCED sign, the gears, the letters' shadows) and stays, solid. USA: taken at frame 800. Europe: A at frame 700 picks English on the language list, taken 500 frames later (the European title's own lettering, CRASH BANDICOOT 2 over the gear). Japan: taken at frame 1000, after Konami's logo (its Japanese lettering).
 
-**CB2-2. Outside the levels: the logo.** From power-on through the logos, the language list, the title and its menu, the Load-Save screens, the story and the Warp Zone (before and after a level), the second screen shows the logo, idle. Leaving a level for the Warp Zone, the logo is back within a frame.
+**CB2-2. Outside the levels: the logo.** From power-on through the logos, the language list, the title and its menu, the Load-Save screens, the story, the Warp Zone (before and after a level) and the SAVE GAME question a level can end with, the second screen shows the logo, idle (at SAVE GAME since Dec 24, 2026: before, the level's page stayed up). Leaving a level for the Warp Zone, the logo is back within a frame.
 
 **CB2-3. In a level: the pause screen.** In a level (Island Intro and every level after it, boss fights too, and the special levels: the jet board's, Coco's space levels and the others the game draws without its usual level engine; *since Dec 20, 2026: before, those kept the logo, from the owner's bug reports on Lagoony Tunes, Europe, and Spaced Out, USA*), the second screen shows the game's pause screen, as START would show it on the game screen: the level's name and LEVEL n (a boss: its name only), the faces and the percentage, and the right-hand panel; the left-hand panel is empty, without RESUME, MUSIC, SOUND and WARP ZONE, nor RESTART TRIAL during a time trial (once its timer is picked up). It's taken from the hidden copy, and taken again every second (the Second screen setting's map refresh), so a crystal or gem picked up shows within it. Entering a level, it comes up as soon as the pause screen can be opened there. *Crash invincible (three Aku Aku masks), which sent The Huge Adventure's second screen to the logo (its level flag goes to 0 then: CHA-3, Dec 21, 2026), can't do so here: the logo needs the hub's part loaded (C2_PART), which a level never has. Not reached on the device or here.*
 
@@ -38,7 +38,7 @@ The game is played in levels reached from the Warp Zone, a column of platforms i
 
 **CB2-6. Paused in the game: the logo.** While the player has the game paused (the game screen showing the pause screen), the second screen shows the logo, idle; the pause screen's pages come back at once when the game is unpaused. *Until Dec 19, 2026 the pause screen's pages stayed up, the same screen on both (an exception); the owner's request: the logo.* Paused is the pause screen's own display set-up: only BG0 and the sprites on (DISPCNT 0x1140) with BG0 at priority 3 on screen block 31 (BG0CNT 0x1F83), the same in the three releases.
 
-**CB2-7. Each page facing the player, eyes open.** Each page is taken at the moment its turning things face the player: the crystal at its fullest, the four POWERS cards face on (not edge-on), the GEM SHARDS whole, the RELICS and the TIME TRIAL relic face on, the turning gem the same way. The faces (Crash, and Coco and the others once they're there) are taken with their eyes open, none mid-blink. Every picture of a page is the same, from one refresh to the next. The hidden copy holds the page while it waits (five seconds at most; the pages on the second screen still turn every three); if the moment doesn't come, the page is taken as it is then. The way it's found is The Huge Adventure's (CHA-7, its Addresses: the same code). *Since Dec 20, 2026 (the owner's request); before, each page was taken 6 frames after it turned, the POWERS cards edge-on and Crash sometimes mid-blink.*
+**CB2-7. Each page facing the player, eyes open.** Each page is taken at the moment its turning things face the player: the crystal at its fullest, the four POWERS cards face on (not edge-on), the GEM SHARDS whole, the RELICS and the TIME TRIAL relic face on, the turning gem the same way. The faces (Crash, and Coco and the others once they're there) are taken with their eyes open, none mid-blink. Every picture of a page is the same, from one refresh to the next. The hidden copy holds the page while it waits (five seconds at most; the pages on the second screen still turn every three); if a moment with the faces' eyes open doesn't come, the page is taken with its things facing the player, whatever the faces do (until Dec 24, 2026 it was taken as it was then: the POWERS cards edge-on now and then, once there were three faces to blink). The way it's found is The Huge Adventure's (CHA-7, its Addresses: the same code). *Since Dec 20, 2026 (the owner's request); before, each page was taken 6 frames after it turned, the POWERS cards edge-on and Crash sometimes mid-blink.*
 
 ## Addresses
 
@@ -48,9 +48,13 @@ The game is played in levels reached from the Warp Zone, a column of platforms i
 - The pause fades in with `BLDY` from 16 to 0; its choices are 8x16 sprites (Japan's 16x16 and 8x16) at x 2-92, rows 66-120, RESTART TRIAL at row 130 in a time trial; the faces beside them are 8x8 and 32x32 sprites (left alone); the panels are BG0.
 - From the cheat file (USA): the masks `0x020026F0`, Wumpa fruit `0x020026E4`, boxes `0x020026E8`, crystals, relics and gems from `0x020027CA`. Not read by the profile.
 
+## A whole game
+
+Gibran's 101% TAS (59 minutes, `movies/crash-bandicoot-2-n-tranced/` in the fixtures, every level and its time trial, the jet board's, the Atlasphere's and Coco's space levels, every boss) was played in the app on Dec 24, 2026 and looked through, a picture every five seconds: every level's pages come up, SAVE GAME (DISPCNT 0x1444, mode 4, with `0x030030EC` still at `0x31E`) and the edge-on cards were what was wrong.
+
 ## Not covered yet
 
-- **The special levels**: the jet board (Lagoony Tunes, Europe) and Coco's space level (Spaced Out, USA), from the owner's bug reports; the Atlasphere and N-Tranced's own levels not reached, expected to be the same (the level word below is set in every level seen). Japan's: no state.
-- **A level's last moments, dying, a game over, the credits**: not reached; the last picture is expected to stay (CB2-5).
+- **Japan's special levels**: no state.
+- **Dying, a game over**: not reached; the last picture is expected to stay (CB2-5).
 - **Europe's other languages**: only English tried.
 - **The two-in-one carts** (B8AE, B5AP): not in the fixtures.

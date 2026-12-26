@@ -17,7 +17,7 @@ The second screen follows [Mario Kart: Super Circuit](mario-kart-super-circuit.m
 
 ## Rules
 
-**KKR-1. Logo.** The logo is the title screen's lettering on BG0, taken after skipping the intro with START: KONAMI KRAZY RACERS (USA, Europe, with the floating TM to its right removed) and Konami Wai Wai Racing Advance on its silver plaque (Japan), above the copyright line.
+**KKR-1. Logo.** The logo is the title screen's lettering on BG0, taken after skipping the intro with START: KONAMI KRAZY RACERS (USA, Europe, with the floating TM to its right removed) and Konami Wai Wai Racing Advance on its silver plaque (Japan), above the copyright line, in its full colours: taken once the title has finished fading in from white (before v1.9.7 during the fade, pale).
 
 **KKR-2. HUD moved, not copied.** From the first frame the game draws its race HUD, as the course fly-over begins, through the fly-over, the countdown, the race, the finish and the results tables, each frame is drawn twice: the game screen without the HUD pieces that leave it, and the second screen with only those, so nothing behind them is lost (through the fly-over the second screen stays black and they fade in with the scenery, KKR-4). The HUD is the game's top layer (BG0), the top-four faces with the frame round yours, and the racers' dots on the map. The karts, the countdown's Moai heads, GO!, the item in the item box and the pause menu stay on the game screen.
 

@@ -21,6 +21,8 @@ full-screen title picture rather than drawn on a layer of their own.
         title card, frame 2000; Europe's 2340 with English chosen, see tj)
     tools/make_logo_masks.py SIMS=ASIE.png SIMSJ=B4PJ.png  (The Sims Bustin' Out: the title frame at
         the logo's frame, see sims)
+    tools/make_logo_masks.py RCRJ=BDTJ.fg.png  (River City Ransom EX, Japan: GBADS_LOGO_DEBUG's .fg.png of
+        its title card, see rcr_jpn)
     tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
         of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
         are given with it)
@@ -1307,6 +1309,16 @@ def sims(a):
     nb = ndimage.convolve(keep.astype(int), np.ones((3, 3), int), mode="constant") - keep
     return keep & (nb >= 2) & (xx >= 56) & (xx <= 184)
 
+def rcr_jpn(a):
+    """Downtown Nekketsu Monogatari EX (Japan's River City Ransom EX): the lettering with its black
+    outline, cut out of the title card's red panel (rows 16 to 127, one flat FF4242; EX's own red is
+    another): every pixel of the panel that isn't its red, so the red inside the letters goes too
+    (RCR-1)."""
+    keep = np.abs(a - np.array((0xFF, 0x42, 0x42))).sum(axis=2) >= 24
+    keep[:16] = keep[128:] = False
+    return keep
+
+
 # The owner's touches to Pokemon Pinball (GBC)'s logo (Dec 21, marked on a device screenshot), in the
 # title frame's pixels, all of them white there: made black (the ball's left tip and the pocket beside it)
 PPG_BLACK = (
@@ -1480,7 +1492,8 @@ MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz),
          ("KTT", ktt_usa), ("KTTJ", ktt),
          ("TJ", tj), ("TJP", tj),
          ("SIMS", sims), ("SIMSJ", sims),
-         ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn))
+         ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
+         ("RCRJ", rcr_jpn))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("RSDI",)
 

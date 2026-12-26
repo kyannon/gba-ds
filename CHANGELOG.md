@@ -31,12 +31,14 @@
 ### Fixes
 - Densetsu no Stafy: the window that opens a saved game ("Continuing from ...") shows the logo on the second screen, no longer an empty copy of the window, and its prompt is back on the game screen.
 - Dragon Ball: Advanced Adventure: when the game fades to black or white (doors, menus, scenes, fights), the second screen now fades with it.
+- Dragon Ball: Advanced Adventure: the collectibles screen and Goku's health bar now stay up through boss fights and long combos, where the logo could take their place. CONTINUE? is whole on the game screen after a fall into a pit, and a beaten boss's empty bar no longer shows on the second screen as you leave.
 - Densetsu no Stafy 2: the HUD no longer gives way to the logo while Starfy is high up in a stage.
 - **Mega Man Battle Network 1-4 and 6 on the New Nintendo 3DS:** the chip and its description now show on the second screen while you choose chips, and in 3, 4 and 6 so does MegaMan's status, where the logo stayed before. The net's map no longer runs the console out of memory, is made in less time, comes back after a battle, and no longer slows 4 and 6 down.
 - New Nintendo 3DS: starting a game while the game list was still making its logos could leave too little memory for save states ("Load failed") and for the second screen.
 - Mega Man Battle Network 1-4 and 6: loading a save state from one battle's chip screen to another's now shows the right chip on the second screen. The last battle's stayed until you moved the cursor.
 - Mega Man Battle Network 3: a part of a net map could be drawn 2 pixels out of place.
 - Game list: Game Boy games you have from more than one region now show their flags too.
+- Logos: Advance Wars 2, Konami Krazy Racers and Breath of Fire (Europe) show in their full colours, no longer washed out. Sword of Mana and Yu-Gi-Oh! 7 Trials to Glory (both in Japan) are no longer cut off at the bottom, Mega Man Battle Network and Battle Network 3 Black (both in Japan) have no background left inside, and the black lines in Metroid Fusion's are solid. River City Ransom EX's Japanese logo is cut out of its red panel, with its black outline. MOTHER 1+2's and WarioWare: Twisted!'s (Japan) black lettering has a rim in the title's own red or yellow, and Top Gear Rally's a thin grey outline, so they can be read on the dark second screen. Crash Bandicoot 2, Golden Sun, Castlevania: Circle of the Moon (Japan) and River City Ransom EX (USA) no longer have see-through spots where their logos are black. Fire Emblem's sword and axe and Harvest Moon: Friends of Mineral Town's sign are whole, no longer cut off, and Mega Man Battle Network 6's (Japan) has no bits of PRESS START in it.
 - In games played over both screens, changing a Display setting or swapping the screens in the pause menu no longer shows the wrong half until you go back to the game.
 
 ### Known issues

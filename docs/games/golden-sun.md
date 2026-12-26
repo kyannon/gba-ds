@@ -23,7 +23,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **GS-4. Title.** On the title screen (told by its emblem) the second screen shows the logo, and no captures are tried there.
 
-**GS-5. Logo.** The logo is the title's GOLDEN SUN emblem with its ™ (BG2, taken from power-on, frame 420).
+**GS-5. Logo.** The logo is the title's GOLDEN SUN emblem with its ™ (® in France and Japan; BG2, taken from power-on, frame 420), without the black round it. Black closed in by the emblem or its letters stays, solid, and in Japan the subtitle's dark outline too.
 
 **GS-6. Game screen untouched.** Nothing leaves the game screen.
 

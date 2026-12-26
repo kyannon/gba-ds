@@ -189,7 +189,9 @@ instead of the game, with the case's ROM the only one in it (`--rom_dir`),
 and takes its shots and input as an app case does (GEN-8: what the panel
 says about the ROM). `"rom_files": {"NAME": "FIXTURE"}` puts other ROMs
 from the fixtures' `roms/` in its folder too, each named NAME (the list
-sorts by name), for a list with two versions of a game (GEN-20). The game list shows the app's version at the top
+sorts by name), for a list with two versions of a game (GEN-20). `"archives": {"NAME.zip":
+{"FILE": MB}}` makes zips there of the case's own ROM under other names, with that many MB
+of zeros after it (GEN-31). The game list shows the app's version at the top
 screen's bottom right, so these cases leave it out of the comparison:
 `"golden_mask": [[700, 720, 1024, 768]]` (rects painted over in both
 pictures before they're compared; any case can use it). A fifth item, a shot's name
@@ -433,6 +435,7 @@ Done so far:
 | Crash Bandicoot 2: N-Tranced (USA) | Gibran's 101%, TASVideos 7186, BizHawk 2.6.2 | 217,673 of 217,673 | 168 of 170 without states (it loses the last boss), all with them (62 loads of 160) |
 | WarioWare, Inc. (USA) | Pellets and RetroEdit's, BizHawk 2.9.1 | 124,598 of 124,598 | to the credits with states (8 loads of 208) |
 | Advance Wars 2 (USA) | fetofs's, a `.vbm` | 214,720 of 214,720 passes (`--reader=0x08013542`) | the whole campaign with states (143 loads of 886) |
+| Dragon Ball: Advance Adventure (Japan) | WarHippy's any%, TASVideos 6786, BizHawk 2.4.2 | 135,816 of 135,816 (`--reader=0x0810BFB2`) | to the credits with states (42 loads of 65) |
 
 The `.vbm` way was first tried on a made-up movie (219,165 frames of Zero Mission: every read the same, 238 of 239
 places); Advance Wars 2's is the first real one, made on an older VisualBoyAdvance than the reference, which plays it

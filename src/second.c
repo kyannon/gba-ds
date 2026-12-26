@@ -246,6 +246,8 @@ static struct {
 	int amount; /* 0 (none) to WHOLE_FULL */
 	bool white; /* to white, else to black */
 	int held; /* frames the game has been black or white all over since, its registers cleared */
+	int low, high, stood; /* the palette's darkest and brightest channels last frame, and how long they've been that */
+	int byPal; /* a fade made with the whole palette: 1 to or from white, -1 up from black */
 } whole;
 static uint32_t* wholeBuf; /* (whole_faded's; second_close frees it) */
 static size_t wholeN;
@@ -1442,15 +1444,67 @@ static void place_step(int banks) {
 }
 bool second_place_rising(void) { return place.phase == 3; }
 
+#define PALETTE_LEFT 48
+/* the darkest channel of the game's whole palette, 0 to 31: over 0 only while all of it is being raised to white, as a
+ * scene's own colours always have a channel with nothing in it. `but`: this many of its 512 colours may be darker, left as
+ * they are by the fade (Dragon Ball: Advanced Adventure's leaves up to 29; a scene of its own has 149 or more with nothing) */
+static int palette_low(int but) {
+	int n[32] = { 0 }, low = 0;
+	for (uint32_t i = 0; i < 512; ++i) {
+		const uint16_t c = emu_read16(sec.emu, 0x05000000 + i * 2);
+		const int least = S_MIN(c & 31, S_MIN(c >> 5 & 31, c >> 10 & 31));
+		if (!least && n[0] == but) return 0;
+		++n[least];
+	}
+	for (int seen = n[0]; low < 31 && seen <= but; seen += n[low]) ++low;
+	return low;
+}
+
+/* and the brightest: under 31 only while all of it is dark, as a scene's own colours have white or nearly (`but` as above) */
+static int palette_high(int but) {
+	int n[32] = { 0 }, high = 31;
+	for (uint32_t i = 0; i < 512; ++i) {
+		const uint16_t c = emu_read16(sec.emu, 0x05000000 + i * 2);
+		const int most = S_MAX(c & 31, S_MAX(c >> 5 & 31, c >> 10 & 31));
+		if (most == 31 && n[31] == but) return 31;
+		++n[most];
+	}
+	for (int seen = n[31]; high && seen <= but; seen += n[high]) --high;
+	return high;
+}
+
+/* hud.fadeWhole: a fade the game makes with its whole palette, 0 to WHOLE_FULL of white (> 0) or black (< 0). To white: from
+ * nothing up step by step (all at once is a flash), or down from a white screen; from black: up after a black screen */
+static int whole_palette(void) {
+	const int low = palette_low(PALETTE_LEFT), high = palette_high(PALETTE_LEFT), lowWas = whole.low, full = whole.amount == WHOLE_FULL;
+	whole.stood = low == whole.low && high == whole.high ? whole.stood + 1 : 0;
+	whole.low = low, whole.high = high;
+	if (!whole.byPal) {
+		if (low && ((!lowWas && low <= 12) || (full && whole.white))) whole.byPal = 1;
+		else if (high < 28 && full && !whole.white) whole.byPal = -1;
+	}
+	if (whole.byPal > 0 && (!low || (low < 31 && whole.stood > 12))) whole.byPal = 0;
+	if (whole.byPal < 0 && (high >= 28 || (high && whole.stood > 12))) whole.byPal = 0;
+	return whole.byPal > 0 ? (low * WHOLE_FULL + 15) / 31 : whole.byPal < 0 ? -((31 - high) * WHOLE_FULL / 31) : 0;
+}
+
 /* hud.fadeWhole: how far the game's fade is this frame */
 static void whole_step(void) {
 	const uint16_t disp = emu_read16(sec.emu, 0x04000000), bld = emu_read16(sec.emu, 0x04000050);
 	const unsigned on = (disp >> 8) & 0x1F;
 	const int mode = (bld >> 6) & 3, was = whole.amount;
 	const bool wasWhite = whole.white;
+	const int pal = whole_palette();
 	if (on && mode >= 2 && !(on & ~bld)) {
 		whole.amount = S_MIN(emu_read16(sec.emu, 0x04000054) & 31, WHOLE_FULL);
-		whole.white = mode == 2, whole.held = 0;
+		whole.white = mode == 2;
+		/* (up from black before there's anything on the game screen: black for as long as it is) */
+		if (!whole.white && was == WHOLE_FULL && !wasWhite && whole.amount < WHOLE_FULL && whole.held < FADE_BLACK_MAX && second_game_black()) {
+			whole.amount = WHOLE_FULL, ++whole.held;
+		} else {
+			whole.held = 0;
+		}
+		if (whole.white && pal > whole.amount) whole.amount = pal;
 		/* (a fade cut short of its end by its colours going out: GAME OVER's) */
 		if (!whole.white && was && whole.amount >= was && second_game_black()) whole.amount = WHOLE_FULL;
 	} else if (whole.amount && whole.held < FADE_BLACK_MAX && (second_game_black() || second_game_white())) {
@@ -1459,24 +1513,14 @@ static void whole_step(void) {
 		++whole.held;
 		whole.amount = WHOLE_FULL, whole.white = !second_game_black();
 	} else {
-		whole.amount = 0;
+		whole.amount = pal < 0 ? -pal : pal, whole.white = pal > 0;
+		if (!whole.amount) whole.held = 0;
 	}
 	if (whole.amount != was || (was && whole.white != wasWhite)) sec.overDirty = true;
 }
 
-/* the darkest channel of the game's whole palette, 0 to 31: over 0 only while all of it is being raised to white, as a
- * scene's own colours always have a channel with nothing in it */
-static int palette_low(void) {
-	int low = 31;
-	for (uint32_t i = 0; i < 512 && low; ++i) {
-		const uint16_t c = emu_read16(sec.emu, 0x05000000 + i * 2);
-		low = S_MIN(low, S_MIN(c & 31, S_MIN(c >> 5 & 31, c >> 10 & 31)));
-	}
-	return low;
-}
-
 static void white_step(const MemProbe* when) {
-	const int low = palette_low(), was = white.low;
+	const int low = palette_low(0), was = white.low;
 	white.low = low, white.stood = low == was ? white.stood + 1 : 0;
 	if (!memprobes_match(when, 2, sec.emu)) {
 		white.amount = 0;

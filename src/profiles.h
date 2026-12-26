@@ -242,6 +242,11 @@ typedef struct {
 	int objMaxY; /* with layers: sprites only above this row (0: all rows); below it, the BG layers alone */
 	int lowFrom; unsigned lowLayers; /* with layers: from this row down, only these layers (0: no change) */
 	bool pressStart, blackIsClear;
+	bool pureBlack; /* with blackIsClear: only 000000 is clear, not the near-blacks: the logo's own darkest shades
+	                 * (Castlevania: Circle of the Moon in Japan, 001010) */
+	int innerBlack; /* clear areas of this many pixels or more, closed in by the logo, are solid where the title
+	                 * screen shows them black (Crash Bandicoot 2's sign; 1: every one); 0: they stay clear, as
+	                 * the holes in most games' letters should */
 	bool lightEdgeClear; /* light background around the logo, reached from the edges, is clear */
 	bool clearBlack; /* the clear pixels stored black, not the layer's backdrop colour (Max Payne's magenta,
 	                  * which showed round the lettering wherever the logo is drawn smoothly scaled: MP-1) */
@@ -274,6 +279,10 @@ typedef struct {
 	 * subtitle), an emu_hide_sprites list; empty: none */
 	SpriteRule hide[2];
 	int rev; /* bump when extraction changes, so cached logos are made again */
+	/* a line px pixels wide round the finished logo, inside its closed shapes too, for black lettering that
+	 * can't be seen on the idle screen's grey or black: in colour[0] (0xRRGGBB), or, with colour[1] as well, in
+	 * whichever of the two is nearest on the title screen (M12-1, WWT-1, TGR-1). 0: none */
+	struct { int px; uint32_t colour[2]; } rim;
 	int zoom; /* 2 or more: the logo drawn that many times its size, every pixel a whole block (CNS-1); 0: its own size */
 	/* The logo is painted into the whole title picture: render every
 	 * layer and keep the pixels inside this mask (THPS2). */
@@ -1157,7 +1166,8 @@ typedef struct MapProfile {
 			MemProbe when;
 		} fadeAll;
 		uint16_t fadeFull;
-		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white): the second screen
+		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
+		 * (to white and back, up from black; second.c whole_palette): the second screen
 		 * follows it step for step, down and up, whatever it shows (a captured picture under the HUD's pieces, which
 		 * fade by themselves; a HUD's picture held through it, so `freeze` has to match meanwhile; the logo), instead of
 		 * GEN-30's own reading of the palette (Dragon Ball: Advanced Adventure: DBA-14) */

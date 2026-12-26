@@ -14,7 +14,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## Rules
 
-**RCR-1. Logo.** The logo is the title card's lettering (River City Ransom EX; in Japan Downtown Nekketsu Monogatari EX on its red panel), without the copyright lines under it. The title card comes after a story's opening conversation (skipped with START).
+**RCR-1. Logo.** The logo is the title card's lettering (River City Ransom EX, the S in RANSOM solid black as on the title; in Japan Downtown Nekketsu Monogatari EX, cut out of the red panel behind it, with its black outline: the panel is background, the owner's decision, Dec 25, 2026), without the copyright lines under it. The title card comes after a story's opening conversation (skipped with START).
 
 **RCR-2. Status screen.** While a story is being played (on the street, not at the Story / Manage Data menu or the title card), the second screen shows the Status screen (pause, Status), opened on the hidden copy and kept up to date about once a second: the name, stamina bar and money along the top, the character's stats, on solid blue, without the street behind it. Its message box along the bottom (the "status" line and OK / Name) is left black, without its text (as for other games' prompts).
 

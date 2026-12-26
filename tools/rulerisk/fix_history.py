@@ -41,6 +41,19 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"4ff90ac2": ("dragon-ball-advanced-adventure", "MAC", "NAV"),  # tests (a whole run played from a TAS, Dec 25): the hidden copy pressed SELECT once, refused in a combo or a hit: the logo through whole boss fights
+	"4ff90ac2/2": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # tests (a whole run played from a TAS, Dec 25): the boss's bar, moved on the game screen, was in the second screen's picture too
+	"4ff90ac2/3": ("dragon-ball-advanced-adventure", "RAM", "STICKY"),  # tests (a whole run played from a TAS, Dec 25): the in-play bits stay set at CONTINUE? after a fall into a pit
+	"4ff90ac2/4": ("dragon-ball-advanced-adventure", "TIM", "INCOMPLETE"),  # tests (a whole run played from a TAS, Dec 25): fades made with the whole palette, and black after a skipped scene, not followed
+	"b8538b3b": ("godzilla-domination", "REG", "INCOMPLETE"),  # device (the owner, a recorded session): the bars' tiles in another tile block in some stages: no battle seen there
+	"b8538b3b/2": ("godzilla-domination", "RAM", "INCOMPLETE"),  # device (the same session): a bonus stage's UFOs in the monsters' table, tagged 2P to 4P
+	"1ad305ba": ("ninja-five-o", "REG", "INCOMPLETE"),  # a whole TAS played here: a ninpo's kanji takes the HUD's layer, on another screen block: bars back on the game screen
+	"1ad305ba/2": ("ninja-five-o", "OAM", "OVERLOAD"),  # the same run: thrown dynamite at the bars' priority and height, taken for the HUD's
+	"1ad305ba/3": ("crash-bandicoot-2-n-tranced", "RAM", "INCOMPLETE"),  # a 101% TAS played here: SAVE GAME still has the level's part loaded
+	"1ad305ba/4": ("crash-bandicoot-2-n-tranced", "TIM", "RACE"),  # the same run: no moment with cards and three faces right at once: a card edge-on
+	"1ad305ba/5": ("advance-wars-2", "GEO", "RANGE"),  # a whole campaign (.vbm) played here: the minimap of a big map over the intel's text
+	"1ad305ba/6": ("warioware-inc", "RAM", "OVERLOAD"),  # a whole TAS played here: the ending's hall has the number of Wario's arrival
+	"49991711": ("advance-wars-2", "GEO", "OVERLOAD"),  # the same campaign: low fuel and ammo warnings in the windows' layer, taken for the text box
 	"8c4a0fe6": ("dragon-ball-advanced-adventure", "TIM", "INCOMPLETE"),  # device (the owner's bug report, Dec 24): the collectibles screen stood lit through a door's fade to black, and every other fade
 	"f22e9d1e": ("densetsu-no-stafy", "RAM", "OVERLOAD"),  # device (the owner's bug report, Dec 24): "in a stage" is a byte that is 00 as soon as a save is loaded: the window before the stage counted as one
 	"d05ea78c": ("cruisn-velocity", "TIM", "INCOMPLETE"),  # device (the owner, Dec 24): the logo stood lit through the menus' striped wipe and the black after it
@@ -389,6 +402,19 @@ FIXES = {
 	"7dcbd066/5": ("densetsu-no-stafy-3", "GEO", "INCOMPLETE"),  # device (the owner's bug report, Dec 23): the far layer's top rows are empty in a room with a sky
 	"7dcbd066/6": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # found while making test states (Dec 23): a cave's moving ground is on the backdrop's layer
 	"58f5aa41": ("pokemon-pinball-gbc", "PIX", "OVERLOAD"),  # device: the fades told by brightness, which a crossing and a ball by the flippers change too: play held and hurried
+	"2944657f": ("advance-wars-2", "LOGO", "RACE"),  # the logo audit: the logo taken while the title faded in from white: pale
+	"2944657f/2": ("konami-krazy-racers", "LOGO", "RACE"),  # the logo audit: the same
+	"2944657f/3": ("breath-of-fire", "LOGO", "RACE"),  # the logo audit: one release's logo taken half faded in, before its TM was up
+	"2944657f/4": ("sword-of-mana", "LOGO", "RANGE"),  # the logo audit: Japan's lettering cut off at the bottom
+	"2944657f/5": ("yu-gi-oh-7-trials-to-glory", "LOGO", "RANGE"),  # the logo audit: Japan's lettering cut off at the bottom
+	"95dec8b4": ("castlevania-circle-of-the-moon", "LOGO", "CONTENT"),  # the logo audit: Japan's near-black lettering cleared with the background's black
+	"95dec8b4/2": ("golden-sun", "LOGO", "CONTENT"),  # the logo audit: black pixels inside the emblem see-through; Japan's subtitle outline too
+	"95dec8b4/3": ("crash-bandicoot-2-n-tranced", "LOGO", "CONTENT"),  # the logo audit: the black sign and gears see-through
+	"95dec8b4/4": ("river-city-ransom-ex", "LOGO", "CONTENT"),  # the logo audit: the black S in RANSOM see-through
+	"26bd791f": ("fire-emblem", "LOGO", "RANGE"),  # the logo audit: the axe (Japan: the sword too) cut off at the bottom to keep the prompt or copyright line out
+	"26bd791f/2": ("harvest-moon-friends-of-mineral-town", "LOGO", "RANGE"),  # the logo audit: the sign's left end cut off to keep the farmer out; Japan's last row
+	"26bd791f/3": ("harvest-moon-more-friends-of-mineral-town", "LOGO", "RANGE"),  # the logo audit: Japan's last row cut off
+	"26bd791f/4": ("mmbn6", "LOGO", "CONTENT"),  # the logo audit: Japan: the tops of PRESS START in the lettering
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -764,9 +790,35 @@ FIX_DETAIL = {
 	"6111db75": dict(rule="MZM-5", fix="sturdy"),  # the game's own mode byte
 	"6111db75/2": dict(rule="MF-5", fix="sturdy"),  # the same, by release
 	"521f754a": dict(rule="MF-6", fix="sturdy"),  # only states the map was captured from
+	"b8538b3b": dict(rule="GZD-3", fix="sturdy"),  # the block read from the register, not one value of it
+	"b8538b3b/2": dict(rule="GZD-8", fix="sturdy"),  # what the slot holds, and the bar the game draws
+	"1ad305ba": dict(rule="NFO-2", fix="sturdy"),  # the kanji's own layer setting, as the HUD's other form
+	"1ad305ba/2": dict(rule="NFO-3", fix="sturdy"),  # the HUD's own palettes and sizes
+	"1ad305ba/3": dict(rule="CB2-2", fix="sturdy"),  # the display mode only SAVE GAME uses there
+	"1ad305ba/4": dict(rule="CB2-7", fix="sturdy"),  # the page's best moment, whatever the faces do
+	"1ad305ba/5": dict(rule="AW2-1", fix="sturdy"),  # measured against the text and the panel, for any map
+	"1ad305ba/6": dict(rule="WWI-2", fix="patch"),  # the stage's count added
+	"49991711": dict(rule="AW2-1", fix="sturdy"),  # the solid block alone
 	"098f8435": dict(rule="MZM-6", fix="sturdy"),  # the page looked at again once the pause is up
 	"4907ba61": dict(rule="MF-5", fix="patch"),  # the ending's modes added
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
 	"8c4a0fe6": dict(rule="DBA-14", fix="sturdy"),  # the fade's own registers, step for step
 	"f22e9d1e": dict(rule="STF-5", fix="sturdy"),  # the HUD's own sprites as well
+	"4ff90ac2": dict(rule="DBA-2", fix="sturdy"),  # pressed until taken, the last picture kept
+	"4ff90ac2/2": dict(rule="DBA-12", fix="sturdy"),  # left out by what the move is
+	"4ff90ac2/3": dict(rule="DBA-9", fix="sturdy"),  # the display's own setup there
+	"4ff90ac2/4": dict(rule="DBA-14", fix="sturdy"),  # the palette read as well
+	"2944657f": dict(rule="AW2-6", fix="patch"),  # a second longer
+	"2944657f/2": dict(rule="KKR-1", fix="patch"),  # a second longer
+	"2944657f/3": dict(rule="BOF-1", fix="patch"),  # two seconds longer
+	"2944657f/4": dict(rule="SOM-4", fix="patch"),  # the limit lower
+	"2944657f/5": dict(rule="YWC-7", fix="patch"),  # the limit lower
+	"95dec8b4": dict(rule="CVC-5", fix="sturdy"),  # only 000000 clear
+	"95dec8b4/2": dict(rule="GS-5", fix="sturdy"),  # closed-in black solid; Japan: only 000000 clear
+	"95dec8b4/3": dict(rule="CB2-1", fix="sturdy"),  # closed-in black solid
+	"95dec8b4/4": dict(rule="RCR-1", fix="sturdy"),  # closed-in black of 100 pixels or more solid
+	"26bd791f": dict(rule="FE-1", fix="sturdy"),  # the sprites hidden, no limit
+	"26bd791f/2": dict(rule="HM-5", fix="sturdy"),  # the sprites hidden, no limit
+	"26bd791f/3": dict(rule="MFM-5", fix="sturdy"),  # the sprites hidden, no limit
+	"26bd791f/4": dict(rule="MMBN6-1", fix="sturdy"),  # the sprites hidden, no limit
 }
