@@ -5831,9 +5831,36 @@ static void to_written(uint32_t* page, const uint32_t* fb, const int b[4], int f
 	}
 }
 
-/* an empty square (TO-2, TO-9): one page, the Winning Condition at the
- * top, the Losing Condition at the bottom, the place's box in the
- * middle, on the conditions' box drawn out over the screen. R's second icon is the Winning Condition (R on it:
+/* What's written in a box (b) between rows y0 and y1, its corners into r; `one`: only the first run of rows (a label) */
+static bool to_ink(const uint32_t* fb, const int b[4], int y0, int y1, bool one, int r[4]) {
+	r[0] = GBA_W, r[1] = GBA_H, r[2] = r[3] = -1;
+	for (int y = y0; y <= y1 && !(one && r[3] >= 0 && r[3] < y - 1); ++y) {
+		for (int x = b[0] + 3; x <= b[2] - 3; ++x) {
+			if (TO_PAPER(fb[y * GBA_W + x])) continue;
+			if (x < r[0]) r[0] = x;
+			if (x > r[2]) r[2] = x;
+			if (y < r[1]) r[1] = y;
+			r[3] = y;
+		}
+	}
+	return r[3] >= 0;
+}
+/* ... put on the page, centred, from row `at` down, its parchment left out; the first `framed` rows are a box's frame too: only
+ * the columns where the outline (101818) is covered */
+static void to_put(uint32_t* page, const uint32_t* fb, const int r[4], int at, int framed) {
+	const int dx = (GBA_W - (r[2] - r[0] + 1)) / 2 - r[0];
+	for (int y = r[1]; y <= r[3]; ++y) {
+		for (int x = r[0]; x <= r[2]; ++x) {
+			const uint32_t c = fb[y * GBA_W + x];
+			if (y - r[1] < framed && (fb[r[1] * GBA_W + x] & 0xFFFFFF) == 0x181810) continue;
+			if (!TO_PAPER(c) && at + y - r[1] < GBA_H) page[(at + y - r[1]) * GBA_W + x + dx] = c | 0xFF000000;
+		}
+	}
+}
+
+/* an empty square (TO-2, TO-9): one page, the place's name at the
+ * top, the Winning Condition and the Losing Condition under it,
+ * on the conditions' box drawn out over the screen. R's second icon is the Winning Condition (R on it:
  * the Losing Condition); in Training, which has none, it's the supply
  * list: the logo. */
 static const char* to_aims(Emu* s, const void* state, int extra, uint32_t* page, int* nOut) {
@@ -5860,30 +5887,29 @@ static const char* to_aims(Emu* s, const void* state, int extra, uint32_t* page,
 	if (!to_aims_up(s)) return "the losing condition didn't open";
 	if (!to_cut_boxes(s, lose, rl)) return "the conditions' boxes weren't found";
 	if (emu_cancelled(s)) return "called off";
-	/* the page: the box over the whole screen, the winning condition's label and aim where the game has them, the losing
-	 * one's as far from the bottom, the place's box centred */
+	/* the page: the box over the whole screen, and on it, each centred, the place's name, then the two conditions, a label
+	 * over its aim, with as much room between them as above and below */
 	to_spread(page, win, rw[0]);
-	const int dy = GBA_H - 1 - rw[0][1] - rl[0][3];
-	for (int k = 0; k < 2; ++k) {
+	int name[4], label[2][4], aim[2][4];
+	bool ok = to_ink(win, rw[1], rw[1][1] + 3, rw[1][3] - 3, false, name);
+	for (int k = 0; k < 2 && ok; ++k) {
 		const uint32_t* from = k ? lose : win;
 		const int* b = k ? rl[0] : rw[0];
-		/* (the label, in the frame's top rows: its columns are those where its own black, not the outline's 101818, is on
-		 * the first of them; the frame beside it isn't drawn) */
-		for (int x = b[0] + 3; x <= b[2] - 3; ++x) {
-			if ((from[b[1] * GBA_W + x] & 0xFFFFFF) == 0x181810) continue;
-			for (int y = b[1]; y < b[1] + 3; ++y) page[(y + (k ? dy : 0)) * GBA_W + x] = from[y * GBA_W + x] | 0xFF000000;
-		}
-		to_written(page, from, b, 3, k ? dy : 0);
+		/* (the label stands in the frame's top rows too: its columns by the rows under them) */
+		ok = to_ink(from, b, b[1] + 3, b[3] - 3, true, label[k]) && to_ink(from, b, label[k][3] + 1, b[3] - 3, false, aim[k]);
+		label[k][1] = b[1];
 	}
-	const int pw = rw[1][2] - rw[1][0] + 1, ph = rw[1][3] - rw[1][1] + 1;
-	const int px = (GBA_W - pw) / 2, py = (GBA_H - ph) / 2;
-	for (int y = 0; y < ph; ++y) {
-		/* (from its outline in: the field's colour shows round its corners) */
-		const uint32_t* row = &win[(rw[1][1] + y) * GBA_W + rw[1][0]];
-		int x0 = 0, x1 = pw - 1;
-		while (x0 < pw && (row[x0] & 0xFFFFFF) != 0x181810) ++x0;
-		while (x1 > x0 && (row[x1] & 0xFFFFFF) != 0x181810) --x1;
-		for (int x = x0; x <= x1; ++x) page[(py + y) * GBA_W + px + x] = row[x] | 0xFF000000;
+	if (!ok) return "the conditions' words weren't found";
+	const int h0 = name[3] - name[1] + 1, h1 = aim[0][3] - label[0][1] + 1, h2 = aim[1][3] - label[1][1] + 1;
+	const int gap = (GBA_H - 6 - h0 - h1 - h2) / 4;
+	int y = 3 + gap;
+	to_put(page, win, name, y, 0);
+	y += h0 + gap;
+	for (int k = 0; k < 2; ++k) {
+		const uint32_t* from = k ? lose : win;
+		to_put(page, from, label[k], y, 3);
+		to_put(page, from, aim[k], y + aim[k][1] - label[k][1], 0);
+		y += (k ? h2 : h1) + gap;
 	}
 	*nOut = 1;
 	return NULL;
