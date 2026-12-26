@@ -538,6 +538,32 @@
      "Deck Edit, the card grid, the cursor on a card: its Card View (UM6-2). SELECT: the list, still a Card View. UP onto the top bar's tabs: the last Card View stays (UM6-3). A, A on a card: the game's Card View, taken as it is (UM6-2)"
     ]
    },
+   "Yu-Gi-Oh! - Ultimate Masters - World Championship Tournament 2006 (USA) (En,Ja,Fr,De,Es,It) + WCT 2006 - Battle City": {
+    "1": [
+     "bc-cheat-menu.ss",
+     "Battle City's cheat menu: the logo, idle (UM6-4, UM6-8). Press START: the title, still the logo"
+    ],
+    "2": [
+     "bc-hand-4000.ss",
+     "A 4000 LP duel, the cursor on a card in your hand: its Card View. LEFT / RIGHT: it follows (UM6-1). B, EP: the last card stays, then the logo in the opponent's turn (UM6-3, UM6-5)"
+    ],
+    "3": [
+     "bc-hand-16000.ss",
+     "A 16000 LP duel, the cursor on a card in your hand: its Card View (UM6-1, UM6-8)"
+    ],
+    "4": [
+     "bc-opp-turn-8000.ss",
+     "An 8000 LP duel, the opponent's turn: the logo (UM6-5)"
+    ],
+    "5": [
+     "bc-last-attack-4000.ss",
+     "The opponent's last attack: the logo through YOU LOSE and the results (UM6-4)"
+    ],
+    "6": [
+     "bc-deck-grid.ss",
+     "Deck Edit: the Card View of the card under the cursor. Move along the row: it follows (UM6-2)"
+    ]
+   },
    "Yu-Gi-Oh! - Ultimate Masters Edition - World Championship Tournament 2006 (Europe) (En,Ja,Fr,De,Es,It)": {
     "1": [
      "eu-dev-main-menu.ss",

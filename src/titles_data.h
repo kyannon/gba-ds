@@ -84,4 +84,8 @@ static const struct { char code[5]; uint32_t crc; const char* title; } modTitles
 	{ "BPRE", 0x964763c0, "Pokemon FRLG+" },
 	{ "BPRE", 0xb9465c5a, "Pokemon Gaia" },
 	{ "BPRE", 0xfba55dd8, "Pokemon Radical Red" },
+	{ "BY6E", 0x3c50ee07, "Yu-Gi-Oh! WCT 2006 - Battle City" },
+	{ "BY6E", 0x6c0d5cb5, "Yu-Gi-Oh! WCT 2006 - Battle City" },
+	{ "BY6E", 0x798c146c, "Yu-Gi-Oh! WCT 2006 - Battle City" },
+	{ "BY6E", 0xcd7101b0, "Yu-Gi-Oh! WCT 2006 - Battle City" },
 };

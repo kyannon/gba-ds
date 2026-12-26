@@ -772,6 +772,7 @@ ROUNDS = {
 	],
 	"yu-gi-oh-ultimate-masters-world-championship-tournament-2006": [
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
+		("2026-12-26", "side build wct-2006-battle-city 1 (948444d1)", 0),  # Battle City v1.0.3: "everything works fine in the test build"
 	],
 	"yu-gi-oh-7-trials-to-glory": [
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32

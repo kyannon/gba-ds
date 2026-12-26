@@ -35,7 +35,7 @@
   - **Car Battler Joe and Tactics Ogre:** the status windows, the battle's conditions and the world map's HELP fill the whole screen.
   - **Baldur's Gate: Dark Alliance:** the map of Eldrith's Watch fills the screen, with the sky around it.
   - **Gunstar Super Heroes and Jet Grind Radio, paused:** the pause screen's own blue in Gunstar; the moment you paused at, in grey, in Jet Grind Radio.
-- **The second screen wipes and fades with the game.** In every game, when the game screen fades to black, the second screen's logo or HUD fades with it and comes back with it. When a game closes its picture with a circle, a star or another shape, the same shape closes and opens on the second screen's HUD, and Cruis'n Velocity's striped wipe closes the whole second screen. Maps and status screens that fill the second screen stay as they are, except in Dragon Ball: Advanced Adventure.
+- **The second screen wipes and fades with the game.** In every game, when the game screen fades to black, the second screen's logo or HUD fades with it and comes back with it. When a game closes its picture with a circle, a star or another shape, the same shape closes and opens on the second screen's HUD, and Cruis'n Velocity's striped wipe closes the whole second screen. On the New Nintendo 3DS, the second screen fades out as the shape closes, and back in as it opens. Maps and status screens that fill the second screen stay as they are, except in Dragon Ball: Advanced Adventure.
 - **Dragon Ball: Advanced Adventure:** a new second screen for one-on-one fights: the fighters' portraits and health bars in opposite corners and the timer in the middle, all one and a half times as big, with the ki meters, over a dimmed picture of the arena.
 - **Densetsu no Stafy:** the logo on the second screen now fades to white and back with the game when you press START in the opening and on the title screen.
 - **Second screen scale follows the game screen.** Its new default, *Same as game screen*, counts in every game: change Game screen scale and both screens change. Pick another scale for the second screen and it keeps that one.
@@ -45,6 +45,7 @@
 - **The Legend of Zelda: A Link to the Past:** a new SNES layout, under Controls in the quick bar. A acts, B swings the sword, Y uses the item, X opens the map, START opens the items and SELECT the save menu. Conversations, the save menu and the file menus keep your usual buttons.
 - **Clearer names in the game list:** games sold in more than one version say which one you have (Pokémon, Medabots, DemiKids, and Mega Man Battle Network 3, 4 and 6). A romhack that GBA DS knows, with a title of its own, is listed by that title, with the game it's made from under it ("Super MarioMon", then "Romhack of Pokemon Emerald"). The Pokémon games no longer say "(preliminary)". The first time the list opens, a romhack's title can take a moment to appear; on the 3DS it can keep the original game's name.
 - **A to Z goes by the names in the list,** not the ROM files' names.
+- **Yu-Gi-Oh! WCT 2006 - Battle City,** a romhack of Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006, is now supported. The second screen shows the game's logo on its cheat menu, in the menus and in the opponent's turn, where it was empty before. The game list shows it under its own title.
 
 ### RetroArch core
 - **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy, Kirby Tilt 'n' Tumble and other Game Boy tilt cartridges are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on. It's off by default; leave it off on the RG DS Plus, which it can freeze.
@@ -60,6 +61,7 @@
 - Dragon Ball: Advanced Adventure: the story's conversations are whole on the game screen again. The top of the picture could be cut up and moved when the speaker changed.
 - Densetsu no Stafy 2: the HUD no longer gives way to the logo while Starfy is high up in a stage.
 - **Mega Man Battle Network 1-4 and 6 on the New Nintendo 3DS:** the chip and its description now show on the second screen while you choose chips, and in 3, 4 and 6 so does MegaMan's status, where the logo stayed before. The net's map no longer runs the console out of memory, is made in less time, comes back after a battle, and no longer slows 4 and 6 down.
+- New Nintendo 3DS: the second screen no longer stays black for the first seconds of some races and levels (F-Zero: GP Legend, Super Mario Advance 2), and Sonic Advance's and Super Mario Advance 2's backdrops are no longer missing or broken.
 - New Nintendo 3DS: starting a game while the game list was still making its logos could leave too little memory for save states ("Load failed") and for the second screen.
 - Mega Man Battle Network 1-4 and 6: loading a save state from one battle's chip screen to another's now shows the right chip on the second screen. The last battle's stayed until you moved the cursor.
 - Mega Man Battle Network 3: a part of a net map could be drawn 2 pixels out of place.
@@ -69,9 +71,9 @@
 - Super Mario Advance 2: with the SNES layout, X (top) now runs and carries, as on the Super Nintendo. It did a spin jump, which is still on A (right).
 
 ### Known issues
-- The new second screens: a save state made in the middle of a race or stage takes its picture from that moment, so it can differ from the one you get from the start. On the New Nintendo 3DS, the HUD stays still while the game closes its picture with a circle or another shape.
+- The new second screens: a save state made in the middle of a race or stage takes its picture from that moment, so it can differ from the one you get from the start.
 - Pokémon Mystery Dungeon: Red Rescue Team: the new floor picture has been tried in Tiny Woods only. Tony Hawk's Pro Skater 3: the picture behind the goal list has been tried in the Foundry only.
-- New Nintendo 3DS: this version's 3DS fixes (Mega Man Battle Network's chips, status and net maps, and the memory for save states) have been tried in the Azahar emulator only, not yet on a console. How fast they run there isn't known.
+- New Nintendo 3DS: this version's 3DS fixes (Mega Man Battle Network's chips, status and net maps, the memory for save states, and the second screen's fades and backdrops) have been tried in the Azahar emulator only, not yet on a console. How fast they run there isn't known.
 - The Sims Bustin' Out: tested on the farm, the game's first lot, only. Other lots, jobs, mini-games and driving haven't been tried; where they show something else, the second screen shows the logo.
 - Pokémon Pinball (Game Boy Color): the flippers make no sound while the ball is in the top half. In German, French, Italian or Spanish, the European version's logo keeps the English tagline.
 - The Legend of Zelda: A Link to the Past: with the SNES layout, the game's own messages and item screen still name the GBA's buttons.
