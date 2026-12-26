@@ -18328,8 +18328,10 @@ static const SpriteRule dbaKiIn = { 0, 136, 0, 136, 976, 976, 1, 0 };
 #define DBA_BAND_Y 134 /* the name box's rows (134-159) and the row above it: the checkerboard there (DBA-3) */
 
 /* DBA_FLAGS, with a stage that's being left (Back to map) still counted as played till the game has faded it out: its bits
- * go 14 frames before the fade begins, the stage on the screen till it's black (all five layers in mode 0, no window, as
- * nothing out of a stage has them with bit 0 set) (DBA-14) */
+ * go 14 frames before the fade begins, the stage on the screen till it's black: all five layers in mode 0, no window, and
+ * the stage's own HUD layer and the one under it (BG0CNT 0x1C08, BG1CNT 0x1D05, its mosaic aside). The story's talks have
+ * the same five layers on whenever a portrait changes, but their own BG0 and BG1 (0x4E07 or 0x4307, 0x0600): they were
+ * taken for a stage, the picture cut up as its HUD is (the owner's report, Dec 25, 2026) (DBA-9, DBA-14) */
 #define DBA_V_FLAGS 0xFFFF0A00
 /* 1 where the second screen is the logo: the collectibles screen up, or out of a stage and of the fights (DBA-6, DBA-9) */
 #define DBA_V_LOGO 0xFFFF0A04
@@ -18339,7 +18341,9 @@ static uint32_t dba_virt(Emu* e, uint32_t addr) {
 	if (addr != DBA_V_FLAGS) return 0;
 	/* (CONTINUE?, by the scenery it darkens behind its box: after a fall into a pit the stage's bits stay on) */
 	if ((emu_io16(e, 0x50) & 0xFF) == 0xCC) return f & ~(DBA_IN_PLAY | DBA_SCENE);
-	return (f & 1) && !(f & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 0x7F07) == 0x1F00 ? f | DBA_IN_PLAY : f;
+	const bool leaving = (f & 1) && !(f & (DBA_IN_PLAY | DBA_SCENE)) && (emu_io16(e, 0x00) & 0x7F07) == 0x1F00 &&
+	                     emu_io16(e, 0x08) == 0x1C08 && (emu_io16(e, 0x0A) & ~0x40) == 0x1D05;
+	return leaving ? f | DBA_IN_PLAY : f;
 }
 
 static bool dba_menu_up(Emu* s) { return (emu_read32(s, DBA_FLAGS) & DBA_MENU) != 0; }
