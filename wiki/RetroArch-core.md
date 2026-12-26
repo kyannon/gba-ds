@@ -44,11 +44,14 @@ In RetroArch's **Quick Menu** > **Core Options**:
 | **Separate Screens** | Each screen in a view of its own where RetroArch can show two. Off: the two screens in one frame, one above the other. |
 | **Use BIOS File** | RetroArch's system folder's `gba_bios.bin` instead of mGBA's built-in BIOS (for states made with one). From the next game on. |
 | **Solar Sensor Level** | The sunlight a cartridge's sun sensor reads (Boktai): 0 dark, 10 full sun. |
+| **Rumble** | Rumble for the games with a motor in the cartridge (Drill Dozer, WarioWare: Twisted!), as strong and as often as the game asks. Off by default. |
 | **Background Captures** | Map captures and logo extraction on threads of their own. Off: inside the frame, which then takes longer. From the next game on. |
 
 ## What works
 
 Battery saves (with the Game Boy cartridge clock), save states (they load in RetroArch's mGBA core too, and its states in this one), run-ahead (also with a second instance), rewind and netplay.
+
+WarioWare: Twisted!, Yoshi Topsy-Turvy and Kirby Tilt 'n' Tumble are played by moving the device, where RetroArch can read its gyro and accelerometer.
 
 ## Not in the core yet
 
@@ -56,4 +59,4 @@ Battery saves (with the Game Boy cartridge clock), save states (they load in Ret
 - The contextual toggle (the button that turns a second screen's pages).
 - Your own logos and the logo background setting: the core keeps GBA DS's grey.
 - RetroAchievements.
-- The app's overlays, rumble, Game Boy palettes and the Super Game Boy border.
+- The app's overlays, Game Boy palettes and the Super Game Boy border.

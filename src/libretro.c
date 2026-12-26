@@ -124,7 +124,7 @@ static size_t cheatN;
 
 /* the options read again during the game, as last read */
 static struct {
-	bool map, swap, views;
+	bool map, swap, views, rumble;
 	int mapInterval, solar;
 } coreOpts;
 
@@ -395,6 +395,60 @@ static uint32_t core_keys(void) {
 	for (size_t i = 0; i < CORE_BUTTONS; ++i)
 		if (inputStateCb(0, RETRO_DEVICE_JOYPAD, 0, coreButtons[i].id)) keys |= coreButtons[i].key;
 	return keys;
+}
+
+/* ---- The cartridge's motion sensors and motor, through the frontend's
+ * interfaces, in mGBA's libretro core's scales. The sensors are asked for at
+ * the first frame (the frontend's input may not be up at the load), and only
+ * for a game played with them. */
+#define SENSOR_RATE 60
+static retro_set_sensor_state_t sensorSetCb;
+static retro_sensor_get_input_t sensorGetCb;
+static retro_set_rumble_state_t rumbleCb;
+static bool accelOn, gyroOn;
+static uint16_t rumbleSent;
+
+static void core_motion_open(void) {
+	const MapProfile* p = profile_find(emu.gameCode);
+	struct retro_sensor_interface si = { 0 };
+	struct retro_rumble_interface ri = { 0 };
+	if (envCb(RETRO_ENVIRONMENT_GET_RUMBLE_INTERFACE, &ri)) rumbleCb = ri.set_rumble_state;
+	if (!p || (!p->tiltDial && !p->gyroDial)) return;
+	if (envCb(RETRO_ENVIRONMENT_GET_SENSOR_INTERFACE, &si) && si.set_sensor_state && si.get_sensor_input) {
+		sensorSetCb = si.set_sensor_state, sensorGetCb = si.get_sensor_input;
+		accelOn = p->tiltDial && sensorSetCb(0, RETRO_SENSOR_ACCELEROMETER_ENABLE, SENSOR_RATE);
+		gyroOn = p->gyroDial && sensorSetCb(0, RETRO_SENSOR_GYROSCOPE_ENABLE, SENSOR_RATE);
+	}
+	if (!accelOn && !gyroOn) core_log(RETRO_LOG_WARN, "GBA DS: the game is played with a motion sensor, and the frontend has none\n");
+}
+
+static int32_t core_sensor(unsigned id, float scale) {
+	float v = sensorGetCb(0, id) * scale;
+	return v > 2e9f ? 2000000000 : v < -2e9f ? -2000000000 : (int32_t) v;
+}
+
+static void core_motion(void) {
+	if (!accelOn && !gyroOn) return;
+	float g = emu_is_gb(&emu) ? -3e8f : 3e8f; /* (a Game Boy cartridge's sensor reads the other way round: emu_set_tilt) */
+	int32_t v[3] = { 0 };
+	if (gyroOn) v[0] = core_sensor(RETRO_SENSOR_GYROSCOPE_Z, -5.5e8f);
+	if (accelOn) v[1] = core_sensor(RETRO_SENSOR_ACCELEROMETER_X, g), v[2] = core_sensor(RETRO_SENSOR_ACCELEROMETER_Y, -g);
+	emu_motion_set(&emu, v);
+}
+
+static void core_rumble(float level) {
+	uint16_t v = (uint16_t) ((level < 1.0f ? level : 1.0f) * 0xFFFF);
+	if (!rumbleCb || v == rumbleSent) return;
+	rumbleSent = v;
+	rumbleCb(0, RETRO_RUMBLE_STRONG, v);
+	rumbleCb(0, RETRO_RUMBLE_WEAK, v);
+}
+
+static void core_motion_close(void) {
+	core_rumble(0);
+	if (accelOn && !copyLatched) sensorSetCb(0, RETRO_SENSOR_ACCELEROMETER_DISABLE, SENSOR_RATE);
+	if (gyroOn && !copyLatched) sensorSetCb(0, RETRO_SENSOR_GYROSCOPE_DISABLE, SENSOR_RATE);
+	accelOn = gyroOn = false, rumbleCb = NULL;
 }
 
 /* ---- Test hooks (tools/libretro_host.c; exported, so named retro_*), called
@@ -771,6 +825,7 @@ static void core_options(bool atLoad) {
 		if (swap != coreOpts.swap) cfg.swap = swap;
 		if (solar != coreOpts.solar) emu_solar_level = solar;
 	}
+	coreOpts.rumble = core_option_is("gbads_rumble", "enabled");
 	coreOpts.map = map, coreOpts.swap = swap, coreOpts.views = views, coreOpts.mapInterval = mapInterval, coreOpts.solar = solar;
 }
 
@@ -860,13 +915,15 @@ void retro_run(void) {
 		core_light_frame();
 		return;
 	}
-	if (!looping) looping = true, core_attach_save(), second_loop_start();
+	if (!looping) looping = true, core_attach_save(), core_motion_open(), second_loop_start();
 	core_options(false);
 	second_frame_start();
 	core_logo_check();
 	core_player_load();
 	if (copyReset) copyReset = false, second_jump(), second_restarted(); /* (the first instance's reset, in the copy) */
+	core_motion();
 	second_run_frame(core_keys());
+	if (!copyLatched) core_rumble(coreOpts.rumble ? emu_rumble_level(&emu) : 0); /* (not twice, with run-ahead's copy) */
 	++sec.frame;
 	core_pick_check();
 	second_step(2);
@@ -879,6 +936,7 @@ void retro_run(void) {
 
 void retro_unload_game(void) {
 	if (!loaded) return;
+	core_motion_close();
 	second_close();
 	emu_close(&emu);
 	core_pic_free(&mapPic), core_pic_free(&hudPic), core_pic_free(&combatPic);
