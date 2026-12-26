@@ -434,6 +434,13 @@ FIXES = {
 	"d2325861/4": ("dragon-ball-z-legacy-of-goku-2", "LOGO", "CONTENT"),  # the logo audit: the picture's darks taken for the lettering's outline
 	"d2325861/5": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # the logo audit: scraps of the kanji, eye and globe left by the letters
 	"d2325861/6": ("yu-gi-oh-the-sacred-cards", "LOGO", "CONTENT"),  # the logo audit: Japan: ragged black and stone left round the letters
+	"b38d2a37": ("sega-rally-championship", "LOGO", "RANGE"),  # the logo audit: the badge's lower corners and TM cut at a row
+	"b38d2a37/2": ("gt-advance-3-pro-concept-racing", "LOGO", "RANGE"),  # the logo audit: Japan: the black outline cut in places
+	"b38d2a37/3": ("tom-and-jerry-in-infurnal-escape", "LOGO", "CONTENT"),  # the logo audit: the shadows' brown left in; Jerry's arm out
+	"b38d2a37/4": ("sonic-advance-2", "LOGO", "CONTENT"),  # the logo audit: blue pixels outside the white border
+	"b38d2a37/5": ("final-fantasy-1-2-dawn-of-souls", "LOGO", "CONTENT"),  # the logo audit: the title's thin white line round black letters, with gaps
+	"b38d2a37/6": ("fire-emblem", "LOGO", "CONTENT"),  # the logo audit: Japan: the see-through shadow solid black
+	"b38d2a37/7": ("fire-emblem-fuuin-no-tsurugi", "LOGO", "CONTENT"),  # the logo audit: the see-through shadow solid black
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -859,4 +866,11 @@ FIX_DETAIL = {
 	"d2325861/4": dict(rule="DBZ2-1", fix="sturdy"),  # the mask measured on the title
 	"d2325861/5": dict(rule="RSD-4", fix="sturdy"),  # the mask measured on the title
 	"d2325861/6": dict(rule="YSC-5", fix="sturdy"),  # the mask measured on the title
+	"b38d2a37": dict(rule="SR-1", fix="sturdy"),  # the mask measured on the title
+	"b38d2a37/2": dict(rule="GT3-1", fix="sturdy"),  # the mask measured on the title
+	"b38d2a37/3": dict(rule="TJ-1", fix="sturdy"),  # the mask measured on the title
+	"b38d2a37/4": dict(rule="SA2-1", fix="sturdy"),  # the mask measured on the title
+	"b38d2a37/5": dict(rule="FF-1", fix="sturdy"),  # an even rim
+	"b38d2a37/6": dict(rule="FE-1", fix="sturdy"),  # its layer left out
+	"b38d2a37/7": dict(rule="FE6-1", fix="sturdy"),  # its layer left out
 }
