@@ -4414,6 +4414,17 @@ static const char* um6_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* WCT 2006 - Battle City (aishwarya25252's romhack; UM6-8): from its v1.0.1 on it opens on a cheat menu of its
+ * own, which waits for START (held here: the menu misses a press of a few frames), then goes on to the start-up
+ * and title of the USA release (UM6-6). Its v1.0 has no such menu, so the release's own recipe does. By the
+ * ROM's CRC32 as played. */
+#define UM6_BATTLE_CITY_LOGO { .steps = { { 0, 100 }, { K_START, 20 }, { 0, 700 } }, .layers = 0x01, .maxY = 120 }
+static const LogoFor um6Logos[] = {
+	{ 0x798C146C, "WCT 2006 - Battle City v1.0.3", UM6_BATTLE_CITY_LOGO },
+	{ 0x6C0D5CB5, "WCT 2006 - Battle City v1.0.2", UM6_BATTLE_CITY_LOGO },
+	{ 0x3C50EE07, "WCT 2006 - Battle City v1.0.1", UM6_BATTLE_CITY_LOGO },
+};
+
 /* ---------------------------------------------------- Duel Masters: Kaijudo Showdown
  *
  * The second screen (DMK-1 to DMK-4): the game's own Card Details page for
@@ -23683,6 +23694,8 @@ static const MapProfile profiles[] = {
 		/* the title's emblem (BG0), above New Game and the copyright line
 		 * (UM6-6) */
 		.logo = { .wait = 700, .layers = 0x01, .maxY = 120 },
+		.logoFor = um6Logos,
+		.nLogoFor = (int) COUNT(um6Logos),
 	},
 	{
 		/* Yu-Gi-Oh! The Sacred Cards (USA; Europe, Japan's Duel Monsters 7):
