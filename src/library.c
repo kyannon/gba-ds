@@ -3900,7 +3900,7 @@ void library_language_ask(Config* cfg) {
 }
 
 /* ---- the button layout, asked the first time a game that has two is played (GEN-32) ----
- * The other screen has the game's name, the touch screen the two layouts as keys and Play game. Left / Right
+ * The other screen has the game's logo, the touch screen the two layouts as keys and Play game. Left / Right
  * (or a tap) pick a layout, A goes on to Play game, A there or START starts. Not in the web build (as the
  * language question: a visitor whose browser keeps nothing would be asked every time). GBADS_CONTROLS_ASK=0
  * in the environment turns it off for tests (regress.py, but for the cases about it). */
@@ -4020,8 +4020,12 @@ static bool ca_art_make(int art, int w, int h, bool lined, SDL_Texture* tex[2]) 
 }
 
 typedef struct {
-	const char* title;
-	bool playstation;
+	const ControlsAsk* q;
+	SDL_Texture* logo[2];
+	int logoW, logoH;
+	bool logoPixel;
+	uint32_t logoGen;
+	Uint32 since; /* when the question came up */
 	int pick, sel; /* the layout picked; the key the buttons are on (pick, or CA_PLAY) */
 	int artW, artH;
 	SDL_Texture* art[2][2][2]; /* [layout][picked][view] */
@@ -4033,6 +4037,52 @@ static void ca_free(CtlAsk* a) {
 	a->artW = a->artH = 0;
 }
 
+/* the game's logo (the player's own or a scraped one if there is one, GEN-11), once it's there: a game started
+ * straight from the system for the first time has it taken now, in the background */
+static void ca_logo_load(const Config* cfg, CtlAsk* a) {
+	a->logoGen = logo_generation();
+	ui_free_image(a->logo);
+	ui_load_logo(cfg, a->q->rom, a->q->code, a->q->crc, a->logo, &a->logoW, &a->logoH, &a->logoPixel);
+}
+
+/* where it goes: in the middle of the screen, clear of what's above and below (room: half the height there is);
+ * at the size the game draws it, whole pixels, where that fits */
+static SDL_Rect ca_logo_rect(int scr, const CtlAsk* a, int maxW, int room) {
+	SDL_Rect r = screens[scr].rect;
+	float k = SDL_min((float) maxW / a->logoW, room * 2.0f / a->logoH);
+	if (a->logoPixel) {
+		int whole = SDL_max(1, SDL_min(r.w / GBA_W, r.h / GBA_H));
+		if (k >= 1) k = SDL_min(whole, (int) k);
+	} else {
+		k = SDL_min(k, SDL_min(r.w * 0.76f / a->logoW, r.h * 0.4f / a->logoH));
+	}
+	int w = (int) (a->logoW * k), h = (int) (a->logoH * k);
+	return (SDL_Rect) { (r.w - w) / 2, (r.h - h) / 2, w, h };
+}
+
+/* a line, or two about as long as each other where one doesn't fit maxW; centred on cy */
+static void ca_lines(int scr, int cx, int cy, int cap, int lineH, int maxW, const char* text, SDL_Color c) {
+	const char* t = tr(text);
+	if (ui_font_width_as_is(TF_BODY, cap, t) <= maxW) {
+		ui_font_text_as_is(scr, TF_BODY, cx, cy, cap, t, c, 0);
+		return;
+	}
+	const bool spaces = strchr(t, ' ') != NULL; /* (Chinese and Japanese have none: between any two characters) */
+	char one[400], two[400] = "";
+	int best = 1 << 30;
+	size_t at = 0;
+	for (size_t i = 1; t[i]; ++i) {
+		if (spaces ? t[i] != ' ' : ((unsigned char) t[i] & 0xC0) == 0x80) continue;
+		snprintf(one, sizeof(one), "%.*s", (int) i, t);
+		int w = SDL_max(ui_font_width_as_is(TF_BODY, cap, one), ui_font_width_as_is(TF_BODY, cap, t + i + spaces));
+		if (w < best) best = w, at = i;
+	}
+	snprintf(one, sizeof(one), "%.*s", (int) at, t);
+	if (at) snprintf(two, sizeof(two), "%s", t + at + spaces);
+	la_line(scr, TF_BODY, cx, cy - lineH / 2, cap, maxW, one, c, true);
+	la_line(scr, TF_BODY, cx, cy + lineH / 2, cap, maxW, two, c, true);
+}
+
 static void ca_draw_top(int scr, const CtlAsk* a) {
 	SDL_Rect r = screens[scr].rect;
 	float u = ca_unit(scr);
@@ -4040,14 +4090,19 @@ static void ca_draw_top(int scr, const CtlAsk* a) {
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 	load_brand();
 	draw_brand(scr, BRAND_LOGO, m, m, (int) (u * 21));
-	/* the game's name, what follows a colon on a line of its own */
-	char name[160];
-	snprintf(name, sizeof(name), "%s", a->title);
-	char* second = strstr(name, ": ");
-	if (second) *second = 0, second += 2;
 	int maxW = r.w - m * 4, cy = r.h / 2;
-	la_line(scr, TF_BOLD, r.w / 2, second ? cy - (int) (u * 6) : cy, (int) (u * 9), maxW, name, C_TEXT, true);
-	if (second) la_line(scr, TF_BOLD, r.w / 2, cy + (int) (u * 9), (int) (u * 6), maxW, second, C_DIM, true);
+	if (a->logo[0] || a->logo[1]) {
+		SDL_Rect l = ca_logo_rect(scr, a, maxW, SDL_min(cy - m - (int) (u * 23), cy - m - d - (int) (u * 4)));
+		ui_image(scr, a->logo, a->logoW, a->logoH, "stretch", &l);
+	} else if (SDL_GetTicks() - a->since > 10000) {
+		/* no logo came: the game's name, what follows a colon on a line of its own */
+		char name[160];
+		snprintf(name, sizeof(name), "%s", a->q->title);
+		char* second = strstr(name, ": ");
+		if (second) *second = 0, second += 2;
+		la_line(scr, TF_BOLD, r.w / 2, second ? cy - (int) (u * 6) : cy, (int) (u * 9), maxW, name, C_TEXT, true);
+		if (second) la_line(scr, TF_BOLD, r.w / 2, cy + (int) (u * 9), (int) (u * 6), maxW, second, C_DIM, true);
+	}
 	/* the buttons */
 	int by = r.h - m - d / 2, x = m;
 	x += draw_brand(scr, BRAND_BTN_A, x, by - d / 2, d) + (int) (u * 2);
@@ -4073,7 +4128,7 @@ static void ca_draw(int scr, CtlAsk* a) {
 		ca_free(a);
 		for (int i = 0; i < 2; ++i)
 			for (int k = 0; k < 2; ++k)
-				ca_art_make(i == CA_GBA ? CA_ART_GBA : a->playstation ? CA_ART_PS : CA_ART_SNES, artW, artH, !k && ui_theme_light(), a->art[i][k]);
+				ca_art_make(i == CA_GBA ? CA_ART_GBA : a->q->playstation ? CA_ART_PS : CA_ART_SNES, artW, artH, !k && ui_theme_light(), a->art[i][k]);
 		a->artW = artW, a->artH = artH;
 	}
 	static const struct { const char* s; int x, y, cap; } letters[2][4] = {
@@ -4086,25 +4141,28 @@ static void ca_draw(int scr, CtlAsk* a) {
 		ui_key(scr, b, (int) (u * 3), a->sel == i ? KEY_SEL : picked ? KEY_LIT : KEY_PLAIN);
 		SDL_Rect art = { b.x + (b.w - artW) / 2, b.y + (int) (u * 7), artW, artH };
 		if (a->art[i][picked][0] || a->art[i][picked][1]) ui_image(scr, a->art[i][picked], artW, artH, "stretch", &art);
-		if (i == CA_GBA || !a->playstation) {
+		if (i == CA_GBA || !a->q->playstation) {
 			for (int k = 0; k < 4; ++k)
 				ui_font_text_as_is(scr, TF_BOLD, art.x + letters[i][k].x * artW / CA_ART_W, art.y + letters[i][k].y * artH / CA_ART_H,
 				                   letters[i][k].cap * artH / CA_ART_H, letters[i][k].s, CA_MARK, 0);
 		}
 		la_line(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h - (int) (u * 13), (int) (u * 7), b.w - (int) (u * 8),
-		        i == CA_GBA ? N_("Default (GBA)") : a->playstation ? N_("PlayStation") : N_("Super Nintendo"), picked && a->sel != i ? (SDL_Color) { 20, 16, 36, 255 } : C_TEXT, false);
+		        i == CA_GBA ? N_("Default (GBA)") : a->q->playstation ? N_("PlayStation") : N_("Super Nintendo"), picked && a->sel != i ? (SDL_Color) { 20, 16, 36, 255 } : C_TEXT, false);
 	}
 	/* (its room is always there, so nothing moves when it comes up) */
 	if (a->pick == CA_ALT)
-		la_line(scr, TF_BODY, cx, ca_box(scr, 0, 146, 0, 0).y, body, maxW, N_("This selection overrides your own button remapping."), C_TEXT, false);
+		ca_lines(scr, cx, ca_box(scr, 0, 147, 0, 0).y, body, (int) (u * 9), maxW,
+		         a->q->autoLayout ? N_("This selection overrides your own button mapping, but switches back to your default buttons in menus with button prompts.")
+		                          : N_("This selection overrides your own button remapping."), C_TEXT);
 	SDL_Rect b = ca_rect(scr, CA_PLAY);
 	ui_key(scr, b, (int) (u * 3), a->sel == CA_PLAY ? KEY_SEL : KEY_PLAIN);
 	la_line(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2, (int) (u * 6), b.w - (int) (u * 8), N_("Play game"), C_TEXT, false);
 }
 
-bool library_controls_ask(const char* title, bool playstation, bool* alt) {
-	CtlAsk a = { .title = title, .playstation = playstation, .pick = CA_GBA, .sel = CA_GBA };
-	const char* other = playstation ? "PlayStation" : "Super Nintendo";
+bool library_controls_ask(const Config* cfg, const ControlsAsk* q, bool* alt) {
+	CtlAsk a = { .q = q, .pick = CA_GBA, .sel = CA_GBA, .since = SDL_GetTicks() };
+	ca_logo_load(cfg, &a);
+	const char* other = q->playstation ? "PlayStation" : "Super Nintendo";
 	fprintf(stderr, "controls: asking (first time played), GBA or %s\n", other);
 	bool play = false, done = false, waitRelease = true;
 	int pressed = -1; /* the key a finger went down on */
@@ -4154,6 +4212,7 @@ bool library_controls_ask(const char* title, bool playstation, bool* alt) {
 				else a.sel = CA_PLAY;
 			}
 		}
+		if (!a.logo[0] && !a.logo[1] && logo_generation() != a.logoGen) ca_logo_load(cfg, &a);
 		if (play && !any) done = true; /* (once it's let go: the game doesn't get the press) */
 		ui_clear();
 		if (top != scr) ca_draw_top(top, &a);
@@ -4163,6 +4222,7 @@ bool library_controls_ask(const char* title, bool playstation, bool* alt) {
 	}
 	ui_face(faceWas);
 	ca_free(&a);
+	ui_free_image(a.logo);
 	if (!done) return false; /* (the app closed: asked again next time) */
 	*alt = a.pick == CA_ALT;
 	fprintf(stderr, "controls: %s picked\n", *alt ? other : "GBA");

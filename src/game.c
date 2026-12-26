@@ -4087,8 +4087,10 @@ static void ctl_ask_first(void) {
 	snprintf(ctlPath, sizeof(ctlPath), "%s/%s.controls", cfg->stateDir, gp.base);
 	if (file_exists(ctlPath)) return;
 	bool alt = false;
-	if (!library_controls_ask(ctlProf->title, !ctl_snes(), &alt)) return;
-	ctlMode = !alt ? CTL_GBA : ctl_tiles() > CTL_AUTO ? CTL_AUTO : CTL_FOUR;
+	const bool hasAuto = ctl_tiles() > CTL_AUTO;
+	const ControlsAsk q = { romPath, emu.gameCode, emu.romCrc, ctlProf->title, !ctl_snes(), hasAuto };
+	if (!library_controls_ask(cfg, &q, &alt)) return;
+	ctlMode = !alt ? CTL_GBA : hasAuto ? CTL_AUTO : CTL_FOUR;
 	mkdirs(cfg->stateDir);
 	ctl_save();
 }
