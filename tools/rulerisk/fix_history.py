@@ -50,6 +50,7 @@ FIXES = {
 	"bb8e87bf/6": ("super-mario-advance-4", "REG", "OVERLOAD"),  # tests: the same run: the credits' sea scene has the world map's layers on: the inventory
 	"bb8e87bf/7": ("mother-3", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: a pointer some story battles don't set: told by the battle's BG layers
 	"bb8e87bf/8": ("mother-3", "MAC", "CONTENT"),  # tests: the same run: a companion's Status is an empty window
+	"b320aed9": ("mother-3", "RAM", "INCOMPLETE"),  # tests: the same run: long story scenes with no scene mark kept the last map or Status: the logo after 20 seconds of talk
 	"bb8e87bf/9": ("zelda-the-minish-cap", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last dungeon still loaded through the closing story
 	"bb8e87bf/10": ("warioware-inc", "TIM", "RACE"),  # tests: a TAS of every microgame played here: a take asked for as the split ended was waited for ever after: no frame for whole stages
 	"bb8e87bf/11": ("warioware-inc", "RAM", "WRONGVAR"),  # tests: the same run: a byte in memory handed out as the game goes: the faces' own sprites instead
@@ -519,6 +520,8 @@ FIXES = {
 	"c3de5c43/14": ("super-mario-advance", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
 	"092ffaa7": ("harvest-moon-more-friends-of-mineral-town", "LOGO", "CONTENT"),  # device: black dots in its letters, holes in the title's art
 	"092ffaa7/2": ("super-mario-advance", "LOGO", "CONTENT"),  # device: stray pixels left on Japan's
+	"4e16125c": ("super-robot-taisen-original-generation", "LOGO", "RANGE"),  # device (the owner, side build 22): all three logos cut at the top or bottom
+	"4e16125c/2": ("super-robot-taisen-original-generation", "LOGO", "CONTENT"),  # device (the owner, side build 22): Japan's blue line round the ring
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -958,6 +961,7 @@ FIX_DETAIL = {
 	"bb8e87bf/6": dict(rule="SM4-12", fix="sturdy"),
 	"bb8e87bf/7": dict(rule="M3-11", fix="sturdy"),
 	"bb8e87bf/8": dict(rule="M3-3", fix="sturdy"),
+	"b320aed9": dict(rule="M3-10", fix="patch"),  # a time limit: nothing in the game tells these scenes from a conversation
 	"bb8e87bf/9": dict(rule="TMC-9", fix="sturdy"),
 	"bb8e87bf/10": dict(rule="WWI-3", fix="sturdy"),
 	"bb8e87bf/11": dict(rule="WWI-11", fix="sturdy"),
@@ -1029,4 +1033,6 @@ FIX_DETAIL = {
 	"c3de5c43/14": dict(rule="SMB2-6", fix="sturdy"),  # the pixels softened (stray_soften)
 	"092ffaa7": dict(rule="MFM-5", fix="sturdy"),  # logo.fillHoles
 	"092ffaa7/2": dict(rule="SMB2-6", fix="patch"),  # more colours on its list
+	"4e16125c": dict(rule="SRTOG-1", fix="sturdy"),  # the whole ring measured on the title
+	"4e16125c/2": dict(rule="SRTOG-1", fix="sturdy"),  # the edge's shades left out
 }

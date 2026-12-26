@@ -60,6 +60,10 @@ void android_init_log(void) {
 	if (home) {
 		char path[1100];
 		snprintf(path, sizeof(path), "%s/gba-ds.log", home);
+		/* (the run before's, put aside: crash_log_keep) */
+		char prev[1100];
+		snprintf(prev, sizeof(prev), "%s/gba-ds-previous.log", home);
+		rename(path, prev);
 		logFile = fopen(path, "w");
 	}
 	int fds[2];

@@ -368,7 +368,7 @@ One Android display spanned over two screens with a hinge.
   hotkeys; Scaling filter steps Sharp / Smooth only. The pause menu has three switches (Fast
   forward, Swap screens, Screen scale) and three screens (Cheats, Patches, Bug report). The game list has
   no three-across grid. First-time setup skips How do you play, asks for the frame and the game screen's size in Your
-  screens, and its Like a GBA screen has no LCD grid. Every text names its buttons (`i18n_ctr_words`: HOME is ZL, R2 ZR, the left stick the Circle
+  screens, and its Like a GBA screen has no LCD grid. A bug report has no picture of the screens (GEN-34). Every text names its buttons (`i18n_ctr_words`: HOME is ZL, R2 ZR, the left stick the Circle
   Pad) and a few long values are shortened. Drawn on whole pixels (Dec 23, 2026: anti-aliased Jost and
   the scaled disc corners came out blurred there): text from `src/ctrfont.c` (upright Jost Medium for every style (`assets/fonts/Jost-500-Medium.ttf`; Semi Bold, kept in
   `assets/fonts/Jost-600-Semi.ttf` for `tools/make_ctrfont.py`'s BOLD_FROM, read as choppy, Dec 25), drawn on whole pixels at
@@ -379,9 +379,15 @@ One Android display spanned over two screens with a hinge.
   (library.c `su_px`), every
   rounded shape's corners stepped (`fill_round_px`) and keys in whole-pixel layers (`key_px`); Chinese,
   Japanese and Korean stay anti-aliased. Why, and what to check: `docs/3DS-MENUS.md`.
+- **Wipes are fades on its second screen** (GEN-30, Dec 26, 2026): its core says how much of the game
+  screen a wipe hides (`emu_hud_wipe`, counted from the window registers of each line), not its shape, so
+  hud.c's `hud_wipe_step` darkens the picture by that much (`hud_wipe_fade`). Meanwhile the HUD and its
+  backdrop are drawn without the game's windows and mosaic, as on libmgba (`secondWindowless`, armgba-patches 0032). A
+  shape made with sprites alone (the object window) isn't followed. On the desktop `--hud_layers=1` does the same.
 - *Tested:* the contributor, desktop and the Azahar emulator (0.0.8-dev); a
   player (cmyksoda), 0.0.7-alpha on a New 2DS XL, 78 of 81 games from power-on
-  (PR #52, Nov 26, 2026). Not on a console by the owner.
+  (PR #52, Nov 26, 2026); the owner, the Azahar emulator (0.1.1-dev, the wipes' fades,
+  Dec 26, 2026). Not on a console by the owner.
 
 ## Adding a device
 
