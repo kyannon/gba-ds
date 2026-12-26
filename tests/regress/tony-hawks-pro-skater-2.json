@@ -1089,13 +1089,13 @@
     ]
    ],
    "shots": {
-    "ask": 30,
-    "ask-ps": 54,
+    "layouts": 30,
+    "layouts-ps": 54,
     "end": 120
    },
    "golden": [
-    "ask",
-    "ask-ps"
+    "layouts",
+    "layouts-ps"
    ],
    "checks": [
     {

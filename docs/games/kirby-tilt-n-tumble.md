@@ -38,4 +38,4 @@ Kirby rolls where the Game Boy Color is tipped: its cartridge (MBC7) feels tippi
 - **The device's own motion sensor:** not read (as for Yoshi and WarioWare).
 - **Forward and back on the logo:** not shown (a leaning logo shows left and right only).
 - **Later levels, bosses, the mini-games and the ending:** the logo (KTT-2), not looked at one by one.
-- **The RetroArch core:** level (GB-17).
+- **The RetroArch core:** RetroArch's accelerometer (GB-17), tried with simulated readings only.

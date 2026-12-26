@@ -3807,6 +3807,254 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "pk-logo-bprd",
+   "rom": "BPRD",
+   "desc": "FireRed (Germany) from power-on: its logo, the version name in its dark outline without the title's teal",
+   "rules": [
+    "PK-1"
+   ],
+   "shots": {
+    "logo": 120
+   },
+   "golden": [
+    "logo"
+   ],
+   "checks": [
+    {
+     "rule": "PK-1",
+     "what": "the logo on dark grey",
+     "type": "uniform",
+     "shot": "logo",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "pk-logo-bprf",
+   "rom": "BPRF",
+   "desc": "FireRed (France) from power-on: its logo, the version name in its dark outline without the title's teal",
+   "rules": [
+    "PK-1"
+   ],
+   "shots": {
+    "logo": 120
+   },
+   "golden": [
+    "logo"
+   ],
+   "checks": [
+    {
+     "rule": "PK-1",
+     "what": "the logo on dark grey",
+     "type": "uniform",
+     "shot": "logo",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "pk-logo-bpri",
+   "rom": "BPRI",
+   "desc": "FireRed (Italy) from power-on: its logo, the version name in its dark outline without the title's teal",
+   "rules": [
+    "PK-1"
+   ],
+   "shots": {
+    "logo": 120
+   },
+   "golden": [
+    "logo"
+   ],
+   "checks": [
+    {
+     "rule": "PK-1",
+     "what": "the logo on dark grey",
+     "type": "uniform",
+     "shot": "logo",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "pk-logo-bprs",
+   "rom": "BPRS",
+   "desc": "FireRed (Spain) from power-on: its logo, the version name in its dark outline without the title's teal",
+   "rules": [
+    "PK-1"
+   ],
+   "shots": {
+    "logo": 120
+   },
+   "golden": [
+    "logo"
+   ],
+   "checks": [
+    {
+     "rule": "PK-1",
+     "what": "the logo on dark grey",
+     "type": "uniform",
+     "shot": "logo",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "pk-logo-bpgd",
+   "rom": "BPGD",
+   "desc": "LeafGreen (Germany) from power-on: its logo, the version name in its dark outline without the title's salmon",
+   "rules": [
+    "PK-1"
+   ],
+   "shots": {
+    "logo": 120
+   },
+   "golden": [
+    "logo"
+   ],
+   "checks": [
+    {
+     "rule": "PK-1",
+     "what": "the logo on dark grey",
+     "type": "uniform",
+     "shot": "logo",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "pk-logo-bpgf",
+   "rom": "BPGF",
+   "desc": "LeafGreen (France) from power-on: its logo, the version name in its dark outline without the title's salmon",
+   "rules": [
+    "PK-1"
+   ],
+   "shots": {
+    "logo": 120
+   },
+   "golden": [
+    "logo"
+   ],
+   "checks": [
+    {
+     "rule": "PK-1",
+     "what": "the logo on dark grey",
+     "type": "uniform",
+     "shot": "logo",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "pk-logo-bpgi",
+   "rom": "BPGI",
+   "desc": "LeafGreen (Italy) from power-on: its logo, the version name in its dark outline without the title's salmon",
+   "rules": [
+    "PK-1"
+   ],
+   "shots": {
+    "logo": 120
+   },
+   "golden": [
+    "logo"
+   ],
+   "checks": [
+    {
+     "rule": "PK-1",
+     "what": "the logo on dark grey",
+     "type": "uniform",
+     "shot": "logo",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "pk-logo-bpgs",
+   "rom": "BPGS",
+   "desc": "LeafGreen (Spain) from power-on: its logo, the version name in its dark outline without the title's salmon",
+   "rules": [
+    "PK-1"
+   ],
+   "shots": {
+    "logo": 120
+   },
+   "golden": [
+    "logo"
+   ],
+   "checks": [
+    {
+     "rule": "PK-1",
+     "what": "the logo on dark grey",
+     "type": "uniform",
+     "shot": "logo",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
   }
  ]
 }
