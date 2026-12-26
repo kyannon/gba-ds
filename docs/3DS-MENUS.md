@@ -62,6 +62,11 @@ draws its menus for its own pixels:
   that, by the font's own widths rounded to whole pixels, as one pixel crowded the larger letters. Below 8 pixels tall it uses
   GBA DS's own pixel font (the quick bar's), one weight. Chinese, Japanese and Korean text keeps the
   smooth fonts: a 1-bit kanji at that size can't be read.
+- **Big text and the pause menu** (the owner, Dec 25): text 12 pixels tall and up is GBA DS's own pixel
+  font at exactly twice its size (6 or 7 pixels, doubled), every stroke two pixels wide, where Jost cut
+  to whole pixels at those sizes had uneven stems. The pause menu uses only the pixel font's sizes: 7
+  for every label (as Save state's), 6 for the values under them, and doubled for Resume; its icons are
+  spaced by the size they're drawn at.
 - **Bigger where there's room** (the owner, Dec 24): the settings rows' names are 10 pixels tall, the
   game list's names 9, the settings help on the top screen as large as fits, the header buttons' words 8.
   First-time setup lays out at 2 pixels a unit on the bottom screen (1.6 on the top), so its buttons

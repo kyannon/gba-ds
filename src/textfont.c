@@ -160,6 +160,20 @@ static bool ctr_covers(const CtrFont* f, const char* text) {
 	return true;
 }
 /* pixfont (GBA DS's own pixel font, upright) for the smallest sizes, plain ASCII only */
+/* Big text (12 pixels tall and up) on the 3DS: the pixel font at twice its size, every stroke two pixels
+ * wide, where Jost cut to whole pixels at those sizes had uneven stems (a u thicker on one side: owner,
+ * Dec 25, 2026). 0: not for this size or text. */
+static int pix_double(int capPx, const char* text, const PixFont** out) {
+	if (capPx < 12) return 0;
+	const char* e = getenv("GBADS_BIG_TEXT");
+	if (e && !strcmp(e, "ctr")) return 0;
+	const PixFont* f = capPx >= 14 ? &pixfont_large : &pixfont_small;
+	for (const unsigned char* p = (const unsigned char*) text; *p; ++p)
+		if (*p >= 0x80) return 0;
+	if (!pixfont_has(f, text)) return 0;
+	*out = f;
+	return 2;
+}
 static const PixFont* pix_font(int capPx, const char* text) {
 	if (capPx > 7) return NULL;
 	const PixFont* f = capPx <= 6 ? &pixfont_small : &pixfont_large;
@@ -210,6 +224,28 @@ static int pix_width(const PixFont* f, int font, const char* text) {
 	(void) font;
 	return pixfont_width(f, text);
 }
+static bool pix_render_k(const PixFont* f, int k, int capPx, const char* text, TfBitmap* out) {
+	int pad = k, w = pixfont_width(f, text) * k + pad * 2 + 3 * k, h = (f->height + 2) * k, base = (f->cap + 1) * k;
+	uint8_t* a = calloc((size_t) w * h, 1);
+	if (!a) return false;
+	int x = pad;
+	for (const unsigned char* p = (const unsigned char*) text; *p; ++p) {
+		if (*p == ' ') {
+			x += f->space * k;
+			continue;
+		}
+		const PixGlyph* g = &f->g[*p - 32];
+		for (int y = 0; y < f->height && y < 9; ++y)
+			for (int c = 0; c < g->w; ++c)
+				if (g->row[y] & (1u << (g->w - 1 - c)))
+					for (int dy = 0; dy < k; ++dy)
+						memset(&a[((y + 1) * k + dy) * w + x + c * k], 255, (size_t) k);
+		x += (g->w + 1) * k;
+	}
+	out->alpha = a, out->w = w, out->h = h, out->left = pad;
+	out->baseline = base + (capPx - f->cap * k) / 2;
+	return true;
+}
 static bool pix_render(const PixFont* f, int font, int capPx, const char* text, TfBitmap* out) {
 	int pad = 1, w = pix_width(f, font, text) + pad * 2 + 3, h = f->height + 2, base = f->cap + 1;
 	uint8_t* a = calloc((size_t) w * h, 1);
@@ -243,6 +279,8 @@ int tf_width(int font, int capPx, const char* text) {
 	if (pixelMode) {
 		const PixFont* pf = pix_font(capPx, text);
 		if (pf) return pix_width(pf, font, text);
+		int k = pix_double(capPx, text, &pf);
+		if (k) return pixfont_width(pf, text) * k;
 		const CtrFont* cf = ctr_font(font, capPx < 8 ? 8 : capPx);
 		if (cf && ctr_covers(cf, text)) return ctr_width(cf, text);
 	}
@@ -269,6 +307,8 @@ bool tf_render(int font, int capPx, const char* text, TfBitmap* out) {
 	if (pixelMode) {
 		const PixFont* pf = pix_font(capPx, text);
 		if (pf) return pix_render(pf, font, capPx, text, out);
+		int k = pix_double(capPx, text, &pf);
+		if (k) return pix_render_k(pf, k, capPx, text, out);
 		const CtrFont* cf = ctr_font(font, capPx < 8 ? 8 : capPx);
 		if (cf && ctr_covers(cf, text)) return ctr_render(cf, capPx, text, out);
 	}

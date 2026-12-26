@@ -6136,6 +6136,14 @@ static bool activate(int item, enum GameExit* exitTo) {
 
 /* a cap height for text that has to fit maxW */
 static int fit_cap_px(int face, int cap, int maxW, const char* text) {
+	if (ui_ctr_menus()) {
+		/* the 3DS (HW-18): only the pixel font's own sizes, 6 and 7 pixels, and twice them for big text (14 and
+		 * 12), the largest that fits, so every label is drawn like Save state's (owner, Dec 25, 2026) */
+		static const int steps[] = { 14, 12, 7, 6 };
+		for (int i = 0; i < 4; ++i)
+			if (steps[i] <= cap && ui_font_width(face, steps[i], tr(text)) <= maxW) return steps[i];
+		return 6;
+	}
 	int w = ui_font_width(face, cap, tr(text));
 	return w > maxW && w > 0 ? SDL_max(cap / 2, cap * maxW / w) : cap;
 }
@@ -6256,7 +6264,7 @@ static bool icon_on_sel; /* the key qp_icon_label draws on is the selected one *
 static int qp_icon_w(const char* const* art, int h);
 /* an icon and a label side by side, centred in r */
 static void qp_icon_label(int scr, SDL_Rect r, float u, const char* const* art, const char* text, int cap, SDL_Color col) {
-	int ih = cap * 3 / 2, gap = (int) (10 * u), iw = qp_icon_w(art, ih); /* (the width it's drawn at: on the 3DS whole pixels make it wider than ih) */
+	int ih = ui_ctr_menus() ? SDL_min(cap, 12) : cap * 3 / 2, gap = (int) (10 * u), iw = qp_icon_w(art, ih); /* (the 3DS: icons at their own size, not doubled with big text) */ /* (the width it's drawn at: on the 3DS whole pixels make it wider than ih) */
 	int c = fit_cap_px(TF_BOLD, cap, r.w - iw - gap - (int) (24 * u), text);
 	int tw = ui_font_width(TF_BOLD, c, tr(text));
 	int x = r.x + (r.w - iw - gap - tw) / 2, cy = r.y + r.h / 2;
@@ -6292,6 +6300,15 @@ static void qp_stack(int scr, SDL_Rect r, float u, bool sel, const char* const* 
                      SDL_Color iconCol, SDL_Color nameCol) {
 	int ih = (int) (26 * u), gap = (int) (8 * u), subCap = (int) ((ui_ctr_menus() ? 15 : 12) * u);
 	int nc = fit_cap_px(TF_BOLD, nameCap, r.w - (int) (10 * u), name);
+	if (ui_ctr_menus()) {
+		/* (the 3DS: the icon as tall as it's drawn, its whole pixels, and the gaps by the space left) */
+		int rows = 0;
+		while (art[rows]) ++rows;
+		ih = rows ? rows * SDL_max(1, (ih + rows / 3) / rows) : ih;
+		subCap = 6;
+		int used = ih + nc + (sub && sub[0] ? subCap : 0), parts = sub && sub[0] ? 2 : 1;
+		gap = SDL_max(2, SDL_min(gap, (r.h - used) / (parts + 2)));
+	}
 	bool hasSub = sub && sub[0];
 	int H = ih + gap + nc + (hasSub ? gap + subCap : 0);
 	int top = r.y + (r.h - H) / 2, cx = r.x + r.w / 2;
@@ -6340,7 +6357,7 @@ static void qp_draw(int scr) {
 	char t[160];
 	snprintf(t, sizeof(t), tr("Resume %s"), game_title());
 	icon_on_sel = qpRow == QP_RESUME;
-	qp_icon_label(scr, rr, u, qpi_play, t, (int) (26 * u), C_TEXT);
+	qp_icon_label(scr, rr, u, qpi_play, t, ui_ctr_menus() ? 14 : (int) (26 * u), C_TEXT);
 	/* Save / Load state, the slot under them */
 	for (int i = 0; i < 2; ++i) {
 		SDL_Rect r = qp_cell(&g, QP_STATES, i);
