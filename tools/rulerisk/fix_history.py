@@ -454,6 +454,10 @@ FIXES = {
 	"ce23c356/3": ("medabots", "LOGO", "CONTENT"),  # the logo audit: Japan: green dots round it
 	"ce23c356/4": ("mario-pinball-land", "LOGO", "CONTENT"),  # the logo audit: blue and green dots round its border
 	"a7951651": ("mega-man-battle-network-4", "LOGO", "CONTENT"),  # device: Japan: dark red and blue specks along the emblem, the small title unreadable
+	"ad47d600": ("jet-grind-radio", "LOGO", "CONTENT"),  # the logo audit: pinkish dots round it (USA), a skater's feet under it
+	"ad47d600/2": ("godzilla-domination", "LOGO", "CONTENT"),  # the logo audit: Japan: a blue rim
+	"ad47d600/3": ("wario-land-4", "LOGO", "CONTENT"),  # the logo audit: tan dots outside its outline
+	"ad47d600/4": ("tony-hawks-pro-skater-3", "LOGO", "CONTENT"),  # the logo audit: the oval's edge ragged
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -899,4 +903,8 @@ FIX_DETAIL = {
 	"ce23c356/3": dict(rule="MB-1", fix="sturdy"),  # the edge's shades left out
 	"ce23c356/4": dict(rule="MPL-1", fix="sturdy"),  # the edge's shades left out
 	"a7951651": dict(rule="MMBN4-1", fix="sturdy"),  # down to the solid black
+	"ad47d600": dict(rule="JGR-1", fix="sturdy"),  # measured on the title
+	"ad47d600/2": dict(rule="GZD-1", fix="sturdy"),  # measured on the title
+	"ad47d600/3": dict(rule="WL4-1", fix="sturdy"),  # measured on the title
+	"ad47d600/4": dict(rule="TH3-2", fix="sturdy"),  # measured on the title
 }
