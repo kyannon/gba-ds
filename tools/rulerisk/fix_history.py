@@ -489,6 +489,8 @@ FIXES = {
 	"756087e8/11": ("mother-3", "LOGO", "CONTENT"),  # the logo audit: dark dots along the edge
 	"756087e8/12": ("pokemon-mystery-dungeon-red-rescue-team", "LOGO", "CONTENT"),  # the logo audit: Japan: the black kana unreadable on black
 	"9b71ec92": ("lady-sia", "LOGO", "CONTENT"),  # device: a ragged pink glow round it
+	"4e16125c": ("super-robot-taisen-original-generation", "LOGO", "RANGE"),  # device (the owner, side build 22): all three logos cut at the top or bottom
+	"4e16125c/2": ("super-robot-taisen-original-generation", "LOGO", "CONTENT"),  # device (the owner, side build 22): Japan's blue line round the ring
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -969,4 +971,6 @@ FIX_DETAIL = {
 	"5ada0f35/3": dict(rule="DBZ-1", fix="patch"),  # the credits' own screen setup
 	"5ada0f35/4": dict(rule="RCR-2", fix="sturdy"),  # live, not from the capture
 	"45b3ed72": dict(rule="DBZ-5", fix="sturdy"),  # by the counter's own box on BG0
+	"4e16125c": dict(rule="SRTOG-1", fix="sturdy"),  # the whole ring measured on the title
+	"4e16125c/2": dict(rule="SRTOG-1", fix="sturdy"),  # the edge's shades left out
 }
