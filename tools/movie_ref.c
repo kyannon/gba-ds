@@ -2,7 +2,7 @@
  * the buttons, for tools/movie_sync.c. Built by scripts/build-movie-ref.sh, against BizHawk's own mGBA
  * and its interface (bizinterface.c, included as it is), never part of GBA DS.
  *
- * usage: movie-ref BIOS ROM.gba KEYS OUT [--reader=ADDR] [--states=N] [ADDR...]
+ * usage: movie-ref BIOS ROM.gba KEYS OUT [--reader=ADDR] [--states=N [--bios-states]] [ADDR...]
  *   KEYS  every frame of the movie (tools/movie.py keys, with no --drop)
  *   OUT   a line per frame: how many passes of the game's main loop read the buttons (0: none; movie_readers.h),
  *         the keys, the byte at each ADDR
@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
 	for (int i = 1; i < argc; ++i)
 		if (readers_option(argv[i]) || states_option(argv[i])) memmove(&argv[i], &argv[i + 1], (argc-- - i) * sizeof(*argv)), --i;
 	if (argc < 5) {
-		fprintf(stderr, "usage: %s BIOS ROM.gba KEYS OUT [--reader=ADDR] [--states=N] [ADDR...]\n", argv[0]);
+		fprintf(stderr, "usage: %s BIOS ROM.gba KEYS OUT [--reader=ADDR] [--states=N [--bios-states]] [ADDR...]\n", argv[0]);
 		return 1;
 	}
 	long nBios, nRom, frame = 0;

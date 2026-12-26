@@ -55,7 +55,8 @@ static void readers_list(long frames) {
 
 /* A movie's own states (--states=N, every N frames), for a run this emulator drifts from: OUT.states, one after
  * the other, each this head, the battery save and the state. movie_sync.c loads one where the run has drifted.
- * Taken only while the CPU is outside the BIOS (the reference's isn't the one GBA DS plays with). */
+ * Taken only while the CPU is outside the BIOS (the reference's isn't the one GBA DS plays with), unless
+ * --bios-states says the run will be played on the same BIOS there: some games always end a frame inside it. */
 typedef struct {
 	char magic[8]; /* MOVIEST1 */
 	uint32_t frame; /* the state is the game at the end of this line of OUT */
@@ -72,9 +73,11 @@ typedef struct {
 static struct {
 	FILE* f;
 	long every, due;
+	int bios; /* --bios-states */
 } states;
 
 static int states_option(const char* arg) {
+	if (!strcmp(arg, "--bios-states")) return states.bios = 1;
 	if (strncmp(arg, "--states=", 9)) return 0;
 	states.every = states.due = atol(arg + 9);
 	return 1;
@@ -82,7 +85,7 @@ static int states_option(const char* arg) {
 
 /* whether to take one now (pc: the next instruction's, or near it) */
 static int states_due(const char* out, long frame, uint32_t pc) {
-	if (!states.every || frame < states.due || pc < 0x02000000) return 0;
+	if (!states.every || frame < states.due || (pc < 0x02000000 && !states.bios)) return 0;
 	if (!states.f) {
 		char path[4096];
 		snprintf(path, sizeof(path), "%s.states", out);

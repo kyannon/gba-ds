@@ -419,6 +419,13 @@ tools/movie.py harness fitted.keys script.txt
   `harvest.py` load them by themselves. Between two loads it's natural play as before. The places can then come
   out differently listed (a load changes the bytes at once); what counts is that the run reaches its end: look at
   the last pictures. A harvested case mustn't have a load inside it (harvest.py says so).
+- **A game that always ends a frame inside the BIOS** (Super Mario Advance 4) gives `--states` nothing to save: by
+  default a state is only taken with the game's own code running. `--bios-states` on the reference takes them
+  anyway. They need the real BIOS from then on: `HARNESS_BIOS=.../gba_bios.bin` for movie-sync, `--bios` for
+  `harvest.py`, `GBADS_BIOS` for the app. Its harvested cases may still load on the built-in one: try that first,
+  and give the case `"bios"` only if it needs it.
+- **BizHawk up to 2.2.2 starts a cartridge with a save of zeros**: give the app and the tools one
+  (`head -c 131072 /dev/zero > zero.sav`), or the game starts by formatting it and the run drifts.
 - `movie-ref-vba --shots=60` writes pictures of the movie on the reference, to see what it does there.
 - An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
 - Not played: movies that start from a save, ones with a reset, and the gyro and tilt (buttons only).
@@ -438,6 +445,11 @@ Done so far:
 | Crash Bandicoot 2: N-Tranced (USA) | Gibran's 101%, TASVideos 7186, BizHawk 2.6.2 | 217,673 of 217,673 | 168 of 170 without states (it loses the last boss), all with them (62 loads of 160) |
 | WarioWare, Inc. (USA) | Pellets and RetroEdit's, BizHawk 2.9.1 | 124,598 of 124,598 | to the credits with states (8 loads of 208) |
 | Advance Wars 2 (USA) | fetofs's, a `.vbm` | 214,720 of 214,720 passes (`--reader=0x08013542`) | the whole campaign with states (143 loads of 886) |
+| Super Mario Advance 2 (Japan) | IgorOliveira666's 96 exits, BizHawk 2.6.3 | 314,026 of 314,026 | 13 of 13 |
+| Super Mario Advance 4 (Europe, Rev 1) | a run without whistles, BizHawk 2.2.2 | 261,197 of 261,197 | to THE END with states on the real BIOS (63 loads of 465) |
+| Mother 3 (Japan) | xxezrabxxx and RadixSmash's, BizHawk 2.8 | 1,002,135 of 1,002,135 | to the credits with states (608 loads) |
+| The Minish Cap (Japan) | BizHawk 2.9.1 | 296,492 of 296,492 | 621 of 621 |
+| WarioWare, Inc. (USA) | every microgame, BizHawk 2.2.2 | every read | 34 of 34, with states (31 loads of 2,024) |
 | Dragon Ball: Advance Adventure (Japan) | WarHippy's any%, TASVideos 6786, BizHawk 2.4.2 | 135,816 of 135,816 (`--reader=0x0810BFB2`) | to the credits with states (42 loads of 65) |
 
 The `.vbm` way was first tried on a made-up movie (219,165 frames of Zero Mission: every read the same, 238 of 239

@@ -20,7 +20,9 @@
  *              and tools/movie.py puts them in the scripts it makes
  *   --drift=N  the bytes of EWRAM that may differ (default 64)
  * HARNESS_BIOS=FILE: with that GBA BIOS, as the harness. Not needed: the built-in one has done as well, and
- * its states load in any case.
+ * its states load in any case. The exception is a game that needs the movie's own states but always ends a frame
+ * inside the BIOS: those (the reference's --bios-states) load only on the same one, here and in the app
+ * (GBADS_BIOS).
  *
  * Two emulators (or two versions of one) take a frame more or less over a load, so keys played frame by
  * frame soon come at the wrong moment. The game itself only knows the times it reads the buttons: each
@@ -249,7 +251,7 @@ int main(int argc, char** argv) {
 				if (h.vba) {
 					ok = from_vba(mine, (VbaState*) sState) && emu_state_load(&emu, mine);
 				} else {
-					bios_return(((struct GBASerializedState*) sState)->iwram, mine->iwram);
+					if (!getenv("HARNESS_BIOS")) bios_return(((struct GBASerializedState*) sState)->iwram, mine->iwram);
 					ok = emu_state_load(&emu, sState);
 				}
 				if (h.saveN) emu.core->savedataRestore(emu.core, sSave, h.saveN, true);
