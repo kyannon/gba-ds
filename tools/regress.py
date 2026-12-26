@@ -343,6 +343,11 @@ def run_app(case, args, workdir):
         os.makedirs(ad, exist_ok=True)
         if "--asset_dir=" + ad not in extra:
             extra.append("--asset_dir=" + ad)
+    # GEN-32: "controls": the button layout the quick bar kept for this ROM ("gba", "snes", "four", "auto")
+    if case.get("controls"):
+        os.makedirs(os.path.join(workdir, "state"), exist_ok=True)
+        with open(os.path.join(workdir, "state", case["rom"] + ".controls"), "w") as f:
+            f.write(case["controls"] + "\n")
     if case.get("save"):
         sav = os.path.join(args.fixtures, "saves", case["save"])
         if not os.path.exists(sav):
@@ -401,6 +406,8 @@ def run_app(case, args, workdir):
                # the first-run language question (issue #92, GEN-18) is never asked unless a case
                # asks for it (a release version's build would ask it in every fresh state folder)
                GBADS_LANG_ASK="0",
+               # nor a game's button layout (GEN-32), which every case of a game with two would meet
+               GBADS_CONTROLS_ASK="0",
                # a dev build records every session (src/record.h): not the cases'
                GBADS_RECORD="0")
     if not args.paced:

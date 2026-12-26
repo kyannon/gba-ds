@@ -54,6 +54,7 @@ extern const LogoMask logoMaskCRV;
 /* Car Battler Joe (USA), Gekitou! Car Battler Go!! (Japan) */
 extern const LogoMask logoMaskCBJ, logoMaskCBJJ;
 extern const LogoMask logoMaskMMBN2J; /* Battle Network Rockman EXE 2 (Japan), MMBN2-1 */
+extern const LogoMask logoMaskMMBN3J; /* Battle Network Rockman EXE 3 (Japan), MMBN3-1 */
 extern const LogoMask logoMaskMRA; /* Moto Racer Advance, MRA-1 */
 extern const LogoMask logoMaskMPTE, logoMaskMPTP, logoMaskMPTJ; /* Mario Power Tennis: the lettering, by BG1's hole over the title picture */
 extern const LogoMask logoMaskMGAE, logoMaskMGAJ; /* Mario Golf: Advance Tour: the same way as Mario Power Tennis (every release but Japan's; Japan's) */

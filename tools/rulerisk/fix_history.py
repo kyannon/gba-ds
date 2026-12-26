@@ -434,6 +434,12 @@ FIXES = {
 	"fa14e7e0/3": ("car-battler-joe", "LOGO", "CONTENT"),  # the logo audit: the drop shadow, burst and glove left in scraps
 	"fa14e7e0/4": ("demikids", "LOGO", "CONTENT"),  # the logo audit: Japan's red dots of the do not taken for lettering; outlines picked by colour, uneven
 	"fa14e7e0/5": ("crash-nitro-kart", "LOGO", "CONTENT"),  # the logo audit: the swirl between the spokes, the purple fringe left in
+	"d2325861": ("breath-of-fire", "LOGO", "RANGE"),  # the logo audit: Japan: cut flat at the USA's limit, its BREATH OF FIRE layer left out
+	"d2325861/2": ("mega-man-battle-network-3", "LOGO", "CONTENT"),  # the logo audit: Japan, White: the orange board left inside and round it
+	"d2325861/3": ("banjo-kazooie-gruntys-revenge", "LOGO", "CONTENT"),  # the logo audit: Italy: a stray pixel far below taken for the logo
+	"d2325861/4": ("dragon-ball-z-legacy-of-goku-2", "LOGO", "CONTENT"),  # the logo audit: the picture's darks taken for the lettering's outline
+	"d2325861/5": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # the logo audit: scraps of the kanji, eye and globe left by the letters
+	"d2325861/6": ("yu-gi-oh-the-sacred-cards", "LOGO", "CONTENT"),  # the logo audit: Japan: ragged black and stone left round the letters
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -859,4 +865,10 @@ FIX_DETAIL = {
 	"fa14e7e0/3": dict(rule="CBJ-1", fix="sturdy"),  # the mask measured on the title
 	"fa14e7e0/4": dict(rule="DK-1", fix="sturdy"),  # the mask measured on the title
 	"fa14e7e0/5": dict(rule="CNK-1", fix="sturdy"),  # the mask measured on the title
+	"d2325861": dict(rule="BOF-1", fix="sturdy"),  # the logo's own layers and limit
+	"d2325861/2": dict(rule="MMBN3-1", fix="sturdy"),  # the mask measured on the title
+	"d2325861/3": dict(rule="BK-1", fix="sturdy"),  # a limit below the logo
+	"d2325861/4": dict(rule="DBZ2-1", fix="sturdy"),  # the mask measured on the title
+	"d2325861/5": dict(rule="RSD-4", fix="sturdy"),  # the mask measured on the title
+	"d2325861/6": dict(rule="YSC-5", fix="sturdy"),  # the mask measured on the title
 }

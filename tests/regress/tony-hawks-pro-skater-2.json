@@ -1066,6 +1066,51 @@
    "golden": [
     "logo"
    ]
+  },
+  {
+   "id": "th2-us-controls-ask",
+   "rom": "ATHE",
+   "desc": "the first time the game is played: a tap on PlayStation, a tap on Play game: Auto",
+   "rules": [
+    "GEN-32",
+    "TH2-4"
+   ],
+   "env": {
+    "GBADS_CONTROLS_ASK": "1"
+   },
+   "input": [
+    [
+     40,
+     "TAP:0.73,0.7"
+    ],
+    [
+     60,
+     "TAP:0.5,0.94"
+    ]
+   ],
+   "shots": {
+    "ask": 30,
+    "ask-ps": 54,
+    "end": 120
+   },
+   "golden": [
+    "ask",
+    "ask-ps"
+   ],
+   "checks": [
+    {
+     "rule": "GEN-32",
+     "what": "asked",
+     "type": "log",
+     "match": "^controls: asking \\(first time played\\), GBA or PlayStation$"
+    },
+    {
+     "rule": "TH2-4",
+     "what": "PlayStation is Auto",
+     "type": "log",
+     "match": "^controls: auto$"
+    }
+   ]
   }
  ]
 }

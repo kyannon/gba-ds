@@ -289,6 +289,8 @@ core hasn't). Without the two files the check isn't made; the regression workflo
 ```
 
 - `env` (optional) sets environment variables for the run: `GBADS_TOGGLE_WAIT=N` makes a page turn by hand wait N frames behind the fade (GEN-14), the way a view that has to be captured will.
+- `controls` (optional) is the button layout already picked for the ROM (`gba`, `snes`, `four` or `auto`). No case is
+  asked for one (GEN-32: `GBADS_CONTROLS_ASK=0`) unless its `env` has `"GBADS_CONTROLS_ASK": "1"`.
 - `rom` is the release's game code (`roms/<rom>.zip`); `state` is relative
   to the fixtures' `states/`; `save` (optional) is a battery save from
   `saves/`, put beside the ROM.

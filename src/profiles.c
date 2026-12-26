@@ -21328,15 +21328,15 @@ static const MapProfile profiles[] = {
 			/* the level list's title row (the level's name) above it */
 			.mapTitleRows = 14,
 		},
-		/* SNES layout: B (bottom) jumps (GBA A), Y (left) runs (GBA B), A
-		 * (right) and X (top) spin jump (GBA R); L pans the camera left, R
+		/* SNES layout: B (bottom) jumps (GBA A), Y (left) and X (top) run
+		 * (GBA B), A (right) spin jumps (GBA R); L pans the camera left, R
 		 * right. In a level and not paused (0x03002BC3: 2 paused, 0
 		 * playing; message boxes 0 too). While GBA L is held the game pans
 		 * the way 0x03004005 says (1 right, 2 left), which it takes from
 		 * the way Mario (or Yoshi, when he rides) faces; set each frame, it
 		 * pans either way without turning anyone. */
 		.controls = {
-			.snes = { .right = K_R, .bottom = K_A, .top = K_R, .left = K_B,
+			.snes = { .right = K_R, .bottom = K_A, .top = K_B, .left = K_B,
 			          .pan = 0x03004005,
 			          .when = { { 0x03002BC6, 0xFF, 0x24, 1 }, { 0x0400000E, 0xFFFC, 0xDC44, 2 },
 			                    { 0x03002BC3, 0xFF, 0x00, 1 } } },
@@ -23311,7 +23311,7 @@ static const MapProfile profiles[] = {
 		},
 		/* the title, after START skips the intro: DRAGON BALL Z and THE
 		 * LEGACY OF GOKU II inside its mask (DBZ2-1) */
-		.logo = { .steps = { { 0, 900 }, { K_START, 6 }, { 0, 150 } }, .mask = &logoMaskDBZ2 },
+		.logo = { .steps = { { 0, 900 }, { K_START, 6 }, { 0, 150 } }, .mask = &logoMaskDBZ2, .rev = 1 },
 	},
 	{
 		/* Dragon Ball Z: Buu's Fury (USA only). Walking about, the
@@ -23654,7 +23654,7 @@ static const MapProfile profiles[] = {
 		/* the title picture's YU-GI-OH! RESHEF OF DESTRUCTION, its lettering
 		 * alone (painted on the picture: a mask, tools/make_logo_masks.py rsd),
 		 * without the kanji or the picture behind it (RSD-4) */
-		.logo = { .wait = 1300, .mask = &logoMaskRSD, .maxY = 130, .rev = 1 },
+		.logo = { .wait = 1300, .mask = &logoMaskRSD, .maxY = 130, .rev = 2 },
 	},
 	{
 		/* Yu-Gi-Oh! GX: Duel Academy (USA; Europe and Japan's Duel Monsters
@@ -24596,7 +24596,7 @@ static const MapProfile profiles[] = {
 		 * English, French and German): the world map on the overworld, the
 		 * party overview elsewhere: see bof_compose
 		 * (docs/games/breath-of-fire.md) */
-		.codes = { "ABFE", "ABFP", "ABFJ" },
+		.codes = { "ABFE", "ABFP" },
 		.title = "Breath of Fire",
 		.composePages = bof_pages,
 		.views = true, /* GEN-14, HELD */
@@ -26117,6 +26117,12 @@ static void bk_eu(MapProfile* p) {
 	/* the pause byte 4 further on (Europe, Italy, Spain) */
 	p->live[1].addr = BK_PAUSE_EU;
 }
+/* Italy: a stray pixel of its title's layer below the logo left out */
+static void bk_ita(MapProfile* p) {
+	bk_eu(p);
+	p->logo.maxY = 122;
+	p->logo.rev = 1;
+}
 static void bk_lang(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1200 }, { K_A, 4 }, { 0, 150 } };
 	SET_LOGO_STEPS(p, steps);
@@ -26131,6 +26137,12 @@ static void bof_lang(MapProfile* p) {
 	                                   { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 25 }, { K_A, 3 }, { 0, 1620 } };
 	SET_LOGO_STEPS(p, steps);
 	p->logo.rev = 1; /* was taken half faded in */
+}
+/* Breath of Fire in Japan: its logo reaches lower, to the ® and the ribbon's BREATH OF FIRE line (BG2) (BOF-1) */
+static void bof_jpn(MapProfile* p) {
+	p->logo.layers = 0x14;
+	p->logo.maxY = 120;
+	p->logo.rev = 1;
 }
 /* Breath of Fire II in Japan: the story text first, the title only after it; its lettering
  * is sprites and BG3 (the small BREATH OF FIRE and the (R)), above the copyright (BOF2-1) */
@@ -26630,7 +26642,7 @@ static void ycs_jpn(MapProfile* p) {
 	p->virt = ycs_virt_jp;
 	/* its lettering alone, painted on the stone: a stencil
 	 * (tools/make_logo_masks.py ysc_jpn, YSC-5) */
-	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskYSCJ, .maxY = 120, .rev = 1 };
+	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskYSCJ, .maxY = 120, .rev = 2 };
 }
 /* Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin (Japan): its address
  * (rsdJP) and title, its lettering reaching lower (RSD-5) */
@@ -26640,7 +26652,7 @@ static void rsd_jpn(MapProfile* p) {
 	p->virt = rsd_virt_jp;
 	/* its lettering alone, painted on the picture: a stencil
 	 * (tools/make_logo_masks.py rsd_jpn, RSD-4) */
-	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskRSDJ, .maxY = 130, .rev = 1 };
+	p->logo = (typeof(p->logo)) { .wait = 1300, .mask = &logoMaskRSDJ, .maxY = 130, .rev = 2 };
 }
 /* Yu-Gi-Oh! Reshef of Destruction (Europe): The Sacred Cards' language
  * screen (ycs_eur), its lettering where the USA release has it (RSD-4) */
@@ -26767,6 +26779,14 @@ static void mmbn3_jpn(MapProfile* p) {
 	p->logo.edgeClear[3] = 0xF76B10, p->logo.edgeClear[4] = 0xFFE710;
 }
 /* its Black: the same logo with BLACK, over olive streaks */
+/* White (A6BJ): its 3 has the board's oranges, so an outline of its own */
+static void mmbn3_jpn_white(MapProfile* p) {
+	mmbn3_jpn(p);
+	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
+	p->logo.mask = &logoMaskMMBN3J;
+	p->logo.hide[0] = (SpriteRule) { -64, -64, 300, 230, 0, 1023, -1, 0 }; /* PRESS START, over the emblem */
+	p->logo.rev = 1;
+}
 static void mmbn3_jpn_black(MapProfile* p) {
 	mmbn3_jpn(p);
 	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear));
@@ -27177,9 +27197,10 @@ static const Variant variants[] = {
 	{ "BKZX", "BKZE", 0, bk_lang },
 	/* Breath of Fire: Europe's English, French and German release */
 	{ "ABFX", "ABFE", 0, bof_lang },
+	{ "ABFJ", "ABFE", 0, bof_jpn },
 	/* Breath of Fire II in Japan: a long story text before the title (BOF2-1) */
 	{ "AB2J", "AB2E", 0, bof2_jp },
-	{ "BKZI", "BKZE", 0, bk_eu },
+	{ "BKZI", "BKZE", 0, bk_ita },
 	{ "BKZS", "BKZE", 0, bk_eu },
 	{ "ANXP", "ANXE", 0, nfo_eur },
 	{ "AWAJ", "AWAE", 0, NULL },
@@ -27255,7 +27276,7 @@ static const Variant variants[] = {
 	{ "A6BE", "A3XE", 0, mmbn3_white },
 	{ "A3XP", "A3XE", 0, NULL },
 	{ "A6BP", "A3XE", 0, mmbn3_white },
-	{ "A6BJ", "A3XE", 0, mmbn3_jpn },
+	{ "A6BJ", "A3XE", 0, mmbn3_jpn_white },
 	{ "A3XJ", "A3XE", 0, mmbn3_jpn_black },
 	/* (Mega Man Battle Network 4's RAM: the same in every release; each its logo) */
 	{ "B4BE", "B4WE", 0, mmbn4_b4be },
