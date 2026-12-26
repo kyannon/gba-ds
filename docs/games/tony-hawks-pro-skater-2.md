@@ -20,7 +20,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **TH2-3. Logo at the menus.** Back at the menus the second screen shows the logo: the title's oval badge with its whole white rim and the red 2 on it (in Japan, SK8's badge with every ray of the yellow burst behind it, out to its tip), and nothing of the picture behind them, inside the 2's bend either.
 
-**TH2-4. Controls picker.** The quick bar (swiped up from the bottom of the touchscreen) has Controls above its status row, centred, offering the four-button layout; GBA is the default. The second screen itself shows no picker. (Until v1.4.1: a Controls row at the bottom of the second screen.)
+**TH2-4. Controls picker.** The quick bar (swiped up from the bottom of the touchscreen) has Controls above its status row, centred, offering GBA, Four buttons or Auto (four buttons while skating, GBA in the menus); GBA is the default. The first time the game is played it asks which (GEN-32), its PlayStation being Auto. The second screen itself shows no picker. (Until v1.4.1: a Controls row at the bottom of the second screen.)
 
 ## Not covered yet
 

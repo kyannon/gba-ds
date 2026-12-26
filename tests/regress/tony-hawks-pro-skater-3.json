@@ -142,6 +142,57 @@
    "golden": [
     "logo"
    ]
+  },
+  {
+   "id": "th3-us-controls-ask",
+   "rom": "AT3E",
+   "desc": "the first time the game is played: PlayStation picked with RIGHT, START: Auto",
+   "rules": [
+    "GEN-32",
+    "TH3-3"
+   ],
+   "env": {
+    "GBADS_CONTROLS_ASK": "1"
+   },
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ask-ps": 54,
+    "end": 120
+   },
+   "golden": [
+    "ask-ps"
+   ],
+   "checks": [
+    {
+     "rule": "GEN-32",
+     "what": "asked",
+     "type": "log",
+     "match": "^controls: asking \\(first time played\\), GBA or PlayStation$"
+    },
+    {
+     "rule": "TH3-3",
+     "what": "PlayStation is Auto",
+     "type": "log",
+     "match": "^controls: auto$"
+    }
+   ]
   }
  ]
 }
