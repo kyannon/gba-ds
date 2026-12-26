@@ -555,6 +555,7 @@ ROUNDS = {
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 		("2026-12-26", "side build movie-finds-2 (3fcf16d6)", 0),
 		("2026-12-26", "side build logo-outlines-redrawn-8 1 (dd7a1c69)", 0),  # the redrawn logo: "other logos in this set look good"
+		("2026-12-26", "side build mother-3-long-scenes (b8669307)", 0),  # "mother 3 tests all pass on device"
 	],
 	"mother-1-2": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
