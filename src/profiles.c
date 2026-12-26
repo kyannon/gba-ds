@@ -10395,6 +10395,7 @@ static const char* nbc_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define M3_SCENE 0x0200DEB7
 #define M3_PAGES 8
 #define M3_V_LOGO 0xF0000060 /* the title, a scene or a battle */
+#define M3_V_TALK 0xF0000061 /* a conversation, or a scene the game doesn't mark: they can't be told apart; 2: between two rooms */
 #define M3_HELP_Y 128 /* the Status's help window: rows 130-159, the gap above it from 128 */
 static const SpriteRule m3MapArrows = { 0, -16, 240, 160, 916, 919, -1 };
 static const SpriteRule m3StatusLR = { -16, -16, 240, 24, 592, 595, -1 };
@@ -10418,6 +10419,10 @@ static bool m3_scene(Emu* e) {
 
 static uint32_t m3_virt(Emu* e, uint32_t addr) {
 	if (addr == M3_V_LOGO) return m3_title(e) || m3_battle(e) || m3_scene(e);
+	if (addr == M3_V_TALK) {
+		int mode = emu_read8(e, M3_MODE);
+		return mode >= 1 && mode <= 3 ? 1 : mode == 6 || mode == 7 ? 2 : 0;
+	}
 	return 0;
 }
 
@@ -24455,6 +24460,8 @@ static const MapProfile profiles[] = {
 		 * (the pictures dropped), no captures (M3-6, M3-10, M3-11) */
 		.live = { { M3_V_LOGO, 0xFF, 0, 4 } },
 		.menu = { { M3_V_LOGO, 0xFF, 1, 4 } },
+		/* 20 seconds of a conversation: the logo till the party has walked about for a second (M3-10) */
+		.logoLong = { { M3_V_TALK, 0xFF, 1, 4 }, { M3_V_TALK, 0xFF, 2, 4 }, 1195, 60 },
 		/* another area: its map or the Status at once (M3-2) */
 		.room = { { M3_MAP, 0xFFFF, 0, 2 } },
 		/* the title's lettering (BG3, over black), past the health

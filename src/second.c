@@ -354,6 +354,16 @@ static void map_refresh_step(void) {
 		if (lf) sec.logoHolding = lp->logoIfLast ? 0 : 60;
 		else if (sec.logoHolding > 0) --sec.logoHolding;
 		lf = lf || sec.logoHolding > 0;
+		if (lp && lp->logoLong.frames) {
+			if (memprobes_match(&lp->logoLong.when, 1, sec.emu)) {
+				sec.logoLongRun = S_MIN(sec.logoLongRun + 1, lp->logoLong.frames), sec.logoLongGap = 0;
+			} else if (memprobes_match(&lp->logoLong.pause, 1, sec.emu)) {
+				sec.logoLongGap = 0;
+			} else if (++sec.logoLongGap >= lp->logoLong.gap) {
+				sec.logoLongRun = sec.logoLongGap = 0;
+			}
+			lf = lf || sec.logoLongRun >= lp->logoLong.frames;
+		}
 		if (sec.debug && lf != sec.logoForced) fprintf(stderr, "frame %llu: logo only %s\n", (unsigned long long) sec.frame, lf ? "on" : "off");
 		sec.logoForced = lf;
 		/* (blackIf: the second screen fading to black while it matches, back as it stops; 16 frames) */
@@ -697,7 +707,7 @@ void second_state_load(const uint8_t* b, size_t n) {
 	hud.mapTitleN = 0, hud.hudLogoBelowDone = false;
 	++hud.mapTitleGen;
 	hud.heldN = 0, hud.heldNumW = 0, hud.heldArmed = true;
-	sec.logoForced = false, sec.logoHolding = 0, sec.blackLevel = 0;
+	sec.logoForced = false, sec.logoHolding = 0, sec.logoLongRun = sec.logoLongGap = 0, sec.blackLevel = 0;
 	hud_shot_loaded(NULL), shotFailed = false;
 	if (!ours) {
 		if (b && sec.debug) fprintf(stderr, "load state: its second screen is for another game or version: not used\n");
@@ -892,7 +902,7 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	 * profile's live view) */
 	sec.tgState = TG_IDLE, sec.fadeLevel = 256, sec.tgFrames = 0, sec.fadeUpload = false;
 	sec.viewAlt = sec.viewWait = sec.pressCap = false, sec.tgCapWant = 0, sec.pageOffset = 0;
-	sec.logoForced = false, sec.logoHolding = 0, sec.blackLevel = 0;
+	sec.logoForced = false, sec.logoHolding = 0, sec.logoLongRun = sec.logoLongGap = 0, sec.blackLevel = 0;
 	hud_shot_loaded(NULL), shotFailed = false;
 	sec.liveOn = false, sec.livePx = NULL, sec.capSubject = false, sec.capRoom = false;
 	/* A quick-load can be queued just before the core detects the new subgame. */
@@ -1013,6 +1023,7 @@ void second_jump(void) {
 	twins_jump();
 	climb_reset();
 	gbtwin_reset();
+	sec.logoLongRun = sec.logoLongGap = 0;
 	jumped = true;
 }
 
@@ -1683,6 +1694,9 @@ static void wipe_white_step(void) {
 
 int second_fade_white(int shown) {
 	if (wipeWhite.level > 0 && shown != SHOWN_OFF) return wipeWhite.level;
+	bool wipeToWhite;
+	const int wiped = shown == SHOWN_HUD ? hud_wipe_fade(&wipeToWhite) : 0;
+	if (wiped) return wipeToWhite ? wiped : 0;
 	/* (hud.fadeWhole: everything but a captured picture, which has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
@@ -1696,6 +1710,9 @@ int second_fade_black(int shown) {
 	if (sec.blackLevel > 0 && sec.blackTo) return 0; /* (blackTo: from and to its own colour, not through black) */
 	if (hud_shot_up()) return 0; /* (blackShot: its own fades) */
 	if (wipeWhite.level > 0) return 0; /* (whiteIf: to white, not black) */
+	bool wipeToWhite;
+	const int wiped = shown == SHOWN_HUD ? hud_wipe_fade(&wipeToWhite) : 0;
+	if (wiped) return wipeToWhite ? 0 : wiped; /* (GEN-30: a fade in the wipe's place) */
 	/* (hud.fadeWhole: a captured picture has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return !whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;

@@ -1,0 +1,96 @@
+--- a/src/video/render.c
++++ b/src/video/render.c
+@@ -1833,6 +1833,8 @@
+ 	struct GBA* twin;
+ 	bool twinStale;
+ 	uint32_t twinSeen;
++	// secondWindowless as the second picture's registers have it.
++	uint8_t twinWindowless;
+ 	// Frames the second picture's renderer has finished (hooks->secondEvery), and on a render
+ 	// thread's copy, the ones it copied to secondFrame (made secondCount by renderHooksPublish).
+ 	uint32_t twinFrames;
+@@ -3548,6 +3550,35 @@
+ 
+ // The calls the machine makes, each made on the second picture's renderer too when there is one.
+ 
++// What the second picture's renderer takes for a register's value: its backdrop never a blend target, and
++// no windows and no mosaic where the frontend wants none. dispcnt is the first's.
++static uint16_t twinValue(const struct HookSlot* slot, uint32_t address, uint16_t value, uint16_t dispcnt) {
++	if (address == 0x000 && slot->twinWindowless) {
++		return value & ~0xE000;
++	}
++	if (address == 0x04C && slot->twinWindowless) {
++		return 0;
++	}
++	if (address == 0x050) {
++		if (slot->hooks->secondBackdropSet) {
++			value &= ~0x0020;
++		}
++		if (slot->twinWindowless > 1 && (dispcnt & 0xE000) && ((value >> 6) & 3) >= 2) {
++			value &= ~0x00E0;
++		}
++	}
++	return value;
++}
++
++// Those written again from the first's.
++static void twinWindows(struct HookSlot* slot, struct GBA* gba) {
++	const uint16_t* io = gba->renderer.nextIo;
++	slot->twinWindowless = slot->hooks->secondWindowless;
++	oneWriteRegister(slot->twin, 0x000, twinValue(slot, 0x000, io[0], io[0]));
++	oneWriteRegister(slot->twin, 0x04C, twinValue(slot, 0x04C, io[0x04C >> 1], io[0]));
++	oneWriteRegister(slot->twin, 0x050, twinValue(slot, 0x050, io[0x050 >> 1], io[0]));
++}
++
+ // The second picture's renderer as the first is now, to draw everything again.
+ static void twinClone(struct HookSlot* slot, struct GBA* gba) {
+ 	struct GBA* twin = slot->twin;
+@@ -3570,10 +3601,11 @@
+ 		renderer->bg[i].yCache = -1;
+ 		renderer->bg[i].rowKey = -1;
+ 	}
+-	if (slot->hooks->secondBackdropSet) {
++	if (slot->hooks->secondBackdropSet || slot->hooks->secondWindowless) {
+ 		renderer->copyCycle = 0;
+-		oneWriteRegister(twin, 0x050, renderer->nextIo[0x050 >> 1] & ~0x0020);
++		twinWindows(slot, gba);
+ 	}
++	slot->twinWindowless = slot->hooks->secondWindowless;
+ 	slot->twinStale = false;
+ 	slot->twinSeen = slot->hooks->generation - 1;
+ }
+@@ -3637,6 +3669,9 @@
+ 				twinClone(slot, gba);
+ 			} else {
+ 				twinMemory(slot, gba);
++				if (slot->twinWindowless != hooks->secondWindowless) {
++					twinWindows(slot, gba);
++				}
+ 			}
+ 			if (hooks->secondBackdropSet) {
+ 				slot->twin->palette[0] = (uint8_t) hooks->secondBackdrop;
+@@ -3734,7 +3769,11 @@
+ 	if (slot) {
+ 		struct Renderer* renderer = &slot->twin->renderer;
+ 		renderer->copyCycle = gba->renderer.copy ? gba->renderer.copyCycle : (int32_t) (timingCurrentTime(gba) - gba->video.lineStart);
+-		oneWriteRegister(slot->twin, address, address == 0x050 && slot->hooks->secondBackdropSet ? value & ~0x0020 : value);
++		uint16_t const dispcnt = address == 0x000 ? value : gba->renderer.dispcnt;
++		oneWriteRegister(slot->twin, address, twinValue(slot, address, value, dispcnt));
++		if (address == 0x000 && slot->twinWindowless > 1) {
++			oneWriteRegister(slot->twin, 0x050, twinValue(slot, 0x050, gba->renderer.nextIo[0x050 >> 1], dispcnt));
++		}
+ 	}
+ 	return oneWriteRegister(gba, address, value) | kept;
+ }
+--- a/src/video/render.h
++++ b/src/video/render.h
+@@ -255,6 +255,9 @@
+ 	// ones whose frame has ended for the emulation thread, so with late, a frame behind).
+ 	uint8_t secondEvery;
+ 	uint32_t secondCount;
++	// The second picture drawn as if the game had no windows and no mosaic on (1), nor the brightening or darkening
++	// that goes with them (2): whole while a window closes over the first.
++	uint8_t secondWindowless;
+ };
+ // Sets them for a machine (after renderThreadStart, if it draws on threads); NULL takes them away
+ // (after renderThreadStop).
