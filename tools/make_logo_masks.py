@@ -24,6 +24,9 @@ full-screen title picture rather than drawn on a layer of their own.
         .fg.png of each title, see ktt)
     tools/make_logo_masks.py TJ=AIFE.png TJP=AIFP.png  (Tom and Jerry in Infurnal Escape: the first
         title card, frame 2000; Europe's 2340 with English chosen, see tj)
+    tools/make_logo_masks.py MPL=full.png MPLL=fg.png MPLP=... MPLPL=... MBKJ=... MBKJL=... MBQJ=... MBQJL=...
+        (Mario Pinball Land and Medarot Ni Core: GBADS_LOGO_DEBUG's .full.png of the title, and the .fg.png of its
+        lettering's layers alone, BG3; BG0 and the sprites)
     tools/make_logo_masks.py SIMS=ASIE.png SIMSJ=B4PJ.png  (The Sims Bustin' Out: the title frame at
         the logo's frame, see sims)
     tools/make_logo_masks.py RCRJ=BDTJ.fg.png  (River City Ransom EX, Japan: GBADS_LOGO_DEBUG's .fg.png of
@@ -949,23 +952,112 @@ def mmbn4_usa(a):
     return _mmbn4(a, 118)
 
 
+def _cut(m, off):
+    """m without its `off` pixels reached from outside (4-way): a title's softened edge."""
+    lab, _ = ndimage.label(~m | (m & off))
+    return m & ~np.isin(lab, np.setdiff1d(np.unique(lab[~m]), [0]))
+
+
+def _colours(a, colours, within=20):
+    """Pixels within so much of one of the colours (0xRRGGBB)."""
+    near = np.zeros(a.shape[:2], bool)
+    for c in colours:
+        near |= np.abs(a - [c >> 16, c >> 8 & 255, c & 255]).sum(axis=2) < within
+    return near
+
+
+def _alone(layer):
+    """What a layer shown alone (its .fg.png) has on it: all but the backdrop reached from the picture's edges."""
+    lab, _ = ndimage.label((layer == layer[0, 0]).all(axis=2))
+    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    return ~np.isin(lab, edge[edge > 0])
+
+
+def mpl(a, layer):
+    """Mario Pinball Land (USA): the lettering out to its yellow border, without the greens and blues that border
+    fades to on the title's sky (MPL-1)."""
+    luma = (a[..., 0] * 3 + a[..., 1] * 6 + a[..., 2]) / 10
+    return _parts(_cut(_alone(layer), (a[..., 0] < 0xD0) & (luma > 60)), 4)
+
+
+def mpl_eur(a, layer):
+    """Super Mario Ball (Europe): the lettering out to its silver edge, without the title's blue round it (MPL-1)."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return _parts(_cut(_alone(layer), (b > r + 34) & (b > g + 18)), 4)
+
+
+def medarot(a, layer):
+    """Medarot Ni Core (Japan; the frame's layers BG0 and the sprites): the lettering and the emblem without the
+    dotted green and grey they fade to on the circuit board; the emblem's own dark green line stays whole (MB-1)."""
+    luma = (a[..., 0] * 3 + a[..., 1] * 6 + a[..., 2]) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    line = _poly([(82, 41), (82, 38), (120, 16), (150, 35), (150, 41)]) | _poly([(82, 75), (100, 75), (100, 92), (82, 92)])
+    green = _colours(a, [0x526B4A, 0x395239]) & ~line
+    # (the layers alone are black where they're clear: black on the title too is the lettering's)
+    on = (layer > 0).any(axis=2) | ((layer == 0) & (a == 0)).all(axis=2)
+    m = _cut(on & (ys < 108), green)
+    grey = _colours(a, [0x7B84A5, 0x8C9C9C, 0xA5B5B5])
+    m &= ~(grey & np.roll(~m, -1, 1) & np.roll(luma < 40, 1, 1) & (xs >= 165))  # (dots right of its black line)
+    loose = grey | _colours(a, [0x526B4A, 0x395239, 0x6B7B84, 0x636B73, 0x525252, 0x082108])
+    for _ in range(2):
+        beside = ndimage.convolve(m.astype(int), np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]]), mode="constant")
+        m = _cut(m & ~(loose & (beside <= 1) & ~line), green)
+    return _parts(m, 8)
+
+
 def mmbn4_eur(a):
     """Mega Man Battle Network 4: Red Sun and Blue Moon (Europe: the
-    lettering laid out its own way, the TM at its top right)."""
-    return _mmbn4(a, 125)
+    lettering laid out its own way, the TM at its top right): without the light edge
+    it fades to on the backdrop, but for the gold of the coin; the TM's black alone."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma = (r * 3 + g * 6 + b) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    coin = (r > g) & (g > b + 60) & (luma >= 95) & (xs >= 135) & (xs <= 150) & (ys >= 44) & (ys <= 63)
+    # (the backdrop shut in by the 4)
+    shut = ((g > 70) | (b > 60)) & (luma >= 60) & (xs >= 166) & (xs <= 177) & (ys >= 60) & (ys <= 67)
+    m = _cut(_mmbn4(a, 125) & ~shut, (luma >= 74) & ~coin)
+    return _parts(m & ~((xs >= 208) & (luma >= 30)), 4)
 
 
 def mmbn4_jpn(a):
     """Rockman EXE 4: Tournament Red Sun and Blue Moon (Japan): the lettering
     with the emblem's ring behind it, on a gradient (one colour a row, two
     where it turns): a pixel is backdrop when its colour is one of the
-    picture's edge columns' within two rows of it."""
+    picture's edge columns' within two rows of it. Out too: the edge's shades
+    between that and black, and the backdrop seen between the letters, in pieces
+    of 3 pixels up, and the emblem's edge down to its solid black. The small ROCKMAN EXE over it is left out
+    (the owner's word, Dec 26: too small and soft to read)."""
+    cols = list(range(4)) + list(range(W - 4, W))
     k = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
     bg = np.zeros(k.shape, bool)
-    cols = list(range(4)) + list(range(W - 4, W))
+    same, rim = np.zeros(k.shape, bool), np.zeros(k.shape, bool)
+    size = np.linalg.norm(a, axis=2)
+    share = np.zeros(k.shape)  # (how near the backdrop's brightness)
     for y in range(H):
+        rows = a[max(0, y - 2):y + 3][:, cols].reshape(-1, 3)
         bg[y] = np.isin(k[y], np.unique(k[max(0, y - 2):y + 3][:, cols]))
-    return _from_edges(bg)
+        for c in np.unique(rows, axis=0):
+            n = np.linalg.norm(c)
+            same[y] |= np.abs(a[y] - c).sum(axis=1) < 8
+            rim[y] |= ((a[y] @ c) / np.maximum(size[y] * n, 1) > 0.985) & (size[y] <= n * 1.03) & (size[y] > 34)
+        share[y] = size[y] / np.linalg.norm(a[y][cols].mean(axis=0))
+    ys, xs = np.mgrid[0:H, 0:W]
+    m = _from_edges(bg | (ys >= 142))  # (the copyright line below)
+    title = (ys >= 26) & (ys <= 33) & (xs >= 26) & (xs <= 97)
+    lower = (ys >= 77) & (ys <= 108) & (xs <= 176)  # (the lower line of lettering has the backdrop's blue or red in it)
+    seen = (same | ((share > 0.8) & rim & (ys < 77) & (xs <= 112))) & m
+    lab, n = ndimage.label(seen)
+    count = np.bincount(lab.ravel(), minlength=n + 1)
+    above = np.bincount(lab[~lower], minlength=n + 1)
+    m &= ~((lab > 0) & (count[lab] >= 3) & (above[lab] > 0)) & ~title
+    m = _cut(m, rim | same)
+    # the emblem's own edge: down to its solid black. Not beside the lettering and the 4, whose edges are silver
+    emblem = (ys >= 109) | ((ys <= 37) & (xs + ys <= 218)) | ((ys >= 64) & (xs >= 183))
+    emblem |= ((ys >= 100) & (xs <= 66)) | ((ys >= 23) & (xs >= 195))
+    luma = (a[..., 0] * 3 + a[..., 1] * 6 + a[..., 2]) / 10
+    bright = ndimage.binary_dilation(ndimage.binary_opening(m & (luma > 90), np.ones((3, 3), bool)), np.ones((3, 3), bool))
+    m = _peel(m, emblem & ~bright & (a.max(axis=2) > 0x10), 3)  # (the ring's gold and the 4 are kept)
+    return _parts(m, 12)
 
 
 def mmbn6(a):
@@ -1918,11 +2010,13 @@ MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", son
          ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),
          ("KTT", ktt_usa), ("KTTJ", ktt),
          ("TJ", tj), ("TJP", tj),
+         ("MPL", lambda a: mpl(a, FRAMES["MPLL"])), ("MPLP", lambda a: mpl_eur(a, FRAMES["MPLPL"])),
+         ("MBKJ", lambda a: medarot(a, FRAMES["MBKJL"])), ("MBQJ", lambda a: medarot(a, FRAMES["MBQJL"])),
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("RCRJ", rcr_jpn))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH")
+INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL")
 
 
 def runs(mask):

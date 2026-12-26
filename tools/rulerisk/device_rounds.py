@@ -411,6 +411,7 @@ ROUNDS = {
 		("2026-12-23", "side build intentional-second-screen (3db5af9d)", 1),  # rooms looking broken without their sprites
 		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the cannon's view in grey
 		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+		("2026-12-26", "side build logo-outlines-redrawn-6 1 (841025a1)", 0),  # the redrawn logo: "other logos look good"
 	],
 	"super-mario-advance-2": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
@@ -483,6 +484,8 @@ ROUNDS = {
 		("2026-12-23", "side build mmbn-3ds-states 1 (81707fb6)", 0),  # "works on the DS Plus"
 		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus" (and working in Azahar; no console)
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
+		("2026-12-26", "side build logo-outlines-redrawn-6 1 (841025a1)", 1),  # Japan's logo: dark specks along the emblem, the small title unreadable
+		("2026-12-26", "side build logo-outlines-redrawn-6 2 (1d2d1e76)", 0),  # the redrawn logo: "looks good"
 	],
 	"toca-world-touring-cars": [
 		("2026-12-16", "side build racing-batch-dec16 (7fa3d3dd)", 2),  # the floodlights by the track on the second screen (TOCA-2); the rev dial's needle left on the game screen (a known issue for now)
@@ -604,6 +607,7 @@ ROUNDS = {
 	"medabots": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
+		("2026-12-26", "side build logo-outlines-redrawn-6 1 (841025a1)", 0),  # the redrawn logo: "other logos look good"
 	],
 	"spyro-season-of-ice": [
 		("2026-12-18", "side build crash-spyro 7 (14ce20ae)", 0),  # the place's map "works well"; the marker (his walking sprite's head) looked odd: the lives counter's head instead, an owner's change of look (not a fault, so no fix_history entry)
@@ -858,5 +862,8 @@ ROUNDS = {
 	],
 	"zelda-a-link-to-the-past": [
 		("2026-12-26", "side build zelda-snes-layout 1 (e7c6b497)", 0),  # the SNES layout: "tested and working as desired on device"
+	],
+	"pokemon": [
+		("2026-12-26", "side build logo-outlines-redrawn-6 1 (841025a1)", 0),  # the redrawn logo: "other logos look good"
 	],
 }
