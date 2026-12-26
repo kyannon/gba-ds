@@ -517,6 +517,8 @@ FIXES = {
 	"c3de5c43/12": ("sonic-advance", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
 	"c3de5c43/13": ("sonic-advance-3", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
 	"c3de5c43/14": ("super-mario-advance", "LOGO", "CONTENT"),  # device: its outline cut into by the stray pixels' removal
+	"092ffaa7": ("harvest-moon-more-friends-of-mineral-town", "LOGO", "CONTENT"),  # device: black dots in its letters, holes in the title's art
+	"092ffaa7/2": ("super-mario-advance", "LOGO", "CONTENT"),  # device: stray pixels left on Japan's
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -1025,4 +1027,6 @@ FIX_DETAIL = {
 	"c3de5c43/12": dict(rule="SA-1", fix="sturdy"),  # the pixels softened (stray_soften)
 	"c3de5c43/13": dict(rule="SA3-1", fix="sturdy"),  # the pixels softened (stray_soften)
 	"c3de5c43/14": dict(rule="SMB2-6", fix="sturdy"),  # the pixels softened (stray_soften)
+	"092ffaa7": dict(rule="MFM-5", fix="sturdy"),  # logo.fillHoles
+	"092ffaa7/2": dict(rule="SMB2-6", fix="patch"),  # more colours on its list
 }
