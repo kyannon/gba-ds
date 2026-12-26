@@ -29,6 +29,8 @@ full-screen title picture rather than drawn on a layer of their own.
         lettering's layers alone, BG3; BG0 and the sprites)
     tools/make_logo_masks.py WL4=full.png WL4L=fg.png GZDJ=... GZDJL=... M3=... M3L=... PMDJ=... PMDJL=...  (Wario Land 4,
         Japan's Godzilla, MOTHER 3 and Japan's Mystery Dungeon, the same way)
+    tools/make_logo_masks.py SIA=fg.png  (Lady Sia: GBADS_LOGO_DEBUG's .fg.png of BG1 and BG2 alone, taken
+        without a mask, see lady_sia)
     tools/make_logo_masks.py SIMS=ASIE.png SIMSJ=B4PJ.png  (The Sims Bustin' Out: the title frame at
         the logo's frame, see sims)
     tools/make_logo_masks.py RCRJ=BDTJ.fg.png  (River City Ransom EX, Japan: GBADS_LOGO_DEBUG's .fg.png of
@@ -1550,6 +1552,55 @@ def mother3(a, layer):
     return _parts(m & (_near(m) >= 3), 20) | mark
 
 
+def _shut(m, most):
+    """The parts of m (joined by their sides) of `most` pixels or fewer."""
+    lab, _ = ndimage.label(m)
+    return (lab > 0) & (np.bincount(lab.ravel())[lab] <= most)
+
+
+def lady_sia(a):
+    """Lady Sia: the green lettering out to its yellow line, on a one-pixel edge in the dark red the title has next to
+    that line, and the TM. The title's edge goes on from there through eight pinks to nearly white (a glow made for
+    its white background): they're left out (LS-1). Drawn: the edge where the title's own isn't dark red, and the few
+    clear or pink pixels shut in by the letters, in the colours beside them. Black is clear."""
+    a = a.astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    v = r << 16 | g << 8 | b
+    ys, xs = np.mgrid[0:H, 0:W]
+    on = (v != 0) & (ys < 110)
+    tm = on & (v == 0x5A1810) & (xs >= np.nonzero(on)[1].max() - 9)
+    core = _parts(on & ~np.isin(v, (0xEFC6DE, 0xE763A5, 0xCE397B, 0xE78CBD, 0x941842, 0xEFA5CE, 0xC6216B, 0xA55252,
+                                    0xC6637B, 0x5A1810)), 30)
+    m = core | _shut(~core, 6)
+
+    def beside(x):
+        return ndimage.convolve(x.astype(int), np.ones((3, 3), int), mode="constant") - x
+    luma = (r * 3 + g * 6 + b) / 10
+    bright = (r > 150) & (g > 140)
+    for _ in range(2):  # the soft dark dots outside the yellow line
+        edge = m & ndimage.binary_dilation(~m)
+        m &= ~(edge & ~bright & (beside(m) <= 3) & (beside(m & bright) >= 1))
+        m &= ~(edge & (luma < 62) & (beside(m & bright) >= 2) & (beside(m) <= 4))
+    m = _parts(m | (beside(m) >= 5), 30)
+    rgb, have = a.copy(), core & m
+    while (m & ~have).any():
+        got = have.copy()
+        for y, x in np.argwhere(m & ~have):
+            box = np.s_[max(0, y - 1):y + 2, max(0, x - 1):x + 2]
+            if have[box].sum() >= 2:
+                c = rgb[box][have[box]]
+                rgb[y, x] = c[np.argmin(np.abs(c - np.median(c, 0)).sum(1))]
+                got[y, x] = True
+        if (got == have).all():
+            break
+        have = got
+    ring = ndimage.binary_dilation(m) & ~m
+    ring |= _shut(~(m | ring), 6)
+    rgb[ring] = (0x5A, 0x18, 0x10)
+    drawn = (m | ring) & (rgb != a).any(axis=2)
+    return m | ring | tm, np.where(drawn, rgb[..., 0] << 16 | rgb[..., 1] << 8 | rgb[..., 2], -1)
+
+
 def pmd_jpn(a, layer):
     """Pokemon Mystery Dungeon: Red Rescue Team (Japan): the lettering's layer, and round its black kana
     (the reading of its kanji) and TM, which can't be seen on a dark screen, one pixel of the white the lettering has
@@ -2176,6 +2227,7 @@ MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", son
          ("TJ", tj), ("TJP", tj),
          ("MPL", lambda a: mpl(a, FRAMES["MPLL"])), ("MPLP", lambda a: mpl_eur(a, FRAMES["MPLPL"])),
          ("M3", lambda a: mother3(a, FRAMES["M3L"])), ("PMDJ", lambda a: pmd_jpn(a, FRAMES["PMDJL"])),
+         ("SIA", lady_sia),
          ("WL4", lambda a: wl4(a, FRAMES["WL4L"])), ("GZDJ", lambda a: gzd_jpn(a, FRAMES["GZDJL"])),
          ("MBKJ", lambda a: medarot(a, FRAMES["MBKJL"])), ("MBQJ", lambda a: medarot(a, FRAMES["MBQJL"])),
          ("SIMS", sims), ("SIMSJ", sims),

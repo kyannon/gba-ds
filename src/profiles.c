@@ -22606,10 +22606,10 @@ static const MapProfile profiles[] = {
 		.title = "Lady Sia",
 		/* the title's lettering, once it has slid into place (the language
 		 * list follows at ~1050): at this frame BG2 is the lettering, BG1
-		 * its pink edge and the TM, BG0 the white behind; Press START is a
-		 * sprite (the game moves them between layers from frame to frame:
-		 * another frame needs other layers) (LS-1) */
-		.logo = { .steps = { { 0, 990 } }, .layers = 0x6, .maxY = 110, .rev = 1 },
+		 * its pink edge and the TM, BG0 the white behind (the game moves
+		 * them between layers from frame to frame). A mask of its own,
+		 * without the pink (LS-1) */
+		.logo = { .steps = { { 0, 990 } }, .mask = &logoMaskSIA, .rev = 2 },
 		/* the pause screen, whole (LS-2). Its ring glows in a 40-frame
 		 * cycle: 10 frames plain (x 44-86, y 129-156), then three steps of
 		 * a white outline round it; taken plain (the first probes: black
