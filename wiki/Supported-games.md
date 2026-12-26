@@ -154,7 +154,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Yu-Gi-Oh! Reshef of Destruction (Yu-Gi-Oh! Duel Monsters 8: Hametsu no Daijashin in Japan) | `AY8E` `AY8P` `AY8J` | Details of the card under the cursor; the Status while walking about | |
 | Yu-Gi-Oh! GX: Duel Academy (Yu-Gi-Oh! Duel Monsters GX: Mezase Duel King! in Japan) | `BYGE` `BYGP` `BYGJ` | Detail Screen of the card under the cursor; the PDA's Status about the island | |
 | Yu-Gi-Oh! World Championship Tournament 2004 (Yu-Gi-Oh! Duel Monsters Expert 3 in Japan) | `BYWE` `BYWP` `BY3J` | Card View of the card under the cursor | |
-| Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006 | `BY6E` `BY6P` | Card View of the card under the cursor | |
+| Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006 | `BY6E` `BY6P` | Card View of the card under the cursor | WCT 2006 - Battle City v1.0.3 (USA) |
 | Yu-Gi-Oh! 7 Trials to Glory: World Championship Tournament 2005 (Yu-Gi-Oh! Duel Monsters International 2 in Japan) | `BY7E` `BYIJ` | Card View of the card under the cursor | |
 | Zoids: Legacy (Zoids Saga II in Japan) | `AZ2E` `AZ2J` (no European release) | the map screen; in battles, the Status of the Zoid choosing | |
 
@@ -602,7 +602,7 @@ Every release has been tried walking about and in a battle (USA / Europe, German
 - **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the whole party every 5 seconds (the ones in the back too, as in the game's own), starting with the character choosing (the party's first in the Fight / Switch / Flee / Status menu). While the turn plays out, it shows the logo.
 - With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
-- On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem, without its subtitle and ™.
+- On the title screen, the naming screens and the opening's story text, the second screen shows the logo: the title screen's emblem with its subtitle (in gold rather than the title's thin dark red, so it can be read), without the ™.
 
 ## Goodboy Galaxy
 
@@ -1590,6 +1590,9 @@ The USA and Europe releases. Tried on the device in both releases, in Free Duel 
 - Where there's nothing to look at (an empty zone, a pile, a face-down card of the opponent's, a phase or an attack playing out, a question the game asks), the last card stays.
 - **When the opponent's turn begins,** the second screen shows the logo, through their turn, until your cursor is on a card again.
 - On the title screen, the menus and the conversations, and from the moment a duel is won or lost, the second screen shows the logo.
+- **WCT 2006 - Battle City,** a romhack of the USA release, works the same way, with any of its life points settings (4000, 8000 or 16000).
+  - Version 1.0.3's `.bps` file only goes on **Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel (USA)**, although its readme says Ultimate Masters. The `.ups` files of the earlier versions go on Ultimate Masters (USA).
+  - With "All duelists unlocked" or "All packs unlocked" on in its cheat menu, the title shows only New Game. Your save is still there: don't start a new game over it. Start again with both off and Continue is back.
 - Known issues: a duel's card lists (the Graveyard...) keep the last card; the Japanese release isn't supported yet.
 
 ## Yu-Gi-Oh! 7 Trials to Glory: World Championship Tournament 2005
