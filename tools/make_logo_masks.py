@@ -13,6 +13,8 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py YSCE=AY7E.png YSCP=AY7P.png RSD=AY8E.png RSDI=AY8E-index.png  (the
         Yu-Gi-Oh! Sacred Cards and Reshef titles: GBADS_LOGO_DEBUG's .fg.png; RSDI from
         tools/bg8_index.py AY8E 1300 3, see rsd)
+    tools/make_logo_masks.py MMBN2J=AE2J.fg.png  (Battle Network 2, Japan: BG3 alone, `layershot`'s L3 with black where
+        it's empty, see bn2_jpn); MRA=A9ME.fg.png
     tools/make_logo_masks.py KTT=c8kl.fg.png KTTJ=c49u.fg.png  (Kirby Tilt 'n' Tumble: GBADS_LOGO_DEBUG's
         .fg.png of each title, see ktt)
     tools/make_logo_masks.py TJ=AIFE.png TJP=AIFP.png  (Tom and Jerry in Infurnal Escape: the first
@@ -328,19 +330,99 @@ def _from_edges(bgc):
     return keep & (nb >= 2)
 
 
+def _flood(p, seeds=()):
+    """What `p` reaches from the frame's edges (4-connected), and from the seeds (x, y)."""
+    lab, _ = ndimage.label(np.pad(p, 1, constant_values=True))
+    return np.isin(lab, [lab[0, 0]] + [lab[y + 1, x + 1] for x, y in seeds])[1:-1, 1:-1] & p
+
+
+def _poly(points):
+    from PIL import ImageDraw
+    im = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(im).polygon(points, fill=255)
+    return np.asarray(im) > 0
+
+
+def _parts(m, least):
+    """m's parts (8-connected) of at least so many pixels."""
+    lab, n = ndimage.label(m, structure=np.ones((3, 3)))
+    sizes = ndimage.sum(m, lab, range(1, n + 1))
+    return np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= least])
+
+
+def _near(m):
+    return ndimage.convolve(m.astype(int), np.ones((3, 3)), mode="constant") - 1
+
+
+def bn2_jpn(a):
+    """Battle Network Rockman EXE 2 (Japan): the lettering, swoosh, emblem, 2 and TM out to their white border, from
+    BG3 alone (its .fg.png; inside the swoosh it's empty, 000000, where the title's code scrolls behind it): not
+    the grid, the streak of light behind it, or the grid closed in above the small tsu."""
+    v = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    grid = np.isin(v, [0x080808, 0x214A29, 0x316329, 0x4A7B39, 0x000800, 0x001000, 0x000000])
+    ys, xs = np.mgrid[0:H, 0:W]
+    rows = (ys >= 53) & (ys <= 73)
+    streak = rows & ((v == v[:, 3:4]) & (xs < 24) | (v == v[:, 236:237]) & (xs > 220) | (xs < 3) | (xs > 236))
+    out = _flood((grid & (ys < 140)) | streak | (ys >= 134), [(50, 46)])
+    mx = a.max(axis=2)
+    for _ in range(2):
+        out |= ndimage.binary_dilation(out) & ((mx < 130) | rows & (xs > 220) & (mx < 200))
+    return ~out & (v != 0)
+
+
+def mra(a):
+    """Moto Racer Advance: the big MRA, white inside its grey edge, out to that edge's dark line (its soft shadow on
+    the title's white left out), and Motoracer Advance in black with a rim one pixel wide in the title's white."""
+    luma = (a[..., 0] * 3 + a[..., 1] * 6 + a[..., 2]) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    e8 = np.ones((3, 3), bool)
+    line = (luma < 140) & (ys <= 114)
+    out = ndimage.binary_dilation(_flood(~ndimage.binary_dilation(line, e8)), e8) & ~line
+    for _ in range(4):  # (the M's two narrow arches)
+        out |= ndimage.binary_dilation(out, e8) & (luma >= 178) & ~line & (ys > 78) & (ys < 112)
+    big = ~out & (ys <= 114) & ~((xs >= 177) & (xs <= 181) & (ys >= 90) & (ys <= 95) & (luma > 110))
+    text = (luma < 205) & (ys >= 118) & (ys <= 133)
+    rim = ndimage.binary_dilation(text, e8) & ~text & ~big
+    patch = np.full((H, W), -1, np.int64)
+    patch[rim & (a.min(axis=2) < 255)] = 0xFFFFFF
+    return big | text | rim, patch
+
+
 def cnk(a):
     """Crash Nitro Kart (USA, Europe): the tyre, lettering, flame and TM over
     a blue swirl. The swirl is blue with more green than red; the tyre is
-    lavender, with more red than green."""
+    lavender, with more red than green. The swirl between the wheel's spokes
+    is out too, and the black dots round the flame."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    return _from_edges((g > r) & (b >= r + 20))
+    mx = a.max(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    m = ~_flood((g > r) & (b >= r + 20))
+    hub = (xs >= 80) & (xs <= 158) & (ys >= 57) & (ys <= 97)
+    gaps = _parts(hub & (b > r + 14) & (g >= r) & (b >= 0x48), 5)
+    m &= ~(gaps | (ndimage.binary_dilation(gaps) & hub & (b > r + 4) & (g >= r - 4)))
+    for _ in range(3):
+        m &= ~(ndimage.binary_dilation(_flood(~m)) & (mx < 0x48) & (xs >= 196) & (ys < 84))
+    m &= ~((ys >= 149) & (mx > 0x60))  # (a streak of the swirl's light under the tyre)
+    m = _parts(m, 12)
+    return m & (_near(m) > 2)
 
 
 def cnk_jpn(a):
     """Crash Bandicoot Bakusou! Nitro Cart (Japan): its tyre and lettering
-    over purple space (blue well above green, red at least green)."""
+    over purple space (blue well above green, red at least green), without
+    the purple blended into its edges, or the blue light by the tyre and TM."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    return _from_edges((b >= r + 20) & (b >= g + 30) & (r >= g))
+    ys, xs = np.mgrid[0:H, 0:W]
+    m = ~_flood(((b >= r + 20) & (b >= g + 30)) | ((b > r + 20) & (xs > 186)))
+    purple = ((b >= g + 22) & (r >= g + 10) & (b >= r * 0.62)) | ((b > r + 20) & (b > g + 10))
+    for _ in range(3):
+        m &= ~(ndimage.binary_dilation(~m, border_value=1) & purple)
+    m &= ~((xs >= 190) & (b > g + 20) & (b > r - 30))
+    tm = (xs >= 199) & (xs <= 216) & (ys >= 87) & (ys <= 97)
+    m &= ~tm | ((r > 170) & (g < 90) & (b < 110))
+    m &= ~((xs >= 194) & (ys >= 80) & ~tm & (b > r + 10) & (b > g + 10))
+    m = _parts(m, 8)
+    return m & ((_near(m) > 2) | tm)
 
 
 def amw(a):
@@ -599,34 +681,53 @@ def sar(a):
 
 
 
-def _cbj(a, xmax, ymax, cut, jpn):
-    """Car Battler Joe's lettering and badge, painted into one title picture with Joe: what the
-    title's light background (and, in Japan, not the yellow burst behind 激闘!) reaches from the
-    frame's edges is out, so is everything right of xmax and below ymax, and Joe's fist where it
-    reaches the badge's top right corner (the polygon `cut`); the largest part, holes filled."""
-    from PIL import ImageDraw
-    luma = 0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]
-    bgc = luma >= 170
-    if jpn:
-        bgc &= ~((a[..., 0] > 240) & (a[..., 1] > 240) & (a[..., 2] < 80))
-    poly = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(poly).polygon(cut, fill=255)
-    cutm = np.asarray(poly) > 0
-    bgc = bgc | cutm
-    bgc[:, xmax:] = True
-    bgc[ymax:] = True
-    logo = _from_edges(bgc) & ~cutm
-    return ndimage.binary_fill_holes(largest(logo))
+def _cbj(a, ymax, burst, shadow, fist, cut, keep, through):
+    """Car Battler Joe's lettering and badge, painted into one title picture with Joe: out goes what the title's light
+    background, the yellow `burst` behind and the lilac drop `shadow` reach from the frame's edges, Joe's `fist` and
+    the scraps beside it (`cut`), the light pixels blended into the background at the edge, and the background seen
+    through the machine (`through`). `keep`: the badge's own light top. The largest part."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma, sat, mn = (r * 3 + g * 6 + b) / 10, a.max(axis=2) - a.min(axis=2), a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    pale = (mn >= 212) | ((luma >= 200) & (sat <= 18))
+    out = _flood((pale | burst | shadow | cut | _poly(fist) | (xs >= 135) | (ys >= ymax)) & ~keep)
+    pipe = (b > r + 14) & (luma < 225)
+    for _ in range(3):
+        out |= ndimage.binary_dilation(out) & ~keep & (((luma >= 150) & (sat <= 30) & ~pipe) | shadow | burst)
+    m = largest(_parts(~out & ~cut & ~through, 1))
+    return m & (_near(m) > 1)
 
 
 def cbj(a):
-    """Car Battler Joe (USA): CAR BATTLER JOE and its badge."""
-    return _cbj(a, 138, 100, [(118, 0), (160, 0), (160, 40), (134, 32), (124, 16)], False)
+    """Car Battler Joe (USA): CAR BATTLER JOE and its badge, without its drop shadow."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma, mn = (r * 3 + g * 6 + b) / 10, a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    burst = (r > 225) & (g > 170) & (b < 140) & (xs >= 114) & (ys >= 55)
+    shadow = (b > g + 10) & (r > g) & (b > r) & (luma > 95)
+    cut = ((xs >= 116) & (ys >= 54)) | ((xs >= 115) & (ys >= 62)) | ((ys <= 17) & (xs >= 121)) | (ys <= 16) \
+        | ((ys >= 54) & (xs <= 32)) | ((ys >= 62) & (xs >= 113) & (ys <= 65))
+    through = ((mn >= 196) | ((luma >= 170) & (b > g + 4) & (r > g))) & (ys >= 62) & ~((xs >= 48) & (xs <= 87) & (ys <= 78))
+    return _cbj(a, 104, burst, shadow, [(123, 0), (160, 0), (160, 42), (135, 42), (134, 27), (130, 22), (124, 19), (124, 16),
+                                        (121, 15)], cut, _poly([(20, 19), (121, 19), (121, 21), (20, 21)]), through)
 
 
 def cbj_jpn(a):
     """Gekitou! Car Battler Go!! (Japan): 激闘! カーバトラー GO!! and its badge, down to its tip."""
-    return _cbj(a, 135, 131, [(112, 0), (160, 0), (160, 45), (126, 40), (117, 32), (113, 17)], True)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma, sat, mn = (r * 3 + g * 6 + b) / 10, a.max(axis=2) - a.min(axis=2), a.min(axis=2)
+    ys, xs = np.mgrid[0:H, 0:W]
+    burst = (r > 225) & (g > 170) & (b < 140) & (xs >= 72) & (ys >= 48)
+    yellow = (r > 200) & (g > 200) & (b < 150)
+    cut = ((ys <= 21) & (xs >= 66)) | ((ys <= 21) & (ys >= 20) & ~yellow & (xs < 66)) | ((xs >= 125) & (ys <= 39) & (sat > 30)) \
+        | ((xs >= 70) & (ys >= 112) & (r > 150) & (r > b + 60)) | ((ys == 53) & (xs >= 104) & (luma > 140))
+    # (not GO, the long stroke of the to, the !! or the tip)
+    through = (mn >= 214) & (ys >= 62) & ~((xs >= 40) & (xs <= 84) & (ys <= 99)) \
+        & ~((xs >= 74) & (xs <= np.where(ys > 99, 79, 82)) & (ys <= 113)) & ~((xs >= 85) & (xs <= 99) & (ys >= 68) & (ys <= 92)) \
+        & ~((xs >= 60) & (xs <= 76) & (ys >= 106))
+    return _cbj(a, 131, burst, np.zeros((H, W), bool), [(105, 0), (160, 0), (160, 45), (130, 37), (119, 37), (116, 30), (121, 22),
+                                                        (119, 20), (105, 20)], cut, _poly([(60, 23), (116, 23), (112, 28), (60, 28)]), through)
+
 
 CRV_ARM = [(216, 91), (224, 84), (230.5, 80), (232.5, 82.5), (218, 97), (214.5, 94.5)]
 
@@ -1096,111 +1197,69 @@ def ar6(a):
     return rs | cross | rbm | tcm
 
 
-def _dk_grow(seed, into, steps):
-    """seed grown up to `steps` pixels (8-connected) through `into` pixels"""
-    m = seed.copy()
-    for _ in range(steps):
-        m |= ndimage.binary_dilation(m, np.ones((3, 3))) & into
-    return m
-
-
-def _dk_small_holes(m, most):
+def _dk_even(a, fill, ok, colour, reach, holes=8):
+    """DemiKids' lettering `fill` with an outline of one thickness (`reach`): the title's own pixels where they're the
+    outline's (`ok`), `colour` where its background shows through it or it stops short; holes up to `holes` pixels
+    closed. The mask, each pixel's colour, and which are drawn (not the title's)."""
+    m = ndimage.distance_transform_edt(~fill) <= reach
     lab, n = ndimage.label(~m)
-    sizes = ndimage.sum(~m, lab, range(1, n + 1))
-    for i, sz in enumerate(sizes):
-        if sz <= most:
-            m |= lab == (i + 1)
-    return m
+    for i in range(1, n + 1):
+        if (lab == i).sum() <= holes:
+            m |= lab == i
+    rgb = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+    return m, np.where(fill | ok, rgb, colour), m & ~(fill | ok)
 
 
 def dk(a):
     """DemiKids (Light and Dark Version, USA: the same title but for the sphere's colour): the title
-    picture's DemiKids lettering (its orange-to-yellow letters and their dark outline, without the
+    picture's DemiKids lettering (its orange-to-yellow letters and their black outline, without the
     red kanji above Kids), the sphere below it with its "Light Version" / "Dark Version" lettering
     across it, the lettering moved down to sit directly above the version's, over the sphere's top
     (the owner's request, Dec 17, 2026): drawn by the mask itself there (patchAt / patchRgb), from
-    the title picture. The sphere is a circle centred at 118.7, 93, radius 38.2 (measured on both
-    releases' title), its rim pixels kept only where they're the sphere's own red, blue or grey."""
+    the title picture. The sphere is a circle centred at 118.7, 93 (measured on both releases' title)."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    mx, mn = a.max(axis=2), a.min(axis=2)
-    ys, xs = np.mgrid[0:H, 0:W]
+    mx = a.max(axis=2)
     luma = (r * 3 + g * 6 + b) // 10
+    ys, xs = np.mgrid[0:H, 0:W]
     warm = (r >= 0xA0) & (b < 0x50) & (g >= 0x40)
-
-    def lettering(box, grow=0):
-        fill = warm & box
-        o1 = ndimage.binary_dilation(fill, iterations=1) & (luma < 120) & box
-        o2 = ndimage.binary_dilation(fill | o1, iterations=1) & (mx < 0x50) & box
-        m = fill | o1 | o2
-        if grow:  # the version's thicker outline, shaded: up to `grow` pixels of darker colours
-            m |= _dk_grow(fill, (luma < 130) & (mx - mn < 100) & box, grow)  # (not the sphere's own dark red or blue)
-        return _dk_small_holes(m, 4)
-
-    name = lettering(ys < 52)
-    vbox = (ys >= 78) & (ys <= 104) & (xs >= 60) & (xs <= 170)  # (the boy's hair from 172 on, Light)
-    version = largest_n(lettering(vbox, 2), 40)
+    brown = (luma < 90) & (r >= g) & (g >= b)
+    name, name_rgb, _ = _dk_even(a, _parts(warm & (ys >= 17) & (ys < 52) & ~((ys < 22) & (xs > 172)), 12),
+                              (mx < 0x28) | (brown & (r > b + 16)), 0x000000, 2.0)
+    version, version_rgb, drawn = _dk_even(a, _parts(warm & (ys >= 84) & (ys <= 99) & (xs >= 68) & (xs <= 170), 6), brown,
+                                           0x211810, 2.0)
     d = np.hypot(xs - 118.7, ys - 93.0)
-    sphere = (r - np.maximum(g, b) > 50) | (b - np.maximum(r, g) > 60) | ((mx - mn < 40) & (mx >= 0x70) & (mx <= 0xE0))
-    disc = (d <= 38.2) & ((d <= 36.5) | sphere)
-    vy = np.nonzero(version.any(axis=1))[0].min()
-    ny = np.nonzero(name.any(axis=1))[0].max()
-    dy = vy - 1 - ny
+    disc = (d <= 37.7) & ~((d > 35.8) & (g > r + 6) & (g >= b - 14))  # (Light: the teal behind, at its red rim)
     patch = np.full((H, W), -1, dtype=np.int64)
+    patch[drawn] = version_rgb[drawn]
+    dy = np.nonzero(version.any(axis=1))[0].min() - 1 - np.nonzero(name.any(axis=1))[0].max()
     py, px = np.nonzero(name)
-    rgb = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
-    patch[py + dy, px] = rgb[py, px]
-    mask = disc | version | (patch >= 0)
-    return mask, patch
-
-
-def largest_n(m, least):
-    """the parts of m (8-connected) of `least` pixels or more"""
-    lab, n = ndimage.label(m, np.ones((3, 3)))
-    sizes = ndimage.sum(m, lab, range(1, n + 1))
-    keep = np.zeros_like(m)
-    for i, sz in enumerate(sizes):
-        if sz >= least:
-            keep |= lab == (i + 1)
-    return keep
+    patch[py + dy, px] = name_rgb[py, px]
+    return disc | version | (patch >= 0), patch
 
 
 def dk_jpn(a, light=True):
     """Shin Megami Tensei: Devil Children, Hikari no Sho and Yami no Sho (Japan): the title picture's
-    gold katakana (デビルチルドレン) with their thick black outline, and below them, where the title has
-    them, the book's name (光の書 in black with a white outline, 闇の書 in white with a black one);
-    not the red 真・女神転生 above, the wings or the emblem between (the owner's request, Dec 17, 2026), the
-    book's name moved up to sit just under the katakana."""
+    gold katakana (デビルチルドレン, its small dots red) with their thick black outline, and below them the
+    book's name (光の書 in black with a white outline, 闇の書 in white with a black one); not the red
+    真・女神転生 above, the wings, the emblem between or the boys' hair beside them (the owner's request,
+    Dec 17, 2026), the book's name moved up to sit just under the katakana."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     mx, mn = a.max(axis=2), a.min(axis=2)
     ys, xs = np.mgrid[0:H, 0:W]
-    warm = (r >= 0xA0) & (b < 0x60) & (g >= 0x40)
-    kbox = (ys >= 28) & (ys <= 74) & (xs >= 50) & (xs <= 190)
-    fill = largest_n(warm & kbox, 30)
-    kata = _dk_small_holes(_dk_grow(fill, (mx < 0x60) & kbox, 4), 6)
-    bbox = (ys >= 95) & (ys <= 132) & (xs >= 76) & (xs <= 168)  # (the emblem above ends at row 94)
-    dark = (mx < 0x50) & bbox
-    lab, n = ndimage.label(dark, np.ones((3, 3)))
-    for i in range(1, n + 1):
-        part = lab == i
-        pys, pxs = np.nonzero(part)
-        if pxs.min() <= 77 or pxs.max() >= 167 or len(pxs) < 4:  # the silhouettes beside it
-            dark &= ~part
+    gold = (r >= 0x84) & (b < 0x60) & (r > b + 0x60) & (g <= r + 8) & (ys >= 33) & (ys <= 69) & (xs >= 58) & (xs <= 185) \
+        & ~((xs >= 179) & (ys >= 55))
+    kata, kata_rgb, drawn = _dk_even(a, _parts(gold, 4), mx < 0x50, 0x000000, 2.3)
+    box = (ys >= 95) & (ys <= 123) & (xs >= 80) & (xs <= 165)
     if light:
-        # 光の書: black letters, their white outline (up to 2 pixels out, the light ones)
-        book = dark | (_dk_grow(dark, bbox, 2) & (mn >= 0xB8))
-    else:
-        # 闇の書: grey-white letters inside a thick black outline: what the black encloses, but the
-        # background's lilac showing through a letter's counter
-        filled = ndimage.binary_fill_holes(ndimage.binary_closing(dark, np.ones((3, 3)), iterations=2)) & bbox
-        book = dark | (filled & ((b - r) < 25))
-    book = largest_n(_dk_small_holes(book, 6), 40)
-    # the book's name moved up to sit just under the katakana (the owner's request, Dec 17, 2026: the
-    # emblem between them is left out, so the gap closes), drawn by the mask there
-    dy = np.nonzero(kata.any(axis=1))[0].max() + 2 - np.nonzero(book.any(axis=1))[0].min()
+        book, book_rgb, _ = _dk_even(a, _parts((mx < 0x70) & box, 8), mn >= 0xB8, 0xFFFFFF, 2.0, 4)
+    else:  # (what the black closes in, but the background's lilac in a letter's counter)
+        book = ndimage.binary_fill_holes(_parts((mx < 0x50) & box, 8)) & ((b - r < 25) | (mn > 150))
+        book_rgb = (r << 16) | (g << 8) | b
     patch = np.full((H, W), -1, dtype=np.int64)
+    patch[drawn] = kata_rgb[drawn]
+    dy = np.nonzero(kata.any(axis=1))[0].max() + 2 - np.nonzero(book.any(axis=1))[0].min()
     py, px = np.nonzero(book)
-    rgb = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
-    patch[py + dy, px] = rgb[py, px]
+    patch[py + dy, px] = book_rgb[py, px]
     return kata | (patch >= 0), patch
 
 
@@ -1597,7 +1656,7 @@ def ppg_jpn(a):
     return ppg_drawn(a, keep, b)
 
 
-MASKS = (("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
+MASKS = (("MMBN2J", bn2_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
          ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
          ("GS2J", gs2), ("CNK", cnk), ("CNKJ", cnk_jpn),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),
