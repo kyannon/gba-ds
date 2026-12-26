@@ -26,6 +26,7 @@ def main():
     ap.add_argument("--game", default="GAME")
     ap.add_argument("--rom-code", help="the ROM fixture's name (the ROM file's, unless given)")
     ap.add_argument("--save", help="the battery save the run starts with (none: a new cartridge)")
+    ap.add_argument("--bios", help="the GBA BIOS the run was fitted with (movie-sync with HARNESS_BIOS; the cases then need \"bios\" too)")
     ap.add_argument("--harness", default=os.path.join(HERE, "build", "host", "harness"))
     a = ap.parse_args()
     op = gzip.open if a.keys.endswith(".gz") else open
@@ -62,6 +63,8 @@ def main():
         if a.save:
             shutil.copy(a.save, sav)
         env = dict({k: v for k, v in os.environ.items() if k != "HARNESS_BIOS"}, GBADS_RTC_FIXED="1262304000", HARNESS_SAVE=sav)
+        if a.bios:
+            env["HARNESS_BIOS"] = os.path.abspath(a.bios)
         subprocess.run([a.harness, a.rom, tmp], input="\n".join(script) + "\n", text=True, capture_output=True, env=env)
         cases = []
         for name, at, length, what in moments:
