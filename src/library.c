@@ -1131,6 +1131,15 @@ static void prev_info(Config* cfg, int idx) {
 #endif
 }
 
+/* the game's logo for the preview (its own or the one GBA DS took from it), filtered: drawn at a fixed height */
+static void load_logo_tex(Config* cfg, int idx) {
+	if (ui_load_logo(cfg, games[idx].path, games[idx].code, known_crc(&games[idx]), logoTex, &logoW, &logoH, &logoPixel)) {
+		for (int v = 0; v < 2; ++v) {
+			if (logoTex[v]) SDL_SetTextureScaleMode(logoTex[v], SDL_ScaleModeLinear);
+		}
+	}
+}
+
 static void load_thumbs(Config* cfg, int idx) {
 	if (idx == thumbFor) return;
 	thumbFor = idx;
@@ -1154,13 +1163,7 @@ static void load_thumbs(Config* cfg, int idx) {
 	snprintf(thumb, sizeof(thumb), "%s", gp.thumb);
 	thumbCustom = cfg->customLogos != CL_OFF && ui_logo_custom(cfg, games[idx].path, games[idx].code);
 #endif
-	if (loadLogo && ui_load_logo(cfg, games[idx].path, games[idx].code, known_crc(&games[idx]), logoTex, &logoW, &logoH,
-	                             &logoPixel)) {
-		/* drawn at a fixed height rather than a whole-number scale, so filter it */
-		for (int v = 0; v < 2; ++v) {
-			if (logoTex[v]) SDL_SetTextureScaleMode(logoTex[v], SDL_ScaleModeLinear);
-		}
-	}
+	if (loadLogo) load_logo_tex(cfg, idx);
 	prev_info(cfg, idx);
 	/* the resume picture (GEN-25): the newest state's own picture, else where the game was last left */
 	if (prevInfo.hasState) {
@@ -1174,6 +1177,10 @@ static void load_thumbs(Config* cfg, int idx) {
 		for (int v = 0; v < nViews; ++v) thumbTex[v] = SDL_CreateTextureFromSurface(views[v].ren, s);
 		SDL_FreeSurface(s);
 	}
+#ifdef __3DS__
+	/* (no resume picture: the logo in its place, as elsewhere, once one has been made: owner, Dec 25, 2026) */
+	if (!thumbTex[0] && !thumbTex[1] && !logoTex[0] && !logoTex[1]) load_logo_tex(cfg, idx);
+#endif
 }
 
 /* Settings > System > Show ROM Path (GEN-21): the selected game's full path and file name
@@ -1602,7 +1609,12 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	SDL_Rect box = { r.w / 2 - bw / 2, area.y + (area.h - bh) / 2, bw, bh };
 	if (pic) {
 		ui_image(scr, thumbTex, thumbW, thumbH, "stretch", &box);
-	} else if (logo) {
+	} else {
+		/* no save state: a dim see-through box where its picture would be, the logo over it once there's one
+		 * (owner, Dec 25, 2026) */
+		ui_fill_round(scr, box, ui_theme_light() ? (SDL_Color) { 40, 44, 90, 28 } : (SDL_Color) { 0, 0, 0, 90 }, SDL_max(2, (int) (px * 3)));
+	}
+	if (logo) {
 		int lw = box.w * 9 / 10, lh = (int) ((long long) lw * logoH / logoW);
 		if (lh > box.h * 8 / 10) lh = box.h * 8 / 10, lw = (int) ((long long) lh * logoW / logoH);
 		SDL_Rect a = { box.x + (box.w - lw) / 2, box.y + (box.h - lh) / 2, lw, lh };
@@ -3621,7 +3633,7 @@ static SetGeom set_geom(int scr) {
 	if (opt_page(setGroup)) g.scopeH = 0; /* (its heading is in the tabs' place) */
 	if (ui_ctr_menus() && setGroup >= GR_COUNT && !opt_page(setGroup)) g.scopeH = (int) (42 * g.u);
 	g.listY = g.tabsH + g.scopeH;
-	if (opt_page(setGroup)) g.listY += (int) (10 * g.u); /* (room for the selected row's ring under the heading's line) */
+	if (opt_page(setGroup) || (ui_ctr_menus() && !g.scopeH)) g.listY += (int) (10 * g.u); /* (room for the selected row's ring under the heading's or the tabs' line) */
 	g.listH = g.r.h - g.helpH - g.listY - (int) (4 * g.u);
 	return g;
 }
