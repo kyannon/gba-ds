@@ -3378,7 +3378,7 @@ void update_hud(void) {
 		/* (nothing split off: only the logo behind the map picture, as
 		 * for Fire Emblem and Final Fantasy Tactics Advance; no second
 		 * renderer) */
-		bool some = mask || nObjs || h->band;
+		bool some = mask || nObjs || h->band || h->key.bg1;
 		if (alt != hud.hudAlt && h->alt.rows) emu_hud_rows(alt ? h->alt.rows : h->rows);
 		if (some || run.splitting) {
 			emu_hud_split(sec.emu, race && some, mask, objs, nObjs, hud.hudPx);

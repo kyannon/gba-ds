@@ -1668,6 +1668,7 @@ int second_fade_step_at(void) {
 	return S_MAX(c & 31, S_MAX(c >> 5 & 31, c >> 10 & 31));
 }
 int second_fade_all(void) {
+	if (hud.hudProf && hud.hudProf->hud.fadeLit) return hud.hudProf->hud.fadeLit(sec.emu);
 	if (!hud.hudProf || !hud.hudProf->hud.fadeAll.addr || !memprobes_match(&hud.hudProf->hud.fadeAll.when, 1, sec.emu)) return -1;
 	return fade_by(hud.hudProf->hud.fadeAll.addr, hud.hudProf->hud.fadeAll.full);
 }

@@ -1228,6 +1228,8 @@ typedef struct MapProfile {
 			MemProbe when;
 		} fadeAll;
 		uint16_t fadeFull;
+		/* fadeAll by the game's own count of its fade instead of a colour: 256 (none) to 0 (black) (Mega Man Zero: MMZ-6) */
+		int (*fadeLit)(Emu* live);
 		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
 		 * (to white and back, up from black; second.c whole_palette): the second screen
 		 * follows it step for step, down and up, whatever it shows (a captured picture under the HUD's pieces, which
