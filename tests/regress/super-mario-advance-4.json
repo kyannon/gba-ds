@@ -1455,14 +1455,14 @@
     "SM4-2"
    ],
    "shots": {
-    "start": 60
+    "pillars": 60
    },
    "checks": [
     {
      "rule": "SM4-2",
      "what": "the status bar along the top",
      "type": "not_uniform",
-     "shot": "start",
+     "shot": "pillars",
      "rect": [
       32,
       64,
@@ -1476,7 +1476,7 @@
      "rule": "SM4-2",
      "what": "the P meter centred along the bottom",
      "type": "not_uniform",
-     "shot": "start",
+     "shot": "pillars",
      "rect": [
       432,
       664,
@@ -1720,14 +1720,14 @@
     "SM4-2"
    ],
    "shots": {
-    "start": 60
+    "windows": 60
    },
    "checks": [
     {
      "rule": "SM4-2",
      "what": "the status bar along the top",
      "type": "not_uniform",
-     "shot": "start",
+     "shot": "windows",
      "rect": [
       32,
       64,
@@ -1741,7 +1741,7 @@
      "rule": "SM4-2",
      "what": "the P meter centred along the bottom",
      "type": "not_uniform",
-     "shot": "start",
+     "shot": "windows",
      "rect": [
       432,
       664,

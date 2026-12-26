@@ -432,8 +432,8 @@
     "SMA-2"
    ],
    "shots": {
-    "start": 60,
-    "end": 300
+    "rocks": 60,
+    "rocks_later": 300
    }
   },
   {
@@ -979,15 +979,15 @@
     "SMA-2"
    ],
    "shots": {
-    "rising": 300,
-    "risen": 540
+    "ground_rising": 300,
+    "ground_risen": 540
    },
    "checks": [
     {
      "rule": "SMA-2",
      "what": "the cave's rocks at full brightness",
      "type": "not_uniform",
-     "shot": "rising",
+     "shot": "ground_rising",
      "screen": "second",
      "rect": [
       640,
@@ -1003,7 +1003,7 @@
      "what": "held still as the ground rises",
      "type": "same",
      "a": {
-      "shot": "rising",
+      "shot": "ground_rising",
       "rect": [
        640,
        280,
@@ -1012,7 +1012,7 @@
       ]
      },
      "b": {
-      "shot": "risen",
+      "shot": "ground_risen",
       "rect": [
        640,
        280,
