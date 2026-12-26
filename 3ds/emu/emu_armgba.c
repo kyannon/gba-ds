@@ -2716,10 +2716,89 @@ static bool bg_line_has_pal(const uint16_t* io, const uint8_t* vramBytes, int bg
 	return false;
 }
 
+/* emu_hud_wipe: how much of each line the game's windows hide, or fade out whole, as src/emu.c's wipe_line has it; counted
+ * from the line's registers, without the pixels: this runs on the thread that draws, for every line */
+static struct {
+	uint8_t n[GBA_H], sprites[GBA_H]; /* pixels wiped, and of them those with only sprites left on them */
+	bool holes[GBA_H]; /* an object window is open on it: sprites may let the picture through */
+	uint16_t colour; /* what a wiped pixel shows, BGR555 */
+	bool shape; /* the sprites left have been in a part of the screen since there were any */
+} wiped;
+
+/* a window's columns on a line as up to two stretches (one that wraps round the right edge) */
+static int window_spans(uint16_t h, int s[2][2]) {
+	const int a = h >> 8, b = h & 0xFF, end = b > GBA_W ? GBA_W : b;
+	if (a <= b) {
+		if (a >= end) return 0;
+		s[0][0] = a, s[0][1] = end;
+		return 1;
+	}
+	s[0][0] = 0, s[0][1] = end;
+	s[1][0] = a < GBA_W ? a : GBA_W, s[1][1] = GBA_W;
+	return 2;
+}
+
+static void wipe_line(const struct RenderLine* l) {
+	const uint16_t* io = l->io;
+	const int y = l->y;
+	const uint16_t disp = io[0];
+	const unsigned on = (disp >> 8) & 0x1F & ~split.bgMask;
+	wiped.n[y] = wiped.sprites[y] = 0, wiped.holes[y] = false;
+	if (!(disp & 0xE000) || (disp & 0x80) || !on) return;
+	const uint16_t bld = io[0x50 >> 1];
+	const int mode = (bld >> 6) & 3, bldy = (io[0x54 >> 1] & 31) > 16 ? 16 : io[0x54 >> 1] & 31;
+	const bool backToo = (bld & 0x20) != 0;
+	const unsigned faded = mode >= 2 && bldy == 16 && backToo ? bld & 0x1F : 0;
+	const bool dark = mode == 3 && bldy == 16 && backToo;
+	/* the pixels in each window: the first's, the second's outside it, the rest */
+	int s[2][2][2], k[2] = { 0, 0 }, len[2] = { 0, 0 }, both = 0;
+	for (int w = 0; w < 2; ++w) {
+		const uint16_t v = io[(0x44 >> 1) + w];
+		const int top = v >> 8, end = v & 0xFF;
+		if (!(disp & (0x2000 << w)) || !(top <= end ? y >= top && y < end : y >= top || y < end)) continue;
+		k[w] = window_spans(io[(0x40 >> 1) + w], s[w]);
+		for (int i = 0; i < k[w]; ++i) len[w] += s[w][i][1] - s[w][i][0];
+	}
+	for (int i = 0; i < k[0]; ++i) {
+		for (int j = 0; j < k[1]; ++j) {
+			const int a = s[0][i][0] > s[1][j][0] ? s[0][i][0] : s[1][j][0], b = s[0][i][1] < s[1][j][1] ? s[0][i][1] : s[1][j][1];
+			if (b > a) both += b - a;
+		}
+	}
+	const int px[3] = { len[0], len[1] - both, GBA_W - len[0] - len[1] + both };
+	const unsigned in = io[0x48 >> 1], out = io[0x4A >> 1];
+	const unsigned ctl[3] = { in & 0x3F, (in >> 8) & 0x3F, out & 0x3F };
+	int n = 0;
+	for (int w = 0; w < 3; ++w) {
+		const unsigned c = ctl[w];
+		if (!px[w]) continue;
+		if (dark && (c & 0x20) && (c & on) == 0x10) {
+			n += px[w], wiped.sprites[y] = (uint8_t) (wiped.sprites[y] + px[w]), wiped.colour = 0;
+		} else if (!(c & on) || ((c & 0x20) && !(c & on & ~faded))) {
+			const struct GBA* g = (const struct GBA*) (l->vram - offsetof(struct GBA, vram));
+			unsigned back = (unsigned) (g->palette[0] | g->palette[1] << 8) & 0x7FFF;
+			if ((c & 0x20) && backToo && mode >= 2) {
+				unsigned o = 0;
+				for (int b = 0; b < 15; b += 5) {
+					const int v = (back >> b) & 31;
+					o |= (unsigned) (mode == 2 ? v + (31 - v) * bldy / 16 : v - v * bldy / 16) << b;
+				}
+				back = o;
+			}
+			n += px[w], wiped.colour = (uint16_t) back;
+		}
+	}
+	const unsigned oc = (out >> 8) & 0x3F;
+	wiped.holes[y] = n && (disp & 0x8000) && (oc & on) && !((oc & 0x20) && !(oc & on & ~faded));
+	wiped.n[y] = (uint8_t) n;
+}
+
 /* Before each line is drawn: which layers the two pictures have on it. */
 static void split_line(void* context, struct RenderLine* l) {
 	ArmCore* c = context;
-	if (c != split.core || !split.active) return;
+	if (c != split.core) return;
+	wipe_line(l);
+	if (!split.active) return;
 	const uint16_t* io = l->io;
 	int y = l->y;
 	bool objs = split.nObjs > 0 || split.nKeep > 0;
@@ -2843,6 +2922,7 @@ static void split_release(ArmCore* c) {
 	c->hooks.second = false;
 	c->hooks.line = NULL;
 	memset(&split, 0, sizeof(split));
+	memset(&wiped, 0, sizeof(wiped));
 	/* (as src/emu.c's: Pokemon Pinball's tall view leaves these set, and the next game kept its HUD on both screens) */
 	splitCopying = false;
 	copyAbove = 0;
@@ -2861,6 +2941,7 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 	if (!split.core) {
 		if (!on) return true;
 		memset(&split, 0, sizeof(split));
+		memset(&wiped, 0, sizeof(wiped));
 		splitCopying = false;
 		split.core = c;
 		split.hudBuf = hud;
@@ -3027,13 +3108,31 @@ bool emu_hud_grab_plain(Emu* e) {
 }
 
 bool emu_hud_wipe_sprites(void) {
-	return false;
+	return wiped.shape;
 }
 
 int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged) {
-	(void) e;
+	/* (how much, not which: *bits stays NULL, and hud.c cuts in the wipe's place) */
 	*bits = NULL, *colour = 0, *ragged = false;
-	return 0; /* (not known here: the HUD stays through a wipe) */
+	if (!split.core || split.core != AC(e)) return 0;
+	int n = 0, sprites = 0;
+	bool holes = false;
+	for (int y = 0; y < GBA_H; ++y) {
+		const int of = y ? y : 1; /* (the first line follows the next, as in src/emu.c) */
+		n += wiped.n[of], sprites += wiped.sprites[of], holes |= wiped.holes[of];
+		*ragged |= wiped.n[of] && wiped.n[of] < GBA_W;
+	}
+	if (!sprites) wiped.shape = false;
+	else if (sprites < GBA_W * GBA_H * 9 / 10) wiped.shape = true;
+	else if (!wiped.shape) return 0;
+	*colour = colour_8888(wiped.colour) & 0xFFFFFF;
+	if (holes && n * 2 > GBA_W * GBA_H) {
+		/* (sprites may be letting the picture through, a light in a dark cave: only if the game screen is that colour) */
+		int same = 0, seen = 0;
+		for (int i = 0; i < GBA_W * GBA_H; i += 7, ++seen) same += !((emu_pixel_n(e, i) ^ *colour) & 0xF0F0F0);
+		if (same * 2 < seen) return 0;
+	}
+	return n;
 }
 
 void emu_hud_no_windows(bool on) {

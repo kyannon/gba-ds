@@ -1683,6 +1683,7 @@ static void wipe_white_step(void) {
 
 int second_fade_white(int shown) {
 	if (wipeWhite.level > 0 && shown != SHOWN_OFF) return wipeWhite.level;
+	if (shown == SHOWN_HUD && hud_wipe_cut() == 2) return 255;
 	/* (hud.fadeWhole: everything but a captured picture, which has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
@@ -1696,6 +1697,7 @@ int second_fade_black(int shown) {
 	if (sec.blackLevel > 0 && sec.blackTo) return 0; /* (blackTo: from and to its own colour, not through black) */
 	if (hud_shot_up()) return 0; /* (blackShot: its own fades) */
 	if (wipeWhite.level > 0) return 0; /* (whiteIf: to white, not black) */
+	if (shown == SHOWN_HUD && hud_wipe_cut()) return hud_wipe_cut() == 1 ? 255 : 0; /* (GEN-30: a cut in the wipe's place) */
 	/* (hud.fadeWhole: a captured picture has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return !whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;

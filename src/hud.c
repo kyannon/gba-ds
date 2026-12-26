@@ -310,6 +310,7 @@ static struct {
 	int stood; /* frames under way with none more or fewer */
 	bool fresh; /* the canvas was made again since it was last wiped: src isn't its picture */
 	bool on; /* the canvas has the wipe on it */
+	bool counted; /* its shape can't be drawn here: a cut in its place (hud_wipe_cut) */
 	int tail; /* frames the HUD's renderer goes without windows after it */
 	uint32_t colour, shut; /* what it wipes to; and what it was as it closed */
 	uint32_t* src; /* the canvas without it (HUD_CW x HUD_CH, made at the first wipe) */
@@ -3574,6 +3575,13 @@ bool hud_wiped_shut(void) {
 	return hud.hudProf && hud.hudShown && wipe.phase == 2;
 }
 
+int hud_wipe_cut(void) {
+	if (!wipe.phase || !wipe.counted || !hud.hudShown || !hud.hudProf || hud.hudProf->hud.card.tile) return 0;
+	if (wipe.phase == 1 && wipe.last * 2 <= GBA_W * GBA_H) return 0;
+	const uint32_t c = wipe.phase == 2 ? wipe.shut : wipe.colour;
+	return (c & 0xFF) + (c >> 8 & 0xFF) + (c >> 16 & 0xFF) > 3 * 128 ? 2 : 1;
+}
+
 /* second.c: the game screen has faded to black: a HUD picture that's only held (the split's off, and it isn't kept for
  * after) goes, so what comes up next is the logo or the map */
 void hud_place_gone(void) {
@@ -3621,6 +3629,8 @@ void hud_wipe_step(void) {
 	const int n = emu_hud_wipe(sec.emu, &bits, &colour, &ragged);
 	const int all = GBA_W * GBA_H;
 	const bool full = n >= all - all / 100;
+	if (n) wipe.counted = !bits || hud.hooks.layers;
+	const int cutWas = hud_wipe_cut();
 	const int way = wipe.last < 0 || n == wipe.last ? 0 : n > wipe.last ? 1 : -1;
 	const int was = wipe.phase;
 	if (way && way == wipe.way) ++wipe.run;
@@ -3643,6 +3653,7 @@ void hud_wipe_step(void) {
 	if (wipe.phase == 2 && was != 2) wipe.shut = wipe.colour;
 	if (sec.debug && wipe.phase != was) fprintf(stderr, "frame %llu: wipe %s (%d pixels, colour %06X)\n", (unsigned long long) sec.frame,
 	                                            wipe.phase == 2 ? "closed" : wipe.phase ? "under way" : "over", n, (unsigned) (wipe.colour & 0xFFFFFF));
+	if (sec.debug && !hud_wipe_cut() != !cutWas) fprintf(stderr, "frame %llu: second screen %s with the wipe\n", (unsigned long long) sec.frame, cutWas ? "cut back" : "cut");
 	if (was == 2 && wipe.phase != 2 && !hud.hudOn && hud.hudShown && hud.hudProf && !hud.hudProf->hud.card.tile &&
 	    !(hud.hudProf->hud.keep[0].addr && !keepStale && memprobes_match(hud.hudProf->hud.keep, 4, sec.emu))) {
 		/* (what comes after it has no HUD: the logo or the map at once, not the last picture again) */
@@ -3651,7 +3662,7 @@ void hud_wipe_step(void) {
 		if (sec.debug) fprintf(stderr, "frame %llu: HUD gone (closed by the wipe)\n", (unsigned long long) sec.frame);
 	}
 	/* (hud.card: the Sonic Advance games' act cards sweep in and off over black, and have the second screen to themselves) */
-	const bool on = wipe.phase && hud.hudShown && !hud.hooks.layers && hud.hudProf && !hud.hudProf->hud.card.tile;
+	const bool on = wipe.phase && hud.hudShown && !wipe.counted && hud.hudProf && !hud.hudProf->hud.card.tile;
 	/* (a shape with sprites in it that has come and gone, a keyhole: the game leaves its windows on, and the HUD's sprites
 	 * out of them, till it has faded out: the pieces stay whole till then) */
 	if (wipe.phase == 1 && emu_hud_wipe_sprites()) wipe.tail = 60;

@@ -377,6 +377,10 @@ One Android display spanned over two screens with a hinge.
   (library.c `su_px`), every
   rounded shape's corners stepped (`fill_round_px`) and keys in whole-pixel layers (`key_px`); Chinese,
   Japanese and Korean stay anti-aliased. Why, and what to check: `docs/3DS-MENUS.md`.
+- **Wipes are cuts on its second screen** (GEN-30, Dec 26, 2026): its core says how much of the game
+  screen a wipe hides (`emu_hud_wipe`, counted from the window registers of each line), not its shape, so
+  hud.c's `hud_wipe_step` cuts to the wipe's black or white from half way (`hud_wipe_cut`). A shape made
+  with sprites alone (the object window) isn't followed. On the desktop `--hud_layers=1` does the same.
 - *Tested:* the contributor, desktop and the Azahar emulator (0.0.8-dev); a
   player (cmyksoda), 0.0.7-alpha on a New 2DS XL, 78 of 81 games from power-on
   (PR #52, Nov 26, 2026). Not on a console by the owner.

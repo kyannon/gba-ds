@@ -191,6 +191,9 @@ const uint8_t* hud_shot(void);             /* the picture, GBA_W x GBA_H greys, 
 void hud_shot_loaded(const uint8_t* px);   /* a state's (NULL: it has none, or another moment's is dropped) */
 void hud_wipe_step(void); /* after it, once a frame (GEN-30) */
 bool hud_wiped_shut(void); /* a wipe has closed all the way over the HUD, and the game screen hasn't opened again */
+/* a wipe whose shape can't be drawn here (a core that only counts its pixels, or the app's layers): the second screen cuts
+ * to its colour while more than half of the game screen is wiped. 0: no cut, 1: to black, 2: to white */
+int hud_wipe_cut(void);
 bool hud_faded_out(void);
 /* hud.fadeBanks: the place has gone all the way to black: its map, its backdrop and the map's extent are done with */
 void hud_place_gone(void);

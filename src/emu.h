@@ -535,7 +535,8 @@ void emu_hud_grab_whole(Emu* e);
 bool emu_hud_grab_plain(Emu* e);
 /* While split: which of the game screen's pixels its windows hide or fade out whole (a wipe's black), as the last frame
  * drew them: how many, 30 bytes a row with the leftmost pixel in bit 0 of the first, the colour there, and whether some
- * row is only partly so (not a letterbox's bars). 0 where the renderer isn't mGBA's own */
+ * row is only partly so (not a letterbox's bars). 0 where the renderer isn't mGBA's own. *bits NULL with some hidden: how
+ * many is all that's known (armGBA) */
 int emu_hud_wipe(Emu* e, const uint8_t** bits, uint32_t* colour, bool* ragged);
 /* ... and whether they're a shape with sprites left in it */
 bool emu_hud_wipe_sprites(void);
