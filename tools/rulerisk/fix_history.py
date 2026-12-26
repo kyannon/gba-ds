@@ -470,6 +470,7 @@ FIXES = {
 	"756087e8/10": ("eragon", "LOGO", "CONTENT"),  # the logo audit: a ragged shadow edge
 	"756087e8/11": ("mother-3", "LOGO", "CONTENT"),  # the logo audit: dark dots along the edge
 	"756087e8/12": ("pokemon-mystery-dungeon-red-rescue-team", "LOGO", "CONTENT"),  # the logo audit: Japan: the black kana unreadable on black
+	"9b71ec92": ("lady-sia", "LOGO", "CONTENT"),  # device: a ragged pink glow round it
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -931,4 +932,5 @@ FIX_DETAIL = {
 	"756087e8/10": dict(rule="ER-7", fix="sturdy"),  # the edge's shades left out
 	"756087e8/11": dict(rule="M3-1", fix="sturdy"),  # a mask of its own
 	"756087e8/12": dict(rule="PMD-1", fix="sturdy"),  # a white edge drawn
+	"9b71ec92": dict(rule="LS-1", fix="sturdy"),  # a mask of its own, one even edge
 }
