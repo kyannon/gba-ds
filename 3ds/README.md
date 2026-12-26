@@ -126,6 +126,8 @@ the game list comes up, and this run's when the app closes. Build without `LOG_U
 
 ## What isn't there
 
+The menus leave out what's below and use larger text for the 320 x 240 screen: `docs/3DS-MENUS.md`.
+
 - Rewind (thirty seconds of states are more than the console's memory), RetroAchievements, the
   updater, `.7z` archives, the bug report's ten seconds of history.
 - The game list's notes on romhacks and modified ROMs (the checksum means reading each game whole).

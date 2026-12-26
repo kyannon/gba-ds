@@ -1109,6 +1109,9 @@ void emu_hud_place(const uint8_t how[128], const uint16_t ab[128][2]) {
 void emu_hud_retile(const int* oamIndex, const uint16_t* tile, int n) {
 	(void) oamIndex, (void) tile, (void) n;
 }
+void emu_hud_shift(HudShiftFn fn) { /* (hud.shift: Wario Land 4's countdown, which its profile moves another way here) */
+	(void) fn;
+}
 
 /* A word of a saved state's RAM changed (the climbing copy, src/climb.c, which the 3DS never opens: second.c). */
 bool emu_state_patch32(Emu* e, void* state, uint32_t addr, uint32_t orig, uint32_t word) {

@@ -20,6 +20,7 @@ A, B, L, R, START, SELECT and the D-pad (or the Circle Pad) are the GBA's. **ZL*
 
 - Only Game Boy Advance games: no Game Boy or Game Boy Color games, Super Game Boy border or widescreen patches.
 - No rewind, RetroAchievements, updates, `.7z` archives or bug reports' ten seconds of history.
+- The menus are made for the 3DS's smaller screens: larger text drawn sharp on its pixels, five settings a page with the chosen setting's help on the top screen, and only the settings and pause menu buttons the 3DS can use. They name the 3DS's buttons (ZL, ZR, the Circle Pad).
 - The pinball games (Pokémon Pinball, Sonic Pinball Party, Muppet Pinball Mayhem) play on the top screen with their logo on the bottom one: their table across both screens needs more than the console has. DK: King of Swing's view of the level above is left out for the same reason.
 - Save states are the 3DS version's own: a state from GBA DS on another system doesn't load here, nor the other way round. Battery saves are shared.
 - 32 MB games (Kingdom Hearts: Chain of Memories, MOTHER 3, Yu-Gi-Oh! Ultimate Masters 2006) need the New 3DS's larger memory mode, which the `.cia` asks for and the Homebrew Launcher gives the `.3dsx`. If something forces the console's older mode for the launch, MOTHER 3 starts without its map on the second screen, and loading a save state in it may fail.

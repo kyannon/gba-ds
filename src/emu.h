@@ -609,6 +609,10 @@ void emu_hud_retile(const int* oamIndex, const uint16_t* tile, int n);
  * there, how far it was moved and its width. */
 void emu_hud_slide(const SpriteRule* anchor, int x, const SpriteRule* group);
 bool emu_hud_slid(int* dx, int* w);
+/* While split: the HUD renderer's own copy of the sprite table as fn leaves it (out: a copy of oam), worked out whenever the
+ * table changes; what goes to the HUD is still told by where the game has it. NULL: off. */
+typedef void (*HudShiftFn)(const uint16_t (*oam)[4], uint16_t (*out)[4]);
+void emu_hud_shift(HudShiftFn fn);
 /* The lines the band was on in the last frame drawn split; false if none. */
 bool emu_hud_band_rows(int* y0, int* y1);
 /* An I/O register as last written (also the write-only ones: MOSAIC). */

@@ -101,6 +101,7 @@ struct SDL_Thread {
 	Thread t;
 	SDL_ThreadFunction fn;
 	void* data;
+	int done; /* (set when fn returns: SDL_WaitThread waits for it) */
 };
 struct SDL_mutex {
 	RecursiveLock lock;
@@ -109,6 +110,7 @@ struct SDL_mutex {
 static void thread_main(void* arg) {
 	SDL_Thread* t = arg;
 	t->fn(t->data);
+	__atomic_store_n(&t->done, 1, __ATOMIC_SEQ_CST); /* (t isn't touched after this: SDL_WaitThread frees it) */
 }
 
 /* The app's own side threads (a save written, a file read): on the system's
@@ -128,6 +130,14 @@ SDL_Thread* SDL_CreateThread(SDL_ThreadFunction fn, const char* name, void* data
 		return NULL;
 	}
 	return t;
+}
+
+/* The threads are made detached, so this waits for the function to return, then frees the SDL_Thread. */
+void SDL_WaitThread(SDL_Thread* thread, int* status) {
+	if (status) *status = 0;
+	if (!thread) return;
+	while (!__atomic_load_n(&thread->done, __ATOMIC_SEQ_CST)) svcSleepThread(1000000LL);
+	free(thread);
 }
 
 void SDL_DetachThread(SDL_Thread* thread) {
@@ -185,6 +195,22 @@ void SDL_FreeSurface(SDL_Surface* s) {
 	if (!s) return;
 	if (s->ownsPixels) free(s->pixels);
 	free(s);
+}
+
+int SDL_FillRect(SDL_Surface* s, const SDL_Rect* rect, Uint32 color) {
+	if (!s || !s->pixels) return -1;
+	SDL_Rect all = { 0, 0, s->w, s->h }, r = all;
+	if (rect && !SDL_IntersectRect(rect, &all, &r)) return 0;
+	int bpp = s->format->BytesPerPixel;
+	for (int y = r.y; y < r.y + r.h; ++y) {
+		Uint8* row = (Uint8*) s->pixels + y * s->pitch + r.x * bpp;
+		for (int x = 0; x < r.w; ++x) {
+			if (bpp == 4) ((Uint32*) row)[x] = color;
+			else if (bpp == 2) ((Uint16*) row)[x] = (Uint16) color;
+			else memset(row + x * bpp, (int) color, (size_t) bpp);
+		}
+	}
+	return 0;
 }
 
 SDL_Surface* SDL_DuplicateSurface(SDL_Surface* s) {
@@ -307,6 +333,7 @@ struct SDL_Texture {
 	Uint8 r, g, b, a;
 	bool streaming; /* updated again and again: tiled by the GPU */
 	bool raw;       /* raw_picture: its words are the picture's own (bytes R, G, B, A), so it is drawn through a combiner swizzle */
+	bool alpha8;    /* host_alpha_texture: coverage alone (GPU_A8, a byte a texel), drawn in its colour mod */
 	/* its picture in linear memory for the GPU's tiling: its own, and rows a frame's queued transfer is still to read are
 	 * not written again in that frame (transfers queued in a frame run at its end) */
 	u32* stage[STAGE_SLOTS];
@@ -696,11 +723,11 @@ int SDL_RenderCopy(SDL_Renderer* r, SDL_Texture* t, const SDL_Rect* src, const S
 	if (linear && src->y + src->h >= t->h && t->th < t->tex.height) sub.bottom += 0.5f / t->tex.height;
 	C2D_Image img = { &t->tex, &sub };
 	C2D_ImageTint tint;
-	bool tinted = t->a != 255 || t->r != 255 || t->g != 255 || t->b != 255;
+	bool tinted = t->alpha8 || t->a != 255 || t->r != 255 || t->g != 255 || t->b != 255;
 	if (tinted) {
 		/* (a colour mod stands for the texture's own colour: white shapes
-		 * take it as SDL would give it) */
-		bool coloured = t->r != 255 || t->g != 255 || t->b != 255;
+		 * take it as SDL would give it; an A8 texture has no colour of its own, so it's always the mod's) */
+		bool coloured = t->alpha8 || t->r != 255 || t->g != 255 || t->b != 255;
 		C2D_PlainImageTint(&tint, C2D_Color32(t->r, t->g, t->b, t->a), coloured ? 1.0f : 0.0f);
 	}
 	const bool queued = C2D_DrawImageAt(img, dst->x, dst->y, 0.5f, tinted ? &tint : NULL, (float) dst->w / src->w, (float) dst->h / src->h);
@@ -1907,6 +1934,37 @@ static int update_by_cpu(SDL_Texture* t, const SDL_Rect* rect, const void* pixel
 	return 0;
 }
 
+/* A white picture's coverage as a GPU_A8 texture (the menus' text, ui.c text_entry): a quarter of an RGBA8 one's
+ * memory. The text cache's RGBA8 textures, larger since Dec 24 (HW-18), ran the 12 MiB linear heap out, and text
+ * made after that drew blank or in part (owner, Dec 24, 2026). NULL: too large, or no memory. */
+SDL_Texture* host_alpha_texture(const Uint8* alpha, int w, int h) {
+	if (!alpha || w <= 0 || h <= 0 || w > 1024 || h > 1024) return NULL;
+	SDL_Texture* t = calloc(1, sizeof(*t));
+	if (!t) return NULL;
+	t->w = t->tw = w, t->h = t->th = h;
+	t->format = SDL_PIXELFORMAT_ARGB8888;
+	t->blend = SDL_BLENDMODE_BLEND;
+	t->r = t->g = t->b = t->a = 255;
+	t->alpha8 = true;
+	bool ok = C3D_TexInit(&t->tex, (u16) pow2(w), (u16) pow2(h), GPU_A8);
+	if (!ok && doomed_flush()) ok = C3D_TexInit(&t->tex, (u16) pow2(w), (u16) pow2(h), GPU_A8);
+	if (!ok) {
+		static int told;
+		if (told < 200) ++told, logLine("textures: no memory for a %dx%d text texture", w, h);
+		free(t);
+		return NULL;
+	}
+	u8* out = t->tex.data;
+	memset(out, 0, t->tex.size);
+	const u32 texW = t->tex.width;
+	for (int y = 0; y < h; ++y)
+		for (int x = 0; x < w; ++x) out[tiled((u32) x, (u32) y, texW)] = alpha[(size_t) y * w + x];
+	cache_flush(t->tex.data, t->tex.size);
+	C3D_TexSetFilter(&t->tex, GPU_NEAREST, GPU_NEAREST);
+	C3D_TexSetWrap(&t->tex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
+	return t;
+}
+
 SDL_Texture* SDL_CreateTextureFromSurface(SDL_Renderer* r, SDL_Surface* s) {
 	if (!s) return NULL;
 	SDL_Texture* t = SDL_CreateTexture(r, s->format->format, SDL_TEXTUREACCESS_STATIC, s->w, s->h);
@@ -2235,6 +2293,10 @@ SDL_GameController* SDL_GameControllerOpen(int index) {
 	return index == 0 ? &thePad : NULL;
 }
 
+const char* SDL_GameControllerNameForIndex(int index) {
+	return index == 0 ? "Nintendo 3DS" : NULL;
+}
+
 const char* SDL_GameControllerName(SDL_GameController* c) {
 	(void) c;
 	return "Nintendo 3DS";
@@ -2497,6 +2559,21 @@ static void pump(void) {
 		push_finger(SDL_FINGERUP, &lastTouch);
 		touching = false;
 	}
+}
+
+void SDL_PumpEvents(void) {
+	pump();
+}
+
+/* the queued events of types minType to maxType dropped */
+void SDL_FlushEvents(Uint32 minType, Uint32 maxType) {
+	int kept = 0;
+	for (int i = 0; i < queueCount; ++i) {
+		SDL_Event ev = queue[(queueHead + i) % EVENTS];
+		if (ev.type >= minType && ev.type <= maxType) continue;
+		queue[(queueHead + kept++) % EVENTS] = ev;
+	}
+	queueCount = kept;
 }
 
 int SDL_PollEvent(SDL_Event* ev) {

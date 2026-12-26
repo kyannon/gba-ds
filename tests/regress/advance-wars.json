@@ -1346,7 +1346,7 @@
    "id": "aw-us-retroarch-slots",
    "rom": "AWRE",
    "state": "advance-wars/us-co-screen.ss",
-   "desc": "save states shared with RetroArch, in the pause menu: slot 3 saved by RetroArch says \", RetroArch\"; slot 5, another core's, says \"Another emulator's\" and loading it is refused with a note; slot 3 then loads (the menus' keys; the clock's corner masked, it shows the real time; golden_frac: the game behind the menu may be a frame apart when the suite runs busy; a changed label is far more)",
+   "desc": "save states shared with RetroArch, in the pause menu's quick panel (the slot under Save state / Load state; Load state opens the save-state grid, L1 / R1 change the slot there too): slot 3 saved by RetroArch says \", RetroArch\"; slot 5, another core's, says \"Another emulator's\" and loading it is refused with a note; slot 3 then loads (the menus' keys; the clock's corner masked, it shows the real time; golden_frac: the game behind the menu may be a frame apart when the suite runs busy; a changed label is far more)",
    "rules": [
     "GEN-13"
    ],
@@ -1366,24 +1366,8 @@
      "-"
     ],
     [
-     60,
-     "DOWN"
-    ],
-    [
-     66,
-     "-"
-    ],
-    [
-     72,
-     "DOWN"
-    ],
-    [
-     78,
-     "-"
-    ],
-    [
      96,
-     "RIGHT"
+     "R"
     ],
     [
      102,
@@ -1391,7 +1375,7 @@
     ],
     [
      108,
-     "RIGHT"
+     "R"
     ],
     [
      114,
@@ -1399,7 +1383,7 @@
     ],
     [
      140,
-     "UP"
+     "DOWN"
     ],
     [
      146,
@@ -1422,16 +1406,16 @@
      "-"
     ],
     [
-     200,
-     "DOWN"
+     176,
+     "A"
     ],
     [
-     206,
+     182,
      "-"
     ],
     [
      212,
-     "LEFT"
+     "L"
     ],
     [
      218,
@@ -1439,26 +1423,10 @@
     ],
     [
      224,
-     "LEFT"
+     "L"
     ],
     [
      230,
-     "-"
-    ],
-    [
-     236,
-     "UP"
-    ],
-    [
-     242,
-     "-"
-    ],
-    [
-     248,
-     "RIGHT"
-    ],
-    [
-     254,
      "-"
     ],
     [
@@ -1504,7 +1472,7 @@
    "id": "aw-us-retroarch-bios",
    "rom": "AWRE",
    "state": "advance-wars/us-co-screen.ss",
-   "desc": "a state RetroArch's core saved with the GBA BIOS while the CPU was inside it (GEN-15): the pause menu's Load Slot 4 says it was saved with the GBA BIOS, not just \"Load failed\" (the clock's corner masked, it shows the real time)",
+   "desc": "a state RetroArch's core saved with the GBA BIOS while the CPU was inside it (GEN-15): the quick panel's Load state, then Load slot 4 in the save-state grid says it was saved with the GBA BIOS, not just \"Load failed\" (the clock's corner masked, it shows the real time)",
    "rules": [
     "GEN-15"
    ],
@@ -1540,24 +1508,8 @@
      "-"
     ],
     [
-     60,
-     "DOWN"
-    ],
-    [
-     66,
-     "-"
-    ],
-    [
-     72,
-     "DOWN"
-    ],
-    [
-     78,
-     "-"
-    ],
-    [
      140,
-     "UP"
+     "DOWN"
     ],
     [
      146,
@@ -1578,6 +1530,14 @@
     [
      170,
      "-"
+    ],
+    [
+     176,
+     "A"
+    ],
+    [
+     182,
+     "-"
     ]
    ],
    "golden_frac": 0.001,
@@ -1594,7 +1554,7 @@
    "id": "aw-retroarch-settings",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "the game list's Settings > System with save states shared with RetroArch: Save States: Shared with RetroArch and its note; RetroArch's State Folder and its note, the folder RetroArch's settings give",
+   "desc": "the game list's Settings > System's advanced options with save states shared with RetroArch: Save States: Shared with RetroArch and its note; RetroArch's State Folder and its note, the folder RetroArch's settings give",
    "rules": [
     "GEN-13"
    ],
@@ -1611,16 +1571,8 @@
      "-"
     ],
     [
-     44,
-     "DOWN"
-    ],
-    [
-     48,
-     "-"
-    ],
-    [
      52,
-     "DOWN"
+     "UP"
     ],
     [
      56,
@@ -1628,7 +1580,7 @@
     ],
     [
      60,
-     "DOWN"
+     "A"
     ],
     [
      64,
@@ -1636,10 +1588,18 @@
     ],
     [
      70,
-     "A"
+     "DOWN"
     ],
     [
      74,
+     "-"
+    ],
+    [
+     78,
+     "DOWN"
+    ],
+    [
+     82,
      "-"
     ],
     [
@@ -1675,7 +1635,7 @@
    "id": "aw-bios-settings",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "the game list's Settings > System, GBA BIOS row: Built-in and its note; switched on with no gba_bios.bin in the bios folder it stays Built-in and says where to put the file (the BIOS is never looked for by itself)",
+   "desc": "the game list's Settings > System > More options, GBA BIOS row: Built-in and its note; switched on with no gba_bios.bin in the bios folder it stays Built-in and says where to put the file (the BIOS is never looked for by itself)",
    "rules": [
     "GEN-15"
    ],
@@ -1689,16 +1649,8 @@
      "-"
     ],
     [
-     44,
-     "DOWN"
-    ],
-    [
-     48,
-     "-"
-    ],
-    [
      52,
-     "DOWN"
+     "UP"
     ],
     [
      56,
@@ -1706,34 +1658,10 @@
     ],
     [
      60,
-     "DOWN"
-    ],
-    [
-     64,
-     "-"
-    ],
-    [
-     70,
      "A"
     ],
     [
-     74,
-     "-"
-    ],
-    [
-     86,
-     "DOWN"
-    ],
-    [
-     90,
-     "-"
-    ],
-    [
-     94,
-     "DOWN"
-    ],
-    [
-     98,
+     64,
      "-"
     ],
     [
@@ -1762,7 +1690,7 @@
    "id": "aw-bios-settings-on",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "Settings > System, GBA BIOS with the real BIOS file in the bios folder: switched on it says so and the row reads Your Own",
+   "desc": "Settings > System > More options, GBA BIOS with the real BIOS file in the bios folder: switched on it says so and the row reads Your Own",
    "rules": [
     "GEN-15"
    ],
@@ -1776,16 +1704,8 @@
      "-"
     ],
     [
-     44,
-     "DOWN"
-    ],
-    [
-     48,
-     "-"
-    ],
-    [
      52,
-     "DOWN"
+     "UP"
     ],
     [
      56,
@@ -1793,34 +1713,10 @@
     ],
     [
      60,
-     "DOWN"
-    ],
-    [
-     64,
-     "-"
-    ],
-    [
-     70,
      "A"
     ],
     [
-     74,
-     "-"
-    ],
-    [
-     86,
-     "DOWN"
-    ],
-    [
-     90,
-     "-"
-    ],
-    [
-     94,
-     "DOWN"
-    ],
-    [
-     98,
+     64,
      "-"
     ],
     [
@@ -1858,7 +1754,7 @@
    "kind": "library",
    "fixed_dir": true,
    "rom": "AWRE",
-   "desc": "Settings > System > Show ROM Path switched on: the row reads On (Font size: 1x), and back on the game list the other screen shows the ROM's path under the Play / Quit hints, on black",
+   "desc": "Settings > System > More options > Show ROM path switched on: the row reads On (font size 1x), and back on the game list the other screen shows the ROM's path at its top left, over the picture (GEN-25)",
    "rules": [
     "GEN-21"
    ],
@@ -1872,16 +1768,8 @@
      "-"
     ],
     [
-     44,
-     "DOWN"
-    ],
-    [
-     48,
-     "-"
-    ],
-    [
      52,
-     "DOWN"
+     "UP"
     ],
     [
      56,
@@ -1889,18 +1777,10 @@
     ],
     [
      60,
-     "DOWN"
-    ],
-    [
-     64,
-     "-"
-    ],
-    [
-     70,
      "A"
     ],
     [
-     74,
+     64,
      "-"
     ],
     [
@@ -1909,22 +1789,6 @@
     ],
     [
      90,
-     "-"
-    ],
-    [
-     94,
-     "DOWN"
-    ],
-    [
-     98,
-     "-"
-    ],
-    [
-     102,
-     "DOWN"
-    ],
-    [
-     106,
      "-"
     ],
     [
@@ -1942,14 +1806,6 @@
     [
      164,
      "-"
-    ],
-    [
-     172,
-     "B"
-    ],
-    [
-     176,
-     "-"
     ]
    ],
    "shots": {
@@ -1962,12 +1818,6 @@
      600,
      1024,
      750
-    ],
-    [
-     0,
-     600,
-     1024,
-     768
     ]
    ],
    "checks": [
@@ -1982,30 +1832,15 @@
      "shot": "list-rom-path",
      "screen": "game",
      "rect": [
-      24,
-      734,
+      16,
+      22,
       700,
-      754
+      42
      ],
-     "color": "000000",
+     "color": "0E0E1A",
      "frac": 0.999,
      "rule": "GEN-21",
-     "what": "the path written under the hints, on the black"
-    },
-    {
-     "type": "uniform",
-     "shot": "list-rom-path",
-     "screen": "game",
-     "rect": [
-      0,
-      755,
-      1024,
-      768
-     ],
-     "color": "000000",
-     "frac": 0.999,
-     "rule": "GEN-21",
-     "what": "no coloured strip: black below the path"
+     "what": "the path written at the top left"
     }
    ]
   },
@@ -2026,7 +1861,7 @@
     ],
     [
      220,
-     "TAP:0.5,0.864"
+     "TAP:0.5,0.913"
     ]
    ],
    "shots": {
@@ -2096,7 +1931,7 @@
     ],
     [
      220,
-     "TAP:0.5,0.864"
+     "TAP:0.5,0.913"
     ]
    ],
    "shots": {
@@ -2148,7 +1983,7 @@
     ],
     [
      220,
-     "TAP:0.5,0.864"
+     "TAP:0.5,0.913"
     ]
    ],
    "shots": {
@@ -2167,34 +2002,70 @@
    "id": "aw-us-toggle-unavailable",
    "rom": "AWRE",
    "state": "advance-wars/us-title.ss",
-   "desc": "the in-game settings' Second screen page in a game the toggle and the pinball view don't apply to: Contextual toggle, Auto-rotate, Toggle button and Pinball two-screen view are greyed out and say Not available",
+   "desc": "the in-game settings' Layout tab in a game the toggle and the pinball view don't apply to: no Turning second screen pages, Toggle button or Pinball two-screen view rows (issue #112: nothing that does nothing)",
    "rules": [
     "GEN-14"
    ],
    "input": [
     [
      60,
-     "SWIPE:0.5,0.99,0.5,0.85"
+     "HOME"
     ],
     [
-     110,
-     "TAP:0.5,0.864"
-    ],
-    [
-     170,
+     62,
      "-"
     ],
     [
-     200,
-     "TAP:0.855,0.529"
+     90,
+     "DOWN"
     ],
     [
-     230,
+     92,
+     "-"
+    ],
+    [
+     95,
+     "DOWN"
+    ],
+    [
+     97,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     105,
+     "DOWN"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     170,
+     "R"
+    ],
+    [
+     172,
      "-"
     ]
    ],
    "shots": {
-    "menu": 260
+    "menu": 220
    },
    "golden_mask": [
     [
@@ -2209,7 +2080,7 @@
    "id": "aw-lang-first-run",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "a first install on a system that reports Chinese (issue #92): before the game list, the language screen in Chinese, Automatic picked; English picked, both screens redraw in English; A again keeps it and the game list opens in English",
+   "desc": "a first install on a system that reports Chinese (issues #92, #112): before the game list, first-time setup's language step in Chinese, Automatic picked; English picked, both screens redraw in English; A again keeps it and goes on; START through the steps, Like a GBA screen picked at step 4 (shader grid written), Done; the game list opens in English",
    "rules": [
     "GEN-18"
    ],
@@ -2244,25 +2115,111 @@
     [
      84,
      "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     120,
+     "START"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     148,
+     "A"
+    ],
+    [
+     152,
+     "-"
+    ],
+    [
+     170,
+     "START"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     190,
+     "START"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     210,
+     "START"
+    ],
+    [
+     214,
+     "-"
+    ],
+    [
+     230,
+     "START"
+    ],
+    [
+     234,
+     "-"
+    ],
+    [
+     250,
+     "START"
+    ],
+    [
+     254,
+     "-"
     ]
    ],
    "shots": {
     "lang-ask": 30,
     "lang-ask-english": 70,
-    "lang-kept": 110
+    "setup-step2": 95,
+    "setup-step4-gba": 145,
+    "lang-kept": 310
    },
    "checks": [
     {
      "type": "log",
      "rule": "GEN-18",
-     "what": "asked on a first install",
-     "match": "^language: asking \\(first run\\), now auto \\(zh_CN\\)"
+     "what": "setup on a first install",
+     "match": "^setup: started \\(first run\\), language auto \\(zh_CN\\)"
     },
     {
      "type": "log",
      "rule": "GEN-18",
      "what": "English kept",
      "match": "^language: kept en \\(en\\)"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "step 4's choice written",
+     "match": "^setup: shader = grid"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "setup done",
+     "match": "^setup: done"
     }
    ],
    "golden_mask": [
@@ -2277,7 +2234,7 @@
   {
    "id": "aw-lang-first-pause",
    "rom": "AWRE",
-   "desc": "a first install launched straight into a game (issue #92): the game starts at once; the first pause asks the language before the menu, and A on the language picked (Automatic, Chinese) keeps it and opens the pause menu",
+   "desc": "a first install launched straight into a game (issues #92, #112): the game starts at once; the first pause runs first-time setup before the menu; A on the language picked (Automatic, Chinese) keeps it, START through the other steps, and the pause menu opens",
    "rules": [
     "GEN-18"
    ],
@@ -2295,7 +2252,7 @@
     ],
     [
      220,
-     "TAP:0.5,0.864"
+     "TAP:0.5,0.913"
     ],
     [
      260,
@@ -2304,25 +2261,87 @@
     [
      264,
      "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     284,
+     "-"
+    ],
+    [
+     296,
+     "START"
+    ],
+    [
+     300,
+     "-"
+    ],
+    [
+     312,
+     "START"
+    ],
+    [
+     316,
+     "-"
+    ],
+    [
+     328,
+     "START"
+    ],
+    [
+     332,
+     "-"
+    ],
+    [
+     344,
+     "START"
+    ],
+    [
+     348,
+     "-"
+    ],
+    [
+     360,
+     "START"
+    ],
+    [
+     364,
+     "-"
+    ],
+    [
+     376,
+     "START"
+    ],
+    [
+     380,
+     "-"
     ]
    ],
    "shots": {
     "lang-game": 190,
     "lang-pause-ask": 250,
-    "lang-pause-menu": 290
+    "lang-pause-menu": 422
    },
    "checks": [
     {
      "type": "log",
      "rule": "GEN-18",
-     "what": "asked at the first pause",
-     "match": "^language: asking \\(first run\\)"
+     "what": "setup at the first pause",
+     "match": "^setup: started \\(first run\\)"
     },
     {
      "type": "log",
      "rule": "GEN-18",
      "what": "Automatic kept",
      "match": "^language: kept auto \\(zh_CN\\)"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "setup done",
+     "match": "^setup: done"
     }
    ],
    "golden_mask": [
@@ -2390,7 +2409,7 @@
    "id": "aw-lang-not-asked",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "a test build (no GBADS_LANG_ASK) on a fresh install: no language question, the game list straight away (issue #92: only releases and the final dev build ask)",
+   "desc": "a test build (no GBADS_LANG_ASK) on a fresh install: no first-time setup, the game list straight away (issue #92: only releases and the final dev build run it)",
    "rules": [
     "GEN-18"
    ],
@@ -2408,7 +2427,7 @@
      "type": "no_log",
      "rule": "GEN-18",
      "what": "not asked",
-     "match": "^language: asking"
+     "match": "^setup: started"
     }
    ],
    "golden": []
@@ -2417,7 +2436,7 @@
    "id": "aw-us-pause-menu-home-only",
    "rom": "AWRE",
    "state": "advance-wars/us-co-screen.ss",
-   "desc": "In-game pause menu on HOME key only: a tap on the touchscreen and a tap on its bottom edge don't open the menu (\"game\": the CO screen, no menu); HOME does, and the Controls tab's last row (UP twice from the first row, past the This game bar, wraps to it) reads In-game pause menu: HOME key only (the clock's corner masked)",
+   "desc": "In-game pause menu on HOME key only: a tap on the touchscreen and a tap on its bottom edge don't open the menu (\"game\": the CO screen, no menu); HOME does, and in its All settings, Controls' What opens the menu row reads HOME only (the clock's corner masked)",
    "rules": [
     "GEN-23"
    ],
@@ -2438,53 +2457,93 @@
      "HOME"
     ],
     [
-     86,
+     82,
      "-"
-    ],
-    [
-     90,
-     "R"
-    ],
-    [
-     94,
-     "-"
-    ],
-    [
-     98,
-     "R"
-    ],
-    [
-     102,
-     "-"
-    ],
-    [
-     106,
-     "R"
     ],
     [
      110,
+     "DOWN"
+    ],
+    [
+     112,
      "-"
     ],
     [
-     116,
-     "UP"
+     115,
+     "DOWN"
+    ],
+    [
+     117,
+     "-"
     ],
     [
      120,
+     "DOWN"
+    ],
+    [
+     122,
      "-"
     ],
     [
-     124,
-     "UP"
+     125,
+     "DOWN"
     ],
     [
-     128,
+     127,
+     "-"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     180,
+     "R"
+    ],
+    [
+     182,
+     "-"
+    ],
+    [
+     185,
+     "R"
+    ],
+    [
+     187,
+     "-"
+    ],
+    [
+     210,
+     "DOWN"
+    ],
+    [
+     212,
+     "-"
+    ],
+    [
+     215,
+     "DOWN"
+    ],
+    [
+     217,
+     "-"
+    ],
+    [
+     220,
+     "DOWN"
+    ],
+    [
+     222,
      "-"
     ]
    ],
    "shots": {
     "game": 70,
-    "controls-gbp": 140
+    "controls-gbp": 240
    },
    "golden_mask": [
     [
@@ -2499,7 +2558,7 @@
    "id": "aw-one-screen-settings",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "the game list's Settings > Screens: Layout is the first row, Automatic, with its note; the device's two screens are used as before (issue #159)",
+   "desc": "the game list's Settings > Layout: Screens used is the first row, Automatic, with its note; the device's two screens are used as before (issue #159)",
    "rules": [
     "GEN-28"
    ],
@@ -2514,18 +2573,18 @@
     ],
     [
      44,
-     "DOWN"
+     "R"
     ],
     [
      48,
      "-"
     ],
     [
-     60,
-     "A"
+     52,
+     "R"
     ],
     [
-     64,
+     56,
      "-"
     ]
    ],
@@ -2553,7 +2612,7 @@
    "id": "aw-one-screen-on",
    "kind": "library",
    "rom": "AWRE",
-   "desc": "Layout: One screen with layout = dual given on the command line too, as launch.sh does on BananaOS: One screen wins, the window over two screens is one screen, the game list as on a single display (the list under the strip), and Settings > Screens says One screen (issue #159)",
+   "desc": "Layout: One screen with layout = dual given on the command line too, as launch.sh does on BananaOS: One screen wins, the window over two screens is one screen, the game list as on a single display (the list under the strip), and Settings > Layout says One screen (issue #159)",
    "rules": [
     "GEN-28"
    ],
@@ -2576,18 +2635,18 @@
     ],
     [
      44,
-     "DOWN"
+     "R"
     ],
     [
      48,
      "-"
     ],
     [
-     60,
-     "A"
+     52,
+     "R"
     ],
     [
-     64,
+     56,
      "-"
     ]
    ],
@@ -2598,7 +2657,7 @@
    "checks": [
     {
      "type": "log",
-     "match": "screens: one screen \\(Settings > Screens > Layout\\), not layout dual",
+     "match": "screens: one screen \\(Settings > Layout > Screens used\\), not layout dual",
      "rule": "GEN-28",
      "what": "One screen wins over layout"
     },

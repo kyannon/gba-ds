@@ -13,12 +13,17 @@
 #include "esinteg.h"
 #include "hotkeys.h"
 #include "folderpick.h"
+#include "colorpick.h"
+#include "bezel.h"
 #include "mapper.h"
 #include "ra.h"
 #include "update.h"
 #include "clocks.h"
 #include "game.h"
 #include "pixfont.h"
+#include "cheats.h"
+#include "chtdl.h"
+#include "patchlist.h"
 
 
 #include <ctype.h>
@@ -866,7 +871,7 @@ static void scan_progress(void) {
 	for (int scr = 0; scr < nScreens; ++scr) {
 		SDL_Rect r = screens[scr].rect;
 		float px = ui_px(scr);
-		ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+		ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 		ui_label(scr, r.w / 2, r.h / 2 - px * 6, px * 6, "Loading games...", C_TEXT);
 		char line[96], files[80], games[80]; /* (two counts, each with its own plural; the language's own joiner puts them together) */
 		snprintf(files, sizeof(files), trn("%d file checked", "%d files checked", scanFiles), scanFiles);
@@ -972,6 +977,47 @@ static int logoW, logoH;
 static bool logoPixel;
 static uint32_t logoGen;
 
+/* Settings in the pause menu (settings_in_game): game.c's layers; NULL on the game list */
+static const SettingsHost* setHost;
+static bool setDrawer;  /* "Keep it for" open on the selected row */
+static int drawerRung;  /* its cursor: 0 default, 1 all games, 2 this game */
+static bool setCloseReq; /* a row asked Settings to close (Patches, Cheats: their screens are the pause menu's) */
+static bool resetArmed;  /* "Use all-games values for everything" chosen once */
+static int pressRow = -1, pressX, pressY; /* in a game: the row a finger is on, until it lets go or moves */
+/* Game options from the game list (issue #112, board 12): what it asked for, the game it's for */
+enum { OPT_NONE, OPT_RESUME, OPT_RESTART, OPT_PATCHES, OPT_CHEATS };
+static int optChoice;
+static int optSel = -1;       /* the game (games[]); -1: Game options isn't open */
+static GameEntry* optG;       /* its entry: games[optSel], or optOne for the pause menu's pages */
+static GameEntry optOne;      /* the running game (library_game_page) */
+static uint32_t optFileCrc; /* the running game's ROM file CRC32 (library_game_page): WS-6 picks its widescreen patches by it */
+static int optGameScreen;   /* and the screen it plays on, whose shape is offered first */
+static bool pageAlone;        /* Cheats or Patches opened on their own (the pause menu): B closes them */
+static bool optFrom;          /* this game's settings were opened from Game options: B goes back there */
+static bool optHasResume;     /* a save state to resume from */
+static bool optAnyState;      /* any save state at all, the quick save included (Load from save state) */
+static int optResumeSlot;     /* its slot, or -1 for where the game was left (the automatic state) */
+static long long optResumeTime;
+static char optResumePath[1024];
+static int optCol;            /* the Resume row: 0 Resume, 1 Load from save state */
+static Cheats optCheats;      /* the game's cheats (Game options' Cheats page) */
+static char optCheatNote[300]; /* the download's outcome */
+static GamePaths optGp;
+static bool optPatchesRead;    /* the Patches page was opened: patchChoice is the game's */
+static char optPatchesFile[1100]; /* <state_dir>/<game>.patches */
+static int optWideGen;
+static Config* optLib;        /* the list's own settings (all games) */
+static int opt_own_count(void);
+static void opt_when(long long t, char* out, size_t n);
+static bool opt_choose(Config* cfg, const char* id);
+static void opt_patch_choose(int row, int d);
+static void opt_patch_shift(int row, int dir);
+static void opt_cheats_download(void);
+static void opt_patches_rebuild(int row);
+static void opt_states_scan(void);
+static Uint32 pressT0;
+static bool pressLong;  /* held long enough: the layers opened, the let-go does nothing */
+
 /* built-in images: our logo, button glyphs, "no save state yet!" */
 static SDL_Texture* brandTex[BRAND_COUNT][2];
 static int brandW[BRAND_COUNT], brandH[BRAND_COUNT];
@@ -994,7 +1040,29 @@ static void free_brand(void) {
 static int brand_lift(int h) { return h * 34 / 192; }
 static int draw_brand(int scr, int id, int x, int y, int h) {
 	if (!brandTex[id][0] && !brandTex[id][1]) return 0;
+	if (ui_ctr_menus() && id == BRAND_LOGO && h < 40) return ui_brand_exact(scr, id, x, y, h); /* (small logos shrunk by averaging: HW-18) */
 	int w = brandW[id] * h / brandH[id];
+	if (ui_ctr_menus() && (id == BRAND_BTN_A || id == BRAND_BTN_B || id == BRAND_BTN_L1 || id == BRAND_BTN_R1)) {
+		/* the 3DS (HW-18): the prompt drawn as a pixel shape with its letter in the pixel font, where the
+		 * artwork shrunk to 12 to 14 pixels blurred; L and R as the 3DS names its shoulder buttons */
+		static const char* const letter[] = { [BRAND_BTN_A] = "A", [BRAND_BTN_B] = "B", [BRAND_BTN_L1] = "L", [BRAND_BTN_R1] = "R" };
+		bool light = ui_theme_light();
+		SDL_Color sh = light ? ui_prompt_color() : (SDL_Color) { 240, 240, 248, 255 };
+		SDL_Color ink = light ? ui_prompt_ink() : (SDL_Color) { 28, 26, 60, 255 };
+		if (id == BRAND_BTN_L1 || id == BRAND_BTN_R1) w = h * 3 / 2;
+		else w = h;
+		ui_fill_round(scr, (SDL_Rect) { x, y, w, h }, sh, h / 2);
+		ui_font_text(scr, TF_BOLD, x + w / 2, y + h / 2, SDL_max(6, h * 9 / 16), letter[id], ink, 0);
+		return w;
+	}
+	if (ui_theme_light() && (id == BRAND_BTN_A || id == BRAND_BTN_B || id == BRAND_BTN_L1 || id == BRAND_BTN_R1)) {
+		/* the light theme: the prompt as a shape in the selected key's colour, its letter white (the
+		 * artwork's white disc vanished on the light backgrounds) */
+		static const char* const letter[] = { [BRAND_BTN_A] = "A", [BRAND_BTN_B] = "B", [BRAND_BTN_L1] = "L1", [BRAND_BTN_R1] = "R1" };
+		ui_fill_round(scr, (SDL_Rect) { x, y, w, h }, ui_prompt_color(), h / 2);
+		ui_label(scr, x + w / 2, y + h / 2, h * 11 / 20, letter[id], ui_prompt_ink());
+		return w;
+	}
 	SDL_Rect a = { x, y, w, h };
 	ui_image(scr, brandTex[id], brandW[id], brandH[id], "stretch", &a);
 	return w;
@@ -1015,6 +1083,63 @@ static void fit_text(char* out, size_t outSize, int font, int capPx, const char*
 static void free_thumbs(void) {
 	ui_free_image(logoTex);
 	ui_free_image(thumbTex);
+}
+
+/* What the preview says about the selected game (GEN-25): the state it would resume from, and how many
+ * of its own settings, patches and cheats it has */
+static struct {
+	bool hasState;
+	int slot;              /* -1: where the game was left (the automatic state) */
+	long long time;
+	char statePath[1024];
+	int own, patches, cheats;
+} prevInfo;
+static int count_lines(const char* file, bool tabbed) {
+	FILE* f = fopen(file, "r");
+	if (!f) return 0;
+	char line[1400];
+	int n = 0;
+	while (fgets(line, sizeof(line), f)) {
+		const char* p = line;
+		while (*p == ' ' || *p == '\t') ++p;
+		if (*p == '#' || *p == '\n' || *p == '\r' || !*p) continue;
+		if (tabbed ? strchr(p, '\t') != NULL : strchr(p, '=') != NULL) ++n;
+	}
+	fclose(f);
+	return n;
+}
+static void prev_info(Config* cfg, int idx) {
+	memset(&prevInfo, 0, sizeof(prevInfo));
+	prevInfo.slot = -1;
+	GameEntry* g = &games[idx];
+	prevInfo.patches = g->patchOn.nOn;
+#ifndef __3DS__ /* (each file asked after is a wait on its SD card) */
+	GamePaths gp;
+	game_paths(cfg, g->path, &gp);
+	prevInfo.own = count_lines(gp.settings, false);
+	prevInfo.cheats = count_lines(gp.cheats, true);
+	game_paths_patched(cfg, &gp, &g->patchOn);
+	for (int i = -1; i < 10; ++i) {
+		const char* p = i < 0 ? gp.autoState : gp.slot[i];
+		struct stat st;
+		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
+		if (!prevInfo.hasState || (long long) st.st_mtime > prevInfo.time) {
+			prevInfo.hasState = true, prevInfo.slot = i, prevInfo.time = (long long) st.st_mtime;
+			snprintf(prevInfo.statePath, sizeof(prevInfo.statePath), "%s", p);
+		}
+	}
+#else
+	(void) cfg;
+#endif
+}
+
+/* the game's logo for the preview (its own or the one GBA DS took from it), filtered: drawn at a fixed height */
+static void load_logo_tex(Config* cfg, int idx) {
+	if (ui_load_logo(cfg, games[idx].path, games[idx].code, known_crc(&games[idx]), logoTex, &logoW, &logoH, &logoPixel)) {
+		for (int v = 0; v < 2; ++v) {
+			if (logoTex[v]) SDL_SetTextureScaleMode(logoTex[v], SDL_ScaleModeLinear);
+		}
+	}
 }
 
 static void load_thumbs(Config* cfg, int idx) {
@@ -1040,12 +1165,13 @@ static void load_thumbs(Config* cfg, int idx) {
 	snprintf(thumb, sizeof(thumb), "%s", gp.thumb);
 	thumbCustom = cfg->customLogos != CL_OFF && ui_logo_custom(cfg, games[idx].path, games[idx].code);
 #endif
-	if (loadLogo && ui_load_logo(cfg, games[idx].path, games[idx].code, known_crc(&games[idx]), logoTex, &logoW, &logoH,
-	                             &logoPixel)) {
-		/* drawn at a fixed height rather than a whole-number scale, so filter it */
-		for (int v = 0; v < 2; ++v) {
-			if (logoTex[v]) SDL_SetTextureScaleMode(logoTex[v], SDL_ScaleModeLinear);
-		}
+	if (loadLogo) load_logo_tex(cfg, idx);
+	prev_info(cfg, idx);
+	/* the resume picture (GEN-25): the newest state's own picture, else where the game was last left */
+	if (prevInfo.hasState) {
+		char png[1100];
+		snprintf(png, sizeof(png), "%s.png", prevInfo.statePath);
+		if (ui_load_image(png, thumbTex, &thumbW, &thumbH, true)) return;
 	}
 	SDL_Surface* s = SDL_LoadBMP(thumb);
 	if (s) {
@@ -1053,6 +1179,10 @@ static void load_thumbs(Config* cfg, int idx) {
 		for (int v = 0; v < nViews; ++v) thumbTex[v] = SDL_CreateTextureFromSurface(views[v].ren, s);
 		SDL_FreeSurface(s);
 	}
+#ifdef __3DS__
+	/* (no resume picture: the logo in its place, as elsewhere, once one has been made: owner, Dec 25, 2026) */
+	if (!thumbTex[0] && !thumbTex[1] && !logoTex[0] && !logoTex[1]) load_logo_tex(cfg, idx);
+#endif
 }
 
 /* Settings > System > Show ROM Path (GEN-21): the selected game's full path and file name
@@ -1295,24 +1425,44 @@ static void game_note(GameEntry* g, char* line, size_t n) {
 	const char* name;
 	const char* from = patch == PATCH_APPLIED ? tr(" (patch)") : "";
 	if (patch == PATCH_PARTIAL) {
-		snprintf(line, n, tr("Patched, but a patch was left out: see Patches in the game's menu"));
+		snprintf(line, n, tr("Patched, but one patch was left out. Check Patches in the game's menu."));
 	} else if (patch == PATCH_WRONG_ROM) {
-		snprintf(line, n, tr("Patch not applied: %s is for another ROM"), g->patch);
+		snprintf(line, n, tr("Patch not applied because %s is for another ROM"), g->patch);
 	} else if (patch == PATCH_UNREADABLE) {
-		snprintf(line, n, tr("Patch not applied: %s can't be read"), g->patch);
+		snprintf(line, n, tr("Patch not applied because %s can't be read"), g->patch);
 	} else if (profile_code_is_gb(g->code) && profile_dump(g->code, crc, NULL) == DUMP_UNLISTED) {
 		/* (a Game Boy game: no second screen to lose, GB-14; one with a profile has its own dumps, GB-15) */
-		if (!profile_gb_dump_known(crc)) snprintf(line, n, "%s", patch == PATCH_APPLIED ? tr("Patched ROM: not a known dump") : tr("Modified ROM: not a known dump"));
+		if (!profile_gb_dump_known(crc)) snprintf(line, n, "%s", patch == PATCH_APPLIED ? tr("Patched ROM, not a known copy") : tr("Modified ROM, not a known copy"));
 	} else {
 		switch (profile_dump(g->code, crc, &name)) {
-		case DUMP_MOD_TESTED: snprintf(line, n, tr("Romhack: %s%s"), name, from); break;
-		case DUMP_MOD: snprintf(line, n, tr("Romhack: %s%s, untested"), name, from); break;
+		case DUMP_MOD_TESTED: snprintf(line, n, tr("Romhack %s%s"), name, from); break;
+		case DUMP_MOD: snprintf(line, n, tr("Romhack %s%s, untested"), name, from); break;
 		case DUMP_MODIFIED:
-			if (patch == PATCH_APPLIED) snprintf(line, n, tr("Patched: the second screen may not work"));
-			else snprintf(line, n, tr("Modified ROM: the second screen may not work"));
+			if (patch == PATCH_APPLIED) snprintf(line, n, tr("Patched, so the second screen may not work"));
+			else snprintf(line, n, tr("Modified ROM, so the second screen may not work"));
 			break;
 		default: break;
 		}
+	}
+}
+
+/* a face button's prompt the artwork has no picture of (Y): a white disc with its letter, as A's and B's */
+static int draw_letter_btn(int scr, int x, int y, int d, const char* letter) {
+	ui_fill_round(scr, (SDL_Rect) { x, y, d, d }, ui_theme_light() ? ui_prompt_color() : (SDL_Color) { 255, 255, 255, 255 }, d / 2);
+	ui_label(scr, x + d / 2, y + d / 2, d * 11 / 20, letter, ui_theme_light() ? ui_prompt_ink() : (SDL_Color) { 22, 28, 80, 255 });
+	return d;
+}
+/* A Play, Y Game options, B Quit along the preview's bottom (from x, the buttons' top at gy) */
+static void draw_list_hints(int scr, int bx, int gy, float px, int n) {
+	int d = px * 10, cap = px * 5, cy = gy + d / 2, wordW = px * 18;
+	static const char* const words[3] = { N_("Play"), N_("Game options"), N_("Quit") };
+	for (int i = 0; i < n; ++i) {
+		if (i == 1) bx += draw_letter_btn(scr, bx, gy, d, "Y") + px * 2;
+		else bx += draw_brand(scr, i == 0 ? BRAND_BTN_A : BRAND_BTN_B, bx, gy, d) + px * 2;
+		/* (a word wider than its slot, as in German, makes the slot wider) */
+		int ww = SDL_max(wordW, ui_label_width(scr, cap, words[i]));
+		ui_label(scr, bx + ww / 2, cy, cap, words[i], C_TEXT);
+		bx += ww + px * 8;
 	}
 }
 
@@ -1341,15 +1491,8 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 		rowBottom = ruleY - 3 * ps;
 	}
 	/* the hints row just above the rule: A Play, B Quit, the version on the right */
-	int d = px * 10, gy = rowBottom - d, cy = gy + d / 2, bx = m, cap = px * 5, wordW = px * 18;
-	bx += draw_brand(scr, BRAND_BTN_A, bx, gy, d) + px * 2;
-	{
-		int ww = SDL_max(wordW, ui_label_width(scr, cap, "Play"));
-		ui_label(scr, bx + ww / 2, cy, cap, "Play", C_TEXT);
-		bx += ww + px * 8;
-	}
-	bx += draw_brand(scr, BRAND_BTN_B, bx, gy, d) + px * 2;
-	ui_label(scr, bx + SDL_max(wordW, ui_label_width(scr, cap, "Quit")) / 2, cy, cap, "Quit", C_TEXT);
+	int d = px * 10, gy = rowBottom - d, cy = gy + d / 2;
+	draw_list_hints(scr, m, gy, px, 3);
 	{
 		const char* v = "v" GBADS_VERSION;
 		if (!pix_line(scr, r.w - m, cy - vpx * pixfont_large.cap / 2, vpx, v, C_DIM, true))
@@ -1373,17 +1516,31 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 		const MapProfile* prof = profile_find(g->code);
 		if (prof && prof->title) draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BODY, px * 5, C_TEXT, 0);
 	}
-	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "Single screen only: plays normally", C_DIM, 1);
+	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "This game uses one screen", C_DIM, 1);
 	/* the line between the logos and the hints: the save state on the left (in place of its
 	 * picture), a romhack / modified ROM note on the right */
 	int ly = (m + gameH + gy) / 2 + px;
 	char note[400];
 	game_note(g, note, sizeof(note));
 	bool has = thumbTex[0] || thumbTex[1];
-	ui_font_text(scr, TF_BODY, m, ly, px * 5, has ? "Save state: picks up where you left off" : "No save state yet", has ? C_TEXT : C_DIM, -1);
+	ui_font_text(scr, TF_BODY, m, ly, px * 5, has ? "Picks up where you left off" : "No save state yet", has ? C_TEXT : C_DIM, -1);
 	if (note[0]) ui_font_text(scr, TF_BODY, r.w - m, ly, px * 4, note, C_DIM, 1);
 }
 
+static void draw_badge(int scr, int* x, int cy, int cap, const char* text, bool gold) {
+	float px = ui_px(scr);
+	int w = ui_font_width(TF_BOLD, cap, text) + (int) (px * 5), h = cap * 2 + (int) (px * 1);
+	SDL_Rect b = { *x, cy - h / 2, w, h };
+	SDL_Color bg = gold ? (SDL_Color) { 240, 190, 64, 255 } : ui_theme_light() ? ui_prompt_color() : ui_accent_color(AC_SEL_EDGE);
+	SDL_Color fg = gold ? (SDL_Color) { 40, 28, 6, 255 } : (SDL_Color) { 255, 255, 255, 255 };
+	ui_fill_round(scr, b, bg, h / 3);
+	ui_font_text(scr, TF_BOLD, b.x + b.w / 2, cy, cap, text, fg, 0);
+	*x += w + (int) (px * 3);
+}
+
+/* The selected game's panel (GEN-25, issue #112 boards 10-11): the path (GEN-21), the resume picture or
+ * the game's logo, its name, the resume line, badges for its own settings / patches / cheats, A Play and
+ * Y Game options. The strip over the list on one display keeps its own (draw_preview_compact). */
 static void draw_preview(Config* cfg, int scr, int sel) {
 	if (ui_list_strip() && scr == 0) {
 		draw_preview_compact(cfg, scr, sel);
@@ -1391,50 +1548,15 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	}
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 }); /* black, like the logos */
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h }); /* (the menus' background, issue #112) */
 	load_brand();
-
-	/* our logo top left, the game's own logo top right, both the same height */
-	int m = px * 6;
-	int headH = px * 21, lift = brand_lift(headH);
-	int ourW = draw_brand(scr, BRAND_LOGO, m, m - lift, headH);
-	{
-		/* where to find us, under our logo, as the version number is drawn
-		 * (the quick bar's pixel font; without https://, so it stays clear
-		 * of a wide game logo on the right) */
-		int vpx = SDL_max(1, px / 2);
-		pix_line(scr, m + px * 2, m - lift + headH + px * 2, vpx, "github.com/kyannon/gba-ds", C_DIM, false);
-	}
-
-	/* the selected game's path at the bottom (Settings > System, GEN-21), the hints above it */
+	int m = px * 6, top = m;
+	/* the path at the top left (GEN-21), as tall as the longest in the list needs */
 	path_size(cfg->romPath);
-	int pathH = path_block_h(scr), ty = r.h - px * 11;
+	int pathH = path_block_h(scr);
 	if (pathH) {
-		/* a rule above it, one font pixel thick, two font pixels of black either side (the hints' icons above,
-		 * the path below), in the same grey, margin to margin */
-		int ps = path_base(scr), pathY = r.h - px * 4 - pathH, ruleY = pathY - 3 * ps;
-		ui_fill(scr, (SDL_Rect) { m, ruleY, r.w - m * 2, ps }, C_DIM);
-		if (sel >= 0 && sel < nGames) draw_path_text(scr, pathY, games[sel].path, C_DIM);
-		ty = ruleY - 2 * ps - (int) (px * 17 / 2); /* (the icons' bottom is ty + 8.5 units) */
-	}
-	/* button hints along the bottom */
-	int d = px * 10, bx = m;
-	int gy = ty + px * 7 / 2 - d / 2;
-	int cap = px * 5, cy = gy + d / 2, wordW = px * 18;
-	bx += draw_brand(scr, BRAND_BTN_A, bx, gy, d) + px * 2;
-	{ /* (a word wider than its slot, as in German, makes the slot wider) */
-		int ww = SDL_max(wordW, ui_label_width(scr, cap, "Play"));
-		ui_label(scr, bx + ww / 2, cy, cap, "Play", C_TEXT);
-		bx += ww + px * 8;
-	}
-	bx += draw_brand(scr, BRAND_BTN_B, bx, gy, d) + px * 2;
-	ui_label(scr, bx + SDL_max(wordW, ui_label_width(scr, cap, "Quit")) / 2, cy, cap, "Quit", C_TEXT);
-
-	{
-		int vpx = SDL_max(1, px / 2);
-		const char* v = "v" GBADS_VERSION;
-		if (!pix_line(scr, r.w - m, cy - vpx * pixfont_large.cap / 2, vpx, v, C_DIM, true))
-			ui_text(scr, r.w - m - ui_text_width("V" GBADS_VERSION, vpx), cy - vpx * 7 / 2, vpx, "V" GBADS_VERSION, C_DIM);
+		if (sel >= 0 && sel < nGames) draw_path_text(scr, top, games[sel].path, C_DIM);
+		top += pathH + px * 3;
 	}
 	if (nGames == 0 || sel < 0) {
 		ui_label(scr, r.w / 2, r.h / 2, px * 6, "No games found", C_TEXT);
@@ -1461,48 +1583,71 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 #else
 	load_thumbs(cfg, sel);
 #endif
-	bool noteDone = false; /* (the note written under the game's name already) */
-	if ((logoTex[0] || logoTex[1]) && thumbCustom) {
-		/* the player's own or a scraped logo (GEN-11) */
-		int gameH = headH * 2;
-		int maxW = r.w - ourW - m * 3;
-		int w = logoW * gameH / logoH, h = gameH;
-		if (w > maxW) w = maxW, h = logoH * maxW / logoW;
-		SDL_Rect a = { r.w - m - w, m + (gameH - h) / 2, w, h };
-		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
-	} else if (g->supported) {
-		/* its name, never the logo extracted from it (GEN-25), in the resume line's
-		 * font and size ("no save state yet!"); a romhack / modified ROM note right
-		 * under it as its subtitle */
-		const MapProfile* prof = profile_find(g->code);
-		int gameH = headH * 2, maxW = r.w - ourW - m * 3, noteCap = px * 4, gap = px * 3;
-		char sub[400];
-		game_note(g, sub, sizeof(sub));
-		if (prof && prof->title) {
-			int below = sub[0] ? gap + noteCap : 0;
-			int bottom = draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, TF_BOLD, px * 7, C_TEXT, below);
-			if (sub[0]) ui_font_text(scr, TF_BODY, r.w - m, bottom + gap + noteCap / 2, noteCap, sub, C_DIM, 1);
-			noteDone = true;
-		}
-	}
-	/* (a game with no profile has no logo either: the note goes where a
-	 * game's logo would, at the top right, beside ours) */
-	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "Single screen only: plays normally", C_DIM, 1);
-	/* a romhack, or a modified ROM, under the game's logo (GEN-8), patched
-	 * by a patch file beside it or not (GEN-9) */
-	char line[400];
-	game_note(g, line, sizeof(line));
-	if (line[0] && !noteDone) ui_font_text(scr, TF_BODY, r.w - m, m + headH * 2 + px * 7, px * 4, line, C_DIM, 1);
-
-	/* the resume point (the game screen only), or a note that there isn't one,
-	 * with clear space above (below the game's logo) and below (above the hints) */
-	int y = m + headH * 2 + px * 16;
-	SDL_Rect area = { m, y, r.w - m * 2, gy - px * 14 - y };
-	if (thumbTex[0] || thumbTex[1]) {
-		ui_image(scr, thumbTex, thumbW, thumbH, "fit", &area);
+	/* from the bottom up: the prompts, the badges, the resume line, the note, the name */
+	int d = px * 10, gy = r.h - m - d, nameCap = px * 8, lineCap = px * 5, noteCap = px * 4, badgeCap = px * 4;
+	char note[400];
+	game_note(g, note, sizeof(note));
+	if (!g->supported) snprintf(note, sizeof(note), "%s", tr("This game uses one screen"));
+	char badge[3][64];
+	int nb = 0;
+	if (prevInfo.own) snprintf(badge[nb++], 64, trn("%d custom setting", "%d custom settings", prevInfo.own), prevInfo.own);
+	if (prevInfo.patches) snprintf(badge[nb++], 64, trn("%d patch applied", "%d patches applied", prevInfo.patches), prevInfo.patches);
+	if (prevInfo.cheats) snprintf(badge[nb++], 64, trn("%d cheat on", "%d cheats on", prevInfo.cheats), prevInfo.cheats);
+	int y = gy - px * 4;
+	int badgeY = 0;
+	if (nb) badgeY = y - px * 9 / 2, y -= px * 9 + px * 3;
+	int lineY = y - lineCap;
+	y = lineY - lineCap - px * 2;
+	int noteY = 0;
+	if (note[0]) noteY = y - noteCap, y = noteY - noteCap - px * 2;
+	int nameY = y - nameCap;
+	/* the picture: the resume point's screen, or the game's logo large in its place */
+	SDL_Rect area = { m, top, r.w - m * 2, nameY - nameCap - px * 5 - top };
+	int aw = thumbW, ah = thumbH;
+	bool pic = thumbTex[0] || thumbTex[1], logo = !pic && (logoTex[0] || logoTex[1]);
+	if (!pic) aw = GBA_W, ah = GBA_H; /* (the logo in a box the picture's shape) */
+	int bw = area.w, bh = (int) ((long long) area.w * ah / aw);
+	if (bh > area.h) bh = area.h, bw = (int) ((long long) area.h * aw / ah);
+	SDL_Rect box = { r.w / 2 - bw / 2, area.y + (area.h - bh) / 2, bw, bh };
+	if (pic) {
+		ui_image(scr, thumbTex, thumbW, thumbH, "stretch", &box);
 	} else {
-		ui_label(scr, r.w / 2, area.y + area.h / 2, px * 7, "no save state yet!", C_TEXT);
+		/* no save state: a dim see-through box where its picture would be, the logo over it once there's one
+		 * (owner, Dec 25, 2026) */
+		ui_fill_round(scr, box, ui_theme_light() ? (SDL_Color) { 40, 44, 90, 28 } : (SDL_Color) { 0, 0, 0, 90 }, SDL_max(2, (int) (px * 3)));
 	}
+	if (logo) {
+		int lw = box.w * 9 / 10, lh = (int) ((long long) lw * logoH / logoW);
+		if (lh > box.h * 8 / 10) lh = box.h * 8 / 10, lw = (int) ((long long) lh * logoW / logoH);
+		SDL_Rect a = { box.x + (box.w - lw) / 2, box.y + (box.h - lh) / 2, lw, lh };
+		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
+	}
+	int x = SDL_max(m, box.x), maxW = r.w - x - m;
+	/* its name (the profile's title), the note under it */
+	const MapProfile* prof = profile_find(g->code);
+	const char* title = prof && prof->title ? prof->title : g->name;
+	char line[300];
+	fit_text(line, sizeof(line), TF_BOLD, nameCap, title, maxW);
+	ui_font_text(scr, TF_BOLD, x, nameY, nameCap, line, C_TEXT, -1);
+	if (note[0]) {
+		fit_text(line, sizeof(line), TF_BODY, noteCap, note, maxW);
+		ui_font_text(scr, TF_BODY, x, noteY, noteCap, line, C_DIM, -1);
+	}
+	/* the resume line */
+	char resume[200];
+	if (prevInfo.hasState) {
+		char when[64];
+		opt_when(prevInfo.time, when, sizeof(when));
+		if (prevInfo.slot < 0) snprintf(resume, sizeof(resume), tr("Resume where you left off, %s"), when);
+		else snprintf(resume, sizeof(resume), tr("Resume from slot %d, %s"), prevInfo.slot, when);
+	} else {
+		snprintf(resume, sizeof(resume), "%s", tr("No save state yet"));
+	}
+	ui_font_text(scr, TF_BODY, x, lineY, lineCap, resume, C_DIM, -1);
+	/* the badges, then A Play / Y Game options */
+	int bx = x;
+	for (int i = 0; i < nb; ++i) draw_badge(scr, &bx, badgeY, badgeCap, badge[i], i == 0 && prevInfo.own);
+	draw_list_hints(scr, x, gy, px, 2);
 }
 
 /* -------------------------------------------------------------- list: a grid of logos */
@@ -1511,6 +1656,8 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 
 typedef struct {
 	int headerH, listH, m, gap, tileW, tileH, rowH, cols, visibleRows;
+	int footH; /* the help bar at the bottom (GEN-29) */
+	int wellH; /* a grid tile's logo well (its name under it) */
 	int barH; /* the sort bar above the first row: part of the list, it scrolls away (0 with no games) */
 } ListGeom;
 
@@ -1524,23 +1671,25 @@ static ListGeom list_geom(int scr) {
 	ListGeom g;
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	g.headerH = px * 20;
-	g.listH = r.h - g.headerH;
+	g.headerH = px * 21;
+	g.footH = px * 15;
+	g.listH = r.h - g.headerH - g.footH;
 	g.m = px * 4;
-	if (listMode) { /* one row per game */
+	g.wellH = 0;
+	if (listMode) { /* one row per game: its logo small, its name, when it was played */
 		g.gap = px * 2;
 		g.cols = 1;
-		g.tileH = px * 17;
-	} else if (viewCols == 2) { /* two columns of logos */
-		g.gap = px * 4;
-		g.cols = 2;
-		g.tileH = px * 40;
-	} else { /* three columns: the same tile's shape, narrower */
-		g.gap = px * 4;
-		g.cols = 3;
-		g.tileH = px * 28;
+		g.tileH = px * 22;
+	} else { /* two or three columns of tiles: the logo in a well, the name under it on two lines */
+		g.gap = px * 3;
+		g.cols = viewCols;
 	}
 	g.tileW = (r.w - g.m * 2 - g.gap * (g.cols - 1)) / g.cols;
+	if (!listMode) {
+		int pad = px * 3;
+		g.wellH = (g.tileW - pad * 2) * (viewCols == 2 ? 50 : 60) / 100;
+		g.tileH = pad + g.wellH + (int) (px * 2) + (int) (px * (viewCols == 3 ? 14 : 15)) + pad;
+	}
 	g.rowH = g.tileH + g.gap;
 	g.barH = nGames ? px * 18 : 0;
 	g.visibleRows = SDL_max(1, (g.listH - g.m) / g.rowH);
@@ -1604,11 +1753,14 @@ static const char* const sortNames[2] = { N_("A to Z"), N_("Recently played") };
 static bool barFocus; /* the D-pad is on the bar (Up from the first game) */
 static int barSel;    /* and on this button */
 
+/* Recently played first, then A to Z (GEN-29): which is sortMode's number (0 A to Z, 1 Recently played) */
 static SDL_Rect sort_button(int scr, const ListGeom* g, int scroll, int which) {
 	float px = ui_px(scr);
-	int h = px * 13, x = g->m, w0 = px * 34, w1 = px * 62, gap = px * 3;
+	int h = px * 13, x = g->m, gap = px * 3;
+	int w1 = SDL_max((int) (px * 50), ui_label_width(scr, px * 4.5f, tr(sortNames[1])) + (int) (px * 10));
+	int w0 = SDL_max((int) (px * 26), ui_label_width(scr, px * 4.5f, tr(sortNames[0])) + (int) (px * 10));
 	int y = g->headerH + g->m + (int) (px * 2) - scroll; /* (a little below the header, so no key's top edge is lost) */
-	return which == 0 ? (SDL_Rect) { x, y, w0, h } : (SDL_Rect) { x + w0 + gap, y, w1, h };
+	return which == 1 ? (SDL_Rect) { x, y, w1, h } : (SDL_Rect) { x + w1 + gap, y, w0, h };
 }
 
 /* A filled five-pointed star, by scanlines (no polygon call to lean on). */
@@ -1660,78 +1812,105 @@ static void draw_sort_bar(int scr, const ListGeom* g, int scroll) {
 		ui_key(scr, b, px * 3, focus ? KEY_SEL : active ? KEY_LIT : KEY_PLAIN);
 		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 4.5f, tr(sortNames[w]), C_TEXT);
 	}
-	SDL_Rect last = sort_button(scr, g, scroll, 1);
+	SDL_Rect last = sort_button(scr, g, scroll, 0);
 	int right = screens[scr].rect.w - g->m - px * 2, cy = last.y + last.h / 2;
-	const char* hint = tr("Y: favorite");
+	char hint[48];
+	snprintf(hint, sizeof(hint), trn("%d game", "%d games", nGames), nGames);
 	int hw = ui_label_width(scr, px * 4, hint);
-	if (right - hw - px * 10 > last.x + last.w + px * 4) {
-		ui_label(scr, right - hw / 2, cy, px * 4, hint, C_DIM);
-		draw_star(scr, right - hw - px * 5, cy, (int) (px * 3.2f), STAR_GOLD);
-	}
+	if (right - hw > last.x + last.w + px * 4) ui_label(scr, right - hw / 2, cy, px * 4, hint, C_DIM);
 }
 
-static SDL_Rect settings_button(int scr) {
+/* The header's buttons, right to left (GEN-29): Settings, the theme, View; each an icon and its word */
+static const char* hdr_word(int i) {
+	return i == 0 ? tr("Settings") : i == 1 ? (ui_theme_light() ? tr("Light") : tr("Dark")) : tr("View");
+}
+/* the header words' size: the 3DS's 8-pixel font where the others' 5 units would be pixfont's 6 (owner, Dec 24) */
+static int hdr_cap(int scr) { return ui_ctr_menus() ? 8 : (int) (ui_px(scr) * 5); }
+static SDL_Rect hdr_button(int scr, int i) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	int h = px * 14, w = px * 44;
-	return (SDL_Rect) { r.w - w - px * 4, (px * 20 - h) / 2, w, h };
-}
-
-/* A centred label that fits maxW x maxH: shrunk first; when that would be much smaller than cap and the text has a space, on two lines (as large as fits). Longer translations (French's "Touch or use the D-Pad", "Supported") need it. */
-static void label_fit(int scr, int cx, int cy, int cap, int maxW, int maxH, const char* text) {
-	int w = ui_label_width(scr, cap, text), one = cap;
-	if (w > maxW && w > 0) one = (int) ((long long) cap * maxW / w);
-	const char* sp = NULL;
-	if (one < cap * 75 / 100) {
-		size_t n = strlen(text), best = n;
-		for (size_t i = 1; i + 1 < n; ++i)
-			if (text[i] == ' ' && (best == n || labs((long) i - (long) n / 2) < labs((long) best - (long) n / 2))) best = i;
-		if (best < n) sp = text + best;
+	int h = px * 14, x = r.w - (int) (px * 4);
+	SDL_Rect b = { 0, (int) (px * 21 - h) / 2, 0, h };
+	for (int k = 0; k <= i; ++k) {
+		b.w = ui_label_width(scr, hdr_cap(scr), hdr_word(k)) + (int) (px * 17);
+		x -= b.w + (k ? (int) (px * 3) : 0);
+		b.x = x;
 	}
-	if (!sp) {
-		ui_label(scr, cx, cy, SDL_max(one, cap * 45 / 100), text, C_TEXT);
-		return;
-	}
-	char a[160], b[160];
-	size_t la = (size_t) (sp - text);
-	snprintf(a, sizeof a, "%.*s", (int) SDL_min(la, sizeof a - 1), text);
-	snprintf(b, sizeof b, "%s", sp + 1);
-	int wa = ui_label_width(scr, cap, a), wb = ui_label_width(scr, cap, b), wm = SDL_max(wa, wb), two = cap;
-	if (wm > maxW && wm > 0) two = (int) ((long long) cap * maxW / wm);
-	two = SDL_min(two, maxH * 24 / 100); /* two lines, each a cap high, with a gap, in the button */
-	two = SDL_max(two, cap * 45 / 100);
-	if (two < one) two = one;
-	ui_label(scr, cx, cy - two * 9 / 10, two, a, C_TEXT);
-	ui_label(scr, cx, cy + two * 9 / 10, two, b, C_TEXT);
+	return b;
+}
+static SDL_Rect settings_button(int scr) { return hdr_button(scr, 0); }
+static SDL_Rect theme_button(int scr) { return hdr_button(scr, 1); }
+static SDL_Rect view_button(int scr) { return hdr_button(scr, 2); }
+/* the box an icon is drawn in, at a header button's left; its word to the right */
+static SDL_Rect hdr_icon_box(int scr, SDL_Rect b) {
+	float px = ui_px(scr);
+	int s = ui_ctr_menus() ? 9 : px * 7; /* (the 3DS: its 9 x 9 pixel pictures, below) */
+	return (SDL_Rect) { b.x + (int) (px * 4), b.y + (b.h - s) / 2, s, s };
+}
+static void hdr_word_draw(int scr, SDL_Rect b, int i) {
+	float px = ui_px(scr);
+	SDL_Rect ib = hdr_icon_box(scr, b);
+	int x0 = ib.x + ib.w + (int) (px * 2), x1 = b.x + b.w - (int) (px * 3);
+	ui_label(scr, (x0 + x1) / 2, b.y + b.h / 2, hdr_cap(scr), hdr_word(i), C_TEXT);
+}
+static const char* const hdrGear[] = {
+	"......XXXX......", "......XXXX......", "..XX.XXXXXX.XX..", "..XXXXXXXXXXXX..", "...XXXXXXXXXX...",
+	"..XXXX....XXXX..", "XXXXX......XXXXX", "XXXXX......XXXXX", "XXXXX......XXXXX", "XXXXX......XXXXX",
+	"..XXXX....XXXX..", "...XXXXXXXXXX...", "..XXXXXXXXXXXX..", "..XX.XXXXXX.XX..", "......XXXX......",
+	"......XXXX......", NULL,
+};
+/* the 3DS's header pictures (HW-18), 9 x 9, drawn pixel for pixel: the others', shrunk to its 8 or 9 pixels,
+ * overlapped their words or lost their shapes (owner, Dec 24, 2026) */
+static const char* const ctrGear[] = {
+	"...XXX...", ".X.XXX.X.", ".XXXXXXX.", "XXX...XXX", "XXX...XXX", "XXX...XXX", ".XXXXXXX.", ".X.XXX.X.", "...XXX...", NULL };
+static const char* const ctrMoon[] = {
+	"..XXXX...", ".XXXX....", "XXXX.....", "XXXX.....", "XXXX.....", "XXXXX..XX", ".XXXXXXX.", "..XXXXX..", ".........", NULL };
+static const char* const ctrSun[] = {
+	"....X....", ".X.....X.", "...XXX...", "..XXXXX..", "X.XXXXX.X", "..XXXXX..", "...XXX...", ".X.....X.", "....X....", NULL };
+static const char* const ctrSquares4[] = {
+	"XXXX.XXXX", "XXXX.XXXX", "XXXX.XXXX", "XXXX.XXXX", ".........", "XXXX.XXXX", "XXXX.XXXX", "XXXX.XXXX", "XXXX.XXXX", NULL };
+static const char* const ctrSquares9[] = {
+	"XX.XX.XX.", "XX.XX.XX.", ".........", "XX.XX.XX.", "XX.XX.XX.", ".........", "XX.XX.XX.", "XX.XX.XX.", ".........", NULL };
+static const char* const ctrLines[] = {
+	".........", "XXXXXXXXX", "XXXXXXXXX", ".........", "XXXXXXXXX", "XXXXXXXXX", ".........", "XXXXXXXXX", "XXXXXXXXX", NULL };
+static void draw_art(int scr, const char* const* art, SDL_Rect box, SDL_Color c) {
+	int rows = 0;
+	while (art[rows]) ++rows;
+	int w = (int) strlen(art[0]), p = SDL_max(1, box.h / rows);
+	int x0 = box.x + (box.w - w * p) / 2, y0 = box.y + (box.h - rows * p) / 2;
+	for (int y = 0; y < rows; ++y)
+		for (int x = 0; x < w;) {
+			if (art[y][x] != 'X') {
+				++x;
+				continue;
+			}
+			int e = x;
+			while (art[y][e] == 'X') ++e;
+			ui_fill(scr, (SDL_Rect) { x0 + x * p, y0 + y * p, (e - x) * p, p }, c);
+			x = e;
+		}
+}
+static void draw_settings_button(int scr) {
+	SDL_Rect b = settings_button(scr);
+	float px = ui_px(scr);
+	ui_key(scr, b, px * 3, KEY_PLAIN);
+	draw_art(scr, ui_ctr_menus() ? ctrGear : hdrGear, hdr_icon_box(scr, b), ui_key_ink());
+	hdr_word_draw(scr, b, 0);
 }
 
-/* left of Settings: "Supported" (games with a second screen) or "All" (every GBA game) */
-static SDL_Rect games_button(int scr) {
-	SDL_Rect sb = settings_button(scr);
-	float px = ui_px(scr);
-	int w = px * 38;
-	return (SDL_Rect) { sb.x - px * 3 - w, sb.y, w, sb.h };
-}
-
-/* square button left of that: switches between list and grid */
-static SDL_Rect view_button(int scr) {
-	SDL_Rect gb = games_button(scr);
-	float px = ui_px(scr);
-	return (SDL_Rect) { gb.x - px * 3 - gb.h, gb.y, gb.h, gb.h };
-}
-
-/* square button left of the list / grid one: the dark or light theme */
-static SDL_Rect theme_button(int scr) {
-	SDL_Rect vb = view_button(scr);
-	float px = ui_px(scr);
-	return (SDL_Rect) { vb.x - px * 3 - vb.w, vb.y, vb.w, vb.h };
-}
 
 /* a moon (the dark theme is on) or a sun (the light one) */
 static void draw_theme_button(int scr) {
-	SDL_Rect b = theme_button(scr);
+	SDL_Rect b0 = theme_button(scr);
 	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
+	ui_key(scr, b0, px * 3, KEY_PLAIN);
+	hdr_word_draw(scr, b0, 1);
+	if (ui_ctr_menus()) {
+		draw_art(scr, ui_theme_light() ? ctrSun : ctrMoon, hdr_icon_box(scr, b0), ui_key_ink());
+		return;
+	}
+	SDL_Rect b = hdr_icon_box(scr, b0);
+	b.x -= b.w / 3, b.y -= b.h / 3, b.w += b.w * 2 / 3, b.h += b.h * 2 / 3; /* (the art below is drawn for a key that size) */
 	SDL_Color ink = ui_key_ink(), mid = ui_key_mid(KEY_PLAIN);
 	int cx = b.x + b.w / 2, cy = b.y + b.h / 2, r = b.h * 13 / 56;
 	if (!ui_theme_light()) {
@@ -1749,20 +1928,21 @@ static void draw_theme_button(int scr) {
 	}
 }
 
-static void draw_games_button(const Config* cfg, int scr) {
-	SDL_Rect b = games_button(scr);
-	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
-	label_fit(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, b.w - px * 2, b.h, cfg->showAll ? tr("All") : tr("Supported"));
-}
 
 /* What the button does next: four squares (in the list: switch to two
  * columns), nine (in two columns: switch to three) or three lines (in three
  * columns: switch to the list). */
 static void draw_view_button(int scr) {
-	SDL_Rect b = view_button(scr);
+	SDL_Rect b0 = view_button(scr);
 	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
+	ui_key(scr, b0, px * 3, KEY_PLAIN);
+	hdr_word_draw(scr, b0, 2);
+	if (ui_ctr_menus()) {
+		draw_art(scr, viewCols == 1 ? ctrSquares4 : viewCols == 2 ? ctrSquares9 : ctrLines, hdr_icon_box(scr, b0), ui_key_ink());
+		return;
+	}
+	SDL_Rect b = hdr_icon_box(scr, b0);
+	b.x -= b.w / 3, b.y -= b.h / 3, b.w += b.w * 2 / 3, b.h += b.h * 2 / 3;
 	SDL_Color ink = ui_key_ink();
 	int cx = b.x + b.w / 2, cy = b.y + b.h / 2;
 	if (viewCols == 1) {
@@ -1827,6 +2007,7 @@ static void toggle_theme(Config* cfg) {
 
 static void toggle_view(Config* cfg) {
 	viewCols = viewCols % 3 + 1;
+	if (ui_ctr_menus() && viewCols == 3) viewCols = 1; /* (HW-18: three logos across 320 pixels leave 5-pixel names) */
 	snprintf(cfg->libraryView, sizeof(cfg->libraryView), "%s", view_name());
 	save_library_cfg(cfg);
 }
@@ -1878,7 +2059,127 @@ static void storage_check(const Config* cfg) {
 	fprintf(stderr, "storage: can't write in %s\n", cfg->stateDir);
 	/* (on Android without All files access the app's own folder is used,
 	 * which is always writable: this is something else, so no advice) */
-	snprintf(storageMsg, sizeof(storageMsg), tr("Can't save files here: no states, logos or screenshots"));
+	snprintf(storageMsg, sizeof(storageMsg), tr("Can't save files here, so no states, logos or screenshots"));
+}
+
+/* game i's logo for the list and grids, loaded on first sight: its slot, or -1 with none (yet) */
+static int tile_logo(Config* cfg, int i) {
+	int s = tile_slot(i);
+	if (!tileTried[s]) {
+		tileTried[s] = true;
+		tileGame[s] = i;
+		tileMod[s] = logo_mod_of(&games[i]);
+		bool pixelArt;
+		if (ui_load_logo(cfg, games[i].path, games[i].code, known_crc(&games[i]), tileLogo[s], &tileLogoW[s], &tileLogoH[s], &pixelArt)) {
+			for (int v = 0; v < 2; ++v)
+				if (tileLogo[s][v]) SDL_SetTextureScaleMode(tileLogo[s][v], SDL_ScaleModeLinear);
+		}
+	}
+	return tileLogo[s][0] || tileLogo[s][1] ? s : -1;
+}
+
+/* a logo as large as fits in a box, keeping its shape */
+static void draw_logo_in(int scr, int s, SDL_Rect box) {
+	int w = box.w, h = (int) ((long long) tileLogoH[s] * box.w / tileLogoW[s]);
+	if (h > box.h) h = box.h, w = (int) ((long long) tileLogoW[s] * box.h / tileLogoH[s]);
+	SDL_Rect a = { box.x + (box.w - w) / 2, box.y + (box.h - h) / 2, w, h };
+	ui_image(scr, tileLogo[s], tileLogoW[s], tileLogoH[s], "stretch", &a);
+}
+
+/* When a game was last played, for its row (GEN-29): "Today", "Yesterday", "3 days ago", "Nov 2" */
+static void played_text(long long t, char* out, size_t n) {
+	if (!t) {
+		snprintf(out, n, "%s", tr("Not played yet"));
+		return;
+	}
+	time_t tt = (time_t) t, now = time(NULL);
+	struct tm a, b;
+	localtime_r(&tt, &a);
+	localtime_r(&now, &b);
+	struct tm da = a, db = b;
+	da.tm_hour = db.tm_hour = 12, da.tm_min = db.tm_min = da.tm_sec = db.tm_sec = 0;
+	long days = (long) ((mktime(&db) - mktime(&da)) / 86400);
+	if (days <= 0) snprintf(out, n, "%s", tr("Today"));
+	else if (days == 1) snprintf(out, n, "%s", tr("Yesterday"));
+	else if (days < 7) snprintf(out, n, tr("%ld days ago"), days);
+	else if (a.tm_year == b.tm_year) strftime(out, n, "%b %-d", &a);
+	else strftime(out, n, "%b %-d, %Y", &a);
+}
+
+/* a name on up to two lines that fit maxW, the second cut with "..." (the grids' titles, GEN-29) */
+static void two_lines(const char* name, int font, int cap, int maxW, char* l1, char* l2, size_t n) {
+	l2[0] = 0;
+	snprintf(l1, n, "%s", name);
+	if (ui_font_width(font, cap, l1) <= maxW) return;
+	/* the most words that fit on the first line */
+	size_t len = strlen(name), best = 0;
+	for (size_t i = 1; i < len; ++i) {
+		if (name[i] != ' ') continue;
+		char t[300];
+		snprintf(t, sizeof(t), "%.*s", (int) i, name);
+		if (ui_font_width(font, cap, t) <= maxW) best = i;
+		else break;
+	}
+	if (!best) { /* (one long word) */
+		fit_text(l1, n, font, cap, name, maxW);
+		return;
+	}
+	snprintf(l1, n, "%.*s", (int) best, name);
+	fit_text(l2, n, font, cap, name + best + 1, maxW);
+}
+
+/* the help bar's prompts (GEN-29), tappable: X Change view, SELECT Settings, B Quit */
+static SDL_Rect footHit[3];
+static int draw_pill_btn(int scr, int x, int y, int h, const char* word) {
+	int cap = h * 2 / 5, w = ui_label_width(scr, cap, word) + h * 3 / 4;
+	SDL_Color bg = ui_theme_light() ? ui_prompt_color() : (SDL_Color) { 255, 255, 255, 255 };
+	SDL_Color fg = ui_theme_light() ? ui_prompt_ink() : (SDL_Color) { 22, 28, 80, 255 };
+	ui_fill_round(scr, (SDL_Rect) { x, y, w, h }, bg, h / 2);
+	ui_label(scr, x + w / 2, y + h / 2, cap, word, fg);
+	return w;
+}
+static void draw_help_bar(int scr, const ListGeom* g) {
+	SDL_Rect r = screens[scr].rect;
+	float px = ui_px(scr);
+	SDL_Rect bar = { 0, r.h - g->footH, r.w, g->footH };
+	ui_fill(scr, bar, C_HEADER);
+	ui_fill(scr, (SDL_Rect) { 0, bar.y, r.w, SDL_max(1, (int) (px / 2)) }, C_EDGE);
+	int cy = bar.y + bar.h / 2, d = px * 9, cap = ui_ctr_menus() ? px * 11 / 2 : px * 9 / 2, m = px * 5; /* (HW-18) */
+	/* right to left: B Quit, SELECT Settings, X Change view */
+	static const char* const words[3] = { N_("Quit"), N_("Settings"), N_("Change view") };
+	int x = r.w - m;
+	for (int i = 0; i < 3; ++i) {
+		int ww = ui_font_width(TF_BOLD, cap, tr(words[i]));
+		int right = x;
+		x -= ww;
+		ui_font_text(scr, TF_BOLD, x, cy, cap, tr(words[i]), C_TEXT, -1);
+		x -= px * 2;
+		int bw;
+		if (i == 0) bw = d, x -= bw, draw_brand(scr, BRAND_BTN_B, x, cy - d / 2, d);
+		else if (i == 1) {
+			int pw = ui_label_width(scr, d * 2 / 5, "SELECT") + d * 3 / 4;
+			x -= pw, bw = draw_pill_btn(scr, x, cy - d / 2, d, "SELECT");
+		} else bw = d, x -= bw, draw_letter_btn(scr, x, cy - d / 2, d, "X");
+		(void) bw;
+		footHit[2 - i] = (SDL_Rect) { x - (int) px, bar.y, right - x + (int) (px * 2), bar.h };
+		x -= px * 6;
+	}
+	/* the left end: a message (the game just left, or storage), else where to find us and the version */
+	const char* osd = ui_osd_text();
+	int room = x - m;
+	if (osd || storageMsg[0]) {
+		char line[300];
+		fit_text(line, sizeof(line), TF_BOLD, px * 4, osd ? osd : storageMsg, room);
+		ui_font_text(scr, TF_BOLD, m, cy, px * 4, line, C_GOLD, -1);
+	} else {
+		int vpx = SDL_max(1, px / 2);
+		char v[160];
+		snprintf(v, sizeof(v), "github.com/kyannon/gba-ds   v%s", GBADS_VERSION);
+		/* (as much as there's room for: both, the address alone, or nothing) */
+		const char* gh = "github.com/kyannon/gba-ds";
+		if (pixfont_width(&pixfont_large, v) * vpx <= room) pix_line(scr, m, cy - vpx * pixfont_large.cap / 2, vpx, v, C_DIM, false);
+		else if (pixfont_width(&pixfont_large, gh) * vpx <= room) pix_line(scr, m, cy - vpx * pixfont_large.cap / 2, vpx, gh, C_DIM, false);
+	}
 }
 
 static void draw_list(Config* cfg, int scr, int sel, int scroll) {
@@ -1886,27 +2187,34 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	ListGeom g = list_geom(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	if (nGames == 0) {
-		ui_label(scr, r.w / 2, r.h / 2 - px * 14, px * 6, "No supported games in", C_TEXT);
+		int cy = g.headerH + g.listH / 2;
+		ui_label(scr, r.w / 2, cy - px * 14, px * 6, "No supported games in", C_TEXT);
 		char dir[300];
 		fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->romDir, r.w - px * 16);
-		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2, px * 5, dir, C_GOLD, 0);
-		/* (the games button reads "Supported" while only those are listed: draw_games_button) */
-		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 14, px * 4, "Only games with a map screen are listed.", C_DIM, 0);
-		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 22, px * 4, "Tap \"Supported\" to see every game.", C_DIM, 0);
+		ui_font_text(scr, TF_BODY, r.w / 2, cy, px * 5, dir, C_GOLD, 0);
+		ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Only games with second-screen support are listed.", C_DIM, 0);
+		ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 22, px * 4, "To list every game, go to Settings > System > Games shown.", C_DIM, 0);
 	}
 	int done, total;
 	logo_progress(&done, &total);
 	bool extracting = done < total || ui_file_crc_pending(); /* (or a ROM's checksum, for its logo's name) */
+	int bottom = r.h - g.footH;
 	for (int i = 0; i < nGames; ++i) {
 		SDL_Rect t = tile_rect(&g, i, scroll);
-		if (t.y + t.h <= g.headerH || t.y >= r.h) continue;
+		if (t.y + t.h <= g.headerH || t.y >= bottom) continue;
 		bool on = i == sel && !barFocus;
 		ui_key(scr, t, px * 3, on ? KEY_SEL : KEY_PLAIN);
 		draw_star_mark(scr, &t, games[i].fav);
+		int s = tile_logo(cfg, i);
+		bool single = !games[i].supported && cfg->showAll;
 		if (listMode) {
-			/* name on the left; region flag and "Single screen only" on the right */
+			/* its logo small in a well, its name, when it was played and its patches; star, flag, tag on the right */
+			int wh = t.h - px * 5, ww = wh * 16 / 10;
+			SDL_Rect well = { t.x + (int) (px * 3), t.y + (t.h - wh) / 2, ww, wh };
+			ui_fill_round(scr, well, C_ROW, px * 2);
+			if (s >= 0) draw_logo_in(scr, s, (SDL_Rect) { well.x + (int) px, well.y + (int) px, well.w - (int) (px * 2), well.h - (int) (px * 2) });
 			int right = t.x + t.w - px * 14;
 			if (games[i].flag >= 0) {
 				int fh = px * 7;
@@ -1914,78 +2222,73 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 				draw_brand(scr, games[i].flag, right - fw, t.y + (t.h - fh) / 2, fh);
 				right -= fw + px * 4;
 			}
-			if (!games[i].supported && cfg->showAll) {
-				int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
+			if (single) {
+				int tagW = ui_label_width(scr, px * 4, "One screen only") + px * 6;
 				SDL_Rect tg = { right - tagW, t.y + (t.h - px * 11) / 2, tagW, px * 11 };
 				ui_fill_round(scr, tg, C_TAG, px * 2);
-				ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", C_TEXT);
+				ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "One screen only", C_TEXT);
 				right -= tagW + px * 4;
 			}
-			char line[300];
-			fit_text(line, sizeof(line), TF_BOLD, px * 5, games[i].name, right - (t.x + px * 6));
-			ui_font_text(scr, TF_BOLD, t.x + px * 6, t.y + t.h / 2, px * 5, line, C_TEXT, -1);
+			int tx = well.x + well.w + (int) (px * 4), maxW = right - tx;
+			char line[300], sub[400], when[64];
+			const MapProfile* prof = profile_find(games[i].code);
+			int nc = ui_ctr_menus() ? 9 : px * 6; /* (the 3DS: its 9-pixel font fits the row, owner Dec 24) */
+			fit_text(line, sizeof(line), TF_BOLD, nc, prof && prof->title ? prof->title : games[i].name, maxW);
+			ui_font_text(scr, TF_BOLD, tx, t.y + t.h * 36 / 100, nc, line, C_TEXT, -1);
+			played_text(games[i].played, when, sizeof(when));
+			if (games[i].patch[0]) {
+				char pl[300];
+				snprintf(pl, sizeof(pl), tr("%s on"), games[i].patch);
+				snprintf(sub, sizeof(sub), "%s  ·  %s", when, pl);
+			} else {
+				snprintf(sub, sizeof(sub), "%s", when);
+			}
+			int sc = ui_ctr_menus() ? 8 : px * 9 / 2; /* (HW-18) */
+			fit_text(line, sizeof(line), TF_BODY, sc, sub, maxW);
+			ui_font_text(scr, TF_BODY, tx, t.y + t.h * 72 / 100, sc, line, on ? C_TEXT : C_DIM, -1);
 			continue;
 		}
-		int s = tile_slot(i);
-		if (!tileTried[s]) {
-			tileTried[s] = true;
-			tileGame[s] = i;
-			tileMod[s] = logo_mod_of(&games[i]);
-			bool pixelArt;
-			if (ui_load_logo(cfg, games[i].path, games[i].code, known_crc(&games[i]), tileLogo[s], &tileLogoW[s],
-			                 &tileLogoH[s], &pixelArt)) {
-				for (int v = 0; v < 2; ++v) {
-					if (tileLogo[s][v]) SDL_SetTextureScaleMode(tileLogo[s][v], SDL_ScaleModeLinear);
-				}
-			}
-		}
-		if (tileLogo[s][0] || tileLogo[s][1]) {
-			/* the logo, as large as fits with some padding, keeping its shape */
-			int pad = viewCols == 3 ? px * 4 : px * 5;
-			int aw = t.w - pad * 2, ah = t.h - pad * 2;
-			int w = aw, h = tileLogoH[s] * aw / tileLogoW[s];
-			if (h > ah) h = ah, w = tileLogoW[s] * ah / tileLogoH[s];
-			SDL_Rect a = { t.x + (t.w - w) / 2, t.y + (t.h - h) / 2, w, h };
-			ui_image(scr, tileLogo[s], tileLogoW[s], tileLogoH[s], "stretch", &a);
-		} else if (games[i].supported && extracting) {
-			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 4, "Loading thumbnail...", C_DIM);
-		} else {
-			/* no logo to be had (no map profile, or extraction failed): the name */
-			char line[300];
-			fit_text(line, sizeof(line), TF_BOLD, px * 5, games[i].name, t.w - px * 10);
-			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 5, line, C_TEXT);
-		}
+		/* a grid tile: the logo in a well, the name under it (two lines at most) */
+		int pad = px * 3;
+		SDL_Rect well = { t.x + pad, t.y + pad, t.w - pad * 2, g.wellH };
+		ui_fill_round(scr, well, C_ROW, px * 2);
+		if (s >= 0) draw_logo_in(scr, s, (SDL_Rect) { well.x + (int) (px * 3), well.y + (int) (px * 3), well.w - (int) (px * 6), well.h - (int) (px * 6) });
+		else if (games[i].supported && extracting) ui_label(scr, well.x + well.w / 2, well.y + well.h / 2, px * 4, "Loading thumbnail...", C_DIM);
 		if (games[i].flag >= 0) {
-			/* region flag in the bottom-right corner */
-			int fh = px * 7;
+			int fh = px * 6;
 			int fw = brandH[games[i].flag] ? brandW[games[i].flag] * fh / brandH[games[i].flag] : 0;
-			draw_brand(scr, games[i].flag, t.x + t.w - fw - px * 3, t.y + t.h - fh - px * 3, fh);
+			draw_brand(scr, games[i].flag, well.x + well.w - fw - px * 2, well.y + well.h - fh - px * 2, fh);
 		}
-		if (!games[i].supported && cfg->showAll) {
-			int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
-			SDL_Rect tg = { t.x + t.w - tagW - px * 3, t.y + px * 3, tagW, px * 11 };
+		if (single) {
+			int tagW = ui_label_width(scr, px * 4, "One screen only") + px * 6;
+			SDL_Rect tg = { well.x + well.w - tagW - px * 2, well.y + px * 2, tagW, px * 11 };
 			ui_fill_round(scr, tg, C_TAG, px * 2);
-			ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", C_TEXT);
+			ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "One screen only", C_TEXT);
 		}
+		char l1[300], l2[300];
+		const MapProfile* prof = profile_find(games[i].code);
+		int cap = viewCols == 3 ? px * 9 / 2 : px * 5;
+		two_lines(prof && prof->title ? prof->title : games[i].name, TF_BOLD, cap, well.w, l1, l2, sizeof(l1));
+		/* (two lines a cap and a half apart, so a name that wraps stays inside the tile) */
+		int ty = well.y + well.h + (int) (px * 1.5f) + cap * 4 / 5;
+		ui_font_text(scr, TF_BOLD, well.x, ty, cap, l1, C_TEXT, -1);
+		if (l2[0]) ui_font_text(scr, TF_BOLD, well.x, ty + cap * 3 / 2, cap, l2, C_TEXT, -1);
 	}
 	draw_sort_bar(scr, &g, scroll);
-	/* header drawn last so tiles scroll underneath it */
+	/* header and help bar drawn last so the games scroll under them */
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, g.headerH }, C_HEADER);
-	SDL_Rect sb = settings_button(scr);
-	/* (a message from the game just left, such as "Couldn't load the game", or the start looked ignored) */
-	const char* osd = ui_osd_text();
-	if (osd || storageMsg[0]) {
-		char line[300];
-		fit_text(line, sizeof(line), TF_BOLD, px * 4, osd ? osd : storageMsg, theme_button(scr).x - px * 8);
-		ui_font_text(scr, TF_BOLD, theme_button(scr).x / 2, g.headerH / 2, px * 4, line, C_GOLD, 0);
-	} else {
-		label_fit(scr, theme_button(scr).x / 2, g.headerH / 2, px * 5, theme_button(scr).x - px * 8, g.headerH, tr("Touch or use the D-Pad"));
+	ui_fill(scr, (SDL_Rect) { 0, g.headerH - SDL_max(1, (int) (px / 2)), r.w, SDL_max(1, (int) (px / 2)) }, C_EDGE);
+	load_brand();
+	{
+		/* (as large as the room left of the buttons allows: a narrow list screen gets a smaller one, or none) */
+		int lh = px * 14, room = view_button(scr).x - (int) (px * 3) - g.m;
+		if (brandH[BRAND_LOGO] && brandW[BRAND_LOGO] * lh / brandH[BRAND_LOGO] > room) lh = room * brandH[BRAND_LOGO] / brandW[BRAND_LOGO];
+		if (lh >= px * 6) draw_brand(scr, BRAND_LOGO, g.m, (g.headerH - lh) / 2, lh);
 	}
 	draw_theme_button(scr);
 	draw_view_button(scr);
-	draw_games_button(cfg, scr);
-	ui_key(scr, sb, px * 3, KEY_PLAIN);
-	label_fit(scr, sb.x + sb.w / 2, sb.y + sb.h / 2, px * 5, sb.w - px * 4, sb.h, tr("Settings"));
+	draw_settings_button(scr);
+	draw_help_bar(scr, &g);
 }
 
 /* ------------------------------------------------------------ settings */
@@ -2015,13 +2318,6 @@ static int rowKind[SETTINGS_MAX];
 
 /* System's top row: the interface's language, stepped on each press (the setting is the one in config.c's table) */
 static const Setting* lang_setting(void) { return config_setting("language"); }
-static const char* lang_label(const Config* cfg) {
-	static char label[200];
-	char value[120];
-	config_setting_text(cfg, lang_setting(), value, sizeof(value));
-	snprintf(label, sizeof(label), "%s: %s", tr("Language"), value);
-	return label;
-}
 
 /* System's GBA BIOS row (issue #78): the player's own BIOS, for save states made with one (RetroArch's
  * mGBA core with a BIOS file set). Off unless switched on, and never found by itself: the file is
@@ -2040,7 +2336,7 @@ static void bios_switch(Config* cfg) {
 	bios_file(cfg, file, sizeof(file));
 	if (cfg->gbaBios) {
 		cfg->gbaBios = false;
-		snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Off: games start with GBA DS's built-in BIOS again."));
+		snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Off. Games start with GBA DS's built-in BIOS again."));
 	} else {
 		char dir[1100];
 		snprintf(dir, sizeof(dir), "%s/bios", cfg->assetDir);
@@ -2048,29 +2344,29 @@ static void bios_switch(Config* cfg) {
 		BiosFile st = emu_bios_check(file);
 		if (st == BIOS_FILE_OK) {
 			cfg->gbaBios = true;
-			snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("On: games start with your BIOS from now on. A state saved with the other BIOS may not load."));
+			snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("On. Games start with your BIOS from now on. A state saved with the other BIOS may not load."));
 		} else {
 			snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-			         st == BIOS_FILE_MISSING ? tr("Still off: put your GBA BIOS in the bios folder of GBA DS's data folder, named gba_bios.bin.")
-			         : st == BIOS_FILE_SIZE  ? tr("Still off: gba_bios.bin isn't a GBA BIOS (it should be 16 KB).")
-			         : st == BIOS_FILE_BROKEN ? tr("Still off: that is a known broken BIOS dump.")
-			                                  : tr("Still off: gba_bios.bin isn't a GBA BIOS."));
+			         st == BIOS_FILE_MISSING ? tr("Still off. Put your GBA BIOS in the bios folder of GBA DS's data folder, named gba_bios.bin.")
+			         : st == BIOS_FILE_SIZE  ? tr("Still off, because gba_bios.bin isn't a GBA BIOS (it should be 16 KB).")
+			         : st == BIOS_FILE_BROKEN ? tr("Still off, because that's a known bad BIOS dump.")
+			                                  : tr("Still off, because gba_bios.bin isn't a GBA BIOS."));
 		}
 	}
 	library_bios_apply(cfg);
 	save_library_cfg(cfg);
 	fprintf(stderr, "library: GBA BIOS %s\n", cfg->gbaBios ? "on" : "off");
 }
-static const char* bios_label(const Config* cfg) { return cfg->gbaBios ? N_("GBA BIOS: Your Own") : N_("GBA BIOS: Built-in"); }
+static const char* bios_label(const Config* cfg) { return cfg->gbaBios ? N_("GBA BIOS: Your own") : N_("GBA BIOS: Built-in"); }
 static const char* bios_note(const Config* cfg, SDL_Color* col) {
 	if (cfg->gbaBios) {
 		char file[1100];
 		bios_file(cfg, file, sizeof(file));
 		if (emu_bios_check(file) != BIOS_FILE_OK) {
 			*col = C_GOLD;
-			return tr("gba_bios.bin can't be used now, so games run with the built-in BIOS. Put it back in the bios folder.");
+			return tr("gba_bios.bin can't be used right now, so games run with the built-in BIOS. Put it back in the bios folder.");
 		}
-		return tr("Games start with the GBA BIOS in gba_bios.bin, in the bios folder of GBA DS's data folder.");
+		return tr("Games start with your GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder).");
 	}
 	return tr("Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one.");
 }
@@ -2078,12 +2374,12 @@ static const char* bios_note(const Config* cfg, SDL_Color* col) {
 /* System's Show ROM Path row: the selected game's file under the preview's hints (draw_path_text), and the
  * game's own at the bottom of the pause menu's other screen (library_rom_path_band) */
 static const char* rompath_label(const Config* cfg) {
-	static const char* const label[5] = { N_("Show ROM Path: Off"), N_("Show ROM Path: On (Font size: 1x)"),
-	                                      N_("Show ROM Path: On (Font size: 2x)"), N_("Show ROM Path: On (Font size: 3x)"),
-	                                      N_("Show ROM Path: On (Font size: 4x)") };
+	static const char* const label[5] = { N_("Show ROM path: Off"), N_("Show ROM path: On (font size 1x)"),
+	                                      N_("Show ROM path: On (font size 2x)"), N_("Show ROM path: On (font size 3x)"),
+	                                      N_("Show ROM path: On (font size 4x)") };
 	return label[SDL_clamp(cfg->romPath, 0, 4)];
 }
-static const char* rompath_note(void) { return N_("Shows the game's folder and file name at the bottom of the other screen, on the game list (under Play and Quit) and in the pause menu."); }
+static const char* rompath_note(void) { return N_("Shows the game's folder and file name at the bottom of the other screen, on the game list and in the pause menu."); }
 static void rompath_switch(Config* cfg) {
 	/* Off, then On at 1x, 2x, 3x, 4x, then Off again */
 	cfg->romPath = (SDL_clamp(cfg->romPath, 0, 4) + 1) % 5;
@@ -2156,59 +2452,16 @@ typedef struct {
 	float px;
 } SettingsGeom;
 
-static SDL_Rect set_panel(int scr);
-static SDL_Rect set_row(int scr, int n, int i);
-static SDL_Rect set_row_gap(int scr, int n, int i, int gapAt);
-static SDL_Rect set_row_gaps(int scr, int n, int i, int gaps);
 /* the Updates row's text: this version, and what the row does */
 static const char* update_blurb(void) {
 	static char blurb[160];
-	snprintf(blurb, sizeof(blurb), tr("This is v%s. Look for a new version, and download and install it."), GBADS_VERSION);
+	snprintf(blurb, sizeof(blurb), tr("You have v%s. Check for a new version, then download and install it."), GBADS_VERSION);
 	return blurb;
 }
 
-static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon);
-static void set_notes(int scr, SDL_Rect panel, SDL_Rect back, const char* t1, SDL_Color c1, int f1, const char* t2, SDL_Color c2, int f2);
 /* System's layout: Language | Updates side by side, a little room, the rows (Save States | RetroArch's
  * State Folder side by side, RetroAchievements | RAOfflineProxy on Android, then the OS's integration), a little room, Reset | Delete side by side. A
  * row that shares the one before's slot is its second half. */
-static bool row_second(int i) {
-	return i > 0 && ((rowKind[i] == ROW_STATES_DIR && rowKind[i - 1] == ROW_STATES) || (rowKind[i] == ROW_DELCFG && rowKind[i - 1] == ROW_RESET) ||
-	                 (rowKind[i] == ROW_UPDATES && rowKind[i - 1] == ROW_LANGUAGE) ||
-	                 (rowKind[i] == ROW_RA_PROXY && rowKind[i - 1] == ROW_RA)); /* (Android: RetroAchievements | RAOfflineProxy, PR #115) */
-}
-static int row_slot(int i) { /* i == nRows: Back's */
-	int slot = -1;
-	for (int k = 0; k <= i && k < nRows; ++k) slot += row_second(k) ? 0 : 1;
-	return i >= nRows ? slot + 1 : slot;
-}
-static SettingsGeom settings_geom(int scr) {
-	SettingsGeom g;
-	g.px = ui_px(scr);
-	g.panel = set_panel(scr);
-	int slots = row_slot(nRows), gaps = 0;
-	/* room before the first row after the top ones (Language, Updates), and before Reset */
-	int top = 0;
-	while (top < nRows && (rowKind[top] == ROW_LANGUAGE || rowKind[top] == ROW_UPDATES)) ++top;
-	for (int i = 0; i < nRows; ++i) {
-		if (row_second(i)) continue;
-		int sl = row_slot(i);
-		if ((i == top && top > 0 && top < nRows) || rowKind[i] == ROW_RESET) gaps |= 1 << sl;
-	}
-	for (int i = 0; i < nRows; ++i) {
-		g.row[i] = set_row_gaps(scr, slots, row_slot(i), gaps), g.textY[i] = 0;
-		if ((i + 1 < nRows && row_second(i + 1)) || row_second(i)) {
-			int half = (g.row[i].w - g.px * 3) / 2;
-			g.row[i].w = half;
-			if (row_second(i)) g.row[i].x += half + g.px * 3;
-		}
-	}
-	g.back = set_row_gaps(scr, slots, slots, gaps);
-	/* BananaOS's note is long (and its NOTE under it): Back sits a little higher so the text, centred on it, stays in the panel */
-	for (int i = 0; i < nRows; ++i)
-		if (rowKind[i] == ROW_BANANA) g.back.y -= g.px * 12;
-	return g;
-}
 
 /* The size for text to fit maxW (never below 45% of cap: past that, a longer text is better cut off than unreadable). */
 static int fit_cap(int face, int cap, int maxW, const char* text) {
@@ -2228,327 +2481,69 @@ static bool shader_row_off(const Setting* st) {
 	return st && (!strcmp(st->key, "shader") || !strcmp(st->key, "lcd_strength") || !strcmp(st->key, "gb_shader")) && ui_upscaling();
 }
 
+/* why a Settings row can't be changed now, or NULL (greyed, its note says why) */
+static const char* set_row_off(const Config* cfg, const Setting* st) {
+	if (!st) return NULL;
+	if (setHost) {
+		const char* d = setHost->disabled(st->key);
+		if (d) return d;
+	}
+	if (shader_row_off(st)) return N_("Off while a smoothing filter is on");
+	if (!strcmp(st->key, "brightness_bottom") && cfg->brightMatch) return N_("Uses the top screen's brightness. Turn off Match screen brightness to set it separately");
+	if (!strcmp(st->key, "toggle_button") && !cfg->toggle) return N_("Only when you turn the pages yourself. Set Turning second screen pages to Let me turn them.");
+	return NULL;
+}
+
 /* System's panel, its buttons (labels[i] on row i; sel == nRows is Back). */
-static void draw_settings_frame(int scr, const SettingsGeom* g, int sel, const char* const* labels) {
-	float px = g->px;
-	ui_dim(scr, 200);
-	ui_fill_round(scr, g->panel, C_HEADER, px * 4);
-	draw_set_heading(scr, g->panel, "System", GAME_ICON_SYSTEM);
-	for (int i = 0; i <= nRows; ++i) {
-		SDL_Rect b = i < nRows ? g->row[i] : g->back;
-		ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
-		if (i == nRows) {
-			ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, "Back", C_TEXT);
-			continue;
-		}
-		/* (a half-width row's longer label is set a little smaller to fit) */
-		int cap = (int) (px * 5), room = b.w - (int) (px * 16), lw = ui_font_width(TF_BOLD, cap, labels[i]);
-		if (lw > room && cap * room / lw < cap * 75 / 100) {
-			/* much too long even smaller (a German label): two lines, at a size that fits the button */
-			int c2 = cap * 85 / 100, h2 = ui_font_wrap_height(TF_BOLD, room, c2, labels[i]);
-			while (h2 > b.h - (int) px * 3 && c2 > cap / 2) c2 = c2 * 9 / 10, h2 = ui_font_wrap_height(TF_BOLD, room, c2, labels[i]);
-			ui_font_wrap(scr, TF_BOLD, b.x + px * 6, b.y + b.h / 2 - h2 / 2 + (int) px * 2, room, c2, labels[i], C_TEXT);
-		} else {
-			if (lw > room) cap = cap * room / lw;
-			ui_font_text(scr, TF_BOLD, b.x + px * 6, b.y + b.h / 2, cap, labels[i], C_TEXT, -1);
-		}
-		ui_font_text(scr, TF_BOLD, b.x + b.w - px * 6, b.y + b.h / 2, px * 6, "\u203A", i == sel ? C_TEXT : C_DIM, 1);
-	}
-}
 
-/* a page's helper text: beside Back (to its left, wrapped), the block centred on Back's height;
- * a second part (bold) goes under the first */
-static void set_notes(int scr, SDL_Rect panel, SDL_Rect back, const char* t1, SDL_Color c1, int f1, const char* t2, SDL_Color c2, int f2) {
-	int px = (int) ui_px(scr), cap = px * 4;
-	int x = panel.x + px * 8, w = back.x - px * 4 - x;
-	int gap = t1 && t2 ? px * 3 : 0;
-	/* (the block is centred on Back's height and may use the room down to the panel's edge: a longer text,
-	 * as in German, is set smaller until it fits, then wrapped) */
-	int room = 2 * (panel.y + panel.h - px * 4 - (back.y + back.h / 2));
-	int h1 = 0, h2 = 0;
-	for (int c = cap; ; c = c * 9 / 10) {
-		cap = c;
-		h1 = t1 ? ui_font_wrap_height(f1, w, cap, t1) : 0;
-		h2 = t2 ? ui_font_wrap_height(f2, w, cap, t2) : 0;
-		if (h1 + gap + h2 <= room || c * 100 < px * 4 * 55) break;
-	}
-	int y = back.y + back.h / 2 - (h1 + gap + h2) / 2;
-	if (t1) y = ui_font_wrap(scr, f1, x, y, w, cap, t1, c1) + gap;
-	if (t2) ui_font_wrap(scr, f2, x, y, w, cap, t2, c2);
-}
 
-static void draw_system_note(int scr, const SettingsGeom* g, const char* text, SDL_Color c) {
-	if (nRows < 1 || !text) return;
-	set_notes(scr, g->panel, g->back, text, c, TF_BODY, NULL, c, TF_BODY);
-}
 
 /* ---- Settings: a page of categories, each a page of rows (docs/MENUS.md).
  * The rows come from config.c's settings table; a change is kept in
  * states/prefs.cfg, for all games (a game's own file is for the pause menu).
  * System is the older panel (above). */
-enum { SP_HOME = -1, SP_SYSTEM = 6, SP_COUNT = 7 };
-typedef struct {
-	const char* name;
-	const char* sub;
-	const char* keys[20];
-} SetPage;
-static const SetPage setPages[SP_SYSTEM] = {
-	{ N_("Games"), N_("Which games, names, saving"), { "show_all", "name_tags", "save_on_quit", "auto_load", "custom_logos", "quick_bar_hint" } },
-	{ N_("Display"), N_("Scale, shader, theme, color"), { "scale", "map_scale", "gb_size", "gb_scale", "gb_palette", "gb_dual", "gb_border", "gb_correction", "gb_ghosting", "gb_shader", "shader", "lcd_strength", "color_correction", "lcd_ghosting", "smooth", "theme", "accent" } },
-	{ "Screens", N_("Placement, overlays"), { "one_screen", "swap", "single_layout", "single_size", "pad_cover", "screen_match", "screen_placement", "overlays", "overlay_screens", "bezel_logo", "brightness_top", "brightness_bottom" } },
-	{ "Controls", N_("Stick, buttons, hotkeys"), { "@map", "@hotkeys", "left_stick_dpad", "ab_swap", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "rumble_strength", "game_boy_player", "pause_menu" } },
-	{ N_("Speed and sound"), N_("Rewind, fast forward"), { "show_fps", "match_display", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "ff_mute", "ff_rewind_signs", "audio_latency", "performance", "cpu_boost" } },
-	{ "Second screen", N_("The map and the logo"), { "map", "logo_background", "map_interval", "toggle", "auto_rotate", "toggle_button", "pinball_live" } },
-};
-static int setPage = SP_HOME; /* SP_HOME, a category, or SP_SYSTEM (the older panel) */
 static int setSel;
-#define SET_VIS 8 /* most rows shown at once: more scroll */
 static int setTop;     /* the first row shown */
 static int setDragY;   /* where a finger last moved the list from */
-static int setNVis(int n) { return SDL_min(n, SET_VIS); }
-/* the row chosen kept on screen (Back, after the last row, needs none) */
-static void set_scroll(int n) {
-	if (setSel < n && setSel < setTop) setTop = setSel;
-	if (setSel < n && setSel >= setTop + SET_VIS) setTop = setSel - SET_VIS + 1;
-	setTop = SDL_clamp(setTop, 0, SDL_max(0, n - SET_VIS));
-}
 static bool setRescan; /* the games shown changed: list them again */
+
 
 /* the rows of a page: out[i] its setting, or NULL for a row that opens a screen
  * (ids[i] is "@map" or "@hotkeys") */
-static int page_settings(int page, const Setting** out, const char** ids) {
-	int n = 0;
-	for (int i = 0; i < 20 && setPages[page].keys[i]; ++i) {
-		const char* k = setPages[page].keys[i];
-		const Setting* st = k[0] == '@' ? NULL : config_setting(k);
-		if (k[0] != '@' && (!st || (!strcmp(st->key, "performance") && !clocks_available()))) continue;
-#ifdef __wasi__
-		if (st && !strcmp(st->key, "one_screen")) continue; /* (the web player picks its screens itself) */
-#endif
-		ids[n] = k;
-		out[n++] = st;
-	}
-	return n;
-}
 
+static int setPreviewSel = -1; /* the game list's selection while Settings is open (the other screen's preview) */
+static void set_backdrop(void* arg) {
+	if (setHost) {
+		setHost->backdrop(arg); /* (in a game: the game) */
+		return;
+	}
+	if (nScreens > 1) draw_preview((Config*) arg, ui_other_screen(), setPreviewSel);
+}
 static void page_action(Config* cfg, const char* id) {
+	ui_set_backdrop(set_backdrop, cfg); /* (the game's preview stays on the other screen) */
 	if (!strcmp(id, "@map")) mapper_run(cfg);
 	else if (!strcmp(id, "@hotkeys")) hotkeys_run(cfg);
+	ui_set_backdrop(NULL, NULL);
 }
 
-/* the panel, as the older Settings has it */
-static SDL_Rect set_panel(int scr) {
-	SDL_Rect r = screens[scr].rect;
-	int m = (int) ui_px(scr) * 6;
-	return (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
-}
 
 /* home: 2 x 4 tiles, the categories, System, Back */
-static SDL_Rect set_tile(int scr, int i) {
-	int px = (int) ui_px(scr);
-	SDL_Rect p = set_panel(scr);
-	int top = p.y + px * 22, gap = px * 4, rows = 4;
-	int w = (p.w - px * 12 - gap) / 2, h = (p.y + p.h - px * 6 - top - gap * (rows - 1)) / rows;
-	return (SDL_Rect) { p.x + px * 6 + (i % 2) * (w + gap), top + (i / 2) * (h + gap), w, h };
-}
 
 /* a page: n rows, then Back, at the right of the strip under the rows (the note
  * flows round it). gaps: a bit per row with a little more room above it (System:
  * before its first row under Language and Updates, and before Reset settings);
  * set_row_gap gives one such row (or -1, none), set_row none */
-static SDL_Rect set_row_gaps(int scr, int n, int i, int gaps) {
-	int px = (int) ui_px(scr);
-	SDL_Rect p = set_panel(scr);
-	int top = p.y + px * 22, gap = px * 2, extra = px * 6;
-	int nGaps = __builtin_popcount(gaps & ((1 << n) - 1)); /* (a bit per slot with room before it) */
-	int backW = px * 40, backH = px * 14, strip = px * 28;
-	int avail = p.y + p.h - px * 5 - strip - top - extra * nGaps;
-	int h = SDL_min(px * 18, avail / SDL_max(1, n) - gap);
-	if (i == n) return (SDL_Rect) { p.x + p.w - px * 6 - backW, p.y + p.h - px * 5 - backH, backW, backH };
-	int before = __builtin_popcount(gaps & ((2 << i) - 1) & ((1 << n) - 1));
-	return (SDL_Rect) { p.x + px * 6, top + i * (h + gap) + before * extra, p.w - px * 12, h };
-}
-static SDL_Rect set_row_gap(int scr, int n, int i, int gapAt) {
-	return set_row_gaps(scr, n, i, gapAt > 0 && gapAt < n ? 1 << gapAt : 0);
-}
-static SDL_Rect set_row(int scr, int n, int i) {
-	return set_row_gap(scr, n, i, -1);
-}
 
-/* the heading of every Settings page: large, filling the strip above the rows */
-static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon) {
-	int px = (int) ui_px(scr), cap = px * 10;
-	int w = ui_label_width(scr, cap, title), maxW = p.w - px * 12;
-	if (w > maxW) cap = cap * maxW / w;
-	int tx = p.x + p.w / 2;
-	if (icon >= 0) {
-		/* the pause menu's picture for the page, before the title */
-		int is = cap * 2, gap = cap / 2, tw = ui_label_width(scr, cap, title);
-		SDL_Rect ib = { tx - (tw + gap + is) / 2, p.y + px * 11 - is / 2, is, is };
-		game_page_icon(scr, icon, ib, C_TEXT, C_HEADER);
-		tx = ib.x + is + gap + tw / 2;
-	}
-	ui_label(scr, tx, p.y + px * 11, cap, title, C_TEXT);
-}
 
 /* The settings home's tall buttons (issue #108): one size for all eight, from
  * the buttons' width (px follows the display's height, too big for a narrow
  * button), as large as lets every button's picture, name and note fit its
  * height, wrapped, with no word wider than the button */
-static int home_word_w(int font, int cap, const char* text) {
-	const char* p = tr(text);
-	int w = 0;
-	while (*p) {
-		char word[96];
-		int n = 0;
-		/* (a character of three or more UTF-8 bytes, Chinese or Japanese, is a word of its own:
-		 * the lines break between them) */
-		if ((unsigned char) p[0] >= 0xE0) {
-			n = (unsigned char) p[0] >= 0xF0 ? 4 : 3;
-			memcpy(word, p, n);
-		} else {
-			while (p[n] && p[n] != ' ' && (unsigned char) p[n] < 0xE0 && n < (int) sizeof(word) - 1) word[n] = p[n], ++n;
-		}
-		word[n] = 0;
-		if (n) w = SDL_max(w, ui_font_width_as_is(font, cap, word));
-		p += n;
-		while (*p == ' ') ++p;
-	}
-	return w;
-}
 
-static const char* home_name(int i) {
-	return i < SP_SYSTEM ? setPages[i].name : i == SP_SYSTEM ? "System" : "Back";
-}
 
-static const char* home_sub(int i) {
-#ifdef __ANDROID__
-	if (i == SP_SYSTEM) return N_("Folders, accounts, updates");
-#endif
-	return i < SP_SYSTEM ? setPages[i].sub : i == SP_SYSTEM ? N_("Updates, integrations"): NULL;
-}
 
-static float home_tall_unit(int scr) {
-	SDL_Rect t = set_tile(scr, 0);
-	/* (worked out once per size and language, not every frame) */
-	static int cw, ch;
-	static char clang[16];
-	static float ctp;
-	const char* lang = i18n_code();
-	if (t.w == cw && t.h == ch && !strcmp(lang, clang)) return ctp;
-	float tp = SDL_min(ui_px(scr), t.w / 55.0f);
-	for (; tp > 2; tp *= 0.9f) {
-		int tw = t.w - tp * 10, is = SDL_min(t.h * 3 / 10, (int) (tp * 18));
-		bool fits = true;
-		for (int i = 0; i < 8 && fits; ++i) {
-			const char *name = home_name(i), *sub = home_sub(i);
-			int total = (i <= SP_SYSTEM ? is + (int) (tp * 3) : 0) + ui_font_wrap_height(TF_BOLD, tw, tp * 6, name) + (sub ? ui_font_wrap_height(TF_BODY, tw, tp * 4, sub) : 0);
-			fits = total <= t.h - tp * 8 && home_word_w(TF_BOLD, tp * 6, name) <= tw && (!sub || home_word_w(TF_BODY, tp * 4, sub) <= tw);
-		}
-		if (fits) break;
-	}
-	cw = t.w, ch = t.h, ctp = tp;
-	snprintf(clang, sizeof(clang), "%s", lang);
-	return tp;
-}
 
-static void draw_set_home(int scr, int sel) {
-	int px = (int) ui_px(scr);
-	SDL_Rect p = set_panel(scr);
-	ui_dim(scr, 200);
-	ui_fill_round(scr, p, C_HEADER, px * 4);
-	draw_set_heading(scr, p, "GBA DS Settings", -1);
-	for (int i = 0; i < 8; ++i) {
-		SDL_Rect t = set_tile(scr, i);
-		ui_key(scr, t, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
-		const char *name = home_name(i), *sub = home_sub(i);
-		/* A tall button (a tall display: a tablet or phone held upright) has the
-		 * picture above the text, and the name and note wrapped to the button's
-		 * width, all left-aligned and centred as a block (issue #108: beside the
-		 * picture they were cut off there, with room to spare below) */
-		if (t.w < t.h * 2) {
-			int hasIcon = i <= SP_SYSTEM;
-			float tp = home_tall_unit(scr);
-			int x0 = t.x + tp * 5, tw = t.w - tp * 10, gap = tp * 3, nameCap = tp * 6, subCap = tp * 4;
-			int is = SDL_min(t.h * 3 / 10, (int) (tp * 18));
-			int nh = ui_font_wrap_height(TF_BOLD, tw, nameCap, name), sh = sub ? ui_font_wrap_height(TF_BODY, tw, subCap, sub) : 0;
-			int total = (hasIcon ? is + gap : 0) + nh + sh;
-			int y = t.y + (t.h - total) / 2;
-			if (hasIcon) {
-				SDL_Rect ib = { x0, y, is, is };
-				game_page_icon(scr, i == SP_SYSTEM ? GAME_ICON_SYSTEM : i, ib, i == sel || !ui_theme_light() ? C_TEXT : ui_key_ink(), ui_key_mid(i == sel ? KEY_SEL : KEY_PLAIN));
-				y += is + gap;
-			}
-			y = ui_font_wrap(scr, TF_BOLD, x0, y, tw, nameCap, name, C_TEXT);
-			if (sub) ui_font_wrap(scr, TF_BODY, x0, y, tw, subCap, sub, C_DIM);
-			continue;
-		}
-		/* the pause menu's picture (not on Back), then the text, all left-aligned in the button */
-		int iw = t.h * 6 / 10, gap = px * 3, x0 = t.x + px * 5, tx = x0 + iw + gap;
-		if (i <= SP_SYSTEM) {
-			SDL_Rect ib = { x0, t.y, iw, t.h };
-			game_page_icon(scr, i == SP_SYSTEM ? GAME_ICON_SYSTEM : i, ib, i == sel || !ui_theme_light() ? C_TEXT : ui_key_ink(), ui_key_mid(i == sel ? KEY_SEL : KEY_PLAIN));
-		}
-		int tw = t.x + t.w - px * 5 - tx; /* (the room for the text; a longer one is set smaller) */
-		ui_font_text(scr, TF_BOLD, tx, t.y + t.h / 2 - (sub ? px * 4 : 0), fit_cap(TF_BOLD, px * 6, tw, name), name, C_TEXT, -1);
-		if (sub) ui_font_text(scr, TF_BODY, tx, t.y + t.h / 2 + px * 7, fit_cap(TF_BODY, px * 4, tw, sub), sub, C_DIM, -1);
-	}
-}
 
-static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
-	int px = (int) ui_px(scr);
-	SDL_Rect p = set_panel(scr);
-	const Setting* rows[20];
-	const char* ids[20];
-	int n = page_settings(page, rows, ids), nv = setNVis(n);
-	setTop = SDL_clamp(setTop, 0, SDL_max(0, n - SET_VIS));
-	ui_dim(scr, 200);
-	ui_fill_round(scr, p, C_HEADER, px * 4);
-	draw_set_heading(scr, p, setPages[page].name, page);
-	for (int s = 0; s <= nv; ++s) {
-		int i = s == nv ? n : setTop + s;
-		SDL_Rect r = set_row(scr, nv, s);
-		ui_key(scr, r, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
-		if (i == n) {
-			ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, px * 5, "Back", C_TEXT);
-			continue;
-		}
-		if (!rows[i]) {
-			ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, px * 5, !strcmp(ids[i], "@map") ? "Map buttons" : "Hotkeys", C_TEXT, -1);
-			ui_font_text(scr, TF_BOLD, r.x + r.w - px * 6, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
-			continue;
-		}
-		char val[48];
-		config_setting_text(cfg, rows[i], val, sizeof(val));
-		bool off = shader_row_off(rows[i]);
-		if (off && strcmp(rows[i]->key, "lcd_strength")) snprintf(val, sizeof(val), "%s", tr("Off"));
-		int ax = r.x + r.w - px * 6;
-		/* (the value keeps at most 55% of the row, the label the rest: either is set smaller to fit) */
-		int vcap = fit_cap(TF_BOLD, px * 5, r.w * 55 / 100, val), vw = ui_font_width(TF_BOLD, vcap, val);
-		int lroom = (ax - px * 16 - vw) - (r.x + px * 6) - px * 8;
-		ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, lroom, rows[i]->label), rows[i]->label, off ? C_DIM : C_TEXT, -1);
-		ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
-		bool fGrey = false;
-		if (!strcmp(rows[i]->key, "smooth")) ui_filter_note(cfg->filter, &fGrey);
-		ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, vcap, val, fGrey || off ? C_DIM : C_GOLD, 1);
-		ui_font_text(scr, TF_BOLD, ax - px * 16 - vw, r.y + r.h / 2, px * 6, "‹", i == sel ? C_TEXT : C_DIM, 1);
-	}
-	if (n > SET_VIS) {
-		/* more rows than fit: a bar down the panel's right edge */
-		SDL_Rect a = set_row(scr, nv, 0), z = set_row(scr, nv, nv - 1);
-		int bw = px * 2, bx = p.x + p.w - px * 4, th = z.y + z.h - a.y;
-		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, px);
-		int bh = SDL_max(bw * 3, th * SET_VIS / n), by = a.y + (th - bh) * setTop / SDL_max(1, n - SET_VIS);
-		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, C_GOLD, px);
-	}
-	bool fGrey = false;
-	const char* fNote = sel < n && rows[sel] && !strcmp(rows[sel]->key, "smooth") ? ui_filter_note(cfg->filter, &fGrey) : NULL;
-	const char* note = sel >= n ? NULL : fNote ? fNote : shader_row_off(rows[sel]) ? N_("Off while an upscaling filter is on") : rows[sel] ? rows[sel]->note
-	                 : !strcmp(ids[sel], "@map") ? N_("Sets which of this device's buttons does what."): N_("Sets the shortcuts: the hotkey button held with another.");
-	if (note) {
-		set_notes(scr, p, set_row(scr, nv, nv), note, C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
-	}
-}
 
 /* a setting changed in the menu: kept in prefs.cfg (for all games) and put to use */
 static void setting_changed(Config* cfg, const Setting* st) {
@@ -2564,7 +2559,7 @@ static void setting_changed(Config* cfg, const Setting* st) {
 	if (!strcmp(st->key, "language")) i18n_set(cfg->language), ui_language_changed();
 	if (!strcmp(st->key, "theme")) ui_theme(cfg->lightTheme);
 	if (!strcmp(st->key, "accent")) ui_accent(cfg->accent), ui_theme(cfg->lightTheme);
-	if (!strncmp(st->key, "brightness_", 11)) ui_brightness(cfg->brightTop, cfg->brightBottom);
+	if (!strncmp(st->key, "brightness_", 11)) ui_brightness(cfg->brightTop, config_bright_bottom(cfg));
 	if (!strcmp(st->key, "rumble_strength")) ui_rumble_pulse(cfg->rumbleStrength / 100.0f, 250); /* a buzz to feel it by */
 	if (!strcmp(st->key, "show_all") || !strcmp(st->key, "name_tags")) setRescan = true;
 	if (!strcmp(st->key, "screen_match") || !strcmp(st->key, "screen_placement")) ui_layout_pictures();
@@ -2595,7 +2590,7 @@ static int reset_settings(Config* cfg) {
 	config_kv_remove(path, n, keys);
 	ui_accent(cfg->accent);
 	ui_theme(cfg->lightTheme);
-	ui_brightness(cfg->brightTop, cfg->brightBottom);
+	ui_brightness(cfg->brightTop, config_bright_bottom(cfg));
 	clocks_set(cfg->perfMax);
 	ui_layout_pictures();
 	setRescan = true;
@@ -2626,8 +2621,8 @@ static void system_action(Config* cfg, int row) {
 	if (confirmRow != row) {
 		confirmRow = row;
 		snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-		         rowKind[row] == ROW_RESET ? tr("Are you sure? Touch it again to put every setting back to its default. Anything else cancels.")
-		                                   : tr("Are you sure? Touch it again to delete every game's own settings. Anything else cancels."));
+		         rowKind[row] == ROW_RESET ? tr("Are you sure? Tap it again to put every setting back to its default. Anything else cancels.")
+		                                   : tr("Are you sure? Tap it again to delete every game's per-game settings. Anything else cancels."));
 		return;
 	}
 	confirmRow = -1;
@@ -2637,97 +2632,12 @@ static void system_action(Config* cfg, int row) {
 		fprintf(stderr, "settings: reset to defaults (%d settings)\n", n);
 	} else {
 		int n = delete_game_settings(cfg);
-		snprintf(settingsMsg, sizeof(settingsMsg), n == 0 ? tr("No game has settings of its own."): n == 1 ? tr("Deleted the settings of 1 game."): tr("Deleted the settings of %d games."), n);
+		snprintf(settingsMsg, sizeof(settingsMsg), n == 0 ? tr("No game has per-game settings."): n == 1 ? tr("Deleted the settings of 1 game."): tr("Deleted the settings of %d games."), n);
 		fprintf(stderr, "settings: deleted %d per-game settings files\n", n);
 	}
 }
 
 /* one frame of input for the pages; false when Settings should close */
-static bool settings_pages_input(Config* cfg, int ls) {
-	const Setting* rows[20];
-	const char* ids[20];
-	int n = setPage >= 0 && setPage < SP_SYSTEM ? page_settings(setPage, rows, ids) : 0;
-	bool back = btn_pressed(B_B) || btn_pressed(B_SELECT) || home_released();
-	if (setPage == SP_HOME) {
-		if (btn_pressed(B_DOWN)) setSel = (setSel + 2) % 8;
-		if (btn_pressed(B_UP)) setSel = (setSel + 6) % 8;
-		if (btn_pressed(B_RIGHT) || btn_pressed(B_LEFT)) setSel ^= 1;
-		if (btn_pressed(B_A) || btn_pressed(B_START)) {
-			if (setSel == 7) return false;
-			setPage = setSel;
-			setSel = 0;
-			setTop = 0;
-			if (setPage == SP_SYSTEM) settings_rows(cfg), confirmRow = -1;
-		}
-		if (back) return false;
-	} else {
-		int dir = 0;
-		if (btn_pressed(B_DOWN)) setSel = (setSel + 1) % (n + 1);
-		if (btn_pressed(B_UP)) setSel = (setSel + n) % (n + 1);
-		set_scroll(n);
-		if (btn_pressed(B_LEFT)) dir = -1;
-		if (btn_pressed(B_RIGHT) || btn_pressed(B_A) || btn_pressed(B_START)) dir = 1;
-		if (setSel == n) {
-			if (dir && !btn_pressed(B_LEFT) && !btn_pressed(B_RIGHT)) setPage = SP_HOME, setSel = 0;
-		} else if (!rows[setSel]) {
-			if (dir > 0) page_action(cfg, ids[setSel]);
-		} else if (dir && !shader_row_off(rows[setSel]) && config_setting_step(cfg, rows[setSel], dir)) {
-			setting_changed(cfg, rows[setSel]);
-		}
-		if (back) setSel = setPage, setPage = SP_HOME;
-	}
-	Pointer pt;
-	while (ui_next_pointer(&pt)) {
-		if (pt.screen == ls && pt.kind == 3 && setPage >= 0 && setPage < SP_SYSTEM && n > SET_VIS) {
-			/* a finger dragged up or down moves the list a row at a time */
-			int step = SDL_max(1, set_row(ls, setNVis(n), 1).y - set_row(ls, setNVis(n), 0).y);
-			if (abs(pt.y - setDragY) >= step) setTop = SDL_clamp(setTop + (pt.y < setDragY ? 1 : -1), 0, n - SET_VIS), setDragY = pt.y;
-			continue;
-		}
-		if (pt.screen != ls || pt.kind != 1) continue;
-		setDragY = pt.y;
-		SDL_Point q = { pt.x, pt.y };
-		SDL_Rect panel = set_panel(ls);
-		if (setPage == SP_HOME) {
-			int hit = -1;
-			for (int i = 0; i < 8; ++i) {
-				SDL_Rect t = set_tile(ls, i);
-				if (SDL_PointInRect(&q, &t)) hit = i;
-			}
-			if (hit == 7 || (hit < 0 && !SDL_PointInRect(&q, &panel))) return false;
-			if (hit >= 0) {
-				setPage = hit;
-				setSel = 0;
-				setTop = 0;
-				if (setPage == SP_SYSTEM) settings_rows(cfg), confirmRow = -1;
-			}
-			continue;
-		}
-		int nv = setNVis(n);
-		SDL_Rect b = set_row(ls, nv, nv);
-		if (SDL_PointInRect(&q, &b)) {
-			setSel = setPage, setPage = SP_HOME;
-			continue;
-		}
-		if (!SDL_PointInRect(&q, &panel)) {
-			setSel = setPage, setPage = SP_HOME;
-			continue;
-		}
-		for (int i = setTop; i < setTop + nv; ++i) {
-			SDL_Rect r = set_row(ls, nv, i - setTop);
-			if (!SDL_PointInRect(&q, &r)) continue;
-			setSel = i;
-			if (!rows[i]) {
-				page_action(cfg, ids[i]);
-				continue;
-			}
-			/* the left part of the value steps back, the rest forward */
-			int d = q.x > r.x + r.w * 62 / 100 && q.x < r.x + r.w * 75 / 100 ? -1 : 1;
-			if (!shader_row_off(rows[i]) && config_setting_step(cfg, rows[i], d)) setting_changed(cfg, rows[i]);
-		}
-	}
-	return true;
-}
 
 /* Settings > Save States (issue #39): slots 0-9 and the automatic state in
  * GBA DS's own folder, or shared with RetroArch (its own files, in its
@@ -2755,11 +2665,11 @@ static void states_text(const Config* cfg, char* out, size_t n) {
 	bool compress;
 	bool found = retroarch_state_dir(cfg, states_rom(), dir, sizeof(dir), &compress);
 	if (!found)
-		snprintf(out, n, tr("Slots 0-9 and the resume point are GBA DS's own. To share them, choose RetroArch's state folder."));
+		snprintf(out, n, tr("Slots 0-9 and the auto save are GBA DS's. To share them, choose RetroArch's state folder."));
 	else if (strcmp(cfg->stateFolder, "retroarch"))
-		snprintf(out, n, tr("Slots 0-9 and the resume point are GBA DS's own. Shared, they're RetroArch's: %s."), path_tail(dir));
+		snprintf(out, n, tr("Slots 0-9 and the auto save are GBA DS's. When shared, they're RetroArch's (%s)."), path_tail(dir));
 	else
-		snprintf(out, n, tr("Slots 0-9 and the resume point are RetroArch's (its GBA core set to mGBA): %s."), path_tail(dir));
+		snprintf(out, n, tr("Slots 0-9 and the auto save are RetroArch's, with its GBA core set to mGBA (%s)."), path_tail(dir));
 }
 /* Settings > RetroArch's Folder: its state folder chosen by hand (kept as
  * retroarch_state_dir in library.cfg), or found from its settings again
@@ -2774,7 +2684,7 @@ static void states_dir_pick(Config* cfg) {
 	DIR* top = opendir("/storage/emulated/0");
 	if (!top) {
 		snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-		         tr("GBA DS can't save files there: allow it All files access in Android's settings, or choose another folder."));
+		         tr("GBA DS can't save files there. Allow it All files access in Android's settings, or choose another folder."));
 		return;
 	}
 	closedir(top);
@@ -2783,7 +2693,7 @@ static void states_dir_pick(Config* cfg) {
 	/* (opens at the folder now, else where ROCKNIX or BananaOS keep RetroArch's states; else home) */
 	const char* start = found ? dir : file_exists("/storage/roms") ? "/storage/roms/savestates" : "/data/states";
 #endif
-	FolderPick r = folder_pick("RetroArch's State Folder", start, ".state", true, byHand ? "Automatic" : NULL, chosen,
+	FolderPick r = folder_pick("RetroArch's state folder", start, ".state", true, byHand ? "Automatic" : NULL, chosen,
 	                           sizeof(chosen));
 	if (r == FOLDER_CANCEL) return;
 	if (r == FOLDER_CHOSEN) {
@@ -2802,14 +2712,14 @@ static void states_dir_pick(Config* cfg) {
 #endif
 		snprintf(cfg->raStateDir, sizeof(cfg->raStateDir), "%s", chosen);
 		snprintf(cfg->stateFolder, sizeof(cfg->stateFolder), "retroarch");
-		snprintf(settingsMsg, sizeof(settingsMsg), tr("Slots 0-9 and the automatic state are now shared with RetroArch, in %s."), path_tail(chosen));
+		snprintf(settingsMsg, sizeof(settingsMsg), tr("Slots 0-9 and the auto save are now shared with RetroArch, in %s."), path_tail(chosen));
 	} else {
 		cfg->raStateDir[0] = 0;
 		if (retroarch_state_dir(cfg, states_rom(), dir, sizeof(dir), &compress)) {
-			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's state folder is found from its settings again: %s."), path_tail(dir));
+			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's state folder is found from its settings again (%s)."), path_tail(dir));
 		} else {
 			snprintf(cfg->stateFolder, sizeof(cfg->stateFolder), "gbads");
-			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's settings weren't found, so slots 0-9 and the automatic state are GBA DS's own again."));
+			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's settings weren't found, so slots 0-9 and the auto save are GBA DS's again."));
 		}
 	}
 	save_library_cfg(cfg);
@@ -2826,11 +2736,11 @@ static void states_dir_text(const Config* cfg, char* out, size_t n) {
 		         tr("RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your "
 		            "storage (not in Android/data), then choose it here."));
 #else
-		snprintf(out, n, tr("RetroArch's settings weren't found here: choose the folder where it keeps its save states."));
+		snprintf(out, n, tr("RetroArch's settings weren't found here. Choose the folder where it keeps its save states."));
 #endif
 	else
-		snprintf(out, n, tr("%s %s. Choose another if RetroArch keeps its states somewhere else."),
-		         cfg->raStateDir[0] ? tr("Chosen here:"): tr("From RetroArch's settings:"), path_tail(dir));
+		snprintf(out, n, tr("%s %s. Choose another folder if RetroArch keeps its states somewhere else."),
+		         cfg->raStateDir[0] ? tr("Chosen here"): tr("From RetroArch's settings"), path_tail(dir));
 }
 static void states_switch(Config* cfg) {
 	char dir[1024];
@@ -2845,7 +2755,7 @@ static void states_switch(Config* cfg) {
 	save_library_cfg(cfg);
 	fprintf(stderr, "library: save states %s\n", shared ? "in GBA DS's own folder" : "shared with RetroArch");
 	snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-	         shared ? tr("Slots 0-9 and the automatic state are GBA DS's own again. The states saved in RetroArch's folder stay there."): tr("Slots 0-9 and the automatic state are now RetroArch's. GBA DS's own states stay in its folder, for when this is switched back."));
+	         shared ? tr("Slots 0-9 and the auto save are GBA DS's again. States saved in RetroArch's folder stay there."): tr("Slots 0-9 and the auto save are now RetroArch's. GBA DS's states stay in its folder for when you switch back."));
 }
 
 #ifdef __ANDROID__
@@ -2872,24 +2782,24 @@ static bool srm_saves(const Config* cfg) {
  * request, so the note says another app could ask too. */
 static const char* proxy_label(int row) {
 	char server[256];
-	if (ra_proxy_server(server, sizeof(server))) return N_("RAOfflineProxy: In Use");
+	if (ra_proxy_server(server, sizeof(server))) return N_("RAOfflineProxy: In use");
 	if (ra_proxy_allowed()) return N_("RAOfflineProxy: Allowed");
 	return confirmRow == row ? N_("Are you sure? Allow RAOfflineProxy") : N_("RAOfflineProxy: Off");
 }
 static void proxy_note(char* line, size_t n) {
 	char server[256];
 	if (ra_proxy_server(server, sizeof(server)))
-		snprintf(line, n, tr("RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."), server);
+		snprintf(line, n, tr("RAOfflineProxy is handling GBA DS's RetroAchievements requests (%s). Choose this to stop using it."), server);
 	else if (ra_proxy_allowed())
-		snprintf(line, n, "%s", tr("RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."));
+		snprintf(line, n, "%s", tr("RAOfflineProxy can now ask GBA DS to use it, but hasn't yet. Choose this to turn it off."));
 	else
-		snprintf(line, n, "%s", tr("Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."));
+		snprintf(line, n, "%s", tr("Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while it's allowed another app could too, so only allow it if you trust your apps."));
 }
 static void proxy_switch(int row) {
 	if (ra_proxy_allowed()) {
 		bool used = ra_proxy_server(NULL, 0);
 		if (ra_proxy_allow(false))
-			snprintf(settingsMsg, sizeof(settingsMsg), "%s", used ? tr("Stopped: RetroAchievements goes to retroachievements.org from the next game.") : tr("Off: RAOfflineProxy can't set the server."));
+			snprintf(settingsMsg, sizeof(settingsMsg), "%s", used ? tr("Stopped. RetroAchievements goes to retroachievements.org from the next game.") : tr("Off. RAOfflineProxy can't set the server."));
 		return;
 	}
 	if (confirmRow != row) {
@@ -2897,7 +2807,7 @@ static void proxy_switch(int row) {
 		return;
 	}
 	confirmRow = -1;
-	if (ra_proxy_allow(true)) snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."));
+	if (ra_proxy_allow(true)) snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Allowed. RAOfflineProxy can now set the server. You can turn it off here at any time."));
 	else snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Couldn't keep that choice."));
 }
 
@@ -2909,105 +2819,10 @@ static void folders_text(const Config* cfg, char* line, size_t n) {
 		if (*p == ':') *p = ' ';
 	}
 	const char* type = srm_saves(cfg) ? ".srm" : ".sav";
-	if (cfg->saveDir[0]) snprintf(line, n, tr("Games are read from %s (subfolders too). Saves (%s) are kept in %s."), dirs, type, cfg->saveDir);
-	else snprintf(line, n, tr("Games are read from %s (subfolders too). Saves (%s) are kept next to the games."), dirs, type);
+	if (cfg->saveDir[0]) snprintf(line, n, tr("Games are read from %s and its subfolders. Saves (%s) are kept in %s."), dirs, type, cfg->saveDir);
+	else snprintf(line, n, tr("Games are read from %s and its subfolders. Saves (%s) are kept next to the games."), dirs, type);
 }
 
-static void draw_settings(const Config* cfg, int scr, int sel) {
-	if (sel != confirmRow) confirmRow = -1; /* moved off the row: no longer asked */
-	SettingsGeom g = settings_geom(scr);
-	char user[128], err[256];
-	int ra = ra_account(user, sizeof(user), err, sizeof(err));
-	const char* raLabel = ra == RA_ACCOUNT_OK     ? N_("RetroAchievements: Sign Out"):
-	                      ra == RA_ACCOUNT_BUSY   ? N_("RetroAchievements: Signing In..."):
-	                      ra == RA_ACCOUNT_OFF    ? N_("RetroAchievements: Off"):
-	                                                N_("RetroAchievements: Sign In");
-	const char* labels[SETTINGS_MAX];
-	for (int i = 0; i < nRows; ++i) {
-		int k = rowKind[i];
-		labels[i] = k == ROW_LANGUAGE ? lang_label(cfg)
-		          : k == ROW_BIOS    ? bios_label(cfg)
-		          : k == ROW_ROMPATH ? rompath_label(cfg)
-		          : k == ROW_ESDE    ? (esde_integration_on() ? N_("GBA DS in ES-DE: On"): N_("GBA DS in ES-DE: Off"))
-		          : k == ROW_FOLDERS ? "Folders"
-		          : k == ROW_STATES  ? (!strcmp(cfg->stateFolder, "retroarch") ? N_("Save States: Shared with RetroArch"): N_("Save States: GBA DS's Own"))
-		          : k == ROW_STATES_DIR ? "RetroArch's State Folder"
-		          : k == ROW_RA      ? raLabel
-		          : k == ROW_RA_PROXY ? proxy_label(i)
-		          : k == ROW_ROTATION ? (android_rotation_get() == 1 ? N_("Rotation: Portrait"): android_rotation_get() == 2 ? N_("Rotation: Landscape"): N_("Rotation: Auto"))
-		          : k == ROW_RESET   ? (confirmRow == i ? N_("Are you sure? Reset settings"): N_("Reset settings to defaults"))
-		          : k == ROW_DELCFG  ? (confirmRow == i ? N_("Are you sure? Delete them"): N_("Delete per-game settings"))
-		                             : N_("Updates");
-	}
-	draw_settings_frame(scr, &g, sel, labels);
-	if (sel >= nRows) return;
-	char line[1400];
-	const char* text = NULL;
-	SDL_Color col = C_DIM;
-	switch (rowKind[sel]) {
-	case ROW_LANGUAGE:
-		text = N_("Automatic follows the system. Text that isn't translated yet stays in English.");
-		break;
-	case ROW_BIOS:
-		text = bios_note(cfg, &col);
-		break;
-	case ROW_ROMPATH:
-		text = rompath_note();
-		break;
-	case ROW_ESDE:
-		text = N_("Makes GBA DS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, "
-		       "choose another in ES-DE (the game's metadata > Alternative emulator).");
-		break;
-	case ROW_RESET:
-	case ROW_DELCFG:
-		text = NULL; /* (the label says it; asks again before doing it) */
-		break;
-	case ROW_RA_PROXY:
-		proxy_note(line, sizeof(line));
-		text = line;
-		break;
-	case ROW_ROTATION:
-		text = android_rotation_get() == 1 ? N_("Held upright: the two screens one above the other. Either way up."): android_rotation_get() == 2 ? N_("Held on its side: the two screens side by side. Either way round."): N_("Follows how you hold the phone, and Android's own rotation lock.");
-		break;
-	case ROW_STATES:
-		states_text(cfg, line, sizeof(line));
-		text = line;
-		break;
-	case ROW_STATES_DIR:
-		states_dir_text(cfg, line, sizeof(line));
-		text = line;
-		break;
-	case ROW_FOLDERS:
-		text = cfg->saveDir[0] ? N_("Where games are read from, and the folder their saves are kept in."): N_("Where games are read from. Their saves are kept next to them.");
-		break;
-	case ROW_RA:
-		if (raDialogPending) {
-			snprintf(line, sizeof(line), tr("Enter your account in the sign-in box..."));
-		} else if (ra == RA_ACCOUNT_OK) {
-			snprintf(line, sizeof(line), tr("Signed in as %s. Achievements are earned in casual mode."), user);
-		} else if (ra == RA_ACCOUNT_BUSY) {
-			snprintf(line, sizeof(line), tr("Signing in as %s..."), user);
-		} else if (ra == RA_ACCOUNT_FAILED) {
-			size_t n = strlen(err);
-			while (n && (err[n - 1] == '.' || err[n - 1] == ' ')) err[--n] = 0; /* the server's own full stop */
-			snprintf(line, sizeof(line), tr("Couldn't sign in as %s%s%s. Sign in to try again."), user, err[0] ? ": " : "", err);
-			col = C_GOLD;
-		} else if (ra == RA_ACCOUNT_OFF) {
-			snprintf(line, sizeof(line), tr("Switched off in gba-ds.cfg (retroachievements = 0)."));
-		} else {
-			snprintf(line, sizeof(line),
-			         tr("Earn achievements in casual mode with your retroachievements.org account. GBA DS keeps a sign-in token, "
-			         "not your password."));
-		}
-		text = line;
-		break;
-	default:
-		text = update_blurb();
-		break;
-	}
-	if (settingsMsg[0] && settingsMsgRow == sel) text = settingsMsg, col = C_GOLD;
-	draw_system_note(scr, &g, text, col);
-}
 
 static void settings_activate(Config* cfg, int row) {
 	settingsMsg[0] = 0;
@@ -3110,15 +2925,15 @@ static void data_folder_picked(const char* path) {
 		kv_set(record, "data_dir", to, "# GBA DS's data folder");
 		snprintf(settingsMsg, sizeof(settingsMsg), tr("GBA DS's files are kept there already."));
 	} else if (home && !strncmp(to, home, hn) && to[hn] == '/') {
-		snprintf(settingsMsg, sizeof(settingsMsg), tr("That's inside GBA DS's own folder: choose one outside it."));
+		snprintf(settingsMsg, sizeof(settingsMsg), tr("That's inside GBA DS's folder. Choose one outside it."));
 	} else if (!can_write_in(path)) {
 		snprintf(settingsMsg, sizeof(settingsMsg),
-		         tr("GBA DS can't save files there: allow it All files access in Android's settings, or choose another folder."));
+		         tr("GBA DS can't save files there. Allow it All files access in Android's settings, or choose another folder."));
 	} else if (!kv_set(record, "data_dir", to, "# GBA DS's data folder")) {
 		snprintf(settingsMsg, sizeof(settingsMsg), tr("Couldn't keep that choice."));
 	} else {
 		snprintf(settingsMsg, sizeof(settingsMsg),
-		         tr("GBA DS's files go to %s the next time it starts: close GBA DS and open it again."), to);
+		         tr("GBA DS's files move to %s the next time it starts. Close GBA DS and open it again."), to);
 		fprintf(stderr, "library: data folder to %s at the next start\n", to);
 	}
 }
@@ -3152,7 +2967,7 @@ static bool settings_poll(Config* cfg) {
 	if (pickFor == PICK_SAVES) {
 		if (!can_write_in(path)) {
 			snprintf(settingsMsg, sizeof(settingsMsg),
-			         tr("GBA DS can't save files there: allow it All files access in Android's settings, or choose another folder."));
+			         tr("GBA DS can't save files there. Allow it All files access in Android's settings, or choose another folder."));
 			return false;
 		}
 		snprintf(cfg->saveDir, sizeof(cfg->saveDir), "%s", path);
@@ -3211,8 +3026,8 @@ static void draw_folders(const Config* cfg, int scr, int sel) {
 	ui_label(scr, g.panel.x + g.panel.w / 2, g.panel.y + px * 12, px * 6, "Folders", C_TEXT);
 	for (int i = 0; i < nb; ++i) {
 		SDL_Rect b = g.btn[i];
-		const char* label = ids[i] == FB_ROMS   ? N_("Choose ROM folder"): ids[i] == FB_SAVES  ? N_("Choose save folder"): ids[i] == FB_BESIDE ? N_("Keep saves next to the games"): ids[i] == FB_TYPE   ? (srm_saves(cfg) ? N_("Save files: .srm (RetroArch's)"): N_("Save files: .sav"))
-		                  : ids[i] == FB_DATA   ? N_("Choose GBA DS folder"): "Back";
+		const char* label = ids[i] == FB_ROMS   ? N_("Choose a ROM folder"): ids[i] == FB_SAVES  ? N_("Choose a save folder"): ids[i] == FB_BESIDE ? N_("Keep saves next to the games"): ids[i] == FB_TYPE   ? (srm_saves(cfg) ? N_("Save files: .srm (RetroArch's)"): N_("Save files: .sav"))
+		                  : ids[i] == FB_DATA   ? N_("Choose GBA DS's folder"): "Back";
 		ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
 		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, label, C_TEXT);
 	}
@@ -3228,15 +3043,15 @@ static void draw_folders(const Config* cfg, int scr, int sel) {
 	const char* home = android_home();
 	if (home) {
 		if (data_folder_wanted(want, sizeof(want)) && strcmp(want, home))
-			snprintf(line, sizeof(line), tr("GBA DS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start."), home, want);
+			snprintf(line, sizeof(line), tr("GBA DS's files (states, settings, cheats, overlays) are in %s and move to %s at the next start."), home, want);
 		else
-			snprintf(line, sizeof(line), tr("GBA DS's own files (states, settings, cheats, overlays) are in %s."), home);
+			snprintf(line, sizeof(line), tr("GBA DS's files (states, settings, cheats, overlays) are in %s."), home);
 		y = draw_wrapped(scr, tx, y + px * 3, tw, px, line, C_TEXT);
 	}
 	if (settingsMsg[0]) y = draw_wrapped(scr, tx, y + px * 3, tw, px, settingsMsg, C_GOLD);
 	draw_wrapped(scr, tx, y + px * 3, tw, px,
-	             "A game's save already next to it, or in the other type, is copied over the first time you play it. "
-	             ".srm is the type RetroArch uses: choose its saves folder too to share each game's save with it.",
+	             "A save already next to a game, or in the other type, is copied over the first time you play "
+	             "it. .srm is RetroArch's type. Choose its saves folder too to share saves with it.",
 	             C_DIM);
 	ui_clip(scr, NULL);
 }
@@ -3294,53 +3109,6 @@ static bool folders_input(Config* cfg, int ls) {
 #else
 static int settingsMsgRow; /* the row settingsMsg is about: shown in place of its text */
 
-static void draw_settings(const Config* cfg, int scr, int sel) {
-	if (sel != confirmRow) confirmRow = -1; /* moved off the row: no longer asked */
-	SettingsGeom g = settings_geom(scr);
-	const char* labels[SETTINGS_MAX];
-	bool shared = !strcmp(cfg->stateFolder, "retroarch");
-	char statesText[1400], statesDirText[1400];
-	states_text(cfg, statesText, sizeof(statesText));
-	states_dir_text(cfg, statesDirText, sizeof(statesDirText));
-	for (int i = 0; i < nRows; ++i) {
-		labels[i] = rowKind[i] == ROW_LANGUAGE ? lang_label(cfg)
-		          : rowKind[i] == ROW_BIOS   ? bios_label(cfg)
-		          : rowKind[i] == ROW_ROMPATH ? rompath_label(cfg)
-		          : rowKind[i] == ROW_BANANA ? (banana_integration_on() ? N_("GBA DS in BananaOS's GBA list: On"): N_("GBA DS in BananaOS's GBA list: Off"))
-		          : rowKind[i] == ROW_ES     ? (es_integration_on(cfg) ? N_("GBA DS in EmulationStation: On"): N_("GBA DS in EmulationStation: Off"))
-		          : rowKind[i] == ROW_RESET  ? (confirmRow == i ? N_("Are you sure? Reset settings"): N_("Reset settings to defaults"))
-		          : rowKind[i] == ROW_DELCFG ? (confirmRow == i ? N_("Are you sure? Delete them"): N_("Delete per-game settings"))
-		          : rowKind[i] == ROW_STATES ? (shared ? N_("Save States: Shared with RetroArch"): N_("Save States: GBA DS's Own"))
-		          : rowKind[i] == ROW_STATES_DIR ? "RetroArch's State Folder"
-		                                     : N_("Updates");
-	}
-	draw_settings_frame(scr, &g, sel, labels);
-	if (sel >= nRows) return;
-	int i = sel;
-	const char* text = rowKind[i] == ROW_LANGUAGE ? N_("Automatic follows the system. Text that isn't translated yet stays in English.")
-	                   : rowKind[i] == ROW_BANANA
-	                       ? N_("Games picked in BananaOS's own Game Boy Advance list start in GBA DS when it has "
-	                         "second-screen support for them. Restart BananaOS after switching this."): rowKind[i] == ROW_ES
-	                       ? N_("Adds GBA DS to the emulators for Game Boy Advance games in EmulationStation. Pick it for one game "
-	                         "(its Advanced Game Options > Emulator) or for all of them (the system's advanced settings). "
-	                         "The other emulators keep working as before."): rowKind[i] == ROW_RESET || rowKind[i] == ROW_DELCFG ? NULL
-	                   : rowKind[i] == ROW_STATES ? statesText
-	                   : rowKind[i] == ROW_STATES_DIR ? statesDirText
-	                                                  : update_blurb();
-	SDL_Color biosCol = C_DIM;
-	if (rowKind[i] == ROW_BIOS) text = bios_note(cfg, &biosCol);
-	if (rowKind[i] == ROW_ROMPATH) text = rompath_note();
-	/* a message from switching a row (settings_activate): in place of its text */
-	bool msg = settingsMsg[0] && settingsMsgRow == i;
-	if (msg) text = settingsMsg;
-	/* (BananaOS: the trade-off set apart and in bold so it isn't missed) */
-	if (rowKind[i] == ROW_BANANA && !msg)
-		set_notes(scr, g.panel, g.back, text, C_DIM, TF_BODY,
-		          "NOTE: Unsupported games will play in RetroArch, but without BananaOS's own "
-		          "second screen (its game panel and companions).", C_TEXT, TF_BOLD);
-	else
-		draw_system_note(scr, &g, text, msg ? C_GOLD : biosCol);
-}
 
 static void settings_activate(Config* cfg, int row) {
 	settingsMsg[0] = 0;
@@ -3366,6 +3134,2289 @@ static bool settings_poll(Config* cfg) {
 	return false;
 }
 #endif
+
+
+/* ---- Settings (issue #112): six groups as tabs along the top (L / R, or a
+ * touch), each a list of rows: the basic ones, then a "More options" row that
+ * opens the group's advanced rows in place (System > Always show all options
+ * keeps them open). Rows this device can't use aren't there at all; rows only
+ * some games have (Faster CPU, Extend screen display) are in those games' own
+ * settings, in the pause menu. Changes are kept for all games (prefs.cfg). */
+/* the tabs, then pages opened from a row (each with the tab it belongs to: gr_parent) */
+enum { GR_DISPLAY, GR_LAYOUT, GR_CONTROLS, GR_PLAY, GR_SYSTEM, GR_COUNT, GR_BUTTONS = GR_COUNT, GR_SAVES, GR_BEZEL, GR_CHANGES, GR_OPTIONS, GR_PATCHES, GR_CHEATS, GR_ALL };
+static const char* const grName[GR_ALL] = { N_("Display"), N_("Layout"), N_("Controls"), N_("Play"), N_("System"), N_("Button layout"),
+	                                        N_("Saves and folders"), N_("Bezel colors"), N_("Per-game settings"), N_("Game options"), "Patches", "Cheats" };
+static const int grIcon[GR_ALL] = { 1, 2, 3, 4, GAME_ICON_SYSTEM, 3, GAME_ICON_SYSTEM, 2, 1, 1, 1, 1 };
+/* Game options and its pages: a heading in the tabs' place, no tabs */
+static bool opt_page(int g) {
+	return g == GR_OPTIONS || g == GR_PATCHES || g == GR_CHEATS;
+}
+static int gr_parent(int g) {
+	return g == GR_BUTTONS ? GR_CONTROLS : g == GR_SAVES ? GR_SYSTEM : g == GR_BEZEL ? GR_LAYOUT : g == GR_CHANGES || opt_page(g) ? -1 : g;
+}
+/* a row: a setting's key; "|" ends the basic rows; "#" a heading; "@" a row that opens a screen
+ * (or, @turning, sets the toggle's settings together); "!" one of System's own rows */
+#define GR_MAX 32
+static const char* const grRows[GR_ALL][GR_MAX] = {
+	[GR_DISPLAY] = { "scale", "smooth", "shader", "color_correction", "|", "map_scale", "lcd_ghosting", "lcd_strength", "brightness_match",
+	                 "brightness_top", "brightness_bottom", "#Game Boy games", "gb_size", "gb_scale", "gb_palette", "gb_dual", "gb_border",
+	                 "gb_correction", "gb_ghosting", "gb_shader" },
+	/* (Layout and DS together, Dec 7: the one-display rows stand in for Gameplay screen on one display) */
+	[GR_LAYOUT] = { "one_screen", "swap", "single_layout", "single_size", "pad_cover", "map", "@turning", "overlays", "pinball_live", "|",
+	                "screen_placement", "toggle_button", "screen_match", "@bezelcolors", "bezel_logo", "overlay_screens", "@secondbg",
+	                "logo_background", "map_interval", "custom_logos", "@logofolder" },
+	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo", "quick_bar_hint" },
+	[GR_PLAY] = { "fast_forward", "rewind", "save_on_quit", "auto_load", "@hardcore", "|", "game_boy_player", "rumble_strength", "rewind_seconds", "ff_mute", "ff_rewind_signs",
+	              "show_fps", "match_display", "frame_buffer", "audio_latency", "audio_auto", "performance", "#Only in this game", "cpu_boost" },
+	[GR_SYSTEM] = { "language", "theme", "accent", "show_all", "name_tags", "!updates", "|", "!bios", "!rompath", "@saves",
+	                "show_all_options", "#This device", "!banana", "!es", "!esde", "!ra", "!raproxy", "!rotation", "#Start over",
+	                "@setup", "!reset", "!delcfg" },
+	[GR_BUTTONS] = { "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_dpad_up", "button_dpad_down",
+	                 "button_dpad_left", "button_dpad_right", "button_start", "button_select" },
+	[GR_SAVES] = { "!states", "!statesdir", "!folders" },
+	[GR_BEZEL] = { "@inner", "@outer", "@bezelreset" },
+	[GR_OPTIONS] = { "@resume", "@restart", "@gamesettings", "@patches", "@cheats", "@favourite", "@resetgame" },
+};
+enum { IT_SET, IT_ACT, IT_SYS, IT_HEAD, IT_MORE, IT_TURN, IT_COLOR, IT_RESUME, IT_CHEAT, IT_PROW };
+/* (IT_RESUME: Game options' Resume and Load from save state side by side; IT_CHEAT: a cheat,
+ * sys its index; IT_PROW: a row of the Patches list, sys its index in patchRows) */
+typedef struct {
+	int type;
+	const Setting* st; /* IT_SET */
+	const char* id;    /* IT_ACT, IT_TURN; IT_HEAD: its text */
+	int sys;           /* IT_SYS: its row in System's own list (rowKind) */
+	int more;          /* IT_MORE: how many rows it opens */
+} SetItem;
+#define SET_ITEMS_MAX (CHEAT_MAX_FILES * (CHEATS_PER_FILE_MAX + 1) + 8)
+static SetItem setItemsBuf[SET_ITEMS_MAX]; /* the page's rows, as set_draw and set_input list them */
+static int setGroup;        /* GR_*: a tab, or a page opened from one */
+static bool grOpen[GR_ALL]; /* More options opened, until Settings closes */
+
+static const struct {
+	const char* id;
+	int kind;
+} sysIds[] = {
+	{ "!updates", ROW_UPDATES }, { "!bios", ROW_BIOS }, { "!rompath", ROW_ROMPATH }, { "!states", ROW_STATES }, { "!statesdir", ROW_STATES_DIR },
+	{ "!folders", ROW_FOLDERS }, { "!banana", ROW_BANANA }, { "!es", ROW_ES }, { "!esde", ROW_ESDE }, { "!ra", ROW_RA },
+	{ "!raproxy", ROW_RA_PROXY }, { "!rotation", ROW_ROTATION }, { "!reset", ROW_RESET }, { "!delcfg", ROW_DELCFG },
+};
+static int sys_row(const char* id) {
+	for (size_t i = 0; i < sizeof(sysIds) / sizeof(*sysIds); ++i) {
+		if (strcmp(sysIds[i].id, id)) continue;
+		for (int r = 0; r < nRows; ++r)
+			if (rowKind[r] == sysIds[i].kind) return r;
+		return -1;
+	}
+	return -1;
+}
+
+/* the two screens differ in shape (Screen shapes only means something then) */
+static bool screens_differ(void) {
+	if (nScreens < 2) return false;
+	SDL_Rect a = screens[0].rect, b = screens[1].rect;
+	return a.w * b.h != b.w * a.h;
+}
+
+/* rows this device can't use: left out */
+static bool set_hidden(const char* id) {
+	bool one = nScreens < 2;
+	if (!strcmp(id, "cpu_boost") && !setHost) return true; /* (only in a game that has it) */
+	if (!strcmp(id, "@hardcore") && !setHost) return true;
+	/* One screen (GEN-28, issue #159): for all games, from the next start: not in a game's own; the web
+	 * player picks its screens itself */
+	if (!strcmp(id, "one_screen") && setHost) return true;
+#ifdef __wasi__
+	if (!strcmp(id, "one_screen")) return true;
+#endif /* (only in a game, and only where the game's host shows it: GEN-16) */
+	if (setHost) {
+		/* in a game: the screens of the game list's own, and rows this game can't use */
+		if (!strcmp(id, "@hotkeys") || !strcmp(id, "@map") || !strcmp(id, "show_all_options")) return true;
+		if (!setHost->shown(id)) return true;
+	}
+	if (ui_ctr_menus()) {
+		/* HW-18: what the New 3DS build can't do (3ds/README.md, "What isn't there"): no rewind, no rumble motor,
+		 * GBA games only, always its two screens, no pinball view over both, fixed buttons with ZL for the menu */
+		static const char* const ctrNo[] = { "rewind", "rewind_seconds", "rumble_strength", "game_boy_player", "gb_size", "gb_scale",
+			                                 "gb_palette", "gb_dual", "gb_border", "gb_correction", "gb_ghosting", "gb_shader", "one_screen",
+			                                 "pinball_live", "screen_placement", "screen_match", "@map", "menu_combo",
+			                                 "shader", "lcd_strength" /* (no shaders: its screens are too coarse for the patterns to show, owner Dec 25) */ };
+		for (size_t i = 0; i < sizeof(ctrNo) / sizeof(*ctrNo); ++i)
+			if (!strcmp(id, ctrNo[i])) return true;
+	}
+	if (!strcmp(id, "single_layout") || !strcmp(id, "single_size") || !strcmp(id, "pad_cover")) return !one;
+	if (!strcmp(id, "swap") || !strcmp(id, "screen_placement") || !strcmp(id, "brightness_bottom") || !strcmp(id, "brightness_match")) return one;
+	if (!strcmp(id, "screen_match")) return !screens_differ();
+	if (!strcmp(id, "performance")) return !clocks_available();
+#ifdef __wasi__
+	if (!strcmp(id, "rumble_strength") || !strcmp(id, "@map")) return true; /* (a browser: no motor, no buttons of its own to map) */
+#endif
+	return false;
+}
+
+/* a row's name here, where it differs from the settings table's */
+static const char* set_label(const char* key, const char* label) {
+	if (!strcmp(key, "brightness_top") && nScreens < 2) return N_("Screen brightness");
+	return label;
+}
+
+/* Turning pages: the toggle's two presets (as first-time setup offers them), or Custom */
+/* (Turn on their own: no turning by hand, the pages on their timer;
+ * Let me turn them: by hand, no timer) */
+static int turning_preset(const Config* cfg) {
+	if (!cfg->toggle && cfg->autoRotate) return 0;
+	if (cfg->toggle && !cfg->autoRotate) return 1;
+	return -1;
+}
+static const char* turning_text(const Config* cfg) {
+	int p = turning_preset(cfg);
+	return p == 0 ? N_("Turn on their own") : p == 1 ? N_("Let me turn them") : N_("Custom");
+}
+static void turning_step(Config* cfg) {
+	int p = turning_preset(cfg) == 0 ? 1 : 0;
+	if (setHost) {
+		/* (in a game: for this game, each of the two stepped to the preset's value) */
+		if (cfg->toggle != (p == 1)) setHost->change("toggle", 1);
+		if (cfg->autoRotate != (p == 0)) setHost->change("auto_rotate", 1);
+		return;
+	}
+	cfg->toggle = p == 1;
+	cfg->autoRotate = p == 0;
+	setting_changed(cfg, config_setting("toggle"));
+	setting_changed(cfg, config_setting("auto_rotate"));
+}
+
+static bool opt_patches_busy(void);
+static void opt_patches_done(bool wait);
+static Uint32 optPatchAt;
+static int set_items(const Config* cfg, int group, SetItem* out, int max) {
+	if (group == GR_CHANGES) {
+		/* in a game: every setting this game has its own of, then its patches and cheats, then the way back */
+		int n = 0;
+		for (int i = 0; i < config_setting_count() && n < max - 4; ++i) {
+			const Setting* st = config_setting_at(i);
+			if (setHost && setHost->layer(st) == 2) out[n++] = (SetItem) { .type = IT_SET, .st = st };
+		}
+		int own = n;
+		char v[96];
+		bool head = false;
+		static const char* const extras[2] = { "@patches", "@cheats" };
+		for (int i = 0; i < 2 && n < max - 2; ++i) {
+			if (!setHost || !setHost->extra(extras[i], v, sizeof(v))) continue;
+			if (!head) out[n++] = (SetItem) { .type = IT_HEAD, .id = N_("Also per-game") }, head = true;
+			out[n++] = (SetItem) { .type = IT_ACT, .id = extras[i] };
+		}
+		if (own && n < max) out[n++] = (SetItem) { .type = IT_ACT, .id = "@resetall" };
+		return n;
+	}
+	if (group == GR_PATCHES) {
+		int n = 0;
+		if (opt_patches_busy()) return 0; /* (being read) */
+		for (int i = 0; i < nPatchRows && n < max; ++i)
+			out[n++] = patchRows[i].kind == PR_HEADER ? (SetItem) { .type = IT_HEAD, .id = patchRows[i].label } : (SetItem) { .type = IT_PROW, .sys = i };
+		return n;
+	}
+	if (group == GR_CHEATS) {
+		int n = 0;
+		if (chtdl_built()) out[n++] = (SetItem) { .type = IT_ACT, .id = "@cheatdl" };
+		for (int f = 0; f < optCheats.nFiles; ++f) {
+			if (optCheats.nFiles > 1 && n < max) out[n++] = (SetItem) { .type = IT_HEAD, .id = optCheats.files[f].label };
+			for (int i = 0; i < optCheats.n && n < max; ++i)
+				if (optCheats.items[i].file == f) out[n++] = (SetItem) { .type = IT_CHEAT, .sys = i };
+		}
+		return n;
+	}
+	int n = 0, nAdv = 0;
+	bool adv = false, open = cfg->showAllOptions || group >= GR_COUNT || grOpen[group];
+	SetItem advItems[GR_MAX];
+	const char* head = NULL; /* a heading waits for a row under it */
+	for (int i = 0; i < GR_MAX && grRows[group][i]; ++i) {
+		const char* id = grRows[group][i];
+		SetItem it = { 0 };
+		if (!strcmp(id, "|")) {
+			adv = true;
+			head = NULL;
+			continue;
+		}
+		if (id[0] == '#') {
+			head = id + 1;
+			continue;
+		}
+		if (set_hidden(id)) continue;
+		if (id[0] == '!') {
+			it.type = IT_SYS, it.sys = sys_row(id);
+			if (it.sys < 0) continue;
+		} else if (id[0] == '@') {
+			it.type = !strcmp(id, "@resume")                                                    ? IT_RESUME
+			          : !strcmp(id, "@turning")                                                   ? IT_TURN
+			          : !strcmp(id, "@inner") || !strcmp(id, "@outer") || !strcmp(id, "@secondbg") ? IT_COLOR
+			                                                                                        : IT_ACT;
+			it.id = id;
+		} else {
+			it.type = IT_SET, it.st = config_setting(id);
+			if (!it.st) continue;
+		}
+		SetItem* dst = adv ? advItems : out;
+		int* k = adv ? &nAdv : &n;
+		if (head && *k < max - 1) dst[(*k)++] = (SetItem) { .type = IT_HEAD, .id = head };
+		head = NULL;
+		if (*k < max) dst[(*k)++] = it;
+	}
+	if (!adv || !nAdv) return n;
+	if (!open) {
+		int rows = 0;
+		for (int i = 0; i < nAdv; ++i) rows += advItems[i].type != IT_HEAD;
+		if (n < max) out[n++] = (SetItem) { .type = IT_MORE, .more = rows };
+		return n;
+	}
+	if (group < GR_COUNT && n < max) out[n++] = (SetItem) { .type = IT_HEAD, .id = N_("Advanced options") };
+	for (int i = 0; i < nAdv && n < max; ++i) out[n++] = advItems[i];
+	return n;
+}
+
+
+/* one line of prefs.cfg (for keys the settings table doesn't have: colours, folders) */
+static void prefs_kv(Config* cfg, const char* key, const char* val) {
+	const char* kv[1][2] = { { key, val } };
+	char path[1100];
+	mkdirs(cfg->stateDir);
+	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg->stateDir);
+	config_kv_update(path, "# written by gba-ds's menus; overrides gba-ds.cfg", 1, kv);
+	fprintf(stderr, "setting: %s = %s (all games)\n", key, val);
+}
+
+/* the colour rows: Inner / Outer bezel color, Second screen background */
+static char* color_field(Config* cfg, const char* id) {
+	return !strcmp(id, "@inner") ? cfg->bezelInner : !strcmp(id, "@outer") ? cfg->bezelOuter : cfg->borderColor;
+}
+static const char* color_key(const char* id) {
+	return !strcmp(id, "@inner") ? "bezel_inner" : !strcmp(id, "@outer") ? "bezel_outer" : "border_color";
+}
+static const uint32_t colorPresets[3][8] = {
+	{ 0x1A1A1A, 0x000000, 0x2B2B2B, 0x3C3C3C, 0x102060, 0x2A1F55, 0x3A1020, 0xE8E6E3 }, /* inner bezel (game.c's picker) */
+	{ 0x102060, 0x4B3A8C, 0x000000, 0x9FB7C9, 0xC9C9C9, 0xB03A7A, 0xD66A1E, 0xE8E6E3 }, /* outer bezel */
+	{ 0x000000, 0x0E0E1A, 0x1A1A1A, 0x2B2B2B, 0x102060, 0x2A1F55, 0x3A1020, 0xE8E6E3 }, /* second screen background */
+};
+
+static SDL_Color rgb_of(const char* hex) {
+	uint32_t c = (uint32_t) strtoul(hex, NULL, 16);
+	return (SDL_Color) { (c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF, 255 };
+}
+
+/* the action rows' names */
+static const char* act_label(const char* id) {
+	static const char* const names[][2] = {
+		{ "@map", N_("Map buttons") }, { "@hotkeys", N_("Hotkeys") }, { "@buttons", N_("Button layout") }, { "@bezelcolors", N_("Bezel colors") },
+		{ "@logofolder", N_("Scraped logos folder") }, { "@saves", N_("Saves and folders") }, { "@setup", N_("Run setup again") },
+		{ "@bezelreset", N_("Reset bezel colors") }, { "@inner", N_("Inner bezel color") }, { "@outer", N_("Outer bezel color") },
+		{ "@secondbg", N_("Second screen background") }, { "@patches", "Patches" }, { "@cheats", "Cheats" },
+		{ "@hardcore", N_("Hardcore achievements") },
+		{ "@resetall", N_("Use the all-games settings for everything") }, { "@resume", N_("Resume") }, { "@restart", N_("Restart") },
+		{ "@gamesettings", N_("Per-game settings") }, { "@favourite", N_("Favorite") }, { "@resetgame", N_("Reset per-game settings") },
+		{ "@loadstate", N_("Load from save state") },
+	};
+	for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i)
+		if (!strcmp(names[i][0], id)) return names[i][1];
+	return id;
+}
+
+/* ---- how many games have their own value for each setting (states/<game>.cfg),
+ * counted as Settings opens: "3 games differ" by the row */
+#define DIFF_MAX 160
+static struct {
+	char key[32];
+	int n;
+} diffKeys[DIFF_MAX];
+static int nDiffKeys;
+static void diff_scan(const Config* cfg) {
+	nDiffKeys = 0;
+	DIR* d = opendir(cfg->stateDir);
+	if (!d) return;
+	static const char* const notGames[] = { "prefs.cfg", "library.cfg", "hotkeys.cfg", "gba-ds.cfg", "data-folder.cfg", "rotation.cfg", "update.cfg" };
+	struct dirent* e;
+	while ((e = readdir(d))) {
+		size_t l = strlen(e->d_name);
+		if (l < 5 || strcmp(e->d_name + l - 4, ".cfg") || e->d_name[0] == '.') continue;
+		bool skip = false;
+		for (size_t i = 0; i < sizeof(notGames) / sizeof(*notGames); ++i) skip |= !strcmp(e->d_name, notGames[i]);
+		if (skip) continue;
+		char path[1400];
+		snprintf(path, sizeof(path), "%s/%s", cfg->stateDir, e->d_name);
+		FILE* f = fopen(path, "r");
+		if (!f) continue;
+		char line[600], seen[48][32];
+		int nSeen = 0;
+		while (fgets(line, sizeof(line), f)) {
+			char k[32];
+			if (line[0] == '#' || sscanf(line, " %31[^= \t\r\n] =", k) != 1) continue;
+			if (!strcmp(k, "ff_speed")) snprintf(k, sizeof(k), "fast_forward"); /* (one row) */
+			bool dup = false;
+			for (int i = 0; i < nSeen; ++i) dup |= !strcmp(seen[i], k);
+			if (dup || nSeen >= 48) continue;
+			snprintf(seen[nSeen++], 32, "%s", k);
+			int j = 0;
+			while (j < nDiffKeys && strcmp(diffKeys[j].key, k)) ++j;
+			if (j == nDiffKeys) {
+				if (nDiffKeys >= DIFF_MAX) continue;
+				snprintf(diffKeys[nDiffKeys].key, sizeof(diffKeys[0].key), "%s", k), diffKeys[nDiffKeys++].n = 0;
+			}
+			++diffKeys[j].n;
+		}
+		fclose(f);
+	}
+	closedir(d);
+}
+static int diff_count(const char* key) {
+	for (int i = 0; i < nDiffKeys; ++i)
+		if (!strcmp(diffKeys[i].key, key)) return diffKeys[i].n;
+	return 0;
+}
+/* a row's count: a colour row and Turning pages by the keys they write */
+static int item_diff(const SetItem* it) {
+	if (it->type == IT_SET) return diff_count(it->st->key);
+	if (it->type == IT_COLOR) return diff_count(color_key(it->id));
+	if (it->type == IT_TURN) return SDL_max(diff_count("toggle"), diff_count("auto_rotate"));
+	return 0;
+}
+
+/* ---- Controls > Button layout, drawn as the device: the shoulders, the D-pad
+ * and the four face buttons, each with what it gives the game (items 0-9:
+ * right, bottom, top, left, L, R, D-pad up, down, left, right) */
+#define BTN_PIC 12
+static const char* const btnPicName[BTN_PIC] = { "A", "B", "X", "Y", "L1", "R1", N_("Up"), N_("Down"), N_("Left"), N_("Right"), N_("Start"), N_("Select") };
+static void btn_pic_rects(int listY, int listH, int w, float u, SDL_Rect out[BTN_PIC], SDL_Rect* body) {
+	int top = listY + (int) (12 * u), h = listH - (int) (120 * u);
+	int s = SDL_min((int) (78 * u), h / 4), gap = s / 6;
+	int cyy = top + (int) (70 * u) + (h - (int) (70 * u)) / 2;
+	int lx = w * 27 / 100, rx = w * 73 / 100;
+	*body = (SDL_Rect) { (int) (40 * u), top + (int) (30 * u), w - (int) (80 * u), h - (int) (30 * u) };
+	/* the face buttons: right, bottom, top, left of a diamond */
+	out[0] = (SDL_Rect) { rx + s / 2 + gap, cyy - s / 2, s, s };
+	out[1] = (SDL_Rect) { rx - s / 2, cyy + s / 2 + gap, s, s };
+	out[2] = (SDL_Rect) { rx - s / 2, cyy - s * 3 / 2 - gap, s, s };
+	out[3] = (SDL_Rect) { rx - s * 3 / 2 - gap, cyy - s / 2, s, s };
+	/* the shoulders */
+	int sw = w * 22 / 100, sh = (int) (44 * u);
+	out[4] = (SDL_Rect) { (int) (70 * u), top, sw, sh };
+	out[5] = (SDL_Rect) { w - (int) (70 * u) - sw, top, sw, sh };
+	/* the D-pad: up, down, left, right round a middle */
+	out[6] = (SDL_Rect) { lx - s / 2, cyy - s / 2 - s, s, s };
+	out[7] = (SDL_Rect) { lx - s / 2, cyy + s / 2, s, s };
+	out[8] = (SDL_Rect) { lx - s / 2 - s, cyy - s / 2, s, s };
+	out[9] = (SDL_Rect) { lx + s / 2, cyy - s / 2, s, s };
+	/* Select and Start: two pills between the D-pad and the face buttons, low down */
+	int pw = (int) (92 * u), phh = (int) (34 * u), py = cyy + s;
+	out[11] = (SDL_Rect) { w / 2 - pw - (int) (8 * u), py, pw, phh };
+	out[10] = (SDL_Rect) { w / 2 + (int) (8 * u), py, pw, phh };
+}
+
+/* System's own rows: their label and value (the older panel's "Label: Value", split) */
+static void sys_text(const Config* cfg, int row, char* lab, size_t nl, char* val, size_t nv) {
+	const char* s = "";
+	int k = rowKind[row];
+	bool shared = !strcmp(cfg->stateFolder, "retroarch");
+	switch (k) {
+	case ROW_BIOS: s = bios_label(cfg); break;
+	case ROW_ROMPATH: s = rompath_label(cfg); break;
+	case ROW_STATES: s = shared ? N_("Save states: Shared with RetroArch") : N_("Save states: GBA DS only"); break;
+	case ROW_STATES_DIR: s = "RetroArch's State Folder"; break;
+	case ROW_RESET: s = confirmRow == row ? N_("Are you sure? Reset settings") : N_("Reset settings to defaults"); break;
+	case ROW_DELCFG: s = confirmRow == row ? N_("Are you sure? Delete them") : N_("Delete per-game settings"); break;
+#ifdef __ANDROID__
+	case ROW_ESDE: s = esde_integration_on() ? N_("GBA DS in ES-DE: On") : N_("GBA DS in ES-DE: Off"); break;
+	case ROW_FOLDERS: s = "Folders"; break;
+	case ROW_RA_PROXY: s = proxy_label(row); break;
+	case ROW_ROTATION:
+		s = android_rotation_get() == 1 ? N_("Rotation: Portrait") : android_rotation_get() == 2 ? N_("Rotation: Landscape") : N_("Rotation: Auto");
+		break;
+	case ROW_RA: {
+		char user[128], err[256];
+		int ra = ra_account(user, sizeof(user), err, sizeof(err));
+		s = ra == RA_ACCOUNT_OK     ? N_("RetroAchievements: Sign out")
+		    : ra == RA_ACCOUNT_BUSY ? N_("RetroAchievements: Signing in...")
+		    : ra == RA_ACCOUNT_OFF  ? N_("RetroAchievements: Off")
+		                            : N_("RetroAchievements: Sign in");
+		break;
+	}
+#else
+	case ROW_BANANA: s = banana_integration_on() ? N_("GBA DS in BananaOS's GBA list: On") : N_("GBA DS in BananaOS's GBA list: Off"); break;
+	case ROW_ES: s = es_integration_on(cfg) ? N_("GBA DS in EmulationStation: On") : N_("GBA DS in EmulationStation: Off"); break;
+#endif
+	default: s = N_("Updates"); break;
+	}
+	s = tr(s);
+	const char* c = strstr(s, ": ");
+	if (!c) {
+		snprintf(lab, nl, "%s", s);
+		val[0] = 0;
+		return;
+	}
+	snprintf(lab, nl, "%.*s", (int) (c - s), s);
+	snprintf(val, nv, "%s", c + 2);
+}
+
+/* System's own rows: the note for the selected one (a message from switching it in its place) */
+static const char* sys_note(const Config* cfg, int row, char* line, size_t n, SDL_Color* col) {
+	*col = C_DIM;
+	if (settingsMsg[0] && settingsMsgRow == row) {
+		*col = C_GOLD;
+		return settingsMsg;
+	}
+	switch (rowKind[row]) {
+	case ROW_BIOS: return bios_note(cfg, col);
+	case ROW_ROMPATH: return rompath_note();
+	case ROW_RESET:
+	case ROW_DELCFG: return NULL;
+	case ROW_STATES: states_text(cfg, line, n); return line;
+	case ROW_STATES_DIR: states_dir_text(cfg, line, n); return line;
+#ifdef __ANDROID__
+	case ROW_ESDE:
+		return N_("Makes GBA DS ES-DE's emulator for Game Boy Advance games. For a game it doesn't support, "
+		          "pick another in ES-DE (the game's metadata > Alternative emulator).");
+	case ROW_RA_PROXY: proxy_note(line, n); return line;
+	case ROW_ROTATION:
+		return android_rotation_get() == 1 ? N_("Held upright, the two screens sit one above the other. Either way up.")
+		       : android_rotation_get() == 2 ? N_("Held sideways, the two screens sit side by side. Either way round.")
+		                                     : N_("Follows how you hold the phone, and Android's rotation lock.");
+	case ROW_FOLDERS:
+		return cfg->saveDir[0] ? N_("Where games are read from, and the folder their saves are kept in.") : N_("Where games are read from. Their saves are kept next to them.");
+	case ROW_RA: {
+		char user[128], err[256];
+		int ra = ra_account(user, sizeof(user), err, sizeof(err));
+		if (raDialogPending) snprintf(line, n, "%s", tr("Enter your account in the sign-in box..."));
+		else if (ra == RA_ACCOUNT_OK) snprintf(line, n, tr("Signed in as %s. Achievements are earned in casual mode."), user);
+		else if (ra == RA_ACCOUNT_BUSY) snprintf(line, n, tr("Signing in as %s..."), user);
+		else if (ra == RA_ACCOUNT_FAILED) {
+			size_t e = strlen(err);
+			while (e && (err[e - 1] == '.' || err[e - 1] == ' ')) err[--e] = 0;
+			snprintf(line, n, tr("Couldn't sign in as %s%s%s. Sign in to try again."), user, err[0] ? ": " : "", err);
+			*col = C_GOLD;
+		} else if (ra == RA_ACCOUNT_OFF) snprintf(line, n, "%s", tr("Turned off in gba-ds.cfg (retroachievements = 0)."));
+		else
+			snprintf(line, n, "%s", tr("Earn achievements in casual mode with your retroachievements.org account. GBA DS keeps a sign-in token, not your password."));
+		return line;
+	}
+#else
+	case ROW_BANANA:
+		return N_("Games picked in BananaOS's Game Boy Advance list start in GBA DS when it supports them. "
+		          "Restart BananaOS after switching this. Other games play in RetroArch, without BananaOS's "
+		          "second screen.");
+	case ROW_ES:
+		return N_("Adds GBA DS to EmulationStation's emulators for Game Boy Advance games. Pick it for one "
+		          "game (Advanced Game Options > Emulator) or for all of them (the system's advanced "
+		          "settings). Your other emulators keep working.");
+#endif
+	default: return update_blurb();
+	}
+}
+
+/* ---- layout: the unit u is 1 at 768 pixels high (the RG DS Plus), as the mock-ups are drawn */
+typedef struct {
+	float u;
+	SDL_Rect r;                 /* the screen */
+	int tabsH, scopeH, helpH;   /* the strips */
+	int listY, listH, side;     /* the rows' area */
+	int rowH, headH, moreH, gap;
+} SetGeom;
+static SetGeom set_geom(int scr) {
+	SetGeom g;
+	g.r = screens[scr].rect;
+	g.r.x = g.r.y = 0;
+	g.u = SDL_min(g.r.h / 768.0f, g.r.w / 600.0f);
+	g.tabsH = (int) (84 * g.u), g.scopeH = (int) (42 * g.u), g.helpH = (int) (58 * g.u);
+	g.side = (int) (16 * g.u), g.gap = (int) (5 * g.u);
+	g.rowH = (int) (78 * g.u), g.headH = (int) (38 * g.u), g.moreH = (int) (64 * g.u);
+	if (ui_ctr_menus()) {
+		/* HW-18: on the 3DS's 320 x 240, a larger unit (five rows, text 8 to 9 pixels tall), and the line under the
+		 * tabs and the chosen row's note on the top screen instead (set_draw_top) */
+		g.u = g.r.h / 571.0f;
+		g.tabsH = (int) (84 * g.u), g.helpH = (int) (58 * g.u), g.scopeH = 0;
+		g.side = (int) (16 * g.u), g.gap = (int) (5 * g.u);
+		g.rowH = (int) (78 * g.u), g.headH = (int) (38 * g.u), g.moreH = (int) (64 * g.u);
+	}
+	if (opt_page(setGroup)) g.scopeH = 0; /* (its heading is in the tabs' place) */
+	if (ui_ctr_menus() && setGroup >= GR_COUNT && !opt_page(setGroup)) g.scopeH = (int) (42 * g.u);
+	g.listY = g.tabsH + g.scopeH;
+	if (opt_page(setGroup) || (ui_ctr_menus() && !g.scopeH)) g.listY += (int) (10 * g.u); /* (room for the selected row's ring under the heading's or the tabs' line) */
+	g.listH = g.r.h - g.helpH - g.listY - (int) (4 * g.u);
+	return g;
+}
+static int item_h(const SetGeom* g, const SetItem* it) {
+	if (setGroup == GR_CHANGES && it->type == IT_SET) return g->rowH + (int) (20 * g->u); /* (a line for all games' value) */
+	if (it->type == IT_RESUME) return g->rowH * 2; /* (Resume and Load from save state: twice as tall) */
+	return it->type == IT_HEAD ? g->headH : it->type == IT_MORE ? g->moreH : g->rowH;
+}
+/* the selected row's note, under its name inside the row: how much taller it makes it */
+static int note_h(const SetGeom* g, const char* note) {
+	if (!note || !note[0] || ui_ctr_menus()) return 0; /* (the 3DS: on the top screen, HW-18) */
+	int w = g->r.w - g->side * 2 - (int) (60 * g->u);
+	return ui_font_wrap_height(TF_BODY, w, (int) (15 * g->u), note) + (int) (6 * g->u);
+}
+
+/* a note with the player's own hotkeys put in ({toggle}, {ff}...: hotkeys_text), translated */
+static const char* note_hk(const Config* cfg, const char* r) {
+	static char buf[800];
+	if (!r) return r;
+	const char* t = tr(r);
+	return strchr(t, '{') ? hotkeys_text(cfg, t, buf, sizeof(buf)) : r;
+}
+
+/* Android without All files access (GbaDsActivity sets GBADS_FILES_ACCESS=0; a test sets it on the host) */
+static bool files_access_missing(void) {
+	const char* v = getenv("GBADS_FILES_ACCESS");
+	return v && !strcmp(v, "0");
+}
+static const char* item_note(const Config* cfg, const SetItem* it, char* line, size_t n, SDL_Color* col) {
+	*col = C_DIM;
+	if (it->type == IT_SYS) return sys_note(cfg, it->sys, line, n, col);
+	if (it->type == IT_TURN) return note_hk(cfg, N_("Some games show pages on the second screen, like a map and your party. GBA DS can turn them for you, or you can turn them with {toggle} or the turn button."));
+	if (it->type == IT_COLOR)
+		return !strcmp(it->id, "@secondbg") ? N_("The color around the map or logo on the second screen.")
+		                                    : N_("GBA DS's own bezel around the picture.");
+	if (it->type == IT_RESUME) return NULL; /* (written inside it) */
+	if (it->type == IT_PROW) return patchRows[it->sys].note[0] ? patchRows[it->sys].note : NULL;
+	if (it->type == IT_CHEAT) {
+		/* (its whole description when the row cuts it) */
+		const char* d = optCheats.items[it->sys].desc;
+		return strlen(d) > 44 ? d : NULL;
+	}
+	if (it->type == IT_ACT) {
+		if (!strcmp(it->id, "@cheatdl")) {
+			if (optCheatNote[0]) {
+				*col = C_GOLD;
+				return optCheatNote;
+			}
+			if (!optCheats.n && files_access_missing()) {
+				/* (issue #168: Android without All files access doesn't see "GBA DS/cheats" on the storage) */
+				char dir[1100];
+				cheats_own_dir(optLib ? optLib : cfg, dir, sizeof(dir));
+				static const char storage[] = "/storage/emulated/0/";
+				const char* d = !strncmp(dir, storage, sizeof(storage) - 1) ? dir + sizeof(storage) - 1 : dir;
+				snprintf(line, n, tr("GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"), d);
+				*col = C_GOLD;
+				return line;
+			}
+			return N_("Gets this game's cheats from libretro-database (CC BY-SA 4.0). The ones you have on stay on.");
+		}
+		if (!strcmp(it->id, "@logofolder")) {
+			if (!cfg->logoFolder[0]) return N_("A folder of logos named like your ROM files, as scrapers save them. None chosen yet.");
+			snprintf(line, n, "%s", cfg->logoFolder);
+			return line;
+		}
+		if (!strcmp(it->id, "@resetall")) return N_("Every setting above goes back to the value for all games. Patches and cheats stay as they are.");
+		if (optSel >= 0 && !strcmp(it->id, "@patches")) return N_("Which patches are on, and in what order. Used the next time the game starts.");
+		if (optSel >= 0 && !strcmp(it->id, "@cheats")) return N_("Which cheats are on when the game starts.");
+		if (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats")) return N_("Opens it in the pause menu.");
+		if (!strcmp(it->id, "@hardcore")) return N_("No save states, rewind, cheats or fast forward. Switching it starts the game over.");
+		if (!strcmp(it->id, "@restart")) return N_("Starts the game from the beginning, without a save state.");
+		if (!strcmp(it->id, "@gamesettings")) return N_("Settings for just this game, used the next time it starts.");
+		if (!strcmp(it->id, "@favourite")) return N_("Favorites are listed first.");
+		if (!strcmp(it->id, "@resetgame")) return opt_own_count() ? N_("This game goes back to the settings for all games. Patches and cheats stay as they are.") : N_("This game has no per-game settings.");
+		return !strcmp(it->id, "@map")           ? N_("Choose what each of this device's buttons does.")
+		       : !strcmp(it->id, "@hotkeys")     ? N_("Shortcuts you use in a game by holding the hotkey button and pressing another.")
+		       : !strcmp(it->id, "@bezelcolors") ? N_("The inner and outer colors of GBA DS's bezel.")
+		       : !strcmp(it->id, "@saves")       ? N_("Where save states are kept (GBA DS only or shared with RetroArch), and GBA DS's folders.")
+		       : !strcmp(it->id, "@setup")       ? N_("Go through first-time setup again (language, controls, screens, look and pages).")
+		       : !strcmp(it->id, "@bezelreset")  ? N_("Back to GBA DS's own bezel colors.")
+		                                         : N_("What each button and D-pad direction does in games.");
+	}
+	if (it->type != IT_SET) return NULL;
+	if (setGroup == GR_CHANGES) return set_row_off(cfg, it->st); /* (the row's second line says all games' value instead) */
+	bool fGrey = false;
+	const char* f = !strcmp(it->st->key, "smooth") ? ui_filter_note(cfg->filter, &fGrey) : NULL;
+	const char* off = set_row_off(cfg, it->st);
+	return f ? f : off ? off : note_hk(cfg, it->st->note);
+}
+
+/* rows from the top one (setTop) that fit, the selected one with its note */
+static int set_fit(const Config* cfg, const SetGeom* g, const SetItem* items, int n, int top, int sel) {
+	int y = 0, k = 0;
+	char line[1400];
+	SDL_Color col;
+	for (int i = top; i < n; ++i) {
+		int h = item_h(g, &items[i]) + (i == sel ? note_h(g, item_note(cfg, &items[i], line, sizeof(line), &col)) : 0);
+		if (y + h > g->listH && k > 0) break;
+		y += h + g->gap, ++k;
+	}
+	return k;
+}
+static void set_keep_visible(const Config* cfg, const SetGeom* g, const SetItem* items, int n) {
+	if (setSel < setTop) setTop = setSel;
+	/* a heading above the row chosen comes with it */
+	if (setTop == setSel && setTop > 0 && items[setTop - 1].type == IT_HEAD) --setTop;
+	while (setTop < setSel && setSel >= setTop + set_fit(cfg, g, items, n, setTop, setSel)) ++setTop;
+	setTop = SDL_clamp(setTop, 0, SDL_max(0, n - 1));
+}
+
+/* a switch for an on / off row: a sunken track, the knob at the end it's set to */
+static void draw_switch(int scr, int x, int cy, float u, bool on, bool dim) {
+	int w = (int) (66 * u), h = (int) (36 * u), k = h - (int) (8 * u);
+	SDL_Color sel;
+	SDL_Color b, rim, hi, lo, edge, ring;
+	ui_key_palette(KEY_SEL, &b, &rim, &hi, &lo, &edge, &ring);
+	sel = hi;
+	SDL_Color track = on ? sel : (SDL_Color) { 40, 44, 72, 255 };
+	if (dim) track.a = 120;
+	SDL_Rect t = { x - w, cy - h / 2, w, h };
+	ui_fill_round(scr, (SDL_Rect) { t.x - 1, t.y - 1, t.w + 2, t.h + 2 }, (SDL_Color) { 0, 0, 0, 90 }, h / 2 + 1);
+	ui_fill_round(scr, t, track, h / 2);
+	ui_fill_round(scr, (SDL_Rect) { t.x + 2, t.y + 2, t.w - 4, h / 3 }, (SDL_Color) { 0, 0, 0, 50 }, h / 3);
+	int kx = on ? t.x + t.w - k - (int) (4 * u) : t.x + (int) (4 * u);
+	SDL_Rect kr = { kx, cy - k / 2, k, k };
+	ui_fill_round(scr, (SDL_Rect) { kr.x, kr.y + (int) (2 * u), k, k }, (SDL_Color) { 0, 0, 0, 90 }, k / 2);
+	ui_fill_round(scr, kr, (SDL_Color) { 206, 210, 230, 255 }, k / 2);
+	ui_fill_round(scr, (SDL_Rect) { kr.x + k / 6, kr.y + k / 8, k * 2 / 3, k / 2 }, (SDL_Color) { 255, 255, 255, 255 }, k / 3);
+}
+
+/* a key, with the mock-ups' gloss over its top half */
+static void set_key(int scr, SDL_Rect r, int radius, int state) {
+	ui_key(scr, r, radius, state);
+	ui_fill_round(scr, (SDL_Rect) { r.x + 3, r.y + 3, r.w - 6, r.h / 2 - 3 }, (SDL_Color) { 255, 255, 255, state == KEY_SEL ? 34 : 18 }, SDL_max(1, radius - 3));
+}
+
+/* the tabs: System is the game list's alone */
+static int tab_count(void) {
+	return setHost ? GR_SYSTEM : GR_COUNT;
+}
+static SDL_Rect set_tab(const SetGeom* g, int i) {
+	int lw = (int) (72 * g->u), w = (g->r.w - lw * 2) / tab_count(); /* (clear of L1 / R1: they end at 65u) */
+	return (SDL_Rect) { lw + i * w, 0, w, g->tabsH };
+}
+static SDL_Rect set_back_hit; /* the help bar's "B Back", for a touch */
+
+/* Button layout: the device, each button with what it gives the game; the
+ * selected one's name, value and note in a panel under it */
+static void set_draw_buttons(const Config* cfg, int scr, const SetGeom* g, const SetItem* items, int n) {
+	float u = g->u;
+	SDL_Rect rc[BTN_PIC], body;
+	btn_pic_rects(g->listY, g->listH, g->r.w, u, rc, &body);
+	ui_fill_round(scr, body, C_HEADER, (int) (40 * u));
+	ui_fill_round(scr, (SDL_Rect) { body.x + 3, body.y + 3, body.w - 6, body.h - 6 }, C_ROW, (int) (38 * u));
+	char val[64];
+	int vc = (int) (14 * u);
+	for (int i = 0; i < BTN_PIC && i < n; ++i) {
+		const SetItem* it = &items[i];
+		bool sel = i == setSel;
+		set_key(scr, rc[i], i >= 10 ? rc[i].h / 2 : i >= 6 ? (int) (8 * u) : i >= 4 ? (int) (12 * u) : rc[i].w / 2, sel ? KEY_SEL : KEY_PLAIN);
+		ui_font_text(scr, TF_BOLD, rc[i].x + rc[i].w / 2, rc[i].y + rc[i].h / 2, i >= 6 ? (int) (13 * u) : (int) (20 * u), btnPicName[i], C_TEXT, 0);
+		config_setting_text(cfg, it->st, val, sizeof(val));
+		/* the value outside the button: above the top ones, below the bottom ones, beside the sides */
+		int x = rc[i].x + rc[i].w / 2, y = rc[i].y + rc[i].h + vc, al = 0;
+		if (i == 2 || i == 6) y = rc[i].y - vc;
+		if (i == 0 || i == 9) x = rc[i].x + rc[i].w + (int) (8 * u), y = rc[i].y + rc[i].h / 2, al = -1;
+		if (i == 3 || i == 8) x = rc[i].x - (int) (8 * u), y = rc[i].y + rc[i].h / 2, al = 1;
+		if (i == 4 || i == 5) y = rc[i].y + rc[i].h + vc;
+		ui_font_text(scr, TF_BOLD, x, y, vc, val, sel ? C_GOLD : C_DIM, al);
+	}
+	/* the panel: the selected button, its value with arrows, and its note */
+	if (setSel < 0 || setSel >= n) return;
+	const SetItem* it = &items[setSel];
+	SDL_Rect p = { g->side, g->listY + g->listH - (int) (96 * u), g->r.w - g->side * 2, (int) (92 * u) };
+	set_key(scr, p, (int) (14 * u), KEY_SEL);
+	int ly = p.y + (int) (28 * u), ax = p.x + p.w - (int) (22 * u);
+	ui_font_text(scr, TF_BOLD, p.x + (int) (22 * u), ly, (int) (21 * u), it->st->label, C_TEXT, -1);
+	config_setting_text(cfg, it->st, val, sizeof(val));
+	int w = ui_font_width(TF_BOLD, (int) (19 * u), val);
+	ui_font_text(scr, TF_BOLD, ax, ly, (int) (20 * u), "›", C_TEXT, 1);
+	ui_font_text(scr, TF_BOLD, ax - (int) (20 * u), ly, (int) (19 * u), val, C_TEXT, 1);
+	ui_font_text(scr, TF_BOLD, ax - (int) (28 * u) - w, ly, (int) (20 * u), "‹", C_TEXT, 1);
+	if (it->st->note) ui_font_wrap(scr, TF_BODY, p.x + (int) (22 * u), p.y + (int) (52 * u), p.w - (int) (44 * u), (int) (15 * u), it->st->note, C_DIM);
+}
+
+/* "Keep it for": the selected row's three layers side by side, the one in use lit */
+static SDL_Rect drawer_panel(const SetGeom* g) {
+	int h = (int) (176 * g->u);
+	return (SDL_Rect) { g->side, g->r.h - g->helpH - h - (int) (8 * g->u), g->r.w - g->side * 2, h };
+}
+static SDL_Rect drawer_rung(const SetGeom* g, int i) {
+	SDL_Rect p = drawer_panel(g);
+	int m = (int) (16 * g->u), gap = (int) (10 * g->u), w = (p.w - m * 2 - gap * 2) / 3;
+	return (SDL_Rect) { p.x + m + i * (w + gap), p.y + (int) (56 * g->u), w, p.h - (int) (72 * g->u) };
+}
+static void set_draw_drawer(const Config* cfg, int scr, const SetGeom* g, const SetItem* it) {
+	float u = g->u;
+	SDL_Rect p = drawer_panel(g);
+	ui_fill(scr, (SDL_Rect) { 0, g->listY, g->r.w, p.y - g->listY }, (SDL_Color) { 0, 0, 0, 120 });
+	ui_fill_round(scr, p, C_EDGE, (int) (16 * u));
+	ui_fill_round(scr, (SDL_Rect) { p.x + 2, p.y + 2, p.w - 4, p.h - 4 }, C_HEADER, (int) (15 * u));
+	char t[160];
+	snprintf(t, sizeof(t), tr("Change for all games (%s)"), tr(it->st->label));
+	ui_font_text(scr, TF_BOLD, p.x + (int) (20 * u), p.y + (int) (28 * u), fit_cap(TF_BOLD, (int) (19 * u), p.w - (int) (40 * u), t), t, C_TEXT, -1);
+	static const char* const names[3] = { N_("Default"), N_("All games"), N_("This game") };
+	int inUse = setHost->layer(it->st);
+	for (int i = 0; i < 3; ++i) {
+		SDL_Rect r = drawer_rung(g, i);
+		set_key(scr, r, (int) (12 * u), i == drawerRung ? KEY_SEL : KEY_PLAIN);
+		if (i == inUse) {
+			SDL_Color lc = i == 2 ? (SDL_Color) { 196, 150, 40, 255 } : i == 1 ? (SDL_Color) { 64, 120, 220, 255 } : C_DIM;
+			ui_fill_round(scr, (SDL_Rect) { r.x + (int) (10 * u), r.y + (int) (10 * u), (int) (12 * u), (int) (12 * u) }, lc, (int) (6 * u));
+		}
+		ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + (int) (26 * u), (int) (16 * u), names[i], C_TEXT, 0);
+		char v[96];
+		setHost->value_at(it->st, i, v, sizeof(v));
+		const char* vs = v[0] ? v : tr("None yet");
+		ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h - (int) (26 * u), fit_cap(TF_BOLD, (int) (15 * u), r.w - (int) (12 * u), vs), vs, v[0] ? C_GOLD : C_DIM, 0);
+	}
+}
+
+/* Game options' first row (issue #112): Resume, four fifths wide, saying which state it starts
+ * from, and Load from save state beside it */
+#define OPT_RESUME_W(w, gap) (((w) - (gap)) * 4 / 5)
+static void opt_draw_resume(int scr, const SetGeom* g, SDL_Rect r, bool sel) {
+	float u = g->u;
+	int gap = (int) (8 * u), lw = OPT_RESUME_W(r.w, gap);
+	SDL_Rect a = { r.x, r.y, lw, r.h }, b = { r.x + lw + gap, r.y, r.w - lw - gap, r.h };
+	set_key(scr, a, (int) (14 * u), sel && optCol == 0 ? KEY_SEL : KEY_PLAIN);
+	set_key(scr, b, (int) (14 * u), sel && optCol == 1 && optAnyState ? KEY_SEL : KEY_PLAIN);
+	int px = a.x + (int) (22 * u), tc = (int) (26 * u);
+	if (!optHasResume) {
+		/* no state to resume from: it starts the game */
+		ui_font_text(scr, TF_BOLD, px, a.y + a.h / 2, fit_cap(TF_BOLD, tc, a.w - (int) (44 * u), tr("Start game")), "Start game", C_TEXT, -1);
+	} else {
+		char line[240], when[64];
+		opt_when(optResumeTime, when, sizeof(when));
+		if (optResumeSlot < 0) snprintf(line, sizeof(line), tr("Starts the game from the auto save, saved %s."), when);
+		else snprintf(line, sizeof(line), tr("Starts the game from slot %d, saved %s."), optResumeSlot, when);
+		/* the name with its state, and the line under it: one block, centred top to bottom */
+		int hc = (int) (16 * u), lgap = (int) (12 * u);
+		int lwid = a.w - (int) (44 * u), hh = ui_font_wrap_height(TF_BODY, lwid, hc, line);
+		int top = a.y + (a.h - (tc + lgap + hh)) / 2, ty = top + tc / 2;
+		ui_font_text(scr, TF_BOLD, px, ty, fit_cap(TF_BOLD, tc, lwid, tr("Resume")), "Resume", C_TEXT, -1);
+		ui_font_wrap(scr, TF_BODY, px, top + tc + lgap, lwid, hc, line, C_TEXT); /* (the name's colour: which state it is, said here) */
+	}
+	/* Load from save state (or No states available): its lines close together, the block centred
+	 * top to bottom */
+	const char* lt = optAnyState ? tr("Load from save state") : tr("No states available");
+	int lc = (int) (19 * u), lwid = b.w - (int) (36 * u), step = lc * 3 / 2;
+	char lines[4][96];
+	int nl = 0;
+	const char* w = lt;
+	while (*w && nl < 4) {
+		/* as many words as fit on the line (one at least) */
+		int len = 0, fit = 0;
+		while (w[len]) {
+			int e = len;
+			while (w[e] == ' ') ++e;
+			while (w[e] && w[e] != ' ') ++e;
+			char t[96];
+			snprintf(t, sizeof(t), "%.*s", e, w);
+			if (fit && ui_font_width(TF_BOLD, lc, t) > lwid) break;
+			fit = len = e;
+		}
+		snprintf(lines[nl++], sizeof(lines[0]), "%.*s", len, w);
+		w += len;
+		while (*w == ' ') ++w;
+	}
+	int y0 = b.y + b.h / 2 - (nl - 1) * step / 2;
+	for (int i = 0; i < nl; ++i)
+		ui_font_text_as_is(scr, TF_BOLD, b.x + (int) (18 * u), y0 + i * step, fit_cap(TF_BOLD, lc, lwid, lines[i]), lines[i], optAnyState ? C_TEXT : C_DIM, -1);
+}
+
+static int slideGroup = -1, slideSel, slideTop, slideDir;
+static bool slideBack;   /* the next set_group goes back (slides down) */
+static bool slideNone;   /* the next set_group doesn't slide (Settings opening: the layer slides) */
+static bool pageSlide;   /* the slide running on the screen is a page's, not the layer's */
+static void set_draw_page(const Config* cfg, int scr);
+
+/* a row's name as set_draw_page writes it (for the 3DS's top screen) */
+static const char* item_label(const Config* cfg, const SetItem* it, char* lab, size_t n) {
+	char val[200];
+	switch (it->type) {
+	case IT_SET: return set_label(it->st->key, it->st->label);
+	case IT_TURN: return N_("Turning second screen pages");
+	case IT_ACT:
+	case IT_COLOR: return act_label(it->id);
+	case IT_CHEAT: return optCheats.items[it->sys].desc;
+	case IT_PROW: return patchRows[it->sys].label;
+	case IT_SYS: sys_text(cfg, it->sys, lab, n, val, sizeof(val)); return lab;
+	case IT_MORE: return N_("More options");
+	case IT_RESUME: return N_("Start game");
+	default: return NULL;
+	}
+}
+/* HW-18: the New 3DS's top screen while Settings are open: what the rows apply to, the chosen row's name
+ * and its note, large (on its 320 x 240 they'd be 5 pixels tall under the row). Nothing elsewhere. */
+static void set_draw_top(const Config* cfg, int scr) {
+	if (!ui_ctr_menus() || nScreens < 2 || scr == ui_touch_screen()) return;
+	SDL_Rect r = screens[scr].rect;
+	r.x = r.y = 0;
+	float px = ui_px(scr);
+	int m = (int) (px * 10);
+	/* in a game, a band over the lower part, so the game's picture shows what a setting does */
+	bool band = setHost && setGroup != GR_OPTIONS;
+	if (band) {
+		px = px * 3 / 4;
+		m = (int) (px * 10);
+		int bh = r.h * 46 / 100;
+		r.y = r.h - bh, r.h = bh;
+		ui_fill(scr, r, (SDL_Color) { 10, 10, 18, 232 });
+		ui_fill(scr, (SDL_Rect) { 0, r.y, r.w, SDL_max(1, (int) px) }, C_EDGE);
+	} else {
+		ui_backdrop(scr, r);
+	}
+	SetItem* items = setItemsBuf;
+	int n = set_items(cfg, setGroup, items, SET_ITEMS_MAX);
+	/* the line: the tab, and for whom */
+	char kick[200];
+	const char* tab = opt_page(setGroup) ? (setGroup == GR_OPTIONS && setHost ? setHost->game : tr(grName[setGroup])) : tr(grName[setGroup]);
+	if (setGroup == GR_OPTIONS) snprintf(kick, sizeof(kick), "%s", setHost ? setHost->game : optSel >= 0 ? games[optSel].name : "");
+	else if (setHost) snprintf(kick, sizeof(kick), "%s · %s", tab, setHost->game);
+	else snprintf(kick, sizeof(kick), "%s · %s", tab, tr("All games"));
+	int y = r.y + m + (int) (px * 4);
+	ui_font_text_as_is(scr, TF_BOLD, m, y, fit_cap(TF_BOLD, (int) (px * 8), r.w - m * 2, kick), kick, ui_theme_light() ? ui_prompt_color() : C_GOLD, -1);
+	y += (int) (px * 10);
+	if (setSel < 0 || setSel >= n) return;
+	const SetItem* it = &items[setSel];
+	char lab[160], line[1400];
+	const char* name = item_label(cfg, it, lab, sizeof(lab));
+	if (name && name[0]) {
+		int c = fit_cap(TF_BOLD, (int) (px * 14), r.w - m * 2, name); /* (larger where there's room, owner Dec 24) */
+		y += c / 2;
+		ui_font_text(scr, TF_BOLD, m, y, c, name, C_TEXT, -1);
+		y += c / 2 + (int) (px * 9);
+	}
+	SDL_Color nc;
+	const char* note = item_note(cfg, it, line, sizeof(line), &nc);
+	if (note && note[0]) {
+		int cap = ui_ctr_menus() ? 7 : (int) (px * 13), foot = !setHost && setGroup < GR_COUNT ? (int) (px * 10) : 0;
+		/* (a long note at a size that fits the screen, above the line at the foot) */
+		while (cap > (int) (px * 5) && y + ui_font_wrap_height(TF_BODY, r.w - m * 2, cap, note) > r.y + r.h - m - foot) --cap;
+		ui_font_wrap(scr, TF_BODY, m, y, r.w - m * 2, cap, note, C_TEXT);
+	}
+	if (!setHost && setGroup < GR_COUNT)
+		ui_font_text(scr, TF_BODY, m, r.h - m, (int) (px * 7), "Per-game settings are in each game's pause menu.", C_DIM, -1);
+}
+
+/* Settings, with a page sliding in (issue #112): up over the one it opened from, down off the one it
+ * goes back to, tabs sideways under the tabs (the heading and help bar stay) */
+static void set_draw(const Config* cfg, int scr) {
+	int k = pageSlide ? ui_slide_kind(scr) : 0;
+	if (!k || slideGroup < 0) {
+		set_draw_page(cfg, scr);
+		return;
+	}
+	float t = ui_slide_t(scr);
+	int g0 = setGroup, s0 = setSel, t0 = setTop;
+	SDL_Rect r = screens[scr].rect;
+	#define AS_SLIDE_FROM() (setGroup = slideGroup, setSel = slideSel, setTop = slideTop)
+	#define AS_NOW() (setGroup = g0, setSel = s0, setTop = t0)
+	if (k == UI_SLIDE_UP) {
+		AS_SLIDE_FROM(), set_draw_page(cfg, scr), AS_NOW();
+		ui_slide(scr, 0, (int) ((1.0f - t) * r.h), NULL);
+		set_draw_page(cfg, scr);
+	} else if (k == UI_SLIDE_DOWN) {
+		set_draw_page(cfg, scr);
+		ui_slide(scr, 0, (int) (t * r.h), NULL);
+		AS_SLIDE_FROM(), set_draw_page(cfg, scr), AS_NOW();
+	} else {
+		set_draw_page(cfg, scr);
+		SetGeom g = set_geom(scr);
+		SDL_Rect list = { 0, g.listY, r.w, g.listH };
+		int dir = k == UI_SLIDE_LEFT ? 1 : -1;
+		ui_slide(scr, 0, 0, &list);
+		ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
+		ui_slide(scr, (int) (-dir * t * r.w), 0, &list);
+		AS_SLIDE_FROM(), set_draw_page(cfg, scr), AS_NOW();
+		ui_slide(scr, (int) (dir * (1.0f - t) * r.w), 0, &list);
+		set_draw_page(cfg, scr);
+	}
+	#undef AS_SLIDE_FROM
+	#undef AS_NOW
+	ui_slide(scr, 0, 0, NULL);
+}
+static void set_draw_page(const Config* cfg, int scr) {
+	SetGeom g = set_geom(scr);
+	float u = g.u;
+	SetItem* items = setItemsBuf; /* (a page of cheats can have thousands of rows) */
+	int n = set_items(cfg, setGroup, items, SET_ITEMS_MAX);
+	if (setSel >= n) setSel = SDL_max(0, n - 1);
+	set_keep_visible(cfg, &g, items, n);
+	ui_backdrop(scr, g.r);
+	/* the tabs, L1 and R1 either side */
+	ui_fill(scr, (SDL_Rect) { 0, 0, g.r.w, g.tabsH }, C_HEADER);
+	int pd = (int) (34 * u);
+	int cur = gr_parent(setGroup);
+	SDL_Color b, rim, hi, lo, edge, ring;
+	ui_key_palette(KEY_SEL, &b, &rim, &hi, &lo, &edge, &ring);
+	if (opt_page(setGroup)) {
+		/* Game options: the game's name with the way back, "Game options" on the right (board 12);
+		 * its Patches and Cheats: their name, the game's on the right */
+		const char* chip = setGroup == GR_OPTIONS ? tr("Game options") : setHost ? setHost->game : "";
+		int cc = (int) (14 * u), cw = ui_font_width(TF_BOLD, cc, chip) + (int) (20 * u);
+		SDL_Rect c = { g.r.w - g.side - cw, g.tabsH / 2 - (int) (15 * u), cw, (int) (30 * u) };
+		ui_fill_round(scr, c, (SDL_Color) { 196, 150, 40, 255 }, (int) (8 * u));
+		ui_font_text(scr, TF_BOLD, c.x + c.w / 2, g.tabsH / 2, cc, chip, (SDL_Color) { 30, 22, 6, 255 }, 0);
+		ui_font_text(scr, TF_BOLD, g.side + (int) (8 * u), g.tabsH / 2, (int) (26 * u), "‹", C_TEXT, -1);
+		int tx = g.side + (int) (34 * u), room = c.x - tx - (int) (16 * u);
+		const char* nm = setGroup == GR_OPTIONS ? (setHost ? setHost->game : "") : tr(grName[setGroup]);
+		ui_font_text_as_is(scr, TF_BOLD, tx, g.tabsH / 2, fit_cap(TF_BOLD, (int) (26 * u), room, nm), nm, C_TEXT, -1);
+	} else {
+	draw_brand(scr, BRAND_BTN_L1, (int) (14 * u), g.tabsH / 2 - pd / 2, pd);
+	draw_brand(scr, BRAND_BTN_R1, g.r.w - (int) (14 * u) - pd * 3 / 2, g.tabsH / 2 - pd / 2, pd);
+	}
+	for (int i = 0; i < tab_count() && !opt_page(setGroup); ++i) {
+		SDL_Rect t = set_tab(&g, i);
+		bool on = i == cur;
+		if (on) {
+			ui_fill_round(scr, (SDL_Rect) { t.x + (int) (3 * u), t.y + (int) (6 * u), t.w - (int) (6 * u), t.h - (int) (6 * u) }, C_ROW, (int) (12 * u));
+			ui_fill(scr, (SDL_Rect) { t.x + (int) (3 * u), t.y + t.h - (int) (5 * u), t.w - (int) (6 * u), (int) (5 * u) }, hi);
+		}
+		int is = ui_ctr_menus() ? 12 : (int) (32 * u); /* (the 3DS's pixel pictures: 12 x 12) */
+		SDL_Color ic = on ? C_TEXT : C_DIM;
+		if (ui_theme_light()) {
+			/* light theme: the icons in the menu colour (the others half way to the bar's) */
+			SDL_Color a = ui_prompt_color(), h = C_HEADER;
+			ic = on ? a : (SDL_Color) { (Uint8) ((a.r + h.r) / 2), (Uint8) ((a.g + h.g) / 2), (Uint8) ((a.b + h.b) / 2), 255 };
+		}
+		game_page_icon(scr, grIcon[i], (SDL_Rect) { t.x + t.w / 2 - is / 2, t.y + (ui_ctr_menus() ? 4 : (int) (12 * u)), is, is }, ic, on ? C_ROW : C_HEADER);
+		const char* nm = grName[i];
+		ui_font_text(scr, TF_BOLD, t.x + t.w / 2, t.y + (int) (62 * u), fit_cap(TF_BOLD, (int) ((ui_ctr_menus() ? 17 : 15) * u), t.w - (int) (6 * u), nm), nm, on ? C_TEXT : C_DIM, 0);
+	}
+	ui_fill(scr, (SDL_Rect) { 0, g.tabsH - SDL_max(1, (int) (2 * u)), g.r.w, SDL_max(1, (int) (2 * u)) }, C_EDGE);
+	/* the line under the tabs: what the rows apply to, or the screen opened */
+	int sy = g.tabsH + g.scopeH / 2;
+	if (opt_page(setGroup) || (ui_ctr_menus() && setGroup < GR_COUNT)) {
+		/* (no line: the heading says it; the 3DS's is on the top screen) */
+	} else if (setGroup >= GR_COUNT) {
+		char t[96];
+		snprintf(t, sizeof(t), "‹  %s", tr(grName[setGroup]));
+		ui_font_text(scr, TF_BOLD, g.side, sy, (int) (17 * u), t, C_TEXT, -1);
+	} else if (setHost) {
+		const char* chip = "This game";
+		int cw = ui_font_width(TF_BOLD, (int) (12 * u), chip) + (int) (16 * u);
+		SDL_Rect c = { g.side, sy - (int) (13 * u), cw, (int) (26 * u) };
+		ui_fill_round(scr, c, (SDL_Color) { 196, 150, 40, 255 }, (int) (7 * u));
+		ui_font_text(scr, TF_BOLD, c.x + c.w / 2, sy, (int) (12 * u), chip, (SDL_Color) { 30, 22, 6, 255 }, 0);
+		char t[200];
+		snprintf(t, sizeof(t), tr("Changes here are for %s. Press A, or hold a row, to change it for all games instead."), setHost->game);
+		ui_font_text(scr, TF_BODY, c.x + c.w + (int) (12 * u), sy, fit_cap(TF_BODY, (int) (13 * u), g.r.w - c.x - c.w - g.side * 2, t), t, C_DIM, -1);
+	} else {
+		const char* chip = "All games";
+		int cw = ui_font_width(TF_BOLD, (int) (12 * u), chip) + (int) (16 * u);
+		SDL_Rect c = { g.side, sy - (int) (13 * u), cw, (int) (26 * u) };
+		ui_fill_round(scr, c, (SDL_Color) { 64, 120, 220, 255 }, (int) (7 * u));
+		ui_font_text(scr, TF_BOLD, c.x + c.w / 2, sy, (int) (12 * u), chip, C_TEXT, 0);
+		const char* t = tr("Changes here are for every game. Per-game settings are in each game's pause menu.");
+		ui_font_text(scr, TF_BODY, c.x + c.w + (int) (12 * u), sy, fit_cap(TF_BODY, (int) (13 * u), g.r.w - c.x - c.w - g.side * 2, t), t, C_DIM, -1);
+	}
+	/* the rows (Button layout: the device's picture instead) */
+	int y = g.listY, k = setGroup == GR_BUTTONS ? 0 : set_fit(cfg, &g, items, n, setTop, setSel);
+	if (setGroup == GR_BUTTONS) set_draw_buttons(cfg, scr, &g, items, n);
+	char line[1400], lab[160], val[200];
+	/* (two passes: the selected row last, so the row under it doesn't cover its ring and edge) */
+	for (int pass = 0; pass < 2; ++pass) {
+	y = g.listY;
+	for (int i = setTop; i < setTop + k; ++i) {
+		const SetItem* it = &items[i];
+		bool sel = i == setSel;
+		SDL_Rect r = { g.side, y, g.r.w - g.side * 2 - (n > k ? (int) (10 * u) : 0), item_h(&g, it) };
+		SDL_Color nc;
+		const char* note = sel ? item_note(cfg, it, line, sizeof(line), &nc) : NULL;
+		int nh = sel ? note_h(&g, note) : 0;
+		r.h += nh;
+		if ((pass == 1) != sel) {
+			y += r.h + g.gap;
+			continue;
+		}
+		if (it->type == IT_HEAD) {
+			char up[96];
+			const char* t = tr(it->id);
+			size_t m = 0;
+			for (; t[m] && m < sizeof(up) - 1; ++m) up[m] = (char) toupper((unsigned char) t[m]);
+			up[m] = 0;
+			ui_font_text(scr, TF_BOLD, r.x + (int) (8 * u), r.y + r.h - (int) (12 * u), (int) (14 * u), up, C_DIM, -1);
+			y += r.h + g.gap;
+			continue;
+		}
+		if (it->type == IT_MORE) {
+			if (sel) ui_fill_round(scr, (SDL_Rect) { r.x - (int) (4 * u), r.y - (int) (4 * u), r.w + (int) (8 * u), r.h + (int) (8 * u) }, ring, (int) (18 * u));
+			ui_fill_round(scr, r, C_EDGE, (int) (14 * u));
+			ui_fill_round(scr, (SDL_Rect) { r.x + 2, r.y + 2, r.w - 4, r.h - 4 }, C_BG, (int) (13 * u));
+			char t[64];
+			snprintf(t, sizeof(t), tr("More options (%d)"), it->more);
+			ui_font_text(scr, TF_BOLD, r.x + (int) (22 * u), r.y + r.h / 2, ui_ctr_menus() ? 10 : (int) (18 * u), t, sel ? C_TEXT : C_DIM, -1);
+			ui_font_text(scr, TF_BOLD, r.x + r.w - (int) (22 * u), r.y + r.h / 2, (int) (22 * u), "+", sel ? C_TEXT : C_DIM, 1);
+			y += r.h + g.gap;
+			continue;
+		}
+		if (it->type == IT_RESUME) {
+			opt_draw_resume(scr, &g, r, sel);
+			y += r.h + g.gap;
+			continue;
+		}
+		set_key(scr, r, (int) (14 * u), sel ? KEY_SEL : KEY_PLAIN);
+		int ly = r.y + item_h(&g, it) / 2, ax = r.x + r.w - (int) (22 * u);
+		const char* label = "";
+		val[0] = 0;
+		bool sw = false, swOn = false, dim = false, chev = false;
+		if (it->type == IT_SET) {
+			label = set_label(it->st->key, it->st->label);
+			config_setting_text(cfg, it->st, val, sizeof(val));
+			dim = set_row_off(cfg, it->st) != NULL;
+			if (dim && shader_row_off(it->st) && strcmp(it->st->key, "lcd_strength")) snprintf(val, sizeof(val), "%s", tr("Off"));
+			if (dim && !strcmp(it->st->key, "brightness_bottom")) snprintf(val, sizeof(val), "%d%%", cfg->brightTop); /* (matched: the top's) */
+			if (it->st->field == SF_BOOL && it->st->nChoices == 2 && it->st->choices == config_setting("show_fps")->choices) {
+				sw = true;
+				swOn = config_setting_index(cfg, it->st) == 1;
+			}
+			if (!strcmp(it->st->key, "smooth")) ui_filter_note(cfg->filter, &dim);
+		} else if (it->type == IT_TURN) {
+			label = N_("Turning second screen pages");
+			snprintf(val, sizeof(val), "%s", tr(turning_text(cfg)));
+		} else if (it->type == IT_ACT) {
+			label = act_label(it->id);
+			if (!strcmp(it->id, "@cheatdl")) {
+				char dir[1100];
+				cheats_own_dir(optLib, dir, sizeof(dir));
+				label = chtdl_have(dir, optG->code) > 0 ? N_("Refresh cheats from libretro") : N_("Download cheats from libretro");
+				chev = true;
+			} else if (setGroup == GR_OPTIONS && !strcmp(it->id, "@gamesettings")) {
+				int k = opt_own_count();
+				if (k) snprintf(val, sizeof(val), k == 1 ? tr("1 changed") : tr("%d changed"), k);
+				chev = !k;
+			} else if (setGroup == GR_OPTIONS && !strcmp(it->id, "@favourite")) {
+				sw = true;
+				swOn = optSel >= 0 && games[optSel].fav;
+			} else if (setGroup == GR_OPTIONS && !strcmp(it->id, "@resetgame")) {
+				if (resetArmed) label = N_("Are you sure? Choose it again");
+				dim = !opt_own_count();
+				chev = !dim;
+			} else if (!strcmp(it->id, "@logofolder")) {
+				snprintf(val, sizeof(val), "%s", cfg->logoFolder[0] ? path_tail(cfg->logoFolder) : tr("None"));
+			} else if (setHost && (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats") || !strcmp(it->id, "@hardcore"))) {
+				if (!setHost->extra(it->id, val, sizeof(val))) chev = true;
+			} else if (!strcmp(it->id, "@resetall") && resetArmed) {
+				label = N_("Are you sure? Choose it again");
+			} else {
+				chev = true;
+			}
+		} else if (it->type == IT_COLOR) {
+			label = act_label(it->id);
+			snprintf(val, sizeof(val), "#%s", color_field((Config*) cfg, it->id));
+		} else if (it->type == IT_CHEAT) {
+			label = optCheats.items[it->sys].desc;
+			sw = true;
+			swOn = optCheats.items[it->sys].on;
+		} else if (it->type == IT_PROW) {
+			const PatchRow* pr = &patchRows[it->sys];
+			label = pr->label;
+			sw = pr->kind == PR_SAVE || pr->kind == PR_STATES || pr->kind == PR_BESIDE || pr->kind == PR_PATCH;
+			swOn = pr->kind == PR_SAVE ? patchChoice.sepSave : pr->kind == PR_STATES ? patchChoice.sepStates : pr->kind == PR_BESIDE || pr->order >= 0;
+			dim = pr->kind == PR_SUMMARY || pr->kind == PR_EMPTY || pr->kind == PR_BESIDE || (pr->kind == PR_PATCH && !pr->usable && pr->order < 0) || pr->chain == 2;
+			chev = pr->kind == PR_DOWNLOAD;
+		} else {
+			sys_text(cfg, it->sys, lab, sizeof(lab), val, sizeof(val));
+			label = lab;
+			chev = !val[0];
+		}
+		int vcap = (int) (19 * u), lcap = (int) (21 * u);
+		if (ui_ctr_menus()) { lcap = 10; vcap = 9; } /* (the 3DS: the rows have room for its 10-pixel font, owner Dec 24) */
+		int vw = 0;
+		if (sw) {
+			draw_switch(scr, ax, ly, u, swOn, dim);
+			vw = (int) (66 * u);
+		} else if (chev) {
+			ui_font_text(scr, TF_BOLD, ax, ly, (int) (22 * u), "›", sel ? C_TEXT : C_DIM, 1);
+			vw = (int) (14 * u);
+		} else if (val[0]) {
+			vcap = fit_cap(TF_BOLD, vcap, r.w * 50 / 100, val);
+			int w = ui_font_width(TF_BOLD, vcap, val);
+			bool stepper = it->type == IT_SET || it->type == IT_TURN;
+			int vx = stepper ? ax - (int) (20 * u) : ax;
+			if (stepper) {
+				ui_font_text(scr, TF_BOLD, ax, ly, (int) (20 * u), "›", sel ? C_TEXT : C_DIM, 1);
+				ui_font_text(scr, TF_BOLD, vx - w - (int) (8 * u), ly, (int) (20 * u), "‹", sel ? C_TEXT : C_DIM, 1);
+			}
+			ui_font_text(scr, TF_BOLD, vx, ly, vcap, val, dim ? C_DIM : C_TEXT, 1);
+			vw = (ax - vx) + w + (stepper ? (int) (28 * u) : 0);
+		}
+		if (it->type == IT_COLOR) {
+			/* the colour's swatch, left of its hex value */
+			int sw = (int) (34 * u);
+			SDL_Rect q = { ax - vw - (int) (10 * u) - sw, ly - sw / 2, sw, sw };
+			ui_fill_round(scr, q, C_TEXT, (int) (7 * u));
+			ui_fill_round(scr, (SDL_Rect) { q.x + 2, q.y + 2, q.w - 4, q.h - 4 }, rgb_of(color_field((Config*) cfg, it->id)), (int) (6 * u));
+			vw += sw + (int) (10 * u);
+		}
+		int lroom = r.w - (int) (44 * u) - vw - (int) (16 * u);
+		int lc = fit_cap(TF_BOLD, lcap, lroom, label);
+		ui_font_text(scr, TF_BOLD, r.x + (int) (22 * u), ly, lc, label, dim ? C_DIM : C_TEXT, -1);
+		if (setGroup == GR_CHANGES && it->type == IT_SET && setHost) {
+			/* what every game has instead */
+			char v[96], line2[140];
+			setHost->value_at(it->st, 1, v, sizeof(v));
+			if (v[0]) snprintf(line2, sizeof(line2), tr("All games use %s"), v);
+			else setHost->value_at(it->st, 0, v, sizeof(v)), snprintf(line2, sizeof(line2), tr("All games use %s (the default)"), v);
+			ui_font_text(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (16 * u), (int) (13 * u), line2, sel ? (dim ? C_DIM : C_TEXT) : C_DIM, -1);
+		}
+		int layer = setHost && it->type == IT_SET ? setHost->layer(it->st) : 0;
+		if (layer > 0) {
+			/* where the value comes from, when it isn't GBA DS's default: gold this game's, blue all games' */
+			const char* lt = layer == 2 ? N_("This game") : N_("All games");
+			int lw = ui_font_width(TF_BOLD, lc, tr(label)), dc = (int) (12 * u);
+			int dw = ui_font_width(TF_BOLD, dc, tr(lt)) + (int) (14 * u);
+			if (lw + dw + (int) (14 * u) < lroom) {
+				SDL_Rect c = { r.x + (int) (22 * u) + lw + (int) (12 * u), ly - (int) (12 * u), dw, (int) (24 * u) };
+				ui_fill_round(scr, c, layer == 2 ? (SDL_Color) { 196, 150, 40, 255 } : (SDL_Color) { 64, 120, 220, 255 }, (int) (7 * u));
+				ui_font_text(scr, TF_BOLD, c.x + c.w / 2, ly, dc, lt, layer == 2 ? (SDL_Color) { 30, 22, 6, 255 } : C_TEXT, 0);
+			}
+		}
+		int nd = setHost ? 0 : item_diff(it);
+		if (nd > 0) {
+			/* "3 games differ": some games have their own value (in their pause menus) */
+			char dt[48];
+			snprintf(dt, sizeof(dt), nd == 1 ? tr("1 game differs") : tr("%d games differ"), nd);
+			int lw = ui_font_width(TF_BOLD, lc, tr(label)), dc = (int) (12 * u);
+			int dw = ui_font_width(TF_BOLD, dc, dt) + (int) (14 * u);
+			if (lw + dw + (int) (14 * u) < lroom) {
+				SDL_Rect c = { r.x + (int) (22 * u) + lw + (int) (12 * u), ly - (int) (12 * u), dw, (int) (24 * u) };
+				ui_fill_round(scr, c, (SDL_Color) { 120, 96, 40, 255 }, (int) (7 * u));
+				ui_font_text(scr, TF_BOLD, c.x + c.w / 2, ly, dc, dt, (SDL_Color) { 255, 236, 190, 255 }, 0);
+			}
+		}
+		(void) nc; /* (the note is on the selected row: in its label's colour) */
+		if (nh) ui_font_wrap(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (10 * u), r.w - (int) (60 * u), (int) (15 * u), note, dim ? C_DIM : C_TEXT);
+		y += r.h + g.gap;
+	}
+	}
+	if (setGroup == GR_CHANGES && n == 0)
+		ui_font_text(scr, TF_BODY, g.r.w / 2, g.listY + (int) (60 * u), (int) (16 * u), "No changes. This game uses the settings for all games.", C_DIM, 0);
+	if (n > k && setGroup != GR_BUTTONS) {
+		/* more rows than fit: a bar down the right edge */
+		int bx = g.r.w - g.side - (int) (5 * u), bw = SDL_max(2, (int) (5 * u));
+		ui_fill_round(scr, (SDL_Rect) { bx, g.listY, bw, g.listH }, (SDL_Color) { 60, 56, 84, 255 }, bw / 2);
+		int bh = SDL_max(bw * 3, g.listH * k / n), by = g.listY + (g.listH - bh) * setTop / SDL_max(1, n - k);
+		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, C_GOLD, bw / 2);
+	}
+	/* the help bar: the logo, then what the buttons do */
+	SDL_Rect hb = { 0, g.r.h - g.helpH, g.r.w, g.helpH };
+	ui_fill(scr, hb, C_HEADER);
+	ui_fill(scr, (SDL_Rect) { 0, hb.y, g.r.w, SDL_max(1, (int) (2 * u)) }, C_EDGE);
+	int lh = ui_ctr_menus() ? SDL_min(14, hb.h - 4) : (int) (26 * u); /* (the 3DS: tall enough to read, HW-18) */
+	draw_brand(scr, BRAND_LOGO, (int) (20 * u), hb.y + hb.h / 2 - lh / 2, lh);
+	int d = (int) (30 * u), cap = (int) ((ui_ctr_menus() ? 17 : 15) * u), x = g.r.w - (int) (20 * u);
+	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost && !ui_ctr_menus() ? "Change setting for all games" : setHost ? "For all games" : "Change" };
+	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
+	for (int i = 0; i < 2; ++i) {
+		int ww = ui_font_width(TF_BOLD, cap, words[i]);
+		ui_font_text(scr, TF_BOLD, x, hb.y + hb.h / 2, cap, words[i], C_TEXT, 1);
+		int bx0 = x - ww - (int) (8 * u) - d;
+		draw_brand(scr, ids[i], bx0, hb.y + hb.h / 2 - d / 2, d);
+		if (i == 0) set_back_hit = (SDL_Rect) { bx0 - (int) (6 * u), hb.y, x - bx0 + (int) (12 * u), hb.h };
+		x = bx0 - (int) (22 * u);
+	}
+	if (setDrawer && setHost && setSel < n && items[setSel].type == IT_SET) set_draw_drawer(cfg, scr, &g, &items[setSel]);
+	if (setGroup == GR_PATCHES && opt_patches_busy() && !ui_slide_kind(scr) && SDL_GetTicks() - optPatchAt > 250)
+		ui_font_text(scr, TF_BOLD, g.r.w / 2, g.listY + g.listH / 2, (int) (22 * u), tr("Reading the patches..."), C_TEXT, 0);
+}
+
+static void set_open(Config* cfg) {
+	setGroup = GR_SYSTEM, setSel = 0, setTop = 0;
+	memset(grOpen, 0, sizeof(grOpen));
+	settings_rows(cfg);
+	diff_scan(cfg);
+	confirmRow = -1;
+	settingsMsg[0] = 0;
+}
+
+/* the page a slide comes from (issue #112): set_draw draws it under (up), over (down) or beside
+ * (tabs) the new one while ui_slide_kind runs */
+static void set_group(Config* cfg, int g) {
+	if (!slideNone && setGroup != g) {
+		slideGroup = setGroup, slideSel = setSel, slideTop = setTop;
+		int kind = UI_SLIDE_UP;
+		if (slideBack) kind = UI_SLIDE_DOWN;
+		else if (setGroup < GR_COUNT && g < GR_COUNT) {
+			/* tabs: the new one comes from the side it is on (or the way L1 / R1 went) */
+			int dir = slideDir ? slideDir : g > setGroup ? 1 : -1;
+			kind = dir > 0 ? UI_SLIDE_LEFT : UI_SLIDE_RIGHT;
+		}
+		ui_transition(ui_touch_screen(), kind);
+		pageSlide = true;
+	}
+	slideBack = slideNone = false, slideDir = 0;
+	setGroup = g, setSel = 0, setTop = 0, confirmRow = -1, settingsMsg[0] = 0;
+	if (g == GR_SYSTEM || g == GR_SAVES) settings_rows(cfg);
+}
+
+/* B (or a touch on Back / the page's name) on a page opened from a row: back to
+ * its tab, that row selected again; false on a tab (Settings closes) */
+static bool set_back_(Config* cfg);
+static bool set_back(Config* cfg) {
+	slideBack = true;
+	bool r = set_back_(cfg);
+	slideBack = false;
+	return r;
+}
+static bool set_back_(Config* cfg) {
+	if (pageAlone && (setGroup == GR_PATCHES || setGroup == GR_CHEATS)) return false; /* (the pause menu's: closes) */
+	if (setGroup == GR_PATCHES || setGroup == GR_CHEATS) {
+		/* back to Game options, on the row that opened the page (Resume again: the patches
+		 * on can change which save states the game uses) */
+		if (setGroup == GR_PATCHES) opt_states_scan();
+		const char* id = setGroup == GR_PATCHES ? "@patches" : "@cheats";
+		set_group(cfg, GR_OPTIONS);
+		SetItem items[GR_MAX + 4];
+		int n = set_items(cfg, GR_OPTIONS, items, GR_MAX + 4);
+		for (int i = 0; i < n; ++i)
+			if (items[i].type == IT_ACT && !strcmp(items[i].id, id)) setSel = i;
+		return true;
+	}
+	if (optFrom && (setGroup < GR_COUNT || setGroup == GR_CHANGES)) {
+		/* this game's settings, opened from Game options: back to it, on the row that opened them */
+		optFrom = false;
+		set_group(cfg, GR_OPTIONS);
+		setSel = 2; /* (This game's settings) */
+		return true;
+	}
+	if (setGroup < GR_COUNT || setGroup == GR_CHANGES || setGroup == GR_OPTIONS) return false;
+	static const char* const opener[GR_ALL] = { [GR_BUTTONS] = "@buttons", [GR_SAVES] = "@saves", [GR_BEZEL] = "@bezelcolors" };
+	const char* id = opener[setGroup];
+	set_group(cfg, gr_parent(setGroup));
+	SetItem items[GR_MAX + 4];
+	int n = set_items(cfg, setGroup, items, GR_MAX + 4);
+	for (int i = 0; i < n; ++i)
+		if (items[i].type == IT_ACT && !strcmp(items[i].id, id)) setSel = i;
+	return true;
+}
+
+/* Scraped logos folder: GBA DS's folder picker, or None */
+static void logo_folder_choose(Config* cfg) {
+	char chosen[1024];
+	const char* start = cfg->logoFolder[0] ? cfg->logoFolder : cfg->romDir;
+	ui_set_backdrop(set_backdrop, cfg);
+	FolderPick r = folder_pick(tr("Scraped logos folder"), start, ".png", true, cfg->logoFolder[0] ? tr("None") : NULL, chosen, sizeof(chosen));
+	ui_set_backdrop(NULL, NULL);
+	if (r == FOLDER_CANCEL) return;
+	if (r == FOLDER_CHOSEN && strlen(chosen) >= sizeof(cfg->logoFolder)) {
+		snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("That folder's path is too long."));
+		return;
+	}
+	snprintf(cfg->logoFolder, sizeof(cfg->logoFolder), "%s", r == FOLDER_CHOSEN ? chosen : "");
+	prefs_kv(cfg, "logo_folder", cfg->logoFolder);
+	setRescan = true; /* (the list's logos again) */
+}
+
+/* a colour row: the colour picker */
+static void color_choose(Config* cfg, const char* id) {
+	char* f = color_field(cfg, id);
+	uint32_t c = (uint32_t) strtoul(f, NULL, 16) & 0xFFFFFF;
+	int which = !strcmp(id, "@inner") ? 0 : !strcmp(id, "@outer") ? 1 : 2;
+	ui_set_backdrop(set_backdrop, cfg);
+	bool ok = colorpick_run(tr(act_label(id)), &c, colorPresets[which]);
+	ui_set_backdrop(NULL, NULL);
+	if (!ok) return;
+	snprintf(f, 8, "%06X", (unsigned) c);
+	prefs_kv(cfg, color_key(id), f);
+}
+
+/* a row chosen (A, or a touch): d -1 or 1 steps a value back or on */
+static void set_choose(Config* cfg, SetItem* it, int d) {
+	switch (it->type) {
+	case IT_SET:
+		if (set_row_off(cfg, it->st)) break;
+		if (setHost) setHost->change(it->st->key, d); /* (this game's layer: game.c) */
+		else if (config_setting_step(cfg, it->st, d)) setting_changed(cfg, it->st);
+		break;
+	case IT_TURN: turning_step(cfg); break;
+	case IT_MORE:
+		grOpen[setGroup] = true;
+		++setSel; /* (the heading takes the More row's place: the first advanced row is after it) */
+		break;
+	case IT_COLOR:
+		color_choose(cfg, it->id);
+		if (setHost) setHost->applied(color_key(it->id));
+		break;
+	case IT_RESUME: opt_choose(cfg, optCol ? "@loadstate" : "@resume"); break;
+	case IT_CHEAT: {
+		Cheat* c = &optCheats.items[it->sys];
+		c->on = !c->on;
+		cheats_save(&optCheats);
+		optCheatNote[0] = 0;
+		fprintf(stderr, "cheats: %s %s (from the game list)\n", c->desc, c->on ? "on" : "off");
+		break;
+	}
+	case IT_PROW: opt_patch_choose(it->sys, d); break;
+	case IT_ACT:
+		if (setGroup == GR_OPTIONS && opt_choose(cfg, it->id)) break;
+		if (setGroup == GR_CHEATS && !strcmp(it->id, "@cheatdl")) {
+			opt_cheats_download();
+			break;
+		}
+		if (!strcmp(it->id, "@buttons")) set_group(cfg, GR_BUTTONS);
+		else if (!strcmp(it->id, "@saves")) set_group(cfg, GR_SAVES);
+		else if (!strcmp(it->id, "@bezelcolors")) set_group(cfg, GR_BEZEL);
+		else if (setHost && (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats") || !strcmp(it->id, "@hardcore"))) {
+			setHost->action(it->id);
+			setCloseReq = true;
+		} else if (!strcmp(it->id, "@resetall")) {
+			if (!resetArmed) {
+				resetArmed = true;
+				break;
+			}
+			resetArmed = false;
+			SetItem all[GR_MAX + 4];
+			int na = set_items(cfg, GR_CHANGES, all, GR_MAX + 4);
+			for (int i = 0; i < na; ++i)
+				if (all[i].type == IT_SET) setHost->drop(all[i].st->key);
+			setSel = 0, setTop = 0;
+		}
+		else if (!strcmp(it->id, "@logofolder")) {
+			logo_folder_choose(cfg);
+			if (setHost) setHost->applied("logo_folder");
+		}
+		else if (!strcmp(it->id, "@setup")) {
+			library_setup(cfg);
+			setRescan = true;
+		} else if (!strcmp(it->id, "@bezelreset")) {
+			snprintf(cfg->bezelInner, sizeof(cfg->bezelInner), "%06X", BEZEL_INNER_DEFAULT);
+			snprintf(cfg->bezelOuter, sizeof(cfg->bezelOuter), "%06X", BEZEL_OUTER_DEFAULT);
+			prefs_kv(cfg, "bezel_inner", cfg->bezelInner);
+			prefs_kv(cfg, "bezel_outer", cfg->bezelOuter);
+			if (setHost) setHost->applied("bezel_inner");
+		} else {
+			page_action(cfg, it->id);
+		}
+		break;
+	case IT_SYS:
+		ui_set_backdrop(set_backdrop, cfg); /* (a row may open a screen of its own: the folder picker) */
+		settings_activate(cfg, it->sys);
+		ui_set_backdrop(NULL, NULL);
+		break;
+	}
+}
+
+/* one frame of input; false when Settings should close */
+static bool set_input(Config* cfg, int ls) {
+	if (setGroup == GR_PATCHES && opt_patches_busy()) {
+		opt_patches_done(false);
+		if (opt_patches_busy()) {
+			/* still reading: only B (or HOME), which waits for it */
+			Pointer p;
+			while (ui_next_pointer(&p)) {}
+			if (!btn_pressed(B_B) && !home_released()) return true;
+			opt_patches_done(true);
+		}
+	}
+	SetGeom g = set_geom(ls);
+	SetItem* items = setItemsBuf; /* (a page of cheats can have thousands of rows) */
+	int n = set_items(cfg, setGroup, items, SET_ITEMS_MAX);
+	int was = setSel;
+	if (setDrawer) {
+		/* "Keep it for": left / right a layer, A keeps the value for it, B (or up / down) closes */
+		SetItem* it = setSel < n && items[setSel].type == IT_SET ? &items[setSel] : NULL;
+		if (!it) setDrawer = false;
+		if (btn_pressed(B_LEFT)) drawerRung = (drawerRung + 2) % 3;
+		if (btn_pressed(B_RIGHT)) drawerRung = (drawerRung + 1) % 3;
+		int pick = btn_pressed(B_A) ? drawerRung : -1;
+		bool close = btn_pressed(B_B) || btn_pressed(B_UP) || btn_pressed(B_DOWN) || home_released();
+		Pointer pt;
+		while (ui_next_pointer(&pt)) {
+			if (pt.screen != ls || pt.kind != 1) continue;
+			SDL_Point q = { pt.x, pt.y };
+			SDL_Rect pr = drawer_panel(&g);
+			if (!SDL_PointInRect(&q, &pr)) close = true;
+			for (int i = 0; i < 3; ++i) {
+				SDL_Rect r = drawer_rung(&g, i);
+				if (SDL_PointInRect(&q, &r)) pick = drawerRung = i;
+			}
+		}
+		if (it && pick >= 0) {
+			setHost->keep(it->st->key, pick);
+			close = true;
+		}
+		if (close) setDrawer = false;
+		return true;
+	}
+	if (setGroup == GR_PATCHES && widedl_generation() != optWideGen) {
+		/* (WS-6: the list of GBA DS's widescreen patches arrived: the ones to download) */
+		optWideGen = widedl_generation();
+		opt_patches_rebuild(setSel);
+	}
+	if (btn_pressed(B_B) || btn_pressed(B_SELECT) || home_released()) return set_back(cfg);
+	if ((btn_pressed(B_R) || btn_pressed(B_L)) && !opt_page(setGroup)) {
+		int cur = SDL_max(0, gr_parent(setGroup));
+		slideDir = btn_pressed(B_R) ? 1 : -1;
+		set_group(cfg, setGroup == GR_CHANGES ? (btn_pressed(B_R) ? 0 : tab_count() - 1) : (cur + (btn_pressed(B_R) ? 1 : tab_count() - 1)) % tab_count());
+		return true;
+	}
+	int dy = btn_pressed(B_DOWN) ? 1 : btn_pressed(B_UP) ? -1 : 0;
+	/* held: a row every 6 frames after 18, stopping at the ends (a long list: the Cheats page) */
+	static int setRepeat;
+	bool rep = false;
+	if (dy) setRepeat = 0;
+	else if (btnNow[B_DOWN] || btnNow[B_UP]) {
+		if (++setRepeat > 18 && setRepeat % 6 == 0) dy = btnNow[B_DOWN] ? 1 : -1, rep = true;
+	} else setRepeat = 0;
+	if (dy && n) {
+		int s = setSel;
+		do s = (s + dy + n) % n;
+		while (items[s].type == IT_HEAD && s != setSel);
+		if (!rep || (dy > 0 ? s > setSel : s < setSel)) setSel = s;
+	}
+	if (setSel < n && items[setSel].type == IT_HEAD) setSel = SDL_min(n - 1, setSel + 1);
+	if (setSel < n) {
+		SetItem* it = &items[setSel];
+		bool lr = btn_pressed(B_LEFT) || btn_pressed(B_RIGHT);
+		if (lr && (it->type == IT_SET || it->type == IT_TURN)) set_choose(cfg, it, btn_pressed(B_LEFT) ? -1 : 1);
+		else if (lr && it->type == IT_RESUME) optCol = btn_pressed(B_LEFT) || !optAnyState ? 0 : 1; /* (no states: Load can't be chosen) */
+		else if (lr && it->type == IT_PROW) opt_patch_shift(it->sys, btn_pressed(B_LEFT) ? -1 : 1);
+		else if ((btn_pressed(B_A) || btn_pressed(B_START)) && setHost && it->type == IT_SET && !set_row_off(cfg, it->st)) setDrawer = true, drawerRung = setHost->layer(it->st);
+		else if (btn_pressed(B_A) || btn_pressed(B_START)) set_choose(cfg, it, 1);
+	}
+	Pointer pt;
+	while (ui_next_pointer(&pt)) {
+		if (pt.screen != ls) continue;
+		if (pt.kind == 2 && pressRow >= 0) {
+			/* a tap let go on a value: the left half steps it back, the right half on */
+			if (!pressLong && pressRow < n) set_choose(cfg, &items[pressRow], pressX < g.r.w / 2 ? -1 : 1);
+			pressRow = -1;
+			continue;
+		}
+		if (pt.kind == 3 && setGroup >= 0) {
+			if (pressRow >= 0 && abs(pt.y - pressY) > g.rowH / 3) pressRow = -1; /* (a drag, not a tap) */
+			/* a finger dragged up or down moves the list a row at a time */
+			if (abs(pt.y - setDragY) >= g.rowH) {
+				int k = set_fit(cfg, &g, items, n, setTop, setSel);
+				setTop = SDL_clamp(setTop + (pt.y < setDragY ? 1 : -1), 0, SDL_max(0, n - k));
+				setDragY = pt.y;
+				if (setSel < setTop || setSel >= setTop + k) setSel = setTop + (items[setTop].type == IT_HEAD);
+			}
+			continue;
+		}
+		if (pt.kind != 1) continue;
+		setDragY = pt.y;
+		SDL_Point q = { pt.x, pt.y };
+		if (SDL_PointInRect(&q, &set_back_hit)) return set_back(cfg);
+		if (pt.y < g.tabsH) {
+			if (opt_page(setGroup)) return set_back(cfg); /* (the heading: back) */
+			for (int i = 0; i < tab_count(); ++i) {
+				SDL_Rect t = set_tab(&g, i);
+				if (SDL_PointInRect(&q, &t)) set_group(cfg, i);
+			}
+			continue;
+		}
+		if (pt.y < g.listY) {
+			set_back(cfg);
+			continue;
+		}
+		if (setGroup == GR_BUTTONS) {
+			/* the picture: a button selected, or (selected already) its value stepped */
+			SDL_Rect rc[BTN_PIC], body;
+			btn_pic_rects(g.listY, g.listH, g.r.w, g.u, rc, &body);
+			for (int i = 0; i < BTN_PIC && i < n; ++i) {
+				if (!SDL_PointInRect(&q, &rc[i])) continue;
+				if (setSel == i) set_choose(cfg, &items[i], 1);
+				setSel = i;
+			}
+			continue;
+		}
+		int y = g.listY, k = set_fit(cfg, &g, items, n, setTop, setSel);
+		char line[1400];
+		SDL_Color col;
+		for (int i = setTop; i < setTop + k; ++i) {
+			int h = item_h(&g, &items[i]) + (i == setSel ? note_h(&g, item_note(cfg, &items[i], line, sizeof(line), &col)) : 0);
+			if (pt.y >= y && pt.y < y + h && items[i].type != IT_HEAD) {
+				setSel = i;
+				if (items[i].type == IT_SET || items[i].type == IT_TURN) {
+					/* what it does waits for the finger: a tap steps it (left half back, right half on);
+					 * in a game, held it opens the layers */
+					pressRow = i, pressX = q.x, pressY = q.y, pressT0 = SDL_GetTicks(), pressLong = false;
+					break;
+				}
+				if (items[i].type == IT_RESUME) {
+					optCol = q.x > g.side + OPT_RESUME_W(g.r.w - g.side * 2, (int) (8 * g.u)) ? 1 : 0;
+					if (optCol && !optAnyState) {
+						optCol = 0; /* (greyed: nothing to load) */
+						break;
+					}
+				}
+				/* the left part of a value steps back, the rest on */
+				int d = items[i].type == IT_SET && q.x > g.r.w * 55 / 100 && q.x < g.r.w * 72 / 100 ? -1 : 1;
+				set_choose(cfg, &items[i], d);
+				break;
+			}
+			y += h + g.gap;
+		}
+	}
+	if (pressRow >= 0 && !pressLong && SDL_GetTicks() - pressT0 >= 500) {
+		/* held: "Change setting for all games" for it */
+		pressLong = true;
+		if (setHost && pressRow < n && items[pressRow].type == IT_SET && !set_row_off(cfg, items[pressRow].st))
+			setDrawer = true, drawerRung = setHost->layer(items[pressRow].st);
+	}
+	if (setSel != was) {
+		if (confirmRow >= 0) confirmRow = -1;
+		settingsMsg[0] = 0;
+		resetArmed = false;
+	}
+	if (setCloseReq) {
+		setCloseReq = false;
+		return false;
+	}
+	return true;
+}
+
+/* Settings as a layer (issue #112): slides up over the screen it opens from, down as it closes */
+static void layer_slide(int s, int kind) {
+	pageSlide = false;
+	ui_transition(s, kind);
+}
+static void set_draw_layer(const Config* cfg, int ls) {
+	int k = pageSlide ? 0 : ui_slide_kind(ls);
+	if (k != UI_SLIDE_UP && k != UI_SLIDE_DOWN) {
+		set_draw(cfg, ls);
+		return;
+	}
+	float t = ui_slide_t(ls);
+	int h = screens[ls].rect.h;
+	ui_slide(ls, 0, k == UI_SLIDE_UP ? (int) ((1.0f - t) * h) : (int) (t * h), NULL);
+	set_draw(cfg, ls);
+	ui_slide(ls, 0, 0, NULL);
+}
+
+static void opt_patches_open(Config* cfg);
+void settings_in_game(Config* cfg, const SettingsHost* host, int tab) {
+	setHost = host;
+	setDrawer = false;
+	pressRow = -1;
+	set_open(cfg);
+	setCloseReq = resetArmed = false;
+	slideNone = true;
+	if (tab == -4) opt_patches_open(cfg); /* (the pause menu's Patches: read as Game options' are) */
+	else set_group(cfg, tab == -2 ? GR_OPTIONS : tab == -3 ? GR_CHEATS : tab < 0 ? GR_CHANGES : SDL_clamp(tab, 0, GR_SYSTEM - 1));
+	if (host->under) layer_slide(ui_touch_screen(), UI_SLIDE_UP);
+	bool hadBrand = brandTex[BRAND_LOGO][0] || brandTex[BRAND_LOGO][1];
+	load_brand();
+	/* the press that opened it doesn't count here */
+	ui_read_buttons();
+	ui_read_buttons();
+	while (ui_events()) {
+		ui_tick();
+		ui_read_buttons();
+		int ls = ui_touch_screen();
+		if (!set_input(cfg, ls)) break;
+		ui_clear();
+		if (!pageSlide && ui_slide_kind(ls) && host->under) host->under();
+		else host->backdrop(cfg);
+		set_draw_layer(cfg, ls);
+		if (!ui_slide_kind(ls)) set_draw_top(cfg, ui_other_screen()); /* (the 3DS: HW-18) */
+		ui_present();
+		SDL_Delay(15);
+	}
+	if (host->under && !(optSel >= 0 && optChoice != OPT_NONE)) {
+		/* closing: Settings slides down off what it was over (not when a game starts from Game options) */
+		int ls = ui_touch_screen();
+		layer_slide(ls, UI_SLIDE_DOWN);
+		while (ui_slide_kind(ls) && ui_events()) {
+			ui_tick();
+			ui_clear();
+			host->under();
+			set_draw_layer(cfg, ls);
+			ui_present();
+			SDL_Delay(15);
+		}
+	}
+	if (!hadBrand) free_brand();
+	setHost = NULL;
+	setDrawer = false;
+	/* the press that closed it shouldn't reach the pause menu */
+	ui_read_buttons();
+	ui_read_buttons();
+}
+
+
+/* ---- Game options (issue #112, board 12): Y on the game list. Its settings page is
+ * this game's, as in the pause menu, without the game running: layers 0 GBA DS's
+ * default (configBase), 1 all games (prefs.cfg, the list's own), 2 this game
+ * (states/<game>.cfg), here read and written by the list (the "list host"). */
+static Config optCfg;              /* the game's settings: all games' with its own over them */
+static char optFile[1100];         /* its own: <state_dir>/<game>.cfg */
+static char optName[160];
+static char optKeys[64][40], optPrefKeys[200][40];
+static int nOptKeys, nOptPrefKeys;
+static const char* const optGameHeader = "# this game's own settings: they win over the ones for all games";
+static const char* const optPrefsHeader = "# written by gba-ds's menus; overrides gba-ds.cfg";
+
+static void opt_reload(void) {
+	char prefs[1100];
+	snprintf(prefs, sizeof(prefs), "%s/prefs.cfg", optLib->stateDir);
+	nOptKeys = config_kv_keys(optFile, 64, optKeys);
+	nOptPrefKeys = config_kv_keys(prefs, 200, optPrefKeys);
+}
+static bool opt_in(char keys[][40], int n, const Setting* st) {
+	char lines[2][2][24];
+	int k = config_setting_lines(&optCfg, st, lines);
+	if (st->field == SF_FF) {
+		for (int j = 0; j < n; ++j)
+			if (!strcmp(keys[j], "fast_forward") || !strcmp(keys[j], "ff_speed")) return true;
+		return false;
+	}
+	for (int i = 0; i < k; ++i)
+		for (int j = 0; j < n; ++j)
+			if (!strcmp(keys[j], lines[i][0])) return true;
+	return false;
+}
+static bool opt_game_has(const Setting* st) { return opt_in(optKeys, nOptKeys, st); }
+static bool opt_all_has(const Setting* st) { return opt_in(optPrefKeys, nOptPrefKeys, st); }
+static int opt_own_count(void) {
+	int k = 0;
+	for (int i = 0; i < config_setting_count(); ++i) k += opt_game_has(config_setting_at(i));
+	return k;
+}
+static void opt_write(const char* path, const char* header, const Config* c, const Setting* st) {
+	char lines[2][2][24];
+	const char* kv[2][2];
+	int n = config_setting_lines(c, st, lines);
+	for (int i = 0; i < n; ++i) kv[i][0] = lines[i][0], kv[i][1] = lines[i][1];
+	mkdirs(optLib->stateDir);
+	config_kv_update(path, header, n, kv);
+}
+static void opt_remove(const char* path, const Setting* st) {
+	char lines[2][2][24];
+	const char* keys[2];
+	int n = config_setting_lines(&optCfg, st, lines);
+	for (int i = 0; i < n; ++i) keys[i] = lines[i][0];
+	config_kv_remove(path, n, keys);
+}
+/* the game's settings again from the files: all games', then its own over them */
+static void opt_load(void) {
+	optCfg = *optLib;
+	config_load_game_file(&optCfg, optFile);
+	opt_reload();
+}
+
+static int lh_layer(const Setting* st) {
+	return opt_game_has(st) ? 2 : opt_all_has(st) ? 1 : 0;
+}
+static void lh_value_at(const Setting* st, int layer, char* out, size_t n) {
+	out[0] = 0;
+	if (layer == 0) config_setting_text(&configBase, st, out, n);
+	else if (layer == 1 && opt_all_has(st)) config_setting_text(optLib, st, out, n);
+	else if (layer == 2 && opt_game_has(st)) config_setting_text(&optCfg, st, out, n);
+}
+static void lh_drop(const char* key) {
+	const Setting* st = config_setting(key);
+	if (!st || !opt_game_has(st)) return;
+	opt_remove(optFile, st);
+	config_setting_copy(&optCfg, optLib, st);
+	opt_reload();
+}
+static int lh_pos(const Config* c, const Setting* st) {
+	if (st->nChoices) return config_setting_index(c, st);
+	return *(const int*) ((const char*) c + st->off);
+}
+/* a value stepped: this game's own (round either end of the list: the value for all
+ * games again), or all games' for a setting no game has its own of */
+static void lh_change(const char* key, int dir) {
+	const Setting* st = config_setting(key);
+	if (!st) return;
+	if (!config_key_per_game(key)) {
+		if (!config_setting_step(optLib, st, dir)) return;
+		setting_changed(optLib, st); /* (prefs.cfg, and put to use: the theme...) */
+		if (!opt_game_has(st)) config_setting_copy(&optCfg, optLib, st);
+		opt_reload();
+		return;
+	}
+	int before = lh_pos(&optCfg, st);
+	bool had = opt_game_has(st);
+	if (!config_setting_step(&optCfg, st, dir)) return;
+	int after = lh_pos(&optCfg, st);
+	if (had && (dir > 0 ? after < before : after > before)) {
+		lh_drop(key);
+		return;
+	}
+	opt_write(optFile, optGameHeader, &optCfg, st);
+	opt_reload();
+	fprintf(stderr, "setting: %s (%s, from the game list)\n", key, optName);
+}
+static void lh_keep(const char* key, int layer) {
+	const Setting* st = config_setting(key);
+	if (!st) return;
+	if (layer == 2 && !config_key_per_game(key)) layer = 1;
+	char prefs[1100];
+	snprintf(prefs, sizeof(prefs), "%s/prefs.cfg", optLib->stateDir);
+	if (layer == 2) {
+		if (!opt_game_has(st)) opt_write(optFile, optGameHeader, &optCfg, st);
+	} else if (layer == 1) {
+		config_setting_copy(optLib, &optCfg, st);
+		opt_write(prefs, optPrefsHeader, optLib, st);
+		if (opt_game_has(st)) opt_remove(optFile, st);
+	} else {
+		if (opt_game_has(st)) opt_remove(optFile, st);
+		if (opt_all_has(st)) opt_remove(prefs, st);
+		config_setting_copy(optLib, &configBase, st);
+		config_setting_copy(&optCfg, &configBase, st);
+	}
+	opt_reload();
+}
+static const char* lh_disabled(const char* key) {
+	(void) key;
+	return NULL;
+}
+/* rows this game can't use are left out, as in the pause menu (from its profile) */
+static bool lh_shown(const char* key) {
+	if (!strcmp(key, "@hardcore")) return false; /* (in a game only) */
+	const GameEntry* g = &games[optSel];
+	const MapProfile* cp = profile_find(g->code);
+	bool gb = profile_code_is_gb(g->code);
+	if (!strcmp(key, "cpu_boost")) return cp && cp->cpuSpeed > 0 && cp->cpuSpeed != 100 && emu_cpu_speed_supported();
+	if (!strcmp(key, "pinball_live")) return cp && cp->logoOnly && (cp->tall.on[0].addr || cp->climb.on[0].addr);
+	if (!strcmp(key, "@turning") || !strcmp(key, "toggle_button")) return cp && (cp->pages || cp->views || cp->onPress);
+	if (!strncmp(key, "gb_", 3)) return gb;
+	if (!strcmp(key, "custom_logos") || !strcmp(key, "@logofolder")) return !gb;
+	return true;
+}
+/* a change library.c made itself (a colour, the logos' folder): it's all games' */
+static void lh_applied(const char* key) {
+	(void) key;
+	snprintf(optLib->borderColor, sizeof(optLib->borderColor), "%s", optCfg.borderColor);
+	snprintf(optLib->bezelInner, sizeof(optLib->bezelInner), "%s", optCfg.bezelInner);
+	snprintf(optLib->bezelOuter, sizeof(optLib->bezelOuter), "%s", optCfg.bezelOuter);
+	snprintf(optLib->logoFolder, sizeof(optLib->logoFolder), "%s", optCfg.logoFolder);
+}
+static int optListScroll; /* the game list's scroll, to draw it under Game options as they slide */
+static void draw_list(Config* cfg, int scr, int sel, int scroll);
+static void lh_under(void) {
+	draw_list(optLib, ui_touch_screen(), optSel, optListScroll);
+	if (nScreens > 1) draw_preview(optLib, ui_other_screen(), optSel);
+}
+static void lh_backdrop(void* arg) {
+	(void) arg;
+	if (nScreens > 1) draw_preview(optLib, ui_other_screen(), optSel);
+}
+static bool lh_extra(const char* id, char* out, size_t n) {
+	int k = !strcmp(id, "@patches") ? (optPatchesRead ? patchChoice.nOn : optG->patchOn.nOn) : cheats_on(&optCheats);
+	if (!k) return false;
+	snprintf(out, n, tr("%d on"), k);
+	return true;
+}
+static void lh_action(const char* id) {
+	optChoice = !strcmp(id, "@patches") ? OPT_PATCHES : OPT_CHEATS;
+}
+
+/* "today 9:41 PM", "yesterday 9:41 PM", "Nov 21" */
+static void opt_when(long long t, char* out, size_t n) {
+	time_t tt = (time_t) t, now = time(NULL);
+	struct tm a, b;
+	localtime_r(&tt, &a);
+	localtime_r(&now, &b);
+	char hm[32];
+	strftime(hm, sizeof(hm), "%-I:%M %p", &a);
+	time_t y = now - 86400;
+	struct tm c;
+	localtime_r(&y, &c);
+	if (a.tm_year == b.tm_year && a.tm_yday == b.tm_yday) snprintf(out, n, tr("today %s"), hm);
+	else if (a.tm_year == c.tm_year && a.tm_yday == c.tm_yday) snprintf(out, n, tr("yesterday %s"), hm);
+	else strftime(out, n, "%b %-d", &a);
+}
+
+/* ---- Game options' Patches page (GEN-9): patchlist.c's rows for the game, switched here
+ * without the game running (there's nothing to restart: the change is for its next start) */
+static void opt_patches_rebuild(int row) {
+	patchSel = row;
+	patchStarted = patchChoice; /* (no "restart" row: the game isn't running) */
+	int sh[2][2], n = 0;
+	int first = optG == &optOne ? SDL_clamp(optGameScreen, 0, SDL_max(0, nScreens - 1)) : 0; /* (in a game: its screen's shape first) */
+	for (int k = 0; k < nScreens && k < 2; ++k) {
+		int s = k == 0 ? first : (first == 0 ? 1 : 0);
+		sh[n][0] = screens[s].rect.w, sh[n][1] = screens[s].rect.h, ++n;
+	}
+	patchlist_shapes(sh, n);
+	patchlist_rebuild();
+	setSel = SDL_max(0, patchSel);
+}
+/* The patches are read on a thread while the page slides in (issue #112); the page has no rows until
+ * they're in, and says "Reading the patches..." only if that outlasts the slide. */
+static SDL_atomic_t optPatchState; /* 0 read, 1 reading, 2 read and waiting for opt_patches_done */
+static SDL_Thread* optPatchThread;
+static int opt_patches_scan(void* arg) {
+	(void) arg;
+	patchlist_scan(optLib);
+	SDL_AtomicSet(&optPatchState, 2);
+	return 0;
+}
+static bool opt_patches_busy(void) {
+	return SDL_AtomicGet(&optPatchState) != 0;
+}
+static void opt_patches_first(void);
+/* the reading finished: the rows made (main thread); waits for it when wait is true */
+static void opt_patches_done(bool wait) {
+	if (!opt_patches_busy() || (!wait && SDL_AtomicGet(&optPatchState) != 2)) return;
+	if (optPatchThread) SDL_WaitThread(optPatchThread, NULL), optPatchThread = NULL;
+	SDL_AtomicSet(&optPatchState, 0);
+	optWideGen = widedl_generation();
+	if (setGroup == GR_PATCHES) opt_patches_rebuild(-1), opt_patches_first();
+	fprintf(stderr, "game options: patches read (%u ms)\n", SDL_GetTicks() - optPatchAt);
+}
+static void opt_patches_open(Config* cfg) {
+	GameEntry* g = optG;
+	opt_patches_done(true);
+	patch_folder(optLib, g->path, g->code, patchDir, sizeof(patchDir), true);
+	patch_choice_load(optPatchesFile, &patchChoice);
+	optPatchesRead = true;
+	patchlist_set(g->path, g->code, g == &optOne ? optFileCrc : 0);
+	nPatchRows = 0;
+	optPatchAt = SDL_GetTicks();
+	SDL_AtomicSet(&optPatchState, 1);
+#ifndef __wasi__
+	optPatchThread = SDL_CreateThread(opt_patches_scan, "patches", NULL);
+#endif
+	if (!optPatchThread) opt_patches_scan(NULL); /* (no threads: read now) */
+	set_group(cfg, GR_PATCHES);
+	opt_patches_done(false);
+}
+static void opt_patches_first(void) {
+	/* (the first row that does something) */
+	for (int i = 0; i < nPatchRows; ++i)
+		if (patchRows[i].kind != PR_HEADER) {
+			setSel = i;
+			break;
+		}
+}
+static void opt_patches_save(void) {
+	patch_choice_save(optPatchesFile, &patchChoice);
+	optG->patchOn = patchChoice;
+}
+static void opt_patch_choose(int row, int d) {
+	(void) d;
+	if (row < 0 || row >= nPatchRows) return;
+	PatchRow* r = &patchRows[row];
+	char note[300] = "";
+	if (r->kind == PR_SAVE || r->kind == PR_STATES) {
+		bool* v = r->kind == PR_SAVE ? &patchChoice.sepSave : &patchChoice.sepStates;
+		*v = !*v;
+		opt_patches_save();
+	} else if (r->kind == PR_PATCH) {
+		char file[256];
+		snprintf(file, sizeof(file), "%s", r->file);
+		bool on = r->order >= 0;
+		if (!on && !r->usable) return; /* (its note says why) */
+		if (!on && patchChoice.nOn >= PATCH_ON_MAX) {
+			snprintf(r->note, sizeof(r->note), tr("Up to %d patches can be on at once"), PATCH_ON_MAX);
+			return;
+		}
+		if (on) {
+			for (int k = r->order; k + 1 < patchChoice.nOn; ++k) memcpy(patchChoice.on[k], patchChoice.on[k + 1], sizeof(patchChoice.on[0]));
+			--patchChoice.nOn;
+		} else {
+			const PatchInfo* pi = patch_info(file);
+			if (pi && pi->wide.found) patch_wide_alone(file); /* (WS-1: one widescreen patch at a time) */
+			snprintf(patchChoice.on[patchChoice.nOn++], sizeof(patchChoice.on[0]), "%s", file);
+		}
+		opt_patches_save();
+		fprintf(stderr, "patches: %s %s%s\n", file, on ? "switched off" : "switched on", pageAlone ? "" : " (from the game list)");
+	} else if (r->kind == PR_DOWNLOAD) {
+		const WideEntry* e = NULL;
+		for (int i = 0; i < nWideOffer; ++i)
+			if (!strcmp(wideOffer[i].file, r->file)) e = &wideOffer[i];
+		if (!e) return;
+		ui_notice(tr("Downloading the widescreen patch..."), e->file);
+		char err[300] = "", file[256];
+		snprintf(file, sizeof(file), "%s", e->file);
+		if (!widedl_fetch(e, patchDir, err, sizeof(err))) {
+			snprintf(r->note, sizeof(r->note), "%s", tr(err));
+			return;
+		}
+		patchlist_scan(optLib); /* (the new file read like the others) */
+		PatchInfo* pi = patch_info(file);
+		if (!pi || !pi->usable || !pi->wide.found) {
+			snprintf(note, sizeof(note), "%s", tr("Downloaded, but it doesn't fit this ROM, so it's left off"));
+		} else {
+			patch_wide_alone(file);
+			if (patchChoice.nOn < PATCH_ON_MAX) snprintf(patchChoice.on[patchChoice.nOn++], sizeof(patchChoice.on[0]), "%s", file);
+			opt_patches_save();
+			fprintf(stderr, "patches: %s downloaded and switched on\n", file);
+		}
+		opt_patches_rebuild(row);
+		for (int i = 0; i < nPatchRows; ++i)
+			if (patchRows[i].kind == PR_PATCH && !strcmp(patchRows[i].file, file)) setSel = i;
+		if (note[0] && setSel < nPatchRows) snprintf(patchRows[setSel].note, sizeof(patchRows[0].note), "%s", note);
+		return;
+	} else {
+		return;
+	}
+	opt_patches_rebuild(row);
+}
+/* Left / Right on a patch that's on: earlier or later in the order */
+static void opt_patch_shift(int row, int dir) {
+	if (row < 0 || row >= nPatchRows) return;
+	const PatchRow* r = &patchRows[row];
+	int i = r->order, j = i + dir;
+	if (r->kind != PR_PATCH || i < 0 || j < 0 || j >= patchChoice.nOn) return;
+	char t[256];
+	memcpy(t, patchChoice.on[i], sizeof(t));
+	memcpy(patchChoice.on[i], patchChoice.on[j], sizeof(t));
+	memcpy(patchChoice.on[j], t, sizeof(t));
+	opt_patches_save();
+	fprintf(stderr, "patches: %s moved to %d\n", patchChoice.on[j], j + 1);
+	opt_patches_rebuild(row);
+}
+
+/* ---- Game options' Cheats page: the game's cheats, on or off for its next start */
+static void opt_cheats_download(void) {
+	GameEntry* g = optG;
+	ui_notice(tr("Downloading cheats from libretro..."), tr("A few seconds"));
+	char dir[1100], err[300] = "";
+	cheats_own_dir(optLib, dir, sizeof(dir));
+	int n = chtdl_fetch(dir, g->path, g->code, err, sizeof(err));
+	if (n > 0) {
+		cheats_free(&optCheats);
+		cheats_load(&optCheats, optLib, g->path, g->code, optGp.cheats);
+		if (err[0]) snprintf(optCheatNote, sizeof(optCheatNote), "%s", tr(err));
+		else snprintf(optCheatNote, sizeof(optCheatNote), tr("Done. %d cheats for this game"), optCheats.n);
+	} else if (n == 0) {
+		snprintf(optCheatNote, sizeof(optCheatNote), "%s", tr("libretro has no cheats for this game"));
+	} else {
+		snprintf(optCheatNote, sizeof(optCheatNote), "%s", tr(err));
+	}
+	fprintf(stderr, "cheats: download: %d file(s), %d cheats, %s\n", n, optCheats.n, err[0] ? err : "ok");
+}
+
+/* ---- Game options' Load from save state: the game's states as pictures (the pause menu's
+ * grid, board 21: slots 0 to 9), with the auto save and the quick save where its buttons are.
+ * A state picked: true, its path in optResumePath. */
+enum { LS_AUTO = 10, LS_QUICK = 11, LS_N = 12 };
+static const char* ls_path(int i) {
+	return i == LS_AUTO ? optGp.autoState : i == LS_QUICK ? optGp.quick : optGp.slot[i];
+}
+static bool ls_has(int i) {
+	struct stat st;
+	return stat(ls_path(i), &st) == 0 && st.st_size > 0;
+}
+typedef struct {
+	float u;
+	SDL_Rect r, head, tile[LS_N], help;
+} LsGeom;
+static LsGeom ls_geom(int scr) {
+	LsGeom g;
+	g.r = screens[scr].rect;
+	g.r.x = g.r.y = 0;
+	g.u = SDL_min(g.r.h / 768.0f, g.r.w / 600.0f);
+	float u = g.u;
+	int side = (int) (16 * u), gap = (int) (8 * u), helpH = (int) (58 * u), bh = (int) (120 * u);
+	g.help = (SDL_Rect) { 0, g.r.h - helpH, g.r.w, helpH };
+	g.head = (SDL_Rect) { side, (int) (8 * u), g.r.w - side * 2, (int) (48 * u) };
+	int by = g.help.y - gap - bh, w = g.r.w - side * 2, hw = (w - gap) / 2;
+	g.tile[LS_AUTO] = (SDL_Rect) { side, by, hw, bh };
+	g.tile[LS_QUICK] = (SDL_Rect) { side + w - hw, by, hw, bh };
+	int top = g.head.y + g.head.h + gap, th = (by - gap - top - gap) / 2, tw = (w - gap * 4) / 5;
+	for (int i = 0; i < 10; ++i) g.tile[i] = (SDL_Rect) { side + (i % 5) * (tw + gap), top + (i / 5) * (th + gap), tw, th };
+	return g;
+}
+static void ls_date(int i, char* out, size_t n) {
+	struct stat st;
+	if (stat(ls_path(i), &st) != 0 || st.st_size <= 0) {
+		snprintf(out, n, "%s", tr("Empty"));
+		return;
+	}
+	opt_when((long long) st.st_mtime, out, n);
+	if (out[0] >= 'a' && out[0] <= 'z') out[0] = (char) (out[0] - 'a' + 'A');
+}
+static void ls_draw(int scr, int sel, SDL_Texture* tex[LS_N][2], const int* tw, const int* th) {
+	LsGeom g = ls_geom(scr);
+	float u = g.u;
+	int rad = (int) (12 * u);
+	ui_backdrop(scr, g.r);
+	char head[200];
+	snprintf(head, sizeof(head), "‹  %s", tr("Load from save state"));
+	ui_font_text(scr, TF_BOLD, g.head.x + (int) (4 * u), g.head.y + g.head.h / 2, (int) (21 * u), head, C_TEXT, -1);
+	const char* where = optGp.raDir[0] ? N_("RetroArch's folder") : N_("GBA DS's folder");
+	ui_font_text(scr, TF_BODY, g.head.x + g.head.w, g.head.y + g.head.h / 2, (int) (13 * u), where, C_DIM, 1);
+	for (int i = 0; i < LS_N; ++i) {
+		SDL_Rect t = g.tile[i];
+		bool has = ls_has(i), wide = i >= 10;
+		set_key(scr, t, rad, sel == i ? KEY_SEL : KEY_PLAIN);
+		SDL_Rect pic;
+		if (wide) {
+			/* the auto save and the quick save: the picture on the left, the words beside it */
+			int ph = t.h - (int) (16 * u), pw = ph * 3 / 2;
+			pic = (SDL_Rect) { t.x + (int) (8 * u), t.y + (int) (8 * u), pw, ph };
+		} else {
+			int pw = t.w - (int) (12 * u), ph = SDL_min(pw * 2 / 3, t.h - (int) (44 * u));
+			pic = (SDL_Rect) { t.x + (t.w - pw) / 2, t.y + (int) (8 * u), pw, ph };
+		}
+		if (tw[i]) ui_image(scr, tex[i], tw[i], th[i], "stretch", &pic);
+		else ui_fill_round(scr, pic, ui_accent_color(AC_ROW), (int) (6 * u));
+		char d[48];
+		ls_date(i, d, sizeof(d));
+		if (wide) {
+			int x = pic.x + pic.w + (int) (14 * u), room = t.x + t.w - x - (int) (10 * u);
+			const char* name = i == LS_AUTO ? tr("Auto save") : tr("Quick save");
+			ui_font_text(scr, TF_BOLD, x, t.y + t.h / 2 - (int) (13 * u), fit_cap(TF_BOLD, (int) (19 * u), room, name), name, has ? C_TEXT : C_DIM, -1);
+			ui_font_text_as_is(scr, TF_BODY, x, t.y + t.h / 2 + (int) (15 * u), fit_cap(TF_BODY, (int) (14 * u), room, d), d, has ? C_TEXT : C_DIM, -1);
+		} else {
+			char num[4];
+			snprintf(num, sizeof(num), "%d", i);
+			int nb = (int) (24 * u);
+			ui_fill_round(scr, (SDL_Rect) { pic.x + (int) (4 * u), pic.y + (int) (4 * u), nb, nb }, (SDL_Color) { 0, 0, 0, 170 }, (int) (5 * u));
+			ui_font_text_as_is(scr, TF_BOLD, pic.x + (int) (4 * u) + nb / 2, pic.y + (int) (4 * u) + nb / 2, (int) (14 * u), num, C_TEXT, 0);
+			int ly = pic.y + pic.h + (t.y + t.h - pic.y - pic.h) / 2;
+			ui_font_text_as_is(scr, TF_BOLD, t.x + t.w / 2, ly, fit_cap(TF_BOLD, (int) (13 * u), t.w - (int) (8 * u), d), d, has ? C_TEXT : C_DIM, 0);
+		}
+	}
+	/* the bar: the logo, what the buttons do */
+	ui_fill(scr, g.help, C_HEADER);
+	ui_fill(scr, (SDL_Rect) { 0, g.help.y, g.r.w, SDL_max(1, (int) (2 * u)) }, C_EDGE);
+	int lh = ui_ctr_menus() ? SDL_min(14, g.help.h - 4) : (int) (26 * u); /* (the 3DS: tall enough to read, HW-18) */
+	draw_brand(scr, BRAND_LOGO, (int) (20 * u), g.help.y + g.help.h / 2 - lh / 2, lh);
+	int d = (int) (30 * u), cap = (int) (15 * u), x = g.r.w - (int) (20 * u);
+	const char* words[] = { "Back", "Load" };
+	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
+	for (int i = 0; i < 2; ++i) {
+		int ww = ui_font_width(TF_BOLD, cap, words[i]);
+		ui_font_text(scr, TF_BOLD, x, g.help.y + g.help.h / 2, cap, words[i], C_TEXT, 1);
+		int bx0 = x - ww - (int) (8 * u) - d;
+		draw_brand(scr, ids[i], bx0, g.help.y + g.help.h / 2 - d / 2, d);
+		x = bx0 - (int) (22 * u);
+	}
+}
+static bool opt_states_run(Config* cfg) {
+	(void) cfg;
+	SDL_Texture* tex[LS_N][2] = { { 0 } };
+	int tw[LS_N] = { 0 }, th[LS_N] = { 0 };
+	for (int i = 0; i < LS_N; ++i) {
+		if (!ls_has(i)) continue;
+		char png[1100];
+		snprintf(png, sizeof(png), "%s.png", ls_path(i));
+		if (!ui_load_image(png, tex[i], &tw[i], &th[i], true) && i == LS_AUTO) ui_load_image(optGp.thumb, tex[i], &tw[i], &th[i], true);
+	}
+	/* on the newest state */
+	int sel = optResumeSlot < 0 ? LS_AUTO : optResumeSlot, press = -1;
+	bool picked = false;
+	ui_read_buttons();
+	ui_read_buttons();
+	layer_slide(ui_touch_screen(), UI_SLIDE_UP); /* (up over Game options, down as it goes back: issue #112) */
+	while (ui_events()) {
+		ui_tick();
+		ui_read_buttons();
+		int ls = ui_touch_screen();
+		LsGeom g = ls_geom(ls);
+		bool go = false, back = btn_pressed(B_B) || home_released();
+		if (sel < 10) {
+			int r = sel / 5, c = sel % 5;
+			if (btn_pressed(B_LEFT)) sel = r * 5 + (c + 4) % 5;
+			if (btn_pressed(B_RIGHT)) sel = r * 5 + (c + 1) % 5;
+			if (btn_pressed(B_UP)) sel = r ? sel - 5 : (c < 3 ? LS_AUTO : LS_QUICK);
+			if (btn_pressed(B_DOWN)) sel = r ? (c < 3 ? LS_AUTO : LS_QUICK) : sel + 5;
+		} else {
+			if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) sel = sel == LS_AUTO ? LS_QUICK : LS_AUTO;
+			if (btn_pressed(B_UP)) sel = 5 + (sel == LS_AUTO ? 1 : 3);
+			if (btn_pressed(B_DOWN)) sel = sel == LS_AUTO ? 1 : 3;
+		}
+		if (btn_pressed(B_A) || btn_pressed(B_START)) go = true;
+		Pointer p;
+		while (ui_next_pointer(&p)) {
+			if (p.screen != ls) continue;
+			SDL_Point q = { p.x, p.y };
+			int hit = -1;
+			for (int i = 0; i < LS_N; ++i)
+				if (SDL_PointInRect(&q, &g.tile[i])) hit = i;
+			if (p.kind == 1) {
+				press = hit;
+				if (hit < 0 && p.y < g.head.y + g.head.h) back = true; /* (the heading: back) */
+				if (hit < 0 && p.y >= g.help.y && p.x > g.r.w / 2) back = true;
+			} else if (p.kind == 2) {
+				if (hit >= 0 && hit == press) {
+					if (sel == hit) go = true; /* (a second tap: load it) */
+					sel = hit;
+				}
+				press = -1;
+			}
+		}
+		if (go && ls_has(sel)) {
+			snprintf(optResumePath, sizeof(optResumePath), "%s", ls_path(sel));
+			picked = true;
+			fprintf(stderr, "game options: load %s\n", optResumePath);
+			break;
+		}
+		if (back) {
+			layer_slide(ls, UI_SLIDE_DOWN);
+			while (ui_slide_kind(ls) && ui_events()) {
+				ui_tick();
+				ui_clear();
+				if (nScreens > 1) draw_preview(optLib, ui_other_screen(), optSel);
+				set_draw(cfg, ls);
+				ui_slide(ls, 0, (int) (ui_slide_t(ls) * screens[ls].rect.h), NULL);
+				ls_draw(ls, sel, tex, tw, th);
+				ui_slide(ls, 0, 0, NULL);
+				ui_present();
+				SDL_Delay(15);
+			}
+			break;
+		}
+		ui_clear();
+		if (nScreens > 1) draw_preview(optLib, ui_other_screen(), optSel);
+		int k = ui_slide_kind(ls);
+		if (k == UI_SLIDE_UP) {
+			set_draw(cfg, ls);
+			ui_slide(ls, 0, (int) ((1.0f - ui_slide_t(ls)) * screens[ls].rect.h), NULL);
+		}
+		ls_draw(ls, sel, tex, tw, th);
+		ui_slide(ls, 0, 0, NULL);
+		ui_present();
+		SDL_Delay(15);
+	}
+	for (int i = 0; i < LS_N; ++i) ui_free_image(tex[i]);
+	ui_read_buttons();
+	ui_read_buttons();
+	return picked;
+}
+
+/* a Game options row chosen; false for a row it doesn't have (Patches and Cheats: the host's) */
+static bool opt_choose(Config* cfg, const char* id) {
+	if (!strcmp(id, "@resume")) {
+		optChoice = optHasResume ? OPT_RESUME : OPT_RESTART, setCloseReq = true; /* (none: "Start game") */
+	} else if (!strcmp(id, "@restart")) {
+		optChoice = OPT_RESTART, setCloseReq = true;
+	} else if (!strcmp(id, "@loadstate")) {
+		if (optAnyState && opt_states_run(cfg)) optChoice = OPT_RESUME, setCloseReq = true;
+	} else if (!strcmp(id, "@patches")) {
+		opt_patches_open(cfg);
+	} else if (!strcmp(id, "@cheats")) {
+		if (chtdl_built()) chtdl_refresh(optLib->stateDir); /* (libretro's list, fetched once a run, in the background) */
+		optCheatNote[0] = 0;
+		set_group(cfg, GR_CHEATS);
+		setSel = chtdl_built() && optCheats.n ? 1 : 0;
+	} else if (!strcmp(id, "@gamesettings")) {
+		optFrom = true;
+		set_group(cfg, GR_DISPLAY);
+	} else if (!strcmp(id, "@favourite")) {
+		optSel = toggle_fav(optLib, optSel);
+	} else if (!strcmp(id, "@resetgame")) {
+		if (!opt_own_count()) return true;
+		if (!resetArmed) {
+			resetArmed = true;
+			return true;
+		}
+		resetArmed = false;
+		for (int i = 0; i < config_setting_count(); ++i) {
+			const Setting* st = config_setting_at(i);
+			if (opt_game_has(st)) opt_remove(optFile, st);
+		}
+		opt_load();
+		fprintf(stderr, "game options: %s's own settings removed\n", optName);
+	} else {
+		return false;
+	}
+	return true;
+}
+
+/* the game's files (its save states those of the patches on, when they keep their own: GEN-9)
+ * and its newest save state, where the game was left or a slot */
+static void opt_states_scan(void) {
+	GameEntry* g = optG;
+	game_paths(optLib, g->path, &optGp);
+	snprintf(optPatchesFile, sizeof(optPatchesFile), "%s", optGp.patches);
+	game_paths_patched(optLib, &optGp, &g->patchOn);
+	optHasResume = false, optResumeSlot = -1, optResumeTime = 0;
+	for (int i = -1; i < 10; ++i) {
+		const char* p = i < 0 ? optGp.autoState : optGp.slot[i];
+		struct stat st;
+		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
+		if (!optHasResume || (long long) st.st_mtime > optResumeTime) {
+			optHasResume = true, optResumeSlot = i, optResumeTime = (long long) st.st_mtime;
+			snprintf(optResumePath, sizeof(optResumePath), "%s", p);
+		}
+	}
+	struct stat qs;
+	optAnyState = optHasResume || (stat(optGp.quick, &qs) == 0 && qs.st_size > 0);
+	if (!optAnyState) optCol = 0;
+}
+
+/* Game options for games[*sel]: what to start it with (OPT_*), or OPT_NONE; *sel follows it
+ * (a favorite moves in the list) */
+static int game_options_run(Config* cfg, int* sel) {
+	if (*sel < 0 || *sel >= nGames) return OPT_NONE;
+	optLib = cfg;
+	optSel = *sel;
+	optG = &games[optSel];
+	pageAlone = false;
+	optChoice = OPT_NONE;
+	optFrom = false;
+	GameEntry* g = &games[optSel];
+	const MapProfile* prof = profile_find(g->code);
+	snprintf(optName, sizeof(optName), "%s", prof && prof->title ? prof->title : g->name);
+	optPatchesRead = false;
+	optCol = 0;
+	opt_states_scan();
+	GamePaths gp = optGp;
+	snprintf(optFile, sizeof(optFile), "%s", gp.settings);
+	memset(&optCheats, 0, sizeof(optCheats));
+	cheats_load(&optCheats, cfg, g->path, g->code, gp.cheats);
+	opt_load();
+	static SettingsHost host;
+	host = (SettingsHost) { .game = optName, .layer = lh_layer, .value_at = lh_value_at, .change = lh_change, .keep = lh_keep,
+		                    .disabled = lh_disabled, .shown = lh_shown, .applied = lh_applied, .backdrop = lh_backdrop,
+		                    .drop = lh_drop, .extra = lh_extra, .action = lh_action,
+		                    .under = nScreens > 1 ? lh_under : NULL }; /* (one display: the list's face isn't up) */
+	fprintf(stderr, "game options: %s (%s)\n", optName, g->path);
+	ui_face(UI_FACE_MENU); /* (GEN-19: on one display, the whole of it, as Settings) */
+	settings_in_game(&optCfg, &host, -2);
+	opt_patches_done(true); /* (closed while the patches were being read) */
+	ui_face(UI_FACE_LIST);
+	cheats_free(&optCheats);
+	if (optPatchesRead) {
+		/* (the patches switched here: the list's entry made again, its name and checksum) */
+		struct stat st;
+		const char* file = strrchr(g->path, '/');
+		if (stat(g->path, &st) == 0) entry_patches(cfg, g, file ? file + 1 : g->path, (long long) st.st_size, (long long) st.st_mtime);
+		thumbFor = -2;
+	}
+	*sel = optSel;
+	optSel = -1;
+	optFrom = false;
+	switch (optChoice) {
+	case OPT_RESUME:
+		snprintf(cfg->loadState, sizeof(cfg->loadState), "%s", optResumePath);
+		break;
+	case OPT_RESTART: cfg->skipAutoLoad = true; break;
+	case OPT_PATCHES: snprintf(cfg->openPage, sizeof(cfg->openPage), "patches"); break;
+	case OPT_CHEATS: snprintf(cfg->openPage, sizeof(cfg->openPage), "cheats"); break;
+	default: break;
+	}
+	if (optChoice != OPT_NONE) fprintf(stderr, "game options: start %s (%s)\n", optName, optChoice == OPT_RESUME ? optResumePath : optChoice == OPT_RESTART ? "restart" : cfg->openPage);
+	return optChoice;
+}
+
+/* The pause menu's Cheats or Patches (issue #112): Game options' own page for the running game, on its
+ * own (B closes it). Cheats are kept in its file as they're switched; the game reads them again after.
+ * Patches are for the next start: true when the ones on now differ from before. */
+bool library_game_page(Config* cfg, const SettingsHost* host, const char* romPath, const char* code, uint32_t fileCrc, int gameScreen, bool patches) {
+	optFileCrc = fileCrc, optGameScreen = gameScreen;
+	optLib = cfg;
+	optSel = -1;
+	memset(&optOne, 0, sizeof(optOne));
+	snprintf(optOne.path, sizeof(optOne.path), "%s", romPath);
+	snprintf(optOne.code, sizeof(optOne.code), "%s", code);
+	const MapProfile* prof = profile_find(code);
+	const char* base = strrchr(romPath, '/');
+	snprintf(optOne.name, sizeof(optOne.name), "%s", prof && prof->title ? prof->title : base ? base + 1 : romPath);
+	snprintf(optName, sizeof(optName), "%s", optOne.name);
+	optG = &optOne;
+	pageAlone = true;
+	optChoice = OPT_NONE;
+	optFrom = false;
+	optPatchesRead = false;
+	opt_states_scan();
+	patch_choice_load(optPatchesFile, &optOne.patchOn);
+	PatchChoice before = optOne.patchOn;
+	memset(&optCheats, 0, sizeof(optCheats));
+	if (!patches) cheats_load(&optCheats, cfg, romPath, code, optGp.cheats);
+	fprintf(stderr, "pause menu: %s (%s)\n", patches ? "patches" : "cheats", optName);
+	settings_in_game(cfg, host, patches ? -4 : -3);
+	opt_patches_done(true);
+	cheats_free(&optCheats);
+	pageAlone = false;
+	optG = NULL;
+	bool changed = false;
+	if (patches) {
+		PatchChoice now;
+		patch_choice_load(optPatchesFile, &now);
+		changed = now.nOn != before.nOn || now.sepSave != before.sepSave || now.sepStates != before.sepStates;
+		for (int i = 0; i < now.nOn && i < PATCH_ON_MAX && !changed; ++i) changed = strcmp(now.on[i], before.on[i]) != 0;
+	}
+	return changed;
+}
 
 #ifdef GBADS_UPDATES
 /* ------------------------------------------------------------ updates */
@@ -3448,12 +5499,12 @@ static void draw_updates(int scr, int sel) {
 	switch (u.state) {
 	case UPD_AVAILABLE:
 #ifdef __ANDROID__
-		snprintf(line, sizeof(line), tr("GBA DS v%s is out (this is v%s). Update now to download it (%.1f MB) and install "
-		         "it: Android asks you to confirm. Your games, saves, states and settings are kept."), u.version,
+		snprintf(line, sizeof(line), tr("GBA DS v%s is out (you have v%s). Update now to download it (%.1f MB) and install it. "
+		         "Android asks you to confirm. Your games, saves, states and settings are kept."), u.version,
 		         GBADS_VERSION, u.size / 1048576.0);
 #else
-		snprintf(line, sizeof(line), tr("GBA DS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart "
-		         "into it; your games, saves, states and settings are kept."), u.version, GBADS_VERSION, u.size / 1048576.0);
+		snprintf(line, sizeof(line), tr("GBA DS v%s is out (you have v%s). Update now to download it (%.1f MB) and restart into it. "
+		         "Your games, saves, states and settings are kept."), u.version, GBADS_VERSION, u.size / 1048576.0);
 #endif
 		y = draw_wrapped(scr, tx, y, tw, px, line, C_TEXT) + px * 2;
 		/* the release notes: a heading or a bullet point a line */
@@ -3474,8 +5525,8 @@ static void draw_updates(int scr, int sel) {
 		if (u.state == UPD_DONE) {
 			/* Android's installer is asking; it closes GBA DS while it installs */
 			snprintf(line, sizeof(line),
-			         tr("Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it "
-			         "again afterwards. If Android asks first, allow GBA DS to install apps."), u.version);
+			         tr("Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs, "
+			         "so open it again afterwards. If Android asks, allow GBA DS to install apps."), u.version);
 			draw_wrapped(scr, tx, y, tw, px, line, C_TEXT);
 			break;
 		}
@@ -3508,8 +5559,8 @@ static void draw_updates(int scr, int sel) {
 			y = draw_wrapped(scr, tx, y + px * 3, tw, px, line, C_DIM);
 		}
 		draw_wrapped(scr, tx, y + px * 3, tw, px,
-		             "With automatic checks on, GBA DS looks for a new version once a day when the game list opens, and asks "
-		             "before downloading anything. Updates come from the releases on github.com/kyannon/gba-ds.",
+		             "With automatic checks on, GBA DS looks for a new version once a day when the game list "
+		             "opens, and asks before downloading anything. Updates come from github.com/kyannon/gba-ds.",
 		             C_DIM);
 	}
 	}
@@ -3573,7 +5624,7 @@ static void draw_wait(int scr, const char* name) {
 	char line[200];
 	fit_text(line, sizeof(line), TF_BODY, px * 4, name, r.w - px * 16);
 	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 2, px * 4, line, C_DIM, 0);
-	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "First run only. B: back", C_DIM, 0);
+	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Asked only the first time. B goes back.", C_DIM, 0);
 }
 
 /* The logos (and map borders) still to make, in the order they'll be seen:
@@ -3606,15 +5657,10 @@ static int keep_visible(int scr, int sel, int scroll) {
 }
 
 /* ---- the first-run language question (issue #92) ----
- * A first install asks which language the menus are in before the game list
- * (or, launched straight into a game, before the first pause menu): a
- * system can report a language its player doesn't read (the RG DS Plus's
- * stock OS says Chinese), and then the Language row is in that language too.
- * The top screen says "Language" in every language; the touch screen lists
- * Automatic (with the system's language), English and every catalogue by its
- * own name. A picks (both screens redraw in it at once); A on the language
- * already picked, START or Continue keeps it; B puts back the one it opened
- * with. language_asked = 1 in prefs.cfg once kept.
+ * A first install runs first-time setup (library_setup, GEN-18) before the game
+ * list (or, launched straight into a game, before the first pause menu); its
+ * first step is the language: a system can report a language its player
+ * doesn't read (the RG DS Plus's stock OS says Chinese).
  * Which builds ask (the owner's rule, Nov 25, 2026): releases (a version
  * without -dev, the APK included) and builds made with GBADS_LANG_ASK=1 (the
  * main session's final dev build); never other test builds, nor the web
@@ -3636,38 +5682,50 @@ bool library_language_ask_built(void) {
 }
 
 #define LA_MAX 24
+
+/* First-time setup (GEN-18; issue #112's boards 01-08): eight steps, every
+ * choice an ordinary all-games setting, written as Next leaves its step. */
+enum { SU_STEPS = 8 };
+enum { SU_ITEM_CHOICE, SU_ITEM_BACK, SU_ITEM_NEXT };
+enum { SU_PLAY_BUTTONS, SU_PLAY_PAD, SU_PLAY_TOUCH };
+#define SU_ITEMS (LA_MAX + 4)
+
 typedef struct {
-	int n;                    /* items: 0 Automatic, then English and the catalogues; n is Continue */
+	SDL_Rect r;
+	int kind, group, value;
+} SuItem;
+
+typedef struct {
+	Config* cfg;
+	bool firstRun;
+	int step;
+	/* the languages (step 1): 0 Automatic, then English and the catalogues */
+	int nLang;
 	const char* code[LA_MAX];
 	int lang[LA_MAX];         /* index into i18nLangs (-1: Automatic, English) */
-	int chosen, sel;
-} LangAsk;
-
-static SDL_Rect la_rect(int scr, const LangAsk* a, int i) {
-	int px = (int) ui_px(scr);
-	SDL_Rect p = set_panel(scr);
-	int top = p.y + px * 22, gap = px * 2;
-	int backW = px * 40, backH = px * 14;
-	if (i >= a->n) return (SDL_Rect) { p.x + p.w - px * 6 - backW, p.y + p.h - px * 5 - backH, backW, backH };
-	int rows = 1 + a->n / 2; /* (Automatic's row, then items 1 to n - 1 two to a row) */
-	int avail = p.y + p.h - px * 5 - backH - px * 4 - top;
-	int h = SDL_min((int) (ui_px(scr) * 19), avail / rows - gap); /* (the unit unrounded: the RG DS's 640x480 screens have 2.67) */
-	int w = p.w - px * 12, half = (w - px * 3) / 2;
-	if (i == 0) return (SDL_Rect) { p.x + px * 6, top, w, h };
-	int row = 1 + (i - 1) / 2, col = (i - 1) % 2;
-	return (SDL_Rect) { p.x + px * 6 + col * (half + px * 3), top + row * (h + gap), half, h };
-}
+	int langStart;
+	/* each step's choice per group (-1: none of them, the settings left as they are) */
+	int choice[SU_STEPS][3];
+	bool offered[3];          /* step 2: buttons, controller, on-screen controls */
+	char padName[64];         /* step 2: an external controller's name, when one is connected */
+	SuItem items[SU_ITEMS];
+	int nItems, sel;
+	/* step 3's picture, made again when its choices change */
+	SDL_Texture* scrTex[2][2];
+	int scrW[2], scrH[2], scrKey;
+	SDL_Rect topHit[2];       /* the other screen's Dark / Light and colour buttons, for taps */
+	/* the pictures drawn by the game's code (the quick bar, the turn button) and step 4's preview */
+	SDL_Texture *barTex[2], *turnTex[2], *lookTex[2], *frameTex[2];
+	int barW, barH, turnW, turnH, lookW, lookH, frameW, frameH, lookKey;
+	SDL_Rect lookPic;
+	bool lookBase;
+} Setup;
 
 /* the language a choice puts in use, as a code ("en" for Automatic on a system none of them matches) */
-static const char* la_code_in_use(const LangAsk* a, int i) {
+static const char* la_code_in_use(const Setup* a, int i) {
 	if (i != 0) return a->code[i];
 	int s = i18n_system_index();
 	return s >= 0 ? i18nLangs[s].code : "en";
-}
-
-static void la_apply(const LangAsk* a) {
-	i18n_set(a->code[a->chosen]);
-	ui_language_changed();
 }
 
 /* "Language" in every language, a line at a time across the screen; the one in use brighter */
@@ -3683,7 +5741,7 @@ static int la_words(int scr, int y, int cap, int maxW, bool draw) {
 		if (!dup) words[nw++] = w;
 	}
 	SDL_Rect r = screens[scr].rect;
-	int px = (int) ui_px(scr), gap = px * 8, lineH = cap * 2;
+	int px = (int) ui_px(scr), gap = px * 6, lineH = cap * 2;
 	const char* here = tr("Language");
 	int k = 0;
 	while (k < nw) {
@@ -3697,7 +5755,7 @@ static int la_words(int scr, int y, int cap, int maxW, bool draw) {
 			int x = r.w / 2 - lw / 2;
 			for (int j = k; j < end; ++j) {
 				bool on = !strcmp(words[j], here);
-				ui_font_text_as_is(scr, TF_BOLD, x, y + lineH / 2, cap, words[j], on ? C_TEXT : (SDL_Color) { 93, 90, 114, 255 }, -1);
+				ui_font_text_as_is(scr, TF_BOLD, x, y + lineH / 2, cap, words[j], on ? C_TEXT : C_DIM, -1);
 				x += ui_font_width_as_is(TF_BOLD, cap, words[j]) + gap;
 			}
 		}
@@ -3706,149 +5764,940 @@ static int la_words(int scr, int y, int cap, int maxW, bool draw) {
 	return y;
 }
 
-/* a line set smaller until it fits maxW, centred */
-static void la_line(int scr, int font, int cx, int cy, int cap, int maxW, const char* text, SDL_Color c, bool asIs) {
-	int w = asIs ? ui_font_width_as_is(font, cap, text) : ui_font_width(font, cap, text);
-	if (w > maxW && w > 0) cap = cap * maxW / w;
-	if (asIs) ui_font_text_as_is(scr, font, cx, cy, cap, text, c, 0);
-	else ui_font_text(scr, font, cx, cy, cap, text, c, 0);
+/* text broken into lines no wider than maxW, each centred on cx; returns the y under the last */
+/* setup's unit: whole pixels a unit elsewhere; on the New 3DS 2 (HW-18: 1 pixel a unit, its 240 / 192, gave it
+ * 4-pixel text and small buttons in the middle of empty space; its layouts fit 120 units' height) */
+static float su_px(int scr) {
+	if (ui_ctr_menus()) {
+		/* (the top screen, 400 x 240, carries the logo and the step's words: 1.6) */
+		if (scr != ui_touch_screen()) return 1.6f;
+		const char* e = getenv("GBADS_SU_PX");
+		return e ? (float) atof(e) : 2.0f;
+	}
+	return (float) (int) ui_px(scr);
 }
 
-static void la_draw_top(int scr) {
-	SDL_Rect r = screens[scr].rect;
-	int px = (int) ui_px(scr), m = px * 6;
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
-	load_brand();
-	draw_brand(scr, BRAND_LOGO, m, m, px * 21);
-	int maxW = r.w - px * 32;
-	/* the words and the lines, centred between the logo and the buttons */
-	bool en = !strcmp(i18n_code(), "en");
-	int blockH = la_words(scr, 0, px * 9, maxW, false) + px * 8 + px * (en ? 14 : 36);
-	int y0 = px * 30 + (r.h - px * 16 - px * 30 - blockH) / 2;
-	int y = la_words(scr, y0, px * 9, maxW, true) + px * 8;
-	la_line(scr, TF_BOLD, r.w / 2, y, px * 6, r.w - px * 16, N_("Choose the language for GBA DS's menus."), C_TEXT, false);
-	la_line(scr, TF_BODY, r.w / 2, y + px * 11, px * 4, r.w - px * 16, N_("You can change it later in Settings > System."), C_DIM, false);
-	if (!en) {
-		/* and in English, which most players read some of */
-		la_line(scr, TF_BODY, r.w / 2, y + px * 25, px * 4, r.w - px * 16, "Choose the language for GBA DS's menus.", (SDL_Color) { 120, 117, 142, 255 }, true);
-		la_line(scr, TF_BODY, r.w / 2, y + px * 33, px * 4, r.w - px * 16, "You can change it later in Settings > System.", (SDL_Color) { 96, 94, 116, 255 }, true);
-	}
-	/* the buttons: A picks, START keeps it */
-	int ty = r.h - px * 11, d = px * 10, bx = m;
-	int gy = ty + px * 7 / 2 - d / 2, cap = px * 5, cy = gy + d / 2, wordW = px * 18;
-	bx += draw_brand(scr, BRAND_BTN_A, bx, gy, d) + px * 2;
-	int ww = SDL_max(wordW, ui_label_width(scr, cap, "Choose"));
-	ui_label(scr, bx + ww / 2, cy, cap, "Choose", C_TEXT);
-	bx += ww + px * 8;
-	int pw = ui_font_width_as_is(TF_BOLD, px * 3, "START") + px * 5;
-	ui_fill_round(scr, (SDL_Rect) { bx, cy - px * 4, pw, px * 8 }, C_TEXT, px * 4);
-	ui_font_text_as_is(scr, TF_BOLD, bx + pw / 2, cy, px * 3, "START", (SDL_Color) { 16, 16, 26, 255 }, 0);
-	bx += pw + px * 2;
-	ww = SDL_max(wordW, ui_label_width(scr, cap, "Continue"));
-	ui_label(scr, bx + ww / 2, cy, cap, "Continue", C_TEXT);
-	int vpx = SDL_max(1, px / 2);
-	const char* v = "V" GBADS_VERSION;
-	ui_text(scr, r.w - m - ui_text_width(v, vpx), cy - vpx * 7 / 2, vpx, v, C_DIM);
-}
-
-static void la_draw_list(int scr, const LangAsk* a, bool oneScreen) {
-	int px = (int) ui_px(scr);
-	SDL_Rect r = screens[scr].rect;
-	SDL_Rect p = set_panel(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 7, 6, 12, 255 });
-	ui_fill_round(scr, p, C_HEADER, px * 4);
-	if (oneScreen) {
-		/* (no other screen for "Language" in every language: it goes in the heading's strip, smaller) */
-		la_words(scr, p.y + px * 2, px * 4, p.w - px * 12, true);
-	} else {
-		draw_set_heading(scr, p, "Language", -1);
-	}
-	for (int i = 0; i <= a->n; ++i) {
-		SDL_Rect b = la_rect(scr, a, i);
-		bool sel = i == a->sel, lit = i == a->chosen;
-		ui_key(scr, b, px * 3, sel ? KEY_SEL : lit ? KEY_LIT : KEY_PLAIN);
-		int cy = b.y + b.h / 2;
-		if (i == a->n) {
-			ui_label(scr, b.x + b.w / 2, cy, px * 5, "Continue", C_TEXT);
-		} else if (i == 0) {
-			int s = i18n_system_index();
-			char sys[120];
-			snprintf(sys, sizeof(sys), tr("System: %s"), s >= 0 ? i18nLangs[s].autonym : "English");
-			ui_font_text(scr, TF_BOLD, b.x + px * 6, cy, px * 5, "Automatic", C_TEXT, -1);
-			ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 6, cy, px * 4, sys, sel || lit ? C_TEXT : C_DIM, 1);
+static int su_wrap_centred(int scr, int font, int cx, int y, int maxW, int cap, const char* text, SDL_Color c, bool draw) {
+	char line[400], word[200];
+	const char* p = text;
+	int lineH = cap * 9 / 5;
+	line[0] = 0;
+	while (*p) {
+		int n = 0;
+		while (*p == ' ') ++p;
+		while (*p && *p != ' ' && n < (int) sizeof(word) - 1) word[n++] = *p++;
+		word[n] = 0;
+		if (!n) break;
+		char tryLine[600];
+		snprintf(tryLine, sizeof(tryLine), "%s%s%s", line, line[0] ? " " : "", word);
+		if (line[0] && ui_font_width_as_is(font, cap, tryLine) > maxW) {
+			if (draw) ui_font_text_as_is(scr, font, cx, y + lineH / 2, cap, line, c, 0);
+			y += lineH;
+			snprintf(line, sizeof(line), "%s", word);
 		} else {
-			const I18nLang* L = a->lang[i] >= 0 ? &i18nLangs[a->lang[i]] : NULL;
-			const char* name = L ? L->autonym : "English";
-			int room = b.w - px * 12, cap = px * 5;
-			if (L && L->status == I18N_MACHINE) {
-				const char* note = i18n_tr_in(L->code, "machine translated");
-				ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 35 / 100, cap, name, C_TEXT, -1);
-				int nc = px * 7 / 2, nw = ui_font_width_as_is(TF_BOLD, nc, note);
-				if (nw > room) nc = nc * room / nw;
-				ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 72 / 100, nc, note, sel || lit ? C_TEXT : C_DIM, -1);
-			} else {
-				ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, cy, cap, name, C_TEXT, -1);
+			snprintf(line, sizeof(line), "%s", tryLine);
+		}
+	}
+	if (line[0]) {
+		if (draw) ui_font_text_as_is(scr, font, cx, y + lineH / 2, cap, line, c, 0);
+		y += lineH;
+	}
+	return y;
+}
+
+/* "HOME + UP": a hotkey as two pills; returns the width (0: the action has no hotkey) */
+static int su_hotkey(int scr, int x, int cy, int h, const Config* cfg, int action, bool draw) {
+	int mod, btn[HK_COUNT];
+	hotkeys_resolve(cfg, &mod, btn, false);
+	if (mod < 0 || btn[action] < 0) return 0;
+	char a[16], b[16];
+	snprintf(a, sizeof(a), "%s", hotkeyBtnNames[mod]);
+	snprintf(b, sizeof(b), "%s", hotkeyBtnNames[btn[action]]);
+#ifdef __ANDROID__
+	if (mod == B_HOME) snprintf(a, sizeof(a), "back");
+#endif
+	for (char* q = a; *q; ++q) *q = (char) toupper((unsigned char) *q);
+	for (char* q = b; *q; ++q) *q = (char) toupper((unsigned char) *q);
+	int x0 = x, cap = h * 2 / 5, plus = ui_font_width_as_is(TF_BOLD, cap, "+") + h / 2;
+	if (draw) x += draw_pill_btn(scr, x, cy - h / 2, h, a);
+	else x += ui_label_width(scr, cap, a) + h * 3 / 4;
+	if (draw) ui_font_text_as_is(scr, TF_BOLD, x + plus / 2, cy, cap, "+", C_TEXT, 0);
+	x += plus;
+	if (draw) x += draw_pill_btn(scr, x, cy - h / 2, h, b);
+	else x += ui_label_width(scr, cap, b) + h * 3 / 4;
+	return x - x0;
+}
+
+/* a line of words then a hotkey, from x */
+static void su_hint(int scr, int x, int cy, int cap, const Config* cfg, int action, const char* words) {
+	float px = su_px(scr);
+	if (!su_hotkey(scr, 0, cy, px * 7, cfg, action, false)) return;
+	ui_font_text(scr, TF_BODY, x, cy, cap, words, C_DIM, -1);
+	x += ui_font_width(TF_BODY, cap, words) + px * 2;
+	su_hotkey(scr, x, cy, px * 7, cfg, action, true);
+}
+
+/* marks drawn straight on the backdrop (not text, which follows the theme by itself) */
+static SDL_Color su_ink(void) {
+	return ui_theme_light() ? (SDL_Color) { 22, 28, 80, 255 } : C_TEXT;
+}
+
+static const char* su_title(const Setup* s) {
+	static const char* const t[SU_STEPS] = { N_("Choose your language"), N_("How do you play?"), N_("Your screens"),
+		                                     N_("How should games look?"), N_("Second screen pages"), N_("How do you want to pause?"),
+		                                     N_("The quick bar"), N_("Per-game settings") };
+	return t[s->step];
+}
+
+/* the settings as they are, as each step's choices (-1: none of them) */
+static void su_read(Setup* s) {
+	const Config* c = s->cfg;
+	s->choice[1][0] = s->offered[SU_PLAY_BUTTONS] ? SU_PLAY_BUTTONS : s->offered[SU_PLAY_TOUCH] ? SU_PLAY_TOUCH : SU_PLAY_PAD;
+	s->choice[2][0] = c->overlayMode == OVM_OFF ? 0 : c->overlayMode == OVM_GENERATED ? 1 : -1;
+	if (ui_one_display()) s->choice[2][1] = !strcmp(c->singleLayout, "off") ? 0 : !strcmp(c->singleLayout, "auto") ? 1 : -1;
+	else s->choice[2][1] = !strcmp(c->screenPlace, "center") ? 0 : !strcmp(c->screenPlace, "no_gap") ? 1 : -1;
+	/* (the game screen's size, owner Dec 25: Pixel perfect or Full width) */
+	s->choice[2][2] = !strcmp(c->scale, "integer") ? 0 : !strcmp(c->scale, "fit") ? 1 : -1;
+	bool ctr = ui_ctr_menus(), sharp = c->filter == FILTER_SHARP;
+	bool noShader = ctr || c->shader == SH_OFF, grid = ctr || (c->shader == SH_GRID && c->lcdStrength == 25); /* (the 3DS: no shaders) */
+	if (sharp && noShader && !c->colorCorrection && !c->ghosting) s->choice[3][0] = 0;
+	else if (sharp && grid && c->colorCorrection && c->ghosting) s->choice[3][0] = 1;
+	else if (c->filter == (ctr ? FILTER_SMOOTH : FILTER_XBR_LV2) && noShader && !c->colorCorrection && !c->ghosting) s->choice[3][0] = 2;
+	else s->choice[3][0] = -1;
+	s->choice[4][0] = turning_preset(c);
+	s->choice[5][0] = c->menuHomeOnly ? 1 : 0;
+}
+
+static void su_set(Config* cfg, const char* key, const char* val) {
+	const Setting* st = config_setting(key);
+	char before[2][2][24], after[2][2][24];
+	memset(before, 0, sizeof(before)), memset(after, 0, sizeof(after));
+	int nb = st ? config_setting_lines(cfg, st, before) : 0;
+	if (!st || !config_set(cfg, key, val)) {
+		fprintf(stderr, "setup: %s = %s not taken\n", key, val);
+		return;
+	}
+	int na = config_setting_lines(cfg, st, after);
+	if (na == nb && !memcmp(before, after, sizeof(before))) return; /* (as it was: nothing written, so a default stays a default) */
+	setting_changed(cfg, st);
+	fprintf(stderr, "setup: %s = %s\n", key, val);
+}
+
+/* the step's choices, written (Next) */
+static void su_write(Setup* s) {
+	Config* c = s->cfg;
+	int v = s->choice[s->step][0], w = s->choice[s->step][1], z = s->choice[s->step][2];
+	switch (s->step) {
+	case 1:
+		if (v == SU_PLAY_BUTTONS) su_set(c, "left_stick_dpad", "1");
+		if (v == SU_PLAY_TOUCH) su_set(c, "quick_bar_hint", "1");
+		s->choice[5][0] = v == SU_PLAY_PAD ? 1 : 0; /* (what step 6 starts on) */
+		break;
+	case 2:
+		if (v >= 0) su_set(c, "overlays", v ? "generated" : "off");
+		if (w >= 0 && ui_one_display()) su_set(c, "single_layout", w ? "auto" : "off");
+		else if (w >= 0) su_set(c, "screen_placement", w ? "no_gap" : "center");
+		if (z >= 0) su_set(c, "scale", z ? "fit" : "integer");
+		break;
+	case 3:
+		if (v < 0) break;
+		/* (the size is Your screens' now: owner Dec 25) */
+		su_set(c, "smooth", v == 2 ? (ui_ctr_menus() ? "1" : "xbr-lv2") : "0"); /* (the 3DS has no xBR: HW-18) */
+		if (!ui_ctr_menus()) { /* (nor shaders) */
+			su_set(c, "shader", v == 1 ? "grid" : "off");
+			if (v == 1) su_set(c, "lcd_strength", "25");
+		}
+		su_set(c, "color_correction", v == 1 ? "1" : "0");
+		su_set(c, "lcd_ghosting", v == 1 ? "1" : "0");
+		break;
+	case 4:
+		if (v < 0) break;
+		su_set(c, "toggle", v == 1 ? "1" : "0");
+		su_set(c, "auto_rotate", v == 0 ? "1" : "0");
+		break;
+	case 5:
+		if (s->offered[SU_PLAY_BUTTONS] || s->offered[SU_PLAY_PAD]) su_set(c, "pause_menu", v == 1 ? "home" : "tap");
+		break;
+	}
+}
+
+/* the bottom of the touch screen: Back (Skip setup) and Next (Done) */
+static void su_buttons(Setup* s, int scr) {
+	SDL_Rect r = screens[scr].rect;
+	float px = su_px(scr), h = px * 14, w = px * 40, m = px * 6;
+	int y = r.h - m - h;
+	s->items[s->nItems++] = (SuItem) { { r.w - m - w * 2 - px * 3, y, w, h }, SU_ITEM_BACK, -1, 0 };
+	s->items[s->nItems++] = (SuItem) { { r.w - m - w, y, w, h }, SU_ITEM_NEXT, -1, 0 };
+}
+
+/* the choices' keys, laid out for the step */
+static void su_layout(Setup* s, int scr, bool oneScreen) {
+	SDL_Rect r = screens[scr].rect;
+	float px = su_px(scr), m = px * 6, gap = px * 3;
+	int top = px * 18 + (oneScreen ? px * 14 + (s->step == 4 ? px * 30 : 0) : 0), bottom = r.h - m - px * 14 - px * 6;
+	int w = r.w - m * 2;
+	s->nItems = 0;
+	switch (s->step) {
+	case 0: {
+		int rows = 1 + (s->nLang - 1 + 1) / 2;
+		int h = SDL_min(px * 19, (bottom - top) / rows - gap), half = (w - gap) / 2;
+		s->items[s->nItems++] = (SuItem) { { m, top, w, h }, SU_ITEM_CHOICE, 0, 0 };
+		for (int i = 1; i < s->nLang; ++i) {
+			int row = 1 + (i - 1) / 2, col = (i - 1) % 2;
+			s->items[s->nItems++] = (SuItem) { { m + col * (half + gap), top + row * (h + gap), half, h }, SU_ITEM_CHOICE, 0, i };
+		}
+		break;
+	}
+	case 1: case 4: case 5: {
+		int vals[3], n = 0;
+		if (s->step == 1) {
+			for (int i = 0; i < 3; ++i)
+				if (s->offered[i]) vals[n++] = i;
+		} else if (s->step == 5 && !(s->offered[SU_PLAY_BUTTONS] || s->offered[SU_PLAY_PAD])) {
+			n = 0; /* (a touch screen: a card, no choice) */
+		} else {
+			vals[0] = 0, vals[1] = 1, n = 2;
+		}
+		int cw = n ? (w - gap * (n - 1)) / n : 0, ch = SDL_min(bottom - top - px * 10, px * 90);
+		for (int i = 0; i < n; ++i)
+			s->items[s->nItems++] = (SuItem) { { m + i * (cw + gap), top, cw, ch }, SU_ITEM_CHOICE, 0, vals[i] };
+		break;
+	}
+	case 2: {
+		int h = px * 18, half = (w - gap) / 2, y = top + px * 8;
+		s->items[s->nItems++] = (SuItem) { { m, y, half, h }, SU_ITEM_CHOICE, 0, 0 };
+		s->items[s->nItems++] = (SuItem) { { m + half + gap, y, half, h }, SU_ITEM_CHOICE, 0, 1 };
+		y += h + px * 16;
+		if (!ui_ctr_menus()) { /* (HW-18: its screens are fixed, no placement) */
+			s->items[s->nItems++] = (SuItem) { { m, y, half, h }, SU_ITEM_CHOICE, 1, 0 };
+			s->items[s->nItems++] = (SuItem) { { m + half + gap, y, half, h }, SU_ITEM_CHOICE, 1, 1 };
+			y += h + px * 16;
+		}
+		s->items[s->nItems++] = (SuItem) { { m, y, half, h }, SU_ITEM_CHOICE, 2, 0 };
+		s->items[s->nItems++] = (SuItem) { { m + half + gap, y, half, h }, SU_ITEM_CHOICE, 2, 1 };
+		break;
+	}
+	case 3: {
+		int h = SDL_min(px * 20, (bottom - top - px * 12) / 3 - gap);
+		for (int i = 0; i < 3; ++i) s->items[s->nItems++] = (SuItem) { { m, top + i * (h + gap), w, h }, SU_ITEM_CHOICE, 0, i };
+		break;
+	}
+	}
+	su_buttons(s, scr);
+	if (s->sel >= s->nItems) s->sel = s->nItems - 1;
+}
+
+/* the item nearest in a direction (dx, dy), by the keys' centres */
+static void su_move(Setup* s, int dx, int dy) {
+	SDL_Rect a = s->items[s->sel].r;
+	int ax = a.x + a.w / 2, ay = a.y + a.h / 2, best = -1;
+	long bestD = 0;
+	for (int i = 0; i < s->nItems; ++i) {
+		if (i == s->sel) continue;
+		SDL_Rect b = s->items[i].r;
+		int bx = b.x + b.w / 2, by = b.y + b.h / 2;
+		int along = dx ? (bx - ax) * dx : (by - ay) * dy;
+		int across = dx ? abs(by - ay) : abs(bx - ax);
+		/* (in that direction: past this key's edge that way, or overlapping it across) */
+		bool ahead = dx ? (dx > 0 ? b.x >= a.x + a.w - 1 : b.x + b.w <= a.x + 1) : (dy > 0 ? b.y >= a.y + a.h - 1 : b.y + b.h <= a.y + 1);
+		if (!ahead || along <= 0) continue;
+		long d = (long) along + (long) across * 3;
+		if (best < 0 || d < bestD || (d == bestD && b.x < s->items[best].r.x)) best = i, bestD = d; /* (a tie: the left one) */
+	}
+	if (best >= 0) s->sel = best;
+}
+
+/* the item that shows the step's choice (or Next), for the focus as a step opens */
+static int su_first(const Setup* s) {
+	for (int i = 0; i < s->nItems; ++i) {
+		const SuItem* it = &s->items[i];
+		if (it->kind == SU_ITEM_CHOICE && it->group == 0 && it->value == s->choice[s->step][0]) return i;
+	}
+	for (int i = 0; i < s->nItems; ++i)
+		if (s->items[i].kind == SU_ITEM_NEXT) return i;
+	return 0;
+}
+
+static const char* su_choice_name(const Setup* s, int group, int value, const char** note) {
+	*note = NULL;
+	switch (s->step) {
+	case 1:
+		if (value == SU_PLAY_BUTTONS) return *note = ui_device_name() ? ui_device_name() : N_("Found on this device"), N_("Buttons on this device");
+		if (value == SU_PLAY_PAD) return *note = s->padName[0] ? s->padName : N_("via USB or Bluetooth"), N_("External controller");
+		return N_("On-screen controls");
+	case 2:
+		if (group == 0) return value ? N_("GBA DS bezel") : N_("No frame");
+		if (group == 2) return value ? N_("Fit to screen") : N_("Pixel perfect");
+		if (ui_one_display()) return value ? N_("Both screens") : N_("Game only");
+		return value ? N_("Close to the hinge") : N_("Centered");
+	case 3:
+		if (value == 1) *note = ui_ctr_menus() ? N_("GBA colors and a little blur") : N_("LCD grid, GBA colors and a little blur");
+		return value == 0 ? N_("Crisp pixels") : value == 1 ? N_("Like a GBA screen") : N_("Smooth");
+	case 4: return value ? N_("Let me turn them") : N_("Turn on their own");
+	case 5: return value ? N_("HOME only") : N_("Tap or HOME");
+	}
+	return "";
+}
+
+/* ---- First-time setup's pictures (issue #112, the owner's notes of Dec 16) */
+
+/* pixel-art icons, one cell per character ('X' ink, '.' none), drawn centred on cx, cy at cell pixels a cell */
+static const char* const suIconHandheld[] = {
+	"..XXXXXXXXXXXX..",
+	"..X..........X..",
+	"..X.XXXXXXXX.X..",
+	"..X.XXXXXXXX.X..",
+	"..X.XXXXXXXX.X..",
+	"..X..........X..",
+	"..XXXXXXXXXXXX..",
+	"..X..........X..",
+	"..X.XXXXXXXX.X..",
+	"..X.XXXXXXXX.X..",
+	"XXX.XXXXXXXX.XXX",
+	"X.X..........X.X",
+	"XXXXXXXXXXXXXXXX",
+	NULL,
+};
+static const char* const suIconPad[] = {
+	"...XXX....XXX...",
+	"..XXXXXXXXXXXX..",
+	".XXXXXXXXXXXXXX.",
+	"XXX.XXXXXXX.XXXX",
+	"XX...XXXXX.X.XXX",
+	"XXX.XXXXXXX.XXXX",
+	"XXXXXXXXXXXXXXXX",
+	"XXXXX......XXXXX",
+	"XXXX........XXXX",
+	".XX..........XX.",
+	NULL,
+};
+static const char* const suIconFinger[] = {
+	"....XX......",
+	"...X..X.....",
+	"...X..X.....",
+	"...X..XXX...",
+	"...X..X..XX.",
+	"XX.X..X..X.X",
+	"X.XX.......X",
+	"X..X.......X",
+	".X.........X",
+	"..X........X",
+	"...X......X.",
+	"....X.....X.",
+	"....XXXXXXX.",
+	NULL,
+};
+static void su_pix_icon(int scr, const char* const* art, int cx, int cy, int cell, SDL_Color c) {
+	int rows = 0, cols = 0;
+	while (art[rows]) cols = SDL_max(cols, (int) strlen(art[rows])), ++rows;
+	int x0 = cx - cols * cell / 2, y0 = cy - rows * cell / 2;
+	for (int y = 0; y < rows; ++y)
+		for (int x = 0; art[y][x]; ++x) {
+			if (art[y][x] != 'X') continue;
+			int run = 1;
+			while (art[y][x + run] == 'X') ++run;
+			ui_fill(scr, (SDL_Rect) { x0 + x * cell, y0 + y * cell, run * cell, cell }, c);
+			x += run - 1;
+		}
+}
+
+/* the pixel map of the mock-ups: a field of tiles in greens, water and sand (not any game's graphics), cols x rows */
+static void su_mosaic(int scr, SDL_Rect a, int cols, int rows) {
+	static const SDL_Color pal[] = { { 92, 168, 76, 255 }, { 72, 140, 64, 255 }, { 118, 184, 92, 255 }, { 70, 128, 200, 255 },
+		                             { 200, 176, 96, 255 }, { 140, 150, 80, 255 } };
+	uint32_t seed = 0x9E3779B9u;
+	for (int y = 0; y < rows; ++y)
+		for (int x = 0; x < cols; ++x) {
+			seed = seed * 1664525u + 1013904223u;
+			int pick = (seed >> 24) % 9;
+			/* a lake in the middle, otherwise mostly grass */
+			int dx = x - cols / 2, dy = y - rows / 2;
+			int c = dx * dx * 2 + dy * dy * 4 < cols * 2 ? 3 : pick < 4 ? pick % 3 : pick < 6 ? 5 : pick == 6 ? 4 : pick % 3;
+			SDL_Rect t = { a.x + a.w * x / cols, a.y + a.h * y / rows, a.w * (x + 1) / cols - a.w * x / cols, a.h * (y + 1) / rows - a.h * y / rows };
+			ui_fill(scr, t, pal[c]);
+		}
+}
+
+/* a canvas of the game's code (240 wide, ABGR) as textures */
+static void su_canvas_tex(uint32_t* px, int w, int h, SDL_Texture* out[2], int* tw, int* th) {
+	SDL_Surface* sf = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ABGR8888);
+	if (!sf) return;
+	for (int y = 0; y < h; ++y) memcpy((uint8_t*) sf->pixels + y * sf->pitch, px + y * 240, (size_t) w * 4);
+	ui_load_surface(sf, out, tw, th, false);
+}
+
+/* step 4's picture: GBA DS's logo and the step's title on step 3's sky and ground, 240 x 160, in the look
+ * chosen (0 crisp, 1 like a GBA screen, 2 smooth), at k pixels a pixel for the GBA's grid */
+static uint32_t suLookPx[240 * 160];
+static void su_look_base(Config* cfg) {
+	(void) cfg;
+	for (int y = 0; y < 160; ++y)
+		for (int x = 0; x < 240; ++x) suLookPx[y * 240 + x] = y < 112 ? 0xFFF0B068u : 0xFF48A860u; /* (ABGR: sky, grass) */
+	SDL_Surface* logo = ui_brand_surface(BRAND_LOGO);
+	if (logo) {
+		SDL_Surface* l = SDL_ConvertSurfaceFormat(logo, SDL_PIXELFORMAT_ABGR8888, 0);
+		SDL_FreeSurface(logo);
+		if (l) {
+			int lw = 176, lh = l->h * lw / SDL_max(1, l->w), x0 = (240 - lw) / 2, y0 = 22;
+			for (int y = 0; y < lh; ++y)
+				for (int x = 0; x < lw; ++x) {
+					/* (nearest, then over the sky by its alpha) */
+					uint32_t p = ((uint32_t*) ((uint8_t*) l->pixels + (y * l->h / lh) * l->pitch))[x * l->w / lw];
+					uint32_t a = p >> 24, *d = &suLookPx[(y0 + y) * 240 + x0 + x];
+					if (!a) continue;
+					uint32_t r = ((p & 0xFF) * a + (*d & 0xFF) * (255 - a)) / 255, g = (((p >> 8) & 0xFF) * a + ((*d >> 8) & 0xFF) * (255 - a)) / 255,
+					         b = (((p >> 16) & 0xFF) * a + ((*d >> 16) & 0xFF) * (255 - a)) / 255;
+					*d = 0xFF000000u | b << 16 | g << 8 | r;
+				}
+			SDL_FreeSurface(l);
+		}
+	}
+	game_preview_text(suLookPx, 121, 91, true, N_("How should games look?"), (SDL_Color) { 20, 40, 90, 255 });
+	game_preview_text(suLookPx, 120, 90, true, N_("How should games look?"), (SDL_Color) { 255, 255, 255, 255 });
+}
+/* the GBA screen's look: the grid's lines at 25% (lcd_strength 25), its colours a little darker and duller */
+static SDL_Surface* su_look_gba(int k) {
+	SDL_Surface* sf = SDL_CreateRGBSurfaceWithFormat(0, 240 * k, 160 * k, 32, SDL_PIXELFORMAT_ABGR8888);
+	if (!sf) return NULL;
+	for (int y = 0; y < 160 * k; ++y) {
+		uint32_t* row = (uint32_t*) ((uint8_t*) sf->pixels + y * sf->pitch);
+		for (int x = 0; x < 240 * k; ++x) {
+			uint32_t p = suLookPx[(y / k) * 240 + x / k];
+			int r = p & 0xFF, g = (p >> 8) & 0xFF, b = (p >> 16) & 0xFF;
+			/* (colour correction, roughly: a GBA's screen mixed its colours and was darker) */
+			int l = (r * 3 + g * 6 + b) / 10;
+			r = (r * 7 + l * 3) / 10 * 88 / 100, g = (g * 7 + l * 3) / 10 * 88 / 100, b = (b * 7 + l * 3) / 10 * 88 / 100;
+			if (k > 1 && !ui_ctr_menus() && (x % k == k - 1 || y % k == k - 1)) r = r * 3 / 4, g = g * 3 / 4, b = b * 3 / 4; /* (the 3DS: no grid, HW-18) */
+			row[x] = 0xFF000000u | (uint32_t) b << 16 | (uint32_t) g << 8 | (uint32_t) r;
+		}
+	}
+	return sf;
+}
+static void su_look_picture(Setup* s, int scr, SDL_Rect box) {
+	int look = s->choice[3][0] < 0 ? 0 : s->choice[3][0], frame = s->choice[2][0] == 1;
+	/* the game's screen, its shape, as large as the box takes */
+	int gs = ui_one_display() ? scr : (s->cfg->swap ? 1 : 0);
+	float k = SDL_min((float) box.w / screens[gs].rect.w, (float) box.h / screens[gs].rect.h);
+	int w = (int) (screens[gs].rect.w * k), h = (int) (screens[gs].rect.h * k);
+	int full = s->choice[2][2] == 1;
+	int key = 1 + look + frame * 4 + full * 8 + w * 16;
+	if (key != s->lookKey) {
+		ui_free_image(s->lookTex), ui_free_image(s->frameTex);
+		if (!s->lookBase) su_look_base(s->cfg), s->lookBase = true;
+		int pk = SDL_max(1, (w * 9 / 10) / 240);
+		int pw = look == 2 || pk < 2 ? w * 9 / 10 : 240 * pk, ph = pw * 2 / 3;
+		if (ph > h * 9 / 10) ph = h * 9 / 10, pw = ph * 3 / 2;
+		if (full) { /* (Full width, chosen on Your screens: the screen's width, or its height where that's less) */
+			pw = w, ph = w * 2 / 3;
+			if (ph > h) ph = h, pw = h * 3 / 2;
+		}
+		s->lookPic = (SDL_Rect) { (w - pw) / 2, (h - ph) / 2, pw, ph };
+		SDL_Surface* fr = NULL;
+		uint32_t inner = (uint32_t) strtoul(s->cfg->bezelInner, NULL, 16), outer = (uint32_t) strtoul(s->cfg->bezelOuter, NULL, 16);
+		if (frame) fr = bezel_surface(w, h, s->lookPic, false, inner, outer, s->cfg->bezelLogo);
+		if (fr) ui_load_surface(fr, s->frameTex, &s->frameW, &s->frameH, true);
+		if (look == 1) {
+			SDL_Surface* g = su_look_gba(SDL_max(2, SDL_min(pk, 6)));
+			if (g) ui_load_surface(g, s->lookTex, &s->lookW, &s->lookH, true);
+		} else {
+			SDL_Surface* sf = SDL_CreateRGBSurfaceWithFormat(0, 240, 160, 32, SDL_PIXELFORMAT_ABGR8888);
+			if (sf) {
+				for (int y = 0; y < 160; ++y) memcpy((uint8_t*) sf->pixels + y * sf->pitch, suLookPx + y * 240, 240 * 4);
+				ui_load_surface(sf, s->lookTex, &s->lookW, &s->lookH, look == 2);
 			}
 		}
+		s->lookKey = key;
 	}
-	set_notes(scr, p, la_rect(scr, a, a->n), "Automatic follows the system. Text that isn't translated yet stays in English.", C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
+	SDL_Rect a = { box.x + (box.w - w) / 2, box.y + (box.h - h) / 2, w, h };
+	ui_fill_round(scr, (SDL_Rect) { a.x - 3, a.y - 3, a.w + 6, a.h + 6 }, (SDL_Color) { 40, 40, 48, 255 }, 6);
+	if (s->frameTex[0] || s->frameTex[1]) ui_image(scr, s->frameTex, s->frameW, s->frameH, "stretch", &a);
+	else ui_fill(scr, a, (SDL_Color) { 0, 0, 0, 255 });
+	SDL_Rect p = { a.x + s->lookPic.x, a.y + s->lookPic.y, s->lookPic.w, s->lookPic.h };
+	if (s->lookTex[0] || s->lookTex[1]) ui_image(scr, s->lookTex, s->lookW, s->lookH, "stretch", &p);
 }
 
-static void la_move(LangAsk* a, int dx, int dy) {
-	int i = a->sel, n = a->n;
-	if (dy) {
-		if (i == n) i = dy < 0 ? n - 1 : 0;
-		else if (i == 0) i = dy > 0 ? 1 : n;
-		else {
-			int j = i + dy * 2;
-			if (j < 1) j = 0;
-			else if (j >= n) j = dy > 0 ? n : n - 1;
-			i = j;
+/* step 5: the pixel map with the pages' timer under it, or the turn button as a game draws it */
+static void su_pages_picture(Setup* s, int scr, SDL_Rect a, bool button) {
+	su_mosaic(scr, a, 24, 16);
+	float u = (float) a.w / 240;
+	if (!button) {
+		/* the timer: a bar along the bottom, partly run */
+		SDL_Rect t = { a.x + (int) (8 * u), a.y + a.h - (int) (8 * u), a.w - (int) (16 * u), SDL_max(2, (int) (3 * u)) };
+		ui_fill_round(scr, t, (SDL_Color) { 255, 255, 255, 90 }, t.h / 2);
+		ui_fill_round(scr, (SDL_Rect) { t.x, t.y, t.w * 3 / 5, t.h }, (SDL_Color) { 255, 255, 255, 255 }, t.h / 2);
+		return;
+	}
+	if (!s->turnTex[0] && !s->turnTex[1]) {
+		static uint32_t px[240 * 16];
+		int w, h;
+		game_preview_turn(s->cfg, px, &w, &h);
+		su_canvas_tex(px, w, h, s->turnTex, &s->turnW, &s->turnH);
+	}
+	/* where a game puts it: the bottom right, 6 pixels in (toggle_button = right); at twice a game's size, so it can be
+	 * made out here (the owner, Dec 25, 2026) */
+	float k = u * 2;
+	SDL_Rect b = { a.x + a.w - (int) (6 * u + s->turnW * k), a.y + a.h - (int) (7 * u + s->turnH * k), (int) (s->turnW * k), (int) (s->turnH * k) };
+	ui_image(scr, s->turnTex, s->turnW, s->turnH, "stretch", &b);
+}
+
+/* step 7: the quick bar as a game draws it, over the pixel map */
+static void su_bar_picture(Setup* s, int scr, SDL_Rect a) {
+	if (!s->barTex[0] && !s->barTex[1]) {
+		static uint32_t px[240 * 160];
+		game_preview_bar(s->cfg, px);
+		su_canvas_tex(px, 240, 160, s->barTex, &s->barW, &s->barH);
+	}
+	su_mosaic(scr, a, 24, 16);
+	ui_image(scr, s->barTex, s->barW, s->barH, "stretch", &a);
+}
+
+/* step 8: the game list, two games and a third under them, Y on the first */
+static void su_list_picture(Setup* s, int scr, SDL_Rect a) {
+	(void) s;
+	float px = su_px(scr), rh = SDL_min(px * 22, a.h / 3 - px * 2), gap = px * 3;
+	static const char* const names[3] = { N_("Game 1"), N_("Game 2"), N_("Game 3") };
+	static const char* const subs[3] = { N_("Played today"), N_("Played yesterday"), N_("Not played yet") };
+	for (int i = 0; i < 3; ++i) {
+		SDL_Rect r = { a.x, a.y + i * (rh + gap), a.w, rh };
+		ui_key(scr, r, px * 3, i == 0 ? KEY_SEL : KEY_PLAIN);
+		/* a generic picture: a sunken well with a cartridge in it */
+		int th = rh - px * 6, tw = th * 3 / 2;
+		SDL_Rect t = { r.x + px * 3, r.y + px * 3, tw, th };
+		ui_fill_round(scr, t, (SDL_Color) { 0, 0, 0, 70 }, px * 2);
+		su_pix_icon(scr, (const char* const[]) { "XXXXXXXXXX", "X.XXXXXX.X", "X.X....X.X", "X.X....X.X", "X.XXXXXX.X", "XXXXXXXXXX", "X.X.X.X.XX", NULL },
+		            t.x + t.w / 2, t.y + t.h / 2, SDL_max(1, th / 11), (SDL_Color) { 200, 200, 210, 255 });
+		ui_font_text(scr, TF_BOLD, t.x + t.w + px * 5, r.y + rh * 38 / 100, px * 5, tr(names[i]), C_TEXT, -1);
+		ui_font_text(scr, TF_BODY, t.x + t.w + px * 5, r.y + rh * 72 / 100, px * 4, tr(subs[i]), C_DIM, -1);
+		if (i == 0) {
+			int d = px * 9;
+			int ow = ui_font_width(TF_BOLD, px * 4, tr("Game options"));
+			int x = r.x + r.w - px * 5 - ow;
+			ui_font_text(scr, TF_BOLD, x, r.y + rh / 2, px * 4, tr("Game options"), C_TEXT, -1);
+			draw_letter_btn(scr, x - px * 2 - d, r.y + rh / 2 - d / 2, d, "Y");
 		}
-	} else if (dx && i >= 1 && i < n) {
-		int j = (i - 1) % 2 == 0 ? i + 1 : i - 1;
-		if (j >= 1 && j < n) i = j;
-	} else if (dx && i == n && dx < 0) {
-		i = n - 1;
 	}
-	a->sel = i;
 }
 
-/* Asks, until the player keeps a language (prefs.cfg: language, language_asked = 1). */
-void library_language_ask(Config* cfg) {
-	LangAsk a;
-	memset(&a, 0, sizeof(a));
-	a.code[a.n] = "auto", a.lang[a.n++] = -1;
-	a.code[a.n] = "en", a.lang[a.n++] = -1;
-	for (int i = 0; i < i18nLangCount && a.n < LA_MAX - 1; ++i) {
-		if (i18nLangs[i].status == I18N_TEST) continue;
-		a.code[a.n] = i18nLangs[i].code, a.lang[a.n++] = i;
+/* a card's picture (steps 2, 5, 6) in the box a */
+static void su_card_icon(Setup* s, int scr, SDL_Rect a, int value, bool onAccent) {
+	float px = su_px(scr), cx = a.x + a.w / 2, cy = a.y + a.h / 2;
+	SDL_Color ink = onAccent ? C_TEXT : su_ink();
+	int cell = SDL_max(2, SDL_min(a.w / 22, a.h / 16));
+	if (s->step == 1) {
+		su_pix_icon(scr, value == SU_PLAY_BUTTONS ? suIconHandheld : value == SU_PLAY_PAD ? suIconPad : suIconFinger, cx, cy, cell, ink);
+	} else if (s->step == 4) {
+		/* the pixel map, 3:2, as wide as the card takes */
+		int w = SDL_min(a.w, a.h * 3 / 2), h = w * 2 / 3;
+		su_pages_picture(s, scr, (SDL_Rect) { cx - w / 2, cy - h / 2, w, h }, value == 1);
+	} else if (s->step == 5) {
+		int ph = px * 9, hw = ui_label_width(scr, ph * 2 / 5, "HOME") + ph * 3 / 4;
+		if (value == 0) {
+			int iw = 12 * cell, gw = iw + px * 6 + ui_font_width(TF_BOLD, px * 5, tr("or")) + px * 6 + hw;
+			int x = cx - gw / 2;
+			su_pix_icon(scr, suIconFinger, x + iw / 2, cy, cell, ink);
+			x += iw + px * 6;
+			ui_font_text(scr, TF_BOLD, x, cy, px * 5, tr("or"), ink, -1);
+			x += ui_font_width(TF_BOLD, px * 5, tr("or")) + px * 6;
+			draw_pill_btn(scr, x, cy - ph / 2, ph, "HOME");
+		} else {
+			draw_pill_btn(scr, cx - hw / 2, cy - ph / 2, ph, "HOME");
+		}
 	}
-	int start = 0;
-	for (int i = 0; i < a.n; ++i)
-		if (!strcmp(a.code[i], cfg->language)) start = i;
-	a.chosen = a.sel = start;
+}
+
+static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
+	SDL_Rect r = screens[scr].rect;
+	float px = su_px(scr), m = px * 6;
+	Config* cfg = s->cfg;
+	/* the step's choices */
+	for (int i = 0; i < s->nItems; ++i) {
+		SuItem* it = &s->items[i];
+		SDL_Rect b = it->r;
+		bool sel = i == s->sel;
+		if (it->kind != SU_ITEM_CHOICE) {
+			bool next = it->kind == SU_ITEM_NEXT;
+			ui_key(scr, b, px * 3, sel ? KEY_SEL : next ? KEY_LIT : KEY_PLAIN);
+			const char* word = next ? (s->step == SU_STEPS - 1 ? N_("Done") : N_("Next")) : (s->step == 0 ? N_("Skip setup") : N_("Back"));
+			ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, word, C_TEXT);
+			continue;
+		}
+		bool lit = it->value == s->choice[s->step][it->group];
+		ui_key(scr, b, px * 3, sel ? KEY_SEL : lit ? KEY_LIT : KEY_PLAIN);
+		int cy = b.y + b.h / 2;
+		if (s->step == 0) {
+			int i2 = it->value;
+			if (i2 == 0) {
+				int sy = i18n_system_index();
+				char sys[120];
+				snprintf(sys, sizeof(sys), tr("System language %s"), sy >= 0 ? i18nLangs[sy].autonym : "English");
+				ui_font_text(scr, TF_BOLD, b.x + px * 6, cy, px * 5, "Automatic", C_TEXT, -1);
+				ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 6, cy, px * 4, sys, sel || lit ? C_TEXT : C_DIM, 1);
+			} else {
+				const I18nLang* L = s->lang[i2] >= 0 ? &i18nLangs[s->lang[i2]] : NULL;
+				const char* name = L ? L->autonym : "English";
+				if (L && L->status == I18N_MACHINE && ui_ctr_menus()) {
+					/* (the 3DS: one line, the note on the right, as tall rows don't fit seven to its screen) */
+					const char* note = i18n_tr_in(L->code, "machine translated");
+					int nx = b.x + px * 6 + ui_font_width_as_is(TF_BOLD, px * 5, name) + px * 4;
+					int room = b.x + b.w - px * 5 - nx, nc = px * 4;
+					while (nc > 6 && ui_font_width_as_is(TF_BODY, nc, note) > room) --nc;
+					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, cy, px * 5, name, C_TEXT, -1);
+					if (ui_font_width_as_is(TF_BODY, nc, note) <= room)
+						ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 5, cy, nc, note, sel || lit ? C_TEXT : C_DIM, 1);
+				} else if (L && L->status == I18N_MACHINE) {
+					const char* note = i18n_tr_in(L->code, "machine translated");
+					int room = b.w - px * 12, nc = px * 7 / 2, nw = ui_font_width_as_is(TF_BOLD, nc, note);
+					if (nw > room) nc = nc * room / nw;
+					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 35 / 100, px * 5, name, C_TEXT, -1);
+					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 72 / 100, nc, note, sel || lit ? C_TEXT : C_DIM, -1);
+				} else {
+					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, cy, px * 5, name, C_TEXT, -1);
+				}
+			}
+			continue;
+		}
+		const char* note;
+		const char* name = su_choice_name(s, it->group, it->value, &note);
+		bool card = s->step == 1 || s->step == 4 || s->step == 5;
+		if (card) {
+			/* a tall card: a mark top right when chosen, the picture, the name and its note at the bottom */
+			int d = px * 6;
+			ui_fill_round(scr, (SDL_Rect) { b.x + b.w - px * 4 - d, b.y + px * 4, d, d }, lit ? C_TEXT : (SDL_Color) { 0, 0, 0, 60 }, d / 2);
+			su_card_icon(s, scr, (SDL_Rect) { b.x + px * 6, b.y + px * 12, b.w - px * 12, b.h - px * (note ? 36 : 30) - (s->step == 4 && it->value == 1 ? px * 12 : 0) }, it->value, lit && !(sel && !ui_theme_light()));
+			int ny = b.y + b.h - px * (note ? 18 : 12);
+			ui_font_wrap(scr, TF_BOLD, b.x + px * 6, ny - px * 3, b.w - px * 12, px * 5, tr(name), C_TEXT);
+			if (note) {
+				bool own = s->step == 1 && ((it->value == SU_PLAY_PAD && s->padName[0]) || (it->value == SU_PLAY_BUTTONS && ui_device_name()));
+				SDL_Color nc = sel || lit ? C_TEXT : C_DIM;
+				if (own) ui_font_text_as_is(scr, TF_BODY, b.x + px * 6, b.y + b.h - px * 7, px * 4, note, nc, -1);
+				else ui_font_text(scr, TF_BODY, b.x + px * 6, b.y + b.h - px * 7, px * 4, note, nc, -1);
+			}
+			if (s->step == 4 && it->value == 1) {
+				int hy = b.y + b.h - px * (note ? 18 : 12) - px * 12;
+				int hw = su_hotkey(scr, 0, hy, px * 7, cfg, HK_TOGGLE, false);
+				if (hw) su_hotkey(scr, b.x + b.w / 2 - hw / 2, hy, px * 7, cfg, HK_TOGGLE, true);
+			}
+		} else if (note) {
+			ui_label(scr, b.x + b.w / 2, b.y + b.h * 2 / 5, px * 5, name, C_TEXT);
+			ui_font_text(scr, TF_BODY, b.x + b.w / 2, b.y + b.h * 3 / 4, px * 4, note, sel || lit ? C_TEXT : C_DIM, 0);
+		} else {
+			ui_label(scr, b.x + b.w / 2, cy, px * 5, name, C_TEXT);
+		}
+	}
+	/* what goes round them */
+	int cap = px * 4;
+	if (s->step == 2) {
+		SDL_Rect a = s->items[0].r, z = s->items[s->nItems - 3].r; /* (the size's pair is the last before Back and Next) */
+		ui_font_text(scr, TF_BOLD, m, a.y - px * 5, cap, tr("Frame"), C_TEXT, -1);
+		if (!ui_ctr_menus()) {
+			SDL_Rect c = s->items[2].r;
+			ui_font_text(scr, TF_BOLD, m, c.y - px * 5, cap, ui_one_display() ? tr("Screens") : tr("Where the pictures sit"), C_TEXT, -1);
+		}
+		ui_font_text(scr, TF_BOLD, m, z.y - px * 5, cap, tr("Game screen size"), C_TEXT, -1);
+		if (ui_ctr_menus() || !ui_one_display()) su_hint(scr, m, z.y + z.h + px * 8, cap, cfg, HK_SWAP, tr("Swap the screens in a game with"));
+	} else if (s->step == 3) {
+		SDL_Rect a = s->items[2].r;
+		if (!ui_ctr_menus()) su_hint(scr, m, a.y + a.h + px * 8, cap, cfg, HK_SHADER, tr("Change the look in a game with")); /* (the 3DS: no shaders) */
+		/* one display: the look's picture under the choices (with two, it's on the other screen) */
+		if (oneScreen) {
+			int y0 = a.y + a.h + px * 18, y1 = r.h - px * 22;
+			if (y1 - y0 > px * 30) su_look_picture(s, scr, (SDL_Rect) { m, y0, r.w - m * 2, y1 - y0 });
+		}
+	} else if (s->step == 5 && s->nItems == 2) {
+		su_pix_icon(scr, suIconFinger, r.w / 2, px * 60, px * 3, su_ink());
+		su_wrap_centred(scr, TF_BOLD, r.w / 2, px * 84, r.w - m * 4, px * 5, tr("Tap the screen during a game to pause it."), C_TEXT, true);
+	} else if (s->step == 6) {
+		/* the quick bar as a game draws it, over a picture, at whole pixels; the swipe's arrow beside it */
+		/* (the 3DS: the picture at its own size, just under the step line; "Or press" beside Back and Next) */
+		bool ctr = ui_ctr_menus() && !oneScreen;
+		int top = oneScreen ? px * 46 : ctr ? px * 13 : px * 20, room = ctr ? r.h - top - px * 20 : r.h - top - px * 50;
+		int k = SDL_max(1, SDL_min((r.w - m * 2) / 240, room / 160));
+		int bw = 240 * k, bh = 160 * k;
+		if (bw > r.w - m * 2 || bh > room) bw = SDL_min(r.w - m * 2, room * 3 / 2), bh = bw * 2 / 3;
+		SDL_Rect a = { r.w / 2 - bw / 2, top, bw, bh };
+		su_bar_picture(s, scr, a);
+		int ax = a.x + a.w + px * 8, ay = a.y + a.h - px * 4;
+		if (ax + px * 8 < r.w) {
+			for (int k2 = 0; k2 < px * 5; ++k2) ui_fill(scr, (SDL_Rect) { ax - k2, ay - px * 14 + k2, k2 * 2 + 1, 1 }, su_ink());
+			ui_fill(scr, (SDL_Rect) { ax - px, ay - px * 9, px * 2, px * 9 }, su_ink());
+		}
+		int hw = su_hotkey(scr, 0, 0, px * 7, cfg, HK_BAR, false);
+		if (hw) {
+			int ow = ui_font_width(TF_BODY, cap, tr("Or press")) + px * 2;
+			int x = r.w / 2 - (ow + hw) / 2, y = a.y + a.h + px * 10;
+			if (ctr) x = m, y = s->items[0].r.y + s->items[0].r.h / 2;
+			ui_font_text(scr, TF_BODY, x, y, cap, tr("Or press"), C_DIM, -1);
+			su_hotkey(scr, x + ow, y, px * 7, cfg, HK_BAR, true);
+		}
+	} else if (s->step == 7) {
+		/* the game list: two games and a third, Y on the first */
+		int top = oneScreen ? px * 46 : px * 24, w = SDL_min(r.w - m * 2, px * 150);
+		su_list_picture(s, scr, (SDL_Rect) { r.w / 2 - w / 2, top, w, r.h - top - px * 34 });
+	}
+	if (oneScreen) {
+		/* (no other screen: the title over the choices) */
+		ui_font_text(scr, TF_BOLD, m, px * 23, px * 7, tr(su_title(s)), C_TEXT, -1);
+		if (s->step == 4) {
+			int y = su_wrap_centred(scr, TF_BODY, r.w / 2, px * 30, r.w - m * 4, cap,
+			                        tr("Some games show pages on the second screen, like a map and your party, or each party member in turn."), C_DIM, true);
+			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 2, r.w - m * 4, cap,
+			                tr("You can turn them yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."), C_DIM, true);
+		}
+		if (s->step == 6 || s->step == 7)
+			su_wrap_centred(scr, TF_BODY, r.w / 2, px * 34, r.w - m * 4, cap, s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar.") : tr("Press Y on a game, or hold it, for its per-game settings."), C_DIM, true);
+	}
+}
+
+/* HW-18: the New 3DS skips How do you play (its own buttons, always: their settings keep their defaults), and
+ * Your screens asks only for the frame (its two screens are fixed: no placement) */
+static bool su_skipped(int step) {
+	return ui_ctr_menus() && step == 1;
+}
+static int su_next(int step, int dir) {
+	do step += dir;
+	while (step > 0 && step < SU_STEPS - 1 && su_skipped(step));
+	return step;
+}
+static void su_theme_buttons(Setup* s, int scr, int by);
+static void su_draw_bottom(Setup* s, int scr, bool oneScreen) {
+	SDL_Rect r = screens[scr].rect;
+	float px = su_px(scr), m = px * 6;
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
+	/* a dot per step, then "First-time setup: Step N of 8" */
+	int cy = px * 9, d = px * 2, x = m;
+	int shown = 0, at = 0;
+	for (int i = 0; i < SU_STEPS; ++i) {
+		if (su_skipped(i)) continue;
+		++shown;
+		if (i <= s->step) at = shown;
+		int dd = i == s->step ? d * 2 : d;
+		ui_fill_round(scr, (SDL_Rect) { x, cy - dd / 2, dd, dd }, i <= s->step ? su_ink() : C_DIM, dd / 2);
+		x += dd + px * 2;
+	}
+	char head[120];
+	snprintf(head, sizeof(head), tr("First-time setup, step %d of %d"), at, shown);
+	ui_font_text(scr, TF_BOLD, x + px * 3, cy, px * 4, head, C_TEXT, -1);
+	if (oneScreen) su_theme_buttons(s, scr, cy); /* (no other screen for them) */
+	su_draw_keys(s, scr, oneScreen);
+}
+
+/* step 3's picture: this device's two screens, the bezel round each as the choices put it */
+static void su_screens_picture(Setup* s, int scr, SDL_Rect box) {
+	int frame = s->choice[2][0] == 1, place = s->choice[2][1] == 1 && !ui_ctr_menus(), full = s->choice[2][2] == 1;
+	int key = 1 + frame * 2 + place * 4 + (ui_theme_light() ? 8 : 0) + full * 16;
+	int tw = screens[0].rect.w + screens[1].rect.w, th = SDL_max(screens[0].rect.h, screens[1].rect.h);
+	(void) tw;
+	/* stacked as on the device: the top screen over the bottom one */
+	int sh0 = screens[0].rect.h, sh1 = screens[1].rect.h;
+	float k = SDL_min((float) box.h / (sh0 + sh1 + box.h / 16), (float) box.w / SDL_max(screens[0].rect.w, screens[1].rect.w));
+	(void) th;
+	if (key != s->scrKey) {
+		for (int i = 0; i < 2; ++i) ui_free_image(s->scrTex[i]);
+		for (int i = 0; i < 2; ++i) {
+			int w = (int) (screens[i].rect.w * k), h = (int) (screens[i].rect.h * k);
+			if (w < 8 || h < 8) continue;
+			/* the picture as the size chosen puts it on this screen (owner, Dec 25): Pixel perfect, the largest whole
+			 * multiple of 240 x 160 the screen takes, at least 1; Full width, the screen's width (its height where that's less) */
+			int sw = screens[i].rect.w, shh = screens[i].rect.h, n = SDL_max(1, SDL_min(sw / 240, shh / 160));
+			int rw = full ? sw : 240 * n, rh = full ? sw * 2 / 3 : 160 * n;
+			if (full && rh > shh) rh = shh, rw = shh * 3 / 2;
+			int pw = SDL_max(1, (int) (rw * k + 0.5f)), ph = SDL_max(1, (int) (rh * k + 0.5f));
+			if (pw > w) pw = w;
+			if (ph > h) ph = h;
+			int py = (h - ph) / 2;
+			if (place) py = i == 0 ? h - ph : 0; /* (against the hinge, as Close to the hinge puts it) */
+			SDL_Rect pic = { (w - pw) / 2, py, pw, ph };
+			SDL_Surface* sf = NULL;
+			uint32_t inner = (uint32_t) strtoul(s->cfg->bezelInner, NULL, 16), outer = (uint32_t) strtoul(s->cfg->bezelOuter, NULL, 16);
+			if (frame) sf = bezel_surface(w, h, pic, i == 1, inner, outer, s->cfg->bezelLogo);
+			if (!sf) {
+				sf = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
+				if (!sf) continue;
+				SDL_FillRect(sf, NULL, SDL_MapRGBA(sf->format, 0, 0, 0, 255));
+			}
+			/* the picture: sky and ground on the game's screen, a plain field on the other (not any game's graphics) */
+			SDL_Rect sky = pic, ground = pic;
+			bool gameHere = (i == 0) != (s->cfg->swap != 0);
+			if (gameHere) {
+				sky.h = pic.h * 2 / 3, ground.y = pic.y + sky.h, ground.h = pic.h - sky.h;
+				SDL_FillRect(sf, &sky, SDL_MapRGBA(sf->format, 104, 176, 240, 255));
+				SDL_FillRect(sf, &ground, SDL_MapRGBA(sf->format, 96, 168, 72, 255));
+			} else {
+				SDL_FillRect(sf, &pic, SDL_MapRGBA(sf->format, 72, 140, 88, 255));
+			}
+			ui_load_surface(sf, s->scrTex[i], &s->scrW[i], &s->scrH[i], true);
+		}
+		s->scrKey = key;
+	}
+	int gap = box.h / 16, total = (int) (sh0 * k) + gap + (int) (sh1 * k);
+	int y = box.y + (box.h - total) / 2;
+	for (int i = 0; i < 2; ++i) {
+		int w = (int) (screens[i].rect.w * k), h = (int) (screens[i].rect.h * k);
+		SDL_Rect a = { box.x + (box.w - w) / 2, y, w, h };
+		ui_fill_round(scr, (SDL_Rect) { a.x - 3, a.y - 3, a.w + 6, a.h + 6 }, (SDL_Color) { 40, 40, 48, 255 }, 6);
+		if (s->scrTex[i][0] || s->scrTex[i][1]) ui_image(scr, s->scrTex[i], s->scrW[i], s->scrH[i], "stretch", &a);
+		y += h + gap;
+	}
+}
+
+/* Dark / Light (Y) and the menu colour (X), from the right edge, centred on by */
+static void su_theme_buttons(Setup* s, int scr, int by) {
+	SDL_Rect r = screens[scr].rect;
+	float px = su_px(scr), m = px * 6, h = px * 9;
+	int d = h, x = r.w - m - d;
+	SDL_Color acc = ui_accent_color(AC_LIT_MID);
+	ui_fill_round(scr, (SDL_Rect) { x - px / 2, by - d / 2 - px / 2, d + px, d + px }, C_TEXT, (d + px) / 2);
+	ui_fill_round(scr, (SDL_Rect) { x, by - d / 2, d, d }, acc, d / 2);
+	s->topHit[1] = (SDL_Rect) { x - px * 2, by - d / 2 - px * 2, d + px * 4, d + px * 4 };
+	x -= px * 2 + d * 3 / 4;
+	draw_letter_btn(scr, x, by - d * 3 / 8, d * 3 / 4, "X");
+	const char* th = ui_theme_light() ? tr("Light") : tr("Dark");
+	int lc = ui_ctr_menus() ? 8 : px * 4;
+	int tw = ui_label_width(scr, lc, th) + px * 8;
+	x -= px * 5 + tw;
+	ui_key(scr, (SDL_Rect) { x, by - h / 2, tw, h }, h / 2, KEY_PLAIN);
+	ui_label(scr, x + tw / 2, by, lc, th, C_TEXT);
+	s->topHit[0] = (SDL_Rect) { x, by - h / 2, tw, h };
+	x -= px * 2 + d * 3 / 4;
+	draw_letter_btn(scr, x, by - d * 3 / 8, d * 3 / 4, "Y");
+}
+
+static void su_draw_top_text(Setup* s, int scr) {
+	SDL_Rect r = screens[scr].rect;
+	float px = su_px(scr), m = px * 6;
+	bool pic = s->step == 2;
+	int logoH = px * (pic ? 26 : 40);
+	int lw = brandW[BRAND_LOGO] && brandH[BRAND_LOGO] ? brandW[BRAND_LOGO] * logoH / brandH[BRAND_LOGO] : logoH * 3;
+	int cx = pic ? m + lw / 2 + px * 4 : r.w / 2;
+	int ly = s->step == 0 ? px * 16 : s->step == 4 ? px * 24 : px * 40;
+	if (pic) ly = px * 48;
+	draw_brand(scr, BRAND_LOGO, cx - lw / 2, ly, logoH);
+	int ty = ly + logoH + px * 4;
+	if (pic) {
+		ui_font_text(scr, TF_BOLD, cx - lw / 2 + px * 2, ty + px * 4, px * 7, tr(su_title(s)), C_TEXT, -1);
+		SDL_Rect box = { cx + lw / 2 + px * 8, px * 8, r.w - (cx + lw / 2 + px * 8) - m, r.h - px * 30 };
+		su_screens_picture(s, scr, box);
+	} else {
+		int maxW = r.w - m * 4;
+		const char* t = s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar")
+		              : s->step == 7 ? tr("Press Y on a game for its per-game settings") : tr(su_title(s));
+		int y = su_wrap_centred(scr, TF_BOLD, r.w / 2, ty, maxW, px * 8, t, C_TEXT, true);
+		if (s->step == 0) {
+			la_words(scr, y + px * 6, px * 6, r.w - px * 24, true);
+		} else if (s->step == 4) {
+			int bc = ui_ctr_menus() ? 9 : px * 4; /* (the 3DS: its 9-pixel font, owner Dec 24) */
+			y = su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, bc,
+			                    tr("Some games show pages on the second screen, like a map and your party, or each party member in turn."), C_DIM, true);
+			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, bc,
+			                tr("You can turn them yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."), C_DIM, true);
+		}
+	}
+}
+
+static void su_draw_top(Setup* s, int scr) {
+	SDL_Rect r = screens[scr].rect;
+	float px = su_px(scr), m = px * 6;
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
+	load_brand();
+	if (s->step == 3) {
+		/* the picture alone: it has the logo and the step's question in it */
+		su_look_picture(s, scr, (SDL_Rect) { m, px * 8, r.w - m * 2, r.h - px * 30 });
+	} else {
+		su_draw_top_text(s, scr);
+	}
+	/* the bottom: the GitHub address, then Dark / Light (Y) and the menu colour (X) */
+	int by = r.h - px * 10;
+	{
+		int vpx = SDL_max(1, px / 2);
+		const char* gh = "github.com/kyannon/gba-ds";
+		pix_line(scr, r.w / 2 - pixfont_width(&pixfont_large, gh) * vpx / 2, by - vpx * pixfont_large.cap / 2, vpx, gh, C_DIM, false);
+	}
+	su_theme_buttons(s, scr, by);
+}
+
+static void su_open_step(Setup* s, int step, int scr, bool oneScreen) {
+	s->step = step;
+	su_layout(s, scr, oneScreen);
+	s->sel = su_first(s);
+	fprintf(stderr, "setup: step %d\n", step + 1);
+}
+
+static void su_finish(Setup* s, bool skipped) {
+	Config* cfg = s->cfg;
+	snprintf(cfg->language, sizeof(cfg->language), "%s", s->code[s->choice[0][0]]);
+	cfg->languageAsked = true;
+	char path[1100];
+	mkdirs(cfg->stateDir);
+	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg->stateDir);
+	const char* kv[2][2] = { { "language", cfg->language }, { "language_asked", "1" } };
+	config_kv_update(path, "# written by gba-ds's menus; overrides gba-ds.cfg", 2, kv);
+	fprintf(stderr, "language: kept %s (%s)\n", cfg->language, la_code_in_use(s, s->choice[0][0]));
+	fprintf(stderr, "setup: %s\n", skipped ? "skipped" : "done");
+}
+
+/* First-time setup (GEN-18): a first install, before the game list or the first pause,
+ * and System > Run setup again. Until it ends, language_asked = 0 stays in prefs.cfg. */
+void library_setup(Config* cfg) {
+	static Setup st;
+	Setup* s = &st;
+	for (int i = 0; i < 2; ++i) ui_free_image(s->scrTex[i]), ui_free_image(i ? s->barTex : s->turnTex);
+	ui_free_image(s->lookTex), ui_free_image(s->frameTex);
+	memset(s, 0, sizeof(*s));
+	s->cfg = cfg;
+	s->firstRun = !cfg->languageAsked;
+	s->code[s->nLang] = "auto", s->lang[s->nLang++] = -1;
+	s->code[s->nLang] = "en", s->lang[s->nLang++] = -1;
+	for (int i = 0; i < i18nLangCount && s->nLang < LA_MAX - 1; ++i) {
+		if (i18nLangs[i].status == I18N_TEST) continue;
+		s->code[s->nLang] = i18nLangs[i].code, s->lang[s->nLang++] = i;
+	}
+	for (int i = 0; i < s->nLang; ++i)
+		if (!strcmp(s->code[i], cfg->language)) s->langStart = i;
+	s->choice[0][0] = s->langStart;
+	/* step 2: what this device offers (GEN-18) */
+#if defined(__wasi__)
+	s->offered[SU_PLAY_PAD] = s->offered[SU_PLAY_TOUCH] = true;
+	int own = 0;
+#else
+	s->offered[SU_PLAY_BUTTONS] = s->offered[SU_PLAY_PAD] = true;
+	int own = 1;
+#endif
+	for (int i = SDL_NumJoysticks() - 1; i >= own; --i) {
+		const char* nm = SDL_IsGameController(i) ? SDL_GameControllerNameForIndex(i) : SDL_JoystickNameForIndex(i);
+		if (nm && nm[0]) {
+			snprintf(s->padName, sizeof(s->padName), "%s", nm);
+			break;
+		}
+	}
+	su_read(s);
+	fprintf(stderr, "setup: started (%s), language %s (%s)\n", s->firstRun ? "first run" : "run again", cfg->language, i18n_code());
 	fprintf(stderr, "language: asking (first run), now %s (%s)\n", cfg->language, i18n_code());
 
-	bool done = false, waitRelease = true;
+	bool done = false, skipped = false, waitRelease = true;
 	Uint32 releasedAt = 0;
 	enum UiFace faceWas = ui_face_now();
 	ui_face(UI_FACE_MENU); /* (GEN-19: a menu, over the whole of one display) */
+	int scr = ui_touch_screen(), top = ui_other_screen();
+	su_open_step(s, 0, scr, top == scr);
 	while (!done) {
 		if (!ui_events()) break;
 		ui_tick();
 		ui_read_buttons();
 		Uint32 now = SDL_GetTicks();
-		int scr = ui_touch_screen(), top = ui_other_screen();
+		scr = ui_touch_screen(), top = ui_other_screen();
 		bool oneScreen = top == scr;
-		int act = -1; /* an item pressed (n: Continue) */
+		su_layout(s, scr, oneScreen);
+		int act = -1, go = 0; /* act: an item pressed; go: +1 Next, -1 Back */
+		bool themeTap = false, colorTap = false;
 		Pointer pt;
 		while (ui_next_pointer(&pt)) {
-			if (pt.screen != scr || pt.kind != 1) continue;
+			if (pt.kind != 1) continue;
 			SDL_Point q = { pt.x, pt.y };
-			for (int i = 0; i <= a.n; ++i) {
-				SDL_Rect b = la_rect(scr, &a, i);
-				if (SDL_PointInRect(&q, &b)) a.sel = i, act = i;
+			if (pt.screen == top && SDL_PointInRect(&q, &s->topHit[0])) themeTap = true;
+			else if (pt.screen == top && SDL_PointInRect(&q, &s->topHit[1])) colorTap = true;
+			else if (pt.screen == scr) {
+				for (int i = 0; i < s->nItems; ++i)
+					if (SDL_PointInRect(&q, &s->items[i].r)) s->sel = i, act = i;
 			}
 		}
 		if (waitRelease) {
@@ -3858,43 +6707,66 @@ void library_language_ask(Config* cfg) {
 			else if (!releasedAt) releasedAt = now;
 			if (releasedAt && now - releasedAt > 150) waitRelease = false;
 		} else {
-			if (btn_pressed(B_UP)) la_move(&a, 0, -1);
-			if (btn_pressed(B_DOWN)) la_move(&a, 0, 1);
-			if (btn_pressed(B_LEFT)) la_move(&a, -1, 0);
-			if (btn_pressed(B_RIGHT)) la_move(&a, 1, 0);
-			if (btn_pressed(B_A)) act = a.sel;
-			if (btn_pressed(B_START)) act = a.n;
-			if (btn_pressed(B_B) && a.chosen != start) a.chosen = a.sel = start, la_apply(&a);
+			if (btn_pressed(B_UP)) su_move(s, 0, -1);
+			if (btn_pressed(B_DOWN)) su_move(s, 0, 1);
+			if (btn_pressed(B_LEFT)) su_move(s, -1, 0);
+			if (btn_pressed(B_RIGHT)) su_move(s, 1, 0);
+			if (btn_pressed(B_A)) act = s->sel;
+			if (btn_pressed(B_START)) go = 1;
+			if (btn_pressed(B_B) && s->step > 0) go = -1;
+			if (btn_pressed(B_Y)) themeTap = true;
+			if (btn_pressed(B_X)) colorTap = true;
 		}
-		if (act >= 0) {
-			if (act == a.n || act == a.chosen) {
-				done = true;
+		if (themeTap) {
+			cfg->lightTheme = !cfg->lightTheme;
+			setting_changed(cfg, config_setting("theme"));
+		}
+		if (colorTap) {
+			const Setting* sa = config_setting("accent");
+			config_setting_step(cfg, sa, 1);
+			setting_changed(cfg, sa);
+		}
+		if (act >= 0 && act < s->nItems) {
+			SuItem* it = &s->items[act];
+			if (it->kind == SU_ITEM_NEXT) go = 1;
+			else if (it->kind == SU_ITEM_BACK) go = s->step == 0 ? 2 : -1;
+			else if (s->step == 0) {
+				if (it->value == s->choice[0][0]) go = 1; /* (A on the language picked keeps it) */
+				else {
+					s->choice[0][0] = it->value;
+					i18n_set(s->code[it->value]);
+					ui_language_changed();
+				}
 			} else {
-				a.chosen = act;
-				la_apply(&a);
+				s->choice[s->step][it->group] = it->value;
 			}
 		}
+		if (go == 2) {
+			done = skipped = true;
+		} else if (go == 1) {
+			su_write(s);
+			if (s->step == SU_STEPS - 1) done = true;
+			else su_open_step(s, su_next(s->step, 1), scr, oneScreen);
+		} else if (go == -1 && s->step > 0) {
+			su_open_step(s, su_next(s->step, -1), scr, oneScreen);
+		}
+		if (done) break;
 		ui_clear();
-		if (!oneScreen) la_draw_top(top);
-		la_draw_list(scr, &a, oneScreen);
+		if (!oneScreen) su_draw_top(s, top);
+		su_draw_bottom(s, scr, oneScreen);
 		ui_present();
 		SDL_Delay(15);
 	}
 	ui_face(faceWas);
+	for (int i = 0; i < 2; ++i) ui_free_image(s->scrTex[i]), ui_free_image(i ? s->barTex : s->turnTex);
+	ui_free_image(s->lookTex), ui_free_image(s->frameTex);
 	if (!done) { /* (the app closed: asked again next time) */
 		i18n_set(cfg->language);
 		ui_language_changed();
 		return;
 	}
-	snprintf(cfg->language, sizeof(cfg->language), "%s", a.code[a.chosen]);
-	cfg->languageAsked = true;
-	char path[1100];
-	mkdirs(cfg->stateDir);
-	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg->stateDir);
-	const char* kv[2][2] = { { "language", cfg->language }, { "language_asked", "1" } };
-	config_kv_update(path, "# written by gba-ds's menus; overrides gba-ds.cfg", 2, kv);
-	fprintf(stderr, "language: kept %s (%s)\n", cfg->language, la_code_in_use(&a, a.chosen));
-	/* the press that kept it shouldn't do anything after */
+	su_finish(s, skipped);
+	/* the press that ended it shouldn't do anything after */
 	ui_read_buttons();
 	ui_read_buttons();
 }
@@ -3919,6 +6791,14 @@ enum { CA_ART_GBA, CA_ART_SNES, CA_ART_PS };
 #define CA_ART_H 224
 
 /* the layout's unit: 1/192 of a 4:3 screen that fits in this one (4 px on the RG DS Plus) */
+/* a centred line shrunk to fit maxW (the language question's, which first-time setup replaced: kept for GEN-32's) */
+static void la_line(int scr, int font, int cx, int cy, int cap, int maxW, const char* text, SDL_Color c, bool asIs) {
+	int w = asIs ? ui_font_width_as_is(font, cap, text) : ui_font_width(font, cap, text);
+	if (w > maxW && w > 0) cap = cap * maxW / w;
+	if (asIs) ui_font_text_as_is(scr, font, cx, cy, cap, text, c, 0);
+	else ui_font_text(scr, font, cx, cy, cap, text, c, 0);
+}
+
 static float ca_unit(int scr) {
 	SDL_Rect r = screens[scr].rect;
 	return SDL_min(r.h / 192.0f, r.w / 256.0f);
@@ -4269,12 +7149,12 @@ static void gammaos_note(Config* cfg) { /* HW-5 */
 			SDL_Rect r = screens[scr].rect;
 			float px = ui_px(scr);
 			int w = r.w * 8 / 10;
-			ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+			ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 			ui_label(scr, r.w / 2, r.h / 2 - px * 34, px * 6, tr("Turn on Dual-Stack Display"), C_TEXT);
 			ui_font_wrap(scr, TF_BODY, (r.w - w) / 2, r.h / 2 - px * 20, w, (int) (px * 4),
 			             tr("GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. "
 			                "Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."), C_DIM);
-			ui_label(scr, r.w / 2, r.h / 2 + px * 30, px * 4, tr("A: OK"), C_TEXT);
+			ui_label(scr, r.w / 2, r.h / 2 + px * 30, px * 4, tr("Press A for OK"), C_TEXT);
 		}
 		ui_present();
 		SDL_Delay(15);
@@ -4288,6 +7168,17 @@ static void gammaos_note(Config* cfg) { /* HW-5 */
 }
 #endif
 
+/* what's behind "Quit GBA DS?" from the list: the list and its preview */
+typedef struct {
+	Config* cfg;
+	int ls, sel, scroll;
+} ListUnder;
+static void list_under(void* arg) {
+	ListUnder* l = arg;
+	draw_list(l->cfg, l->ls, l->sel, l->scroll);
+	if (nScreens > 1) draw_preview(l->cfg, ui_other_screen(), l->sel);
+}
+
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
 #ifdef __ANDROID__
 	android_perf_ui(true); /* (a press here asks for full speed: issue #36) */
@@ -4295,7 +7186,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	double tLib = trace_ms();
 	trace("library: opening the game list");
 	path_size(cfg->romPath); /* (the preview's room for the ROM path, GEN-21) */
-	if (!cfg->languageAsked) library_language_ask(cfg); /* (a first install, issue #92) */
+	if (!cfg->languageAsked) library_setup(cfg); /* (a first install, issue #92) */
 #ifdef __ANDROID__
 	gammaos_note(cfg);
 #endif
@@ -4344,19 +7235,21 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		if (!strcmp(games[i].path, last)) sel = i;
 	}
 	viewCols = !strcmp(cfg->libraryView, "grid3") ? 3 : !strcmp(cfg->libraryView, "grid") ? 2 : 1;
+	if (ui_ctr_menus() && viewCols == 3) viewCols = 2; /* (HW-18) */
 	ui_face(UI_FACE_LIST); /* (GEN-19: back from a game, as when the app started) */
 	int ls = ui_touch_screen();
 	int scroll = sel > 0 ? keep_visible(ls, sel, 0) : 0;
 	bool dragging = false, pressed = false;
 	int pressY = 0, pressScroll = 0;
+	int pressGame = -1; /* the game a finger went down on: held there, Game options */
+	Uint32 pressAt = 0;
 	int chosen = -1;
 	int waiting = -1; /* chosen, but its logo or map border isn't made yet */
 	int prioSel = -2, prioScroll = -1; /* the queue last ordered for these */
 	logo_pause(false); /* (back from a game: the rest of the logos) */
 	bool quit = false;
 	int repeat = 0;
-	bool settingsOpen = false;
-	int settingsSel = 0;
+	bool settingsOpen = false, setClosing = false;
 	settingsMsg[0] = 0;
 	updatesOpen = false;
 	update_auto_check(); /* once a day, in the background */
@@ -4485,7 +7378,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			pressed = false;
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
-			if (settingsOpen && updatesOpen) draw_settings(cfg, ls, settingsSel);
+			if (settingsOpen && updatesOpen) set_draw(cfg, ls);
 			if (updatesOpen) draw_updates(ls, updatesSel);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			ui_present();
@@ -4509,7 +7402,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			pressed = false;
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
-			draw_settings(cfg, ls, settingsSel);
+			set_draw(cfg, ls);
 			if (foldersOpen) draw_folders(cfg, ls, foldersSel);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			ui_present();
@@ -4517,32 +7410,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			continue;
 		}
 #endif
-		if (settingsOpen && setPage != SP_SYSTEM) {
-			if (!settings_pages_input(cfg, ls)) {
-				settingsOpen = false;
-				if (setRescan) {
-					setRescan = false;
-					free_thumbs();
-					free_tiles();
-					scan(cfg);
-					thumbFor = -2;
-					sel = nGames ? 0 : -1;
-					scroll = 0;
-				}
-			}
-			if (settingsOpen && setPage == SP_SYSTEM) settingsSel = 0; /* (just opened) */
-			pressed = false;
-			ui_clear();
-			draw_list(cfg, ls, sel, scroll);
-			if (settingsOpen && setPage == SP_HOME) draw_set_home(ls, setSel);
-			else if (settingsOpen && setPage < SP_SYSTEM) draw_set_page(cfg, ls, setPage, setSel);
-			else if (settingsOpen) draw_settings(cfg, ls, settingsSel); /* System, just opened: its panel from the first frame */
-			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
-			ui_present();
-			SDL_Delay(15);
-			continue;
-		}
 		if (settingsOpen) {
+			setPreviewSel = sel;
 			if (settings_poll(cfg)) {
 				/* a new ROM folder: list it */
 				free_thumbs();
@@ -4553,47 +7422,42 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				scroll = 0;
 				snprintf(settingsMsg, sizeof(settingsMsg), trn("%d game found.", "%d games found.", nGames), nGames);
 			}
-			/* rows sharing a slot (Language | Updates, Save States | RetroArch's State Folder, Reset | Delete): Left / Right
-			 * between them, Up / Down to the slot above or below (Back's is the last) */
-			{
-				int sl = row_slot(settingsSel), nSl = row_slot(nRows) + 1;
-				if (settingsSel < nRows && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) {
-					int other = row_second(settingsSel) ? settingsSel - 1 : (settingsSel + 1 < nRows && row_second(settingsSel + 1) ? settingsSel + 1 : settingsSel);
-					settingsSel = other;
+			if (!set_input(cfg, ls)) {
+				settingsOpen = false;
+				setClosing = true;
+				layer_slide(ls, UI_SLIDE_DOWN);
+				if (setRescan) {
+					setRescan = false;
+					free_thumbs();
+					free_tiles();
+					scan(cfg);
+					thumbFor = -2;
+					sel = nGames ? 0 : -1;
+					scroll = 0;
 				}
-				int dy = btn_pressed(B_DOWN) ? 1 : btn_pressed(B_UP) ? -1 : 0;
-				if (dy) {
-					int want = (sl + dy + nSl) % nSl, pick = nRows;
-					for (int i = 0; i < nRows; ++i)
-						if (row_slot(i) == want && !row_second(i)) { pick = i; break; }
-					settingsSel = pick;
-				}
-			}
-			if (btn_pressed(B_A) || btn_pressed(B_START)) {
-				if (settingsSel < nRows) settings_activate(cfg, settingsSel);
-				else setPage = SP_HOME, setSel = SP_SYSTEM;
-			}
-			if (btn_pressed(B_B) || btn_pressed(B_SELECT) || home_released()) setPage = SP_HOME, setSel = SP_SYSTEM;
-			Pointer p;
-			while (ui_next_pointer(&p)) {
-				if (p.screen != ls || p.kind != 1) continue;
-				SettingsGeom sg = settings_geom(ls);
-				SDL_Point pt = { p.x, p.y };
-				int hit = -1;
-				for (int i = 0; i < nRows; ++i) {
-					if (SDL_PointInRect(&pt, &sg.row[i])) hit = i;
-				}
-				if (hit >= 0) settingsSel = hit, settings_activate(cfg, hit);
-				else if (SDL_PointInRect(&pt, &sg.back) || !SDL_PointInRect(&pt, &sg.panel)) settingsSel = nRows, setPage = SP_HOME, setSel = SP_SYSTEM;
 			}
 			pressed = false;
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
-			if (settingsOpen) draw_settings(cfg, ls, settingsSel);
+			if (settingsOpen) set_draw_layer(cfg, ls);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			if (settingsOpen && !ui_slide_kind(ls)) set_draw_top(cfg, ui_other_screen()); /* (the 3DS: HW-18) */
 			ui_present();
 			SDL_Delay(15);
 			continue;
+		}
+		if (setClosing) {
+			/* Settings sliding down off the list (its input waits) */
+			if (!ui_slide_kind(ls)) setClosing = false;
+			else {
+				ui_clear();
+				draw_list(cfg, ls, sel, scroll);
+				set_draw_layer(cfg, ls);
+				if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+				ui_present();
+				SDL_Delay(15);
+				continue;
+			}
 		}
 		if (btn_pressed(B_X)) {
 			toggle_view(cfg);
@@ -4602,22 +7466,24 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		if (btn_pressed(B_SELECT)) {
 			settingsOpen = true;
-			setPage = SP_HOME, setSel = 0;
-			settingsSel = 0;
-			settingsMsg[0] = 0;
+			set_open(cfg);
+			layer_slide(ls, UI_SLIDE_UP);
 			continue;
 		}
 
 		if (barFocus) {
 			/* on the sort bar: Left / Right pick a button, A applies it, Down goes back to the games */
-			if (btn_pressed(B_LEFT)) barSel = 0;
-			if (btn_pressed(B_RIGHT)) barSel = 1;
+			/* (Recently played (1) is on the left, A to Z (0) on the right: GEN-29) */
+			if (btn_pressed(B_LEFT)) barSel = 1;
+			if (btn_pressed(B_RIGHT)) barSel = 0;
 			if (btn_pressed(B_DOWN)) barFocus = false;
 			if (btn_pressed(B_A) || btn_pressed(B_START)) sel = set_sort(cfg, barSel, sel);
 		} else if (nGames) {
 			if (btn_pressed(B_Y) && sel >= 0) {
-				/* Y: the selected game a favorite, or not any more */
-				sel = toggle_fav(cfg, sel);
+				/* Y: Game options (issue #112): resume or restart, its own settings, patches, cheats, favorite */
+				optListScroll = scroll;
+			if (game_options_run(cfg, &sel) != OPT_NONE) chosen = sel;
+				ls = ui_touch_screen();
 				scroll = keep_visible(ls, sel, scroll);
 			}
 			/* up/down: a row, left/right: a column, L/R: a screenful */
@@ -4645,28 +7511,18 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			}
 			if (!barFocus && (btn_pressed(B_A) || btn_pressed(B_START))) chosen = sel;
 		}
-		if (btn_pressed(B_B) || home_released()) quit = true;
+		if (btn_pressed(B_B) || home_released()) {
+			/* "Quit GBA DS?" first (issue #112), over the list */
+			ListUnder lu = { cfg, ls, sel, scroll };
+			quit = ui_confirm_quit(list_under, &lu);
+		}
 
 		Pointer p;
 		while (ui_next_pointer(&p)) {
 			if (p.screen != ls) continue;
 			if (p.kind == 1) {
-				SDL_Rect sb = settings_button(ls), vb = view_button(ls), tb = theme_button(ls), gb = games_button(ls);
+				SDL_Rect sb = settings_button(ls), vb = view_button(ls), tb = theme_button(ls);
 				SDL_Point pt = { p.x, p.y };
-				if (SDL_PointInRect(&pt, &gb)) {
-					/* Supported / All: kept for all games (show_all), the list made again */
-					cfg->showAll = !cfg->showAll;
-					setting_changed(cfg, config_setting("show_all"));
-					setRescan = false;
-					free_thumbs();
-					free_tiles();
-					scan(cfg);
-					thumbFor = -2;
-					sel = nGames ? 0 : -1;
-					scroll = 0;
-					pressed = false;
-					break;
-				}
 				if (SDL_PointInRect(&pt, &tb)) {
 					toggle_theme(cfg);
 					pressed = false;
@@ -4678,26 +7534,47 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 					pressed = false;
 					break;
 				}
-				if (SDL_PointInRect(&pt, &sb)) {
+				if (SDL_PointInRect(&pt, &sb) || SDL_PointInRect(&pt, &footHit[1])) {
 					settingsOpen = true;
-					setPage = SP_HOME, setSel = 0;
-					settingsSel = 0;
-					settingsMsg[0] = 0;
+					set_open(cfg);
+					layer_slide(ls, UI_SLIDE_UP);
 					pressed = false;
 					break;
+				}
+				if (SDL_PointInRect(&pt, &footHit[0])) {
+					toggle_view(cfg);
+					scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
+					pressed = false;
+					break;
+				}
+				if (SDL_PointInRect(&pt, &footHit[2])) {
+					/* B Quit, tapped: "Quit GBA DS?" first */
+					ListUnder lu = { cfg, ls, sel, scroll };
+					quit = ui_confirm_quit(list_under, &lu);
+					pressed = false;
+					break;
+				}
+				if (p.y >= screens[ls].rect.h - g.footH) { /* (the rest of the help bar: nothing) */
+					pressed = false;
+					continue;
 				}
 				pressed = true;
 				barFocus = false; /* (touching takes the D-pad's place off the bar) */
 				dragging = false;
 				pressY = p.y;
 				pressScroll = scroll;
+				pressGame = -1, pressAt = SDL_GetTicks();
+				for (int i = 0; i < nGames && p.y >= g.headerH; ++i) {
+					SDL_Rect t = tile_rect(&g, i, scroll), st = star_rect(ls, &t);
+					if (SDL_PointInRect(&pt, &t) && !SDL_PointInRect(&pt, &st)) pressGame = i;
+				}
 			} else if (p.kind == 3 && pressed) {
 				if (abs(p.y - pressY) > g.tileH / 6) dragging = true;
 				if (dragging) scroll = clamp_scroll(ls, pressScroll - (p.y - pressY));
 			} else if (p.kind == 2 && pressed) {
 				pressed = false;
 				if (dragging) continue;
-				if (p.y >= g.headerH) {
+				if (p.y >= g.headerH && p.y < screens[ls].rect.h - g.footH) {
 					SDL_Point pt = { p.x, p.y };
 					bool used = false;
 					for (int w = 0; w < 2 && nGames && !used; ++w) {
@@ -4729,6 +7606,16 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			}
 		}
 
+		if (pressed && !dragging && pressGame >= 0 && SDL_GetTicks() - pressAt >= 600) {
+			/* a game held: its Game options (issue #112; touch's Y) */
+			pressed = false;
+			sel = pressGame;
+			pressGame = -1;
+			optListScroll = scroll;
+			if (game_options_run(cfg, &sel) != OPT_NONE) chosen = sel;
+			ls = ui_touch_screen();
+			scroll = keep_visible(ls, sel, scroll);
+		}
 		if (chosen >= 0) {
 			/* (its own jobs first, and nothing else started meanwhile) */
 			logo_pause(true);

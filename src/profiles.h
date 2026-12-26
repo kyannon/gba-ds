@@ -158,6 +158,9 @@ typedef struct {
 typedef struct {
 	/* the BG layers it's made of, as the game stacks them, no sprites */
 	unsigned layers;
+	/* less these while `offIf` matches (Sonic Advance 3: a hub's BG0 is its message boxes, an act's is scenery) */
+	unsigned off;
+	MemProbe offIf;
 	/* or the game screen itself, sprites and all, but for the HUD's and `hide` (`layers` then only tell the place) */
 	bool frame;
 	SpriteRule hide[4];
@@ -188,6 +191,12 @@ typedef struct {
 	bool crop;
 	/* not taken unless it reaches all the way across: a bit of moving ground isn't scenery (Super Mario Advance 2's caves) */
 	bool wide;
+	/* ... then these layers instead, below the HUD's own rows (hud.rows), when they have anything (Super Mario Advance 2's
+	 * Donut Plains 2: its rocks are on the status bar's layer); where its own are switched off, only while there's no
+	 * backdrop yet, till a place that has them (Ninja Five-O's rooms with no far scenery) */
+	unsigned orLayers;
+	/* its brightness where less than half of it is anything but black (a cave's rocks), per cent; 0: dim */
+	int dimDark;
 	/* taken only while these match (none: once the HUD is up) */
 	MemProbe when[2];
 	/* the place: other values here are another place (none: told by the tiles of its lowest layer, looked at when the
@@ -201,6 +210,9 @@ typedef struct {
 	/* the first take with no fade on is the one, wherever the view goes after; and with hud.fadeWhole it's up before the
 	 * game's fade in is over (Dragon Ball: Advanced Adventure's fights, DBA-13) */
 	bool once;
+	/* the game has places in almost one shade (Super Mario Advance's sky, near white all over): the game screen counts as
+	 * blank only when it's one colour */
+	bool pale;
 } HudStill;
 
 /* While it's on, the BG layers in bgMask (the lowest with nothing drawn inside `empty`, and those above it), taken
@@ -825,6 +837,18 @@ typedef struct MapProfile {
 	 * whatever it shows, and back as they stop: Jet Grind Radio's and Gunstar Super Heroes' pause screens
 	 * (second.c's sec.blackLevel, drawn by game.c and the libretro core) */
 	MemProbe blackIf[2];
+	/* blackIf to the game screen as it was when they first matched, in greys and held still, not to black (Jet Grind Radio:
+	 * hud.c's shot_step; black still where there's no such picture, a state saved in the pause by an earlier version, and
+	 * on the 3DS, which draws the HUD in pieces) */
+	bool blackShot;
+	/* blackIf to this colour (0xAABBGGRR; 0: black), over the picture alone, not the whole screen (Gunstar Super Heroes:
+	 * the pause screen's blue) */
+	uint32_t blackTo;
+	/* While these match, the second screen, whatever it shows, goes to white over whiteFrames frames; white until the HUD
+	 * and its backdrop (hud.still) are up, then back in 16 (Mario & Luigi: Superstar Saga: the star that wipes the field
+	 * away before a battle, ML-3) */
+	MemProbe whiteIf[2];
+	int whiteFrames;
 	/* Keys the game doesn't get while every `when` probe matches, with two screens only: a button whose
 	 * only job there is what the second screen already shows (Pokemon Mystery Dungeon's SELECT, the floor map) */
 	struct { uint16_t keys; MemProbe when[4]; } swallow;
@@ -897,6 +921,9 @@ typedef struct MapProfile {
 			 * picture (a full GBA screen) instead of the logo (Super
 			 * Mario Advance 4: its status bar over the inventory) */
 			bool mapBelow;
+			/* On this layer, and only while its `when` matches (none: always), this backdrop instead of hud.still's or the
+			 * logo, where there's no map picture (needs hud.still too: its pictures' room) */
+			HudStill still;
 			/* the sprites that go with it on this layer instead of hud.objs (none: the same; WarioWare, Inc.: the
 			 * boombox arriving on BG1, its sprites then in the call-outs' tiles; Dragon Ball: Advanced Adventure:
 			 * its fights' HUD, all sprites, along the top and the bottom) */
@@ -976,6 +1003,10 @@ typedef struct MapProfile {
 		 * (emu_hud_place). rom: the game's file, for a copy of its own (Mario Pinball Land:
 		 * the counters where the game puts them paused, from a paused copy: MPL-3) */
 		void (*place)(Emu* live, const char* rom, bool on);
+		/* The same, worked out from the sprite table each time the HUD's picture is drawn, so never a frame late: `out`
+		 * (a copy of `oam`, four halfwords a sprite) as the HUD's picture is to have it (emu_hud_shift). `objs` match the
+		 * sprites where the game has them (Wario Land 4: a boss's countdown, WL4-9) */
+		void (*shift)(const uint16_t (*oam)[4], uint16_t (*out)[4]);
 		/* While every `layout` probe matches (racing, not the results):
 		 * HUD pixels in `sign` stay on the game screen when the HUD has
 		 * nothing else on those rows within 40 pixels either side (Mario
@@ -1014,6 +1045,9 @@ typedef struct MapProfile {
 			 * bottom on bottom; by the `with` sprite's own rows (GT Advance, between its readouts), or the
 			 * holdTile one's (the F-Zero games) */
 			int top;
+			/* while a sprite like `with` shows: the map's middle at cx, cy instead, by the map as its BG layer has it, not by
+			 * a dot past its edge (Crash Nitro Kart's hubs, CNK-4) */
+			struct { SpriteRule with; int cx, cy, most; } mid; /* most: 1 1/2 times its size if it would be taller than this */
 		} mapAt;
 		/* While `on` matches but the HUD has drawn nothing for a third of a
 		 * second, the logo instead (F-Zero: GP Legend's course fly-in, with
@@ -1066,12 +1100,16 @@ typedef struct MapProfile {
 		int backdropTop;
 		/* Another scene with the same `on` registers (Mario Kart's cup
 		 * podium): while `when` also matches, these sprites move too and the
-		 * backdrop is the game's logo, dimmed, instead of the grabbed
-		 * layers (no sign or map handling). */
+		 * backdrop is the scene's own (`layers`), or black, instead of the
+		 * race's (no sign or map handling). */
 		struct {
 			MemProbe when[2];
 			SpriteRule objs[4];
 			HudMove moves[HUD_MOVES];
+			/* these BG layers of it, no sprites, at `dim` per cent behind the pieces instead of black (GEN-29), taken as it
+			 * comes on and again till it's as bright as it gets, then held still; dim 0: none */
+			unsigned layers;
+			int dim;
 		} scene;
 		/* A title card before each level (Sonic Advance's zone card): while
 		 * a sprite with tile `tile` in palette `pal` is shown (and `on`
@@ -1124,7 +1162,8 @@ typedef struct MapProfile {
 			bool hideTillTake;
 			MemProbe pre[2];
 		} card;
-		/* a backdrop behind the HUD (GEN-29) instead of black or the logo */
+		/* a backdrop behind the HUD (GEN-29) instead of black or the logo; with `card`, behind the card too, where the
+		 * card has nothing (a whole-screen one: its large black areas) */
 		HudStill still;
 		/* this box of the map picture (its pixels with alpha) over the backdrop, its top left at x, y (Mario vs.
 		 * Donkey Kong: the level's box, MVDK-9); none: x1 0 */
@@ -1139,8 +1178,12 @@ typedef struct MapProfile {
 		bool logoBelow;
 		/* The last map picture (a full GBA screen) behind the HUD instead
 		 * of the logo, as alt.mapBelow does on the other layer (Mario vs.
-		 * Donkey Kong: its pause box's top lines over the HUD) */
+		 * Donkey Kong: its pause box's top lines over the HUD). With `still`, the profile's live picture lies over the
+		 * backdrop, which shows where that has nothing (alpha 0; Godzilla: Domination!'s arena) */
 		bool mapBelow;
+		/* With mapBelow: the map picture's clear pixels (alpha 0, left so by the profile's compose) show the
+		 * backdrop (hud.still), black without one (Mario Golf: Advance Tour: beside a hole's layout, MGA-7) */
+		bool mapSeeThrough;
 		/* With mapBelow: the logo drawn over the map picture too, centred between rows logoTop and
 		 * logoAbove (0: the bottom), made smaller if it doesn't fit there (Gunstar Super Heroes: the pause
 		 * screen's blue under its HUD, GSH-3) */
@@ -1176,6 +1219,10 @@ typedef struct MapProfile {
 		 * when the game fades all of it to white: by BLDCNT and BLDY, or by raising its whole palette (GEN-30 follows only
 		 * fades to black by itself) (Densetsu no Stafy: STF-7) */
 		MemProbe fadeWhite[2];
+		/* With fadeWhite: a HUD over its backdrop (hud.still) goes to white too, and from white to black as the game leaves it,
+		 * till the next place's title card or backdrop is there: never the last place's picture again (Sonic Advance 3: into
+		 * an act through its ring, SA3-4) */
+		bool fadeWhiteHud;
 		/* Or while every one of these matches (0: none): a second reason to hold it (Max Payne: its pause
 		 * box, MP-3, beside its doorways' fades in `freeze`) */
 		MemProbe freezeOr[2];
@@ -1254,18 +1301,10 @@ typedef struct MapProfile {
 			 * its right edge goes at x1, its top at y0. Until there's a
 			 * capture since the picture was taken, the picture's own. */
 			struct { int x0, y0, x1, y1; uint32_t fill, key; } over;
-			/* The picture as taken (rows y0 on, n of them, GBA_W wide, the
-			 * game screen's pixel format), changed by the profile before
-			 * it's kept: the game's own pixels moved or recoloured
-			 * (Street Fighter Alpha 3: VERSUS's letters painted over in
-			 * their bar's orange, SFA-6); NULL: kept as taken */
-			void (*edit)(uint32_t* pic, int y0, int n);
-			/* Sprites left out of the picture as it's taken (drawn again
-			 * without them, the game put back as it was): Street Fighter
-			 * Alpha 3's -ism names and blue stripes along the VS screen's
-			 * bottom, which would sit under the HUD's gauges (SFA-6); none:
-			 * as drawn */
-			SpriteRule hide[2];
+			/* With `still`: these BG layers alone are kept, clear where they draw nothing, and go over the backdrop
+			 * at full brightness (Street Fighter Alpha 3: the VS screen's two portraits over the stage, SFA-6);
+			 * 0: the whole picture */
+			unsigned layers;
 		} held;
 		/* While every `mirror` probe matches, or every `mirrorOr` one: the
 		 * whole game screen goes to the second screen, and the game screen

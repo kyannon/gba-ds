@@ -68,6 +68,8 @@ void host_set_video_wake(int mask);
 void host_set_cpu_tile(bool on);
 /* gba-ds.cfg's async_upload: a picture's copy to its texture runs on the GPU while the next frame emulates. */
 void host_set_async_upload(bool on);
+/* the menus' text as a GPU_A8 texture (sdl_ctr.c; NULL: too large or no memory) */
+struct SDL_Texture* host_alpha_texture(const unsigned char* alpha, int w, int h);
 /* gba-ds.cfg's gpu_twin: the render worker also writes each frame in the GPU's byte order (rows HOST_TWIN_STRIDE words apart),
  * which the copy engine reads where it is. host_gpu_twin_ready: on, and the start's self-test passed. host_picture_twin(fb, twin)
  * says the pixels fb have that twin (NULL: none) for the texture updates that follow. host_flush_data: write back the cache. */

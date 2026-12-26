@@ -49,7 +49,7 @@ One patch per ratio: a game can have a 16:9, a 16:10 and a 4:3 patch, each with 
 
 **WS-2. The picture.** The game's own 240×160 is in the middle, exactly as without the patch; around it, the margins the patch asks for, drawn from the game's own graphics as the game lays them out past its screen's edges: its backgrounds (moving ones, rotating ones), its sprites, its windows (a window that reaches the screen's edge reaches the margin's). Nothing in the margins is GBA DS's own.
 
-**WS-3. Its shape wins.** The picture is shown at its own shape (16:9 for a 16:9 patch), whatever Game screen scale says: Pixel Perfect stays Pixel Perfect (the largest whole number of screen pixels to a game pixel that fits); Full Width, Zoom, Stretch and Edge stretch all show it as Full Width (as large as fits at its shape). On the RG DS Plus's 4:3 screens a 16:9 picture has bars above and below, and a 4:3 patch's fills the screen. Shader, bezel, overlays and messages follow the picture's size as they do the GBA's.
+**WS-3. Its shape wins.** The picture is shown at its own shape (16:9 for a 16:9 patch), whatever Game screen scale says: Pixel Perfect stays Pixel Perfect (the largest whole number of screen pixels to a game pixel that fits); Fit to screen, Zoom, Stretch and Edge stretch all show it as Fit to screen (as large as fits at its shape). On the RG DS Plus's 4:3 screens a 16:9 picture has bars above and below, and a 4:3 patch's fills the screen. Shader, bezel, overlays and messages follow the picture's size as they do the GBA's.
 
 **WS-4. The second screen is as it was.** The hidden copy, its captures, the logo and every second-screen picture stay 240×160 (principle 1 holds there). A HUD moved to the second screen (a HUD split) leaves the margins too.
 

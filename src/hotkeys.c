@@ -3,13 +3,15 @@
 
 #include "ui.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 
 const char* const hotkeyBtnNames[B_COUNT] = { "a", "b", "x", "y", "start", "select", "home", "l", "r", "l2", "r2", "l3",
-	                                          "up", "down", "left", "right", "r3" };
+	                                          "up", "down", "left", "right", "r3", "ls_up", "ls_down", "ls_left", "ls_right",
+	                                          "rs_up", "rs_down", "rs_left", "rs_right" };
 /* as players know them (the device's names, as in the wiki's Buttons table;
  * Android keeps HOME for itself, and BACK stands in for it) */
 #ifdef __ANDROID__
@@ -18,9 +20,11 @@ const char* const hotkeyBtnNames[B_COUNT] = { "a", "b", "x", "y", "start", "sele
 #define HOME_TITLE "Home"
 #endif
 static const char* const btnTitles[B_COUNT] = { "A", "B", "X", "Y", "Start", "Select", HOME_TITLE, "L1", "R1", "L2", "R2", "L3",
-	                                            N_("Up"), N_("Down"), N_("Left"), N_("Right"), "R3"};
-static const char* const actionTitles[HK_COUNT] = { N_("Close emulator"), N_("Close game"), N_("Quick save state"), N_("Quick load state"), N_("Open quick menu"), N_("Swap screens"),
-                                                    N_("Toggle selected shader"), N_("Turn second screen"), N_("Rewind on/off"), N_("Fast forward on/off")};
+	                                            N_("D-pad up"), N_("D-pad down"), N_("D-pad left"), N_("D-pad right"), "R3",
+	                                            N_("Left stick up"), N_("Left stick down"), N_("Left stick left"), N_("Left stick right"),
+	                                            N_("Right stick up"), N_("Right stick down"), N_("Right stick left"), N_("Right stick right") };
+static const char* const actionTitles[HK_COUNT] = { N_("Close GBA DS"), N_("Close game"), N_("Save quick state"), N_("Load quick state"), N_("Open the quick menu"), N_("Swap screens"),
+                                                    N_("Switch the shader on or off"), N_("Turn the second screen's pages"), N_("Rewind on/off"), N_("Fast forward on/off")};
 static const char* const holdTitles[HOLD_COUNT] = { N_("Rewind (hold)"), N_("Fast forward (hold)")};
 
 static int btn_by_name(const char* s) {
@@ -93,14 +97,26 @@ static const SDL_Color C_GOLD = { 232, 200, 120, 255 };
  * and Done sit side by side under it. sel / listen are positions in it (or
  * P_RESET, P_DONE). */
 enum { E_MOD = 0, E_ACT = 1, E_HOLD = 1 + HK_COUNT, N_LIST = 1 + HK_COUNT + HOLD_COUNT };
-static const int listOrder[N_LIST] = { E_MOD, E_ACT + HK_QUIT, E_ACT + HK_GAME, E_ACT + HK_SAVE, E_ACT + HK_LOAD, E_ACT + HK_BAR,
+static const int listAll[N_LIST] = { E_MOD, E_ACT + HK_QUIT, E_ACT + HK_GAME, E_ACT + HK_SAVE, E_ACT + HK_LOAD, E_ACT + HK_BAR,
 	                                   E_ACT + HK_SWAP, E_ACT + HK_SHADER, E_ACT + HK_TOGGLE, E_HOLD + HOLD_REWIND,
 	                                   E_ACT + HK_REWIND_TOGGLE, E_HOLD + HOLD_FF, E_ACT + HK_FF_TOGGLE };
 enum { P_RESET = N_LIST, P_DONE, N_POS };
+/* the list as shown: listAll, less what this build can't do (HW-18: the New 3DS has no shaders and no rewind) */
+static int listOrder[N_LIST], nList;
+static void list_build(void) {
+	nList = 0;
+	for (int i = 0; i < N_LIST; ++i) {
+		int e = listAll[i];
+		if (i18nCtr && (e == E_ACT + HK_SHADER || e == E_HOLD + HOLD_REWIND || e == E_ACT + HK_REWIND_TOGGLE)) continue;
+		listOrder[nList++] = e;
+	}
+}
 #define LIST_VIS 8 /* rows shown at once */
 
 typedef struct {
 	int mod, btn[HK_COUNT], hold[HOLD_COUNT];
+	bool alone[HK_COUNT]; /* the action's button alone does it (no hotkey button) */
+	int ask, askBtn, askSel; /* the "Hotkey + button, or the button alone?" question: the position asked about, or -1 */
 	int sel, top;        /* the selected position; the first row shown */
 	int listen;          /* the position waiting for a button, or -1 */
 	int secondsLeft;     /* no touchscreen: the wait's countdown, or -1 */
@@ -125,17 +141,25 @@ static SDL_Rect row_rect(int scr, int vis) {
 }
 
 static void keep_visible(View_* v) {
-	if (v->sel < N_LIST) {
+	if (v->sel < nList) {
 		if (v->sel < v->top) v->top = v->sel;
 		if (v->sel >= v->top + LIST_VIS) v->top = v->sel - LIST_VIS + 1;
 	}
-	v->top = SDL_clamp(v->top, 0, N_LIST - LIST_VIS);
+	v->top = SDL_clamp(v->top, 0, nList - LIST_VIS);
+}
+
+/* the question's two answers: Hotkey + button (0), the button alone (1) */
+static SDL_Rect ask_rect(int scr, int k) {
+	SDL_Rect r = screens[scr].rect;
+	float px = ui_px(scr);
+	int w = r.w - (int) (px * 44);
+	return (SDL_Rect) { (int) (px * 22), (int) (px * (72 + k * 24)), w, (int) (px * 18) };
 }
 
 static void draw(int scr, const View_* v) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
+	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	ui_label(scr, r.w / 2, px * 12, px * 6, "Hotkeys", C_TEXT);
 	ui_font_text(scr, TF_BODY, r.w / 2, px * 24, px * 4, "In a game, hold the hotkey button and press another", C_DIM, 0);
 	for (int k = 0; k < LIST_VIS + 2; ++k) {
@@ -157,8 +181,8 @@ static void draw(int scr, const View_* v) {
 			val = N_("Press a button"), vc = C_GOLD;
 		} else if (bt < 0) {
 			val = N_("None"), vc = C_DIM;
-		} else if (e == E_MOD || e >= E_HOLD) {
-			val = btnTitles[bt]; /* (a held button: on its own) */
+		} else if (e == E_MOD || e >= E_HOLD || v->alone[e - E_ACT]) {
+			val = btnTitles[bt]; /* (a held button, or an action's alone: on its own) */
 		} else {
 			snprintf(buf, sizeof(buf), "%s + %s", btnTitles[v->mod], btnTitles[bt]);
 			val = buf;
@@ -170,13 +194,13 @@ static void draw(int scr, const View_* v) {
 	int trackY = first.y, trackH = last.y + last.h - first.y;
 	SDL_Rect track = { first.x + first.w + (int) (px * 2), trackY, (int) SDL_max(2.0f, px * 1.5f), trackH };
 	ui_fill(scr, track, C_ROW);
-	SDL_Rect thumb = { track.x, trackY + trackH * v->top / N_LIST, track.w, trackH * LIST_VIS / N_LIST };
+	SDL_Rect thumb = { track.x, trackY + trackH * v->top / nList, track.w, trackH * LIST_VIS / nList };
 	ui_fill(scr, thumb, C_EDGE);
 
 	char line[200];
 	const char* foot = NULL;
 	SDL_Color fc = C_DIM;
-	int selE = v->sel < N_LIST ? listOrder[v->sel] : -1;
+	int selE = v->sel < nList ? listOrder[v->sel] : -1;
 	if (v->note[0]) {
 		foot = v->note, fc = C_GOLD;
 	} else if (v->listen >= 0) {
@@ -184,24 +208,59 @@ static void draw(int scr, const View_* v) {
 		else if (listOrder[v->listen] == E_MOD) snprintf(line, sizeof(line), tr("%s, Select, Start, L3 or R3. Tap to keep it as it is"), HOME_TITLE), foot = line;
 		else foot = N_("Tap to set none");
 	} else if (selE == E_MOD) {
-		foot = N_("Select or Start still reach the game when tapped on their own, L3 still opens the quick menu");
+		foot = N_("Select and Start still reach the game when tapped alone, and L3 still opens the quick menu");
 	} else if (selE >= E_HOLD) {
-		foot = N_("Held on its own or with the hotkey button. The game doesn't get this button");
+		foot = N_("Works alone or with the hotkey button. The game doesn't get this button");
 	} else if (selE == E_ACT + HK_REWIND_TOGGLE || selE == E_ACT + HK_FF_TOGGLE) {
-		foot = N_("Press once to start, again to stop");
+		foot = N_("Press once to start and again to stop");
 	} else if (v->sel == P_RESET) {
-		snprintf(line, sizeof(line), tr("%s as the hotkey button, with Start, B, R1, L1, X, Up, Down and A; L2 and R2 held"), HOME_TITLE), foot = line;
+		snprintf(line, sizeof(line), tr("%s is the hotkey button, with Start, B, R1, L1, X, Up, Down and A. L2 and R2 are held"), HOME_TITLE), foot = line;
 	} else if (v->sel == P_DONE) {
 		foot = N_("Kept for every game");
 	}
 	if (foot) ui_font_text(scr, TF_BODY, r.w / 2, px * 151, px * 4, foot, fc, 0);
+	if (v->ask >= 0) {
+		/* the question, over the list */
+		ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 170 });
+		SDL_Rect box = { (int) (px * 14), (int) (px * 46), r.w - (int) (px * 28), (int) (px * 92) };
+		ui_key(scr, box, px * 4, KEY_PLAIN);
+		ui_fill(scr, (SDL_Rect) { box.x + (int) px, box.y + (int) px, box.w - (int) (px * 2), box.h - (int) (px * 2) }, C_BG);
+		char q[160];
+		snprintf(q, sizeof(q), tr("%s doesn't reach the game. Use it for %s"), tr(btnTitles[v->askBtn]), tr(entry_title(listOrder[v->ask])));
+		ui_font_text(scr, TF_BOLD, r.w / 2, box.y + px * 14, px * 4, q, C_TEXT, 0);
+		for (int k = 0; k < 2; ++k) {
+			SDL_Rect b = ask_rect(scr, k);
+			char t[96];
+			if (k == 0) snprintf(t, sizeof(t), "%s + %s", tr(btnTitles[v->mod]), tr(btnTitles[v->askBtn]));
+			else snprintf(t, sizeof(t), tr("%s alone"), tr(btnTitles[v->askBtn]));
+			ui_key(scr, b, px * 3, k == v->askSel ? KEY_SEL : KEY_PLAIN);
+			ui_font_text(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2, px * 5, t, C_TEXT, 0);
+		}
+		ui_font_text(scr, TF_BODY, r.w / 2, box.y + box.h - px * 10, px * 4,
+		             v->askSel ? N_("Pressed on its own, without the hotkey button") : N_("Held with the hotkey button, as the others are"), C_DIM, 0);
+	}
 }
 
-static bool all_released(void) {
-	for (int b = 0; b < B_COUNT; ++b) {
-		if (btnNow[b]) return false;
+/* whether button b gives the game something, with the settings for all
+ * games (Button layout, A and B buttons, Left stick as D-pad): only a
+ * button that doesn't can be an action's alone */
+static bool btn_reaches_game(const Config* cfg, int b) {
+	int fb = -1; /* the Button layout row (button_right ... button_dpad_right) */
+	switch (b) {
+	case B_A: fb = cfg->abSwap ? 1 : 0; break; /* (ui.c puts the bottom button on B_A with ab_swap) */
+	case B_B: fb = cfg->abSwap ? 0 : 1; break;
+	case B_X: fb = 2; break;
+	case B_Y: fb = 3; break;
+	case B_L: fb = 4; break;
+	case B_R: fb = 5; break;
+	case B_UP: case B_DOWN: case B_LEFT: case B_RIGHT: fb = 6 + b - B_UP; break;
+	case B_START: fb = 10; break;
+	case B_SELECT: fb = 11; break;
+	case B_LS_UP: case B_LS_DOWN: case B_LS_LEFT: case B_LS_RIGHT: return cfg->leftStickDpad;
+	default: return false; /* (L2, R2, L3, R3, the right stick) */
 	}
-	return true;
+	if (!cfg->faceBtn[fb][0]) return fb != 2 && fb != 3; /* (the GBA's own: X and Y give nothing) */
+	return strcmp(cfg->faceBtn[fb], "none") != 0;
 }
 
 /* gives button b to the entry at position pos (the hotkey button, an action
@@ -237,11 +296,11 @@ static bool assign(View_* v, int pos, int b) {
 		return true;
 	}
 	if (b == B_HOME) {
-		snprintf(v->note, sizeof(v->note), tr("%s opens the menu: press another button"), HOME_TITLE);
+		snprintf(v->note, sizeof(v->note), tr("%s opens the menu. Press another button"), HOME_TITLE);
 		return false;
 	}
 	if (b == v->mod) {
-		snprintf(v->note, sizeof(v->note), tr("That's the hotkey button: press another"));
+		snprintf(v->note, sizeof(v->note), tr("That's the hotkey button. Press another"));
 		return false;
 	}
 	/* (actions and held buttons are kept apart: a button can be one action's
@@ -251,7 +310,7 @@ static bool assign(View_* v, int pos, int b) {
 		for (int i = 0; i < HOLD_COUNT; ++i) {
 			if (i != h && v->hold[i] == b) {
 				v->hold[i] = -1;
-				snprintf(v->note, sizeof(v->note), tr("%s was %s's: that has no button now"), btnTitles[b], tr(holdTitles[i]));
+				snprintf(v->note, sizeof(v->note), tr("%s was used by %s, which now has no button"), btnTitles[b], tr(holdTitles[i]));
 			}
 		}
 		v->hold[h] = b;
@@ -260,12 +319,25 @@ static bool assign(View_* v, int pos, int b) {
 	int a = e - E_ACT;
 	for (int i = 0; i < HK_COUNT; ++i) {
 		if (i != a && v->btn[i] == b) {
-			v->btn[i] = -1;
-			snprintf(v->note, sizeof(v->note), tr("%s was %s's: that has no button now"), btnTitles[b], tr(actionTitles[i]));
+			v->btn[i] = -1, v->alone[i] = false;
+			snprintf(v->note, sizeof(v->note), tr("%s was used by %s, which now has no button"), btnTitles[b], tr(actionTitles[i]));
 		}
 	}
 	v->btn[a] = b;
+	v->alone[a] = false;
 	return true;
+}
+
+/* the answer to the question: the action's button alone (frees a held button on it) */
+static void set_alone(View_* v, int pos, bool alone) {
+	int a = listOrder[pos] - E_ACT;
+	v->alone[a] = alone;
+	if (!alone) return;
+	for (int i = 0; i < HOLD_COUNT; ++i) {
+		if (v->hold[i] != v->btn[a]) continue;
+		v->hold[i] = -1;
+		snprintf(v->note, sizeof(v->note), tr("%s was used by %s, which now has no button"), tr(btnTitles[v->btn[a]]), tr(holdTitles[i]));
+	}
 }
 
 static void save(Config* cfg, const View_* v) {
@@ -274,6 +346,7 @@ static void save(Config* cfg, const View_* v) {
 		snprintf(cfg->hotkeyBtn[i], sizeof(cfg->hotkeyBtn[i]), "%s", v->btn[i] >= 0 ? hotkeyBtnNames[v->btn[i]] : "none");
 	for (int i = 0; i < HOLD_COUNT; ++i)
 		snprintf(cfg->holdBtn[i], sizeof(cfg->holdBtn[i]), "%s", v->hold[i] >= 0 ? hotkeyBtnNames[v->hold[i]] : "none");
+	for (int i = 0; i < HK_COUNT; ++i) cfg->hotkeyAlone[i] = v->btn[i] >= 0 && v->alone[i];
 	char path[1100];
 	snprintf(path, sizeof(path), "%s/hotkeys.cfg", cfg->stateDir);
 	FILE* f = fopen(path, "w");
@@ -283,28 +356,41 @@ static void save(Config* cfg, const View_* v) {
 	}
 	fprintf(f, "# written by Settings > Hotkeys; overrides gba-ds.cfg (delete this file to use gba-ds.cfg's again)\n");
 	fprintf(f, "hotkey = %s\n", cfg->hotkey);
-	for (int i = 0; i < HK_COUNT; ++i) fprintf(f, "hotkey_%s = %s\n", hotkeyNames[i], cfg->hotkeyBtn[i]);
+	for (int i = 0; i < HK_COUNT; ++i) {
+		fprintf(f, "hotkey_%s = %s\n", hotkeyNames[i], cfg->hotkeyBtn[i]);
+		if (cfg->hotkeyAlone[i]) fprintf(f, "hotkey_%s_alone = 1\n", hotkeyNames[i]);
+	}
 	for (int i = 0; i < HOLD_COUNT; ++i) fprintf(f, "%s = %s\n", holdNames[i], cfg->holdBtn[i]);
 	fclose(f);
 	fprintf(stderr, "hotkeys: %s +", cfg->hotkey);
-	for (int i = 0; i < HK_COUNT; ++i) fprintf(stderr, " %s %s,", hotkeyNames[i], cfg->hotkeyBtn[i]);
+	for (int i = 0; i < HK_COUNT; ++i) fprintf(stderr, " %s %s%s,", hotkeyNames[i], cfg->hotkeyBtn[i], cfg->hotkeyAlone[i] ? " (alone)" : "");
 	for (int i = 0; i < HOLD_COUNT; ++i) fprintf(stderr, " %s %s%s", holdNames[i], cfg->holdBtn[i], i + 1 < HOLD_COUNT ? "," : "\n");
 }
 
 static void resolve_all(const Config* cfg, View_* v) {
 	hotkeys_resolve(cfg, &v->mod, v->btn, false);
 	hotkeys_resolve_holds(cfg, v->mod, v->hold, false);
+	for (int i = 0; i < HK_COUNT; ++i) v->alone[i] = cfg->hotkeyAlone[i] && v->btn[i] >= 0;
 }
 
 void hotkeys_run(Config* cfg) {
+	list_build();
 	View_ v = { 0 };
 	resolve_all(cfg, &v);
 	View_ start = v;
 	v.listen = -1;
+	v.ask = -1;
 	v.secondsLeft = -1;
 	v.touch = SDL_GetNumTouchDevices() > 0 || cfg->touchDevice[0];
-	bool waitRelease = true; /* the press that opened it, then each one taken */
-	Uint32 releasedAt = 0, listenAt = 0;
+	/* buttons held when something happened (the press that opened it, then
+	 * each one taken) count again once let go; every other button counts at
+	 * once (issue #112: waiting for all of them to be up for 150 ms dropped
+	 * presses that came quickly after) */
+	bool blocked[B_COUNT];
+	memcpy(blocked, btnNow, sizeof(blocked));
+#define BLOCK_HELD() memcpy(blocked, btnNow, sizeof(blocked))
+#define PRESSED(b) (btn_pressed(b) && !blocked[b])
+	Uint32 listenAt = 0;
 	int held[2] = { 0, 0 };
 	bool finished = false;
 	/* a finger on the list: where it went down, the list's top then, and
@@ -318,6 +404,7 @@ void hotkeys_run(Config* cfg) {
 		ui_read_buttons();
 		Uint32 now = SDL_GetTicks();
 		int tapped = -2; /* -2 none; a position, or -1 outside them */
+		int askTap = -1;  /* the question's answer tapped */
 		bool touchedWhileListening = false;
 		Pointer p;
 		while (ui_next_pointer(&p)) {
@@ -325,6 +412,17 @@ void hotkeys_run(Config* cfg) {
 			v.touch = true;
 			float px = ui_px(p.screen);
 			int pitch = (int) (px * 14);
+			if (v.ask >= 0) {
+				if (p.kind == 2) {
+					SDL_Point pt = { p.x, p.y };
+					for (int k = 0; k < 2; ++k) {
+						SDL_Rect b = ask_rect(p.screen, k);
+						if (SDL_PointInRect(&pt, &b)) askTap = k;
+					}
+				}
+				dragY = -1;
+				continue;
+			}
 			if (p.kind == 1) {
 				if (v.listen >= 0) {
 					touchedWhileListening = true;
@@ -334,7 +432,7 @@ void hotkeys_run(Config* cfg) {
 			} else if (p.kind == 3 && dragY >= 0 && v.listen < 0) {
 				int dy = p.y - dragY;
 				if (abs(dy) > pitch / 2) dragged = true;
-				if (dragged) v.top = SDL_clamp(dragTop - (dy + (dy < 0 ? -pitch / 2 : pitch / 2)) / pitch, 0, N_LIST - LIST_VIS);
+				if (dragged) v.top = SDL_clamp(dragTop - (dy + (dy < 0 ? -pitch / 2 : pitch / 2)) / pitch, 0, nList - LIST_VIS);
 			} else if (p.kind == 2 && dragY >= 0) {
 				if (!dragged && v.listen < 0) {
 					/* a tap: the row under where the finger went down */
@@ -349,13 +447,20 @@ void hotkeys_run(Config* cfg) {
 				dragY = -1;
 			}
 		}
-		if (waitRelease) {
-			if (!all_released()) releasedAt = 0;
-			else if (!releasedAt) releasedAt = now;
-			if (releasedAt && now - releasedAt > 150) waitRelease = false, listenAt = now;
-		}
+		for (int b = 0; b < B_COUNT; ++b) blocked[b] = blocked[b] && btnNow[b];
 
-		if (v.listen >= 0) {
+		if (v.ask >= 0) {
+			int pick = -1;
+			if (PRESSED(B_UP) || PRESSED(B_DOWN) || PRESSED(B_LEFT) || PRESSED(B_RIGHT)) v.askSel = !v.askSel;
+			if (PRESSED(B_A)) pick = v.askSel;
+			if (PRESSED(B_B)) pick = 0;
+			if (askTap >= 0) pick = askTap;
+			if (pick >= 0) {
+				set_alone(&v, v.ask, pick == 1);
+				v.ask = -1;
+				BLOCK_HELD();
+			}
+		} else if (v.listen >= 0) {
 			bool stop = false;
 			int e = listOrder[v.listen];
 			if (touchedWhileListening) {
@@ -364,12 +469,15 @@ void hotkeys_run(Config* cfg) {
 				else if (e != E_MOD) v.btn[e - E_ACT] = -1;
 				v.note[0] = 0;
 				stop = true;
-			} else if (!waitRelease) {
+			} else {
 				for (int b = 0; b < B_COUNT; ++b) {
-					if (!btn_pressed(b)) continue;
+					if (!PRESSED(b)) continue;
+					/* (the left stick working as the D-pad: the stick, not the D-pad) */
+					if (b >= B_UP && b <= B_RIGHT && btnNow[B_LS_UP + b - B_UP]) continue;
 					v.note[0] = 0;
 					stop = assign(&v, v.listen, b);
-					if (!stop) waitRelease = true, releasedAt = 0; /* (and ask again) */
+					if (!stop) BLOCK_HELD(), listenAt = now; /* (and ask again) */
+					else if (e >= E_ACT && e < E_HOLD && !btn_reaches_game(cfg, b)) v.ask = v.listen, v.askBtn = b, v.askSel = 0;
 					break;
 				}
 				if (!stop && !v.touch) {
@@ -379,24 +487,25 @@ void hotkeys_run(Config* cfg) {
 			}
 			if (stop) {
 				v.listen = -1, v.secondsLeft = -1;
-				waitRelease = true, releasedAt = 0;
+				BLOCK_HELD();
 			}
 		} else {
 			int act = -1;
 			if (tapped >= 0) v.sel = act = tapped;
-			if (!waitRelease) {
+			{
 				for (int k = 0; k < 2; ++k) {
-					held[k] = btnNow[k ? B_DOWN : B_UP] ? held[k] + 1 : 0;
+					int d = k ? B_DOWN : B_UP;
+					held[k] = btnNow[d] && !blocked[d] ? held[k] + 1 : 0;
 					if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) {
-						if (v.sel >= P_RESET) v.sel = k ? v.sel : N_LIST - 1;
-						else v.sel = k ? v.sel + 1 : (v.sel + N_POS - 1) % N_POS;
+						if (v.sel >= P_RESET) v.sel = k ? v.sel : nList - 1;
+						else v.sel = k ? (v.sel + 1 >= nList ? P_RESET : v.sel + 1) : (v.sel == 0 ? P_DONE : v.sel - 1);
 						v.note[0] = 0;
 						keep_visible(&v);
 					}
 				}
-				if (v.sel >= P_RESET && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) v.sel = v.sel == P_DONE ? P_RESET : P_DONE;
-				if (btn_pressed(B_A)) act = v.sel;
-				if (btn_pressed(B_B) || btn_pressed(B_START)) act = P_DONE;
+				if (v.sel >= P_RESET && (PRESSED(B_LEFT) || PRESSED(B_RIGHT))) v.sel = v.sel == P_DONE ? P_RESET : P_DONE;
+				if (PRESSED(B_A)) act = v.sel;
+				if (PRESSED(B_B) || PRESSED(B_START)) act = P_DONE;
 			}
 			if (act == P_DONE) {
 				finished = true;
@@ -408,17 +517,94 @@ void hotkeys_run(Config* cfg) {
 			} else if (act >= 0) {
 				v.listen = act;
 				v.note[0] = 0;
-				waitRelease = true, releasedAt = 0;
+				BLOCK_HELD();
+				listenAt = now;
 			}
 		}
 
 		ui_clear();
+		ui_draw_backdrop();
 		draw(ui_touch_screen(), &v); /* (on the menu's screen only, as Settings is) */
 		ui_present();
 		SDL_Delay(15);
 	}
-	if (v.mod != start.mod || memcmp(v.btn, start.btn, sizeof(v.btn)) || memcmp(v.hold, start.hold, sizeof(v.hold))) save(cfg, &v);
+	if (v.mod != start.mod || memcmp(v.btn, start.btn, sizeof(v.btn)) || memcmp(v.hold, start.hold, sizeof(v.hold)) ||
+	    memcmp(v.alone, start.alone, sizeof(v.alone))) save(cfg, &v);
 	/* the press that closed it shouldn't do anything in the game list */
 	ui_read_buttons();
 	ui_read_buttons();
+#undef BLOCK_HELD
+#undef PRESSED
+}
+
+/* a button as help text names it: "HOME", "A", "D-pad up", "left stick up" */
+const char* hotkeys_button_name(int b, char* out, size_t n) {
+	if (b < 0) {
+		snprintf(out, n, "%s", tr("a button set in Hotkeys (none yet)"));
+		return out;
+	}
+	const char* nm = hotkeyBtnNames[b];
+#ifdef __ANDROID__
+	if (b == B_HOME) nm = "back";
+#endif
+	static const char* const dirs[4][2] = { { "up", N_("D-pad up") }, { "down", N_("D-pad down") }, { "left", N_("D-pad left") }, { "right", N_("D-pad right") } };
+	static const char* const sticks[8][2] = { { "ls_up", N_("left stick up") }, { "ls_down", N_("left stick down") }, { "ls_left", N_("left stick left") },
+		                                      { "ls_right", N_("left stick right") }, { "rs_up", N_("right stick up") }, { "rs_down", N_("right stick down") },
+		                                      { "rs_left", N_("right stick left") }, { "rs_right", N_("right stick right") } };
+	const char* word = NULL;
+	for (int i = 0; i < 4; ++i)
+		if (!strcmp(nm, dirs[i][0])) word = dirs[i][1];
+	for (int i = 0; i < 8; ++i)
+		if (!strcmp(nm, sticks[i][0])) word = sticks[i][1];
+	if (word) {
+		snprintf(out, n, "%s", tr(word));
+	} else {
+		snprintf(out, n, "%s", nm);
+		for (char* q = out; *q; ++q) *q = (char) toupper((unsigned char) *q);
+	}
+	/* HW-18: the New 3DS's names (HOME is ZL, R2 ZR, the left stick the Circle Pad) */
+	const char* c = i18n_ctr_words(out);
+	if (c != out) snprintf(out, n, "%s", c);
+	return out;
+}
+
+/* A help text with the player's own hotkeys in it (issue #112): {toggle}, {swap}, {shader}, {bar},
+ * {save}, {load}, {quit}, {game} become the hotkey button and the action's ("HOME + A", or
+ * "no hotkey set"), {ff} and {rewind} the button held for them. The text is translated first. */
+const char* hotkeys_text(const Config* cfg, const char* in, char* out, size_t n) {
+	static const struct { const char* tok; int act; } acts[] = {
+		{ "{toggle}", HK_TOGGLE }, { "{swap}", HK_SWAP }, { "{shader}", HK_SHADER }, { "{bar}", HK_BAR },
+		{ "{save}", HK_SAVE }, { "{load}", HK_LOAD }, { "{quit}", HK_QUIT }, { "{game}", HK_GAME },
+	};
+	if (!in || !strchr(in, '{')) return in;
+	int mod, btn[HK_COUNT], hold[HOLD_COUNT];
+	hotkeys_resolve(cfg, &mod, btn, false);
+	hotkeys_resolve_holds(cfg, mod, hold, false);
+	size_t o = 0;
+	out[0] = 0;
+	for (const char* p = in; *p && o + 1 < n;) {
+		char word[64] = "";
+		size_t used = 0;
+		if (*p == '{') {
+			for (size_t i = 0; i < sizeof(acts) / sizeof(acts[0]) && !used; ++i) {
+				size_t l = strlen(acts[i].tok);
+				if (strncmp(p, acts[i].tok, l)) continue;
+				used = l;
+				char a[24], b[24];
+				if (mod < 0 || btn[acts[i].act] < 0) snprintf(word, sizeof(word), "%s", tr("a hotkey (none set yet)"));
+				else snprintf(word, sizeof(word), "%s + %s", hotkeys_button_name(mod, a, sizeof(a)), hotkeys_button_name(btn[acts[i].act], b, sizeof(b)));
+			}
+			if (!used && !strncmp(p, "{ff}", 4)) used = 4, hotkeys_button_name(hold[HOLD_FF], word, sizeof(word));
+			if (!used && !strncmp(p, "{rewind}", 8)) used = 8, hotkeys_button_name(hold[HOLD_REWIND], word, sizeof(word));
+		}
+		if (used) {
+			o += (size_t) snprintf(out + o, n - o, "%s", word);
+			if (o >= n) o = n - 1;
+			p += used;
+		} else {
+			out[o++] = *p++;
+			out[o] = 0;
+		}
+	}
+	return out;
 }

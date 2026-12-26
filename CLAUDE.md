@@ -487,7 +487,7 @@ release zip, which replaces the main install.
   the whole window), `TICK SWIPE:x0,y0,x1,y1` (down, 4 moves, up: the quick
   bar comes up with `SWIPE:0.5,0.99,0.5,0.85`; in a 1024x1536 window the bar is
   drawn inside the second screen's 960x640 picture (4 px to a GBA pixel;
-  `bar_pic` / `bar_u`) and its buttons are at y 0.864, x 0.142 save, 0.320
+  `bar_pic` / `bar_u`) and its buttons are at y 0.913, x 0.142 save, 0.320
   load, 0.5 settings, 0.678 bug, 0.857 close (tapped twice), with or without
   Controls above (profile `controls`), whose tiles are around y 0.773; the
   pin at 0.922,0.820 (0.922,0.758 with Controls), its SNES tile at 0.676,0.773; a tap elsewhere puts the bar
@@ -773,8 +773,8 @@ release zip, which replaces the main install.
   `emu_cancelled`, composers keep nothing); `aw_run` waits draw only their
   last two frames (`emu_frame_blind`). `GBADS_DEBUG=1` logs each capture's
   time and frame count ("capture: ... ms, ... frames").
-- `logo.c` logo extraction. Overlays (game.c `draw_overlay`, Display > Overlays: its own screen,
-  `draw_ovl_menu`, with a colour picker and hex keypad): Off, Generated (GBA DS's bezel, drawn by
+- `logo.c` logo extraction. Overlays (game.c `draw_overlay`; Settings > Layout's Bezel rows, Bezel colors
+  with `colorpick.c`'s picker; the pause menu's own Overlays screen went with issue #112): Off, Generated (GBA DS's bezel, drawn by
   `bezel.c` for any screen and picture, in the player's colours `bezel_inner` / `bezel_outer`,
   logo `bezel_logo`; a texture made again when any of it changes) or Custom (the player's PNGs,
   else the bezel in its default colours), on `overlay_screens`. `tools/make_overlays.py` is the
@@ -803,7 +803,7 @@ release zip, which replaces the main install.
   --ra-host=http://127.0.0.1:8099` (the mock also has game 777's Rich
   Presence and a leaderboard; `touch /tmp/ra_mock_down` makes unlocks and
   entries fail with HTTP 503). Hardcore (rule GEN-16: `ra_hardcore`
-  in prefs.cfg, the Game page's Hardcore item, hidden by `RA_HARDCORE_MENU 0` in ra.h until RetroAchievements approves (the owner's rule, Nov 22, 2026; set 1 then, and rewrite the wiki's Hardcore section and the changelog line); `ra_hardcore()` /
+  in prefs.cfg, the in-game Settings' Play row `@hardcore` (library.c; game.c `sh_shown` / `sh_extra` / `sh_action`), hidden by `RA_HARDCORE_MENU 0` in ra.h until RetroAchievements approves (the owner's rule, Nov 22, 2026; set 1 then, and rewrite the wiki's Hardcore section and the changelog line); `ra_hardcore()` /
   `ra_start_mode` / `ra_set_hardcore` / `ra_reset_wanted` in ra.c) is built
   but not approved by RetroAchievements, which wants the app public for 6
   months first (from Oct 13, 2026: Apr 13, 2027, unless they take libmgba as
