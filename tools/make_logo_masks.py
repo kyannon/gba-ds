@@ -353,26 +353,87 @@ def _gs2_tidy(a, m):
     return _parts(m & (_near(m) >= 2), 10)
 
 
+# Golden Sun: The Lost Age's subtitle in each release: its lines' boxes in the title (x0, y0, x1, y1), then the
+# boxes inside them that hold bits of the dial or of the lettering above
+GS2_SUB = {
+    "GS2E": ([(64, 82, 146, 92)], [(62, 80, 66, 84), (62, 91, 72, 95), (134, 80, 146, 83)]),
+    "GS2D": ([(64, 91, 146, 99), (71, 98, 111, 107)], [(62, 105, 73, 110), (144, 88, 150, 95)]),
+    "GS2F": ([(67, 89, 144, 101)], [(130, 85, 146, 91)]),
+    "GS2I": ([(64, 90, 147, 99)], [(130, 86, 150, 91), (145, 86, 150, 94)]),
+    "GS2S": ([(72, 90, 132, 102), (82, 102, 140, 113)], []),
+}
+GS2_GOLD, GS2_EDGE = np.array((255, 206, 49)), np.array((41, 24, 0))
+
+
+def _gs2_drawn(m, plate, rgb):
+    """The emblem m with the subtitle's pixels rgb drawn where plate is, but not over the emblem."""
+    plate = plate & ~m
+    c = rgb.astype(int)
+    return m | plate, np.where(plate, c[..., 0] << 16 | c[..., 1] << 8 | c[..., 2], -1)
+
+
+def _gs2_sub(a, m, name):
+    """The subtitle (The Lost Age, Die Vergessene Epoche...), dark red and blended into the blue mountains in the
+    title: how much of each pixel is letter is read from its blue, against the blue round it, and the same letters
+    are drawn in the lettering's gold on a dark edge (the owner's exception, GS2-5), to be read on any background."""
+    b = a[..., 2].astype(float)
+    bg = np.maximum(ndimage.percentile_filter(b, 85, size=9), 1)
+    lines, cuts = GS2_SUB[name]
+    box = np.zeros(m.shape, bool)
+    for x0, y0, x1, y1 in lines:
+        box[y0:y1, x0:x1] = True
+    for x0, y0, x1, y1 in cuts:
+        box[y0:y1, x0:x1] = False
+    al = np.where(box, np.clip((1 - b / bg) / 0.86, 0, 1), 0)
+    al = np.where(al < 0.2, 0, np.clip((al - 0.12) / 0.68, 0, 1)) ** 0.8
+    lab, n = ndimage.label(al > 0, np.ones((3, 3)))
+    al = np.where(np.isin(lab, [i for i in range(1, n + 1) if al[lab == i].max() > 0.6]), al, 0)
+    plate = ndimage.binary_dilation(al > 0.3, np.ones((3, 3)))
+    al = al[..., None]
+    return _gs2_drawn(m, plate, (al * GS2_GOLD + (1 - al) * GS2_EDGE).round())
+
+
+def _gs2_sub_jpn(a, m):
+    """Japan's subtitle, white with a dark edge in the title: its white and grey strokes without the blue in them,
+    the faint joins of わ and れ lifted, the edge drawn dark all round."""
+    lo = a.min(axis=2).astype(int)
+    box = np.zeros(m.shape, bool)
+    box[84:97, 51:131] = True
+    grey = (a[..., 2] - a[..., 0] < 40) & box
+    lab, n = ndimage.label(grey & (lo > 150), np.ones((3, 3)))
+    let = np.isin(lab, [i for i in range(1, n + 1) if (lab == i).sum() >= 2 and lo[lab == i].max() > 200])
+    for x, y, v in ((72, 88, 140), (73, 88, 165), (74, 88, 180), (83, 88, 165), (84, 88, 150), (85, 87, 165)):
+        let[y, x], lo[y, x] = True, v
+    plate = ndimage.binary_dilation(let, np.ones((3, 3)))
+    v = np.where(let, lo, np.where(grey, np.minimum(lo, 56), 24))
+    return _gs2_drawn(m, plate, np.repeat(v[..., None], 3, axis=2))
+
+
 def gs2(a):
-    """Golden Sun: The Lost Age (USA and Europe, Italy, Japan): see _gs2 and _gs2_tidy."""
-    return _gs2_tidy(a, _gs2(a))
+    """Golden Sun: The Lost Age (USA and Europe): see _gs2, _gs2_tidy and _gs2_sub."""
+    return _gs2_sub(a, _gs2_tidy(a, _gs2(a)), "GS2E")
 
 
-FRAMES = {}  # the frames given on the command line, by mask name (main)
+def gs2_ita(a):
+    """Golden Sun: The Lost Age (Italy): as gs2."""
+    return _gs2_sub(a, _gs2_tidy(a, _gs2(a)), "GS2I")
 
 
 def gs2_jpn(a):
     """Golden Sun: The Lost Age (Japan): as gs2, without the bits of cloud in the dial's rim at the top right."""
     r, b = a[..., 0], a[..., 2]
-    m = gs2(a)
+    m = _gs2_tidy(a, _gs2(a))
     cloud = (r - b < 30) & ((r * 3 + a[..., 1] * 6 + b) / 10 > 66)
     cloud[:25] = cloud[43:] = False
     cloud[:, :90] = cloud[:, 114:] = False
-    return _parts(m & ~cloud, 10)
+    return _gs2_sub_jpn(a, _parts(m & ~cloud, 10))
 
 
 
-def gs2_dial(a):
+FRAMES = {}  # the frames given on the command line, by mask name (main)
+
+
+def gs2_dial(a, name):
     """Golden Sun: The Lost Age in Germany, France and Spain: as gs2, with
     the dial filled out from the USA / Europe and Italian ones (their
     subtitles sit apart from it, so more of its ornament joins up): the
@@ -389,7 +450,7 @@ def gs2_dial(a):
     ref |= _gs2(FRAMES["GS2I"])
     ref[:, 120:] = False
     ok = (a[..., 0] >= a[..., 2]) | (a.max(axis=2) < 0x60)
-    return _gs2_tidy(a, m | (ref & ok))
+    return _gs2_sub(a, _gs2_tidy(a, m | (ref & ok)), name)
 
 
 def _from_edges(bgc):
@@ -2090,7 +2151,8 @@ def ppg_jpn(a):
 MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
          ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),
          ("FF12J", lambda a: ff12(a, FRAMES["FF12JW"], FRAMES["FF12JB"], FRAMES["FF12JS"])), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
-         ("GS2E", gs2), ("GS2D", gs2_dial), ("GS2F", gs2_dial), ("GS2I", gs2), ("GS2S", gs2_dial),
+         ("GS2E", gs2), ("GS2D", lambda a: gs2_dial(a, "GS2D")), ("GS2F", lambda a: gs2_dial(a, "GS2F")),
+         ("GS2I", gs2_ita), ("GS2S", lambda a: gs2_dial(a, "GS2S")),
          ("GS2J", gs2_jpn), ("CNK", cnk), ("CNKJ", cnk_jpn),
          ("DBZ2", dbz2), ("DBZ2J", dbz2_jpn), ("BF", bf),
          ("VR3", vr3), ("VR3J", vr3), ("GT1", gt1), ("GT1J", gt1_jpn), ("GT3", gt3), ("GT3J", gt3_jpn),
