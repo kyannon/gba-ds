@@ -3899,6 +3899,278 @@ void library_language_ask(Config* cfg) {
 	ui_read_buttons();
 }
 
+/* ---- the button layout, asked the first time a game that has two is played (GEN-32) ----
+ * The other screen has the game's name, the touch screen the two layouts as keys and Play game. Left / Right
+ * (or a tap) pick a layout, A goes on to Play game, A there or START starts. Not in the web build (as the
+ * language question: a visitor whose browser keeps nothing would be asked every time). GBADS_CONTROLS_ASK=0
+ * in the environment turns it off for tests (regress.py, but for the cases about it). */
+bool library_controls_ask_built(void) {
+#if defined(__wasi__)
+	return false;
+#else
+	const char* env = getenv("GBADS_CONTROLS_ASK");
+	return !env || env[0] != '0';
+#endif
+}
+
+enum { CA_GBA, CA_ALT, CA_PLAY, CA_COUNT };
+enum { CA_ART_GBA, CA_ART_SNES, CA_ART_PS };
+#define CA_ART_W 300 /* the pictures' own units: a quarter of the layout's */
+#define CA_ART_H 224
+
+/* the layout's unit: 1/192 of a 4:3 screen that fits in this one (4 px on the RG DS Plus) */
+static float ca_unit(int scr) {
+	SDL_Rect r = screens[scr].rect;
+	return SDL_min(r.h / 192.0f, r.w / 256.0f);
+}
+
+/* a box of the 256 x 192 layout, centred on the screen */
+static SDL_Rect ca_box(int scr, float x, float y, float w, float h) {
+	SDL_Rect r = screens[scr].rect;
+	float u = ca_unit(scr), ox = (r.w - 256 * u) / 2, oy = (r.h - 192 * u) / 2;
+	return (SDL_Rect) { (int) (ox + x * u), (int) (oy + y * u), (int) (w * u), (int) (h * u) };
+}
+
+static SDL_Rect ca_rect(int scr, int i) {
+	if (i == CA_PLAY) return ca_box(scr, 71, 159, 114, 19);
+	return ca_box(scr, i == CA_GBA ? 14 : 131, 47, 111, 86);
+}
+
+static bool ca_near_line(float x, float y, float x0, float y0, float x1, float y1, float half) {
+	float dx = x1 - x0, dy = y1 - y0;
+	float t = SDL_clamp(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy), 0.0f, 1.0f);
+	float ex = x - x0 - t * dx, ey = y - y0 - t * dy;
+	return ex * ex + ey * ey <= half * half;
+}
+
+/* what's at a point of a picture: 0 nothing, 1 a button, 2 the mark on it (the letters are text, drawn over it) */
+static int ca_art_at(int art, float x, float y) {
+	if (art == CA_ART_GBA) {
+		float m = x < CA_ART_W / 2 ? x : CA_ART_W - x; /* (R is L mirrored) */
+		if (m >= 12 && m <= 116 && y >= 14 && y <= 62) {
+			float dx = 42 - m, dy = 44 - y;
+			if (dx <= 0 || dy <= 0 || dx * dx + dy * dy <= 900) return 1; /* (the outer corner rounded) */
+		}
+		float bx = x - 104, by = y - 164, ax = x - 202, ay = y - 132;
+		return bx * bx + by * by <= 1600 || ax * ax + ay * ay <= 1600;
+	}
+	static const float at[4][2] = { { 150, 38 }, { 76, 112 }, { 224, 112 }, { 150, 186 } }; /* top, left, right, bottom */
+	for (int i = 0; i < 4; ++i) {
+		float dx = x - at[i][0], dy = y - at[i][1], d2 = dx * dx + dy * dy;
+		if (d2 > 36 * 36) continue;
+		if (art != CA_ART_PS) return 1;
+		bool mark = false;
+		switch (i) {
+		case 0: /* triangle */
+			mark = ca_near_line(dx, dy, 0, -19, 18, 12, 3) || ca_near_line(dx, dy, 18, 12, -18, 12, 3) || ca_near_line(dx, dy, -18, 12, 0, -19, 3);
+			break;
+		case 1: { /* square */
+			float a = SDL_max(fabsf(dx), fabsf(dy));
+			mark = a >= 12 && a <= 18;
+			break;
+		}
+		case 2: /* circle */
+			mark = d2 >= 14 * 14 && d2 <= 20 * 20;
+			break;
+		default: /* cross */
+			mark = ca_near_line(dx, dy, -14, -14, 14, 14, 3) || ca_near_line(dx, dy, 14, -14, -14, 14, 3);
+		}
+		return mark ? 2 : 1;
+	}
+	return 0;
+}
+
+/* the same with a line in the marks' colour round each button (white buttons on the light theme's pale keys) */
+static int ca_art_lined_at(int art, float x, float y) {
+	static const float d[8][2] = { { 5, 0 }, { -5, 0 }, { 0, 5 }, { 0, -5 }, { 3.5f, 3.5f }, { -3.5f, 3.5f }, { 3.5f, -3.5f }, { -3.5f, -3.5f } };
+	int at = ca_art_at(art, x, y);
+	for (int i = 0; i < 8 && at == 1; ++i)
+		if (!ca_art_at(art, x + d[i][0], y + d[i][1])) at = 2;
+	return at;
+}
+
+static const SDL_Color CA_BUTTON = { 255, 255, 255, 255 }, CA_MARK = { 19, 32, 95, 255 };
+
+/* a picture w x h, its edges smoothed (4 x 4 points to a pixel) */
+static bool ca_art_make(int art, int w, int h, bool lined, SDL_Texture* tex[2]) {
+	const SDL_Color button = CA_BUTTON, mark = CA_MARK;
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
+	if (!s) return false;
+	for (int y = 0; y < h; ++y) {
+		uint8_t* p = (uint8_t*) s->pixels + y * s->pitch;
+		for (int x = 0; x < w; ++x, p += 4) {
+			int n[3] = { 0, 0, 0 };
+			for (int k = 0; k < 16; ++k) {
+				float ax = (x + (k % 4 + 0.5f) / 4) * CA_ART_W / w, ay = (y + (k / 4 + 0.5f) / 4) * CA_ART_H / h;
+				++n[lined ? ca_art_lined_at(art, ax, ay) : ca_art_at(art, ax, ay)];
+			}
+			int in = n[1] + n[2];
+			if (!in) {
+				p[0] = p[1] = p[2] = p[3] = 0;
+				continue;
+			}
+			p[0] = (uint8_t) ((button.r * n[1] + mark.r * n[2]) / in);
+			p[1] = (uint8_t) ((button.g * n[1] + mark.g * n[2]) / in);
+			p[2] = (uint8_t) ((button.b * n[1] + mark.b * n[2]) / in);
+			p[3] = (uint8_t) (in * 255 / 16);
+		}
+	}
+	int tw, th;
+	return ui_load_surface(s, tex, &tw, &th, true);
+}
+
+typedef struct {
+	const char* title;
+	bool playstation;
+	int pick, sel; /* the layout picked; the key the buttons are on (pick, or CA_PLAY) */
+	int artW, artH;
+	SDL_Texture* art[2][2][2]; /* [layout][picked][view] */
+} CtlAsk;
+
+static void ca_free(CtlAsk* a) {
+	for (int i = 0; i < 2; ++i)
+		for (int k = 0; k < 2; ++k) ui_free_image(a->art[i][k]);
+	a->artW = a->artH = 0;
+}
+
+static void ca_draw_top(int scr, const CtlAsk* a) {
+	SDL_Rect r = screens[scr].rect;
+	float u = ca_unit(scr);
+	int m = (int) (u * 6), cap = (int) (u * 5), d = (int) (u * 10);
+	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
+	load_brand();
+	draw_brand(scr, BRAND_LOGO, m, m, (int) (u * 21));
+	/* the game's name, what follows a colon on a line of its own */
+	char name[160];
+	snprintf(name, sizeof(name), "%s", a->title);
+	char* second = strstr(name, ": ");
+	if (second) *second = 0, second += 2;
+	int maxW = r.w - m * 4, cy = r.h / 2;
+	la_line(scr, TF_BOLD, r.w / 2, second ? cy - (int) (u * 6) : cy, (int) (u * 9), maxW, name, C_TEXT, true);
+	if (second) la_line(scr, TF_BOLD, r.w / 2, cy + (int) (u * 9), (int) (u * 6), maxW, second, C_DIM, true);
+	/* the buttons */
+	int by = r.h - m - d / 2, x = m;
+	x += draw_brand(scr, BRAND_BTN_A, x, by - d / 2, d) + (int) (u * 2);
+	ui_font_text(scr, TF_BOLD, x, by, cap, "Choose", C_TEXT, -1);
+	x += ui_font_width(TF_BOLD, cap, "Choose") + (int) (u * 8);
+	int sc = (int) (u * 3), pw = ui_font_width_as_is(TF_BOLD, sc, "START") + (int) (u * 5);
+	ui_fill_round(scr, (SDL_Rect) { x, by - (int) (u * 4), pw, (int) (u * 8) }, C_TEXT, (int) (u * 4));
+	ui_font_text_as_is(scr, TF_BOLD, x + pw / 2, by, sc, "START", (SDL_Color) { 16, 16, 26, 255 }, 0);
+	ui_font_text(scr, TF_BOLD, x + pw + (int) (u * 2), by, cap, "Play game", C_TEXT, -1);
+}
+
+static void ca_draw(int scr, CtlAsk* a) {
+	SDL_Rect r = screens[scr].rect;
+	float u = ca_unit(scr);
+	int m = (int) (u * 6), cx = r.w / 2, body = SDL_max(7, (int) (u * 5)), maxW = r.w - m * 4;
+	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 7, 6, 12, 255 });
+	ui_fill_round(scr, (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 }, C_HEADER, (int) (u * 4));
+	la_line(scr, TF_BOLD, cx, ca_box(scr, 0, 21, 0, 0).y, (int) (u * 9), maxW, N_("Choose your control scheme"), C_TEXT, false);
+	la_line(scr, TF_BODY, cx, ca_box(scr, 0, 36, 0, 0).y, body, maxW, N_("You can change this at any time in the quick bar."), (SDL_Color) { 196, 194, 218, 255 }, false);
+
+	int artW = (int) (u * CA_ART_W / 4), artH = (int) (u * CA_ART_H / 4);
+	if (artW != a->artW || artH != a->artH) {
+		ca_free(a);
+		for (int i = 0; i < 2; ++i)
+			for (int k = 0; k < 2; ++k)
+				ca_art_make(i == CA_GBA ? CA_ART_GBA : a->playstation ? CA_ART_PS : CA_ART_SNES, artW, artH, !k && ui_theme_light(), a->art[i][k]);
+		a->artW = artW, a->artH = artH;
+	}
+	static const struct { const char* s; int x, y, cap; } letters[2][4] = {
+		{ { "L", 64, 40, 26 }, { "R", 236, 40, 26 }, { "B", 104, 164, 34 }, { "A", 202, 132, 34 } },
+		{ { "X", 150, 38, 31 }, { "Y", 76, 112, 31 }, { "A", 224, 112, 31 }, { "B", 150, 186, 31 } },
+	};
+	for (int i = 0; i < 2; ++i) {
+		SDL_Rect b = ca_rect(scr, i);
+		bool picked = a->pick == i;
+		ui_key(scr, b, (int) (u * 3), a->sel == i ? KEY_SEL : picked ? KEY_LIT : KEY_PLAIN);
+		SDL_Rect art = { b.x + (b.w - artW) / 2, b.y + (int) (u * 7), artW, artH };
+		if (a->art[i][picked][0] || a->art[i][picked][1]) ui_image(scr, a->art[i][picked], artW, artH, "stretch", &art);
+		if (i == CA_GBA || !a->playstation) {
+			for (int k = 0; k < 4; ++k)
+				ui_font_text_as_is(scr, TF_BOLD, art.x + letters[i][k].x * artW / CA_ART_W, art.y + letters[i][k].y * artH / CA_ART_H,
+				                   letters[i][k].cap * artH / CA_ART_H, letters[i][k].s, CA_MARK, 0);
+		}
+		la_line(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h - (int) (u * 13), (int) (u * 7), b.w - (int) (u * 8),
+		        i == CA_GBA ? N_("Default (GBA)") : a->playstation ? N_("PlayStation") : N_("Super Nintendo"), picked && a->sel != i ? (SDL_Color) { 20, 16, 36, 255 } : C_TEXT, false);
+	}
+	/* (its room is always there, so nothing moves when it comes up) */
+	if (a->pick == CA_ALT)
+		la_line(scr, TF_BODY, cx, ca_box(scr, 0, 146, 0, 0).y, body, maxW, N_("This selection overrides your own button remapping."), C_TEXT, false);
+	SDL_Rect b = ca_rect(scr, CA_PLAY);
+	ui_key(scr, b, (int) (u * 3), a->sel == CA_PLAY ? KEY_SEL : KEY_PLAIN);
+	la_line(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2, (int) (u * 6), b.w - (int) (u * 8), N_("Play game"), C_TEXT, false);
+}
+
+bool library_controls_ask(const char* title, bool playstation, bool* alt) {
+	CtlAsk a = { .title = title, .playstation = playstation, .pick = CA_GBA, .sel = CA_GBA };
+	const char* other = playstation ? "PlayStation" : "Super Nintendo";
+	fprintf(stderr, "controls: asking (first time played), GBA or %s\n", other);
+	bool play = false, done = false, waitRelease = true;
+	int pressed = -1; /* the key a finger went down on */
+	Uint32 releasedAt = 0;
+	enum UiFace faceWas = ui_face_now();
+	ui_face(UI_FACE_MENU); /* (GEN-19) */
+	while (!done) {
+		if (!ui_events()) break;
+		ui_tick();
+		ui_read_buttons();
+		Uint32 now = SDL_GetTicks();
+		int scr = ui_touch_screen(), top = ui_other_screen();
+		Pointer pt;
+		while (ui_next_pointer(&pt)) {
+			if (pt.screen != scr || play) continue;
+			SDL_Point q = { pt.x, pt.y };
+			int on = -1;
+			for (int i = 0; i < CA_COUNT; ++i) {
+				SDL_Rect b = ca_rect(scr, i);
+				if (SDL_PointInRect(&q, &b)) on = i;
+			}
+			if (pt.kind == 1) {
+				pressed = on;
+				if (on >= 0) a.sel = on;
+				if (on == CA_GBA || on == CA_ALT) a.pick = on;
+			} else if (pt.kind == 2) {
+				/* (Play game as the finger lifts, so the lift isn't a tap on the game) */
+				if (on == CA_PLAY && pressed == CA_PLAY) play = true;
+				pressed = -1;
+			}
+		}
+		bool any = false;
+		for (int b = 0; b < B_COUNT; ++b) any |= btnNow[b];
+		if (waitRelease) {
+			/* (the press that started the game) */
+			if (any) releasedAt = 0;
+			else if (!releasedAt) releasedAt = now;
+			if (releasedAt && now - releasedAt > 150) waitRelease = false;
+		} else if (!play) {
+			if (btn_pressed(B_LEFT)) a.pick = a.sel = CA_GBA;
+			if (btn_pressed(B_RIGHT)) a.pick = a.sel = CA_ALT;
+			if (btn_pressed(B_UP) || btn_pressed(B_DOWN)) a.sel = a.sel == CA_PLAY ? a.pick : CA_PLAY;
+			if (btn_pressed(B_B)) a.sel = a.pick;
+			if (btn_pressed(B_START)) a.sel = CA_PLAY, play = true;
+			else if (btn_pressed(B_A)) {
+				if (a.sel == CA_PLAY) play = true;
+				else a.sel = CA_PLAY;
+			}
+		}
+		if (play && !any) done = true; /* (once it's let go: the game doesn't get the press) */
+		ui_clear();
+		if (top != scr) ca_draw_top(top, &a);
+		ca_draw(scr, &a);
+		ui_present();
+		SDL_Delay(15);
+	}
+	ui_face(faceWas);
+	ca_free(&a);
+	if (!done) return false; /* (the app closed: asked again next time) */
+	*alt = a.pick == CA_ALT;
+	fprintf(stderr, "controls: %s picked\n", *alt ? other : "GBA");
+	ui_read_buttons();
+	ui_read_buttons();
+	return true;
+}
+
 #ifdef __ANDROID__
 /* GammaOS without Dual-Stack Display for GBA DS: its Control Center takes the
  * second screen. Said once (issue #36), with how to turn it on; a file in the

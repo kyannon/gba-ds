@@ -20912,15 +20912,15 @@ static const MapProfile profiles[] = {
 			/* the level list's title row (the level's name) above it */
 			.mapTitleRows = 14,
 		},
-		/* SNES layout: B (bottom) jumps (GBA A), Y (left) runs (GBA B), A
-		 * (right) and X (top) spin jump (GBA R); L pans the camera left, R
+		/* SNES layout: B (bottom) jumps (GBA A), Y (left) and X (top) run
+		 * (GBA B), A (right) spin jumps (GBA R); L pans the camera left, R
 		 * right. In a level and not paused (0x03002BC3: 2 paused, 0
 		 * playing; message boxes 0 too). While GBA L is held the game pans
 		 * the way 0x03004005 says (1 right, 2 left), which it takes from
 		 * the way Mario (or Yoshi, when he rides) faces; set each frame, it
 		 * pans either way without turning anyone. */
 		.controls = {
-			.snes = { .right = K_R, .bottom = K_A, .top = K_R, .left = K_B,
+			.snes = { .right = K_R, .bottom = K_A, .top = K_B, .left = K_B,
 			          .pan = 0x03004005,
 			          .when = { { 0x03002BC6, 0xFF, 0x24, 1 }, { 0x0400000E, 0xFFFC, 0xDC44, 2 },
 			                    { 0x03002BC3, 0xFF, 0x00, 1 } } },

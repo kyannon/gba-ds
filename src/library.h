@@ -15,5 +15,10 @@ bool library_run(Config* cfg, char* outPath, size_t outSize);
  * shown until the player keeps a language (cfg->languageAsked false: a first install). */
 bool library_language_ask_built(void);
 void library_language_ask(Config* cfg);
+/* The question a game with an alternate button layout asks the first time it's played (GEN-32): the GBA's
+ * buttons or the Super Nintendo's / PlayStation's. *alt comes back true for the second. False: the app is
+ * closing, nothing was chosen. */
+bool library_controls_ask_built(void);
+bool library_controls_ask(const char* title, bool playstation, bool* alt);
 
 #endif
