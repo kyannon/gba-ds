@@ -23353,6 +23353,7 @@ static const MapProfile profiles[] = {
 			.layout = { { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2 }, { 0x04000008, 0xFFFF, 0x1C00, 2 } },
 			/* (held while the whole screen is black: DBZ-3) */
 			.freeze = { { 0x05000000, 0xFFFF, 0, 2 } },
+			.freezePieces = true,
 			.overMap = true,
 			.mapClear = 0x000000,
 			/* (taken once it's held still two frames: as SELECT's counter
@@ -23494,6 +23495,7 @@ static const MapProfile profiles[] = {
 			 * by BLDY, then its palette black) */
 			.freeze = { { 0x04000054, 0x1F, 1, 1, true, 0x1F, true } },
 			.freezeOr = { { 0x05000002, 0xFFFF, 0, 2 } },
+			.freezePieces = true,
 			.moves = { { 0, 0, 239, 15, .asIs = true } },
 		},
 	},
