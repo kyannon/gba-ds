@@ -137,6 +137,11 @@ int main(int argc, char** argv) {
 	if (android_home()) snprintf(exeDir, sizeof(exeDir), "%s", android_home());
 #endif
 
+#if !defined(__wasi__) && !defined(__3DS__) /* (the 3DS keeps the run before's always: log-prev.txt) */
+	crash_log_keep(exeDir);
+#endif
+	fprintf(stderr, RUN_STARTED "\n");
+
 	/* defaults < gba-ds.cfg < states/prefs.cfg (choices made in the menu),
 	 * library.cfg and hotkeys.cfg (the game list's Settings) < command line */
 	char path[1100];
@@ -308,6 +313,7 @@ int main(int argc, char** argv) {
 	tMain = trace_since("exit: logo workers stopped", tMain);
 	ra_shutdown();
 	tMain = trace_since("exit: RetroAchievements stopped", tMain);
+	fprintf(stderr, RUN_CLOSED "\n"); /* (before the screens go: Android may end the process there) */
 	ui_shutdown();
 	tMain = trace_since("exit: screens and SDL shut down", tMain);
 	if (cfg.perfMax) clocks_set(false); /* (the governors as they were) */

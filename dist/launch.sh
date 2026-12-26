@@ -20,10 +20,13 @@ RELAUNCH=75
 . /etc/profile >/dev/null 2>&1
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
-# the log: started afresh, or carried on after an update's restart
+# the log: started afresh, or carried on after an update's restart. The run
+# before's is put aside: GBA DS keeps it as gba-ds-crash.log if that run ended
+# without closing, and removes it otherwise (GEN-34; paths.c crash_log_keep)
 if [ -n "$GBADS_RELAUNCHED" ]; then
 	echo "--- launch.sh again after the update" >> "$DIR/gba-ds.log"
 else
+	[ -s "$DIR/gba-ds.log" ] && mv -f "$DIR/gba-ds.log" "$DIR/gba-ds-previous.log" 2>/dev/null
 	: > "$DIR/gba-ds.log"
 fi
 unset GBADS_RELAUNCHED
@@ -172,7 +175,8 @@ if [ -d /etc/banana ]; then
 		[ -n "$u" ] && B+=("--ra-username=$u" "--ra-password=$w")
 	fi
 	mkdir -p /data/screenshots /data/saves/gba 2>/dev/null
-	echo "Banana paths: ${B[*]//--ra-password=*/--ra-password=...}" >> "$LOG"
+	# (without the word itself: a bug report leaves out lines that have it)
+	echo "Banana paths: ${B[*]//--ra-password=*/(and its sign-in)}" >> "$LOG"
 	[ -n "$EXEC_NOTE" ] && echo "$EXEC_NOTE" >> "$LOG"
 	exec "$GBADS" "${B[@]}" "$@" > >(exec cat >> "$LOG") 2>&1
 fi

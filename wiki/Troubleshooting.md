@@ -1,6 +1,6 @@
 ## The log
 
-Every run writes a log, replaced on the next run:
+Every run writes a log, replaced on the next run (unless the run crashed: see below):
 - ROCKNIX: `/storage/roms/ports/gba-ds/gba-ds.log`, including the screen set-up (`screens.sh`) before and after.
 - Android: `GBA DS/gba-ds.log`, plus `GBA DS/launch.log` for what a frontend sent when it started GBA DS.
 
@@ -8,7 +8,9 @@ When there's a problem, the log reports it every 5 seconds: audio underruns, slo
 
 **More detail:** on ROCKNIX, add a line `export GBADS_DEBUG=1` near the top of `gba-ds/launch.sh` (after the `#!` line). The log then also records every button, key and touch (with raw joystick button numbers), map captures, control-scheme switches and HUD changes. Remove the line afterwards; the log grows quickly.
 
-When reporting a bug, attach `gba-ds.log` from a run where it happened, and say which game and region. If it happened in a game, a bug report from the quick bar helps most: swipe up from the bottom of the touchscreen right after it happens and press the bug button (or pause and choose Submit a Bug Report on the Game tab), then attach the `.zip` from `bug-reports` too (see [Playing](Playing#the-quick-bar-and-bug-reports)).
+The best thing to send is a bug report, which has the log and your settings in it: swipe up from the bottom of the touchscreen right after it happens and press the bug button (or pause and choose Submit a Bug Report on the Game tab), then attach the `.zip` from the `bug-reports` folder to [a new issue on GitHub](https://github.com/kyannon/gba-ds/issues/new) (see [Playing](Playing#the-quick-bar-and-bug-reports)). 
+
+**If GBA DS crashed or froze:** start it again, open any game and make a bug report. GBA DS keeps the log of a run that crashed or was cut off (`gba-ds-crash.log`), and the report has it. Say in the note what you were doing. If GBA DS won't start, or no game loads, attach `gba-ds.log` and, if it's there, `gba-ds-crash.log`, and say which device, system and game.
 
 ## GBA DS closes straight away, with no log
 

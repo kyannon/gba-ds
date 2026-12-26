@@ -67,6 +67,15 @@ void patch_title(const char* file, char* out, size_t size);
  * save and / or the save states, as the choice says */
 void game_paths_patched(const Config* cfg, GamePaths* o, const PatchChoice* c);
 bool file_exists(const char* path);
+/* GEN-34: the run before's log, which the launcher (launch.sh, android.c) put aside as gba-ds-previous.log in
+ * the app's folder: kept as gba-ds-crash.log if that run ended without closing, else removed. A run's log has
+ * RUN_STARTED at its start and RUN_CLOSED at its end; in the background (Android ends an app there as it
+ * likes) counts as closed until it's back. */
+#define RUN_STARTED "run: started"
+#define RUN_CLOSED "run: closed"
+#define RUN_AWAY "going to the background" /* (ui.c's) */
+#define RUN_BACK "back in the foreground"
+void crash_log_keep(const char* appDir);
 void mkdirs(const char* path);
 
 /* key = value files (gba-ds.cfg's form): one key's value (the last line

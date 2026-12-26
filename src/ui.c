@@ -1641,7 +1641,7 @@ bool ui_events(void) {
 		case SDL_APP_WILLENTERBACKGROUND:
 			/* now: SDL stops this thread at its next event pump (Android) */
 			trace("sdl: will enter background");
-			fprintf(stderr, "going to the background\n");
+			fprintf(stderr, RUN_AWAY "\n");
 			if (backgroundFn) backgroundFn();
 #ifdef __ANDROID__
 			android_second_restore(); /* SDL puts its own surfaces away for the pause */
@@ -1655,7 +1655,7 @@ bool ui_events(void) {
 			break;
 		case SDL_APP_DIDENTERFOREGROUND:
 			trace("sdl: did enter foreground");
-			fprintf(stderr, "back in the foreground\n");
+			fprintf(stderr, RUN_BACK "\n");
 #ifdef __ANDROID__
 			retained_invalidate(); /* SDL's window surface is a new one: redraw both screens */
 #endif
