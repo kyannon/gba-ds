@@ -22,7 +22,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **MK-4. Results.** After the finish the lap times and the results table are on the second screen.
 
-**MK-5. Podium.** After a cup, CONGRATULATIONS!, the cup name, the portrait, place, rank and cup table are on the second screen on black (GEN-1; until v1.4.11's later test builds on dark grey, and until v1.3.2's later test builds over the game's logo, as large as fitted and dimmed: at its own size, GEN-1, the place and cup table couldn't be read over it); the podium, crowd and trophy stay on the game screen.
+**MK-5. Podium.** After a cup, CONGRATULATIONS!, the cup name, the portrait, place, rank and cup table are on the second screen, over the podium's own scene (the sky, the castle, the road and the stand, without the drivers, crowd or trophy) at half its brightness, held still (GEN-29; until Dec 25, 2026 on black, until v1.4.11's later test builds on dark grey, and until v1.3.2's later test builds over the game's logo, as large as fitted and dimmed: at its own size, GEN-1, the place and cup table couldn't be read over it); the podium, crowd and trophy stay on the game screen.
 
 **MK-6. Pause and menus.** The pause menu stays on the game screen with the last HUD below it; in the menus the second screen shows the logo.
 
@@ -38,3 +38,8 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 - Europe and Japan are checked at a race's start and on the menus; their last lap, results, podium and pause haven't been run.
 - Time Trial (its ghost), Quick Run and Battle mode haven't been tried.
 - Link play needs a link cable: not tried.
+
+## For the merge
+
+- Changelog (Changes): "Mario Kart: Super Circuit: the cup podium's words and table are over the podium's own scene, dimmed, instead of black."
+- Cases: this game's; src/hud.c changed (hud.scene.layers, nothing without it): the HUD games' cases. Fixtures: branch `game/mario-kart-super-circuit`.

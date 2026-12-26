@@ -113,10 +113,12 @@
    ],
    "shots": {
     "hub": 100,
-    "start": 222,
-    "start2": 226,
+    "start": 230,
+    "start2": 234,
     "card": 300,
-    "taken": 400
+    "taken": 400,
+    "fading": 212,
+    "white": 217
    },
    "checks": [
     {
@@ -177,17 +179,27 @@
     },
     {
      "rule": "SA3-3",
-     "what": "the card's start: no HUD on the second screen",
-     "type": "uniform",
-     "shot": "start2",
-     "screen": "second",
-     "rect": [
-      52,
-      64,
-      712,
-      164
-     ],
-     "color": "000000"
+     "what": "the card's start: the hub's HUD gone from the second screen",
+     "type": "differs",
+     "a": {
+      "shot": "hub",
+      "rect": [
+       140,
+       70,
+       860,
+       150
+      ]
+     },
+     "b": {
+      "shot": "start2",
+      "rect": [
+       140,
+       70,
+       860,
+       150
+      ]
+     },
+     "frac": 0.1
     },
     {
      "rule": "SA3-3",
@@ -205,17 +217,26 @@
     },
     {
      "rule": "SA3-3",
-     "what": "the card: no lives on the second screen",
-     "type": "uniform",
-     "shot": "card",
-     "screen": "second",
-     "rect": [
-      52,
-      624,
-      192,
-      690
-     ],
-     "color": "000000"
+     "what": "the card: no HUD or lives on the second screen",
+     "type": "same",
+     "a": {
+      "shot": "start2",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "card",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
     },
     {
      "rule": "SA3-2",
@@ -250,6 +271,159 @@
       690
      ],
      "color": "000000"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "all white with the game screen",
+     "type": "uniform",
+     "shot": "white",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "then black till the card",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "sa3-us-hub-building",
+   "rom": "B3SE",
+   "state": "sonic-advance-3/us-hub.ss",
+   "desc": "Route 99's hub: the ring by the start leads to a building, not an act; then a door in it to the Chao Playground (the owner's report: black from the ring on)",
+   "rules": [
+    "SA3-4"
+   ],
+   "input": [
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     30,
+     "A+RIGHT"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     300,
+     "LEFT"
+    ],
+    [
+     600,
+     "-"
+    ],
+    [
+     620,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "white": 163,
+    "black": 200,
+    "building": 290,
+    "door": 540,
+    "playground": 610,
+    "back": 770
+   },
+   "checks": [
+    {
+     "rule": "SA3-4",
+     "what": "white with the game screen",
+     "type": "uniform",
+     "shot": "white",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "black behind the band",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "the building behind the HUD",
+     "type": "not_uniform",
+     "shot": "building",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "white through the door",
+     "type": "uniform",
+     "shot": "door",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "another picture in the playground",
+     "type": "differs",
+     "a": {
+      "shot": "building",
+      "rect": [
+       32,
+       200,
+       992,
+       560
+      ]
+     },
+     "b": {
+      "shot": "playground",
+      "rect": [
+       32,
+       200,
+       992,
+       560
+      ]
+     },
+     "frac": 0.2
     }
    ]
   },
@@ -288,7 +462,7 @@
     },
     {
      "rule": "SA3-3",
-     "what": "the logo before the take, without the HUD",
+     "what": "nothing before the take (a state loaded), no HUD",
      "type": "uniform",
      "shot": "logo",
      "screen": "second",
@@ -316,7 +490,7 @@
     },
     {
      "rule": "SA3-2",
-     "what": "the card's white band at the bottom, black above",
+     "what": "the card's white band at the bottom",
      "type": "pixels",
      "shot": "card",
      "screen": "second",
@@ -330,18 +504,23 @@
        976,
        580,
        "FFFFFF"
-      ],
-      [
-       512,
-       200,
-       "000000"
-      ],
-      [
-       512,
-       400,
-       "000000"
       ]
      ]
+    },
+    {
+     "rule": "SA3-2",
+     "what": "the act behind it, not black",
+     "type": "not_uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      200,
+      200,
+      824,
+      440
+     ],
+     "color": "000000",
+     "frac": 0.1
     },
     {
      "rule": "SA3-2",
@@ -508,7 +687,7 @@
     },
     {
      "rule": "SA3-2",
-     "what": "the card's white band at the bottom, black above",
+     "what": "the card's white band at the bottom",
      "type": "pixels",
      "shot": "card",
      "screen": "second",
@@ -522,18 +701,23 @@
        976,
        580,
        "FFFFFF"
-      ],
-      [
-       512,
-       200,
-       "000000"
-      ],
-      [
-       512,
-       400,
-       "000000"
       ]
      ]
+    },
+    {
+     "rule": "SA3-2",
+     "what": "the act behind it, not black",
+     "type": "not_uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      200,
+      200,
+      824,
+      440
+     ],
+     "color": "000000",
+     "frac": 0.1
     },
     {
      "rule": "SA3-3",
@@ -700,7 +884,7 @@
     },
     {
      "rule": "SA3-2",
-     "what": "the card's white band at the bottom, black above",
+     "what": "the card's white band at the bottom",
      "type": "pixels",
      "shot": "card",
      "screen": "second",
@@ -714,18 +898,23 @@
        976,
        580,
        "FFFFFF"
-      ],
-      [
-       512,
-       200,
-       "000000"
-      ],
-      [
-       512,
-       400,
-       "000000"
       ]
      ]
+    },
+    {
+     "rule": "SA3-2",
+     "what": "the act behind it, not black",
+     "type": "not_uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      200,
+      200,
+      824,
+      440
+     ],
+     "color": "000000",
+     "frac": 0.1
     },
     {
      "rule": "SA3-3",
@@ -889,11 +1078,6 @@
        48,
        580,
        "FFFFFF"
-      ],
-      [
-       512,
-       200,
-       "000000"
       ]
      ]
     },
@@ -930,7 +1114,7 @@
    "checks": [
     {
      "rule": "SA3-2",
-     "what": "the logo with the HUD before any card",
+     "what": "the act with the HUD before any card",
      "type": "not_uniform",
      "shot": "falling",
      "screen": "second",
@@ -959,11 +1143,6 @@
        48,
        580,
        "FFFFFF"
-      ],
-      [
-       512,
-       200,
-       "000000"
       ]
      ]
     }
@@ -997,7 +1176,7 @@
     },
     {
      "rule": "SA3-3",
-     "what": "the rings and time over the logo's grey",
+     "what": "the rings and time over the act's picture",
      "type": "not_uniform",
      "shot": "later",
      "screen": "second",
@@ -1100,31 +1279,36 @@
     },
     {
      "rule": "SA3-4",
-     "what": "the key count top left",
-     "type": "not_uniform",
+     "what": "the key count bottom right",
+     "type": "pixels",
      "shot": "later",
      "screen": "second",
-     "rect": [
-      76,
-      160,
-      200,
-      196
-     ],
-     "color": "000000"
+     "probes": [
+      [
+       960,
+       668,
+       "FFFFFF"
+      ]
+     ]
     },
     {
      "rule": "SA3-4",
-     "what": "the zone label bottom right",
-     "type": "not_uniform",
+     "what": "the zone label top centre",
+     "type": "pixels",
      "shot": "later",
      "screen": "second",
-     "rect": [
-      608,
-      636,
-      992,
-      676
-     ],
-     "color": "000000"
+     "probes": [
+      [
+       315,
+       115,
+       "FFFF00"
+      ],
+      [
+       667,
+       113,
+       "FFFFFF"
+      ]
+     ]
     }
    ]
   },
@@ -1155,31 +1339,36 @@
     },
     {
      "rule": "SA3-4",
-     "what": "the key count top left",
-     "type": "not_uniform",
+     "what": "the key count bottom right",
+     "type": "pixels",
      "shot": "later",
      "screen": "second",
-     "rect": [
-      76,
-      160,
-      200,
-      196
-     ],
-     "color": "000000"
+     "probes": [
+      [
+       946,
+       666,
+       "FFFFFF"
+      ]
+     ]
     },
     {
      "rule": "SA3-4",
-     "what": "the zone label bottom right",
-     "type": "not_uniform",
+     "what": "the zone label top centre",
+     "type": "pixels",
      "shot": "later",
      "screen": "second",
-     "rect": [
-      608,
-      636,
-      992,
-      676
-     ],
-     "color": "000000"
+     "probes": [
+      [
+       315,
+       115,
+       "FFFF00"
+      ],
+      [
+       667,
+       113,
+       "FFFFFF"
+      ]
+     ]
     }
    ]
   },
@@ -1210,31 +1399,36 @@
     },
     {
      "rule": "SA3-4",
-     "what": "the key count top left",
-     "type": "not_uniform",
+     "what": "the key count bottom right",
+     "type": "pixels",
      "shot": "later",
      "screen": "second",
-     "rect": [
-      76,
-      160,
-      200,
-      196
-     ],
-     "color": "000000"
+     "probes": [
+      [
+       885,
+       666,
+       "FFFFFF"
+      ]
+     ]
     },
     {
      "rule": "SA3-4",
-     "what": "the zone label bottom right",
-     "type": "not_uniform",
+     "what": "the zone label top centre",
+     "type": "pixels",
      "shot": "later",
      "screen": "second",
-     "rect": [
-      608,
-      636,
-      992,
-      676
-     ],
-     "color": "000000"
+     "probes": [
+      [
+       315,
+       115,
+       "FFFF00"
+      ],
+      [
+       667,
+       113,
+       "FFFFFF"
+      ]
+     ]
     }
    ]
   },
@@ -1252,15 +1446,143 @@
    "checks": [
     {
      "rule": "SA3-4",
-     "what": "the zone label bottom right",
-     "type": "not_uniform",
+     "what": "the zone label top centre",
+     "type": "pixels",
      "shot": "later",
      "screen": "second",
+     "probes": [
+      [
+       305,
+       115,
+       "FFFF00"
+      ],
+      [
+       705,
+       115,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sa3-us-zone2-ring",
+   "rom": "B3SE",
+   "state": "sonic-advance-3/us-zone2-hub.ss",
+   "desc": "Sunset Hill's hub into act 1 through its ring: white, black, then the act's card and HUD",
+   "rules": [
+    "SA3-2",
+    "SA3-4"
+   ],
+   "input": [
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     50,
+     "A+RIGHT"
+    ],
+    [
+     80,
+     "LEFT"
+    ],
+    [
+     106,
+     "A+LEFT"
+    ],
+    [
+     118,
+     "A"
+    ],
+    [
+     145,
+     "-"
+    ],
+    [
+     230,
+     "RIGHT"
+    ],
+    [
+     256,
+     "A+RIGHT"
+    ],
+    [
+     262,
+     "A"
+    ],
+    [
+     275,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     424,
+     "A+RIGHT"
+    ],
+    [
+     425,
+     "A"
+    ],
+    [
+     450,
+     "-"
+    ]
+   ],
+   "shots": {
+    "white": 531,
+    "black": 600,
+    "card": 740
+   },
+   "checks": [
+    {
+     "rule": "SA3-4",
+     "what": "white with the game screen",
+     "type": "uniform",
+     "shot": "white",
+     "screen": "second",
      "rect": [
-      608,
-      636,
+      32,
+      64,
       992,
-      676
+      704
+     ],
+     "color": "FFFFFF"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "black till the card",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "SA3-2",
+     "what": "the card taken",
+     "type": "log",
+     "match": "title card taken"
+    },
+    {
+     "rule": "SA3-4",
+     "what": "the card and the HUD over the act",
+     "type": "not_uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
      ],
      "color": "000000"
     }
@@ -1291,18 +1613,18 @@
       "shot": "play-redrawn",
       "rect": [
        400,
-       540,
+       570,
        992,
-       660
+       650
       ]
      },
      "b": {
       "shot": "results",
       "rect": [
        400,
-       540,
+       570,
        992,
-       660
+       650
       ]
      }
     },
@@ -1314,34 +1636,43 @@
       "shot": "play-redrawn",
       "rect": [
        400,
-       540,
+       570,
        992,
-       660
+       650
       ]
      },
      "b": {
       "shot": "fade",
       "rect": [
        400,
-       540,
+       570,
        992,
-       660
+       650
       ]
      }
     },
     {
      "rule": "SA3-7",
-     "what": "no HUD left on the second screen in the results",
-     "type": "uniform",
-     "shot": "results",
-     "screen": "second",
-     "rect": [
-      52,
-      64,
-      712,
-      164
-     ],
-     "color": "000000"
+     "what": "no HUD left on the second screen in the results (nothing changes there to the fade)",
+     "type": "same",
+     "a": {
+      "shot": "results",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "fade",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
     },
     {
      "rule": "SA3-7",
@@ -1396,17 +1727,22 @@
     },
     {
      "rule": "SA3-4",
-     "what": "the zone label bottom right",
-     "type": "not_uniform",
+     "what": "the zone label top centre",
+     "type": "pixels",
      "shot": "hub",
      "screen": "second",
-     "rect": [
-      608,
-      636,
-      992,
-      676
-     ],
-     "color": "000000"
+     "probes": [
+      [
+       315,
+       115,
+       "FFFF00"
+      ],
+      [
+       667,
+       113,
+       "FFFFFF"
+      ]
+     ]
     }
    ]
   },

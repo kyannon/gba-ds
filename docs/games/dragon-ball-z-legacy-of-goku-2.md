@@ -24,7 +24,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **DBZ2-5. Elsewhere, the last picture.** In a conversation, at a save point's menu (Save / Switch Characters), in the game's own pause menu, map, Dragon Radar or any other screen of its own, and wherever neither R nor START opens anything (a scene played on the field), the second screen keeps the last picture; before the first, the logo.
 
-**DBZ2-6. Flying.** Flying over the world (after reading a World Map sign), the small map of the world at the game screen's top right (its outline, your arrow and the places' marks) moves to the second screen, twice as big and in the middle, on the plain dark background; the game screen goes on without it, the haze over the horizon below it as the game draws it. The map of the area you left is forgotten: landing in an area brings that area's map. (An exception to the second screen being drawn at the game's size, as the racing games' course maps are: the small map is hard to read at its own size.) The world map's frame is grown from what's drawn: if your arrow goes past the outline's edge, the picture moves a few pixels to stay in the middle.
+**DBZ2-6. Flying.** Flying over the world (after reading a World Map sign), the small map of the world at the game screen's top right (its outline, your arrow and the places' marks) moves to the second screen, twice as big and in the middle, over a dimmed, still piece of the sky the game shows as the flight begins (its blue and clouds, scaled up to fill the screen: GEN-29; until v1.9.6 a plain dark background); the game screen goes on without it, the haze over the horizon below it as the game draws it. The map of the area you left is forgotten: landing in an area brings that area's map. (An exception to the second screen being drawn at the game's size, as the racing games' course maps are: the small map is hard to read at its own size.) The world map's frame is grown from what's drawn: if your arrow goes past the outline's edge, the picture moves a few pixels to stay in the middle.
 
 **DBZ2-7. One screen.** With one screen, the game plays as it is.
 
@@ -51,3 +51,8 @@ Tried in the USA release with a save at the Northern Mountains (Gohan at level 3
 | Title | DISPCNT `0x0C00`, BG2 alone (the logo painted into the picture); Select Game `0x1E40`; intro `0x0800` |
 | Debug menu | hold START on the title with `0x0202B32D` = 2 (Japan `0x0202B371`); Map Test's Zone / Area / Variation (rows 3-5) and A: a field with every fighter |
 | A save point's menu | START there is Save (harmless on the hidden copy, which has no battery save) |
+
+## For the merge
+
+- Changelog (Changes): "Dragon Ball Z: The Legacy of Goku II: while flying, the map of the world is over the game's own sky, dimmed, on the second screen, instead of a dark background."
+- Cases: this game's only (its profile alone changed). Fixtures: branch `game/dragon-ball-z-legacy-of-goku-2`.

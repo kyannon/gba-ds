@@ -126,6 +126,7 @@ typedef struct {
 	bool cardTaken;
 	int cardPreFor, cardAway;
 	uint32_t cardBest[GBA_W * GBA_H];
+	bool cardHave; /* with hud.still: a taken card is laid over the backdrop (hud.c's cardOver) */
 	int sideScore; /* hud.card.side: how far off centre its best take is (-1: none) */
 	uint32_t sideBest[GBA_W * GBA_H];
 	bool hudAlt; /* the HUD on its other layer (hud.alt: SMA2's boss rooms) */
@@ -183,12 +184,18 @@ extern HudState hud;
 /* once a frame for a game with a HUD split (hud.hudProf): this frame's HUD
  * picture, put up through hud.hooks */
 void update_hud(void);
+/* MapProfile.blackShot: once a frame after the HUD (paused: blackIf matches); whether the picture is on the second screen */
+bool hud_shot_step(bool paused);
+bool hud_shot_up(void);
+const uint8_t* hud_shot(void);             /* the picture, GBA_W x GBA_H greys, for a state saved while it's up (NULL: it isn't) */
+void hud_shot_loaded(const uint8_t* px);   /* a state's (NULL: it has none, or another moment's is dropped) */
 void hud_wipe_step(void); /* after it, once a frame (GEN-30) */
 bool hud_wiped_shut(void); /* a wipe has closed all the way over the HUD, and the game screen hasn't opened again */
 bool hud_faded_out(void);
 /* hud.fadeBanks: the place has gone all the way to black: its map, its backdrop and the map's extent are done with */
 void hud_place_gone(void);
 /* the HUD is on the second screen, its backdrop with it */
+bool hud_still_settled(void); /* the HUD is up over its backdrop, and that's the final take of it */
 bool hud_ready(void); /* the game screen has faded to black (second.c) */
 /* the game went back a step of the rewind buffer, two frames (second_step after a second_jump with neither a state
  * loaded nor a restart) */
