@@ -354,6 +354,16 @@ static void map_refresh_step(void) {
 		if (lf) sec.logoHolding = lp->logoIfLast ? 0 : 60;
 		else if (sec.logoHolding > 0) --sec.logoHolding;
 		lf = lf || sec.logoHolding > 0;
+		if (lp && lp->logoLong.frames) {
+			if (memprobes_match(&lp->logoLong.when, 1, sec.emu)) {
+				sec.logoLongRun = S_MIN(sec.logoLongRun + 1, lp->logoLong.frames), sec.logoLongGap = 0;
+			} else if (memprobes_match(&lp->logoLong.pause, 1, sec.emu)) {
+				sec.logoLongGap = 0;
+			} else if (++sec.logoLongGap >= lp->logoLong.gap) {
+				sec.logoLongRun = sec.logoLongGap = 0;
+			}
+			lf = lf || sec.logoLongRun >= lp->logoLong.frames;
+		}
 		if (sec.debug && lf != sec.logoForced) fprintf(stderr, "frame %llu: logo only %s\n", (unsigned long long) sec.frame, lf ? "on" : "off");
 		sec.logoForced = lf;
 		/* (blackIf: the second screen fading to black while it matches, back as it stops; 16 frames) */
@@ -697,7 +707,7 @@ void second_state_load(const uint8_t* b, size_t n) {
 	hud.mapTitleN = 0, hud.hudLogoBelowDone = false;
 	++hud.mapTitleGen;
 	hud.heldN = 0, hud.heldNumW = 0, hud.heldArmed = true;
-	sec.logoForced = false, sec.logoHolding = 0, sec.blackLevel = 0;
+	sec.logoForced = false, sec.logoHolding = 0, sec.logoLongRun = sec.logoLongGap = 0, sec.blackLevel = 0;
 	hud_shot_loaded(NULL), shotFailed = false;
 	if (!ours) {
 		if (b && sec.debug) fprintf(stderr, "load state: its second screen is for another game or version: not used\n");
@@ -892,7 +902,7 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	 * profile's live view) */
 	sec.tgState = TG_IDLE, sec.fadeLevel = 256, sec.tgFrames = 0, sec.fadeUpload = false;
 	sec.viewAlt = sec.viewWait = sec.pressCap = false, sec.tgCapWant = 0, sec.pageOffset = 0;
-	sec.logoForced = false, sec.logoHolding = 0, sec.blackLevel = 0;
+	sec.logoForced = false, sec.logoHolding = 0, sec.logoLongRun = sec.logoLongGap = 0, sec.blackLevel = 0;
 	hud_shot_loaded(NULL), shotFailed = false;
 	sec.liveOn = false, sec.livePx = NULL, sec.capSubject = false, sec.capRoom = false;
 	/* A quick-load can be queued just before the core detects the new subgame. */
@@ -1013,6 +1023,7 @@ void second_jump(void) {
 	twins_jump();
 	climb_reset();
 	gbtwin_reset();
+	sec.logoLongRun = sec.logoLongGap = 0;
 	jumped = true;
 }
 

@@ -4667,6 +4667,165 @@
     "later": 650
    },
    "checks": []
+  },
+  {
+   "id": "m3-jp-talk-long",
+   "rom": "A3UJ",
+   "state": "mother-3/jp-porky.ss",
+   "desc": "the Status shown, then a state talking to the frog loaded and left there: the Status for 20 seconds, then the logo; the talk ended, the Status again",
+   "rules": [
+    "M3-5",
+    "M3-10"
+   ],
+   "input": [
+    [
+     400,
+     "LOAD:mother-3/jp-porky-talk.ss"
+    ],
+    [
+     1700,
+     "A"
+    ],
+    [
+     1706,
+     "-"
+    ],
+    [
+     1780,
+     "B"
+    ],
+    [
+     1786,
+     "-"
+    ],
+    [
+     1860,
+     "A"
+    ],
+    [
+     1866,
+     "-"
+    ],
+    [
+     1940,
+     "A"
+    ],
+    [
+     1946,
+     "-"
+    ],
+    [
+     2020,
+     "A"
+    ],
+    [
+     2026,
+     "-"
+    ],
+    [
+     2100,
+     "A"
+    ],
+    [
+     2106,
+     "-"
+    ],
+    [
+     2180,
+     "A"
+    ],
+    [
+     2186,
+     "-"
+    ],
+    [
+     2260,
+     "A"
+    ],
+    [
+     2266,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 380,
+    "talking": 1580,
+    "long": 1640,
+    "walking": 2480
+   },
+   "checks": [
+    {
+     "rule": "M3-10",
+     "what": "the logo, idle, after 20 seconds",
+     "type": "uniform",
+     "shot": "long",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "M3-5",
+     "what": "the Status still up just before",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "talking",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "m3-jp-campfire",
+   "rom": "A3UJ",
+   "state": "mother-3/jp-campfire-walk.ss",
+   "desc": "the area's map while climbing, then Chapter 1's campfire loaded, a scene the game doesn't mark (from a whole run): the map for 20 seconds, then the logo",
+   "rules": [
+    "M3-10"
+   ],
+   "input": [
+    [
+     400,
+     "LOAD:mother-3/jp-campfire.ss"
+    ]
+   ],
+   "shots": {
+    "map": 380,
+    "early": 1580,
+    "late": 1640
+   },
+   "checks": [
+    {
+     "rule": "M3-10",
+     "what": "the logo, idle, after 20 seconds",
+     "type": "uniform",
+     "shot": "late",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "303030"
+    }
+   ]
   }
  ]
 }
