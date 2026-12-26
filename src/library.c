@@ -291,7 +291,13 @@ static bool game_code(const char* path, const struct stat* st, char code[5]) {
 		memcpy(code, c->code, 5);
 		return true;
 	}
-	if (!emu_rom_file_code(path, code)) {
+	if (emu_is_archive_name(path) && st->st_size >= 64 * 1024 * 1024) /* (before it's opened: the last line if it never ends) */
+		fprintf(stderr, "library: looking in %s (%lld MB)\n", path, (long long) st->st_size / (1024 * 1024));
+	Uint32 t0 = SDL_GetTicks();
+	bool found = emu_rom_file_code(path, code);
+	Uint32 took = SDL_GetTicks() - t0;
+	if (took >= 1000) fprintf(stderr, "library: %s took %u ms to look at\n", path, (unsigned) took); /* (issue #171) */
+	if (!found) {
 		if (emu_is_archive_name(path)) fprintf(stderr, "library: no GBA or Game Boy ROM in %s\n", path);
 		return false;
 	}
@@ -308,9 +314,8 @@ static bool game_code(const char* path, const struct stat* st, char code[5]) {
 		code_cache_add(&n);
 	}
 	codeCacheDirty = true;
-#ifdef __3DS__
 	/* (kept as it goes: a first reading of a large folder that's cut
-	 * short isn't started over) */
+	 * short isn't started over: the 3DS's SD card, or an app closed part way, issue #171) */
 	static int unsaved;
 	if (++unsaved >= 100 && scanCfg) {
 		unsaved = 0;
@@ -319,7 +324,6 @@ static bool game_code(const char* path, const struct stat* st, char code[5]) {
 		codeCacheAll = false;
 		codeCacheDirty = true;
 	}
-#endif
 	return true;
 }
 

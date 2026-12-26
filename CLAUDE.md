@@ -400,7 +400,7 @@ release zip, which replaces the main install.
   `LIBMGBA_ONLY` (that forces zlib off; .zip ROMs need it), and LTO off.
 - **mGBA is patched for speed** (the owner's decision, Dec 3, 2026): the
   patches in `third_party/mgba-patches/` (eight of cmyksoda's, from the 3DS port, and
-  three of GBA DS's own: `cpu-speed.patch`, `gba-dma-fifo-state.patch`, a fix for
+  four of GBA DS's own: `archive-size-limit.patch` (issue #171, GEN-31), `cpu-speed.patch`, `gba-dma-fifo-state.patch`, a fix for
   states saved mid sound-FIFO DMA, Dec 7, 2026, and `rewind-pending-diff.patch`, a fix for
   rewinding to a wrong state, issue #156, Dec 10, 2026; MPL-2.0; its README says what each
   does), applied in `series` order by `mgba_patch` in
