@@ -3601,6 +3601,12 @@ static int ctlMode;
 static bool ctlPlaying; /* Auto: the player is controlling the character */
 static char ctlPath[1400];
 
+/* the profile with this code, if it has a layout besides the GBA's */
+static const MapProfile* ctl_profile(const char* code) {
+	const MapProfile* p = profile_find(code);
+	return p && (p->controls.fourFace || p->controls.snes.bottom) ? p : NULL;
+}
+
 /* The game's own HUD is up (display mode and a sprite at each position). */
 static bool ctl_playing_now(void) {
 	const typeof(ctlProf->controls)* c = &ctlProf->controls;
@@ -3659,6 +3665,22 @@ static void ctl_save(void) {
 	if (!f) return;
 	fprintf(f, "%s\n", ctl_name(ctlMode));
 	fclose(f);
+}
+
+/* GEN-32: a game with a layout besides the GBA's asks which to use the first time it's played (no .controls
+ * file yet), before it starts. Where the profile can tell play from menus (Tony Hawk's), the PlayStation's
+ * buttons are Auto: the menus keep the GBA's A and B. */
+static void ctl_ask_first(void) {
+	if (!ctlProf || !library_controls_ask_built()) return;
+	snprintf(ctlPath, sizeof(ctlPath), "%s/%s.controls", cfg->stateDir, gp.base);
+	if (file_exists(ctlPath)) return;
+	bool alt = false;
+	const bool hasAuto = ctl_tiles() > CTL_AUTO;
+	const ControlsAsk q = { romPath, emu.gameCode, emu.romCrc, ctlProf->title, !ctl_snes(), hasAuto };
+	if (!library_controls_ask(cfg, &q, &alt)) return;
+	ctlMode = !alt ? CTL_GBA : hasAuto ? CTL_AUTO : CTL_FOUR;
+	mkdirs(cfg->stateDir);
+	ctl_save();
 }
 
 /* the picker is in the quick bar, while it's up */
@@ -4924,7 +4946,7 @@ static uint32_t build_keys(const bool* now, int modBtn, bool modIsGame, bool ffM
 		bool snes = ctl_four() && ctl_snes() && snesHere;
 		if (snes) {
 			/* by position, as the profile says (Super Mario Advance 2: B
-			 * bottom jumps, Y left runs, A right and X top spin jump) */
+			 * bottom jumps, Y left and X top run, A right spin jumps) */
 			const typeof(ctlProf->controls.snes)* sn = &ctlProf->controls.snes;
 			int right = cfg->abSwap ? B_B : B_A, bottom = cfg->abSwap ? B_A : B_B;
 			if (HELD_IN(right)) keys |= sn->right;
@@ -7059,7 +7081,7 @@ static void ss_setup(const char* rom, const char* code) {
 	tilt_setup(); /* (GB-17) */
 	{
 		const MapProfile* cp = profile_find(code);
-		ctlProf = cp && (cp->controls.fourFace || cp->controls.snes.bottom) ? cp : NULL;
+		ctlProf = ctl_profile(code);
 		tallSupported = cp && cp->logoOnly && (cp->tall.on[0].addr || cp->climb.on[0].addr);
 		cpuBoostSupported = cp && cp->cpuSpeed > 0 && cp->cpuSpeed != 100 && emu_cpu_speed_supported();
 		snesHere = false;
@@ -7585,6 +7607,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		char d[640];
 		fprintf(stderr, "ROM: %s\n", dump_text(d, sizeof(d)));
 	}
+	ctlProf = ctl_profile(emu.gameCode);
+	ctl_ask_first(); /* (GEN-32; before the achievements, whose banner would run out behind it) */
 #ifdef __wasi__
 	webPlaying = true;
 #endif

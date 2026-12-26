@@ -1796,6 +1796,50 @@
     }
    ],
    "patch_on": "smw2yigba_voice_removal(E)0.1.ips"
+  },
+  {
+   "id": "sm3-us-controls-ask",
+   "rom": "A3AE",
+   "state": "super-mario-advance-3/us-level-6-7.ss",
+   "desc": "the first time the game is played: START keeps the GBA's layout and starts the game, which doesn't get the press",
+   "rules": [
+    "GEN-32",
+    "SM3-7"
+   ],
+   "env": {
+    "GBADS_CONTROLS_ASK": "1"
+   },
+   "input": [
+    [
+     40,
+     "START"
+    ],
+    [
+     44,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ask": 30,
+    "end": 120
+   },
+   "golden": [
+    "ask"
+   ],
+   "checks": [
+    {
+     "rule": "GEN-32",
+     "what": "asked",
+     "type": "log",
+     "match": "^controls: asking \\(first time played\\), GBA or Super Nintendo$"
+    },
+    {
+     "rule": "GEN-32",
+     "what": "the GBA's kept",
+     "type": "log",
+     "match": "^controls: gba$"
+    }
+   ]
   }
  ]
 }

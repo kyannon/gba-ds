@@ -18000,10 +18000,10 @@ static const HudGameBack wwiGameBack = {
 #define DK_US_STEPS { { 0, 83 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 120 } }
 #define DK_JP_STEPS { { 0, 80 }, { K_START, 3 }, { 0, 80 }, { K_START, 3 }, { 0, 70 } }
 #define DK_NO_SPRITES { { -64, -64, 300, 230, 0, 1023, -1, 0 } }
-#define DK_LOGO_L { .steps = DK_US_STEPS, .mask = &logoMaskDKE, .hide = DK_NO_SPRITES, .rev = 1 }
-#define DK_LOGO_D { .steps = DK_US_STEPS, .mask = &logoMaskDKD, .hide = DK_NO_SPRITES, .rev = 1 }
-#define DK_LOGO_JL { .steps = DK_JP_STEPS, .mask = &logoMaskDKJL, .hide = DK_NO_SPRITES, .rev = 1 }
-#define DK_LOGO_JD { .steps = DK_JP_STEPS, .mask = &logoMaskDKJD, .hide = DK_NO_SPRITES, .rev = 1 }
+#define DK_LOGO_L { .steps = DK_US_STEPS, .mask = &logoMaskDKE, .hide = DK_NO_SPRITES, .rev = 2 }
+#define DK_LOGO_D { .steps = DK_US_STEPS, .mask = &logoMaskDKD, .hide = DK_NO_SPRITES, .rev = 2 }
+#define DK_LOGO_JL { .steps = DK_JP_STEPS, .mask = &logoMaskDKJL, .hide = DK_NO_SPRITES, .rev = 2 }
+#define DK_LOGO_JD { .steps = DK_JP_STEPS, .mask = &logoMaskDKJD, .hide = DK_NO_SPRITES, .rev = 2 }
 
 static bool dk_field(Emu* s) { return emu_read16(s, 0x0400000A) == 0x1D81; }
 static bool dk_battle(Emu* s) { return (emu_read16(s, 0x04000008) & 0xFF03) == 0x4C03; }
@@ -20916,15 +20916,15 @@ static const MapProfile profiles[] = {
 			/* the level list's title row (the level's name) above it */
 			.mapTitleRows = 14,
 		},
-		/* SNES layout: B (bottom) jumps (GBA A), Y (left) runs (GBA B), A
-		 * (right) and X (top) spin jump (GBA R); L pans the camera left, R
+		/* SNES layout: B (bottom) jumps (GBA A), Y (left) and X (top) run
+		 * (GBA B), A (right) spin jumps (GBA R); L pans the camera left, R
 		 * right. In a level and not paused (0x03002BC3: 2 paused, 0
 		 * playing; message boxes 0 too). While GBA L is held the game pans
 		 * the way 0x03004005 says (1 right, 2 left), which it takes from
 		 * the way Mario (or Yoshi, when he rides) faces; set each frame, it
 		 * pans either way without turning anyone. */
 		.controls = {
-			.snes = { .right = K_R, .bottom = K_A, .top = K_R, .left = K_B,
+			.snes = { .right = K_R, .bottom = K_A, .top = K_B, .left = K_B,
 			          .pan = 0x03004005,
 			          .when = { { 0x03002BC6, 0xFF, 0x24, 1 }, { 0x0400000E, 0xFFFC, 0xDC44, 2 },
 			                    { 0x03002BC3, 0xFF, 0x00, 1 } } },
@@ -21593,7 +21593,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		/* the title is one bitmap (mode 4) from frame ~880: the tyre and
 		 * lettering inside the mask, the swirl behind left out (CNK-1) */
-		.logo = { .wait = 950, .mask = &logoMaskCNK },
+		.logo = { .wait = 950, .mask = &logoMaskCNK, .rev = 1 },
 		.hud = {
 			/* driving: the course map's cell filled (CNK-2), and the game's
 			 * fade-in done (0x03002A5B: 0xB0-0xF0 as a race fades in through
@@ -24579,7 +24579,7 @@ static const MapProfile profiles[] = {
 		},
 		/* the title's lettering, painted into its picture with Joe: a mask; PRESS START (sprites
 		 * below it) left out (CBJ-1) */
-		.logo = { .wait = 720, .mask = &logoMaskCBJ, .hide = { { -64, 96, 255, 159, 0, 1023, -1, 0 } } },
+		.logo = { .wait = 720, .mask = &logoMaskCBJ, .hide = { { -64, 96, 255, 159, 0, 1023, -1, 0 } }, .rev = 1 },
 	},
 	{
 		/* Shantae Advance: Risky Revolution (docs/games/shantae-advance-risky-revolution.md): the 2024
@@ -25277,7 +25277,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		/* the title's MRA and Motoracer Advance, the mode-4 picture alone (PRESS START is a sprite), its white ground
 		 * clear; up from frame ~1560, from power-on with no button pressed (MRA-1) */
-		.logo = { .steps = { { 0, 1640 } }, .layer = 2, .maxY = 150, .lightEdgeClear = true },
+		.logo = { .steps = { { 0, 1640 } }, .mask = &logoMaskMRA, .rev = 1 },
 		.hud = {
 			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
 			/* a race: mode 1, BG0 the HUD's (screen block 30, character block 3, priority 0), and the top bar's left
@@ -26267,9 +26267,11 @@ static void mmbn4_b4bj(MapProfile* p) {
  * logo on BG3 over its own dark grid, which comes in later */
 static void mmbn2_jpn(MapProfile* p) {
 	p->logo.wait = 560;
+	p->logo.mask = &logoMaskMMBN2J;
 	p->logo.maxY = 140;
-	p->logo.edgeClear[0] = 0x080808, p->logo.edgeClear[1] = 0x214A29;
-	p->logo.edgeClear[2] = 0x316329, p->logo.edgeClear[3] = 0x4A7B39;
+	memset(p->logo.edgeClear, 0, sizeof(p->logo.edgeClear)); /* (the USA's grid) */
+	p->logo.hide[0] = (SpriteRule) { -64, -64, 300, 230, 0, 1023, -1, 0 }; /* PRESS START, over the emblem */
+	p->logo.rev = 1;
 }
 /* Battle Network Rockman EXE (Japan): its logo, ロックマン エグゼ, fills
  * BG3 with the blue behind it (MMBN-1) */

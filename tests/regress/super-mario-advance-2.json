@@ -1339,6 +1339,119 @@
      "frac": 0.9
     }
    ]
+  },
+  {
+   "id": "sma-us-controls-ask",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-level.ss",
+   "desc": "the first time the game is played: the button layouts, the GBA's picked; RIGHT picks Super Nintendo (and says it overrides the player's own), A goes to Play game, A starts the game with the SNES layout, without giving it the press",
+   "rules": [
+    "GEN-32",
+    "SMA-5"
+   ],
+   "env": {
+    "GBADS_CONTROLS_ASK": "1"
+   },
+   "input": [
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     200,
+     "X+RIGHT"
+    ],
+    [
+     220,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ask": 30,
+    "ask-snes": 54,
+    "ask-play": 74,
+    "end": 240
+   },
+   "golden": [
+    "ask",
+    "ask-snes",
+    "ask-play"
+   ],
+   "checks": [
+    {
+     "rule": "GEN-32",
+     "what": "asked",
+     "type": "log",
+     "match": "^controls: asking \\(first time played\\), GBA or Super Nintendo$"
+    },
+    {
+     "rule": "GEN-32",
+     "what": "the SNES layout in use",
+     "type": "log",
+     "match": "^controls: snes$"
+    },
+    {
+     "rule": "SMA-5",
+     "what": "X (top) runs: GBA B with RIGHT",
+     "type": "log",
+     "match": "^frame \\d+: game keys 012$"
+    }
+   ]
+  },
+  {
+   "id": "sma-us-controls-kept",
+   "rom": "AA2E",
+   "state": "super-mario-advance-2/us-level.ss",
+   "desc": "a layout picked before (the GBA's): not asked again, the game starts at once",
+   "rules": [
+    "GEN-32"
+   ],
+   "env": {
+    "GBADS_CONTROLS_ASK": "1"
+   },
+   "controls": "gba",
+   "input": [
+    [
+     30,
+     "A"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 60
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "GEN-32",
+     "what": "the layout kept, no question: the game gets A at once",
+     "type": "log",
+     "match": "^frame [23]\\d: game keys 001$"
+    }
+   ]
   }
  ]
 }
