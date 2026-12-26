@@ -64,7 +64,7 @@ LIBS       := $(MGBA_BUILD)/libmgba.a $(ZLIB_A) -lSDL2 -lpthread -lm
 # headers and the drm-lease protocol, vendored in third_party/wayland
 WL_DIR     := third_party/wayland
 WL_SRC     := $(WL_DIR)/drm-lease-v1-protocol.c
-CORE_SRC   := src/emu.c src/patch.c src/mapcap.c src/profiles.c src/logo_masks.c src/climb.c src/gbtwin.c src/trace.c
+CORE_SRC   := src/emu.c src/patch.c src/mapcap.c src/profiles.c src/logo_masks.c src/climb.c src/gbtwin.c src/trace.c src/rgba.c
 # RetroAchievements: rcheevos (MIT), vendored in third_party/rcheevos
 RC_DIR     := third_party/rcheevos
 RC_SRC     := $(wildcard $(RC_DIR)/src/*.c $(RC_DIR)/src/rapi/*.c $(RC_DIR)/src/rcheevos/*.c) $(RC_DIR)/src/rhash/md5.c
@@ -76,9 +76,9 @@ WEBP_OBJ   := $(patsubst $(WEBP_DIR)/src/%.c,$(OUT)/libwebp/%.o,$(WEBP_SRC))
 
 # The second-screen module (discussion #75): what a libretro core compiles beside CORE_SRC and
 # src/logo.c, without SDL (make module-check)
-MODULE_SRC := src/workers.c src/twins.c src/toggle.c src/second.c src/hud.c src/rgba.c
+MODULE_SRC := src/workers.c src/twins.c src/toggle.c src/second.c src/hud.c
 
-APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/game.c src/hud_layers.c src/paths.c src/image.c src/brand_data.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/esinteg.c src/textfont.c src/pixfont.c src/fonts_data.c src/ra.c src/http.c src/sha256.c src/widedl.c src/chtdl.c src/update.c src/clocks.c src/record.c $(MODULE_SRC) src/drmlease.c src/upscale.c src/upscale_shaders.c $(WL_SRC) $(CORE_SRC)
+APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/colorpick.c src/folderpick.c src/patchlist.c src/game.c src/hud_layers.c src/paths.c src/image.c src/brand_data.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/esinteg.c src/textfont.c src/ctrfont.c src/pixfont.c src/fonts_data.c src/ra.c src/http.c src/sha256.c src/widedl.c src/chtdl.c src/update.c src/clocks.c src/record.c $(MODULE_SRC) src/drmlease.c src/upscale.c src/upscale_shaders.c $(WL_SRC) $(CORE_SRC)
 
 all: $(OUT)/gba-ds
 
@@ -141,7 +141,7 @@ $(OUT)/module-check: tools/module_check.c $(NOSDL_SRC) src/*.h $(MGBA_BUILD)/lib
 
 # tests for the interface's language and its fonts (tools/test_i18n.c); DejaVu Sans is
 # only the stand-in fallback face for the font part
-test-i18n: tools/test_i18n.c src/i18n.c src/textfont.c src/fonts_data.c
+test-i18n: tools/test_i18n.c src/i18n.c src/textfont.c src/ctrfont.c src/pixfont.c src/fonts_data.c
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $(OUT)/test-i18n $^ -lm -lpthread
 	$(OUT)/test-i18n $(firstword $(wildcard /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf))
@@ -188,7 +188,8 @@ $(OUT)/libretro-host: tools/libretro_host.c tools/png.c src/*.h third_party/libr
 # The core's checks (CI: .github/workflows/module.yml): it exports only retro_*, and the host plays
 # tests/libretro/gb-test-rom.txt on tools/make_gb_test_rom.py's ROMs as each kind of frontend does,
 # the serialize, run-ahead and netplay runs compared with the plain one, and a clock given to the
-# clock ROM's cartridge must reach the game and come back. The runs' folders are in
+# clock ROM's cartridge must reach the game and come back. The tilt ROM's square must be
+# where a ball would roll with the frontend's accelerometer tipped each way (GB-17). The runs' folders are in
 # $(OUT)/core-check, their working directory (the core makes no file outside them)
 CHECK_DIR = $(abspath $(OUT))/core-check
 core-check: $(OUT)/$(CORE_NAME) $(OUT)/libretro-host
@@ -215,4 +216,11 @@ core-check: $(OUT)/$(CORE_NAME) $(OUT)/libretro-host
 	run views-off gbads-test.gb --views off --no-swfb && \
 	run plain-gbc gbads-test.gbc && \
 	run clock gbads-test-clock.gb --rtc $(abspath $(OUT))/gbtest/gbads-test-clock.rtc && \
+	run tilt-level gbads-test-tilt.gb --sensors 0,0,0 --expect-pixel 300:120,76:000000 && \
+	run tilt-right gbads-test-tilt.gb --sensors -0.25,0,0 --expect-pixel 300:156,76:000000 && \
+	run tilt-left gbads-test-tilt.gb --sensors 0.25,0,0 --expect-pixel 300:85,76:000000 && \
+	run tilt-top gbads-test-tilt.gb --sensors 0,-0.25,0 --expect-pixel 300:120,41:000000 && \
+	run tilt-bottom gbads-test-tilt.gb --sensors 0,0.25,0 --expect-pixel 300:120,112:000000 && \
+	run tilt-runahead gbads-test-tilt.gb --mode runahead=2 --sensors -0.25,0,0 --expect-pixel 300:156,76:000000 && \
+	run tilt-second gbads-test-tilt.gb --mode second=2 --sensors -0.25,0,0 --expect-pixel 300:156,76:000000 && \
 	echo "core-check: $$n host runs passed"

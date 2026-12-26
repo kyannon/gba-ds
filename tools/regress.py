@@ -33,6 +33,8 @@ compared exactly (a case can allow a tolerance). See docs/TESTING.md.
 import argparse, fnmatch, glob, html, json, os, re, shutil, struct, subprocess, sys, tempfile, time, zipfile
 from concurrent.futures import ThreadPoolExecutor
 
+import make_titles
+
 try:
     from PIL import Image, ImageChops
 except ImportError:
@@ -343,6 +345,11 @@ def run_app(case, args, workdir):
         os.makedirs(ad, exist_ok=True)
         if "--asset_dir=" + ad not in extra:
             extra.append("--asset_dir=" + ad)
+    # GEN-32: "controls": the button layout the quick bar kept for this ROM ("gba", "snes", "four", "auto")
+    if case.get("controls"):
+        os.makedirs(os.path.join(workdir, "state"), exist_ok=True)
+        with open(os.path.join(workdir, "state", case["rom"] + ".controls"), "w") as f:
+            f.write(case["controls"] + "\n")
     if case.get("save"):
         sav = os.path.join(args.fixtures, "saves", case["save"])
         if not os.path.exists(sav):
@@ -401,6 +408,11 @@ def run_app(case, args, workdir):
                # the first-run language question (issue #92, GEN-18) is never asked unless a case
                # asks for it (a release version's build would ask it in every fresh state folder)
                GBADS_LANG_ASK="0",
+               # screens slide in and out over real time (issue #112): off, so each picture is
+               # the same on every run
+               GBADS_NO_SLIDE="1",
+               # nor a game's button layout (GEN-32), which every case of a game with two would meet
+               GBADS_CONTROLS_ASK="0",
                # a dev build records every session (src/record.h): not the cases'
                GBADS_RECORD="0")
     if not args.paced:
@@ -910,9 +922,9 @@ def main():
                 return
             args.only = (args.only or []) + slugs
     cases = load_cases(args.only)
-    bad = toggle_lint(cases)
+    bad = toggle_lint(cases) + make_titles.lint()  # (GEN-33: every version of a game has its own name)
     if bad:
-        print("Toggle lint (GEN-14):")
+        print("Rules files (GEN-14, GEN-33):")
         for b in bad:
             print("  " + b)
         sys.exit(1)

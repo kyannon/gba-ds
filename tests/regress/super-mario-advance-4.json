@@ -52,8 +52,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -61,7 +61,8 @@
       264
      ],
      "color": "000000",
-     "shot": "start"
+     "shot": "start",
+     "frac": 0.6
     },
     {
      "rule": "SM4-6",
@@ -134,8 +135,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -143,7 +144,8 @@
       264
      ],
      "color": "000000",
-     "shot": "map"
+     "shot": "map",
+     "frac": 0.6
     },
     {
      "rule": "SM4-4",
@@ -629,8 +631,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -638,7 +640,8 @@
       264
      ],
      "color": "000000",
-     "shot": "map"
+     "shot": "map",
+     "frac": 0.6
     },
     {
      "rule": "SM4-2",
@@ -845,8 +848,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -854,7 +857,8 @@
       264
      ],
      "color": "000000",
-     "shot": "map"
+     "shot": "map",
+     "frac": 0.6
     },
     {
      "rule": "SM4-6",
@@ -1096,8 +1100,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -1105,7 +1109,8 @@
       264
      ],
      "color": "000000",
-     "shot": "start"
+     "shot": "start",
+     "frac": 0.6
     },
     {
      "rule": "SM4-6",
@@ -1208,8 +1213,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -1217,7 +1222,8 @@
       264
      ],
      "color": "000000",
-     "shot": "start"
+     "shot": "start",
+     "frac": 0.6
     },
     {
      "rule": "SM4-6",
@@ -1449,14 +1455,14 @@
     "SM4-2"
    ],
    "shots": {
-    "start": 60
+    "pillars": 60
    },
    "checks": [
     {
      "rule": "SM4-2",
      "what": "the status bar along the top",
      "type": "not_uniform",
-     "shot": "start",
+     "shot": "pillars",
      "rect": [
       32,
       64,
@@ -1470,7 +1476,7 @@
      "rule": "SM4-2",
      "what": "the P meter centred along the bottom",
      "type": "not_uniform",
-     "shot": "start",
+     "shot": "pillars",
      "rect": [
       432,
       664,
@@ -1714,14 +1720,14 @@
     "SM4-2"
    ],
    "shots": {
-    "start": 60
+    "windows": 60
    },
    "checks": [
     {
      "rule": "SM4-2",
      "what": "the status bar along the top",
      "type": "not_uniform",
-     "shot": "start",
+     "shot": "windows",
      "rect": [
       32,
       64,
@@ -1735,7 +1741,7 @@
      "rule": "SM4-2",
      "what": "the P meter centred along the bottom",
      "type": "not_uniform",
-     "shot": "start",
+     "shot": "windows",
      "rect": [
       432,
       664,
@@ -2316,8 +2322,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -2325,7 +2331,8 @@
       264
      ],
      "color": "000000",
-     "shot": "start"
+     "shot": "start",
+     "frac": 0.6
     },
     {
      "rule": "SM4-6",
@@ -2394,8 +2401,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -2403,7 +2410,8 @@
       264
      ],
      "color": "000000",
-     "shot": "start"
+     "shot": "start",
+     "frac": 0.6
     },
     {
      "rule": "SM4-6",
@@ -2472,8 +2480,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -2481,7 +2489,8 @@
       264
      ],
      "color": "000000",
-     "shot": "start"
+     "shot": "start",
+     "frac": 0.6
     },
     {
      "rule": "SM4-6",
@@ -2728,8 +2737,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -2737,7 +2746,8 @@
       264
      ],
      "color": "000000",
-     "shot": "start"
+     "shot": "start",
+     "frac": 0.6
     },
     {
      "rule": "SM4-6",
@@ -2917,8 +2927,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -2926,7 +2936,8 @@
       264
      ],
      "color": "000000",
-     "shot": "start"
+     "shot": "start",
+     "frac": 0.6
     },
     {
      "rule": "SM4-6",
@@ -2974,8 +2985,8 @@
     },
     {
      "rule": "SM4-1",
-     "what": "nothing of the map between the status bar and the inventory",
-     "type": "uniform",
+     "what": "the map, in greys, between the status bar and the inventory (not black)",
+     "type": "not_uniform",
      "rect": [
       32,
       160,
@@ -2983,7 +2994,8 @@
       264
      ],
      "color": "000000",
-     "shot": "start"
+     "shot": "start",
+     "frac": 0.6
     },
     {
      "rule": "SM4-6",
@@ -3354,6 +3366,88 @@
     "start2",
     "opening",
     "level"
+   ]
+  },
+  {
+   "id": "sm4-eu-r1-sky",
+   "rom": "AX4P+rev1",
+   "state": "super-mario-advance-4/eu-r1-sky.ss",
+   "desc": "Europe (Rev 1): a level in World 5's sky (from a whole run): the blue behind the clouds, no black holes",
+   "rules": [
+    "SM4-2"
+   ],
+   "input": [
+    [
+     1,
+     "A+B+LEFT"
+    ],
+    [
+     7,
+     "B+LEFT"
+    ],
+    [
+     13,
+     "A+B+LEFT"
+    ],
+    [
+     14,
+     "B+LEFT"
+    ],
+    [
+     22,
+     "B+RIGHT"
+    ],
+    [
+     28,
+     "B+RIGHT+UP"
+    ],
+    [
+     30,
+     "B+UP"
+    ],
+    [
+     48,
+     "UP"
+    ]
+   ],
+   "shots": {
+    "sky": 60
+   },
+   "checks": []
+  },
+  {
+   "id": "sm4-eu-r1-credits-sea",
+   "rom": "AX4P+rev1",
+   "state": "super-mario-advance-4/eu-r1-credits-sea.ss",
+   "desc": "Europe (Rev 1): the credits' scene under water (from a whole run): the logo, not the inventory",
+   "rules": [
+    "SM4-12"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "names": 20,
+    "sea": 200
+   },
+   "checks": [
+    {
+     "rule": "SM4-12",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "sea",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      120,
+      100
+     ],
+     "color": "303030"
+    }
    ]
   }
  ]

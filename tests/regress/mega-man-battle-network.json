@@ -398,8 +398,8 @@
     },
     {
      "rule": "MMBN-6",
-     "what": "no backdrop: black at the second screen's corners",
-     "type": "uniform",
+     "what": "the net's backdrop, dimmed, at the second screen's corners",
+     "type": "not_uniform",
      "shot": "map",
      "screen": "second",
      "rect": [
@@ -408,7 +408,8 @@
       160,
       120
      ],
-     "color": "000000"
+     "color": "000000",
+     "frac": 0.8
     }
    ]
   },
@@ -1532,8 +1533,8 @@
     },
     {
      "rule": "MMBN-6",
-     "what": "no backdrop: black at the second screen's corners",
-     "type": "uniform",
+     "what": "the net's backdrop, dimmed, at the second screen's corners",
+     "type": "not_uniform",
      "shot": "map",
      "screen": "second",
      "rect": [
@@ -1542,7 +1543,8 @@
       160,
       120
      ],
-     "color": "000000"
+     "color": "000000",
+     "frac": 0.8
     }
    ]
   },

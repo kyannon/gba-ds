@@ -17,7 +17,7 @@ The second screen follows the other racing games' ([GT Advance 2: Rally Racing](
 
 ## Rules
 
-**MRA-1. Logo.** The logo is the title screen's big MRA letters with Motoracer Advance under them, without the white ground around them or PRESS START. Europe's title comes later (after its own licence screen); the logo is the same.
+**MRA-1. Logo.** The logo is the title screen's big MRA letters, white inside as on the title, with Motoracer Advance under them, without the white ground around them, its soft shadows or PRESS START. Motoracer Advance is black on the title's white, so it has a rim one pixel wide in that white, to be read on the dark screen (an exception to "only the game's own graphics": where the title has a shadow there, the rim is drawn). Europe's title comes later (after its own licence screen); the logo is the same.
 
 **MRA-2. HUD moved, not copied.** From the first frame of a race (the start lights) to the screen after it, in every solo mode (Single Race, Championship, League, Progression; Cross, GP, Traffic, Ultimate), each frame is drawn twice: the game screen without the HUD and the second screen with only the HUD, so nothing behind it is lost. The HUD is the game's top layer. The riders, the turn arrows and the scenery stay on the game screen.
 

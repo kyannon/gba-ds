@@ -142,6 +142,128 @@ Six tabs (Game, Display, Screens, Controls, Speed, Map; L1 / R1 and taps); a pag
 The **This game / All games** pill sits at the right of the tab row's
 second line, always visible on the five settings tabs.
 
+## Issue #112: the tabbed Settings (work in progress, branch `issue-112`)
+
+The game list's Settings and the pause menu's settings are one screen
+(library.c `set_draw` / `set_input`): tabs Display, Layout, Controls, Play and
+(game list only) System, each with its basic rows and "More options (n)" for
+the rest. On the game list a change is for every game, and a row some games
+have their own value for says "n games differ". In a game (the pause menu's
+settings tabs open it: `settings_in_game`, game.c's `SettingsHost`) a change is
+for this game: left / right step it there (by touch: a tap on a row's left
+half steps it back, on its right half on), and A (or a row held half a second)
+opens "Change setting for all games" with the three layers side by side
+(Default, All games, This game) to keep the value in one of them. A
+row shows a gold "This game" or blue "All games" label when its value isn't
+the default. Settings no game keeps its own of (`config_key_per_game`) change
+for all games. The layers and files are as above.
+
+HOME (or a tap) opens the **quick panel** (game.c `qp_*`), the pause menu's
+front page: the game's name with "n changes" (its own settings, plus its
+patches and cheats when any are on; it opens "Per-game settings"), Resume,
+Save state / Load state (the slot and when it was saved under them; L1 / R1,
+or a tap on a state's left edge, change the slot), five switches, each a tap
+to the next value and kept for this game (Fast forward: off, 2x to 5x, Max;
+Rewind; Swap screens; Shader, through every pattern; Screen scale, through
+the game screen's scales),
+Cheats, Patches, Achievements, Screenshot, Bug report, then All settings,
+Restart (chosen twice) and Close, which asks Keep playing / Close GBA DS /
+Close game (the last only when the game list started it). Hardcore has no
+place yet (it is hidden until RetroAchievements approves: GEN-16).
+
+Each button has a pixel-art icon like the quick bar's (game.c `qpi_*`).
+
+**The quick bar** (game.c `draw_bar`, board 24) stays at the GBA's 240x160 in the
+pixel font, scaled up with the second screen's picture: a dark panel in both
+themes (a deep tint of the menu colour, the selection ring's colour round it),
+the status row (time, FPS and battery from the left, a message in gold on the
+right, the pin) over the five keys. It stands `BAR_MSG_H` above the picture's
+bottom, where its message line was, so the keys are where they were (the
+regression cases' taps). **Backgrounds**: `ui_backdrop()` (ui.c), the theme's
+colour with a fine pattern of dots; the light theme's backgrounds and bars are
+light, and text on a light fill is drawn in ink. The selected key is the other
+theme's key: light grey on the dark theme, the menu colour (a little lighter)
+on the light one.
+Save state and Load state open the **save-state grid** (`st_*`): slots 0 to 9,
+each with its picture (`<state>.png`, written beside every slot saved, as
+RetroArch's shared states always had), when it was saved and, shared with
+RetroArch, who saved it (GEN-13); then "Save to slot N" and "Load slot N".
+A on a slot picks it, A on a button does it, a second tap on the slot in use
+does what the grid was opened for, X deletes a slot (twice), L1 / R1 step the
+slot, B goes back to the quick panel.
+
+**Per-game settings** (`GR_CHANGES`) lists every setting this game has its
+own of, each with all games' value under it, then its patches and cheats when
+any are on (opening their pages) and "Use all-games values for everything"
+(chosen twice: every setting above goes back to all games').
+
+**Game options** (`GR_OPTIONS`, board 12): Y on the game list, or a game held
+there for 0.6 s. The heading is the game's name (B or a tap on it goes back).
+The first row is twice as tall: **Resume**, two thirds wide, starts the game
+from its newest save state, the auto save or a slot, whichever was saved last,
+and says which and when (`cfg->loadState`); **Load from save state** beside it
+opens a grid like the pause menu's (`ls_*`): slots 0 to 9 with their pictures
+and dates, and the Auto save and Quick save where the pause grid has its
+buttons (their pictures: `<state>.png`, now written for the quick and auto
+states too). A (or a second tap) on a state starts the game from it.
+Restart starts from the beginning without the automatic state
+(`cfg->skipAutoLoad`, once). This game's settings opens the tabs for this game
+as in the pause menu, without the game running: library.c's "list host"
+(`lh_*`) reads and writes `states/<game>.cfg` and prefs.cfg itself, with the
+same layers and the same rows left out for games that can't use them (from the
+profile); B there goes back to Game options. **Patches** (`GR_PATCHES`) and
+**Cheats** (`GR_CHEATS`) are pages of their own, the game not started: the
+Patches list's logic is `patchlist.c`, shared with the pause menu's Patches
+(each file tried on the ROM, the ones on tried together, GBA DS's widescreen
+patches to download); a patch switched here is for the next start (no restart
+row), Left / Right moves one that's on earlier or later. Cheats has the
+download from libretro and a switch per cheat. Leaving Patches works Resume out
+again (a patch on can mean the game's own save states, GEN-9). Favorite (what
+Y did before) and Reset this game's settings (chosen twice) finish the page. The preview's
+hints read A Play, Y Game options, B Quit, and the sort bar shows how many
+games are listed in place of the old "Y: favorite" hint.
+
+**Transitions** (ui.c `ui_transition` / `ui_slide`, 180 ms, eased out): a layer
+slides up over the screen it opens from and down as it goes (the pause menu over
+the game, Settings over the list or the pause menu, Game options over the list,
+the state grids over the quick panel or Game options); a child page slides up
+over its parent and down back to it; tabs slide sideways, the new one from the
+side L1 / R1 went (a tapped tab: from its side). The heading and help bar stay
+put for tabs. Taps are dropped while a slide runs (`ui_next_pointer`), and taps
+made before it starts are dropped too, so nothing on the coming screen can be
+touched before it's there; buttons still work. The other screens never move (the
+pause menu's dimming, "Paused" and the clock: game.c `menu_unslid`). Retained
+views (a leased panel) don't slide; `GBADS_NO_SLIDE=1` turns them off
+(regress.py sets it so pictures don't depend on timing). One display: Game
+options doesn't slide over the list (its face isn't up there).
+
+**Quitting** asks first (`ui_confirm_quit`: "Quit GBA DS?", Cancel / Quit GBA
+DS, Cancel chosen): B or HOME on the game list, Close GBA DS in the pause menu,
+the quit hotkey, and HOME + B when the game wasn't started from the list. The
+quick bar's Close opens the pause menu with "Close <game>?" up; it reads Keep
+playing, Close game, Close GBA DS.
+
+**Taps made while a game loads** are dropped (`ui_pointer_fence` as the game's
+loop starts and again at its first frame shown: the touchscreen's and SDL's
+queued touches read and thrown away, and a finger still down counts only once
+it touches again), so a double tap that starts a game doesn't open its pause
+menu. Game options' **Patches** are read on a thread while the page slides in
+(`opt_patches_open` / `opt_patches_done`); "Reading the patches..." shows only
+if that outlasts the slide by 250 ms.
+
+**First-time setup** (GEN-18; boards 01-08): library.c `library_setup`, run by
+`library_run` and game.c's first pause while `language_asked` is 0, and by
+System > Run setup again (`@setup`). Eight steps (`Setup`, `su_*`): the other
+screen draws the logo, the step's title, the GitHub address and Dark / Light (Y)
+and the menu colour (X) (`su_draw_top`; step 3 also this device's two screens
+with `bezel_surface`, `su_screens_picture`); the touch screen draws the step
+counter, the choices as keys and Back / Next (`su_draw_bottom`, laid out by
+`su_layout`, the D-pad moving by the keys' centres in `su_move`). `su_read` puts
+each step's choices where the settings are; `su_write` writes a step's choices
+as Next leaves it, through `su_set`, which skips a value that is already so
+(a default stays a default in prefs.cfg). `su_finish` writes `language` and
+`language_asked = 1`.
+
 ## What each issue becomes
 
 - **#53** the per-game file and the A / Y scope, above. Screen layout (scale,
@@ -196,3 +318,12 @@ second line, always visible on the five settings tabs.
 System's layout (library.c `settings_rows`, `settings_geom`, slots from `row_slot` / `row_second`): Language (each press steps to the next language) | Updates; room; Save States | RetroArch's State Folder; the OS's integration row (BananaOS's list or EmulationStation; not in a side build); GBA BIOS; Show ROM Path; room; Reset | Delete. Android: Language | Updates, GBA DS in ES-DE (when found), Folders, Save States | RetroArch's State Folder, RetroAchievements | RAOfflineProxy (while installed or allowed), Rotation (one display), GBA BIOS, Show ROM Path, Reset | Delete. Left / Right switch between the two on a row, Up / Down go by slot. Every Settings page's help text is wrapped beside Back and centred on its height (`set_notes`); BananaOS's long text raises Back a little.
 
 `Reset settings to defaults` (every key of the settings table removed from `prefs.cfg`, the in-memory values set from `config_defaults`, paths and other files untouched) and `Delete per-game settings` (every `*.cfg` in the state folder except prefs, library, hotkeys and update). Both use `confirmRow`: the first activation says "Are you sure?", the second acts; moving off the row or activating another cancels.
+
+**The pause menu's Cheats and Patches** (issue #112, Dec 10, 2026) are Game options' own pages
+(library.c `library_game_page`: `optG` points at a one-off entry for the running game, `pageAlone`
+makes B close the page). Cheats switched are written to `<game>.cheats` as they change and game.c reads
+them again after (`pause_page`); patches are for the next start, and leaving with a different set
+asks "Restart with these patches?" (Later / Restart now, `GAME_RELOAD`). The old pause pages' screens
+(Overlays and its picker, the old Cheats screen) went; the Bezel rows are in Settings > Layout.
+**Hardcore achievements** is a Play row (`@hardcore`) in a game's own Settings, shown only where
+`ra_hardcore_menu` allows (GEN-16); it asks before starting the game over.

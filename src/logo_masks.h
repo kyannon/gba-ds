@@ -21,7 +21,7 @@ typedef struct LogoMask {
 extern const LogoMask logoMaskTHPS2;
 extern const LogoMask logoMaskSK8;
 extern const LogoMask logoMaskTHPS3;
-extern const LogoMask logoMaskDBZ;
+extern const LogoMask logoMaskDBZ, logoMaskDBZP; /* (each title's own shadow behind the letters) */
 /* Golden Sun: The Lost Age, each release's */
 extern const LogoMask logoMaskGS2E, logoMaskGS2D, logoMaskGS2F, logoMaskGS2I, logoMaskGS2S, logoMaskGS2J;
 /* Crash Nitro Kart (USA, Europe), and Japan's */
@@ -53,6 +53,12 @@ extern const LogoMask logoMaskSAR;
 extern const LogoMask logoMaskCRV;
 /* Car Battler Joe (USA), Gekitou! Car Battler Go!! (Japan) */
 extern const LogoMask logoMaskCBJ, logoMaskCBJJ;
+extern const LogoMask logoMaskMMBN2J; /* Battle Network Rockman EXE 2 (Japan), MMBN2-1 */
+extern const LogoMask logoMaskMMBN3J; /* Battle Network Rockman EXE 3 (Japan), MMBN3-1 */
+extern const LogoMask logoMaskSRC; /* SEGA Rally Championship, SR-1 */
+extern const LogoMask logoMaskSA2, logoMaskSA2J; /* Sonic Advance 2 */
+extern const LogoMask logoMaskFF12, logoMaskFF12J; /* Final Fantasy I & II */
+extern const LogoMask logoMaskMRA; /* Moto Racer Advance, MRA-1 */
 extern const LogoMask logoMaskMPTE, logoMaskMPTP, logoMaskMPTJ; /* Mario Power Tennis: the lettering, by BG1's hole over the title picture */
 extern const LogoMask logoMaskMGAE, logoMaskMGAJ; /* Mario Golf: Advance Tour: the same way as Mario Power Tennis (every release but Japan's; Japan's) */
 /* Mega Man Battle Network 4: Red Sun and Blue Moon, each release's */
@@ -92,6 +98,12 @@ extern const LogoMask logoMaskTJ, logoMaskTJP;
 /* The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering painted into the title's glow (TSB-1) */
 extern const LogoMask logoMaskSIMS, logoMaskSIMSJ;
 extern const LogoMask logoMaskRCRJ; /* River City Ransom EX (Japan): the lettering without the title card's red panel (RCR-1) */
+/* Mario Pinball Land (USA) and Super Mario Ball (Europe), MPL-1; Medarot Ni Core Kabuto and Kuwagata (Japan), MB-1 */
+extern const LogoMask logoMaskMPL, logoMaskMPLP, logoMaskMBKJ, logoMaskMBQJ;
+extern const LogoMask logoMaskM3; /* MOTHER 3 and its translations, M3-1 */
+extern const LogoMask logoMaskSIA; /* Lady Sia: without the pink glow, LS-1 */
+extern const LogoMask logoMaskPMDJ; /* Pokemon Mystery Dungeon: Red Rescue Team (Japan): white round its black kana, PMD-1 */
+extern const LogoMask logoMaskWL4, logoMaskGZDJ; /* Wario Land 4 (USA, Europe), WL4-1; Gojira: Kaijuu Dairantou Advance (Japan), GZD-1 */
 extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
 
 #endif

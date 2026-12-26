@@ -4,6 +4,7 @@
 |---|---|
 | Releases | `A8BE` Metabee (USA) · `A8BP` Metabee (Europe) · `A8BS` Metabee (Spain) · `A9BE` Rokusho (USA) · `A9BP` Rokusho (Europe) · `A9BS` Rokusho (Spain) · `A5KJ` Medarot Ni Core: Kabuto (Japan) · `A5QJ` Medarot Ni Core: Kuwagata (Japan): two versions of one game, every release with the same addresses and screens. Not covered (no dump in the fixtures): the Virtual Console dumps of `A8BP`, `A9BP`, `A9BE`, `A5KJ` (Rev 1) and `A5QJ` |
 | Dumps | `A8BE` cartridge `59f208fc` (tested), Virtual Console `dff9a0b1` (tested) · `A8BP` cartridge `50927f3e` (tested), Virtual Console `3524f206` · `A8BS` cartridge `7e907ec8` (tested) · `A9BE` cartridge `e144ded2` (tested), Virtual Console `c90732d5` · `A9BP` cartridge `a519feb5` (tested), Virtual Console `e37a0705` · `A9BS` cartridge `046d86c4` (tested) · `A5KJ` cartridge `3fcaf2d0` (tested), Rev 1 `3f15feaa` (tested), Rev 1, Virtual Console `f74c1fa3` · `A5QJ` cartridge `285fe485` (tested), Virtual Console `2c613def` |
+| Titles | `A8BE` Medabots: Metabee Version · `A8BP` Medabots: Metabee Version · `A8BS` Medabots: Metabee Version · `A9BE` Medabots: Rokusho Version · `A9BP` Medabots: Rokusho Version · `A9BS` Medabots: Rokusho Version · `A5KJ` Medabots: Kabuto Version · `A5QJ` Medabots: Kuwagata Version |
 | Profile | `src/profiles.c`: the `MB_PROFILE` entries, three for the eight codes (`mb_pages`) |
 | Tests | `tests/regress/medabots.json` (`tools/regress.py medabots`) |
 | Toggle | `pages`: one BUILD screen per Medabot owned (MB-2) · GEN-14 |
@@ -21,7 +22,7 @@ Walking around, B opens a menu whose first item is the **MEDAWATCH**; its first 
 
 ## Rules
 
-**MB-1. Logo.** The logo is the title's lettering: BG0's emblem and the MEDABOTS outline with the sprites' letters and the version under them (Metabee Version, Rokusho Version; in Japan メダロット弐 CORE with Kabuto Version or Kuwagata Version), each release its own; without the green circuit board behind it, PRESS START or the copyright lines.
+**MB-1. Logo.** The logo is the title's lettering: BG0's emblem and the MEDABOTS outline with the sprites' letters and the version under them (Metabee Version, Rokusho Version; in Japan メダロット弐 CORE with Kabuto Version or Kuwagata Version), each release its own; without the green circuit board behind it (nor, in Japan, the dotted green and grey the lettering's edge fades to on it; the emblem keeps its own dark green line), PRESS START or the copyright lines.
 
 **MB-2. Walking around: each Medabot's BUILD screen.** While the player walks around with the Medawatch, the second screen shows, opened on the hidden copy (B's menu, MEDAWATCH, MEDABOTS, a Medabot's pod and A), the BUILD screen of each Medabot the player owns, in the pods' order (down each column of three, then the next column), one page each, turning every 5 seconds (Auto-rotate, GEN-14; by hand with the toggle). Left out, as they're for the hidden copy and not the player: the REBUILD and DETAILS prompts under the name plate (painted over with the screen's own hexagon background) and the arrows either side of the medal (Philosophy, "nothing there should make you look twice"). The screens are taken as soon as the player walks around, again every few seconds, and at once on coming back from a battle.
 

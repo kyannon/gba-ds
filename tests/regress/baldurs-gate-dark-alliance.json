@@ -508,7 +508,8 @@
    "desc": "Eldrith's Watch (area 25), the last boss's arena, the owner's endgame save continued into it: its 9 screens mapped; the backdrop round it (blue, BG3's picture left out) shown as the game's own colour",
    "rules": [
     "BGD-10",
-    "BGD-11"
+    "BGD-11",
+    "BGD-12"
    ],
    "shots": {
     "map": 60

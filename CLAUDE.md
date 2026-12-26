@@ -431,6 +431,9 @@ release zip, which replaces the main install.
   (`tools/embed_shaders.py`: the Scaling filter's upscalers, mGBA's shader
   packs in `third_party/mgba-shaders`, run by `src/upscale.c` on SDL's
   OpenGL ES context; issue #89) and
+  `src/titles_data.h` (`tools/make_titles.py`: the names the menus show, from the rules files' Titles rows: a
+  release's version, a romhack's own title; GEN-33; every new game sold in two versions needs a row, and
+  regress.py stops without one) and
   `src/dumps_data.h` with the rules files' Dumps rows (`tools/make_dumps.py
   --dat DAT`: every official dump of each release by CRC32, from No-Intro's
   list in libretro-database (fetched with git, see the tool), the fixtures'
@@ -487,11 +490,11 @@ release zip, which replaces the main install.
   the whole window), `TICK SWIPE:x0,y0,x1,y1` (down, 4 moves, up: the quick
   bar comes up with `SWIPE:0.5,0.99,0.5,0.85`; in a 1024x1536 window the bar is
   drawn inside the second screen's 960x640 picture (4 px to a GBA pixel;
-  `bar_pic` / `bar_u`) and its buttons are at y 0.864, x 0.142 save, 0.320
+  `bar_pic` / `bar_u`) and its buttons are at y 0.913, x 0.142 save, 0.320
   load, 0.5 settings, 0.678 bug, 0.857 close (tapped twice), with or without
   Controls above (profile `controls`), whose tiles are around y 0.773; the
   pin at 0.922,0.820 (0.922,0.758 with Controls), its SNES tile at 0.676,0.773; a tap elsewhere puts the bar
-  away (pinned: opens the menu from outside the bar)), `TICK QUIT`, `TICK LOAD:file.ss` (load a state, the second screen kept). `GBADS_SCREENS=1920x1080,1240x1080` (with `GBADS_WINDOW=1920x2160`) splits the window into two screens of those sizes, stacked, as on devices whose screens differ (AYN Thor; add `--screen_ppi=367,419` for `screen_match = size`). The "Swipe up for quick menu" hint is up for the first 3 s (real time), so pass `--quick_bar_hint=0` for exact pictures (regress.py does). `GBADS_DEBUG=1` logs map captures,
+  away (pinned: opens the menu from outside the bar)), `TICK QUIT`, `TICK LOAD:file.ss` (load a state, the second screen kept). `GBADS_SCREENS=1920x1080,1240x1080` (with `GBADS_WINDOW=1920x2160`) splits the window into two screens of those sizes, stacked, as on devices whose screens differ (AYN Thor; add `--screen_ppi=367,419` for `screen_match = size`). The "Swipe up for quick menu" hint is up for the first 3 s (real time), so pass `--quick_bar_hint=0` for exact pictures (regress.py does). A game with a second button layout (GEN-32) stops at its question in a fresh state folder: `GBADS_CONTROLS_ASK=0` skips it (regress.py sets it). `GBADS_DEBUG=1` logs map captures,
   snapshot and control-scheme switches, taps.
 - `build/host/harness ROM OUTDIR SCRIPT` drives the core frame by frame:
   `load/save NAME`, `wait N`, `hold BUTTONS N`, `shot NAME`, `peek ADDR LEN`,
@@ -773,8 +776,8 @@ release zip, which replaces the main install.
   `emu_cancelled`, composers keep nothing); `aw_run` waits draw only their
   last two frames (`emu_frame_blind`). `GBADS_DEBUG=1` logs each capture's
   time and frame count ("capture: ... ms, ... frames").
-- `logo.c` logo extraction. Overlays (game.c `draw_overlay`, Display > Overlays: its own screen,
-  `draw_ovl_menu`, with a colour picker and hex keypad): Off, Generated (GBA DS's bezel, drawn by
+- `logo.c` logo extraction. Overlays (game.c `draw_overlay`; Settings > Layout's Bezel rows, Bezel colors
+  with `colorpick.c`'s picker; the pause menu's own Overlays screen went with issue #112): Off, Generated (GBA DS's bezel, drawn by
   `bezel.c` for any screen and picture, in the player's colours `bezel_inner` / `bezel_outer`,
   logo `bezel_logo`; a texture made again when any of it changes) or Custom (the player's PNGs,
   else the bezel in its default colours), on `overlay_screens`. `tools/make_overlays.py` is the
@@ -803,7 +806,7 @@ release zip, which replaces the main install.
   --ra-host=http://127.0.0.1:8099` (the mock also has game 777's Rich
   Presence and a leaderboard; `touch /tmp/ra_mock_down` makes unlocks and
   entries fail with HTTP 503). Hardcore (rule GEN-16: `ra_hardcore`
-  in prefs.cfg, the Game page's Hardcore item, hidden by `RA_HARDCORE_MENU 0` in ra.h until RetroAchievements approves (the owner's rule, Nov 22, 2026; set 1 then, and rewrite the wiki's Hardcore section and the changelog line); `ra_hardcore()` /
+  in prefs.cfg, the in-game Settings' Play row `@hardcore` (library.c; game.c `sh_shown` / `sh_extra` / `sh_action`), hidden by `RA_HARDCORE_MENU 0` in ra.h until RetroAchievements approves (the owner's rule, Nov 22, 2026; set 1 then, and rewrite the wiki's Hardcore section and the changelog line); `ra_hardcore()` /
   `ra_start_mode` / `ra_set_hardcore` / `ra_reset_wanted` in ra.c) is built
   but not approved by RetroAchievements, which wants the app public for 6
   months first (from Oct 13, 2026: Apr 13, 2027, unless they take libmgba as

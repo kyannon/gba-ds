@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <string.h>
 
 /* Display > Overlays: off, GBA DS's own bezel drawn by the app in the
  * player's colours (bezel.c), or the player's PNGs in overlays/ (a screen
@@ -27,7 +28,8 @@ extern const char* const shaderNames[SH_COUNT]; /* gba-ds.cfg's names: off, grid
 #define FF_SPEED_MAX 5
 /* Hotkeys: the hotkey button held with an action's button does the action
  * (game.c). gba-ds.cfg: hotkey_<name> = a button (a, b, x, y, l, r, l2, r2,
- * select, start, l3, up, down, left, right) or none. HK_REWIND_TOGGLE and
+ * select, start, l3, r3, up, down, left, right, ls_* / rs_* for the sticks'
+ * directions) or none; hotkey_<name>_alone = 1: the button alone does it. HK_REWIND_TOGGLE and
  * HK_FF_TOGGLE turn rewinding / fast-forwarding on until pressed again
  * (issue #88; no button at first). */
 enum { HK_QUIT, HK_GAME, HK_SAVE, HK_LOAD, HK_BAR, HK_SWAP, HK_SHADER, HK_TOGGLE, HK_REWIND_TOGGLE, HK_FF_TOGGLE, HK_COUNT };
@@ -44,7 +46,7 @@ enum { CL_PIXELATED, CL_FULL, CL_OFF };
 
 typedef struct Config {
 	char layout[16];   /* auto | span-h | span-v | dual | single */
-	bool oneScreen;    /* Settings > Screens > Layout: One screen: layout single from the next start, whatever the command line or gba-ds.cfg say (issue #159; main.c) */
+	bool oneScreen;    /* Settings > Layout > Screens used: One screen: layout single from the next start, whatever the command line or gba-ds.cfg say (issue #159; main.c) */
 	bool swap;         /* map on the first (left/top) screen instead of the second */
 	char scale[16];    /* game: integer | fit | stretch */
 	char mapScaleSet[16]; /* the second screen, as set (game.c map_scale() is what to draw with): same (the game screen's, GEN-5) | integer | fit | zoom | stretch | edges */
@@ -107,8 +109,8 @@ typedef struct Config {
 	bool linesFirst;   /* lines_first: the log and bench line writer ahead of the hidden copy's thread (3DS) */
 	bool abSwap;       /* GBA A on the bottom face button instead of the right one */
 	char hotkey[16];   /* home | select | start | l3 (older names: guide = home, back = select) */
-	char hotkeyBtn[HK_COUNT][8]; /* each hotkey action's button (hotkey_quit ...), or none */
-	char holdBtn[HOLD_COUNT][8]; /* the buttons held to rewind / fast-forward (rewind_button ...), or none */
+	char hotkeyBtn[HK_COUNT][12]; /* each hotkey action's button (hotkey_quit ...), or none */
+	char holdBtn[HOLD_COUNT][12]; /* the buttons held to rewind / fast-forward (rewind_button ...), or none */
 	int shaderLast;    /* the shader the shader hotkey turns back on (shader_last) */
 	char menuCombo[16]; /* select+start | none: buttons held together that open the pause menu */
 	int homeButton;    /* raw joystick button number that acts as HOME (-1 = off) */
@@ -116,6 +118,8 @@ typedef struct Config {
 	bool sway;         /* ask sway to fullscreen the window across all outputs */
 	int audioLatency;  /* ms */
 	bool audioAuto;    /* raise the sound delay a step when the sound keeps running dry (game.c; the setting itself is left alone) */
+	bool hotkeyAlone[HK_COUNT]; /* hotkey_<name>_alone: the action's button alone does it, no hotkey button (issue #112; only for a button the game doesn't get) */
+	bool showAllOptions; /* Settings (issue #112): every group opens with its advanced rows showing */
 	bool keepSound;    /* the game and its sound go on while the system holds up a frame's present (game.c keeper) */
 	bool perfMax;      /* Linux: CPU, memory and GPU clocks held at their fastest while GBA DS runs (clocks.c); off: the system decides */
 	int ffSpeed;       /* fast-forward multiplier (the menu cycles FF_SPEED_MIN..MAX) */
@@ -160,6 +164,7 @@ typedef struct Config {
 	bool barHint;         /* "Swipe up for quick menu" at a game's start (quick_bar_hint) */
 	bool nameTags;        /* library keeps (USA), (En,Fr) etc. in game names */
 	bool showAll;         /* library lists games without a map profile too */
+	bool brightMatch;  /* brightness_match: the bottom screen at the top one's brightness (issue #112) */
 	int brightTop, brightBottom; /* this app's brightness for each screen, 20..100 (brightness_top / _bottom, issue #56): a dimming layer, not the system's */
 	char accent[16];      /* the menus' colour: purple | blue | teal | green | red | orange | pink (accent) */
 	bool lightTheme;      /* the light theme for the menus' buttons (theme = light) */
@@ -168,7 +173,7 @@ typedef struct Config {
 	bool gbp;             /* games run as on a Game Boy Player: those that support it rumble through it, some in its colours (game_boy_player, issue #85; counts from the game's next start) */
 	int rumbleStrength;   /* how hard the device's motor runs when a game rumbles, 0..100 %, 0 off (rumble_strength, issue #83) */
 	int turboRate;        /* Turbo A / Turbo B: presses a second, 10, 15 or 20 (turbo_rate, issue #55) */
-	char faceBtn[10][12]; /* what each button gives the game (button_right, _bottom, _top, _left, _l, _r, _dpad_up, _dpad_down, _dpad_left, _dpad_right: a, b, l, r, up, down, left, right, start, select, turbo_a, turbo_b, none); empty: the GBA's own (ab_swap's for A and B) */
+	char faceBtn[12][12]; /* what each button gives the game (button_right, _bottom, _top, _left, _l, _r, _dpad_up, _dpad_down, _dpad_left, _dpad_right, _start, _select: a, b, l, r, up, down, left, right, start, select, turbo_a, turbo_b, none); empty: the GBA's own (ab_swap's for A and B) */
 	/* RetroAchievements (casual mode): auto = on when ROCKNIX has an account
 	 * signed in (EmulationStation's RetroAchievements settings), 1, 0 */
 	char raMode[8];
@@ -183,10 +188,14 @@ typedef struct Config {
 	char rom[512];        /* launch straight into this game (skips the library) */
 	char language[16];    /* the interface's language (i18n.h): auto (the system's), en or a catalogue's code */
 	bool languageAsked;   /* language_asked (prefs.cfg): 0 on a first install until the player has confirmed the
-	                       * language (library_language_ask, issue #92); absent (every older install) is 1 */
+	                       * language: first-time setup ended (library_setup, GEN-18; issue #92); absent (every older install) is 1 */
 
 	/* testing / automation */
 	char loadState[512];
+	/* set by the game list's Game options for the next start only (issue #112): no automatic
+	 * state loaded (Restart), or a pause menu page opened at once ("patches", "cheats") */
+	bool skipAutoLoad;
+	char openPage[16];
 	int quitAfter;     /* UI ticks */
 	char inputScript[512];
 	char bench[512];     /* bench: a test bench's jobs file (bench.c) */
@@ -196,6 +205,9 @@ typedef struct Config {
 } Config;
 
 void config_defaults(Config* c);
+/* the settings as they were before states/prefs.cfg (the defaults, gba-ds.cfg, the command line):
+ * Settings' "Default" layer in a game (main.c sets it) */
+extern Config configBase;
 
 /* ---- the settings the menus offer (docs/MENUS.md): the game list's Settings
  * (for all games) and, later, the pause menu (this game or all) show the same
@@ -255,5 +267,10 @@ bool config_set(Config* c, const char* key, const char* val);
  * start calls it, so a bench job's options (which come back with the config) don't outlast the job. */
 void config_apply_core_env(const Config* c);
 void config_usage(const char* argv0);
+
+/* the bottom screen's brightness as used: the top one's with brightness_match */
+static inline int config_bright_bottom(const Config* c) {
+	return c->brightMatch ? c->brightTop : c->brightBottom;
+}
 
 #endif

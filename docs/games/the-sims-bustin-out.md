@@ -22,7 +22,7 @@ The Sim walks the lots of SimValley (the farm, the town, the houses inside and o
 
 ## Rules
 
-**TSB-1. Logo.** The logo is the title's lettering: in the USA and Europe The Sims Bustin' Out with its house and ™, in Japan The Sims with ザ・シムズ under it; without PRESS START, and without the dark red, purple and blue glow the title paints the lettering into (cut out by its shape: `tools/make_logo_masks.py`, sims). USA and Europe: English chosen on the language list (A at frame 300), taken past EA's and Maxis's screens at frame 1600. Japan: no language list, taken at frame 1500.
+**TSB-1. Logo.** The logo is the title's lettering: in the USA and Europe The Sims Bustin' Out with its house and ™, in Japan The Sims with ザ・シムズ under it, each whole (the ™'s T, the dot in ザ・シムズ); without PRESS START, and without the dark red, purple and blue glow the title paints the lettering into, between the letters too (cut out by its shape: `tools/make_logo_masks.py`, sims). USA and Europe: English chosen on the language list (A at frame 300), taken past EA's and Maxis's screens at frame 1600. Japan: no language list, taken at frame 1500.
 
 **TSB-2. In the world: the town map.** While the Sim is in the world (outdoors or in a house), the second screen shows the town map that SELECT's Show Map opens, as the game draws it: the town from above, the view where the game puts it for the lot the Sim is on, and the little Sim that marks it (the game's own marker, kept; taken at one of its bobs). It's taken on the hidden copy (SELECT, then A), at once when the game starts and then at every refresh, so a move to another lot shows within a refresh.
 

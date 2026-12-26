@@ -62,6 +62,11 @@ int i18n_script(void);              /* SCRIPT_* of the language in use */
 #else
 #define I18N_FORMAT_ARG(...)
 #endif
+/* The New 3DS's menus (HW-18): when on, every translated text names the 3DS's buttons (HOME is ZL, R2
+ * is ZR, the left stick the Circle Pad) and a few long values are shortened to fit its 320 x 240 screen.
+ * ui.c sets it from ui_ctr_menus(). */
+extern bool i18nCtr;
+const char* i18n_ctr_words(const char* text);
 const char* tr(const char* en) I18N_FORMAT_ARG(1);
 const char* trc(const char* ctx, const char* en) I18N_FORMAT_ARG(2);
 const char* trn(const char* one, const char* other, long n) I18N_FORMAT_ARG(1) I18N_FORMAT_ARG(2);

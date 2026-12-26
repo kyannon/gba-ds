@@ -338,11 +338,12 @@
    "id": "nfo-us-doorway",
    "rom": "ANXE",
    "state": "ninja-five-o/us-doorway.ss",
-   "desc": "the owner's state: through a doorway between rooms; the circle closes and opens on the game screen, the HUD taken away and drawn back on the second screen over its backdrop (no flash of the idle logo)",
+   "desc": "the owner's state: through a doorway between rooms; the circle closes and opens on the game screen, the HUD taken away and drawn back on the second screen over its backdrop (no flash of the idle logo); loaded in a room with no far scenery: the room itself behind the HUD, the skyline from the next room on",
    "rules": [
     "NFO-2"
    ],
    "shots": {
+    "loaded": 30,
     "closing": 64,
     "between": 76,
     "opening": 96,
@@ -360,6 +361,21 @@
      "what": "never the idle logo in between",
      "type": "no_log",
      "match": "HUD empty"
+    },
+    {
+     "rule": "NFO-2",
+     "what": "no far scenery here and none yet: the room itself, dimmed, not black",
+     "type": "not_uniform",
+     "shot": "loaded",
+     "screen": "second",
+     "rect": [
+      40,
+      300,
+      980,
+      700
+     ],
+     "color": "000000",
+     "frac": 0.2
     }
    ]
   },

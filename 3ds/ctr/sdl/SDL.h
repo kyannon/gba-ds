@@ -76,6 +76,10 @@ typedef struct SDL_mutex SDL_mutex;
 typedef int (*SDL_ThreadFunction)(void* data);
 SDL_Thread* SDL_CreateThread(SDL_ThreadFunction fn, const char* name, void* data);
 void SDL_DetachThread(SDL_Thread* thread);
+void SDL_WaitThread(SDL_Thread* thread, int* status);
+typedef struct SDL_atomic_t { int value; } SDL_atomic_t;
+static inline int SDL_AtomicSet(SDL_atomic_t* a, int v) { return __atomic_exchange_n(&a->value, v, __ATOMIC_SEQ_CST); }
+static inline int SDL_AtomicGet(SDL_atomic_t* a) { return __atomic_load_n(&a->value, __ATOMIC_SEQ_CST); }
 SDL_mutex* SDL_CreateMutex(void);
 int SDL_LockMutex(SDL_mutex* m);
 int SDL_UnlockMutex(SDL_mutex* m);
@@ -103,6 +107,7 @@ SDL_Surface* SDL_CreateRGBSurfaceWithFormat(Uint32 flags, int w, int h, int dept
 SDL_Surface* SDL_CreateRGBSurfaceWithFormatFrom(void* pixels, int w, int h, int depth, int pitch, Uint32 format);
 void SDL_FreeSurface(SDL_Surface* s);
 SDL_Surface* SDL_DuplicateSurface(SDL_Surface* s);
+int SDL_FillRect(SDL_Surface* s, const SDL_Rect* rect, Uint32 color);
 SDL_Surface* SDL_ConvertSurfaceFormat(SDL_Surface* s, Uint32 format, Uint32 flags);
 static inline int SDL_LockSurface(SDL_Surface* s) { (void) s; return 0; }
 static inline void SDL_UnlockSurface(SDL_Surface* s) { (void) s; }
@@ -150,6 +155,8 @@ SDL_Renderer* SDL_CreateSoftwareRenderer(SDL_Surface* s);
 void SDL_DestroyRenderer(SDL_Renderer* r);
 int SDL_GetRendererInfo(SDL_Renderer* r, SDL_RendererInfo* info);
 int SDL_GetRendererOutputSize(SDL_Renderer* r, int* w, int* h);
+/* (no logical size here: 0 x 0, as SDL says when none is set) */
+static inline void SDL_RenderGetLogicalSize(SDL_Renderer* r, int* w, int* h) { (void) r; if (w) *w = 0; if (h) *h = 0; }
 int SDL_RenderSetVSync(SDL_Renderer* r, int vsync);
 int SDL_SetRenderDrawBlendMode(SDL_Renderer* r, SDL_BlendMode mode);
 int SDL_SetRenderDrawColor(SDL_Renderer* ren, Uint8 r, Uint8 g, Uint8 b, Uint8 a);
@@ -255,6 +262,7 @@ int SDL_NumJoysticks(void);
 SDL_bool SDL_IsGameController(int index);
 SDL_GameController* SDL_GameControllerOpen(int index);
 const char* SDL_GameControllerName(SDL_GameController* c);
+const char* SDL_GameControllerNameForIndex(int index);
 char* SDL_GameControllerMapping(SDL_GameController* c);
 SDL_Joystick* SDL_GameControllerGetJoystick(SDL_GameController* c);
 Uint8 SDL_GameControllerGetButton(SDL_GameController* c, SDL_GameControllerButton b);
@@ -301,7 +309,7 @@ enum {
 	SDL_APP_WILLENTERBACKGROUND = 0x103, SDL_APP_DIDENTERFOREGROUND = 0x106,
 	SDL_WINDOWEVENT = 0x200,
 	SDL_KEYDOWN = 0x300, SDL_KEYUP,
-	SDL_MOUSEMOTION = 0x400, SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP,
+	SDL_MOUSEMOTION = 0x400, SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP, SDL_MOUSEWHEEL,
 	SDL_JOYAXISMOTION = 0x600, SDL_JOYBALLMOTION, SDL_JOYHATMOTION, SDL_JOYBUTTONDOWN, SDL_JOYBUTTONUP, SDL_JOYDEVICEADDED, SDL_JOYDEVICEREMOVED,
 	SDL_CONTROLLERAXISMOTION = 0x650, SDL_CONTROLLERBUTTONDOWN, SDL_CONTROLLERBUTTONUP, SDL_CONTROLLERDEVICEADDED,
 	SDL_FINGERDOWN = 0x700, SDL_FINGERUP, SDL_FINGERMOTION,
@@ -325,6 +333,8 @@ typedef union SDL_Event {
 } SDL_Event;
 int SDL_PollEvent(SDL_Event* ev);
 int SDL_PushEvent(SDL_Event* ev);
+void SDL_PumpEvents(void);
+void SDL_FlushEvents(Uint32 minType, Uint32 maxType);
 
 /* Rumble (GBA DS 1.6): the 3DS has no motor, so there is no haptic device and a controller takes none. */
 #include <math.h>

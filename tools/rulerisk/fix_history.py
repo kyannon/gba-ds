@@ -41,6 +41,19 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"a5baab78": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # device: a beaten castle's own fade (mode 0x28) not held: the bar back on the game screen for it, in every release
+	"bb8e87bf": ("super-mario-advance-2", "REG", "REGION"),  # tests: a whole TAS played here (Dec 26): BG0's screen block 0x10 lower in Japan, and another value in Bowser's fight: the bar back on the game screen
+	"bb8e87bf/2": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # tests: the same run: some levels have ground on the scenery's layer: told by the game's own kind of level
+	"bb8e87bf/3": ("super-mario-advance-2", "PIX", "OVERLOAD"),  # tests: the same run: a message box opening taken for a wipe: a hole in the second screen
+	"bb8e87bf/4": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # tests: the same run: the bonus game, balloon ride and ending counted as the world map
+	"bb8e87bf/5": ("super-mario-advance-4", "GEO", "INCOMPLETE"),  # tests: a whole TAS played here: World 5's sky and a fortress's far pillars on a layer not taken
+	"bb8e87bf/6": ("super-mario-advance-4", "REG", "OVERLOAD"),  # tests: the same run: the credits' sea scene has the world map's layers on: the inventory
+	"bb8e87bf/7": ("mother-3", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: a pointer some story battles don't set: told by the battle's BG layers
+	"bb8e87bf/8": ("mother-3", "MAC", "CONTENT"),  # tests: the same run: a companion's Status is an empty window
+	"bb8e87bf/9": ("zelda-the-minish-cap", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last dungeon still loaded through the closing story
+	"bb8e87bf/10": ("warioware-inc", "TIM", "RACE"),  # tests: a TAS of every microgame played here: a take asked for as the split ended was waited for ever after: no frame for whole stages
+	"bb8e87bf/11": ("warioware-inc", "RAM", "WRONGVAR"),  # tests: the same run: a byte in memory handed out as the game goes: the faces' own sprites instead
+	"ac936b15": ("dragon-ball-advanced-adventure", "REG", "OVERLOAD"),  # device (the owner's bug report, Dec 25): a stage being left told by DISPCNT alone, which the story's talks share while a portrait changes: the picture cut up as the HUD
 	"4ff90ac2": ("dragon-ball-advanced-adventure", "MAC", "NAV"),  # tests (a whole run played from a TAS, Dec 25): the hidden copy pressed SELECT once, refused in a combo or a hit: the logo through whole boss fights
 	"4ff90ac2/2": ("dragon-ball-advanced-adventure", "GEO", "OVERLOAD"),  # tests (a whole run played from a TAS, Dec 25): the boss's bar, moved on the game screen, was in the second screen's picture too
 	"4ff90ac2/3": ("dragon-ball-advanced-adventure", "RAM", "STICKY"),  # tests (a whole run played from a TAS, Dec 25): the in-play bits stay set at CONTINUE? after a fall into a pit
@@ -415,6 +428,61 @@ FIXES = {
 	"26bd791f/2": ("harvest-moon-friends-of-mineral-town", "LOGO", "RANGE"),  # the logo audit: the sign's left end cut off to keep the farmer out; Japan's last row
 	"26bd791f/3": ("harvest-moon-more-friends-of-mineral-town", "LOGO", "RANGE"),  # the logo audit: Japan's last row cut off
 	"26bd791f/4": ("mmbn6", "LOGO", "CONTENT"),  # the logo audit: Japan: the tops of PRESS START in the lettering
+	"5b0be026": ("tony-hawks-pro-skater-2", "LOGO", "RANGE"),  # the logo audit: the mask's oval too far right: the white rim cut off; SK8's rays cut short
+	"5b0be026/2": ("the-sims-bustin-out", "LOGO", "CONTENT"),  # the logo audit: the TM's T missing, the title's glow left between and under the letters
+	"5b0be026/3": ("dragon-ball-z-legacy-of-goku", "LOGO", "CONTENT"),  # the logo audit: the letters' navy shadow in the mask; Europe with the USA's (R) cut out of its blue
+	"b28800cc": ("eragon", "TIM", "RACE"),  # device (Dec 25): an attack's sequence taken with the health bars as it ended
+	"bde74aef": ("final-fantasy-v-advance", "TIM", "RACE"),  # device (Dec 25): the party screen for a moment as the menu opened on the world map
+	"ae80108c": ("final-fantasy-vi-advance", "TIM", "RACE"),  # device (Dec 25): the map taken in the menu's fade: dark after it
+	"e96cb55b": ("wario-land-4", "GEO", "RANGE"),  # device (Dec 25): the countdown back on the game screen as it slid off the top
+	"93a4651e": ("crash-nitro-kart", "OAM", "OVERLOAD"),  # device (Dec 25): a place name's letter taken for a dot of the map
+	"798c85d4": ("sonic-advance-3", "TIM", "INCOMPLETE"),  # device (Dec 25): a ring into a part of the hub with no card: black for good
+	"3e243839": ("mario-power-tennis", "LOGO", "CONTENT"),  # the logo audit: the sky layer's hole as the mask: clouds and houses along the lettering
+	"3e243839/2": ("mario-golf-advance", "LOGO", "CONTENT"),  # the logo audit: the sky layer's hole as the mask: sky, trees and castle along the lettering
+	"3e243839/3": ("muppet-pinball-mayhem", "LOGO", "RANGE"),  # the logo audit: another drawing's outline as the mask: MAYHEM's M and a bumper cut
+	"3e243839/4": ("racing-gears-advance", "LOGO", "RANGE"),  # the logo audit: the mask inside the light rim: cut off in places
+	"fa14e7e0": ("mega-man-battle-network-2", "LOGO", "CONTENT"),  # the logo audit: Japan: the grid's near-black cleared with the lettering's outline; the streak left in
+	"fa14e7e0/2": ("moto-racer-advance", "LOGO", "CONTENT"),  # the logo audit: the letters' white cleared with the title's white ground
+	"fa14e7e0/3": ("car-battler-joe", "LOGO", "CONTENT"),  # the logo audit: the drop shadow, burst and glove left in scraps
+	"fa14e7e0/4": ("demikids", "LOGO", "CONTENT"),  # the logo audit: Japan's red dots of the do not taken for lettering; outlines picked by colour, uneven
+	"fa14e7e0/5": ("crash-nitro-kart", "LOGO", "CONTENT"),  # the logo audit: the swirl between the spokes, the purple fringe left in
+	"d2325861": ("breath-of-fire", "LOGO", "RANGE"),  # the logo audit: Japan: cut flat at the USA's limit, its BREATH OF FIRE layer left out
+	"d2325861/2": ("mega-man-battle-network-3", "LOGO", "CONTENT"),  # the logo audit: Japan, White: the orange board left inside and round it
+	"d2325861/3": ("banjo-kazooie-gruntys-revenge", "LOGO", "CONTENT"),  # the logo audit: Italy: a stray pixel far below taken for the logo
+	"d2325861/4": ("dragon-ball-z-legacy-of-goku-2", "LOGO", "CONTENT"),  # the logo audit: the picture's darks taken for the lettering's outline
+	"d2325861/5": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # the logo audit: scraps of the kanji, eye and globe left by the letters
+	"d2325861/6": ("yu-gi-oh-the-sacred-cards", "LOGO", "CONTENT"),  # the logo audit: Japan: ragged black and stone left round the letters
+	"b38d2a37": ("sega-rally-championship", "LOGO", "RANGE"),  # the logo audit: the badge's lower corners and TM cut at a row
+	"b38d2a37/2": ("gt-advance-3-pro-concept-racing", "LOGO", "RANGE"),  # the logo audit: Japan: the black outline cut in places
+	"b38d2a37/3": ("tom-and-jerry-in-infurnal-escape", "LOGO", "CONTENT"),  # the logo audit: the shadows' brown left in; Jerry's arm out
+	"b38d2a37/4": ("sonic-advance-2", "LOGO", "CONTENT"),  # the logo audit: blue pixels outside the white border
+	"b38d2a37/5": ("final-fantasy-1-2-dawn-of-souls", "LOGO", "CONTENT"),  # the logo audit: the title's thin white line round black letters, with gaps
+	"b38d2a37/6": ("fire-emblem", "LOGO", "CONTENT"),  # the logo audit: Japan: the see-through shadow solid black
+	"b38d2a37/7": ("fire-emblem-fuuin-no-tsurugi", "LOGO", "CONTENT"),  # the logo audit: the see-through shadow solid black
+	"5acae14f": ("tom-and-jerry-in-infurnal-escape", "LOGO", "CONTENT"),  # device: the outline rough and broken round the characters and the lettering
+	"5acae14f/2": ("gt-advance-3-pro-concept-racing", "LOGO", "CONTENT"),  # device: the title's white left between the e and the G
+	"ce23c356": ("pokemon", "LOGO", "CONTENT"),  # the logo audit: FireRed / LeafGreen in four languages: teal or salmon dots round the version name
+	"ce23c356/2": ("mega-man-battle-network-4", "LOGO", "CONTENT"),  # the logo audit: dots of the background's colour round it; Japan: the background between the letters
+	"ce23c356/3": ("medabots", "LOGO", "CONTENT"),  # the logo audit: Japan: green dots round it
+	"ce23c356/4": ("mario-pinball-land", "LOGO", "CONTENT"),  # the logo audit: blue and green dots round its border
+	"a7951651": ("mega-man-battle-network-4", "LOGO", "CONTENT"),  # device: Japan: dark red and blue specks along the emblem, the small title unreadable
+	"ad47d600": ("jet-grind-radio", "LOGO", "CONTENT"),  # the logo audit: pinkish dots round it (USA), a skater's feet under it
+	"ad47d600/2": ("godzilla-domination", "LOGO", "CONTENT"),  # the logo audit: Japan: a blue rim
+	"ad47d600/3": ("wario-land-4", "LOGO", "CONTENT"),  # the logo audit: tan dots outside its outline
+	"ad47d600/4": ("tony-hawks-pro-skater-3", "LOGO", "CONTENT"),  # the logo audit: the oval's edge ragged
+	"756087e8": ("dk-king-of-swing", "LOGO", "CONTENT"),  # the logo audit: the bottom row cut off (USA, Europe)
+	"756087e8/2": ("lady-sia", "LOGO", "CONTENT"),  # the logo audit: its lowest point cut off
+	"756087e8/3": ("slime-morimori-dragon-quest", "LOGO", "CONTENT"),  # the logo audit: the emblem cut off at the bottom
+	"756087e8/4": ("duel-masters-kaijudo-showdown", "LOGO", "CONTENT"),  # the logo audit: cut at the left, blue specks round the subtitle
+	"756087e8/5": ("gunstar-super-heroes", "LOGO", "CONTENT"),  # the logo audit: crooked sides
+	"756087e8/6": ("golden-sun-2", "LOGO", "CONTENT"),  # the logo audit: see-through spots and sky in it
+	"756087e8/7": ("tom-clancys-rainbow-six-rogue-spear", "LOGO", "CONTENT"),  # the logo audit: its black outline incomplete
+	"756087e8/8": ("gt-advance-championship-racing", "LOGO", "CONTENT"),  # the logo audit: the windscreen between the G and the T
+	"756087e8/9": ("baldurs-gate-dark-alliance", "LOGO", "CONTENT"),  # the logo audit: map colours along the edge
+	"756087e8/10": ("eragon", "LOGO", "CONTENT"),  # the logo audit: a ragged shadow edge
+	"756087e8/11": ("mother-3", "LOGO", "CONTENT"),  # the logo audit: dark dots along the edge
+	"756087e8/12": ("pokemon-mystery-dungeon-red-rescue-team", "LOGO", "CONTENT"),  # the logo audit: Japan: the black kana unreadable on black
+	"9b71ec92": ("lady-sia", "LOGO", "CONTENT"),  # device: a ragged pink glow round it
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -804,6 +872,7 @@ FIX_DETAIL = {
 	"4907ba61/2": dict(rule="MZM-5", fix="patch"),  # the same
 	"8c4a0fe6": dict(rule="DBA-14", fix="sturdy"),  # the fade's own registers, step for step
 	"f22e9d1e": dict(rule="STF-5", fix="sturdy"),  # the HUD's own sprites as well
+	"ac936b15": dict(rule="DBA-9", fix="sturdy"),  # the stage's own layers as well, checked over a whole run and the talks it skips
 	"4ff90ac2": dict(rule="DBA-2", fix="sturdy"),  # pressed until taken, the last picture kept
 	"4ff90ac2/2": dict(rule="DBA-12", fix="sturdy"),  # left out by what the move is
 	"4ff90ac2/3": dict(rule="DBA-9", fix="sturdy"),  # the display's own setup there
@@ -821,4 +890,71 @@ FIX_DETAIL = {
 	"26bd791f/2": dict(rule="HM-5", fix="sturdy"),  # the sprites hidden, no limit
 	"26bd791f/3": dict(rule="MFM-5", fix="sturdy"),  # the sprites hidden, no limit
 	"26bd791f/4": dict(rule="MMBN6-1", fix="sturdy"),  # the sprites hidden, no limit
+	"5b0be026": dict(rule="TH2-3", fix="sturdy"),  # the mask measured on the title
+	"5b0be026/2": dict(rule="TSB-1", fix="sturdy"),  # the mask measured on the title
+	"5b0be026/3": dict(rule="DBZ-1", fix="sturdy"),  # the mask measured on the title
+	"b28800cc": dict(rule="ER-5", fix="sturdy"),  # held until the arrows are gone and the bars all drawn
+	"bde74aef": dict(rule="FV-4", fix="sturdy"),  # the last map kept while the menu opens
+	"ae80108c": dict(rule="FF6-10", fix="sturdy"),  # waits for the palette's fade
+	"e96cb55b": dict(rule="WL4-9", fix="sturdy"),  # its sprites told by their tiles, wherever they are
+	"93a4651e": dict(rule="CNK-3", fix="patch"),  # the lowest rows by the HUD's palette
+	"798c85d4": dict(rule="SA3-4", fix="sturdy"),  # the new place's own picture waited for
+	"3e243839": dict(rule="MPT-1", fix="sturdy"),  # the mask measured on the title
+	"3e243839/2": dict(rule="MGA-1", fix="sturdy"),  # the mask measured on the title
+	"3e243839/3": dict(rule="MPM-1", fix="sturdy"),  # the mask measured on the title
+	"3e243839/4": dict(rule="RGA-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0": dict(rule="MMBN2-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/2": dict(rule="MRA-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/3": dict(rule="CBJ-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/4": dict(rule="DK-1", fix="sturdy"),  # the mask measured on the title
+	"fa14e7e0/5": dict(rule="CNK-1", fix="sturdy"),  # the mask measured on the title
+	"d2325861": dict(rule="BOF-1", fix="sturdy"),  # the logo's own layers and limit
+	"d2325861/2": dict(rule="MMBN3-1", fix="sturdy"),  # the mask measured on the title
+	"d2325861/3": dict(rule="BK-1", fix="sturdy"),  # a limit below the logo
+	"d2325861/4": dict(rule="DBZ2-1", fix="sturdy"),  # the mask measured on the title
+	"d2325861/5": dict(rule="RSD-4", fix="sturdy"),  # the mask measured on the title
+	"d2325861/6": dict(rule="YSC-5", fix="sturdy"),  # the mask measured on the title
+	"bb8e87bf": dict(rule="SMA-4", fix="sturdy"),
+	"bb8e87bf/2": dict(rule="SMA-2", fix="sturdy"),
+	"bb8e87bf/3": dict(rule="SMA-3", fix="sturdy"),
+	"bb8e87bf/4": dict(rule="SMA-8", fix="sturdy"),
+	"bb8e87bf/5": dict(rule="SM4-2", fix="sturdy"),
+	"bb8e87bf/6": dict(rule="SM4-12", fix="sturdy"),
+	"bb8e87bf/7": dict(rule="M3-11", fix="sturdy"),
+	"bb8e87bf/8": dict(rule="M3-3", fix="sturdy"),
+	"bb8e87bf/9": dict(rule="TMC-9", fix="sturdy"),
+	"bb8e87bf/10": dict(rule="WWI-3", fix="sturdy"),
+	"bb8e87bf/11": dict(rule="WWI-11", fix="sturdy"),
+	"a5baab78": dict(rule="SMA-4", fix="sturdy"),
+	"b38d2a37": dict(rule="SR-1", fix="sturdy"),  # the mask measured on the title
+	"b38d2a37/2": dict(rule="GT3-1", fix="patch"),  # the mask measured on the title
+	"b38d2a37/3": dict(rule="TJ-1", fix="patch"),  # the mask measured on the title
+	"b38d2a37/4": dict(rule="SA2-1", fix="sturdy"),  # the mask measured on the title
+	"b38d2a37/5": dict(rule="FF-1", fix="sturdy"),  # an even rim
+	"b38d2a37/6": dict(rule="FE-1", fix="sturdy"),  # its layer left out
+	"b38d2a37/7": dict(rule="FE6-1", fix="sturdy"),  # its layer left out
+	"5acae14f": dict(rule="TJ-1", fix="sturdy"),  # an even outline drawn
+	"5acae14f/2": dict(rule="GT3-1", fix="patch"),  # that gap left out of the mask
+	"ce23c356": dict(rule="PK-1", fix="sturdy"),  # the edge's shades left out
+	"ce23c356/2": dict(rule="MMBN4-1", fix="patch"),  # the edge's shades left out
+	"ce23c356/3": dict(rule="MB-1", fix="sturdy"),  # the edge's shades left out
+	"ce23c356/4": dict(rule="MPL-1", fix="sturdy"),  # the edge's shades left out
+	"a7951651": dict(rule="MMBN4-1", fix="sturdy"),  # down to the solid black
+	"ad47d600": dict(rule="JGR-1", fix="sturdy"),  # measured on the title
+	"ad47d600/2": dict(rule="GZD-1", fix="sturdy"),  # measured on the title
+	"ad47d600/3": dict(rule="WL4-1", fix="sturdy"),  # measured on the title
+	"ad47d600/4": dict(rule="TH3-2", fix="sturdy"),  # measured on the title
+	"756087e8": dict(rule="DKKS-1", fix="sturdy"),  # a lower limit
+	"756087e8/2": dict(rule="LS-1", fix="sturdy"),  # a lower limit
+	"756087e8/3": dict(rule="SLM-1", fix="sturdy"),  # a lower limit
+	"756087e8/4": dict(rule="DMK-5", fix="sturdy"),  # the limit moved, the shades cleared
+	"756087e8/5": dict(rule="GSH-1", fix="patch"),  # another frame, the sides trimmed
+	"756087e8/6": dict(rule="GS2-5", fix="patch"),  # by shade, with limits
+	"756087e8/7": dict(rule="RSP-1", fix="sturdy"),  # measured from the lettering
+	"756087e8/8": dict(rule="GT1-1", fix="patch"),  # that gap left out of the mask
+	"756087e8/9": dict(rule="BGD-6", fix="sturdy"),  # the edge's shades left out
+	"756087e8/10": dict(rule="ER-7", fix="sturdy"),  # the edge's shades left out
+	"756087e8/11": dict(rule="M3-1", fix="sturdy"),  # a mask of its own
+	"756087e8/12": dict(rule="PMD-1", fix="sturdy"),  # a white edge drawn
+	"9b71ec92": dict(rule="LS-1", fix="sturdy"),  # a mask of its own, one even edge
 }

@@ -281,7 +281,7 @@ static int check_thread(void* ud) {
 	if (code != 200 || !body) {
 		if (code > 0 && !err[0]) snprintf(err, sizeof(err), "the server answered %d", code);
 		free(body);
-		set_error(N_("Couldn't check for updates: %s."), err);
+		set_error(N_("Couldn't check for updates (%s)."), err);
 		if (automatic) {
 			SDL_LockMutex(U.lock);
 			U.info.state = UPD_IDLE; /* not worth a word unless asked */
@@ -320,7 +320,7 @@ static int check_thread(void* ud) {
 	free(body);
 	if (!tag[0]) {
 		free(notes);
-		set_error(N_("Couldn't check for updates: %s."), "the answer had no release in it");
+		set_error(N_("Couldn't check for updates (%s)."), "the answer had no release in it");
 		return 0;
 	}
 	SDL_LockMutex(U.lock);
@@ -527,7 +527,7 @@ static int install_thread(void* ud) {
 		return 0;
 	}
 	if (code / 100 != 2) {
-		set_error(N_("Couldn't download the update: %s."), err);
+		set_error(N_("Couldn't download the update (%s)."), err);
 		return 0;
 	}
 	struct stat st;
@@ -553,7 +553,7 @@ static int install_thread(void* ud) {
 	bool ok = android_install_apk(zip, err, sizeof(err));
 	unlink(zip);
 	if (!ok) {
-		set_error(N_("Couldn't start installing the update: %s."), err);
+		set_error(N_("Couldn't start installing the update (%s)."), err);
 		return 0;
 	}
 	return 0;
@@ -561,7 +561,7 @@ static int install_thread(void* ud) {
 	bool ok = install_zip(zip, err, sizeof(err));
 	unlink(zip);
 	if (!ok) {
-		set_error(N_("Couldn't install the update: %s."), err);
+		set_error(N_("Couldn't install the update (%s)."), err);
 		return 0;
 	}
 	SDL_LockMutex(U.lock);
@@ -591,19 +591,19 @@ static void android_poll(void) {
 	}
 	if (st == -3) {
 		error_text(true,
-		         N_("Android won't install v%s over this copy of GBA DS: it was signed with another key (a test build?). "
-		         "Uninstall GBA DS, then install the new version from github.com/kyannon/gba-ds/releases. Your files in "
-		         "the GBA DS folder are kept."), U.info.version);
+		         N_("Android won't install v%s over this copy of GBA DS, because it was signed with a different "
+		         "key (a test build?). Uninstall GBA DS, then install the new version from "
+		         "github.com/kyannon/gba-ds/releases. Your files in the GBA DS folder are kept."), U.info.version);
 	} else if (st == -5) {
 		error_text(true,
-		         N_("Android won't install v%s over this copy of GBA DS: this copy is a test build made after it, and "
-		         "Android doesn't go back to an earlier build. Keep this one, or uninstall GBA DS and install v%s from "
-		         "github.com/kyannon/gba-ds/releases (your files in the GBA DS folder are kept)."), U.info.version,
+		         N_("Android won't install v%s over this copy of GBA DS, because this copy is a newer test build "
+		         "and Android can't go back. Keep this one, or uninstall GBA DS and install v%s from "
+		         "github.com/kyannon/gba-ds/releases. Your files in the GBA DS folder are kept."), U.info.version,
 		         U.info.version);
 	} else if (st == -4) {
 		error_text(true, N_("There isn't enough storage free to install the update."));
 	} else {
-		if (msg[0]) error_text(true, N_("Android couldn't install the update: %s."), msg);
+		if (msg[0]) error_text(true, N_("Android couldn't install the update (%s)."), msg);
 		else error_text(true, N_("Android couldn't install the update."));
 	}
 }

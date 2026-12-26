@@ -776,6 +776,348 @@
    ]
   },
   {
+   "id": "er-us-battle-attack-end",
+   "rom": "BENE",
+   "state": "eragon/us-overworld.ss",
+   "desc": "an attack's sequence of arrows ending: the party's plates and bars as they were, frame by frame (the owner's report, Dec 25, 2026)",
+   "rules": [
+    "ER-5"
+   ],
+   "input": [
+    [
+     220,
+     "LOAD:eragon/us-battle.ss"
+    ],
+    [
+     320,
+     "A"
+    ],
+    [
+     323,
+     "-"
+    ],
+    [
+     340,
+     "A"
+    ],
+    [
+     343,
+     "-"
+    ],
+    [
+     360,
+     "A"
+    ],
+    [
+     363,
+     "-"
+    ],
+    [
+     380,
+     "A"
+    ],
+    [
+     383,
+     "-"
+    ],
+    [
+     400,
+     "A"
+    ],
+    [
+     403,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     423,
+     "-"
+    ],
+    [
+     440,
+     "A"
+    ],
+    [
+     443,
+     "-"
+    ],
+    [
+     460,
+     "A"
+    ],
+    [
+     463,
+     "-"
+    ],
+    [
+     480,
+     "A"
+    ],
+    [
+     483,
+     "-"
+    ],
+    [
+     500,
+     "A"
+    ],
+    [
+     503,
+     "-"
+    ],
+    [
+     520,
+     "A"
+    ],
+    [
+     523,
+     "-"
+    ],
+    [
+     540,
+     "A"
+    ],
+    [
+     543,
+     "-"
+    ],
+    [
+     560,
+     "A"
+    ],
+    [
+     563,
+     "-"
+    ],
+    [
+     580,
+     "A"
+    ],
+    [
+     583,
+     "-"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     603,
+     "-"
+    ],
+    [
+     620,
+     "A"
+    ],
+    [
+     623,
+     "-"
+    ],
+    [
+     640,
+     "A"
+    ],
+    [
+     643,
+     "-"
+    ],
+    [
+     660,
+     "A"
+    ],
+    [
+     663,
+     "-"
+    ],
+    [
+     680,
+     "A"
+    ],
+    [
+     683,
+     "-"
+    ],
+    [
+     700,
+     "A"
+    ],
+    [
+     703,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ],
+    [
+     723,
+     "-"
+    ],
+    [
+     740,
+     "A"
+    ],
+    [
+     743,
+     "-"
+    ],
+    [
+     760,
+     "A"
+    ],
+    [
+     763,
+     "-"
+    ],
+    [
+     780,
+     "A"
+    ],
+    [
+     783,
+     "-"
+    ],
+    [
+     800,
+     "A"
+    ],
+    [
+     803,
+     "-"
+    ],
+    [
+     820,
+     "A"
+    ],
+    [
+     823,
+     "-"
+    ],
+    [
+     840,
+     "A"
+    ],
+    [
+     843,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 845,
+    "a": 847,
+    "b": 848,
+    "c": 849,
+    "d": 850,
+    "after": 853
+   },
+   "checks": [
+    {
+     "rule": "ER-5",
+     "what": "the plates and bars held steady",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "a",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "ER-5",
+     "what": "the plates and bars held steady",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "b",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "ER-5",
+     "what": "the plates and bars held steady",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "c",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "ER-5",
+     "what": "the plates and bars held steady",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "d",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "ER-5",
+     "what": "the plates, not the logo",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ],
+   "golden": [
+    "before"
+   ]
+  },
+  {
    "id": "er-us-quick",
    "rom": "BENE",
    "state": "eragon/us-carvahall.ss",
