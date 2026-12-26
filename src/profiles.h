@@ -967,6 +967,10 @@ typedef struct MapProfile {
 		 * (emu_hud_place). rom: the game's file, for a copy of its own (Mario Pinball Land:
 		 * the counters where the game puts them paused, from a paused copy: MPL-3) */
 		void (*place)(Emu* live, const char* rom, bool on);
+		/* The same, worked out from the sprite table each time the HUD's picture is drawn, so never a frame late: `out`
+		 * (a copy of `oam`, four halfwords a sprite) as the HUD's picture is to have it (emu_hud_shift). `objs` match the
+		 * sprites where the game has them (Wario Land 4: a boss's countdown, WL4-9) */
+		void (*shift)(const uint16_t (*oam)[4], uint16_t (*out)[4]);
 		/* While every `layout` probe matches (racing, not the results):
 		 * HUD pixels in `sign` stay on the game screen when the HUD has
 		 * nothing else on those rows within 40 pixels either side (Mario

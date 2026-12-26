@@ -6805,19 +6805,31 @@ static void c2_jpn(MapProfile* p) {
 /* 1 while the HUD is left off the game screen: in a level's play, Wario
  * alive (WL4-4) */
 #define WL4_V_HUDOFF 0xF0000069
-/* 1 while a boss fight's countdown is in its place: its figures, the
- * sprite with tile 128 in palette 4, at (96, 2). The fight opens with them
- * big in the middle of the room and the stopwatch bouncing about, then
- * slides them up to there (WL4-9). */
-#define WL4_V_CLOCKSET 0xF0000068
+/* 1 while a boss fight's HUD is up: Wario's hearts, tile 144 in palette 7 (the corridor before it has none) (WL4-9). */
+#define WL4_V_FIGHT 0xF0000068
+/* The fight's countdown on the second screen (WL4-9): its figures (tile 128), the small stopwatch (158) and its hand (six
+ * 8x8s), where the game puts them at the top but 64 rows lower, wherever they are on the game screen: they open big in the
+ * middle of the room and slide up there, and go off the top as the boss is beaten. The big stopwatch (222) bounces in on
+ * its way there from the bottom, the same 64 rows lower. */
+#define WL4_CLOCK_Y (2 + 64)
+static void wl4_clock(const uint16_t (*oam)[4], uint16_t (*out)[4]) {
+	int up = 0; /* how far the game has the small stopwatch from its place */
+	for (int i = 0; i < 128; ++i) {
+		if ((oam[i][2] & 0xF3FF) == (0x4000 | 158) && (oam[i][0] & 0x0300) != 0x0200) up = (int8_t) (oam[i][0] & 0xFF) - 2;
+	}
+	for (int i = 0; i < 128; ++i) {
+		if ((oam[i][0] & 0x0300) == 0x0200 || oam[i][2] >> 12 != 4) continue;
+		const int t = oam[i][2] & 0x3FF, y = oam[i][0] & 0xFF;
+		const int to = t == 128 || t == 158 ? WL4_CLOCK_Y : t == 222 ? y + 64 : y + 64 - up;
+		/* (past the bottom: not round to the top) */
+		out[i][0] = t == 222 && to >= GBA_H && to < 256 - 32 ? (uint16_t) ((oam[i][0] & ~0x0300) | 0x0200) : (uint16_t) ((oam[i][0] & 0xFF00) | (to & 0xFF));
+	}
+}
 static uint32_t wl4_virt(Emu* e, uint32_t addr) {
-	if (addr == WL4_V_CLOCKSET) {
+	if (addr == WL4_V_FIGHT) {
 		for (int i = 0; i < 128; ++i) {
-			uint16_t a0 = emu_read16(e, 0x07000000 + i * 8);
-			uint16_t a1 = emu_read16(e, 0x07000000 + i * 8 + 2);
-			uint16_t a2 = emu_read16(e, 0x07000000 + i * 8 + 4);
-			if ((a0 & 0x0300) == 0x0200) continue; /* (not drawn) */
-			if ((a2 & 0x3FF) == 128 && a2 >> 12 == 4 && (a0 & 0xFF) == 2 && (a1 & 0x1FF) == 96) return 1;
+			const uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a2 = emu_read16(e, 0x07000000 + i * 8 + 4);
+			if ((a0 & 0x0300) != 0x0200 && (a2 & 0x3FF) == 144 && a2 >> 12 == 7) return 1;
 		}
 		return 0;
 	}
@@ -22454,27 +22466,33 @@ static const MapProfile profiles[] = {
 		                 { 160, -8, 239, 15, 0, 1023, 0, 1 << 6 | 1 << 4 } },
 		.hideWhen = { { WL4_V_HUDOFF, 0, 1, 1 } },
 		/* A boss fight (a level's number 4, playing): its HUD, all
-		 * priority-0 sprites in the top rows (the hearts in palette 7,
-		 * the stopwatch and countdown in 4, the boss's bar in 14), goes
-		 * to the top of the second screen, on grey with the logo below.
-		 * TIME UP!! (palette 2, from row 32) stays. The corridor before
-		 * it has no HUD: the logo (WL4-9, WL4-7). Only once the fight's
-		 * opening is over (the countdown in its place, WL4_V_CLOCKSET),
-		 * then to the fight's end, TIME UP too (stay). The countdown's
-		 * big figures reach row 35. */
+		 * priority-0 sprites (the hearts in palette 7 and the boss's bar
+		 * in 14, in the top rows; the stopwatch and countdown in 4), is on
+		 * the second screen from the fight's start, its opening too, to
+		 * its end, TIME UP too (stay). TIME UP!! (palette 2, from row 32)
+		 * stays. The corridor before it has no HUD: the logo (WL4-9,
+		 * WL4-7). */
 		.hud = {
-			.on = { { WL4_SCREEN, 0xFFFF, 2, 2 }, { WL4_LEVEL, 0xFF, 4, 1 }, { WL4_V_CLOCKSET, 0, 1, 1 } },
+			.on = { { WL4_SCREEN, 0xFFFF, 2, 2 }, { WL4_LEVEL, 0xFF, 4, 1 }, { WL4_V_FIGHT, 0, 1, 1 } },
 			/* (the level byte goes 4 to 6 as the boss is beaten: the room
 			 * fades with Wario and his hearts, then CLEAR!, screen 1) */
 			.stay = { { WL4_SCREEN, 0xFFFF, 2, 2 }, { WL4_LEVEL, 0xFF, 4, 1, true, 6, true } },
-			.objs = { { 0, -8, 239, 23, 0, 1023, 0, 1 << 4 | 1 << 7 | 1 << 14 } },
-			.rows = 40,
+			/* (the countdown anywhere, by its own tiles: others of palette 4 are Catbat's) */
+			.objs = { { 0, -8, 239, 23, 0, 1023, 0, 1 << 7 | 1 << 14 },
+			          { -64, -64, 239, 159, 128, 128, 0, 1 << 4 },
+			          { -64, -64, 239, 159, 158, 158, 0, 1 << 4 },
+			          { -64, -64, 239, 159, 222, 222, 0, 1 << 4 },
+			          { 64, -64, 100, 23, 187, 189, 0, 1 << 4 },
+			          { 64, -64, 100, 23, 249, 250, 0, 1 << 4 },
+			          { 64, -64, 100, 23, 282, 282, 0, 1 << 4 } },
 			/* behind it the room without its sprites (BG0 the furniture, BG1 the floor, BG2 the wall), dimmed */
 			.still = { .layers = 7, .dim = 50 },
 			.black = true,
-			/* the stopwatch and countdown to the middle of the screen; the boss's bar bottom centre at twice its size (each
-			 * at a fixed offset, so nothing shifts as a figure or the bar changes); the hearts stay top left */
-			.moves = { { 80, -8, 160, 39, 'X', 79, 'Y', 56, .q = 2 },
+			/* the stopwatch and countdown in the middle of the screen */
+			.shift = wl4_clock,
+			/* the hearts top centre and the boss's bar bottom centre, at twice their size (each at a fixed offset, so nothing
+			 * shifts as the hearts or the bar change) */
+			.moves = { { 9, -8, 79, 39, 'X', 56, 'T', 7, .q = 4 },
 			           { 161, -8, 239, 39, 'X', 40, 'B', 153, .q = 4 } },
 			.emptyIsOff = true,
 		},

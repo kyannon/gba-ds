@@ -3128,6 +3128,7 @@ void update_hud(void) {
 		if (sec.debug) fprintf(stderr, "frame %llu: effect layers %X\n", (unsigned long long) sec.frame, keep);
 		hud.hudKeep = keep;
 	}
+	emu_hud_shift(hud.hudOn ? h->shift : NULL);
 	if (h->retile) {
 		int idx[8];
 		uint16_t tile[8];

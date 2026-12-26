@@ -2023,6 +2023,10 @@ static void slide_table(const struct GBAObj* table, struct GBAObj* out) {
 	}
 }
 
+/* emu_hud_shift */
+static HudShiftFn shiftFn;
+static const struct GBAVideoRenderer* shiftRenderer; /* the HUD's */
+
 /* Runs before the software renderer's own scanline code: when the sprite table
  * has changed, build the renderer's sprite list the way it would, minus the
  * hidden sprites, and mark it clean so the renderer uses ours. */
@@ -2030,7 +2034,7 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 	struct GBAVideoSoftwareRenderer* sw = (struct GBAVideoSoftwareRenderer*) renderer;
 	HideSlot* s = slot_for(renderer);
 	if (!s) return;
-	if ((s->n || s->keepOnly || s->nExact || s->nRetile || (slide.on && renderer == slide.renderer)) && sw->oamDirty) {
+	if ((s->n || s->keepOnly || s->nExact || s->nRetile || (slide.on && renderer == slide.renderer) || (shiftFn && renderer == shiftRenderer)) && sw->oamDirty) {
 		struct GBAObj* table = sw->d.oam->obj;
 		static struct GBAObj placed[128];
 		if (renderer == placeRenderer) {
@@ -2046,9 +2050,22 @@ static void filtered_draw_scanline(struct GBAVideoRenderer* renderer, int y) {
 			slide_table(sw->d.oam->obj, placed);
 			table = placed;
 		}
+		const bool shifted = shiftFn && renderer == shiftRenderer;
+		if (shifted) {
+			/* (the hidden ones out first, by the game's own places) */
+			static struct GBAObj from[128];
+			memcpy(from, table, sizeof(from));
+			for (int i = 0; i < 128; ++i) {
+				if (hidden(s, &from[i])) from[i].a = (uint16_t) ((from[i].a & ~0x0300) | 0x0200);
+			}
+			memcpy(placed, from, sizeof(placed));
+			shiftFn((const uint16_t (*)[4]) from, (uint16_t (*)[4]) placed);
+			table = placed;
+		}
 		int n = GBAVideoRendererCleanOAM(table, sw->sprites, sw->objOffsetY);
 		int kept = 0;
-		if (s->grouped && !s->keepOnly) {
+		if (shifted) kept = n;
+		else if (s->grouped && !s->keepOnly) {
 			hide_grouped(s, sw->sprites, n);
 			for (int i = 0; i < n; ++i) {
 				if (!groupHide[i]) sw->sprites[kept++] = sw->sprites[i];
@@ -3208,6 +3225,15 @@ void emu_hud_slide(const SpriteRule* anchor, int x, const SpriteRule* group) {
 	                                         memcmp(&slide.group, group, sizeof(*group)) || slide.x != x));
 	if (changed) slide.on = on, slide.found = false, slide.dx = 0, slide.renderer = &split.hud.d;
 	if (changed && on) slide.anchor = *anchor, slide.group = *group, slide.x = x;
+	pthread_mutex_unlock(&hideLock);
+	if (changed) split.hud.oamDirty = true;
+}
+
+void emu_hud_shift(HudShiftFn fn) {
+	if (!split.installed) return;
+	pthread_mutex_lock(&hideLock);
+	const bool changed = fn != shiftFn || shiftRenderer != &split.hud.d;
+	shiftFn = fn, shiftRenderer = &split.hud.d;
 	pthread_mutex_unlock(&hideLock);
 	if (changed) split.hud.oamDirty = true;
 }
