@@ -24,7 +24,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **MK-5. Podium.** After a cup, CONGRATULATIONS!, the cup name, the portrait, place, rank and cup table are on the second screen, over the podium's own scene (the sky, the castle, the road and the stand, without the drivers, crowd or trophy) at half its brightness, held still (GEN-29; until Dec 25, 2026 on black, until v1.4.11's later test builds on dark grey, and until v1.3.2's later test builds over the game's logo, as large as fitted and dimmed: at its own size, GEN-1, the place and cup table couldn't be read over it); the podium, crowd and trophy stay on the game screen.
 
-**MK-6. Pause and menus.** The pause menu stays on the game screen with the last HUD below it; in the menus the second screen shows the logo. The logo stops at its own outline: the pixels outside it, softened for the title's background (lighter than the outline), are left out, as they show as stray dots on a dark screen (the owner's list, Dec 26, 2026).
+**MK-6. Pause and menus.** The pause menu stays on the game screen with the last HUD below it; in the menus the second screen shows the logo. The logo's edge is soft: a pixel outside its outline, mixed with the title's background there, is the outline's colour, see-through by as much as it was background, so it shows neither stray dots on a dark screen nor a jagged edge on a light one (the owner's decision, Dec 26, 2026).
 
 **MK-7. One screen.** With `layout = single` the HUD stays where the game draws it.
 

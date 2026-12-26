@@ -20767,7 +20767,7 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 300 }, { K_A, 5 }, { 0, 30 }, { K_LEFT, 5 }, { 0, 10 }, { K_A, 5 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 120 } },
-		          .mask = &logoMaskMPTE, .stray = { 24 }, .rev = 2 },
+		          .mask = &logoMaskMPTE, .stray = { 24 }, .rev = 3 },
 	},
 	{
 		/* Muppet Pinball Mayhem: the table over both screens, live (see
@@ -21083,7 +21083,7 @@ static const MapProfile profiles[] = {
 		/* the title: SONIC ADVANCE (BG2), above the copyright line (A for
 		 * English at the language menu of a game with no save, START past
 		 * the intro) */
-		.logo = { .steps = { { 0, 60 }, { K_A, 4 }, { 0, 900 }, { K_START, 4 }, { 0, 90 } }, .layer = 2, .maxY = 120, .stray = { .dark = 17, .depth = 3, .inside = true, .colour = { 0x292929, 0x424239, 0x424242 } }, .rev = 1 },
+		.logo = { .steps = { { 0, 60 }, { K_A, 4 }, { 0, 900 }, { K_START, 4 }, { 0, 90 } }, .layer = 2, .maxY = 120, .stray = { .dark = 17, .depth = 3, .inside = true, .colour = { 0x292929, 0x424239, 0x424242 } }, .rev = 2 },
 		.hud = {
 			.on = { { 0x04000000, 0x0E07, 0x0E00, 2 } },
 			/* the rings, score and time; the lives (icon and count) */
@@ -21183,7 +21183,7 @@ static const MapProfile profiles[] = {
 		 * name entry (a letter, START to END, A), the intro */
 		.logo = { .steps = { { 0, 60 }, { K_A, 3 }, { 0, 69 }, { K_A, 3 }, { 0, 29 }, { K_START, 3 }, { 0, 29 },
 		                     { K_A, 3 }, { 0, 2650 } },
-		          .layer = 1, .maxY = 110, .stray = { .dark = 16, .colour = { 0xBDBDBD, 0x9C9C9C, 0xADA5A5, 0xD6DED6 } }, .rev = 1 },
+		          .layer = 1, .maxY = 110, .stray = { .dark = 16, .colour = { 0xBDBDBD, 0x9C9C9C, 0xADA5A5, 0xD6DED6 } }, .rev = 2 },
 		.hud = {
 			/* the main game (not the demo, Time Attack or multiplayer), in
 			 * an act, a boss, a hub or the factory (not a bonus game), the
@@ -21626,7 +21626,7 @@ static const MapProfile profiles[] = {
 		/* the title screen settles by frame ~900 (Japan's is a little
 		 * later); BG0 holds the logo alone, with the copyright line at the
 		 * bottom (rows 147-157), so keep rows above 100 */
-		.logo = { .wait = 1000, .layer = 0, .maxY = 100, .stray = { .dark = 24, .inside = true, .colour = { 0xD6D6CE, 0x31529C } }, .rev = 1 },
+		.logo = { .wait = 1000, .layer = 0, .maxY = 100, .stray = { .dark = 24, .inside = true, .colour = { 0xD6D6CE, 0x31529C } }, .rev = 2 },
 		/* The race HUD (coins, lap, item box, time, the top-4 faces, place,
 		 * the course map) is BG0, and the racers' dots on the map are the
 		 * only priority-0 sprites (karts and Lakitu are priority 1). Racing:
@@ -22958,7 +22958,7 @@ static const MapProfile profiles[] = {
 		.title = "WarioWare, Inc.: Mega Microgame$!",
 		.logoOnly = true,
 		/* the title's lettering and bomb (BG2), after the opening plays out */
-		.logo = { .wait = 6200, .layer = 2, .stray = { 24 }, .rev = 1 },
+		.logo = { .wait = 6200, .layer = 2, .stray = { 24 }, .rev = 2 },
 		.hud = {
 			/* an in-between, its zooms too: the scene on BG0 (0x1C08 in every stage; microgames
 			 * leave BG0 off) once its own sprites have shown, not the stories drawn on BG0 alike.
@@ -23515,7 +23515,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering and sword (sprites), its shadow (BG1)
 		 * and axe (BG2), whole: the copyright line's and Japan's Press
 		 * start's sprites (tiles 896 on; 848 to 863 in palette 1) hidden (FE-1) */
-		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .stray = { .dark = 75, .depth = 1, .colour = { 0x636B73 } }, .rev = 2,
+		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .stray = { .dark = 75, .depth = 1, .colour = { 0x636B73 } }, .rev = 3,
 		          .hide = { { -64, 140, 300, 220, 896, 943, -1, 1u << 2 }, { -64, 116, 300, 220, 848, 863, -1, 1u << 1 } } },
 	},
 	{
@@ -23540,7 +23540,7 @@ static const MapProfile profiles[] = {
 		 * subtitle's ribbon (sprites, above Press start from row 121 and
 		 * the copyright line) */
 		.logo = { .wait = 300, .pressStart = true, .wait2 = 150, .layers = 0x15 /* (not BG1, the lettering's shadow: see-through on
-		          * the title, solid black here) */, .maxY = 119, .stray = { .dark = 40, .inside = true, .colour = { 0x101073, 0x313973, 0x636B7B, 0x5A428C, 0x101052 } }, .rev = 2 },
+		          * the title, solid black here) */, .maxY = 119, .stray = { .dark = 40, .inside = true, .drop = 3 /* the sword's blue line */, .colour = { 0x101073, 0x5A428C, 0x101052, 0x313973, 0x636B7B } }, .rev = 3 },
 	},
 	{
 		/* USA; the second screen is put together by aw_compose */
@@ -23580,7 +23580,7 @@ static const MapProfile profiles[] = {
 		.room = { { AW2_CURSOR, 0xFFFF, 0, 2 } },
 		/* the title's lettering is sprites (PRESS START! below it too) */
 		.logo = { .wait = 240, .pressStart = true, .wait2 = 160 /* faded in from white (AW2-6) */, .layers = 0x10, .maxY = 92,
-		          .stray = { .dark = 50, .depth = 3, .inside = true }, .rev = 3 /* the first builds saved it with PRESS START!, then pale */ },
+		          .stray = { .dark = 50, .depth = 3, .inside = true }, .rev = 4 /* the first builds saved it with PRESS START!, then pale */ },
 	},
 	{
 		/* Game Boy Wars Advance 1+2 (Japan): Advance Wars and Advance Wars 2,
@@ -23592,7 +23592,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		.pick = gbw_pick,
 		/* the title's lettering is sprites (PRESS START! below it too) */
-		.logo = { .wait = 640, .layers = 0x10, .maxY = 92, .stray = { 50 }, .rev = 1 },
+		.logo = { .wait = 640, .layers = 0x10, .maxY = 92, .stray = { 50 }, .rev = 2 },
 	},
 	{
 		/* Kingdom Hearts: Chain of Memories (USA; Europe and Japan:
@@ -23877,7 +23877,7 @@ static const MapProfile profiles[] = {
 		 * (BG1), the rays and Europe's flags (the other palettes) left out */
 		.logo = { .steps = { { 0, 900 }, { K_START, 5 }, { 0, 320 }, { K_START, 5 }, { 0, 300 } },
 			.layers = 0x11, .maxY = 96,
-			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x7FFF, 0, 0 } }, .stray = { .dark = 20, .inside = true }, .rev = 1 },
+			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x7FFF, 0, 0 } }, .stray = { .dark = 20, .inside = true }, .rev = 2 },
 	},
 	{
 		/* Yu-Gi-Oh! 7 Trials to Glory (USA): the Card View of the card under
@@ -23961,7 +23961,7 @@ static const MapProfile profiles[] = {
 		.title = "Harvest Moon: More Friends of Mineral Town",
 		HM_FIELDS
 		/* the title's sign (sprites), the other sprites hidden, as Friends of Mineral Town's (MFM-5) */
-		.logo = { .wait = 1000, .layer = 4, .stray = { .dark = 75, .depth = 3 }, .rev = 2,
+		.logo = { .wait = 1000, .layer = 4, .stray = { .dark = 75, .depth = 3 }, .rev = 3,
 		          .hide = { { -64, -64, 300, 220, 768, 1023, -1, 0 } } },
 	},
 	{
@@ -23999,7 +23999,7 @@ static const MapProfile profiles[] = {
 		 * Mario and Birdo round it, BG1 (mode 1); the choices and the
 		 * copyright line are sprites, the trees and hills BG0, the sky
 		 * BG2 (SMB2-6) */
-		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 150 } }, .layer = 1, .maxY = 140, .stray = { .dark = 50, .colour = { 0x847B7B, 0x948C8C, 0xADADAD, 0xB5BDBD, 0xADA59C } }, .rev = 1 },
+		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 150 } }, .layer = 1, .maxY = 140, .stray = { .dark = 78, .colour = { 0x847B7B, 0x948C8C, 0xADADAD, 0xB5BDBD, 0xADA59C } }, .rev = 2 },
 		/* In a level (both releases): mode 0 with BG3 on, BG3 the status
 		 * bar (0x1900, priority 0): rows 0-15 (WORLD, the level's Ace
 		 * Coins, lives, SCORE), the pause box below them on the same
@@ -24144,7 +24144,7 @@ static const MapProfile profiles[] = {
 		.room = { { MMBN4_V_HP, 0, 0, 4 }, { MMBN4_V_AREA, 0, 0, 4 }, { MMBN4_V_MONEY, 0, 0, 4 } },
 		/* the title's lettering, cut out of its backdrop (the same layer)
 		 * along its outline: each release its own mask */
-		.logo = { .wait = 450, .mask = &logoMaskMMBN4WE, .stray = { .dark = 40, .depth = 3, .colour = { 0xEFAD8C, 0xDE5A5A, 0x8C3929 } }, .rev = 1 },
+		.logo = { .wait = 450, .mask = &logoMaskMMBN4WE, .stray = { .dark = 40, .depth = 3, .colour = { 0xEFAD8C, 0xDE5A5A, 0x8C3929 } }, .rev = 2 },
 	},
 	{
 		/* Mega Man Battle Network 6: Cybeast Gregar (USA; Falzar, Europe's and
@@ -24391,7 +24391,7 @@ static const MapProfile profiles[] = {
 		 * (tools/make_logo_masks.py mvdk): START at 600 skips the
 		 * opening film, the title up from about 120 frames on (MVDK-1).
 		 * rev 1: the greys outside the black outline left out */
-		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 300 } }, .mask = &logoMaskMVDK, .stray = { .dark = 9 }, .rev = 2 },
+		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 300 } }, .mask = &logoMaskMVDK, .stray = { .dark = 9 }, .rev = 3 },
 		.compose = mvdk_compose,
 		.crop_w = GBA_W, /* a GBA screen: the box at its top, black below */
 		.crop_h = GBA_H,
@@ -24905,7 +24905,7 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 		/* the lettering and the (c) line (BG0) above the sprites; START cuts the opening short (a boot's START
 		 * works from about frame 900 to 2000, and is lost at 3000 and later) */
-		.logo = { .steps = { { 0, 1300 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .maxY = 96, .stray = { 20 }, .rev = 1 },
+		.logo = { .steps = { { 0, 1300 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .maxY = 96, .stray = { 20 }, .rev = 2 },
 	},
 	{
 		/* Mario Pinball Land (docs/games/mario-pinball-land.md) */
@@ -25970,10 +25970,10 @@ static const MapProfile profiles[] = {
 	/* Medabots (Metabee and Rokusho; Medarot Ni Core Kabuto and Kuwagata): see mb_pages (docs/games/medabots.md) */
 	/* (one entry per four codes: the same screens and addresses in every release) */
 #define MB_TITLE { { 0, 560 }, { K_START, 4 }, { 0, 200 } }
-#define MB_LOGO { .steps = MB_TITLE, .layers = 0x11, .maxY = 108, .stray = { 16 }, .rev = 1 }
+#define MB_LOGO { .steps = MB_TITLE, .layers = 0x11, .maxY = 108, .stray = { 16 }, .rev = 2 }
 /* (Japan's fades to the green of its circuit board at the edges: cut along the lettering) */
-#define MB_LOGO_K { .steps = MB_TITLE, .mask = &logoMaskMBKJ, .stray = { 30 }, .rev = 2 }
-#define MB_LOGO_Q { .steps = MB_TITLE, .mask = &logoMaskMBQJ, .stray = { 30 }, .rev = 2 }
+#define MB_LOGO_K { .steps = MB_TITLE, .mask = &logoMaskMBKJ, .stray = { 30 }, .rev = 3 }
+#define MB_LOGO_Q { .steps = MB_TITLE, .mask = &logoMaskMBQJ, .stray = { 30 }, .rev = 3 }
 #define MB_PROFILE(TITLE, LOGO, ...) \
 	{ \
 		.codes = { __VA_ARGS__ }, \
@@ -26635,7 +26635,7 @@ static void vr3_jpn(MapProfile* p) {
 /* GT Advance Championship Racing in Japan (Advance GTA): its own title; its
  * RAM from 0x03005000 0x130 lower, round 0x03001200 0x50 lower */
 static void gt1_jpn(MapProfile* p) {
-	p->logo = (typeof(p->logo)) { .wait = 720, .mask = &logoMaskGT1J, .stray = { 24 }, .rev = 1 };
+	p->logo = (typeof(p->logo)) { .wait = 720, .mask = &logoMaskGT1J, .stray = { 24 }, .rev = 2 };
 	p->hud.on[2].addr = 0x030011D0;
 	p->hud.freeze[0].addr = 0x03005BDC;
 	p->hud.backdropWhen[0].addr = 0x030054F8;
@@ -26645,7 +26645,7 @@ static void gt1_jpn(MapProfile* p) {
  * up by itself from frame ~600 (no disclaimer to pass); the races the same
  * (GT3-1) */
 static void gt3_jpn(MapProfile* p) {
-	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J, .stray = { 24 }, .rev = 3 };
+	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J, .stray = { 24 }, .rev = 4 };
 }
 
 /* GT Advance 2's Advance Rally: its mode and the stage's phase elsewhere */
@@ -26656,7 +26656,7 @@ static void gt2_jpn(MapProfile* p) {
 
 /* Super Mario Advance in Japan: the same game; its title's picture is softened in shades of its own */
 static void sma1_jpn(MapProfile* p) {
-	p->logo.stray = (typeof(p->logo.stray)) { .dark = 66, .colour = { 0xCECEC6, 0xBDC6D6, 0xE7CEB5, 0xD6D6D6 } };
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 78, .colour = { 0xCECEC6, 0xBDC6D6, 0xE7CEB5, 0xD6D6D6 } };
 }
 
 /* More Friends of Mineral Town in Japan: its logo's outline is brown and dark green (MFM-5) */
@@ -26829,12 +26829,12 @@ static void mmbn6_no_prompt(MapProfile* p) {
 }
 static void mmbn6_br5j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6GJ;
-	p->logo.stray = (typeof(p->logo.stray)) { .dark = 20, .inside = true, .colour = { 0x00104A, 0x102163 } }, p->logo.rev = 1;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 20, .inside = true, .colour = { 0x00104A, 0x102163 } }, p->logo.rev = 2;
 	mmbn6_no_prompt(p);
 }
 static void mmbn6_br6j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6FJ;
-	p->logo.stray = (typeof(p->logo.stray)) { .dark = 20, .inside = true }, p->logo.rev = 1;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 20, .inside = true }, p->logo.rev = 2;
 	mmbn6_no_prompt(p);
 }
 /* Wario Land Advance (Japan): its own lettering, the layer as it is (WL4-1) */

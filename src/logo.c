@@ -349,24 +349,110 @@ static int stray_piece(const uint8_t* on, bool want, bool diag, int s, uint8_t* 
 	return n;
 }
 
-/* a pixel of one of logo.stray's own colours (as near as edgeClear's) */
-static bool stray_colour(const LogoSpec* L, uint32_t c) {
+/* a pixel of one of logo.stray's first n colours (as near as edgeClear's) */
+static bool stray_colour(const LogoSpec* L, uint32_t c, int n) {
 	int r = c & 0xFF, g = (c >> 8) & 0xFF, b = (c >> 16) & 0xFF;
-	for (int k = 0; k < 6 && L->stray.colour[k]; ++k) {
+	for (int k = 0; k < n && k < 6 && L->stray.colour[k]; ++k) {
 		uint32_t e = L->stray.colour[k];
 		if (abs(r - (int) (e >> 16 & 0xFF)) + abs(g - (int) (e >> 8 & 0xFF)) + abs(b - (int) (e & 0xFF)) < 20) return true;
 	}
 	return false;
 }
 
-/* logo.stray: the light pixels outside the logo's dark outline cleared, down to the outline */
-static void stray_clear(const LogoSpec* L, uint8_t* opaque, const uint32_t* fg) {
+static int stray_lum(uint32_t c) {
+	return (int) (((c & 0xFF) * 77 + (c >> 8 & 0xFF) * 150 + (c >> 16 & 0xFF) * 29) >> 8);
+}
+
+/* The colours of a list's own pixels (`on` as wanted) within r of (x, y), each once: how many */
+static int stray_near(const uint32_t* px, const uint8_t* on, bool want, int x, int y, int r, uint32_t* c, int max, int* seen) {
+	int n = 0;
+	*seen = 0;
+	for (int ny = y - r; ny <= y + r; ++ny) {
+		for (int nx = x - r; nx <= x + r; ++nx) {
+			if (nx < 0 || ny < 0 || nx >= GBA_W || ny >= GBA_H || !on[ny * GBA_W + nx] == want) continue;
+			uint32_t v = px[ny * GBA_W + nx] & 0xFFFFFF;
+			int k = 0;
+			++*seen;
+			while (k < n && c[k] != v) ++k;
+			if (k == n && n < max) c[n++] = v;
+		}
+	}
+	return n;
+}
+
+/* One stray pixel made see-through: it's a mix of the logo's outline and what the art was softened against (the title's
+ * picture beside it, or plain black or white), so the outline's colour at the mix's own strength gives the soft edge on any
+ * background. Every pair near it is tried, for the one that explains it best (a darker outline when it's close).
+ * Sets its colour, and returns its strength (0: no mix of them, a fringe colour of the game's own) */
+static int stray_soften(const LogoSpec* L, const uint8_t* opaque, const uint8_t* was, uint32_t* fg, const uint32_t* title, int i) {
+	enum { MOST = 96, FAR = 60, UNLIKE = 40 };
+	int x = i % GBA_W, y = i / GBA_W, seen = 0, nf = 0, nb = 0;
+	if (stray_colour(L, fg[i], L->stray.drop)) return 0;
+	uint32_t f[MOST], b[MOST + 2];
+	for (int r = 1; r <= 3 && !nf; ++r) nf = stray_near(fg, opaque, true, x, y, r, f, MOST, &seen);
+	/* (nothing kept right beside it: only the outline counts, or it would be a loose speck of the lettering's colour) */
+	int close = 0;
+	for (int dy = -1; dy <= 1; ++dy) {
+		for (int dx = -1; dx <= 1; ++dx) {
+			if (x + dx >= 0 && y + dy >= 0 && x + dx < GBA_W && y + dy < GBA_H) close |= opaque[i + dy * GBA_W + dx];
+		}
+	}
+	if (!close) {
+		int n = 0;
+		for (int j = 0; j < nf; ++j) {
+			if (stray_lum(f[j]) <= L->stray.dark) f[n++] = f[j];
+		}
+		nf = n;
+	}
+	static const int reach[] = { 2, 3, 5, 8 };
+	for (int k = 0; k < 4 && (!k || seen < 4); ++k) nb = stray_near(title, was, false, x, y, reach[k], b, MOST, &seen);
+	b[nb] = 0, b[nb + 1] = 0xFFFFFF;
+	/* (as light a part of the logo, or lighter, right beside it, where the outline is broken: as likely the mix's colour as the outline) */
+	int own = stray_lum(fg[i]), nl = 0;
+	uint32_t light[4];
+	const int side[4] = { x ? i - 1 : -1, x < GBA_W - 1 ? i + 1 : -1, y ? i - GBA_W : -1, y < GBA_H - 1 ? i + GBA_W : -1 };
+	for (int k = 0; k < 4; ++k) {
+		if (side[k] >= 0 && opaque[side[k]] && stray_lum(fg[side[k]]) >= own) light[nl++] = fg[side[k]] & 0xFFFFFF;
+	}
+	float best = 1e9f, off = 0, a = 0;
+	uint32_t colour = 0;
+	for (int j = 0; j < nf; ++j) {
+		bool beside = false;
+		for (int k = 0; k < nl; ++k) beside |= light[k] == f[j];
+		for (int k = 0; k < nb + 2; ++k) {
+			float d2 = 0, dc = 0, res = 0;
+			for (int c = 0; c < 24; c += 8) {
+				float d = (float) (int) (f[j] >> c & 0xFF) - (float) (int) (b[k] >> c & 0xFF);
+				d2 += d * d, dc += d * ((float) (int) (fg[i] >> c & 0xFF) - (float) (int) (b[k] >> c & 0xFF));
+			}
+			if (d2 < FAR * FAR) continue;
+			float t = dc / d2;
+			t = t < 0 ? 0 : t > 1 ? 1 : t;
+			for (int c = 0; c < 24; c += 8) {
+				float bg = (float) (int) (b[k] >> c & 0xFF), v = bg + ((float) (int) (f[j] >> c & 0xFF) - bg) * t;
+				float o = (float) (int) (fg[i] >> c & 0xFF) - v;
+				if (o < 0) o = -o;
+				if (o > res) res = o;
+			}
+			float score = res + (beside ? 0 : stray_lum(f[j]) * 0.05f) + (1 - t) * 12 /* (the nearer colour) */ + (k >= nb ? 6 : 0);
+			if (score < best) best = score, off = res, a = t, colour = f[j];
+		}
+	}
+	if (best >= 1e9f || (off > UNLIKE && stray_colour(L, fg[i], 6))) return 0;
+	fg[i] = 0xFF000000u | colour;
+	return (int) (a * 255 + 0.5f);
+}
+
+/* logo.stray: the light pixels outside the logo's dark outline, down to the outline, made see-through: soft gets the strength
+ * of each (255 for the rest of the logo) */
+static void stray_clear(const LogoSpec* L, uint8_t* opaque, uint32_t* fg, const uint32_t* title, uint8_t* soft) {
 	enum { N = GBA_W * GBA_H, WHOLE = 300, CRUMB = 6 };
-	uint8_t* mem = calloc(N, 4); /* lum, big, seen, out */
+	uint8_t* mem = calloc(N, 5); /* lum, big, seen, out, was */
 	int* area = malloc(sizeof(int) * N);
 	if (mem && area) {
-		uint8_t *lum = mem, *big = mem + N, *seen = mem + 2 * N, *out = mem + 3 * N;
-		for (int i = 0; i < N; ++i) lum[i] = ((fg[i] & 0xFF) * 77 + (fg[i] >> 8 & 0xFF) * 150 + (fg[i] >> 16 & 0xFF) * 29) >> 8;
+		uint8_t *lum = mem, *big = mem + N, *seen = mem + 2 * N, *out = mem + 3 * N, *was = mem + 4 * N;
+		memcpy(was, opaque, N);
+		for (int i = 0; i < N; ++i) lum[i] = (uint8_t) stray_lum(fg[i]);
 		for (int i = 0; i < N; ++i) {
 			if (!opaque[i] || seen[i]) continue;
 			/* (joined by their sides: a TM can touch the fringe at a corner, Made in Wario's) */
@@ -385,7 +471,7 @@ static void stray_clear(const LogoSpec* L, uint8_t* opaque, const uint32_t* fg) 
 			}
 			int n = 0;
 			for (int i = 0; i < N; ++i) {
-				if (!opaque[i] || !big[i] || (byColour ? !stray_colour(L, fg[i]) : lum[i] <= L->stray.dark)) continue;
+				if (!opaque[i] || !big[i] || (byColour ? !stray_colour(L, fg[i], 6) : lum[i] <= L->stray.dark)) continue;
 				int x = i % GBA_W, y = i / GBA_W;
 				if (!(x == 0 || y == 0 || x == GBA_W - 1 || y == GBA_H - 1 || out[i - 1] || out[i + 1] || out[i - GBA_W] || out[i + GBA_W])) continue;
 				bool outline = byColour;
@@ -399,6 +485,21 @@ static void stray_clear(const LogoSpec* L, uint8_t* opaque, const uint32_t* fg) 
 			if (byColour) byColour = n > 0;
 			else if (n) ++d;
 			else break;
+		}
+		/* (light bits that leaves on their own are more of it; dark ones are the outline) */
+		memset(seen, 0, N);
+		for (int i = 0; i < N; ++i) {
+			if (!opaque[i] || seen[i]) continue;
+			int n = stray_piece(opaque, true, true, i, seen, area);
+			for (int k = 0; n < CRUMB && k < n; ++k) {
+				if (big[area[k]] && lum[area[k]] > L->stray.dark) opaque[area[k]] = 0;
+			}
+		}
+		for (int i = 0; i < N; ++i) {
+			if (was[i] && !opaque[i]) soft[i] = (uint8_t) stray_soften(L, opaque, was, fg, title, i);
+		}
+		for (int i = 0; i < N; ++i) {
+			if (was[i] && soft[i]) opaque[i] = 1;
 		}
 		/* (and the crumbs that cut off) */
 		memset(seen, 0, N);
@@ -528,7 +629,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	}
 	emu_state_save(&e, st);
 	uint32_t* title = NULL; /* (logo.rim in two colours, logo.innerBlack: the whole title screen, to see what's where) */
-	if (((L->rim.px && L->rim.colour[1]) || L->innerBlack) && (title = malloc(GBA_W * GBA_H * 4))) {
+	if (((L->rim.px && L->rim.colour[1]) || L->innerBlack || L->stray.dark || getenv("GBADS_LOGO_DEBUG")) && (title = malloc(GBA_W * GBA_H * 4))) {
 		layers(&e, -2);
 		emu_state_load(&e, st);
 		emu_frame(&e, 0);
@@ -580,6 +681,8 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		stbi_write_png(dbg, GBA_W, GBA_H, 4, fg, GBA_W * 4);
 		snprintf(dbg, sizeof(dbg), "%s.back.png", outPng);
 		stbi_write_png(dbg, GBA_W, GBA_H, 4, back, GBA_W * 4);
+		snprintf(dbg, sizeof(dbg), "%s.title.png", outPng);
+		if (title) stbi_write_png(dbg, GBA_W, GBA_H, 4, title, GBA_W * 4);
 	}
 	uint8_t* inMask = NULL;
 	if (L->mask) {
@@ -765,7 +868,8 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		free(shade);
 	}
 	if (L->innerBlack && title) inner_black(L, opaque, fg, title);
-	if (L->stray.dark) stray_clear(L, opaque, fg);
+	uint8_t* soft = L->stray.dark && title ? malloc(GBA_W * GBA_H) : NULL; /* (logo.stray: how solid each pixel is) */
+	if (soft) memset(soft, 255, GBA_W * GBA_H), stray_clear(L, opaque, fg, title, soft);
 	for (int y = 0; y < maxY; ++y) {
 		for (int x = 0; x < GBA_W; ++x) {
 			if (!opaque[y * GBA_W + x]) continue;
@@ -794,7 +898,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 				o[0] = c & 0xFF;
 				o[1] = (c >> 8) & 0xFF;
 				o[2] = (c >> 16) & 0xFF;
-				o[3] = opaque[i] ? 255 : 0;
+				o[3] = !opaque[i] ? 0 : soft ? soft[i] : 255;
 				if (!opaque[i] && L->clearBlack) o[0] = o[1] = o[2] = 0; /* (logo.clearBlack) */
 			}
 		}
@@ -815,6 +919,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 			free(opaque);
 			free(inMask);
 			free(title);
+			free(soft);
 			return false;
 		}
 		/* (the temporary file is this process's and this copy of the code's
@@ -841,6 +946,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	free(opaque);
 	free(inMask);
 	free(title);
+	free(soft);
 	return ok;
 }
 

@@ -24,7 +24,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **AW2-5. Fights.** In a fight the second screen shows the logo (GEN-1).
 
-**AW2-6. Title and menus.** On the title and menus, and once a battle's over (its results), the second screen shows the logo (the title's lettering, without PRESS START!, in its full colours: taken once the title has finished fading in from white; before v1.9.7 it was taken during the fade, pale). (Until v1.4.2's later test builds the last intel stayed through the results.) The logo stops at its own outline: the pixels outside it, softened for the title's background (the grey and white dots round the 2), are left out, as they show as stray dots on a dark screen (the owner's list, Dec 26, 2026).
+**AW2-6. Title and menus.** On the title and menus, and once a battle's over (its results), the second screen shows the logo (the title's lettering, without PRESS START!, in its full colours: taken once the title has finished fading in from white; before v1.9.7 it was taken during the fade, pale). (Until v1.4.2's later test builds the last intel stayed through the results.) The logo's edge is soft: a pixel outside its outline, mixed with the title's background there, is the outline's colour, see-through by as much as it was background, so it shows neither stray dots on a dark screen nor a jagged edge on a light one (the owner's decision, Dec 26, 2026).
 
 **AW2-7. Conversations.** A conversation during a battle stays on the game screen. While it's up, and as it slides in and out, nothing on the second screen changes (the panels can't be brought up behind it). (Until v1.3.2's later test builds it moved to the second screen.)
 
