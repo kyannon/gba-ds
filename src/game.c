@@ -1635,7 +1635,8 @@ static void pg_draw(int scr, const char* title, int nHints, const char* const* b
 	static int logoW, logoH;
 	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);
 	int lh = (int) (26 * u), lw = logoH ? logoW * lh / logoH : 0, lx = (int) (20 * u);
-	if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
+	if (ui_ctr_menus()) lh = SDL_min(14, g.help.h - 4), ui_brand_exact(scr, BRAND_LOGO, lx, cy - lh / 2, lh); /* (shrunk by averaging, tall enough to read: HW-18) */
+	else if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
 	int tw = 0;
 	for (int i = 0; i < nHints; ++i) tw += hint_width(scr, hc, btns[i], words[i]);
 	int x = g.r.w - (int) (14 * u) - tw;
@@ -6427,7 +6428,8 @@ static void qp_draw(int scr) {
 	static int logoW, logoH;
 	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);
 	int lh = (int) (26 * u), lw = logoH ? logoW * lh / logoH : 0, lx = (int) (20 * u);
-	if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
+	if (ui_ctr_menus()) lh = SDL_min(14, g.help.h - 4), ui_brand_exact(scr, BRAND_LOGO, lx, cy - lh / 2, lh); /* (shrunk by averaging, tall enough to read: HW-18) */
+	else if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
 	const char* hb[3] = { ui_ctr_menus() ? "L R" : "L1 R1", "A", "B" };
 	const char* hw[3] = { N_("slot"), N_("choose"), N_("resume") };
 	int tw = 0;
@@ -6616,7 +6618,8 @@ static void st_draw(int scr) {
 	static int logoW, logoH;
 	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);
 	int lh = (int) (26 * u), lw = logoH ? logoW * lh / logoH : 0, lx = (int) (20 * u);
-	if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
+	if (ui_ctr_menus()) lh = SDL_min(14, g.help.h - 4), ui_brand_exact(scr, BRAND_LOGO, lx, cy - lh / 2, lh); /* (shrunk by averaging, tall enough to read: HW-18) */
+	else if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
 	const char* hb[3] = { "A", "X", "B" };
 	const char* hw[3] = { N_("choose"), N_("delete"), N_("back") };
 	int tw = 0;

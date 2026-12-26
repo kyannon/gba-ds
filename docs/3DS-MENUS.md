@@ -67,6 +67,11 @@ draws its menus for its own pixels:
   to whole pixels at those sizes had uneven stems. The pause menu uses only the pixel font's sizes: 7
   for every label (as Save state's), 6 for the values under them, and doubled for Resume; its icons are
   spaced by the size they're drawn at.
+- **One font family** (the owner, Dec 25): every 3DS menu text is GBA DS's pixel font at the pause menu's
+  sizes, 6 and 7 pixels and those doubled; the Jost bitmaps are left for text the pixel font can't draw
+  (accented letters, Chinese, Japanese, Korean). The help on Settings' top screen is at 7.
+- **The GBA DS logo** in the bottom bars is shrunk to its exact size by averaging its pixels
+  (`ui_brand_exact`), up to 14 pixels tall, where the GPU's squeeze lost whole rows and columns.
 - **Bigger where there's room** (the owner, Dec 24): the settings rows' names are 10 pixels tall, the
   game list's names 9, the settings help on the top screen as large as fits, the header buttons' words 8.
   First-time setup lays out at 2 pixels a unit on the bottom screen (1.6 on the top), so its buttons

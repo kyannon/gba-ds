@@ -3338,6 +3338,40 @@ bool ui_load_surface(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool s
 	return textures_from(s, out, w, h, smooth);
 }
 
+/* A brand picture shrunk to exactly h rows by averaging (rgba_resample), drawn at x, y pixel for pixel; the
+ * width drawn. For the 3DS's small logos (HW-18), where the large picture squeezed by the GPU lost whole rows
+ * and columns (owner, Dec 25, 2026). */
+int ui_brand_exact(int screen, int id, int x, int y, int h) {
+	static struct { int id, h, w; SDL_Texture* t[2]; } cache[6];
+	static int next;
+	if (h <= 0) return 0;
+	int k = -1;
+	for (int i = 0; i < 6; ++i)
+		if (cache[i].t[0] && cache[i].id == id && cache[i].h == h) k = i;
+	if (k < 0) {
+		SDL_Surface* s = image_load_mem(brandImages[id].png, brandImages[id].size);
+		SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_ABGR8888, 0) : NULL;
+		if (s) SDL_FreeSurface(s);
+		if (!c) return 0;
+		int w = SDL_max(1, (c->w * h + c->h / 2) / c->h);
+		SDL_Surface* d = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ABGR8888);
+		if (!d) {
+			SDL_FreeSurface(c);
+			return 0;
+		}
+		rgba_resample(c->pixels, c->w, c->h, c->pitch, d->pixels, w, h, d->pitch);
+		SDL_FreeSurface(c);
+		k = next;
+		next = (next + 1) % 6;
+		if (cache[k].t[0] || cache[k].t[1]) ui_free_image(cache[k].t);
+		int tw, th;
+		textures_from(d, cache[k].t, &tw, &th, false);
+		cache[k].id = id, cache[k].h = h, cache[k].w = w;
+	}
+	ui_image(screen, cache[k].t, cache[k].w, h, "stretch", &(SDL_Rect) { x, y, cache[k].w, h });
+	return cache[k].w;
+}
+
 bool ui_load_brand(int id, SDL_Texture* out[2], int* w, int* h) {
 	return textures_from(image_load_mem(brandImages[id].png, brandImages[id].size), out, w, h, true);
 }

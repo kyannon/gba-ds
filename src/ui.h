@@ -279,6 +279,7 @@ bool ui_load_image(const char* path, SDL_Texture* out[2], int* w, int* h, bool s
 bool ui_load_surface(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool smooth);
 /* One of the built-in images (BRAND_* in brand.h), smooth-scaled. */
 bool ui_load_brand(int id, SDL_Texture* out[2], int* w, int* h);
+int ui_brand_exact(int screen, int id, int x, int y, int h); /* shrunk to h rows by averaging, drawn 1:1; the width */
 /* the brand art's picture (the caller frees it) */
 SDL_Surface* ui_brand_surface(int id);
 /* the device's name when it can be told (first-time setup), or NULL */

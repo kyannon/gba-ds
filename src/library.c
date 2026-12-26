@@ -1011,6 +1011,7 @@ static void free_brand(void) {
 static int brand_lift(int h) { return h * 34 / 192; }
 static int draw_brand(int scr, int id, int x, int y, int h) {
 	if (!brandTex[id][0] && !brandTex[id][1]) return 0;
+	if (ui_ctr_menus() && id == BRAND_LOGO && h < 40) return ui_brand_exact(scr, id, x, y, h); /* (small logos shrunk by averaging: HW-18) */
 	int w = brandW[id] * h / brandH[id];
 	if (ui_ctr_menus() && (id == BRAND_BTN_A || id == BRAND_BTN_B || id == BRAND_BTN_L1 || id == BRAND_BTN_R1)) {
 		/* the 3DS (HW-18): the prompt drawn as a pixel shape with its letter in the pixel font, where the
@@ -3919,7 +3920,7 @@ static void set_draw_top(const Config* cfg, int scr) {
 	SDL_Color nc;
 	const char* note = item_note(cfg, it, line, sizeof(line), &nc);
 	if (note && note[0]) {
-		int cap = (int) (px * 13), foot = !setHost && setGroup < GR_COUNT ? (int) (px * 10) : 0;
+		int cap = ui_ctr_menus() ? 7 : (int) (px * 13), foot = !setHost && setGroup < GR_COUNT ? (int) (px * 10) : 0;
 		/* (a long note at a size that fits the screen, above the line at the foot) */
 		while (cap > (int) (px * 5) && y + ui_font_wrap_height(TF_BODY, r.w - m * 2, cap, note) > r.y + r.h - m - foot) --cap;
 		ui_font_wrap(scr, TF_BODY, m, y, r.w - m * 2, cap, note, C_TEXT);
@@ -4232,7 +4233,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 	SDL_Rect hb = { 0, g.r.h - g.helpH, g.r.w, g.helpH };
 	ui_fill(scr, hb, C_HEADER);
 	ui_fill(scr, (SDL_Rect) { 0, hb.y, g.r.w, SDL_max(1, (int) (2 * u)) }, C_EDGE);
-	int lh = (int) (26 * u);
+	int lh = ui_ctr_menus() ? SDL_min(14, hb.h - 4) : (int) (26 * u); /* (the 3DS: tall enough to read, HW-18) */
 	draw_brand(scr, BRAND_LOGO, (int) (20 * u), hb.y + hb.h / 2 - lh / 2, lh);
 	int d = (int) (30 * u), cap = (int) ((ui_ctr_menus() ? 17 : 15) * u), x = g.r.w - (int) (20 * u);
 	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost && !ui_ctr_menus() ? "Change setting for all games" : setHost ? "For all games" : "Change" };
@@ -5085,7 +5086,7 @@ static void ls_draw(int scr, int sel, SDL_Texture* tex[LS_N][2], const int* tw, 
 	/* the bar: the logo, what the buttons do */
 	ui_fill(scr, g.help, C_HEADER);
 	ui_fill(scr, (SDL_Rect) { 0, g.help.y, g.r.w, SDL_max(1, (int) (2 * u)) }, C_EDGE);
-	int lh = (int) (26 * u);
+	int lh = ui_ctr_menus() ? SDL_min(14, g.help.h - 4) : (int) (26 * u); /* (the 3DS: tall enough to read, HW-18) */
 	draw_brand(scr, BRAND_LOGO, (int) (20 * u), g.help.y + g.help.h / 2 - lh / 2, lh);
 	int d = (int) (30 * u), cap = (int) (15 * u), x = g.r.w - (int) (20 * u);
 	const char* words[] = { "Back", "Load" };

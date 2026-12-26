@@ -175,7 +175,9 @@ static int pix_double(int capPx, const char* text, const PixFont** out) {
 	return 2;
 }
 static const PixFont* pix_font(int capPx, const char* text) {
-	if (capPx > 7) return NULL;
+	/* (8 to 11 too: the pixel font's 7 rather than Jost's bitmaps, so the 3DS's menus have the pause menu's
+	 * sizes alone, 6, 7 and those doubled: owner, Dec 25, 2026) */
+	if (capPx > 11) return NULL;
 	const PixFont* f = capPx <= 6 ? &pixfont_small : &pixfont_large;
 	for (const unsigned char* p = (const unsigned char*) text; *p; ++p)
 		if (*p >= 0x80) return NULL;
