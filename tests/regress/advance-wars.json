@@ -1232,7 +1232,7 @@
     }
    },
    "shots": {
-    "resumed": 60
+    "resumed-nohint": 60
    },
    "checks": [
     {
@@ -1259,7 +1259,7 @@
     }
    },
    "shots": {
-    "resumed": 60
+    "resumed-nohint": 60
    },
    "checks": [
     {
@@ -2955,7 +2955,7 @@
    ],
    "shots": {
     "game": 70,
-    "controls-gbp": 240
+    "controls-gbp-nohint": 240
    },
    "golden_mask": [
     [
