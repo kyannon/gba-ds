@@ -2631,7 +2631,17 @@
    "Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It)": {
     "1": ["us-play.ss", "Route 99, act 1: the rings, time and lives over the logo on the second screen, and gone from the game screen at once: load it a few times (expect: at most a blink, a single frame, of them on the game screen as it loads; never both screens showing them) (SA3-3; v1.9.1's fix)."],
     "2": ["us-hub.ss", "Route 99's hub: the logo with the key count, lives and ZONE 1: ROUTE 99 on the second screen, none of it on the game screen, loading it again included (SA3-4)."],
-    "3": ["us-goal-card.ss", "Act 1's goal just touched: the act's card on the second screen, the results on the game screen, then the hub with the logo (SA3-7, SA3-4)."]
+    "3": ["us-goal-card.ss", "Act 1's goal just touched: the act's card on the second screen, the results on the game screen, then the hub with the logo (SA3-7, SA3-4)."],
+    "4": ["us-boss-machine.ss", "Route 99's boss: hold RIGHT: its machine comes in after about 4 seconds: the act's dimmed picture, the time, rings and lives stay on the second screen; none of them on the game screen, never the logo (SA3-2, SA3-3)"],
+    "5": ["us-act-key-held.ss", "Act 1's goal, with the special key found: press nothing: the time large at the top, the rings at the left as in the rest of the act, the key bottom right, until the results; then the hub (SA3-3, SA3-4)"],
+    "6": ["us-snow-boss.ss", "Into Twinkle Snow's boss: press nothing till its card is there (7 seconds), then hold RIGHT: the machine comes in, the card (TWINKLE SNOW, VS BOSS) and the time, rings and lives stay on the second screen (SA3-2, SA3-3)"],
+    "7": ["us-last-fight.ss", "The last zone just cleared: press nothing: the results, then the extra last fight in space: its own card (NONAGGRESSION, VS BOSS) on the second screen with the time, rings and lives over it; nothing flashes white there when the beam fires (SA3-2, SA3-3)"]
+   },
+   "Sonic Advance 3 (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": ["eu-boss-machine.ss", "Europe, Route 99's boss: hold RIGHT: the machine comes in after about 6 seconds: the picture, time, rings and lives stay on the second screen (SA3-3)"]
+   },
+   "Sonic Advance 3 (Japan) (En,Ja,Fr,De,Es,It)": {
+    "1": ["jp-boss-machine.ss", "Japan, the same (SA3-3)"]
    }
   },
   "muppet-pinball-mayhem": {
@@ -3156,7 +3166,9 @@
     "3": ["us-goal-2.ss", "Floor 2's goal: A: Floor 3's preview, dimmed, behind the HUD through Floor 3; go on to Floors 4 and 5: each its own (your report) (SMBJ-1, SMBJ-2, SMBJ-7)"],
     "4": ["us-bonus-preview.ss", "Floor 5, a Bonus floor, its preview: the second screen's preview without its BONUS; START: the top HUD on the second screen over it and BONUS FLOOR centred above FLOOR 5, BANANA(S) LEFT on the game screen, FLOOR 05 on neither (SMBJ-7, SMBJ-8, SMBJ-9)"],
     "5": ["us-goal-5.ss", "Floor 5's goal (your bug report): Floor 6's preview comes in, taken once and held while it turns (SMBJ-1)"],
-    "6": ["us-final-floor.ss", "Beginner's last floor (your bug report): finish it, A: the Congratulations screen shows the logo, not the floor's preview (SMBJ-3)"]
+    "6": ["us-final-floor.ss", "Beginner's last floor (your bug report): finish it, A: the Congratulations screen shows the logo, not the floor's preview (SMBJ-3)"],
+    "7": ["us-second-fall.ss", "Floor 1's preview: START, then play: roll about, fall out twice, then reach the goal: the floor's preview stays behind the HUD all the time, never a close-up of the floor's edge in its place (SMBJ-2, SMBJ-3)"],
+    "8": ["us-game-over.ss", "The last monkey just lost: GAME OVER and CONTINUE? with the logo (SMBJ-3)"]
    },
    "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-character-select.ss", "Character Select (English): the logo; pick a monkey: Floor 1's preview (SMBJ-5)"]
@@ -3265,11 +3277,11 @@
   },
   "crash-bandicoot-the-huge-adventure": {
    "Crash Bandicoot - The Huge Adventure (USA)": {
-    "1": ["us-title.ss", "The title menu: the logo, idle (CHA-2)"],
+    "1": ["us-level-end.ss", "Level 1 just finished: press nothing: as the Warp Room fades in, the logo comes with it; the level's page never stays over the Warp Room (CHA-2)"],
     "2": ["us-invincible.ss", "Final Countdown, your bug report's moment: run right and jump into the Aku Aku crate, Crash's third mask (invincible): the pause screen's pages stay on the second screen, never the logo (CHA-3)"],
-    "3": ["us-level.ss", "Final Countdown (level 20), playing: the pause screen without its choices, its panel turning through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL every 3 seconds (CHA-3, CHA-4)"],
+    "3": ["us-level.ss", "Final Countdown (level 20), playing: the pause screen without its choices, its panel turning through CRYSTALS, POWERS, GEMS, RELICS and TIME TRIAL every 3 seconds. Then START, DOWN three times, A (WARP ROOM): the logo from the pause on, black with the game screen, never the level's page in between (CHA-3, CHA-4, CHA-6)"],
     "4": ["us-paused.ss", "Final Countdown paused by the player: the logo on the second screen; START to unpause: the pause screen's pages at once (CHA-6)"],
-    "5": ["us-flying.ss", "No-Fly Zone (level 18), flying with the jetpack: the pause screen (CHA-3)"],
+    "5": ["us-boss-power.ss", "N. Gin just beaten: DOUBLE JUMP comes up by itself with the logo; START, and START again after Coco's words: the logo all the way to the Warp Room (CHA-2)"],
     "6": ["us-underwater.ss", "Air Supply (level 17), underwater: the pause screen (CHA-3)"],
     "7": ["us-boss.ss", "The Neo Cortex fight: the pause screen with the boss's name, TIME TRIAL at 00:00:00 as the game shows it (CHA-3, CHA-4)"],
     "8": ["us-pad.ss", "Standing on No-Fly Zone's pad in the Warp Room (logo), A into the level: the pause screen once the level is up (CHA-2, CHA-3)"],
@@ -3277,11 +3289,11 @@
    },
    "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)": {
     "1": ["eu-title.ss", "Europe's title menu (English): the logo, idle (CHA-2)"],
-    "2": ["eu-level.ss", "Europe, Jungle Jam (level 1, a new game): the pause screen, its pages (POWERS: NONE) (CHA-3, CHA-4)"]
+    "2": ["eu-level.ss", "Europe, Jungle Jam (level 1, a new game): the pause screen, its pages (POWERS: NONE) (CHA-3, CHA-4). START, DOWN three times, A (WARP ROOM): the logo, black with the game screen, never the level's page in between (CHA-6)"]
    },
    "Crash Bandicoot Advance (Japan)": {
     "1": ["jp-warp-room.ss", "Japan, the Warp Room by Neo Cortex's sphere: the logo (CHA-2)"],
-    "2": ["jp-boss.ss", "Japan, the Neo Cortex fight: the pause screen in Japanese, its choices left out (CHA-3, CHA-4)"]
+    "2": ["jp-boss.ss", "Japan, the Neo Cortex fight: the pause screen in Japanese, its choices left out (CHA-3, CHA-4). START, DOWN three times, A (the Warp Room): the logo, black with the game screen, never the level's page in between (CHA-6)"]
    }
   },
   "crash-bandicoot-purple": {

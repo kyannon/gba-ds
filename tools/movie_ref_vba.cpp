@@ -106,9 +106,10 @@ void VBAMovieAfterEmulation() {
 	fprintf(out, "%d %03x", readers_frame(), keys_at(at) & 0x3FF);
 	for (int i = 0; i < nWatch; ++i) fprintf(out, " %02X", CPUReadByte(watch[i]));
 	fputc('\n', out);
-	/* (not in the middle of a BIOS call: what the interrupt goes back to) */
+	/* (not in the middle of a BIOS call, what the interrupt goes back to, unless --bios-states: movie_sync.c puts the
+	 * game back in its own BIOS's wait) */
 	uint32 to = READ32LE(((u32*) &internalRAM[0x7F9C]));
-	if (to >= 0x02000000 && states_due(outPath, at, armNextPC)) state();
+	if ((to >= 0x02000000 || states.bios) && states_due(outPath, at, armNextPC)) state();
 	++at;
 }
 

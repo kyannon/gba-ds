@@ -385,9 +385,9 @@ gives each read here the keys the same read got there, and compares the places t
 | The movie | Its core | Built by |
 |---|---|---|
 | `.bk2` from BizHawk 2.2.2 to 2.11.1, mGBA core | `movie-ref-VERSION` | `scripts/build-movie-ref.sh VERSION` |
-| `.bk2` from BizHawk 1.11.6, mGBA core (0.4) | `movie-ref-1.11.6` | `scripts/build-movie-ref.sh 1.11.6` |
+| `.bk2` from BizHawk 1.11.6 or 1.11.7, 2.1 or 2.2, mGBA core | `movie-ref-VERSION` | `scripts/build-movie-ref.sh VERSION` |
 | `.vbm` from VisualBoyAdvance-rr | `movie-ref-vba` | `scripts/build-movie-ref-vba.sh` |
-| `.bk2` from BizHawk's VBA-Next core, or an older BizHawk | none yet | |
+| `.bk2` from BizHawk's VBA-Next core, or an older BizHawk; `.gbmv` from GBAHawk | none yet | |
 
 ```sh
 # a .bk2
@@ -434,12 +434,15 @@ tools/movie.py harness fitted.keys script.txt
   default a state is only taken with the game's own code running. `--bios-states` on the reference takes them
   anyway. They need the real BIOS from then on: `HARNESS_BIOS=.../gba_bios.bin` for movie-sync, `--bios` for
   `harvest.py`, `GBADS_BIOS` for the app. Its harvested cases may still load on the built-in one: try that first,
-  and give the case `"bios"` only if it needs it.
+  and give the case `"bios"` only if it needs it. A `.vbm`'s `--bios-states` don't: VisualBoyAdvance's own BIOS waits
+  as the built-in one does, and movie-sync puts the wait in its place (Sonic Advance 3: 405 states instead of 72, the
+  whole run in step with 67 of them loaded).
 - **BizHawk up to 2.2.2 starts a cartridge with a save of zeros**: give the app and the tools one
   (`head -c 131072 /dev/zero > zero.sav`), or the game starts by formatting it and the run drifts.
 - `--shots=600` on any reference (but 2.2.2's and 2.3's) writes a picture every 600 frames, to see what the movie does there. **Look at
   these first**: a movie that goes wrong on its own core was made on another (River City Ransom EX's file says 2.8 and,
-  as the original, 2.9: on 2.8 it reaches the ending, on 2.9.1 it's lost after 15 minutes).
+  as the original, 2.9: on 2.8 it reaches the ending, on 2.9.1 it's lost after 15 minutes;
+  Crash Bandicoot: The Huge Adventure's says 1.11.7 and only plays right on 2.1's and 2.2's).
 - A state from a run on the real BIOS is mostly saved inside it, and doesn't load without it. For a case or a device
   slot, `outside_bios` (`tools/scout/outside_bios.c`) runs it on to the game's own code, less than a hundred
   instructions on, and saves it there: that one loads on either BIOS (Dragon Ball Z: The Legacy of Goku).
@@ -467,6 +470,8 @@ Done so far:
 | Advance Wars 2 (USA) | fetofs's, a `.vbm` | 214,720 of 214,720 passes (`--reader=0x08013542`) | the whole campaign with states (143 loads of 886) |
 | Super Mario Advance 2 (Japan) | IgorOliveira666's 96 exits, BizHawk 2.6.3 | 314,026 of 314,026 | 13 of 13 |
 | Super Mario Advance 4 (Europe, Rev 1) | a run without whistles, BizHawk 2.2.2 | 261,197 of 261,197 | to THE END with states on the real BIOS (63 loads of 465) |
+| Crash Bandicoot: The Huge Adventure (USA) | ThunderAxe31's, played on 2.2's core (its header says 1.11.7) | 120,814 of 120,814 | 66 of 66 |
+| Sonic Advance 3 (USA) | Dashjump's 100%, a `.vbm`, with a save already begun | 241,695 of 241,695 passes (`--reader=0x080BC58E`) | every zone to the extra last fight, with states (`--bios-states`, 67 loads of 405) |
 | Mother 3 (Japan) | xxezrabxxx and RadixSmash's, BizHawk 2.8 | 1,002,135 of 1,002,135 | to the credits with states (608 loads) |
 | The Minish Cap (Japan) | BizHawk 2.9.1 | 296,492 of 296,492 | 621 of 621 |
 | WarioWare, Inc. (USA) | every microgame, BizHawk 2.2.2 | every read | 34 of 34, with states (31 loads of 2,024) |

@@ -4141,11 +4141,12 @@ static uint32_t smbj_virt_for(uint32_t modeAddr, Emu* e, uint32_t addr) {
 		if (!pv) smbjTaken = 0;
 		return pv && !smbjTaken; /* (once a preview: Floor 6's has black at its edges all through, its rocks) */
 	}
-	/* the title and the menus (mode 0), and the ending's Congratulations (still mode 9, as a goal: DISPCNT bit 5,
+	/* the title and the menus (mode 0, with no top HUD: in play the byte wanders, and can stay at 0 for most of a second
+	 * in the middle of a floor), and the ending's Congratulations (still mode 9, as a goal: DISPCNT bit 5,
 	 * which the menus have and the floors don't), at two checks running (the app checks every 30 frames): a
 	 * moment's 0 mid-floor (the owner's bug reports, Dec 19, after rewinding) doesn't drop the preview (SMBJ-3) */
 	if (addr == SMBJ_V_IDLE) {
-		smbjIdleFor = mode == 0 || (emu_io16(e, 0x00) & 0x20) ? smbjIdleFor + 1 : 0;
+		smbjIdleFor = (mode == 0 && !smbj_hud(e)) || (emu_io16(e, 0x00) & 0x20) ? smbjIdleFor + 1 : 0;
 		return smbjIdleFor >= 2;
 	}
 	if (addr == SMBJ_V_ROOM) return mode;
@@ -7295,6 +7296,24 @@ static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, u
 	return NULL;
 }
 
+/* 1 while the player has the game paused, and on from there while a level is left by the pause's WARP ROOM: the screen blank,
+ * then the next one coming up before the game's level flags are off, for a dozen frames at most (CHA-6, CB2-6: the page came up
+ * for half a second on the black). The pause screen's display: BG0 and sprites alone, BG0 on block 31 at priority 3. Read once
+ * a frame (logoIf); the frame thread's own, reset by profiles_shutdown */
+#define CRASH_V_PAUSED 0xF0000182u
+static int crashPauseHeld; /* 0: not since a pause; 1: paused; 2 on: the screen has gone blank since, frames up again */
+static uint16_t crashPlayDisp; /* the level's own display, before the pause: back, the level goes on */
+static bool crash_paused(Emu* e) {
+	const uint16_t disp = emu_io16(e, 0x00);
+	if (disp == 0x1140 && emu_io16(e, 0x08) == 0x1F83) crashPauseHeld = 1;
+	else if (crashPauseHeld && (!(disp & 0x1F00) || disp & 0x80)) crashPauseHeld = 2;
+	else if (crashPauseHeld == 1 || disp == crashPlayDisp || (crashPauseHeld && ++crashPauseHeld > 14)) crashPauseHeld = 0;
+	if (!crashPauseHeld && disp & 0x1F00 && disp != 0x1140) crashPlayDisp = disp;
+	return crashPauseHeld;
+}
+static uint32_t cha_virt(Emu* e, uint32_t addr) {
+	return addr == CRASH_V_PAUSED && crash_paused(e);
+}
 static bool cha_level_up(Emu* s) {
 	const uint32_t part = emu_read32(s, cha_part(s));
 	return emu_read8(s, cha_in_level(s)) == 1 || (part && part != CHA_PART_HUB && part != CHA_PART_STORY);
@@ -7307,8 +7326,8 @@ static const char* cha_pages(Emu* s, const void* state, uint32_t* const* out, in
 
 /* the row's probes at a release's own CHA_IN_LEVEL and CHA_PART */
 static void cha_ram(MapProfile* p, uint32_t inLevel, uint32_t part) {
-	p->menu[0].addr = inLevel;
-	p->menu[1].addr = p->room[0].addr = part;
+	p->menu[0].addr = p->logoIfOr[0].addr = inLevel;
+	p->menu[1].addr = p->logoIfOr[1].addr = p->room[0].addr = part;
 }
 /* Europe: the language list (A: English) after the Vicarious Visions logo,
  * then the story, skipped as in the USA (CHA-1) */
@@ -7689,6 +7708,7 @@ static bool c2_in_level(Emu* s) {
 /* 1 outside the levels, and at SAVE GAME, asked before the level's part goes (CB2-2) */
 #define C2_V_LOGO 0xF0000001u
 static uint32_t c2_virt(Emu* s, uint32_t addr) {
+	if (addr == CRASH_V_PAUSED) return crash_paused(s);
 	return addr == C2_V_LOGO && ((emu_io16(s, 0) & 7) == 4 || (!emu_read8(s, C2_LEVEL + 3) && emu_read32(s, C2_PART) == C2_PART_HUB));
 }
 /* (crash_pages, in The Huge Adventure's section: CB2-3, CB2-4, CB2-7) */
@@ -17864,6 +17884,7 @@ void profiles_shutdown(void) {
 	iso_resets();
 	/* Super Monkey Ball Jr.'s preview taken and its menus' count; Gunstar Super Heroes' last modes and scenes */
 	smbjTaken = 0, smbjIdleFor = 0;
+	crashPauseHeld = 0, crashPlayDisp = 0;
 	gsh_forget();
 	/* GX: Duel Academy's Status taken since the island was entered */
 	gxdaStatusOk = 0;
@@ -21805,9 +21826,12 @@ static const MapProfile profiles[] = {
 		.hud = {
 			/* the main game (not the demo, Time Attack or multiplayer), in
 			 * an act, a boss, a hub or the factory (not a bonus game), the
-			 * display a level's: mode 0 with BG1-3, or mode 1 with BG1 (a
-			 * boss; not the title: BG3 or window 1 on too) */
-			.on = { { 0x04000000, 0x0E07, 0x0E00, 2, true, 0x0201 },
+			 * display a level's: mode 0 with BG3, or mode 1 without it (a boss;
+			 * not the title: BG3 or window 1 on too). The others either way: a
+			 * boss's machine is on BG2 (mode 1: Route 99, Sunset Hill), Twinkle
+			 * Snow's boss has no BG2 (0x7A40), the extra last fight no BG1
+			 * (0x1840, 0x3840) (SA3-2, SA3-3) */
+			.on = { { 0x04000000, 0x0807, 0x0800, 2, true, 0x0001 },
 			        { 0x04000000, 0x4800, 0x0800, 2, true, 0x4800, true },
 			        { 0x030008A3, 0xFF, 0, 1 },
 			        { 0x030008AA, 0xFF, 1, 1, true, 7, true } },
@@ -21825,7 +21849,7 @@ static const MapProfile profiles[] = {
 			 * tile and palette at priority 0. None in a hub or the factory
 			 * (SA3-4) */
 			.card = { .tile = 620, .tileMax = 623, .pal = 9, .prio1 = 3 + 1, .whole = true, .at = 165,
-			          .drop = { { 0x030008AA, 0xFF, 1, 1, true, 2, true } },
+			          .drop = { { 0x030008A8, 0x00FF0800, 0x00010000, 4, true, 0x00020000 } }, /* (act 1 or 2, but not in zone 8: the extra last fight's act is 1) */
 			          .hide = { { -64, -64, 255, 175, 0, 1023, 1, 0 },
 			                    { -64, -64, 255, 175, 0, 1023, 2, 0 },
 			                    { -64, -64, 255, 175, 0, 711, 0, 1u << 6 | 1u << 7 },
@@ -21840,17 +21864,19 @@ static const MapProfile profiles[] = {
 			          .pre = { { 0x03002BF8, 0xFFFF, 0x3FEF, 2 }, { 0x03002BFC, 0x1F, 16, 2 } } },
 			/* behind the card and the HUD: the act, or the hub, without its sprites, dimmed (SA3-2, SA3-4) */
 			/* into an act through a hub's ring: to white with the game screen, then black till the act's card (SA3-4) */
-			.fadeWhite = { { 0x030008AA, 0xFF, 1, 1, true, 2, true } },
+			.fadeWhite = { { 0x030008A8, 0x00FF0800, 0x00010000, 4, true, 0x00020000 } }, /* (as `drop`) */
 			.fadeWhiteHud = true,
 			.still = { .layers = 0xF, .off = 1, .offIf = { 0x030008AA, 0xFF, 1, 1, true, 2, true }, .dim = 50, .anew = true, .when = { { SA3_V_HUD, 0, 1, 1 } } }, /* (a hub's BG0: the message boxes) */
 			.black = true,
-			/* an act (SA3-3): the time half as big again, top centre; the character's icon and the rings down to just
-			 * above the card's white strip (rows 125-148). A hub (its key icon, tile 484, SA3-4): its label half as big again,
-			 * top centre; the icon and the keys bottom right */
-			.moves = { { 80, -16, 239, 24, 'C', 120, 'T', 6, .noTile = 484, .q = 3 },
-			           { -16, -16, 79, 40, 0, 0, 'B', 121, .noTile = 484 },
-			           { 64, 130, 239, 159, 'C', 120, 'T', 6, .ifTile = 484, .q = 3 },
-			           { -16, -16, 79, 48, 'R', 233, 'B', 156, .ifTile = 484 } },
+			/* an act (TIME, tile 497, SA3-3): the time half as big again, top centre; the character's icon and the rings
+			 * down to just above the card's white strip (rows 125-148); the key found there (tile 484, under the rings)
+			 * bottom right, where a hub has its keys. A hub (its key icon and no TIME, SA3-4): its label half as big
+			 * again, top centre; the icon and the keys bottom right */
+			.moves = { { 80, -16, 239, 24, 'C', 120, 'T', 6, .ifTile = 497, .q = 3 },
+			           { -16, -16, 79, 23, 0, 0, 'B', 121, .ifTile = 497 },
+			           { -16, 24, 79, 48, 'R', 233, 'B', 156, .ifTile = 497 },
+			           { 64, 130, 239, 159, 'C', 120, 'T', 6, .ifTile = 484, .noTile = 497, .q = 3 },
+			           { -16, -16, 79, 48, 'R', 233, 'B', 156, .ifTile = 484, .noTile = 497 } },
 		},
 	},
 	{
@@ -23392,10 +23418,11 @@ static const MapProfile profiles[] = {
 		 * has no CHA_IN_LEVEL but his level's part: CHA-3). A level, paused or
 		 * not, is anything else (no `live` probe: cha_level_up says) */
 		.menu = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_PART, 0, CHA_PART_HUB, 4, true, CHA_PART_STORY } },
-		/* paused by the player: the logo, the pages back at once after
-		 * (CHA-6): the pause screen's display, BG0 and sprites alone, BG0
-		 * on block 31 at priority 3 */
-		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
+		/* (at once: `menu` is only looked at twice a second, the level's page over the Warp Room till then) */
+		.logoIfOr = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_PART, 0, CHA_PART_HUB, 4, true, CHA_PART_STORY } },
+		/* paused by the player, or leaving from there: the logo, the pages back at once after
+		 * (CHA-6, crash_paused) */
+		.logoIf = { { CRASH_V_PAUSED, 0xFF, 1, 4 } }, .virt = cha_virt,
 		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
 		.room = { { CHA_PART, 0, 0, 4 }, { CHA_LEVEL, 0xFF, 0, 1 } },
@@ -23772,10 +23799,10 @@ static const MapProfile profiles[] = {
 		 * level, paused or not, is anything else (no `live` probe:
 		 * c2_in_level says) */
 		.menu = { { C2_V_LOGO, 0, 1, 4 } }, .virt = c2_virt,
-		/* paused by the player: the logo, the pages back at once after
-		 * (CB2-6): the pause screen's display, BG0 and sprites alone, BG0
-		 * on block 31 at priority 3 */
-		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
+		.logoIfOr = { { C2_V_LOGO, 0, 1, 4 } }, /* (at once: `menu` is only looked at twice a second) */
+		/* paused by the player, or leaving from there: the logo, the pages back at once after
+		 * (CB2-6, crash_paused) */
+		.logoIf = { { CRASH_V_PAUSED, 0xFF, 1, 4 } },
 		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
 		.room = { { C2_LEVEL, 0, 0, 4 }, { C2_PART, 0, 0, 4 } },

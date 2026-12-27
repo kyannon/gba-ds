@@ -61,7 +61,7 @@ if [ "${VER%.*}" = 1.11 ]; then # (mGBA 0.4: its own layout, as its mingw/Makefi
 	# shellcheck disable=SC2086
 	gcc -O2 $FLAGS -DBIZINTERFACE="\"$PWD/$DIR/build/bizinterface.c\"" -I"$DIR/src" -I"$DIR/src/arm" \
 		-o "build/host/movie-ref-$VER" tools/movie_ref.c "$DIR"/build/o/*.o -lm
-elif [ "$VER" != 2.3 ] && [ "${VER#2.1}" = "$VER" -o "${VER#2.1?}" != "$VER" ] && [ "${VER%.*}" != 2.2 ] && [ "$VER" != 2.2 ] && grep -q '^SRCS' "$MAK" 2>/dev/null; then
+elif [ "$VER" != 2.3 ] && [ "$VER" != 2.1 ] && [ "${VER%.*}" != 2.1 ] && [ "${VER%.*}" != 2.2 ] && [ "$VER" != 2.2 ] && grep -q '^SRCS' "$MAK" 2>/dev/null; then
 	FLAGS="-std=gnu99 -w -fcommon -DHAVE_LOCALE -fvisibility=hidden $(grep -oh -- '-D[A-Za-z_0-9=]*' "$MAK" | sort -u | tr '\n' ' ')"
 	[ -f "$DIR/src/util/audio-resampler.c" ] || FLAGS="$FLAGS -DRESAMPLE_LIBRARY=RESAMPLE_BLIP_BUF"
 	SRCS="$(grep -oh -- '$(ROOT_DIR)/[^ %]*\.c' "$MAK" | sed "s#\$(ROOT_DIR)#$DIR/src#" | grep -v 'platform/\(bizhawk\|windows\)' | sort -u) $DIR/src/platform/posix/memory.c"

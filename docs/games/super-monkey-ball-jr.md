@@ -27,7 +27,7 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 
 **SMBJ-2. Kept through the floor.** The preview stays through the floor: the Ready, play, the pause, a fall, the goal, until the next floor's preview or the menus.
 
-**SMBJ-3. Logo on the menus.** On the title and the menus (Select Mode, the difficulty, Character Select), the second screen shows the logo, idle, and the last preview is forgotten. So does a mode's ending screen (Beginner's Congratulations, after its last floor: the owner's bug report, Dec 19). A moment that reads as a menu in the middle of a floor (seen after rewinding) doesn't drop the preview: the menus are taken as such only when two checks half a second apart agree.
+**SMBJ-3. Logo on the menus.** On the title and the menus (Select Mode, the difficulty, Character Select), the second screen shows the logo, idle, and the last preview is forgotten. So does a mode's ending screen (Beginner's Congratulations, after its last floor: the owner's bug report, Dec 19). While the top HUD (the score, the timer) is on the game screen it's never a menu, and the preview stays (until Dec 26, 2026 a floor's preview could go in the middle of a floor, the floor's edge seen from close up in its place till the next floor: found with a recorded run); without it, the menus are taken as such only when two checks half a second apart agree. GAME OVER and CONTINUE? count as menus.
 
 **SMBJ-4. Logo.** The logo is the title's SUPER MONKEY BALL JR., its balls (sprites), above Press START (1150 frames from power-on; Europe after its language screen, A taking English).
 
@@ -43,7 +43,7 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 
 ## Facts about the game
 
-- The game's mode, a byte at `0x03001117` (Europe `0x03001147`): 0 on the title and the menus, 7 from the preview's wipe on and again for the Ready's turn round the floor, 5 to 9 in play (the floor, the goal). The preview is told from the Ready (mode 7 too) by the HUD: the Ready draws it (the SCORE label), the preview doesn't. (`0x02011FCD` looked like a preview flag, 4 in Floors 1 and 2's previews, but it's 2 in Floor 3's and its Ready: the owner's report, Dec 19.) Practice's Stage Select is mode 7 without the HUD too, its floor turning: taken as a preview. The preview's wipe takes 33 frames, its wavy black edges reaching the screen's left and right edges last; START in the preview fades the screen out (the mode still 7), where nothing is taken.
+- The game's mode, a byte at `0x03001117` (Europe `0x03001147`): 0 on the title and the menus, 7 from the preview's wipe on and again for the Ready's turn round the floor, 5 to 9 in play (the floor, the goal) as first seen, but it isn't a mode: it wanders from 0 to 13 as the ball rolls, at 0 for up to 50 frames, so the menus are 0 without the top HUD. The preview is told from the Ready (mode 7 too) by the HUD: the Ready draws it (the SCORE label), the preview doesn't. (`0x02011FCD` looked like a preview flag, 4 in Floors 1 and 2's previews, but it's 2 in Floor 3's and its Ready: the owner's report, Dec 19.) Practice's Stage Select is mode 7 without the HUD too, its floor turning: taken as a preview. The preview's wipe takes 33 frames, its wavy black edges reaching the screen's left and right edges last; START in the preview fades the screen out (the mode still 7), where nothing is taken.
 - The screen is a bitmap (DISPCNT mode 4) in the preview and in play alike. DISPCNT's bit 5 (OBJ in H-blank) is on in the menus (Character Select `0x1464`) and the ending's Congratulations (`0x1474`, its mode still 9, as a goal), off in the previews, play and the goals (`0x1444`, `0x1454`).
 - No byte was found that holds the floor's number through a fall (`0x0201B92E` and `0x02002C43` change in a fall), so a new preview is known by the preview starting, not by its number.
 - The game's own skip-stage code (`0x03001C54` set to 1, from the cheats file) ends a floor at its goal: the fixtures' `us-goal-2.ss` (Floor 2's goal) was made with it.
@@ -57,5 +57,6 @@ Before each floor the game shows it whole, turning, with FLOOR n under it, then 
 
 ## Not covered yet
 
-- The minigames (Monkey Bowling, Fight, Golf...), Multiplayer, the results, game over and the credits.
+- The minigames (Monkey Bowling, Fight, Golf...), Multiplayer, the results and the credits.
+- Two recorded runs (Beginner and Master, Dec 26, 2026) were made on emulators there's no reference for (GBAHawk, BizHawk's VBA-Next core) and go wrong here on the first floors: they showed falls, GAME OVER and CONTINUE?, no later floors.
 - The whole turning view played over and over (the owner's first wish): an exception for the owner to decide.
