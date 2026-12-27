@@ -251,18 +251,20 @@ menu. Game options' **Patches** are read on a thread while the page slides in
 (`opt_patches_open` / `opt_patches_done`); "Reading the patches..." shows only
 if that outlasts the slide by 250 ms.
 
-**First-time setup** (GEN-18; boards 01-08, and step 9, Spotted a bug?: `su_report_picture`): library.c `library_setup`, run by
+**First-time setup** (GEN-18; boards 01-08, and Spotted a bug?: `su_report_picture`): library.c `library_setup`, run by
 `library_run` and game.c's first pause while `language_asked` is 0, and by
-System > Run setup again (`@setup`). Nine steps (`Setup`, `su_*`): the other
+System > Run setup again (`@setup`). Six steps, then three reminders (`SU_SETUP`, `SU_STEPS`; `Setup`, `su_*`): the other
 screen draws the logo, the step's title, the GitHub address and Dark / Light (Y)
 and the menu colour (X) (`su_draw_top`; step 3 also this device's two screens
-with `bezel_surface`, `su_screens_picture`); the touch screen draws the step
+with `bezel_surface`, `su_screens_picture`; steps 2 and 6 a device drawn once per choice into a surface,
+`su_device_picture` and `su_art_*`, its places in a 256 x 170 drawing's units; step 5 the example pages,
+`su_pages_picture`); the touch screen draws the step
 counter, the choices as keys and Back / Next (`su_draw_bottom`, laid out by
 `su_layout`, the D-pad moving by the keys' centres in `su_move`). `su_read` puts
 each step's choices where the settings are; `su_write` writes a step's choices
 as Next leaves it, through `su_set`, which skips a value that is already so
 (a default stays a default in prefs.cfg). `su_finish` writes `language` and
-`language_asked = 1`.
+`language_asked = 1` as step 6 is left (or setup skipped), before the reminders.
 
 ## What each issue becomes
 
