@@ -36,6 +36,7 @@
     "MMZ-4"
    ],
    "driver": true,
+   "core": false,
    "shots": {
     "capcom": 200,
     "title": 900
@@ -302,6 +303,7 @@
     ]
    ],
    "driver": true,
+   "core": false,
    "shots": {
     "play": 20,
     "fade-out": 37,
