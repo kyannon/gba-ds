@@ -723,9 +723,23 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		snprintf(dbg, sizeof(dbg), "%s.title.png", outPng);
 		if (title) stbi_write_png(dbg, GBA_W, GBA_H, 4, title, GBA_W * 4);
 	}
+	/* a logo cut out by hand (logo_art.h): its shape instead of what the recipe does along the edge, in the same
+	 * picture; a title that isn't the one it was cut from (a translation, other colours) keeps the recipe */
+	const LogoMask* art = profile_logo_art(p, gameCode, L, fg);
+	LogoSpec cut;
+	if (art) {
+		cut = *L;
+		cut.minX = cut.maxX = cut.minY = cut.maxY = 0;
+		cut.blackIsClear = cut.pureBlack = cut.lightEdgeClear = cut.edgeClearAll = cut.cyanEdgeClear = false;
+		cut.innerBlack = cut.fillHoles = cut.shadowReach = 0;
+		memset(cut.edgeClear, 0, sizeof(cut.edgeClear)), memset(cut.holes, 0, sizeof(cut.holes));
+		memset(&cut.rim, 0, sizeof(cut.rim)), memset(&cut.stray, 0, sizeof(cut.stray));
+		L = &cut;
+	}
 	uint8_t* inMask = NULL;
-	if (L->mask) {
-		const LogoMask* m = L->mask;
+	uint8_t* soft = NULL; /* (how solid each pixel is: logo.stray, and logo_art.h's see-through pixels) */
+	if (L->mask || art) {
+		const LogoMask* m = art ? art : L->mask;
 		inMask = calloc(GBA_W * GBA_H, 1);
 		int pos = 0;
 		for (int r = 0; r < m->nRuns; ++r) {
@@ -740,6 +754,8 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 			uint32_t c = m->patchRgb[i];
 			inMask[at] = 1;
 			fg[at] = 0xFF000000u | (c & 0xFF) << 16 | (c & 0xFF00) | (c >> 16 & 0xFF);
+			if (c >> 24 && !soft && (soft = malloc(GBA_W * GBA_H))) memset(soft, 255, GBA_W * GBA_H);
+			if (soft) soft[at] = (uint8_t) (255 - (c >> 24));
 		}
 	}
 	/* opaque mask and bounding box above maxY */
@@ -908,8 +924,8 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	}
 	if (L->innerBlack && title) inner_black(L, opaque, fg, title);
 	if (L->fillHoles) fill_holes(L, opaque, fg);
-	uint8_t* soft = L->stray.dark && title ? malloc(GBA_W * GBA_H) : NULL; /* (logo.stray: how solid each pixel is) */
-	if (soft) memset(soft, 255, GBA_W * GBA_H), stray_clear(L, opaque, fg, title, soft);
+	if (L->stray.dark && title && !soft && (soft = malloc(GBA_W * GBA_H))) memset(soft, 255, GBA_W * GBA_H);
+	if (soft && L->stray.dark) stray_clear(L, opaque, fg, title, soft);
 	for (int y = 0; y < maxY; ++y) {
 		for (int x = 0; x < GBA_W; ++x) {
 			if (!opaque[y * GBA_W + x]) continue;
@@ -1010,7 +1026,8 @@ void logo_cache_path(const char* stateDir, const char* code, uint32_t romCrc, ui
 	if (mod) snprintf(key, sizeof(key), "%.4s-%08X", code, mod);
 	else snprintf(key, sizeof(key), "%.4s", code);
 	const LogoSpec* spec = profile_logo_spec(prof, mod); /* (a known mod's own recipe, if it has one) */
-	if (spec && spec->rev) snprintf(out, n, "%s/logos/%s-r%d.png", stateDir, key, spec->rev);
+	int rev = spec ? spec->rev + (profile_logo_art(prof, code, spec, NULL) ? profile_logo_art_rev() : 0) : 0;
+	if (rev) snprintf(out, n, "%s/logos/%s-r%d.png", stateDir, key, rev);
 	else snprintf(out, n, "%s/logos/%s.png", stateDir, key);
 }
 

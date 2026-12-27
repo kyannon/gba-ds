@@ -24,7 +24,7 @@ Unlike the other games, both screens show the table itself, live: two more copie
 
 **PP-3. Score bar.** The score bar (the score, the Pokémon caught, the coins and the balls) is always at the bottom of the bottom screen: moved there from your game's picture.
 
-**PP-4. Title and menus.** On the title, the menus and the field select, the second screen shows the logo (the title's, without its white background or PRESS START).
+**PP-4. Title and menus.** On the title, the menus and the field select, the second screen shows the logo (the title's, without its white background or PRESS START). The logo's edge is cut and touched up by hand (`tools/logo_art.py`; the owner's notes, Dec 25 and 26, 2026): it has one even white outline, the grey line round PINBALL is whole along the top of the P and runs down its left too, both drawn by GBA DS, and the ball is white inside.
 
 **PP-5. Swapped screens.** With the screens swapped, the table's upper rows stay on the top screen and the lower ones on the bottom screen, as without.
 

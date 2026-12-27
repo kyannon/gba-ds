@@ -28546,6 +28546,39 @@ const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t crc) {
 	return p ? &p->logo : NULL;
 }
 
+/* the logos cut out by hand: tools/logo_art.py */
+#include "logo_art.h"
+
+const LogoMask* profile_logo_art(const MapProfile* p, const char* gameCode, const LogoSpec* L, const uint32_t* fg) {
+	if (!p || !gameCode || L != &p->logo) return NULL; /* (a romhack's own recipe) */
+	for (size_t i = 0; i < COUNT(logoArt); ++i) {
+		if (strncmp(logoArt[i].code, gameCode, 4)) continue;
+		const LogoMask* m = logoArt[i].art;
+		if (!fg) return m;
+		/* the ROM's own pixels in it, in order (logo_art.py) */
+		uint32_t crc = 2166136261u;
+		int pos = 0, drawn = 0;
+		for (int r = 0; r < m->nRuns; ++r) {
+			for (int k = 0; k < m->runs[r]; ++k, ++pos) {
+				int at = (m->y + pos / m->w) * GBA_W + m->x + pos % m->w;
+				if (!(r & 1)) continue;
+				if (drawn < m->nPatch && m->patchAt[drawn] == at) {
+					++drawn;
+					continue;
+				}
+				uint32_t c = fg[at];
+				crc = (crc ^ ((c & 0xFF) << 16 | (c & 0xFF00) | (c >> 16 & 0xFF))) * 16777619u;
+			}
+		}
+		if (crc == logoArt[i].crc) return m;
+	}
+	return NULL;
+}
+
+int profile_logo_art_rev(void) {
+	return LOGO_ART_REV;
+}
+
 DumpKind profile_dump(const char* gameCode, uint32_t crc, const char** name) {
 	bool listed = false;
 	if (name) *name = NULL;

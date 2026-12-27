@@ -34,7 +34,7 @@ As in the other Yu-Gi-Oh! games GBA DS supports, the duel field shows a coloured
 
 **GXDA-5. Logo through the opponent's turn.** From the moment the opponent's turn begins until the player's next turn, the second screen shows the logo, idle, and the last Detail Screen is forgotten: the opponent's summons and attacks, their cards named in red in the info bar, and the game's questions whether to activate an effect (where the player may move the cursor to choose a card) included. The player's own End Phase still counts as the player's (GXDA-3).
 
-**GXDA-6. Logo.** The logo is the title screen's emblem (BG1): USA and Europe SHONEN JUMP'S YU-GI-OH! GX Duel Academy, Japan 遊戯王 デュエルモンスターズ GX めざせデュエルキング!, above New Game and the copyright lines (1400 frames from power-on, the title faded in).
+**GXDA-6. Logo.** The logo is the title screen's emblem (BG1): USA and Europe YU-GI-OH! GX Duel Academy, Japan 遊戯王 デュエルモンスターズ GX めざせデュエルキング!, above New Game and the copyright lines (1400 frames from power-on, the title faded in). Its edge is cut and touched up by hand (`tools/logo_art.py`; the owner's notes, Dec 25 and 26, 2026): in the USA and Europe, the small SHONEN JUMP'S above it and the second ™ are left out: they can't be read on a dark screen.
 
 **GXDA-7. Game screen untouched.** Nothing leaves the game screen.
 

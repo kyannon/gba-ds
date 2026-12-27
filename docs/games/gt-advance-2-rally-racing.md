@@ -17,7 +17,7 @@ The second screen follows the other racing games' ([Mario Kart: Super Circuit](m
 
 ## Rules
 
-**GT2-1. Logo.** The logo is the title screen's lettering, taken from the sprite layer above PRESS START from power-on: GT ADVANCE 2 RALLY RACING (USA, Europe) and Advance RALLY with its katakana (Japan).
+**GT2-1. Logo.** The logo is the title screen's lettering, taken from the sprite layer above PRESS START from power-on: GT ADVANCE 2 RALLY RACING (USA, Europe) and Advance RALLY with its katakana (Japan). Its edge is cut and touched up by hand (`tools/logo_art.py`; the owner's notes, Dec 25 and 26, 2026): in the USA and Europe, ADVANCE and RALLY RACING are black with one even light outline, drawn by GBA DS.
 
 **GT2-2. HUD moved, not copied.** While a stage is on (World Rally, Time Trial, Single Race, License: from the moment the stage's picture comes up, before the countdown, to the moment the game leaves it), each frame is drawn twice: the game screen without the HUD pieces that leave it, and the second screen with only those, so nothing behind them is lost. The HUD is the game's top row and figures, the stage gauge with your car's dot, and the bottom bar (Stage-Time, the rev bar). What the game puts over the road stays on the game screen: the country's banner and ROUND / LEG before a World Rally stage, the countdown (3, 2, 1, GO!), the pace notes (Hard Left...), YOU FAILED, the cars and the pause menu.
 

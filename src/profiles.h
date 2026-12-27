@@ -1621,6 +1621,10 @@ const MapProfile* profile_find(const char* gameCode);
 const MapProfile* profile_find_stable(const char* gameCode);
 /* The logo recipe for this ROM file (its CRC32): a romhack's own, or the profile's */
 const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t crc);
+/* the release's logo cut out by hand, pixel by pixel (src/logo_art.h), if fg, the picture the recipe takes the logo from,
+ * is the title it was cut from (fg NULL: whether there is one); NULL if not. What it adds to the logo's rev */
+const LogoMask* profile_logo_art(const MapProfile* p, const char* gameCode, const LogoSpec* L, const uint32_t* fg);
+int profile_logo_art_rev(void);
 /* Applies p's romPatch list (all of it, or nothing if any part doesn't
  * match); true if there was one and it went in. */
 bool profile_patch_rom(const MapProfile* p, Emu* e);
