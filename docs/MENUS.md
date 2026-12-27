@@ -207,7 +207,9 @@ and dates, and the Auto save and Quick save where the pause grid has its
 buttons (their pictures: `<state>.png`, now written for the quick and auto
 states too). A (or a second tap) on a state starts the game from it.
 Restart starts from the beginning without the automatic state
-(`cfg->skipAutoLoad`, once). This game's settings opens the tabs for this game
+(`cfg->skipAutoLoad`, once). A on the list itself starts from the same newest
+state when Auto-load is on (library.c `newest_state`, `start_from_newest`: a slot
+goes in `cfg->loadState`; GEN-25). This game's settings opens the tabs for this game
 as in the pause menu, without the game running: library.c's "list host"
 (`lh_*`) reads and writes `states/<game>.cfg` and prefs.cfg itself, with the
 same layers and the same rows left out for games that can't use them (from the

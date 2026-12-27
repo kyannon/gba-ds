@@ -26,7 +26,7 @@ GBA DS opens on a game list on the touchscreen (the bottom screen on the RG DS P
 
 ## Resume points
 
-Leaving a game saves its state automatically, and launching it again picks up exactly there; the game list shows where. **Save on quit** and **Auto-load** (Settings > Games, or the pause menu's Speed tab) switch each half off (`save_on_quit = 0`, `auto_load = 0` in `gba-ds.cfg`). With Save on Quit off and Auto-Load on, the game picks up from the last resume point that was saved. Battery saves (in-game saves) are written as usual too, so they're never at risk.
+Leaving a game saves its state automatically, and launching it again picks up exactly there; the game list shows where. **Save on quit** and **Auto-load** (Settings > Games, or the pause menu's Speed tab) switch each half off (`save_on_quit = 0`, `auto_load = 0` in `gba-ds.cfg`). If you saved to a slot after the last resume point, or there is no resume point, the game list says **Resume from slot 1** (or whichever slot is newest), and starting the game from the list loads that slot. With Auto-load off, the list names your newest save state, but the game starts from the beginning: use **Resume** in Game options (Y) to load it. Battery saves (in-game saves) are written as usual too, so they're never at risk.
 
 ## Save states shared with RetroArch
 

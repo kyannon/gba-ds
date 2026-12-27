@@ -8101,7 +8101,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	if (android_relayout_resume()) autoLoadNow = true; /* (issue #90: restarted for a display: pick up the place) */
 #endif
 	if (cfg->loadState[0]) {
-		if (!state_load(cfg->loadState)) fprintf(stderr, "could not load %s\n", cfg->loadState);
+		if (!state_load(cfg->loadState)) {
+			fprintf(stderr, "could not load %s\n", cfg->loadState);
+			if (!ra_hardcore()) ui_osd(load_failed_osd()); /* (hardcore: state_load has said so) */
+		}
 		cfg->loadState[0] = 0;
 	} else if (patchHandoff[0] && file_exists(patchHandoff)) {
 		/* GEN-9: patches switched without upsetting the saves: on from that very moment */
