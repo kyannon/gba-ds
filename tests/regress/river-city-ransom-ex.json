@@ -879,6 +879,198 @@
      "color": "000000"
     }
    ]
+  },
+  {
+   "id": "rcr-us-restart",
+   "rom": "BDTE",
+   "state": "river-city-ransom-ex/us-status.ss",
+   "desc": "the game restarted from the menu: the second screen black with the game screen before the ATLUS logo, and all through the black after it, where the game runs a fade on an empty screen (the logo lit halfway up there); then the logo with the title's menu; the owner's report, Dec 26",
+   "rules": [
+    "RCR-6"
+   ],
+   "input": [
+    [
+     30,
+     "-"
+    ],
+    [
+     40,
+     "TAP:0.5,0.75"
+    ],
+    [
+     60,
+     "TAP:0.49,0.925"
+    ],
+    [
+     80,
+     "TAP:0.49,0.925"
+    ]
+   ],
+   "shots": {
+    "before-atlus": 102,
+    "atlus": 160,
+    "after-atlus": 243,
+    "menu": 450
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "RCR-6",
+     "what": "black before ATLUS",
+     "type": "uniform",
+     "shot": "before-atlus",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "RCR-6",
+     "what": "the logo with ATLUS",
+     "type": "uniform",
+     "shot": "atlus",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "RCR-6",
+     "what": "black after ATLUS",
+     "type": "uniform",
+     "shot": "after-atlus",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "RCR-6",
+     "what": "the logo with the menu",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "rcr-jp-restart",
+   "rom": "BDTJ",
+   "state": "river-city-ransom-ex/jp-street.ss",
+   "desc": "Japan: the game restarted from the menu: the second screen black with the game screen before the ATLUS logo, and all through the black after it, where the game runs a fade on an empty screen (the logo lit halfway up there); then the logo with the title's menu; the owner's report, Dec 26",
+   "rules": [
+    "RCR-6"
+   ],
+   "input": [
+    [
+     30,
+     "-"
+    ],
+    [
+     40,
+     "TAP:0.5,0.75"
+    ],
+    [
+     60,
+     "TAP:0.49,0.925"
+    ],
+    [
+     80,
+     "TAP:0.49,0.925"
+    ]
+   ],
+   "shots": {
+    "before-atlus": 102,
+    "atlus": 160,
+    "after-atlus": 243,
+    "menu": 450
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "RCR-6",
+     "what": "black before ATLUS",
+     "type": "uniform",
+     "shot": "before-atlus",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "RCR-6",
+     "what": "the logo with ATLUS",
+     "type": "uniform",
+     "shot": "atlus",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "RCR-6",
+     "what": "black after ATLUS",
+     "type": "uniform",
+     "shot": "after-atlus",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "RCR-6",
+     "what": "the logo with the menu",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
   }
  ]
 }

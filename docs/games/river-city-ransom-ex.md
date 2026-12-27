@@ -24,7 +24,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **RCR-5. One screen.** With `layout = single` the top bar stays where the game draws it.
 
-**RCR-6. Fades on both screens.** Whenever the game screen fades to black or up from it (walking into another street, a building, the title card, a story's opening and its end), the whole second screen does too, step for step at the same moment: the Status with its bar, or the logo. It's black for as long as the game screen is, and comes up with the new place (the owner's rule, Dec 26, 2026; until then the Status stayed lit). A pause menu's or a shop's blue tint isn't a fade: the second screen stays as it is there.
+**RCR-6. Fades on both screens.** Whenever the game screen fades to black or up from it (walking into another street, a building, the title card, a story's opening and its end), the whole second screen does too, step for step at the same moment: the Status with its bar, or the logo. It's black for as long as the game screen is, and comes up with the new place (the owner's rule, Dec 26, 2026; until then the Status stayed lit). From power-on or a restart too: black with the game screen before the ATLUS logo, and black after it until the title's menu fades in (the owner's report, Dec 26, 2026: the logo lit up halfway and went out again there, the game running a fade on an empty screen). A pause menu's or a shop's blue tint isn't a fade: the second screen stays as it is there.
 
 ## Exceptions
 

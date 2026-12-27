@@ -243,12 +243,14 @@ static bool frame_is_dark(Emu* e) {
 
 /* hud.fadeWhole: the game's own fade of its whole screen, as its blend registers have it */
 #define WHOLE_FULL 16
+#define WHOLE_BOOT 60
 static struct {
 	int amount; /* 0 (none) to WHOLE_FULL */
 	bool white; /* to white, else to black */
 	int held; /* frames the game has been black or white all over since, its registers cleared */
 	int low, high, stood; /* the palette's darkest and brightest channels last frame, and how long they've been that */
 	int byPal; /* a fade made with the whole palette: 1 to or from white, -1 up from black */
+	int boot; /* frames left since the game was started or reset, in which a black game screen is a fade's start (RCR-6) */
 } whole;
 static uint32_t* wholeBuf; /* (whole_faded's; second_close frees it) */
 static size_t wholeN;
@@ -1092,6 +1094,7 @@ void second_restarted(void) {
 	trace("restarted"); /* (the host reset the game, emu_reset: a replay resets it here) */
 	jumped = false;
 	fade_reset();
+	whole.boot = WHOLE_BOOT;
 	sec.mapShownIdx = -1; /* back to the logo until the next map */
 	loadStale = false;
 	tall_reset(hud.hudPx);
@@ -1540,8 +1543,8 @@ static void whole_step(void) {
 	if (on && mode >= 2 && !(on & ~bld)) {
 		whole.amount = S_MIN(emu_read16(sec.emu, 0x04000054) & 31, WHOLE_FULL);
 		whole.white = mode == 2;
-		/* (up from black before there's anything on the game screen: black for as long as it is) */
-		if (!whole.white && was == WHOLE_FULL && !wasWhite && whole.amount < WHOLE_FULL && whole.held < FADE_BLACK_MAX && second_game_black()) {
+		/* (up from black before there's anything on the game screen, or with it gone again on the way: black for as long as it is) */
+		if (!whole.white && was && !wasWhite && whole.amount < was && whole.held < FADE_BLACK_MAX && second_game_black()) {
 			whole.amount = WHOLE_FULL, ++whole.held;
 		} else {
 			whole.held = 0;
@@ -1557,7 +1560,10 @@ static void whole_step(void) {
 	} else {
 		whole.amount = pal < 0 ? -pal : pal, whole.white = pal > 0;
 		if (!whole.amount) whole.held = 0;
+		/* (just started, black before its first picture fades in) */
+		if (!whole.amount && whole.boot && second_game_black()) whole.amount = WHOLE_FULL, whole.white = false;
 	}
+	if (whole.boot) --whole.boot;
 	if (whole.amount != was || (was && whole.white != wasWhite)) sec.overDirty = true;
 }
 
@@ -1837,6 +1843,7 @@ int second_idle_picture(uint32_t** px, int* w, int* h, int* sub) {
  * one a pass of its loop. (Were inline in game_run_inner.) */
 void second_game_start(void) {
 	fade_reset();
+	whole.boot = WHOLE_BOOT;
 	trace("game_start");
 	sec.mc = NULL;
 	sec.frame = 0;
