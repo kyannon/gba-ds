@@ -50,6 +50,8 @@
 - **Bug reports have everything in one ZIP file:** a picture of both screens, the whole log, your settings, and the game's cheats, patch choices and battery save. Passwords and sign-in tokens are taken out, and the game itself (the ROM) is never in it.
 - **After a crash or a freeze,** start GBA DS again, open any game and make a bug report: it now has the log of the run that crashed.
 - **First-time setup shows what you're choosing:** the top screen now changes with every choice. Setup is six steps, and tells you which menu to use to change your screen layout, the look of games and your controls later. Three reminders follow it: the quick bar, per-game settings, and how to make a bug report and where to send it.
+- **The game list resumes from your newest save state,** a slot or the auto save, and says which one and when it was saved. Before, starting a game only ever loaded the auto save. With Auto-load off, games still start from the beginning, and the list only names your newest save state.
+- **No more hints as a game starts:** "Tap the screen or press HOME for the menu" and "Swipe up for the quick menu" are gone, as first-time setup shows you both. The **Quick bar hint** setting is gone too.
 
 ### RetroArch core
 - **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy, Kirby Tilt 'n' Tumble and other Game Boy tilt cartridges are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on. It's off by default; leave it off on the RG DS Plus, which it can freeze.

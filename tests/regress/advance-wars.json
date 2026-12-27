@@ -1232,7 +1232,7 @@
     }
    },
    "shots": {
-    "resumed": 60
+    "resumed-nohint": 60
    },
    "checks": [
     {
@@ -1259,7 +1259,7 @@
     }
    },
    "shots": {
-    "resumed": 60
+    "resumed-nohint": 60
    },
    "checks": [
     {
@@ -2955,7 +2955,7 @@
    ],
    "shots": {
     "game": 70,
-    "controls-gbp": 240
+    "controls-gbp-nohint": 240
    },
    "golden_mask": [
     [
@@ -2964,6 +2964,123 @@
      140,
      70
     ]
+   ]
+  },
+  {
+   "id": "aw-list-resume-slot",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "a game with a save state in slot 1 and no auto save: the game list says \"Resume from slot 1\", and A starts it from slot 1",
+   "rules": [
+    "GEN-25"
+   ],
+   "state_files": {
+    "AWRE.slot1.state": "advance-wars/us-co-screen.ss"
+   },
+   "config": {
+    "update_check": 0,
+    "auto_load": 1
+   },
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 50,
+    "started": 300
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "log",
+     "match": "AWRE.slot1.state: loaded",
+     "rule": "GEN-25",
+     "what": "A loads the slot the list names"
+    }
+   ]
+  },
+  {
+   "id": "aw-list-resume-off",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "the same game with Auto-load off: the list says \"Newest save state: slot 1\", not \"Resume\", and A starts it from the beginning",
+   "rules": [
+    "GEN-25"
+   ],
+   "state_files": {
+    "AWRE.slot1.state": "advance-wars/us-co-screen.ss"
+   },
+   "config": {
+    "update_check": 0,
+    "auto_load": 0
+   },
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 50,
+    "started": 300
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "no_log",
+     "match": "load state: ",
+     "rule": "GEN-25",
+     "what": "no state loaded"
+    }
+   ]
+  },
+  {
+   "id": "aw-list-resume-off-own",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "the same game with Auto-load on for all games and off in its own settings: as with it off",
+   "rules": [
+    "GEN-25"
+   ],
+   "state_files": {
+    "AWRE.slot1.state": "advance-wars/us-co-screen.ss",
+    "AWRE.cfg": "text:auto_load = 0\n"
+   },
+   "config": {
+    "update_check": 0
+   },
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 50,
+    "started": 300
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "no_log",
+     "match": "load state: ",
+     "rule": "GEN-25",
+     "what": "no state loaded"
+    }
    ]
   },
   {

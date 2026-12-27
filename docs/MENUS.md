@@ -107,7 +107,7 @@ work as before. As built (library.c `setPages`, in this order):
 
 | Category | Rows |
 |---|---|
-| **Games** | Games shown (Supported games only / All games, #54), Game names (tags), Save on quit, Auto-load, Custom logos, Quick bar hint |
+| **Games** | Games shown (Supported games only / All games, #54), Game names (tags), Save on quit, Auto-load, Custom logos |
 | **Display** | Game screen scale, Second screen scale, the Game Boy rows (size, scale, palette, dual-mode games, border, color correction, ghosting, shader), Shader, Pattern strength, Color correction, LCD ghosting, Scaling filter (Sharp, Smooth, Scale2x, Scale4x, hq2x, MMPX, xBR-lv2, xBR-lv3, OmniScale: issue #89), Light/dark mode, Color |
 | **Screens** | Layout (Automatic / One screen, issue #159; not in the web player), Screens (game on top / below), One display, Second screen size, Controller over the screen, Screen shapes, Screen placement, Overlays, Overlays on, Bezel logo, Top / Bottom screen brightness (#56) |
 | **Controls** | Map buttons, Hotkeys, Left stick as D-pad (#57), A and B buttons, the ten button rows (#55), Turbo speed, Rumble strength (#83), Game Boy Player, In-game pause menu (#114) |
@@ -207,7 +207,9 @@ and dates, and the Auto save and Quick save where the pause grid has its
 buttons (their pictures: `<state>.png`, now written for the quick and auto
 states too). A (or a second tap) on a state starts the game from it.
 Restart starts from the beginning without the automatic state
-(`cfg->skipAutoLoad`, once). This game's settings opens the tabs for this game
+(`cfg->skipAutoLoad`, once). A on the list itself starts from the same newest
+state when Auto-load is on (library.c `newest_state`, `start_from_newest`: a slot
+goes in `cfg->loadState`; GEN-25). This game's settings opens the tabs for this game
 as in the pause menu, without the game running: library.c's "list host"
 (`lh_*`) reads and writes `states/<game>.cfg` and prefs.cfg itself, with the
 same layers and the same rows left out for games that can't use them (from the

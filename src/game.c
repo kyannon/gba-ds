@@ -2549,55 +2549,8 @@ static void bar_toggle(void) {
 	barSince = SDL_GetTicks();
 }
 
-/* The hint at a game's start, "Swipe up for quick menu" under an arrow
- * pointing up, at the bottom of the touchscreen: it slides down and away 3
- * seconds in, or at the first touch, or as the bar or the menu comes up
- * (not shown with the bar pinned: it's up already; nor with quick_bar_hint
- * = 0). */
-static int hintState;     /* 0 not yet shown, 1 up, 2 going */
-static Uint32 hintSince;  /* its first frame */
-static float hintShown;   /* 0 away .. 1 all the way up */
-
-static void hint_dismiss(void) {
-	if (hintState == 1) hintState = 2;
-}
-
-static void draw_hint(void) {
-	if (hintState == 0) {
-		if (cfg->barPinned || !cfg->barHint) {
-			hintState = 2;
-			return;
-		}
-		hintState = 1, hintSince = SDL_GetTicks(), hintShown = 1;
-	}
-	if (menuOpen) hintState = 2, hintShown = 0;
-	if (hintState == 1 && (barOpen || SDL_GetTicks() - hintSince >= 3000)) hintState = 2;
-	if (hintState == 2) hintShown = SDL_max(0.0f, hintShown - 0.12f);
-	if (hintShown <= 0) return;
-	int s = ui_touch_screen();
-	float px = ui_px(s);
-	static const char* text = N_("Swipe up for the quick menu");
-	int cap = px * 7, tw = ui_font_width(TF_BOLD, cap, text);
-	int padX = px * 6, padY = px * 4, aw = px * 7, ah = px * 6, m = px * 6;
-	int w = tw + padX * 2, h = cap + padY * 2;
-	SDL_Rect r = screens[s].rect;
-	int y = r.h - m - h + (int) ((1.0f - hintShown) * (h + ah + m + 1));
-	SDL_Rect b = { (r.w - w) / 2, y, w, h };
-	ui_fill_round(s, (SDL_Rect) { b.x - 1, b.y - 1, b.w + 2, b.h + 2 }, G_EDGE, px * 3 + 1);
-	ui_fill_round(s, b, G_BG, px * 3);
-	/* the arrow on top: the box's edge round it, filled as the box */
-	int cx = r.w / 2;
-	for (int i = 0; i <= ah; ++i) {
-		int half = aw * i / SDL_max(1, ah);
-		ui_fill(s, (SDL_Rect) { cx - half - 1, b.y - ah - 1 + i, half * 2 + 2, 1 }, G_EDGE);
-		if (half * 2 - 2 > 0) ui_fill(s, (SDL_Rect) { cx - half + 1, b.y - ah - 1 + i, half * 2 - 2, 1 }, G_BG);
-	}
-	ui_fill(s, (SDL_Rect) { cx - aw + 1, b.y - 1, aw * 2 - 2, 2 }, G_BG); /* (open into the box) */
-	ui_font_text(s, TF_BOLD, cx, b.y + b.h / 2, cap, text, G_TEXT, 0);
-}
-
 /* While rewinding (L2): "Rewinding..." after a rewind sign (two arrows
- * pointing left) in a box like the hint's, larger, in the middle of the
+ * pointing left) in a box in the middle of the
  * second screen; "Can't rewind further" at the rewind buffer's start. While
  * fast-forwarding (R2) the same box says "Fast forwarding..." after two
  * arrows pointing right. It fades as rewinding or fast-forwarding stops.
@@ -8101,7 +8054,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	if (android_relayout_resume()) autoLoadNow = true; /* (issue #90: restarted for a display: pick up the place) */
 #endif
 	if (cfg->loadState[0]) {
-		if (!state_load(cfg->loadState)) fprintf(stderr, "could not load %s\n", cfg->loadState);
+		if (!state_load(cfg->loadState)) {
+			fprintf(stderr, "could not load %s\n", cfg->loadState);
+			if (!ra_hardcore()) ui_osd(load_failed_osd()); /* (hardcore: state_load has said so) */
+		}
 		cfg->loadState[0] = 0;
 	} else if (patchHandoff[0] && file_exists(patchHandoff)) {
 		/* GEN-9: patches switched without upsetting the saves: on from that very moment */
@@ -8115,7 +8071,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ui_osd("Starting over, because the colors changed since the game was last played"); /* (GB-6, GB-7: a new start) */
 	} else if (autoLoadNow && !patchReload && file_exists(gp.autoState)) { /* (not right after switching a patch) */
 		if (state_load(gp.autoState)) {
-			if (!stateWarned) ui_osd(cfg->raHardcore && ra_enabled() && !ra_hardcore() && !ra_host_override_active() ? "Resumed in casual mode (hardcore resumes from the menu). Tap or press HOME for the menu": "Resumed. Tap or press HOME for the menu");
+			/* (no "Tap or press HOME for the menu" here or on a new start: first-time setup teaches it, GEN-18) */
+			if (!stateWarned && cfg->raHardcore && ra_enabled() && !ra_hardcore() && !ra_host_override_active()) ui_osd("Resumed in casual mode (hardcore resumes from the menu)");
 		} else if (stateLoadKind == STATE_FILE_OTHER_CORE) {
 			/* (RetroArch's automatic state, from another of its GBA cores) */
 			ui_osd_long("Not resumed. RetroArch's auto save is from another of its GBA cores. To share states, set RetroArch's GBA core to mGBA.");
@@ -8124,8 +8081,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		} else if (stateLoadBios == BIOS_REFUSAL_CORE_HAS_BIOS) {
 			ui_osd_long("Not resumed. The auto save was made without a GBA BIOS, and GBA DS is set to use yours. Turn it off in Settings > System > GBA BIOS.");
 		}
-	} else {
-		ui_osd("Tap the screen or press HOME for the menu");
 	}
 	tG = trace_since("game load: save state loaded (resume) / menu rows", tG);
 	if (cfg->openPage[0]) {
@@ -8277,7 +8232,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		/* ---- pointer: any tap opens the menu (unless pause_menu = home); taps in the menu press buttons */
 		Pointer p;
 		while (ui_next_pointer(&p)) {
-			if (p.kind == 1) hint_dismiss(); /* (any touch puts the hint away) */
 			if (!menuOpen) {
 				/* the quick bar: up from the bottom edge of the touchscreen
 				 * brings it up, down puts it away; a tap still opens the
@@ -9061,7 +9015,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ra_draw(nScreens > 1 ? 1 - game_screen() : 0); /* after the screenshot: not in it */
 			if (barOpen && !cfg->barPinned && barGesture == G_NONE && SDL_GetTicks() - barSince > 5000) bar_close();
 			draw_rewind();
-			draw_hint(); /* (under the bar, as it comes up) */
 			draw_bar();
 			draw_toggle_btn();
 			if (ui_slide_kind(ui_touch_screen()) == UI_SLIDE_DOWN) draw_menu_slid(); /* (the menu going) */

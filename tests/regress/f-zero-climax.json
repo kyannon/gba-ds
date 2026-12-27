@@ -643,7 +643,7 @@
    "shots": {
     "list-jp": 36,
     "list-en": 76,
-    "game-en": 160
+    "game-en-nohint": 160
    },
    "golden_mask": [
     [
@@ -658,7 +658,7 @@
      "rule": "GEN-20",
      "what": "the English started: no katakana line above F-ZERO",
      "type": "uniform",
-     "shot": "game-en",
+     "shot": "game-en-nohint",
      "screen": "second",
      "rect": [
       160,
@@ -720,7 +720,7 @@
    "shots": {
     "list-en": 36,
     "list-jp": 76,
-    "game-jp": 160
+    "game-jp-nohint": 160
    },
    "golden_mask": [
     [
@@ -735,7 +735,7 @@
      "rule": "GEN-20",
      "what": "the Japanese started: the katakana line above F-ZERO",
      "type": "not_uniform",
-     "shot": "game-jp",
+     "shot": "game-jp-nohint",
      "screen": "second",
      "rect": [
       160,
