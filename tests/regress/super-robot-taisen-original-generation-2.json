@@ -293,7 +293,7 @@
    "id": "og2-us-enemy-attack",
    "rom": "B2RE",
    "state": "super-robot-taisen-original-generation-2/us-map.ss",
-   "desc": "the cursor rests (the units' windows taken), End Phase; an enemy attacks Kyosuke (USA): his window through the forecast and battle scene",
+   "desc": "the cursor rests (the units' windows taken), End Phase; an enemy attacks Kyosuke (USA): his window through the forecast and battle scene; partway into the battle scene: the second screen as faded as the game screen",
    "rules": [
     "SRTOG2-2",
     "SRTOG2-6",
@@ -348,7 +348,8 @@
    "shots": {
     "rest": 400,
     "forecast": 800,
-    "battle": 1000
+    "battle": 1000,
+    "fade": 822
    },
    "checks": [
     {
@@ -731,7 +732,7 @@
    "id": "og2-jp-enemy-attack",
    "rom": "B2RJ",
    "state": "super-robot-taisen-original-generation-2/jp-map.ss",
-   "desc": "the cursor rests (the units' windows taken), End Phase; an enemy attacks Kyosuke (Japan): his window through the forecast and battle scene",
+   "desc": "the cursor rests (the units' windows taken), End Phase; an enemy attacks Kyosuke (Japan): his window through the forecast and battle scene; partway into the battle scene: the second screen as faded as the game screen",
    "rules": [
     "SRTOG2-2",
     "SRTOG2-6",
@@ -778,7 +779,8 @@
    "shots": {
     "rest": 400,
     "forecast": 800,
-    "battle": 1000
+    "battle": 1000,
+    "fade": 822
    },
    "checks": [
     {
@@ -863,6 +865,232 @@
      ],
      "color": "303030",
      "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "og2-us-midtalk",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-s12-start.ss",
+   "desc": "scenario 0x12 (found by the bot from the episode 9 data, Dec 26): the battle's first free cursor; End Phase; an enemy attacks Ibis: her window; her line in the middle of the enemy's turn: the logo",
+   "rules": [
+    "SRTOG2-1",
+    "SRTOG2-6"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     300,
+     "B"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     328,
+     "B"
+    ],
+    [
+     332,
+     "-"
+    ],
+    [
+     348,
+     "RIGHT"
+    ],
+    [
+     352,
+     "-"
+    ],
+    [
+     368,
+     "B"
+    ],
+    [
+     372,
+     "-"
+    ],
+    [
+     396,
+     "B"
+    ],
+    [
+     400,
+     "-"
+    ],
+    [
+     416,
+     "A"
+    ],
+    [
+     420,
+     "-"
+    ],
+    [
+     444,
+     "A"
+    ],
+    [
+     448,
+     "-"
+    ],
+    [
+     472,
+     "A"
+    ],
+    [
+     476,
+     "-"
+    ],
+    [
+     516,
+     "A"
+    ],
+    [
+     520,
+     "-"
+    ],
+    [
+     540,
+     "A"
+    ],
+    [
+     544,
+     "-"
+    ],
+    [
+     564,
+     "A"
+    ],
+    [
+     568,
+     "-"
+    ],
+    [
+     588,
+     "A"
+    ],
+    [
+     592,
+     "-"
+    ],
+    [
+     612,
+     "A"
+    ],
+    [
+     616,
+     "-"
+    ],
+    [
+     636,
+     "A"
+    ],
+    [
+     640,
+     "-"
+    ],
+    [
+     660,
+     "A"
+    ],
+    [
+     664,
+     "-"
+    ],
+    [
+     684,
+     "A"
+    ],
+    [
+     688,
+     "-"
+    ],
+    [
+     708,
+     "DOWN"
+    ],
+    [
+     712,
+     "-"
+    ],
+    [
+     724,
+     "DOWN"
+    ],
+    [
+     728,
+     "-"
+    ],
+    [
+     740,
+     "A"
+    ],
+    [
+     744,
+     "-"
+    ],
+    [
+     764,
+     "UP"
+    ],
+    [
+     768,
+     "-"
+    ],
+    [
+     780,
+     "UP"
+    ],
+    [
+     784,
+     "-"
+    ],
+    [
+     796,
+     "A"
+    ],
+    [
+     800,
+     "-"
+    ]
+   ],
+   "shots": {
+    "attacked": 780,
+    "talk": 840
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-6",
+     "what": "the unit attacked",
+     "type": "not_uniform",
+     "shot": "attacked",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG2-1",
+     "what": "the logo during the conversation",
+     "type": "uniform",
+     "shot": "talk",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
     }
    ]
   }
