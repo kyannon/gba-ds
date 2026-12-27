@@ -24,7 +24,7 @@
     "SJ-3"
    ],
    "shots": {
-    "start": 60,
+    "start-nohint": 60,
     "title": 1750
    },
    "checks": [
