@@ -4069,13 +4069,13 @@
    "Mega Man Zero (USA, Europe)": {
     "1": ["us-boss.ss", "The first boss: the status page below, Zero's health bar gone from the left edge, the boss's bar still at the right (MMZ-2, MMZ-7). Take a hit: the health on the page drops at once. START: both screens fade to black together and ELF LIST comes up below (MMZ-3, MMZ-6). L: the status page below, beside your ELF LIST; L again: still there, beside OPTION"],
     "2": ["us-status.ss", "The pause menu open: ELF LIST below (MMZ-3). START: back to the base, the status page below"],
-    "3": ["us-option.ss", "OPTION open: the status page below (MMZ-3)"],
+    "3": ["us-lift.ss", "Your report on the lift: walk left and right by the left edge. Zero and the lift are whole where the health bar was (MMZ-7)"],
     "4": ["us-talk-ahead.ss", "Walk right: Ciel talks, the status page stays as it was (MMZ-5)"],
     "5": ["us-talk-logo.ss", "A conversation, saved with the logo up: the logo, whatever slot you came from (MMZ-4). Talk to the end and walk on: the status page"],
     "6": ["us-opening-picture.ss", "A full-screen picture of the opening: the logo (MMZ-4). START skips the opening"],
-    "7": ["us-result-ahead.ss", "Load slot 1 first, then this: RESULT comes by itself, the status page stays through it (MMZ-5)"],
+    "7": ["us-mission-end-ahead.ss", "Load slot 1 first, then this, and press A: both screens fade to white, cut to black, and come up together on RESULT, the status page still below (MMZ-5, MMZ-6)"],
     "8": ["us-continue.ss", "Load slot 1 first, then this: CONTINUE?, the status page stays. QUIT THE GAME: the logo at the title (MMZ-4)"],
-    "9": ["us-credits.ss", "The credits: the logo (MMZ-4)"]
+    "9": ["us-explosion-ahead.ss", "Load slot 1 first, then this: the boss explodes by itself, and both screens fade to white and back together (MMZ-6)"]
    },
    "Rockman Zero (Japan)": {
     "1": ["jp-play.ss", "The first fight: the status page below, no health bar at the left edge (MMZ-2, MMZ-7). START, then L: as slot 1 of the USA release (MMZ-3)"],

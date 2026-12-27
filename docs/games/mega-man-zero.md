@@ -32,9 +32,9 @@ The pause menu's first page says everything about Zero: his health, lives, level
 
 **MMZ-5. Held where the menu can't be opened.** In a conversation with the stage still in view, a boss's WARNING, MISSION START and MISSION COMPLETED, GAME OVER, CONTINUE?, RESULT and the save screens, the second screen keeps the status page from just before.
 
-**MMZ-6. Fades to and from black.** When the game screen fades to black or up from it, the second screen does too, step for step, whatever it shows. It stays black as long as the game screen does, also while the game shows only a few words on black. A flash or fade to white isn't followed.
+**MMZ-6. Fades to and from black and white.** When the game screen fades to black or white, or back from either, the second screen does too, step for step, whatever it shows: a boss's explosion, the end of a mission. It stays black or white as long as the game screen does, also while the game shows only a few words on black. From white to black, it goes through the same greys. A red alarm's tint isn't followed. (Until the owner's device reports of Dec 26, 2026, white wasn't followed.)
 
-**MMZ-7. No health bar on the game screen.** Zero's health bar and the weapons under it, at the left edge, aren't drawn on the game screen. Everything else there stays: a boss's bar at the right edge, words, portraits.
+**MMZ-7. No health bar on the game screen.** Zero's health bar and the weapons under it, at the left edge, aren't drawn on the game screen. Everything else there stays: a boss's bar at the right edge, words, portraits. What the bar covered is drawn whole, the level and everything moving in it: Zero, enemies, lifts, machines. (Until the owner's device reports of Dec 26, 2026, whatever moved behind the bar had a hole in the bar's shape.)
 
 **MMZ-8. One screen.** With one screen the health bar stays where the game draws it.
 
@@ -54,19 +54,19 @@ The same in both releases (`tools/romxref.py`, then tried in each). Found by com
 
 ## Not covered yet
 
-- **ELF LIST with Nurse elves in it:** neither run has any, so the list is empty in every test.
-- **The trans server's screens and feeding elves** weren't opened, only passed.
+- **ELF LIST with Nurse elves in it:** none of the runs has any. The owner's second recording has an elf under Hacker, which the second screen's page (Nurse) doesn't show.
+- **The trans server's menu and its screens for feeding and downloading elves:** the status page is held on the second screen. Seen in the owner's second recording, with no case of their own.
 - **Japan** was played up to the first fight; its later stages are taken to be alike.
 - **Hard mode and the mini-games** after the ending.
 - **The New 3DS:** its emulator can't take part of a layer off the screen, so Zero's health bar stays there (MMZ-7). Not tried on it.
 
 ## How the states were made
 
-From the owner's recording of Dec 26, 2026 (`movies/mega-man-zero/2026-12-26-first-mission.gbrec`), the TAS beside it (`us-*-ahead`, `us-white-to-black`), and buttons pressed from those. Japan's: from power-on, A pressed through the opening. `us-talk-logo.ss` was saved by GBA DS itself with the logo up.
+From the owner's recording of Dec 26, 2026 (`movies/mega-man-zero/2026-12-26-first-mission.gbrec`), the TAS beside it (`us-*-ahead`, `us-white-to-black`), and buttons pressed from those. `us-lift`, `us-golem`, `us-explosion-ahead` and `us-mission-end-ahead` are from the owner's bug reports of the same day, a little before the moment reported. Japan's: from power-on, A pressed through the opening. `us-talk-logo.ss` was saved by GBA DS itself with the logo up.
 
 ## For the merge
 
-**Shared code changed:** `hud.fadeLit` (second.c `second_fade_all`: a profile's own reading of the game's fade), and a HUD split with only a `key` (hud.c `update_hud`). No other game uses either.
+**Shared code changed:** `hud.fadeLit` (second.c `second_fade_all` and `second_fade_white`: a profile's own reading of the game's fade, to black and to white), and a HUD split with only a `key` (hud.c `update_hud`). No other game uses either. In emu.c, the picture put where a `key`'s pixels were has the game's sprites in it when none of them belong to the second screen (`key_draw_scanline`, `key_sync`, `split_oam`): the other game whose `key` goes to the second screen, `toca-world-touring-cars`, is unchanged.
 
 **Changelog line:** Mega Man Zero (Rockman Zero in Japan): the pause menu's status page is on the second screen while you play, with your health, lives, crystals and weapons, and the health bar is gone from the game screen. Pause, and the second screen shows your Cyber-elf list instead.
 

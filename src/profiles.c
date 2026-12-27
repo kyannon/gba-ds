@@ -7473,37 +7473,47 @@ static int mmz_hold(Emu* live) {
 	if (emu_read8(live, MMZ_MODE) != 1) return -1;
 	return emu_read8(live, MMZ_PAGE) == 0;
 }
-/* the game's fades to and from black, 0 to 256 (MMZ-6); a red alarm's tint and a flash of white aren't one */
-static int mmz_lit(Emu* live) {
-	int lit = 0;
-	/* between two scenes the count is full again while there's no scenery on (BG1 to BG3): the plain backdrop, black or on
-	 * its way from white to it, with a few words at most (the credits are all words) */
+/* the game's fades (MMZ-6): how lit it is, 0 (black) to 256, and how far to white, 0 to 255. A red alarm's tint is neither */
+static int mmz_lit(Emu* live, int* white) {
+	*white = 0;
+	/* between two scenes the count is back in the middle while there's no scenery on (BG1 to BG3): the plain backdrop,
+	 * black or on its way from white to it, with a few words at most (the credits are all words) */
 	if (!(emu_read16(live, 0x04000000) & 0x0E00) && !mmz_step(live, 0, MMZ_CREDITS)) {
 		const uint16_t c = emu_read16(live, 0x05000000);
+		int grey = 0;
 		for (int k = 0; k < 15; k += 5) {
-			if ((c >> k & 31) > lit) lit = c >> k & 31;
+			if ((c >> k & 31) > grey) grey = c >> k & 31;
 		}
-		return lit * 256 / 31;
+		*white = 255;
+		return grey * 256 / 31;
 	}
+	int most = 0, least = 255;
 	for (uint32_t c = 0; c < 3; ++c) {
 		const int v = emu_read8(live, MMZ_FADE + c);
-		if (v > lit) lit = v;
+		if (v > most) most = v;
+		if (v < least) least = v;
 	}
-	if (lit >= MMZ_LIT) return 256;
-	/* the count is the next frame's: this one's is in its colours, the brightest of them beside what it is unfaded (within
-	 * a step of the count, as the unfaded ones can be the next scene's already) */
-	int full = 0, now = 0;
-	for (uint32_t i = 0; i < 512 && full < 31; ++i) {
+	const bool up = least > MMZ_LIT;
+	if (most >= MMZ_LIT && !up) return 256;
+	/* The count is the next frame's: this one's is in its colours, of them the one a fade changes most (the brightest one's
+	 * way to black, the darkest one's to white) beside what it is unfaded; within a step of the count, as the unfaded ones
+	 * can be the next scene's already. */
+	int count = up ? least : most, room = 0, moved = 0;
+	for (uint32_t i = 0; i < 512 && room < 31; ++i) {
 		const uint16_t c = emu_read16(live, MMZ_COLOURS + i * 2);
 		for (int k = 0; k < 15; k += 5) {
-			if ((c >> k & 31) > full) full = c >> k & 31, now = emu_read16(live, 0x05000000 + i * 2) >> k & 31;
+			const int v = c >> k & 31, r = up ? 31 - v : v;
+			if (r > room) room = r, moved = abs((emu_read16(live, 0x05000000 + i * 2) >> k & 31) - v);
 		}
 	}
-	if (full) {
-		const int was = (now * MMZ_LIT + full / 2) / full;
-		lit = was < lit - 2 ? lit - 2 : was > lit + 2 ? lit + 2 : was;
+	if (room) {
+		const int part = (moved * MMZ_LIT + room / 2) / room, was = up ? MMZ_LIT + part : MMZ_LIT - part;
+		count = was < count - 2 ? count - 2 : was > count + 2 ? count + 2 : was;
 	}
-	return lit * 256 / MMZ_LIT;
+	if (!up) return count * 256 / MMZ_LIT;
+	count -= MMZ_LIT;
+	*white = count >= MMZ_LIT ? 255 : count > 0 ? count * 255 / MMZ_LIT : 0;
+	return 256;
 }
 /* START pressed till `there`; tried three times */
 static bool mmz_start(Emu* s, bool (*there)(Emu*)) {

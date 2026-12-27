@@ -2280,7 +2280,7 @@ typedef struct {
 	uint32_t* hudBuf;
 	/* emu_hud_key: a renderer drawing layer keyBg alone on the key's rows, its palette entries keyLo..keyHi in their
 	 * colours and every other BG entry the 'nothing here' colour (keyBuf); and, keyToHud, another drawing the game's
-	 * other layers without sprites on those rows (underBuf): what's behind a pixel taken off the game */
+	 * other layers on those rows, and its sprites where none are the HUD's (underBuf): what's behind a pixel taken off the game */
 	struct GBAVideoSoftwareRenderer key, under;
 	bool keyOn, keyToHud;
 	int keyBg, keyLo, keyHi, keyX0, keyY0, keyX1, keyY1;
@@ -2450,6 +2450,7 @@ static void split_palette(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 static void split_oam(struct GBAVideoRenderer* r, uint32_t i) {
 	split.writeOAM(r, i);
 	split.hud.d.writeOAM(&split.hud.d, i);
+	if (split.keyOn && split.keyToHud) split.under.d.writeOAM(&split.under.d, i);
 }
 static void split_layers(unsigned bgMask, bool obj) {
 	for (int i = 0; i < 4; ++i) split.hud.d.disableBG[i] = !((bgMask >> i) & 1);
@@ -2731,7 +2732,8 @@ static void key_draw_scanline(struct GBAVideoRenderer* r, int y, bool row) {
 	if (split.keyToHud) {
 		struct GBAVideoSoftwareRenderer* u = &split.under;
 		for (int i = 0; i < 4; ++i) u->d.disableBG[i] = !row || i == split.keyBg || r->disableBG[i];
-		u->d.disableOBJ = true;
+		/* (the sprites too, where none of them are the HUD's: they pass behind what's taken off. Mega Man Zero: MMZ-7) */
+		u->d.disableOBJ = !row || split.nObjs > 0 || split.nKeep > 0 || r->disableOBJ;
 		u->scanlineDirty[y >> 5] |= 1u << (y & 31);
 		u->d.drawScanline(&u->d, y);
 	}
@@ -2977,6 +2979,7 @@ static void key_sync(struct GBA* gba) {
 			uint16_t v = gba->video.palette[a >> 1];
 			h->writePalette(h, a, n ? (split.gameBackOn && a == 0 ? HUD_CLEAR_555 : v) : key_pal(a, v));
 		}
+		for (uint32_t i = 0; n && i < 512; ++i) h->writeOAM(h, i);
 	}
 }
 static void key_close(void) {

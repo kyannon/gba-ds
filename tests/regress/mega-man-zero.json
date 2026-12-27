@@ -1448,44 +1448,34 @@
    "checks": [
     {
      "rule": "MMZ-6",
-     "what": "white isn't followed",
+     "what": "white with the game screen",
      "type": "pixels",
      "shot": "white",
      "probes": [
       [
-       86,
-       306,
-       "291008"
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       512,
+       384,
+       "FFFFFF"
       ],
       [
        114,
        602,
-       "291008"
+       "FFFFFF"
       ],
       [
        290,
        606,
-       "AD7329"
+       "FFFFFF"
       ],
       [
-       910,
-       602,
-       "291008"
-      ],
-      [
-       734,
-       606,
-       "AD7329"
-      ],
-      [
-       114,
-       674,
-       "291008"
-      ],
-      [
-       474,
-       626,
-       "291008"
+       834,
+       186,
+       "FFFFFF"
       ]
      ]
     },
@@ -2271,6 +2261,489 @@
        474,
        626,
        "291008"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz-us-lift",
+   "rom": "AZCE",
+   "state": "mega-man-zero/us-lift.ss",
+   "desc": "the owner's device report of Dec 26, 2026: Zero and the lift's machinery pass behind the hidden bar, whole",
+   "rules": [
+    "MMZ-7"
+   ],
+   "input": [
+    [
+     1,
+     "LEFT"
+    ],
+    [
+     89,
+     "-"
+    ],
+    [
+     93,
+     "RIGHT"
+    ]
+   ],
+   "driver": true,
+   "shots": {
+    "zero": 37,
+    "lift": 104
+   },
+   "checks": [
+    {
+     "rule": "MMZ-7",
+     "what": "Zero whole behind the bar",
+     "type": "pixels",
+     "shot": "zero",
+     "probes": [
+      [
+       50,
+       398,
+       "ADAD84"
+      ],
+      [
+       54,
+       430,
+       "6B6352"
+      ],
+      [
+       58,
+       470,
+       "F7BD52"
+      ],
+      [
+       66,
+       506,
+       "8C846B"
+      ],
+      [
+       50,
+       530,
+       "6B6352"
+      ]
+     ],
+     "screen": "game"
+    },
+    {
+     "rule": "MMZ-7",
+     "what": "the lift whole behind the bar",
+     "type": "pixels",
+     "shot": "lift",
+     "probes": [],
+     "screen": "game"
+    }
+   ]
+  },
+  {
+   "id": "mmz-us-golem",
+   "rom": "AZCE",
+   "state": "mega-man-zero/us-golem.ss",
+   "desc": "the owner's device report of Dec 26, 2026: the control panel behind the hidden bar, whole",
+   "rules": [
+    "MMZ-7"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     19,
+     "A+B"
+    ],
+    [
+     28,
+     "B"
+    ],
+    [
+     29,
+     "-"
+    ],
+    [
+     57,
+     "A"
+    ],
+    [
+     73,
+     "-"
+    ],
+    [
+     77,
+     "B"
+    ],
+    [
+     83,
+     "-"
+    ],
+    [
+     89,
+     "B"
+    ],
+    [
+     99,
+     "-"
+    ],
+    [
+     107,
+     "RIGHT"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     129,
+     "LEFT"
+    ],
+    [
+     133,
+     "A+LEFT"
+    ],
+    [
+     139,
+     "A"
+    ],
+    [
+     149,
+     "A+RIGHT"
+    ]
+   ],
+   "shots": {
+    "panel": 12
+   },
+   "checks": [
+    {
+     "rule": "MMZ-7",
+     "what": "the control panel whole behind the bar",
+     "type": "pixels",
+     "shot": "panel",
+     "probes": [
+      [
+       70,
+       330,
+       "293184"
+      ],
+      [
+       62,
+       374,
+       "7B7B6B"
+      ],
+      [
+       50,
+       410,
+       "42427B"
+      ],
+      [
+       66,
+       442,
+       "B5BDE7"
+      ],
+      [
+       58,
+       474,
+       "4A4AA5"
+      ]
+     ],
+     "screen": "game"
+    }
+   ]
+  },
+  {
+   "id": "mmz-us-explosion",
+   "rom": "AZCE",
+   "state": "mega-man-zero/us-boss.ss",
+   "desc": "the owner's device report of Dec 26, 2026: a boss explodes, both screens to white and back",
+   "rules": [
+    "MMZ-2",
+    "MMZ-6"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero/us-explosion-ahead.ss"
+    ]
+   ],
+   "driver": true,
+   "core": false,
+   "shots": {
+    "before": 115,
+    "half": 164,
+    "white": 230,
+    "returning": 310
+   },
+   "checks": [
+    {
+     "rule": "MMZ-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "before",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-6",
+     "what": "white with the game screen",
+     "type": "pixels",
+     "shot": "white",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       512,
+       384,
+       "FFFFFF"
+      ],
+      [
+       114,
+       602,
+       "FFFFFF"
+      ],
+      [
+       290,
+       606,
+       "FFFFFF"
+      ],
+      [
+       834,
+       186,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-6",
+     "what": "on its way to white",
+     "type": "not_pixels",
+     "shot": "half",
+     "probes": [
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-6",
+     "what": "on its way back",
+     "type": "not_pixels",
+     "shot": "returning",
+     "probes": [
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz-us-mission-end",
+   "rom": "AZCE",
+   "state": "mega-man-zero/us-boss.ss",
+   "desc": "the owner's device report of Dec 26, 2026: RETURN TO BASE, after play: both screens to white, cut to black, RESULT with the status page held",
+   "rules": [
+    "MMZ-5",
+    "MMZ-6"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero/us-mission-end-ahead.ss"
+    ],
+    [
+     110,
+     "A"
+    ],
+    [
+     114,
+     "-"
+    ]
+   ],
+   "shots": {
+    "half": 165,
+    "white": 194,
+    "black": 196,
+    "result": 260
+   },
+   "checks": [
+    {
+     "rule": "MMZ-6",
+     "what": "white with the game screen",
+     "type": "pixels",
+     "shot": "white",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       512,
+       384,
+       "FFFFFF"
+      ],
+      [
+       114,
+       602,
+       "FFFFFF"
+      ],
+      [
+       290,
+       606,
+       "FFFFFF"
+      ],
+      [
+       834,
+       186,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-6",
+     "what": "black with the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       512,
+       384,
+       "000000"
+      ],
+      [
+       114,
+       602,
+       "000000"
+      ],
+      [
+       290,
+       606,
+       "000000"
+      ],
+      [
+       834,
+       186,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-5",
+     "what": "held at RESULT",
+     "type": "pixels",
+     "shot": "result",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-6",
+     "what": "on its way to white",
+     "type": "not_pixels",
+     "shot": "half",
+     "probes": [
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "FFFFFF"
       ]
      ]
     }
