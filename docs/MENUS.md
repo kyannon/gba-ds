@@ -186,7 +186,8 @@ theme's key: light grey on the dark theme, the menu colour (a little lighter)
 on the light one.
 Save state and Load state open the **save-state grid** (`st_*`): slots 0 to 9,
 each with its picture (`<state>.png`, written beside every slot saved, as
-RetroArch's shared states always had), when it was saved and, shared with
+RetroArch's shared states always had, or as a state without one is first
+loaded: GEN-35), when it was saved and, shared with
 RetroArch, who saved it (GEN-13); then "Save to slot N" and "Load slot N".
 A on a slot picks it, A on a button does it, a second tap on the slot in use
 does what the grid was opened for, X deletes a slot (twice), L1 / R1 step the

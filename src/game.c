@@ -3859,6 +3859,18 @@ static void state_thumbnail(const char* path) {
 	}
 	free(px);
 }
+/* A state the save-state grids show: a slot, the quick or the auto state */
+static bool state_in_grid(const char* path) {
+	return slot_path_is(path) || !strcmp(path, gp.quick) || !strcmp(path, gp.autoState);
+}
+/* One of those loaded with no picture beside it (copied here, or saved by a version that made none) gets it from the
+ * first frame after the load (GEN-35) */
+static char thumbWanted[1100];
+static void state_thumbnail_step(void) {
+	if (!thumbWanted[0]) return;
+	state_thumbnail(thumbWanted);
+	thumbWanted[0] = 0;
+}
 static bool state_file_save(const char* path) {
 	size_t n;
 	void* blob = second_state_save(&n);
@@ -3867,7 +3879,7 @@ static bool state_file_save(const char* path) {
 	if (ra) mkdirs(gp.raDir);
 	bool ok = emu_state_save_file_as(&emu, path, blob, blob ? n : 0, fmt);
 	free(blob);
-	if (ok && (ra || slot_path_is(path) || !strcmp(path, gp.quick) || !strcmp(path, gp.autoState))) state_thumbnail(path); /* (RetroArch's menu, and the save-state grids' pictures: the pause menu's, Game options') */
+	if (ok && (ra || state_in_grid(path))) state_thumbnail(path); /* (RetroArch's menu, and the save-state grids' pictures: the pause menu's, Game options') */
 	return ok;
 }
 /* (a loaded state's second-screen block: second.c second_state_loaded, put
@@ -3963,6 +3975,12 @@ static bool state_load(const char* path) {
 		second_state_loaded(block, n);
 	}
 	if (ok) aheadReady = false; /* a frame emulated before the load: emulate afresh */
+	thumbWanted[0] = 0;
+	if (ok && state_in_grid(path)) {
+		char png[1110];
+		snprintf(png, sizeof(png), "%s.png", path);
+		if (!file_exists(png)) snprintf(thumbWanted, sizeof(thumbWanted), "%s", path);
+	}
 	return ok;
 }
 
@@ -8857,6 +8875,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			++ran;
 			if (i == 0 && aheadReady) aheadReady = false; /* emulated by the worker while the last frame was shown */
 			else run_frame(keys);
+			state_thumbnail_step();
 			Uint64 raT0 = SDL_GetPerformanceCounter();
 			ra_frame();
 			raT += SDL_GetPerformanceCounter() - raT0;

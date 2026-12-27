@@ -216,7 +216,8 @@ it lives here:
      branch, from State Saver), a state for every rule and every region the
      fixtures have; say in the checklist where a region has none.
      `tools/make_device_states.py [--games a,b]` makes `build/device-states/`
-     (`<name>.slotN.state` and `TEST-STATES.txt`, stopping on a missing
+     (`<name>.slotN.state`, its picture `.state.png` (GEN-35; needs `make tools`)
+     and `TEST-STATES.txt`, stopping on a missing
      fixture or a name that isn't a dump); `GBADS_DEVICE_STATES=build/device-states GBADS_LANG_ASK=1
      GBADS_WEB_WORK=<scratch>/wasm scripts/build-rocknix.sh` puts them in the
      zip's `states/` folder (dev versions only); `GBADS_LANG_ASK=1` makes it
@@ -813,7 +814,8 @@ release zip, which replaces the main install.
   `tools/ra_mock.py` (a stand-in server on 127.0.0.1:8099) and
   `--retroachievements=1 --ra-username=tester --ra-password=secret
   --ra-host=http://127.0.0.1:8099` (the mock also has game 777's Rich
-  Presence and a leaderboard; `touch /tmp/ra_mock_down` makes unlocks and
+  Presence and a leaderboard; `RA_MOCK_CHALLENGES=ADDR` adds three challenges
+  that overlap; `touch /tmp/ra_mock_down` makes unlocks and
   entries fail with HTTP 503). Hardcore (rule GEN-16: `ra_hardcore`
   in prefs.cfg, the in-game Settings' Play row `@hardcore` (library.c; game.c `sh_shown` / `sh_extra` / `sh_action`), hidden by `RA_HARDCORE_MENU 0` in ra.h until RetroAchievements approves (the owner's rule, Nov 22, 2026; set 1 then, and rewrite the wiki's Hardcore section and the changelog line); `ra_hardcore()` /
   `ra_start_mode` / `ra_set_hardcore` / `ra_reset_wanted` in ra.c) is built

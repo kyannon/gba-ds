@@ -1080,7 +1080,9 @@ static void challenge_hide(uint32_t id) {
 		if (challenges[i].id == id) {
 			ui_free_image(challenges[i].tex);
 			memmove(challenges + i, challenges + i + 1, sizeof(challenges[0]) * (size_t) (nChallenges - i - 1));
-			--nChallenges;
+			/* (the place it leaves holds a second copy of the last one's badge: the next challenge would have freed it
+			 * there, still in use here, and the menus' text or a badge then took its place) */
+			memset(&challenges[--nChallenges], 0, sizeof(challenges[0]));
 			return;
 		}
 	}

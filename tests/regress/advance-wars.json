@@ -1468,6 +1468,7 @@
     ]
    ]
   },
+  {"id": "aw-us-state-picture", "rom": "AWRE", "state": "advance-wars/us-co-screen.ss", "desc": "a slot's state with no picture beside it: dark in the pause menu's Save states; loaded, it has its picture there from then on (the clock's corner masked)", "rules": ["GEN-35"], "retroarch": {"states": {"mGBA/AWRE.state3": "advance-wars/us-retroarch-mgba.state"}}, "input": [[30, "HOME"], [36, "-"], [96, "DOWN"], [102, "-"], [108, "RIGHT"], [114, "-"], [120, "A"], [126, "-"], [176, "A"], [182, "-"], [260, "HOME"], [266, "-"], [326, "DOWN"], [332, "-"], [338, "RIGHT"], [344, "-"], [350, "A"], [356, "-"]], "shots": {"dark-keys": 170, "picture-keys": 410}, "checks": [{"type": "log", "match": "load state: .*AWRE\\.state3: loaded", "rule": "GEN-35", "what": "slot 3 loaded"}, {"type": "file", "path": "mGBA/AWRE.state3.png", "starts": "PNG", "rule": "GEN-35", "what": "its picture made"}], "golden_frac": 0.001, "golden_mask": [[0, 0, 200, 60]]},
   {
    "id": "aw-us-retroarch-bios",
    "rom": "AWRE",

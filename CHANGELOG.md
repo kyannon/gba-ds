@@ -57,6 +57,8 @@
 - **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy, Kirby Tilt 'n' Tumble and other Game Boy tilt cartridges are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on. It's off by default; leave it off on the RG DS Plus, which it can freeze.
 
 ### Fixes
+- Pause menu: with RetroAchievements on, a slot's date under Save state and Load state could go blank or turn into a squashed achievement badge, and a challenge's badge could go blank. It happened after two challenges had been under way at once.
+- Save states: a state with no picture (copied from another device, or saved by an older version) now gets one the first time you load it.
 - Final Fantasy V Advance: opening the menu on the world map no longer shows the party on the second screen for a moment.
 - Final Fantasy VI Advance: the world map on the second screen no longer comes up dark after you open or close the menu.
 - Gunstar Super Heroes: the pause screen no longer has a black strip along its top.
