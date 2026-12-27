@@ -427,7 +427,9 @@ release zip, which replaces the main install.
   `src/fonts_data.c` (above), `src/brand_data.c` (artwork
   only: the logo, button prompts and flags; `tools/make_brand.py` needs the
   Futura Bold Italic and Gamecuben fonts, which aren't in the repo: ask the
-  owner for them), `src/logo_masks.c` (`tools/make_logo_masks.py`), `src/upscale_shaders.c`
+  owner for them), `src/logo_masks.c` (`tools/make_logo_masks.py`), `src/logo_art.h`
+  (`tools/logo_art.py`: logos cut out and touched up one by one, from the fixtures' `logo-art/`; used only where the title
+  is the one it was cut from, else the profile's recipe; raise its REV when one changes), `src/upscale_shaders.c`
   (`tools/embed_shaders.py`: the Scaling filter's upscalers, mGBA's shader
   packs in `third_party/mgba-shaders`, run by `src/upscale.c` on SDL's
   OpenGL ES context; issue #89) and

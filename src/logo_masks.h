@@ -11,7 +11,7 @@ typedef struct LogoMask {
 	int x, y, w, h;          /* bounding box on the 240x160 frame */
 	const uint16_t* runs;    /* row-major run lengths, alternating out/in, starting with out */
 	int nRuns;
-	/* pixels the mask draws itself, in it (y * 240 + x; 0xRRGGBB): Dragon
+	/* pixels the mask draws itself, in it (y * 240 + x; 0xTTRRGGBB, TT how see-through, 0 solid): Dragon
 	 * Ball Z's Z where the title paints Goku's hair over it */
 	const uint16_t* patchAt;
 	const uint32_t* patchRgb;

@@ -24,7 +24,7 @@ Spyro walks the Realms from above, one place at a time, and the game has no map.
 
 ## Rules
 
-**AR-1. Logo.** The logo is the title's scroll and lettering (BG0), without the water behind it or PRESS START, nor the water's light blue along the scroll's edges (left out since Dec 19, 2026, the owner's request: teal to pale cyan pixels reached from outside the scroll). USA: taken at frame 1000. Europe: A at frame 1000 picks English on the language list, taken 400 frames later. The logo's edge is soft: a pixel outside its outline, mixed with the title's background there, is the outline's colour, see-through by as much as it was background, so it shows neither stray dots on a dark screen nor a jagged edge on a light one (the owner's decision, Dec 26, 2026).
+**AR-1. Logo.** The logo is the title's scroll and lettering (BG0), without the water behind it or PRESS START, nor the water's light blue along the scroll's edges (left out since Dec 19, 2026, the owner's request: teal to pale cyan pixels reached from outside the scroll). USA: taken at frame 1000. Europe: A at frame 1000 picks English on the language list, taken 400 frames later. Its edge is cut and touched up by hand (`tools/logo_art.py`; the owner's notes, Dec 25 and 26, 2026): no grey-green is left along the scroll.
 
 **AR-2. The title, menus, the story, a place opening: the logo.** From power-on through the logos, the language list, the title, its menus, the story and the moment a place opens (its name, the fade in), the second screen shows the logo, idle.
 

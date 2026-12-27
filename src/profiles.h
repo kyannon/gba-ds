@@ -293,7 +293,7 @@ typedef struct {
 	int minY, minX, maxX; /* with maxY: only this box (maxX 0: the whole width); a frame
 	                       * round the logo left out (Super Mario World's) */
 	/* boxes (inclusive) left out of the logo: a TM close beside its lettering */
-	struct { int x0, y0, x1, y1; } holes[4];
+	struct { int x0, y0, x1, y1; } holes[2];
 	MacroStep steps[LOGO_STEPS]; /* instead of wait/pressStart: button steps from power-on */
 	/* sprites left out of the logo's render (Duel Masters: Kaijudo
 	 * Showdown's translucent light rays, black on their own, cross the
@@ -308,17 +308,8 @@ typedef struct {
 	 * edge pixels lighter than `dark` (0-255; 0: off) that touch a pixel that isn't, `depth` times over (0: 2), made as
 	 * see-through as they're mixed: the outline's colour at the mix's strength, so the edge is soft on any background
 	 * (logo.c stray_soften). `colour`: fringe colours of the game's own, whatever they touch, first; the first `drop` of
-	 * them are cleared (a line in one flat colour, no mix). `inside`: in the logo's closed shapes too, not only round it.
-	 * `listed`: only its colours, no other pixel, and towards an outline as dark as `dark` where there's one.
-	 * `mixed`: its colours are never cleared for being unlike a mix, nor small bits of the logo with them.
-	 * `box`: only in these parts of the title screen (x1 0: everywhere). `any`: instead, every edge pixel that is a mix
-	 * of a pixel beside it and the title's picture there, to within this much (0-255), whatever its shade */
-	struct {
-		int dark, depth, drop, any;
-		bool inside, listed, mixed;
-		uint32_t colour[STRAY_COLOURS];
-		struct { int x0, y0, x1, y1; } box[2];
-	} stray;
+	 * them are cleared (a line in one flat colour, no mix). `inside`: in the logo's closed shapes too, not only round it */
+	struct { int dark, depth, drop; bool inside; uint32_t colour[STRAY_COLOURS]; } stray;
 	int zoom; /* 2 or more: the logo drawn that many times its size, every pixel a whole block (CNS-1); 0: its own size */
 	/* The logo is painted into the whole title picture: render every
 	 * layer and keep the pixels inside this mask (THPS2). */
@@ -1624,6 +1615,10 @@ const MapProfile* profile_find(const char* gameCode);
 const MapProfile* profile_find_stable(const char* gameCode);
 /* The logo recipe for this ROM file (its CRC32): a romhack's own, or the profile's */
 const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t crc);
+/* the release's logo cut out by hand, pixel by pixel (src/logo_art.h), if fg, the picture the recipe takes the logo from,
+ * is the title it was cut from (fg NULL: whether there is one); NULL if not. What it adds to the logo's rev */
+const LogoMask* profile_logo_art(const MapProfile* p, const char* gameCode, const LogoSpec* L, const uint32_t* fg);
+int profile_logo_art_rev(void);
 /* Applies p's romPatch list (all of it, or nothing if any part doesn't
  * match); true if there was one and it went in. */
 bool profile_patch_rom(const MapProfile* p, Emu* e);
