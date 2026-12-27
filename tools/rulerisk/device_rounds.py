@@ -941,5 +941,6 @@ ROUNDS = {
 	],
 	"mega-man-zero": [
 		("2026-12-26", "side build mega-man-zero 1 (4e2ea56c)", 1),  # holes behind the hidden bar; fades to white were an open question, answered yes
+		("2026-12-27", "side build mega-man-zero 2 (3bf2a2ab)", 0),  # "all passes on device"
 	],
 }
