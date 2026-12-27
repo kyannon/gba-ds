@@ -41,6 +41,15 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"f5b49866": ("super-monkey-ball-jr", "REG", "INCOMPLETE"),  # tests: a TAS on its own core: a preview skipped while the floor loads: a close-up of the floor kept for the whole floor
+	"ed23ec8f": ("river-city-ransom-ex", "REG", "OVERLOAD"),  # device: the game's fade registers run on an empty, black screen after the ATLUS logo: the second screen lit up and went out again
+	"e79cc395": ("sonic-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: four boss fights' display has other layers on: the logo, the HUD on the game screen
+	"e79cc395/2": ("sonic-advance-3", "OAM", "OVERLOAD"),  # tests: the same run: a special key in an act is the hubs' key icon: a hub's layout
+	"e79cc395/3": ("crash-bandicoot-the-huge-adventure", "TIM", "RACE"),  # tests: a whole TAS played here: the level's page over the Warp Room for up to half a second
+	"e79cc395/4": ("crash-bandicoot-the-huge-adventure", "REG", "INCOMPLETE"),  # tests: found beside it: WARP ROOM from the pause: the page on the black between
+	"e79cc395/5": ("crash-bandicoot-2-n-tranced", "TIM", "RACE"),  # tests: the same as The Huge Adventure's
+	"e79cc395/6": ("crash-bandicoot-2-n-tranced", "REG", "INCOMPLETE"),  # tests: the same as The Huge Adventure's
+	"e79cc395/7": ("super-monkey-ball-jr", "RAM", "WRONGVAR"),  # tests: a TAS that goes wrong here: the "mode" wanders in play, 0 for up to 50 frames: the preview gone
 	"a5baab78": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # device: a beaten castle's own fade (mode 0x28) not held: the bar back on the game screen for it, in every release
 	"bb8e87bf": ("super-mario-advance-2", "REG", "REGION"),  # tests: a whole TAS played here (Dec 26): BG0's screen block 0x10 lower in Japan, and another value in Bowser's fight: the bar back on the game screen
 	"bb8e87bf/2": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # tests: the same run: some levels have ground on the scenery's layer: told by the game's own kind of level
@@ -48,6 +57,11 @@ FIXES = {
 	"bb8e87bf/4": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # tests: the same run: the bonus game, balloon ride and ending counted as the world map
 	"bb8e87bf/5": ("super-mario-advance-4", "GEO", "INCOMPLETE"),  # tests: a whole TAS played here: World 5's sky and a fortress's far pillars on a layer not taken
 	"bb8e87bf/6": ("super-mario-advance-4", "REG", "OVERLOAD"),  # tests: the same run: the credits' sea scene has the world map's layers on: the inventory
+	"5ada0f35": ("dragon-ball-z-legacy-of-goku", "OAM", "INCOMPLETE"),  # tests: a whole TAS played here: the counter's icon and the bars in other palettes in some areas
+	"5ada0f35/2": ("dragon-ball-z-legacy-of-goku", "TIM", "CONTENT"),  # tests: the same run: the counter taken black while the screen is black between two places
+	"5ada0f35/3": ("dragon-ball-z-legacy-of-goku", "REG", "INCOMPLETE"),  # tests: the same run: the pause menu through the credits
+	"5ada0f35/4": ("river-city-ransom-ex", "TIM", "RACE"),  # tests: a whole TAS played here: the top bar gone from the game screen, a stale one on the second in shops and the item list
+	"45b3ed72": ("dragon-ball-z-legacy-of-goku", "RAM", "OVERLOAD"),  # tests: the USA's TAS played on Europe: the counter's flag stays on through a conversation in flight: its text off the game screen
 	"bb8e87bf/7": ("mother-3", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: a pointer some story battles don't set: told by the battle's BG layers
 	"bb8e87bf/8": ("mother-3", "MAC", "CONTENT"),  # tests: the same run: a companion's Status is an empty window
 	"b320aed9": ("mother-3", "RAM", "INCOMPLETE"),  # tests: the same run: long story scenes with no scene mark kept the last map or Status: the logo after 20 seconds of talk
@@ -526,6 +540,66 @@ FIXES = {
 	"43ab2aa9": ("mega-man-zero", "GEO", "INCOMPLETE"),  # review: a longer health bar starts higher
 	"43ab2aa9/2": ("mega-man-zero", "RAM", "RACE"),  # review: the tile map emptied for a frame in a slowdown
 	"43ab2aa9/3": ("mega-man-zero", "RAM", "INCOMPLETE"),  # review: an opening with no title before it
+	"97bc5718": ("boktai-the-sun-is-in-your-hand", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/2": ("car-battler-joe", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/3": ("castlevania-aria-of-sorrow", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/4": ("crash-bandicoot-2-n-tranced", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/5": ("crash-nitro-kart", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/6": ("demikids", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/7": ("densetsu-no-stafy", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/8": ("final-fantasy-tactics-advance", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/9": ("goodboy-galaxy", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/10": ("madagascar", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/11": ("mario-and-luigi-superstar-saga", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/12": ("mario-golf-advance", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/13": ("mario-pinball-land", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/14": ("mega-man-battle-network-3", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/15": ("mmbn6", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/16": ("moto-racer-advance", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/17": ("sonic-pinball-party", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/18": ("spyro-attack-of-the-rhynocs", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/19": ("wario-land-4", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/20": ("warioware-twisted", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/21": ("yu-gi-oh-gx-duel-academy", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"97bc5718/22": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
+	"d5c030f1": ("boktai-the-sun-is-in-your-hand", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/2": ("car-battler-joe", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/3": ("castlevania-aria-of-sorrow", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/4": ("crash-bandicoot-2-n-tranced", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/5": ("crash-nitro-kart", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/6": ("demikids", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/7": ("densetsu-no-stafy", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/8": ("final-fantasy-tactics-advance", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/9": ("goodboy-galaxy", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/10": ("madagascar", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/11": ("mario-and-luigi-superstar-saga", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/12": ("mario-golf-advance", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/13": ("mario-pinball-land", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/14": ("mega-man-battle-network-3", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/15": ("mmbn6", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/16": ("moto-racer-advance", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/17": ("sonic-pinball-party", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/18": ("spyro-attack-of-the-rhynocs", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/19": ("wario-land-4", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/20": ("warioware-twisted", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/21": ("yu-gi-oh-gx-duel-academy", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/22": ("yu-gi-oh-reshef-of-destruction", "LOGO", "CONTENT"),  # device (the owner, Dec 26): stray pixels left or a worse outline after 97bc5718
+	"d5c030f1/23": ("yu-gi-oh-the-sacred-cards", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/24": ("cruisn-velocity", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/25": ("custom-robo-gx", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/26": ("gt-advance-3-pro-concept-racing", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/27": ("gt-advance-2-rally-racing", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/28": ("max-payne", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/29": ("muppet-pinball-mayhem", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/30": ("pokemon-pinball", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/31": ("river-city-ransom-ex", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/32": ("tales-of-phantasia", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/33": ("zelda-the-minish-cap", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/34": ("gt-advance-championship-racing", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/35": ("mario-power-tennis", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"d5c030f1/36": ("harry-potter-and-the-prisoner-of-azkaban", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"33663582": ("castlevania-aria-of-sorrow", "LOGO", "CONTENT"),  # device (the owner, Dec 27): the subtitle's band cut into
+	"33663582/2": ("pokemon-pinball", "LOGO", "CONTENT"),  # device: a notch at the top of the P, Europe only
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -1001,6 +1075,11 @@ FIX_DETAIL = {
 	"756087e8/11": dict(rule="M3-1", fix="sturdy"),  # a mask of its own
 	"756087e8/12": dict(rule="PMD-1", fix="sturdy"),  # a white edge drawn
 	"9b71ec92": dict(rule="LS-1", fix="sturdy"),  # a mask of its own, one even edge
+	"5ada0f35": dict(rule="DBZ-3", fix="sturdy"),  # by place, size and priority
+	"5ada0f35/2": dict(rule="DBZ-3", fix="patch"),  # held while the palette is black
+	"5ada0f35/3": dict(rule="DBZ-1", fix="patch"),  # the credits' own screen setup
+	"5ada0f35/4": dict(rule="RCR-2", fix="sturdy"),  # live, not from the capture
+	"45b3ed72": dict(rule="DBZ-5", fix="sturdy"),  # by the counter's own box on BG0
 	"fe190a9b": dict(rule="AW2-6", fix="sturdy"),  # logo.stray, down to the outline
 	"fe190a9b/2": dict(rule="ST3-1", fix="sturdy"),  # logo.stray, down to the outline
 	"fe190a9b/3": dict(rule="DMS-4", fix="sturdy"),  # logo.stray, down to the outline
@@ -1043,4 +1122,73 @@ FIX_DETAIL = {
 	"43ab2aa9": dict(rule="MMZ-2", fix="sturdy"),  # every length the game has, measured
 	"43ab2aa9/2": dict(rule="MMZ-7/slow", fix="sturdy"),  # the screen's own map too
 	"43ab2aa9/3": dict(rule="MMZ-4", fix="sturdy"),  # Zero not there yet, the game's own state
+	"97bc5718": dict(rule="BT-5", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/2": dict(rule="CBJ-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/3": dict(rule="CVA-4", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/4": dict(rule="CB2-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/5": dict(rule="CNK-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/6": dict(rule="DK-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/7": dict(rule="STF-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/8": dict(rule="FT-7", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/9": dict(rule="GG-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/10": dict(rule="MDG-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/11": dict(rule="ML-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/12": dict(rule="MGA-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/13": dict(rule="MPL-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/14": dict(rule="MMBN3-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/15": dict(rule="MMBN6-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/16": dict(rule="MRA-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/17": dict(rule="SPP-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/18": dict(rule="AR-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/19": dict(rule="WL4-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/20": dict(rule="WWT-1", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/21": dict(rule="GXDA-6", fix="patch"),  # logo.stray, down to the outline
+	"97bc5718/22": dict(rule="RSD-4", fix="patch"),  # logo.stray, down to the outline
+	"d5c030f1": dict(rule="BT-5", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/2": dict(rule="CBJ-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/3": dict(rule="CVA-4", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/4": dict(rule="CB2-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/5": dict(rule="CNK-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/6": dict(rule="DK-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/7": dict(rule="STF-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/8": dict(rule="FT-7", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/9": dict(rule="GG-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/10": dict(rule="MDG-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/11": dict(rule="ML-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/12": dict(rule="MGA-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/13": dict(rule="MPL-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/14": dict(rule="MMBN3-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/15": dict(rule="MMBN6-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/16": dict(rule="MRA-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/17": dict(rule="SPP-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/18": dict(rule="AR-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/19": dict(rule="WL4-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/20": dict(rule="WWT-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/21": dict(rule="GXDA-6", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/22": dict(rule="RSD-4", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/23": dict(rule="YSC-4", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/24": dict(rule="CRV-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/25": dict(rule="CRGX-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/26": dict(rule="GT3-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/27": dict(rule="GT2-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/28": dict(rule="MP-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/29": dict(rule="MPM-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/30": dict(rule="PP-4", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/31": dict(rule="RCR-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/32": dict(rule="TOP-4", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/33": dict(rule="TMC-9", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/34": dict(rule="GT1-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/35": dict(rule="MPT-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"d5c030f1/36": dict(rule="HPA-6", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"33663582": dict(rule="CVA-4", fix="sturdy"),
+	"33663582/2": dict(rule="PP-4", fix="sturdy"),
+	"e79cc395": dict(rule="SA3-3", fix="patch"),  # the layers that vary left out of the probe
+	"e79cc395/2": dict(rule="SA3-3/key", fix="sturdy"),  # by the time's label
+	"e79cc395/3": dict(rule="CHA-2", fix="sturdy"),  # logoIfOr, every frame
+	"e79cc395/4": dict(rule="CHA-6", fix="sturdy"),  # held from the pause to the next place
+	"e79cc395/5": dict(rule="CB2-2", fix="sturdy"),  # logoIfOr, every frame
+	"e79cc395/6": dict(rule="CB2-6", fix="sturdy"),  # held from the pause to the next place
+	"e79cc395/7": dict(rule="SMBJ-3", fix="sturdy"),  # the top HUD's own sprite says play
+	"ed23ec8f": dict(rule="RCR-6", fix="sturdy"),  # black for as long as the game's own picture is
+	"f5b49866": dict(rule="SMBJ-1", fix="sturdy"),  # taken again from the loading, the button left out
 }

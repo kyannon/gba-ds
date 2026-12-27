@@ -358,16 +358,16 @@
    },
    "input": [],
    "shots": {
-    "early": 60
+    "early-nohint": 60
    },
    "golden": [
-    "early"
+    "early-nohint"
    ],
    "checks": [
     {
      "type": "pixels",
      "screen": "game",
-     "shot": "early",
+     "shot": "early-nohint",
      "probes": [
       [
        150,
@@ -485,10 +485,10 @@
    ],
    "config": {},
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -496,7 +496,7 @@
      "rule": "GB-2",
      "what": "the picture sits in a black frame",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        180,
@@ -525,7 +525,7 @@
      "rule": "GB-2",
      "what": "the picture is 160x144 at the GBA's pixel size (640x576, 192-832 by 96-672)",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        196,
@@ -554,7 +554,7 @@
      "rule": "GB-3",
      "what": "the second screen is idle grey, 303030",
      "screen": "second",
-     "shot": "s",
+     "shot": "s-nohint",
      "rect": [
       100,
       100,
@@ -577,10 +577,10 @@
     "logo_background": "black"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -588,7 +588,7 @@
      "rule": "GB-3",
      "what": "the second screen is idle black, 000000",
      "screen": "second",
-     "shot": "s",
+     "shot": "s-nohint",
      "rect": [
       100,
       100,
@@ -613,10 +613,10 @@
     "gb_scale": "integer"
    },
    "shots": {
-    "gbs": 60
+    "gbs-nohint": 60
    },
    "golden": [
-    "gbs"
+    "gbs-nohint"
    ],
    "checks": [
     {
@@ -624,7 +624,7 @@
      "rule": "GB-2a",
      "what": "5x: the picture is 800x720, centred",
      "screen": "game",
-     "shot": "gbs",
+     "shot": "gbs-nohint",
      "probes": [
       [
        100,
@@ -653,7 +653,7 @@
      "rule": "GB-2a",
      "what": "the picture fills 112-912 by 24-744",
      "screen": "game",
-     "shot": "gbs",
+     "shot": "gbs-nohint",
      "probes": [
       [
        116,
@@ -682,7 +682,7 @@
      "rule": "GB-3",
      "what": "the second screen is idle grey, 303030",
      "screen": "second",
-     "shot": "gbs",
+     "shot": "gbs-nohint",
      "rect": [
       120,
       100,
@@ -706,10 +706,10 @@
     "gb_scale": "fit"
    },
    "shots": {
-    "gbs": 60
+    "gbs-nohint": 60
    },
    "golden": [
-    "gbs"
+    "gbs-nohint"
    ],
    "checks": [
     {
@@ -717,7 +717,7 @@
      "rule": "GB-2a",
      "what": "Fit keeps the 10:9 shape: black either side",
      "screen": "game",
-     "shot": "gbs",
+     "shot": "gbs-nohint",
      "probes": [
       [
        50,
@@ -736,7 +736,7 @@
      "rule": "GB-2a",
      "what": "Fit fills the screen's height",
      "screen": "game",
-     "shot": "gbs",
+     "shot": "gbs-nohint",
      "probes": [
       [
        500,
@@ -765,7 +765,7 @@
      "rule": "GB-3",
      "what": "the second screen is idle grey, 303030",
      "screen": "second",
-     "shot": "gbs",
+     "shot": "gbs-nohint",
      "rect": [
       120,
       100,
@@ -789,10 +789,10 @@
     "gb_scale": "stretch"
    },
    "shots": {
-    "gbs": 60
+    "gbs-nohint": 60
    },
    "golden": [
-    "gbs"
+    "gbs-nohint"
    ],
    "checks": [
     {
@@ -800,7 +800,7 @@
      "rule": "GB-2a",
      "what": "Stretch fills the whole screen",
      "screen": "game",
-     "shot": "gbs",
+     "shot": "gbs-nohint",
      "probes": [
       [
        3,
@@ -829,7 +829,7 @@
      "rule": "GB-3",
      "what": "the second screen is idle grey, 303030",
      "screen": "second",
-     "shot": "gbs",
+     "shot": "gbs-nohint",
      "rect": [
       120,
       100,
@@ -852,10 +852,10 @@
     "gb_palette": "own"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -869,10 +869,10 @@
     "gb_palette": "dmg"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -886,10 +886,10 @@
     "gb_palette": "pocket"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -903,10 +903,10 @@
     "gb_palette": "light"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -920,10 +920,10 @@
     "gb_palette": "gray"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -937,10 +937,10 @@
     "gb_palette": "sgb"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -954,10 +954,10 @@
     "gb_palette": "dmg"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -965,7 +965,7 @@
      "rule": "GB-6",
      "what": "the Game Boy Color's own colours: blue, white, red, green stripes",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        204,
@@ -1003,10 +1003,10 @@
     "gb_palette": "dmg"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -1014,7 +1014,7 @@
      "rule": "GB-6",
      "what": "the Game Boy Color's own colours: blue, white, red, green stripes",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        204,
@@ -1049,10 +1049,10 @@
    ],
    "config": {},
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -1060,7 +1060,7 @@
      "rule": "GB-6",
      "what": "the Game Boy Color's own colours: blue, white, red, green stripes",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        204,
@@ -1099,10 +1099,10 @@
     "gb_palette": "dmg"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -1110,7 +1110,7 @@
      "rule": "GB-7",
      "what": "no colour: the Game Boy Color's red, green and blue are gone",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        204,
@@ -1142,10 +1142,10 @@
     "gb_dual": "mono"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -1153,7 +1153,7 @@
      "rule": "GB-6",
      "what": "the Game Boy Color's own colours: blue, white, red, green stripes",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        204,
@@ -1190,10 +1190,10 @@
     "gb_correction": "same"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -1208,10 +1208,10 @@
     "color_correction": true
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -1219,7 +1219,7 @@
      "rule": "GB-8",
      "what": "the GBA screen's colours: blue, white, red, green",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        204,
@@ -1258,10 +1258,10 @@
     "color_correction": true
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -1269,7 +1269,7 @@
      "rule": "GB-8",
      "what": "the colours the game draws, even with Color correction on",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        204,
@@ -1302,10 +1302,10 @@
     "gb_correction": "gbc"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -1313,7 +1313,7 @@
      "rule": "GB-8",
      "what": "the Game Boy Color's washed, cross-mixed colours",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        204,
@@ -1346,10 +1346,10 @@
     "gb_correction": "gba"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -1357,7 +1357,7 @@
      "rule": "GB-8",
      "what": "the GBA screen's colours: blue, white, red, green",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        204,
@@ -1395,10 +1395,10 @@
     "gb_ghosting": "same"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -1412,10 +1412,10 @@
     "gb_ghosting": "off"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -1429,10 +1429,10 @@
     "gb_ghosting": "light"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -1446,10 +1446,10 @@
     "gb_ghosting": "smart"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -1463,10 +1463,10 @@
     "gb_ghosting": "strong"
    },
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ]
   },
   {
@@ -1482,10 +1482,10 @@
     "lcd_strength": "35"
    },
    "shots": {
-    "gbs": 60
+    "gbs-nohint": 60
    },
    "golden": [
-    "gbs"
+    "gbs-nohint"
    ]
   },
   {
@@ -1500,10 +1500,10 @@
     "gb_shader": "off"
    },
    "shots": {
-    "gbs": 60
+    "gbs-nohint": 60
    },
    "golden": [
-    "gbs"
+    "gbs-nohint"
    ]
   },
   {
@@ -1519,10 +1519,10 @@
     "lcd_strength": "35"
    },
    "shots": {
-    "gbs": 60
+    "gbs-nohint": 60
    },
    "golden": [
-    "gbs"
+    "gbs-nohint"
    ]
   },
   {
@@ -1538,10 +1538,10 @@
     "lcd_strength": "35"
    },
    "shots": {
-    "gbs": 60
+    "gbs-nohint": 60
    },
    "golden": [
-    "gbs"
+    "gbs-nohint"
    ]
   },
   {
@@ -1557,10 +1557,10 @@
     "lcd_strength": "35"
    },
    "shots": {
-    "gbs": 60
+    "gbs-nohint": 60
    },
    "golden": [
-    "gbs"
+    "gbs-nohint"
    ]
   },
   {
@@ -1576,10 +1576,10 @@
     "lcd_strength": "35"
    },
    "shots": {
-    "gbs": 60
+    "gbs-nohint": 60
    },
    "golden": [
-    "gbs"
+    "gbs-nohint"
    ]
   },
   {
@@ -2510,10 +2510,10 @@
    ],
    "config": {},
    "shots": {
-    "s": 30
+    "s-nohint": 30
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -2521,7 +2521,7 @@
      "rule": "GB-17",
      "what": "the square in the middle, at (76, 64) of the Game Boy's picture",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        512,
@@ -2563,10 +2563,10 @@
     ]
    ],
    "shots": {
-    "s": 30
+    "s-nohint": 30
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -2574,7 +2574,7 @@
      "rule": "GB-17",
      "what": "the square 64 pixels right",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        768,
@@ -2605,10 +2605,10 @@
     ]
    ],
    "shots": {
-    "s": 30
+    "s-nohint": 30
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -2616,7 +2616,7 @@
      "rule": "GB-17",
      "what": "the square at the top",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        512,
@@ -2647,10 +2647,10 @@
     ]
    ],
    "shots": {
-    "s": 30
+    "s-nohint": 30
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -2658,7 +2658,7 @@
      "rule": "GB-17",
      "what": "the square 64 pixels left, on white (no LEFT read)",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        256,
@@ -2694,10 +2694,10 @@
     ]
    ],
    "shots": {
-    "s": 30
+    "s-nohint": 30
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "checks": [
     {
@@ -2705,7 +2705,7 @@
      "rule": "GB-17",
      "what": "the shades turned round: black where it was white",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        600,
@@ -2743,12 +2743,12 @@
     ]
    ],
    "shots": {
-    "s": 30,
-    "lifted": 60
+    "s-nohint": 30,
+    "lifted-nohint": 60
    },
    "golden": [
-    "s",
-    "lifted"
+    "s-nohint",
+    "lifted-nohint"
    ],
    "checks": [
     {
@@ -2756,7 +2756,7 @@
      "rule": "GB-17",
      "what": "the square 32 pixels left",
      "screen": "game",
-     "shot": "s",
+     "shot": "s-nohint",
      "probes": [
       [
        384,
@@ -2775,7 +2775,7 @@
      "rule": "GB-17",
      "what": "lifted: the square in the middle again",
      "screen": "game",
-     "shot": "lifted",
+     "shot": "lifted-nohint",
      "probes": [
       [
        512,
@@ -2816,12 +2816,12 @@
     ]
    ],
    "shots": {
-    "flick": 12,
-    "after": 30
+    "flick-nohint": 12,
+    "after-nohint": 30
    },
    "golden": [
-    "flick",
-    "after"
+    "flick-nohint",
+    "after-nohint"
    ],
    "checks": [
     {
@@ -2829,7 +2829,7 @@
      "rule": "GB-17",
      "what": "during the flick: no square in the picture",
      "screen": "game",
-     "shot": "flick",
+     "shot": "flick-nohint",
      "rect": [
       192,
       96,
@@ -2843,7 +2843,7 @@
      "rule": "GB-17",
      "what": "after: the square in the middle again",
      "screen": "game",
-     "shot": "after",
+     "shot": "after-nohint",
      "probes": [
       [
        512,
@@ -2893,10 +2893,10 @@
    ],
    "config": {},
    "shots": {
-    "s": 60
+    "s-nohint": 60
    },
    "golden": [
-    "s"
+    "s-nohint"
    ],
    "driver": true,
    "checks": [
@@ -2917,7 +2917,7 @@
      "rule": "GB-18",
      "what": "no idle grey under the copy's picture: its black margin",
      "screen": "second",
-     "shot": "s",
+     "shot": "s-nohint",
      "rect": [
       40,
       120,
@@ -3019,10 +3019,10 @@
     "gb_scale": "fit"
    },
    "shots": {
-    "both": 60
+    "both-nohint": 60
    },
    "golden": [
-    "both"
+    "both-nohint"
    ],
    "checks": [
     {

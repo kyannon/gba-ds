@@ -26,7 +26,7 @@ GBA DS opens on a game list on the touchscreen (the bottom screen on the RG DS P
 
 ## Resume points
 
-Leaving a game saves its state automatically, and launching it again picks up exactly there; the game list shows where. **Save on quit** and **Auto-load** (Settings > Games, or the pause menu's Speed tab) switch each half off (`save_on_quit = 0`, `auto_load = 0` in `gba-ds.cfg`). With Save on Quit off and Auto-Load on, the game picks up from the last resume point that was saved. Battery saves (in-game saves) are written as usual too, so they're never at risk.
+Leaving a game saves its state automatically, and launching it again picks up exactly there; the game list shows where. **Save on quit** and **Auto-load** (Settings > Games, or the pause menu's Speed tab) switch each half off (`save_on_quit = 0`, `auto_load = 0` in `gba-ds.cfg`). If you saved to a slot after the last resume point, or there is no resume point, the game list says **Resume from slot 1** (or whichever slot is newest), and starting the game from the list loads that slot. With Auto-load off, the list names your newest save state, but the game starts from the beginning: use **Resume** in Game options (Y) to load it. Battery saves (in-game saves) are written as usual too, so they're never at risk.
 
 ## Save states shared with RetroArch
 
@@ -120,8 +120,6 @@ Swipe up from the bottom edge of the touchscreen for the quick bar, or press **L
 - **Settings** (gear): the pause menu.
 - **Bug Report** (bug): see below.
 - **Close** (walking out of a door): opens the pause menu asking **Close <game>?** (Keep playing, Close game, Close GBA DS); your resume point is saved as usual.
-
-When a game starts, a hint at the bottom of the touchscreen says **Swipe up for quick menu**; it slides away after 3 seconds, or as soon as you touch the screen (`quick_bar_hint = 0` in `gba-ds.cfg` turns it off; with the bar pinned it isn't shown).
 
 Swipe down, or tap anywhere off its buttons, to put the bar away (tap again for the pause menu, unless **In-game pause menu** is **HOME key only**). It also goes when the pause menu opens (HOME or your menu buttons), and after 5 seconds untouched.
 

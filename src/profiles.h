@@ -1225,6 +1225,9 @@ typedef struct MapProfile {
 		 * Advance 4: World-e's status bar sliding off and back as the
 		 * inventory opens and closes, SM4-8) */
 		MemProbe freeze[2];
+		/* hud.overMap: `freeze` holds its pieces as they were (Dragon Ball Z: The Legacy of Goku's, DBZ-3). Not in
+		 * Dragon Ball: Advanced Adventure, whose pieces go on through its freeze */
+		bool freezePieces;
 		/* A palette entry that says how far the game's fade is, its colour in full in fadeFull: the held picture is darkened
 		 * as much (GEN-30; Max Payne's doorways, whose fade is over in 8 frames) */
 		uint32_t fadeBy;
@@ -1430,6 +1433,9 @@ typedef struct MapProfile {
 			 * speech balloon, palette 15, while a box's text, palette 9,
 			 * is up: ML-5, issue #31) */
 			int gamePal;
+			/* the probes are checked again on each line down to this one, above what they're for (0: the first alone;
+			 * Dragon Ball Z: its boxes are copied in while the first lines are drawn, DBZ-5) */
+			int line;
 		} memLayers;
 	} hud;
 
@@ -1618,6 +1624,10 @@ const MapProfile* profile_find(const char* gameCode);
 const MapProfile* profile_find_stable(const char* gameCode);
 /* The logo recipe for this ROM file (its CRC32): a romhack's own, or the profile's */
 const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t crc);
+/* the release's logo cut out by hand, pixel by pixel (src/logo_art.h), if fg, the picture the recipe takes the logo from,
+ * is the title it was cut from (fg NULL: whether there is one); NULL if not. What it adds to the logo's rev */
+const LogoMask* profile_logo_art(const MapProfile* p, const char* gameCode, const LogoSpec* L, const uint32_t* fg);
+int profile_logo_art_rev(void);
 /* Applies p's romPatch list (all of it, or nothing if any part doesn't
  * match); true if there was one and it went in. */
 bool profile_patch_rom(const MapProfile* p, Emu* e);

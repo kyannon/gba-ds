@@ -1144,6 +1144,7 @@ static struct {
 	long long time;
 	char statePath[1024];
 	int own, patches, cheats;
+	bool resumes;          /* starting the game loads that state (Auto-load, the game's own setting first) */
 } prevInfo;
 static int count_lines(const char* file, bool tabbed) {
 	FILE* f = fopen(file, "r");
@@ -1159,6 +1160,45 @@ static int count_lines(const char* file, bool tabbed) {
 	fclose(f);
 	return n;
 }
+/* A game's newest save state: where it was left (slot -1) or slots 0-9; false: none. What the preview
+ * names, Game options' Resume loads and A on the list starts from (GEN-25), so they can't disagree. */
+static bool newest_state(const GamePaths* gp, char* path, size_t n, int* slot, long long* when) {
+	bool found = false;
+	for (int i = -1; i < 10; ++i) {
+		const char* p = i < 0 ? gp->autoState : gp->slot[i];
+		struct stat st;
+		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
+		if (found && (long long) st.st_mtime <= *when) continue;
+		found = true, *slot = i, *when = (long long) st.st_mtime;
+		snprintf(path, n, "%s", p);
+	}
+	return found;
+}
+#ifndef __3DS__
+/* Auto-load as the game will have it: its own setting over all games' */
+static bool game_auto_load(const Config* cfg, const GamePaths* gp) {
+	static Config c;
+	c = *cfg;
+	config_load_game_file(&c, gp->settings);
+	return c.autoLoad;
+}
+/* A on the list: with Auto-load on, a slot saved after the game was last left (or with no automatic
+ * state at all) is what the preview says it resumes from, so it's loaded. The automatic state is
+ * game.c's own to load, and Game options' Resume and Restart have already said what they want. */
+static void start_from_newest(Config* cfg, const GameEntry* g) {
+	if (cfg->loadState[0] || cfg->skipAutoLoad) return;
+	GamePaths gp;
+	game_paths(cfg, g->path, &gp);
+	if (!game_auto_load(cfg, &gp)) return;
+	game_paths_patched(cfg, &gp, &g->patchOn);
+	char path[sizeof(prevInfo.statePath)];
+	int slot = -1;
+	long long when = 0;
+	if (!newest_state(&gp, path, sizeof(path), &slot, &when) || slot < 0) return;
+	snprintf(cfg->loadState, sizeof(cfg->loadState), "%s", path);
+	fprintf(stderr, "library: resuming from slot %d\n", slot);
+}
+#endif
 static void prev_info(Config* cfg, int idx) {
 	memset(&prevInfo, 0, sizeof(prevInfo));
 	prevInfo.slot = -1;
@@ -1169,16 +1209,9 @@ static void prev_info(Config* cfg, int idx) {
 	game_paths(cfg, g->path, &gp);
 	prevInfo.own = count_lines(gp.settings, false);
 	prevInfo.cheats = count_lines(gp.cheats, true);
+	prevInfo.resumes = game_auto_load(cfg, &gp);
 	game_paths_patched(cfg, &gp, &g->patchOn);
-	for (int i = -1; i < 10; ++i) {
-		const char* p = i < 0 ? gp.autoState : gp.slot[i];
-		struct stat st;
-		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
-		if (!prevInfo.hasState || (long long) st.st_mtime > prevInfo.time) {
-			prevInfo.hasState = true, prevInfo.slot = i, prevInfo.time = (long long) st.st_mtime;
-			snprintf(prevInfo.statePath, sizeof(prevInfo.statePath), "%s", p);
-		}
-	}
+	prevInfo.hasState = newest_state(&gp, prevInfo.statePath, sizeof(prevInfo.statePath), &prevInfo.slot, &prevInfo.time);
 #else
 	(void) cfg;
 #endif
@@ -1711,7 +1744,10 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	if (prevInfo.hasState) {
 		char when[64];
 		opt_when(prevInfo.time, when, sizeof(when));
-		if (prevInfo.slot < 0) snprintf(resume, sizeof(resume), tr("Resume where you left off, %s"), when);
+		if (!prevInfo.resumes) { /* (Auto-load off: A starts the game from the beginning, so no "Resume") */
+			if (prevInfo.slot < 0) snprintf(resume, sizeof(resume), tr("Newest save state: auto save, %s"), when);
+			else snprintf(resume, sizeof(resume), tr("Newest save state: slot %d, %s"), prevInfo.slot, when);
+		} else if (prevInfo.slot < 0) snprintf(resume, sizeof(resume), tr("Resume where you left off, %s"), when);
 		else snprintf(resume, sizeof(resume), tr("Resume from slot %d, %s"), prevInfo.slot, when);
 	} else {
 		snprintf(resume, sizeof(resume), "%s", tr("No save state yet"));
@@ -3254,7 +3290,7 @@ static const char* const grRows[GR_ALL][GR_MAX] = {
 	[GR_LAYOUT] = { "one_screen", "swap", "single_layout", "single_size", "pad_cover", "map", "@turning", "overlays", "pinball_live", "|",
 	                "screen_placement", "toggle_button", "screen_match", "@bezelcolors", "bezel_logo", "overlay_screens", "@secondbg",
 	                "logo_background", "map_interval", "custom_logos", "@logofolder" },
-	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo", "quick_bar_hint" },
+	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo" },
 	[GR_PLAY] = { "fast_forward", "rewind", "save_on_quit", "auto_load", "@hardcore", "|", "game_boy_player", "rumble_strength", "rewind_seconds", "ff_mute", "ff_rewind_signs",
 	              "show_fps", "match_display", "frame_buffer", "audio_latency", "audio_auto", "performance", "#Only in this game", "cpu_boost" },
 	[GR_SYSTEM] = { "language", "theme", "accent", "show_all", "name_tags", "!updates", "|", "!bios", "!rompath", "@saves",
@@ -5397,16 +5433,8 @@ static void opt_states_scan(void) {
 	game_paths(optLib, g->path, &optGp);
 	snprintf(optPatchesFile, sizeof(optPatchesFile), "%s", optGp.patches);
 	game_paths_patched(optLib, &optGp, &g->patchOn);
-	optHasResume = false, optResumeSlot = -1, optResumeTime = 0;
-	for (int i = -1; i < 10; ++i) {
-		const char* p = i < 0 ? optGp.autoState : optGp.slot[i];
-		struct stat st;
-		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
-		if (!optHasResume || (long long) st.st_mtime > optResumeTime) {
-			optHasResume = true, optResumeSlot = i, optResumeTime = (long long) st.st_mtime;
-			snprintf(optResumePath, sizeof(optResumePath), "%s", p);
-		}
-	}
+	optResumeSlot = -1, optResumeTime = 0;
+	optHasResume = newest_state(&optGp, optResumePath, sizeof(optResumePath), &optResumeSlot, &optResumeTime);
 	struct stat qs;
 	optAnyState = optHasResume || (stat(optGp.quick, &qs) == 0 && qs.st_size > 0);
 	if (!optAnyState) optCol = 0;
@@ -5448,8 +5476,8 @@ static int game_options_run(Config* cfg, int* sel) {
 		struct stat st;
 		const char* file = strrchr(g->path, '/');
 		if (stat(g->path, &st) == 0) entry_patches(cfg, g, file ? file + 1 : g->path, (long long) st.st_size, (long long) st.st_mtime);
-		thumbFor = -2;
 	}
+	thumbFor = -2; /* (its settings, Auto-load among them, may have changed: the preview read again) */
 	*sel = optSel;
 	optSel = -1;
 	optFrom = false;
@@ -5713,7 +5741,7 @@ static void draw_wait(int scr, const char* name) {
 	char line[200];
 	fit_text(line, sizeof(line), TF_BODY, px * 4, name, r.w - px * 16);
 	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 2, px * 4, line, C_DIM, 0);
-	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Asked only the first time. B goes back.", C_DIM, 0);
+	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Only shows the first time you play. B goes back.", C_DIM, 0);
 }
 
 /* The logos (and map borders) still to make, in the order they'll be seen:
@@ -5989,7 +6017,6 @@ static void su_write(Setup* s) {
 	switch (s->step) {
 	case 1:
 		if (v == SU_PLAY_BUTTONS) su_set(c, "left_stick_dpad", "1");
-		if (v == SU_PLAY_TOUCH) su_set(c, "quick_bar_hint", "1");
 		s->choice[5][0] = v == SU_PLAY_PAD ? 1 : 0; /* (what step 6 starts on) */
 		break;
 	case 2:
@@ -8102,6 +8129,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			}
 			if (!set_input(cfg, ls)) {
 				settingsOpen = false;
+				thumbFor = -2; /* (Auto-load may have changed: the preview's line) */
 				setClosing = true;
 				layer_slide(ls, UI_SLIDE_DOWN);
 				if (setRescan) {
@@ -8323,6 +8351,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	free_tiles();
 	if (chosen < 0) return false;
 	snprintf(outPath, outSize, "%s", games[chosen].path);
+#ifndef __3DS__ /* (its list doesn't look for slots: prev_info) */
+	start_from_newest(cfg, &games[chosen]);
+#endif
 	/* (Recently played) */
 	mark_find(outPath, true)->played = (long long) time(NULL);
 	marks_save(cfg);

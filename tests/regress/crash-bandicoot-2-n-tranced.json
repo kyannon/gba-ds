@@ -1341,6 +1341,94 @@
      "color": "303030"
     }
    ]
+  },
+  {
+   "id": "cb2-us-quit-level",
+   "rom": "AC8E",
+   "state": "crash-bandicoot-2-n-tranced/us-level.ss",
+   "desc": "paused, then WARP ZONE: the logo from the pause to the Warp Zone, never the level's page on the black between",
+   "rules": [
+    "CB2-6",
+    "CB2-2"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     134,
+     "DOWN"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     148,
+     "DOWN"
+    ],
+    [
+     152,
+     "-"
+    ],
+    [
+     162,
+     "A"
+    ],
+    [
+     166,
+     "-"
+    ]
+   ],
+   "shots": {
+    "black": 188,
+    "warp-zone": 240
+   },
+   "checks": [
+    {
+     "rule": "CB2-6",
+     "what": "black with the game screen, not the level's page",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "CB2-2",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "warp-zone",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
   }
  ]
 }

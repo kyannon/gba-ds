@@ -420,9 +420,9 @@ The USA and European releases.
 
 - **Walking about,** the second screen is the game's **pause menu** (START) as it draws it: Level, Experience and To Next Level at the top, HP, Ki and Time at the bottom right. It's opened in the background in a silent copy of the game about once a second; your game is never paused.
 - The pause menu's list of options is left out. In its place goes whatever the game shows at the game screen's top left, moved off it, live: the **HP and Ki bars**, or, while you hold SELECT or fly, the **counter** the game shows in their place.
-- In the game's own pause menu and its screens, the second screen keeps its picture. On the title and menus it shows the logo.
+- In the game's own pause menu and its screens, the second screen keeps its picture. On the title and menus, and through the credits, it shows the logo.
 - The title screen paints Goku's hair over the Z, so in the logo the Z is drawn again there, in the game's own colours, to the official logo's shape.
-- Not tried yet: fights and later areas (in the European release, anything past the first island).
+- Both releases have been played through to the credits.
 
 ## Dragon Ball Z: The Legacy of Goku II
 
@@ -1217,11 +1217,12 @@ The USA and European releases (the European one in English, French, German, Span
 
 The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 
-- **On the street,** the second screen shows the **Status screen** (pause, Status): your name, stamina bar and money along the top, and your stats, on a plain blue background. Its message box along the bottom is left black. It's opened in the background in a silent copy of the game about once a second; your game is never paused.
-- The **bar along the top of the game screen** (name, stamina, money) isn't drawn, on the street or in the pause menu, so the street shows there instead. The message box along the bottom stays.
-- At the Story / Manage Data menu, the title card and through a story's opening conversation, the second screen shows the logo.
+- **On the street,** the second screen shows the **Status screen** (pause, Status): your stats on a plain blue background, with your name, stamina bar and money along the top, live: the money goes down as you buy. Its message box along the bottom is left black. It's opened in the background in a silent copy of the game about once a second; your game is never paused.
+- The **bar along the top of the game screen** (name, stamina, money) moves to the second screen, on the street, in shops and in the pause menu, so the street shows there instead. Stats that change in the pause menu follow once you're back on the street. The message box along the bottom stays.
+- At the Story / Manage Data menu, the title card, and through a story's opening conversation and its ending, the second screen shows the logo.
 - With one screen (`layout = single`), the top bar stays where the game draws it.
-- Shops, restaurants and two players haven't been tried yet.
+- When the game screen fades to black and back, as you walk into another street, the second screen does too.
+- Restaurants and two players haven't been tried yet.
 
 ## Samurai Jack: The Amulet of Time
 

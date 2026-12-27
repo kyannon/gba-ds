@@ -103,7 +103,6 @@ void config_defaults(Config* c) {
 	c->pinCores = false; /* tried on the RG DS Plus: no better (docs/ANDROID.md) */
 	c->autoSave = true;
 	c->autoLoad = true;
-	c->barHint = true;
 	c->updateCheck = true;
 	c->showAll = false;
 	c->nameTags = false;
@@ -389,7 +388,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("save_on_quit", autoSave)
 	BOOL("auto_load", autoLoad)
 	BOOL("quick_bar_pinned", barPinned)
-	BOOL("quick_bar_hint", barHint)
+	if (!strcmp(key, "quick_bar_hint")) return true; /* (the hint is gone since v1.9.7; the key is still in players' files) */
 	BOOL("show_all", showAll)
 	BOOL("left_stick_dpad", leftStickDpad)
 	if (!strcmp(key, "pause_menu")) {
@@ -685,7 +684,6 @@ static const Setting settingsTable[] = {
 	{ "save_on_quit", "Save on quit", SF_BOOL, OFFB(autoSave), ARR(chOnOff), 0, 0, 0, NULL, "Closing a game saves where you are." },
 	{ "auto_load", "Auto-load", SF_BOOL, OFFB(autoLoad), ARR(chOnOff), 0, 0, 0, NULL, "Starting a game picks up where you closed it." },
 	{ "custom_logos", "Custom logos", SF_INT, OFFB(customLogos), ARR(chLogos), 0, 0, 0, NULL, "Your own and scraped logos on the second screen." },
-	{ "quick_bar_hint", "Quick bar hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "Shows \"Swipe up for the quick menu\" when a game starts." },
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "How the game's picture fills its screen." },
 	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScaleSet), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },

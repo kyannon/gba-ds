@@ -112,7 +112,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy GBADS_WINDOW=1024x1536 GBADS_DEB
   build/host/gba-ds --state-dir=/tmp/st --load-state=race.ss --input-script=test.txt ROM
 ```
 
-Script lines: `TICK BUTTONS` (`A`, `B+UP`, `-`), `TICK SHOT:file.bmp` (both screens), `TICK TAP:x,y` (fractions of the window), `TICK SWIPE:x0,y0,x1,y1`, `TICK LOAD:file.ss`, `TICK QUIT`. Add `--quick_bar_hint=0` for exact pictures. Check how it looks on both screens before trying it on a device.
+Script lines: `TICK BUTTONS` (`A`, `B+UP`, `-`), `TICK SHOT:file.bmp` (both screens), `TICK TAP:x,y` (fractions of the window), `TICK SWIPE:x0,y0,x1,y1`, `TICK LOAD:file.ss`, `TICK QUIT`. Check how it looks on both screens before trying it on a device.
 
 The harness writes the game's battery save beside the ROM (`ROM.sav`): work on a copy of the ROM. `HARNESS_BIOS=FILE` runs it with a GBA BIOS, `HARNESS_SAVE=PATH` with that battery save.
 

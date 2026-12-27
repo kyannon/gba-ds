@@ -25,7 +25,7 @@ Asked what the game would have put on a second GBA screen: Custom Robo GX is a s
 
 ## Rules
 
-**CRGX-1. Logo.** The logo is the title's lettering, BG0 above row 118: カスタムロボ GX with its cube and ジー・エックス (Japan, and the v0.3 translation, which keeps it), CUSTOM ROBO GX with its cube (the Full English v1.0.1 translation, its own title: GEN-20), without PUSH START (sprites) and the copyright line.
+**CRGX-1. Logo.** The logo is the title's lettering, BG0 above row 118: カスタムロボ GX with its cube and ジー・エックス (Japan, and the v0.3 translation, which keeps it), CUSTOM ROBO GX with its cube (the Full English v1.0.1 translation, its own title: GEN-20), without PUSH START (sprites) and the copyright line. Its edge is cut and touched up by hand (`tools/logo_art.py`; the owner's notes, Dec 25 and 26, 2026): it has one even white outline, drawn by GBA DS (not on the Full English translation, whose title is its own).
 
 **CRGX-2. The logo outside battles.** From power-on through the opening, the title, the file and main menus, the scenario (rooms, conversations, Makano City's and Masters Isle's maps, shops, the parts screens), the pre-battle menu and its screens (Customize, Opponent info, Holosseum info, Advice), the "BATTLE!" banner, the results and VS Battle's link screens, the second screen shows the logo. Told by the display: a battle is the only place the game uses display mode 1 with BG2 on (the title uses mode 1 without BG2, the opening mode 2, everything else mode 0).
 

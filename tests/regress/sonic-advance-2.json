@@ -1845,7 +1845,7 @@
     }
    },
    "shots": {
-    "resumed": 60
+    "resumed-nohint": 60
    },
    "checks": [
     {

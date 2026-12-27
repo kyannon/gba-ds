@@ -25,7 +25,6 @@ In the game list's Settings > System, **Reset settings to defaults** puts every 
 | `library_view` | `list` | `list` (names), `grid` (two columns of logos) or `grid3` (three columns). Also switched with X in the list; remembered in `library.cfg`. |
 | `library_sort` | `alpha` | The list's order after your favorites: `alpha` (A to Z) or `recent` (most recently played first). Switched with the buttons above the list; remembered in `library.cfg`. |
 | `save_on_quit` | `1` | Save a state (a resume point) when you leave a game. In Settings > Games and the pause menu's Speed tab. |
-| `quick_bar_hint` | `1` | **Quick bar hint** in Settings > Games. At a game's start, "Swipe up for quick menu" at the bottom of the touchscreen for 3 seconds (or until you touch it); `0` turns it off. |
 | `quick_bar_pinned` | `0` | The quick bar stays up, as with its pin (top right of the bar) on; the pin sets this too. |
 | `auto_load` | `1` | Pick up from the resume point when you start a game. In Settings > Games and the pause menu's Speed tab. (`auto_resume`, from older versions, sets both.) |
 | `gba_bios` | `0` | `1` runs games with your own GBA BIOS (`bios/gba_bios.bin` in the data folder) instead of the built-in one; if the file isn't a usable BIOS, the built-in one is used. Set by Settings > System > GBA BIOS in the game list (kept in `library.cfg`, which only switches it on when the file is there). See [[Playing#a-state-saved-with-a-gba-bios]]. |

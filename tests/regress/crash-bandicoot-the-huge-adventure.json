@@ -750,6 +750,515 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "cha-us-level-end",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-level-end.ss",
+   "desc": "Jungle Jam finished: the logo as the Warp Room comes up (it took up to half a second more); from a recorded run",
+   "rules": [
+    "CHA-2"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     40,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "level": 20,
+    "warp-room": 76
+   },
+   "checks": []
+  },
+  {
+   "id": "cha-us-boss-power",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-boss-power.ss",
+   "desc": "N. Gin beaten: the logo by the new power's page, and through Coco's words; from a recorded run",
+   "rules": [
+    "CHA-2",
+    "CHA-3"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     115,
+     "START"
+    ],
+    [
+     137,
+     "-"
+    ],
+    [
+     205,
+     "START"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fight": 60,
+    "power": 142,
+    "story": 200
+   },
+   "checks": [
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "power",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "story",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cha-us-ending",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-ending.ss",
+   "desc": "Neo Cortex beaten, the ending and the credits: the logo; from a recorded run",
+   "rules": [
+    "CHA-2"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     9,
+     "R"
+    ],
+    [
+     10,
+     "A"
+    ],
+    [
+     11,
+     "-"
+    ],
+    [
+     50,
+     "B+LEFT"
+    ],
+    [
+     51,
+     "LEFT"
+    ],
+    [
+     60,
+     "-"
+    ],
+    [
+     67,
+     "RIGHT"
+    ],
+    [
+     75,
+     "RIGHT+R"
+    ],
+    [
+     76,
+     "RIGHT"
+    ],
+    [
+     77,
+     "START"
+    ],
+    [
+     108,
+     "-"
+    ],
+    [
+     165,
+     "START"
+    ],
+    [
+     166,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ending": 170,
+    "credits": 380
+   },
+   "checks": [
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "ending",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "credits",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cha-us-chase-over",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-chase-over.ss",
+   "desc": "Snow Crash, the chase over: the pages stay through the black to the level's next part; from a recorded run",
+   "rules": [
+    "CHA-3",
+    "CHA-5"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     164,
+     "RIGHT"
+    ],
+    [
+     176,
+     "B+RIGHT"
+    ],
+    [
+     177,
+     "RIGHT"
+    ],
+    [
+     200,
+     "A+RIGHT"
+    ],
+    [
+     201,
+     "RIGHT"
+    ],
+    [
+     221,
+     "B+RIGHT"
+    ],
+    [
+     222,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "black": 110,
+    "after": 210
+   },
+   "checks": []
+  },
+  {
+   "id": "cha-us-quit-level",
+   "rom": "ACQE",
+   "state": "crash-bandicoot-the-huge-adventure/us-level.ss",
+   "desc": "paused, then WARP ROOM: the logo from the pause to the Warp Room, never the level's page on the black between",
+   "rules": [
+    "CHA-6",
+    "CHA-2"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     134,
+     "DOWN"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     148,
+     "DOWN"
+    ],
+    [
+     152,
+     "-"
+    ],
+    [
+     162,
+     "A"
+    ],
+    [
+     166,
+     "-"
+    ]
+   ],
+   "shots": {
+    "black": 190,
+    "warp-room": 240
+   },
+   "checks": [
+    {
+     "rule": "CHA-6",
+     "what": "black with the game screen, not the level's page",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "warp-room",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cha-eu-quit-level",
+   "rom": "ACQP",
+   "state": "crash-bandicoot-the-huge-adventure/eu-level.ss",
+   "desc": "Europe: paused, then WARP ROOM: the same",
+   "rules": [
+    "CHA-6",
+    "CHA-2"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     134,
+     "DOWN"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     148,
+     "DOWN"
+    ],
+    [
+     152,
+     "-"
+    ],
+    [
+     162,
+     "A"
+    ],
+    [
+     166,
+     "-"
+    ]
+   ],
+   "shots": {
+    "black": 190,
+    "warp-room": 240
+   },
+   "checks": [
+    {
+     "rule": "CHA-6",
+     "what": "black with the game screen, not the level's page",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "warp-room",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cha-jp-quit-level",
+   "rom": "ACUJ",
+   "state": "crash-bandicoot-the-huge-adventure/jp-boss.ss",
+   "desc": "Japan: the same, from a boss",
+   "rules": [
+    "CHA-6",
+    "CHA-2"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     134,
+     "DOWN"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     148,
+     "DOWN"
+    ],
+    [
+     152,
+     "-"
+    ],
+    [
+     162,
+     "A"
+    ],
+    [
+     166,
+     "-"
+    ]
+   ],
+   "shots": {
+    "black": 190,
+    "warp-room": 240
+   },
+   "checks": [
+    {
+     "rule": "CHA-6",
+     "what": "black with the game screen, not the level's page",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.99
+    },
+    {
+     "rule": "CHA-2",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "warp-room",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
   }
  ]
 }

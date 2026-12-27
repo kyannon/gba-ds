@@ -30,7 +30,7 @@ Both are opened on the hidden copy (START, the task box, then Status/Equip) abou
 
 **HPA-5. Title, files, elsewhere.** On the title screen, the language screen and the file screens (New Game, Load Game), and anywhere else that isn't walking about, a conversation or scene, the menu or a battle (the story's picture pages as a new game starts), the second screen shows the logo, any picture from before is dropped, and no captures are tried there.
 
-**HPA-6. Logo.** The logo is the title's lettering, HARRY POTTER AND THE PRISONER OF AZKABAN with its ™ (BG2, without the parchment, the copyright lines or PRESS START); in Japan the title's ハリー・ポッター with とアズカバンの囚人 below it.
+**HPA-6. Logo.** The logo is the title's lettering, HARRY POTTER AND THE PRISONER OF AZKABAN with its ™ (BG2, without the parchment, the copyright lines or PRESS START); in Japan the title's ハリー・ポッター with とアズカバンの囚人 below it. The logo's edge is cut and touched up by hand (`tools/logo_art.py`; the owner's notes, Dec 25 and 26, 2026): the green along the letters is grey, as the rest of them is (the owner's choice).
 
 **HPA-7. Game screen untouched.** Nothing leaves the game screen: the spell and portrait at its top left stay (the spell is what B casts, and L and R change it).
 

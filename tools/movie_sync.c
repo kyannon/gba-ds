@@ -105,11 +105,20 @@ static bool from_vba(struct GBASerializedState* st, const VbaState* v) {
 	uint32_t back = st->cpu.bankedRegisters[BANK_IRQ][1];
 	if (v->irq[1] < 0x4000 && (back >= 0x4000 || !back)) return false;
 	bool thumb = v->cpsr & 0x20;
+	/* the game waiting for the next frame in VBA's own BIOS (VBlankIntrWait, the instruction after its halt): each BIOS
+	 * keeps its own few words on the game's stack, so the wait is put in this one's (hle-bios.s: the same place) */
+	bool wait = v->r[15] == 0x214;
+	if (v->r[15] < 0x4000 && !wait) return false;
 	memcpy(st->cpu.gprs, v->r, sizeof(v->r));
 	st->cpu.gprs[15] = v->r[15] + (thumb ? 2 : 4);
 	st->cpu.cpsr.packed = v->cpsr;
 	st->cpu.spsr.packed = v->spsr;
 	st->cpuPrefetch[0] = st->cpuPrefetch[1] = 0; /* (read again from the PC) */
+	if (v->r[15] >> 24 == 2 || v->r[15] >> 24 == 3) { /* (code in work memory, which a load puts back only after it reads those) */
+		const uint8_t* ram = v->r[15] >> 24 == 2 ? v->ewram : v->iwram;
+		uint32_t mask = v->r[15] >> 24 == 2 ? sizeof(v->ewram) - 1 : sizeof(v->iwram) - 1;
+		for (int i = 0; i < 2; ++i) memcpy(&st->cpuPrefetch[i], ram + ((v->r[15] + i * (thumb ? 2 : 4)) & mask), thumb ? 2 : 4);
+	}
 	/* (each bank: r8 to r12 for FIQ, then r13, r14) */
 	st->cpu.bankedRegisters[BANK_NONE][0] = v->usr[0], st->cpu.bankedRegisters[BANK_NONE][1] = v->usr[1];
 	st->cpu.bankedRegisters[BANK_IRQ][0] = v->irq[0], st->cpu.bankedRegisters[BANK_IRQ][1] = v->irq[1];
@@ -130,6 +139,18 @@ static bool from_vba(struct GBASerializedState* st, const VbaState* v) {
 	bios_return(iwram, st->iwram);
 	memcpy(st->iwram, iwram, sizeof(iwram));
 	memcpy(st->wram, v->ewram, sizeof(v->ewram));
+	if (wait) {
+		enum { AFTER_HALT = 0x1F4, SWI_RETURN = 0xA4 };
+		uint32_t sp = v->r[13], frame[3] = { 0, 0, SWI_RETURN };
+		if (sp >> 24 != 3 || (sp & 0x7FFF) < 4 || (sp & 0x7FFF) > 0x7F00) return false;
+		uint32_t at = sp & 0x7FFF;
+		memcpy(&st->cpu.gprs[4], v->iwram + at, 4); /* (its frame: the game's r4 and the way back, then {r2, lr}) */
+		memcpy(&frame[0], v->iwram + at + 8, 4);
+		memcpy(st->iwram + at - 4, frame, sizeof(frame)); /* (this one's: r2, r3 and the way back) */
+		st->cpu.gprs[13] = st->cpu.bankedRegisters[BANK_NONE][0] = sp - 4;
+		st->cpu.gprs[0] = 0, st->cpu.gprs[2] = 1, st->cpu.gprs[3] = 0;
+		st->cpu.gprs[15] = AFTER_HALT + 4;
+	}
 	return true;
 }
 
