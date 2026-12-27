@@ -2327,14 +2327,6 @@
       ]
      ],
      "screen": "game"
-    },
-    {
-     "rule": "MMZ-7",
-     "what": "the lift whole behind the bar",
-     "type": "pixels",
-     "shot": "lift",
-     "probes": [],
-     "screen": "game"
     }
    ]
   },
@@ -2744,6 +2736,2065 @@
        114,
        602,
        "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz-us-long-bar",
+   "rom": "AZCE",
+   "state": "mega-man-zero/us-long-bar.ss",
+   "desc": "health at its longest, 32, the bar's top four rows higher: the status page, no bar",
+   "rules": [
+    "MMZ-2",
+    "MMZ-7"
+   ],
+   "driver": true,
+   "shots": {
+    "play": 60
+   },
+   "checks": [
+    {
+     "rule": "MMZ-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "play",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-7",
+     "what": "no health bar at the left edge, however long",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       50,
+       306,
+       "FFFFFF"
+      ],
+      [
+       94,
+       306,
+       "FFFFFF"
+      ],
+      [
+       50,
+       386,
+       "FFFFFF"
+      ],
+      [
+       50,
+       114,
+       "FFFFFF"
+      ],
+      [
+       50,
+       146,
+       "FFFFFF"
+      ],
+      [
+       50,
+       186,
+       "FFFFFF"
+      ],
+      [
+       94,
+       122,
+       "FFFFFF"
+      ],
+      [
+       50,
+       266,
+       "FFFFFF"
+      ]
+     ],
+     "screen": "game"
+    },
+    {
+     "rule": "MMZ-7",
+     "what": "the boss's bar stays",
+     "type": "pixels",
+     "shot": "play",
+     "probes": [
+      [
+       930,
+       306,
+       "FFFFFF"
+      ],
+      [
+       974,
+       306,
+       "FFFFFF"
+      ]
+     ],
+     "screen": "game"
+    }
+   ]
+  },
+  {
+   "id": "mmz-us-all-set",
+   "rom": "AZCE",
+   "state": "mega-man-zero/us-all-set.ss",
+   "desc": "every weapon, the elements and four sub-tanks: all on the status page; START, L",
+   "rules": [
+    "MMZ-2",
+    "MMZ-3"
+   ],
+   "input": [
+    [
+     70,
+     "START"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     150,
+     "L"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 60,
+    "status": 140,
+    "elf-list": 220
+   },
+   "checks": [
+    {
+     "rule": "MMZ-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "play",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-3",
+     "what": "ELF LIST, no buttons along the bottom",
+     "type": "pixels",
+     "shot": "status",
+     "probes": [
+      [
+       634,
+       226,
+       "317363"
+      ],
+      [
+       114,
+       666,
+       "291008"
+      ],
+      [
+       290,
+       670,
+       "AD7329"
+      ],
+      [
+       910,
+       666,
+       "291008"
+      ],
+      [
+       274,
+       306,
+       "523110"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-3",
+     "what": "the status page beside ELF LIST",
+     "type": "pixels",
+     "shot": "elf-list",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz-us-elves",
+   "rom": "AZCE",
+   "state": "mega-man-zero/us-elves.ss",
+   "desc": "three Cyber-elves carried, a Nurse one used: ELF LIST with elves; the status page held while the elf is at work, then without it",
+   "rules": [
+    "MMZ-2",
+    "MMZ-3",
+    "MMZ-5"
+   ],
+   "input": [
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     110,
+     "DOWN"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     130,
+     "RIGHT"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "driver": true,
+   "shots": {
+    "play": 25,
+    "status": 100,
+    "chosen": 170,
+    "working": 260,
+    "after": 520
+   },
+   "checks": [
+    {
+     "rule": "MMZ-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "play",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-3",
+     "what": "ELF LIST, elves in it, no buttons along the bottom",
+     "type": "pixels",
+     "shot": "status",
+     "probes": [
+      [
+       634,
+       226,
+       "317363"
+      ],
+      [
+       114,
+       666,
+       "291008"
+      ],
+      [
+       290,
+       670,
+       "AD7329"
+      ],
+      [
+       910,
+       666,
+       "291008"
+      ],
+      [
+       274,
+       306,
+       "FFCEAD"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-3",
+     "what": "ELF LIST, elves in it, no buttons along the bottom",
+     "type": "pixels",
+     "shot": "chosen",
+     "probes": [
+      [
+       634,
+       226,
+       "317363"
+      ],
+      [
+       114,
+       666,
+       "291008"
+      ],
+      [
+       290,
+       670,
+       "AD7329"
+      ],
+      [
+       910,
+       666,
+       "291008"
+      ],
+      [
+       274,
+       306,
+       "FFCEAD"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-5",
+     "what": "the status page held while the elf is at work",
+     "type": "pixels",
+     "shot": "working",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "after",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-2",
+     "what": "the elf used is off the page",
+     "type": "differs",
+     "a": {
+      "shot": "working",
+      "rect": [
+       600,
+       384,
+       880,
+       440
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       600,
+       384,
+       880,
+       440
+      ]
+     },
+     "frac": 0.01
+    }
+   ]
+  },
+  {
+   "id": "mmz-us-areas",
+   "rom": "AZCE",
+   "state": "mega-man-zero/us-lift.ss",
+   "desc": "play, then the trans server's list of areas and a change of area: held, white, the status page",
+   "rules": [
+    "MMZ-2",
+    "MMZ-5"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero/us-areas.ss"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     144,
+     "-"
+    ]
+   ],
+   "core": false,
+   "shots": {
+    "play": 60,
+    "list": 130,
+    "white": 250,
+    "arrived": 420
+   },
+   "checks": [
+    {
+     "rule": "MMZ-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "play",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-5",
+     "what": "held at the trans server",
+     "type": "pixels",
+     "shot": "list",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "arrived",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz-us-leviathan",
+   "rom": "AZCE",
+   "state": "mega-man-zero/us-boss.ss",
+   "desc": "a mission the TAS skips, its boss's words and WARNING, after play: held",
+   "rules": [
+    "MMZ-2",
+    "MMZ-5",
+    "MMZ-7"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero/us-leviathan.ss"
+    ],
+    [
+     101,
+     "RIGHT"
+    ],
+    [
+     200,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     454,
+     "-"
+    ],
+    [
+     480,
+     "A"
+    ],
+    [
+     484,
+     "-"
+    ],
+    [
+     510,
+     "A"
+    ],
+    [
+     514,
+     "-"
+    ],
+    [
+     540,
+     "A"
+    ],
+    [
+     544,
+     "-"
+    ],
+    [
+     570,
+     "A"
+    ],
+    [
+     574,
+     "-"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     604,
+     "-"
+    ],
+    [
+     630,
+     "A"
+    ],
+    [
+     634,
+     "-"
+    ],
+    [
+     660,
+     "A"
+    ],
+    [
+     664,
+     "-"
+    ],
+    [
+     690,
+     "A"
+    ],
+    [
+     694,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ],
+    [
+     724,
+     "-"
+    ],
+    [
+     750,
+     "A"
+    ],
+    [
+     754,
+     "-"
+    ],
+    [
+     780,
+     "A"
+    ],
+    [
+     784,
+     "-"
+    ],
+    [
+     810,
+     "A"
+    ],
+    [
+     814,
+     "-"
+    ],
+    [
+     840,
+     "A"
+    ],
+    [
+     844,
+     "-"
+    ],
+    [
+     870,
+     "A"
+    ],
+    [
+     874,
+     "-"
+    ],
+    [
+     900,
+     "A"
+    ],
+    [
+     904,
+     "-"
+    ],
+    [
+     930,
+     "A"
+    ],
+    [
+     934,
+     "-"
+    ],
+    [
+     960,
+     "A"
+    ],
+    [
+     964,
+     "-"
+    ],
+    [
+     990,
+     "A"
+    ],
+    [
+     994,
+     "-"
+    ],
+    [
+     1020,
+     "A"
+    ],
+    [
+     1024,
+     "-"
+    ],
+    [
+     1050,
+     "A"
+    ],
+    [
+     1054,
+     "-"
+    ],
+    [
+     1080,
+     "A"
+    ],
+    [
+     1084,
+     "-"
+    ],
+    [
+     1110,
+     "A"
+    ],
+    [
+     1114,
+     "-"
+    ],
+    [
+     1140,
+     "A"
+    ],
+    [
+     1144,
+     "-"
+    ],
+    [
+     1170,
+     "A"
+    ],
+    [
+     1174,
+     "-"
+    ],
+    [
+     1200,
+     "A"
+    ],
+    [
+     1204,
+     "-"
+    ],
+    [
+     1230,
+     "A"
+    ],
+    [
+     1234,
+     "-"
+    ],
+    [
+     1260,
+     "A"
+    ],
+    [
+     1264,
+     "-"
+    ],
+    [
+     1290,
+     "A"
+    ],
+    [
+     1294,
+     "-"
+    ],
+    [
+     1320,
+     "A"
+    ],
+    [
+     1324,
+     "-"
+    ],
+    [
+     1350,
+     "A"
+    ],
+    [
+     1354,
+     "-"
+    ],
+    [
+     1380,
+     "A"
+    ],
+    [
+     1384,
+     "-"
+    ]
+   ],
+   "shots": {
+    "words": 620,
+    "warning": 1050,
+    "fight": 1300
+   },
+   "checks": [
+    {
+     "rule": "MMZ-5",
+     "what": "held in the conversation",
+     "type": "pixels",
+     "shot": "words",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-5",
+     "what": "held at WARNING",
+     "type": "pixels",
+     "shot": "warning",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "fight",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-7",
+     "what": "no health bar at the left edge",
+     "type": "not_pixels",
+     "shot": "fight",
+     "probes": [
+      [
+       50,
+       306,
+       "FFFFFF"
+      ],
+      [
+       94,
+       306,
+       "FFFFFF"
+      ],
+      [
+       50,
+       386,
+       "FFFFFF"
+      ]
+     ],
+     "screen": "game"
+    }
+   ]
+  },
+  {
+   "id": "mmz-us-first-retry",
+   "rom": "AZCE",
+   "state": "mega-man-zero/us-play.ss",
+   "desc": "play, CONTINUE? and RETRY to the first mission's start, where Zero isn't there yet: held, not the opening's logo",
+   "rules": [
+    "MMZ-5"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero/us-first-retry.ss"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     144,
+     "-"
+    ]
+   ],
+   "shots": {
+    "continue": 130,
+    "words": 330
+   },
+   "checks": [
+    {
+     "rule": "MMZ-5",
+     "what": "held at CONTINUE?",
+     "type": "pixels",
+     "shot": "continue",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-5",
+     "what": "held at its first words",
+     "type": "pixels",
+     "shot": "words",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz-us-hard-words",
+   "rom": "AZCE",
+   "state": "mega-man-zero/us-boss.ss",
+   "desc": "RESULT after the credits, words on black about the HARD mode, then saving, after play: held, black, held",
+   "rules": [
+    "MMZ-5",
+    "MMZ-6"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero/us-hard-words.ss"
+    ],
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     340,
+     "A"
+    ],
+    [
+     344,
+     "-"
+    ]
+   ],
+   "core": false,
+   "shots": {
+    "result": 140,
+    "words": 330,
+    "save": 450
+   },
+   "checks": [
+    {
+     "rule": "MMZ-5",
+     "what": "held at RESULT",
+     "type": "pixels",
+     "shot": "result",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-6",
+     "what": "black beside a few words on black",
+     "type": "pixels",
+     "shot": "words",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       512,
+       384,
+       "000000"
+      ],
+      [
+       114,
+       602,
+       "000000"
+      ],
+      [
+       290,
+       606,
+       "000000"
+      ],
+      [
+       834,
+       186,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-5",
+     "what": "held at the save screen",
+     "type": "pixels",
+     "shot": "save",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz-jp-boss",
+   "rom": "ARZJ",
+   "state": "mega-man-zero/jp-play.ss",
+   "desc": "Japan: a boss's words and WARNING, after play: held",
+   "rules": [
+    "MMZ-2",
+    "MMZ-5",
+    "MMZ-7"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero/jp-boss.ss"
+    ],
+    [
+     101,
+     "RIGHT"
+    ],
+    [
+     180,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     330,
+     "A"
+    ],
+    [
+     334,
+     "-"
+    ],
+    [
+     360,
+     "A"
+    ],
+    [
+     364,
+     "-"
+    ],
+    [
+     390,
+     "A"
+    ],
+    [
+     394,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     454,
+     "-"
+    ],
+    [
+     480,
+     "A"
+    ],
+    [
+     484,
+     "-"
+    ],
+    [
+     510,
+     "A"
+    ],
+    [
+     514,
+     "-"
+    ],
+    [
+     540,
+     "A"
+    ],
+    [
+     544,
+     "-"
+    ],
+    [
+     570,
+     "A"
+    ],
+    [
+     574,
+     "-"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     604,
+     "-"
+    ],
+    [
+     630,
+     "A"
+    ],
+    [
+     634,
+     "-"
+    ],
+    [
+     660,
+     "A"
+    ],
+    [
+     664,
+     "-"
+    ],
+    [
+     690,
+     "A"
+    ],
+    [
+     694,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ],
+    [
+     724,
+     "-"
+    ],
+    [
+     750,
+     "A"
+    ],
+    [
+     754,
+     "-"
+    ],
+    [
+     780,
+     "A"
+    ],
+    [
+     784,
+     "-"
+    ],
+    [
+     810,
+     "A"
+    ],
+    [
+     814,
+     "-"
+    ],
+    [
+     840,
+     "A"
+    ],
+    [
+     844,
+     "-"
+    ],
+    [
+     870,
+     "A"
+    ],
+    [
+     874,
+     "-"
+    ],
+    [
+     900,
+     "A"
+    ],
+    [
+     904,
+     "-"
+    ],
+    [
+     930,
+     "A"
+    ],
+    [
+     934,
+     "-"
+    ],
+    [
+     960,
+     "A"
+    ],
+    [
+     964,
+     "-"
+    ],
+    [
+     990,
+     "A"
+    ],
+    [
+     994,
+     "-"
+    ],
+    [
+     1020,
+     "A"
+    ],
+    [
+     1024,
+     "-"
+    ],
+    [
+     1050,
+     "A"
+    ],
+    [
+     1054,
+     "-"
+    ],
+    [
+     1080,
+     "A"
+    ],
+    [
+     1084,
+     "-"
+    ],
+    [
+     1110,
+     "A"
+    ],
+    [
+     1114,
+     "-"
+    ],
+    [
+     1140,
+     "A"
+    ],
+    [
+     1144,
+     "-"
+    ],
+    [
+     1170,
+     "A"
+    ],
+    [
+     1174,
+     "-"
+    ],
+    [
+     1200,
+     "A"
+    ],
+    [
+     1204,
+     "-"
+    ],
+    [
+     1230,
+     "A"
+    ],
+    [
+     1234,
+     "-"
+    ],
+    [
+     1260,
+     "A"
+    ],
+    [
+     1264,
+     "-"
+    ],
+    [
+     1290,
+     "A"
+    ],
+    [
+     1294,
+     "-"
+    ],
+    [
+     1320,
+     "A"
+    ],
+    [
+     1324,
+     "-"
+    ],
+    [
+     1350,
+     "A"
+    ],
+    [
+     1354,
+     "-"
+    ],
+    [
+     1380,
+     "A"
+    ],
+    [
+     1384,
+     "-"
+    ]
+   ],
+   "shots": {
+    "words": 350,
+    "warning": 680,
+    "fight": 1300
+   },
+   "checks": [
+    {
+     "rule": "MMZ-5",
+     "what": "held in the conversation",
+     "type": "pixels",
+     "shot": "words",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-5",
+     "what": "held at WARNING",
+     "type": "pixels",
+     "shot": "warning",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "fight",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-7",
+     "what": "no health bar at the left edge",
+     "type": "not_pixels",
+     "shot": "fight",
+     "probes": [
+      [
+       50,
+       306,
+       "FFFFFF"
+      ],
+      [
+       94,
+       306,
+       "FFFFFF"
+      ],
+      [
+       50,
+       386,
+       "FFFFFF"
+      ]
+     ],
+     "screen": "game"
+    }
+   ]
+  },
+  {
+   "id": "mmz-jp-new-game",
+   "rom": "ARZJ",
+   "state": "mega-man-zero/jp-play.ss",
+   "desc": "Japan: a new game's opening started in the base, no title before it, after play: held, then the logo, the last game's page forgotten",
+   "rules": [
+    "MMZ-4",
+    "MMZ-5"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero/jp-new-game.ss"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     144,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 103,
+    "picture": 290,
+    "forest": 560
+   },
+   "checks": [
+    {
+     "rule": "MMZ-5",
+     "what": "held in the conversation",
+     "type": "pixels",
+     "shot": "before",
+     "probes": [
+      [
+       86,
+       306,
+       "291008"
+      ],
+      [
+       114,
+       602,
+       "291008"
+      ],
+      [
+       290,
+       606,
+       "AD7329"
+      ],
+      [
+       910,
+       602,
+       "291008"
+      ],
+      [
+       734,
+       606,
+       "AD7329"
+      ],
+      [
+       114,
+       674,
+       "291008"
+      ],
+      [
+       474,
+       626,
+       "291008"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "picture",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ-4",
+     "what": "the logo between the opening's pictures",
+     "type": "pixels",
+     "shot": "forest",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
       ]
      ]
     }

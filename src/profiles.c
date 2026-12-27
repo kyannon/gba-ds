@@ -7427,44 +7427,61 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
 #define MMZ_LIT 32
 #define MMZ_COLOURS 0x030017A0 /* the 512 colours before the fade */
 #define MMZ_PLAY 3           /* the step a stage is played in (its scenes too) */
+#define MMZ_MISSION 0x02022B60 /* the mission, 1 to 16 (0 none: the base and the areas) */
+#define MMZ_ZERO 0x02022B7C  /* where Zero is kept; 0 before he's in the first mission */
 #define MMZ_CREDITS 8        /* the step the credits roll in */
 #define MMZ_MENU_OPEN 1      /* the pause menu's step while it takes buttons */
 #define MMZ_V_HUD 0xF0000001     /* 1 while Zero's health bar is up */
 #define MMZ_V_READY 0xF0000002   /* 1 where the pause menu can be opened, or is */
 #define MMZ_V_PICTURE 0xF0000003 /* 1 while the story's full-screen pictures are up, and through the credits */
-#define MMZ_V_TITLE 0xF0000005   /* 1 from power-on through the title */
+#define MMZ_V_TITLE 0xF0000005   /* 1 from power-on through the title, and as a new game's opening starts */
 #define MMZ_V_BAR 0xF0000004     /* what the bar shows, hashed: health, weapons */
 
 static bool mmz_step(Emu* e, int screen, int step) {
 	return emu_read8(e, MMZ_MODE) == screen && emu_read8(e, MMZ_MODE + 1) == step;
 }
-static uint16_t mmz_tile(Emu* e, int col, int row) {
-	return emu_read16(e, MMZ_TILES + (uint32_t) (row * 64 + col * 2));
+/* the bar's own top, two different tiles (as a mission starts, the whole layer has the first one for a frame): on row 5
+ * as the game begins, a row higher with every 4 more of health's most, row 1 at 32, all a Nurse elf can give */
+static bool mmz_top(Emu* e, uint32_t map) {
+	for (uint32_t y = 0; y <= 5; ++y) {
+		if (emu_read16(e, map + y * 64) == 0x1200 && emu_read16(e, map + y * 64 + 2) == 0x1201) return true;
+	}
+	return false;
 }
-/* the bar's own top, two different tiles (as a mission starts, the whole layer has the first one for a frame) */
+/* BG0's tile map as the screen has it */
+static uint32_t mmz_map(Emu* e) {
+	return 0x06000000 + (uint32_t) (emu_read16(e, 0x04000008) >> 8 & 31) * 0x800;
+}
+/* Up in the next frame's map, or in the screen's own: where the game slows down, a frame of the screen can find the next
+ * one's map emptied and not filled again yet, the bar still up. */
 static bool mmz_hud(Emu* e) {
-	return emu_read8(e, MMZ_MODE) == 0 && mmz_tile(e, 0, 5) == 0x1200 && mmz_tile(e, 1, 5) == 0x1201;
+	return emu_read8(e, MMZ_MODE) == 0 && (mmz_top(e, MMZ_TILES) || mmz_top(e, mmz_map(e)));
 }
 static bool mmz_menu(Emu* e) {
 	return mmz_step(e, 1, MMZ_MENU_OPEN) && emu_read8(e, MMZ_FADE) == MMZ_LIT;
 }
-/* BG0's columns 0 to cols - 1, rows y0 to y1, hashed */
-static uint32_t mmz_hash(Emu* e, int cols, int y0, int y1) {
+/* a BG0 map's columns 0 to cols - 1, rows 0 to y1, hashed */
+static uint32_t mmz_hash(Emu* e, uint32_t map, uint32_t cols, uint32_t y1) {
 	uint32_t h = 2166136261u;
-	for (int y = y0; y <= y1; ++y) {
-		for (int x = 0; x < cols; ++x) h = (h ^ mmz_tile(e, x, y)) * 16777619u;
+	for (uint32_t y = 0; y <= y1; ++y) {
+		for (uint32_t x = 0; x < cols; ++x) h = (h ^ emu_read16(e, map + y * 64 + x * 2)) * 16777619u;
 	}
 	return h;
+}
+/* a full-screen picture of the story: they alone are drawn in 256 colours on BG1 */
+static bool mmz_picture(Emu* e) {
+	return mmz_step(e, 0, MMZ_PLAY) && (emu_read16(e, 0x0400000A) & 0x80);
 }
 static uint32_t mmz_virt(Emu* e, uint32_t addr) {
 	switch (addr) {
 	case MMZ_V_HUD: return mmz_hud(e);
 	case MMZ_V_READY: return (mmz_step(e, 0, MMZ_PLAY) && mmz_hud(e)) || mmz_menu(e);
-	/* (the pictures alone are drawn in 256 colours on BG1) */
-	case MMZ_V_PICTURE: return (mmz_step(e, 0, MMZ_PLAY) && (emu_read16(e, 0x0400000A) & 0x80)) || mmz_step(e, 0, MMZ_CREDITS);
+	case MMZ_V_PICTURE: return mmz_picture(e) || mmz_step(e, 0, MMZ_CREDITS);
 	/* (on after QUIT THE GAME too, where the step stays CONTINUE?'s: BG2 has the logo in 256 colours, never in play) */
-	case MMZ_V_TITLE: return mmz_step(e, 0, 0) || (emu_read8(e, MMZ_MODE) == 0 && emu_read8(e, MMZ_MODE + 1) != MMZ_PLAY && (emu_read16(e, 0x0400000C) & 0x80));
-	case MMZ_V_BAR: return mmz_hud(e) ? mmz_hash(e, 3, 5, 15) : 0;
+	/* (and as a new game's opening starts, the first mission's pictures before Zero is in it: a cleared file loaded in the
+	 * base has no title before it. Its RETRY has no Zero for a while either, but no picture) */
+	case MMZ_V_TITLE: return mmz_step(e, 0, 0) || (mmz_picture(e) && emu_read8(e, MMZ_MISSION) == 1 && !emu_read32(e, MMZ_ZERO)) || (emu_read8(e, MMZ_MODE) == 0 && emu_read8(e, MMZ_MODE + 1) != MMZ_PLAY && (emu_read16(e, 0x0400000C) & 0x80));
+	case MMZ_V_BAR: return mmz_hud(e) ? mmz_hash(e, mmz_map(e), 3, 15) : 0;
 	}
 	return 0;
 }
@@ -7584,7 +7601,7 @@ static const char* mmz_pages(Emu* s, const void* state, uint32_t* const* out, in
 	for (f = 0; stood < 12; ++f) {
 		if (f == 120 || emu_cancelled(s)) return "ELF LIST didn't settle";
 		emu_frame_blind(s, 0);
-		const uint32_t now = mmz_hash(s, 30, 0, 19) ^ emu_read16(s, 0x04000014);
+		const uint32_t now = mmz_hash(s, MMZ_TILES, 30, 19) ^ emu_read16(s, 0x04000014);
 		stood = emu_read8(s, MMZ_PAGE) == 2 && mmz_menu(s) && now == was ? stood + 1 : 0;
 		was = now;
 	}
@@ -23465,7 +23482,7 @@ static const MapProfile profiles[] = {
 			/* Zero's health bar and weapons off the game screen (MMZ-7): BG0's pixels in palette 1 at the left
 			 * edge, the rest of the layer (a boss's bar, the words) staying */
 			.on = { { MMZ_V_HUD, 1, 1, 4 } },
-			.key = { .bg1 = 1, .lo = 16, .hi = 31, .x0 = 0, .y0 = 40, .x1 = 23, .y1 = 127 },
+			.key = { .bg1 = 1, .lo = 16, .hi = 31, .x0 = 0, .y0 = 0, .x1 = 23, .y1 = 127 },
 			.drop = true,
 			/* the game's fades (MMZ-6) */
 			.fadeLit = mmz_lit,
