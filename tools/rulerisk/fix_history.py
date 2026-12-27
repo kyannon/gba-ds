@@ -41,6 +41,13 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"e79cc395": ("sonic-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: four boss fights' display has other layers on: the logo, the HUD on the game screen
+	"e79cc395/2": ("sonic-advance-3", "OAM", "OVERLOAD"),  # tests: the same run: a special key in an act is the hubs' key icon: a hub's layout
+	"e79cc395/3": ("crash-bandicoot-the-huge-adventure", "TIM", "RACE"),  # tests: a whole TAS played here: the level's page over the Warp Room for up to half a second
+	"e79cc395/4": ("crash-bandicoot-the-huge-adventure", "REG", "INCOMPLETE"),  # tests: found beside it: WARP ROOM from the pause: the page on the black between
+	"e79cc395/5": ("crash-bandicoot-2-n-tranced", "TIM", "RACE"),  # tests: the same as The Huge Adventure's
+	"e79cc395/6": ("crash-bandicoot-2-n-tranced", "REG", "INCOMPLETE"),  # tests: the same as The Huge Adventure's
+	"e79cc395/7": ("super-monkey-ball-jr", "RAM", "WRONGVAR"),  # tests: a TAS that goes wrong here: the "mode" wanders in play, 0 for up to 50 frames: the preview gone
 	"a5baab78": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # device: a beaten castle's own fade (mode 0x28) not held: the bar back on the game screen for it, in every release
 	"bb8e87bf": ("super-mario-advance-2", "REG", "REGION"),  # tests: a whole TAS played here (Dec 26): BG0's screen block 0x10 lower in Japan, and another value in Bowser's fight: the bar back on the game screen
 	"bb8e87bf/2": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # tests: the same run: some levels have ground on the scenery's layer: told by the game's own kind of level
@@ -1045,4 +1052,11 @@ FIX_DETAIL = {
 	"092ffaa7/2": dict(rule="SMB2-6", fix="patch"),  # more colours on its list
 	"4e16125c": dict(rule="SRTOG-1", fix="sturdy"),  # the whole ring measured on the title
 	"4e16125c/2": dict(rule="SRTOG-1", fix="sturdy"),  # the edge's shades left out
+	"e79cc395": dict(rule="SA3-3", fix="patch"),  # the layers that vary left out of the probe
+	"e79cc395/2": dict(rule="SA3-3/key", fix="sturdy"),  # by the time's label
+	"e79cc395/3": dict(rule="CHA-2", fix="sturdy"),  # logoIfOr, every frame
+	"e79cc395/4": dict(rule="CHA-6", fix="sturdy"),  # held from the pause to the next place
+	"e79cc395/5": dict(rule="CB2-2", fix="sturdy"),  # logoIfOr, every frame
+	"e79cc395/6": dict(rule="CB2-6", fix="sturdy"),  # held from the pause to the next place
+	"e79cc395/7": dict(rule="SMBJ-3", fix="sturdy"),  # the top HUD's own sprite says play
 }
