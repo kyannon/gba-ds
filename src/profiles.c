@@ -2892,6 +2892,7 @@ static const char* srtog_compose(Emu* s, const void* state, uint32_t* const* out
 #define SROG2_V_VIEW 0xF0000001
 #define SROG2_V_ON 0xF0000002
 #define SROG2_V_NEVER 0xF0000003
+#define SROG2_V_BAR 0xF0000004 /* the cursor's HP and EN bar alone on BG0 and BG1 (SRTOG2-10) */
 #define SROG2_ON { SROG2_V_ON, 0xFF, 1, 4 }
 #define SROG2_D 0x181818u        /* the frames' dark edge */
 #define SROG2_L 0xEFF7EFu        /* ... and light one */
@@ -2904,6 +2905,26 @@ static uint32_t srog2_virt(Emu* e, uint32_t addr) {
 	switch (addr) {
 	case SROG2_V_ON: return scene == 1 || scene == 2;
 	case SROG2_V_NEVER: return 0;
+	case SROG2_V_BAR: {
+		/* on the map, not aiming (0x02000850 0xFF), BG1 on, its visible tiles (30 by 20) only a strip of the top
+		 * or bottom 2 rows, at most 15 tiles from one side: the bar's box (windows, menus, conversations and the
+		 * aiming bars fill more) */
+		const uint16_t disp = emu_read16(e, 0x04000000), cnt = emu_read16(e, 0x0400000A);
+		if (scene != 1 || emu_read8(e, 0x02000850) != 0xFF || !(disp & 0x0200) || (cnt & 0xC000)) return 0;
+		const uint32_t base = 0x06000000u + ((cnt >> 8) & 31) * 0x800u;
+		int r0 = 99, r1 = -1, c0 = 99, c1 = -1;
+		for (int r = 0; r < 20; ++r) {
+			for (int c = 0; c < 30; ++c) {
+				if (!emu_read16(e, base + (r * 32 + c) * 2)) continue;
+				if (r < r0) r0 = r;
+				if (r > r1) r1 = r;
+				if (c < c0) c0 = c;
+				if (c > c1) c1 = c;
+			}
+		}
+		if (r1 < 0 || c1 - c0 >= 15 || (c0 > 1 && c1 < 28)) return 0;
+		return (r1 <= 1) || (r0 >= 18);
+	}
 	case SROG2_V_VIEW: {
 		uint32_t v[4] = { emu_read8(e, SROG2_PHASE), scene,
 		                  (uint32_t) emu_read16(e, 0x04000000) & 0x1F07u | (uint32_t) (emu_read16(e, 0x0400000C) & 0xFF00) << 8,
@@ -24884,6 +24905,10 @@ static const MapProfile profiles[] = {
 			.fadeFrame = true, /* (its battle scenes' fade to black: registers changed during the frame) */
 		},
 		.combat = { { SROG2_V_NEVER, 0xFF, 1, 4 } },
+		/* the cursor's HP and EN bar (its text on BG0, its box on BG1) left off the game screen while it's the only
+		 * thing there; the second screen shows the unit already (SRTOG2-10) */
+		.hideWhen = { { SROG2_V_BAR, 0xFF, 1, 4 } },
+		.hideLayers = 0x3,
 		/* the title's lettering and ring: sprites (as the copyright line below them), past the health and
 		 * safety screen (A) */
 		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1100 } }, .layers = 0x10, .maxY = 140, .rev = 2,

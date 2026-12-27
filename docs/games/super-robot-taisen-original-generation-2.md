@@ -33,11 +33,14 @@ A first version (Dec 26, 2026), written to match Super Robot Taisen: Original Ge
 
 **SRTOG2-8. Fades.** The second screen fades to black or to white and back with the game screen, step for step (GEN-30): into and out of battle scenes, conversations and episodes. Its fade into a battle scene changes the game's registers during the frame, so it's read from the game screen itself: its brightest pixel coming down step by step. A flash all at once (a hit in a battle scene) isn't a fade, and isn't followed.
 
-**SRTOG2-9. Game screen untouched.** Nothing leaves the game screen: windows, menus, the forecast, conversations and the battle scene stay where the game draws them.
+**SRTOG2-9. Game screen untouched.** Nothing leaves the game screen (but the bar of SRTOG2-10): windows, menus, the forecast, conversations and the battle scene stay where the game draws them.
+
+**SRTOG2-10. The cursor's HP and EN bar left off the game screen.** With the cursor resting on a unit, the game shows the unit's HP and EN in a bar at the top left or right; that's what the second screen shows already (SRTOG2-4), so the bar isn't drawn on the game screen. The bar aiming at an enemy shows (two bars, the enemy's and the player's unit's, with the chance to hit: something the second screen doesn't have). *Exception* to GEN-2 (the owner's, Dec 27).
 
 ## Exceptions
 
 - SRTOG2-7: the unit's window and the Mission and Btl Mastery screens rebuilt as big as the whole screen, from their own frames, boxes and background.
+- SRTOG2-10: the cursor's HP and EN bar left off the game screen.
 
 ## Not covered yet
 
@@ -53,6 +56,7 @@ A first version (Dec 26, 2026), written to match Super Robot Taisen: Original Ge
 - The window's frame lines: down, 3 columns (dark, light, dark) at the edges and 6 between boxes (two of those); across, 2 rows at the top (dark, light), 2 at the bottom (0xC6CEC6, dark) and 4 between rows of boxes (0xC6CEC6, dark, dark, light). Knobs (greys) where they meet: 16 columns over the line across, a row above and below a column wider than the line down. The window's lines: x 0, 45 (the top row only), 117 and 213; y 0, 46 and 94.
 - The battle scenes' fade to black: the screen darkens while the blend registers at the frame's end and the palette don't change (written during the frame); read from the screen (`hud.fadeFrame`). The fade back up is by BLDY (mode 3).
 - The bot's tools (session scratch, not in the repo): the harness driven from Python, START skipping a story scene to its "Save?" question (A: No), AnimSkip on the attack screen's menu (DOWN, DOWN, A) for battles on the map without their scenes.
+- The bar's layers: its text on BG0 (text drawn into tiles of their own: BG0's map is full whatever it shows), its box on BG1 (map at screen block BG1CNT >> 8, 32x32, tiles only where something is drawn: the bar's 2 rows at the top, 14 tiles at one side; windows, menus and conversations fill much more). 0x02000850: 0xFF but while aiming at a target (7) or in the map menu (1). SRTOG2-10's test: srog2_virt SROG2_V_BAR.
 - The cursor on a unit brings up its HP and EN in a bar at the top right (its text on BG0, as every window's): the free cursor's test leaves out the top and bottom 16 rows' corner bar.
 
 ## For the merge

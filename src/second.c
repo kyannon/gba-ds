@@ -864,7 +864,7 @@ static void second_map_setup(const char* code, bool logoOnly) {
 		int nRules = 0;
 		while (prof && nRules < (int) (sizeof(prof->hideSprites) / sizeof(prof->hideSprites[0])) && prof->hideSprites[nRules].x1) ++nRules;
 		/* (with hideWhen: off until the frame loop finds it matching) */
-		sec.hideWhenProf = prof && nRules && prof->hideWhen[0].addr ? prof : NULL;
+		sec.hideWhenProf = prof && (nRules || prof->hideLayers) && prof->hideWhen[0].addr ? prof : NULL; /* (layers alone: SRTOG2-10) */
 		sec.hideWhenN = nRules, sec.hideWhenOn = false;
 		if (sec.hideWhenProf && sec.hideWhenProf->hideLayers) emu_layers(sec.emu, 0x1F); /* (hideLayers: on until hideWhen matches) */
 		emu_hide_sprites(sec.emu, prof && !sec.hideWhenProf ? prof->hideSprites : NULL, sec.hideWhenProf ? 0 : nRules);

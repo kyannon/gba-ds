@@ -1093,6 +1093,156 @@
      "frac": 0.9
     }
    ]
+  },
+  {
+   "id": "og2-us-bar",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-turn3-menu.ss",
+   "desc": "turn 3 of the first battle, Lamia's command menu: B, the cursor on her: no HP and EN bar on the game screen (her window on the second); A, attack, Illusion Arrow, the cursor on an enemy: the two aiming bars show",
+   "rules": [
+    "SRTOG2-4",
+    "SRTOG2-10"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     30,
+     "B"
+    ],
+    [
+     36,
+     "-"
+    ],
+    [
+     210,
+     "B"
+    ],
+    [
+     216,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     266,
+     "-"
+    ],
+    [
+     300,
+     "DOWN"
+    ],
+    [
+     306,
+     "-"
+    ],
+    [
+     330,
+     "A"
+    ],
+    [
+     336,
+     "-"
+    ],
+    [
+     380,
+     "DOWN"
+    ],
+    [
+     386,
+     "-"
+    ],
+    [
+     400,
+     "DOWN"
+    ],
+    [
+     406,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     426,
+     "-"
+    ],
+    [
+     480,
+     "LEFT"
+    ],
+    [
+     486,
+     "-"
+    ],
+    [
+     500,
+     "LEFT"
+    ],
+    [
+     506,
+     "-"
+    ],
+    [
+     520,
+     "LEFT"
+    ],
+    [
+     526,
+     "-"
+    ],
+    [
+     540,
+     "UP"
+    ],
+    [
+     546,
+     "-"
+    ],
+    [
+     560,
+     "UP"
+    ],
+    [
+     566,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hover": 120,
+    "aim": 640
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-10",
+     "what": "the aiming bars on the game screen, not the hover bar",
+     "type": "differs",
+     "a": {
+      "shot": "hover",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "aim",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
   }
  ]
 }
