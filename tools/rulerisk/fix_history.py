@@ -580,6 +580,8 @@ FIXES = {
 	"d5c030f1/34": ("gt-advance-championship-racing", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
 	"d5c030f1/35": ("mario-power-tennis", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
 	"d5c030f1/36": ("harry-potter-and-the-prisoner-of-azkaban", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
+	"33663582": ("castlevania-aria-of-sorrow", "LOGO", "CONTENT"),  # device (the owner, Dec 27): the subtitle's band cut into
+	"33663582/2": ("pokemon-pinball", "LOGO", "CONTENT"),  # device: a notch at the top of the P, Europe only
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -1151,4 +1153,6 @@ FIX_DETAIL = {
 	"d5c030f1/34": dict(rule="GT1-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
 	"d5c030f1/35": dict(rule="MPT-1", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
 	"d5c030f1/36": dict(rule="HPA-6", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
+	"33663582": dict(rule="CVA-4", fix="sturdy"),
+	"33663582/2": dict(rule="PP-4", fix="sturdy"),
 }
