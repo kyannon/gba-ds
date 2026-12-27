@@ -692,6 +692,7 @@ ROUNDS = {
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-26", "side build movie-finds-4 (4dbe4f88)", 0),  # a recorded run's fixes: "all pass all tests"
+		("2026-12-27", "side build movie-finds-4 3 (2cd956e5)", 0),  # the skipped preview: "all tests pass on device"
 	],
 	"gunstar-super-heroes": [
 		("2026-12-17", "side build new-games-batch", 2),  # HUD back on the game screen after the first area; garbage in the HUD's old rows (GSH-2)
@@ -881,6 +882,7 @@ ROUNDS = {
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
 		("2026-12-26", "side build movie-finds-3 (4ab2d283)", 0),  # "looks good other than the fades": the second screen to fade with the game's, a change asked for
 		("2026-12-26", "side build movie-finds-3 (afa7c946)", 1),  # the fades look good; restarting the game, the second screen's stutters after the ATLUS logo
+		("2026-12-27", "side build movie-finds-4 3 (2cd956e5)", 0),  # the fade in at the start: "all tests pass on device"
 	],
 	"castlevania-circle-of-the-moon": [
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"

@@ -424,7 +424,7 @@ static int stray_near(const uint32_t* px, const uint8_t* on, bool want, int x, i
  * background. Every pair near it is tried, for the one that explains it best (a darker outline when it's close).
  * Sets its colour, and returns its strength (0: no mix of them, a fringe colour of the game's own) */
 static int stray_soften(const LogoSpec* L, const uint8_t* opaque, const uint8_t* was, uint32_t* fg, const uint32_t* title, int i) {
-	enum { MOST = 96, APART = 60, UNLIKE = 40 }; /* (not FAR: Windows' headers define it) */
+	enum { MOST = 96, APART = 60, UNLIKE = 40 }; /* (not FAR: Windows' headers define it, and the RetroArch core is built there) */
 	int x = i % GBA_W, y = i / GBA_W, seen = 0, nf = 0, nb = 0;
 	if (stray_colour(L, fg[i], L->stray.drop)) return 0;
 	uint32_t f[MOST], b[MOST + 2];
