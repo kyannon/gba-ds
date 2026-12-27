@@ -47,6 +47,7 @@ ROUNDS = {
 		("2026-12-26", "side build logo-outlines-redrawn-5 2 (ee92441e)", 0),  # the redrawn logo: "merge"
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 1),  # the stray pixels' removal: "cutting into the actual logo"
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"v-rally-3": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 2),
@@ -79,6 +80,8 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 1", 0),  # a change of look asked for
 		("2026-12-25", "side build dark-screens 2", 0),  # not mentioned again: fine
 		("2026-12-25", "side build logo-outlines-redrawn-2 3 (e45e1d0d)", 0),  # the redrawn logo: "this set of logos is good now"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	# From the games' progress docs (recorded Dec 7, 2026, branch rule-risk-records)
 	"mmbn6": [
@@ -98,6 +101,8 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 1),  # the stray pixels' removal: "cutting into the actual logo"
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"pac-man-collection": [
 		("2026-12-21", "side build 6 (b107b51c)", 2),  # the logos made late, the banner's red (242f9d60)
@@ -150,6 +155,7 @@ ROUNDS = {
 		("2026-12-07", "build 2", 0),  # the owner: done (the work between was more cases, not fixes)
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"mario-power-tennis": [
 		("2026-12-03", "side build 1", 3),  # pause menu black, flicker on a long frame, the ball at the top (7626b01c)
@@ -161,6 +167,7 @@ ROUNDS = {
 		("2026-12-25", "side build logo-outlines-redrawn-2 3 (e45e1d0d)", 0),  # the redrawn logo, Japan's white edge kept: "this set of logos is good now"
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 1),  # the stray pixels' removal: "cutting into the actual logo"
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"tom-and-jerry-in-infurnal-escape": [
 		("2026-12-21", "side build 6 (b107b51c)", 1),  # the logo (8af78259)
@@ -243,6 +250,8 @@ ROUNDS = {
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
 		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # a change asked for (GEN-30: the fade), not a fault
 		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	# The v1.9 final dev build (69668266), Dec 8, 2026: the owner's "all tests pass on this build"
 	"golden-sun": [
@@ -283,6 +292,8 @@ ROUNDS = {
 	"warioware-twisted": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 		("2026-12-25", "side build logo-outlines (c57c5acb)", 0),  # the outlined logo: "merge them"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"breath-of-fire": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
@@ -297,11 +308,15 @@ ROUNDS = {
 		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
 		("2026-12-16", "final dev build v1.9.3 (e771c669)", 0),  # "all tests pass on device"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 1),  # the logo cut by hand: a notch at the top of the P (Europe)
+		("2026-12-27", "side build logo-stray-pixels-2 3 (33663582)", 0),  # "merge into dev"
 	],
 	"sonic-pinball-party": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
 		("2026-12-10", "side build flaky-pinball-cases (9d675421)", 0),  # "all tests pass on device": the live tables after the copies' tile queue fix
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"advance-wars": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
@@ -332,6 +347,7 @@ ROUNDS = {
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-26", "side build movie-finds-2 (3fcf16d6)", 0),
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"duel-masters-sempai-legends": [
 		("2026-12-09", "side build 1 (8bff27a)", 1),  # duels showed the logo; the coin flip read as the list (51361374)
@@ -357,6 +373,7 @@ ROUNDS = {
 		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 0),  # a change asked for (GEN-30: the fade), not a fault
 		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # a change asked for (the doorways' fade), not a fault
 		("2026-12-24", "side build intentional-second-screen 4 (1249c778)", 0),  # "max payne is good"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"duel-masters-shadow-of-the-code": [
 		("2026-12-08", "side build 1 (56c366fd)", 2),  # the opponent's turn kept a card; B on a prize pack kept it (slot 5 was the test state, not a fault)
@@ -374,6 +391,7 @@ ROUNDS = {
 		("2026-12-25", "side build logo-outlines-redrawn-2 1 (96412e79)", 1),  # the logo: its half-covered badge "still looks way too broken"
 		("2026-12-25", "side build logo-outlines-redrawn-2 2 (4e00227c)", 1),  # the logo: PINBALL's P cut short above MAYHEM, its blue side thinning out
 		("2026-12-25", "side build logo-outlines-redrawn-2 3 (e45e1d0d)", 0),  # the redrawn logo: "this set of logos is good now"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"sonic-advance-3": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
@@ -398,6 +416,8 @@ ROUNDS = {
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-25", "side build logo-outlines-redrawn-3 1 (8876d540)", 0),  # the redrawn logo: "these logos look good"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"mario-party-advance": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
@@ -409,10 +429,12 @@ ROUNDS = {
 		("2026-12-26", "side build logo-outlines-redrawn-8 1 (dd7a1c69)", 0),  # the redrawn logo: "other logos in this set look good"
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 1),  # the stray pixels' removal: "cutting into the actual logo"
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"gt-advance-2-rally-racing": [
 		("2026-12-11", "side build racing-games (597d9d5f)", 0),  # "all tests pass on device": the seven racing games and the older HUD-split games
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"konami-krazy-racers": [
 		("2026-12-11", "side build racing-games (597d9d5f)", 0),  # "all tests pass on device": the seven racing games and the older HUD-split games
@@ -440,6 +462,7 @@ ROUNDS = {
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
 		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 1),  # the logo lit through the menus' striped wipe
 		("2026-12-24", "side build intentional-second-screen batch 2 round 4 (d05ea78c)", 0),  # "both good"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"mario-pinball-land": [
 		("2026-12-11", "side build code-cleanup-10 (21cb8027)", 0),  # "all tests pass on device": code cleanup round 27
@@ -447,6 +470,8 @@ ROUNDS = {
 		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the cannon's view in grey
 		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # "looks good"
 		("2026-12-26", "side build logo-outlines-redrawn-6 1 (841025a1)", 0),  # the redrawn logo: "other logos look good"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"super-mario-advance-2": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
@@ -464,6 +489,8 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 2", 1),  # a place name's last letter on the second screen
 		("2026-12-25", "side build dark-screens 3", 0),  # "tests all pass on device"
 		("2026-12-25", "side build logo-outlines-redrawn-3 1 (8876d540)", 0),  # the redrawn logo: "these logos look good"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"dragon-ball-advanced-adventure": [
 		("2026-12-15", "side build 1 (776ebca2)", 0),  # "rules work on device"; then a layout change asked for (side build 2)
@@ -545,6 +572,8 @@ ROUNDS = {
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 		("2026-12-25", "side build logo-outlines-redrawn-3 1 (8876d540)", 0),  # the redrawn logo: "these logos look good"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"smugglers-run": [
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
@@ -560,6 +589,8 @@ ROUNDS = {
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-25", "side build dark-screens 1", 1),  # odd going into a battle
 		("2026-12-25", "side build dark-screens 2", 0),  # not mentioned again: fine
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"banjo-kazooie-gruntys-revenge": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
@@ -601,6 +632,8 @@ ROUNDS = {
 		("2026-12-20", "side build issue-169 (da00c8ec)", 0),  # "checks all pass on device": Japan's roaming clan battle, deployment, Cyril's Pub, Shop and Monster Bank
 		("2026-12-20", "side build issue-169 (212d79f9), every release", 0),  # "passes on device": the USA's and Europe's encounter scene, Sprohm's Shop and Prison
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"fire-emblem": [
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
@@ -629,6 +662,8 @@ ROUNDS = {
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 		("2026-12-24", "side build issue-170 (92a90bcf)", 0),  # the owner: "works on device": Deck Edit after cards are moved (issue #170)
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"yu-gi-oh-the-sacred-cards": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the logo a box of the title picture (YSC-4); duels not reached yet
@@ -637,15 +672,20 @@ ROUNDS = {
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 		("2026-12-25", "side build logo-outlines-redrawn-4 1 (6e31dae4)", 0),  # the redrawn logo: "yes, merge into dev"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"demikids": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 		("2026-12-25", "side build logo-outlines-redrawn-3 1 (8876d540)", 0),  # the redrawn logo: "these logos look good"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"goodboy-galaxy": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"jet-grind-radio": [
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
@@ -678,6 +718,7 @@ ROUNDS = {
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"super-monkey-ball-jr": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 0),  # no fault; the owner's wishes after trying it: the preview dimmed, the top HUD on the second screen (SMBJ-7)
@@ -720,6 +761,8 @@ ROUNDS = {
 		("2026-12-19", "side build crash-spyro 16 (ac38cfa4)", 0),  # "working fully on USA and EUR": maps, the breath markers, the logo
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"crash-bandicoot-2-n-tranced": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CB2-3)
@@ -732,6 +775,8 @@ ROUNDS = {
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
 		("2026-12-25", "side build movie-finds (ea0ce0c0)", 0),  # "all tests pass on device"
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"crash-bandicoot-the-huge-adventure": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: RESTART TRIAL on the second screen in a time trial (CHA-3)
@@ -764,6 +809,8 @@ ROUNDS = {
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
 		("2026-12-25", "side build logo-outlines-redrawn-4 1 (6e31dae4)", 0),  # the redrawn logo: "yes, merge into dev"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"baldurs-gate-dark-alliance": [
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
@@ -794,6 +841,8 @@ ROUNDS = {
 		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-25", "side build logo-outlines-redrawn-4 1 (6e31dae4)", 0),  # the redrawn logo: "yes, merge into dev"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"yu-gi-oh-the-eternal-duelist-soul": [
 		("2026-12-21", "side build code-cleanup-15 (eee35b52)", 0),  # "all checks pass on device": code cleanup round 32
@@ -852,6 +901,8 @@ ROUNDS = {
 		("2026-12-24", "side build intentional-second-screen, batch 2", 1),  # a saved game's opening window counted as a stage
 		("2026-12-24", "side build issue-stafy-continue (8180e700)", 0),  # "test passes on device"
 		("2026-12-24", "side build issue-stafy-continue 2 (3740a5fd)", 0),  # "all passes on device" (START's white fades)
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"super-mario-advance-4": [
 		("2026-12-23", "side build intentional-second-screen 2 (655f4142)", 1),  # the card boxes as a level begins (and the map's wipe: a change asked for)
@@ -876,6 +927,7 @@ ROUNDS = {
 	"river-city-ransom-ex": [
 		("2026-12-25", "side build logo-rcr-japan (b43e8f15)", 0),  # the logo without its panel: "rcr build looks good"
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"castlevania-circle-of-the-moon": [
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
@@ -915,6 +967,8 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 1", 2),  # the countdown on both screens as it opens, and on the game screen as the boss is beaten
 		("2026-12-25", "side build dark-screens 2", 0),  # not mentioned again: fine
 		("2026-12-26", "side build logo-outlines-redrawn-7 1 (ee4ba512)", 0),  # the redrawn logo: "all of these look good"
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 	"dragon-ball-z-buus-fury": [
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
@@ -938,5 +992,17 @@ ROUNDS = {
 	"game-boy-wars-advance-1-2": [
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 0),  # the stray pixels removed: not on the owner's list of faults
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"
+	],
+	"boktai-the-sun-is-in-your-hand": [
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
+	],
+	"castlevania-aria-of-sorrow": [
+		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 1),  # the logo cut by hand: the band behind the subtitle cut into
+		("2026-12-27", "side build logo-stray-pixels-2 3 (33663582)", 0),  # "merge into dev"
+	],
+	"harry-potter-and-the-prisoner-of-azkaban": [
+		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
 }
