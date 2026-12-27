@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-REV = 2
+REV = 3
 P = 8  # clear pixels kept round each logo while it's worked on
 lum=lambda c:(c[...,0]*299+c[...,1]*587+c[...,2]*114)//1000
 E8=np.ones((3,3),bool);E4=nd.generate_binary_structure(2,1)
@@ -187,9 +187,17 @@ def cbg(k,a,t):
     L_=lum(t);bad=m&~B&~G&~Y&(L_>110);put(c,bad,(90,90,99));return ring(c,(0,0,0),E8)
 @rec('A2CE','A2CP','A2CE-recolor')
 def aos(k,a,t):
+    # the subtitle's band: its own red out to a straight bottom edge, where the title's black bird covers two pixels of it
+    red=(33,24,33) if k=='A2CE-recolor' else (156,24,41);Z=box(a,(74,42,138,52));s=a[...,3]>0
     if k=='A2CE-recolor':
-        c=tidy(hard(a,t),crumbs=4);warm=(c[...,3]>0)&(c[...,0]>215)&(c[...,1]>110)&(c[...,1]<205)&(c[...,2]<190)&dil(c[...,3]==0,1);c[warm]=0;return back(tidy(c,crumbs=4),a,box(a,(136,14,150,26)))
-    c=tidy(hard(a,t),crumbs=4);yel=isc(c,'FFF76B FFFFBD FFC631 FFE75A',28);c[yel]=0;return tidy(c,crumbs=4)
+        c=tidy(hard(a,t),crumbs=4);warm=(c[...,3]>0)&(c[...,0]>215)&(c[...,1]>110)&(c[...,1]<205)&(c[...,2]<190)&dil(c[...,3]==0,1);c[warm]=0
+        c=back(tidy(c,crumbs=4),a,box(a,(136,14,150,26)));a2,t2,*_=load('A2CE');band=Z&(aos('A2CE',a2,t2)[...,3]>0)  # (the same tiles, other colours)
+    else:
+        c=tidy(hard(a,t),crumbs=4);yel=isc(c,'FFF76B FFFFBD FFC631 FFE75A',28);c[yel]=0;c=tidy(c,crumbs=4)
+        band=Z&(c[...,3]>0)
+        for y in range(46,53):
+            x=np.where(band[P+y])[0];band[P+y,x[0]:x[-1]+1]=True
+    m=band&s;put(c,m,a[...,:3][m]);put(c,band&~s,red);c[Z&~band]=0;return c
 @rec('AC8J')
 def cb2(k,a,t): return tidy(hard(a,t,dark=60),holes=12)
 @rec('ASTJ')
@@ -379,6 +387,8 @@ def ppr(k,a,t):
     g=(181,181,181)
     for y in range(90,121): put(b,box(a,(1,y,1,y)),(206,206,206) if y<91 or y>118 else g)
     put(b,box(a,(2,91,2,118)),(255,255,255))
+    if k=='BPPP':  # the grey line along the top of the P, which is as light as the background there
+        m=box(a,(6,87,19,88));put(b,m,t[m])
     b=ring(b,(255,255,255),E8,ins=False);s=b[...,3]>0;o=outside(s,E4)
     ball=box(a,(30,76,132,120));put(b,~s&(~o|ball&nd.binary_closing(s,E8,12)),(255,255,255));return b
 @rec('AY7E')
