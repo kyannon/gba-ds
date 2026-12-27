@@ -380,7 +380,7 @@ def run_app(case, args, workdir):
     # overlays off, so the goldens are the games' pictures alone: a case can turn them on)
     # (audio_auto off: on a busy machine the sound runs dry, and its "Sound delay raised" notice, by the
     # machine's speed, got into pictures)
-    cmd = [args.bin, "--state-dir=" + statedir, "--input-script=" + script, "--quick_bar_hint=0", "--overlays=off", "--audio_auto=0", "--patch_dir=" + patchdir] + extra
+    cmd = [args.bin, "--state-dir=" + statedir, "--input-script=" + script, "--overlays=off", "--audio_auto=0", "--patch_dir=" + patchdir] + extra
     for k, v in case.get("config", {}).items():
         cmd.append("--%s=%s" % (k, v))
     if case.get("state"):

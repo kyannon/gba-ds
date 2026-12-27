@@ -3290,7 +3290,7 @@ static const char* const grRows[GR_ALL][GR_MAX] = {
 	[GR_LAYOUT] = { "one_screen", "swap", "single_layout", "single_size", "pad_cover", "map", "@turning", "overlays", "pinball_live", "|",
 	                "screen_placement", "toggle_button", "screen_match", "@bezelcolors", "bezel_logo", "overlay_screens", "@secondbg",
 	                "logo_background", "map_interval", "custom_logos", "@logofolder" },
-	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo", "quick_bar_hint" },
+	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo" },
 	[GR_PLAY] = { "fast_forward", "rewind", "save_on_quit", "auto_load", "@hardcore", "|", "game_boy_player", "rumble_strength", "rewind_seconds", "ff_mute", "ff_rewind_signs",
 	              "show_fps", "match_display", "frame_buffer", "audio_latency", "audio_auto", "performance", "#Only in this game", "cpu_boost" },
 	[GR_SYSTEM] = { "language", "theme", "accent", "show_all", "name_tags", "!updates", "|", "!bios", "!rompath", "@saves",
@@ -6017,7 +6017,6 @@ static void su_write(Setup* s) {
 	switch (s->step) {
 	case 1:
 		if (v == SU_PLAY_BUTTONS) su_set(c, "left_stick_dpad", "1");
-		if (v == SU_PLAY_TOUCH) su_set(c, "quick_bar_hint", "1");
 		s->choice[5][0] = v == SU_PLAY_PAD ? 1 : 0; /* (what step 6 starts on) */
 		break;
 	case 2:
