@@ -387,7 +387,9 @@ gives each read here the keys the same read got there, and compares the places t
 | `.bk2` from BizHawk 2.2.2 to 2.11.1, mGBA core | `movie-ref-VERSION` | `scripts/build-movie-ref.sh VERSION` |
 | `.bk2` from BizHawk 1.11.6 or 1.11.7, 2.1 or 2.2, mGBA core | `movie-ref-VERSION` | `scripts/build-movie-ref.sh VERSION` |
 | `.vbm` from VisualBoyAdvance-rr | `movie-ref-vba` | `scripts/build-movie-ref-vba.sh` |
-| `.bk2` from BizHawk's VBA-Next core, or an older BizHawk; `.gbmv` from GBAHawk | none yet | |
+| `.bk2` from BizHawk's VBA-Next core (1.8.1 to 1.11) | `movie-ref-vbanext` | `scripts/build-movie-ref-other.sh vbanext` |
+| `.gbmv` from GBAHawk 2.1 | `movie-ref-gbahawk` | `scripts/build-movie-ref-other.sh gbahawk` |
+| `.bk2` or `.bkm` from an older BizHawk | none yet | |
 
 ```sh
 # a .bk2
@@ -450,6 +452,14 @@ tools/movie.py harness fitted.keys script.txt
   other release's ROM and a REF whose start is that release's own (Europe's language menu: a few hundred lines
   `1 000`, six of `1 001` for A, then the movie's lines that read the buttons). With the same language and code it
   went 11 of the 14 minutes, through 100 places in the same order, with no state loaded.
+- **BizHawk's VBA-Next** was built once, in Nov 2014, with Microsoft's compiler, and its timing hangs on that: the
+  source leaves open in which order a jump's three memory accesses are counted, and that compiler takes the last
+  first. Built with another, the game runs slower and no run made on it plays: the build script writes the order out.
+- **GBAHawk** counts every cycle: two minutes of a run take several here. It stops a frame in the middle of an
+  instruction, so it can't write states (`--states`).
+- **A game that moves things by the time that has passed** (Super Monkey Ball Jr.: about 25 pictures a second, the ball
+  moved by the clock) drifts whatever the reads say. With states from its own core a run can still be looked at to its
+  end; without them it's good for its first minute.
 - An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
 - Not played: movies that start from a save, ones with a reset, and the gyro and tilt (buttons only).
 
@@ -472,6 +482,7 @@ Done so far:
 | Super Mario Advance 4 (Europe, Rev 1) | a run without whistles, BizHawk 2.2.2 | 261,197 of 261,197 | to THE END with states on the real BIOS (63 loads of 465) |
 | Crash Bandicoot: The Huge Adventure (USA) | ThunderAxe31's, played on 2.2's core (its header says 1.11.7) | 120,814 of 120,814 | 66 of 66 |
 | Sonic Advance 3 (USA) | Dashjump's 100%, a `.vbm`, with a save already begun | 241,695 of 241,695 passes (`--reader=0x080BC58E`) | every zone to the extra last fight, with states (`--bios-states`, 67 loads of 405) |
+| Super Monkey Ball Jr. (USA) | Silverbawxer's Master, BizHawk 1.9.1's VBA-Next; a Beginner run, a `.gbmv` | `--reader=0x08037A72` (GBAHawk's list has it as `0x08037A74`) | Master to its high scores with states (60 loads), to Floor 5 without; Beginner only Floor 1 |
 | Mother 3 (Japan) | xxezrabxxx and RadixSmash's, BizHawk 2.8 | 1,002,135 of 1,002,135 | to the credits with states (608 loads) |
 | The Minish Cap (Japan) | BizHawk 2.9.1 | 296,492 of 296,492 | 621 of 621 |
 | WarioWare, Inc. (USA) | every microgame, BizHawk 2.2.2 | every read | 34 of 34, with states (31 loads of 2,024) |

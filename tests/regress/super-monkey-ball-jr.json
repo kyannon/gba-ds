@@ -1650,6 +1650,153 @@
      "frac": 0.5
     }
    ]
+  },
+  {
+   "id": "smbj-us-preview-skipped",
+   "rom": "ALUE",
+   "state": "super-monkey-ball-jr/us-character-select.ss",
+   "desc": "A picks a monkey, and A again as the screen begins to fade: Floor 1, its preview is skipped (straight to READY): the second screen has its first whole picture all the same, with the HUD over it",
+   "rules": [
+    "SMBJ-1",
+    "SMBJ-7"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     153,
+     "-"
+    ],
+    [
+     204,
+     "A"
+    ],
+    [
+     210,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ready": 400,
+    "play": 800
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05,
+     "rule": "SMBJ-1",
+     "shot": "ready",
+     "what": "the floor's picture, though its preview was skipped"
+    }
+   ]
+  },
+  {
+   "id": "smbj-eu-preview-skipped",
+   "rom": "ALUP",
+   "state": "super-monkey-ball-jr/eu-character-select.ss",
+   "desc": "Europe: A picks a monkey, and A again as the screen begins to fade: Floor 1, its preview is skipped (straight to READY): the second screen has its first whole picture all the same, with the HUD over it",
+   "rules": [
+    "SMBJ-1",
+    "SMBJ-7"
+   ],
+   "input": [
+    [
+     150,
+     "A"
+    ],
+    [
+     153,
+     "-"
+    ],
+    [
+     204,
+     "A"
+    ],
+    [
+     210,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ready": 400,
+    "play": 800
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05,
+     "rule": "SMBJ-1",
+     "shot": "ready",
+     "what": "the floor's picture, though its preview was skipped"
+    }
+   ]
+  },
+  {
+   "id": "smbj-us-next-preview-skipped",
+   "rom": "ALUE",
+   "state": "super-monkey-ball-jr/us-goal.ss",
+   "desc": "Floor 1's goal, A, and A again as the screen begins to fade: Floor 2, its preview is skipped (straight to READY): the second screen has its first whole picture all the same, with the HUD over it",
+   "rules": [
+    "SMBJ-1",
+    "SMBJ-7"
+   ],
+   "input": [
+    [
+     120,
+     "A"
+    ],
+    [
+     123,
+     "-"
+    ],
+    [
+     155,
+     "A"
+    ],
+    [
+     161,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ready": 330,
+    "play": 800
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.05,
+     "rule": "SMBJ-1",
+     "shot": "ready",
+     "what": "the floor's picture, though its preview was skipped"
+    }
+   ]
   }
  ]
 }

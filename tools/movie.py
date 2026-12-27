@@ -85,6 +85,9 @@ def reference(info):
     if ver.startswith("VisualBoyAdvance"):
         return "movie-ref-vba (scripts/build-movie-ref-vba.sh), given the movie itself"
     if info.get("Core", "mGBA") != "mGBA":
+        other = {"VBA-Next": "vbanext", "GBAHawk": "gbahawk"}.get(info["Core"])
+        if other:
+            return "movie-ref-%s (scripts/build-movie-ref-other.sh %s)" % (other, other)
         return "nothing here: made on BizHawk's %s core" % info["Core"]
     v = ver.split()[1] if ver.startswith("Version ") else ""
     v = v[:-2] if v.count(".") == 2 and v.endswith(".0") else v  # (2.3.0 is 2.3)

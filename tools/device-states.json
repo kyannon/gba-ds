@@ -3168,10 +3168,12 @@
     "5": ["us-goal-5.ss", "Floor 5's goal (your bug report): Floor 6's preview comes in, taken once and held while it turns (SMBJ-1)"],
     "6": ["us-final-floor.ss", "Beginner's last floor (your bug report): finish it, A: the Congratulations screen shows the logo, not the floor's preview (SMBJ-3)"],
     "7": ["us-second-fall.ss", "Floor 1's preview: START, then play: roll about, fall out twice, then reach the goal: the floor's preview stays behind the HUD all the time, never a close-up of the floor's edge in its place (SMBJ-2, SMBJ-3)"],
-    "8": ["us-game-over.ss", "The last monkey just lost: GAME OVER and CONTINUE? with the logo (SMBJ-3)"]
+    "8": ["us-game-over.ss", "The last monkey just lost: GAME OVER and CONTINUE? with the logo (SMBJ-3)"],
+    "9": ["us-preview-skipped.ss", "A monkey just picked, A tapped twice; press nothing: the preview is skipped (straight to READY), and Floor 1's picture is behind the HUD, never a close-up of the floor's edge (SMBJ-1)"]
    },
    "Super Monkey Ball Jr. (Europe) (En,Fr,De,Es,It)": {
-    "1": ["eu-character-select.ss", "Character Select (English): the logo; pick a monkey: Floor 1's preview (SMBJ-5)"]
+    "1": ["eu-character-select.ss", "Character Select (English): the logo; pick a monkey: Floor 1's preview (SMBJ-5)"],
+    "2": ["eu-preview-skipped.ss", "A monkey just picked, A tapped twice; press nothing: the preview is skipped (straight to READY), and Floor 1's picture is behind the HUD, never a close-up of the floor's edge (SMBJ-1)"]
    }
   },
   "spyro-season-of-ice": {

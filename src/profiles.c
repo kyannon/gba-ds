@@ -4108,6 +4108,15 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * over: an int), and the title's and menus' checks running (the frame thread's): both reset by profiles_shutdown */
 static volatile int smbjTaken = 0;
 static int smbjIdleFor;
+/* A preview skipped before it showed (A held while the floor loads: SMBJ-1): the game as the loading began, kept by the frame
+ * thread, which the hidden copy goes on from without the button. smbjSkip: 1 while that's wanted (the copy's thread clears it;
+ * smbjLoad isn't written then) */
+static void* smbjLoad;
+static bool smbjLoadHave, smbjLoading;
+static int smbjLoadAge; /* frames since */
+static int smbjSkipped; /* frames left to wait for the floor after a skipped preview: no menu, no other loading till it's up */
+static volatile int smbjSkip = 0;
+static void smbj_loads(uint32_t modeAddr, Emu* e);
 /* the HUD's SCORE label: palette 2, 32x8 (shape 1, size 1), at 7, 6 (its tile moves: 648 on the floors, 617 on a
  * Bonus floor: the owner's bug report, Dec 19) */
 static bool smbj_hud(Emu* e) {
@@ -4133,29 +4142,73 @@ static int smbj_black_edges(Emu* e) {
 static bool smbj_preview(uint32_t modeAddr, Emu* e) {
 	return emu_read8(e, modeAddr) == 7 && !smbj_hud(e);
 }
+/* a floor loading: the screen black, and set up as it is then */
+static bool smbj_loading(Emu* e) {
+	return emu_io16(e, 0x00) == 0x3444 && smbj_black_edges(e) == GBA_H / 4 * 2 && !(emu_pixel(e, GBA_W / 2, GBA_H / 2) & 0xFFFFFF);
+}
+static void smbj_loads(uint32_t modeAddr, Emu* e) {
+	const bool was = smbjLoading;
+	smbjLoading = smbj_loading(e);
+	if (smbjSkipped) smbjSkipped = smbj_hud(e) && smbj_black_edges(e) < GBA_H / 4 ? 0 : smbjSkipped - 1;
+	if (smbjSkip || smbjSkipped) return;
+	/* (black twice on the way to the Ready, the second time past the preview: the first is the one, for five seconds) */
+	if (smbjLoadHave && ++smbjLoadAge > 300) smbjLoadHave = false;
+	if (smbjLoading && !was && !smbjLoadHave) {
+		smbjLoadAge = 0;
+		if (!smbjLoad) smbjLoad = malloc(emu_state_size(e));
+		smbjLoadHave = smbjLoad && emu_state_save(e, smbjLoad);
+	} else if (smbjLoadHave && !smbjLoading) {
+		if (smbj_preview(modeAddr, e)) smbjLoadHave = false;
+		/* (fading out before it was ever in, or the Ready with no preview before it) */
+		else if ((emu_io16(e, 0x00) == 0x1444 && emu_io16(e, 0x50) == 0xFF && emu_read16(e, 0x04000054)) || (smbj_hud(e) && smbj_black_edges(e) < GBA_H / 4))
+			smbjLoadHave = false, smbjSkip = 1, smbjSkipped = 300;
+	}
+}
 static uint32_t smbj_virt_for(uint32_t modeAddr, Emu* e, uint32_t addr) {
 	uint8_t mode = emu_read8(e, modeAddr);
 	/* the preview coming in, or still up with no picture of it taken yet (a capture that missed the wipe: SMBJ-1) */
 	if (addr == SMBJ_V_LIVE) {
 		bool pv = smbj_preview(modeAddr, e);
 		if (!pv) smbjTaken = 0;
-		return pv && !smbjTaken; /* (once a preview: Floor 6's has black at its edges all through, its rocks) */
+		return (pv && !smbjTaken) || smbjSkip; /* (once a preview: Floor 6's has black at its edges all through, its rocks) */
 	}
 	/* the title and the menus (mode 0, with no top HUD: in play the byte wanders, and can stay at 0 for most of a second
 	 * in the middle of a floor), and the ending's Congratulations (still mode 9, as a goal: DISPCNT bit 5,
 	 * which the menus have and the floors don't), at two checks running (the app checks every 30 frames): a
 	 * moment's 0 mid-floor (the owner's bug reports, Dec 19, after rewinding) doesn't drop the preview (SMBJ-3) */
 	if (addr == SMBJ_V_IDLE) {
-		smbjIdleFor = (mode == 0 && !smbj_hud(e)) || (emu_io16(e, 0x00) & 0x20) ? smbjIdleFor + 1 : 0;
+		smbjIdleFor = (mode == 0 && !smbj_hud(e) && !smbjSkipped) || (emu_io16(e, 0x00) & 0x20) ? smbjIdleFor + 1 : 0;
 		return smbjIdleFor >= 2;
 	}
-	if (addr == SMBJ_V_ROOM) return mode;
+	/* (once a frame. The byte wanders in play: one value while a skipped preview is taken, or each change would call it off) */
+	if (addr == SMBJ_V_ROOM) {
+		smbj_loads(modeAddr, e);
+		return smbjSkip ? 0x100 : mode;
+	}
 	if (addr == SMBJ_V_HUD) return smbj_hud(e);
 	return 0;
 }
+/* from the loading on, no button held, to the preview's start (none after a fall: the Ready comes) */
+static bool smbj_load_on(uint32_t modeAddr, Emu* s) {
+	if (!smbjLoad || !emu_state_load(s, smbjLoad)) return false;
+	/* (the last four passes' buttons: Europe's 0x50 on, its mode byte 0x30) */
+	for (uint32_t at = modeAddr == 0x03001117 ? 0x03002864 : 0x030028B4, k = 0; k < 4; ++k) emu_write16(s, at + k * 12, emu_read16(s, at + k * 12) & 0xFC00);
+	for (int f = 0; f < 240 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (smbj_preview(modeAddr, s)) return true;
+		if (smbj_hud(s) && smbj_black_edges(s) < GBA_H / 4) return false;
+	}
+	return false;
+}
 static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state, uint32_t* out, int w, int h) {
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_frame(s, 0);
+	if (smbjSkip) {
+		const bool there = smbj_load_on(modeAddr, s);
+		smbjSkip = 0;
+		if (!there) return "map button did nothing";
+	} else {
+		if (!emu_state_load(s, state)) return "state load failed";
+		emu_frame(s, 0);
+	}
 	/* (the goal's HUD can still be drawn for the preview's first frames) */
 	for (int f = 0; f < 30 && emu_read8(s, modeAddr) == 7 && smbj_hud(s) && !emu_cancelled(s); ++f) emu_frame(s, 0);
 	if (!smbj_preview(modeAddr, s)) return "map button did nothing";
@@ -4168,7 +4221,9 @@ static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state
 	for (int f = 0, was = start; f < 90 && was && still < 6 && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
 		int now = smbj_black_edges(s);
-		if (now > was) return "the preview is going";
+		/* (more: going, unless the wipe's window is closed: then it's in, its own black edges coming and going, Master's Floor 2) */
+		if (now > was && (emu_io16(s, 0x00) & 0x2000 || emu_io16(s, 0x50) == 0xFF)) return "the preview is going";
+		if (now > was) break;
 		/* (counted once it has begun to shrink: the wipe starts on a black screen) */
 		still = now == was && now < start ? still + 1 : 0;
 		was = now;
@@ -17884,6 +17939,7 @@ void profiles_shutdown(void) {
 	iso_resets();
 	/* Super Monkey Ball Jr.'s preview taken and its menus' count; Gunstar Super Heroes' last modes and scenes */
 	smbjTaken = 0, smbjIdleFor = 0;
+	free(smbjLoad), smbjLoad = NULL, smbjLoadHave = smbjLoading = false, smbjSkip = 0, smbjSkipped = 0;
 	crashPauseHeld = 0, crashPlayDisp = 0;
 	gsh_forget();
 	/* GX: Duel Academy's Status taken since the island was entered */
