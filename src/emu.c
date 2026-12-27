@@ -2257,6 +2257,7 @@ typedef struct {
 	unsigned baseMask, memLayers;
 	uint32_t memAddr[2], memMask[2], memVal[2];
 	int memSize[2], memN;
+	int memLine; /* the last line it's checked at */
 	bool memAny; /* any one of them holds, instead of every one */
 	int memGamePal; /* palette + 1: their lines with a tile of it stay on the game (0: none) */
 	unsigned memLineOff; /* memLayers left out of the HUD on this line, for that */
@@ -2804,8 +2805,8 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 				if (!split.grabbing) split_layers(m, split.nObjs > 0 || split.nKeep > 0);
 			}
 		}
-		if (y == 0 && split.memN) {
-			/* emu_hud_mem_layers: decided as the frame starts drawing, after
+		if (y <= split.memLine && split.memN) {
+			/* emu_hud_mem_layers: decided as the frame starts drawing (and again to a line given), after
 			 * the game's vblank code has run (it sets the flag and draws what
 			 * goes with it in the same vblank) */
 			bool match = !split.memAny;
@@ -3361,7 +3362,8 @@ void emu_hud_keep_bgs(unsigned mask) {
 	split.keepBgs = mask;
 }
 
-void emu_hud_mem_layers(const uint32_t addr[2], const uint32_t mask[2], const uint32_t value[2], const int size[2], int n, bool any, unsigned layers, int gamePal) {
+void emu_hud_mem_layers(const uint32_t addr[2], const uint32_t mask[2], const uint32_t value[2], const int size[2], int n, bool any, unsigned layers, int gamePal, int line) {
+	split.memLine = line;
 	split.memN = n < 0 ? 0 : n > 2 ? 2 : n;
 	split.memGamePal = split.memN ? gamePal : 0;
 	split.memLineOff = 0;

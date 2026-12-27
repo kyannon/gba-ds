@@ -41,6 +41,15 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"f5b49866": ("super-monkey-ball-jr", "REG", "INCOMPLETE"),  # tests: a TAS on its own core: a preview skipped while the floor loads: a close-up of the floor kept for the whole floor
+	"ed23ec8f": ("river-city-ransom-ex", "REG", "OVERLOAD"),  # device: the game's fade registers run on an empty, black screen after the ATLUS logo: the second screen lit up and went out again
+	"e79cc395": ("sonic-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: four boss fights' display has other layers on: the logo, the HUD on the game screen
+	"e79cc395/2": ("sonic-advance-3", "OAM", "OVERLOAD"),  # tests: the same run: a special key in an act is the hubs' key icon: a hub's layout
+	"e79cc395/3": ("crash-bandicoot-the-huge-adventure", "TIM", "RACE"),  # tests: a whole TAS played here: the level's page over the Warp Room for up to half a second
+	"e79cc395/4": ("crash-bandicoot-the-huge-adventure", "REG", "INCOMPLETE"),  # tests: found beside it: WARP ROOM from the pause: the page on the black between
+	"e79cc395/5": ("crash-bandicoot-2-n-tranced", "TIM", "RACE"),  # tests: the same as The Huge Adventure's
+	"e79cc395/6": ("crash-bandicoot-2-n-tranced", "REG", "INCOMPLETE"),  # tests: the same as The Huge Adventure's
+	"e79cc395/7": ("super-monkey-ball-jr", "RAM", "WRONGVAR"),  # tests: a TAS that goes wrong here: the "mode" wanders in play, 0 for up to 50 frames: the preview gone
 	"a5baab78": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # device: a beaten castle's own fade (mode 0x28) not held: the bar back on the game screen for it, in every release
 	"bb8e87bf": ("super-mario-advance-2", "REG", "REGION"),  # tests: a whole TAS played here (Dec 26): BG0's screen block 0x10 lower in Japan, and another value in Bowser's fight: the bar back on the game screen
 	"bb8e87bf/2": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # tests: the same run: some levels have ground on the scenery's layer: told by the game's own kind of level
@@ -48,6 +57,11 @@ FIXES = {
 	"bb8e87bf/4": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # tests: the same run: the bonus game, balloon ride and ending counted as the world map
 	"bb8e87bf/5": ("super-mario-advance-4", "GEO", "INCOMPLETE"),  # tests: a whole TAS played here: World 5's sky and a fortress's far pillars on a layer not taken
 	"bb8e87bf/6": ("super-mario-advance-4", "REG", "OVERLOAD"),  # tests: the same run: the credits' sea scene has the world map's layers on: the inventory
+	"5ada0f35": ("dragon-ball-z-legacy-of-goku", "OAM", "INCOMPLETE"),  # tests: a whole TAS played here: the counter's icon and the bars in other palettes in some areas
+	"5ada0f35/2": ("dragon-ball-z-legacy-of-goku", "TIM", "CONTENT"),  # tests: the same run: the counter taken black while the screen is black between two places
+	"5ada0f35/3": ("dragon-ball-z-legacy-of-goku", "REG", "INCOMPLETE"),  # tests: the same run: the pause menu through the credits
+	"5ada0f35/4": ("river-city-ransom-ex", "TIM", "RACE"),  # tests: a whole TAS played here: the top bar gone from the game screen, a stale one on the second in shops and the item list
+	"45b3ed72": ("dragon-ball-z-legacy-of-goku", "RAM", "OVERLOAD"),  # tests: the USA's TAS played on Europe: the counter's flag stays on through a conversation in flight: its text off the game screen
 	"bb8e87bf/7": ("mother-3", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: a pointer some story battles don't set: told by the battle's BG layers
 	"bb8e87bf/8": ("mother-3", "MAC", "CONTENT"),  # tests: the same run: a companion's Status is an empty window
 	"b320aed9": ("mother-3", "RAM", "INCOMPLETE"),  # tests: the same run: long story scenes with no scene mark kept the last map or Status: the logo after 20 seconds of talk
@@ -1057,6 +1071,11 @@ FIX_DETAIL = {
 	"756087e8/11": dict(rule="M3-1", fix="sturdy"),  # a mask of its own
 	"756087e8/12": dict(rule="PMD-1", fix="sturdy"),  # a white edge drawn
 	"9b71ec92": dict(rule="LS-1", fix="sturdy"),  # a mask of its own, one even edge
+	"5ada0f35": dict(rule="DBZ-3", fix="sturdy"),  # by place, size and priority
+	"5ada0f35/2": dict(rule="DBZ-3", fix="patch"),  # held while the palette is black
+	"5ada0f35/3": dict(rule="DBZ-1", fix="patch"),  # the credits' own screen setup
+	"5ada0f35/4": dict(rule="RCR-2", fix="sturdy"),  # live, not from the capture
+	"45b3ed72": dict(rule="DBZ-5", fix="sturdy"),  # by the counter's own box on BG0
 	"fe190a9b": dict(rule="AW2-6", fix="sturdy"),  # logo.stray, down to the outline
 	"fe190a9b/2": dict(rule="ST3-1", fix="sturdy"),  # logo.stray, down to the outline
 	"fe190a9b/3": dict(rule="DMS-4", fix="sturdy"),  # logo.stray, down to the outline
@@ -1155,4 +1174,13 @@ FIX_DETAIL = {
 	"d5c030f1/36": dict(rule="HPA-6", fix="sturdy"),  # cut out by hand (tools/logo_art.py)
 	"33663582": dict(rule="CVA-4", fix="sturdy"),
 	"33663582/2": dict(rule="PP-4", fix="sturdy"),
+	"e79cc395": dict(rule="SA3-3", fix="patch"),  # the layers that vary left out of the probe
+	"e79cc395/2": dict(rule="SA3-3/key", fix="sturdy"),  # by the time's label
+	"e79cc395/3": dict(rule="CHA-2", fix="sturdy"),  # logoIfOr, every frame
+	"e79cc395/4": dict(rule="CHA-6", fix="sturdy"),  # held from the pause to the next place
+	"e79cc395/5": dict(rule="CB2-2", fix="sturdy"),  # logoIfOr, every frame
+	"e79cc395/6": dict(rule="CB2-6", fix="sturdy"),  # held from the pause to the next place
+	"e79cc395/7": dict(rule="SMBJ-3", fix="sturdy"),  # the top HUD's own sprite says play
+	"ed23ec8f": dict(rule="RCR-6", fix="sturdy"),  # black for as long as the game's own picture is
+	"f5b49866": dict(rule="SMBJ-1", fix="sturdy"),  # taken again from the loading, the button left out
 }

@@ -1,0 +1,89 @@
+#!/bin/bash
+# Builds build/host/movie-ref-vbanext or movie-ref-gbahawk (tools/movie_ref_other.cpp): two more of the emulator cores
+# recorded runs are made on (docs/TESTING.md, "Playing a recorded run"). Host only, never shipped. Needs clang.
+#   scripts/build-movie-ref-other.sh vbanext   BizHawk's VBA-Next (its core was built once, in Nov 2014, for 1.9 to 1.11)
+#   scripts/build-movie-ref-other.sh gbahawk   GBAHawk 2.1.0 (.gbmv)
+set -e
+cd "$(dirname "$0")/.."
+WHAT=${1:?vbanext or gbahawk}
+mkdir -p build/host
+get() { # DIR URL TAG PATHS...: those folders alone
+	[ -d "$1" ] || git clone -q --filter=blob:none --no-checkout --depth 1 -b "$3" "$2" "$1"
+	git -C "$1" sparse-checkout set --no-cone "${@:4}"
+	git -C "$1" checkout -q "$3"
+}
+case $WHAT in
+vbanext)
+	DIR=deps/bizhawk-1.9.1
+	get "$DIR" https://github.com/TASEmulators/BizHawk 1.9.1 '/vbanext/*'
+	rm -rf "$DIR/build"
+	mkdir -p "$DIR/build"
+	# (BizHawk's was built with Microsoft's compiler, which works out a jump's timing right to left: the access out of
+	# sequence, then the two in sequence, each changing what the next one costs. C++ leaves that open and others go left
+	# to right: the game then runs slower, and no run made on it plays. So the order is written out)
+	python3 - "$DIR/vbanext/instance.cpp" "$DIR/build/instance.cpp" <<'PY'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8").read().replace("__declspec(dllexport)", "")
+n = 0
+def turn(m):
+    global n
+    if m[0].count("(") != m[0].count(")") or m[0].startswith("codeTicks"): return m[0]
+    n += 1
+    return "jumpTicks%s(%s)" % (m[1], m[2])
+t = re.sub(r"\(?\(?codeTicksAccessSeq(16|32)\((bus\.armNextPC|address)\)\)?\s*<<\s*1\)?\s*\\?\n?\s*\+\s*codeTicksAccess\((?:bus\.armNextPC|address), BITS_\d\d\)", turn, t)
+assert n == 21, n
+at = t.index("\n}\n", t.index("INLINE int codeTicksAccessSeq32(u32 address)")) + 3
+t = t[:at] + "".join("INLINE int jumpTicks%s(u32 a) { int x = codeTicksAccess(a, BITS_%s); return x + (codeTicksAccessSeq%s(a) << 1); }\n" % (b, b, b) for b in ("16", "32")) + t[at:]
+# the game's state, as movie_readers.h's VbaState has it
+at = t.rindex("EXPORT u32 *GetRegisters(Gigazoid *g)")
+t = t[:at] + """struct RefState {
+	u32 r[16], cpsr, spsr, usr[2], irq[3], svc[3];
+	u8 io[0x400], pal[0x400], oam[0x400], vram[0x18000], iwram[0x8000], ewram[0x40000];
+};
+EXPORT void ref_state(Gigazoid* g, RefState* s)
+{
+	reg_pair* reg = g->bus.reg;
+	for (int i = 0; i < 15; ++i) s->r[i] = reg[i].I;
+	s->r[15] = g->bus.armNextPC;
+	s->cpsr = (reg[16].I & 0x40) | (g->N_FLAG ? 1u << 31 : 0) | (g->Z_FLAG ? 1u << 30 : 0) | (g->C_FLAG ? 1u << 29 : 0) | (g->V_FLAG ? 1u << 28 : 0)
+	          | (g->armIrqEnable ? 0 : 0x80) | (g->armState ? 0 : 0x20) | (g->armMode & 0x1F);
+	s->spsr = reg[17].I;
+	int mode = g->armMode & 0x1F;
+	bool usr = mode == 0x10 || mode == 0x1F;
+	s->usr[0] = reg[usr ? 13 : R13_USR].I, s->usr[1] = reg[usr ? 14 : R14_USR].I;
+	s->irq[0] = reg[mode == 0x12 ? 13 : R13_IRQ].I, s->irq[1] = reg[mode == 0x12 ? 14 : R14_IRQ].I, s->irq[2] = reg[mode == 0x12 ? 17 : SPSR_IRQ].I;
+	s->svc[0] = reg[mode == 0x13 ? 13 : R13_SVC].I, s->svc[1] = reg[mode == 0x13 ? 14 : R14_SVC].I, s->svc[2] = reg[mode == 0x13 ? 17 : SPSR_SVC].I;
+	memcpy(s->io, g->ioMem, sizeof(s->io));
+	memcpy(s->pal, g->graphics.paletteRAM, sizeof(s->pal));
+	memcpy(s->oam, g->oam, sizeof(s->oam));
+	memcpy(s->vram, g->vram, sizeof(s->vram));
+	memcpy(s->iwram, g->internalRAM, sizeof(s->iwram));
+	memcpy(s->ewram, g->workRAM, sizeof(s->ewram));
+}
+""" + t[at:]
+open(sys.argv[2], "w", encoding="utf-8").write(t)
+PY
+	F="-O2 -w -std=gnu++11 -fwrapv -fno-strict-aliasing -fms-extensions -fno-access-control -I$DIR/vbanext -Itools"
+	# shellcheck disable=SC2086
+	clang++ $F -DVBANEXT tools/movie_ref_other.cpp "$DIR/build/instance.cpp" "$DIR/vbanext/newstate.cpp" -o build/host/movie-ref-vbanext
+	;;
+gbahawk)
+	DIR=deps/gbahawk-2.1.0
+	get "$DIR" https://github.com/alyosha-tas/GBAHawk v2.1.0 '/libHawk/GBAHawk/*'
+	rm -rf "$DIR/build"
+	mkdir -p "$DIR/build"
+	cp "$DIR"/libHawk/GBAHawk/*.h "$DIR"/libHawk/GBAHawk/*.cpp "$DIR/build/"
+	echo '#include <cstring>' > "$DIR/build/Memory.h" # (Windows' own)
+	sed -i 's/sizeof int32_t \*/sizeof(int32_t) */' "$DIR"/build/*Core.h
+	# (each read of the buttons said, with where it's from: movie_readers.h)
+	sed -i 's/Is_Lag = false; break;/Is_Lag = false; gbaKeyRead(); break;/; 0,/^#include/s/^#include/void gbaKeyRead();\n#include/' "$DIR/build/GBA_System.h"
+	F="-O2 -w -fpermissive -std=gnu++17 -Dprintf_s=snprintf -I$DIR/build -Itools"
+	# shellcheck disable=SC2086
+	g++ $F -DGBAHAWK tools/movie_ref_other.cpp "$DIR/build/GBA_System.cpp" -o build/host/movie-ref-gbahawk
+	;;
+*)
+	echo "vbanext or gbahawk, not $WHAT" >&2
+	exit 1
+	;;
+esac
+echo "built build/host/movie-ref-$WHAT"
