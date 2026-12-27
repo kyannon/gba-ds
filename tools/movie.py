@@ -18,7 +18,8 @@ BITS = {"A": 0, "B": 1, "Select": 2, "Start": 3, "Right": 4, "Left": 5, "Up": 6,
 
 def read_bk2(data):
     z = zipfile.ZipFile(io.BytesIO(data))
-    names = {n.lower(): n for n in z.namelist()}
+    # (one from TASVideos can have its files in a folder)
+    names = {n.lower().split("/")[-1]: n for n in z.namelist()}
     if "input log.txt" not in names:  # (a movie in a zip of its own)
         inner = [n for n in z.namelist() if n.lower().endswith((".bk2", ".gbmv", ".vbm"))]
         if len(inner) != 1:
@@ -37,14 +38,14 @@ def read_bk2(data):
         elif l.startswith("|"):
             # numbers end with a comma each, then one character for each button
             btn = l.strip("|").replace("|", "").split(",")[-1]
-            names_ = [c for c in cols if c.replace("P1 ", "") in BITS or c == "Power"]
+            names_ = [c for c in cols if c.replace("P1 ", "") in BITS or c in ("Power", "P1 Power")]
             if len(btn) != len(names_):
                 sys.exit("frame %d: %d buttons, %d expected" % (len(frames), len(btn), len(names_)))
             k = 0
             for c, b in zip(names_, btn):
                 if b == ".":
                     continue
-                if c == "Power":
+                if c.endswith("Power"):
                     sys.exit("frame %d: the console is switched off and on, which can't be played" % len(frames))
                 k |= 1 << BITS[c.replace("P1 ", "")]
             frames.append(k)
@@ -84,6 +85,9 @@ def reference(info):
     if ver.startswith("VisualBoyAdvance"):
         return "movie-ref-vba (scripts/build-movie-ref-vba.sh), given the movie itself"
     if info.get("Core", "mGBA") != "mGBA":
+        other = {"VBA-Next": "vbanext", "GBAHawk": "gbahawk"}.get(info["Core"])
+        if other:
+            return "movie-ref-%s (scripts/build-movie-ref-other.sh %s)" % (other, other)
         return "nothing here: made on BizHawk's %s core" % info["Core"]
     v = ver.split()[1] if ver.startswith("Version ") else ""
     v = v[:-2] if v.count(".") == 2 and v.endswith(".0") else v  # (2.3.0 is 2.3)

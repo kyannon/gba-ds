@@ -382,6 +382,7 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 3", 0),  # "tests all pass on device"
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 1),  # the stray pixels' removal: "cutting into the actual logo"
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"
+		("2026-12-26", "side build movie-finds-4 (4dbe4f88)", 0),  # a recorded run's fixes: "all pass all tests"
 	],
 	"pokemon-mystery-dungeon-red-rescue-team": [
 		("2026-12-10", "final dev build v1.9.1 (523a750d)", 0),  # "all checklist tests pass on this build"
@@ -690,6 +691,8 @@ ROUNDS = {
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
+		("2026-12-26", "side build movie-finds-4 (4dbe4f88)", 0),  # a recorded run's fixes: "all pass all tests"
+		("2026-12-27", "side build movie-finds-4 3 (2cd956e5)", 0),  # the skipped preview: "all tests pass on device"
 	],
 	"gunstar-super-heroes": [
 		("2026-12-17", "side build new-games-batch", 2),  # HUD back on the game screen after the first area; garbage in the HUD's old rows (GSH-2)
@@ -741,6 +744,7 @@ ROUNDS = {
 		("2026-12-21", "side build crash-pause-pages 2 (2f262531)", 0),  # "all tests now pass on device": Crash invincible keeps the pages (CHA-3), the pages facing the player (CHA-7)
 		("2026-12-23", "side build code-cleanup-16 (928d4757)", 0),  # "all tests pass on this device": code cleanup round 33
 		("2026-12-23", "final dev build v1.9.6 (ddf8edc1)", 0),  # "all working"
+		("2026-12-26", "side build movie-finds-4 (4dbe4f88)", 0),  # a recorded run's fixes: "all pass all tests"
 	],
 	"crash-bandicoot-purple": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 2),  # the batch build: the HUD cut off at the top (CBP-3); a conversation's box broken and on the second screen (CBP-4)
@@ -876,6 +880,9 @@ ROUNDS = {
 	"river-city-ransom-ex": [
 		("2026-12-25", "side build logo-rcr-japan (b43e8f15)", 0),  # the logo without its panel: "rcr build looks good"
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
+		("2026-12-26", "side build movie-finds-3 (4ab2d283)", 0),  # "looks good other than the fades": the second screen to fade with the game's, a change asked for
+		("2026-12-26", "side build movie-finds-3 (afa7c946)", 1),  # the fades look good; restarting the game, the second screen's stutters after the ATLUS logo
+		("2026-12-27", "side build movie-finds-4 3 (2cd956e5)", 0),  # the fade in at the start: "all tests pass on device"
 	],
 	"castlevania-circle-of-the-moon": [
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
@@ -887,6 +894,7 @@ ROUNDS = {
 	"dragon-ball-z-legacy-of-goku": [
 		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 2),  # the logo: the line under BALL's second L cut off, the Z's outline uneven (and the (R) out: a change asked for)
 		("2026-12-25", "side build logo-outlines-redrawn 2 (f4edbddc)", 0),  # the redrawn logo: "merge the games"
+		("2026-12-26", "side build movie-finds-3 (4ab2d283)", 0),  # "looked good on both regions"
 	],
 	"sonic-advance": [
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
