@@ -522,6 +522,7 @@ FIXES = {
 	"092ffaa7/2": ("super-mario-advance", "LOGO", "CONTENT"),  # device: stray pixels left on Japan's
 	"4e16125c": ("super-robot-taisen-original-generation", "LOGO", "RANGE"),  # device (the owner, side build 22): all three logos cut at the top or bottom
 	"4e16125c/2": ("super-robot-taisen-original-generation", "LOGO", "CONTENT"),  # device (the owner, side build 22): Japan's blue line round the ring
+	"3bf2a2ab": ("mega-man-zero", "GEO", "INCOMPLETE"),  # device: sprites behind the hidden health bar lost a bar-shaped piece
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -1035,4 +1036,5 @@ FIX_DETAIL = {
 	"092ffaa7/2": dict(rule="SMB2-6", fix="patch"),  # more colours on its list
 	"4e16125c": dict(rule="SRTOG-1", fix="sturdy"),  # the whole ring measured on the title
 	"4e16125c/2": dict(rule="SRTOG-1", fix="sturdy"),  # the edge's shades left out
+	"3bf2a2ab": dict(rule="MMZ-7", fix="sturdy"),  # the picture behind the bar has the game's sprites in it
 }

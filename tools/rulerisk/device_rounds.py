@@ -939,4 +939,7 @@ ROUNDS = {
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 0),  # the stray pixels removed: not on the owner's list of faults
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"
 	],
+	"mega-man-zero": [
+		("2026-12-26", "side build mega-man-zero 1 (4e2ea56c)", 1),  # holes behind the hidden bar; fades to white were an open question, answered yes
+	],
 }
