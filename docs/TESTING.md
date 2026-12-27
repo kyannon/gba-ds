@@ -482,7 +482,7 @@ Done so far:
 | Super Mario Advance 4 (Europe, Rev 1) | a run without whistles, BizHawk 2.2.2 | 261,197 of 261,197 | to THE END with states on the real BIOS (63 loads of 465) |
 | Crash Bandicoot: The Huge Adventure (USA) | ThunderAxe31's, played on 2.2's core (its header says 1.11.7) | 120,814 of 120,814 | 66 of 66 |
 | Sonic Advance 3 (USA) | Dashjump's 100%, a `.vbm`, with a save already begun | 241,695 of 241,695 passes (`--reader=0x080BC58E`) | every zone to the extra last fight, with states (`--bios-states`, 67 loads of 405) |
-| Super Monkey Ball Jr. (USA) | Silverbawxer's Master, BizHawk 1.9.1's VBA-Next; a Beginner run, a `.gbmv` | `--reader=0x08037A72` (GBAHawk's list has it as `0x08037A74`) | Master to its high scores with states (60 loads), to Floor 5 without; Beginner only Floor 1 |
+| Super Monkey Ball Jr. (USA) | Silverbawxer's Master, BizHawk 1.9.1's VBA-Next (give the reference `--skip-bios`: `info` doesn't show it); a Beginner run, a `.gbmv` | `--reader=0x08037A72` (GBAHawk's list has it as `0x08037A74`) | Master to its high scores with states (60 loads), to Floor 5 without; Beginner only Floor 1 |
 | Mother 3 (Japan) | xxezrabxxx and RadixSmash's, BizHawk 2.8 | 1,002,135 of 1,002,135 | to the credits with states (608 loads) |
 | The Minish Cap (Japan) | BizHawk 2.9.1 | 296,492 of 296,492 | 621 of 621 |
 | WarioWare, Inc. (USA) | every microgame, BizHawk 2.2.2 | every read | 34 of 34, with states (31 loads of 2,024) |
