@@ -1,0 +1,555 @@
+{
+ "game": "Driv3r",
+ "rules": "docs/games/driv3r.md",
+ "cases": [
+  {
+   "id": "dr3-logo-b3re",
+   "kind": "logo",
+   "rom": "B3RE",
+   "desc": "B3RE logo extraction",
+   "rules": [
+    "GEN-1",
+    "DR3-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "dr3-logo-b3rp",
+   "kind": "logo",
+   "rom": "B3RP",
+   "desc": "B3RP logo extraction",
+   "rules": [
+    "GEN-1",
+    "DR3-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "dr3-menu",
+   "rom": "B3RE",
+   "state": "driv3r/us-menu.ss",
+   "desc": "the games' list: the idle logo",
+   "rules": [
+    "DR3-6"
+   ],
+   "shots": {
+    "menu": 40
+   },
+   "checks": [
+    {
+     "rule": "DR3-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-foot",
+   "rom": "B3RE",
+   "state": "driv3r/us-foot.ss",
+   "desc": "on foot: the city's map, no minimap on the game screen",
+   "rules": [
+    "DR3-2",
+    "DR3-3",
+    "DR3-4"
+   ],
+   "driver": true,
+   "shots": {
+    "map": 60
+   },
+   "checks": [
+    {
+     "rule": "DR3-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-map",
+   "rom": "B3RE",
+   "state": "driv3r/us-foot.ss",
+   "desc": "START, the game's own map: the second screen keeps the last one; START: on",
+   "rules": [
+    "DR3-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "shots": {
+    "open": 160,
+    "first": 218,
+    "again": 300
+   },
+   "checks": [
+    {
+     "rule": "DR3-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "open",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "DR3-3",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "first",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "DR3-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "again",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-car",
+   "rom": "B3RE",
+   "state": "driv3r/us-car.ss",
+   "desc": "in a car in a chase: the felony bar stays (from the recorded run)",
+   "rules": [
+    "DR3-2",
+    "DR3-3",
+    "DR3-4"
+   ],
+   "shots": {
+    "map": 90
+   },
+   "checks": [
+    {
+     "rule": "DR3-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-indoors",
+   "rom": "B3RE",
+   "state": "driv3r/us-indoors.ss",
+   "desc": "indoors: a dot for the player (from the recorded run)",
+   "rules": [
+    "DR3-2",
+    "DR3-3",
+    "DR3-4"
+   ],
+   "shots": {
+    "map": 90
+   },
+   "checks": [
+    {
+     "rule": "DR3-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-bike",
+   "rom": "B3RE",
+   "state": "driv3r/us-bike.ss",
+   "desc": "on a motorbike, against the clock (from the recorded run)",
+   "rules": [
+    "DR3-2",
+    "DR3-3",
+    "DR3-4"
+   ],
+   "shots": {
+    "map": 90
+   },
+   "checks": [
+    {
+     "rule": "DR3-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-sea",
+   "rom": "B3RE",
+   "state": "driv3r/us-sea.ss",
+   "desc": "in a boat (from the recorded run)",
+   "rules": [
+    "DR3-2",
+    "DR3-3",
+    "DR3-4"
+   ],
+   "shots": {
+    "map": 90
+   },
+   "checks": [
+    {
+     "rule": "DR3-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-city2",
+   "rom": "B3RE",
+   "state": "driv3r/us-city2.ss",
+   "desc": "later in the story (from the recorded run)",
+   "rules": [
+    "DR3-2",
+    "DR3-3",
+    "DR3-4"
+   ],
+   "shots": {
+    "map": 90
+   },
+   "checks": [
+    {
+     "rule": "DR3-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-film",
+   "rom": "B3RE",
+   "state": "driv3r/us-film.ss",
+   "desc": "one of the story's films, shown while playing (a mode 3 picture; from the recorded run): the idle logo, though the city's map was up",
+   "rules": [
+    "DR3-6"
+   ],
+   "input": [
+    [
+     0,
+     "LOAD:driv3r/us-foot.ss"
+    ],
+    [
+     60,
+     "LOAD:driv3r/us-film.ss"
+    ]
+   ],
+   "shots": {
+    "map": 55,
+    "film": 110
+   },
+   "checks": [
+    {
+     "rule": "DR3-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "DR3-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "film",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-saved",
+   "rom": "B3RE",
+   "state": "driv3r/us-mission-done.ss",
+   "desc": "MISSION COMPLETED, the game saving, then play, with no state loaded between (from the recorded run): the map, the logo, the map",
+   "rules": [
+    "DR3-2",
+    "DR3-6"
+   ],
+   "shots": {
+    "play": 40,
+    "saving": 520,
+    "after": 720
+   },
+   "checks": [
+    {
+     "rule": "DR3-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "DR3-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "saving",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "DR3-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "after",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-crosshair",
+   "rom": "B3RE",
+   "state": "driv3r/us-crosshair.ss",
+   "desc": "the opening's crosshair closing and opening (from the owner's recording): the logo fades to black and back with it",
+   "rules": [
+    "DR3-8"
+   ],
+   "shots": {
+    "before": 10,
+    "closing": 28,
+    "shut": 90,
+    "opening": 140,
+    "after": 170
+   },
+   "checks": [
+    {
+     "rule": "DR3-8",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "before",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "DR3-8",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "after",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-undercover",
+   "rom": "B3RE",
+   "state": "driv3r/us-undercover.ss",
+   "desc": "UNDERCOVER's start (from the owner's recording): the minimap slides in from the right in the game, and isn't on the game screen",
+   "rules": [
+    "DR3-3"
+   ],
+   "shots": {
+    "sliding": 32,
+    "sliding2": 37,
+    "slid": 46,
+    "after": 80
+   }
+  },
+  {
+   "id": "dr3-eu-foot",
+   "rom": "B3RP",
+   "state": "driv3r/eu-foot.ss",
+   "desc": "Europe, on foot: the same, and its own map open",
+   "rules": [
+    "DR3-2",
+    "DR3-3",
+    "DR3-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 60,
+    "open": 160
+   },
+   "checks": [
+    {
+     "rule": "DR3-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "DR3-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "open",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "dr3-single",
+   "rom": "B3RE",
+   "state": "driv3r/us-foot.ss",
+   "desc": "one screen: the minimap where the game draws it",
+   "rules": [
+    "DR3-7"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "play": 60
+   }
+  }
+ ]
+}

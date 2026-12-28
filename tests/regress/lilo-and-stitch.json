@@ -236,6 +236,30 @@
      "match": "HUD on the second screen"
     }
    ]
+  },
+  {
+   "id": "las-us-intro",
+   "rom": "ALTE",
+   "state": "lilo-and-stitch/us-intro.ss",
+   "desc": "the story before the first level, then the level: no HUD on the game screen as it comes up",
+   "rules": [
+    "LAS-2"
+   ],
+   "shots": {
+    "story": 10,
+    "before": 21,
+    "first": 22,
+    "second": 23,
+    "play": 62
+   },
+   "checks": [
+    {
+     "rule": "LAS-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
   }
  ]
 }

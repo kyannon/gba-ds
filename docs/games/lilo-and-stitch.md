@@ -21,7 +21,7 @@ START opens a blue panel with three boxes: the choices, the password (seven smal
 
 **LAS-1. Logo.** The title's surfboard with the name on it.
 
-**LAS-2. In a level: the HUD in the pause panel's boxes.** The panel, opened on the hidden copy, without its password, advice or choices: in its bottom box the face, lives and health at twice their size, in the middle one the shots and grenades at one and a half times, in the top one the charge and the points at twice their size. The same for Stitch, Lilo and the ship; Lilo has no shots, so that box is empty. Europe's panel is its own (a moon, wider boxes).
+**LAS-2. In a level: the HUD in the pause panel's boxes.** The panel, opened on the hidden copy, without its password, advice or choices: in its bottom box the face, lives and health at twice their size, in the middle one the shots and grenades at one and a half times, in the top one the charge and the points at twice their size. The same for Stitch, Lilo and the ship; Lilo has no shots, so that box is empty. Europe's panel is its own (a moon, wider boxes). The HUD is never on the game screen, not for a frame either as a level comes up after its story.
 
 **LAS-3. The password is never on the second screen.** Nor the advice or the choices.
 
@@ -31,7 +31,7 @@ START opens a blue panel with three boxes: the choices, the password (seven smal
 
 ## Addresses and how it was checked
 
-The HUD is sprites of palette 14, priority 0, rows 2-18; the face is 16x16 at 0,2, whatever its tile. The panel is BG0 (0x0004), told by the green edges of its boxes. The ship's levels are display mode 1. Levels were reached with the passwords on cheatcc.com (seven icons; DOWN goes through Stitch, Lilo, Scrump, gun, UFO, flower, rocket, pineapple). The recorded run (Corvus, a test version of BizHawk) plays right on none of 2.1, 2.6.1 and 2.9.1's cores.
+The HUD is sprites of palette 14, priority 0, rows 2-18; the face is 16x16 at 0,2, whatever its tile. The panel is BG0 (0x0004), told by the green edges of its boxes. The ship's levels are display mode 1. Levels were reached with the passwords on cheatcc.com (seven icons; DOWN goes through Stitch, Lilo, Scrump, gun, UFO, flower, rocket, pineapple). The recorded run (Corvus, a test version of BizHawk) plays right on none of 2.1, 2.6.1 and 2.9.1's cores. The sprites for the next frame are ready at 0x02006184 in the USA and both European releases: the HUD is known there a frame before it is drawn.
 
 ## Not covered yet
 
