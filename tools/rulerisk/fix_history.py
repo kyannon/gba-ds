@@ -41,6 +41,9 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
+	"e1632c6b": ("boktai-3-sabatas-counterattack", "RAM", "INCOMPLETE"),  # tests: every scene visited: the same in its boss fights
+	"e1632c6b/2": ("boktai-3-sabatas-counterattack", "RAM", "INCOMPLETE"),  # tests: the same visit: places whose menu has no Map page (San Miguel, the last area, the bike race): the last dungeon's map stayed up
 	"f5b49866": ("super-monkey-ball-jr", "REG", "INCOMPLETE"),  # tests: a TAS on its own core: a preview skipped while the floor loads: a close-up of the floor kept for the whole floor
 	"ed23ec8f": ("river-city-ransom-ex", "REG", "OVERLOAD"),  # device: the game's fade registers run on an empty, black screen after the ATLUS logo: the second screen lit up and went out again
 	"e79cc395": ("sonic-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: four boss fights' display has other layers on: the logo, the HUD on the game screen
@@ -1195,4 +1198,7 @@ FIX_DETAIL = {
 	"e79cc395/7": dict(rule="SMBJ-3", fix="sturdy"),  # the top HUD's own sprite says play
 	"ed23ec8f": dict(rule="RCR-6", fix="sturdy"),  # black for as long as the game's own picture is
 	"f5b49866": dict(rule="SMBJ-1", fix="sturdy"),  # taken again from the loading, the button left out
+	"b9ded35d": dict(rule="SBD-1", fix="patch"),  # 1 taken as free too
+	"e1632c6b": dict(rule="SSC-1", fix="patch"),  # 1 taken as free too
+	"e1632c6b/2": dict(rule="SSC-10", fix="sturdy"),  # the menu's own flag for a Map page
 }
