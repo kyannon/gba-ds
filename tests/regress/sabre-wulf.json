@@ -32,7 +32,7 @@
    "id": "sw-us-clearing",
    "rom": "AWUE",
    "state": "sabre-wulf/us-clearing.ss",
-   "desc": "a level: Treasure",
+   "desc": "a level: the armor, camera and compass; coins, keys and treasure",
    "rules": [
     "SW-2"
    ],
@@ -82,6 +82,49 @@
    "checks": [
     {
      "rule": "SW-5",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sw-us-river-armor",
+   "rom": "AWUE",
+   "state": "sabre-wulf/us-river-armor.ss",
+   "desc": "the armor on: green on the page, off the game screen",
+   "rules": [
+    "SW-2",
+    "SW-7"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "SW-2",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sw-us-river-coins",
+   "rom": "AWUE",
+   "state": "sabre-wulf/us-river-coins.ss",
+   "desc": "a coin won: counted on the page, not on the game screen",
+   "rules": [
+    "SW-2",
+    "SW-7"
+   ],
+   "shots": {
+    "coin": 40,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "SW-2",
      "what": "the page taken",
      "type": "log",
      "match": "map updated"
@@ -155,10 +198,50 @@
    ]
   },
   {
+   "id": "sw-eu-camp-french",
+   "rom": "AWUP",
+   "state": "sabre-wulf/eu-camp-french.ss",
+   "desc": "Europe in French",
+   "rules": [
+    "SW-3"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "SW-3",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sw-eu-camp-german",
+   "rom": "AWUP",
+   "state": "sabre-wulf/eu-camp-german.ss",
+   "desc": "Europe in German",
+   "rules": [
+    "SW-3"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "SW-3",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
    "id": "sw-us-clearing-toggle",
    "rom": "AWUE",
    "state": "sabre-wulf/us-clearing.ss",
-   "desc": "the toggle on (clearing): HOME + A turns the parchment to its other page, and the next press back",
+   "desc": "the toggle on (us-clearing): HOME + A turns the parchment to its other page, and the next press back",
    "rules": [
     "GEN-14",
     "SW-4"
@@ -202,7 +285,51 @@
    "id": "sw-us-camp-toggle",
    "rom": "AWUE",
    "state": "sabre-wulf/us-camp.ss",
-   "desc": "the toggle on (camp): HOME + A turns the parchment to its other page, and the next press back",
+   "desc": "the toggle on (us-camp): HOME + A turns the parchment to its other page, and the next press back",
+   "rules": [
+    "GEN-14",
+    "SW-4"
+   ],
+   "config": {
+    "toggle": "1"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     700,
+     "HOME+A"
+    ],
+    [
+     704,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "other": 600,
+    "back": 1000
+   },
+   "checks": [
+    {
+     "rule": "SW-4",
+     "what": "the other page",
+     "type": "log",
+     "match": "toggle: "
+    }
+   ]
+  },
+  {
+   "id": "sw-eu-camp-french-toggle",
+   "rom": "AWUP",
+   "state": "sabre-wulf/eu-camp-french.ss",
+   "desc": "the toggle on (eu-camp-french): HOME + A turns the parchment to its other page, and the next press back",
    "rules": [
     "GEN-14",
     "SW-4"
