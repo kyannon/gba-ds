@@ -8165,6 +8165,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	trace_memory("game loaded");
 	trace_phase("game");
 	const char* tracePh = "game";
+	/* the press that started it (the list's A) isn't the game's, however long it's held (GEN-37) */
+	suppress_held();
 	while (!done) {
 		Uint64 loopT0 = SDL_GetPerformanceCounter(); /* (before the wait for the frame buffer's thread: capture_throttle counts it) */
 		{
