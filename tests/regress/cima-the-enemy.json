@@ -607,6 +607,190 @@
    ]
   },
   {
+   "id": "cima-us-close-frames",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-train.ss",
+   "desc": "the party screen opened and closed, the frames where the name and the bar come back: never on the game screen",
+   "rules": [
+    "CIMA-7"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     110,
+     "A"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     180,
+     "B"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 210,
+    "f1": 214,
+    "f2": 215,
+    "f3": 216,
+    "after": 230
+   },
+   "checks": [
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f1",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f2",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f3",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "after",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "cima-jp-close-frames",
+   "rom": "BCMJ",
+   "state": "cima-the-enemy/jp-train.ss",
+   "desc": "Japan: the same",
+   "rules": [
+    "CIMA-7"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     110,
+     "A"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     180,
+     "B"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "shots": {
+    "f1": 214,
+    "f2": 215,
+    "f3": 216
+   },
+   "checks": [
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f1",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f2",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f3",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
    "id": "cima-us-talk-kept",
    "rom": "BCME",
    "state": "cima-the-enemy/us-train.ss",

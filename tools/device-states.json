@@ -4294,7 +4294,7 @@
   },
   "cima-the-enemy": {
    "CIMA - The Enemy (USA)": {
-    "1": ["us-train.ss", "In the train. Ark's name and health bar aren't on the game screen any more, only on the party screen. Open START's or B's ring: they stay off (CIMA-2, CIMA-7)."],
+    "1": ["us-train.ss", "In the train. Press START, A, then B: as the party screen closes, Ark's name and health bar never show on the game screen, not for a moment. They stay off with START's or B's ring open too (CIMA-2, CIMA-7)."],
     "2": ["us-gate.ss", "The first gate. The party screen with sixteen people at the bottom (CIMA-2)."],
     "3": ["us-ring-party.ss", "START's ring of commands open: the party screen all the same. Then press B, START, A: your own party screen opens and the second screen shows the logo (CIMA-2, CIMA-4)."],
     "4": ["us-talk.ss", "Load slot 1 first, then this one: people talk, and the party screen stays. Loaded on its own, it shows the logo until you can walk (CIMA-5)."],

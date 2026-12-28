@@ -8129,6 +8129,7 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 #define CIMA_V_WALK 0xF0000002  /* 1 while the player can walk about (the health bar up), the party screen closed */
 #define CIMA_V_PARTY 0xF0000003 /* 1 while the player has the party screen open */
 #define CIMA_V_BAR 0xF0000004   /* the name and the health bar, hashed (0 while they're away) */
+#define CIMA_V_HIDE 0xF0000005  /* 1 where the name and the bar are, or are about to be (CIMA-7) */
 /* the pointer: the one 16x16 sprite in palette 15 */
 static const SpriteRule cimaHide[1] = { { -64, -64, 255, 159, 0, 1023, -1, 1u << 15 } };
 static bool cima_party(Emu* e) {
@@ -8141,7 +8142,20 @@ static bool cima_party(Emu* e) {
 static bool cima_bar(Emu* e) {
 	return emu_read16(e, CIMA_HUD + 64 + 2) == 0xF177 && (emu_read16(e, CIMA_HUD + 2) & 0xF000) == 0xF000;
 }
+/* A place of the game's, the bar up or not: a bar drawn as a screen closes, or as talk ends, is off the game screen from its
+ * first frame. Not on the menus' own screens (BG0's map is their wallpaper: tiles 1, 2, 3...), nor with anything else than
+ * the name and the bar on their two rows of BG3 (a box people talk in, up there) */
+static bool cima_place(Emu* e) {
+	if (emu_read16(e, 0x06005800) == 1 && emu_read16(e, 0x06005802) == 2) return false;
+	for (uint32_t x = 0; x < 30; ++x)
+		for (uint32_t y = 0; y < 2; ++y) {
+			const uint16_t t = emu_read16(e, CIMA_HUD + y * 64 + x * 2);
+			if (t && ((t & 0xF000) != 0xF000 || x > 10)) return false;
+		}
+	return !cima_party(e);
+}
 static uint32_t cima_virt(Emu* e, uint32_t addr) {
+	if (addr == CIMA_V_HIDE) return !cima_virt(e, CIMA_V_TITLE) && cima_place(e);
 	if (addr == CIMA_V_TITLE) {
 		/* the makers' logos: BG0 alone; the title: BG0 to BG2, its wave and its menu with a window on (no health bar) */
 		uint16_t d = emu_io16(e, 0x00);
@@ -24658,7 +24672,7 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 		/* the leader's name and health bar off the game screen: they are on the party screen (CIMA-7). BG3's top two rows
 		 * only, as people's talk is on that layer too. (redraw: a ring of commands open, the screen is still) */
-		.hud = { .on = { { CIMA_V_WALK, 1, 1, 4 } }, .bgMask = 0x8, .rows = 16, .drop = true, .redraw = true },
+		.hud = { .on = { { CIMA_V_HIDE, 1, 1, 4 } }, .bgMask = 0x8, .rows = 16, .drop = true, .redraw = true },
 	},
 	{
 		/* Samurai Jack: The Amulet of Time (one release): the map SELECT opens, and beside it the

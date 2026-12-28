@@ -31,7 +31,7 @@ Ark is a Gate Guardian: he and his partners lead a group of travellers out of ea
 
 **CIMA-6. The logo outside a game.** From power-on through the makers' logos, the title and its menu, the second screen shows the logo, idle, and the party of the game before never stays there.
 
-**CIMA-7. The leader's name and health bar leave the game screen.** While the player can walk about, the leader's name and health bar aren't drawn in the top left of the game screen, as the party screen on the second one has both (the owner, Dec 28, 2026). Everything else on the game screen is as the game draws it, the boxes people talk in included.
+**CIMA-7. The leader's name and health bar leave the game screen.** While the player can walk about, the leader's name and health bar aren't drawn in the top left of the game screen, as the party screen on the second one has both (the owner, Dec 28, 2026). They don't show for a moment either as a screen of the menu's closes. Everything else on the game screen is as the game draws it, the boxes people talk in included.
 
 ## Addresses
 
@@ -40,6 +40,7 @@ The same in both releases. The display registers hardly ever change in this game
 - **BG3's tile map, `0x06007800`:** row 0 the leader's name, row 1 their health bar from column 1. `0xF177` at `0x06007842` is the bar's first notch, there while the leader has any health and the player can walk about: also when the two rows are left out of the game screen (CIMA-7).
 - **BG2's tile map, `0x06007000`:** the party screen's frames: `0x2123` at column 0 of row 10, `0x2126` at its column 3 (`0x213B` while an item's description is open), `0x212A` at column 0 of row 11.
 - Japan's button names are in those frames: rows 5 and 6, columns 0, 1, 6 and 7 (L, R), and row 9, columns 16 to 22 (SELECT).
+- **The menus' own screens** have their wallpaper on BG0 (map `0x06005800`: tiles 1, 2, 3...). It's gone about 14 frames before the name and the bar are back, so they are left out from their first frame.
 - The pointer: the one 16x16 sprite in palette 15.
 - START opens the ring of commands with the party in its middle, where the choice starts; A opens the party screen. From an open ring, B puts it away first.
 - `0x02019850` Ark's health (a byte; +1 its most). `0x02012A00` the characters' figures, `0xDC` bytes each.
