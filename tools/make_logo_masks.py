@@ -2271,18 +2271,17 @@ def nsmw(a):
 
 
 def srr(a):
-    """The Simpsons: Road Rage: the road sign with THE SIMPSONS, and ROAD RAGE across it, along their dark blue outline, by
-    hand; not Homer, Bart and Krusty in front (Homer covers most of RAGE's E), the burger or the picture behind."""
-    m = _polygon([(48, 2), (53, 5), (60, 8), (70, 9), (85, 9), (95, 6), (103, 0), (110, 5), (120, 8), (132, 9), (145, 7), (158, 2),
-                  (164, 8), (171, 18), (176, 28), (179, 38), (183, 45), (183, 55), (180, 60), (174, 64), (167, 67), (161, 69),
-                  (150, 68), (143, 72), (139, 78), (138, 85), (138, 91), (133, 91), (129, 86), (121, 90), (116, 94), (111, 99),
-                  (110, 104), (106, 101), (98, 104), (93, 106), (82, 101), (71, 96), (56, 98), (52, 96), (52, 84), (39, 70),
-                  (43, 68), (42, 61), (36, 59), (34, 54), (31, 53), (30, 45), (31, 36), (35, 24), (42, 10)])
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    ys = np.mgrid[0:H, 0:W][0]
-    m &= ~((g > 150) & (b > 200) & (r < 120))  # (the sky)
-    m &= ~((ys >= 50) & (g > b + 40))  # (the edges of the heads and the burger)
-    return _keep_big(m, 200)
+    """The Simpsons: Road Rage: one of the whole logos on the options menu's wallpaper (its BG3 alone: `GBADS_LOGO_DEBUG=1
+    build/host/harness` with `logo NAME`, NAME.png.fg.png), out of the pink round it; the title's own has Homer over RAGE's E. Its fringe's
+    lightest pixels go; logo.recolor gives it the title's colours."""
+    c = a[42:102, 106:170].astype(int)
+    ink = np.any(c != np.array([255, 198, 206]), axis=2)
+    k = ndimage.binary_fill_holes(_keep_big(ink, 500))
+    out = ndimage.binary_dilation(~k, np.ones((3, 3), bool))
+    k &= ~(out & (np.all(c == np.array([255, 173, 189]), axis=2) | np.all(c == np.array([255, 198, 206]), axis=2)))
+    m = np.zeros((H, W), bool)
+    m[42:102, 106:170] = _keep_big(k, 500)
+    return m
 
 
 def dr3(a):
