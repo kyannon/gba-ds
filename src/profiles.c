@@ -29673,5 +29673,5 @@ int screen_fade_lit(Emu* live, int* white) {
 		*white = (low - 3) * 255 / 28;
 		return 256;
 	}
-	return high < 28 ? high * 256 / 28 : -1;
+	return high < 28 ? high * 256 / 28 : 256;
 }
