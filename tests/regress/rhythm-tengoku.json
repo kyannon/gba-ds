@@ -1,0 +1,3371 @@
+{
+ "game": "Rhythm Tengoku",
+ "rules": "docs/games/rhythm-tengoku.md",
+ "cases": [
+  {
+   "id": "rtg-logo-brij",
+   "kind": "logo",
+   "rom": "BRIJ",
+   "desc": "BRIJ logo extraction: the five characters in their circles, without the stars, the TM or the line above",
+   "rules": [
+    "GEN-1",
+    "RTG-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rtg-logo-brij-rev1",
+   "kind": "logo",
+   "rom": "BRIJ+rev1",
+   "desc": "Rev 1's: the same",
+   "rules": [
+    "GEN-1",
+    "RTG-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rtg-jp-title",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-title.ss",
+   "desc": "the title: the logo, idle",
+   "rules": [
+    "RTG-3"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-list",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-list.ss",
+   "desc": "the game list, its medals and flow score: the logo, idle",
+   "rules": [
+    "RTG-3"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-menu",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-menu.ss",
+   "desc": "the main menu: the logo, idle",
+   "rules": [
+    "RTG-3"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-studio",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-studio.ss",
+   "desc": "the studio's music list: the logo, idle",
+   "rules": [
+    "RTG-3"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-drums",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-drums.ss",
+   "desc": "the drum lessons: the logo, idle",
+   "rules": [
+    "RTG-3"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp1-title",
+   "rom": "BRIJ+rev1",
+   "state": "rhythm-tengoku/jp1-title.ss",
+   "desc": "the title, Rev 1: the logo, idle",
+   "rules": [
+    "RTG-3"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp1-list",
+   "rom": "BRIJ+rev1",
+   "state": "rhythm-tengoku/jp1-list.ss",
+   "desc": "the game list, Rev 1: the logo, idle",
+   "rules": [
+    "RTG-3"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp1-drums",
+   "rom": "BRIJ+rev1",
+   "state": "rhythm-tengoku/jp1-drums.ss",
+   "desc": "the drum lessons, Rev 1: the logo, idle",
+   "rules": [
+    "RTG-3"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-card-06",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-06.ss",
+   "desc": "Night Walk, a card nearly all black: the logo while the card is on the game screen, then the card, still",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-card-17",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-17.ss",
+   "desc": "Samurai Slice: the logo while the card is on the game screen, then the card, still",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-card-27",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-27.ss",
+   "desc": "Rhythm Calligraphy: the logo while the card is on the game screen, then the card, still",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-card-40",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-40.ss",
+   "desc": "Bon Dance, the harder Bon Odori: the logo while the card is on the game screen, then the card, still",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-card-41",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-41.ss",
+   "desc": "Remix 1: the logo while the card is on the game screen, then the card, still",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-card-48",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-48.ss",
+   "desc": "Remix 8: the logo while the card is on the game screen, then the card, still",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp1-card-06",
+   "rom": "BRIJ+rev1",
+   "state": "rhythm-tengoku/jp1-card-06.ss",
+   "desc": "Night Walk, a card nearly all black, Rev 1: the logo while the card is on the game screen, then the card, still",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp1-card-17",
+   "rom": "BRIJ+rev1",
+   "state": "rhythm-tengoku/jp1-card-17.ss",
+   "desc": "Samurai Slice, Rev 1: the logo while the card is on the game screen, then the card, still",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp1-card-41",
+   "rom": "BRIJ+rev1",
+   "state": "rhythm-tengoku/jp1-card-41.ss",
+   "desc": "Remix 1, Rev 1: the logo while the card is on the game screen, then the card, still",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-pause-quit",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-play-remix.ss",
+   "desc": "a state GBA DS saved in Remix 1, loaded: its card is back; paused, still there; quit: the list and the logo",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-4"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     144,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 50,
+    "pause": 130,
+    "list": 330
+   },
+   "golden": [
+    "play",
+    "pause",
+    "list"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "pause",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-list-to-play",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-list.ss",
+   "desc": "The Clappy Trio chosen on the list: the logo to the end of its title card, then the card; the practice skipped with SELECT, the card stays",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "input": [
+    [
+     10,
+     "RIGHT"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     50,
+     "DOWN"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     600,
+     "SELECT"
+    ],
+    [
+     604,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 80,
+    "practice": 590,
+    "play": 900
+   },
+   "golden": [
+    "list",
+    "practice",
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "practice",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp1-pause-quit",
+   "rom": "BRIJ+rev1",
+   "state": "rhythm-tengoku/jp1-play-remix.ss",
+   "desc": "a state GBA DS saved in Remix 1, loaded: its card is back; paused, still there; quit: the list and the logo",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-4"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     144,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 50,
+    "pause": 130,
+    "list": 330
+   },
+   "golden": [
+    "play",
+    "pause",
+    "list"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "pause",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp1-list-to-play",
+   "rom": "BRIJ+rev1",
+   "state": "rhythm-tengoku/jp1-list.ss",
+   "desc": "The Clappy Trio chosen on the list: the logo to the end of its title card, then the card; the practice skipped with SELECT, the card stays",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "input": [
+    [
+     10,
+     "RIGHT"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     50,
+     "DOWN"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     600,
+     "SELECT"
+    ],
+    [
+     604,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 80,
+    "practice": 590,
+    "play": 900
+   },
+   "golden": [
+    "list",
+    "practice",
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "practice",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-results",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-before-results.ss",
+   "desc": "Karate Man's last beats, the results and the medal: its card throughout",
+   "rules": [
+    "RTG-2",
+    "RTG-4"
+   ],
+   "shots": {
+    "play": 30,
+    "results": 700,
+    "later": 1000
+   },
+   "golden": [
+    "results"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "results",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-jp-other-emulator",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-play-remix.ss",
+   "desc": "in Remix 1 with its card up, a state another emulator saved in The Clappy Trio is loaded: the logo, not the remix's card",
+   "rules": [
+    "RTG-4"
+   ],
+   "input": [
+    [
+     60,
+     "LOAD:rhythm-tengoku/jp-other-emulator.ss"
+    ]
+   ],
+   "shots": {
+    "before": 50,
+    "after": 70,
+    "later": 200
+   },
+   "golden": [
+    "after"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-4",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "after",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-4",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "later",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-run-list-card-skip",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/run-list-card-skip.ss",
+   "desc": "from the recorded run: the list, The Clappy Trio's title card, its practice skipped, play",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     54,
+     "A"
+    ],
+    [
+     55,
+     "-"
+    ],
+    [
+     160,
+     "A+UP"
+    ],
+    [
+     161,
+     "-"
+    ],
+    [
+     463,
+     "SELECT"
+    ],
+    [
+     464,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 120,
+    "play": 555
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "rtg-run-karate-whole",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/run-karate-whole.ss",
+   "desc": "from the recorded run: Karate Man from its title card to the results",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     243,
+     "SELECT"
+    ],
+    [
+     244,
+     "-"
+    ],
+    [
+     1026,
+     "A"
+    ],
+    [
+     1027,
+     "-"
+    ],
+    [
+     1267,
+     "A"
+    ],
+    [
+     1268,
+     "-"
+    ],
+    [
+     1508,
+     "A"
+    ],
+    [
+     1509,
+     "-"
+    ],
+    [
+     1749,
+     "A"
+    ],
+    [
+     1750,
+     "-"
+    ],
+    [
+     2111,
+     "A"
+    ],
+    [
+     2112,
+     "-"
+    ],
+    [
+     2231,
+     "A"
+    ],
+    [
+     2232,
+     "-"
+    ],
+    [
+     2352,
+     "A"
+    ],
+    [
+     2353,
+     "-"
+    ],
+    [
+     2592,
+     "A"
+    ],
+    [
+     2593,
+     "-"
+    ],
+    [
+     2743,
+     "A"
+    ],
+    [
+     2744,
+     "-"
+    ],
+    [
+     2954,
+     "A"
+    ],
+    [
+     2955,
+     "-"
+    ],
+    [
+     3255,
+     "A"
+    ],
+    [
+     3256,
+     "-"
+    ],
+    [
+     3376,
+     "A"
+    ],
+    [
+     3377,
+     "-"
+    ],
+    [
+     3436,
+     "A"
+    ],
+    [
+     3437,
+     "-"
+    ],
+    [
+     3620,
+     "A"
+    ],
+    [
+     3621,
+     "-"
+    ],
+    [
+     3643,
+     "A"
+    ],
+    [
+     3644,
+     "-"
+    ],
+    [
+     3677,
+     "A"
+    ],
+    [
+     3678,
+     "-"
+    ],
+    [
+     3793,
+     "A"
+    ],
+    [
+     3794,
+     "-"
+    ],
+    [
+     3857,
+     "A"
+    ],
+    [
+     3858,
+     "-"
+    ],
+    [
+     3978,
+     "A"
+    ],
+    [
+     3979,
+     "-"
+    ],
+    [
+     4038,
+     "A"
+    ],
+    [
+     4039,
+     "-"
+    ],
+    [
+     4094,
+     "A"
+    ],
+    [
+     4095,
+     "-"
+    ],
+    [
+     4159,
+     "A"
+    ],
+    [
+     4160,
+     "-"
+    ],
+    [
+     4219,
+     "A"
+    ],
+    [
+     4220,
+     "-"
+    ],
+    [
+     4279,
+     "A"
+    ],
+    [
+     4280,
+     "-"
+    ],
+    [
+     4365,
+     "A"
+    ],
+    [
+     4366,
+     "-"
+    ],
+    [
+     4404,
+     "A"
+    ],
+    [
+     4405,
+     "-"
+    ],
+    [
+     5139,
+     "A+B+SELECT+START"
+    ],
+    [
+     5140,
+     "-"
+    ],
+    [
+     5189,
+     "START"
+    ],
+    [
+     5190,
+     "-"
+    ],
+    [
+     5255,
+     "A"
+    ],
+    [
+     5256,
+     "-"
+    ],
+    [
+     5361,
+     "A+UP"
+    ],
+    [
+     5362,
+     "-"
+    ]
+   ],
+   "shots": {
+    "practice": 240,
+    "play": 1500,
+    "end": 5000
+   },
+   "golden": [
+    "end"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "practice",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "practice",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "end",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-run-road-whole",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/run-road-whole.ss",
+   "desc": "from the recorded run: Hopping Road from its title card to the results",
+   "rules": [
+    "RTG-2",
+    "RTG-3"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     279,
+     "SELECT"
+    ],
+    [
+     280,
+     "-"
+    ],
+    [
+     591,
+     "UP"
+    ],
+    [
+     592,
+     "-"
+    ],
+    [
+     766,
+     "A"
+    ],
+    [
+     767,
+     "-"
+    ],
+    [
+     777,
+     "UP"
+    ],
+    [
+     778,
+     "-"
+    ],
+    [
+     952,
+     "A"
+    ],
+    [
+     953,
+     "-"
+    ],
+    [
+     963,
+     "UP"
+    ],
+    [
+     964,
+     "-"
+    ],
+    [
+     1149,
+     "UP"
+    ],
+    [
+     1150,
+     "-"
+    ],
+    [
+     1433,
+     "A"
+    ],
+    [
+     1434,
+     "-"
+    ],
+    [
+     1449,
+     "UP"
+    ],
+    [
+     1450,
+     "-"
+    ],
+    [
+     1805,
+     "A"
+    ],
+    [
+     1806,
+     "-"
+    ],
+    [
+     2414,
+     "A"
+    ],
+    [
+     2415,
+     "-"
+    ],
+    [
+     2433,
+     "UP"
+    ],
+    [
+     2434,
+     "-"
+    ],
+    [
+     2438,
+     "A"
+    ],
+    [
+     2439,
+     "-"
+    ],
+    [
+     2457,
+     "UP"
+    ],
+    [
+     2458,
+     "-"
+    ],
+    [
+     2609,
+     "A"
+    ],
+    [
+     2610,
+     "-"
+    ],
+    [
+     2612,
+     "UP"
+    ],
+    [
+     2613,
+     "-"
+    ],
+    [
+     2632,
+     "A"
+    ],
+    [
+     2633,
+     "-"
+    ],
+    [
+     2635,
+     "UP"
+    ],
+    [
+     2636,
+     "-"
+    ],
+    [
+     2782,
+     "UP"
+    ],
+    [
+     2783,
+     "-"
+    ],
+    [
+     2806,
+     "UP"
+    ],
+    [
+     2807,
+     "-"
+    ],
+    [
+     2829,
+     "UP"
+    ],
+    [
+     2830,
+     "-"
+    ],
+    [
+     3007,
+     "UP"
+    ],
+    [
+     3008,
+     "-"
+    ],
+    [
+     3273,
+     "A+B+SELECT+START"
+    ],
+    [
+     3274,
+     "-"
+    ],
+    [
+     3323,
+     "START"
+    ],
+    [
+     3324,
+     "-"
+    ],
+    [
+     3389,
+     "A"
+    ],
+    [
+     3390,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 700,
+    "mid": 2000,
+    "end": 3500
+   },
+   "golden": [
+    "end"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "mid",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "end",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "rtg-logo-silver-13a",
+   "kind": "logo",
+   "rom": "BRIJ+silver-13a",
+   "desc": "Rhythm Heaven Silver beta 13a's logo: its own title",
+   "rules": [
+    "GEN-1",
+    "RTG-1",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rtg-jp-title-patch-silver-13a",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/silver-13a-title.ss",
+   "desc": "the title, beta 13a: the logo, idle",
+   "rules": [
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 13a\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.13a.ips"
+  },
+  {
+   "id": "rtg-jp-list-patch-silver-13a",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-list.ss",
+   "desc": "the game list, beta 13a: the logo, idle",
+   "rules": [
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 13a\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.13a.ips"
+  },
+  {
+   "id": "rtg-jp-card-06-patch-silver-13a",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-06.ss",
+   "desc": "Night Walk, a card nearly all black, beta 13a: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 13a\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.13a.ips"
+  },
+  {
+   "id": "rtg-jp-card-17-patch-silver-13a",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-17.ss",
+   "desc": "Samurai Slice, beta 13a: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 13a\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.13a.ips"
+  },
+  {
+   "id": "rtg-jp-card-27-patch-silver-13a",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-27.ss",
+   "desc": "Rhythm Calligraphy, beta 13a: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 13a\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.13a.ips"
+  },
+  {
+   "id": "rtg-jp-card-40-patch-silver-13a",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-40.ss",
+   "desc": "Bon Dance, the harder Bon Odori, beta 13a: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 13a\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.13a.ips"
+  },
+  {
+   "id": "rtg-jp-card-41-patch-silver-13a",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-41.ss",
+   "desc": "Remix 1, beta 13a: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 13a\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.13a.ips"
+  },
+  {
+   "id": "rtg-jp-card-48-patch-silver-13a",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-48.ss",
+   "desc": "Remix 8, beta 13a: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 13a\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.13a.ips"
+  },
+  {
+   "id": "rtg-jp-pause-quit-patch-silver-13a",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-play-remix.ss",
+   "desc": "a state GBA DS saved in Remix 1, loaded: its card is back; paused, still there; quit: the list and the logo",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-4",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     144,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 50,
+    "pause": 130,
+    "list": 330
+   },
+   "golden": [
+    "play",
+    "pause",
+    "list"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "pause",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 13a\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.13a.ips"
+  },
+  {
+   "id": "rtg-jp-list-to-play-patch-silver-13a",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-list.ss",
+   "desc": "The Clappy Trio chosen on the list: the logo to the end of its title card, then the card; the practice skipped with SELECT, the card stays",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "input": [
+    [
+     10,
+     "RIGHT"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     50,
+     "DOWN"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     600,
+     "SELECT"
+    ],
+    [
+     604,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 80,
+    "practice": 590,
+    "play": 900
+   },
+   "golden": [
+    "list",
+    "practice",
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "practice",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 13a\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.13a.ips"
+  },
+  {
+   "id": "rtg-logo-silver-14",
+   "kind": "logo",
+   "rom": "BRIJ+silver-14",
+   "desc": "Rhythm Heaven Silver beta 14's logo: its own title",
+   "rules": [
+    "GEN-1",
+    "RTG-1",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rtg-jp-title-patch-silver-14",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/silver-14-title.ss",
+   "desc": "the title, beta 14: the logo, idle",
+   "rules": [
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 14\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.14.ips"
+  },
+  {
+   "id": "rtg-jp-list-patch-silver-14",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-list.ss",
+   "desc": "the game list, beta 14: the logo, idle",
+   "rules": [
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 14\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.14.ips"
+  },
+  {
+   "id": "rtg-jp-card-06-patch-silver-14",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-06.ss",
+   "desc": "Night Walk, a card nearly all black, beta 14: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 14\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.14.ips"
+  },
+  {
+   "id": "rtg-jp-card-17-patch-silver-14",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-17.ss",
+   "desc": "Samurai Slice, beta 14: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 14\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.14.ips"
+  },
+  {
+   "id": "rtg-jp-card-27-patch-silver-14",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-27.ss",
+   "desc": "Rhythm Calligraphy, beta 14: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 14\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.14.ips"
+  },
+  {
+   "id": "rtg-jp-card-40-patch-silver-14",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-40.ss",
+   "desc": "Bon Dance, the harder Bon Odori, beta 14: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 14\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.14.ips"
+  },
+  {
+   "id": "rtg-jp-card-41-patch-silver-14",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-41.ss",
+   "desc": "Remix 1, beta 14: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 14\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.14.ips"
+  },
+  {
+   "id": "rtg-jp-card-48-patch-silver-14",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-card-48.ss",
+   "desc": "Remix 8, beta 14: the card in English",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "shots": {
+    "card": 120,
+    "play": 420,
+    "later": 560
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 14\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.14.ips"
+  },
+  {
+   "id": "rtg-jp-pause-quit-patch-silver-14",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-play-remix.ss",
+   "desc": "a state GBA DS saved in Remix 1, loaded: its card is back; paused, still there; quit: the list and the logo",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-4",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     144,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 50,
+    "pause": 130,
+    "list": 330
+   },
+   "golden": [
+    "play",
+    "pause",
+    "list"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "pause",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 14\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.14.ips"
+  },
+  {
+   "id": "rtg-jp-list-to-play-patch-silver-14",
+   "rom": "BRIJ",
+   "state": "rhythm-tengoku/jp-list.ss",
+   "desc": "The Clappy Trio chosen on the list: the logo to the end of its title card, then the card; the practice skipped with SELECT, the card stays",
+   "rules": [
+    "RTG-2",
+    "RTG-3",
+    "RTG-5",
+    "GEN-9"
+   ],
+   "input": [
+    [
+     10,
+     "RIGHT"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     50,
+     "DOWN"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     90,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     600,
+     "SELECT"
+    ],
+    [
+     604,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 80,
+    "practice": 590,
+    "play": 900
+   },
+   "golden": [
+    "list",
+    "practice",
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "RTG-3",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "list",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "RTG-2",
+     "what": "the card hasn't moved",
+     "type": "same",
+     "screen": "second",
+     "a": {
+      "shot": "practice",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "GEN-9",
+     "what": "the patch applied and known, tested",
+     "type": "log",
+     "match": "a mod GBA DS is tested on \\(Rhythm Heaven Silver beta 14\\)"
+    }
+   ],
+   "patch_on": "Rhythm.Heaven.Silver.-.Beta.14.ips"
+  }
+ ]
+}

@@ -1840,6 +1840,179 @@
      "match": "^controls: gba$"
     }
    ]
+  },
+  {
+   "id": "sm3-us-panel-logo-first",
+   "rom": "A3AE",
+   "state": "super-mario-advance-3/us-level-6-7.ss",
+   "desc": "A level left from its pause: on the world's panel the logo until the score page is ready, not the level's status screen again",
+   "rules": [
+    "SM3-3"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     105,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     145,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     185,
+     "-"
+    ]
+   ],
+   "shots": {
+    "panel": 290,
+    "score": 420
+   }
+  },
+  {
+   "id": "sm3-eu-panel-logo-first",
+   "rom": "A3AP",
+   "state": "super-mario-advance-3/eu-level-6-7.ss",
+   "desc": "Europe: a level left from its pause: on the world's panel the logo until the score page is ready",
+   "rules": [
+    "SM3-3"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     105,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     145,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     185,
+     "-"
+    ]
+   ],
+   "shots": {
+    "panel": 290,
+    "score": 420
+   }
+  },
+  {
+   "id": "sm3-jp-giant-boss",
+   "rom": "A3AJ",
+   "state": "super-mario-advance-3/jp-giant-boss.ss",
+   "desc": "World 1-8's giant boss (from a recorded run): the boss is drawn on the scenery's layer, and isn't behind the status screen",
+   "rules": [
+    "SM3-1"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     537,
+     "A+R"
+    ],
+    [
+     538,
+     "A"
+    ],
+    [
+     546,
+     "A+RIGHT"
+    ],
+    [
+     562,
+     "A+RIGHT+R"
+    ],
+    [
+     563,
+     "A+RIGHT"
+    ],
+    [
+     645,
+     "RIGHT"
+    ],
+    [
+     689,
+     "LEFT"
+    ],
+    [
+     707,
+     "RIGHT"
+    ],
+    [
+     717,
+     "B+RIGHT"
+    ],
+    [
+     718,
+     "LEFT"
+    ],
+    [
+     741,
+     "-"
+    ],
+    [
+     745,
+     "LEFT"
+    ],
+    [
+     754,
+     "-"
+    ],
+    [
+     827,
+     "B"
+    ],
+    [
+     828,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fight": 620,
+    "later": 800
+   }
   }
  ]
 }

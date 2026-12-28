@@ -2,13 +2,15 @@
  * the buttons, for tools/movie_sync.c. Built by scripts/build-movie-ref.sh, against BizHawk's own mGBA
  * and its interface (bizinterface.c, included as it is), never part of GBA DS.
  *
- * usage: movie-ref BIOS ROM.gba KEYS OUT [--reader=ADDR] [--shots=N] [--states=N [--bios-states]] [ADDR...]
+ * usage: movie-ref BIOS ROM.gba KEYS OUT [--reader=ADDR] [--shots=N] [--states=N [--bios-states]] [--save=FILE] [ADDR...]
  *   KEYS  every frame of the movie (tools/movie.py keys, with no --drop)
  *   OUT   a line per frame: how many passes of the game's main loop read the buttons (0: none; movie_readers.h),
  *         the keys, the byte at each ADDR
  *   --shots=N   a picture every N frames, OUT.FRAME.ppm: whether the movie plays as its author saw it
  *               (black on 2.2.2 and 2.3)
- *   --states=N  the game's state every N frames, in OUT.states */
+ *   --states=N  the game's state every N frames, in OUT.states
+ *   --save=FILE the battery save it starts with, if the file is there, and as the run leaves it: for a movie that
+ *               switches the console off and on, played in parts (movie.py keys --part=N) */
 #include "movie_readers.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -87,6 +89,11 @@ static int shots_option(const char* arg) {
 	return !strncmp(arg, "--shots=", 8) && (shots = atol(arg + 8)) > 0;
 }
 
+static const char* save; /* --save */
+static int save_option(const char* arg) {
+	return !strncmp(arg, "--save=", 7) && (save = arg + 7);
+}
+
 static void* read_file(const char* path, long* n) {
 	FILE* f = fopen(path, "rb");
 	if (!f) {
@@ -104,7 +111,7 @@ static void* read_file(const char* path, long* n) {
 
 int main(int argc, char** argv) {
 	for (int i = 1; i < argc; ++i)
-		if (readers_option(argv[i]) || states_option(argv[i]) || shots_option(argv[i])) memmove(&argv[i], &argv[i + 1], (argc-- - i) * sizeof(*argv)), --i;
+		if (readers_option(argv[i]) || states_option(argv[i]) || shots_option(argv[i]) || save_option(argv[i])) memmove(&argv[i], &argv[i + 1], (argc-- - i) * sizeof(*argv)), --i;
 	if (argc < 5) {
 		fprintf(stderr, "usage: %s BIOS ROM.gba KEYS OUT [--reader=ADDR] [--shots=N] [--states=N [--bios-states]] [ADDR...]\n", argv[0]);
 		return 1;
@@ -144,6 +151,14 @@ int main(int argc, char** argv) {
 		fprintf(stderr, "can't start\n");
 		return 1;
 	}
+	FILE* had = save ? fopen(save, "rb") : NULL;
+	if (had) {
+		fclose(had);
+		long n;
+		void* b = read_file(save, &n);
+		BizPutSaveRam(ctx, b, (int) n);
+		free(b);
+	}
 	static uint32_t picture[240 * 160];
 	static int16_t sound[2048 * 2];
 	char line[64];
@@ -172,6 +187,14 @@ int main(int argc, char** argv) {
 		++frame;
 	}
 	fclose(out);
+	if (save) {
+		int n = 0x20000; /* (all the room there is: not every version says how much of it is used) */
+		void* b = calloc(1, n);
+		FILE* f = fopen(save, "wb");
+		if (b && f) BizGetSaveRam(ctx, b, n), fwrite(b, 1, n, f);
+		if (f) fclose(f);
+		free(b);
+	}
 	readers_list(frame);
 	return 0;
 }
