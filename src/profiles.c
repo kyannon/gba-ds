@@ -29808,3 +29808,48 @@ bool profile_release_name(const char* gameCode, char* out, size_t size) {
 	snprintf(out, size, "%.*s", (int) keep, name);
 	return true;
 }
+
+int screen_fade_lit(Emu* live, int* white) {
+	const uint16_t disp = emu_read16(live, 0x04000000), bld = emu_read16(live, 0x04000050);
+	const int mode = bld >> 6 & 3, bldy = emu_read16(live, 0x04000054) & 31, y = bldy > 16 ? 16 : bldy;
+	const unsigned on = (disp >> 8 & 0x1F) | 0x20;
+	*white = 0;
+	if (disp & 0x80) { /* (switched off, the GBA's screen is white) */
+		*white = 255;
+		return 256;
+	}
+	if (on == 0x20) { /* (between two scenes: the plain backdrop, as grey as its brightest channel) */
+		const uint16_t c = emu_read16(live, 0x05000000);
+		int most = 0;
+		for (int k = 0; k < 15; k += 5) {
+			if ((c >> k & 31) > most) most = c >> k & 31;
+		}
+		if ((bld & 0x20) && mode == 2) most += (31 - most) * y / 16;
+		if ((bld & 0x20) && mode == 3) most -= most * y / 16;
+		*white = 255;
+		return most * 256 / 31;
+	}
+	if (mode >= 2 && y && !(on & ~bld)) {
+		if (mode == 3) return 256 - y * 16;
+		*white = y * 255 / 16;
+		return 256;
+	}
+	/* The whole palette raised to white, so none of it is dark any more, or lowered to black, so none is bright: a scene's
+	 * own has both. (Some fades stop a step or three short) */
+	int low = 31, high = 0;
+	for (uint32_t i = 0; i < 512; ++i) {
+		const uint16_t c = emu_read16(live, 0x05000000 + i * 2);
+		int least = 31;
+		for (int k = 0; k < 15; k += 5) {
+			const int v = c >> k & 31;
+			if (v > high) high = v;
+			if (v < least) least = v;
+		}
+		if (least < low) low = least;
+	}
+	if (low > 3) {
+		*white = (low - 3) * 255 / 28;
+		return 256;
+	}
+	return high < 28 ? high * 256 / 28 : -1;
+}

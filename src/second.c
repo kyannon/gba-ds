@@ -1702,6 +1702,13 @@ int second_fade_step_at(void) {
 	const uint16_t c = emu_read16(sec.emu, hud.hudProf->hud.fadeAll.addr);
 	return S_MAX(c & 31, S_MAX(c >> 5 & 31, c >> 10 & 31));
 }
+/* hud.fadeLit of the game's profile, a HUD or not: how lit what's shown is, -1 where it doesn't say */
+static int fade_lit(int shown, int* toWhite) {
+	const MapProfile* p = hud.hudProf ? hud.hudProf : sec.mc ? mapcap_profile(sec.mc) : NULL;
+	*toWhite = 0;
+	if (!p || !p->hud.fadeLit || (shown != SHOWN_LOGO && (shown != SHOWN_MAP || p->hud.fadeLitLogo))) return -1;
+	return p->hud.fadeLit(sec.emu, toWhite);
+}
 int second_fade_all(void) {
 	int toWhite;
 	if (hud.hudProf && hud.hudProf->hud.fadeLit) return hud.hudProf->hud.fadeLit(sec.emu, &toWhite);
@@ -1734,11 +1741,8 @@ int second_fade_white(int shown) {
 	bool wipeToWhite;
 	const int wiped = shown == SHOWN_HUD ? hud_wipe_fade(&wipeToWhite) : 0;
 	if (wiped) return wipeToWhite ? wiped : 0;
-	if (hud.hudProf && hud.hudProf->hud.fadeLit) {
-		int toWhite = 0;
-		hud.hudProf->hud.fadeLit(sec.emu, &toWhite);
-		return shown == SHOWN_LOGO || shown == SHOWN_MAP ? toWhite : 0;
-	}
+	int toWhite;
+	if (fade_lit(shown, &toWhite) >= 0 || (hud.hudProf && hud.hudProf->hud.fadeLit)) return toWhite;
 	/* (hud.fadeWhole: everything but a captured picture, which has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
@@ -1760,7 +1764,8 @@ int second_fade_black(int shown) {
 		return !whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
 	if (white.gone && shown == SHOWN_HUD) /* (hud.fadeWhiteHud) */
 		return !white.dark ? 0 : white.up ? (WHITE_UP - white.up) * 255 / WHITE_UP : S_MIN(white.since, WHITE_OUT) * 255 / WHITE_OUT;
-	const int all = second_fade_all();
+	int toWhite, all = fade_lit(shown, &toWhite);
+	if (all < 0 && !(hud.hudProf && hud.hudProf->hud.fadeLit)) all = second_fade_all();
 	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP)) lit = all;
 	else if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;
 	/* (hud.fadeBanks: with the place; the last one's picture never again after the black) */
