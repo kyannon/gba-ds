@@ -5303,10 +5303,16 @@ static bool riv_select(Emu* e) {
 	const int m = emu_read8(e, RIV_SCREEN);
 	return m == 5 || ((m == 2 || m == 3) && emu_io16(e, 0x40) == 0x0B45);
 }
+/* the corner's little map on BG0, or about to be: 2 and 3 come up to five frames before it's drawn as a screen closes, and
+ * it stays, in its window, for some frames after they go as one opens (RIV-8) */
+static bool riv_corner(Emu* e) {
+	const int m = emu_read8(e, RIV_SCREEN);
+	return !riv_battle(e) && (m == 2 || m == 3 || (riv_stage(e) && (emu_io16(e, 0x00) & 0x2000)));
+}
 static uint32_t riv_virt(Emu* e, uint32_t addr) {
 	/* (not SELECT's menu while exploring, nor what it opens: the map stays, RIV-2) */
 	if (addr == RIV_V_OFF) return riv_battle(e) ? riv_status(e) : !riv_stage(e) && !riv_select(e);
-	if (addr == RIV_V_STAGE) return !riv_battle(e) && riv_stage(e);
+	if (addr == RIV_V_STAGE) return riv_corner(e);
 	if (addr == RIV_V_OPEN) return riv_pick(e) || (riv_stage(e) && (emu_io16(e, 0x00) & 0x2000));
 	if (addr == RIV_V_KEY) return riv_key(e);
 	return 0;
@@ -5314,12 +5320,15 @@ static uint32_t riv_virt(Emu* e, uint32_t addr) {
 #define RIV_PAGES 8
 BIG_FILE2(uint32_t, rivPage, RIV_PAGES, GBA_W * GBA_H)
 #define rivPage (rivPageGet())
+/* whose pages they are, and how many: forgotten with the pictures as a game ends (composers_forget) */
+static struct {
+	uint32_t key;
+	int n;
+} rivKept;
 /* Exploring: START's Map Of, with the place's name and what's told of it (RIV-2). In a battle, while an item is chosen:
  * START, then A (Status, where the choice starts) opens the Battle Status of whoever is choosing; RIGHT goes round the
  * other fighters, till the first one's portrait is back (RIV-3, RIV-4). A turn's pages are opened once and kept. */
 static const char* riv_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
-	static uint32_t keptFor;
-	static int kept;
 	int max = *n < RIV_PAGES ? *n : RIV_PAGES;
 	*n = 0;
 	*step = 300;
@@ -5344,9 +5353,9 @@ static const char* riv_compose(Emu* s, const void* state, uint32_t* const* out, 
 	}
 	if (!riv_pick(s)) return "nobody is choosing";
 	const uint32_t key = riv_key(s);
-	if (!kept || key != keptFor) {
+	if (!rivKept.n || key != rivKept.key) {
 		int all = riv_fighters(s);
-		kept = 0;
+		rivKept.n = 0;
 		aw_run_blind(s, K_START, 3);
 		/* (the fighters go on moving: the plates held, not the picture) */
 		if (!up_held(s, riv_menu, 24, 120)) return "map button did nothing";
@@ -5366,12 +5375,12 @@ static const char* riv_compose(Emu* s, const void* state, uint32_t* const* out, 
 			if (!up_held(s, riv_status, 24, 120)) break;
 		}
 		if (emu_cancelled(s)) return "called off";
-		kept = got, keptFor = key;
+		rivKept.n = got, rivKept.key = key;
 	}
-	for (int i = 0; i < kept && i < max; ++i) {
+	for (int i = 0; i < rivKept.n && i < max; ++i) {
 		for (int y = 0; y < GBA_H; ++y) memcpy(&out[i][y * w], &rivPage[i][y * GBA_W], GBA_W * 4);
 	}
-	*n = kept < max ? kept : max;
+	*n = rivKept.n < max ? rivKept.n : max;
 	return NULL;
 }
 
@@ -30039,6 +30048,8 @@ static void composers_forget(void) {
 	cbpBgArea = 0;
 	/* The Huge Adventure's and N-Tranced's faces at rest and each page's fullest frame */
 	memset(&crashKept, 0, sizeof(crashKept));
+	/* Riviera's Battle Status pages */
+	memset(&rivKept, 0, sizeof(rivKept));
 }
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {

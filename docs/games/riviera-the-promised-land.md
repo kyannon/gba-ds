@@ -23,7 +23,7 @@ Riviera is played a screen at a time: the player picks where to go or what to lo
 
 **RIV-2. Exploring: the map.** While the player moves between places or looks at things in one, the second screen shows the map screen START opens: the area's name, the place's name and what's told of it, and the little map with the place lit. It changes as soon as the player moves on. The mark of where the player is pulses in the game; the picture has it at its brightest. The map stays while SELECT's menu is open, on any of its pages, and as it closes (the owner, Dec 28, 2026).
 
-**RIV-3. A battle: the Battle Status of whoever's turn it is.** While the player chooses an item for a fighter, the second screen shows that fighter's Battle Status: health, strengths, resistances and mastery. It changes with the turn, within a second or so, and has the health of that moment.
+**RIV-3. A battle: the Battle Status of whoever's turn it is.** While the player chooses an item for a fighter, the second screen shows that fighter's Battle Status: health, strengths, resistances and mastery. It changes with the turn, within a second or so, and has the health of that moment. It's the same when the game is started again without closing GBA DS.
 
 **RIV-4. The other fighters are behind the toggle.** With the contextual toggle on, each press turns to the next fighter's Battle Status, the player's and the enemies', and then back to the first. The next turn starts at whoever's turn it is.
 
@@ -33,7 +33,7 @@ Riviera is played a screen at a time: the player picks where to go or what to lo
 
 **RIV-7. The rest of the game screen untouched.** But for the little map (RIV-8), the game screen is the game as it draws itself, the Over Drive gauge included.
 
-**RIV-8. The little map leaves the game screen.** While the map is on the second screen, the little map in the top left corner of the game screen isn't drawn, nor its frame: the same map is on the second screen, larger (the owner, Dec 28, 2026).
+**RIV-8. The little map leaves the game screen.** While the map is on the second screen, the little map in the top left corner of the game screen isn't drawn, nor its frame: the same map is on the second screen, larger (the owner, Dec 28, 2026). It doesn't show for a moment either as START's or SELECT's screens open and close.
 
 ## Addresses
 
@@ -42,7 +42,7 @@ The same in both releases and Japan's Rev 1.
 - **`0x02007A00`** the fighters in a battle: 9 of `0x38` bytes, the player's from 0, the enemies from 5; +0x14 the health as it's drawn (it runs down), +0x16 the most it can be, +0x26 and +0x27 the wait.
 - **A battle:** the Over Drive gauge's tiles on BG1's second row (`0x06000840` & `0xFFF0` = `0x8200`), or BG0CNT = `0x0040` with an enemy left. BG0CNT is `0x0041` everywhere else, and for some frames between two turns.
 - **Exploring:** BG0CNT = `0x0041`, WIN0H = `0x0038`, WIN0V = `0x0018`: the window over the little map in the corner, kept while people talk there.
-- **`0x020069EC`** (a byte) the screen, exploring: 2 moving, 3 looking, 4 the map, 5 SELECT's menu and all its pages. As the menu closes it's 2 or 3 again a few frames before the picture is.
+- **`0x020069EC`** (a byte) the screen, exploring: 2 moving, 3 looking, 4 the map, 5 SELECT's menu and all its pages. As a screen closes it's 2 or 3 again up to five frames before the little map is drawn; as one opens, the little map stays for some frames after it has changed, while DISPCNT has `0x2000`.
 - **The place** is told by the little map's tiles (BG0's top left 7 by 3, and what's drawn in them), not by the screen, as the little map isn't drawn there (RIV-8).
 - **Choosing an item:** DISPCNT & `0x4000` in a battle, and the white lines of the box with the name and health.
 - **The titled screens:** a white line along row 28. The map has the white plate of the place's name on rows 41 to 50, from x 128. The titles are other words in Japan (STATUS ... FOR BATTLE), so the lines tell, not the letters.

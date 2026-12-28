@@ -4294,9 +4294,9 @@
   },
   "riviera-the-promised-land": {
    "Riviera - The Promised Land (USA)": {
-    "1": ["us-town.ss", "Exploring Elendia: the map, \"Lina and Fia's Place\", and no little map in the corner of the game screen. Press SELECT and open a page: the map stays, also as you close them. Move on: it changes with the place (RIV-2, RIV-8)."],
+    "1": ["us-town.ss", "Exploring Elendia: the map, \"Lina and Fia's Place\", and no little map in the corner of the game screen. Press START again and again, and SELECT and B: the little map never shows, not for a moment. The map stays with SELECT's menu open (RIV-2, RIV-8)."],
     "2": ["us-gate.ss", "Looking about in Heaven's Gate: its map, \"Angels' Memorial\" (RIV-2)."],
-    "3": ["us-turn.ss", "A battle, Ein choosing: his Battle Status. Press A: it stays through the attack, then Ledah's comes up at his turn (RIV-3, RIV-5)."],
+    "3": ["us-turn.ss", "A battle, Ein choosing: his Battle Status. Press A: it stays through the attack, then Ledah's comes up at his turn. Close the game, start it again from the list and load this slot again: the same Battle Status, not black (RIV-3, RIV-5)."],
     "4": ["us-late-turn.ss", "A late battle: Ein's Battle Status. With the toggle on, turn it: Cierra, the Minotaur, Quetzalcoatl, the Bomber Kid, Serene, and Ein again (RIV-4). The player's three were given 1200 health to get here."],
     "5": ["us-triumph.ss", "TRIUMPH: the logo (RIV-6)."],
     "6": ["us-item-select.ss", "Choosing items before a battle: the logo (RIV-6)."],
