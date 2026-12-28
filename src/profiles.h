@@ -1243,6 +1243,9 @@ typedef struct MapProfile {
 		/* fadeAll by the game's own count of its fade instead of a colour: 256 (none) to 0 (black); *white: how far it is
 		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6) */
 		int (*fadeLit)(Emu* live, int* white);
+		/* ...the logo's alone: a captured picture stays as it is through the game's fades (Hamtaro: Rainbow Rescue: HRR-4).
+		 * Both work without a HUD too (`on` empty) */
+		bool fadeLitLogo;
 		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
 		 * (to white and back, up from black; second.c whole_palette): the second screen
 		 * follows it step for step, down and up, whatever it shows (a captured picture under the HUD's pieces, which
@@ -1710,6 +1713,9 @@ typedef struct {
 } KnownPatch;
 /* the n-th entry for a patch file (one per ROM it's made for), or NULL */
 const KnownPatch* profile_patch(const uint8_t* file, size_t size, int n);
+/* For hud.fadeLit: the game's fade of its whole screen, whichever way it's made (BLDY, the whole palette, or nothing
+ * on between two scenes). -1: none on */
+int screen_fade_lit(Emu* live, int* white);
 bool memprobes_match(const MemProbe* list, int n, Emu* e);
 /* the profile's virt (set when a game's map capture starts): MemProbe
  * addresses from 0xF0000000 */
