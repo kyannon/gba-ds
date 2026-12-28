@@ -13,17 +13,17 @@ What GBA DS does with this game. Each rule is a promise the profile keeps; the r
 
 Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
-As the owner asked (Dec 27, 2026), the town map goes to the second screen at twice its size with the money; the time left stays, because you race against it, and so does everything about the passenger. The map does show where the passenger wants to go: a second red dot. Both releases have the same screens and addresses.
+As the owner asked (Dec 27, 2026), the town map goes to the second screen with the money; since his device test of Dec 28, 2026, so do the time left and everything about the passenger. The map does show where the passenger wants to go: a second red dot. Both releases have the same screens and addresses.
 
 ## Rules
 
-**SRR-1. Logo.** The logo is the title screen's road sign, THE SIMPSONS with ROAD RAGE across it, along its own dark blue outline. Homer's head covers most of the E on the title, so the logo has only the E's edge.
+**SRR-1. Logo.** The logo is the road sign, THE SIMPSONS with ROAD RAGE across it, whole, in the title's colours. On the title Homer covers most of the E, so it comes from elsewhere in the game (the owner's idea, Dec 28, 2026): in the USA's release from the pink wallpaper of its options menu, given the title's red, yellow, white and blue; in the five-language one from its opening.
 
 **SRR-2. Moved, not copied.** While you drive (Road Rage, Performance, Sunday Drive, Mission Mode), each frame is drawn twice: the game screen without the pieces that move and the second screen with only those.
 
-**SRR-3. Driving: game screen.** The game screen keeps the time left, the passenger's own time and face, Performance's guest and mood gauge, the start lights and the game's messages (GAME OVER), where the game draws them.
+**SRR-3. Driving: game screen.** The game screen keeps the big arrow that shows the way, whole, the start lights and the game's messages (what a passenger pays, GAME OVER), where the game draws them.
 
-**SRR-4. Driving: second screen.** The town map with its dots (you, and where the passenger wants to go) is in the middle, twice as big; the money is above it, one and a half times its size. In Mission Mode the count to reach (Newspaper Boxes 0/12) is there instead of the money; Sunday Drive has the map alone. Behind them is the place's own sky and hills, taken as the drive starts (GEN-29), at half brightness.
+**SRR-4. Driving: second screen.** All one and a half times their size (the owner's choice, Dec 28, 2026): at the left the money, the town map with its dots (you, and where the passenger wants to go) under it, and the time left under that; at the right, with a passenger aboard, their own time over their face. Performance has its guest and mood gauge at the right; Mission Mode has the count to reach (Newspaper Boxes 0/12) instead of the money; Sunday Drive has the map alone. Behind them is the place's own sky and hills, taken as the drive starts (GEN-29), at half brightness.
 
 **SRR-5. Pause.** START's menu stays on the game screen; the second screen keeps the map, its dots and the money or the count as they were (the game takes all but the bare map off while paused).
 
@@ -40,24 +40,24 @@ Driving is display mode 1 with everything written over the picture on BG0 (`BG0C
 - Head to Head: it needs a link cable.
 - A mission past the first, and a mission completed or failed. A count written longer than the space above the map would be cut.
 - Mission Mode and Sunday Drive in the five-language release, and its other four languages.
-- A passenger delivered: the words said then stay on the game screen where the game draws them, unless they are in the money's row at the left.
+- A fare of more than seven figures: its last ones would be under the arrow.
 
 ## Exceptions
 
-- SRR-4's town map at twice its size, as the other driving games' (GEN-29).
+- SRR-4's town map at one and a half times its size, as the other driving games' (GEN-29).
 
 ## For the merge
 
-Changelog line (New games): "**The Simpsons: Road Rage** (USA, Europe): while you drive, the town map moves to the second screen at twice its size, with the money (or a mission's count), over the place's own sky and hills, dimmed. The time left and the passenger stay on the game screen. Not yet tried: Head to Head."
+Changelog line (New games): "**The Simpsons: Road Rage** (USA, Europe): while you drive, the town map moves to the second screen, one and a half times its size, with the money (or a mission's count), the time left, and your passenger's face and time, over the place's own sky and hills, dimmed. The arrow stays on the game screen. Not yet tried: Head to Head."
 
-`wiki/Supported-games.md`, the table: `| The Simpsons: Road Rage | `A4AE` `A4AX` | driving: the town map, twice as big, with the money | |`
+`wiki/Supported-games.md`, the table: `| The Simpsons: Road Rage | `A4AE` `A4AX` | driving: the town map, 1½ times as big, with the money, the time and your passenger | |`
 
 Its section:
 
 ### The Simpsons: Road Rage
 
-While you drive, the town map is on the second screen, twice as big, with your money above it. It shows where you are and where your passenger wants to go. In Mission Mode, the count to reach is there instead of the money.
+While you drive, the town map is on the second screen, one and a half times its size, with your money above it and the time left below. It shows where you are and where your passenger wants to go. In Mission Mode, the count to reach is there instead of the money. With a passenger aboard, their face and their own time are at the right.
 
-The time left, the passenger's own time and face, and the game's messages stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
+The arrow that shows the way and the game's messages stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
 
 `docs/games/README.md`, the table: `| [The Simpsons: Road Rage](the-simpsons-road-rage.md) | SRR | `A4AE` + 1 |`

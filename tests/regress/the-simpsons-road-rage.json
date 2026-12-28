@@ -113,7 +113,7 @@
    "id": "srr-us-drive",
    "rom": "A4AE",
    "state": "the-simpsons-road-rage/us-drive.ss",
-   "desc": "Road Rage, driving: the map and the money on the second screen",
+   "desc": "Road Rage, driving: the money, the map and the time left on the second screen",
    "rules": [
     "SRR-2",
     "SRR-3",
@@ -177,7 +177,7 @@
    "id": "srr-us-passenger",
    "rom": "A4AE",
    "state": "the-simpsons-road-rage/us-passenger.ss",
-   "desc": "a passenger aboard: face and time on the game screen, the destination on the map",
+   "desc": "a passenger aboard: face and time on the second screen, the destination on the map",
    "rules": [
     "SRR-3",
     "SRR-4"
@@ -218,7 +218,7 @@
    "id": "srr-us-perform",
    "rom": "A4AE",
    "state": "the-simpsons-road-rage/us-perform.ss",
-   "desc": "Performance: the guest and the mood gauge stay on the game screen",
+   "desc": "Performance: the guest and the mood gauge on the second screen",
    "rules": [
     "SRR-3",
     "SRR-4"
@@ -320,6 +320,138 @@
      "what": "the second screen live (not the idle logo)",
      "type": "not_pixels",
      "shot": "drive",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "srr-us-arrow",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-arrow.ss",
+   "desc": "a fare, the arrow turned to the left: whole on the game screen; START: all of the second screen kept (from the owner's recording)",
+   "rules": [
+    "SRR-3",
+    "SRR-4",
+    "SRR-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ]
+   ],
+   "shots": {
+    "arrow": 30,
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "arrow",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SRR-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "srr-us-paid",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-paid.ss",
+   "desc": "arrived: the badge and what the passenger pays on the game screen (from the owner's recording)",
+   "rules": [
+    "SRR-3",
+    "SRR-4"
+   ],
+   "shots": {
+    "arrived": 30,
+    "pays": 140,
+    "gone": 300
+   },
+   "checks": [
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "arrived",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "pays",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "gone",
      "probes": [
       [
        40,

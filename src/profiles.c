@@ -14931,6 +14931,30 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- The Simpsons: Road Rage
+ *
+ * The options menu's whole logo, pink, in the title's colours (SRR-1): the red top with its yellow lettering (to row 62),
+ * the white letters over the blue below, the dark blue edge. */
+static const LogoRecolor srrColours[] = {
+	{ 0xE77B94, 0x0000A5, 1, 62, true }, { 0xD66B84, 0x0000A5, 1, 62, true }, { 0xFF8CD6, 0x5A0063, 1, 62, true },
+	{ 0xFFADBD, 0x4242B5, 1, 62, true }, { 0xFFC6CE, 0x4242B5, 1, 62, true }, { 0xFFEFF7, 0xFFFF18, 1, 62, false },
+	{ 0xFFF7F7, 0xFFFF00, 1, 62, false }, { 0xFFE7E7, 0xFFFF18, 1, 62, false }, { 0xFFADBD, 0xDEA500, 1, 62, false },
+	{ 0xFF8CD6, 0xFF0000, 1, 62, false }, { 0xE77B94, 0x6B0000, 1, 62, false }, { 0xD66B84, 0x0000A5, 1, 62, false },
+	{ 0xCE526B, 0x0000A5, 1, 62, false }, { 0xFFC6CE, 0xF7DE00, 1, 62, false }, { 0xFF8CD6, 0x0000A5, 0, 0, true },
+	{ 0xFFEFF7, 0xFFFFFF, 0, 0, false }, { 0xFFF7F7, 0xFFFFFF, 0, 0, false }, { 0xFFE7E7, 0xE7E7FF, 0, 0, false },
+	{ 0xFFADBD, 0x848CDE, 0, 0, false }, { 0xFF8CD6, 0x5A63CE, 0, 0, false }, { 0xE77B94, 0x0000A5, 0, 0, false },
+	{ 0xD66B84, 0x0021BD, 0, 0, false }, { 0xCE526B, 0x0042E7, 0, 0, false }, { 0xFFC6CE, 0xC6CEF7, 0, 0, false },
+	{ 0, 0, 0, 0, false },
+};
+/* the five-language release's opening has it whole and full size, in orange and light blue */
+static const LogoRecolor srrEurColours[] = {
+	{ 0xFF4A00, 0xFF0000 }, { 0xAD3910, 0xAD0010 }, { 0x1884FF, 0x0042E7 }, { 0x1042B5, 0x0000A5 }, { 0x292142, 0x00005A },
+	{ 0x312963, 0x00007B }, { 0, 0 },
+};
+
+/* GAME OVER's sign on BG0, across the whole screen (rows 56-87): its left end's palette, where Performance has the pay's words */
+static const MemProbe srrOver = { 0x0600F242, 0xF000, 0xF000, 2 };
+
 /* ---------------------------------------------------------- Mario vs. Donkey Kong
  *
  * The game's state (decomp camthesaxman/mariovsdk,
@@ -23798,7 +23822,8 @@ static const MapProfile profiles[] = {
 		.codes = { "A4AE" },
 		.title = "The Simpsons: Road Rage",
 		.logoOnly = true,
-		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSRR },
+		.logo = { .steps = { { 0, 900 }, { K_START, 4 }, { 0, 300 }, { K_UP, 4 }, { 0, 40 }, { K_A, 4 }, { 0, 120 } },
+		          .layers = 0x8, .mask = &logoMaskSRR, .recolor = srrColours, .zoom = 2 },
 		.hud = {
 			.redraw = true,
 			/* driving, in Road Rage, Performance and Sunday Drive (the mode, 0x03000C20: 0, 1, 2) ... */
@@ -23809,9 +23834,10 @@ static const MapProfile profiles[] = {
 				.on = { { 0x04000000, 0x0107, 0x0101, 2 }, { 0x04000008, 0xFFFF, 0x1E08, 2 }, { 0x0400000A, 0xFFFF, 0x1F4A, 2 },
 				        { 0x03000C20, 0xFF, 3, 1 } },
 				.bgMask = 0x1,
-				.moves = { { 0, 0, 100, 41, 0, 0, 0, 0, true }, { 101, 0, 139, 159, 0, 0, 0, 0, true },
-				           { 72, 42, 100, 159, 0, 0, 0, 0, true }, { 140, 38, 239, 159, 0, 0, 0, 0, true },
-				           { 140, 10, 239, 37, 'C', 120, 'T', 3, .q = 3 }, { 4, 92, 67, 156, 'X', 56, 'Y', 30, .q = 4 } },
+				.moves = { { 96, 0, 143, 159, 0, 0, 0, 0, true }, { 0, 24, 95, 91, 0, 0, 0, 0, true }, { 68, 92, 95, 159, 0, 0, 0, 0, true },
+				           { 144, 32, 239, 159, 0, 0, 0, 0, true },
+				           { 144, 8, 239, 31, 'L', 6, 'T', 5, .q = 3 }, { 4, 92, 67, 156, 'X', 6, 'Y', 34, .q = 3 },
+				           { 8, 8, 95, 23, 'X', 6, 'Y', 134, .q = 3 } },
 			},
 			/* the pause: its title's cells on BG0, palette 14 (left of where the start's traffic light hangs), over a darkened picture without the money (SRR-5) */
 			.drawWith = { -4, 84, 76, 160, 0, 1023, 0, 0, 0, 1u << 0 }, /* (and from the frame the map's dots go) */
@@ -23820,11 +23846,14 @@ static const MapProfile profiles[] = {
 			/* (Mission Mode's: from the frame its stopwatch's cell is cleared, the count's with it) */
 			.freezeOr = { { 0x03000C20, 0xFF, 3, 1 }, { 0x0600F042, 0xFFFF, 0, 2 } },
 			.layout = { { 0x0600F090, 0xF000, 0x0000, 2, true, 0xD000, true } },
-			/* back onto the game screen where they are: the time left, the passenger's own clock and face; the money and
-			 * the map go (SRR-3, SRR-4); paused, all but the map goes back */
-			.moves = { { 0, 0, 100, 23, 0, 0, 0, 0, true }, { 0, 40, 71, 87, 0, 0, 0, 0, true },
-			           { 101, 0, 239, 159, 0, 0, 0, 0, true }, { 72, 40, 100, 159, 0, 0, 0, 0, true },
-			           { 0, 24, 100, 39, 'C', 120, 'T', 3, .q = 3 }, { 4, 92, 67, 156, 'X', 56, 'Y', 30, .q = 4 },
+			/* back onto the game screen where they are: the arrow (from x 96, beside the money) and the game's messages; the rest
+			 * goes, at 1 1/2 times its size (SRR-3, SRR-4): at the left the money, the map and the time left under it; at the
+			 * right the passenger's own clock over the face (48x48 at 184,32; Performance's guest at 184,8, with its gauge).
+			 * Paused, all but the map goes back */
+			.moves = { { 0, 56, 239, 87, 0, 0, 0, 0, true, .ifMem = &srrOver }, { 96, 0, 167, 159, 0, 0, 0, 0, true }, { 0, 56, 95, 91, 0, 0, 0, 0, true }, { 168, 80, 239, 159, 0, 0, 0, 0, true },
+			           { 0, 24, 95, 39, 'X', 0, 'Y', 5, .q = 3 }, { 4, 92, 67, 156, 'X', 6, 'Y', 34, .q = 3 },
+			           { 8, 8, 95, 23, 'X', 6, 'Y', 134, .q = 3 }, { 8, 40, 95, 55, 'X', 144, 'Y', 34, .q = 3 },
+			           { 168, 8, 239, 79, 'X', 126, 'Y', 26, .q = 3 },
 			           { 0, 0, 239, 87, 0, 0, 0, 0, true, .always = true, .plain = true },
 			           { 72, 88, 239, 159, 0, 0, 0, 0, true, .always = true, .plain = true } },
 			.emptyIsOff = true,
@@ -28974,10 +29003,15 @@ static void tgr_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
-/* The Simpsons: Road Rage in five languages: a language list (A: English) and an opening before the same title (SRR-1) */
+/* The Simpsons: Road Rage in five languages: its opening, once a language is chosen, draws the whole logo on BG2 (SRR-1) */
 static void srr_eur(MapProfile* p) {
-	static const MacroStep steps[] = { { 0, 900 }, { K_A, 4 }, { 0, 600 } };
+	static const MacroStep steps[] = { { 0, 1080 }, { K_A, 4 }, { 0, 180 } };
 	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = NULL;
+	p->logo.recolor = srrEurColours;
+	p->logo.layers = 0;
+	p->logo.layer = 2;
+	p->logo.zoom = 0;
 }
 
 /* Moto Racer Advance in Europe: its title comes later (its own licence screen first), its race's HUD is on BG1 (the same
