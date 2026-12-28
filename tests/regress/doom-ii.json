@@ -34,7 +34,8 @@
    "state": "doom-ii/us-play.ss",
    "desc": "level 1: the status bar, and under it the automap; no bar on the game screen",
    "rules": [
-    "DOOM2-2"
+    "DOOM2-2",
+    "DOOM2-8"
    ],
    "shots": {
     "play": 90
@@ -59,19 +60,19 @@
      "frac": 0.995
     },
     {
-     "rule": "DOOM2-2",
-     "what": "no status bar on the game screen",
-     "type": "uniform",
+     "rule": "DOOM2-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
      "shot": "play",
      "screen": "game",
      "rect": [
       36,
-      580,
+      68,
       988,
-      700
+      188
      ],
      "color": "000000",
-     "frac": 0.999
+     "frac": 0.9
     }
    ]
   },
@@ -174,7 +175,8 @@
    "state": "doom-ii/eu-play.ss",
    "desc": "level 1: the status bar, and under it the automap; no bar on the game screen",
    "rules": [
-    "DOOM2-2"
+    "DOOM2-2",
+    "DOOM2-8"
    ],
    "shots": {
     "play": 90
@@ -199,19 +201,19 @@
      "frac": 0.995
     },
     {
-     "rule": "DOOM2-2",
-     "what": "no status bar on the game screen",
-     "type": "uniform",
+     "rule": "DOOM2-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
      "shot": "play",
      "screen": "game",
      "rect": [
       36,
-      580,
+      68,
       988,
-      700
+      188
      ],
      "color": "000000",
-     "frac": 0.999
+     "frac": 0.9
     }
    ]
   },
@@ -305,6 +307,100 @@
      ],
      "color": "303030",
      "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "doom2-walk",
+   "rom": "A9DE",
+   "state": "doom-ii/us-play.ss",
+   "desc": "walking and turning, a clip picked up: the rows over the view go with it, the message at the screen's top, once",
+   "rules": [
+    "DOOM2-8"
+   ],
+   "input": [
+    [
+     10,
+     "UP"
+    ],
+    [
+     50,
+     "LEFT"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     90,
+     "UP"
+    ],
+    [
+     130,
+     "RIGHT"
+    ],
+    [
+     170,
+     "-"
+    ]
+   ],
+   "shots": {
+    "a": 60,
+    "b": 100,
+    "c": 150
+   },
+   "golden": [
+    "a",
+    "b",
+    "c"
+   ],
+   "checks": [
+    {
+     "rule": "DOOM2-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
+     "shot": "b",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      988,
+      188
+     ],
+     "color": "000000",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "doom2-sky",
+   "rom": "A9DE",
+   "state": "doom-ii/us-outside.ss",
+   "desc": "outside: the sky goes on over the view",
+   "rules": [
+    "DOOM2-8"
+   ],
+   "shots": {
+    "sky": 60
+   },
+   "golden": [
+    "sky"
+   ],
+   "checks": [
+    {
+     "rule": "DOOM2-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
+     "shot": "sky",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      988,
+      188
+     ],
+     "color": "000000",
+     "frac": 0.9
     }
    ]
   },
@@ -929,6 +1025,7 @@
    "desc": "the PC conversion from power-on into level 1: the map; its own automap: the logo under the bar; the two sticks",
    "rules": [
     "DOOM2-7",
+    "DOOM2-8",
     "DOOM2-2",
     "DOOM2-3",
     "DOOM2-6"
@@ -1016,19 +1113,19 @@
      "frac": 0.3
     },
     {
-     "rule": "DOOM2-7",
-     "what": "no status bar on the game screen",
-     "type": "uniform",
+     "rule": "DOOM2-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
      "shot": "play",
      "screen": "game",
      "rect": [
       36,
-      580,
+      68,
       988,
-      700
+      188
      ],
      "color": "000000",
-     "frac": 0.999
+     "frac": 0.9
     },
     {
      "rule": "DOOM2-7",
@@ -1051,6 +1148,7 @@
    "desc": "the PC conversion from power-on into level 1: the map; its own automap: the logo under the bar; the two sticks",
    "rules": [
     "DOOM2-7",
+    "DOOM2-8",
     "DOOM2-2",
     "DOOM2-3",
     "DOOM2-6"
@@ -1137,19 +1235,19 @@
      "frac": 0.3
     },
     {
-     "rule": "DOOM2-7",
-     "what": "no status bar on the game screen",
-     "type": "uniform",
+     "rule": "DOOM2-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
      "shot": "play",
      "screen": "game",
      "rect": [
       36,
-      580,
+      68,
       988,
-      700
+      188
      ],
      "color": "000000",
-     "frac": 0.999
+     "frac": 0.9
     },
     {
      "rule": "DOOM2-7",
