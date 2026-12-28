@@ -1249,6 +1249,9 @@ typedef struct MapProfile {
 		/* fadeAll by the game's own count of its fade instead of a colour: 256 (none) to 0 (black); *white: how far it is
 		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6) */
 		int (*fadeLit)(Emu* live, int* white);
+		/* with fadeLit: a HUD's picture too, not only a map or the logo; a negative answer leaves it to GEN-30's own reading
+		 * (Sigma Star Saga: SSS-8) */
+		bool fadeLitHud;
 		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
 		 * (to white and back, up from black; second.c whole_palette): the second screen
 		 * follows it step for step, down and up, whatever it shows (a captured picture under the HUD's pieces, which

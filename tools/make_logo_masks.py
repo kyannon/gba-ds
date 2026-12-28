@@ -2288,7 +2288,6 @@ MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", son
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("SSS", sss),
-         ("RCRJ", rcr_jpn))
          ("RCRJ", rcr_jpn),
          ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")))
 # frames some masks read beside their own (FRAMES), not masks themselves

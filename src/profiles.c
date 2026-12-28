@@ -8189,10 +8189,12 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
  *
  * One release. docs/games/sigma-star-saga.md, "Addresses", has where these come from. */
 #define SSS_MODE 0x03001630 /* the game's screen, a byte: 0x04-0x09 and 0x11-0x17 on foot, 0x84 a shooting battle, 0x8F the map */
+#define SSS_STRIP 16 /* the strip of figures' rows */
 #define SSS_V_FOOT 0xF0000001  /* 1 on foot, the HUD up */
 #define SSS_V_SHOOT 0xF0000002 /* 1 in a shooting battle, the HUD up */
 #define SSS_V_LOGO 0xF0000003  /* 1 on every other screen: the makers' logos, the title, the files, the story, a planet's title; the map */
 #define SSS_V_START 0xF0000004 /* 1 from power-on to the files: the last game's map forgotten */
+#define SSS_V_KEEP 0xF0000005  /* 1 on foot, the HUD up or not (talk, a pause) */
 static int sss_mode(Emu* e) {
 	return emu_read8(e, SSS_MODE);
 }
@@ -8210,8 +8212,30 @@ static uint32_t sss_virt(Emu* e, uint32_t addr) {
 	if (addr == SSS_V_FOOT) return sss_foot(e) && sss_hud(e);
 	if (addr == SSS_V_SHOOT) return m == 0x84 && sss_hud(e);
 	if (addr == SSS_V_LOGO) return !sss_foot(e) && m != 0x84;
+	if (addr == SSS_V_KEEP) return sss_foot(e);
 	if (addr == SSS_V_START) return m == 0x00 || (m >= 0x0A && m <= 0x0E) || m == 0x1A;
 	return 0;
+}
+/* How far the game's fade is (hud.fadeLit; SSS-8). With the strip up, by two of its own colours, which are the same in every
+ * place: its white (241) going dark, as a battle is won, the ship and STAGE CLEAR staying lit; its black (255) turning white,
+ * as one is lost. Elsewhere only from white, by the whole palette (GAME OVER coming up) */
+static int sss_lit(Emu* e, int* white) {
+	int low = 31, dark = 0;
+	if (sss_hud(e)) {
+		*white = (emu_read16(e, 0x050001FE) & 31) * 255 / 31;
+		return (emu_read16(e, 0x050001E2) & 31) * 256 / 31;
+	}
+	for (uint32_t a = 0x05000000; a < 0x05000400 && low; a += 2) {
+		const int c = emu_read16(e, a), g = c >> 5 & 31, b = c >> 10 & 31;
+		int least = c & 31;
+		if (g < least) least = g;
+		if (b < least) least = b;
+		/* (a few colours aren't faded) */
+		if (!least && ++dark > 48) low = 0;
+		else if (least && least < low) low = least;
+	}
+	*white = low * 255 / 31;
+	return low ? 256 : -1;
 }
 static bool sss_map(Emu* e) {
 	return sss_mode(e) == 0x8F && !top_faded(e) && (emu_io16(e, 0x00) & 0x0F00) == 0x0900;
@@ -8245,7 +8269,11 @@ static const char* sss_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	}
 	emu_layers(s, 0x1F);
 	emu_hide_sprites(s, NULL, 0);
-	return best < 0 ? "called off" : NULL;
+	if (best < 0) return "called off";
+	/* below the strip of figures, which hud.alt lays on the top rows; the box along the bottom goes, empty here */
+	memmove(&out[SSS_STRIP * w], out, (size_t) (h - SSS_STRIP) * w * 4);
+	memset(out, 0, (size_t) SSS_STRIP * w * 4);
+	return NULL;
 }
 
 /* ------------------------------ Mega Man Zero, and Zero 2 to 4 (Rockman Zero in Japan)
@@ -24674,11 +24702,17 @@ static const MapProfile profiles[] = {
 			.rowsBlack = 16,
 			/* the strip's own black (one palette entry) stays on the game screen, so the figures lie on the sky itself */
 			.key = { 4, 255, 255, 0, 0, 239, 15 },
+			/* on foot, the strip as it is over the map, which lies lower for it (SSS-3); kept through talk and pauses (SSS-4) */
+			.alt = { .on = { { SSS_V_FOOT, 1, 1, 4 } }, .bgMask = 1u << 3, .mapBelow = true,
+			         .moves = { { 0, 0, 239, 15, 'X', 0, 'Y', 0 } } },
+			.keep = { { SSS_V_KEEP, 1, 1, 4 } },
 			.moves = { { 0, 0, 99, 15, 'X', 20, 'Y', 16, .q = 4 }, { 100, 0, 139, 15, 'C', 120, 'Y', 64, .q = 4 },
 			           { 172, 0, 239, 15, 'R', 220, 'Y', 112, .q = 4 } },
 			/* the sky and the far scenery: BG1-BG3 below the HUD's rows, without BG0, the ground the ship can hit */
 			.still = { .layers = 0xE, .from = { 0, 16, 239, 159 }, .dim = 50, .place = { { SSS_MODE, 0xFF, 0, 1 } }, .anew = true },
 			.black = true,
+			/* the game's fades, all of the second screen, to white and to black (SSS-8) */
+			.fadeLit = sss_lit, .fadeLitHud = true,
 		},
 	},
 	{

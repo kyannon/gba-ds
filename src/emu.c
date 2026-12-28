@@ -3094,6 +3094,8 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 		r->disableBG[i] = off;
 	}
 	if (layers && splitRedraw) sw_redraw(r); /* (hud.redraw: a paused game writes nothing, so its lines would keep the old layers) */
+	/* (its rows black on a still screen, a title from a state say, would stay so: drawn again) */
+	else if (!on && split.active && splitRowsBlack) sw_redraw(r);
 	emu_hide_sprites(e, on ? split.objs : NULL, on ? split.nObjs : 0);
 	split.active = on;
 	if (gameRegBits) {

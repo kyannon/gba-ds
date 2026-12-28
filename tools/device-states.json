@@ -4295,11 +4295,11 @@
   "sigma-star-saga": {
    "Sigma Star Saga (USA, Europe)": {
     "1": ["us-battle.ss", "A shooting battle: HP, BOMB, the gun's emblem and NEXT, twice as big, over the pink sky. The top strip of the game screen is black (SSS-2)."],
-    "2": ["us-battle-forest.ss", "The forest planet's battle: the same over dark clouds. The number 49 stays on the game screen (SSS-2)."],
-    "3": ["us-battle-ice.ss", "The ice planet's battle, about to be lost. Don't press anything: the figures over dark mountains fade to white with the game screen, with no grey ghost of them left there; then GAME OVER, and the logo (SSS-2, SSS-6)."],
-    "4": ["us-earth.ss", "On foot on Earth: the area map, your room lit white. No L, R, corners or Weapon Select (SSS-3)."],
-    "5": ["us-forest.ss", "On foot, the forest planet: its map (SSS-3)."],
-    "6": ["us-ice-talk.ss", "Load slot 5 first, then this one: people talk, and the forest's map stays (SSS-4)."],
+    "2": ["us-battle-won.ss", "A battle just won: the figures and the sky go to black as STAGE CLEAR stands on black, then white with the game's flash after you press A; then you're on foot (SSS-8, SSS-3)."],
+    "3": ["us-battle-ice.ss", "The ice planet's battle, about to be lost. Don't press anything: the second screen goes slowly to white with the game screen, figures and all, then GAME OVER, and the logo comes out of the white with it (SSS-8, SSS-6)."],
+    "4": ["us-earth.ss", "On foot on Earth: HP, BOMB, the emblem and NEXT along the top of the second screen, the map screen under them, moved down. The game screen's top strip is black (SSS-3)."],
+    "5": ["us-forest.ss", "On foot, the forest planet: the strip and its map (SSS-3)."],
+    "6": ["us-ice-talk.ss", "Load slot 5 first, then this one: people talk, and the strip and the forest's map stay (SSS-4)."],
     "7": ["us-map.ss", "Your own map open: the logo. SELECT closes it, and the map comes up (SSS-5)."],
     "8": ["us-base1.ss", "A starbase: its map screen (SSS-3)."],
     "9": ["us-title.ss", "The title: the logo (SSS-1)."]
