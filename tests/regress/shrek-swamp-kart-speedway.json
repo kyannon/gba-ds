@@ -1,0 +1,436 @@
+{
+ "game": "Shrek: Swamp Kart Speedway",
+ "rules": "docs/games/shrek-swamp-kart-speedway.md",
+ "cases": [
+  {
+   "id": "sks-logo-as4e",
+   "kind": "logo",
+   "rom": "AS4E",
+   "desc": "AS4E logo extraction",
+   "rules": [
+    "GEN-1",
+    "SKS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sks-logo-as4e-rev1",
+   "kind": "logo",
+   "rom": "AS4E+rev1",
+   "desc": "AS4E+rev1 logo extraction",
+   "rules": [
+    "GEN-1",
+    "SKS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sks-title",
+   "rom": "AS4E",
+   "state": "shrek-swamp-kart-speedway/title.ss",
+   "desc": "the title: the idle logo",
+   "rules": [
+    "SKS-6"
+   ],
+   "shots": {
+    "title": 20
+   },
+   "checks": [
+    {
+     "rule": "SKS-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sks-select",
+   "rom": "AS4E",
+   "state": "shrek-swamp-kart-speedway/select.ss",
+   "desc": "the choice of racer: the idle logo",
+   "rules": [
+    "SKS-6"
+   ],
+   "shots": {
+    "select": 20
+   },
+   "checks": [
+    {
+     "rule": "SKS-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "select",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sks-race",
+   "rom": "AS4E",
+   "state": "shrek-swamp-kart-speedway/race.ss",
+   "desc": "a race, driving: the time, lap and map on the second screen",
+   "rules": [
+    "SKS-2",
+    "SKS-3",
+    "SKS-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "driver": true,
+   "shots": {
+    "start": 30,
+    "later": 240
+   },
+   "checks": [
+    {
+     "rule": "SKS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SKS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SKS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SKS-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "sks-item",
+   "rom": "AS4E",
+   "state": "shrek-swamp-kart-speedway/item.ss",
+   "desc": "an item in hand: it stays on the game screen",
+   "rules": [
+    "SKS-3"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "item": 60
+   },
+   "checks": [
+    {
+     "rule": "SKS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "item",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SKS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sks-rev1",
+   "rom": "AS4E+rev1",
+   "state": "shrek-swamp-kart-speedway/race-rev1.ss",
+   "desc": "Rev 1: the same",
+   "rules": [
+    "SKS-2",
+    "SKS-3",
+    "SKS-4",
+    "SKS-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ]
+   ],
+   "shots": {
+    "race": 80,
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "SKS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SKS-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SKS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SKS-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    },
+    {
+     "rule": "SKS-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "sks-pause",
+   "rom": "AS4E",
+   "state": "shrek-swamp-kart-speedway/race.ss",
+   "desc": "racing, START: the menu whole on the game screen, the map with its dots kept; A (Resume): on",
+   "rules": [
+    "SKS-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 160,
+    "blink": 176,
+    "again": 300
+   },
+   "checks": [
+    {
+     "rule": "SKS-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SKS-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "blink",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SKS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "again",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SKS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SKS-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "sks-quit",
+   "rom": "AS4E",
+   "state": "shrek-swamp-kart-speedway/pause.ss",
+   "desc": "paused, Main Menu: the menu, with the logo",
+   "rules": [
+    "SKS-6"
+   ],
+   "input": [
+    [
+     20,
+     "DOWN"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     40,
+     "DOWN"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     60,
+     "A"
+    ],
+    [
+     66,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 500
+   },
+   "checks": [
+    {
+     "rule": "SKS-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sks-single",
+   "rom": "AS4E",
+   "state": "shrek-swamp-kart-speedway/race.ss",
+   "desc": "one screen: everything where the game draws it",
+   "rules": [
+    "SKS-7"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "race": 60
+   }
+  }
+ ]
+}
