@@ -119,6 +119,7 @@ typedef struct {
 	/* a logo-only game whose levels are climbs, the level above the game's
 	 * screen on the other one (profile .climb, climb.c); in a level: the copy runs */
 	const MapProfile* climbProf;
+	const MapProfile* aboveProf; /* profile.above: the game screen has the view lowered and the rows over it (above.c) */
 	bool climbOn;
 	const MapProfile* snapProf;
 	int snapShow, snapRevert;
