@@ -27,7 +27,7 @@ Hamtaro and Bijou travel between seven places to put couples back together. The 
 
 **HHB-4. The logo outside a game.** The second screen shows the logo from power-on through the title and its menu, while the player's name is chosen, through a new game's opening, in Ham-Jam and the dressing room, and in the ending. The map of the game before never stays there. From the moment the game starts, the logo fades to white and to black with the game screen, step for step.
 
-**HHB-5. The last picture stays through what interrupts play.** While someone is talking, while the player chooses a word to say, in the dictionary, the Status and its pages, and in the scenes between, the second screen keeps the picture from just before. If there is none yet (a save state loaded in the middle of a conversation), it shows the logo until the player can move: never a half-drawn map.
+**HHB-5. The last picture stays through what interrupts play.** While someone is talking, while the player chooses a word to say, in the dictionary, the Status and its pages, and in the scenes between, the second screen keeps the picture from just before. It goes dark with the game's wipes: as the game closes its screen in black (at a door, into the Status or the dictionary and out of them, to the map), the second screen, whatever it shows, darkens by as much as the wipe covers, is black while the game screen is, and comes back as the wipe opens. If there is none yet (a save state loaded in the middle of a conversation), it shows the logo until the player can move: never a half-drawn map.
 
 **HHB-6. The same screen is never on both.** While the game screen shows the map, on the way between two places, the second screen shows the Status. While the player has the Status open, the second screen shows the map, even if it had been turned to the Status.
 
@@ -43,7 +43,7 @@ The game is a set of screens, each a group and a number in it, run by a script. 
 - **The command that goes to a screen of group 10** (bytes `0E 0A`): `0x0804D424` / `0x080202F4` / `0x0804C394`. The hidden copy runs it with 3 in the variable to bring up the map, which the player can't open.
 - **What the Status counts:** `0x0201D0B0` / `0x0201DC40` / `0x0201EC70` (seeds at +0x12).
 - SELECT or L opens the Status, START or R the dictionary. Nothing opens while someone talks, so the copy tries the Status first and takes neither picture if it doesn't open. It tries four times: the button isn't read while the Ham-Hams roll.
-- Window 0 is the wipe that uncovers a screen. The Status's background never stops moving, so it is taken a set time after the wipe.
+- Window 0 is the wipe that covers and uncovers a screen, and is on for nothing else. The Status's background never stops moving, so it is taken a set time after the wipe.
 - On the Status, BG1 has the cards at the bottom and the word Status at the right; the choices are sprites.
 
 ## Not covered yet

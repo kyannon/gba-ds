@@ -8285,6 +8285,16 @@ static bool hhb_whole(Emu* s, const HhbRegion* r, int screen, int open) {
 	}
 	return false;
 }
+/* the game's fades to white and to black, and its wipes: window 0, on only for them, closes the screen in black and opens
+ * it (from the sides, or a circle round the Ham-Hams), and the second screen is as dark as it covers (HHB-4, HHB-5). (A
+ * place's own black is a tenth of the screen at most) */
+static int hhb_lit(Emu* live, int* white) {
+	const int lit = screen_fade_lit(live, white);
+	int most;
+	if (*white || lit < 256 || !(emu_read16(live, 0x04000000) & 0x2000)) return lit;
+	const int seen = screen_uncovered(live, &most);
+	return seen < 230 ? seen * 256 / 230 : 256;
+}
 /* The two pictures: the map (HHB-2), then the Status (HHB-3) without its choices and its button names: their sprites
  * left out, and the rows they're on drawn without BG1, their cards' and names' layer (the word Status down the right
  * is on it too, and stays). The Status first, with SELECT, as the player opens it: where that does nothing (words on
@@ -24394,8 +24404,8 @@ static const MapProfile profiles[] = {
 		.views = true,
 		.stillPick = STILL_FIRST,
 		.holdPage = hhb_hold,
-		/* the game's fades to white and to black, the logo's too (HHB-4); the map stays through them */
-		.hud = { .fadeLit = screen_fade_lit, .fadeLitLogo = true },
+		/* the game's fades and wipes, the map's and the logo's too (HHB-4, HHB-5) */
+		.hud = { .fadeLit = hhb_lit },
 		.crop_w = GBA_W, .crop_h = GBA_H,
 		/* in a place, conversations too: the copy goes to its screens by itself. Not from those screens (a copy taken with
 		 * the player's Status open came out black): the last pictures stay (HHB-5) */
