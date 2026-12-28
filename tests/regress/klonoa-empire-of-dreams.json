@@ -432,6 +432,48 @@
      "match": "HUD on the second screen"
     }
    ]
+  },
+  {
+   "id": "keod-us-sign",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-sign.ss",
+   "desc": "UP at a sign: its instructions on the game screen, the name and lives under them, the planks on the second screen",
+   "rules": [
+    "KEOD-7"
+   ],
+   "shots": {
+    "before": 15,
+    "opening": 40,
+    "open": 100,
+    "closing": 176,
+    "after": 215
+   },
+   "input": [
+    [
+     23,
+     "UP"
+    ],
+    [
+     32,
+     "-"
+    ],
+    [
+     151,
+     "A"
+    ],
+    [
+     161,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KEOD-7",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
   }
  ]
 }

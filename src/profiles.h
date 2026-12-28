@@ -1272,7 +1272,7 @@ typedef struct MapProfile {
 		} fadeAll;
 		uint16_t fadeFull;
 		/* fadeAll by the game's own count of its fade instead of a colour: 256 (none) to 0 (black); *white: how far it is
-		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6) */
+		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6). Works without a HUD too (`on` empty) */
 		int (*fadeLit)(Emu* live, int* white);
 		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
 		 * (to white and back, up from black; second.c whole_palette): the second screen
@@ -1280,6 +1280,9 @@ typedef struct MapProfile {
 		 * fade by themselves; a HUD's picture held through it, so `freeze` has to match meanwhile; the logo), instead of
 		 * GEN-30's own reading of the palette (Dragon Ball: Advanced Adventure: DBA-14) */
 		bool fadeWhole;
+		/* With fadeWhole: while it matches, what the blend registers darken is part of the scene, no fade (Klonoa: Empire of
+		 * Dreams' signs: KEOD-7) */
+		MemProbe fadeNot;
 		/* With fadeWhole: also a fade the game screen shows that neither its registers at the frame's end nor its palette
 		 * have (registers changed during the frame): read from the screen itself, its brightest channel going down step
 		 * by step from full (to black) or its darkest going up from none (to white), and back. A flash all at once isn't
@@ -1754,6 +1757,12 @@ typedef struct {
 } KnownPatch;
 /* the n-th entry for a patch file (one per ROM it's made for), or NULL */
 const KnownPatch* profile_patch(const uint8_t* file, size_t size, int n);
+/* For hud.fadeLit: the game's fade of its whole screen, whichever way it's made (BLDY, the whole palette, or nothing
+ * on between two scenes). 256: none on */
+int screen_fade_lit(Emu* live, int* white);
+/* How much of the game screen isn't black, 0 to 256 (a wipe with nothing to draw its shape on: the fade in its place), and
+ * its brightest channel, 0 to 255 */
+int screen_uncovered(Emu* live, int* most);
 bool memprobes_match(const MemProbe* list, int n, Emu* e);
 /* the profile's virt (set when a game's map capture starts): MemProbe
  * addresses from 0xF0000000 */

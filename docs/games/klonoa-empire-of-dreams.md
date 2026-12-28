@@ -31,9 +31,11 @@ The game has no status screen: START only pauses. What the player needs while pl
 
 **KEOD-6. Fades.** The whole second screen fades with the game to white or black, and back.
 
+**KEOD-7. Reading a sign.** While a sign's instructions are on the game screen, both screens stay as they are in play: the vision's name and the lives on the strip, the two planks on the second screen, neither darkened with the scene round the sign. *A state loaded while a sign is open shows the logo till it's closed.*
+
 ## Addresses and how it was checked
 
-The strip is BG0's rows 18-19 (map 0x0600E000), window 0 over rows 144-159 (WIN0V 0x90A0, WININ's low byte 0x21); its wood is palette 14, what is on it palettes 12 and 13. A vision has BG0CNT 0x1C43, the pause 0x1C40. A vision's own picture before it starts has its name where the first heart is, whose second tile is wood. A whole recorded run on Japan's release (dogindagrass, inconsistent and Tompa's 100%, 1:16:42, matched read for read: 273,066 of 273,066) was played in the app to the end and looked through every 25 seconds. Select Vision (the pause's third line, not in a timed vision) writes the vision's name on the same strip; it was checked against the vision played through the whole recorded run.
+The strip is BG0's rows 18-19 (map 0x0600E000), window 0 over rows 144-159 (WIN0V 0x90A0, WININ's low byte 0x21); its wood is palette 14, what is on it palettes 12 and 13. A vision has BG0CNT 0x1C43, the pause 0x1C40. A vision's own picture before it starts has its name where the first heart is, whose second tile is wood. A whole recorded run on Japan's release (dogindagrass, inconsistent and Tompa's 100%, 1:16:42, matched read for read: 273,066 of 273,066) was played in the app to the end and looked through every 25 seconds. Select Vision (the pause's third line, not in a timed vision) writes the vision's name on the same strip; it was checked against the vision played through the whole recorded run. A sign: BG0CNT 0x1C40 as in the pause, WININ's low byte 0x01 (no blending in the strip's window), window 1 the opening paper; as it closes, BLDY lights the scene again.
 
 ## Not covered yet
 
