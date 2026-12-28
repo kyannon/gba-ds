@@ -1941,6 +1941,34 @@
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
   },
+  "alien-hominid": {
+   "Alien Hominid (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-level-1-1.ss",
+     "Level 1-1: the gadget with the two bars (AH-2, AH-3). Then press START: the pause: the last picture stays."
+    ],
+    "2": [
+     "eu-space.ss",
+     "Level 1-4, in the saucer: shield and gun on the gadget (AH-2)."
+    ],
+    "3": [
+     "eu-level-2-1.ss",
+     "Level 2-1, in the snow (AH-2)."
+    ],
+    "4": [
+     "eu-level-3-1.ss",
+     "Level 3-1, in the desert (AH-2)."
+    ],
+    "5": [
+     "eu-weapon.ss",
+     "Another weapon, the icons in other colours (AH-2)."
+    ],
+    "6": [
+     "eu-menu.ss",
+     "The menu: the logo (AH-5)."
+    ]
+   }
+  },
   "mario-power-tennis": {
    "Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It)": {
     "1": ["us-serve.ss", "The Vs. card (USA): the game as it is, the logo on the second screen (MPT-5). Press A: 1st Serve, and about two thirds of a second later the court stands still over both screens: the top screen from the fence down past the net, the bottom one the near half with Mario, 1st Serve and the point counter on the top screen (MPT-2, MPT-3). Wrong: the court scrolling up and down, a player shown twice or a head marker at a screen's edge, a message on the bottom screen or on both."],
@@ -3247,6 +3275,44 @@
     "2": ["eu-world.ss", "The world map (your report): the little map enlarged on the second screen, none of it on the game screen (TOP-5, TOP-7, TOP-8)"]
    }
   },
+  "sabre-wulf": {
+   "Sabre Wulf (USA)": {
+    "1": [
+     "us-clearing.ss",
+     "A level: the armor, camera and compass; coins, keys and treasure (SW-2). Then press START: the parchment open on the game screen: Treasure stays."
+    ],
+    "2": [
+     "us-river-armor.ss",
+     "The armor on: green on the page, off the game screen (SW-2, SW-7)."
+    ],
+    "3": [
+     "us-river-coins.ss",
+     "A coin won: counted on the page, not on the game screen (SW-2, SW-7)."
+    ],
+    "4": [
+     "us-camp.ss",
+     "The camp: its name, the time and percentage (SW-3)."
+    ],
+    "5": [
+     "us-study.ss",
+     "The study with the saves: the logo (SW-6)."
+    ]
+   },
+   "Sabre Wulf (Europe) (En,Fr,De)": {
+    "1": [
+     "eu-camp.ss",
+     "Europe: the same (SW-3)."
+    ],
+    "2": [
+     "eu-camp-french.ss",
+     "Europe in French (SW-3)."
+    ],
+    "3": [
+     "eu-camp-german.ss",
+     "Europe in German (SW-3)."
+    ]
+   }
+  },
   "super-monkey-ball-jr": {
    "Super Monkey Ball Jr. (USA)": {
     "1": ["us-character-select.ss", "Character Select: the logo; pick a monkey: Floor 1's preview comes in, its first whole picture on the second screen at half strength; START: play, the score, lives, timer and bananas on the second screen over the preview, READY, GO! and FALL OUT on the game screen, FLOOR 01 at its bottom left gone (SMBJ-1, SMBJ-2, SMBJ-3, SMBJ-7, SMBJ-8)"],
@@ -3471,44 +3537,6 @@
    },
    "Yu-Gi-Oh! Duel Monsters 8 - Hametsu no Daijashin (Japan)": {
     "1": ["jp-deck.ss", "デッキ, cursor on ブルーアイズ・ホワイト・ドラゴン: its Details (RSD-5)"]
-   }
-  },
-  "sabre-wulf": {
-   "Sabre Wulf (USA)": {
-    "1": [
-     "us-clearing.ss",
-     "A level: the armor, camera and compass; coins, keys and treasure (SW-2). Then press START: the parchment open on the game screen: Treasure stays."
-    ],
-    "2": [
-     "us-river-armor.ss",
-     "The armor on: green on the page, off the game screen (SW-2, SW-7)."
-    ],
-    "3": [
-     "us-river-coins.ss",
-     "A coin won: counted on the page, not on the game screen (SW-2, SW-7)."
-    ],
-    "4": [
-     "us-camp.ss",
-     "The camp: its name, the time and percentage (SW-3)."
-    ],
-    "5": [
-     "us-study.ss",
-     "The study with the saves: the logo (SW-6)."
-    ]
-   },
-   "Sabre Wulf (Europe) (En,Fr,De)": {
-    "1": [
-     "eu-camp.ss",
-     "Europe: the same (SW-3)."
-    ],
-    "2": [
-     "eu-camp-french.ss",
-     "Europe in French (SW-3)."
-    ],
-    "3": [
-     "eu-camp-german.ss",
-     "Europe in German (SW-3)."
-    ]
    }
   },
   "yu-gi-oh-gx-duel-academy": {

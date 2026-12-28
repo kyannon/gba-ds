@@ -3,6 +3,7 @@
 ## v2.0 (not yet released)
 
 ### New games
+- **Alien Hominid** (Europe): the gadget that START opens is on the second screen while you play, with your score, lives and continues, and the two bars from the top of the level on it (grenades and shots, or the saucer's shield and gun), larger. A boss's bar and the arrows stay on the game screen. Everywhere else, the logo.
 - **Boktai 2: Solar Boy Django** (USA, Europe; Zoku Bokura no Taiyou in Japan): the map from the START menu is always up on the second screen as you walk about and fight, with your place on it, the area's name, the time, and the times of sunrise and sunset. The quick bar has the Sun row, as in Boktai.
 - **Boktai 3: Sabata's Counterattack** (Shin Bokura no Taiyou, Japan, and in English with the translation patch v0.7b): the map from the START menu is always up on the second screen as you walk about and fight, with Django's place on it, the place's name, the time, and when the sun next rises or sets. Where the game has no map, in San Miguel and the bike race for example, it shows the logo.
 - **Driv3r** (USA, Europe): the map of the city that START opens is on the second screen while you play, with your arrow, the mission's mark, the enemies and the checkpoints. The round minimap leaves the game screen.
