@@ -15,17 +15,17 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## What the second screen is for
 
-The pause only adds STAGE, CREDIT, HIT and TIME to the dimmed scene. What matters in play is the health bar, the item in hand and what is carried, so those go to the second screen, larger, over the place itself.
+The pause only adds STAGE, CREDIT, HIT and TIME to the dimmed scene. Those four go to the second screen for the whole stage, with what matters in play beside them: the health bar, the item in hand and what is carried, larger, over the place itself.
 
 ## Rules
 
 **JPIA-1. Logo.** The title's skeleton sign with JURASSIC PARK III and the release's own subtitle, without the ™ or the lines under it.
 
-**JPIA-2. In a stage: health and item on the second screen.** The health bar at the top, the item box with its count under it, and beside it what is carried (a key), at twice their size, over the place itself without its characters, held still at 45% of its brightness (GEN-29). The same on foot, on the motorbike and under the parachute, which have no item box.
+**JPIA-2. In a stage: health, the four lines and the item on the second screen.** The health bar at the top in the middle, at twice its size; the pause's STAGE, CREDIT, HIT and TIME at the bottom left; the item box with its count to their right, at twice its size; what is carried (a key) at its right, at one and a half times. Behind them is the place itself without its characters, held still at 45% of its brightness (GEN-29). The same on foot, on the motorbike and under the parachute, which have no item box. The four lines are taken from the hidden copy four times a second, so TIME moves in quarters of a second; where the game doesn't let START pause (a conversation, whose time stands still) they stay as they were.
 
-**JPIA-3. What stays on the game screen.** The warnings and conversations.
+**JPIA-3. What stays on the game screen.** The warnings and conversations. Of the HUD nothing: not while another item is chosen either (its box slides in from the side). *The bright bands across the top of the first stages are the game's own picture, sunbeams, not a rest of the HUD.*
 
-**JPIA-4. The pause.** Its lines are on the game screen; the health and item stay on the second, the place behind them darker with the game's.
+**JPIA-4. The pause.** Its lines are on the game screen; the second keeps everything, with the same time, the place behind it darker with the game's.
 
 **JPIA-5. Logo elsewhere.** The makers' screens, the title, the map before a stage, scenes between two black bars (the game takes its HUD away), a stage's results.
 
@@ -35,15 +35,14 @@ The HUD is sprites of priority 0 told by their places: the health bar 8x8 and 16
 
 ## Not covered yet
 
-- STAGE, CREDIT, HIT and TIME on the second screen: TIME runs, so a copy of it would always be behind.
 - The continue screen.
 
 ## For the merge
 
 Changelog line:
 
-- **Jurassic Park III: Island Attack** (USA; Dino Attack in Europe, Advanced Action in Japan): your health, weapon and what you carry on the second screen, over the place you're in.
+- **Jurassic Park III: Island Attack** (USA; Dino Attack in Europe, Advanced Action in Japan): your health, weapon, what you carry, and the stage, credits, hits and time on the second screen, over the place you're in.
 
 Wiki, Supported games:
 
-**Jurassic Park III: Island Attack (Dino Attack in Europe, Advanced Action in Japan)**. The pause only adds STAGE, CREDIT, HIT and TIME to the dimmed scene. What matters in play is the health bar, the item in hand and what is carried, so those go to the second screen, larger, over the place itself.
+**Jurassic Park III: Island Attack (Dino Attack in Europe, Advanced Action in Japan)**. The pause only adds STAGE, CREDIT, HIT and TIME to the dimmed scene. Those four go to the second screen for the whole stage, with what matters in play beside them: the health bar, the item in hand and what is carried, larger, over the place itself.

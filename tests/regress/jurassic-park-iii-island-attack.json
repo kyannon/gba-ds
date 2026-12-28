@@ -45,7 +45,7 @@
    "id": "jpia-us-stage-1",
    "rom": "AJQE",
    "state": "jurassic-park-iii-island-attack/us-stage-1.ss",
-   "desc": "Stage 1: health and item",
+   "desc": "Stage 1: health, the four lines and the item",
    "rules": [
     "JPIA-2"
    ],
@@ -267,6 +267,39 @@
     "loaded": 60,
     "play": 200
    },
+   "checks": [
+    {
+     "rule": "JPIA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "jpia-us-item-switch",
+   "rom": "AJQE",
+   "state": "jurassic-park-iii-island-attack/us-item-switch.ss",
+   "desc": "L pressed: another item slides in, on the second screen only",
+   "rules": [
+    "JPIA-2",
+    "JPIA-3"
+   ],
+   "shots": {
+    "loaded": 4,
+    "slide": 12,
+    "play": 120
+   },
+   "input": [
+    [
+     5,
+     "L"
+    ],
+    [
+     9,
+     "-"
+    ]
+   ],
    "checks": [
     {
      "rule": "JPIA-2",
