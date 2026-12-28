@@ -1756,7 +1756,7 @@ int second_fade_white(int shown) {
 	if (hud.hudProf && hud.hudProf->hud.fadeLit) {
 		int toWhite = 0;
 		hud.hudProf->hud.fadeLit(sec.emu, &toWhite);
-		return shown == SHOWN_LOGO || shown == SHOWN_MAP || (shown == SHOWN_HUD && hud.hudProf->hud.fadeLitHud) ? toWhite : 0;
+		return shown == SHOWN_LOGO || shown == SHOWN_MAP || (shown == SHOWN_HUD && hud.hudProf->hud.fadeLitHud && !hud_fades_itself()) ? toWhite : 0;
 	}
 	/* (hud.fadeWhole: everything but a captured picture, which has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
@@ -1779,6 +1779,7 @@ int second_fade_black(int shown) {
 		return !whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
 	if (white.gone && shown == SHOWN_HUD) /* (hud.fadeWhiteHud) */
 		return !white.dark ? 0 : white.up ? (WHITE_UP - white.up) * 255 / WHITE_UP : S_MIN(white.since, WHITE_OUT) * 255 / WHITE_OUT;
+	if (shown == SHOWN_HUD && hud_fades_itself()) return 0;
 	const int all = second_fade_all();
 	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP || (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeLitHud))) lit = all;
 	else if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;

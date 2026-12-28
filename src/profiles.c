@@ -8195,6 +8195,9 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
 #define SSS_V_LOGO 0xF0000003  /* 1 on every other screen: the makers' logos, the title, the files, the story, a planet's title; the map */
 #define SSS_V_START 0xF0000004 /* 1 from power-on to the files: the last game's map forgotten */
 #define SSS_V_KEEP 0xF0000005  /* 1 on foot, the HUD up or not (talk, a pause) */
+#define SSS_V_TAKE 0xF0000006  /* 1 where the map can be taken: on foot, the HUD up, and on the player's own map */
+#define SSS_V_HELD 0xF0000007  /* 1 on foot, the strip put away for a moment (a box saying it's saving) */
+static bool sss_map(Emu* e);
 static int sss_mode(Emu* e) {
 	return emu_read8(e, SSS_MODE);
 }
@@ -8213,29 +8216,36 @@ static uint32_t sss_virt(Emu* e, uint32_t addr) {
 	if (addr == SSS_V_SHOOT) return m == 0x84 && sss_hud(e);
 	if (addr == SSS_V_LOGO) return !sss_foot(e) && m != 0x84;
 	if (addr == SSS_V_KEEP) return sss_foot(e);
+	if (addr == SSS_V_HELD) return sss_foot(e) && !sss_hud(e);
+	if (addr == SSS_V_TAKE) return (sss_foot(e) && sss_hud(e)) || sss_map(e);
 	if (addr == SSS_V_START) return m == 0x00 || (m >= 0x0A && m <= 0x0E) || m == 0x1A;
 	return 0;
 }
 /* How far the game's fade is (hud.fadeLit; SSS-8). With the strip up, by two of its own colours, which are the same in every
  * place: its white (241) going dark, as a battle is won, the ship and STAGE CLEAR staying lit; its black (255) turning white,
- * as one is lost. Elsewhere only from white, by the whole palette (GAME OVER coming up) */
+ * as one is lost. On the player's own map, and between it and walking about, by the brightest of all the colours, white
+ * while nothing fades. Elsewhere only from white, by the darkest (GAME OVER coming up) */
 static int sss_lit(Emu* e, int* white) {
-	int low = 31, dark = 0;
+	int low = 31, high = 0, dark = 0;
 	if (sss_hud(e)) {
 		*white = (emu_read16(e, 0x050001FE) & 31) * 255 / 31;
 		return (emu_read16(e, 0x050001E2) & 31) * 256 / 31;
 	}
-	for (uint32_t a = 0x05000000; a < 0x05000400 && low; a += 2) {
-		const int c = emu_read16(e, a), g = c >> 5 & 31, b = c >> 10 & 31;
-		int least = c & 31;
-		if (g < least) least = g;
-		if (b < least) least = b;
+	const bool map = sss_mode(e) == 0x8F || sss_foot(e);
+	for (uint32_t a = 0x05000000; a < 0x05000400 && (low || (map && high < 31)); a += 2) {
+		const int c = emu_read16(e, a);
+		int least = 31;
+		for (int k = 0; k < 15; k += 5) {
+			const int v = c >> k & 31;
+			if (v < least) least = v;
+			if (v > high) high = v;
+		}
 		/* (a few colours aren't faded) */
 		if (!least && ++dark > 48) low = 0;
 		else if (least && least < low) low = least;
 	}
 	*white = low * 255 / 31;
-	return low ? 256 : -1;
+	return low ? 256 : map ? high * 256 / 31 : -1;
 }
 static bool sss_map(Emu* e) {
 	return sss_mode(e) == 0x8F && !top_faded(e) && (emu_io16(e, 0x00) & 0x0F00) == 0x0900;
@@ -8251,9 +8261,14 @@ static const char* sss_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	};
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame_blind(s, 0);
-	if (!sss_foot(s)) return "not on foot";
-	aw_run_blind(s, K_SELECT, 3);
-	bool up = false;
+	/* (the player's own map, just as it is: ready for when it closes) */
+	bool up = sss_map(s);
+	if (!up) {
+		if (!sss_foot(s)) return "not on foot";
+		/* (SELECT isn't taken while the place comes up from black) */
+		for (int f = 0; f < 24 && (emu_read16(s, 0x050001E2) & 31) < 31; ++f) emu_frame_blind(s, 0);
+		aw_run_blind(s, K_SELECT, 3);
+	}
 	for (int f = 0; f < 60 && !up && !emu_cancelled(s); ++f) emu_frame_blind(s, 0), up = sss_map(s);
 	if (!up) return "map button did nothing";
 	aw_run_blind(s, 0, 40); /* (the items pop up one after another) */
@@ -24688,7 +24703,7 @@ static const MapProfile profiles[] = {
 		.compose = sss_compose,
 		.virt = sss_virt,
 		.crop_w = GBA_W, .crop_h = GBA_H,
-		.live = { { SSS_V_FOOT, 1, 1, 4 } },
+		.live = { { SSS_V_TAKE, 1, 1, 4 } },
 		.menu = { { SSS_V_START, 1, 1, 4 } },
 		.logoIf = { { SSS_V_LOGO, 1, 1, 4 } },
 		.logoIfLast = true,
@@ -24699,17 +24714,20 @@ static const MapProfile profiles[] = {
 			/* the HUD, BG3's rows 0-15: HP and BOMB at the left, the gun's emblem, NEXT at the right (SSS-2) */
 			.bgMask = 1u << 3,
 			.rows = 16,
-			.rowsBlack = 16,
-			/* the strip's own black (one palette entry) stays on the game screen, so the figures lie on the sky itself */
+			/* in its place on the game screen, what the game has behind it (SSS-9) */
+			.rowsUnder = 16,
+			/* the strip's own black (one palette entry) isn't on the second screen, so the figures lie on the sky itself */
 			.key = { 4, 255, 255, 0, 0, 239, 15 },
 			/* on foot, the strip as it is over the map, which lies lower for it (SSS-3); kept through talk and pauses (SSS-4) */
-			.alt = { .on = { { SSS_V_FOOT, 1, 1, 4 } }, .bgMask = 1u << 3, .mapBelow = true,
+			.alt = { .on = { { SSS_V_KEEP, 1, 1, 4 } }, .bgMask = 1u << 3, .mapBelow = true,
 			         .moves = { { 0, 0, 239, 15, 'X', 0, 'Y', 0 } } },
 			.keep = { { SSS_V_KEEP, 1, 1, 4 } },
+			/* its picture held while the game puts it away: off the game screen from the frame it's back */
+			.freeze = { { SSS_V_HELD, 1, 1, 4 } },
 			.moves = { { 0, 0, 99, 15, 'X', 20, 'Y', 16, .q = 4 }, { 100, 0, 139, 15, 'C', 120, 'Y', 64, .q = 4 },
 			           { 172, 0, 239, 15, 'R', 220, 'Y', 112, .q = 4 } },
 			/* the sky and the far scenery: BG1-BG3 below the HUD's rows, without BG0, the ground the ship can hit */
-			.still = { .layers = 0xE, .from = { 0, 16, 239, 159 }, .dim = 50, .place = { { SSS_MODE, 0xFF, 0, 1 } }, .anew = true },
+			.still = { .layers = 0xE, .from = { 0, 16, 239, 159 }, .dim = 50, .when = { { SSS_V_SHOOT, 1, 1, 4 } }, .place = { { SSS_MODE, 0xFF, 0, 1 } }, .anew = true },
 			.black = true,
 			/* the game's fades, all of the second screen, to white and to black (SSS-8) */
 			.fadeLit = sss_lit, .fadeLitHud = true,

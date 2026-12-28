@@ -1249,7 +1249,8 @@ typedef struct MapProfile {
 		/* fadeAll by the game's own count of its fade instead of a colour: 256 (none) to 0 (black); *white: how far it is
 		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6) */
 		int (*fadeLit)(Emu* live, int* white);
-		/* with fadeLit: a HUD's picture too, not only a map or the logo; a negative answer leaves it to GEN-30's own reading
+		/* with fadeLit: a HUD's picture too, not only a map or the logo: what's behind its pieces by as much as the game
+		 * fades, the pieces having it already; a held one whole. A negative answer leaves it to GEN-30's own reading
 		 * (Sigma Star Saga: SSS-8) */
 		bool fadeLitHud;
 		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
@@ -1294,6 +1295,10 @@ typedef struct MapProfile {
 		 * the HUD covered on the GBA, often garbage the game fills as its camera goes: Gunstar Super Heroes, GSH-2); may
 		 * be more than `rows` (a HUD row left off the second screen). Not on the 3DS's armGBA */
 		int rowsBlack;
+		/* Instead: those rows show what's behind the HUD, drawn again with the registers the game has just below them,
+		 * where it lends the HUD a layer of its scenery for those rows alone (Sigma Star Saga, SSS-9). Not on the 3DS's
+		 * armGBA */
+		int rowsUnder;
 		/* The same (unused). */
 		bool logoBehind;
 		/* With logoBelow: the logo goes in the room below this row

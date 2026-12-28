@@ -57,6 +57,10 @@ static bool hudWhole;
 static const HudLayerHooks* hud_layers(void) {
 	return hudWhole ? NULL : hud.hooks.layers;
 }
+bool hud_fades_itself(void) {
+	return hud.hudOn && hud.hudProf && hud.hudProf->hud.fadeLitHud && !hud_layers() &&
+	       !(hud.hudProf->hud.freeze[0].addr && memprobes_match(hud.hudProf->hud.freeze, 2, sec.emu)); /* (held: it hasn't) */
+}
 static int seeMin = INT_MAX; /* update_hud: the fewest see-through pixels since the HUD showed (hud.holdClear) */
 static bool keepStale; /* hud.keepNotRewound: the HUD picture is from after where a rewind went back to */
 /* hud.gameBack's held picture. drawn: the frame just made had the split on; lifted: a lift sprite is up; sig: the frame
@@ -1993,13 +1997,13 @@ static void hud_compose(int band) {
 		/* (hud.still.plain: a band behind the game's words) */
 		if (h->still.plain) fade = 0;
 		/* (hud.fadeWhole: laid over the finished picture instead; anything else the game darkens isn't a fade) */
-		if (h->fadeWhole) fade = 0;
+		if (h->fadeWhole || h->fadeLitHud) fade = 0;
 		/* (hud.still: to white only as the game screen is: Shantae Advance brightens its layers under a window as its
 		 * pause wipes away) */
 		if (h->still.dim && eff == 2 && fade && !frame_is_flat(sec.emu, NULL)) fade = 0;
 		/* or by scaling its palettes (to black, or white): against how
 		 * bright they were as the backdrop was taken (in 64ths) */
-		int pf = fade || h->card.whole || h->fadeBanks || h->fadeWhole ? 0 : bg_pal_fade(hud.hudPalRef);
+		int pf = fade || h->card.whole || h->fadeBanks || h->fadeWhole || h->fadeLitHud ? 0 : bg_pal_fade(hud.hudPalRef);
 		/* (hud.still: to black only: a palette the game fills after the take isn't a fade to white) */
 		if (h->still.dim) pf = S_MIN(pf, 0);
 		if (pf <= -2) eff = 3, fade = -pf;
@@ -2051,7 +2055,20 @@ static void hud_compose(int band) {
 			hud_base_changed(HUD_KEY(5, plain));
 		}
 	}
-	if (lit && sec.gameFade < 256 && !(sec.blackLevel > 0 && sec.blackTo) && !hud_shot_up() && !hud_layers()) { /* (blackTo: up from its colour instead; blackShot's own fades: hud_shot_step) */
+	if (h->fadeLitHud && !hud_layers()) {
+		/* (hud.fadeLitHud: by as much as the game fades, to black or to white; the pieces, drawn over it, have it already) */
+		int w = 0, k = h->fadeLit(sec.emu, &w);
+		if (k < 0 || k > 256) k = 256;
+		if (k < 256 || w > 0) {
+			uint8_t lut[256];
+			for (int v = 0; v < 256; ++v) lut[v] = (uint8_t) ((v * k >> 8) + (255 - (v * k >> 8)) * w / 255);
+			for (size_t i = c0; i < c0 + cn; ++i) {
+				const uint32_t c = hud.hudCanvas[i];
+				hud.hudCanvas[i] = 0xFF000000u | lut[c & 0xFF] | (uint32_t) lut[c >> 8 & 0xFF] << 8 | (uint32_t) lut[c >> 16 & 0xFF] << 16;
+			}
+			hud_base_changed(0);
+		}
+	} else if (lit && sec.gameFade < 256 && !(sec.blackLevel > 0 && sec.blackTo) && !hud_shot_up() && !hud_layers()) { /* (blackTo: up from its colour instead; blackShot's own fades: hud_shot_step) */
 		const uint32_t k = (uint32_t) sec.gameFade;
 		for (size_t i = c0; i < c0 + cn; ++i) {
 			const uint32_t c = hud.hudCanvas[i];
@@ -3988,6 +4005,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 	emu_hud_game_reg(hud.hudProf ? hud.hudProf->hud.gameReg.addr : 0, hud.hudProf ? hud.hudProf->hud.gameReg.bits : 0);
 	emu_hud_rows(hud.hudProf ? hud.hudProf->hud.rows : 0);
 	emu_hud_rows_black(hud.hudProf ? hud.hudProf->hud.rowsBlack : 0);
+	emu_hud_rows_under(hud.hudProf ? hud.hudProf->hud.rowsUnder : 0);
 	emu_hud_redraw(hud.hudProf && hud.hudProf->hud.redraw);
 	emu_hud_band(hud.hudProf && hud.hudProf->hud.band, true, hud.hudProf && hud.hudProf->hud.band == BAND_WATCH);
 	hud.combatProf = sec.mc && lp && lp->combat[0].addr && screens > 1 ? lp : NULL;

@@ -2697,6 +2697,7 @@ static bool bg_line_has_pal(int bg, int y, int pal) {
 static int copyAbove; /* emu_hud_copy_above */
 static int splitRows; /* emu_hud_rows */
 static int splitRowsBlack; /* emu_hud_rows_black: how many rows */
+static int splitRowsUnder; /* emu_hud_rows_under: how many rows */
 /* emu_hud_rows_fill: from row fillFrom down, the layers fillOff off on the game and the line covered by an 8x8 tile */
 static int fillFrom, fillSx, fillSy;
 static unsigned fillOff;
@@ -2894,6 +2895,20 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 	if (split.active && fillFrom) {
 		for (int i = 0; i < 4; ++i)
 			if ((fillOff >> i) & 1) r->disableBG[i] = y >= fillFrom;
+	}
+	if (split.active && splitRowsUnder && y == splitRowsUnder && !splitCopying) {
+		/* emu_hud_rows_under: the HUD's rows drawn again as the game has its layers from here on: what it draws behind the
+		 * HUD, and a layer it lends the HUD for those rows alone as it is below them. Line by line, on this frame's own
+		 * registers, so they scroll with the rest (Sigma Star Saga: SSS-9) */
+		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
+		for (int i = 0; i < 4; ++i)
+			if ((split.bgMask >> i) & 1) r->disableBG[i] = false;
+		for (int row = 0; row < splitRowsUnder; ++row) {
+			g->scanlineDirty[row >> 5] |= 1u << (row & 31);
+			split.drawScanline(r, row);
+			/* (and next frame again: its registers differ on that line) */
+			g->scanlineDirty[row >> 5] |= 1u << (row & 31);
+		}
 	}
 	{
 		/* (a line nothing has changed on isn't drawn again: its wipe is as it was) */
@@ -3095,7 +3110,7 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 	}
 	if (layers && splitRedraw) sw_redraw(r); /* (hud.redraw: a paused game writes nothing, so its lines would keep the old layers) */
 	/* (its rows black on a still screen, a title from a state say, would stay so: drawn again) */
-	else if (!on && split.active && splitRowsBlack) sw_redraw(r);
+	else if (!on && split.active && (splitRowsBlack || splitRowsUnder)) sw_redraw(r);
 	emu_hide_sprites(e, on ? split.objs : NULL, on ? split.nObjs : 0);
 	split.active = on;
 	if (gameRegBits) {
@@ -3324,6 +3339,10 @@ void emu_hud_rows_pic(Emu* e, int from, unsigned layersOff, const uint32_t* pic)
 
 void emu_hud_rows_black(int rows) {
 	splitRowsBlack = rows;
+}
+
+void emu_hud_rows_under(int rows) {
+	splitRowsUnder = rows;
 }
 
 void emu_hud_band(bool on, bool copy, bool watch) {
