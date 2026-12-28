@@ -387,6 +387,12 @@ typedef struct {
 	uint16_t select;
 } FpsKeys;
 
+/* A word changed while a game runs: only where `orig` is there. The list ends with addr 0 */
+typedef struct {
+	uint32_t addr, orig, word;
+} GamePatch;
+typedef GamePatch AbovePatch;
+
 typedef struct MapProfile {
 	const char* codes[4]; /* 4-char game codes this profile handles */
 	/* A Game Boy / Game Boy Color game's (GB-15, docs/GAME-BOY.md): beside each of its codes (the app's
@@ -759,6 +765,23 @@ typedef struct MapProfile {
 		struct { uint32_t addr, orig, word; } patch[24];
 		struct { uint32_t table, x, y, map; } layer[3];
 	} climb;
+	/* The game's own code changed, in its ROM as it's played on two screens (never in a file, a state or a battery save): only
+	 * where something the HUD's move leaves behind can't be put right any other way (Duke Nukem Advance draws no view under
+	 * its HUD, DNA-8). An exception each time (docs/games) */
+	const GamePatch* gamePatch;
+	/* A 3D game whose status bar (the bottom 32 rows of the picture it draws, hud.copyAbove) is on the second screen: its view
+	 * goes to the game screen's bottom, and a copy of the game (above.c) draws the 32 rows over it, its horizon lowered by
+	 * `patch` (its RAM, and its ROM: the floors' distances, the sprites). For a game that draws in mode 4 and turns pages */
+	struct {
+		MemProbe on[1];   /* in a level */
+		MemProbe map[1];  /* the player's own map is up: that in the middle, no copy */
+		MemProbe menu[1]; /* a menu is up, the game standing still: no new views, and sprites where the game has them */
+		bool sprites;     /* the gun or the menus are sprites (else all of it is in the picture) */
+		int seam;         /* rows of messages at the view's top, taken from the copy, which has them at the screen's */
+		const AbovePatch* patch;
+		uint32_t ready;   /* the byte the game sets when a view is finished, the page being turned at the next vblank: it starts the next view
+		                   * right then (0: it starts it as it has turned the page) */
+	} above;
 	/* (GB-18, docs/GAME-BOY.md; a Game Boy game's only: gbtwin.c) The game's other screen over both
 	 * screens from a copy of the game run beside it every frame: a game that flips between screens
 	 * (Pokemon Pinball's table, its top and bottom halves) shows the one it isn't on from the copy.
@@ -898,6 +921,9 @@ typedef struct MapProfile {
 	 * away before a battle, ML-3) */
 	MemProbe whiteIf[2];
 	int whiteFrames;
+	/* The second screen, whatever it shows, as white as this colour of the palette, black but for the moments the game's HUD
+	 * flashes, while the HUD is on (Ballistic: Ecks vs. Sever: a hit, BES-7) */
+	uint32_t whiteBy;
 	/* Keys the game doesn't get while every `when` probe matches, with two screens only: a button whose
 	 * only job there is what the second screen already shows (Pokemon Mystery Dungeon's SELECT, the floor map) */
 	struct { uint16_t keys; MemProbe when[4]; } swallow;
@@ -1649,6 +1675,8 @@ typedef struct MapProfile {
 } MapProfile;
 
 const MapProfile* profile_find(const char* gameCode);
+/* MapProfile.gamePatch on the running game; the replays do the same (tools/harness.c, tools/replay.c) */
+void profile_game_patch(Emu* e);
 /* The game's own profile (its release's, or its regional variant's), never the
  * one profile_set_rom rewrites for the game being played (a romhack's own
  * addresses, a colour patch's colours): safe on another thread, and for a game
