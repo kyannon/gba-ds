@@ -83,7 +83,8 @@
    "desc": "exploring Elendia: its map",
    "rules": [
     "RIV-2",
-    "RIV-7"
+    "RIV-7",
+    "RIV-8"
    ],
    "shots": {
     "map": 90
@@ -303,6 +304,238 @@
        "303030"
       ]
      ]
+    }
+   ]
+  },
+  {
+   "id": "riv-us-select",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-town.ss",
+   "desc": "SELECT's menu, a page of it, and closed again: the map all along, the little one never on the game screen",
+   "rules": [
+    "RIV-2",
+    "RIV-8"
+   ],
+   "input": [
+    [
+     100,
+     "SELECT"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     164,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     300,
+     "B"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     400,
+     "B"
+    ],
+    [
+     404,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 90,
+    "menu": 150,
+    "page": 280,
+    "menu2": 390,
+    "closing": 405,
+    "back": 490
+   },
+   "checks": [
+    {
+     "rule": "RIV-2",
+     "what": "the map with the menu open",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map with a page open",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "page",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map with the menu again",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu2",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map as it closes",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "closing",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "riv-jp-select",
+   "rom": "BREJ",
+   "state": "riviera-the-promised-land/jp-gate.ss",
+   "desc": "Japan: SELECT's menu: the map stays",
+   "rules": [
+    "RIV-2",
+    "RIV-8"
+   ],
+   "input": [
+    [
+     100,
+     "SELECT"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 90,
+    "menu": 170
+   },
+   "checks": [
+    {
+     "rule": "RIV-2",
+     "what": "the map with the menu open",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
     }
    ]
   },

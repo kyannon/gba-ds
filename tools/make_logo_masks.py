@@ -33,7 +33,6 @@ full-screen title picture rather than drawn on a layer of their own.
         Japan's Godzilla, MOTHER 3 and Japan's Mystery Dungeon, the same way)
     tools/make_logo_masks.py SIA=fg.png  (Lady Sia: GBADS_LOGO_DEBUG's .fg.png of BG1 and BG2 alone, taken
         without a mask, see lady_sia)
-    tools/make_logo_masks.py RIV=BREE.png RIVJ=BREJ.png  (Riviera: the title frame at the logo's frame, see riv)
     tools/make_logo_masks.py SIMS=ASIE.png SIMSJ=B4PJ.png  (The Sims Bustin' Out: the title frame at
         the logo's frame, see sims)
     tools/make_logo_masks.py RCRJ=BDTJ.fg.png  (River City Ransom EX, Japan: GBADS_LOGO_DEBUG's .fg.png of
@@ -2047,29 +2046,6 @@ def tj(a):
     return keep, patch
 
 
-def riv(a, box=(14, 46, 222, 84), sub=(69, 84, 168, 94), glow=196):
-    """Riviera: The Promised Land (USA; riv_jpn: Japan): the title is one painting (BG3), a feather lying across its
-    lettering (RIV-1). Kept: the letters with the light painted round them (the glow's brightest part, closed over the
-    strokes and filled), and the small line under them, one plate round its dark strokes; the rest of the
-    painting, the feather above and below the lettering too, is left out."""
-    low = a.min(axis=2)
-    yy, xx = np.mgrid[0:H, 0:W]
-    inside = lambda q: (xx >= q[0]) & (xx <= q[2]) & (yy >= q[1]) & (yy <= q[3])
-    ball = np.hypot(*np.mgrid[-2:3, -2:3]) <= 2.3
-    big = ndimage.binary_closing((low >= glow) & inside(box), ball, 2) & inside(box)
-    lab, n = ndimage.label(big, np.ones((3, 3), int))
-    sizes = ndimage.sum(big, lab, range(1, n + 1))
-    big = ndimage.binary_fill_holes(np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 60]))
-    small = (a.mean(axis=2) < 128) & inside(sub)
-    small = ndimage.binary_closing(small, np.ones((5, 11), bool)) | small
-    small = ndimage.binary_dilation(small, np.ones((3, 3), bool)) & inside((sub[0] - 2, sub[1], sub[2] + 2, sub[3] + 1))
-    return big | small
-
-
-def riv_jpn(a):
-    return riv(a, (31, 30, 207, 82), (56, 86, 182, 97), 184)
-
-
 def sims(a):
     """The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering is painted
     into BG2 with the title's dark red, purple and blue glow behind it (TSB-1). The glow is
@@ -2292,7 +2268,6 @@ MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", son
          ("SIA", lady_sia),
          ("WL4", lambda a: wl4(a, FRAMES["WL4L"])), ("GZDJ", lambda a: gzd_jpn(a, FRAMES["GZDJL"])),
          ("MBKJ", lambda a: medarot(a, FRAMES["MBKJL"])), ("MBQJ", lambda a: medarot(a, FRAMES["MBQJL"])),
-         ("RIV", riv), ("RIVJ", riv_jpn),
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("RCRJ", rcr_jpn),

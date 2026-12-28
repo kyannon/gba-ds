@@ -415,6 +415,11 @@ def mta(k,a,t):
     st=s&script&~kana&(sat(a)<30)&(lum(a)>118);st=small(st,10);st|=(nb(st)>=6)&script&~kana
     zone=script&~kana&~k2;c[zone]=0;o=dil(st,1,E8)&~st&~kana;put(c,o&(zone|(c[...,3]==0)|~dil(B,1)),(49,49,57));put(c,st,a[...,:3][st]);return back(drop(c,6),a,tm&(yy<7))
 
+# Riviera: white on black, so each grey along the lettering's edges is white, as see-through as it is dark (RIV-1)
+@rec('BREE')
+def riviera(k,a,t):
+    c=a.copy();s=a[...,3]>0;l=lum(a);e=s&(l<240);c[e,:3]=255;c[e,3]=l[e];return c
+
 
 RELEASES = {
     "U3IE": "U3IE U3IP",
@@ -469,6 +474,7 @@ RELEASES = {
     "AY8J": "AY8J",
     "AY7E": "AY7E AY7P",
     "BZMJ": "BZMJ",
+    "BREE": "BREE BREJ",
 }
 FIX = "../gba-ds-tests"
 

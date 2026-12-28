@@ -5221,9 +5221,11 @@ static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * 9 slots of 0x38 bytes, the player's from 0, the enemies from 5; +0x14 the health as it's drawn (it runs down),
  * +0x16 the most it can be. The other screens are told by the registers and by the white titles and lines they draw. */
 #define RIV_FIGHTERS 0x02007A00 /* (Japan's the same) */
+#define RIV_SCREEN 0x020069EC /* the game's screen while exploring: 2 moving, 3 looking, 4 the map, 5 SELECT's menu and all it opens */
 #define RIV_V_OFF 0xF0000001  /* 1 anywhere but walking the stages and a battle: the logo; and with the game's own map or status open */
 #define RIV_V_OPEN 0xF0000002 /* 1 where START opens the map (exploring) or the battle's menu (choosing an item) */
 #define RIV_V_KEY 0xF0000003  /* what the picture is about: the little map in the corner; the fighter choosing and everyone's health */
+#define RIV_V_STAGE 0xF0000004 /* 1 while exploring, the little map in the corner */
 static bool riv_white(Emu* e, int x, int y) {
 	uint32_t c = emu_pixel(e, x, y);
 	return (c & 0xF0F0F0) == 0xF0F0F0;
@@ -5278,16 +5280,33 @@ static uint32_t riv_hash(Emu* e, int x0, int y0, int x1, int y1) {
 	for (int y = y0; y <= y1; ++y) for (int x = x0; x <= x1; ++x) h = (h ^ (uint32_t) riv_white(e, x, y)) * 16777619u;
 	return h;
 }
+/* the corner's little map, by its tiles (it isn't drawn on the game screen any more: RIV-8) */
+static uint32_t riv_place(Emu* e) {
+	uint32_t h = 2166136261u;
+	for (uint32_t y = 0; y < 3; ++y) for (uint32_t x = 0; x < 7; ++x) {
+		const uint16_t t = emu_read16(e, 0x06000000 + y * 64 + x * 2);
+		h = (h ^ t) * 16777619u;
+		for (uint32_t i = 0; i < 32; i += 4) h = (h ^ emu_read32(e, 0x06000000 + (t & 0x3FF) * 32 + i)) * 16777619u;
+	}
+	return h | 1;
+}
 static uint32_t riv_key(Emu* e) {
 	if (riv_pick(e)) {
 		uint32_t h = riv_hash(e, 30, 66, 108, 84);
 		for (uint32_t i = 0; i < 9; ++i) h = (h ^ emu_read32(e, RIV_FIGHTERS + i * 0x38 + 0x14)) * 16777619u;
 		return h | 1;
 	}
-	return riv_stage(e) ? riv_hash(e, 0, 0, 55, 23) | 1 : 0;
+	return riv_stage(e) ? riv_place(e) : 0;
+}
+/* SELECT's menu and what it opens, and the four frames it takes to close (its window still set) */
+static bool riv_select(Emu* e) {
+	const int m = emu_read8(e, RIV_SCREEN);
+	return m == 5 || ((m == 2 || m == 3) && emu_io16(e, 0x40) == 0x0B45);
 }
 static uint32_t riv_virt(Emu* e, uint32_t addr) {
-	if (addr == RIV_V_OFF) return riv_battle(e) ? riv_status(e) : !riv_stage(e);
+	/* (not SELECT's menu while exploring, nor what it opens: the map stays, RIV-2) */
+	if (addr == RIV_V_OFF) return riv_battle(e) ? riv_status(e) : !riv_stage(e) && !riv_select(e);
+	if (addr == RIV_V_STAGE) return !riv_battle(e) && riv_stage(e);
 	if (addr == RIV_V_OPEN) return riv_pick(e) || (riv_stage(e) && (emu_io16(e, 0x00) & 0x2000));
 	if (addr == RIV_V_KEY) return riv_key(e);
 	return 0;
@@ -24582,7 +24601,8 @@ static const MapProfile profiles[] = {
 		 * Battle Status of whoever is choosing, the other fighters' behind the toggle: riv_compose. */
 		.codes = { "BREE" },
 		.title = "Riviera: The Promised Land",
-		.logo = { .steps = { { 0, 500 }, { K_START, 4 }, { 0, 360 } }, .mask = &logoMaskRIV },
+		/* just before the title: the name and the feather in white on black, once the feather's trail has gone (RIV-1) */
+		.logo = { .steps = { { 0, 500 }, { K_START, 4 }, { 0, 208 } }, .layers = 0x1F, .blackIsClear = true, .rev = 1 },
 		.composePages = riv_compose,
 		.views = true,
 		.stillPick = STILL_FIRST,
@@ -24591,6 +24611,9 @@ static const MapProfile profiles[] = {
 		.live = { { RIV_V_OPEN, 1, 1, 4 } },
 		.logoIf = { { RIV_V_OFF, 1, 1, 4 } },
 		.room = { { RIV_V_KEY, 0, 0, 4 } },
+		/* the corner's little map off the game screen: the second screen has it larger (RIV-8). It's at the top of BG0,
+		 * in a window that darkens what's behind it */
+		.hud = { .on = { { RIV_V_STAGE, 1, 1, 4 } }, .bgMask = 0x1, .rows = 24, .drop = true, .gameReg = { 0x48, 0x20 }, .redraw = true },
 	},
 	{
 		/* Tales of Phantasia (USA; Europe, Japan): on the world map its little
@@ -29135,9 +29158,6 @@ static void smbj_eur(MapProfile* p) {
 }
 /* Tales of Phantasia (Europe): English chosen on the language screen, then
  * the warning, before the title (TOP-4, TOP-5) */
-static void riv_jpn(MapProfile* p) {
-	p->logo.mask = &logoMaskRIVJ; /* (its own lettering: RIV-1) */
-}
 static void top_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1200 }, { K_A, 4 }, { 0, 300 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 },
 	                                   { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 520 } };
@@ -29665,7 +29685,7 @@ static const Variant variants[] = {
 	{ "BYGJ", "BYGE", 0, gxda_jpn },
 	/* Tales of Phantasia: Japan, and Europe (a language screen and a warning
 	 * first): the USA release's menu and address (TOP-5) */
-	{ "BREJ", "BREE", 0, riv_jpn },
+	{ "BREJ", "BREE", 0, NULL },
 	{ "AN8J", "AN8E", 0, NULL },
 	{ "AN8P", "AN8E", 0, top_eur },
 	/* Super Monkey Ball Jr. (Europe): its mode's address, the language screen
