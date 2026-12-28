@@ -27578,6 +27578,33 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Need for Speed: Underground 2 (docs/games/need-for-speed-underground-2.md; one release for the USA and Europe): the
+		 * first game's engine and screens. The HUD's boxes are 32x32 sprites in palette 4 with 8x8 figures in palette 5; a
+		 * drift event's score is at the top centre. The rev dial (from x 174, y 96), a drag race's rev bar (x 0-51, tall
+		 * shapes) and its speed and N2O (from y 68) stay (NSU2-3). */
+		.codes = { "BNFE" },
+		.title = "Need for Speed: Underground 2",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 500 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 250 }, { K_START, 4 }, { 0, 160 } }, .mask = &logoMaskNSU2 },
+		.hud = {
+			.redraw = true,
+			/* a race loaded (0x03005598) and not paused (0x03005540), as Underground's (NSU2-2, NSU2-5) */
+			.on = { { 0x03005598, 0xFF, 1, 1 }, { 0x03005540, 0xFF, 0, 1 }, { 0x04000000, 0x0007, 4, 2 } },
+			.keep = { { 0x03005598, 0xFF, 1, 1 } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			.objs = { /* the boxes in the top corners and their figures */
+			          { -8, 0, 56, 36, 0, 1023, 0, (1u << 4) | (1u << 5), 0, (1u << 0) | (1u << 2), 0, 1 },
+			          { 168, 0, 239, 36, 0, 1023, 0, (1u << 4) | (1u << 5), 0, (1u << 0) | (1u << 2), 0, 1 },
+			          /* a drift event's total (its box and figures) and the slide's score under it */
+			          { 72, 0, 160, 24, 0, 1023, 0, 0, 0, (1u << 0) | (1u << 1) | (1u << 4) | (1u << 5), 0, 1 } },
+			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
+			.moves = { { 0, 0, 66, 44, 'X', 0, 'Y', -8, .q = 4 }, { 176, 0, 239, 44, 'X', 112, 'Y', 74, .q = 4 },
+			           { 78, 0, 161, 36, 'X', 36, 'Y', 82, .q = 4 } },
+		},
+	},
+	{
 		/* Dragon Ball: Advanced Adventure (USA, Japan, Korea, Europe: the
 		 * same addresses and screens, one entry). In a stage, SELECT's
 		 * collectibles screen on the second screen and the score off the
