@@ -88,6 +88,9 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 6 (Cybeast Gregar and Cybeast Falzar; Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan) | `BR5E` `BR6E` `BR5P` `BR6P` `BR5J` `BR6J` | MegaMan's status (HP, his look, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Mega Man Zero (Rockman Zero in Japan) | `AZCE` `ARZJ` | the pause menu's status page (health, lives, crystals, weapons); paused, the Cyber-elf list; the logo in full-screen story pictures | |
+| Mega Man Zero 2 (Rockman Zero 2 in Japan) | `A62E` `A62P` `A62J` | the pause menu's status page (health, lives, crystals, weapons); paused, the Cyber-elf list; the logo in full-screen story pictures | |
+| Mega Man Zero 3 (Rockman Zero 3 in Japan) | `BZ3E` `BZ3P` `BZ3J` | the pause menu's status page (health, lives, E-Crystals, weapons, chips); paused, the EX Skills page; the logo in full-screen story pictures | |
+| Mega Man Zero 4 (Rockman Zero 4 in Japan) | `B4ZE` `B4ZP` `B4ZJ` | the pause menu's status page (health, lives, E-Crystals, weapons, EX Skills); paused, the Cyber-elf page; the logo in full-screen story pictures | |
 | Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement (USA) |
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
@@ -137,6 +140,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
 | Super Robot Taisen: Original Generation 2 | `B2RE` `B2RJ` | in battle: the window of the unit under the cursor, as big as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission and Btl Mastery screens | |
 | Super Robot Taisen: Original Generation | `AOGE` `AOGP` `AOGJ` | in battle: the window of the unit under the cursor, made as wide as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission screen | |
+| Super Street Fighter II Turbo: Revival | `AXRE` `AXRP` `AXRJ` (Japan: Super Street Fighter II X: Revival) | in a fight: the health bars, time and super gauges, over the two portraits and the stage | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
@@ -1016,6 +1020,42 @@ The USA and European release, and Rockman Zero in Japan.
 
 Known issues: the Cyber-elf list always shows its first kind, Nurse. On the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there. Jackson mode hasn't been tried.
 
+## Mega Man Zero 2
+
+The USA and European releases, and Rockman Zero 2 in Japan.
+
+- **During play:** the pause menu's status page: Zero's face, lives, level, health, code name, crystals, play time, his weapons, element, Cyber-elf and Sub Tanks. The health bar and the weapon icons under it leave the game screen.
+- **Paused:** the menu's ELF LIST page: the elves Zero has, on its first kind (Nurse), as it opens. Turn to another page yourself, and the status page is back on the second screen.
+- **Conversations, results and the base's menus:** the status page stays as it was.
+- **Title, a new game's opening until you can move Zero, full-screen story pictures and credits:** the logo.
+- When the game screen fades to black or white, the second screen fades with it.
+
+Known issues: the Cyber-elf list always shows its first kind, Nurse. The bosses, the results and the ending haven't been looked at one by one. On the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there.
+
+## Mega Man Zero 3
+
+The USA and European releases, and Rockman Zero 3 in Japan.
+
+- **During play:** the pause menu's status page: Zero's face, lives, level, health, play time, E-Crystals, code name, his weapons, Sub Tanks and the head, body and foot chips. The health bar and the weapon icons under it leave the game screen.
+- **Paused:** the menu's EX Skills page: the skills Zero has, and what the first one does. Turn to another page yourself, and the status page is back on the second screen.
+- **Conversations, results and the base's menus:** the status page stays as it was.
+- **Title, a new game's opening story and its first scenes until you can move Zero, the mini-games, full-screen story pictures and credits:** the logo.
+- When the game screen fades to black or white, the second screen fades with it.
+
+Known issues: the EX Skills page always describes the first skill. One brown story picture in the first mission keeps the status page instead of the logo. On the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there.
+
+## Mega Man Zero 4
+
+The USA and European releases, and Rockman Zero 4 in Japan.
+
+- **During play:** the pause menu's status page: Zero's face, lives, level, health, play time, E-Crystals, code name, his weapons, EX Skills and Sub Tanks. The health bar and the weapon icons under it leave the game screen.
+- **Paused:** the menu's Elf page: the elf carried, its levels and what it does, as it opens. Turn to another page yourself, and the status page is back on the second screen.
+- **Conversations, results and the base's menus:** the status page stays as it was.
+- **Title, a new game's opening story and its first scenes until you can move Zero, the database and the mini-games, full-screen story pictures and credits:** the logo.
+- When the game screen fades to black or white, the second screen fades with it.
+
+Known issues: on the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there.
+
 ## MOTHER 1+2
 
 Japan only; the English fan translation (v1.01, as a patched ROM or with its IPS in the Patches menu) works the same. The cartridge holds MOTHER and MOTHER 2; the translation translates MOTHER fully and only MOTHER 2's menus.
@@ -1446,6 +1486,16 @@ The USA, European and Japanese releases.
 - **Outside battle** (the title, the intermission, the story between battles) and **in conversations,** even in the middle of a battle, the logo. The second screen fades to black or white with the game.
 - **On the game screen,** the small HP and EN bar the cursor brings up over a unit is left off, as the second screen shows the same. The bars when you aim at an enemy stay.
 - Known issues: the window of a unit that's attacked can show its HP from before the attack. A unit that joins in the middle of a turn shows once the next turn starts. Conversations in the middle of battles were checked in the USA release only. Combined attacks, map weapons and the ending haven't been tried.
+
+## Super Street Fighter II Turbo: Revival
+
+The USA and European releases, and the Japanese one (Super Street Fighter II X: Revival).
+
+- **In a fight,** everything the game draws round the edge of the screen moves to the second screen: the health bars, small portraits, names, time and rounds at the top, and the super gauges at the bottom. The game screen is left clear for the fight.
+- Behind them, the two large portraits from the VS screen before the fight, over a dimmed picture of the stage. Training has no VS screen, so it has the stage alone.
+- ROUND, FIGHT, the hit counts, K.O. and the pause menu stay on the game screen. Paused, the second screen stays as it was.
+- Everywhere else (the title, the menus, the map, the VS screen, the win quotes, the two bonus stages, the demo fights), the logo.
+- Known issues: loading a state saved while the game is paused, or as a super move starts or ends, shows the logo until the health bars are back. V.S. mode, Survival, Time Attack and the ending haven't been tried yet.
 
 ## Sword of Mana
 
