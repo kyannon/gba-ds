@@ -438,6 +438,8 @@ static const KnownDump knownDumps[] = {
 	{ "B4ZJ", 0xece42d0e, true, false, "Rockman Zero 4 (Japan)" },
 	{ "B4ZP", 0xb7f022b9, true, false, "Megaman Zero 4 (Europe)" },
 	{ "B4ZP", 0xffda95be, false, false, "Megaman Zero 4 (Europe) (Virtual Console)" },
+	{ "B85A", 0xcc1cf806, true, false, "Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja)" },
+	{ "B85P", 0xd9341d9c, true, false, "Hamtaro - Ham-Ham Games (Europe) (En,Fr,De,Es,It)" },
 	{ "B8CE", 0xd031ce67, true, false, "Kingdom Hearts - Chain of Memories (USA)" },
 	{ "B8CJ", 0x8d5a0d84, true, false, "Kingdom Hearts - Chain of Memories (Japan)" },
 	{ "B8CP", 0x772d97fb, true, false, "Kingdom Hearts - Chain of Memories (Europe) (En,Fr,De,Es,It)" },

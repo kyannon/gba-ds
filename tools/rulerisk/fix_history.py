@@ -63,6 +63,8 @@ FIXES = {
 	"f5b49866": ("super-monkey-ball-jr", "REG", "INCOMPLETE"),  # tests: a TAS on its own core: a preview skipped while the floor loads: a close-up of the floor kept for the whole floor
 	"ed23ec8f": ("river-city-ransom-ex", "REG", "OVERLOAD"),  # device: the game's fade registers run on an empty, black screen after the ATLUS logo: the second screen lit up and went out again
 	"e79cc395": ("sonic-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: four boss fights' display has other layers on: the logo, the HUD on the game screen
+	"38733a50": ("hamtaro-ham-ham-games", "REG", "INCOMPLETE"),  # device (the owner's notes, Dec 28, side build 1): the medal table stayed lit as the game faded to black at a door
+	"38733a50/2": ("hamtaro-ham-ham-games", "OAM", "OVERLOAD"),  # tests (Dec 28): the empty sprite list as the game starts taken for an event's figures
 	"e79cc395/2": ("sonic-advance-3", "OAM", "OVERLOAD"),  # tests: the same run: a special key in an act is the hubs' key icon: a hub's layout
 	"e79cc395/3": ("crash-bandicoot-the-huge-adventure", "TIM", "RACE"),  # tests: a whole TAS played here: the level's page over the Warp Room for up to half a second
 	"e79cc395/4": ("crash-bandicoot-the-huge-adventure", "REG", "INCOMPLETE"),  # tests: found beside it: WARP ROOM from the pause: the page on the black between
@@ -659,6 +661,8 @@ FIX_DETAIL = {
 	"a9dcf0cc": dict(rule="MMBN3-7", fix="sturdy"),  # forgotten as a state loads, not told by the cursor alone
 	"fa51831e": dict(rule="MMBN3-6", fix="patch"),  # two settling frames, not four
 	"fa51831e/2": dict(rule="MMBN-6", fix="sturdy"),  # the map's memory kept while the game's played
+	"38733a50": dict(rule="HHG-5", fix="sturdy"),
+	"38733a50/2": dict(rule="HHG-7", fix="sturdy"),
 	"13f1ad5c": dict(rule="MMBN-7", fix="sturdy"),  # the hidden copy lent, no third one
 	"3e7f4df5": dict(rule="FT-7", fix="sturdy"),  # a town told from a battle by the unit table, the game's own units, not the mode byte alone
 	"f7092af7": dict(rule="RSD-4", fix="sturdy"),  # the title layer's palette indices instead of colours

@@ -1,0 +1,2416 @@
+{
+ "game": "Hamtaro: Ham-Ham Games",
+ "rules": "docs/games/hamtaro-ham-ham-games.md",
+ "cases": [
+  {
+   "id": "hhg-logo-b85a",
+   "kind": "logo",
+   "rom": "B85A",
+   "desc": "Japan and USA, in English: the logo taken from the title screen",
+   "rules": [
+    "HHG-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "hhg-logo-b85p",
+   "kind": "logo",
+   "rom": "B85P",
+   "desc": "Europe, in English: the logo taken from the title screen",
+   "rules": [
+    "HHG-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "hhg-eu-title",
+   "rom": "B85P",
+   "desc": "from power-on to the title: the logo",
+   "rules": [
+    "HHG-1",
+    "HHG-7"
+   ],
+   "input": [
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     400,
+     "A"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     500,
+     "A"
+    ],
+    [
+     504,
+     "-"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     604,
+     "-"
+    ],
+    [
+     700,
+     "A"
+    ],
+    [
+     704,
+     "-"
+    ],
+    [
+     800,
+     "A"
+    ],
+    [
+     804,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start-nohint": 60,
+    "title": 1200
+   },
+   "checks": [
+    {
+     "rule": "HHG-7",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-7",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-start-fades",
+   "rom": "B85P",
+   "desc": "as the game starts, the logo fades to white and to black with the game screen; never an empty picture",
+   "rules": [
+    "HHG-7"
+   ],
+   "shots": {
+    "white": 20,
+    "falling": 78,
+    "white-again": 91,
+    "black": 103,
+    "lit": 150
+   },
+   "checks": [
+    {
+     "rule": "HHG-7",
+     "what": "white, as the game screen",
+     "type": "pixels",
+     "shot": "white",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       980,
+       72,
+       "FFFFFF"
+      ],
+      [
+       40,
+       690,
+       "FFFFFF"
+      ],
+      [
+       980,
+       690,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-7",
+     "what": "white, as the game screen",
+     "type": "pixels",
+     "shot": "white-again",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       980,
+       72,
+       "FFFFFF"
+      ],
+      [
+       40,
+       690,
+       "FFFFFF"
+      ],
+      [
+       980,
+       690,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-7",
+     "what": "black, as the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       40,
+       690,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-7",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "lit",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-7",
+     "what": "no figures before an event",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-door-fade",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-day-4.ss",
+   "desc": "out of the room by the door below: the Results fade to black with the game screen, and back",
+   "rules": [
+    "HHG-5"
+   ],
+   "input": [
+    [
+     60,
+     "DOWN"
+    ],
+    [
+     160,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 58,
+    "falling": 113,
+    "black": 125,
+    "rising": 137,
+    "after": 175
+   },
+   "checks": [
+    {
+     "rule": "HHG-5",
+     "what": "black, as the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       40,
+       690,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-5",
+     "what": "darker, as the game screen",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "falling",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HHG-5",
+     "what": "the Results back in full",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-toggle",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-day-4.ss",
+   "desc": "walking about: the Results, and the Schedule by the toggle",
+   "rules": [
+    "HHG-2",
+    "HHG-3",
+    "HHG-8"
+   ],
+   "input": [
+    [
+     110,
+     "HOME+A"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     150,
+     "HOME+A"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "results": 100,
+    "schedule": 140,
+    "back": 180
+   },
+   "checks": [
+    {
+     "rule": "HHG-2",
+     "what": "the Results",
+     "type": "not_pixels",
+     "shot": "results",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-3",
+     "what": "the Schedule",
+     "type": "differs",
+     "a": {
+      "shot": "results",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "schedule",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HHG-2",
+     "what": "the Results again",
+     "type": "same",
+     "a": {
+      "shot": "results",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
+  },
+  {
+   "id": "hhg-eu-own-pages",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-day-4.ss",
+   "desc": "the menu, its Schedule, then its Results open in the game",
+   "rules": [
+    "HHG-5",
+    "HHG-6"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     190,
+     "RIGHT"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     250,
+     "A"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     330,
+     "B"
+    ],
+    [
+     334,
+     "-"
+    ],
+    [
+     390,
+     "RIGHT"
+    ],
+    [
+     394,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     454,
+     "-"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "menu": 240,
+    "own-schedule": 320,
+    "own-results": 520
+   },
+   "checks": [
+    {
+     "rule": "HHG-5",
+     "what": "the Results, held",
+     "type": "same",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "HHG-5",
+     "what": "the Results beside the game's Schedule",
+     "type": "same",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "own-schedule",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "HHG-6",
+     "what": "the Schedule beside the game's Results",
+     "type": "differs",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "own-results",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-100m",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-100m.ss",
+   "desc": "Free Play, in French: the figures of the 100m",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-hurdles",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-hurdles.ss",
+   "desc": "Free Play, in French: the figures of the hurdles",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-pole-vault",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-pole-vault.ss",
+   "desc": "Free Play, in French: the figures of the pole vault",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-triple-jump",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-triple-jump.ss",
+   "desc": "Free Play, in French: the figures of the triple jump",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-hammer",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-hammer.ss",
+   "desc": "Free Play, in French: the figures of the hammer",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-marathon",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-marathon.ss",
+   "desc": "Free Play, in French: the figures of the marathon",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-tennis",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-tennis.ss",
+   "desc": "Free Play: tennis, which has no figures while it's played: the logo",
+   "rules": [
+    "HHG-4",
+    "HHG-7"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-relay",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-relay.ss",
+   "desc": "Free Play, in French: the figures of the relay",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-diving",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-diving.ss",
+   "desc": "Free Play, in French: the figures of the diving",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-synchro",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-synchro.ss",
+   "desc": "Free Play: synchro, which has no figures while it's played: the logo",
+   "rules": [
+    "HHG-4",
+    "HHG-7"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-volleyball",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-volleyball.ss",
+   "desc": "Free Play, in French: the figures of the volleyball",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-sailing",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-sailing.ss",
+   "desc": "Free Play, in French: the figures of the sailing",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-horse",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-horse.ss",
+   "desc": "Free Play, in French: the figures of the horse",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-carrots",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-carrots.ss",
+   "desc": "Free Play, in French: the figures of the carrots",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-archery",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-free-archery.ss",
+   "desc": "Free Play, in French: the figures of the archery",
+   "rules": [
+    "HHG-4",
+    "HHG-8"
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures over the event's place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-first-day",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-first-day.ss",
+   "desc": "the first day played through: the Results, the race with the page about its buttons, its results, the Results again",
+   "rules": [
+    "HHG-2",
+    "HHG-4",
+    "HHG-5"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     78,
+     "B+UP"
+    ],
+    [
+     133,
+     "-"
+    ],
+    [
+     169,
+     "B+UP"
+    ],
+    [
+     240,
+     "A+B+UP"
+    ],
+    [
+     241,
+     "-"
+    ],
+    [
+     280,
+     "A"
+    ],
+    [
+     281,
+     "-"
+    ],
+    [
+     293,
+     "A"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     310,
+     "A"
+    ],
+    [
+     311,
+     "-"
+    ],
+    [
+     323,
+     "A"
+    ],
+    [
+     324,
+     "-"
+    ],
+    [
+     336,
+     "A"
+    ],
+    [
+     337,
+     "-"
+    ],
+    [
+     349,
+     "A"
+    ],
+    [
+     350,
+     "-"
+    ],
+    [
+     362,
+     "A"
+    ],
+    [
+     363,
+     "-"
+    ],
+    [
+     375,
+     "A"
+    ],
+    [
+     376,
+     "-"
+    ],
+    [
+     403,
+     "A"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     439,
+     "A"
+    ],
+    [
+     440,
+     "-"
+    ],
+    [
+     449,
+     "A"
+    ],
+    [
+     450,
+     "-"
+    ],
+    [
+     463,
+     "UP"
+    ],
+    [
+     464,
+     "A"
+    ],
+    [
+     465,
+     "-"
+    ],
+    [
+     488,
+     "UP"
+    ],
+    [
+     489,
+     "A"
+    ],
+    [
+     490,
+     "-"
+    ],
+    [
+     509,
+     "A"
+    ],
+    [
+     510,
+     "-"
+    ],
+    [
+     516,
+     "A"
+    ],
+    [
+     517,
+     "-"
+    ],
+    [
+     927,
+     "A"
+    ],
+    [
+     928,
+     "-"
+    ],
+    [
+     1038,
+     "A"
+    ],
+    [
+     1039,
+     "-"
+    ],
+    [
+     1189,
+     "START"
+    ],
+    [
+     1190,
+     "-"
+    ],
+    [
+     1208,
+     "DOWN"
+    ],
+    [
+     1209,
+     "A"
+    ],
+    [
+     1210,
+     "-"
+    ]
+   ],
+   "shots": {
+    "walk": 390,
+    "race": 1110,
+    "page": 1205,
+    "board": 1445
+   },
+   "checks": [
+    {
+     "rule": "HHG-2",
+     "what": "the Results",
+     "type": "not_pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-4",
+     "what": "the race's figures",
+     "type": "differs",
+     "a": {
+      "shot": "walk",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "race",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HHG-5",
+     "what": "the Results again at the event's own results",
+     "type": "same",
+     "a": {
+      "shot": "walk",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "board",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-hammer",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-hammer.ss",
+   "desc": "the hammer throw: its figures kept with the page about the buttons up",
+   "rules": [
+    "HHG-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     97,
+     "A"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     298,
+     "START"
+    ],
+    [
+     299,
+     "-"
+    ],
+    [
+     317,
+     "DOWN"
+    ],
+    [
+     318,
+     "A"
+    ],
+    [
+     319,
+     "-"
+    ]
+   ],
+   "shots": {
+    "throw": 290,
+    "page": 325
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures",
+     "type": "not_pixels",
+     "shot": "throw",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-4",
+     "what": "kept",
+     "type": "same",
+     "a": {
+      "shot": "throw",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "page",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-night",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-night.ss",
+   "desc": "to bed: the game's own Results, with the Schedule beside them; the last picture kept to the next day",
+   "rules": [
+    "HHG-5",
+    "HHG-6"
+   ],
+   "input": [
+    [
+     1,
+     "B+RIGHT"
+    ],
+    [
+     5,
+     "B+RIGHT+UP"
+    ],
+    [
+     8,
+     "B+RIGHT"
+    ],
+    [
+     78,
+     "A+B+RIGHT"
+    ],
+    [
+     79,
+     "-"
+    ],
+    [
+     115,
+     "UP"
+    ],
+    [
+     116,
+     "A"
+    ],
+    [
+     117,
+     "-"
+    ],
+    [
+     1012,
+     "A"
+    ],
+    [
+     1013,
+     "-"
+    ]
+   ],
+   "shots": {
+    "to-bed": 60,
+    "circle": 600,
+    "closed": 860,
+    "results": 990,
+    "next-day": 1330
+   },
+   "checks": [
+    {
+     "rule": "HHG-6",
+     "what": "the Schedule beside the game's Results",
+     "type": "differs",
+     "a": {
+      "shot": "to-bed",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "results",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HHG-5",
+     "what": "the Results from before",
+     "type": "same",
+     "a": {
+      "shot": "to-bed",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "next-day",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-diving",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-diving.ss",
+   "desc": "Japan and USA: the dives, a list down the side",
+   "rules": [
+    "HHG-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 100
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-hurdles",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-hurdles.ss",
+   "desc": "Japan and USA: the hurdles: the bar at the top of the game screen",
+   "rules": [
+    "HHG-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     34,
+     "A"
+    ],
+    [
+     35,
+     "-"
+    ],
+    [
+     185,
+     "START"
+    ],
+    [
+     186,
+     "-"
+    ],
+    [
+     204,
+     "DOWN"
+    ],
+    [
+     205,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 150
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-horse",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-horse.ss",
+   "desc": "Japan and USA: riding: the time left, the fence's number left on the game screen",
+   "rules": [
+    "HHG-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 90
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-relay",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-relay.ss",
+   "desc": "Japan and USA: the relay: its own figures",
+   "rules": [
+    "HHG-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 90
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-archery",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-archery.ss",
+   "desc": "Japan and USA: archery: the arrows",
+   "rules": [
+    "HHG-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 80
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-triple-jump",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-triple-jump.ss",
+   "desc": "Japan and USA: the triple jump: the tries",
+   "rules": [
+    "HHG-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 130
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-marathon",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-marathon.ss",
+   "desc": "Japan and USA: the marathon: bar, place, record and time",
+   "rules": [
+    "HHG-4"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 100
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the figures",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-ending",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-ending.ss",
+   "desc": "the last results, the closing ceremony: the logo within a few seconds",
+   "rules": [
+    "HHG-7"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     109,
+     "A"
+    ],
+    [
+     110,
+     "-"
+    ],
+    [
+     122,
+     "A"
+    ],
+    [
+     123,
+     "-"
+    ],
+    [
+     328,
+     "B+RIGHT"
+    ],
+    [
+     333,
+     "B+RIGHT+DOWN"
+    ],
+    [
+     345,
+     "B+RIGHT"
+    ],
+    [
+     369,
+     "B+RIGHT+UP"
+    ],
+    [
+     380,
+     "B+UP"
+    ],
+    [
+     398,
+     "A+B+UP"
+    ],
+    [
+     399,
+     "-"
+    ],
+    [
+     404,
+     "A"
+    ],
+    [
+     405,
+     "-"
+    ],
+    [
+     417,
+     "A"
+    ],
+    [
+     418,
+     "-"
+    ],
+    [
+     430,
+     "A"
+    ],
+    [
+     431,
+     "-"
+    ],
+    [
+     443,
+     "A"
+    ],
+    [
+     444,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ceremony": 890
+   },
+   "checks": [
+    {
+     "rule": "HHG-7",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "ceremony",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhg-ju-volleyball-score",
+   "rom": "B85A",
+   "state": "hamtaro-ham-ham-games/ju-volleyball-score.ss",
+   "desc": "beach volleyball: the score comes up large in the middle, then goes to the second screen",
+   "rules": [
+    "HHG-4"
+   ],
+   "shots": {
+    "large": 4,
+    "corner": 200
+   },
+   "checks": [
+    {
+     "rule": "HHG-4",
+     "what": "the score",
+     "type": "not_pixels",
+     "shot": "corner",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

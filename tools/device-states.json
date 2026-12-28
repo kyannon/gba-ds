@@ -4657,6 +4657,84 @@
      "A new game: the town's map; it stays in the menu (HRR-2, HRR-5)."
     ]
    }
+  },
+  "hamtaro-ham-ham-games": {
+   "Hamtaro - Ham-Ham Games (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-day-4.ss",
+     "At home on day 4: the Results. Walk down out of the room: they fade to black and back with the game screen (HHG-5). The toggle: the Schedule (HHG-2, HHG-3). Then START, and open the Results: the Schedule is on the second screen (HHG-6)."
+    ],
+    "2": [
+     "eu-free-100m.ss",
+     "Free Play, the 100 m: the bar, the record and the time on the second screen, not on the game's (HHG-4). Run it to the end."
+    ],
+    "3": [
+     "eu-free-marathon.ss",
+     "The marathon: the bar, the place, the record and the time (HHG-4)."
+    ],
+    "4": [
+     "eu-free-diving.ss",
+     "The diving: the list of dives, a little smaller. The buttons to press stay on the game screen (HHG-4, HHG-8)."
+    ],
+    "5": [
+     "eu-free-hammer.ss",
+     "The hammer: the record and the three tries. Throw it: they stay up till the next try (HHG-4)."
+    ],
+    "6": [
+     "eu-free-volleyball.ss",
+     "Beach volleyball: the score. At a point it comes up large on the game screen, then goes to the second one (HHG-4)."
+    ],
+    "7": [
+     "eu-free-sailing.ss",
+     "The sailing: the place and the time; its map stays on the game screen (HHG-4, HHG-8)."
+    ],
+    "8": [
+     "eu-free-relay.ss",
+     "The swimming relay: the bar, the record and the time (HHG-4)."
+    ],
+    "9": [
+     "eu-free-tennis.ss",
+     "Tennis: nothing to show, so the logo in Free Play (HHG-4)."
+    ]
+   },
+   "Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja)": {
+    "1": [
+     "ju-first-day.ss",
+     "The first day, on the way to the first race: the Results. Talk to the lady and run it: the figures, then the Results again (HHG-2, HHG-4, HHG-5)."
+    ],
+    "2": [
+     "ju-night.ss",
+     "The evening of day 6: go to bed with A. The game shows the Results, and the second screen the Schedule (HHG-6)."
+    ],
+    "3": [
+     "ju-hammer.ss",
+     "A hammer throw about to start: its figures. Press START: they stay behind the page about the buttons (HHG-4)."
+    ],
+    "4": [
+     "ju-hurdles.ss",
+     "The hurdles: the bar leaves the top of the game screen (HHG-4)."
+    ],
+    "5": [
+     "ju-horse.ss",
+     "Riding: the time left. The number in the shield stays on the game screen (HHG-4, HHG-8)."
+    ],
+    "6": [
+     "ju-archery.ss",
+     "Archery: the six arrows and the time left (HHG-4)."
+    ],
+    "7": [
+     "ju-triple-jump.ss",
+     "The triple jump: the record and the tries (HHG-4)."
+    ],
+    "8": [
+     "ju-volleyball-score.ss",
+     "Beach volleyball, just after a point: the score goes to the second screen (HHG-4)."
+    ],
+    "9": [
+     "ju-ending.ss",
+     "The last results. Go on with A: a few seconds into the closing ceremony, the logo, to the end of the credits (HHG-7)."
+    ]
+   }
   }
  }
 }

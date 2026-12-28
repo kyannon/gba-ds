@@ -58,6 +58,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | GT Advance 2: Rally Racing (Advance Rally in Japan) | `AGWE` `AGWP` `AR7J` | the stage's HUD over the stage's own scenery, with the stage gauge twice as big | |
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big, over the course's sky | |
 | Gunstar Super Heroes (Gunstar Future Heroes in Europe) | `BHGE` `BGXJ` `BHGP` | in a stage: the HUD, over the pause screen's blue with the logo; a black bar in its place on the game screen | |
+| Hamtaro: Ham-Ham Games | `B85A` (Japan and USA) `B85P` (Europe) | the medal table, or the schedule by the toggle; in events, the time, record, tries, score and place, over the event's own place | |
 | Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan) | `AH3E` `AH3P` `AH3J` | the map of the places, or the Status by the toggle | |
 | Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan) | `A84P` `A84J` (no USA release) | the town's map, or the Items by the toggle | |
 | Hardcore Pinball | `AH6E` (USA and Europe) (no Japanese release) | the table twice as tall over both screens, live, with the score |  |
@@ -709,6 +710,18 @@ Known issues: link play and the Wireframe and Radio Con extra modes haven't been
 ## Gunstar Super Heroes
 
 In a stage, the HUD (health, weapons, score) moves to the top of the second screen, over the pause screen's own blue with the game's logo in it, and stays there all through the stage (held as it was in conversations and between areas); on the game screen a black bar takes the HUD's place. While you're paused, the second screen is the pause screen's own blue. On the title, the stage cards and in the story's scenes it shows the logo. Gunstar Super Heroes in the USA and Japan, and Gunstar Future Heroes in Europe.
+
+## Hamtaro: Ham-Ham Games
+
+The Japanese and USA release (one cartridge for both) and the European one, in all their languages.
+
+- **On the grounds,** the second screen shows the Results: each team's medals. **The toggle** turns to the Schedule.
+- **In an event,** the time, the record, the tries, the score, the place and the bar that shows how far the runners are move to the second screen, over a dimmed picture of the event. Power meters and the buttons to press stay on the game screen. Free Play has this too.
+- **Conversations, menus and an event's results** keep the medal table. While the game shows the Results itself, the second screen has the Schedule.
+- The second screen **fades with the game,** to black and to white.
+- **The title, its menu and the ending** show the logo.
+
+Known issues: tennis and synchronized swimming have nothing to show while they're played, so the medal table stays (in Free Play, the logo). The logo is always the English one. Link play hasn't been tried.
 
 ## Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan)
 
