@@ -21710,6 +21710,9 @@ static bool ppg_armed_e(Emu* g) {
 	return emu_read8(g, 0xD902) == 5 && (y < 0x28 || y >= 0xA4);
 }
 
+/* ---- The first-person shooters (docs/games/doom.md and the others): what each needs in a file of its own */
+#include "doom.inc"
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -27856,6 +27859,26 @@ static const MapProfile profiles[] = {
 			.hold = ppg_hold,
 			.live = &ppgLive, /* (both halves live, the ball crossing with nothing stopped: PPG-2, PPG-3) */
 		},
+	},
+	/* ---- The first-person shooters: each game's code and addresses in its own file, src/<game>.inc */
+	{
+		/* Doom: the automap (doom_compose; DOOM-2) */
+		.codes = { "ADME" },
+		.title = "Doom",
+		.compose = doom_compose,
+		.virt = doom_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* taken in play, three times every two seconds: it follows the player */
+		.live = { { DOOM_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 40,
+		.room = { { DOOM_V_PLAY, 0, 0, 4 } },
+		.menu = { { DOOM_V_OUT, 0xFF, 1, 4 } },
+		.logoIf = { { DOOM_V_MAP, 0xFF, 1, 4 } },
+		/* the DOOM on the main menu (the title before it has more painted over it), painted over a grey picture: cut
+		 * out by its colours (tools/make_logo_masks.py, adm) (DOOM-1) */
+		.logo = { .steps = { { 0, 1060 }, { K_START, 6 }, { 0, 60 } }, .mask = &logoMaskADM },
+		.controls = { .fps = doom_fps },
 	},
 };
 
