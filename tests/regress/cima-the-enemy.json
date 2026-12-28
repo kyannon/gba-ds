@@ -133,7 +133,8 @@
    "desc": "the first gate, sixteen people with Ark: everyone's health",
    "rules": [
     "CIMA-2",
-    "CIMA-3"
+    "CIMA-3",
+    "CIMA-7"
    ],
    "shots": {
     "gate": 90
@@ -441,6 +442,145 @@
      "what": "the logo",
      "type": "pixels",
      "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cima-us-item-info",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-party.ss",
+   "desc": "the player's own party screen, SELECT on an item: its description over it, still the logo",
+   "rules": [
+    "CIMA-4"
+   ],
+   "input": [
+    [
+     60,
+     "SELECT"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "own": 50,
+    "info": 120
+   },
+   "checks": [
+    {
+     "rule": "CIMA-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "CIMA-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "info",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "CIMA-4",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cima-jp-item-info",
+   "rom": "BCMJ",
+   "state": "cima-the-enemy/jp-party.ss",
+   "desc": "Japan: an item's description in the party screen: the logo",
+   "rules": [
+    "CIMA-4"
+   ],
+   "input": [
+    [
+     60,
+     "SELECT"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "info": 120
+   },
+   "checks": [
+    {
+     "rule": "CIMA-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "info",
      "probes": [
       [
        40,

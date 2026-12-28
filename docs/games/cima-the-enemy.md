@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BCME` entry; Japan's logo in `cima_jpn` |
 | Tests | `tests/regress/cima-the-enemy.json` (`tools/regress.py cima-the-enemy`) |
 | Toggle | `none`: one picture, the party screen (GEN-14) |
-| Status | in development (first test build Dec 27, 2026) |
+| Status | in development (first test build Dec 27, 2026; changed after the owner's device test, Dec 28, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list cima-the-enemy`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -25,20 +25,20 @@ Ark is a Gate Guardian: he and his partners lead a group of travellers out of ea
 
 **CIMA-3. Nothing to press on it.** The pointer hand isn't on it. Japan's screen names the buttons L, R and SELECT; they are taken out, and the frame goes on where they were.
 
-**CIMA-4. The player's own party screen: the logo.** While the player has the party screen open on the game screen, the second screen shows the logo, so the same screen is never on both. Closing it brings the party screen back.
+**CIMA-4. The player's own party screen: the logo.** While the player has the party screen open on the game screen, the second screen shows the logo, so the same screen is never on both, and it stays the logo while SELECT has an item's description open there. Closing the screen brings the party screen back.
 
 **CIMA-5. The last party screen stays through talk and scenes.** While someone is talking, in scenes and in shops, the second screen keeps the party screen from just before. A state loaded in the middle of one shows the logo until the player can walk again.
 
 **CIMA-6. The logo outside a game.** From power-on through the makers' logos, the title and its menu, the second screen shows the logo, idle, and the party of the game before never stays there.
 
-**CIMA-7. Game screen untouched.** The game screen is the game as it draws itself.
+**CIMA-7. The leader's name and health bar leave the game screen.** While the player can walk about, the leader's name and health bar aren't drawn in the top left of the game screen, as the party screen on the second one has both (the owner, Dec 28, 2026). Everything else on the game screen is as the game draws it, the boxes people talk in included.
 
 ## Addresses
 
 The same in both releases. The display registers hardly ever change in this game, so its screens are told by their tile maps.
 
-- **BG3's tile map, `0x06007800`:** row 0 the leader's name, row 1 their health bar from column 1. `0xF177` at `0x06007842` is the bar's first notch, there while the leader has any health and the player can walk about.
-- **BG2's tile map, `0x06007000`:** the party screen's frames: `0x2123` at column 0 of row 10, `0x2126` at its column 3, `0x212A` at column 0 of row 11.
+- **BG3's tile map, `0x06007800`:** row 0 the leader's name, row 1 their health bar from column 1. `0xF177` at `0x06007842` is the bar's first notch, there while the leader has any health and the player can walk about: also when the two rows are left out of the game screen (CIMA-7).
+- **BG2's tile map, `0x06007000`:** the party screen's frames: `0x2123` at column 0 of row 10, `0x2126` at its column 3 (`0x213B` while an item's description is open), `0x212A` at column 0 of row 11.
 - Japan's button names are in those frames: rows 5 and 6, columns 0, 1, 6 and 7 (L, R), and row 9, columns 16 to 22 (SELECT).
 - The pointer: the one 16x16 sprite in palette 15.
 - START opens the ring of commands with the party in its middle, where the choice starts; A opens the party screen. From an open ring, B puts it away first.
@@ -53,10 +53,10 @@ The same in both releases. The display registers hardly ever change in this game
 
 ## For the merge
 
-Changelog, under New games: **CIMA: The Enemy** (Frontier Stories in Japan): while you walk about, the second screen shows the party screen, with the health of everyone you escort. The logo elsewhere.
+Changelog, under New games: **CIMA: The Enemy** (Frontier Stories in Japan): while you walk about, the second screen shows the party screen, with the health of everyone you escort, and your own health bar is off the game screen. The logo elsewhere.
 
 Wiki, `Supported-games.md`:
 
 ### CIMA: The Enemy
 
-USA; Frontier Stories in Japan. While you walk about, in towns and in the gates, the second screen shows the game's party screen: Ark's health and equipment, your items, and the health of everyone in your group. It stays while people talk. On the title screen, and while you have the party screen open yourself, it shows the logo. The game has no map of the gates to show.
+USA; Frontier Stories in Japan. While you walk about, in towns and in the gates, the second screen shows the game's party screen: Ark's health and equipment, your items, and the health of everyone in your group. Ark's name and health bar are there instead of on the game screen. It stays while people talk. On the title screen, and while you have the party screen open yourself, it shows the logo. The game has no map of the gates to show.

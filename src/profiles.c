@@ -8132,8 +8132,9 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 /* the pointer: the one 16x16 sprite in palette 15 */
 static const SpriteRule cimaHide[1] = { { -64, -64, 255, 159, 0, 1023, -1, 1u << 15 } };
 static bool cima_party(Emu* e) {
-	/* the bottom frame's top edge and its left side, on rows 10 and 11 */
-	return emu_read16(e, CIMA_FRAME + 10 * 64) == 0x2123 && emu_read16(e, CIMA_FRAME + 10 * 64 + 6) == 0x2126
+	/* the bottom frame's top edge and its left side, on rows 10 and 11: the party's, or what SELECT tells of an item */
+	const uint16_t edge = emu_read16(e, CIMA_FRAME + 10 * 64 + 6);
+	return emu_read16(e, CIMA_FRAME + 10 * 64) == 0x2123 && (edge == 0x2126 || edge == 0x213B)
 		&& emu_read16(e, CIMA_FRAME + 11 * 64) == 0x212A;
 }
 /* the bar's first notch, there while the leader has any health, and a letter over it */
@@ -24655,6 +24656,9 @@ static const MapProfile profiles[] = {
 		/* the player's own party screen: the logo, never the same screen twice (CIMA-4) */
 		.logoIf = { { CIMA_V_PARTY, 1, 1, 4 } },
 		.logoIfLast = true,
+		/* the leader's name and health bar off the game screen: they are on the party screen (CIMA-7). BG3's top two rows
+		 * only, as people's talk is on that layer too. (redraw: a ring of commands open, the screen is still) */
+		.hud = { .on = { { CIMA_V_WALK, 1, 1, 4 } }, .bgMask = 0x8, .rows = 16, .drop = true, .redraw = true },
 	},
 	{
 		/* Samurai Jack: The Amulet of Time (one release): the map SELECT opens, and beside it the
