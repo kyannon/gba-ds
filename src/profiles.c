@@ -3969,7 +3969,12 @@ static const char* bf_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * 0x498C, 0x18C6 again once it's all in (the same in every release) (ML-3) */
 #define ML_PALBUF 0x02000260
 #define ML_V_STAR 0xF0000164
+#define ML_V_AWAY 0xF0000165 /* 1 in a battle, on the title, in the credits and after them (ML-1) */
 static uint32_t ml_virt(Emu* e, uint32_t addr) {
+	if (addr == ML_V_AWAY) {
+		const uint16_t st = emu_read16(e, ML_STATE);
+		return (st & 0xFF) == 3 || (st & 0xFF) == 2 || st == 0x1F08 || st == 0x8605 || st == 0x1808;
+	}
 	if (addr != ML_V_STAR) return 0;
 	const uint16_t c = emu_read16(e, ML_PALBUF + 2);
 	return !emu_read16(e, ML_PALBUF) && c && emu_read16(e, ML_PALBUF + 4) == 2 * c && emu_read16(e, ML_PALBUF + 6) == 3 * c;
@@ -6762,8 +6767,9 @@ static const char* hm_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * memory, not pixels:
  *   GS_FMENU  1 while SELECT's menu or one of its screens is up, else 0
  *             (walking about, in a battle, on the title)
- *   GS_SCREEN 1 while one of the menu's screens (Psynergy, Item, Status)
- *             is up, else 0
+ *   GS_SCREEN bit 2 while the menu's Status (or its Djinn screen) is up;
+ *             on the world map too. (Its other bits come and go. Until Dec 28, 2026 0x02030E64, whose place holds
+ *             other things on the world map: no Status was ever taken there)
  * The menu always opens on its first icon, and its last is Status (LEFT
  * from the first wraps to it), so reaching it by LEFT needs no count of
  * the icons (Djinn come later). Nothing in memory tells the Status from
@@ -6776,14 +6782,18 @@ static const char* hm_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * B back to the party menu, LEFT to Status, A, R to that character.
  *   GS_INPUT  5 while the player chooses (the menus, the Status), else 0
  *   GS_BSCENE 0x5F walking about and on the title (0xFF for a moment going
- *             through a doorway); in a battle 3 while
+ *             through a doorway; 0x5F in the battle a Djinni shows, which plays by itself, told by the
+ *             video mode: 1 in battles, 0 walking about, 2 on the world map); in a battle 3 while
  *             it plays out, 6 on its Status, 255 in its menus
  *   GS_BMENU  0 in the party menu, 2 in a character's menu, 3 on the Status
  *             (GS_BSCENE reads 6 or 7 there: not used for it)
  *   GS_WHO    the character choosing (0 the first)
- * The title: its emblem (GS_V_TITLE). */
+ * The title: its emblem (GS_V_TITLE). The start-up logos, the opening and the file menu before it: GS_BOOT_DISP. */
+#define GS_BOOT_DISP 0x1540
+#define GS_CREDITS_DISP 0x1C40 /* (0x1040 for the last of them, on black) */
 #define GS_FMENU 0x02030172
-#define GS_SCREEN 0x02030E64
+#define GS_SCREEN 0x0200006A
+#define GS_SCREEN_BIT 4
 #define GS_INPUT 0x0300037A
 #define GS_BSCENE 0x03001812
 #define GS_BMENU 0x030017C3
@@ -6796,22 +6806,33 @@ static const char* hm_compose(Emu* s, const void* state, uint32_t* out, int w, i
                                 * the pictures from before go (GS-4, GS-8) */
 static const Probe gsTitle[8] = { { 150, 50, 0x844A29 }, { 165, 53, 0x945A29 }, { 134, 57, 0x734A29 }, { 149, 57, 0xBD734A },
                                   { 164, 60, 0xB5734A }, { 64, 63, 0x8C6B4A }, { 79, 63, 0x9C6339 }, { 94, 63, 0x9C6B4A } };
+/* (The Lost Age's too) the last pictures taken are a battle's (set where they're taken, on the hidden copy's thread): not for walking about (GS-7) */
+static volatile bool gsTakenBattle;
+/* the battle a Djinni shows, playing by itself (GS-8) */
+static bool gs_shown_battle(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 7) == 1 && emu_read8(e, GS_BSCENE + GS_GER(e)) == 0x5F;
+}
 static uint32_t gs_virt(Emu* e, uint32_t addr) {
 	bool title = som_probes(e, gsTitle, 8, 7, 8);
 	if (addr == GS_V_TITLE) return title;
+	if (addr == GS_V_FORGET) {
+		const uint16_t disp = emu_read16(e, 0x04000000);
+		if (disp == GS_BOOT_DISP || disp == GS_CREDITS_DISP || disp == 0x1040 || gs_shown_battle(e)) return 1;
+		if (gsTakenBattle && emu_read8(e, GS_BSCENE + GS_GER(e)) == 0x5F && emu_read8(e, GS_INPUT) != 5) return 1; /* (out of the battle) */
+	}
 	if (addr == GS_V_FORGET) return title || (emu_read8(e, GS_BSCENE + GS_GER(e)) < 0x5F && emu_read8(e, GS_INPUT) != 5); /* (0xFF going through a doorway too: not a battle) */
 	return 0;
 }
 
 static bool gs_walking(Emu* s) {
-	return emu_read8(s, GS_FMENU) == 0 && emu_read8(s, GS_SCREEN) == 0;
+	return emu_read8(s, GS_FMENU) == 0;
 }
 static bool gs_menu(Emu* s) {
-	return emu_read8(s, GS_FMENU) == 1 && emu_read8(s, GS_SCREEN) == 0;
+	return emu_read8(s, GS_FMENU) == 1 && !(emu_read8(s, GS_SCREEN) & GS_SCREEN_BIT);
 }
 /* one of the menu's screens: the Status, when reached by its icon */
 static bool gs_status(Emu* s) {
-	return emu_read8(s, GS_FMENU) == 1 && emu_read8(s, GS_SCREEN) == 1;
+	return emu_read8(s, GS_FMENU) == 1 && (emu_read8(s, GS_SCREEN) & GS_SCREEN_BIT);
 }
 /* a battle's party menu, settled (a character's menu passes through 0
  * on the way back to the one before) */
@@ -6979,24 +7000,32 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 	emu_hide_sprites(s, NULL, 0); /* (what the last picture left out) */
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
+	if (gs_shown_battle(s)) return "a battle the game plays by itself"; /* (the logo: GS-8) */
 	if (emu_read8(s, GS_INPUT) == 5) {
 		/* a battle, the player choosing: the battle's Status of the one choosing (GS-7) */
 		int who = emu_read8(s, GS_WHO);
 		bool wasStatus = emu_read8(s, GS_BMENU + GS_GER(s)) == 3; /* (back in the menu, its cursor stays on Status) */
-		for (int i = 0; i < 6 && !gs_party_menu(s); ++i) aw_run(s, K_B, 6);
-		if (!gs_party_menu(s)) return "not in the party menu";
-		if (!wasStatus) {
-			aw_run(s, K_LEFT, 6); /* (to its last icon: Status) */
-			aw_run(s, 0, 12);
+		/* LEFT to its last icon, Status: once from Fight, where it opens, twice from Flee, none from Status. Nothing found
+		 * says where the cursor is: the next number tried, from the start, when it isn't the Status that opened */
+		for (int t = 0; t < 3; ++t) {
+			if (t && (!emu_state_load(s, state) || emu_cancelled(s))) return "called off";
+			for (int i = 0; i < 6 && !gs_party_menu(s); ++i) aw_run(s, K_B, 6);
+			if (!gs_party_menu(s)) return "not in the party menu";
+			for (int left = wasStatus ? t : (t + 1) % 3; left > 0; --left) {
+				aw_run(s, K_LEFT, 6);
+				aw_run(s, 0, 12);
+			}
+			aw_run(s, K_A, 6);
+			for (int f = 0; f < 60 && emu_read8(s, GS_BMENU + GS_GER(s)) != 3; ++f) emu_frame_blind(s, 0);
+			if (emu_read8(s, GS_BMENU + GS_GER(s)) == 3) break;
 		}
-		aw_run(s, K_A, 6);
-		for (int f = 0; f < 60 && emu_read8(s, GS_BMENU + GS_GER(s)) != 3; ++f) emu_frame_blind(s, 0);
 		if (emu_read8(s, GS_BMENU + GS_GER(s)) != 3) return "the battle's Status didn't open";
 		emu_hide_sprites(s, &gsHandBattle, 1); /* (GS-7) */
 		aw_run(s, 0, 16);
 		/* a page per fighter, the one choosing first (GS-7) */
 		const char* err = gs_battle_pages(s, gs_battle_status, who < 8 ? who : 0, max, nOut);
 		if (err) return err;
+		gsTakenBattle = true;
 		uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_battle_pages) */
 		for (int k = 0; k < *nOut; ++k) {
 			rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -7007,6 +7036,7 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 	if (emu_read8(s, GS_BSCENE + GS_GER(s)) != 0x5F) return "a battle playing out"; /* (the logo: GS-8) */
 	const char* err = gs_status_pages(s, gs_walking, gs_menu, gs_status, &gsHandWalk, 1, max, nOut); /* (GS-1) */
 	if (err) return err;
+	gsTakenBattle = false;
 	uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_status_pages) */
 	for (int k = 0; k < *nOut; ++k) {
 		rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -7085,7 +7115,7 @@ static uint32_t gs2_virt(Emu* e, uint32_t addr) {
 	const Gs2Addr* a = gs2_addr(e);
 	uint16_t map = emu_read16(e, a->map);
 	if (addr == GS2_V_TITLE) return map == 0;
-	if (addr == GS2_V_FORGET) return map == 0 || (map == GS2_BATTLE && emu_read8(e, a->input) != 5);
+	if (addr == GS2_V_FORGET) return map == 0 || (map == GS2_BATTLE ? emu_read8(e, a->input) != 5 : gsTakenBattle); /* (out of the battle: GS2-7) */
 	return 0;
 }
 
@@ -7151,6 +7181,7 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 		/* a page per fighter, the one choosing first (GS2-7) */
 		const char* err = gs_battle_pages(s, gs2_battle_status, slot, max, nOut);
 		if (err) return err;
+		gsTakenBattle = true;
 		uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_battle_pages) */
 		for (int k = 0; k < *nOut; ++k) {
 			rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -7161,6 +7192,7 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 	}
 	const char* err = gs_status_pages(s, gs2_walking, gs2_menu, gs2_status, gs2Walk, 2, max, nOut); /* (GS2-1) */
 	if (err) return err;
+	gsTakenBattle = false;
 	uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_status_pages) */
 	for (int k = 0; k < *nOut; ++k) {
 		rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -8372,28 +8404,484 @@ static void hhg_usa(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
-/* ------------------------------ Mega Man Zero (Rockman Zero in Japan)
+/* ------------------------------ Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan)
  *
- * The same RAM in both releases. docs/games/mega-man-zero.md, "Addresses", has where these come from. */
-#define MMZ_MODE 0x020236E0  /* the game's screen and its step (two bytes): 0 the title and play, 1 the pause menu */
-#define MMZ_PAGE 0x020240CC  /* the pause menu's page: 0 status, 1 OPTION, 2 ELF LIST */
-#define MMZ_TILES 0x020236EC /* BG0's tile map as the next frame shows it, 32 halfwords a row */
-#define MMZ_FADE 0x03001BA0  /* how far the screen's red, green and blue are faded: 0 black, 32 as they are, 64 white */
+ * docs/games/hamtaro-rainbow-rescue.md, "Addresses", has where these come from. The screen up is an object, with a
+ * four-letter name in it: the game's own word for what it is. */
+typedef struct {
+	char region;
+	uint32_t screen; /* a pointer to the screen up, 0 before a game is started */
+	uint32_t seeds;  /* the sunflower seeds, a halfword */
+	uint32_t menu;   /* in the ROM: the routine START calls to open the menu, */
+	uint32_t map;    /* and the one that opens the town's map, between two places */
+} HrrRegion;
+static const HrrRegion hrrRegions[] = {
+	{ 'P', 0x030015EC, 0x0300160E, 0x080E1848, 0x080E8F14 },
+	{ 'J', 0x0300159C, 0x030015BE, 0x08092DAC, 0x0809A438 },
+};
+#define HRR_NAME(a, b, c, d) ((uint32_t) (a) | (uint32_t) (b) << 8 | (uint32_t) (c) << 16 | (uint32_t) (d) << 24)
+#define HRR_GAME HRR_NAME('G', 'A', 'M', 'E') /* a place, walking or talking */
+#define HRR_MENU HRR_NAME('M', 'e', 'n', 'u')
+#define HRR_ITEMS HRR_NAME('I', 'T', 'E', 'M')
+#define HRR_MAP HRR_NAME('W', 'M', 'a', 'p')
+#define HRR_END HRR_NAME('E', 'N', 'D', 0) /* (ENDM, ENDB, ENDR: the ending's) */
+#define HRR_V_PLACE 0xF0000310 /* 1 in a place */
+#define HRR_V_LOGO 0xF0000311  /* 1 where the logo is shown (HRR-4) */
+#define HRR_V_TITLE 0xF0000312 /* 1 before a game is started */
+#define HRR_V_SEEDS 0xF0000313
+
+static const HrrRegion* hrr_region(Emu* e) {
+	return &hrrRegions[e->gameCode[3] == 'J'];
+}
+/* the name of the screen up; 0: none */
+static uint32_t hrr_name(Emu* e) {
+	const uint32_t p = emu_read32(e, hrr_region(e)->screen);
+	return p >> 24 == 2 || p >> 24 == 3 ? emu_read32(e, p + 8) : 0;
+}
+static uint32_t hrr_virt(Emu* e, uint32_t addr) {
+	const uint32_t name = hrr_name(e);
+	switch (addr) {
+	case HRR_V_PLACE:
+		return name == HRR_GAME;
+	case HRR_V_TITLE:
+		return !name;
+	case HRR_V_LOGO:
+		return !name || (name & 0xFFFFFF) == HRR_END;
+	case HRR_V_SEEDS:
+		return emu_read16(e, hrr_region(e)->seeds);
+	}
+	return 0;
+}
+/* the map open in the game itself: the Items; the Items open: the map (HRR-6) */
+static int hrr_hold(Emu* live) {
+	const uint32_t name = hrr_name(live);
+	return name == HRR_MAP ? 1 : name == HRR_ITEMS ? 0 : -1;
+}
+/* START pressed till a screen called `name` is up, for a second and a half: walking, the Ham-Hams stop first. `before`:
+ * the game as it was when the press that worked was made (NULL: not wanted) */
+static bool hrr_start(Emu* s, uint32_t name, void* before) {
+	aw_run_blind(s, 0, 2);
+	for (int t = 0; t < 4 && !emu_cancelled(s); ++t) {
+		if (before) emu_state_save(s, before);
+		aw_run_blind(s, K_START, 3);
+		for (int f = 0; f < 20; ++f) {
+			if (hrr_name(s) == name) return true;
+			emu_frame_blind(s, 0);
+		}
+	}
+	return false;
+}
+/* Rows 0 to rows - 1 as they are once lit (the menus fade in from black) and unchanged for 4 frames: the menu's icons
+ * further down never stop swinging */
+static bool hrr_settle(Emu* s, uint32_t name, int rows, uint32_t* px) {
+	int still = 0;
+	for (int f = 0; f < 90 && !emu_cancelled(s) && hrr_name(s) == name; ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		const size_t n = (size_t) rows * GBA_W;
+		bool same = f > 0 && !memcmp(px, fb, n * sizeof(*px)), lit = false;
+		memcpy(px, fb, n * sizeof(*px));
+		for (size_t i = 0; same && !lit && i < n; ++i) lit = (px[i] & 0xFF) > 0xE0;
+		still = same && lit ? still + 1 : 0;
+		if (still == 4) return true;
+	}
+	return false;
+}
+/* an item in the Items' grid: a 32x32 sprite there */
+static bool hrr_any_item(Emu* s) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		const uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2);
+		if (!(a0 & 0x0300) && a0 >> 14 == 0 && a1 >> 14 == 2 && (a0 & 0xFF) >= 24 && (a0 & 0xFF) < 104) return true;
+	}
+	return false;
+}
+/* The two pictures: the town's map (HRR-2), which the game only shows between two places: in the copy, whose program is
+ * its own, START's routine goes to the map's instead of the menu's; without its cursor. Where START does nothing (words on the screen, a
+ * scene) neither is taken. Then the Items (HRR-3), but not empty ones: without the cursor, the words and the picture for
+ * the item it's on, and the Return prompt; the seeds from the menu's corner in their place. */
+static const char* hrr_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	static const SpriteRule chosen[] = { { 0, 24, GBA_W - 1, GBA_H - 1, 0, 0, 0, 1u << 0, 0, 1u << 0 }, /* (the cursor's corners) */
+	                                     { 184, 108, GBA_W - 1, GBA_H - 1, 0, 1023, -1 } };
+	/* (the map is where a place is chosen: its cursor, Hamtaro's face with a ring, starts on the Clubhouse wherever they
+	 * are, and the name on the sign, BG2, is the cursor's) */
+	static const SpriteRule cursor[] = { { -32, -32, GBA_W - 1, 110, 0, 1023, 3, 0, 0, 1u << 2 } };
+	enum { SEEDS_X = 8, SEEDS_Y = 4, SEEDS_W = 56, SEEDS_H = 20, SEEDS_TO_X = 8, SEEDS_TO_Y = 124 };
+	BIG2(uint32_t, px, 3, GBA_W * GBA_H);
+	const HrrRegion* r = hrr_region(s);
+	const int max = *n;
+	*n = 0;
+	*step = 300;
+	if (!px || w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	void* before = malloc(emu_state_size(s));
+	if (!before) return "no memory";
+	const char* why = NULL;
+	uint16_t was[6];
+	for (int i = 0; i < 6; ++i) was[i] = emu_read16(s, r->menu + (uint32_t) i * 2);
+	const uint32_t to = r->map | 1;
+	/* ldr r1, [pc, #4]; movs r0, #8 (no treasure just found); bx r1; (nothing); the routine */
+	const uint16_t go[6] = { 0x4901, 0x2008, 0x4708, 0x46C0, to & 0xFFFF, to >> 16 };
+	if (was[0] != 0xB570 || !emu_state_load(s, state)) {
+		free(before);
+		return "not the game's own routine there";
+	}
+	for (int i = 0; i < 6; ++i) emu_write16(s, r->menu + (uint32_t) i * 2, go[i]);
+	emu_hide_sprites(s, cursor, 1);
+	emu_layers(s, 0x1B);
+	if (!hrr_start(s, HRR_MAP, before)) why = "map button did nothing";
+	else if (!hrr_settle(s, HRR_MAP, GBA_H, px[0])) why = "the map didn't come up whole";
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	for (int i = 0; i < 6; ++i) emu_write16(s, r->menu + (uint32_t) i * 2, was[i]);
+	if (why) {
+		free(before);
+		return why;
+	}
+	rows_out(px[0], out[0], w, h, 0, GBA_H);
+	*n = 1;
+
+	emu_state_load(s, before);
+	bool items = hrr_start(s, HRR_MENU, NULL) && hrr_settle(s, HRR_MENU, SEEDS_Y + SEEDS_H, px[1]);
+	if (items) {
+		/* the corner's plate without the seeds: its own layer and what's behind it */
+		rows_out(px[1], px[2], GBA_W, GBA_H, 0, SEEDS_Y + SEEDS_H);
+		paint_layers(s, px[2], GBA_W, 0x0A, SEEDS_X, SEEDS_Y, SEEDS_X + SEEDS_W - 1, SEEDS_Y + SEEDS_H - 1);
+		aw_run_blind(s, K_A, 3);
+		for (int f = 0; f < 60 && hrr_name(s) != HRR_ITEMS; ++f) emu_frame_blind(s, 0);
+		emu_hide_sprites(s, chosen, 2);
+		items = hrr_settle(s, HRR_ITEMS, GBA_H, px[0]) && hrr_any_item(s);
+		if (items) {
+			paint_layers(s, px[0], GBA_W, 0x1E, 0, 106, GBA_W - 1, GBA_H - 1); /* the words (BG0) */
+			paint_layers(s, px[0], GBA_W, 0x08, 160, 0, GBA_W - 1, 21); /* the prompt, on the title's layer */
+		}
+		emu_hide_sprites(s, NULL, 0);
+	}
+	if (items) {
+		for (int y = 0; y < SEEDS_H; ++y)
+			for (int x = 0; x < SEEDS_W; ++x) {
+				const int at = (SEEDS_Y + y) * GBA_W + SEEDS_X + x;
+				if (px[1][at] != px[2][at]) px[0][(SEEDS_TO_Y + y) * GBA_W + SEEDS_TO_X + x] = px[1][at];
+			}
+		rows_out(px[0], out[1], w, h, 0, GBA_H);
+		*n = 2;
+	}
+	free(before);
+	return NULL;
+}
+static void hrr_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 60 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 },
+		{ K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 309 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+/* ------------------------------ Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan)
+ *
+ * docs/games/hamtaro-ham-ham-heartbreak.md, "Addresses", has where these come from. The game is a set of screens (a
+ * group and a number in it), each run by a script; the scripts' variables are bytes at `vars`. */
+typedef struct {
+	char region;
+	uint32_t group, screen; /* the screen up: its group and its number */
+	uint32_t script;        /* where the script has got to */
+	uint32_t vars;          /* the scripts' variables: HHB_GO, HHB_PLACE */
+	uint32_t counts;        /* what the Status counts (seeds, acorns, rocks and the rest), halfwords */
+	uint32_t change;        /* in the ROM: the script command that goes to group HHB_PAGES, which looks at HHB_GO */
+} HhbRegion;
+static const HhbRegion hhbRegions[] = {
+	{ 'E', 0x03002C48, 0x03001F58, 0x03002C50, 0x02003990, 0x0201D0B0, 0x0804D424 },
+	{ 'P', 0x03002C58, 0x03001F68, 0x03002C60, 0x02004520, 0x0201DC40, 0x080202F4 },
+	{ 'J', 0x03002B28, 0x03001E38, 0x03002B30, 0x02005550, 0x0201EC70, 0x0804C394 },
+};
+#define HHB_WAIT 0x03000014 /* bytes the script skips before its next command, and that command (the same in every release) */
+#define HHB_COMMAND 0x03000010
+#define HHB_CHANGE_IS 0x0A0E /* what `change` holds: the command, and the group */
+#define HHB_PAGES 0x0A  /* the group of the screens over the game: */
+#define HHB_MAP 3
+#define HHB_DICTIONARY 4
+#define HHB_STATUS 5    /* (with its Items, Gems and A-Box) */
+#define HHB_GO 0x0F     /* variable: which of them to go to */
+#define HHB_PLACE 0x6C  /* variable: the place on the map, 1 the Clubhouse to 7; 0 before the map is first seen */
+#define HHB_V_LOGO 0xF0000300  /* 1 where the logo is shown (HHB-4) */
+#define HHB_V_TITLE 0xF0000301 /* 1 from power-on to the naming screen */
+#define HHB_V_COUNTS 0xF0000302 /* what the Status counts, hashed */
+#define HHB_V_PLACE 0xF0000303
+#define HHB_V_FIELD 0xF0000304  /* 1 in a place, walking or talking: where the copy can go to the pictures from */
+
+static const HhbRegion* hhb_region(Emu* e) {
+	for (size_t i = 1; i < sizeof(hhbRegions) / sizeof(*hhbRegions); ++i)
+		if (hhbRegions[i].region == e->gameCode[3]) return &hhbRegions[i];
+	return &hhbRegions[0];
+}
+static uint8_t hhb_place(Emu* e, const HhbRegion* r) {
+	return emu_read8(e, r->vars + HHB_PLACE);
+}
+/* a screen of group HHB_PAGES */
+static bool hhb_page(Emu* e, const HhbRegion* r, int screen) {
+	return emu_read8(e, r->group) == HHB_PAGES && emu_read8(e, r->screen) == screen;
+}
+static uint32_t hhb_virt(Emu* e, uint32_t addr) {
+	const HhbRegion* r = hhb_region(e);
+	const uint8_t group = emu_read8(e, r->group), screen = emu_read8(e, r->screen), place = hhb_place(e, r);
+	switch (addr) {
+	case HHB_V_TITLE:
+		return group == 0 || (group == HHB_PAGES && screen <= 2);
+	case HHB_V_LOGO:
+		return group == 0 || group > HHB_PAGES || place < 1 || place > 7
+		    || (group == HHB_PAGES && (screen < HHB_MAP || screen > HHB_STATUS));
+	case HHB_V_COUNTS: {
+		uint32_t h = 2166136261u;
+		for (uint32_t a = 0; a < 0x20; a += 2) h = (h ^ emu_read16(e, r->counts + a)) * 16777619u;
+		return h;
+	}
+	case HHB_V_PLACE:
+		return place;
+	case HHB_V_FIELD:
+		return group >= 1 && group < HHB_PAGES && place >= 1 && place <= 7;
+	}
+	return 0;
+}
+/* the game's own map open: the Status (HHB-6) */
+static int hhb_hold(Emu* live) {
+	const HhbRegion* r = hhb_region(live);
+	if (hhb_page(live, r, HHB_MAP)) return 1;
+	return hhb_page(live, r, HHB_STATUS) ? 0 : -1;
+}
+/* The player's Status opened with SELECT. Tried for a second and a half: rolling along, the two come to a stop first.
+ * `before`: the game as it was when the press that worked was made */
+static bool hhb_open_status(Emu* s, const HhbRegion* r, void* before) {
+	aw_run_blind(s, 0, 2);
+	for (int t = 0; t < 4 && !emu_cancelled(s); ++t) {
+		emu_state_save(s, before);
+		aw_run_blind(s, K_SELECT, 3);
+		for (int f = 0; f < 20; ++f) {
+			if (hhb_page(s, r, HHB_STATUS)) return true;
+			emu_frame_blind(s, 0);
+		}
+	}
+	return false;
+}
+/* Run till `screen` has come up and is whole. Window 0 is the wipe that uncovers it: there, then gone. The Status keeps
+ * the other windows for its meter, and its background never stops moving, so each is taken a set time after the wipe:
+ * every capture the same. `open`: the frames it may take to be the screen up at all */
+static bool hhb_whole(Emu* s, const HhbRegion* r, int screen, int open) {
+	bool wiped = false;
+	for (int f = 0, whole = 0; f < 120 && !emu_cancelled(s); ++f) {
+		const bool up = hhb_page(s, r, screen);
+		if (!up && f > open) return false;
+		if (up) emu_frame(s, 0);
+		else emu_frame_blind(s, 0);
+		if (!hhb_page(s, r, screen) || (emu_read16(s, 0x04000000) & 0x2000)) wiped = hhb_page(s, r, screen), whole = 0;
+		else if (wiped && ++whole == 4) return true;
+	}
+	return false;
+}
+/* the game's fades to white and to black, and its wipes: window 0, on only for them, closes the screen in black and opens
+ * it (from the sides, or a circle round the Ham-Hams), and the second screen is as dark as it covers (HHB-4, HHB-5). (A
+ * place's own black is a tenth of the screen at most) */
+static int hhb_lit(Emu* live, int* white) {
+	const int lit = screen_fade_lit(live, white);
+	int most;
+	if (*white || lit < 256 || !(emu_read16(live, 0x04000000) & 0x2000)) return lit;
+	const int seen = screen_uncovered(live, &most);
+	return seen < 230 ? seen * 256 / 230 : 256;
+}
+/* The two pictures: the map (HHB-2), then the Status (HHB-3) without its choices and its button names: their sprites
+ * left out, and the rows they're on drawn without BG1, their cards' and names' layer (the word Status down the right
+ * is on it too, and stays). The Status first, with SELECT, as the player opens it: where that does nothing (words on
+ * the screen, a scene, a place still coming up) neither is taken, for the map would have bits of it. The map is only
+ * ever shown between two places, so the copy is sent there as the game's own scripts go. */
+static const char* hhb_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	static const SpriteRule choices[] = { { 0, 100, 160, 159, 0, 1023, -1 } };
+	const HhbRegion* r = hhb_region(s);
+	const int max = *n;
+	*n = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	if (emu_read16(s, r->change) != HHB_CHANGE_IS) return "not the game's own script there";
+	if (!emu_state_load(s, state)) return "no state";
+	void* before = malloc(emu_state_size(s));
+	if (!before) return "no memory";
+	const char* why = NULL;
+	if (!hhb_open_status(s, r, before)) {
+		why = "map button did nothing";
+	} else if (!hhb_whole(s, r, HHB_STATUS, 0)) {
+		why = "the Status didn't come up whole";
+	} else {
+		fb_out(s, out[1], w, GBA_H);
+		emu_hide_sprites(s, choices, 1);
+		paint_layers(s, out[1], w, 0x1D, 0, 103, 225, GBA_H - 1);
+		emu_hide_sprites(s, NULL, 0);
+		emu_state_load(s, before);
+		emu_write8(s, r->vars + HHB_GO, HHB_MAP);
+		emu_write32(s, r->script, r->change);
+		emu_write32(s, HHB_WAIT, 0);
+		emu_write8(s, HHB_COMMAND, 0);
+		if (hhb_whole(s, r, HHB_MAP, 30)) fb_out(s, out[0], w, GBA_H);
+		else why = "the map didn't open";
+	}
+	free(before);
+	if (!why) *n = 2;
+	return why;
+}
+static void hhb_eur(MapProfile* p) {
+	/* a language list first (A: English) */
+	static const MacroStep steps[] = { { 0, 50 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 },
+		{ 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 },
+		{ K_A, 3 }, { 0, 209 } };
+	SET_LOGO_STEPS(p, steps);
+}
+static void hhb_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 60 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 309 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+/* ------------------------------ Mega Man Zero, and Zero 2 to 4 (Rockman Zero in Japan)
+ *
+ * One engine: the same screens, steps, fades and health bar, at other addresses. docs/games/mega-man-zero.md and
+ * mega-man-zero-2.md to -4.md, "Addresses", have where these come from. */
 #define MMZ_LIT 32
-#define MMZ_COLOURS 0x030017A0 /* the 512 colours before the fade */
-#define MMZ_PLAY 3           /* the step a stage is played in (its scenes too) */
-#define MMZ_MISSION 0x02022B60 /* the mission, 1 to 16 (0 none: the base and the areas) */
-#define MMZ_ZERO 0x02022B7C  /* where Zero is kept; 0 before he's in the first mission */
-#define MMZ_CREDITS 8        /* the step the credits roll in */
-#define MMZ_MENU_OPEN 1      /* the pause menu's step while it takes buttons */
+typedef struct {
+	const char* codes[3];
+	uint32_t mode;    /* the game's screen and its steps (bytes): 0 the title and play, 1 the pause menu; the step in it */
+	uint32_t page;    /* the pause menu's page, as it starts to slide in: 0 status */
+	uint32_t tiles;   /* BG0's tile map as the next frame shows it, 32 halfwords a row */
+	uint32_t fade;    /* how far the screen's red, green and blue are faded: 0 black, 32 as they are, 64 white */
+	uint32_t colours; /* the 512 colours before the fade */
+	uint8_t play;     /* the step a stage is played in (its scenes too) */
+	uint8_t credits;  /* the step the credits roll in */
+	uint16_t title;   /* the title's BG2CNT, whatever step it's in (Zero 2 to 4; 0: the first game's own way) */
+	uint16_t intro;   /* its opening titles' BG3CNT */
+	uint8_t menuOpen; /* the pause menu's step while it takes buttons */
+	uint8_t other;    /* the second picture's page: the Cyber-elves' (L), or 1, the one on R (Zero 3's EX Skills) */
+	bool menuJump;    /* the pause menu is half lit, then whole at once (and half dark at once as it closes) */
+	uint8_t light[2]; /* a pixel MAIN's green light is on, dark while it's off */
+	uint8_t words;    /* the row the line about the choice starts on */
+	uint16_t cursor;  /* the tile of the second picture's cursor, four corners round its first choice (0: none) */
+	void (*tidy)(uint32_t* out, int w, bool other); /* the buttons' names off a page */
+} MmzGame;
+/* a box of the picture in one colour */
+static void mmz_fill(uint32_t* out, int w, int x0, int y0, int x1, int y1, uint32_t c) {
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = x0; x <= x1; ++x) out[y * w + x] = c;
+	}
+}
+/* The page's two plates, their lettering, L and R and arrows painted over with the plates' own colours; the row `top` is
+ * the plates' first one. The right one is the left one's mirror image. */
+static void mmz_tidy(uint32_t* out, int w, bool elves) {
+	const int top = elves ? 144 : 128;
+	const bool striped = elves;
+	const uint32_t dark = out[(top + 4) * w + 20], edge = out[(top + 1) * w + 20], plate = out[(top + (striped ? 5 : 4)) * w + 57];
+	for (int side = 0; side < 2; ++side) {
+#define MMZ_BOX(x0, y0, x1, y1, c) mmz_fill(out, w, side ? 239 - (x1) : (x0), y0, side ? 239 - (x0) : (x1), y1, c)
+		/* the arrow, inside the plate's cut corner */
+		for (int y = 0; y < 4; ++y) MMZ_BOX(2, top + y, 9 + y, top + y, dark);
+		MMZ_BOX(2, top + 4, 55, top + 13, dark);
+		/* the button's ring: the plate, and the plate's edges */
+		if (!striped) MMZ_BOX(59, top + 2, 67, top + 2, plate);
+		MMZ_BOX(57, top + 3, striped ? 69 : 70, top + 3, plate);
+		MMZ_BOX(57, top + 4, 70, top + 12, plate);
+		MMZ_BOX(57, top + 13, 72, top + 13, edge);
+#undef MMZ_BOX
+	}
+}
+/* Zero 2's: the plates' lettering, bright green outlined in near-black, in the plates' own green (their greys and dark
+ * edges aren't touched). On the status page the right one is at the top. */
+static void mmz2_letters(uint32_t* out, int w, int x0, int y0, int x1, int y1, uint32_t plate) {
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = x0; x <= x1; ++x) {
+			const int r = out[y * w + x] & 0xFF, g = out[y * w + x] >> 8 & 0xFF, b = out[y * w + x] >> 16 & 0xFF;
+			if (g - r >= 0x28 || (r < 0x18 && g < 0x18 && b < 0x18)) out[y * w + x] = plate;
+		}
+	}
+}
+static void mmz2_tidy(uint32_t* out, int w, bool elves) {
+	const uint32_t plate = 0xFF73844A; /* (no place on them is clear of lettering in every language) */
+	if (elves) {
+		mmz2_letters(out, w, 3, 147, 100, 157, plate);
+		mmz2_letters(out, w, 139, 147, 236, 157, plate);
+		/* the lettering's own shading is the plates' edge colour: inside the edges, whole boxes */
+		mmz_fill(out, w, 7, 147, 60, 157, plate);
+		mmz_fill(out, w, 77, 153, 97, 157, plate);
+		mmz_fill(out, w, 182, 147, 232, 157, plate);
+		mmz_fill(out, w, 233, 149, 234, 155, plate);
+		mmz_fill(out, w, 144, 148, 149, 157, plate);
+		mmz_fill(out, w, 153, 153, 177, 157, plate);
+	} else {
+		mmz2_letters(out, w, 10, 131, 108, 141, plate);
+		mmz2_letters(out, w, 135, 2, 229, 12, plate);
+		mmz_fill(out, w, 13, 131, 65, 141, plate);
+		mmz_fill(out, w, 82, 137, 102, 141, plate);
+		mmz_fill(out, w, 176, 2, 226, 12, plate);
+		mmz_fill(out, w, 227, 4, 228, 11, plate);
+		mmz_fill(out, w, 137, 4, 142, 11, plate);
+		mmz_fill(out, w, 138, 8, 170, 12, plate);
+	}
+}
+/* Zero 3's: a small plate for the button over a wide one for the page, 16 rows further down on the EX Skills page; the right pair
+ * is the left one's mirror image */
+static void mmz3_tidy(uint32_t* out, int w, bool other) {
+	const int down = other ? 16 : 0;
+	const uint32_t edge = out[(126 + down) * w + 3], plate = out[(126 + down) * w + 4];
+	for (int side = 0; side < 2; ++side) {
+#define MMZ_BOX(x0, y0, x1, y1, c) mmz_fill(out, w, side ? 239 - (x1) : (x0), (y0) + down, side ? 239 - (x0) : (x1), (y1) + down, c)
+		MMZ_BOX(5, 123, 42, 123, edge);
+		MMZ_BOX(5, 124, 5, 124, edge);
+		MMZ_BOX(6, 124, 41, 124, plate);
+		MMZ_BOX(4, 125, 42, 127, plate);
+		MMZ_BOX(4, 128, 41, 128, plate);
+		MMZ_BOX(5, 129, 42, 129, edge);
+		MMZ_BOX(0, 131, 47, 131, edge);
+		MMZ_BOX(48, 131, 58, 131, plate);
+		MMZ_BOX(0, 132, 58, 142, plate);
+#undef MMZ_BOX
+	}
+}
+/* Zero 4's: a dark plate for the page's name and a bright one for the button, both with the page's grid going through
+ * them (a line every 8 columns, and one row); its lines are kept. The two sides have it in the same columns. The same
+ * plates 16 rows further down on the elves' page, whose cursor goes too: put there by mmz_pages */
+static void mmz4_tidy(uint32_t* out, int w, bool elves) {
+	const int top = elves ? 132 : 116;
+	for (int y = top; y < top + 10; ++y) {
+		const bool line = y == top + 7;
+		/* the plates' own colours, from where they have no lettering */
+		const uint32_t* row = &out[(line ? y : top) * w];
+		const uint32_t dark = row[0], darkLine = row[line ? 19 : 3];
+		const uint32_t* clean = &out[(line ? y : top + 10) * w];
+		const uint32_t bright = clean[line ? 48 : 49], brightLine = clean[line ? 83 : 51];
+		for (int x = 0; x < 82; ++x) {
+			const int at[2] = { x, 239 - x };
+			for (int k = 0; k < 2; ++k) out[y * w + at[k]] = x < 48 ? (at[k] % 8 == 3 ? darkLine : dark) : at[k] % 8 == 3 ? brightLine : bright;
+		}
+	}
+}
+static const MmzGame mmzGames[] = {
+	/* Mega Man Zero */
+	{ { "AZCE", "ARZJ" }, 0x020236E0, 0x020240CC, 0x020236EC, 0x03001BA0, 0x030017A0, 3, 8, 0, 0, 1, 2, false, { 13, 60 }, 144, 0, mmz_tidy },
+	/* Mega Man Zero 2 */
+	{ { "A62E", "A62P", "A62J" }, 0x0202F8E0, 0x020306C4, 0x0202F8F8, 0x03002EC0, 0x03002AC0, 4, 10, 0x0485, 0x4807, 1, 3, false, { 11, 16 }, 144, 0, mmz2_tidy },
+	/* Mega Man Zero 3; Japan's RAM is 0x340 lower */
+	{ { "BZ3E", "BZ3P" }, 0x02030EA0, 0x02031CB9, 0x02030EB0, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x5A42, 2, 1, true, { 61, 63 }, 144, 630, mmz3_tidy },
+	{ { "BZ3J" }, 0x02030B60, 0x02031979, 0x02030B70, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x5A42, 2, 1, true, { 61, 63 }, 144, 630, mmz3_tidy },
+	/* Mega Man Zero 4 */
+	{ { "B4ZE", "B4ZP", "B4ZJ" }, 0x0202F610, 0x02030409, 0x0202F620, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x4807, 2, 3, true, { 52, 55 }, 128, 784, mmz4_tidy },
+};
+#define MMZ_MISSION 0x02022B60 /* (the first game's) the mission, 1 to 16 (0 none: the base and the areas) */
+#define MMZ_ZERO 0x02022B7C  /* (the first game's) where Zero is kept; 0 before he's in the first mission */
 #define MMZ_V_HUD 0xF0000001     /* 1 while Zero's health bar is up */
 #define MMZ_V_READY 0xF0000002   /* 1 where the pause menu can be opened, or is */
 #define MMZ_V_PICTURE 0xF0000003 /* 1 while the story's full-screen pictures are up, and through the credits */
 #define MMZ_V_TITLE 0xF0000005   /* 1 from power-on through the title, and as a new game's opening starts */
 #define MMZ_V_BAR 0xF0000004     /* what the bar shows, hashed: health, weapons */
 
+/* the game's row: its own code's, the first game's for a mod with another */
+static const MmzGame* mmz_of(Emu* e) {
+	for (size_t i = 1; i < sizeof(mmzGames) / sizeof(mmzGames[0]); ++i) {
+		for (int k = 0; k < 3; ++k) {
+			if (mmzGames[i].codes[k] && !strcmp(e->gameCode, mmzGames[i].codes[k])) return &mmzGames[i];
+		}
+	}
+	return &mmzGames[0];
+}
 static bool mmz_step(Emu* e, int screen, int step) {
-	return emu_read8(e, MMZ_MODE) == screen && emu_read8(e, MMZ_MODE + 1) == step;
+	return emu_read8(e, mmz_of(e)->mode) == screen && emu_read8(e, mmz_of(e)->mode + 1) == step;
 }
 /* the bar's own top, two different tiles (as a mission starts, the whole layer has the first one for a frame): on row 5
  * as the game begins, a row higher with every 4 more of health's most, row 1 at 32, all a Nurse elf can give */
@@ -8410,10 +8898,12 @@ static uint32_t mmz_map(Emu* e) {
 /* Up in the next frame's map, or in the screen's own: where the game slows down, a frame of the screen can find the next
  * one's map emptied and not filled again yet, the bar still up. */
 static bool mmz_hud(Emu* e) {
-	return emu_read8(e, MMZ_MODE) == 0 && (mmz_top(e, MMZ_TILES) || mmz_top(e, mmz_map(e)));
+	return emu_read8(e, mmz_of(e)->mode) == 0 && (mmz_top(e, mmz_of(e)->tiles) || mmz_top(e, mmz_map(e)));
 }
 static bool mmz_menu(Emu* e) {
-	return mmz_step(e, 1, MMZ_MENU_OPEN) && emu_read8(e, MMZ_FADE) == MMZ_LIT;
+	/* (Zero 3 and 4: the byte after is 1 while the page takes buttons, else on its way; the first two games have it 0) */
+	const MmzGame* g = mmz_of(e);
+	return mmz_step(e, 1, g->menuOpen) && (!g->menuJump || emu_read8(e, g->mode + 2) == 1) && emu_read8(e, g->fade) == MMZ_LIT;
 }
 /* a BG0 map's columns 0 to cols - 1, rows 0 to y1, hashed */
 static uint32_t mmz_hash(Emu* e, uint32_t map, uint32_t cols, uint32_t y1) {
@@ -8425,32 +8915,57 @@ static uint32_t mmz_hash(Emu* e, uint32_t map, uint32_t cols, uint32_t y1) {
 }
 /* a full-screen picture of the story: they alone are drawn in 256 colours on BG1 */
 static bool mmz_picture(Emu* e) {
-	return mmz_step(e, 0, MMZ_PLAY) && (emu_read16(e, 0x0400000A) & 0x80);
+	return mmz_step(e, 0, mmz_of(e)->play) && (emu_read16(e, 0x0400000A) & 0x80);
+}
+/* the title, choosing a file or a mode there, and its opening titles */
+static bool mmz_title(Emu* e) {
+	const MmzGame* g = mmz_of(e);
+	const int screen = emu_read8(e, g->mode), step = emu_read8(e, g->mode + 1);
+	if (screen == 0 && step == 0) return true;
+	const uint16_t bg2 = emu_read16(e, 0x0400000C);
+	/* (Zero 2 to 4: the step stays another's after QUIT THE GAME and after the ending, play's too once its opening titles
+	 * have come round. Zero 3's opening story keeps the title's BG2 under its picture) */
+	if (g->title) return screen != 1 && (bg2 == g->title || emu_read16(e, 0x0400000E) == g->intro);
+	/* (on after QUIT THE GAME too, where the step stays CONTINUE?'s: BG2 has the logo in 256 colours, never in play) */
+	if (screen == 0 && step != g->play && (bg2 & 0x80)) return true;
+	/* (and as a new game's opening starts, the first mission's pictures before Zero is in it: a cleared file loaded in the
+	 * base has no title before it. Its RETRY has no Zero for a while either, but no picture) */
+	return mmz_picture(e) && emu_read8(e, MMZ_MISSION) == 1 && !emu_read32(e, MMZ_ZERO);
 }
 static uint32_t mmz_virt(Emu* e, uint32_t addr) {
 	switch (addr) {
 	case MMZ_V_HUD: return mmz_hud(e);
-	case MMZ_V_READY: return (mmz_step(e, 0, MMZ_PLAY) && mmz_hud(e)) || mmz_menu(e);
-	case MMZ_V_PICTURE: return mmz_picture(e) || mmz_step(e, 0, MMZ_CREDITS);
-	/* (on after QUIT THE GAME too, where the step stays CONTINUE?'s: BG2 has the logo in 256 colours, never in play) */
-	/* (and as a new game's opening starts, the first mission's pictures before Zero is in it: a cleared file loaded in the
-	 * base has no title before it. Its RETRY has no Zero for a while either, but no picture) */
-	case MMZ_V_TITLE: return mmz_step(e, 0, 0) || (mmz_picture(e) && emu_read8(e, MMZ_MISSION) == 1 && !emu_read32(e, MMZ_ZERO)) || (emu_read8(e, MMZ_MODE) == 0 && emu_read8(e, MMZ_MODE + 1) != MMZ_PLAY && (emu_read16(e, 0x0400000C) & 0x80));
+	case MMZ_V_READY: return (mmz_step(e, 0, mmz_of(e)->play) && mmz_hud(e)) || mmz_menu(e);
+	case MMZ_V_PICTURE: return mmz_picture(e) || mmz_step(e, 0, mmz_of(e)->credits);
+	case MMZ_V_TITLE: return mmz_title(e);
 	case MMZ_V_BAR: return mmz_hud(e) ? mmz_hash(e, mmz_map(e), 3, 15) : 0;
 	}
 	return 0;
 }
 /* the player's own pause menu: its status page has ELF LIST beside it, its other pages the status page (MMZ-3) */
 static int mmz_hold(Emu* live) {
-	if (emu_read8(live, MMZ_MODE) != 1) return -1;
-	return emu_read8(live, MMZ_PAGE) == 0;
+	if (emu_read8(live, mmz_of(live)->mode) != 1) return -1;
+	return emu_read8(live, mmz_of(live)->page) == 0;
+}
+/* Zero 2 to 4's credits roll in the step play has, with the layers as the last full-screen picture left them, none of them
+ * on. Between two pictures it's the same for a few frames, but there are no words */
+static bool mmz_credits(Emu* e) {
+	const MmzGame* g = mmz_of(e);
+	if (mmz_step(e, 0, g->credits)) return true;
+	if (!g->title || !mmz_picture(e)) return false;
+	const uint32_t map = mmz_map(e);
+	for (uint32_t i = 0; i < 32 * 32; ++i) {
+		if ((emu_read16(e, map + i * 2) & 0x0FFF) != 0x03C0) return true;
+	}
+	return false;
 }
 /* the game's fades (MMZ-6): how lit it is, 0 (black) to 256, and how far to white, 0 to 255. A red alarm's tint is neither */
 static int mmz_lit(Emu* live, int* white) {
+	const MmzGame* g = mmz_of(live);
 	*white = 0;
 	/* between two scenes the count is back in the middle while there's no scenery on (BG1 to BG3): the plain backdrop,
 	 * black or on its way from white to it, with a few words at most (the credits are all words) */
-	if (!(emu_read16(live, 0x04000000) & 0x0E00) && !mmz_step(live, 0, MMZ_CREDITS)) {
+	if (!(emu_read16(live, 0x04000000) & 0x0E00) && !mmz_credits(live)) {
 		const uint16_t c = emu_read16(live, 0x05000000);
 		int grey = 0;
 		for (int k = 0; k < 15; k += 5) {
@@ -8461,18 +8976,20 @@ static int mmz_lit(Emu* live, int* white) {
 	}
 	int most = 0, least = 255;
 	for (uint32_t c = 0; c < 3; ++c) {
-		const int v = emu_read8(live, MMZ_FADE + c);
+		const int v = emu_read8(live, g->fade + c);
 		if (v > most) most = v;
 		if (v < least) least = v;
 	}
 	const bool up = least > MMZ_LIT;
-	if (most >= MMZ_LIT && !up) return 256;
+	/* (Zero 3's and 4's pause menu goes from half lit to lit in one step, and back: there the screen's own colours say) */
+	const bool jump = g->menuJump && emu_read8(live, g->mode) == 1;
+	if (most >= MMZ_LIT && !up && !jump) return 256;
 	/* The count is the next frame's: this one's is in its colours, of them the one a fade changes most (the brightest one's
 	 * way to black, the darkest one's to white) beside what it is unfaded; within a step of the count, as the unfaded ones
 	 * can be the next scene's already. */
 	int count = up ? least : most, room = 0, moved = 0;
 	for (uint32_t i = 0; i < 512 && room < 31; ++i) {
-		const uint16_t c = emu_read16(live, MMZ_COLOURS + i * 2);
+		const uint16_t c = emu_read16(live, g->colours + i * 2);
 		for (int k = 0; k < 15; k += 5) {
 			const int v = c >> k & 31, r = up ? 31 - v : v;
 			if (r > room) room = r, moved = abs((emu_read16(live, 0x05000000 + i * 2) >> k & 31) - v);
@@ -8480,7 +8997,7 @@ static int mmz_lit(Emu* live, int* white) {
 	}
 	if (room) {
 		const int part = (moved * MMZ_LIT + room / 2) / room, was = up ? MMZ_LIT + part : MMZ_LIT - part;
-		count = was < count - 2 ? count - 2 : was > count + 2 ? count + 2 : was;
+		count = jump ? was : was < count - 2 ? count - 2 : was > count + 2 ? count + 2 : was;
 	}
 	if (!up) return count * 256 / MMZ_LIT;
 	count -= MMZ_LIT;
@@ -8495,40 +9012,18 @@ static bool mmz_start(Emu* s, bool (*there)(Emu*)) {
 		for (int f = 0; f < 60; ++f) {
 			if (there(s)) return true;
 			/* (not taken: the game would be fading by now) */
-			if (f == 6 && emu_read8(s, MMZ_FADE) == MMZ_LIT) break;
+			if (f == 6 && emu_read8(s, mmz_of(s)->fade) == MMZ_LIT) break;
 			emu_frame_blind(s, 0);
 		}
 	}
 	return false;
 }
 static bool mmz_playing(Emu* s) {
-	return mmz_step(s, 0, MMZ_PLAY) && mmz_hud(s) && emu_read8(s, MMZ_FADE) == MMZ_LIT;
-}
-/* a box of the picture in one colour */
-static void mmz_fill(uint32_t* out, int w, int x0, int y0, int x1, int y1, uint32_t c) {
-	for (int y = y0; y <= y1; ++y) {
-		for (int x = x0; x <= x1; ++x) out[y * w + x] = c;
-	}
-}
-/* The page's two plates, their lettering, L and R and arrows painted over with the plates' own colours; the row `top` is
- * the plates' first one. The right one is the left one's mirror image. */
-static void mmz_plates(uint32_t* out, int w, int top, bool striped) {
-	const uint32_t dark = out[(top + 4) * w + 20], edge = out[(top + 1) * w + 20], plate = out[(top + (striped ? 5 : 4)) * w + 57];
-	for (int side = 0; side < 2; ++side) {
-#define MMZ_BOX(x0, y0, x1, y1, c) mmz_fill(out, w, side ? 239 - (x1) : (x0), y0, side ? 239 - (x0) : (x1), y1, c)
-		/* the arrow, inside the plate's cut corner */
-		for (int y = 0; y < 4; ++y) MMZ_BOX(2, top + y, 9 + y, top + y, dark);
-		MMZ_BOX(2, top + 4, 55, top + 13, dark);
-		/* the button's ring: the plate, and the plate's edges */
-		if (!striped) MMZ_BOX(59, top + 2, 67, top + 2, plate);
-		MMZ_BOX(57, top + 3, striped ? 69 : 70, top + 3, plate);
-		MMZ_BOX(57, top + 4, 70, top + 12, plate);
-		MMZ_BOX(57, top + 13, 72, top + 13, edge);
-#undef MMZ_BOX
-	}
+	return mmz_step(s, 0, mmz_of(s)->play) && mmz_hud(s) && emu_read8(s, mmz_of(s)->fade) == MMZ_LIT;
 }
 /* The two pictures (docs/games/mega-man-zero.md): the pause menu's status page (MMZ-2), then its ELF LIST (MMZ-3) */
 static const char* mmz_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	const MmzGame* g = mmz_of(s);
 	const int max = *n;
 	*n = 0;
 	*step = 300;
@@ -8536,33 +9031,39 @@ static const char* mmz_pages(Emu* s, const void* state, uint32_t* const* out, in
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame_blind(s, 0);
 	/* (the player's own menu closed first: it's opened on its first page, MAIN chosen) */
-	if (emu_read8(s, MMZ_MODE) == 1 && !mmz_start(s, mmz_playing)) return "map button did nothing (START, closing)";
+	if (emu_read8(s, mmz_of(s)->mode) == 1 && !mmz_start(s, mmz_playing)) return "map button did nothing (START, closing)";
 	if (!mmz_start(s, mmz_menu)) return "map button did nothing";
-	/* MAIN's green light goes on and off, 48 frames in all: taken while it's off, its plate as dark as the page */
+	/* MAIN's green light goes on and off, 48 frames in all: taken while it's off, its plate dark */
 	int f = 0;
 	do {
 		if (f++ == 70 || emu_cancelled(s)) return "MAIN's light stayed on";
 		emu_frame(s, 0);
-	} while ((emu_pixel(s, 13, 60) ^ emu_pixel(s, 20, 132)) & 0xFFFFFF);
+	} while ((emu_pixel(s, g->light[0], g->light[1]) >> 8 & 0xFF) >= 0x20);
 	fb_out(s, out[0], w, GBA_H);
 	/* the line under it is about the choice MAIN's light is on: its bar without the words, which are BG0's */
-	paint_layers(s, out[0], w, 0x1E, 0, 144, GBA_W - 1, GBA_H - 1);
-	mmz_plates(out[0], w, 128, false);
-	/* L slides ELF LIST in, then its words are put up: there once the page and the words have stayed for 12 frames (the
+	paint_layers(s, out[0], w, 0x1E, 0, g->words, GBA_W - 1, GBA_H - 1);
+	g->tidy(out[0], w, false);
+	/* L slides ELF LIST in (Zero 3: R, EX Skills), then its words are put up: there once the page and the words have stayed for 12 frames (the
 	 * picture itself doesn't: the panel and the heart glow) */
-	aw_run_blind(s, K_L, 4);
+	aw_run_blind(s, g->other == 1 ? K_R : K_L, 4);
 	uint32_t was = 0;
 	int stood = 0;
 	for (f = 0; stood < 12; ++f) {
-		if (f == 120 || emu_cancelled(s)) return "ELF LIST didn't settle";
+		if (f == 120 || emu_cancelled(s)) return "the menu's second page didn't settle";
 		emu_frame_blind(s, 0);
-		const uint32_t now = mmz_hash(s, MMZ_TILES, 30, 19) ^ emu_read16(s, 0x04000014);
-		stood = emu_read8(s, MMZ_PAGE) == 2 && mmz_menu(s) && now == was ? stood + 1 : 0;
+		const uint32_t now = mmz_hash(s, g->tiles, 30, 19) ^ emu_read16(s, 0x04000014);
+		stood = emu_read8(s, g->page) == g->other && mmz_menu(s) && now == was ? stood + 1 : 0;
 		was = now;
 	}
+	/* (Zero 3's and 4's cursor, by its tile) */
+	const SpriteRule cursor = { 0, 16, 47, 63, g->cursor, g->cursor, -1 };
+	if (g->cursor) emu_hide_sprites(s, &cursor, 1);
 	emu_frame(s, 0);
 	fb_out(s, out[1], w, GBA_H);
-	mmz_plates(out[1], w, 144, true);
+	/* Zero 4's has a line about the choice too */
+	if (g->words == 128) paint_layers(s, out[1], w, 0x1E, 0, 144, GBA_W - 1, GBA_H - 1);
+	if (g->cursor) emu_hide_sprites(s, NULL, 0);
+	g->tidy(out[1], w, true);
 	*n = 2;
 	return NULL;
 }
@@ -8723,7 +9224,7 @@ static void bk_name_put(uint32_t* out, int w, const uint32_t* white) {
  * screen's health bar in its place, where the pause screen has it (held
  * still as the pages turn). Where START doesn't bring up the pause screen
  * (a conversation, a scene), the quick failure: the last pictures stay
- * (BK-4). The Totals page not as expected: the first page alone (GEN-3). */
+ * (SBD-4). The Totals page not as expected: the first page alone (GEN-3). */
 static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	int max = *nOut;
 	*nOut = 1;
@@ -9887,8 +10388,11 @@ static bool mmbnDescOld;        /* a state was loaded since the job running bega
 static int mmbnDescTries;       /* failed tries for this key: again after half a second, three at most */
 static int mmbnDescWait;
 
+static bool rtLoaded; /* (Rhythm Tengoku, rt_card: a state was loaded) */
+
 /* a state was loaded: the last chip isn't this moment's, wherever the cursor is */
 void profile_state_loaded(void) {
+	rtLoaded = true;
 	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
 	mmbnDescOld = work_busy(&mmbnDescWork);
 }
@@ -11242,13 +11746,17 @@ static const char* hpa_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define SM3_V_LIVE 0xF0000070
 /* 1 anywhere but a level or a world's panel (the titles, file menu,
  * opening, island map, a bonus game, Mario Bros.): the logo, the last
- * picture forgotten (SM3-4) */
+ * picture forgotten (SM3-4); on a world's panel too, while that picture
+ * is a level's status screen (SM3-3) */
 #define SM3_V_MENU 0xF0000071
+
+/* the last picture taken: the screen it's of (set where it's taken, on the hidden copy's thread) */
+static volatile uint8_t sm3Taken = SM3_ON_PANEL;
 
 static uint32_t sm3_virt(Emu* e, uint32_t addr) {
 	uint8_t s = emu_read8(e, SM3_SCREEN);
 	if (addr == SM3_V_LIVE) return s == SM3_IN_LEVEL || s == SM3_ON_PANEL;
-	if (addr == SM3_V_MENU) return s != SM3_IN_LEVEL && s != SM3_ON_PANEL;
+	if (addr == SM3_V_MENU) return s != SM3_IN_LEVEL && (s != SM3_ON_PANEL || sm3Taken == SM3_IN_LEVEL);
 	return 0;
 }
 
@@ -11526,9 +12034,11 @@ static const char* sm3_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	uint8_t screen = emu_read8(s, SM3_SCREEN);
-	if (screen == SM3_IN_LEVEL) return sm3_status_page(s, out, w, h);
-	if (screen == SM3_ON_PANEL) return sm3_score_page(s, out, w, h);
-	return "map button did nothing";
+	const char* err = "map button did nothing";
+	if (screen == SM3_IN_LEVEL) err = sm3_status_page(s, out, w, h);
+	if (screen == SM3_ON_PANEL) err = sm3_score_page(s, out, w, h);
+	if (!err && !emu_cancelled(s)) sm3Taken = screen;
+	return err;
 }
 
 /* ---------------------------------------------------------------- Eragon
@@ -15118,6 +15628,125 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Taxi 3
+ *
+ * Driving is one of the game's screens (TX3_SCREEN 0x1D, its pause too). START's pause is a blue taxi meter drawn into the
+ * road's bitmap: Continuer, Objectif, Quitter; Objectif shows the mission's current goal on the same meter, without a
+ * cursor. The text is the ROM's, so a translation's shows as it is: nothing here reads it (TX3-4, TX3-8). */
+#define TX3_SCREEN 0x03007018u
+#define TX3_DRIVING 0x1D
+#define TX3_PAUSED 0x03000164u /* 1 from the frame START is taken */
+#define TX3_CURSOR 0x03000165u /* 0 Continuer, 1 Objectif, 2 Quitter */
+#define TX3_PAGE 0x03000428u   /* 1 while Objectif's page is up */
+#define TX3_V_OUT 0xF0000E30u  /* not driving: the logo, the goal forgotten (TX3-7) */
+/* the meter on the game's screen: rows 20-123, x 54-181; its rounded corners, by how far in each row starts */
+#define TX3_Y0 20
+#define TX3_ROWS 104
+#define TX3_X0 54
+#define TX3_COLS 128
+#define TX3_TO_X 56 /* where it goes: the middle of the second screen, under the time, the speed and the distance */
+#define TX3_TO_Y 42
+
+static uint32_t tx3_virt(Emu* e, uint32_t addr) {
+	return addr == TX3_V_OUT && emu_read8(e, TX3_SCREEN) != TX3_DRIVING;
+}
+
+/* The gauges the game paints into its street, taken out of the played copy (TX3-9): the fuel (code at 0x08010264) and, in
+ * the missions that have one, the thin red bar beside it (0x08010282). The hidden copy's ROM has both, so its next street
+ * has them: at x 225-233 and 217-221, to row 100, from row 54 or 39. A black edge (colour 255) all round. */
+static const uint8_t tx3Fuel[] = { 0xFE, 0xF7, 0xEC, 0xFD }, tx3Bar[] = { 0xFF, 0xF7, 0x0F, 0xF8 };
+static const uint8_t tx3None[] = { 0xC0, 0x46, 0xC0, 0x46 }; /* nop, nop */
+#define TX3_G_X0 217
+#define TX3_G_X1 233
+#define TX3_G_Y0 30
+#define TX3_G_Y1 100
+#define TX3_G_TO_X 193 /* beside the meter */
+#define TX3_G_TO_Y 125 /* (its lowest row) */
+static bool tx3_gauges(Emu* s, uint32_t* to) {
+	uint32_t page = 0;
+#define TX3_PX(x, y) emu_read8(s, page + (uint32_t) (y) * GBA_W + (uint32_t) (x))
+#define TX3_EDGE(x, y) (TX3_PX(x, y) == 0xFF)
+	bool up = false;
+	for (int f = 0; f < 40 && !up && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		page = emu_io16(s, 0) & 0x10 ? 0x0600A000 : 0x06000000;
+		up = true;
+		for (int y = 60; y <= TX3_G_Y1 && up; ++y) up = TX3_EDGE(225, y) && TX3_EDGE(233, y);
+	}
+	if (!up) return false;
+	const bool bar = TX3_EDGE(217, 70) && TX3_EDGE(221, 70) && TX3_EDGE(217, 95) && TX3_EDGE(221, 95) && TX3_PX(219, 95) != 0xFF;
+	for (int y = TX3_G_Y1; y >= TX3_G_Y0 && TX3_EDGE(225, y) && TX3_EDGE(233, y); --y) {
+		for (int x = TX3_G_X0; x <= TX3_G_X1; ++x) {
+			if (x < 225 && (!bar || x > 221)) continue;
+			const uint16_t c = emu_read16(s, 0x05000000 + 2u * TX3_PX(x, y));
+			const uint32_t r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
+			to[(y - TX3_G_Y1 + TX3_G_TO_Y) * GBA_W + x - TX3_G_X0 + TX3_G_TO_X] = 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+		}
+	}
+#undef TX3_EDGE
+#undef TX3_PX
+	return true;
+}
+
+/* The goal (TX3-4): START on the hidden copy, the cursor moved to Objectif by reading it, A, and the meter alone once its
+ * page is up and still; clear round it, where the backdrop shows */
+static const char* tx3_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	static const uint8_t in[] = { 10, 8, 7, 6, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1 };        /* from the top */
+	static const uint8_t up[] = { 11, 9, 8, 7, 6, 5, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1 };       /* from the bottom */
+	if (w != GBA_W || h != GBA_H) return "wrong size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (emu_read8(s, TX3_SCREEN) != TX3_DRIVING || emu_read8(s, TX3_PAUSED)) return "not driving";
+	memset(out, 0, (size_t) GBA_W * GBA_H * 4);
+	tx3_gauges(s, out); /* (first: the pause has them off) */
+	int f;
+	for (int t = 0; t < 4 && !emu_read8(s, TX3_PAUSED) && !emu_cancelled(s); ++t) aw_run(s, K_START, 4), aw_run(s, 0, 6);
+	if (!emu_read8(s, TX3_PAUSED)) return "START didn't pause";
+	/* (the menu takes no buttons till the meter has risen into place) */
+	for (f = 0; f < 20 && emu_read8(s, TX3_CURSOR) != 1 && emu_read8(s, TX3_PAUSED) && !emu_cancelled(s); ++f) {
+		aw_run(s, emu_read8(s, TX3_CURSOR) < 1 ? K_DOWN : K_UP, 4);
+		aw_run(s, 0, 6);
+	}
+	if (emu_read8(s, TX3_CURSOR) != 1 || !emu_read8(s, TX3_PAUSED)) return "cursor not on the goal";
+	emu_frame(s, 0);
+	uint32_t* was = calloc(2 * TX3_ROWS * TX3_COLS, 4);
+	if (!was) return "no memory";
+	uint32_t* menu = &was[TX3_ROWS * TX3_COLS];
+	for (int y = 0; y < TX3_ROWS; ++y) memcpy(&menu[y * TX3_COLS], &emu_fb(s)[(TX3_Y0 + y) * GBA_W + TX3_X0], TX3_COLS * 4);
+	aw_run(s, K_A, 4);
+	/* (the page's value is set before its picture is up: the picture has to have changed from the menu's as well. The game
+	 * draws into two pictures by turns, so it's looked at till it has held for four frames) */
+	int same = 0;
+	for (f = 0; f < 90 && same < 4 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		bool as = true, asMenu = true;
+		for (int y = 0; y < TX3_ROWS; ++y) {
+			const uint32_t* row = &fb[(TX3_Y0 + y) * GBA_W + TX3_X0];
+			const int i = y < (int) sizeof(in) ? in[y] : TX3_ROWS - 1 - y < (int) sizeof(up) ? up[TX3_ROWS - 1 - y] : 0;
+			as = as && !memcmp(&was[y * TX3_COLS + i], &row[i], (size_t) (TX3_COLS - 2 * i) * 4);
+			asMenu = asMenu && !memcmp(&menu[y * TX3_COLS + i], &row[i], (size_t) (TX3_COLS - 2 * i) * 4);
+			memcpy(&was[y * TX3_COLS], row, TX3_COLS * 4);
+		}
+		same = as && !asMenu && emu_read8(s, TX3_PAGE) == 1 ? same + 1 : 0;
+	}
+	const bool still = same >= 4;
+	/* (GEN-3: its screen's blue, left and right of the words, where no letter reaches) */
+#define TX3_BLUE(x, y) (((was[(y) * TX3_COLS + (x)] >> 16) & 0xFF) > 0x80 && ((was[(y) * TX3_COLS + (x)]) & 0xFF) < 0x30)
+	const bool blue = TX3_BLUE(11, 40) && TX3_BLUE(116, 40) && TX3_BLUE(64, 92);
+#undef TX3_BLUE
+	if (!still || !blue || emu_read8(s, TX3_PAGE) != 1) {
+		free(was);
+		return "no meter";
+	}
+	for (int y = 0; y < TX3_ROWS; ++y) {
+		const int i = y < (int) sizeof(in) ? in[y] : TX3_ROWS - 1 - y < (int) sizeof(up) ? up[TX3_ROWS - 1 - y] : 0;
+		for (int x = i; x < TX3_COLS - i; ++x) out[(TX3_TO_Y + y) * GBA_W + TX3_TO_X + x] = was[y * TX3_COLS + x] | 0xFF000000;
+	}
+	free(was);
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Mario vs. Donkey Kong
  *
  * The game's state (decomp camthesaxman/mariovsdk,
@@ -16617,6 +17246,234 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	emu_hide_sprites(s, NULL, 0);
 	if (btCutAt < 0 || bt_ms() - btCutAt >= BT_REFRESH_MS) bt_visit_item(s);
 	bt_lines(out, w, h);
+	return NULL;
+}
+
+/* ---------------------------------------------- Boktai 2 and 3
+ *
+ * docs/games/boktai-2-solar-boy-django.md and
+ * docs/games/boktai-3-sabatas-counterattack.md: the Map page of START's menu,
+ * opened on the shadow core from the live state at every capture, with the
+ * menu's own clock in its name bar. One engine: the same bytes at other
+ * places in each release (SbdGame).
+ *   open  (byte) 1 while START's menu is up
+ *   lock  (byte) 0 while the player has control, 1 in a boss fight (START
+ *         still opens the menu there), more in a conversation, a scene or a
+ *         load
+ *   page  (byte) the menu's page: 0 Map, 1 Item... (it opens on the page last
+ *         used); 2 bytes on, whether the menu has a Map page at all here (1;
+ *         0 in Boktai 3's towns and last area, for one). Both are cleared
+ *         while there is no menu, as between two places: the byte after lock
+ *         is 0xFF once there is one
+ *   run   (byte) 1 while a game is running: not the title or the file menu
+ * The menu's prompts are priority-0 sprites (the title, its L and R, B Back,
+ * the floor switch); the map's own marks (Django, doors, warps) are
+ * priority 1, and so are the 8x8 arrows at its edges that say it scrolls. The
+ * name bar is BG0, the map BG1. */
+typedef struct SbdGame {
+	const char* code;
+	uint32_t open, lock, page, run;
+	int bar;      /* the name bar's first row */
+	int clockX0, clockX1; /* the clock's digits on the ITEM page: columns */
+	int nPages;
+	/* sunrise and sunset (SBD-10): the page they are on (the clock is on it
+	 * too), the byte that says which line shows there (0 the time, 1 the
+	 * sunrise, 2 the sunset; 0: no such switch, the next of them has a line
+	 * of its own), and the line's place */
+	int sunPage;
+	uint32_t sunKind;
+	int sunX0, sunX1, sunY;
+	uint32_t race0, race1; /* the bike race's scenes, first and last (Boktai 3), which have no menu; 0: none */
+} SbdGame;
+#define SBD_SCENE 0x030039F0 /* Boktai 3's scene number */
+static const SbdGame sbdGames[] = {
+	{ "U32E", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 199, 239, 10, 1, 0x02006906, 136, 239, 0 },
+	{ "U32P", 0x0200387C, 0x0200387E, 0x02003DD6, 0x03004788, 142, 199, 239, 10, 1, 0x02006EA6, 136, 239, 0 },
+	{ "U32J", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 176, 215, 10, 1, 0x02006906, 136, 239, 0 },
+	{ "U33J", 0x020040B0, 0x020040B2, 0x02004A68, 0x030053D8, 141, 192, 231, 10, 6, 0, 152, 233, 88, 0x187D, 0x18D8 }, /* Boktai 3 */
+};
+static const SbdGame* sbd_game(const Emu* s) {
+	for (size_t i = 0; i < COUNT(sbdGames); ++i) {
+		if (!strncmp(sbdGames[i].code, s->gameCode, 4)) return &sbdGames[i];
+	}
+	return &sbdGames[0];
+}
+/* what the game lets the menu do now (sbd_virt) */
+#define SBD_V_NOMAP 0xF0000630 /* 1: no Map page: no game running, or a place without one (SBD-5, SBD-9): the logo */
+#define SBD_V_FREE 0xF0000631  /* 1: START can open the menu on a Map page (SBD-1, SBD-4) */
+static uint32_t sbd_virt(Emu* e, uint32_t addr) {
+	const SbdGame* g = sbd_game(e);
+	const bool run = emu_read8(e, g->run) != 0, menu = emu_read8(e, g->lock + 1) == 0xFF, map = emu_read8(e, g->page + 2) != 0;
+	if (addr == SBD_V_NOMAP) {
+		if (g->race0) {
+			uint32_t scene = emu_read32(e, SBD_SCENE);
+			if (scene >= g->race0 && scene <= g->race1) return 1;
+		}
+		return !run || (menu && !map);
+	}
+	return addr == SBD_V_FREE && run && menu && map && emu_read8(e, g->open) == 0 && emu_read8(e, g->lock) <= 1;
+}
+#define SBD_8X8 0x1
+static const SpriteRule sbdPrompts[] = {
+	{ -64, -32, 239, 20, 0, 1023, 0, 0, 0, 0 },    /* the title with its L and R */
+	{ -64, 120, 239, 159, 0, 1023, 0, 0, 0, 0 },   /* B Back, the floor switch */
+	/* the arrows at the map's edges */
+	{ 0, 64, 6, 80, 0, 1023, 1, 0, 0, SBD_8X8 },
+	{ 226, 64, 239, 80, 0, 1023, 1, 0, 0, SBD_8X8 },
+	{ 104, 0, 239, 3, 0, 1023, 1, 0, 0, SBD_8X8 },
+	{ 112, 128, 128, 140, 0, 1023, 1, 0, 0, SBD_8X8 },
+};
+static bool sbd_page_is(Emu* s, int page) {
+	const SbdGame* g = sbd_game(s);
+	return emu_read8(s, g->open) == 1 && emu_read8(s, g->page) == page;
+}
+static bool sbd_map_up(Emu* s) { return sbd_page_is(s, 0); }
+/* The clock's digits (SBD-3), cut from the top right of the ITEM page: brown
+ * and a paler brown on the page's cream, which is the name bar's too. Kept
+ * from capture to capture, as Boktai's (reset by composers_forget). */
+#define SBD_CLOCK_H 6
+#define SBD_CREAM 0xE7FFFF
+#define SBD_BROWN 0x6B6BA5
+#define SBD_CLOCK_W 48
+#define SBD_CLOCK_Y 151 /* where they go in the name bar: their row, */
+#define SBD_CLOCK_R 235 /* and their last column */
+static struct { int w; uint32_t px[SBD_CLOCK_H][SBD_CLOCK_W]; } sbdClock;
+static long sbdClockAt = -1;
+static bool sbd_clock_cut(Emu* s, const SbdGame* g) {
+	const uint32_t* px = emu_fb(s);
+	int brown = 0, cream = 0, n = 0, x0 = GBA_W, x1 = -1;
+	for (int y = 0; y <= SBD_CLOCK_H + 1; ++y) {
+		for (int x = g->clockX0; x <= g->clockX1; ++x, ++n) {
+			uint32_t c = px[y * GBA_W + x] & 0xFFFFFF;
+			brown += c == SBD_BROWN;
+			if (c == SBD_CREAM) {
+				++cream;
+				continue;
+			}
+			if (y == 0 || y > SBD_CLOCK_H) return false; /* (not the page: the clock has clear rows round it) */
+			if (x < x0) x0 = x;
+			if (x > x1) x1 = x;
+		}
+	}
+	int w = x1 - x0 + 1;
+	if (brown < 30 || brown + cream < n * 9 / 10 || w < 20 || w > SBD_CLOCK_W) return false;
+	sbdClock.w = w;
+	for (int y = 0; y < SBD_CLOCK_H; ++y) memcpy(sbdClock.px[y], px + (y + 1) * GBA_W + x0, (size_t) w * sizeof(*px));
+	return true;
+}
+/* The sunrise and sunset lines (SBD-10), a tile row each, trimmed at both ends. */
+#define SBD_SUN_H 8
+#define SBD_SUN_W 104
+#define SBD_SUN_PAD 3 /* the cream round them */
+static struct { int w; uint32_t px[SBD_SUN_H][SBD_SUN_W]; } sbdSun[2];
+static bool sbd_sun_cut(Emu* s, const SbdGame* g, int which) {
+	const uint32_t* px = emu_fb(s) + g->sunY * GBA_W;
+	int brown = 0, x0 = GBA_W, x1 = -1;
+	for (int y = 0; y < SBD_SUN_H; ++y) {
+		for (int x = g->sunX0; x <= g->sunX1; ++x) {
+			uint32_t c = px[y * GBA_W + x] & 0xFFFFFF;
+			brown += c == SBD_BROWN;
+			if (c == SBD_CREAM) continue;
+			if (x < x0) x0 = x;
+			if (x > x1) x1 = x;
+		}
+	}
+	int w = x1 - x0 + 1;
+	if (brown < 60 || w < 48 || w > SBD_SUN_W) return false;
+	sbdSun[which].w = w;
+	for (int y = 0; y < SBD_SUN_H; ++y) memcpy(sbdSun[which].px[y], px + y * GBA_W + x0, (size_t) w * sizeof(*px));
+	return true;
+}
+/* over the map's top right corner, one above the other, ending where the clock
+ * does; edged on the left and below as the name bar is on top (its two rows of
+ * pixels, the dark one against the map) */
+static void sbd_sun_put(uint32_t* px, const SbdGame* g) {
+	int n = 0, w = 0;
+	for (int i = 0; i < 2; ++i) {
+		n += sbdSun[i].w > 0;
+		if (sbdSun[i].w > w) w = sbdSun[i].w;
+	}
+	if (!n) return;
+	const uint32_t dark = px[g->bar * GBA_W], pale = px[(g->bar + 1) * GBA_W], cream = px[(g->bar + 2) * GBA_W];
+	const int x0 = SBD_CLOCK_R + 1 - w - SBD_SUN_PAD - 2, y1 = n * SBD_SUN_H + 2 * SBD_SUN_PAD + 1;
+	for (int y = 0; y <= y1; ++y) {
+		for (int x = x0; x < GBA_W; ++x) {
+			int in = x - x0 < y1 - y ? x - x0 : y1 - y; /* how far in from the edge */
+			px[y * GBA_W + x] = in == 0 ? dark : in == 1 ? pale : cream;
+		}
+	}
+	int row = SBD_SUN_PAD;
+	for (int i = 0; i < 2; ++i) {
+		if (!sbdSun[i].w) continue;
+		for (int y = 0; y < SBD_SUN_H; ++y, ++row) {
+			memcpy(px + row * GBA_W + SBD_CLOCK_R + 1 - sbdSun[i].w, sbdSun[i].px[y], (size_t) sbdSun[i].w * sizeof(*px));
+		}
+	}
+}
+/* the menu turned to a page the short way round (pages not found yet are passed over) */
+static bool sbd_turn(Emu* s, const SbdGame* g, int page) {
+	for (int tries = 0; tries < g->nPages && emu_read8(s, g->page) != page; ++tries) {
+		int was = emu_read8(s, g->page), up = (page - was + g->nPages) % g->nPages;
+		aw_run(s, up <= g->nPages / 2 ? K_R : K_L, 3);
+		for (int f = 0; f < 30 && emu_read8(s, g->page) == was; ++f) emu_frame_blind(s, 0);
+	}
+	return emu_read8(s, g->page) == page;
+}
+/* the clock and the sun's times cut from their page, just turned to */
+static bool sbd_visit(Emu* s, const SbdGame* g) {
+	bool clock = false;
+	for (int f = 0; f < 60 && !clock && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (f < 4 || !sbd_page_is(s, g->sunPage)) continue;
+		if (g->sunKind) break;
+		clock = sbd_clock_cut(s, g) && sbd_sun_cut(s, g, 0);
+	}
+	/* (one line for the three: each in turn, from the one the player left there) */
+	for (int i = 0; g->sunKind && i < 3 && !emu_cancelled(s); ++i) {
+		int kind = emu_read8(s, g->sunKind);
+		if (kind == 0) clock = sbd_clock_cut(s, g);
+		else if (kind <= 2) sbd_sun_cut(s, g, kind - 1);
+		if (i == 2) break;
+		aw_run(s, K_SELECT, 2);
+		aw_run(s, K_SELECT | K_A, 3);
+		for (int f = 0; f < 10 && emu_read8(s, g->sunKind) == kind; ++f) emu_frame_blind(s, 0);
+		for (int f = 0; f < 4; ++f) emu_frame(s, 0);
+	}
+	return clock;
+}
+static const char* sbd_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	const SbdGame* g = sbd_game(s);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!sbd_virt(s, SBD_V_FREE)) return "not playing";
+	/* (START does nothing for a moment after a swing, a shot or a roll, and as a place fades in: pressed again) */
+	for (int tries = 0; tries < 5 && emu_read8(s, g->open) != 1 && emu_read8(s, g->lock) <= 1; ++tries) {
+		aw_run(s, K_START, 3);
+		for (int f = 0; f < 24 && emu_read8(s, g->open) != 1; ++f) emu_frame_blind(s, 0);
+	}
+	if (emu_read8(s, g->open) != 1) return "START opened no menu";
+	emu_hide_sprites(s, sbdPrompts, COUNT(sbdPrompts));
+	const char* err = NULL;
+	BIG(uint32_t, px, GBA_W * GBA_H);
+	if (!px) err = "out of memory";
+	else if (!sbd_turn(s, g, 0) || !aw_settle(s, sbd_map_up, 240)) err = "the Map did not open";
+	if (!err) {
+		/* the name bar from the whole screen, the map above it without BG0
+		 * (in Europe, and in Boktai 3, the title's box is on it) */
+		emu_fb_copy(s, px);
+		paint_layers(s, px, GBA_W, 0x1E, 0, 0, GBA_W - 1, g->bar - 1);
+	}
+	emu_hide_sprites(s, NULL, 0);
+	if (err) return err;
+	/* SBD-3, SBD-10: the clock, sunrise and sunset, now and then */
+	if ((sbdClockAt < 0 || bt_ms() - sbdClockAt >= BT_REFRESH_MS) && sbd_turn(s, g, g->sunPage) && sbd_visit(s, g)) sbdClockAt = bt_ms();
+	if (sbdClockAt >= 0) {
+		sbd_sun_put(px, g);
+		for (int y = 0; y < SBD_CLOCK_H; ++y) {
+			memcpy(px + (SBD_CLOCK_Y + y) * GBA_W + SBD_CLOCK_R + 1 - sbdClock.w, sbdClock.px[y], (size_t) sbdClock.w * sizeof(*px));
+		}
+	}
+	rows_out(px, out, w, h, 0, GBA_H);
 	return NULL;
 }
 
@@ -19959,6 +20816,223 @@ static void sfa3_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskSFA3J;
 }
 
+/* ---------------------------------------------------------------- Tekken Advance
+ *
+ * In a fight, the Command List of the fighter in play, from START's menu on the hidden copy: text on BG0 over the stage,
+ * which the game darkens and shows without its fighters. Up to five moves show at a time; DOWN moves the list on by one, and past
+ * the last it starts again from the first. The same addresses in every release. docs/games/tekken-advance.md */
+#define TK_MODE 0x030023B2u /* 0 Arcade, 2 Time Attack, 3 Survival, 4 Practice, 7 Tag Battle, 9 the demo */
+#define TK_PLAYING 0x03002454u /* -> the fighter in play, of the team's three (TK-5) */
+#define TK_TEAM 0x030042B0u
+#define TK_FIGHTER_SIZE 0x590u
+#define TK_MAP 0x0600E000u /* BG0's */
+#define TK_V_LIVE 0xF0000001u /* a fight that can be paused (TK-3) */
+#define TK_V_OFF 0xF0000002u  /* no fight of the player's (TK-2) */
+#define TK_V_LIST 0xF0000003u /* the game's own Command List open (TK-6) */
+#define TK_V_WHO 0xF0000004u  /* the fighter in play: which of the team, and who */
+#define TK_LINES 6 /* the most a page can have, whole or not */
+
+/* (BG0, the text, is off with START's menu open) */
+static bool tk_fight(Emu* e) {
+	int mode = emu_read8(e, TK_MODE);
+	return (emu_read16(e, 0x04000000) & 0x1607) == 0x1601 && emu_read16(e, 0x04000008) == 0x1C0D && emu_read16(e, 0x0400000A) == 0x1D0B &&
+	       emu_read16(e, 0x0400000C) == 0x3F8A && (mode == 0 || mode == 2 || mode == 3 || mode == 4 || mode == 7);
+}
+static bool tk_paused(Emu* e) { return tk_fight(e) && emu_read16(e, 0x04000050) == 0x00EE; }
+/* the list's text: the fighter's name on row 1 in palette 15 (its middle), the first move or heading at the left of row 3 */
+static bool tk_list(Emu* e) {
+	return tk_paused(e) && (emu_read16(e, TK_MAP + 0x40 + 15 * 2) >> 12) == 15 && emu_read16(e, TK_MAP + 3 * 0x40 + 2 * 2) & 0x3FF;
+}
+/* 1 to 0x3F: which of the team is in play and who it is; 0: none */
+static uint32_t tk_who(Emu* e) {
+	uint32_t at = emu_read32(e, TK_PLAYING) - TK_TEAM;
+	if (at % TK_FIGHTER_SIZE || at / TK_FIGHTER_SIZE > 2) return 0;
+	int id = emu_read8(e, TK_TEAM + at + 3);
+	return id > 9 ? 0 : (at / TK_FIGHTER_SIZE) << 4 | (uint32_t) (id + 1);
+}
+static uint32_t tk_virt(Emu* e, uint32_t addr) {
+	if (addr == TK_V_LIVE) return tk_fight(e) && !tk_paused(e) && tk_who(e);
+	if (addr == TK_V_OFF) return !tk_fight(e);
+	if (addr == TK_V_LIST) return tk_list(e);
+	if (addr == TK_V_WHO) return tk_fight(e) ? tk_who(e) : 0;
+	return 0;
+}
+
+static uint32_t tk_hash(Emu* s, uint32_t addr, int n) {
+	uint32_t h = 2166136261u;
+	for (int i = 0; i < n; i += 4) h = (h ^ emu_read32(s, addr + i)) * 16777619u;
+	return h ? h : 1;
+}
+/* what the list shows, by its text */
+static uint32_t tk_text(Emu* s) { return tk_hash(s, TK_MAP + 3 * 0x40, 17 * 0x40); }
+
+/* The moves on the page that are there whole, and each one's first row (tiles; top[n]: the row the rest starts on, 20 none).
+ * A move or a heading (LEFT STANCE) starts at column 2, in palette 12 or 14, its other rows further in, its buttons in palette
+ * 13 last, a blank row after it: three rows, or four or five for a long one, so the page's last can be cut off by the
+ * screen's edge. A heading isn't left alone at the end: it goes with its moves */
+static int tk_moves(Emu* s, int top[TK_LINES + 1]) {
+	int n = 0, y = 3;
+	bool heading = false;
+	while (y < 20 && n < TK_LINES) {
+		uint16_t t = emu_read16(s, TK_MAP + y * 0x40 + 2 * 2);
+		if (!(t & 0x3FF)) {
+			++y;
+			continue;
+		}
+		int end = y;
+		bool buttons = false, blank = false;
+		for (; end < 20 && !blank; ++end) {
+			blank = true;
+			for (int x = 0; x < 30; ++x) {
+				uint16_t c = emu_read16(s, TK_MAP + end * 0x40 + x * 2);
+				if (c & 0x3FF) blank = false, buttons = buttons || c >> 12 == 13;
+			}
+		}
+		top[n] = y;
+		if (!blank || !(buttons || t >> 12 == 14)) return n > 1 && heading ? n - 1 : n;
+		heading = t >> 12 == 14;
+		++n, y = end;
+	}
+	top[n] = 20;
+	return n > 1 && heading ? n - 1 : n;
+}
+
+/* START's menu, its second line, and the list up; START is asked for again while the game won't pause (ROUND and READY) */
+static const char* tk_open(Emu* s) {
+	for (int f = 0; f < 300 && !tk_paused(s) && !emu_cancelled(s); f += 8) {
+		if (!tk_fight(s)) return "map button did nothing (the fight is over)";
+		aw_run_blind(s, K_START, 2);
+		aw_run_blind(s, 0, 6);
+	}
+	if (!tk_paused(s)) return "map button did nothing (the game didn't pause)";
+	/* (the menu takes its buttons a moment after the stage has darkened) */
+	aw_run_blind(s, 0, 20);
+	aw_run_blind(s, K_DOWN, 3);
+	aw_run_blind(s, 0, 12);
+	aw_run_blind(s, K_A, 3);
+	for (int f = 0; f < 60 && !tk_list(s) && !emu_cancelled(s); ++f) emu_frame_blind(s, 0);
+	if (!tk_list(s)) return "map button did nothing (the Command List didn't open)";
+	aw_run(s, 0, 8);
+	return tk_list(s) ? NULL : "map button did nothing (the Command List closed)";
+}
+
+/* the lists as last taken, one for each of a team: the fighter and the stage don't change in a fight, so a refresh, or a tag
+ * back to a fighter seen, costs nothing */
+#define TK_KEEP 3
+BIG_FILE2(uint32_t, tkKept, TK_KEEP * MAP_MAX_FRAMES, GBA_W * GBA_H)
+static struct { uint32_t who, stage, code; int n; unsigned used; } tkHave[TK_KEEP];
+
+static const char* tk_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	static unsigned clock;
+	int most = *n;
+	*n = 0, *step = 1;
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame_blind(s, 0);
+	uint32_t who = tk_fight(s) ? tk_who(s) : 0;
+	if (!who || tk_paused(s)) return "map button did nothing (not fighting)";
+	/* the stage by its two layers' maps and the start of their tiles; the release by its code */
+	uint32_t stage = tk_hash(s, 0x0600E800, 0x800) ^ tk_hash(s, 0x0600F800, 0x400) * 31 ^ tk_hash(s, 0x06008000, 0x800) * 17;
+	uint32_t code = emu_read32(s, 0x080000AC);
+	uint32_t (*kept)[GBA_W * GBA_H] = tkKeptGet();
+	int slot = 0;
+	for (int i = 0; i < TK_KEEP; ++i) {
+		if (kept && tkHave[i].n && tkHave[i].who == who && tkHave[i].stage == stage && tkHave[i].code == code) {
+			for (int p = 0; p < tkHave[i].n && p < most; ++p, ++*n) memcpy(out[p], kept[i * MAP_MAX_FRAMES + p], PICTURE_BYTES);
+			tkHave[i].used = ++clock;
+			return NULL;
+		}
+		if (tkHave[i].used < tkHave[slot].used) slot = i;
+	}
+	/* (Time Attack's and Survival's menu has no Command List: Arcade's, TK-4) */
+	int mode = emu_read8(s, TK_MODE);
+	if (mode == 2 || mode == 3) emu_write8(s, TK_MODE, 0);
+	const char* why = tk_open(s);
+	if (why) return why;
+	if (tk_who(s) != who) return "map button did nothing (another fighter came in)";
+	const uint32_t first = tk_text(s);
+	int pages = 0, rest[MAP_MAX_FRAMES];
+	for (bool end = false; !end && pages < most;) {
+		fb_out(s, out[pages], w, h);
+		int top[TK_LINES + 1], lines = tk_moves(s, top), moved = 0;
+		if (!lines) return "map button did nothing (the Command List has nothing)";
+		/* on to the first move that isn't here whole, one at a time: a press the list hasn't taken is pressed again */
+		while (moved < lines && !end) {
+			uint32_t was = tk_text(s);
+			bool took = false;
+			for (int tries = 0; tries < 6 && !took && !emu_cancelled(s); ++tries) {
+				aw_run_blind(s, K_DOWN, 2);
+				for (int f = 0; f < 4 || (f < 10 && !took); ++f) emu_frame_blind(s, 0), took = tk_text(s) != was;
+			}
+			if (!took) return "map button did nothing (the Command List didn't move)";
+			++moved;
+			end = tk_text(s) == first; /* (round to the start again) */
+		}
+		rest[pages] = top[moved] * 8;
+		++pages;
+		if (!end) aw_run(s, 0, 2);
+		if (emu_cancelled(s)) return "called off";
+	}
+	/* below each page's last whole move the stage alone: not a move cut off by the edge, nor the list's start again. Taken
+	 * once, here, with a palette write: the renderer keeps lines nothing changes on, text and all, till there is one */
+	emu_layers(s, 0x1F & ~0x01);
+	emu_write16(s, 0x05000000, emu_read16(s, 0x05000000));
+	emu_frame(s, 0);
+	for (int p = 0; p < pages; ++p) rows_out(emu_fb(s), out[p], w, h, rest[p], GBA_H);
+	emu_layers(s, 0x1F);
+	if (kept) {
+		for (int p = 0; p < pages; ++p) memcpy(kept[slot * MAP_MAX_FRAMES + p], out[p], PICTURE_BYTES);
+		tkHave[slot].who = who, tkHave[slot].stage = stage, tkHave[slot].code = code, tkHave[slot].n = pages, tkHave[slot].used = ++clock;
+	}
+	*n = pages;
+	return NULL;
+}
+
+/* ------------------------------------------ Super Street Fighter II Turbo: Revival
+ *
+ * A fight's HUD is BG3, which holds nothing else, on a tile map of its own (screen base 31, characters at base 3: BG3CNT
+ * 0x1F0C or 0x1F0D, stage by stage), with the portraits, the time's digits and the SUPER words as sprites over it; the
+ * stage is BG0 to BG2. The map says what the game draws there: the first portrait's frame (tiles 0x62 and 1 of palette
+ * 15) while the HUD is up, blank tiles with the pause menu's words while paused.
+ * docs/games/super-street-fighter-ii-turbo-revival.md */
+#define SSF_V_HUD 0xF0000001u  /* 1: the HUD drawn (SSF-3) */
+#define SSF_V_HOLD 0xF0000002u /* 1: the fight goes on without it: paused, a super move's start, a super finish (SSF-5, SSF-6) */
+#define SSF_V_SOON 0xF0000003u /* 1: the HUD comes up on the next frame */
+enum { SSF_NONE, SSF_HUD, SSF_HOLD };
+static int ssf_screen(Emu* e) {
+	uint16_t disp = emu_read16(e, 0x04000000), bg3 = emu_read16(e, 0x0400000E);
+	if ((disp & 0x7) || (bg3 & 0x1F0C) != 0x1F0C) return SSF_NONE;
+	/* a super finish: the fighters on a burst of yellow light, BG0 alone on tiles of its own, the stage's other layers
+	 * switched off but still set up (BG1 on a stage's screen base, 0x10 to 0x14) */
+	if ((disp & 0x0F00) == 0x0100 && emu_read16(e, 0x04000008) == 0x1C00 && (emu_read16(e, 0x0400000A) & 0xF000) == 0x5000) return SSF_HOLD;
+	uint16_t frame = emu_read16(e, 0x0600F800), edge = emu_read16(e, 0x0600F802);
+	if (frame == 0xF062 && edge == 0xF001) return disp & 0x0800 ? SSF_HUD : SSF_HOLD; /* (off: a super move starting, or black between rounds) */
+	/* paused: the same layer, the HUD wiped from it */
+	return frame == 0xF000 && edge == 0xF000 && (disp & 0x0800) ? SSF_HOLD : SSF_NONE;
+}
+static uint32_t ssf_virt(Emu* e, uint32_t addr) {
+	if (addr == SSF_V_HUD) return ssf_screen(e) == SSF_HUD;
+	if (addr == SSF_V_HOLD) return ssf_screen(e) == SSF_HOLD;
+	/* (a fight's first frames: the stage without its fighters yet, the HUD in its map, its layer on from the next; a super
+	 * move's start has them both) */
+	if (addr == SSF_V_SOON) {
+		if (ssf_screen(e) != SSF_HOLD || (emu_read16(e, 0x04000000) & 0xF900) != 0x1100 || emu_read16(e, 0x0600F800) != 0xF062) return 0;
+		for (uint32_t i = 0; i < 128; ++i) {
+			if ((emu_read16(e, 0x07000000 + i * 8) & 0x0300) != 0x0200) return 0;
+		}
+		return 1;
+	}
+	return 0;
+}
+/* Europe (AXRP, both ROMs): the title comes later (SSF-1, SSF-8) */
+static void ssf_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1520 } };
+	SET_LOGO_STEPS(p, steps);
+}
+/* Japan (AXRJ), Super Street Fighter II X: Revival: its own lettering (SSF-1, SSF-8) */
+static void ssf_jpn(MapProfile* p) { p->logo.mask = &logoMaskSSF2X; }
+
 /* Crash Nitro Kart's hubs: the trophy at the top, a tall sprite no race has (CNK-4) */
 #define CNK_HUB { 64, 4, 80, 13, 0, 1023, 0, 0, 0, 0xFu << 8 }
 static const SpriteRule cnkHub = CNK_HUB;
@@ -21159,6 +22233,273 @@ static const char* tt_pages_e(Emu* s, const void* state, uint32_t* const* out, i
 }
 static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
 	return tt_pages_at(s, state, out, n, step, w, h, &ttJ);
+}
+
+/* Rhythm Tengoku (docs/games/rhythm-tengoku.md): each rhythm game opens with a title card of its own, a whole screen
+ * drawn by an "engine" of its own (the game's word for the part of a scene that runs), before the practice. The card's last
+ * picture is kept (snap.step) and stays on the second screen from the end of the card to the end of the results (RTG-2).
+ * What the game is on is its own scene pointer; Rev 1's cartridge data is 0x30 lower, its RAM the same. */
+#define RT_SCENE 0x03000000      /* the scene running, a record in the cartridge; 0 for a frame between two */
+#define RT_SCENE_DATA 0x030046A4 /* its data, in EWRAM: a rhythm game's has its engine at +0x10 */
+#define RT_GAME_DATA 0x5BC       /* how much data a rhythm game's scene asks for (the record's +0x18), and no other's */
+#define RT_CARD_LO 0x089EA0D8    /* the title cards' engines, all together: Sneaky Spirits' the first... */
+#define RT_CARD_HI 0x089EDE74    /* ...Wizard's Waltz' the last */
+#define RT_RESULTS_LO 0x089D7634 /* the results' three scenes and the picture after them */
+#define RT_RESULTS_HI 0x089D7C18
+#define RT_PERFECT 0x089CFD60    /* the certificate for a Perfect */
+/* the logo's sprites: not the stars (tiles 264 to 279, 340 to 379; the TM is among those) */
+#define RT_LOGO { .steps = { { 0, 400 }, { K_A, 4 }, { 0, 420 } }, .layers = 0x10, .minY = 44, .maxY = 118, \
+                      .edgeClear = { 0x735AFF, 0x9484FF, 0xBDADFF }, /* (the rim mixed with the sky) */ \
+                      .hide = { { -64, -64, 255, 191, 264, 279, -1 }, { -64, -64, 255, 191, 340, 379, -1 } } }
+/* (Rhythm Heaven Silver: the line above the name comes lower, tiles 149 to 263, and the name is in other tiles) */
+#define RT_SILVER { .steps = { { 0, 400 }, { K_A, 4 }, { 0, 420 } }, .layers = 0x10, .minY = 44, .maxY = 118, \
+                      .edgeClear = { 0x735AFF, 0x9484FF, 0xBDADFF }, /* (the rim mixed with the sky) */ \
+                    .hide = { { -64, -64, 255, 191, 149, 279, -1 }, { -64, -64, 255, 191, 340, 379, -1 } } }
+static const LogoFor rtLogos[] = {
+	{ 0xBAF7FFD2, "Rhythm Heaven Silver beta 13a", RT_SILVER },
+	{ 0xBF10B2A7, "Rhythm Heaven Silver beta 14", RT_SILVER },
+};
+#define RT_SKIPPED 0xDC /* (from a game's scene to the one its practice skipped with SELECT goes on in: the next record) */
+static struct { uint32_t scene, last; bool taken; } rt; /* the card's scene; the last one seen but results */
+static int rt_card(Emu* e, bool shown) {
+	if (!e) {
+		memset(&rt, 0, sizeof(rt)), rtLoaded = false;
+		return SNAP_NOTHING;
+	}
+	uint32_t sc = emu_read32(e, RT_SCENE), up = emu_read8(e, 0x080000BC) ? 0x30 : 0; /* (the header's version byte: Rev 1) */
+	if (sc < 0x08000000 || sc >= 0x0A000000) return SNAP_NOTHING;
+	const bool game = emu_read16(e, sc + 0x18) == RT_GAME_DATA;
+	const bool results = (sc + up >= RT_RESULTS_LO && sc + up <= RT_RESULTS_HI) || sc + up == RT_PERFECT;
+	uint32_t data = emu_read32(e, RT_SCENE_DATA), engine = game && data >> 24 == 2 ? emu_read32(e, data + 0x10) : 0;
+	if (rtLoaded) {
+		/* (the state's own card, if it has one, is this moment's) */
+		rtLoaded = false;
+		memset(&rt, 0, sizeof(rt));
+		/* (the state's own picture is up in either of the game's scenes: which one the card was in doesn't matter from here) */
+		if (shown && (game || results)) rt.taken = true, rt.scene = rt.last = sc;
+	}
+	if (!game && !results) return rt.last = sc, SNAP_DROP;
+	if (results) return rt.taken && (rt.last == rt.scene || rt.last == rt.scene + RT_SKIPPED) ? SNAP_SHOW : SNAP_DROP;
+	if (!engine) return SNAP_NOTHING; /* (the scene is starting) */
+	if (engine + up >= RT_CARD_LO && engine + up <= RT_CARD_HI) {
+		rt.taken = true, rt.scene = rt.last = sc;
+		return SNAP_TAKE;
+	}
+	rt.last = sc;
+	return rt.taken && (sc == rt.scene || sc == rt.scene + RT_SKIPPED) ? SNAP_SHOW : SNAP_DROP;
+}
+
+/* Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe; docs/games/game-and-watch-gallery-4.md): in a game
+ * its name from Game Select, twice its size, over Game Select's own pattern, and in a Modern game the score and the
+ * misses under it, off the game screen. The scene the game is on is a byte (the same RAM in both releases), one number
+ * for each game's Modern version and one for its Classic one; gwg_pick gives each way of laying out a Modern score a
+ * variant of its own (GWA1 to GWA7), and every Classic game one (GWA8). */
+#define GWG_SCENE 0x03001314
+#define GWG_V_LAYOUT 0xF0000001u
+enum { GWG_NONE, GWG_TOP, GWG_MARIO, GWG_FIRE_ATTACK, GWG_FIRE, GWG_DKJR, GWG_DK3, GWG_BOXING, GWG_CLASSIC };
+typedef struct {
+	uint8_t modern, classic, layout;
+	bool blue;            /* on Game Select's left list (blue), not its right one (pink) */
+	uint32_t tiles, pal;  /* its name's tiles and colours (USA's; Europe's 4 lower), 0: among the list's own */
+} GwgGame;
+static const GwgGame gwgGames[] = {
+	{ 0x0E, 0x0D, GWG_TOP, false, 0x0836A770, 0x0836A9C0 },         /* Chef */
+	{ 0x12, 0x11, GWG_MARIO, false, 0x0836AFFC, 0x0836B2D8 },       /* Mario Bros. */
+	{ 0x10, 0x0F, GWG_TOP, false, 0x0836A4C4, 0x0836A748 },         /* Donkey Kong */
+	{ 0x05, 0x06, GWG_TOP, false, 0x08369DE0, 0x0836A0BC },         /* Octopus */
+	{ 0x18, 0x17, GWG_FIRE_ATTACK, false, 0x0836B974, 0x0836BC9C }, /* Fire Attack */
+	{ 0x04, 0x03, GWG_FIRE, true, 0, 0 },                           /* Fire */
+	{ 0x16, 0x15, GWG_BOXING, true, 0x0836B300, 0x0836B63C },       /* Boxing */
+	{ 0x0C, 0x0B, GWG_TOP, true, 0x0836A0E4, 0x0836A49C },          /* Rain Shower */
+	{ 0x1A, 0x19, GWG_TOP, true, 0x0836B668, 0x0836B94C },          /* Mario's Cement Factory */
+	{ 0x14, 0x13, GWG_DKJR, true, 0x0836A9E8, 0x0836AC70 },         /* Donkey Kong Jr. */
+	{ 0x1D, 0x1B, GWG_DK3, true, 0x0836AC98, 0x0836AFCC },          /* Donkey Kong 3 */
+};
+/* the game being played, and how its counters are laid out (GWG_NONE: Game Select, a card, the title, the gallery) */
+static const GwgGame* gwg_game(Emu* e, int* layout) {
+	uint8_t sc = emu_read8(e, GWG_SCENE);
+	for (size_t i = 0; i < COUNT(gwgGames); ++i) {
+		if (sc != gwgGames[i].modern && sc != gwgGames[i].classic) continue;
+		*layout = sc == gwgGames[i].modern ? gwgGames[i].layout : GWG_CLASSIC;
+		return &gwgGames[i];
+	}
+	*layout = GWG_NONE;
+	return NULL;
+}
+static const char* gwg_pick(Emu* e) {
+	static const char* const codes[] = { NULL, "GWA1", "GWA2", "GWA3", "GWA4", "GWA5", "GWA6", "GWA7", "GWA8" };
+	int layout;
+	gwg_game(e, &layout);
+	return codes[layout];
+}
+/* the layout while the game is up: the scene's number changes as its card starts to fade, before the game is set up, and
+ * the game then opens through growing shapes with only the sprite window on; both windows are on from there to the
+ * end of the game, paused and at GAME OVER too (GWG-5) */
+static uint32_t gwg_virt(Emu* e, uint32_t addr) {
+	int layout = GWG_NONE;
+	if (addr == GWG_V_LAYOUT && (emu_io16(e, 0x00) & 0x6000) == 0x6000) gwg_game(e, &layout);
+	return (uint32_t) layout;
+}
+
+/* a block the cartridge keeps compressed (the BIOS's LZ77), `size` bytes unpacked; false if it isn't one that long */
+static bool gwg_unpack(Emu* e, uint32_t at, uint8_t* out, uint32_t size) {
+	if (emu_read32(e, at) != (size << 8 | 0x10)) return false;
+	at += 4;
+	for (uint32_t n = 0; n < size;) {
+		uint8_t flags = emu_read8(e, at++);
+		for (int i = 0; i < 8 && n < size; ++i, flags <<= 1) {
+			if (!(flags & 0x80)) {
+				out[n++] = emu_read8(e, at++);
+				continue;
+			}
+			uint32_t b = (uint32_t) emu_read8(e, at) << 8 | emu_read8(e, at + 1), back = (b & 0xFFF) + 1;
+			at += 2;
+			if (back > n) return false;
+			for (uint32_t k = (b >> 12) + 3; k && n < size; --k, ++n) out[n] = out[n - back];
+		}
+	}
+	return true;
+}
+static uint32_t gwg_rgb(const uint8_t* pal, int i) {
+	uint32_t v = pal[i * 2] | (uint32_t) pal[i * 2 + 1] << 8, r = v & 31, g = (v >> 5) & 31, b = (v >> 10) & 31;
+	return 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+}
+
+/* The chosen game's name on Game Select: its frame (the list's own tiles) and the name in it, as the game places those
+ * sprites, front to back; tiles 32 to a row */
+#define GWG_DIM 90 /* the pattern's brightness, 256ths */
+#define GWG_BAN_X 25 /* its lit pixels: columns 25 to 138, rows 48 to 87 */
+#define GWG_BAN_Y 48
+#define GWG_BAN_W 114
+#define GWG_BAN_H 40
+#define GWG_NAME_TILE 224 /* a name's own block goes in at this tile */
+typedef struct { uint8_t x, y; uint16_t tile; uint8_t pal, w, h; } GwgPiece;
+static const GwgPiece gwgName[] = { { 38, 56, 240, 1, 4, 2 }, { 70, 56, 244, 1, 4, 2 }, { 102, 56, 248, 1, 2, 2 }, { 118, 56, 250, 1, 1, 2 },
+                                    { 38, 72, 304, 1, 4, 1 }, { 70, 72, 308, 1, 4, 1 }, { 102, 72, 312, 1, 2, 1 }, { 118, 72, 314, 1, 1, 1 } };
+static const GwgPiece gwgFrame[] = { { 22, 44, 97, 6, 2, 4 }, { 22, 76, 225, 6, 2, 2 }, { 38, 44, 99, 0, 8, 4 }, { 102, 44, 107, 0, 2, 4 },
+                                     { 118, 44, 109, 0, 1, 4 }, { 38, 76, 227, 0, 4, 2 }, { 70, 76, 231, 0, 4, 2 }, { 102, 76, 235, 0, 2, 2 },
+                                     { 118, 76, 237, 0, 1, 2 }, { 126, 44, 110, 6, 2, 4 }, { 126, 76, 238, 6, 2, 2 } };
+static uint32_t gwgPx[GBA_W * GBA_H];
+static const GwgGame* gwgPxOf;
+static int gwgPxLayout;
+
+static void gwg_pieces(const GwgPiece* p, size_t n, const uint8_t* tiles, int base, const uint8_t* pal, int palBase, int top) {
+	while (n--) {
+		const GwgPiece* q = &p[n]; /* (back to front) */
+		for (int y = 0; y < q->h * 8; ++y) {
+			for (int x = 0; x < q->w * 8; ++x) {
+				const uint8_t* t = tiles + (q->tile - base + (y / 8) * 32 + x / 8) * 32;
+				int v = t[(y & 7) * 4 + (x & 7) / 2] >> (x & 1) * 4 & 15, bx = q->x - GWG_BAN_X + x, by = q->y - GWG_BAN_Y + y;
+				if (!v || bx < 0 || bx >= GWG_BAN_W || by < 0 || by >= GWG_BAN_H) continue;
+				uint32_t c = gwg_rgb(pal + (q->pal - palBase) * 32, v), *o = &gwgPx[(top + by * 2) * GBA_W + (GBA_W - GWG_BAN_W * 2) / 2 + bx * 2];
+				o[0] = o[1] = o[GBA_W] = o[GBA_W + 1] = c;
+			}
+		}
+	}
+}
+/* the second screen's picture under the counters: Game Select's pattern, dimmed, and the name twice its size (GWG-2,
+ * GWG-3), all from the cartridge */
+static bool gwg_make(Emu* e, const GwgGame* g, int layout) {
+	static uint8_t list[0x8000], name[0xC00], tiles[0x4000], map[0x800], pal[0x200], namePal[0x40], backPal[0x200];
+	uint32_t lower = e->gameCode[3] == 'P' ? 4 : 0;
+	if (!gwg_unpack(e, 0x082CFCD8, list, sizeof(list)) || !gwg_unpack(e, 0x082D58AC, pal, sizeof(pal)) ||
+	    !gwg_unpack(e, 0x082D3FDC, tiles, sizeof(tiles)) || !gwg_unpack(e, 0x082D56D0, map, sizeof(map)) ||
+	    !gwg_unpack(e, g->blue ? 0x082D5A90 : 0x082D59A8, backPal, sizeof(backPal)) ||
+	    (g->tiles && (!gwg_unpack(e, g->tiles - lower, name, sizeof(name)) || !gwg_unpack(e, g->pal - lower, namePal, sizeof(namePal))))) return false;
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			const uint8_t* m = &map[(y / 8 * 32 + x / 8) * 2];
+			uint32_t en = m[0] | (uint32_t) m[1] << 8, at = (en & 0x3FF) * 32;
+			int tx = en & 0x400 ? 7 - (x & 7) : x & 7, ty = en & 0x800 ? 7 - (y & 7) : y & 7;
+			int v = at + 32 <= sizeof(tiles) ? tiles[at + (uint32_t) (ty * 4 + tx / 2)] >> (tx & 1) * 4 & 15 : 0;
+			uint32_t c = gwg_rgb(backPal + (en >> 12) * 32, v);
+			gwgPx[y * GBA_W + x] = 0xFF000000u | (((c & 0xFF00FF) * GWG_DIM >> 8) & 0xFF00FF) | (((c & 0xFF00) * GWG_DIM >> 8) & 0xFF00);
+		}
+	}
+	int top = layout == GWG_CLASSIC ? (GBA_H - GWG_BAN_H * 2) / 2 : 6;
+	gwg_pieces(gwgFrame, COUNT(gwgFrame), list, 0, pal, 0, top);
+	if (g->tiles) gwg_pieces(gwgName, COUNT(gwgName), name, GWG_NAME_TILE, namePal, 1, top);
+	else gwg_pieces(gwgName, COUNT(gwgName), list, 0, pal, 0, top);
+	return true;
+}
+static const uint32_t* gwg_live_view(Emu* live, const char* rom) {
+	(void) rom;
+	int layout;
+	const GwgGame* g = gwg_game(live, &layout);
+	if (!g) return NULL;
+	if (g != gwgPxOf || layout != gwgPxLayout) {
+		gwgPxOf = gwg_make(live, g, layout) ? g : NULL;
+		gwgPxLayout = layout;
+	}
+	return gwgPxOf ? gwgPx : NULL;
+}
+
+/* where the counters go, under the name: the score's middle and top, the misses' left and top (GWG-2) */
+#define GWG_SCORE(...) { __VA_ARGS__, 'C', 120, 'T', 94, .q = 4 }
+#define GWG_MISS_X 44
+#define GWG_MISS_Y 122
+static void gwg_layout(MapProfile* p, int layout, unsigned bg, int rows, const HudMove* moves, size_t size) {
+	p->pick = NULL;
+	p->hud.on[0].value = (uint32_t) layout;
+	p->hud.bgMask = bg;
+	p->hud.rows = rows;
+	memcpy(p->hud.moves, moves, size);
+}
+/* Chef, Donkey Kong, Octopus, Rain Shower, Mario's Cement Factory: the top 16 rows of BG0; the little mode picture in
+ * the corner stays */
+static void gwg_top(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 15, 15, .toGame = true }, GWG_SCORE(16, 0, 160, 15), { 161, 0, 239, 15, 'X', GWG_MISS_X - 6, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_TOP, 1, 16, m, sizeof(m));
+}
+/* Mario Bros.: the same on BG2, whose windows start below */
+static void gwg_mario(MapProfile* p) {
+	gwg_top(p);
+	p->hud.on[0].value = GWG_MARIO, p->hud.bgMask = 4;
+}
+/* Fire Attack: the faces with "Miss" under them, side by side on the second screen */
+static void gwg_fire_attack(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 15, 15, .toGame = true }, GWG_SCORE(16, 0, 160, 15), { 176, 16, 239, 31, 'L', GWG_MISS_X, 'T', GWG_MISS_Y, .q = 4 },
+	                             { 192, 0, 239, 15, 'X', GWG_MISS_X + 56, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_FIRE_ATTACK, 1, 32, m, sizeof(m));
+}
+/* Fire: "Miss" with the faces under it, the same; the castle's flames, on the same layer, stay */
+static void gwg_fire(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 100, 31, .toGame = true }, GWG_SCORE(101, 0, 160, 15), { 176, 0, 239, 15, 'L', GWG_MISS_X, 'T', GWG_MISS_Y, .q = 4 },
+	                             { 192, 16, 239, 31, 'L', GWG_MISS_X + 56, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_FIRE, 1, 32, m, sizeof(m));
+}
+/* Donkey Kong Jr.: the misses are at the bottom right; the pause and game over boxes, between, stay */
+static void gwg_dkjr(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 15, 15, .toGame = true }, { 0, 16, 239, 143, .toGame = true }, { 0, 144, 159, 159, .toGame = true },
+	                             GWG_SCORE(16, 0, 160, 15), { 160, 144, 239, 159, 'X', GWG_MISS_X - 8, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_DKJR, 1, 0, m, sizeof(m));
+}
+/* Donkey Kong 3: the score alone, between the spray gauges, which stay (you act on them) */
+static void gwg_dk3(MapProfile* p) {
+	static const HudMove m[] = { { 104, 8, 143, 23, 'C', 120, 'T', 110, .q = 4 } };
+	gwg_layout(p, GWG_DK3, 0, 0, m, sizeof(m));
+	p->hud.key.bg1 = 1, p->hud.key.lo = 1, p->hud.key.hi = 255;
+	p->hud.key.x0 = 104, p->hud.key.y0 = 8, p->hud.key.x1 = 143, p->hud.key.y1 = 23;
+}
+/* Boxing: both boxers' hearts and faces, a band across the top, at its own size */
+static void gwg_boxing(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 239, 31, 'X', 0, 'T', 112, .q = 2 } };
+	static const SpriteRule hearts = { -16, -8, 255, 24, 0, 1023, 0, 1u << 4 };
+	gwg_layout(p, GWG_BOXING, 1, 32, m, sizeof(m));
+	p->hud.objs[0] = hearts;
+}
+/* a Classic game: nothing moves (GWG-3), so the split has only a sprite rule that no sprite can meet (with nothing at
+ * all to split, the picture under it is never drawn) */
+static void gwg_classic(MapProfile* p) {
+	static const HudMove none[1] = { { .how = 0 } };
+	static const SpriteRule never = { -512, -256, -512, -256, 1023, 1023, 0, 1u << 15 };
+	gwg_layout(p, GWG_CLASSIC, 0, 0, none, sizeof(none));
+	p->hud.objs[0] = never;
+}
+/* Europe: Game & Watch Gallery Advance, its own title with a line more (GWG-1) */
+static void gwg_eur(MapProfile* p) {
+	p->title = "Game & Watch Gallery Advance";
+	p->logo.maxY = 78;
 }
 
 /* Pac-Man Collection (docs/games/pac-man-collection.md): four games on one cartridge. Which one runs
@@ -24267,6 +25608,39 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Road Trip: Shifting Gears (docs/games/road-trip-shifting-gears.md; USA A6RE, Europe's Gadget Racers AQ2P and
+		 * Japan's Choro Q Advance 2 AQ2J). A race is display mode 1: BG0 the HUD at priority 0 (BG0CNT 0x0808), BG1 the
+		 * buildings and BG3 the sky above the horizon, BG2 the road. The course map (64x64, palette 15, at 0,0) and the cars'
+		 * dots are priority-0 sprites, and so is the rev dial's needle (palette 14); the cars are priority 1. */
+		.codes = { "A6RE" },
+		.title = "Road Trip: Shifting Gears",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 1850 } }, .layer = 0 },
+		.hud = {
+			.redraw = true,
+			.on = { { 0x04000000, 0x2107, 0x0101, 2 } /* (0x2000: the results' dark box) */, { 0x04000008, 0xFFFF, 0x0808, 2 }, { 0x0400000C, 0x1F8F, 0x1802, 2 },
+			        /* 0 in the title's demo, a race too; 2 in the player's, 3 through its start lights (and in its menus,
+			         * whose registers aren't a race's) (RTS-7) */
+			        { .addr = 0x03001334, .mask = 0xFF, .value = 1, .size = 1, .hasAlt = true, .alt = 0xFF, .range = true } },
+			.fadeWhole = true, /* (white and black, all of the screen: RTS-9) */
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0x1,
+			.objs = { /* the course map and the dots on it */
+			          { -8, -8, 68, 72, 0, 1023, 0, 1u << 15, 0, (1u << 0) | (1u << 3), 0, 1 },
+			          /* the needle, back onto the game screen over its dial (RTS-3) */
+			          { 170, 90, 200, 120, 0, 1023, 0, 1u << 14 } },
+			/* the sky and the buildings along the horizon (RTS-4) */
+			.still = { .layers = 0xA, .from = { 0, 0, 239, 46 }, .dim = 50, .anew = true },
+			/* back onto the game screen where they are: the speed, the dial and the gear; a Battle Race's weapon box; the
+			 * middle (the game's messages, the pause menu); the rest is the second screen's (RTS-3, RTS-4) */
+			.moves = { { 172, 80, 239, 159, 0, 0, 0, 0, true }, { 0, 122, 71, 159, 0, 0, 0, 0, true },
+			           { 73, 0, 171, 159, 0, 0, 0, 0, true }, { 40, 76, 72, 121, 0, 0, 0, 0, true },
+			           { 0, 0, 65, 67, 'X', 4, 'Y', 14, .q = 4 },
+			           { 172, 0, 239, 79, 'X', 134, 'Y', 6, .q = 3 }, { 0, 76, 39, 121, 'X', 150, 'Y', 90, .q = 3 } },
+		},
+	},
+	{
 		/* Tales of Phantasia (USA; Europe, Japan): on the world map its little
 		 * map, elsewhere the party's boxes from the menu, see top_compose
 		 * (TOP-1, TOP-2, TOP-7) */
@@ -24465,6 +25839,33 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 	},
 	{
+		/* Hamtaro: Ham-Ham Heartbreak (USA; Europe and Japan, Tottoko Hamutarou 3, in variants[]): the game's map and,
+		 * beside it, its Status: hhb_pages. */
+		.codes = { "AH3E" },
+		.title = "Hamtaro: Ham-Ham Heartbreak",
+		/* the lettering alone on BG1; START skips the notices and the heart's film (HHB-1) */
+		.logo = { .steps = { { 0, 60 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 },
+		                     { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 309 } },
+		          .layer = 1 },
+		.composePages = hhb_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = hhb_hold,
+		/* the game's fades and wipes, the map's and the logo's too (HHB-4, HHB-5) */
+		.hud = { .fadeLit = hhb_lit },
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* in a place, conversations too: the copy goes to its screens by itself. Not from those screens (a copy taken with
+		 * the player's Status open came out black): the last pictures stay (HHB-5) */
+		.live = { { HHB_V_FIELD, 1, 1, 4 } },
+		.menu = { { HHB_V_TITLE, 1, 1, 4 } },
+		.virt = hhb_virt,
+		/* another place, or something found or spent: taken again at once */
+		.room = { { HHB_V_PLACE, 0, 0, 4 }, { HHB_V_COUNTS, 0, 0, 4 } },
+		/* Ham-Jam, dressing up, the ending (HHB-4) */
+		.logoIf = { { HHB_V_LOGO, 1, 1, 4 } },
+		.logoIfLast = true,
+	},
+	{
 		/* Mega Man Zero (USA and Europe; Rockman Zero in Japan, the same RAM and screens): the pause menu's
 		 * status page, and beside it its ELF LIST, for while the player has the status page open: mmz_pages. */
 		.codes = { "AZCE", "ARZJ" },
@@ -24494,6 +25895,122 @@ static const MapProfile profiles[] = {
 			.key = { .bg1 = 1, .lo = 16, .hi = 31, .x0 = 0, .y0 = 0, .x1 = 23, .y1 = 127 },
 			.drop = true,
 			/* the game's fades (MMZ-6) */
+			.fadeLit = mmz_lit,
+		},
+	},
+	{
+		/* Hamtaro: Rainbow Rescue (Europe; Japan, Tottoko Hamutarou 4, in variants[]): the town's map and, beside it,
+		 * the Items with the seeds: hrr_pages. */
+		.codes = { "A84P" },
+		.title = "Hamtaro: Rainbow Rescue",
+		/* the lettering alone on BG1; a language list first (A: English), START skips the rainbow (HRR-1) */
+		.logo = { .steps = { { 0, 300 }, { K_A, 3 }, { 0, 109 }, { K_START, 3 }, { 0, 69 }, { K_START, 3 }, { 0, 109 } }, .layer = 1 },
+		.composePages = hrr_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = hrr_hold,
+		/* the game's fades to white and to black, the map's and the logo's too (HRR-4, HRR-5) */
+		.hud = { .fadeLit = screen_fade_lit },
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { HRR_V_PLACE, 1, 1, 4 } },
+		.menu = { { HRR_V_TITLE, 1, 1, 4 } },
+		.virt = hrr_virt,
+		/* seeds found or spent: taken again at once */
+		.room = { { HRR_V_SEEDS, 0, 0, 4 } },
+		.logoIf = { { HRR_V_LOGO, 1, 1, 4 } },
+		.logoIfLast = true,
+	},
+	{
+		/* Mega Man Zero 2 (Rockman Zero 2 in Japan): the first game's engine (mmzGames) and its rules, on its own pause
+		 * menu's pages. */
+		.codes = { "A62E", "A62P", "A62J" },
+		.title = "Mega Man Zero 2",
+		.logo = { .wait = 900, .layer = 1, .maxY = 100, .blackIsClear = true, .innerBlack = 1 },
+		.composePages = mmz_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = mmz_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* where Zero can be moved, or in the pause menu: elsewhere START opens nothing, and the last picture
+		 * stays (MMZ2-5) */
+		.live = { { MMZ_V_READY, 1, 1, 4 } },
+		/* the title */
+		.menu = { { MMZ_V_TITLE, 1, 1, 4 } },
+		.virt = mmz_virt,
+		/* health lost or won, another weapon: taken again at once */
+		.room = { { MMZ_V_BAR, 0, 0, 4 } },
+		/* the story's full-screen pictures and the credits (MMZ2-4) */
+		.logoIf = { { MMZ_V_PICTURE, 1, 1, 4 } },
+		.logoIfLast = true,
+		.hud = {
+			/* Zero's health bar and weapons off the game screen (MMZ2-7): BG0's pixels in palette 1 at the left
+			 * edge, the rest of the layer (a boss's bar, the words) staying */
+			.on = { { MMZ_V_HUD, 1, 1, 4 } },
+			.key = { .bg1 = 1, .lo = 16, .hi = 31, .x0 = 0, .y0 = 0, .x1 = 23, .y1 = 127 },
+			.drop = true,
+			/* the game's fades (MMZ2-6) */
+			.fadeLit = mmz_lit,
+		},
+	},
+	{
+		/* Mega Man Zero 3 (Rockman Zero 3 in Japan): as Zero 2. */
+		.codes = { "BZ3E", "BZ3P", "BZ3J" },
+		.title = "Mega Man Zero 3",
+		.logo = { .wait = 1000, .layer = 2, .maxY = 100 },
+		.composePages = mmz_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = mmz_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* where Zero can be moved, or in the pause menu: elsewhere START opens nothing, and the last picture
+		 * stays (MMZ3-5) */
+		.live = { { MMZ_V_READY, 1, 1, 4 } },
+		/* the title */
+		.menu = { { MMZ_V_TITLE, 1, 1, 4 } },
+		.virt = mmz_virt,
+		/* health lost or won, another weapon: taken again at once */
+		.room = { { MMZ_V_BAR, 0, 0, 4 } },
+		/* the story's full-screen pictures and the credits (MMZ3-4) */
+		.logoIf = { { MMZ_V_PICTURE, 1, 1, 4 } },
+		.logoIfLast = true,
+		.hud = {
+			/* Zero's health bar and weapons off the game screen (MMZ3-7): BG0's pixels in palette 1 at the left
+			 * edge, the rest of the layer (a boss's bar, the words) staying */
+			.on = { { MMZ_V_HUD, 1, 1, 4 } },
+			.key = { .bg1 = 1, .lo = 16, .hi = 31, .x0 = 0, .y0 = 0, .x1 = 23, .y1 = 127 },
+			.drop = true,
+			/* the game's fades (MMZ3-6) */
+			.fadeLit = mmz_lit,
+		},
+	},
+	{
+		/* Mega Man Zero 4 (Rockman Zero 4 in Japan): as Zero 2. */
+		.codes = { "B4ZE", "B4ZP", "B4ZJ" },
+		.title = "Mega Man Zero 4",
+		.logo = { .wait = 1000, .layer = 2, .maxY = 100 },
+		.composePages = mmz_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = mmz_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* where Zero can be moved, or in the pause menu: elsewhere START opens nothing, and the last picture
+		 * stays (MMZ4-5) */
+		.live = { { MMZ_V_READY, 1, 1, 4 } },
+		/* the title */
+		.menu = { { MMZ_V_TITLE, 1, 1, 4 } },
+		.virt = mmz_virt,
+		/* health lost or won, another weapon: taken again at once */
+		.room = { { MMZ_V_BAR, 0, 0, 4 } },
+		/* the story's full-screen pictures and the credits (MMZ4-4) */
+		.logoIf = { { MMZ_V_PICTURE, 1, 1, 4 } },
+		.logoIfLast = true,
+		.hud = {
+			/* Zero's health bar and weapons off the game screen (MMZ4-7): BG0's pixels in palette 1 at the left
+			 * edge, the rest of the layer (a boss's bar, the words) staying */
+			.on = { { MMZ_V_HUD, 1, 1, 4 } },
+			.key = { .bg1 = 1, .lo = 16, .hi = 31, .x0 = 0, .y0 = 0, .x1 = 23, .y1 = 127 },
+			.drop = true,
+			/* the game's fades (MMZ4-6) */
 			.fadeLit = mmz_lit,
 		},
 	},
@@ -24696,6 +26213,35 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Shrek: Swamp Kart Speedway (docs/games/shrek-swamp-kart-speedway.md; the first release and Rev 1, one code). A race
+		 * is display mode 1 at the frame's end (DISPCNT 0x1741), mode 0 above the horizon: BG2 (BG2CNT 0xF3C0 for the road)
+		 * is the HUD there and the road below, BG0 the sky and the trees, BG1 and BG3 the scenery before them. The racers'
+		 * dots on the course map are 8x8 priority-0 sprites; the pause menu's words are sprites too, and stay. */
+		.codes = { "AS4E" },
+		.title = "Shrek: Swamp Kart Speedway",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 116 } }, .layer = 2 },
+		.hud = {
+			.redraw = true,
+			.on = { { 0x04000000, 0x1F07, 0x1701, 2 }, { 0x0400000C, 0xFFFF, 0xF3C0, 2 }, { 0x04000008, 0xFFFF, 0x1F47, 2 } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0x4,
+			.rows = 52, /* the road's below (SKS-2) */
+			.objs = { { 184, -4, 239, 52, 0, 1023, 0, 1u << 0, 0, 1u << 0, 0, 1 },
+			          /* the pause menu's title, back onto the game screen over the item box, which would cover it (SKS-5) */
+			          { 40, -8, 136, 8, 0, 1023, 0, 0, 0, 1u << 7 } },
+			/* paused, the game takes the dots off the map: the second screen's picture as it was (SKS-5) */
+			.drawWith = { 184, -4, 239, 52, 0, 1023, 0, 1u << 0, 0, 1u << 0, 0, 1 },
+			.heldGame = true,
+			.still = { .layers = 0xB, .from = { 0, 0, 239, 67 }, .dim = 50, .anew = true },
+			/* your place and the item box back where they are (SKS-3); the time, the lap and the map (SKS-4) */
+			.moves = { { 0, 0, 22, 51, 0, 0, 0, 0, true }, { 90, 0, 165, 51, 0, 0, 0, 0, true },
+			           { 23, 0, 89, 24, 'X', 4, 'Y', 4, .q = 4 }, { 166, 0, 192, 24, 'X', 180, 'Y', 4, .q = 4 },
+			           { 193, 0, 239, 51, 'X', 73, 'Y', 48, .q = 4 } },
+		},
+	},
+	{
 		/* Banjo-Kazooie: Grunty's Revenge (USA and Europe; Europe's
 		 * English, French and German BKZX, Italy's BKZI and Spain's BKZS
 		 * are variants, the same RAM). See bk_compose. */
@@ -24723,7 +26269,7 @@ static const MapProfile profiles[] = {
 		/* about (BK_OBJS), not paused (the player's own pause screen
 		 * stays on the game screen, the last picture kept: BK-5) */
 		.live = { { BK_OBJS, 0xFF000000, 0x02000000, 4 }, { BK_PAUSE, 0xFF, 0, 1 } },
-		/* the title, the file screen, the intro: the logo (BK-4) */
+		/* the title, the file screen, the intro: the logo (SBD-4) */
 		.menu = { { BK_OBJS, 0xFFFFFFFF, 0, 4 } },
 		/* another area: a capture at once (GEN-6) */
 		.room = { { BK_AREA, 0xFF, 0, 1 } },
@@ -25059,7 +26605,8 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		.virt = sm3_virt,
 		/* the level's far background behind the status screen, in dark grey (SM3-1); not behind a score page */
-		.mapBack = { .layers = 0x4, .dim = 30, .grey = true, .when = { { SM3_SCREEN, 0xFF, SM3_IN_LEVEL, 1 } }, .alike = true },
+		.mapBack = { .layers = 0x4, .dim = 30, .grey = true, .when = { { SM3_SCREEN, 0xFF, SM3_IN_LEVEL, 1 } }, .alike = true,
+		             .keepIf = { 0x0400000C, 0xFF00, 0xF600, 2 } /* (BG2 a giant boss: 76xx in a level) */ },
 		/* in a level or on a world's panel: taken (about once a second;
 		 * the score page only when its world or scores change) */
 		.live = { { SM3_V_LIVE, 0, 1, 1 } },
@@ -25104,8 +26651,8 @@ static const MapProfile profiles[] = {
 		/* walking about: taken (about once a second); elsewhere (scenes,
 		 * conversations) the last picture stays */
 		.live = { { ML_STATE, 0xFFFF, ML_WALKING, 2 } },
-		/* a battle, the title: the logo (ML-1, ML-3) */
-		.menu = { { ML_STATE, 0xFF, 3, 1, true, 2 } },
+		/* a battle, the title, the credits: the logo (ML-1, ML-3) */
+		.menu = { { ML_V_AWAY, 0, 1, 4 } },
 		/* the star before a battle: to white as it grows, the battle's screen in from white (ML-3) */
 		.virt = ml_virt,
 		.whiteIf = { { ML_V_STAR, 0, 1, 4 } },
@@ -25158,7 +26705,7 @@ static const MapProfile profiles[] = {
 			 * 1-21) stays on the game screen, out of their way */
 			.moves = { { 0, 120, 117, 159, 'L', 0, 'T', 0 }, { 0, 0, 103, 22, 0, 0, 0, 0, true } },
 			/* behind them the battle's own scenery (BG0 the far, BG1 the near), dimmed (ML-3) */
-			.still = { .layers = 3, .dim = 50, .when = { { ML_PALBUF, 0xFFFFFFFF, 0x18C6498C, 4 } } }, /* (not in the star's colour) */
+			.still = { .layers = 3, .dim = 50, .sky = true, .when = { { ML_PALBUF, 0xFFFFFFFF, 0x18C6498C, 4 } } }, /* (not in the star's colour) */
 		},
 	},
 	{
@@ -26328,6 +27875,46 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Taxi 3 (docs/games/taxi-3.md; France only, and the owner's English translation of it). Driving is a mode 4 bitmap
+		 * (the street, with the gauges at the right painted in) with sprites over and behind it: the time (x -3 to 61, y 2),
+		 * the speed (x 58 to 121) and the distance to the next stop (x 166 to 233) along the top, priority 0, go to the second
+		 * screen, over the mission's current goal on the pause menu's meter: see tx3_compose. The gear and the revs (from
+		 * y 126), the turn signs (from y 28) and the countdown stay. */
+		.codes = { "AXQF" },
+		/* its gauges off the game screen (TX3-9) */
+		.romPatch = { { .addr = 0x08010264, .orig = tx3Fuel, .bytes = tx3None, .len = 4 },
+		              { .addr = 0x08010282, .orig = tx3Bar, .bytes = tx3None, .len = 4 } },
+		.title = "Taxi 3",
+		.logo = { .steps = { { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 } }, .mask = &logoMaskTX3 },
+		.compose = tx3_compose,
+		.virt = tx3_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* the goal taken while driving, about every second, and at once when the pause closes (TX3-4) */
+		.live = { { TX3_SCREEN, 0xFF, TX3_DRIVING, 1 }, { TX3_PAUSED, 0xFF, 0, 1 } },
+		.interval = 60,
+		.room = { { TX3_PAUSED, 0xFF, 0, 1 } },
+		/* not driving: the logo, the goal forgotten (TX3-7) */
+		.menu = { { TX3_V_OUT, 0xFF, 1, 4 } },
+		.hud = {
+			.redraw = true,
+			.on = { { TX3_SCREEN, 0xFF, TX3_DRIVING, 1 }, { 0x04000000, 0x0007, 4, 2 } },
+			.black = true,
+			.bgMask = 0,
+			/* (from above the screen: the game slides them off the top as it pauses, and back) */
+			.objs = { { -16, -48, 121, 20, 0, 1023, 0 }, { 150, -48, 239, 20, 0, 1023, 0 },
+			          /* (the distance's own panel is priority 1, as the cars are) */
+			          { 150, -48, 239, 20, 700, 1023, 1, (1u << 9) | (1u << 10) } },
+			/* paused, and till they're back in place (the speed's panel at rest): the picture as it was (TX3-5) */
+			.freeze = { { TX3_PAUSED, 0xFF, 1, 1 } },
+			.drawWith = { 58, 2, 58, 2, 797, 797, 0 },
+			/* the goal's meter over the street the mission starts in */
+			.mapBelow = true,
+			.mapSeeThrough = true,
+			.still = { .frame = true, .layers = 0x4, .from = { 60, 20, 161, 87 }, .dim = 45, .anew = true },
+		},
+	},
+	{
 		/* Mario vs. Donkey Kong (USA and Australia; Europe and Japan:
 		 * the BM5P and BM5J variants). The game has no status screen, so
 		 * the HUD moves, as Ninja Five-O's, under the pause box's LEVEL
@@ -26455,6 +28042,55 @@ static const MapProfile profiles[] = {
 		           * sun's colours dithered in) are clear, so the outline
 		           * is the edge (BT-5) */
 		          .edgeClear = { 0x8C634A, 0xC68C63, 0x7B524A, 0xDEA542 }, .rev = 1 },
+	},
+	{
+		/* Boktai 2: Solar Boy Django (USA; the other releases are
+		 * variants): the Map page of START's menu, see sbd_compose */
+		.codes = { "U32E" },
+		.title = "Boktai 2: Solar Boy Django",
+		.compose = sbd_compose,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* captures only while the player has control, boss fights included (SBD-1, SBD-4) */
+		.live = { { SBD_V_FREE, 1, 1, 4 } }, .virt = sbd_virt,
+		/* the title, the file menu and places without a Map page (SBD-5, SBD-9). Not "no place loaded"
+		 * (0x02003824): that is so for a moment between two places too */
+		.menu = { { SBD_V_NOMAP, 1, 1, 4 } },
+		/* another area or room of it (SBD-1) */
+		.room = { { 0x0203C654, 0xFFFFFFFF, 0, 4 } },
+		/* the lettering and its banner (BG2) and the banner's words (sprites), above PUSH START; the first
+		 * start asks for the sensor, the clock and the region first (in Europe the language too: A through
+		 * them, START ends the clock, A the region), as Boktai's (SBD-6) */
+		.logo = { .steps = { { 0, 600 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 },
+		                     { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 },
+		                     { K_START, 3 }, { 0, 150 }, { K_A, 3 }, { 0, 1000 } },
+		          .layers = 0x14, .maxY = 122,
+		          /* the grey and pink specks along the letters' dark sides, softened for the sky */
+		          .edgeClear = { 0x9C8484, 0x846B6B },
+		          /* the TM: over the I in USA and Europe, at the banner's right end in Japan */
+		          .hide = { { 160, 16, 192, 38, 0, 1023, -1 }, { 214, 66, 239, 86, 0, 1023, -1 } } },
+	},
+	{
+		/* Boktai 3 (Shin Bokura no Taiyou, Japan only): Boktai 2's engine and
+		 * capture, see sbd_compose */
+		.codes = { "U33J" },
+		.title = "Boktai 3: Sabata's Counterattack",
+		.compose = sbd_compose,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* captures only while the player has control, boss fights included (SSC-1, SSC-4) */
+		.live = { { SBD_V_FREE, 1, 1, 4 } }, .virt = sbd_virt,
+		/* the title and the file menu, and places without a Map page (SSC-5, SSC-10), as Boktai 2's */
+		.menu = { { SBD_V_NOMAP, 1, 1, 4 } },
+		/* another area or room of it (SSC-1) */
+		.room = { { 0x0203C9AC, 0xFFFFFFFF, 0, 4 } },
+		/* the flames (BG2) and the lettering (sprites), above the copyright
+		 * line; the first start as Boktai 2's (SSC-6) */
+		.logo = { .steps = { { 0, 600 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 },
+		                     { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 },
+		                     { K_START, 3 }, { 0, 150 }, { K_A, 3 }, { 0, 1300 } },
+		          .layers = 0x14, .maxY = 128,
+		          .hide = { { 220, 66, 239, 92, 0, 1023, -1 } } }, /* the TM */
 	},
 	{
 		/* the area's map, made on a copy and drawn live: see s2_live_view
@@ -27674,6 +29310,60 @@ static const MapProfile profiles[] = {
 		          .rev = 1 /* (made again without the yellow at its edges) */ },
 	},
 	{
+		/* Tekken Advance (USA, Europe, Japan): in a fight, the Command List of the fighter in play, up to five moves
+		 * to a page, turned by the toggle alone; the logo elsewhere (docs/games/tekken-advance.md) */
+		.codes = { "ATKE", "ATKP", "ATKJ" },
+		.title = "Tekken Advance",
+		.composePages = tk_pages,
+		.views = true, /* GEN-14, HELD: no timer (TK-3) */
+		.crop_w = GBA_W, /* a GBA screen, as the game draws it */
+		.crop_h = GBA_H,
+		.virt = tk_virt,
+		.live = { { TK_V_LIVE, 0, 1, 4 } },
+		.menu = { { TK_V_OFF, 0, 1, 4 } }, /* the last fight's list dropped (TK-2) */
+		.logoIf = { { TK_V_OFF, 0, 1, 4 } }, /* (at once) */
+		.logoIfOr = { { TK_V_LIST, 0, 1, 4 } }, /* the game's own list open (TK-6) */
+		.logoIfLast = true,
+		.cutBlack = true, /* (TK-8) */
+		.room = { { TK_V_WHO, 0, 0, 4 } }, /* a tag (TK-5) */
+		/* the title's lettering, BG3, without the TM at its lower right (TK-1) */
+		.logo = { .steps = { { 0, 600 } }, .layers = 0x08, .maxY = 91 },
+	},
+	{
+		/* Super Street Fighter II Turbo: Revival (USA; Europe and Japan's Super Street Fighter II X: Revival:
+		 * variants). Logo-only but for fights, where the HUD moves to the second screen over the stage and the
+		 * VS screen's two portraits, as Street Fighter Alpha 3's (docs/games/super-street-fighter-ii-turbo-revival.md) */
+		.codes = { "AXRE" },
+		.title = "Super Street Fighter II Turbo: Revival",
+		.logoOnly = true,
+		.virt = ssf_virt,
+		.hud = {
+			.on = { { SSF_V_HUD, 0, 1, 4 } },
+			.keep = { { SSF_V_HOLD, 0, 1, 4 } }, /* (SSF-5, SSF-6) */
+			.onSoon = { { SSF_V_SOON, 0, 1, 4 } }, /* (never a frame of it on the game screen) */
+			.comeUp = { 12, true }, /* (the game cuts from black to the fight: no logo in between, GEN-30) */
+			.bgMask = 0x8,
+			/* the HUD's sprites, each always in its place: the two portraits (tiles 280-287 and 344-351, palettes 6
+			 * and 7), the time (digits 264-273, palette 10) and SUPER on a full gauge (256-263, palette 10). ROUND,
+			 * FIGHT, the hit counts and K.O. are sprites too, in the middle, and stay (SSF-3, SSF-4) */
+			.objs = { { 0, 0, 12, 16, 280, 347, -1, 0x40 }, { 212, 0, 232, 16, 284, 351, -1, 0x80 },
+			          { 110, 5, 122, 9, 264, 273, -1, 0x400 }, { 14, 150, 218, 154, 256, 263, -1, 0x400 } },
+			/* behind them the stage without the fighters (BG0-2), still and dimmed, and over it the VS screen's two
+			 * portraits (SSF-7, GEN-29; the owner's request, Dec 27, 2026) */
+			.black = true,
+			.still = { .layers = 0x7, .dim = 45, .sky = true, .plain = true },
+			/* the VS screen with its VS at full brightness: BG0, the two portraits, clear where the screen's white
+			 * shows (BG1); the VS and the lettering are sprites */
+			.held = { .when = { { 0x04000008, 0xFFFF, 0x1F80, 2 }, { 0x0400000A, 0xFFFF, 0x1E8D, 2 } },
+			          .probes = { { 100, 116, 0xFF7B00 }, { 103, 117, 0xFF7B00 }, { 106, 116, 0xFF7B00 }, { 135, 117, 0xFF7B00 } },
+			          .tol = 2, .y0 = 0, .y1 = 159, .at = 0, .layers = 0x1,
+			          .drop = { { 0x0400000A, 0xFFFF, 0x0A00, 2 } } }, /* (the Mode menu: Training has no VS screen) */
+		},
+		/* the title's lettering cut from its picture (tools/make_logo_masks.py, ssf2), reached with no button
+		 * pressed; without PRESS START, a sprite */
+		.logo = { .steps = { { 0, 1090 } }, .mask = &logoMaskSSF2, .clearBlack = true, .hide = { { -64, -64, 255, 255, 0, 1023, -1 } } },
+	},
+	{
 		/* The Lord of the Rings: The Return of the King (USA and Europe in one ROM): in a level the
 		 * stats page from START's menu, the backpack the other view; with the menu open, the page it
 		 * isn't showing; the logo off-game. See lotr_pages_at
@@ -27990,6 +29680,19 @@ static const MapProfile profiles[] = {
 		          .layers = 0x14, .edgeClear = { 0x390021 }, .holes = { { 219, 91, 230, 97 } } /* (the ™) */ },
 	},
 	{
+		/* Rhythm Tengoku (Japan, both dumps, and Rhythm Heaven Silver, its English translation): a rhythm game's title
+		 * card, held still, while it's played (rt_card, RTG-2); elsewhere the logo (RTG-3) */
+		.codes = { "BRIJ" },
+		.title = "Rhythm Tengoku",
+		.logoOnly = true,
+		.snap = { .showMin = 1, .step = rt_card },
+		/* the title's name on its five discs, sprites, without the stars round it, the line above or PRESS A BUTTON:
+		 * past the health warning (A) (RTG-1) */
+		.logo = RT_LOGO,
+		.logoFor = rtLogos,
+		.nLogoFor = (int) COUNT(rtLogos),
+	},
+	{
 		/* Pac-Man Collection (USA, Europe, Japan in English; the Wii U Virtual Console dumps the same):
 		 * the collection's title and game select show its own logo, each game its own (pmc_pick,
 		 * logoPerPick: PMC-1, PMC-2). No second screen pictures yet: the logo throughout (PMC-3). */
@@ -28030,6 +29733,20 @@ static const MapProfile profiles[] = {
 		/* the title's lettering, cut out of the title's glow by its shape (tools/make_logo_masks.py,
 		 * sims): English on the language list (A), past EA's and Maxis's screens (TSB-1) */
 		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1300 } }, .mask = &logoMaskSIMS, .rev = 1 },
+	},
+	{
+		/* Game & Watch Gallery 4 (USA; Europe, Game & Watch Gallery Advance: gwg_eur). In a game its name from Game
+		 * Select over Game Select's pattern (gwg_live_view), and a Modern game's score and misses under it, a variant for
+		 * each layout (gwg_pick); elsewhere the logo (GWG-4) */
+		.codes = { "AQWE" },
+		.title = "Game & Watch Gallery 4",
+		.logoOnly = true,
+		.pick = gwg_pick,
+		.virt = gwg_virt,
+		.liveView = gwg_live_view,
+		.hud = { .on = { { GWG_V_LAYOUT, 0, 0xFF, 4 } }, .mapBelow = true, .black = true }, /* (the variants': gwg_layout) */
+		/* the title's ribbon and letters, BG0 alone, above PRESS A BUTTON (GWG-1) */
+		.logo = { .steps = { { 0, 1000 } }, .layer = 0, .maxY = 66 },
 	},
 	{
 		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). In a level, the level's map (tj_live_view, TJ-3);
@@ -29163,6 +30880,18 @@ static void tgr_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* Road Trip: Shifting Gears in Europe (Gadget Racers: its languages, a question and a note first) and Japan (Choro Q
+ * Advance 2: a note to put away with A): the same races, registers and addresses; their own titles (RTS-1) */
+static void rts_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 110 }, { K_A, 4 }, { 0, 2100 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+static void rts_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 1500 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* Moto Racer Advance in Europe: its title comes later (its own licence screen first), its race's HUD is on BG1 (the same
  * BG1CNT 0x1E0C as the USA's BG0CNT; BG0 is on but empty, at priority 1), and its race's phase is 0x208 bytes lower
  * than the USA's (MRA-1, MRA-2, MRA-4) */
@@ -29192,10 +30921,25 @@ static const Variant variants[] = {
 	{ "APC2", "APCE", 0, pmc_arrangement },
 	{ "APC3", "APCE", 0, pmc_pacattack },
 	{ "APC4", "APCE", 0, pmc_pacmania },
+	/* Hamtaro: Ham-Ham Heartbreak (Europe; Japan): its own titles (HHB-1) */
+	{ "AH3P", "AH3E", 0, hhb_eur },
+	{ "AH3J", "AH3E", 0, hhb_jpn },
+	/* Game & Watch Gallery 4: Europe's release, then the ways its Modern games lay out their counters, and Classic */
+	{ "AQWP", "AQWE", 0, gwg_eur },
+	{ "GWA1", "AQWE", 0, gwg_top },
+	{ "GWA2", "AQWE", 0, gwg_mario },
+	{ "GWA3", "AQWE", 0, gwg_fire_attack },
+	{ "GWA4", "AQWE", 0, gwg_fire },
+	{ "GWA5", "AQWE", 0, gwg_dkjr },
+	{ "GWA6", "AQWE", 0, gwg_dk3 },
+	{ "GWA7", "AQWE", 0, gwg_boxing },
+	{ "GWA8", "AQWE", 0, gwg_classic },
 	/* The Sims (Japan): The Sims Bustin' Out's game, its own title (TSB-1) */
 	{ "B4PJ", "ASIE", 0, tsb_jpn },
 	/* Hamtaro: Ham-Ham Games (Japan, USA): its language list (HHG-1) */
 	{ "B85A", "B85P", 0, hhg_usa },
+	/* Tottoko Hamutarou 4 (Japan), Hamtaro: Rainbow Rescue: its own title (HRR-1) */
+	{ "A84J", "A84P", 0, hrr_jpn },
 	/* Tom and Jerry in Infurnal Escape (Europe): its language list first (TJ-1) */
 	{ "AIFP", "AIFE", 0, tj_eur },
 	/* Yoshi Topsy-Turvy: its own steps to the title in each release (YTT-1) */
@@ -29246,6 +30990,9 @@ static const Variant variants[] = {
 	/* Boktai: Europe and Japan (the USA release's addresses: bk_compose) */
 	{ "U3IP", "U3IE", 0, NULL },
 	{ "U3IJ", "U3IE", 0, NULL },
+	/* Boktai 2: Japan and Europe (their addresses are in sbdGames) */
+	{ "U32J", "U32E", 0, NULL },
+	{ "U32P", "U32E", 0, NULL },
 	/* Golden Sun: The Lost Age's other releases */
 	{ "AGFD", "AGFE", 0, gs2_ger },
 	{ "AGFF", "AGFE", 0, gs2_fra },
@@ -29261,6 +31008,8 @@ static const Variant variants[] = {
 	{ "AVRP", "AVRE", 0, vr3_eur },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "BRAP", "BRAE", 0, rga_eur },
+	{ "AQ2P", "A6RE", 0, rts_eur },
+	{ "AQ2J", "A6RE", 0, rts_jpn },
 	{ "AYEJ", "BTGE", 0, tgr_jpn },
 	{ "BTGP", "BTGE", 0, NULL },
 	{ "BTGX", "BTGE", 0, tgr_eur },
@@ -29440,6 +31189,8 @@ static const Variant variants[] = {
 	 * screen, their own titles (SFA-7) */
 	{ "AZUP", "AZUE", 0, sfa3_eur },
 	{ "AZUJ", "AZUE", 0, sfa3_jpn },
+	{ "AXRP", "AXRE", 0, ssf_eur },
+	{ "AXRJ", "AXRE", 0, ssf_jpn },
 	/* Crash Bandicoot Fusion (Europe) and Crash Bandicoot Advance:
 	 * Wakuwaku Tomodachi Daisakusen! (Japan): Crash Bandicoot Purple's
 	 * screens at their own addresses (cbp_region) */
@@ -29563,7 +31314,7 @@ static void composers_forget(void) {
 	/* Tactics Ogre */
 	toNoAimsAt = 0, toStale = 0, toLastWorld = 0, toWasWorld = 0, toAfterEnemy = 0;
 	/* Super Mario Advance 3's last score page; MOTHER 3's map found */
-	sm3Have = false;
+	sm3Have = false, sm3Taken = SM3_ON_PANEL, gsTakenBattle = false;
 	m3HasMap = false;
 	/* the Final Fantasies' parties kept for battles (and I & II's map found
 	 * for a party) */
@@ -29578,6 +31329,8 @@ static void composers_forget(void) {
 	/* Boktai's clock and sun lines */
 	memset(&btClock, 0, sizeof(btClock)), memset(&btRise, 0, sizeof(btRise)), memset(&btSet, 0, sizeof(btSet));
 	btCutAt = -1;
+	sbdClockAt = -1; /* Boktai 2's clock, sunrise and sunset */
+	sbdSun[0].w = sbdSun[1].w = 0;
 	/* the Breath of Fires' party overviews kept for battles */
 	bofKept.ok = false;
 	bof2Kept.ok = false;
@@ -29645,6 +31398,15 @@ bool profile_patch_rom(const MapProfile* p, Emu* e) {
 		}
 	}
 	return true;
+}
+
+void profile_unpatch_rom(const MapProfile* p, Emu* e) {
+	for (const RomPatch* r = p->romPatch; r < p->romPatch + COUNT(p->romPatch) && r->addr; ++r) {
+		if (!r->orig) continue;
+		int same = 0;
+		while (same < r->len && emu_read8(e, r->addr + same) == r->bytes[same]) ++same;
+		for (int i = 0; same == r->len && i < r->len; ++i) emu_write8(e, r->addr + i, r->orig[i]);
+	}
 }
 
 /* ---------------------------------------------------------- known dumps */

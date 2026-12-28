@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `B85P` entry, with `B85A` in `variants[]` |
 | Tests | `tests/regress/hamtaro-ham-ham-games.json` (`tools/regress.py hamtaro-ham-ham-games`) |
 | Toggle | `views`, `HELD`: the Results and the Schedule (HHG-2, HHG-3), both taken together · GEN-14 |
-| Status | tested on the device on every release (Dec 28, 2026) |
+| Status | tested and working on the device on every release (side build 3, Dec 28, 2026) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list hamtaro-ham-ham-games`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
