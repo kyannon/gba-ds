@@ -37,7 +37,7 @@ START opens the game's own menu, and its first page is a map of where you are. B
 
 **SBD-9. No Map page.** In a place whose menu has no Map page at all, the second screen shows the logo, not the map of the place before, and nothing is tried. (The game can switch the page off anywhere; the only such places found so far are in Boktai 3.)
 
-**SBD-10. Sunrise and sunset.** At the map's top right, the second screen has the times of sunrise and sunset, the sunrise above, as in Boktai (BT-8). They are the ITEM page's own lines (SELECT + A there turns the clock into the sunrise, then the sunset), cut out with the page's cream round them on the hidden copy; your own page keeps the line you left it on. They cover that corner of the map. The USA has SUNRISE and SUNSET, Japan 日の出 and 日の入, Europe its little moon and sun. They are taken with the clock, and stay with the map (SBD-4); the "unknown" page has them too.
+**SBD-10. Sunrise and sunset.** At the map's top right, the second screen has the times of sunrise and sunset, the sunrise above, as in Boktai (BT-8). They are the ITEM page's own lines (SELECT + A there turns the clock into the sunrise, then the sunset), cut out with the page's cream round them on the hidden copy; your own page keeps the line you left it on. They cover that corner of the map, in a box edged as the name bar is: its dark brown line against the map, then its paler one, copied from the bar. The USA has SUNRISE and SUNSET, Japan 日の出 and 日の入, Europe its little moon and sun. They are taken with the clock, and stay with the map (SBD-4); the "unknown" page has them too.
 
 ## Addresses
 

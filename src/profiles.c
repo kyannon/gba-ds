@@ -16700,16 +16700,23 @@ static bool sbd_sun_cut(Emu* s, const SbdGame* g, int which) {
 	for (int y = 0; y < SBD_SUN_H; ++y) memcpy(sbdSun[which].px[y], px + y * GBA_W + x0, (size_t) w * sizeof(*px));
 	return true;
 }
-/* over the map's top right corner, one above the other, ending where the clock does */
-static void sbd_sun_put(uint32_t* px) {
+/* over the map's top right corner, one above the other, ending where the clock
+ * does; edged on the left and below as the name bar is on top (its two rows of
+ * pixels, the dark one against the map) */
+static void sbd_sun_put(uint32_t* px, const SbdGame* g) {
 	int n = 0, w = 0;
 	for (int i = 0; i < 2; ++i) {
 		n += sbdSun[i].w > 0;
 		if (sbdSun[i].w > w) w = sbdSun[i].w;
 	}
 	if (!n) return;
-	for (int y = 0; y < n * SBD_SUN_H + 2 * SBD_SUN_PAD; ++y) {
-		for (int x = SBD_CLOCK_R + 1 - w - SBD_SUN_PAD; x < GBA_W; ++x) px[y * GBA_W + x] = SBD_CREAM | 0xFF000000u;
+	const uint32_t dark = px[g->bar * GBA_W], pale = px[(g->bar + 1) * GBA_W], cream = px[(g->bar + 2) * GBA_W];
+	const int x0 = SBD_CLOCK_R + 1 - w - SBD_SUN_PAD - 2, y1 = n * SBD_SUN_H + 2 * SBD_SUN_PAD + 1;
+	for (int y = 0; y <= y1; ++y) {
+		for (int x = x0; x < GBA_W; ++x) {
+			int in = x - x0 < y1 - y ? x - x0 : y1 - y; /* how far in from the edge */
+			px[y * GBA_W + x] = in == 0 ? dark : in == 1 ? pale : cream;
+		}
 	}
 	int row = SBD_SUN_PAD;
 	for (int i = 0; i < 2; ++i) {
@@ -16777,7 +16784,7 @@ static const char* sbd_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	/* SBD-3, SBD-10: the clock, sunrise and sunset, now and then */
 	if ((sbdClockAt < 0 || bt_ms() - sbdClockAt >= BT_REFRESH_MS) && sbd_turn(s, g, g->sunPage) && sbd_visit(s, g)) sbdClockAt = bt_ms();
 	if (sbdClockAt >= 0) {
-		sbd_sun_put(px);
+		sbd_sun_put(px, g);
 		for (int y = 0; y < SBD_CLOCK_H; ++y) {
 			memcpy(px + (SBD_CLOCK_Y + y) * GBA_W + SBD_CLOCK_R + 1 - sbdClock.w, sbdClock.px[y], (size_t) sbdClock.w * sizeof(*px));
 		}
