@@ -1,0 +1,241 @@
+{
+ "game": "Lilo & Stitch",
+ "rules": "docs/games/lilo-and-stitch.md",
+ "cases": [
+  {
+   "id": "las-logo-alte",
+   "kind": "logo",
+   "rom": "ALTE",
+   "desc": "ALTE logo extraction",
+   "rules": [
+    "GEN-1",
+    "LAS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "las-logo-altp",
+   "kind": "logo",
+   "rom": "ALTP",
+   "desc": "ALTP logo extraction",
+   "rules": [
+    "GEN-1",
+    "LAS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "las-logo-altp-rev1",
+   "kind": "logo",
+   "rom": "ALTP+rev1",
+   "desc": "ALTP+rev1 logo extraction",
+   "rules": [
+    "GEN-1",
+    "LAS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "las-us-beach",
+   "rom": "ALTE",
+   "state": "lilo-and-stitch/us-beach.ss",
+   "desc": "the beach (Stitch): the HUD in the three boxes",
+   "rules": [
+    "LAS-2",
+    "LAS-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las-us-beach-pause",
+   "rom": "ALTE",
+   "state": "lilo-and-stitch/us-beach.ss",
+   "desc": "the pause: the password only on the game screen",
+   "rules": [
+    "LAS-3",
+    "LAS-4"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "LAS-3",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las-us-ship",
+   "rom": "ALTE",
+   "state": "lilo-and-stitch/us-ship.ss",
+   "desc": "in the ship",
+   "rules": [
+    "LAS-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las-us-lilo",
+   "rom": "ALTE",
+   "state": "lilo-and-stitch/us-lilo.ss",
+   "desc": "Lilo, sneaking: no shots",
+   "rules": [
+    "LAS-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las-us-junkyard",
+   "rom": "ALTE",
+   "state": "lilo-and-stitch/us-junkyard.ss",
+   "desc": "the junkyard planet",
+   "rules": [
+    "LAS-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las-us-title",
+   "rom": "ALTE",
+   "state": "lilo-and-stitch/us-title.ss",
+   "desc": "the title: the logo",
+   "rules": [
+    "LAS-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "LAS-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "LAS-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "las-eu-beach",
+   "rom": "ALTP",
+   "state": "lilo-and-stitch/eu-beach.ss",
+   "desc": "Europe's own panel",
+   "rules": [
+    "LAS-2",
+    "LAS-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las-eu-rev1-beach",
+   "rom": "ALTP+rev1",
+   "state": "lilo-and-stitch/eu-rev1-beach.ss",
+   "desc": "Europe Rev 1: the same",
+   "rules": [
+    "LAS-2",
+    "LAS-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  }
+ ]
+}

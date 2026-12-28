@@ -6295,6 +6295,41 @@ static const char* yw_compose_jp(Emu* s, const void* state, uint32_t* out, int w
 	return yw_compose_for(&ywJP, s, state, out, w, h);
 }
 
+/* ------------------------------------------------------ Lilo & Stitch
+ *
+ * docs/games/lilo-and-stitch.md. START's screen, a blue panel with three boxes (the same in every kind of level; Europe's has a moon
+ * behind it, and its boxes are wider),
+ * taken on the hidden copy without its sprites (the password, the advice, the choices), the level's HUD laid out in the
+ * boxes: lives and health, the counts, the charge and the points. */
+#define LAS_V_PLAY 0xF0000001u
+/* the HUD's face: 16x16 at 0,2 in palette 14 (Stitch, Lilo or the ship; its tile moves with what else is shown) */
+static uint32_t las_virt(Emu* e, uint32_t addr) {
+	if (addr != LAS_V_PLAY || !(emu_read16(e, 0x04000000) & 0x1000)) return 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a = emu_read16(e, 0x07000000 + i * 8), b = emu_read16(e, 0x07000002 + i * 8), c = emu_read16(e, 0x07000004 + i * 8);
+		if ((a & 0xC3FF) == 2 && (b & 0xC1FF) == 0x4000 && c >> 12 == 14 && !(c & 0xC00)) return 1;
+	}
+	return 0;
+}
+/* the panel: the green edges of its three boxes, black inside */
+static bool las_panel(Emu* e) {
+	const uint32_t* fb = emu_fb(e);
+	const uint32_t green = 0x73FF63;
+	return (fb[53 * GBA_W + 150] & 0xFFFFFF) == green && (fb[90 * GBA_W + 100] & 0xFFFFFF) == green && (fb[157 * GBA_W + 100] & 0xFFFFFF) == green &&
+	       (fb[62 * GBA_W + 100] & 0xFFFFFF) == green && !(fb[50 * GBA_W + 100] & 0xFFFFFF) && !(fb[154 * GBA_W + 100] & 0xFFFFFF);
+}
+static const char* las_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!las_virt(s, LAS_V_PLAY)) return "not in a level";
+	if (las_panel(s)) return "paused in the game";
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, las_panel, 4, 90)) return "the pause panel didn't come up";
+	paint_layers(s, out, w, 0x0F, 0, 0, GBA_W - 1, GBA_H - 1);
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Zoids: Legacy
  *
  * The second screen, from zl_compose on the hidden copy:
@@ -24232,6 +24267,26 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 	},
 	{
+		/* Lilo & Stitch (USA, Europe): the HUD in the pause panel's boxes, see las_compose
+		 * (docs/games/lilo-and-stitch.md) */
+		.codes = { "ALTE" },
+		.title = "Lilo & Stitch",
+		/* the title's surfboard with the name on it: sprites, once the opening has played (LAS-1) */
+		.logo = { .steps = { { 0, 1350 } }, .layers = 0x10, .maxY = 52 },
+		.compose = las_compose,
+		.virt = las_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { LAS_V_PLAY, 1, 1, 4 } },
+		.hud = {
+			.on = { { LAS_V_PLAY, 1, 1, 4 } },
+			.objs = { { -8, -4, 239, 19, 0, 1023, 0, 1u << 14 } },
+			.moves = { { -8, -4, 95, 27, 'C', 120, 'M', 124, .q = 4 }, { 96, -4, 180, 16, 'C', 84, 'M', 72, .q = 3 },
+			           { 181, -4, 239, 16, 'C', 165, 'M', 32, .q = 4 } },
+			.mapBelow = true,
+			.mapWithHud = true,
+		},
+	},
+	{
 		/* Mega Man Zero (USA and Europe; Rockman Zero in Japan, the same RAM and screens): the pause menu's
 		 * status page, and beside it its ELF LIST, for while the player has the status page open: mmz_pages. */
 		.codes = { "AZCE", "ARZJ" },
@@ -28949,7 +29004,14 @@ static void rcr_jpn(MapProfile* p) {
 	p->logo.rev = 1; /* had the panel */
 }
 
+/* Lilo & Stitch in Europe: its pause panel's middle box is further left (LAS-2) */
+static void las_eur(MapProfile* p) {
+	p->hud.moves[1].x = 68;
+}
+
 static const Variant variants[] = {
+	/* Lilo & Stitch (LAS-2) */
+	{ "ALTP", "ALTE", 0, las_eur },
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */

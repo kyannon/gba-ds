@@ -2303,6 +2303,42 @@
     "3": ["jp-falzar-battle-custom.ss", "MMBN6-7, MMBN6-4: a random battle's custom screen, loaded cold: the chip under the cursor: its card at the left and its description at the right, in one window of the custom screen's own colours, no black; RIGHT: the next chip's; START (cursor on OK): the last one stays; A: the logo while fighting (no status taken before it)."]
    }
   },
+  "lilo-and-stitch": {
+   "Lilo & Stitch (USA)": {
+    "1": [
+     "us-beach.ss",
+     "The beach (Stitch): the HUD in the three boxes (LAS-2, LAS-3). Then press START: the pause: the password only on the game screen."
+    ],
+    "2": [
+     "us-ship.ss",
+     "In the ship (LAS-2)."
+    ],
+    "3": [
+     "us-lilo.ss",
+     "Lilo, sneaking: no shots (LAS-2)."
+    ],
+    "4": [
+     "us-junkyard.ss",
+     "The junkyard planet (LAS-2)."
+    ],
+    "5": [
+     "us-title.ss",
+     "The title: the logo (LAS-5)."
+    ]
+   },
+   "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": [
+     "eu-beach.ss",
+     "Europe's own panel (LAS-2, LAS-3)."
+    ]
+   },
+   "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)": {
+    "1": [
+     "eu-rev1-beach.ss",
+     "Europe Rev 1: the same (LAS-2, LAS-3)."
+    ]
+   }
+  },
   "madagascar": {
    "Madagascar (USA)": {
     "1": [
