@@ -275,12 +275,12 @@ function serveTick() {
   }
   const done = sh.call("web_serve_result", serve.info);
   if (!done) return;
-  const mem = sh.memory.buffer, i = new Uint32Array(mem, serve.info, 22);
+  const mem = sh.memory.buffer, i = new Uint32Array(mem, serve.info, 32);
   const frames = i[0], n = i[4], err = i[5] ? cstr(sh.memory, i[5]) : "";
   const errB = new TextEncoder().encode(err + "\0");
   const len = (n * frames + 256) * 4 + errB.length;
-  // (room for the most frames a capture has, so the one buffer always does)
-  if (!serve.outSpare || serve.outSpare.byteLength < len) serve.outSpare = new ArrayBuffer(Math.max(len, (n * 16 + 256) * 4 + 256));
+  // (room for the most frames a capture has, mapcap.h's MAP_MAX_FRAMES, so the one buffer always does)
+  if (!serve.outSpare || serve.outSpare.byteLength < len) serve.outSpare = new ArrayBuffer(Math.max(len, (n * 24 + 256) * 4 + 256));
   const out = new Uint8Array(serve.outSpare);
   serve.outSpare = null;
   for (let f = 0; f < frames; f++) out.set(new Uint8Array(mem, i[6 + f], n * 4), n * 4 * f);
