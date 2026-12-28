@@ -418,6 +418,135 @@
    ]
   },
   {
+   "id": "sks-start",
+   "rom": "AS4E",
+   "state": "shrek-swamp-kart-speedway/select.ss",
+   "desc": "from the choice of racer into a race: the logo, the game's S-shaped wipe on both screens, then the time, lap and map through the start lights",
+   "rules": [
+    "SKS-2",
+    "SKS-3",
+    "SKS-4",
+    "SKS-6"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     110,
+     "A"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     290,
+     "A"
+    ],
+    [
+     296,
+     "-"
+    ],
+    [
+     380,
+     "A"
+    ],
+    [
+     386,
+     "-"
+    ],
+    [
+     470,
+     "A"
+    ],
+    [
+     476,
+     "-"
+    ]
+   ],
+   "shots": {
+    "course": 350,
+    "wipe": 450,
+    "lights": 650,
+    "race": 900
+   },
+   "checks": [
+    {
+     "rule": "SKS-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "course",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SKS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "lights",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SKS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SKS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SKS-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    },
+    {
+     "rule": "SKS-2",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
    "id": "sks-single",
    "rom": "AS4E",
    "state": "shrek-swamp-kart-speedway/race.ss",
