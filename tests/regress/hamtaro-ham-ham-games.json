@@ -128,6 +128,245 @@
    ]
   },
   {
+   "id": "hhg-eu-start-fades",
+   "rom": "B85P",
+   "desc": "as the game starts, the logo fades to white and to black with the game screen; never an empty picture",
+   "rules": [
+    "HHG-7"
+   ],
+   "shots": {
+    "white": 20,
+    "falling": 78,
+    "white-again": 91,
+    "black": 103,
+    "lit": 150
+   },
+   "checks": [
+    {
+     "rule": "HHG-7",
+     "what": "white, as the game screen",
+     "type": "pixels",
+     "shot": "white",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       980,
+       72,
+       "FFFFFF"
+      ],
+      [
+       40,
+       690,
+       "FFFFFF"
+      ],
+      [
+       980,
+       690,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-7",
+     "what": "white, as the game screen",
+     "type": "pixels",
+     "shot": "white-again",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       980,
+       72,
+       "FFFFFF"
+      ],
+      [
+       40,
+       690,
+       "FFFFFF"
+      ],
+      [
+       980,
+       690,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-7",
+     "what": "black, as the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       40,
+       690,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-7",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "lit",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-7",
+     "what": "no figures before an event",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "hhg-eu-door-fade",
+   "rom": "B85P",
+   "state": "hamtaro-ham-ham-games/eu-day-4.ss",
+   "desc": "out of the room by the door below: the Results fade to black with the game screen, and back",
+   "rules": [
+    "HHG-5"
+   ],
+   "input": [
+    [
+     60,
+     "DOWN"
+    ],
+    [
+     160,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 58,
+    "falling": 113,
+    "black": 125,
+    "rising": 137,
+    "after": 175
+   },
+   "checks": [
+    {
+     "rule": "HHG-5",
+     "what": "black, as the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       40,
+       690,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HHG-5",
+     "what": "darker, as the game screen",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "falling",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HHG-5",
+     "what": "the Results back in full",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
    "id": "hhg-eu-toggle",
    "rom": "B85P",
    "state": "hamtaro-ham-ham-games/eu-day-4.ss",
@@ -1546,6 +1785,8 @@
    ],
    "shots": {
     "to-bed": 60,
+    "circle": 600,
+    "closed": 860,
     "results": 990,
     "next-day": 1330
    },

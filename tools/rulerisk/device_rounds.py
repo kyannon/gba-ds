@@ -53,6 +53,9 @@ ROUNDS = {
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 2),
 		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
 	],
+	"hamtaro-ham-ham-games": [
+		("2026-12-28", "side build hamtaro 1 (c4156a04)", 1),  # the medal table stayed lit as the game faded to black at a door
+	],
 	"slime-morimori-dragon-quest": [
 		("2026-12-08", "side build 2", 2),  # the logo after walking back a room, slow paused pages (d7a10be2)
 		("2026-12-09", "side build 4 (52d33fb)", 0),  # "works great in testing"
