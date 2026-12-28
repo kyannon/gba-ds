@@ -239,6 +239,142 @@
    ]
   },
   {
+   "id": "hhb-us-status-wipe",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-clubhouse.ss",
+   "desc": "into the Status and out: the map darkens as the screen closes from the sides, is black with it, and comes back",
+   "rules": [
+    "HHB-5"
+   ],
+   "input": [
+    [
+     80,
+     "SELECT"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     190,
+     "SELECT"
+    ],
+    [
+     194,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 78,
+    "closing": 88,
+    "black": 98,
+    "open": 180,
+    "back": 240
+   },
+   "checks": [
+    {
+     "rule": "HHB-5",
+     "what": "darker, by as much as is covered",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "closing",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HHB-5",
+     "what": "black, as the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       40,
+       690,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HHB-5",
+     "what": "the map in full beside the Status",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "open",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "HHB-5",
+     "what": "the map in full again",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
    "id": "hhb-us-place",
    "rom": "AH3E",
    "state": "hamtaro-ham-ham-heartbreak/us-sunny-peak.ss",
@@ -1150,6 +1286,110 @@
    "config": {
     "toggle": "1"
    }
+  },
+  {
+   "id": "hhb-jp-door-wipe",
+   "rom": "AH3J",
+   "state": "hamtaro-ham-ham-heartbreak/jp-fun-land.ss",
+   "desc": "through a door: the map darkens with the circle that closes, is black with it, and comes back as it opens",
+   "rules": [
+    "HHB-5"
+   ],
+   "input": [
+    [
+     60,
+     "UP"
+    ],
+    [
+     150,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 58,
+    "closing": 88,
+    "black": 96,
+    "opening": 106,
+    "after": 125
+   },
+   "checks": [
+    {
+     "rule": "HHB-5",
+     "what": "darker",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "closing",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HHB-5",
+     "what": "black, as the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       40,
+       690,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HHB-5",
+     "what": "the map in full again",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
   },
   {
    "id": "hhb-jp-dictionary",

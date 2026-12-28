@@ -182,6 +182,9 @@ ROUNDS = {
 		("2026-12-26", "side build logo-outlines-redrawn-5 1 (c3517bc5)", 1),  # the logo's outline rough
 		("2026-12-26", "side build logo-outlines-redrawn-5 2 (ee92441e)", 0),  # the redrawn logo: "merge"
 	],
+	"hamtaro-ham-ham-heartbreak": [
+		("2026-12-28", "side build hamtaro 2 (ae807acd)", 0),  # "all tests pass on device"
+	],
 	"harvest-moon-more-friends-of-mineral-town": [
 		("2026-12-03", "side build 1", 0),  # "tests all pass on device"
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
