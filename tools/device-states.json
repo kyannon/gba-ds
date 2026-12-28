@@ -4794,6 +4794,19 @@
     "1": ["eu-demo.ss", "Europe's demo drive: the logo, the map left on the game screen (SRR-6)."],
     "2": ["eu-drive.ss", "Europe, Road Rage: the same as the USA, paused too (SRR-4, SRR-5)."]
    }
+  },
+  "need-for-speed-underground-2": {
+   "Need for Speed - Underground 2 (USA, Europe) (En,Fr,De,It)": {
+    "1": ["title.ss", "Title: the idle logo, the steel 2 (NSU2-1, NSU2-6)."],
+    "2": ["select.ss", "The main menu, A three times: a random race. Whatever its kind, TIME's border mirrors LAP's; a drag race has all its boxes at the right (NSU2-2, NSU2-4)."],
+    "3": ["circuit.ss", "A circuit race: POS and LAP at the top left, TIME and BEST at the top right, the dial at the bottom in the middle, all one and a half times as big (NSU2-3, NSU2-4, NSU2-8)."],
+    "4": ["race.ss", "A drag race: POS, TIME and BEST at the top right; both gauges where the game draws them, at their own size (NSU2-3, NSU2-4)."],
+    "5": ["drift.ss", "A drift event: LAP at the top left with the points under it, TIME and COMBO at the top right, the dial at the bottom (NSU2-4)."],
+    "6": ["trial.ss", "A time trial: LAP at the left, TIME at the right, the dial at the bottom (NSU2-4)."],
+    "7": ["circuit.ss", "A circuit race, then START: straight from the race to the pause page, the boxes kept on the second screen (NSU2-5)."],
+    "8": ["minigame.ss", "Engine Tuning: the logo, everything on the game screen (NSU2-6)."],
+    "9": ["free.ss", "A free run: LAP at the left, TIME and BEST at the right, their red border open at the screen's right edge as LAP's is at the left (NSU2-4)."]
+   }
   }
  }
 }

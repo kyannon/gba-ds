@@ -1112,4 +1112,9 @@ ROUNDS = {
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 1),  # "AVERAGE" cut; the logo made whole
 		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
 	],
+	"need-for-speed-underground-2": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # the same, seen in the recording; the rest a change of layout
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 1),  # the times' border the wrong way round where they come from the left
+	],
 }

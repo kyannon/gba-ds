@@ -29863,9 +29863,9 @@ static const MapProfile profiles[] = {
 			.gameHold = { .when = { 0x03005540, 0xFF, 1, 1 }, .sprites = { { -4, 4, 212, 12, 0, 1023, 0, 1u << 4, 0, 1u << 2 } } },
 			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
 			/* all 1 1/2 times its size (NSU2-4): POS and LAP at the top left, TIME and BEST (or a drift event's COMBO, which the
-			 * game has under LAP) at the top right, the dial at the bottom, in the middle; a drift event's total and points under
+			 * game has under LAP, their border turned round then) at the top right, the dial at the bottom, in the middle; a drift event's total and points under
 			 * LAP. A drag race's gauges stay where they are, its rev bar as tall as the screen */
-			.moves = { { 0, 19, 66, 44, 'X', 142, 'Y', 6, .q = 3, .ifObj = &nsu2LeftTime }, { 0, 0, 66, 44, 'X', 0, 'Y', -6, .q = 3, .ifObj = &nsu2Left },
+			.moves = { { 0, 19, 66, 44, 'X', 151, 'Y', 6, .q = 3, .ox = 1, .turn = 0xFF0000, .ifObj = &nsu2LeftTime }, { 0, 0, 66, 44, 'X', 0, 'Y', -6, .q = 3, .ifObj = &nsu2Left },
 			           { 176, 0, 239, 44, 'X', 144, 'Y', -6, .q = 3 }, { 78, 0, 161, 36, 'X', 0, 'Y', 26, .q = 3 },
 			           { 174, 96, 239, 159, 'X', 70, 'Y', 63, .q = 3, .ifObj = &nsu2Dial } },
 		},
