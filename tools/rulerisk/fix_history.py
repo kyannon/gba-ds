@@ -41,8 +41,6 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
-	"0a8ab1e4": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the split went off as the pause's menu moved
-	"2cb351a7": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the strip's window has its blending off round a sign
 	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
 	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
 	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
@@ -1267,6 +1265,4 @@ FIX_DETAIL = {
 	"b3211995": dict(rule="SW-7", fix="sturdy"),
 	"b3211995/2": dict(rule="SW-5", fix="sturdy"),
 	"b3211995/3": dict(rule="SW-2", fix="sturdy"),
-	"0a8ab1e4": dict(rule="KEOD-4", fix="sturdy"),
-	"2cb351a7": dict(rule="KEOD-7", fix="sturdy"),
 }
