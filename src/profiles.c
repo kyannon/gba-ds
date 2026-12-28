@@ -21715,6 +21715,7 @@ static bool ppg_armed_e(Emu* g) {
 #include "doom_ii.inc"
 #include "duke.inc"
 #include "ecks.inc"
+#include "ballistic.inc"
 
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
@@ -27946,6 +27947,40 @@ static const MapProfile profiles[] = {
 		},
 		.controls = { .fps = evs_fps },
 	},
+	{
+		/* Ballistic: Ecks vs. Sever: the HUD over START's Objectives page (bes_compose; BES-2, BES-3) */
+		.codes = { "AEEE" },
+		.title = "Ballistic: Ecks vs. Sever",
+		.compose = bes_compose,
+		.virt = bes_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { BES_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 180,
+		.room = { { BES_V_PLAY, 0, 0, 4 } },
+		.menu = { { BES_V_OUT, 0xFF, 1, 4 } },
+		/* the title's plate of lettering, painted into BG0 (BES-1) */
+		.logo = { .steps = { { 0, 500 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 320 } }, .layer = 0,
+		          .minX = 16, .maxX = 225, .minY = 60, .maxY = 104 },
+		.hud = {
+			.on = { { BES_V_PLAY, 0xFF, 1, 4 } },
+			/* START's menu, the fade to black before it too: the HUD on, its last picture held (not `keep`, whose picture
+			 * stays dark after a fade like that one) */
+			.stay = { { BES_V_PAUSE, 0xFF, 1, 4 } },
+			.freezeOr = { { BES_V_HELD, 0xFF, 1, 4 } },
+			.bgMask = 0,
+			/* the dial (32x32 at 2,2), the ammunition's and the clips' pictures (16x16) and their numbers (16x8), all with
+			 * their tops in rows 2 to 4 (the crosshair: row 72; the weapon: priority 1) */
+			.objs = { { 0, 2, 239, 4, 0, 1023, 0 } },
+			.moves = {
+				{ 0, 0, 119, 40, 'L', 8, 'B', 156, .q = 3 },
+				{ 120, 0, 239, 40, 'R', 232, 'B', 156, .q = 4 },
+			},
+			.mapBelow = true,
+			.black = true,
+		},
+		.controls = { .fps = bes_fps },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -29045,6 +29080,13 @@ static void duke_eur(MapProfile* p) {
 	p->logo.wait = 0;
 }
 
+/* Ballistic in Europe: a language first, and its title's plate a few rows higher (BES-1) */
+static void bes_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1700 }, { K_A, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 320 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.minY = 57, p->logo.maxY = 103;
+}
+
 static const Variant variants[] = {
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
@@ -29308,6 +29350,7 @@ static const Variant variants[] = {
 	{ "BKDJ", "BD4E", 0, cbp_jpn },
 	/* (the first-person shooters: the same addresses in Europe; Duke's menu by region: DUKE_PAUSE_P) */
 	{ "AD9P", "AD9E", 0, duke_eur },
+	{ "AEEP", "AEEE", 0, bes_eur },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];

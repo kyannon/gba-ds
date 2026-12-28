@@ -146,6 +146,8 @@ static const KnownDump knownDumps[] = {
 	{ "AE7X", 0x4a805ed1, true, false, "Fire Emblem (Europe) (En,Fr,De)" },
 	{ "AE7Y", 0x93d3b218, false, false, "Fire Emblem (Europe) (En,Es,It) (Virtual Console)" },
 	{ "AE7Y", 0x9decc754, true, false, "Fire Emblem (Europe) (En,Es,It)" },
+	{ "AEEE", 0x0477f153, true, false, "Ballistic - Ecks vs. Sever (USA)" },
+	{ "AEEP", 0x83297d13, true, false, "Ecks vs. Sever II - Ballistic (Europe) (En,Fr,De,Es,It)" },
 	{ "AESE", 0x86a861f1, true, false, "Ecks vs Sever (USA) (En,Fr,De,Es,It)" },
 	{ "AFEJ", 0xd38763e1, true, false, "Fire Emblem - Fuuin no Tsurugi (Japan)" },
 	{ "AFEJ", 0xf8af3359, false, false, "Fire Emblem - Fuuin no Tsurugi (Japan) (Virtual Console)" },
