@@ -1122,4 +1122,9 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
 	],
+	"lilo-and-stitch-2": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # dialogue on the second screen, its portrait on the first
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 1),  # the HUD broken once other weapons are found
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
+	],
 }

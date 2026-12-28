@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"fdb65322": ("lilo-and-stitch-2", "GEO", "OVERLOAD"),  # device: a conversation is on the HUD's own layer
+	"acfe49f4": ("lilo-and-stitch-2", "GEO", "INCOMPLETE"),  # device: their counts and pictures at the top right had no place: cut, over the health bar
 	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
 	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
 	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
@@ -1265,4 +1267,6 @@ FIX_DETAIL = {
 	"b3211995": dict(rule="SW-7", fix="sturdy"),
 	"b3211995/2": dict(rule="SW-5", fix="sturdy"),
 	"b3211995/3": dict(rule="SW-2", fix="sturdy"),
+	"fdb65322": dict(rule="LAS2-3", fix="sturdy"),
+	"acfe49f4": dict(rule="LAS2-2", fix="sturdy"),
 }
