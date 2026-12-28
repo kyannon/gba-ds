@@ -1066,6 +1066,7 @@ ROUNDS = {
 	],
 	"urban-yeti": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 0),  # "urban yeti is good"
+		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"
 	],
 	"game-and-watch-gallery-4": [
 		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
