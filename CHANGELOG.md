@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.9.7 (not yet released)
+## v2.0 (not yet released)
 
 ### New games
 - **Boktai 2: Solar Boy Django** (USA, Europe; Zoku Bokura no Taiyou in Japan): the map from the START menu is always up on the second screen as you walk about and fight, with your place on it, the area's name, the time, and the times of sunrise and sunset. The quick bar has the Sun row, as in Boktai.

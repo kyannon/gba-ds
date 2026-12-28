@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `BNWE` entry |
 | Tests | `tests/regress/need-for-speed-most-wanted.json` (`tools/regress.py need-for-speed-most-wanted`) |
 | Toggle | none |
-| Status | in v1.9.7 |
+| Status | in v2.0 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list need-for-speed-most-wanted`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
