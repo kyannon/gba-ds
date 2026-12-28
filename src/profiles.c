@@ -19772,6 +19772,50 @@ static void sfa3_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskSFA3J;
 }
 
+/* ------------------------------------------ Super Street Fighter II Turbo: Revival
+ *
+ * A fight's HUD is BG3, which holds nothing else, on a tile map of its own (screen base 31, characters at base 3: BG3CNT
+ * 0x1F0C or 0x1F0D, stage by stage), with the portraits, the time's digits and the SUPER words as sprites over it; the
+ * stage is BG0 to BG2. The map says what the game draws there: the first portrait's frame (tiles 0x62 and 1 of palette
+ * 15) while the HUD is up, blank tiles with the pause menu's words while paused.
+ * docs/games/super-street-fighter-ii-turbo-revival.md */
+#define SSF_V_HUD 0xF0000001u  /* 1: the HUD drawn (SSF-3) */
+#define SSF_V_HOLD 0xF0000002u /* 1: the fight goes on without it: paused, a super move's start, a super finish (SSF-5, SSF-6) */
+#define SSF_V_SOON 0xF0000003u /* 1: the HUD comes up on the next frame */
+enum { SSF_NONE, SSF_HUD, SSF_HOLD };
+static int ssf_screen(Emu* e) {
+	uint16_t disp = emu_read16(e, 0x04000000), bg3 = emu_read16(e, 0x0400000E);
+	if ((disp & 0x7) || (bg3 & 0x1F0C) != 0x1F0C) return SSF_NONE;
+	/* a super finish: the fighters on a burst of yellow light, BG0 alone on tiles of its own, the stage's other layers
+	 * switched off but still set up (BG1 on a stage's screen base, 0x10 to 0x14) */
+	if ((disp & 0x0F00) == 0x0100 && emu_read16(e, 0x04000008) == 0x1C00 && (emu_read16(e, 0x0400000A) & 0xF000) == 0x5000) return SSF_HOLD;
+	uint16_t frame = emu_read16(e, 0x0600F800), edge = emu_read16(e, 0x0600F802);
+	if (frame == 0xF062 && edge == 0xF001) return disp & 0x0800 ? SSF_HUD : SSF_HOLD; /* (off: a super move starting, or black between rounds) */
+	/* paused: the same layer, the HUD wiped from it */
+	return frame == 0xF000 && edge == 0xF000 && (disp & 0x0800) ? SSF_HOLD : SSF_NONE;
+}
+static uint32_t ssf_virt(Emu* e, uint32_t addr) {
+	if (addr == SSF_V_HUD) return ssf_screen(e) == SSF_HUD;
+	if (addr == SSF_V_HOLD) return ssf_screen(e) == SSF_HOLD;
+	/* (a fight's first frames: the stage without its fighters yet, the HUD in its map, its layer on from the next; a super
+	 * move's start has them both) */
+	if (addr == SSF_V_SOON) {
+		if (ssf_screen(e) != SSF_HOLD || (emu_read16(e, 0x04000000) & 0xF900) != 0x1100 || emu_read16(e, 0x0600F800) != 0xF062) return 0;
+		for (uint32_t i = 0; i < 128; ++i) {
+			if ((emu_read16(e, 0x07000000 + i * 8) & 0x0300) != 0x0200) return 0;
+		}
+		return 1;
+	}
+	return 0;
+}
+/* Europe (AXRP, both ROMs): the title comes later (SSF-1, SSF-8) */
+static void ssf_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1520 } };
+	SET_LOGO_STEPS(p, steps);
+}
+/* Japan (AXRJ), Super Street Fighter II X: Revival: its own lettering (SSF-1, SSF-8) */
+static void ssf_jpn(MapProfile* p) { p->logo.mask = &logoMaskSSF2X; }
+
 /* Crash Nitro Kart's hubs: the trophy at the top, a tall sprite no race has (CNK-4) */
 #define CNK_HUB { 64, 4, 80, 13, 0, 1023, 0, 0, 0, 0xFu << 8 }
 static const SpriteRule cnkHub = CNK_HUB;
@@ -27441,6 +27485,40 @@ static const MapProfile profiles[] = {
 		          .rev = 1 /* (made again without the yellow at its edges) */ },
 	},
 	{
+		/* Super Street Fighter II Turbo: Revival (USA; Europe and Japan's Super Street Fighter II X: Revival:
+		 * variants). Logo-only but for fights, where the HUD moves to the second screen over the stage and the
+		 * VS screen's two portraits, as Street Fighter Alpha 3's (docs/games/super-street-fighter-ii-turbo-revival.md) */
+		.codes = { "AXRE" },
+		.title = "Super Street Fighter II Turbo: Revival",
+		.logoOnly = true,
+		.virt = ssf_virt,
+		.hud = {
+			.on = { { SSF_V_HUD, 0, 1, 4 } },
+			.keep = { { SSF_V_HOLD, 0, 1, 4 } }, /* (SSF-5, SSF-6) */
+			.onSoon = { { SSF_V_SOON, 0, 1, 4 } }, /* (never a frame of it on the game screen) */
+			.comeUp = { 12, true }, /* (the game cuts from black to the fight: no logo in between, GEN-30) */
+			.bgMask = 0x8,
+			/* the HUD's sprites, each always in its place: the two portraits (tiles 280-287 and 344-351, palettes 6
+			 * and 7), the time (digits 264-273, palette 10) and SUPER on a full gauge (256-263, palette 10). ROUND,
+			 * FIGHT, the hit counts and K.O. are sprites too, in the middle, and stay (SSF-3, SSF-4) */
+			.objs = { { 0, 0, 12, 16, 280, 347, -1, 0x40 }, { 212, 0, 232, 16, 284, 351, -1, 0x80 },
+			          { 110, 5, 122, 9, 264, 273, -1, 0x400 }, { 14, 150, 218, 154, 256, 263, -1, 0x400 } },
+			/* behind them the stage without the fighters (BG0-2), still and dimmed, and over it the VS screen's two
+			 * portraits (SSF-7, GEN-29; the owner's request, Dec 27, 2026) */
+			.black = true,
+			.still = { .layers = 0x7, .dim = 45, .sky = true, .plain = true },
+			/* the VS screen with its VS at full brightness: BG0, the two portraits, clear where the screen's white
+			 * shows (BG1); the VS and the lettering are sprites */
+			.held = { .when = { { 0x04000008, 0xFFFF, 0x1F80, 2 }, { 0x0400000A, 0xFFFF, 0x1E8D, 2 } },
+			          .probes = { { 100, 116, 0xFF7B00 }, { 103, 117, 0xFF7B00 }, { 106, 116, 0xFF7B00 }, { 135, 117, 0xFF7B00 } },
+			          .tol = 2, .y0 = 0, .y1 = 159, .at = 0, .layers = 0x1,
+			          .drop = { { 0x0400000A, 0xFFFF, 0x0A00, 2 } } }, /* (the Mode menu: Training has no VS screen) */
+		},
+		/* the title's lettering cut from its picture (tools/make_logo_masks.py, ssf2), reached with no button
+		 * pressed; without PRESS START, a sprite */
+		.logo = { .steps = { { 0, 1090 } }, .mask = &logoMaskSSF2, .clearBlack = true, .hide = { { -64, -64, 255, 255, 0, 1023, -1 } } },
+	},
+	{
 		/* The Lord of the Rings: The Return of the King (USA and Europe in one ROM): in a level the
 		 * stats page from START's menu, the backpack the other view; with the menu open, the page it
 		 * isn't showing; the logo off-game. See lotr_pages_at
@@ -29205,6 +29283,8 @@ static const Variant variants[] = {
 	 * screen, their own titles (SFA-7) */
 	{ "AZUP", "AZUE", 0, sfa3_eur },
 	{ "AZUJ", "AZUE", 0, sfa3_jpn },
+	{ "AXRP", "AXRE", 0, ssf_eur },
+	{ "AXRJ", "AXRE", 0, ssf_jpn },
 	/* Crash Bandicoot Fusion (Europe) and Crash Bandicoot Advance:
 	 * Wakuwaku Tomodachi Daisakusen! (Japan): Crash Bandicoot Purple's
 	 * screens at their own addresses (cbp_region) */
