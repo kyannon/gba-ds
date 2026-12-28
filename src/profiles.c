@@ -6812,7 +6812,18 @@ static volatile bool gsTakenBattle;
 static bool gs_shown_battle(Emu* e) {
 	return (emu_read16(e, 0x04000000) & 7) == 1 && emu_read8(e, GS_BSCENE + GS_GER(e)) == 0x5F;
 }
+/* (both games) on the world map: map 2, in every release (GS-9, GS2-9) */
+#define GS_MAP 0x02000400
+#define GS_WORLD 2
+#define GS_BATTLE 510 /* (both games' map in a battle) */
+/* what a new picture is taken at once for: the world map (1) or elsewhere (0), and in a battle the one choosing and a
+ * turn to choose; their bytes hold other things out of one (on the world map they change every few frames) */
+#define GS_V_SUBJECT 0xF0000042
+static uint32_t gs_subject(uint16_t map, uint8_t who, uint8_t input) {
+	return map == GS_BATTLE ? 0x10000u | (uint32_t) input << 8 | who : map == GS_WORLD;
+}
 static uint32_t gs_virt(Emu* e, uint32_t addr) {
+	if (addr == GS_V_SUBJECT) return gs_subject(emu_read16(e, GS_MAP), emu_read8(e, GS_WHO), emu_read8(e, GS_INPUT));
 	bool title = som_probes(e, gsTitle, 8, 7, 8);
 	if (addr == GS_V_TITLE) return title;
 	if (addr == GS_V_FORGET) {
@@ -6989,6 +7000,54 @@ static const char* gs_status_pages(Emu* s, bool (*walking)(Emu*), bool (*menu)(E
 	return NULL;
 }
 
+/* The world map's own map (R), both games' (GS-9, GS2-9), into `out`: false
+ * where it didn't open. The dot at the pointer's tip is a sprite that's there
+ * for 8 frames and gone for 8, whatever the frame R is pressed: of two frames
+ * 8 apart, the one with more sprites on the screen. The places' own dots fade
+ * in and out by blending: taken at their brightest. */
+#define GS_MAP_DISP 0x1340 /* (the map up; the world map itself is in mode 2) */
+static int gs_sprites_up(Emu* s) {
+	uint16_t oam[512];
+	emu_oam_read(s, oam);
+	int n = 0;
+	for (int i = 0; i < 128; ++i) n += (oam[i * 4] & 0x300) != 0x200 && (oam[i * 4] & 0xFF) < GBA_H;
+	return n;
+}
+static bool gs_on_world(Emu* s) {
+	return (emu_read16(s, 0x04000000) & 7) == 2;
+}
+static bool gs_map_up(Emu* s) {
+	return emu_read16(s, 0x04000000) == GS_MAP_DISP;
+}
+static bool gs_world_map(Emu* s, bool (*walking)(Emu*), uint32_t* out, int w, int h) {
+	/* (out of the menu, or of the map open in the game) */
+	for (int i = 0; i < 4 && !(walking(s) && gs_on_world(s)); ++i) {
+		aw_run(s, K_B, 8);
+		for (int f = 0; f < 60 && !(walking(s) && gs_on_world(s)); ++f) emu_frame_blind(s, 0);
+	}
+	if (!walking(s) || !gs_on_world(s)) return false;
+	aw_run(s, K_R, 6);
+	if (!gs_wait(s, gs_map_up, 60)) return false;
+	aw_run(s, 0, 16); /* ("Present location" comes a few frames after the map) */
+	uint32_t (*const pic)[GBA_W * GBA_H] = pageBufGet();
+	if (!pic) return false;
+	int up[2];
+	bool bright = false;
+	for (int t = 0; t < 3 && !bright; ++t) { /* (again when they began to fade between the two) */
+		for (int f = 0; f < 64 && emu_read16(s, 0x04000052) != 0x0010; ++f) emu_frame_blind(s, 0);
+		bright = true;
+		for (int k = 0; k < 2; ++k) {
+			aw_run(s, 0, k ? 8 : 2);
+			bright = bright && emu_read16(s, 0x04000052) == 0x0010;
+			up[k] = gs_sprites_up(s);
+			emu_fb_copy(s, pic[k]);
+		}
+	}
+	if (!gs_map_up(s) || emu_cancelled(s)) return false;
+	rows_out(pic[up[1] > up[0]], out, w, h, 0, GBA_H);
+	return true;
+}
+
 static bool gs_battle_status(Emu* s) {
 	return emu_read8(s, GS_BMENU + GS_GER(s)) == 3;
 }
@@ -7034,6 +7093,14 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 		return NULL;
 	}
 	if (emu_read8(s, GS_BSCENE + GS_GER(s)) != 0x5F) return "a battle playing out"; /* (the logo: GS-8) */
+	if (emu_read16(s, GS_MAP) == GS_WORLD) {
+		if (gs_world_map(s, gs_walking, out[0], w, h)) { /* (GS-9) */
+			gsTakenBattle = false;
+			return NULL;
+		}
+		if (emu_cancelled(s) || !emu_state_load(s, state)) return "called off";
+		emu_frame(s, 0);
+	}
 	const char* err = gs_status_pages(s, gs_walking, gs_menu, gs_status, &gsHandWalk, 1, max, nOut); /* (GS-1) */
 	if (err) return err;
 	gsTakenBattle = false;
@@ -7053,9 +7120,9 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
  * logo while a battle plays out and on the title. The menus work as in
  * Golden Sun, the addresses are the game's own (gs2Addr, per release):
  *   map    (half) the map: 0 on the title, the naming screens, the
- *          opening's text and the credits; 510 (GS2_BATTLE) in a battle
+ *          opening's text and the credits; 510 (GS_BATTLE) in a battle
  *   fmenu  1 while SELECT's menu or one of its screens is up
- *   screen 1 while one of its screens (Psynergy, Djinn, Item, Status)
+ *   GS_SCREEN  as Golden Sun's, the same address: its Status or its Djinn screen up
  *   input  5 while the player chooses in a battle
  *   who    the character choosing (a character number; 0xFF in the
  *          party menu and on its Status)
@@ -7068,18 +7135,18 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
  *   order  the party's order (8 character numbers; four fight) */
 typedef struct {
 	char region;
-	uint32_t map, fmenu, screen, input, who, hilite, bstat, order;
+	uint32_t map, fmenu, input, who, hilite, bstat, order;
 } Gs2Addr;
 static const Gs2Addr gs2Addr[] = {
-	{ 'E', 0x02000420, 0x0203015A, 0x020036E0, 0x02030012, 0x02035EFC, 0x03001382, 0x02035E64, 0x02000458 },
+	{ 'E', 0x02000420, 0x0203015A, 0x02030012, 0x02035EFC, 0x03001382, 0x02035E64, 0x02000458 },
 	/* (Germany, France, Italy, Spain: the USA / Europe release's) */
-	{ 'J', 0x02000420, 0x0203015A, 0x020036E0, 0x02030012, 0x02035CFC, 0x03001382, 0x02035C64, 0x02000458 },
+	{ 'J', 0x02000420, 0x0203015A, 0x02030012, 0x02035CFC, 0x03001382, 0x02035C64, 0x02000458 },
 };
 #define GS2_PSTATUS 121
-#define GS2_BATTLE 510
 #define GS2_V_TITLE 0xF0000050
 #define GS2_V_FORGET 0xF0000051 /* the title, or a battle not at the player's choice:
                                  * the pictures from before go (GS2-4, GS2-8) */
+#define GS2_V_SUBJECT 0xF0000052 /* (GS_V_SUBJECT) */
 /* Sprites left out of the pictures: the walking Status's scroll arrows (the
  * party row's right edge, up 264, down 268, bobbing) and the hand (GS2-1),
  * the battle Status's hand (tile 20, by the name) */
@@ -7114,22 +7181,23 @@ static const Gs2Addr* gs2_addr(Emu* e) {
 static uint32_t gs2_virt(Emu* e, uint32_t addr) {
 	const Gs2Addr* a = gs2_addr(e);
 	uint16_t map = emu_read16(e, a->map);
+	if (addr == GS2_V_SUBJECT) return gs_subject(map, emu_read8(e, a->who), emu_read8(e, a->input));
 	if (addr == GS2_V_TITLE) return map == 0;
-	if (addr == GS2_V_FORGET) return map == 0 || (map == GS2_BATTLE ? emu_read8(e, a->input) != 5 : gsTakenBattle); /* (out of the battle: GS2-7) */
+	if (addr == GS2_V_FORGET) return map == 0 || (map == GS_BATTLE ? emu_read8(e, a->input) != 5 : gsTakenBattle); /* (out of the battle: GS2-7) */
 	return 0;
 }
 
 static bool gs2_walking(Emu* s) {
 	const Gs2Addr* a = gs2_addr(s);
-	return emu_read8(s, a->fmenu) == 0 && emu_read8(s, a->screen) == 0;
+	return emu_read8(s, a->fmenu) == 0;
 }
 static bool gs2_menu(Emu* s) {
 	const Gs2Addr* a = gs2_addr(s);
-	return emu_read8(s, a->fmenu) == 1 && emu_read8(s, a->screen) == 0;
+	return emu_read8(s, a->fmenu) == 1 && !(emu_read8(s, GS_SCREEN) & GS_SCREEN_BIT);
 }
 static bool gs2_status(Emu* s) {
 	const Gs2Addr* a = gs2_addr(s);
-	return emu_read8(s, a->fmenu) == 1 && emu_read8(s, a->screen) == 1;
+	return emu_read8(s, a->fmenu) == 1 && (emu_read8(s, GS_SCREEN) & GS_SCREEN_BIT);
 }
 static bool gs2_battle_status(Emu* s) {
 	return emu_read8(s, gs2_addr(s)->bstat) == 1;
@@ -7157,7 +7225,7 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 	emu_frame(s, 0);
 	uint16_t map = emu_read16(s, a->map);
 	if (map == 0) return "the title";
-	if (map == GS2_BATTLE) {
+	if (map == GS_BATTLE) {
 		if (emu_read8(s, a->input) != 5) return "a battle playing out"; /* (the logo: GS2-8) */
 		/* the player choosing: the battle's Status of the one choosing (GS2-7),
 		 * R as many times as their place in the party */
@@ -7189,6 +7257,14 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 			gs2_black_corners(out[k], w, false);
 		}
 		return NULL;
+	}
+	if (map == GS_WORLD) {
+		if (gs_world_map(s, gs2_walking, out[0], w, h)) { /* (GS2-9) */
+			gsTakenBattle = false;
+			return NULL;
+		}
+		if (emu_cancelled(s) || !emu_state_load(s, state)) return "called off";
+		emu_frame(s, 0);
 	}
 	const char* err = gs_status_pages(s, gs2_walking, gs2_menu, gs2_status, gs2Walk, 2, max, nOut); /* (GS2-1) */
 	if (err) return err;
@@ -23664,7 +23740,7 @@ static const MapProfile profiles[] = {
 		/* a battle playing out: the logo (GS-8) */ \
 		.combat = { { GS_INPUT, 0xFF, 0, 1 }, { GS_BSCENE, 0xFF, 0, 1, true, 0x5E, true } }, \
 		/* the one choosing in a battle: their Status at once (the one choosing; a turn to choose) */ \
-		.room = { { GS_WHO, 0xFF, 0, 1 }, { GS_INPUT, 0xFF, 0, 1 } }, \
+		.room = { { GS_V_SUBJECT, 0xFFFFFFFF, 0, 4 } }, /* (the world map: GS-9) */ \
 		/* the emblem with its TM, BG2 over black (GS-5) */ \
 		.logo = { .wait = 420, .layer = 2, .maxY = 160, .blackIsClear = true, .innerBlack = 1, .rev = 1 }, \
 	},
@@ -23686,9 +23762,9 @@ static const MapProfile profiles[] = {
 		.live = { { GS2_V_TITLE, 0xFF, 0, 4 } },
 		.menu = { { GS2_V_FORGET, 0xFF, 1, 4 } }, /* (GS2-4, GS2-8) */
 		/* a battle playing out: the logo (GS2-8) */
-		.combat = { { 0x02030012, 0xFF, 0, 1 }, { 0x02000420, 0xFFFF, GS2_BATTLE, 2 } },
+		.combat = { { 0x02030012, 0xFF, 0, 1 }, { 0x02000420, 0xFFFF, GS_BATTLE, 2 } },
 		/* the one choosing in a battle: their Status at once */
-		.room = { { 0x02035EFC, 0xFF, 0, 1 }, { 0x02030012, 0xFF, 0, 1 } }, /* (the one choosing; a turn to choose) */
+		.room = { { GS2_V_SUBJECT, 0xFFFFFFFF, 0, 4 } }, /* (the one choosing; a turn to choose; the world map: GS2-9) */
 		/* the title's emblem, cut out of its picture of the lighthouse
 		 * (GS2-5); the title only comes with a save, so the copy the logo
 		 * is taken from has its save check answer "one" (the veneer every
@@ -30231,7 +30307,6 @@ static void gs2_spa(MapProfile* p) {
 	p->logo.mask = &logoMaskGS2S;
 }
 static void gs2_jpn(MapProfile* p) {
-	p->room[0].addr -= 0x200;
 	p->logo.mask = &logoMaskGS2J;
 }
 
