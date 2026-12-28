@@ -6,7 +6,7 @@ In the Metroid games, pausing gets you something extra: while you look at the ma
 
 9 games are on this page. For every last detail of a game, including what hasn't been tried yet, choose its name.
 
-| Game | Versions | What you see | Picture |
+| Game | Versions | What the second screen shows | Screenshot |
 |---|---|---|---|
 | <a name="castlevania-aria-of-sorrow"></a>**[Castlevania: Aria of Sorrow](https://github.com/kyannon/gba-ds/blob/main/docs/games/castlevania-aria-of-sorrow.md)** | USA `A2CE`, Europe `A2CP`, Japan `A2CJ` | The castle map stays up and follows you from room to room, with how much of the castle you've explored. | <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/games/castlevania-aria-of-sorrow.png" width="240" alt="Castlevania: Aria of Sorrow on two screens"> |
 | <a name="castlevania-circle-of-the-moon"></a>**[Castlevania: Circle of the Moon](https://github.com/kyannon/gba-ds/blob/main/docs/games/castlevania-circle-of-the-moon.md)** | USA `AAME`, Europe `AAMP`, Japan `AAMJ` | The castle map stays up and follows you. The game's map has no completion rate, so GBA DS adds the one from the pause screen in the corner. | <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/games/castlevania-circle-of-the-moon.png" width="240" alt="Castlevania: Circle of the Moon on two screens"> |

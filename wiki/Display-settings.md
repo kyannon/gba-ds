@@ -98,7 +98,7 @@ These are under **More options** in the game list's Settings, and in the pause m
 | **GB size** | Shows the game small inside a GBA-sized picture, or lets it fill the screen. | **GBA frame**, Game Boy screen |
 | **GB scale** | How it fills the screen, when GB size is Game Boy screen. | **Pixel perfect**, Fit, Stretch |
 | **GB palette** | The colors of black-and-white games. | **The game's own**, DMG (the first Game Boy's green), Pocket, Light, Grayscale, Super Game Boy |
-| **Dual-mode games** | For games that worked on both the Game Boy and the Game Boy Color. | **In colour**, In black and white |
+| **Dual-mode games** | For games that worked on both the Game Boy and the Game Boy Color. | **In color**, In black and white |
 | **GB border** | The frame that some games had on a Super Game Boy. | **None**, Super Game Boy |
 | **GB color correction** | Shows colors as an old screen did. | **As GBA** (the same as your GBA games), Off, Game Boy Color, Game Boy Advance |
 | **GB ghosting** | The blur of an old screen. | **As GBA**, Off, Light, Smart (only smooths flicker), Strong |

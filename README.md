@@ -12,7 +12,7 @@ It gives GBA games a second screen, a bit like the DS Castlevania games: you pla
 
 The trick is that GBA DS runs more than one copy of your game at once. You play the real one. A hidden copy follows along behind it, and GBA DS uses that copy to open the map or the status page and take a picture of it for the second screen. Your own game is never paused, and nothing gets pressed for you. In some games there's nothing to open, so GBA DS splits the picture instead: the action goes on one screen and the score, health bars and timer go on the other.
 
-Everything you see on the second screen is the game's own art, not something we drew on top. **178 games** work this way so far, plus some romhacks. Every other GBA game still runs, just on one screen, and so do Game Boy and Game Boy Color games.
+Everything you see on the second screen is the game's own art, not something we drew on top. **179 games** work this way so far, plus some romhacks. Every other GBA game still runs, just on one screen, and so do Game Boy and Game Boy Color games.
 
 Here's how it looks in a few kinds of games.
 
@@ -49,16 +49,16 @@ Health bars, scores, lives and timers leave the game screen and get laid out on 
 
 **[See all moved-HUD games](https://github.com/kyannon/gba-ds/wiki/Moved-HUD-games)**
 
-### Pinball games
+### Pinball and extended-view games
 
-The table stretches over both screens, so you can see the ball and the flippers at the same time. Both halves are live.
+The table stretches over both screens, so you can see the ball and the flippers at the same time. Both halves are live. DK: King of Swing, Mario Power Tennis and Pac-Man Collection stretch out the same way.
 
 <p>
 <img src="docs/images/games/pokemon-pinball-ruby-and-sapphire.png" width="45%" alt="Pokémon Pinball: Ruby & Sapphire, with one table over both screens">
 <img src="docs/images/games/muppet-pinball-mayhem.png" width="45%" alt="Muppet Pinball Mayhem, with one table over both screens">
 </p>
 
-**[See all pinball games](https://github.com/kyannon/gba-ds/wiki/Pinball-games)**
+**[See all pinball and extended-view games](https://github.com/kyannon/gba-ds/wiki/Pinball-and-extended-view-games)**
 
 There's more: role-playing games, strategy games, card games and others. **[See every compatible game](https://github.com/kyannon/gba-ds/wiki/Compatible-games)**, or read the **[guide to all the features](https://github.com/kyannon/gba-ds/wiki/Features)**.
 

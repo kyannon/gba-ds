@@ -84,4 +84,4 @@ The first three are in **Settings > Play > More options**. The last one is in **
 
 ## For a detailed log
 
-If we ask you for one, add `export GBADS_DEBUG=1` near the top of `gba-ds/launch.sh`. Play until the problem happens, then send us `gba-ds.log`. Take the line out again afterwards, as the log gets big.
+If we ask you for one, add `export GBADS_DEBUG=1` near the top of `gba-ds/launch.sh`. Play until the problem happens, then send us `gba-ds.log`. Take the line out again afterward, as the log gets big.

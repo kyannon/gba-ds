@@ -42,6 +42,6 @@ If you signed in to RetroAchievements when you set up BananaOS, GBA DS uses that
 
 **The GBA list switch** makes a copy of BananaOS's list of systems, `banana/systems.conf`, and changes its Game Boy Advance line. While the copy is there, new systems from a BananaOS update won't show up in its menu. Turning the switch off puts the line back.
 
-**If the game stutters,** add `export GBADS_DEBUG=1` near the top of `gba-ds/launch.sh`, play until it happens, and send a [bug report](Bug-reports). Take the line out afterwards.
+**If the game stutters,** add `export GBADS_DEBUG=1` near the top of `gba-ds/launch.sh`, play until it happens, and send a [bug report](Bug-reports). Take the line out afterward.
 
 **Moving GBA DS's files** works as it does [on Rocknix](Install-on-ROCKNIX#under-the-hood).

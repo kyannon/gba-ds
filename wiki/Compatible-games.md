@@ -1,4 +1,4 @@
-GBA DS gives a second screen to **178 games**. Find yours below, and choose its name to see what it does and a picture of it.
+GBA DS gives a second screen to **179 games**. Find yours below, and choose its name to see what it does, with a screenshot.
 
 **My game isn't here!** Every other GBA game still runs, on one screen. To see them all in the game list, set **Games shown** to **All games** (Settings > System). Game Boy and Game Boy Color games work the same way: see [[Game Boy games]]. Want a game added? Ask on [Discord](https://discord.gg/TCVHSkK9wp) or in the [discussions](https://github.com/kyannon/gba-ds/discussions).
 
@@ -11,13 +11,13 @@ GBA DS gives a second screen to **178 games**. Find yours below, and choose its 
 | [[Metroidvanias]] | The map follows you from room to room. | 9 |
 | [[Racing games]] | The course map, lap and times move over. | 27 |
 | [[Moved-HUD games]] | Health, score, lives and timers move over. | 26 |
-| [[Pinball games]] | One tall table over both screens. | 11 |
+| [[Pinball and extended-view games]] | One tall table, maze, court or climb over both screens. | 14 |
 | [[Adventure games]] | A map of where you are. | 22 |
 | [[Role-playing games]] | Your party's stats, and the world map. | 31 |
 | [[Strategy games]] | The unit under your cursor. | 10 |
 | [[Card games]] | The card under your cursor. | 11 |
-| [[Status-screen games]] | A useful page from the pause menu. | 19 |
-| [[More games]] | Everything else. | 12 |
+| [[Status-screen games]] | A useful page from the pause menu. | 20 |
+| [[More games]] | Everything else. | 9 |
 
 ## All games, A to Z
 
@@ -50,7 +50,7 @@ GBA DS gives a second screen to **178 games**. Find yours below, and choose its 
 | [Densetsu no Stafy 2](Moved-HUD-games#densetsu-no-stafy-2) | Moved HUD | Japan |
 | [Densetsu no Stafy 3](Moved-HUD-games#densetsu-no-stafy-3) | Moved HUD | Japan |
 | [Digimon Racing](Racing-games#digimon-racing) | Racing | USA, Europe, Japan |
-| [DK: King of Swing](More-games#dk-king-of-swing) | More | USA, Europe, Japan |
+| [DK: King of Swing](Pinball-and-extended-view-games#dk-king-of-swing) | Pinball and extended view | USA, Europe, Japan |
 | [Dragon Ball Z: Buu's Fury](Adventure-games#dragon-ball-z-buus-fury) | Adventure | USA |
 | [Dragon Ball Z: The Legacy of Goku](Status-screen-games#dragon-ball-z-the-legacy-of-goku) | Status screen | USA, Europe |
 | [Dragon Ball Z: The Legacy of Goku II](Adventure-games#dragon-ball-z-the-legacy-of-goku-ii) | Adventure | USA, Europe, Japan |
@@ -84,7 +84,7 @@ GBA DS gives a second screen to **178 games**. Find yours below, and choose its 
 | [Hamtaro: Ham-Ham Games](More-games#hamtaro-ham-ham-games) | More | USA, Europe, Japan |
 | [Hamtaro: Ham-Ham Heartbreak](Adventure-games#hamtaro-ham-ham-heartbreak) | Adventure | USA, Europe, Japan |
 | [Hamtaro: Rainbow Rescue](Adventure-games#hamtaro-rainbow-rescue) | Adventure | Europe, Japan |
-| [Hardcore Pinball](Pinball-games#hardcore-pinball) | Pinball | USA, Europe |
+| [Hardcore Pinball](Pinball-and-extended-view-games#hardcore-pinball) | Pinball and extended view | USA, Europe |
 | [Harry Potter and the Prisoner of Azkaban](Role-playing-games#harry-potter-and-the-prisoner-of-azkaban) | Role-playing | USA, Europe, Japan |
 | [Harvest Moon: Friends of Mineral Town](Adventure-games#harvest-moon-friends-of-mineral-town) | Adventure | USA, Europe, Japan, Germany |
 | [Harvest Moon: More Friends of Mineral Town](Adventure-games#harvest-moon-more-friends-of-mineral-town) | Adventure | USA, Japan |
@@ -106,8 +106,8 @@ GBA DS gives a second screen to **178 games**. Find yours below, and choose its 
 | [Mario Golf: Advance Tour](Moved-HUD-games#mario-golf-advance-tour) | Moved HUD | USA, Europe, Japan, Australia, Germany, France, Italy, Spain |
 | [Mario Kart: Super Circuit](Racing-games#mario-kart-super-circuit) | Racing | USA, Europe, Japan |
 | [Mario Party Advance](More-games#mario-party-advance) | More | USA, Europe, Japan |
-| [Mario Pinball Land](Pinball-games#mario-pinball-land) | Pinball | USA, Europe, Japan, Australia |
-| [Mario Power Tennis](More-games#mario-power-tennis) | More | USA, Europe, Japan, Australia |
+| [Mario Pinball Land](Pinball-and-extended-view-games#mario-pinball-land) | Pinball and extended view | USA, Europe, Japan, Australia |
+| [Mario Power Tennis](Pinball-and-extended-view-games#mario-power-tennis) | Pinball and extended view | USA, Europe, Japan, Australia |
 | [Mario vs. Donkey Kong](Moved-HUD-games#mario-vs-donkey-kong) | Moved HUD | USA, Europe, Japan |
 | [Max Payne](Moved-HUD-games#max-payne) | Moved HUD | USA, Europe |
 | [Medabots: Metabee and Rokusho Version](Role-playing-games#medabots-metabee-and-rokusho-version) | Role-playing | USA, Europe, Japan, Spain |
@@ -125,28 +125,29 @@ GBA DS gives a second screen to **178 games**. Find yours below, and choose its 
 | [MOTHER 1+2](Role-playing-games#mother-1-2) | Role-playing | Japan |
 | [MOTHER 3](Role-playing-games#mother-3) | Role-playing | Japan |
 | [Moto Racer Advance](Racing-games#moto-racer-advance) | Racing | USA, Europe |
-| [Muppet Pinball Mayhem](Pinball-games#muppet-pinball-mayhem) | Pinball | USA, Europe |
+| [Muppet Pinball Mayhem](Pinball-and-extended-view-games#muppet-pinball-mayhem) | Pinball and extended view | USA, Europe |
 | [Need for Speed: Most Wanted](Racing-games#need-for-speed-most-wanted) | Racing | USA, Europe |
 | [Need for Speed: Underground](Racing-games#need-for-speed-underground) | Racing | USA, Europe |
 | [Nicktoons Racing](Racing-games#nicktoons-racing) | Racing | USA, Europe |
 | [The Nightmare Before Christmas: The Pumpkin King](Metroidvanias#the-nightmare-before-christmas-the-pumpkin-king) | Metroidvania | USA, Europe, Japan |
 | [Ninja Five-O](Moved-HUD-games#ninja-five-o) | Moved HUD | USA, Europe |
-| [Ottifanten Pinball](Pinball-games#ottifanten-pinball) | Pinball | Germany |
-| [Pac-Man Collection](More-games#pac-man-collection) | More | USA, Europe, Japan |
-| [Pac-Man Pinball Advance](Pinball-games#pac-man-pinball-advance) | Pinball | USA, Europe |
-| [Pinball Challenge Deluxe](Pinball-games#pinball-challenge-deluxe) | Pinball | Europe |
-| [The Pinball of the Dead](Pinball-games#the-pinball-of-the-dead) | Pinball | USA, Europe, Japan |
-| [Pinball Tycoon](Pinball-games#pinball-tycoon) | Pinball | USA, Europe |
+| [Ottifanten Pinball](Pinball-and-extended-view-games#ottifanten-pinball) | Pinball and extended view | Germany |
+| [Pac-Man Collection](Pinball-and-extended-view-games#pac-man-collection) | Pinball and extended view | USA, Europe, Japan |
+| [Pac-Man Pinball Advance](Pinball-and-extended-view-games#pac-man-pinball-advance) | Pinball and extended view | USA, Europe |
+| [Pinball Challenge Deluxe](Pinball-and-extended-view-games#pinball-challenge-deluxe) | Pinball and extended view | Europe |
+| [The Pinball of the Dead](Pinball-and-extended-view-games#the-pinball-of-the-dead) | Pinball and extended view | USA, Europe, Japan |
+| [Pinball Tycoon](Pinball-and-extended-view-games#pinball-tycoon) | Pinball and extended view | USA, Europe |
 | [Pokémon FireRed and LeafGreen](Role-playing-games#pokemon-firered-and-leafgreen) | Role-playing | All |
 | [Pokémon Mystery Dungeon: Red Rescue Team](Role-playing-games#pokemon-mystery-dungeon-red-rescue-team) | Role-playing | USA, Europe, Japan, Australia |
-| [Pokémon Pinball (Game Boy Color)](Pinball-games#pokemon-pinball-game-boy-color) | Pinball | USA, Europe, Japan |
-| [Pokémon Pinball: Ruby & Sapphire](Pinball-games#pokemon-pinball-ruby-and-sapphire) | Pinball | USA, Europe, Japan |
+| [Pokémon Pinball (Game Boy Color)](Pinball-and-extended-view-games#pokemon-pinball-game-boy-color) | Pinball and extended view | USA, Europe, Japan |
+| [Pokémon Pinball: Ruby & Sapphire](Pinball-and-extended-view-games#pokemon-pinball-ruby-and-sapphire) | Pinball and extended view | USA, Europe, Japan |
 | [Pokémon Ruby, Sapphire and Emerald](Role-playing-games#pokemon-ruby-sapphire-and-emerald) | Role-playing | All |
 | [Racing Gears Advance](Racing-games#racing-gears-advance) | Racing | USA, Europe |
 | [Rebelstar: Tactical Command](Strategy-games#rebelstar-tactical-command) | Strategy | USA, Europe |
 | [Rhythm Tengoku](More-games#rhythm-tengoku) | More | Japan |
 | [River City Ransom EX](Status-screen-games#river-city-ransom-ex) | Status screen | USA, Japan |
 | [Road Trip: Shifting Gears](Racing-games#road-trip-shifting-gears) | Racing | USA, Europe, Japan |
+| [Sabre Wulf](Status-screen-games#sabre-wulf) | Status screen | USA, Europe |
 | [Samurai Jack: The Amulet of Time](Metroidvanias#samurai-jack-the-amulet-of-time) | Metroidvania | USA, Europe |
 | [SEGA Rally Championship](Racing-games#sega-rally-championship) | Racing | USA, Europe, Japan |
 | [Shantae Advance: Risky Revolution](Moved-HUD-games#shantae-advance-risky-revolution) | Moved HUD | All |
@@ -160,7 +161,7 @@ GBA DS gives a second screen to **178 games**. Find yours below, and choose its 
 | [Sonic Advance](Moved-HUD-games#sonic-advance) | Moved HUD | USA, Europe, Japan |
 | [Sonic Advance 2](Moved-HUD-games#sonic-advance-2) | Moved HUD | USA, Europe, Japan |
 | [Sonic Advance 3](Moved-HUD-games#sonic-advance-3) | Moved HUD | USA, Europe, Japan |
-| [Sonic Pinball Party](Pinball-games#sonic-pinball-party) | Pinball | USA, Europe |
+| [Sonic Pinball Party](Pinball-and-extended-view-games#sonic-pinball-party) | Pinball and extended view | USA, Europe |
 | [Spider-Man: Mysterio's Menace](Status-screen-games#spider-man-mysterios-menace) | Status screen | USA, Europe, Japan |
 | [Spyro 2: Season of Flame](Adventure-games#spyro-2-season-of-flame) | Adventure | USA, Europe |
 | [Spyro: Attack of the Rhynocs](Adventure-games#spyro-attack-of-the-rhynocs) | Adventure | USA, Europe |

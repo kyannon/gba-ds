@@ -41,6 +41,9 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
+	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
+	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
 	"4f4e76cf": ("the-simpsons-road-rage", "GEO", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): "AVERAGE +$50" cut at the face's box, which took in the strip beside it
 	"ea3017a2": ("the-simpsons-road-rage", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 1): part of the big arrow taken with the moved pieces
 	"ea3017a2/2": ("the-simpsons-road-rage", "LOGO", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the logo cut from the title, where Homer covers part of it
@@ -1259,4 +1262,7 @@ FIX_DETAIL = {
 	"ea3017a2": dict(rule="SRR-3", fix="sturdy"),  # the pieces' own sprites only
 	"ea3017a2/2": dict(rule="SRR-1", fix="sturdy"),  # the options menu's whole one, recoloured
 	"4f4e76cf": dict(rule="SRR-3", fix="sturdy"),  # the box ends at the face
+	"b3211995": dict(rule="SW-7", fix="sturdy"),
+	"b3211995/2": dict(rule="SW-5", fix="sturdy"),
+	"b3211995/3": dict(rule="SW-2", fix="sturdy"),
 }

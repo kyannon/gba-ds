@@ -1,6 +1,6 @@
 GBA DS plays Game Boy and Game Boy Color games too, just as a real GBA did. They play on one screen, and the other one stays plain gray.
 
-Two of them get more than that: **Pokémon Pinball** stretches over [both screens](Pinball-games#pokemon-pinball-game-boy-color), and **Kirby Tilt 'n' Tumble** has [touch and tilt controls](#games-you-tilt).
+Two of them get more than that: **Pokémon Pinball** stretches over [both screens](Pinball-and-extended-view-games#pokemon-pinball-game-boy-color), and **Kirby Tilt 'n' Tumble** has [touch and tilt controls](#games-you-tilt).
 
 The New 3DS version doesn't play Game Boy games.
 

@@ -182,6 +182,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan)](hamtaro-rainbow-rescue.md) | HRR | `A84P` `A84J` |
 | [Hamtaro: Ham-Ham Games](hamtaro-ham-ham-games.md) | HHG | `B85A` `B85P` |
 | [Alien Hominid](alien-hominid.md) | AH | `BAHP` |
+| [Sabre Wulf](sabre-wulf.md) | SW | `AWUE` + 1 |
 
 ## General rules
 

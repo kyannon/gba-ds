@@ -14,7 +14,7 @@ To build for the host so you can develop and test (needs libpng-dev too):
 
 ```sh
 scripts/setup-host.sh   # first time: mGBA and SDL2 into deps/, then builds
-make && make tools      # afterwards: build/host/gba-ds, build/host/harness
+make && make tools      # afterward: build/host/gba-ds, build/host/harness
 ```
 
 The Android app, `scripts/build-android.sh` (-> `dist/gba-ds-v<VERSION>-android.apk`), needs the Android SDK and NDK, so it runs on GitHub Actions (`.github/workflows/android.yml`; the APK is in the run's artifacts). The web player, `scripts/build-web-player.sh` (-> `build/web-player/`), puts the web build in a page you can open in a browser; GitHub Pages publishes it from `main`.

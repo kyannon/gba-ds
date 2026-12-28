@@ -19,7 +19,7 @@
 - [[Metroidvanias]]
 - [[Racing games]]
 - [[Moved-HUD games]]
-- [[Pinball games]]
+- [[Pinball and extended-view games]]
 - [[Adventure games]]
 - [[Role-playing games]]
 - [[Strategy games]]

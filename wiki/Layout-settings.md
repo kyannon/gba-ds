@@ -13,7 +13,7 @@ The usual choice is in **bold**.
 | **Bezel** | The frame around the picture. [See below](#the-bezel). | Off, **Generated**, Custom |
 | **Use both screens as one** | Stretches some games over both screens. Turn it off if they run slowly, then restart GBA DS. | **On**, Off |
 
-**Use both screens as one** covers the [pinball games](Pinball-games), DK: King of Swing, Mario Power Tennis and Pac-Man Collection. The New 3DS doesn't have it.
+**Use both screens as one** covers the [pinball and extended-view games](Pinball-and-extended-view-games). The New 3DS doesn't have it.
 
 ## If you have one screen
 
@@ -36,7 +36,7 @@ These show up instead of **Gameplay screen**:
 | **Bezel logo** | The GBA DS logo on the bezel. | **On**, Off |
 | **Bezel on** | Which screens have a bezel. | **Both screens**, Top screen, Bottom screen |
 | **Second screen background** | The color around the map or logo. | **Black**, or any color |
-| **Logo background** | What's behind the logo when that's all there is to show. Black blends in on OLED screens. | **Dark grey**, Black |
+| **Logo background** | What's behind the logo when that's all there is to show. Black blends in on OLED screens. | **Dark gray**, Black |
 | **Map refresh** | How often the second screen updates. If the sound crackles, choose a longer time. | Every 0.5 s, **1 s**, 1.5 s or 3 s (the New 3DS uses 3 s) |
 | **Custom logos** | How your own logos are drawn. | **Pixelated**, Full detail, Not used |
 | **Scraped logos folder** | A folder of logos you've downloaded. See [The game list](The-game-list#your-own-logos). | None, or a folder |

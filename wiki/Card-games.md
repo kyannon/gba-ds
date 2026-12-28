@@ -4,7 +4,7 @@ Put your cursor on a card, and the second screen shows the whole card, with its 
 
 11 games are on this page. For every last detail of a game, including what hasn't been tried yet, choose its name.
 
-| Game | Versions | What you see | Picture |
+| Game | Versions | What the second screen shows | Screenshot |
 |---|---|---|---|
 | <a name="duel-masters-kaijudo-showdown"></a>**[Duel Masters: Kaijudo Showdown](https://github.com/kyannon/gba-ds/blob/main/docs/games/duel-masters-kaijudo-showdown.md)** | USA `BD6E`, Europe `BD6P` | Card Details for the card under your cursor, in a duel and in Deck Management. | <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/games/duel-masters-kaijudo-showdown.png" width="240" alt="Duel Masters: Kaijudo Showdown on two screens"> |
 | <a name="duel-masters-sempai-legends"></a>**[Duel Masters: Sempai Legends](https://github.com/kyannon/gba-ds/blob/main/docs/games/duel-masters-sempai-legends.md)** | USA `AA9E`, Europe `AA9P` | Card Detail for the card under your cursor, in a duel and in Deck Management. Walking around, you get the Map & Objective page. | <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/games/duel-masters-sempai-legends.png" width="240" alt="Duel Masters: Sempai Legends on two screens"> |
