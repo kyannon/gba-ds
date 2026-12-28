@@ -20,7 +20,7 @@ As the owner asked (Dec 27, 2026), the course map goes to the second screen at t
 
 **RTS-1. Logo.** The logo is the title screen's own: the ROAD TRIP number plate (USA), GADGET racers (Europe), チョロQアドバンス2 (Japan); without the cars, Press START or the copyright.
 
-**RTS-2. Moved, not copied.** In a race of any kind (Sprint Race, Battle Race, Road Trip's sports), from its fade in and the camera's run over the course to its end, each frame is drawn twice: the game screen without the pieces that move and the second screen with only those.
+**RTS-2. Moved, not copied.** In a race of any kind (Sprint Race, Battle Race, Road Trip's sports), from its fade in and the camera's run over the course through the start lights to its end, each frame is drawn twice: the game screen without the pieces that move and the second screen with only those.
 
 **RTS-3. Racing: game screen.** The game screen keeps the speed, the rev dial with its needle and the gear, the start lights, the turn signs, the game's messages, and a Battle Race's weapon box, where the game draws them.
 
@@ -36,7 +36,7 @@ As the owner asked (Dec 27, 2026), the course map goes to the second screen at t
 
 ## How it's told apart
 
-A race is display mode 1 with the HUD on BG0 at priority 0 (`BG0CNT 0x0808`), the road on BG2, the buildings on BG1 and the sky on BG3 above the horizon. The game's screen is `0x03001334` in all three releases: 2 a race, 0 the title and its demo race (which has a race's registers), 1 the factory, 3 a race's menus. The course map is one 64x64 sprite (palette 15) at 0,0, the cars' dots 8x8 sprites in the same palette, and the needle a rotated 64x64 sprite (palette 14); all priority 0. The needle goes with BG0 and back with it, over its dial, which would cover it otherwise.
+A race is display mode 1 with the HUD on BG0 at priority 0 (`BG0CNT 0x0808`), the road on BG2, the buildings on BG1 and the sky on BG3 above the horizon. The title's demo race has a race's registers too, and is told by `0x03001334`, 0 there in all three releases; in the player's own races it is 2, and 3 while the start lights are up (and 1 or 3 in the menus, whose registers differ). The course map is one 64x64 sprite (palette 15) at 0,0, the cars' dots 8x8 sprites in the same palette, and the needle a rotated 64x64 sprite (palette 14); all priority 0. The needle goes with BG0 and back with it, over its dial, which would cover it otherwise.
 
 ## Not covered yet
 

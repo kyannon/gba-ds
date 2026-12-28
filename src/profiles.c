@@ -24091,8 +24091,9 @@ static const MapProfile profiles[] = {
 		.hud = {
 			.redraw = true,
 			.on = { { 0x04000000, 0x0107, 0x0101, 2 }, { 0x04000008, 0xFFFF, 0x0808, 2 }, { 0x0400000C, 0x1F8F, 0x1802, 2 },
-			        /* the game's screen: 2 a race (0 the title and its demo, 1 the factory, 3 a race's menus) (RTS-7) */
-			        { 0x03001334, 0xFF, 2, 1 } },
+			        /* 0 in the title's demo, a race too; 2 in the player's, 3 through its start lights (and in its menus,
+			         * whose registers aren't a race's) (RTS-7) */
+			        { .addr = 0x03001334, .mask = 0xFF, .value = 1, .size = 1, .hasAlt = true, .alt = 0xFF, .range = true } },
 			.emptyIsOff = true,
 			.black = true,
 			.bgMask = 0x1,
