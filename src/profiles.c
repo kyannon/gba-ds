@@ -8189,7 +8189,7 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
  *
  * One release. docs/games/sigma-star-saga.md, "Addresses", has where these come from. */
 #define SSS_MODE 0x03001630 /* the game's screen, a byte: 0x04-0x09 and 0x11-0x17 on foot, 0x84 a shooting battle, 0x8F the map */
-#define SSS_STRIP 16 /* the strip of figures' rows */
+#define SSS_STRIP 18 /* the strip of figures on foot: its 16 rows, one black above them and one below */
 #define SSS_V_FOOT 0xF0000001  /* 1 on foot, the HUD up */
 #define SSS_V_SHOOT 0xF0000002 /* 1 in a shooting battle, the HUD up */
 #define SSS_V_LOGO 0xF0000003  /* 1 on every other screen: the makers' logos, the title, the files, the story, a planet's title; the map */
@@ -24720,7 +24720,7 @@ static const MapProfile profiles[] = {
 			.key = { 4, 255, 255, 0, 0, 239, 15 },
 			/* on foot, the strip as it is over the map, which lies lower for it (SSS-3); kept through talk and pauses (SSS-4) */
 			.alt = { .on = { { SSS_V_KEEP, 1, 1, 4 } }, .bgMask = 1u << 3, .mapBelow = true,
-			         .moves = { { 0, 0, 239, 15, 'X', 0, 'Y', 0 } } },
+			         .moves = { { 0, 0, 239, 15, 'X', 0, 'Y', 1 } } },
 			.keep = { { SSS_V_KEEP, 1, 1, 4 } },
 			/* its picture held while the game puts it away: off the game screen from the frame it's back */
 			.freeze = { { SSS_V_HELD, 1, 1, 4 } },
