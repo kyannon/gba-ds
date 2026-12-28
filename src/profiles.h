@@ -1306,6 +1306,12 @@ typedef struct MapProfile {
 		 * the HUD covered on the GBA, often garbage the game fills as its camera goes: Gunstar Super Heroes, GSH-2); may
 		 * be more than `rows` (a HUD row left off the second screen). Not on the 3DS's armGBA */
 		int rowsBlack;
+		/* The HUD is the bottom of the layer the game draws all of its screen on: the split takes the whole layer, and the
+		 * game screen keeps it above this row, with nothing below (0: off) (Doom's status bar, DOOM-2) */
+		int copyAbove;
+		/* With mapBelow: while every one of these matches (0: none), black and the logo between rows logoTop and logoAbove
+		 * under the HUD, not the map picture (Doom: the player's own automap open, DOOM-3) */
+		MemProbe logoFor[2];
 		/* The same (unused). */
 		bool logoBehind;
 		/* With logoBelow: the logo goes in the room below this row

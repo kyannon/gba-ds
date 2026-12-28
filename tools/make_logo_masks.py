@@ -2238,6 +2238,14 @@ def adm(a):
     return _keep_big(m, 200)
 
 
+def dpc(a):
+    """Doom's PC conversion: the DOOM over its main menu (DOOM-7). The frame to give is made from several of its pause menu
+    over different places: the pixels that are the same in all of them, the rest magenta. Kept: those, but the menu's lines."""
+    m = (a != (255, 0, 255)).any(2)
+    m[50:] = False
+    return _keep_big(m, 200)
+
+
 def aes(a):
     """Ecks vs. Sever: ECKS SEVER in near-black teal and maroon, and the torn red V behind it, over the grey-blue
     picture of a gun and a tower (EVS-1), with PRESS START off. Kept: the red pixels, and the dark ones of the rows and
@@ -2301,7 +2309,7 @@ MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", son
          ("MBKJ", lambda a: medarot(a, FRAMES["MBKJL"])), ("MBQJ", lambda a: medarot(a, FRAMES["MBQJL"])),
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
-         ("RCRJ", rcr_jpn), ("ADM", adm), ("AES", aes), ("A7O", a7o))
+         ("RCRJ", rcr_jpn), ("ADM", adm), ("DPC", dpc), ("AES", aes), ("A7O", a7o))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
 
