@@ -21716,6 +21716,7 @@ static bool ppg_armed_e(Emu* g) {
 #include "duke.inc"
 #include "ecks.inc"
 #include "ballistic.inc"
+#include "nightfire.inc"
 
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
@@ -27980,6 +27981,40 @@ static const MapProfile profiles[] = {
 			.black = true,
 		},
 		.controls = { .fps = bes_fps },
+	},
+	{
+		/* 007: NightFire: the HUD over START's Objectives page (nf_compose; NF-2, NF-3) */
+		.codes = { "A7OE" },
+		.title = "007: NightFire",
+		.compose = nf_compose,
+		.virt = nf_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { NF_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 180,
+		.room = { { NF_V_PLAY, 0, 0, 4 } },
+		.menu = { { NF_V_OUT, 0xFF, 1, 4 } },
+		/* the menus' heading, painted into their picture: cut out by its shape (tools/make_logo_masks.py, a7o) (NF-1) */
+		.logo = { .steps = { { 0, 600 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 } }, .mask = &logoMaskA7O },
+		.hud = {
+			.on = { { NF_V_PLAY, 0xFF, 1, 4 } },
+			.keep = { { NF_V_PAUSE, 0xFF, 1, 4 } },
+			.bgMask = 0,
+			/* each piece by its place and size: the weapon in hand and the crosshair are priority 0 too */
+			.objs = {
+				{ 4, 124, 4, 124, 0, 1023, 0, 0, 0, 1u << 2 },     /* the health dial, 32x32 */
+				{ 140, 140, 204, 140, 0, 1023, 0, 0, 0, 1u << 0 }, /* the ammunition, 8x8 each */
+				{ 208, 128, 208, 128, 0, 1023, 0, 0, 0, 1u << 2 }, /* the weapon's picture, 32x32 */
+			},
+			.moves = {
+				/* one and a half times as big: twice would reach the third line of the objectives */
+				{ 0, 120, 60, 159, 'L', 14, 'B', 138, .q = 3 },
+				{ 120, 120, 239, 159, 'R', 226, 'B', 138, .q = 3 },
+			},
+			.mapBelow = true,
+			.black = true,
+		},
+		.controls = { .fps = nf_fps },
 	},
 };
 
