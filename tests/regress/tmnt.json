@@ -1,0 +1,185 @@
+{
+ "game": "TMNT",
+ "rules": "docs/games/tmnt.md",
+ "cases": [
+  {
+   "id": "tmnt-logo-bexe",
+   "kind": "logo",
+   "rom": "BEXE",
+   "desc": "BEXE logo extraction",
+   "rules": [
+    "GEN-1",
+    "TMNT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tmnt-logo-bexp",
+   "kind": "logo",
+   "rom": "BEXP",
+   "desc": "BEXP logo extraction",
+   "rules": [
+    "GEN-1",
+    "TMNT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tmnt-us-act-1",
+   "rom": "BEXE",
+   "state": "tmnt/us-act-1.ss",
+   "desc": "Act 1: Raph's face, health and gauge over the street",
+   "rules": [
+    "TMNT-2",
+    "TMNT-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "TMNT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "tmnt-us-act-1-pause",
+   "rom": "BEXE",
+   "state": "tmnt/us-act-1.ss",
+   "desc": "the pause in Act 1: the HUD stays on the second screen",
+   "rules": [
+    "TMNT-4"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "TMNT-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "tmnt-us-act-1-fight",
+   "rom": "BEXE",
+   "state": "tmnt/us-act-1-fight.ss",
+   "desc": "a fight in Act 1: lives and hits counted",
+   "rules": [
+    "TMNT-2",
+    "TMNT-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "TMNT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "tmnt-us-act-7",
+   "rom": "BEXE",
+   "state": "tmnt/us-act-7.ss",
+   "desc": "Act 7 (Leo, a longer health bar): the pieces at one and a half times their size",
+   "rules": [
+    "TMNT-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "TMNT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "tmnt-us-slots",
+   "rom": "BEXE",
+   "state": "tmnt/us-slots.ss",
+   "desc": "Select Slot: the logo",
+   "rules": [
+    "TMNT-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "TMNT-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TMNT-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "tmnt-eu-act-1",
+   "rom": "BEXP",
+   "state": "tmnt/eu-act-1.ss",
+   "desc": "Europe, Act 1: as in the USA",
+   "rules": [
+    "TMNT-2",
+    "TMNT-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "TMNT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  }
+ ]
+}

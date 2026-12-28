@@ -36,6 +36,7 @@ extern const LogoMask logoMaskVR3, logoMaskVR3J;
 /* Racing Gears Advance (USA, Europe) */
 extern const LogoMask logoMaskRGA;
 /* Ninja Five-O (USA), and Ninja Cop (Europe) */
+extern const LogoMask logoMaskTMNT; /* TMNT (2007) */
 extern const LogoMask logoMaskNFO, logoMaskNFOP;
 /* GT Advance 3: Pro Concept Racing (USA, Europe), and Japan's Advance GT2 */
 extern const LogoMask logoMaskGT3, logoMaskGT3J;

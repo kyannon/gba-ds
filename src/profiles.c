@@ -24209,6 +24209,28 @@ static const MapProfile profiles[] = {
 		.menu = { { 0x03002170, 0xFFFF, 0x420C, 2 } },
 	},
 	{
+		/* TMNT (USA; Europe the same addresses and pictures). No status screen in play: the HUD (BG3, a layer of
+		 * its own at priority 0: the turtle's face, name, health and counts, the gauge, the money) moves.
+		 * docs/games/tmnt.md */
+		.codes = { "BEXE", "BEXP" },
+		.title = "TMNT",
+		/* the title's TMNT over its green globe, painted into the city's picture: cut out by a mask (TM-1) */
+		.logo = { .steps = { { 0, 110 }, { K_A, 4 }, { 0, 220 }, { K_A, 4 }, { 0, 150 }, { K_A, 4 }, { 0, 100 }, { K_A, 4 }, { 0, 200 } },
+		          .mask = &logoMaskTMNT },
+		.logoOnly = true,
+		.hud = {
+			/* on the street: BG3 on with the HUD's settings (screen 28, 512 wide), in display mode 0 */
+			.on = { { 0x0400000E, 0xFFFF, 0x3C00, 2 }, { 0x04000000, 0x0807, 0x0800, 2 } },
+			/* paused, the game turns BG3 off and keeps its settings: the last HUD picture stays (TM-4) */
+			.keep = { { 0x0400000E, 0xFFFF, 0x3C00, 2 }, { 0x04000000, 0x0F07, 0x0700, 2 } },
+			.bgMask = 0x8,
+			.moves = { { 0, 0, 157, 44, 'C', 120, 'T', 8, .q = 4, .most = 232 }, { 158, 0, 239, 27, 'C', 120, 'T', 86, .q = 4 },
+			           { 0, 136, 70, 159, 'C', 120, 'B', 152, .q = 4 } },
+			.black = true,
+			.still = { .layers = 0x7, .dim = 50 },
+		},
+	},
+	{
 		/* Samurai Jack: The Amulet of Time (one release): the map SELECT opens, and beside it the
 		 * START menu's figures, for while the player has the map open: sj_pages. */
 		.codes = { "AJTE" },

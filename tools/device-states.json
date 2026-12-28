@@ -1673,6 +1673,32 @@
     "1": ["jp-blue-room.ss", "MMBN4-2: a new game: the purple ROCKMAN screen. Title: the Blue Moon Japanese logo."]
    }
   },
+  "tmnt": {
+   "TMNT (USA) (En,Fr,Es)": {
+    "1": [
+     "us-act-1.ss",
+     "Act 1: Raph's face, health and gauge over the street (TMNT-2, TMNT-3). Then press START: the pause in Act 1: the HUD stays on the second screen."
+    ],
+    "2": [
+     "us-act-1-fight.ss",
+     "A fight in Act 1: lives and hits counted (TMNT-2, TMNT-3)."
+    ],
+    "3": [
+     "us-act-7.ss",
+     "Act 7 (Leo, a longer health bar): the pieces at one and a half times their size (TMNT-2)."
+    ],
+    "4": [
+     "us-slots.ss",
+     "Select Slot: the logo (TMNT-5)."
+    ]
+   },
+   "TMNT - Teenage Mutant Ninja Turtles (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-act-1.ss",
+     "Europe, Act 1: as in the USA (TMNT-2, TMNT-3)."
+    ]
+   }
+  },
   "car-battler-joe": {
    "Car Battler Joe (USA)": {
     "1": [
