@@ -8119,6 +8119,79 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 	return 0;
 }
 
+/* ------------------------------ CIMA: The Enemy (Frontier Stories in Japan)
+ *
+ * The same screens, registers and tile maps in both releases. docs/games/cima-the-enemy.md, "Addresses", has where
+ * these come from. The display registers hardly ever change, so the screens are told by their tile maps. */
+#define CIMA_HUD 0x06007800   /* BG3's tile map: the leader's name on row 0, their health bar on row 1, both from column 1 */
+#define CIMA_FRAME 0x06007000 /* BG2's tile map: the party screen's frames */
+#define CIMA_V_TITLE 0xF0000001 /* 1 from power-on through the title */
+#define CIMA_V_WALK 0xF0000002  /* 1 while the player can walk about (the health bar up), the party screen closed */
+#define CIMA_V_PARTY 0xF0000003 /* 1 while the player has the party screen open */
+#define CIMA_V_BAR 0xF0000004   /* the name and the health bar, hashed (0 while they're away) */
+/* the pointer: the one 16x16 sprite in palette 15 */
+static const SpriteRule cimaHide[1] = { { -64, -64, 255, 159, 0, 1023, -1, 1u << 15 } };
+static bool cima_party(Emu* e) {
+	/* the bottom frame's top edge and its left side, on rows 10 and 11 */
+	return emu_read16(e, CIMA_FRAME + 10 * 64) == 0x2123 && emu_read16(e, CIMA_FRAME + 10 * 64 + 6) == 0x2126
+		&& emu_read16(e, CIMA_FRAME + 11 * 64) == 0x212A;
+}
+/* the bar's first notch, there while the leader has any health, and a letter over it */
+static bool cima_bar(Emu* e) {
+	return emu_read16(e, CIMA_HUD + 64 + 2) == 0xF177 && (emu_read16(e, CIMA_HUD + 2) & 0xF000) == 0xF000;
+}
+static uint32_t cima_virt(Emu* e, uint32_t addr) {
+	if (addr == CIMA_V_TITLE) {
+		/* the makers' logos: BG0 alone; the title's wave and its menu: a window on, with no health bar */
+		uint16_t d = emu_io16(e, 0x00);
+		return (d & 0x0E00) == 0 || ((d & 0x6000) && !cima_bar(e));
+	}
+	if (addr == CIMA_V_PARTY) return cima_party(e);
+	if (addr == CIMA_V_WALK) return cima_bar(e) && !cima_party(e);
+	if (addr == CIMA_V_BAR && cima_bar(e)) {
+		uint32_t h = 2166136261u;
+		for (uint32_t i = 0; i < 128; i += 2) h = (h ^ emu_read16(e, CIMA_HUD + i)) * 16777619u;
+		return h | 1;
+	}
+	return 0;
+}
+/* Japan's party screen names buttons, in its frames' own tiles: L and R beside the leader, SELECT under the items. The
+ * frames as the USA release has them there, in tiles both have (CIMA-3) */
+static void cima_plain(Emu* s) {
+	static const uint16_t side = 0x212D, sideR = 0x252D, none = 0, edge = 0x2139, edgeR = 0x2538;
+	if (s->gameCode[3] != 'J') return;
+	for (uint32_t y = 5; y <= 6; ++y) {
+		uint32_t row = CIMA_FRAME - 0x06000000 + y * 64;
+		emu_vram_write(s, row, &side, 2);
+		emu_vram_write(s, row + 2, &none, 2);
+		emu_vram_write(s, row + 12, &none, 2);
+		emu_vram_write(s, row + 14, &sideR, 2);
+	}
+	for (uint32_t x = 16; x <= 22; ++x) emu_vram_write(s, CIMA_FRAME - 0x06000000 + 9 * 64 + x * 2, x == 22 ? &edgeR : &edge, 2);
+	emu_frame(s, 0);
+}
+/* The party screen (CIMA-2): START's ring of commands slides in with the party in its middle, where the choice starts;
+ * A opens it. A ring already up in the state (B's items, or START's own with another command chosen) is put away with
+ * B first, when the plain way didn't get there. */
+static const char* cima_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	for (int t = 0; t < 2; ++t) {
+		if (!emu_state_load(s, state)) return "state load failed";
+		emu_frame_blind(s, 0);
+		if (!cima_bar(s) || cima_party(s)) return "map button did nothing";
+		if (t) aw_run_blind(s, K_B, 3), aw_run_blind(s, 0, 24);
+		aw_run_blind(s, K_START, 3);
+		aw_run_blind(s, 0, 24);
+		aw_run_blind(s, K_A, 3);
+		emu_hide_sprites(s, cimaHide, COUNT(cimaHide));
+		bool up = card_wait_held(s, cima_party, 80);
+		if (up) cima_plain(s), fb_out(s, out, w, h);
+		emu_hide_sprites(s, NULL, 0);
+		if (up) return NULL;
+		if (emu_cancelled(s)) return "called off";
+	}
+	return "map button did nothing";
+}
+
 /* ------------------------------ Samurai Jack: The Amulet of Time
  *
  * One release. docs/games/samurai-jack.md, "Addresses", has where these come from. */
@@ -24209,6 +24282,24 @@ static const MapProfile profiles[] = {
 		.menu = { { 0x03002170, 0xFFFF, 0x420C, 2 } },
 	},
 	{
+		/* CIMA: The Enemy (USA; Frontier Stories in Japan, the same screens and tile maps): the party screen, see
+		 * cima_compose. */
+		.codes = { "BCME" },
+		.title = "CIMA: The Enemy",
+		/* the title's CIMA The Enemy (BG1), once its wave has settled: START skips the makers' logos (CIMA-1) */
+		.logo = { .steps = { { 0, 330 }, { K_START, 4 }, { 0, 320 } }, .layer = 1, .maxY = 110 },
+		.compose = cima_compose,
+		.virt = cima_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { CIMA_V_WALK, 1, 1, 4 } },
+		.menu = { { CIMA_V_TITLE, 1, 1, 4 } },
+		/* another leader, or their health changed: taken again at once */
+		.room = { { CIMA_V_BAR, 0, 0, 4 } },
+		/* the player's own party screen: the logo, never the same screen twice (CIMA-4) */
+		.logoIf = { { CIMA_V_PARTY, 1, 1, 4 } },
+		.logoIfLast = true,
+	},
+	{
 		/* Samurai Jack: The Amulet of Time (one release): the map SELECT opens, and beside it the
 		 * START menu's figures, for while the player has the map open: sj_pages. */
 		.codes = { "AJTE" },
@@ -28480,6 +28571,14 @@ static void top_eur(MapProfile* p) {
 	memset(p->logo.steps, 0, sizeof(p->logo.steps));
 	memcpy(p->logo.steps, steps, sizeof(steps));
 }
+/* Frontier Stories (CIMA in Japan): its title's lettering is black and blue on a white layer: the white outside it
+ * cleared, and a line round the black, which couldn't be seen on the idle screen (CIMA-1) */
+static void cima_jpn(MapProfile* p) {
+	p->logo.edgeClear[0] = 0xFFFFFF;
+	p->logo.edgeClearAll = true;
+	p->logo.rim.px = 1;
+	p->logo.rim.colour[0] = 0xFFFFFF;
+}
 /* Yu-Gi-Oh! The Sacred Cards (Europe): the USA release's addresses; the
  * language screen first, A for English (YSC-5) */
 static void ycs_eur(MapProfile* p) {
@@ -29003,6 +29102,7 @@ static const Variant variants[] = {
 	 * first): the USA release's menu and address (TOP-5) */
 	{ "AN8J", "AN8E", 0, NULL },
 	{ "AN8P", "AN8E", 0, top_eur },
+	{ "BCMJ", "BCME", 0, cima_jpn },
 	/* Super Monkey Ball Jr. (Europe): its mode's address, the language screen
 	 * first (SMBJ-5) */
 	{ "ALUP", "ALUE", 0, smbj_eur },
