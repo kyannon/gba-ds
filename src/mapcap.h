@@ -15,8 +15,10 @@ typedef struct MapCapture MapCapture;
 #ifdef __3DS__
 /* (each frame is kept three times over, 150 KiB a time: sixteen were 7 MiB of a 41 MiB heap) */
 #define MAP_MAX_FRAMES 4
+#define MAP_ANIM_FRAMES 4
 #else
-#define MAP_MAX_FRAMES 16
+#define MAP_MAX_FRAMES 24 /* pages at most (Tekken Advance's longest list has 21, TK-3); web/player/worker.js has it too */
+#define MAP_ANIM_FRAMES 16 /* and of a marker's blinking */
 #endif
 
 typedef struct MapResult {
