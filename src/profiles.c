@@ -8091,6 +8091,74 @@ static void cha_jpn(MapProfile* p) {
 	cha_ram(p, CHA_IN_LEVEL_JPN, CHA_PART_JPN);
 }
 
+/* ------------------------------ Urban Yeti!
+ *
+ * One release. docs/games/urban-yeti.md, "Addresses", has where these come from. The game's screens are told by the
+ * display registers' mode and layers with what the screen has drawn: the HUD's own sprites, the pause picture's own
+ * pixels. */
+#define YETI_V_WALK 0xF0000001 /* 1 walking about, the clock and the health up */
+#define YETI_V_MINI 0xF0000002 /* 1 in a minigame, its counters up */
+#define YETI_V_HELD 0xF0000003 /* 1 paused: the picture in its frame (walking), or a minigame with its counters away */
+/* a sprite of the HUD's: this tile and palette, priority 0, shape and size (LS_SHAPE's numbers), at the screen's left */
+static bool yeti_obj(Emu* e, int tile, int pal, int size) {
+	for (uint32_t i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000002 + i * 8);
+		if ((a0 & 0x0300) == 0x0200 || (a0 >> 14) != 0 || (a1 >> 14) != size || (a1 & 0x1FF) != 0) continue;
+		uint16_t a2 = emu_read16(e, 0x07000004 + i * 8);
+		if ((a2 & 0x3FF) == tile && (a2 >> 12) == pal && !(a2 & 0x0C00)) return true;
+	}
+	return false;
+}
+/* The pause screen's painting: a 256-colour picture (display mode 4), told by its own pixels at four places */
+static bool yeti_painting(Emu* e) {
+	static const struct { uint32_t at, px; } is[4] = {
+		{ 20 * 240 + 60, 0x27272727 }, { 60 * 240 + 72, 0x64646464 }, { 100 * 240 + 68, 0x1D1D5171 }, { 140 * 240 + 60, 0x7D827F25 },
+	};
+	uint16_t d = emu_io16(e, 0x00);
+	if ((d & 7) != 4) return false;
+	for (int i = 0; i < 4; ++i) if (emu_read32(e, ((d & 0x10) ? 0x0600A000 : 0x06000000) + is[i].at) != is[i].px) return false;
+	return true;
+}
+static uint32_t yeti_virt(Emu* e, uint32_t addr) {
+	const uint16_t d = emu_io16(e, 0x00);
+	/* the soup kitchen and the chicken ranch: display mode 4 with BG2 alone, the counters one 64x64 sprite; the discus
+	 * rink and the sewer: mode 0 with BG1 and BG2, the counters on BG1 */
+	const bool board = (d & 0x0F07) == 0x0404, rink = (d & 0x0F07) == 0x0600 && emu_io16(e, 0x0E) == 0x0F0C;
+	const bool counters = board && (yeti_obj(e, 708, 2, 3) || yeti_obj(e, 960, 1, 3));
+	if (addr == YETI_V_WALK) return (d & 0x0807) == 0x0800 && yeti_obj(e, 981, 4, 1);
+	if (addr == YETI_V_MINI) return counters || rink;
+	if (addr == YETI_V_HELD) {
+		/* (and the streets darkening on the way there, the clock and the health already gone) */
+		const bool dimming = (d & 0x0807) == 0x0800 && emu_io16(e, 0x0E) == 0x1F08 && (emu_io16(e, 0x50) >> 6 & 3) == 3;
+		return (board && !counters) || dimming || yeti_painting(e);
+	}
+	return 0;
+}
+/* The painting (UY-2): START on the hidden copy fades to it, and it's up a third of a second before the words come. The
+ * same picture every time, so it's opened once and kept. */
+static const char* yeti_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	static uint32_t kept[GBA_W * GBA_H]; /* (the hidden copy's thread alone) */
+	static bool have;
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!have) {
+		if (!emu_state_load(s, state)) return "state load failed";
+		emu_frame_blind(s, 0);
+		aw_run_blind(s, K_START, 4);
+		emu_layers(s, 1u << 2); /* (the words are sprites) */
+		bool up = false;
+		for (int f = 0; f < 150 && !up && !emu_cancelled(s); ++f) {
+			emu_frame(s, 0);
+			/* faded in all the way: BLDCNT's darkening over */
+			up = yeti_painting(s) && ((emu_io16(s, 0x50) >> 6 & 3) != 3 || !(emu_io16(s, 0x54) & 0x1F));
+		}
+		if (up) emu_frame(s, 0), fb_out(s, kept, GBA_W, GBA_H), have = true;
+		emu_layers(s, 0x1F);
+		if (!have) return "map button did nothing";
+	}
+	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &kept[y * GBA_W], GBA_W * 4);
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Lady Sia
  *
  * The level the game is in or loading, the byte at 0x03000B50
@@ -24263,6 +24331,39 @@ static const MapProfile profiles[] = {
 			/* the game's fades (MMZ-6) */
 			.fadeLit = mmz_lit,
 		},
+	},
+	{
+		/* Urban Yeti! (one release): the clock and the health twice as big over the pause screen's painting, and the
+		 * minigames' counters over their own scenery: yeti_compose, yeti_virt (docs/games/urban-yeti.md). */
+		.codes = { "AYIE" },
+		.title = "Urban Yeti!",
+		.compose = yeti_compose,
+		.virt = yeti_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.mapStill = true,
+		.live = { { YETI_V_WALK, 1, 1, 4 } },
+		.interval = 20, /* (the first painting soon: START counts for nothing as the streets fade in; copied from then on) */
+		.hud = {
+			/* walking: the clock at the top left, the health at the top right, sprites of the HUD's own (UY-2) */
+			.on = { { YETI_V_WALK, 1, 1, 4 } },
+			.objs = { { 0, -8, 239, 15, 976, 1015, 0, 1u << 4 } },
+			.moves = { { 0, 0, 63, 15, 'X', 2, 'Y', 18, .q = 4 }, { 176, 0, 239, 15, 'X', -30, 'Y', 62, .q = 4 } },
+			.mapBelow = true, .mapWithHud = true, .black = true,
+			/* the minigames: the money or the birds left with the time, or the discs, or the rings (UY-3) */
+			.alt = {
+				.on = { { YETI_V_MINI, 1, 1, 4 } },
+				.bgMask = 1u << 1,
+				.objs = { { 0, -8, 0, 0, 708, 708, 0, 1u << 2, 0, 1u << 3 }, { 0, -8, 0, 0, 960, 960, 0, 1u << 1, 0, 1u << 3 } },
+				.moves = { { 0, 0, 239, 40, 'C', 120, 'M', 80, .q = 4 } },
+				/* the kitchen, the rink, the sewer, the ranch: BG2 */
+				.still = { .layers = 1u << 2, .dim = 45, .sky = true, .when = { { YETI_V_MINI, 1, 1, 4 } } },
+			},
+			/* (the room for the minigames' backdrops; never taken for itself) */
+			.still = { .layers = 1u << 2, .dim = 45, .when = { { 0x04000000, 7, 7, 2 } } },
+			.keep = { { YETI_V_HELD, 1, 1, 4 } },
+		},
+		.logo = { .steps = { { 0, 200 }, { K_START, 3 }, { 0, 69 }, { K_START, 3 }, { 0, 69 }, { K_START, 3 }, { 0, 430 } },
+		          .mask = &logoMaskUY },
 	},
 	{
 		/* Lady Sia (USA; Europe: the ALDP variant, same addresses). Where
