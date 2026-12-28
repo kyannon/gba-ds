@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"cf84558b": ("duke-nukem-advance", "GEO", "INCOMPLETE"),  # device: old pieces of picture where the HUD was: the game draws no view under it
 	"d61d647d": ("ecks-vs-sever", "RAM", "INCOMPLETE"),  # device: QUIT GAME from the pause: the HUD back on the game screen through the fade; a mission's start and end too
 	"45f72b5b": ("ballistic-ecks-vs-sever", "OAM", "INCOMPLETE"),  # device: the ! beside the health dial left on the game screen
 	"651130c2": ("007-nightfire", "TIM", "INCOMPLETE"),  # device: the page stays lit as the game fades out on a death
@@ -1207,4 +1208,5 @@ FIX_DETAIL = {
 	"651130c2/2": dict(rule="NF-2", fix="sturdy"),  # the page that is up alone, checked on every frame of a session
 	"3a3a9287": dict(rule="DOOM2-2", fix="sturdy"),  # what draws the screen, by every way in
 	"40f29d81": dict(rule="NF-4", fix="patch"),  # replaced by 651130c2/2
+	"cf84558b": dict(rule="DNA-8", fix="sturdy"),  # the routine that marks those columns switched off
 }

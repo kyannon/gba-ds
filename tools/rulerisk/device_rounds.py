@@ -1027,20 +1027,26 @@ ROUNDS = {
 	],
 	"doom": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the status bar moved at the owner's request
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # the view moved at his request
 	],
 	"doom-ii": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # "DOOM II's romhack is working"; the status bar moved at his request
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # the view moved at his request
 	],
 	"duke-nukem-advance": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the HUD moved at his request
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 1),  # "frozen/glitchy tiles where the HUD used to be"
 	],
 	"ecks-vs-sever": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # the HUD on the game screen as QUIT GAME fades
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # "good"
 	],
 	"ballistic-ecks-vs-sever": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # the ! left on the game screen
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # the flash over the whole screen at his request
 	],
 	"007-nightfire": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # "the second screen doesn't fade properly on a game over"
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # "good"
 	],
 }
