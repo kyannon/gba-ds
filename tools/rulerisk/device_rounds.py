@@ -1092,4 +1092,9 @@ ROUNDS = {
 		("2026-12-28", "side build batch-boktai-2-3 3 (704b682f)", 0),  # sunrise and sunset added; one wish: a border round them
 		("2026-12-28", "side build batch-boktai-2-3 4 (0500a5aa)", 0),  # "both look good"; no hitch in Boktai 3
 	],
+	"driv3r": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 2),  # the crosshair, the minimap for a frame
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 1),  # the minimap sliding in at UNDERCOVER's start
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+	],
 }

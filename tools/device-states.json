@@ -4740,6 +4740,22 @@
      "The last results. Go on with A: a few seconds into the closing ceremony, the logo, to the end of the credits (HHG-7)."
     ]
    }
+  },
+  "driv3r": {
+   "Driv3r (USA)": {
+    "1": ["us-menu.ss", "The first menu: the idle logo on its yellow band (DR3-1, DR3-6)."],
+    "2": ["us-foot.ss", "On foot: START's map of the city, no round minimap on the game screen; START twice: none as the game comes back either (DR3-2, DR3-3)."],
+    "3": ["us-car.ss", "A car chase: the map follows about every second; the felony bar stays (DR3-2, DR3-4)."],
+    "4": ["us-sea.ss", "In a boat: the map follows (DR3-2)."],
+    "5": ["us-indoors.ss", "Indoors: the map with a dot for you (DR3-2)."],
+    "6": ["us-mission-done.ss", "MISSION COMPLETED, wait: the map, the logo while the game saves, the map again (DR3-2, DR3-6)."],
+    "7": ["us-film.ss", "A story film: the logo (DR3-6)."],
+    "8": ["us-foot.ss", "On foot, then START: the same map on both screens for as long as the game's own is open (expected) (DR3-5)."],
+    "9": ["us-undercover.ss", "UNDERCOVER starts: no round minimap slides in at the top right of the game screen (DR3-3)."]
+   },
+   "Driv3r (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-foot.ss", "Europe, on foot: the same (DR3-2, DR3-3)."]
+   }
   }
  }
 }

@@ -41,6 +41,9 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"311765cb": ("driv3r", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): the minimap sliding in from past where it was looked for
+	"caffce00": ("driv3r", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the minimap on the game screen for a frame as a level loads and after a pause
+	"caffce00/2": ("driv3r", "TIM", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the crosshair closing to black not followed
 	"78109018": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
 	"6e6b8f5f": ("boktai-2-solar-boy-django", "MAC", "INCOMPLETE"),  # tests: the ITEM page keeps the line it was left on (SELECT + A): the clock would have been the sunrise or sunset time
 	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
@@ -1243,4 +1246,7 @@ FIX_DETAIL = {
 	"c5e7c3c7": dict(rule="RTS-4", fix="sturdy"),  # a row for every lap, the ranking lower
 	"c5e7c3c7/2": dict(rule="RTS-6", fix="sturdy"),  # told by the results' own display setting
 	"c5e7c3c7/3": dict(rule="RTS-9", fix="sturdy"),  # the whole frame's fade followed
+	"caffce00": dict(rule="DR3-3", fix="sturdy"),  # hidden through black and the map too
+	"caffce00/2": dict(rule="DR3-8", fix="sturdy"),  # by the crosshair's own size
+	"311765cb": dict(rule="DR3-3", fix="sturdy"),  # to the screen's edge
 }

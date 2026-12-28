@@ -15704,6 +15704,94 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Driv3r
+ *
+ * START opens the whole city's map, centred on the player, over a mode 4 bitmap: the streets in the bitmap, the sea the
+ * backdrop's colour, the player's arrow and every mark (the mission's M, the enemies, the checkpoints, the places) sprites
+ * in palette 2; CONTINUE and its yellow corner are sprites in palettes 0 and 1. The game has no word for which screen is
+ * up, but its 3D engine is code it copies into IWRAM for play and takes out for the map, the films and the menus: the
+ * first word of its drawing loop says whether it's there (DR3-7). Both releases the same. */
+#define DR3_ENGINE 0x03007818u
+#define DR3_ENGINE_ON 0xE2123004u /* ands r3, r2, #4: the loop's; anywhere else, other code */
+#define DR3_V_PLAY 0xF0000E40u /* on foot, driving, at sea or indoors: the map can be opened */
+#define DR3_V_HIDE 0xF0000E42u /* play, the game's own map and the black round them: the minimap off, from before it's drawn (DR3-3) */
+#define DR3_V_OUT 0xF0000E41u  /* a film, a menu, saving, the credits (not the game's own map, nor the black between) */
+
+static bool dr3_marks(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		if ((emu_read16(e, 0x07000000 + i * 8) & 0x0300) == 0x0200) continue;
+		uint16_t a2 = emu_read16(e, 0x07000004 + i * 8);
+		if (a2 >> 12 == 2 && (a2 & 0x3FF) >= 936 && (a2 & 0x3FF) < 952) return true; /* (the player's: an arrow, a dot indoors) */
+	}
+	return false;
+}
+
+static uint32_t dr3_virt(Emu* e, uint32_t addr) {
+	const int mode = emu_io16(e, 0) & 7; /* 4 in play, on the map and in the menus; 3 a film */
+	const bool lit = mode == 4, engine = emu_read32(e, DR3_ENGINE) == DR3_ENGINE_ON;
+	if (addr == DR3_V_PLAY) return lit && engine;
+	const bool out = !engine && (mode == 3 || (lit && !dr3_marks(e)));
+	if (addr == DR3_V_OUT) return out;
+	if (addr == DR3_V_HIDE) return !out;
+	return 0;
+}
+
+/* The game goes from picture to picture through a gun's crosshair closing on the screen's middle and opening again: how lit
+ * the second screen is meanwhile, 256 to 0 (DR3-8). It's told by its look: black round a disc as wide as it's high, its
+ * middle the screen's. Black all over is black here too; but in play (the game's own
+ * map being opened, or closed) isn't one. */
+static int dr3_lit(Emu* e, int* white) {
+	static bool shut = true; /* the last picture before a black wasn't play's nor the game's own map's */
+	*white = 0;
+	int y0 = 0, y1 = GBA_H - 1, x0 = GBA_W, x1 = -1;
+#define DR3_LIT(x, y) (emu_pixel_n(e, (y) * GBA_W + (x)) & 0xF8F8F8)
+	for (; y0 < GBA_H; ++y0) {
+		int x = 0;
+		while (x < GBA_W && !DR3_LIT(x, y0)) ++x;
+		if (x < GBA_W) break;
+	}
+	if (y0 == GBA_H) return shut ? 0 : 256;
+	if (y0 == 0) return shut = emu_read32(e, DR3_ENGINE) != DR3_ENGINE_ON && !dr3_marks(e), 256;
+	for (; y1 > y0; --y1) {
+		int x = 0;
+		while (x < GBA_W && !DR3_LIT(x, y1)) ++x;
+		if (x < GBA_W) break;
+	}
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = 0; x < x0; ++x) if (DR3_LIT(x, y)) x0 = x;
+		for (int x = GBA_W - 1; x > x1; --x) if (DR3_LIT(x, y)) x1 = x;
+	}
+#undef DR3_LIT
+	const int w = x1 - x0 + 1, h = y1 - y0 + 1;
+	if (abs(w - h) > 4 || abs(x0 + x1 - (GBA_W - 1)) > 4 || abs(y0 + y1 - (GBA_H - 1)) > 4) return shut = emu_read32(e, DR3_ENGINE) != DR3_ENGINE_ON && !dr3_marks(e), 256;
+	shut = true;
+	return h * 256 / GBA_H;
+}
+
+/* The city's map (DR3-2): START on the hidden copy, and the map whole once its marks are up, without CONTINUE and its corner */
+static const char* dr3_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	static const SpriteRule bar[] = { { -64, -64, 239, 159, 0, 1023, -1, 3u } };
+	if (w != GBA_W || h != GBA_H) return "wrong size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!dr3_virt(s, DR3_V_PLAY)) return "not in play";
+	int f;
+	for (int t = 0; t < 5 && emu_read32(s, DR3_ENGINE) == DR3_ENGINE_ON && !emu_cancelled(s); ++t) {
+		aw_run(s, K_START, 4);
+		for (f = 0; f < 12 && emu_read32(s, DR3_ENGINE) == DR3_ENGINE_ON && !emu_cancelled(s); ++f) aw_run(s, 0, 1);
+	}
+	if (emu_read32(s, DR3_ENGINE) == DR3_ENGINE_ON) return "START opened nothing";
+	for (f = 0; f < 40 && !((emu_io16(s, 0) & 7) == 4 && dr3_marks(s)) && !emu_cancelled(s); ++f) aw_run(s, 0, 1);
+	if ((emu_io16(s, 0) & 7) != 4 || !dr3_marks(s)) return "no map"; /* (a film began instead, or a place being loaded) */
+	emu_hide_sprites(s, bar, 1);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	const bool ok = dr3_marks(s) && emu_read32(s, DR3_ENGINE) != DR3_ENGINE_ON;
+	if (ok) for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = emu_fb(s)[i] | 0xFF000000;
+	emu_hide_sprites(s, NULL, 0);
+	return ok ? NULL : "the map closed";
+}
+
 /* ---------------------------------------------------------- Taxi 3
  *
  * Driving is one of the game's screens (TX3_SCREEN 0x1D, its pause too). START's pause is a blue taxi meter drawn into the
@@ -28050,6 +28138,29 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Driv3r (docs/games/driv3r.md; USA and Europe, the same addresses): START's map of the city on the second screen while
+		 * you play, the round minimap off the game screen; see dr3_compose. */
+		.codes = { "B3RE" },
+		.title = "Driv3r",
+		.logo = { .steps = { { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 } }, .mask = &logoMaskDR3 },
+		.compose = dr3_compose,
+		.virt = dr3_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* taken in play, about once a second: the arrow and the marks move (DR3-2) */
+		.live = { { DR3_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 60,
+		.room = { { DR3_V_PLAY, 0xFF, 0, 4 } },
+		/* the films, the menus, saving and the credits: the logo, once they've been up a third of a second (the map's first
+		 * frames have no marks yet either) (DR3-5) */
+		.logoLong = { .when = { DR3_V_OUT, 0xFF, 1, 4 }, .pause = { DR3_V_PLAY, 0xFF, 0, 4 }, .frames = 20, .gap = 20 }, /* (till a third of a second of play) */
+		/* the minimap (its disc 64x64, rotated), and what's on it: its compass mark (16x16, palette 1), its dots and M (8x8) (DR3-3) */
+		.hideSprites = { { 166, -6, 239, 10, 0, 1023, 0, 1u << 0, 0, 1u << 3 }, { 186, 14, 239, 38, 0, 1023, 0, 1u << 1, 0, 1u << 1 },
+		                 { 164, -8, 239, 72, 0, 1023, 0, 3u, 0, 1u << 0 } },
+		.hideWhen = { { DR3_V_HIDE, 0xFF, 1, 4 } },
+		.hud = { .fadeLit = dr3_lit }, /* (its crosshair: no HUD moved) (DR3-8) */
+	},
+	{
 		/* MOTHER 3 (Japan only; the fan translations are mods of it):
 		 * walking about, the area's map or the Status: see m3_compose */
 		.codes = { "A3UJ" },
@@ -30955,6 +31066,15 @@ static void tgr_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* Driv3r in Europe: its language first, then the same new game, name and menu (DR3-1) */
+static void dr3_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 },
+	                                   { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 },
+	                                   { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 },
+	                                   { 0, 170 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* Road Trip: Shifting Gears in Europe (Gadget Racers: its languages, a question and a note first) and Japan (Choro Q
  * Advance 2: a note to put away with A): the same races, registers and addresses; their own titles (RTS-1) */
 static void rts_eur(MapProfile* p) {
@@ -31083,6 +31203,7 @@ static const Variant variants[] = {
 	{ "AVRP", "AVRE", 0, vr3_eur },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "BRAP", "BRAE", 0, rga_eur },
+	{ "B3RP", "B3RE", 0, dr3_eur },
 	{ "AQ2P", "A6RE", 0, rts_eur },
 	{ "AQ2J", "A6RE", 0, rts_jpn },
 	{ "AYEJ", "BTGE", 0, tgr_jpn },
