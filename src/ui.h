@@ -97,6 +97,8 @@ bool ui_one_display(void); /* the screens are cut from one display's window (not
 void ui_layout_pictures(void);
 /* the left stick as the D-pad (issue #57); on in the menus whatever the setting */
 void ui_stick_dpad(bool on);
+void ui_right_stick(float* x, float* y); /* (GEN-36) */
+bool ui_two_sticks(void); /* a controller with two sticks is there (GEN-36) */
 void ui_left_stick(float* x, float* y); /* (-1 to 1, right and down positive: GB-17) */
 /* The pixels per inch of each screen, if known (0 if not). */
 float ui_screen_ppi(int screen);

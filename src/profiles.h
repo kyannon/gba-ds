@@ -326,6 +326,8 @@ typedef struct {
 	 * under 0: none */
 	struct {
 		unsigned under, below;
+		int menu; /* `under` alone this many frames after START at the title instead: the menu there is the title's own
+		           * picture without its lettering (Ecks vs. Sever, EVS-3). 0: the title, as above */
 		int top, shade, pct;
 		struct { int x0, y0, x1, y1; } box[2];
 	} back;
@@ -367,6 +369,23 @@ typedef struct GbLive {
 	uint16_t drawOnly;     /* a byte place may change to draw with, put back after */
 	void (*place)(Emu* copy, bool draw); /* the copy's work RAM, just taken from the game, put on its screen */
 } GbLive;
+
+/* GEN-36: a first-person shooter played with two sticks. What the game takes each thing for right now, filled by the
+ * profile from the game's own settings (its control sets move them about), GBA keys: */
+enum { FPS_NOT, FPS_PLAY, FPS_AIM, FPS_MAP }; /* not in play (menus: the player's own buttons); playing; the D-pad aims
+                                               * (a scope, swimming, space); its own map open (nothing sidesteps) */
+#define FPS_TAP 0x8000u   /* one short press, however long the button is held (a combination that changes weapon) */
+#define FPS_ALONE 0x4000u /* the game reads it together with the directions: they're let go meanwhile */
+typedef struct {
+	uint16_t up, down, left, right; /* forward, back, turn; FPS_AIM: the right stick, all four ways */
+	uint16_t strafeL, strafeR;
+	uint16_t run;              /* held with the left stick pushed most of the way */
+	uint16_t aimUp, aimDown;   /* FPS_AIM: the left stick up and down (zoom, thrust) */
+	uint16_t fire, l1;         /* R1 (and R2, where it's no hotkey), L1 (and L2) */
+	bool l1Aims;               /* the D-pad aims while l1 is held */
+	uint16_t bottom, leftBtn, top, rightBtn; /* the face buttons by place */
+	uint16_t select;
+} FpsKeys;
 
 typedef struct MapProfile {
 	const char* codes[4]; /* 4-char game codes this profile handles */
@@ -804,6 +823,8 @@ typedef struct MapProfile {
 			uint32_t menuRight;
 			MemProbe menus[3];
 		} snes;
+		/* GEN-36: two sticks. The FPS_ the game is in now, *k its buttons (all 0 to start with) */
+		int (*fps)(Emu* e, FpsKeys* k);
 	} controls;
 	/* frames between captures instead of map_interval when fewer (0: the
 	 * setting's; Summon Night: Swordcraft Story, a half second) */

@@ -88,6 +88,18 @@ static uint32_t back_shade(uint32_t c, int pct) {
 	return o;
 }
 
+/* the picture's file: three bytes a pixel */
+static void back_write(const uint8_t* rgb, const char* outPng) {
+	const size_t n = GBA_W * GBA_H;
+	char path[1100], tmp[1200];
+	back_path(outPng, path, sizeof(path));
+	snprintf(tmp, sizeof(tmp), "%s.%lx.tmp", path, (unsigned long) (uintptr_t) &cancelAll);
+	FILE* f = fopen(tmp, "wb");
+	bool ok = f && fwrite(rgb, 3, n, f) == n;
+	if (f) ok &= fclose(f) == 0;
+	if (!ok || rename(tmp, path) != 0) unlink(tmp), fprintf(stderr, "logo: the title screen's picture wasn't written\n");
+}
+
 /* Made from the title screen in state st (e is left with every layer on, at another frame), three bytes a pixel */
 static void back_make(Emu* e, const LogoSpec* L, const void* st, const char* outPng) {
 	const size_t n = GBA_W * GBA_H;
@@ -118,15 +130,29 @@ static void back_make(Emu* e, const LogoSpec* L, const void* st, const char* out
 			}
 		}
 		emu_mark_backdrop(e, false);
-		char path[1100], tmp[1200];
-		back_path(outPng, path, sizeof(path));
-		snprintf(tmp, sizeof(tmp), "%s.%lx.tmp", path, (unsigned long) (uintptr_t) &cancelAll);
-		FILE* f = fopen(tmp, "wb");
-		bool ok = f && fwrite(rgb, 3, n, f) == n;
-		if (f) ok &= fclose(f) == 0;
-		if (!ok || rename(tmp, path) != 0) unlink(tmp), fprintf(stderr, "logo: the title screen's picture wasn't written\n");
+		back_write(rgb, outPng);
 	}
 	free(pic), free(rgb);
+}
+
+/* LogoSpec.back.menu: the layers in `under` alone in the menu after the title (the caller loads its state again) */
+static void back_menu(Emu* e, const LogoSpec* L, const void* st, const char* outPng) {
+	const size_t n = GBA_W * GBA_H;
+	uint8_t* rgb = malloc(n * 3);
+	if (!rgb) return;
+	emu_state_load(e, st);
+	for (int f = 0; f < L->back.menu && !stopped(); ++f) job_frame(e, f < 4 ? K_START : 0);
+	void* m = malloc(emu_state_size(e));
+	if (m && !stopped() && emu_state_save(e, m)) {
+		emu_layers(e, L->back.under);
+		emu_state_load(e, m);
+		emu_frame(e, 0);
+		const uint32_t* fb = emu_fb(e);
+		for (size_t i = 0; i < n; ++i) rgb[i * 3] = fb[i] & 0xFF, rgb[i * 3 + 1] = (fb[i] >> 8) & 0xFF, rgb[i * 3 + 2] = (fb[i] >> 16) & 0xFF;
+		back_write(rgb, outPng);
+		emu_layers(e, 0x1F);
+	}
+	free(m), free(rgb);
 }
 
 bool logo_back_load(const char* outPng, uint32_t* px) {
@@ -674,7 +700,8 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		emu_frame(&e, 0);
 		memcpy(title, emu_fb(&e), GBA_W * GBA_H * 4);
 	}
-	if (L->back.under) back_make(&e, L, st, outPng);
+	if (L->back.menu) back_menu(&e, L, st, outPng);
+	else if (L->back.under) back_make(&e, L, st, outPng);
 	/* (a pixel of the logo's layer the backdrop's colour is still the
 	 * logo's: Sonic Advance 3's white glow on white) */
 	emu_mark_backdrop(&e, true);
