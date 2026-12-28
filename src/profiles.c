@@ -14931,6 +14931,11 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Need for Speed: Underground 2
+ *
+ * Its box at the top left (POS and LAP), over which the other's place on the second screen goes by (NSU2-4). */
+static const SpriteRule nsu2Left = { -4, 0, 4, 16, 0, 1023, 0, 1u << 4, 0, 1u << 2, 0, 1 };
+
 /* ---------------------------------------------------------- Mario vs. Donkey Kong
  *
  * The game's state (decomp camthesaxman/mariovsdk,
@@ -27580,8 +27585,8 @@ static const MapProfile profiles[] = {
 	{
 		/* Need for Speed: Underground 2 (docs/games/need-for-speed-underground-2.md; one release for the USA and Europe): the
 		 * first game's engine and screens. The HUD's boxes are 32x32 sprites in palette 4 with 8x8 figures in palette 5; a
-		 * drift event's score is at the top centre. The rev dial (from x 174, y 96), a drag race's rev bar (x 0-51, tall
-		 * shapes) and its speed and N2O (from y 68) stay (NSU2-3). */
+		 * drift event's score is at the top centre. The rev dial (from x 174, y 96) or a drag race's
+		 * gauges go too, where they are; the countdown and the turn signs stay (NSU2-3). */
 		.codes = { "BNFE" },
 		.title = "Need for Speed: Underground 2",
 		.logoOnly = true,
@@ -27598,10 +27603,20 @@ static const MapProfile profiles[] = {
 			          { -8, 0, 56, 36, 0, 1023, 0, (1u << 4) | (1u << 5), 0, (1u << 0) | (1u << 2), 0, 1 },
 			          { 168, 0, 239, 36, 0, 1023, 0, (1u << 4) | (1u << 5), 0, (1u << 0) | (1u << 2), 0, 1 },
 			          /* a drift event's total (its box and figures) and the slide's score under it */
-			          { 72, 0, 160, 24, 0, 1023, 0, 0, 0, (1u << 0) | (1u << 1) | (1u << 4) | (1u << 5), 0, 1 } },
+			          { 72, 0, 160, 24, 0, 1023, 0, 0, 0, (1u << 0) | (1u << 1) | (1u << 4) | (1u << 5), 0, 1 },
+			          /* the rev dial with its needle, the gear, the speed and the N2O; a drag race's rev bar at the left, its N2O
+			           * bar and its speed at the right */
+			          { 164, 60, 239, 167, 0, 1023, 0, (1u << 0) | (1u << 5) | (1u << 6) | (1u << 7) },
+			          { -8, 0, 40, 167, 0, 1023, 0, 1u << 7 } },
+			.lastRow = true, /* (its road is a row short: NSU2-8) */
+			/* START: the race's picture stands for a while with its whole HUD, then the page (NSU2-5) */
+			.gameHold = { .when = { 0x03005540, 0xFF, 1, 1 }, .sprites = { { -4, 4, 212, 12, 0, 1023, 0, 1u << 4, 0, 1u << 2 } } },
 			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
-			.moves = { { 0, 0, 66, 44, 'X', 0, 'Y', -8, .q = 4 }, { 176, 0, 239, 44, 'X', 112, 'Y', 74, .q = 4 },
-			           { 78, 0, 161, 36, 'X', 36, 'Y', 82, .q = 4 } },
+			/* the boxes at the top right, 1 1/2 times their size, one under the other where there are two; a drift event's score
+			 * beside them; the rest at its own size and place (NSU2-4) */
+			.moves = { { 0, 0, 66, 44, 'X', 145, 'Y', 1, .q = 3, .ifObj = &nsu2Left },
+			           { 176, 0, 239, 44, 'X', 142, 'Y', 34, .q = 3, .ifObj = &nsu2Left }, { 176, 0, 239, 44, 'X', 142, 'Y', 1, .q = 3 },
+			           { 78, 0, 161, 36, 'X', 4, 'Y', 4, .q = 3 } },
 		},
 	},
 	{

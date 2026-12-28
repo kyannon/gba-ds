@@ -175,7 +175,7 @@
    "id": "nsu2-race",
    "rom": "BNFE",
    "state": "need-for-speed-underground-2/race.ss",
-   "desc": "a drag race: the one box at the bottom right, driving",
+   "desc": "a drag race: its box at the top right, its gauges in their places, driving",
    "rules": [
     "NSU2-2",
     "NSU2-3",
@@ -302,7 +302,7 @@
    "id": "nsu2-drift",
    "rom": "BNFE",
    "state": "need-for-speed-underground-2/drift.ss",
-   "desc": "a drift event: the box and the points under it, driving",
+   "desc": "a drift event: the box and the points beside it, driving",
    "rules": [
     "NSU2-2",
     "NSU2-3",
@@ -587,6 +587,7 @@
    "driver": true,
    "shots": {
     "before": 95,
+    "at_once": 117,
     "paused": 160,
     "again": 300
    },
@@ -596,6 +597,20 @@
      "what": "the second screen live (not the idle logo)",
      "type": "not_pixels",
      "shot": "before",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "at_once",
      "probes": [
       [
        40,
