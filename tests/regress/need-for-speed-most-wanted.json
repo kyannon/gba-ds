@@ -476,6 +476,76 @@
    "shots": {
     "race": 60
    }
+  },
+  {
+   "id": "nsmw-indoor",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/late.ss",
+   "desc": "a finished save, Tollbooth from inside a tunnel: the same",
+   "rules": [
+    "NSMW-2",
+    "NSMW-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ]
+   ],
+   "shots": {
+    "count": 300,
+    "race": 1000
+   },
+   "checks": [
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "count",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
   }
  ]
 }
