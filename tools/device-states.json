@@ -2098,29 +2098,61 @@
     "4": ["us-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then Isaac's. Press A to attack and let the turn play out: the logo, then at the next turn Isaac's page first again (GS-7, GS-8)"],
     "5": ["us-battle-status.ss", "A battle with its Status open in the game: the battle Status pages, Isaac first (GS-7)"],
     "6": ["us-battle-first-turn.ss", "A battle's first turn, the party menu just up: Isaac's page first, pages turning (GS-7)"],
-    "7": ["us-battle-start.ss", "A battle starting (enemies appearing): the logo, then once you can choose, the battle Status pages (GS-8, GS-7)"],
+    "7": ["us-world-map.ss", "On the world map: the Status on the second screen within a second, a page for each party member, 5 seconds each. (The names are odd letters: the file is from the Japanese game.) (GS-1)"],
     "8": ["us-after-battle.ss", "Walking about straight after a battle: the walking Status pages come back starting with Isaac, no hand (GS-1, GS-2)"],
     "9": ["us-doorway-talk.ss", "Out of a house, then a conversation: the Status pages stay through the conversation (GS-3)"]
    },
    "Golden Sun (Germany)": {
     "1": ["de-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
-    "2": ["de-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status, Isaac then Garet, no hand (GS-7, GS-8)"]
+    "2": ["de-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status, Isaac then Garet, no hand (GS-7, GS-8)"],
+    "3": [
+     "de-world-map.ss",
+     "On the world map: the Status on the second screen within a second, a page for each party member, 5 seconds each. (The names are odd letters: the file is from the Japanese game.) (GS-1)"
+    ]
    },
    "Golden Sun (France)": {
     "1": ["fr-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
-    "2": ["fr-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+    "2": ["fr-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"],
+    "3": [
+     "fr-world-map.ss",
+     "On the world map: the Status on the second screen within a second, a page for each party member, 5 seconds each. (The names are odd letters: the file is from the Japanese game.) (GS-1)"
+    ]
    },
    "Golden Sun (Italy)": {
     "1": ["it-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
-    "2": ["it-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+    "2": ["it-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"],
+    "3": [
+     "it-world-map.ss",
+     "On the world map: the Status on the second screen within a second, a page for each party member, 5 seconds each. (The names are odd letters: the file is from the Japanese game.) (GS-1)"
+    ]
    },
    "Golden Sun (Spain)": {
     "1": ["es-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
-    "2": ["es-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+    "2": ["es-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"],
+    "3": [
+     "es-world-map.ss",
+     "On the world map: the Status on the second screen within a second, a page for each party member, 5 seconds each. (The names are odd letters: the file is from the Japanese game.) (GS-1)"
+    ]
    },
    "Ougon no Taiyou - Hirakareshi Fuuin (Japan)": {
     "1": ["jp-field.ss", "Walking about: the Status pages, no hand (GS-1)"],
-    "2": ["jp-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"]
+    "2": ["jp-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"],
+    "3": [
+     "jp-world-map.ss",
+     "On the world map: the Status within a second. Then hold A, B, START and SELECT together: the logo through the start-up logos and the opening, not the Status (GS-1, GS-4)."
+    ],
+    "4": [
+     "jp-battle-flee.ss",
+     "A battle, the cursor on Flee: the battle's Status all the same. Press A, then A again: the logo as you flee, then the Status from walking about, never the battle's (GS-7)."
+    ],
+    "5": [
+     "jp-djinn-battle.ss",
+     "Load slot 1 first, then this: the battle a Djinni shows you, which plays by itself: the logo, not the Status. Press nothing (GS-8)."
+    ],
+    "6": [
+     "jp-credits.ss",
+     "Load slot 1 first, then this: the credits: the logo, not the Status. Press nothing (GS-4)."
+    ]
    }
   },
   "golden-sun-2": {
@@ -4092,6 +4124,26 @@
     ]
    }
   },
+  "mario-and-luigi-superstar-saga": {
+   "Mario & Luigi - Superstar Saga (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-after-boss-hammer.ss",
+     "A talk (in Spanish), after the boss on the pink rocks: press A at each arrow until the star comes. Bros. Info goes to white, then straight to this battle's green scenery; the pink rocks never show (ML-3)."
+    ],
+    "2": [
+     "eu-teehee-star.ss",
+     "A battle starting on yellow sand: press nothing. The second screen's scenery is whole, with no black holes in the sand (ML-3)."
+    ],
+    "3": [
+     "eu-field.ss",
+     "Walking about: Bros. Info. Then load slot 4."
+    ],
+    "4": [
+     "eu-credits.ss",
+     "Loaded after slot 3: the credits: the logo, not Bros. Info. Press nothing (ML-1)."
+    ]
+   }
+  },
   "super-mario-advance-3": {
    "Super Mario Advance 3 - Yoshi's Island (USA)": {
     "1": [
@@ -4105,6 +4157,26 @@
     "3": [
      "us-panel-w6.ss",
      "World 6's panel: the score page as before (SM3-3)."
+    ],
+    "4": [
+     "us-level-6-7.ss",
+     "Press START, then DOWN twice and A to leave the level. On the world's panel: the logo, then the score page; the level's own status screen doesn't come back (SM3-3)."
+    ]
+   },
+   "Super Mario Advance 3 - Yoshi's Island (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-level-6-7.ss",
+     "Press START, then DOWN twice and A to leave the level. On the world's panel: the logo, then the score page; the level's own status screen doesn't come back (SM3-3)."
+    ]
+   },
+   "Super Mario Advance 3 - Yoshi's Island + Mario Brothers (Japan)": {
+    "1": [
+     "jp-giant-boss.ss",
+     "World 1-8's giant boss: press nothing for 10 seconds. The status screen comes up on black, with no grey piece of the boss behind it (SM3-1)."
+    ],
+    "2": [
+     "jp-level-6-7.ss",
+     "Press START, then DOWN twice and A to leave the level. On the world's panel: the logo, then the score page; the level's own status screen doesn't come back (SM3-3)."
     ]
    }
   },
@@ -4338,6 +4410,179 @@
    },
    "Super Street Fighter II X - Revival (Japan)": {
     "1": ["jp-speed.ss", "The speed select. Press A, then A again on the world map: the logo until the fight, then the HUD over the stage and both VS portraits, through ROUND and FIGHT (SSF-3, SSF-7). START in the fight: the second screen stays as it was (SSF-5)."]
+   }
+  },
+  "game-and-watch-gallery-4": {
+   "Game & Watch Gallery 4 (USA)": {
+    "1": [
+     "us-modern-chef.ss",
+     "Chef, Modern: CHEF, the score and, as you miss, Miss with a face each, on the second screen; none of them on the game screen. Then START: the box is on the game screen (GWG-2, GWG-6)"
+    ],
+    "2": [
+     "us-modern-mario.ss",
+     "Mario Bros., Modern: the same; the windows at the top of the wall stay on the game screen (GWG-2)"
+    ],
+    "3": [
+     "us-modern-dk.ss",
+     "Donkey Kong, Modern: the score and the Marios left (GWG-2)"
+    ],
+    "4": [
+     "us-modern-fire.ss",
+     "Fire, Modern: the score and the misses move, the flames stay (GWG-2)"
+    ],
+    "5": [
+     "us-modern-dkjr.ss",
+     "Donkey Kong Jr., Modern: the misses, from the bottom right (GWG-2)"
+    ],
+    "6": [
+     "us-modern-dk3.ss",
+     "Donkey Kong 3, Modern: the score alone; the spray gauges stay (GWG-2)"
+    ],
+    "7": [
+     "us-modern-boxing.ss",
+     "Boxing, Modern: both boxers' hearts under the name (GWG-2)"
+    ],
+    "8": [
+     "us-classic-chef.ss",
+     "Chef, Classic: the name alone; the LCD picture as it was (GWG-3)"
+    ],
+    "9": [
+     "us-card.ss",
+     "The card before Chef: the logo. Press A: the logo till the mushrooms have opened, then the name and the score (GWG-4, GWG-5)"
+    ]
+   },
+   "Game & Watch Gallery Advance (Europe)": {
+    "1": [
+     "eu-modern-mario.ss",
+     "Mario Bros., Modern: the same; the windows at the top of the wall stay on the game screen (GWG-2)"
+    ],
+    "2": [
+     "eu-modern-fireattack.ss",
+     "Fire Attack, Modern: Miss and the faces side by side (GWG-2)"
+    ],
+    "3": [
+     "eu-modern-fire.ss",
+     "Fire, Modern: the score and the misses move, the flames stay (GWG-2)"
+    ],
+    "4": [
+     "eu-modern-dkjr.ss",
+     "Donkey Kong Jr., Modern: the misses, from the bottom right (GWG-2)"
+    ],
+    "5": [
+     "eu-modern-boxing.ss",
+     "Boxing, Modern: both boxers' hearts under the name (GWG-2)"
+    ],
+    "6": [
+     "eu-classic-fireattack.ss",
+     "Fire Attack, Classic: the name alone (GWG-3)"
+    ],
+    "7": [
+     "eu-classic-rain.ss",
+     "Rain Shower, Classic: the name alone (GWG-3)"
+    ],
+    "8": [
+     "eu-game-select.ss",
+     "Game Select: the logo (GWG-4)"
+    ]
+   }
+  },
+  "rhythm-tengoku": {
+   "Rhythm Tengoku (Japan)": {
+    "1": [
+     "jp-list.ss",
+     "The game list: the logo. Choose a rhythm game with A: the logo stays while its title card is on the game screen, then the card is on the second screen (RTG-2, RTG-3)"
+    ],
+    "2": [
+     "jp-play-clap.ss",
+     "The Clappy Trio's practice: its title card, still. SELECT skips the practice, START pauses: the card stays (RTG-2, RTG-4)"
+    ],
+    "3": [
+     "jp-play-remix.ss",
+     "Remix 1: its title card, still. Pause and quit: the list and the logo (RTG-2, RTG-3)"
+    ],
+    "4": [
+     "jp-play-batter.ss",
+     "Air Batter: its title card, still (RTG-2)"
+    ],
+    "5": [
+     "jp-drums.ss",
+     "The drum lessons: the logo (RTG-3)"
+    ],
+    "6": [
+     "jp-before-results.ss",
+     "Karate Man's last beats: its title card stays through the results (RTG-2)"
+    ],
+    "7": [
+     "jp-other-emulator.ss",
+     "The Clappy Trio, in a state from another emulator: the logo until the next title card (RTG-4)"
+    ],
+    "8": [
+     "jp-title.ss",
+     "The title: the logo (RTG-1, RTG-3)"
+    ]
+   },
+   "Rhythm Tengoku (Japan) (Rev 1)": {
+    "1": [
+     "jp1-list.ss",
+     "The game list: the logo. Choose a rhythm game with A: the logo stays while its title card is on the game screen, then the card is on the second screen (RTG-2, RTG-3)"
+    ],
+    "2": [
+     "jp1-play-clap.ss",
+     "The Clappy Trio's practice: its title card, still. SELECT skips the practice, START pauses: the card stays (RTG-2, RTG-4)"
+    ],
+    "3": [
+     "jp1-play-remix.ss",
+     "Remix 1: its title card, still. Pause and quit: the list and the logo (RTG-2, RTG-3)"
+    ],
+    "4": [
+     "jp1-play-batter.ss",
+     "Air Batter: its title card, still (RTG-2)"
+    ],
+    "5": [
+     "jp1-drums.ss",
+     "The drum lessons: the logo (RTG-3)"
+    ]
+   }
+  },
+  "road-trip-shifting-gears": {
+   "Shifting Gears - Road Trip (USA)": {
+    "1": ["us-title.ss", "Title: the idle logo, the number plate; wait for the demo race: still the logo (RTS-1, RTS-7)."],
+    "2": ["us-factory.ss", "The factory: the logo (RTS-7)."],
+    "3": ["us-race.ss", "A Sprint Race: the course map twice as big, times, ranking and laps (RTS-3, RTS-4)."],
+    "4": ["us-battle.ss", "A Battle Race: the same; the weapon box stays on the game screen (RTS-3)."],
+    "5": ["us-event.ss", "Road Trip's first sport: the straight course and its time (RTS-4)."],
+    "6": ["us-race.ss", "A Sprint Race, then START: the menu on the game screen, the map kept; Retire: the logo (RTS-5, RTS-6)."],
+    "7": ["us-late.ss", "A finished save, at a course's menu, A: the map stays up while the start lights show and after (RTS-2, RTS-4)."]
+   },
+   "Gadget Racers (Europe) (En,Fr,De)": {
+    "1": ["eu-race.ss", "Europe, a Sprint Race, then START: the same as the USA; the logo reads GADGET racers (RTS-1, RTS-4, RTS-5)."],
+    "2": ["eu-laps.ss", "Europe, just before the end of lap 2: the third lap time comes up whole on the second screen (RTS-4)."],
+    "3": ["eu-finish.ss", "Europe, the end of a race: the results whole on the game screen, the logo on the second one (RTS-6)."],
+    "4": ["eu-white.ss", "Europe, the opening titles: the second screen goes to white and back with the game (RTS-9)."]
+   },
+   "Choro Q Advance 2 (Japan)": {
+    "1": ["jp-race.ss", "Japan, a Sprint Race, then START: the same, in Japanese (RTS-1, RTS-4, RTS-5)."]
+   }
+  },
+  "shrek-swamp-kart-speedway": {
+   "Shrek - Swamp Kart Speedway (USA, Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["title.ss", "Title: the idle logo (SKS-1, SKS-6)."],
+    "2": ["select.ss", "Choose a racer: the logo (SKS-6)."],
+    "3": ["race.ss", "A race: the time, lap and course map twice as big; place and item box on the game screen (SKS-3, SKS-4)."],
+    "4": ["item.ss", "A race with an item: it stays on the game screen (SKS-3)."],
+    "5": ["race.ss", "A race, then START: the whole menu on the game screen (its title blinks), the map with its dots kept (SKS-5)."]
+   },
+   "Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1)": {
+    "1": ["race-rev1.ss", "Rev 1, a race: the same (SKS-4)."]
+   }
+  },
+  "taxi-3": {
+   "Taxi 3 (France)": {
+    "1": ["title.ss", "Title: the idle logo (TX3-1, TX3-7)."],
+    "2": ["brief.ss", "A briefing: the logo; START through the map into the drive (TX3-7)."],
+    "3": ["drive.ss", "Driving: the goal on the blue meter with the gas gauge to its right, the time, speed and distance above (TX3-2, TX3-4, TX3-9)."],
+    "4": ["position.ss", "A mountain race: your place where the distance was, the thin red bar and the gas gauge right of the goal (TX3-4, TX3-9)."],
+    "5": ["drive.ss", "Driving, then START: the menu on the game screen, the goal, time and speed kept (TX3-5)."]
    }
   }
  }

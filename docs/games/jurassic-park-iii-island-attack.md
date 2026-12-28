@@ -25,13 +25,13 @@ The pause only adds STAGE, CREDIT, HIT and TIME to the dimmed scene. Those four 
 
 **JPIA-3. What stays on the game screen.** The warnings and conversations. Of the HUD nothing: not while another item is chosen either (its box slides in from the side). *The bright bands across the top of the first stages are the game's own picture, sunbeams, not a rest of the HUD.*
 
-**JPIA-4. The pause.** Its lines are on the game screen; the second keeps everything, with the same time, the place behind it darker with the game's.
+**JPIA-4. The pause.** Only PAUSE is on the game screen: STAGE, CREDIT, HIT and TIME are on the second one, as in play. The second screen keeps everything, with the time the game was paused at, the place behind it darker with the game's.
 
 **JPIA-5. Logo elsewhere.** The makers' screens, the title, the map before a stage, scenes between two black bars (the game takes its HUD away), a stage's results.
 
 ## Addresses and how it was checked
 
-The HUD is sprites of priority 0 told by their places: the health bar 8x8 and 16x16 from 8,8, the item box 32x32 at 104,4, its count at 120,26, what is carried 16x16 at 220,140. Its palettes change from stage to stage, and its tiles move on when something is carried or the pause's words come first. A whole recorded run on the USA release (Chamale, 28 minutes, matched read for read: 97,511 of 97,511) was played in the app to the end and looked through every 8 seconds.
+The HUD is sprites of priority 0 told by their places: the health bar 8x8 and 16x16 from 8,8, the item box 32x32 at 104,4, its count at 120,26, what is carried 16x16 at 220,140. Its palettes change from stage to stage, and its tiles move on when something is carried or the pause's words come first. A whole recorded run on the USA release (Chamale, 28 minutes, matched read for read: 97,511 of 97,511) was played in the app to the end and looked through every 8 seconds. The pause's four lines are 8x8 and 16x16 sprites at x 60-178, y 80-136 at priority 0, where nothing else of that priority is in play.
 
 ## Not covered yet
 
