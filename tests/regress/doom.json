@@ -22,6 +22,7 @@
    "desc": "the Hangar: the status bar, and under it the automap with the level's name; no bar on the game screen",
    "rules": [
     "DOOM-2",
+    "DOOM-8",
     "GEN-1"
    ],
    "shots": {
@@ -47,19 +48,19 @@
      "frac": 0.995
     },
     {
-     "rule": "DOOM-2",
-     "what": "no status bar on the game screen",
-     "type": "uniform",
+     "rule": "DOOM-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
      "shot": "play",
      "screen": "game",
      "rect": [
       36,
-      580,
+      68,
       988,
-      700
+      188
      ],
      "color": "000000",
-     "frac": 0.999
+     "frac": 0.9
     }
    ]
   },
@@ -403,6 +404,225 @@
    "controls": "fps"
   },
   {
+   "id": "doom-walk",
+   "rom": "ADME",
+   "state": "doom/us-play.ss",
+   "desc": "walking and turning: the rows over the view go with it",
+   "rules": [
+    "DOOM-8"
+   ],
+   "input": [
+    [
+     10,
+     "UP"
+    ],
+    [
+     50,
+     "LEFT"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     90,
+     "UP"
+    ],
+    [
+     130,
+     "RIGHT"
+    ],
+    [
+     170,
+     "-"
+    ]
+   ],
+   "shots": {
+    "a": 60,
+    "b": 100,
+    "c": 140
+   },
+   "golden": [
+    "a",
+    "b",
+    "c"
+   ],
+   "checks": [
+    {
+     "rule": "DOOM-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
+     "shot": "b",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      988,
+      188
+     ],
+     "color": "000000",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "doom-sky",
+   "rom": "ADME",
+   "state": "doom/us-outside.ss",
+   "desc": "outside: the sky goes on over the view",
+   "rules": [
+    "DOOM-8"
+   ],
+   "shots": {
+    "sky": 60
+   },
+   "golden": [
+    "sky"
+   ],
+   "checks": [
+    {
+     "rule": "DOOM-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
+     "shot": "sky",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      988,
+      188
+     ],
+     "color": "000000",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "doom-no-copy",
+   "rom": "ADME",
+   "state": "doom/us-play.ss",
+   "desc": "Use both screens as one off: no copy, the view in the middle",
+   "rules": [
+    "DOOM-8"
+   ],
+   "shots": {
+    "play": 90
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [],
+   "config": {
+    "pinball_live": 0
+   }
+  },
+  {
+   "id": "doom-pc-walk",
+   "rom": "GBDM",
+   "state": "doom/pc-play.ss",
+   "desc": "the PC conversion, walking and turning: the rows over the view go with it",
+   "rules": [
+    "DOOM-8",
+    "DOOM-7"
+   ],
+   "input": [
+    [
+     10,
+     "UP"
+    ],
+    [
+     50,
+     "LEFT"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     90,
+     "UP"
+    ],
+    [
+     130,
+     "RIGHT"
+    ],
+    [
+     170,
+     "-"
+    ]
+   ],
+   "shots": {
+    "a": 60,
+    "b": 100,
+    "c": 140
+   },
+   "golden": [
+    "a",
+    "b",
+    "c"
+   ],
+   "checks": [
+    {
+     "rule": "DOOM-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
+     "shot": "b",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      988,
+      188
+     ],
+     "color": "000000",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "doom-pc-sky",
+   "rom": "GBDM",
+   "state": "doom/pc-window.ss",
+   "desc": "the PC conversion, a window: the sky joins; a message at the screen's top, once",
+   "rules": [
+    "DOOM-8",
+    "DOOM-7"
+   ],
+   "input": [
+    [
+     10,
+     "RIGHT"
+    ],
+    [
+     40,
+     "-"
+    ]
+   ],
+   "shots": {
+    "sky": 70
+   },
+   "golden": [
+    "sky"
+   ],
+   "checks": [
+    {
+     "rule": "DOOM-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
+     "shot": "sky",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      988,
+      188
+     ],
+     "color": "000000",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
    "id": "doom-pc-logo-gbdm",
    "kind": "logo",
    "rom": "GBDM",
@@ -421,6 +641,7 @@
    "desc": "from power-on into the Hangar: the logo until the old picture has melted away, then the status bar and the map",
    "rules": [
     "DOOM-7",
+    "DOOM-8",
     "DOOM-2",
     "DOOM-5"
    ],
@@ -514,19 +735,19 @@
      "frac": 0.995
     },
     {
-     "rule": "DOOM-7",
-     "what": "no status bar on the game screen",
-     "type": "uniform",
+     "rule": "DOOM-8",
+     "what": "rows of the view at the top of the game screen",
+     "type": "not_uniform",
      "shot": "play",
      "screen": "game",
      "rect": [
       36,
-      580,
+      68,
       988,
-      700
+      188
      ],
      "color": "000000",
-     "frac": 0.999
+     "frac": 0.9
     }
    ]
   },

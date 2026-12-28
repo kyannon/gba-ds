@@ -27889,6 +27889,8 @@ static const MapProfile profiles[] = {
 		/* the DOOM on the main menu (the title before it has more painted over it), painted over a grey picture: cut
 		 * out by its colours (tools/make_logo_masks.py, adm) (DOOM-1) */
 		.logo = { .steps = { { 0, 1060 }, { K_START, 6 }, { 0, 60 } }, .mask = &logoMaskADM },
+		/* the view at the screen's bottom, 32 more rows of it over it (DOOM-8) */
+		.above = { .on = { { DOOM_V_IN, 0xFF, 1 } }, .map = { { DOOM_V_MAP, 0xFF, 1 } }, .menu = { { DOOM_V_MENU, 0xFF, 1 } }, .seam = 0, .patch = doomAbove },
 		.controls = { .fps = doom_fps },
 	},
 	{
@@ -27918,6 +27920,8 @@ static const MapProfile profiles[] = {
 		},
 		/* the DOOM over its main menu, cut out of the title's picture behind it (make_logo_masks.py, dpc) */
 		.logo = { .steps = { { 0, 700 }, { K_START, 6 }, { 0, 60 } }, .mask = &logoMaskDPC },
+		/* the view at the screen's bottom, 32 more rows of it over it (DOOM-8) */
+		.above = { .on = { { DOOM_V_IN, 0xFF, 1 } }, .map = { { DOOM_V_MAP, 0xFF, 1 } }, .menu = { { DOOM_V_MENU, 0xFF, 1 } }, .seam = 12, .patch = dpcAbove },
 		.controls = { .fps = doom_fps },
 	},
 };
