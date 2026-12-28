@@ -1122,4 +1122,9 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
 	],
+	"astro-boy-omega-factor": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the portrait cut off at the top; the pause dimmed on one line only
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # the boss's bar in the middle: a request
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list
+	],
 }
