@@ -9,7 +9,7 @@
 | Profile | `src/profiles.c`: the `BRIJ` entry, `rt_card` and `rtLogos` |
 | Tests | `tests/regress/rhythm-tengoku.json` (`tools/regress.py rhythm-tengoku`) |
 | Toggle | `none`: one still card, or the logo (GEN-14) |
-| Status | in v1.9.7 |
+| Status | in v2.0 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list rhythm-tengoku`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 

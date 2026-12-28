@@ -4,6 +4,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 |---|---|---|---|
 | Advance Wars (Game Boy Wars Advance in Japan) | `AWRE` `AWRP` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars 2) | in battles: the intel of the unit under the cursor, or the battle intel | |
 | Advance Wars 2: Black Hole Rising (Game Boy Wars Advance 2 in Japan) | `AW2E` `AW2P` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars) | in battles: the intel of the unit under the cursor, or the battle intel | |
+| Alien Hominid | `BAHP` (Europe only) | in a level: START's gadget (score, lives, continues) with your two bars on it | |
 | Baldur's Gate: Dark Alliance | `BGDE` `BGDP` | the area's map (made from the game's own screens), a red X where you are | |
 | Banjo-Kazooie: Grunty's Revenge | `BKZE` (USA and Europe) `BKZX` `BKZI` `BKZS` (no Japanese release) | the pause screen and the world's Totals, in turn, Banjo's health and the area's name on both, over the area in grey | |
 | Banjo-Pilot | `BAJE` `BAJP` | while racing, the lap and the course map with every racer's head, twice as big, over the course's scenery | |
@@ -33,6 +34,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Dragon Ball Z: Buu's Fury | `BG3E` (USA only) | the Scouter's area map; flying, the world map twice as big | |
 | Dragon Ball Z: The Legacy of Goku | `ALGE` `ALGP` (no Japanese release) | the pause menu, with the HP and Ki bars (or the counter SELECT and flying show) in place of its options | |
 | Dragon Ball Z: The Legacy of Goku II (The Legacy of Goku II International in Japan) | `ALFE` `ALFP` `ALFJ` | the Scouter's area map (before the Scouter, the Status page); flying, the world map twice as big | |
+| Driv3r | `B3RE` `B3RP` | the map of the city | |
 | Duel Masters: Kaijudo Showdown | `BD6E` `BD6P` | Card Details of the card under the cursor | |
 | Duel Masters: Sempai Legends | `AA9E` `AA9P` | Card Detail of the card under the cursor; walking around, Map & Objective | |
 | Duel Masters: Shadow of the Code | `BDUE` `BDUP` | Card Details of the card under the cursor | |
@@ -103,6 +105,8 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
 | Moto Racer Advance | `A9ME` `A9MP` (no Japanese release) | in a race: the whole HUD, with the nitro meter, lap counter and speedometer twice as big | |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
+| Need for Speed: Most Wanted | `BNWE` | in a race: the course map, twice as big, with the place, lap, time and rev dial | |
+| Need for Speed: Underground | `BNSE` | in a race: the whole HUD, rev dial and N2O gauge included | |
 | Nicktoons Racing | `ANQE` `ANQP` | the race HUD: lap, times, the leading racers and the course map twice as big; the results | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD at twice its size over the stage's scenery (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
@@ -122,6 +126,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Rhythm Tengoku | `BRIJ` (Japan only) | in a rhythm game: its title card, held still | Rhythm Heaven Silver beta 13a and beta 14 |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
 | Road Trip: Shifting Gears | `A6RE` `AQ2P` `AQ2J` | in a race: the course map, twice as big, with the times, ranking and laps | |
+| Sabre Wulf | `AWUE` `AWUP` (no Japanese release) | in a level: your armor, camera and compass, coins, keys and treasure on one parchment; in a camp: where you are (toggle for the other) | |
 | Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
 | SEGA Rally Championship | `AYLE` `AYLJ` (English) `AYLP` | in a race: the whole HUD, with the rev dial, gear and speed twice as big | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD at twice its size over the area's sky and sea | |
@@ -129,6 +134,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
 | Shrek: Swamp Kart Speedway | `AS4E` | in a race: the course map, twice as big, with the time and lap | |
 | The Sims Bustin' Out (The Sims in Japan) | `ASIE` (USA and Europe) `B4PJ` | while you play, the town map from the pause menu's Show Map, your Sim marked on it | |
+| The Simpsons: Road Rage | `A4AE` `A4AX` | driving: the town map, 1½ times as big, with the money, the time and your passenger | |
 | Slime Morimori Dragon Quest: Shougeki no Shippo Dan | `A9KJ` (Japan only; the English fan translation) | walking about: the pause menu's centre page and map, in turn; paused, the page the game isn't showing | the English fan translation |
 | Smuggler's Run | `ASGE` `ASGP` (no Japanese release) | in a mission: the HUD, at its own size and in its place | |
 | Sonic Advance | `ASOE` `ASOP` `ASOJ` | the zone card, with the rings, score, time and lives | |
@@ -177,6 +183,16 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Zoids: Legacy (Zoids Saga II in Japan) | `AZ2E` `AZ2J` (no European release) | the map screen; in battles, the Status of the Zoid choosing | |
 
 The codes are what `<CODE>` means in logo and overlay file names (see [Playing](Playing#logos) and [[Overlays]]).
+
+## Alien Hominid
+
+The European release (the game came out in Europe only).
+
+- **In a level,** on foot, driving or in the saucer, the second screen shows the gadget that START opens: your score, lives and continues. The two bars from the top left of the game screen, with their icons, are on it too, at twice their size.
+- A boss's bar and the arrows stay on the game screen. The heart and coin the game shows for a moment as you lose a life aren't shown: the gadget counts them.
+- Paused, the last picture stays. The second screen fades to black and back with the game.
+- Everywhere else (the title, the menus, a level's card, the story, the high scores), the logo.
+- The mini-games on the gadget show the logo. Bosses past the first level haven't been tried yet.
 
 ## Checking your ROMs
 
@@ -473,6 +489,12 @@ The USA, European and Japanese (International) releases.
 - The HP and EP bars stay on the game screen.
 - In conversations, at save points, and in the game's own pause menu, map and Dragon Radar, the second screen keeps its picture. On the title and menus it shows the logo.
 - Not tried yet: boss fights, the Hyperbolic Time Chamber, the Cell Games and the ending.
+
+## Driv3r
+
+While you play, the second screen shows the map of the city that START opens. It has your arrow, the mission's mark, the enemies and the checkpoints, and it follows you about every second. The round minimap leaves the game screen, since the map says the same.
+
+While you have the game's own map open, the second screen keeps the last map. The logo shows in the menus and during the story's films.
 
 ## Duel Masters: Kaijudo Showdown
 
@@ -1171,6 +1193,18 @@ The USA release and Europe's.
 
 Known issues: Adventure's move from one table to the next (once a table's goals are done) hasn't been tried yet.
 
+## Need for Speed: Most Wanted
+
+In a race, the course map is on the second screen, twice as big, with your place, the lap, the time and the split, and the rev dial with the gear and the speed, over the course's own scenery. Tollbooth shows the time left and the bonus there.
+
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the map as it was. The logo shows everywhere else.
+
+## Need for Speed: Underground
+
+In a race, the whole HUD is on the second screen: the clock, the lap, your place (twice as big), the N2O gauge and the rev dial with the speed. Drag races and drift events show their own figures there. Behind it are the course's own sky and buildings.
+
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else.
+
 ## Nicktoons Racing
 
 The USA and European releases.
@@ -1366,6 +1400,18 @@ In a race, the course map with every car's dot is on the second screen, twice as
 
 The speed, the rev dial, the gear, the turn signs and a Battle Race's weapon stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
 
+## Sabre Wulf
+
+The USA and European releases (English, French and German).
+
+- **In a level,** the second screen shows a parchment put together from the game's own Inventory: your armor, camera and compass down the left (pale until you have them), and your coins, keys, gold, silver and bronze down the right. It is taken again as soon as your coins or armor change.
+- The coins and the armor, which the game shows along the bottom of the screen, are left off the game screen.
+- **In a camp or village,** it shows the place's name, the game time and how much of the game is complete.
+- With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the other page.
+- In conversations, and while you read the parchment yourself, the last page stays. The second screen fades with the game.
+- On the title and in the study with the saves, the logo.
+- Creatures aren't on the second screen: you choose them on the game screen. Only the first places have been tried so far.
+
 ## Samurai Jack: The Amulet of Time
 
 The one release, for the USA and Europe.
@@ -1414,6 +1460,12 @@ Your place and the item box stay on the game screen. While the game is paused, t
 ## The Sims Bustin' Out
 
 While your Sim is out and about, indoors or out, the second screen shows the town map that Show Map opens from the pause menu, with your Sim marked on it, kept up to date as you go. It stays through conversations, an object's menu and the game's own pause. At the title, Create-a-Sim and the menus, the game's logo. Works in the USA and European release (and the USA's Rev 1) and in Japan's The Sims. Tested on the farm, the first lot; other lots, jobs and mini-games haven't been tried yet.
+
+## The Simpsons: Road Rage
+
+While you drive, the town map is on the second screen, one and a half times its size, with your money above it and the time left below. It shows where you are and where your passenger wants to go. In Mission Mode, the count to reach is there instead of the money. With a passenger aboard, their face and their own time are at the right.
+
+The arrow that shows the way and the game's messages stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
 
 ## Slime Morimori Dragon Quest: Shougeki no Shippo Dan
 

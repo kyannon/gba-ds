@@ -87,8 +87,10 @@ What this means in practice:
   - Mario Power Tennis's court in a match spread over both screens as one tall view that stands still, with the last score the game showed over the court kept in the space under it;
   - Pac-Man Collection's scrolling mazes (Pac-Man's Scroll mode, Pac-Man Arrangement) shown whole over both screens, standing still, with the score bar above and the lives below, as on the arcade's tall screen; Pac-Mania's maze running on above the game onto the top screen, live, with the score moved to its top;
   - DK: King of Swing's levels over both screens as one tall view, the game on the bottom screen and the level above it on the top, with DK climbing across the gap between them;
+  - Sabre Wulf's parchment put together from two of its pages: the armor, camera and compass beside the coins, keys and treasure;
   - Super Mario Advance 2's level name moved above its status bar;
   - Super Mario Advance's course board, shown before each level, kept under the status bar through the level: trimmed at the top and bottom to fit, with its Ace Coin percentage taken from the pause screen;
+  - Alien Hominid's gadget (its pause screen) on the second screen without its choices, with the two bars from the top of the level on it;
   - Cruis'n Velocity's time box after the finish, showing the race's total time (the figure from the results page, added up correctly) in the game's own digits instead of the zeros the game clears it to;
   - Jet Grind Radio's second screen while the game is paused: the moment you paused at, in greys and held still, though your skater is in it;
   - River City Ransom EX's Status screen on a plain blue background (one of the game's own pause colours) instead of the tinted street behind it;
@@ -101,6 +103,7 @@ What this means in practice:
   - Yoshi Topsy-Turvy's tilting with L and R (the cartridge feels how the console is tilted, and the RG DS Plus can't be tilted while open): its second screen in a level shows Yoshi turning with the tilt, larger, over the game's HUD and dimmed sky, and in a level the HUD's apples taken off the game screen, its bar redrawn there without them and the egg counter from its own pixels, with a line of GBA DS's own text in it, "Press L and R to tilt!";
   - WarioWare, Inc.'s in-betweens: the stage's scene on the second screen, live, with its call-outs on the game screen over the microgame frame (the game's own, held, since the game draws the scene there) and the game's zooms left out; the faces that react after a microgame on both screens while they react; each stage's arrival sliding across the seam from the game screen to the second; the scene going on moving under a microgame, replayed from the in-between's last moments; and in Dr. Crygor's stage the frame kept in its microgame's colours and white line where the game fades it all into the toilet's cyan;
   - Dragon Ball Z: The Legacy of Goku's logo, whose Z is drawn again in the game's own colours where the title screen paints Goku's hair over it, with its black outline made even all round;
+  - The Simpsons: Road Rage's logo in its first release, whose road sign is drawn in, in its own colours, where the title screen has Homer, Bart and Krusty over it. The sign from the game's other release, which nothing covers, shows how;
   - Muppet Pinball Mayhem's logo, where a few pixels of the title's picture inside the letters are made the outline's blue, and the foot of PINBALL's P, with its blue side, is drawn down to the word below it, where the badge covers it;
   - Dragon Ball Z: Buu's Fury's logo, each letter's black outline closed where the title screen leaves a gap;
   - Pinball Tycoon's logo, its ball painted over from its own shading where the title screen puts PRESS START on it and where its shadow fades to black;
@@ -116,6 +119,7 @@ What this means in practice:
   - Grand Theft Auto Advance's Faster CPU setting (off unless you turn it on), its CPU at one and a half times a GBA's, because on a GBA the game can't reach the speed it was written for: it runs smoother and its clock keeps real time;
   - Car Battler Joe's money box kept above the Player status window on the second screen even while the START menu shows it on the game screen;
   - James Bond 007: Everything or Nothing's objectives kept on the second screen under its HUD while the game is paused, even with the game's own Objectives page open on the game screen;
+  - Driv3r's city map kept on the second screen while the game's own map is open on the game screen;
   - Kurukuru Kururin's logo at three-quarter size, idle too, so it sits between the HUD's pieces, and its level backdrop fading in from the idle logo as the level opens and back as it ends;
   - Baldur's Gate: Dark Alliance's maps, made from the game's own screens by a copy of the game, and the red X from its quick slots marking where you are;
   - Godzilla: Domination!'s whole arena in a battle, made from the game's own screens by a copy of the game, shrunk to fit between the health bars, with the 1P to 4P tags from its battle results marking where each monster is;

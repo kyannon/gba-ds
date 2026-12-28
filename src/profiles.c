@@ -7278,6 +7278,190 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 	return NULL;
 }
 
+/* ------------------------------------------------------ Sabre Wulf
+ *
+ * docs/games/sabre-wulf.md. START's parchment on the hidden copy, two pages of it (SW-2, SW-3): Inventory's three things
+ * down its left side with Treasure's counts listed down its right, and the parchment's own right half (the level's name,
+ * the time, the percentage) moved to its middle. Its words are sprites on BG2; the chosen line of a list is in palette 1,
+ * at x 28. */
+#define SW_V_PLAY 0xF0000001u
+#define SW_V_LOGO 0xF0000002u
+#define SW_V_POP 0xF0000003u
+/* in a level, seen from the side; walking about a camp or village, seen from above */
+static bool sw_level(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x9F07) == 0x9700 && emu_read16(e, 0x04000008) == 0x1F01 && emu_read16(e, 0x0400000A) == 0x1E0A;
+}
+static bool sw_walk(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x9F07) == 0x9300 && emu_read16(e, 0x04000008) == 0x1F03 && emu_read16(e, 0x0400000A) == 0x1E0B;
+}
+static bool sw_page(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x1F07) == 0x1400 && emu_read16(e, 0x0400000C) == 0x1E03;
+}
+/* the row of the list's chosen line (its first sprite's), -1: none */
+static int sw_line(Emu* e) {
+	for (int i = 0; i < 64; ++i) {
+		uint16_t a = emu_read16(e, 0x07000000 + i * 8), b = emu_read16(e, 0x07000002 + i * 8), c = emu_read16(e, 0x07000004 + i * 8);
+		if ((a & 0x300) == 0 && (b & 0x1FF) == 28 && c >> 12 == 1 && (c >> 10 & 3) == 1) return a & 0xFF;
+	}
+	return -1;
+}
+static int swWant; /* the line sw_at waits for */
+static bool sw_at(Emu* e) { return sw_page(e) && sw_line(e) == swWant; }
+/* Treasure: no list, and Silver's figure at 76,120 (its name is elsewhere in French) */
+static bool sw_treasure(Emu* e) {
+	if (!sw_page(e) || sw_line(e) >= 0) return false;
+	for (int i = 0; i < 32; ++i)
+		if ((emu_read16(e, 0x07000000 + i * 8) & 0x3FF) == 120 && (emu_read16(e, 0x07000002 + i * 8) & 0x1FF) == 76) return true;
+	return false;
+}
+/* what's at the bottom of the game screen: 1 Sabreman's armor (while he has it), 2 the coins (as they change) */
+static int sw_pop(Emu* e) {
+	int is = 0;
+	for (int i = 0; i < 24; ++i) {
+		const uint16_t a = emu_read16(e, 0x07000000 + i * 8), b = emu_read16(e, 0x07000002 + i * 8), c = emu_read16(e, 0x07000004 + i * 8);
+		if ((a & 0xFF00) != 0x0400 || (a & 0xFF) < 125 || (a & 0xFF) >= 160 || c & 0x0C00) continue; /* (semi-transparent, square, in front) */
+		if ((b & 0x1FF) == 74 && b >> 14 == 0) is |= 1;
+		if ((b & 0x1FF) == 96 && b >> 14 == 1) is |= 2;
+	}
+	return is;
+}
+/* The game's fades (the parchment opening and closing, a level's start and end): its scenery's whole palette, whose
+ * brightest channel is 29 to 31 in every place, and the hardware's fade to black. */
+static int sw_lit(Emu* live, int* white) {
+	int most = 0;
+	for (int i = 0; i < 256; ++i) {
+		const int c = emu_read16(live, 0x05000000 + i * 2);
+		for (int k = 0; k < 15; k += 5)
+			if ((c >> k & 31) > most) most = c >> k & 31;
+	}
+	const int step = emu_io16(live, 0x54) & 0x1F, y = step > 16 ? 16 : step;
+	int lit = most >= 28 ? 256 : most * 256 / 28;
+	if ((emu_io16(live, 0x50) >> 6 & 3) == 3) lit = lit * (16 - y) / 16;
+	*white = 0;
+	return lit;
+}
+static uint32_t sw_virt(Emu* e, uint32_t addr) {
+	if (addr == SW_V_PLAY) return sw_level(e) || sw_walk(e);
+	/* the title, the study's saves (their own layers): not play, its menus, a scene in play's layers, nor black */
+	if (addr == SW_V_LOGO) {
+		uint16_t bg0 = emu_read16(e, 0x04000008), bg1 = emu_read16(e, 0x0400000A);
+		return emu_read16(e, 0x0400000C) != 0x1E03 && !(bg0 == 0x1F01 && bg1 == 0x1E0A) && !(bg0 == 0x1F03 && bg1 == 0x1E0B) && (emu_io16(e, 0x54) & 0x1F) != 16;
+	}
+	if (addr == SW_V_POP) return sw_level(e) ? sw_pop(e) : 0;
+	return 0;
+}
+/* a piece of the parchment's page as it's shown (x0,y0 to x1,y1), laid on `to` at x,y: what isn't the bare parchment
+ * there. flush: its first pixel's at x, whatever its place in the box. A thing not found yet is see-through (6/16 of the parchment under it): the parchment it goes to instead. */
+static void sw_move(const uint32_t* from, const uint32_t* bare, uint32_t* to, int w, const int box[4], int x, int y, bool see, bool flush) {
+	if (flush) {
+		int first = box[2];
+		for (int j = box[1]; j <= box[3]; ++j)
+			for (int i = box[0]; i < first; ++i)
+				if ((from[j * GBA_W + i] ^ bare[j * GBA_W + i]) & 0xFFFFFF) first = i;
+		x -= first - box[0];
+	}
+	for (int j = box[1]; j <= box[3]; ++j) {
+		for (int i = box[0]; i <= box[2]; ++i) {
+			const uint32_t c = from[j * GBA_W + i], b = bare[j * GBA_W + i];
+			const int tx = x + i - box[0], ty = y + j - box[1];
+			if (!((c ^ b) & 0xFFFFFF) || tx < 0 || ty < 0 || tx >= GBA_W || ty >= GBA_H) continue;
+			uint32_t* at = &to[ty * w + tx];
+			uint32_t v = c;
+			if (see) {
+				const uint32_t n = bare[ty * GBA_W + tx];
+				v = c & 0xFF000000;
+				for (int k = 0; k < 24; k += 8) {
+					const int q = (int) (c >> k & 255) + ((int) (n >> k & 255) - (int) (b >> k & 255)) * 6 / 16;
+					v |= (uint32_t) (q < 0 ? 0 : q > 255 ? 255 : q) << k;
+				}
+			}
+			*at = v;
+		}
+	}
+}
+/* is the sprite at x,y see-through */
+static bool sw_see(Emu* e, int x0, int y0, int x1, int y1) {
+	for (int i = 0; i < 40; ++i) {
+		const uint16_t a = emu_read16(e, 0x07000000 + i * 8), b = emu_read16(e, 0x07000002 + i * 8);
+		const int x = b & 0x1FF, y = a & 0xFF;
+		if (!(a & 0x200) && x >= x0 && x <= x1 && y >= y0 && y <= y1) return (a >> 10 & 3) == 1;
+	}
+	return false;
+}
+static const char* sw_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	bool level = sw_level(s);
+	if (!level && !sw_walk(s)) return "not in play";
+	uint32_t* place = out[level ? 1 : 0];
+	uint32_t* things = out[level ? 0 : 1];
+	aw_tap(s, K_START, 1);
+	swWant = 20; /* Continue */
+	if (!up_held(s, sw_at, 40, 120)) return "the parchment didn't come up";
+	/* its words in the middle of the parchment, where the choices were beside them */
+	static const SpriteRule choices[] = { { -64, -64, 116, 255, 0, 1023, -1 } };
+	static uint32_t words[GBA_H][GBA_W], bare[GBA_H][GBA_W];
+	emu_hide_sprites(s, choices, 1);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	memcpy(words, emu_fb(s), sizeof(words));
+	emu_hide_sprites(s, NULL, 0);
+	paint_layers(s, bare[0], GBA_W, 0x04, 0, 0, GBA_W - 1, GBA_H - 1);
+	for (int y = 0; y < GBA_H; ++y) {
+		memcpy(&place[y * w], bare[y], sizeof(bare[y]));
+		memcpy(&things[y * w], bare[y], sizeof(bare[y]));
+		for (int x = 117; x < GBA_W; ++x)
+			if (words[y][x] != bare[y][x]) place[y * w + x - 57] = words[y][x];
+	}
+	/* Inventory: the second line in a camp, the third in a level (Retry Level before it) */
+	for (int i = 0; i < (level ? 2 : 1); ++i) {
+		aw_tap(s, K_DOWN, 1);
+		swWant = 36 + 16 * i;
+		if (!up_held(s, sw_at, 6, 60)) return "Inventory wasn't reached";
+	}
+	aw_tap(s, K_A, 1);
+	swWant = 28; /* Creatures */
+	if (!up_held(s, sw_at, 20, 120)) return "Inventory didn't open";
+	/* the armor, the camera and the compass, down the left side, closer together */
+	static const struct {
+		int box[4], x, y;
+	} icons[] = { { { 130, 18, 168, 64 }, 47, 9 }, { { 180, 46, 212, 100 }, 50, 53 }, { { 130, 95, 170, 134 }, 46, 105 } };
+	emu_frame(s, 0);
+	memcpy(words, emu_fb(s), sizeof(words));
+	for (int i = 0; i < 3; ++i) {
+		const int* b = icons[i].box;
+		sw_move(words[0], bare[0], things, w, b, icons[i].x, icons[i].y, sw_see(s, b[0], b[1], b[2], b[3]), false);
+	}
+	aw_tap(s, K_DOWN, 1);
+	swWant = 44; /* Treasure */
+	if (!up_held(s, sw_at, 6, 60)) return "Treasure wasn't reached";
+	aw_tap(s, K_A, 1);
+	if (!up_held(s, sw_treasure, 30, 120)) return "Treasure didn't open";
+	/* the coins, the keys, then Gold, Silver and Bronze without their heaps, down the right side, their figures in line;
+	 * the coin turns: its face the widest */
+	static const struct {
+		int box[4], x, y;
+	} list[] = { { { 30, 34, 48, 54 }, 125, 13 }, { { 49, 38, 84, 50 }, 190, 17 }, { { 164, 30, 197, 52 }, 125, 36 }, { { 198, 36, 232, 48 }, 190, 42 },
+		         { { 99, 60, 135, 72 }, 125, 67 }, { { 136, 60, 164, 72 }, 190, 67 }, { { 20, 120, 75, 132 }, 125, 91 }, { { 76, 120, 108, 132 }, 190, 91 },
+		         { { 140, 120, 195, 132 }, 125, 115 }, { { 196, 120, 226, 132 }, 190, 115 } };
+	int widest = -1;
+	for (int f = 0; f < 40; ++f) {
+		emu_frame(s, 0);
+		const uint32_t* now = emu_fb(s);
+		int n = 0;
+		for (int y = list[0].box[1]; y <= list[0].box[3]; ++y)
+			for (int x = list[0].box[0]; x <= list[0].box[2]; ++x) n += ((now[y * GBA_W + x] ^ bare[y][x]) & 0xFFFFFF) != 0;
+		if (n > widest) widest = n, memcpy(words, now, sizeof(words));
+	}
+	for (int i = 0; i < (int) (sizeof(list) / sizeof(*list)); ++i) sw_move(words[0], bare[0], things, w, list[i].box, list[i].x, list[i].y, false, true);
+	*nOut = 2;
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Tactics Ogre
  *
  * The second screen (docs/games/tactics-ogre.md). In a battle, on a unit:
@@ -15704,6 +15888,107 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Driv3r
+ *
+ * START opens the whole city's map, centred on the player, over a mode 4 bitmap: the streets in the bitmap, the sea the
+ * backdrop's colour, the player's arrow and every mark (the mission's M, the enemies, the checkpoints, the places) sprites
+ * in palette 2; CONTINUE and its yellow corner are sprites in palettes 0 and 1. The game has no word for which screen is
+ * up, but its 3D engine is code it copies into IWRAM for play and takes out for the map, the films and the menus: the
+ * first word of its drawing loop says whether it's there (DR3-7). Both releases the same. */
+#define DR3_ENGINE 0x03007818u
+#define DR3_ENGINE_ON 0xE2123004u /* ands r3, r2, #4: the loop's; anywhere else, other code */
+#define DR3_V_PLAY 0xF0000E40u /* on foot, driving, at sea or indoors: the map can be opened */
+#define DR3_V_HIDE 0xF0000E42u /* play, the game's own map and the black round them: the minimap off, from before it's drawn (DR3-3) */
+#define DR3_V_OUT 0xF0000E41u  /* a film, a menu, saving, the credits (not the game's own map, nor the black between) */
+
+static bool dr3_marks(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		if ((emu_read16(e, 0x07000000 + i * 8) & 0x0300) == 0x0200) continue;
+		uint16_t a2 = emu_read16(e, 0x07000004 + i * 8);
+		if (a2 >> 12 == 2 && (a2 & 0x3FF) >= 936 && (a2 & 0x3FF) < 952) return true; /* (the player's: an arrow, a dot indoors) */
+	}
+	return false;
+}
+
+static uint32_t dr3_virt(Emu* e, uint32_t addr) {
+	const int mode = emu_io16(e, 0) & 7; /* 4 in play, on the map and in the menus; 3 a film */
+	const bool lit = mode == 4, engine = emu_read32(e, DR3_ENGINE) == DR3_ENGINE_ON;
+	if (addr == DR3_V_PLAY) return lit && engine;
+	const bool out = !engine && (mode == 3 || (lit && !dr3_marks(e)));
+	if (addr == DR3_V_OUT) return out;
+	if (addr == DR3_V_HIDE) return !out;
+	return 0;
+}
+
+/* The game goes from picture to picture through a gun's crosshair closing on the screen's middle and opening again: how lit
+ * the second screen is meanwhile, 256 to 0 (DR3-8). It's told by its look: black round a disc as wide as it's high, its
+ * middle the screen's. Black all over is black here too; but in play (the game's own
+ * map being opened, or closed) isn't one. */
+static int dr3_lit(Emu* e, int* white) {
+	static bool shut = true; /* the last picture before a black wasn't play's nor the game's own map's */
+	*white = 0;
+	int y0 = 0, y1 = GBA_H - 1, x0 = GBA_W, x1 = -1;
+#define DR3_LIT(x, y) (emu_pixel_n(e, (y) * GBA_W + (x)) & 0xF8F8F8)
+	for (; y0 < GBA_H; ++y0) {
+		int x = 0;
+		while (x < GBA_W && !DR3_LIT(x, y0)) ++x;
+		if (x < GBA_W) break;
+	}
+	if (y0 == GBA_H) return shut ? 0 : 256;
+	if (y0 == 0) return shut = emu_read32(e, DR3_ENGINE) != DR3_ENGINE_ON && !dr3_marks(e), 256;
+	for (; y1 > y0; --y1) {
+		int x = 0;
+		while (x < GBA_W && !DR3_LIT(x, y1)) ++x;
+		if (x < GBA_W) break;
+	}
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = 0; x < x0; ++x) if (DR3_LIT(x, y)) x0 = x;
+		for (int x = GBA_W - 1; x > x1; --x) if (DR3_LIT(x, y)) x1 = x;
+	}
+#undef DR3_LIT
+	const int w = x1 - x0 + 1, h = y1 - y0 + 1;
+	if (abs(w - h) > 4 || abs(x0 + x1 - (GBA_W - 1)) > 4 || abs(y0 + y1 - (GBA_H - 1)) > 4) return shut = emu_read32(e, DR3_ENGINE) != DR3_ENGINE_ON && !dr3_marks(e), 256;
+	shut = true;
+	return h * 256 / GBA_H;
+}
+
+/* The city's map (DR3-2): START on the hidden copy, and the map whole once its marks are up, without CONTINUE and its corner */
+static const char* dr3_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	static const SpriteRule bar[] = { { -64, -64, 239, 159, 0, 1023, -1, 3u } };
+	if (w != GBA_W || h != GBA_H) return "wrong size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!dr3_virt(s, DR3_V_PLAY)) return "not in play";
+	int f;
+	for (int t = 0; t < 5 && emu_read32(s, DR3_ENGINE) == DR3_ENGINE_ON && !emu_cancelled(s); ++t) {
+		aw_run(s, K_START, 4);
+		for (f = 0; f < 12 && emu_read32(s, DR3_ENGINE) == DR3_ENGINE_ON && !emu_cancelled(s); ++f) aw_run(s, 0, 1);
+	}
+	if (emu_read32(s, DR3_ENGINE) == DR3_ENGINE_ON) return "START opened nothing";
+	for (f = 0; f < 40 && !((emu_io16(s, 0) & 7) == 4 && dr3_marks(s)) && !emu_cancelled(s); ++f) aw_run(s, 0, 1);
+	if ((emu_io16(s, 0) & 7) != 4 || !dr3_marks(s)) return "no map"; /* (a film began instead, or a place being loaded) */
+	emu_hide_sprites(s, bar, 1);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	const bool ok = dr3_marks(s) && emu_read32(s, DR3_ENGINE) != DR3_ENGINE_ON;
+	if (ok) for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = emu_fb(s)[i] | 0xFF000000;
+	emu_hide_sprites(s, NULL, 0);
+	return ok ? NULL : "the map closed";
+}
+
+/* ---------------------------------------------------------- The Simpsons: Road Rage
+ *
+ * The five-language release's opening has its logo whole and full size, in orange and light blue: given the title's colours
+ * (SRR-1) */
+static const LogoRecolor srrEurColours[] = {
+	{ 0xFF4A00, 0xFF0000 }, { 0xAD3910, 0xAD0010 }, { 0x1884FF, 0x0042E7 }, { 0x1042B5, 0x0000A5 }, { 0x292142, 0x00005A },
+	{ 0x312963, 0x00007B }, { 0, 0 },
+};
+
+/* GAME OVER's sign on BG0 crosses the whole screen (rows 56-87), the face's lower half too: any palette but the sign's at its
+ * left end (Performance has the pay's words there) */
+static const MemProbe srrNotOver = { 0x0600F242, 0xF000, 0x0000, 2, true, 0xE000, true };
+
 /* ---------------------------------------------------------- Taxi 3
  *
  * Driving is one of the game's screens (TX3_SCREEN 0x1D, its pause too). START's pause is a blue taxi meter drawn into the
@@ -20783,6 +21068,54 @@ static void mdg_jpn(MapProfile* p) {
 	mdg_shift(p, MDG_SHIFT_J);
 }
 
+/* ------------------------------------------------------ Alien Hominid
+ *
+ * docs/games/alien-hominid.md. START's gadget screen (SCORE, LIVES, CONTINUES on BG0, the gadget BG1, its choices
+ * sprites), taken on the hidden copy without its sprites; the level's HUD (sprites, top left) moved into it. */
+#define AH_V_PLAY 0xF0000001u
+#define AH_V_GADGET 0xF0000002u
+#define AH_V_FADE 0xF0000003u
+/* a level (on foot, driving, in the saucer): its first layer's settings, and the HUD's first icon (16x16 at 0,1, tile 0, priority 0; its palette changes with the
+ * weapon) */
+static bool ah_play(Emu* e) {
+	if (emu_read16(e, 0x04000008) != 0x1C00 || (emu_read16(e, 0x04000000) & 0x1107) != 0x1100) return false;
+	return (emu_read16(e, 0x07000000) & 0xC3FF) == 1 && (emu_read16(e, 0x07000002) & 0xC1FF) == 0x4000 && !(emu_read16(e, 0x07000004) & 0xFFF);
+}
+/* the gadget screen with its figures on it: the menus' gadget has none of BG0's */
+/* (matches no sprite: the lives' heart, which the HUD shows for a moment as a life goes and the gadget always counts, is
+ * drawn nowhere) */
+static const SpriteRule ahNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+static bool ah_gadget(Emu* e) {
+	return emu_read16(e, 0x04000008) == 0x1C40 && emu_read16(e, 0x0400000A) == 0x1D48 && (emu_read16(e, 0x04000000) & 0x1F07) == 0x1300 &&
+	       emu_read16(e, 0x0400000C) == 0x0040;
+}
+static uint32_t ah_virt(Emu* e, uint32_t addr) {
+	if (addr == AH_V_PLAY) return ah_play(e);
+	/* its fades to black and back, by the display's brightness (AH-4) */
+	if (addr == AH_V_FADE) return (emu_io16(e, 0x50) & 0x80) && (emu_io16(e, 0x54) & 0x1F);
+	/* (the game goes through black into the gadget screen and back, setting its screens up there) */
+	if (addr == AH_V_GADGET) return ah_gadget(e) || (emu_io16(e, 0x54) & 0x1F) == 16;
+	return 0;
+}
+static const char* ah_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!ah_play(s)) return "not in a level";
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, ah_gadget, 4, 120)) return "the gadget screen didn't come up";
+	/* (its fade in: until the picture holds still) */
+	uint32_t last = 0;
+	for (int f = 0, same = 0; f < 90 && same < 6 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		uint32_t v = (fb[10 * GBA_W + 40] ^ fb[70 * GBA_W + 200] << 1) & 0xFFFFFF;
+		same = v == last ? same + 1 : 0, last = v;
+	}
+	paint_layers(s, out, w, 0x0F, 0, 0, GBA_W - 1, GBA_H - 1);
+	return NULL;
+}
+
 /* ---------------------------------------------------------------- Jet Grind Radio
  *
  * docs/games/jet-grind-radio.md. Jet Grind Radio (USA) and Jet Set Radio (Europe). Skating a level:
@@ -23314,6 +23647,13 @@ static bool ppg_armed_e(Emu* g) {
 	return emu_read8(g, 0xD902) == 5 && (y < 0x28 || y >= 0xA4);
 }
 
+/* ---------------------------------------------------------- Need for Speed: Underground
+ *
+ * What tells one kind of event from another (NSU-4): a drift event's total over the place; the N2O gauge's top at the left
+ * (a drag race's is at another place). */
+static const SpriteRule nsuTotal = { 190, 2, 204, 6, 0, 1023, 0, 1u << 8, 0, 1u << 0, 0, 1 };
+static const SpriteRule nsuGauge = { 0, 36, 6, 44, 0, 1023, 0, 1u << 8, 0, 1u << 4, 0, 1 };
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -25395,6 +25735,54 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* The Simpsons: Road Rage (docs/games/the-simpsons-road-rage.md; A4AE, and A4AX in five languages). Driving is
+		 * display mode 1: BG0 everything written over the picture (BG0CNT 0x1E08: the time, the money, the passenger, the
+		 * town map in a see-through box), BG1 the sky and the hills, BG2 the road. The dots on the map are 8x8 priority-0
+		 * sprites. */
+		.codes = { "A4AE" },
+		.title = "The Simpsons: Road Rage",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSRR, .rev = 1 },
+		.hud = {
+			.redraw = true,
+			/* driving, in Road Rage, Performance and Sunday Drive (the mode, 0x03000C20: 0, 1, 2) ... */
+			.on = { { 0x04000000, 0x0107, 0x0101, 2 }, { 0x04000008, 0xFFFF, 0x1E08, 2 }, { 0x03000C20, 0xFF, 0, 1, true, 2, true },
+			        { 0x03000C30, 0xFF, 0, 1 } }, /* (1: the title's demo, SRR-7) */
+			/* ... and in Mission Mode (3), which has a count to reach at the top right, where the others show the passenger */
+			.alt = {
+				.on = { { 0x04000000, 0x0107, 0x0101, 2 }, { 0x04000008, 0xFFFF, 0x1E08, 2 }, { 0x0400000A, 0xFFFF, 0x1F4A, 2 },
+				        { 0x03000C20, 0xFF, 3, 1 } },
+				.bgMask = 0x1,
+				.moves = { { 96, 0, 143, 159, 0, 0, 0, 0, true }, { 0, 24, 95, 91, 0, 0, 0, 0, true }, { 68, 92, 95, 159, 0, 0, 0, 0, true },
+				           { 144, 32, 239, 159, 0, 0, 0, 0, true },
+				           { 144, 8, 239, 31, 'L', 6, 'T', 5, .q = 3 }, { 4, 92, 67, 156, 'X', 6, 'Y', 34, .q = 3 },
+				           { 8, 8, 95, 23, 'X', 6, 'Y', 134, .q = 3 } },
+			},
+			/* the pause: its title's cells on BG0, palette 14 (left of where the start's traffic light hangs), over a darkened picture without the money (SRR-5) */
+			.drawWith = { -4, 84, 76, 160, 0, 1023, 0, 0, 0, 1u << 0 }, /* (and from the frame the map's dots go) */
+			.heldGame = true,
+			.freeze = { { 0x0600F090, 0xF000, 0xE000, 2 } },
+			/* (Mission Mode's: from the frame its stopwatch's cell is cleared, the count's with it) */
+			.freezeOr = { { 0x03000C20, 0xFF, 3, 1 }, { 0x0600F042, 0xFFFF, 0, 2 } },
+			.layout = { { 0x0600F090, 0xF000, 0x0000, 2, true, 0xD000, true } },
+			/* back onto the game screen where they are: the arrow (from x 96, beside the money) and the game's messages, whose row
+			 * ends just before the face (AVERAGE +$50, to x 183); the rest goes, at 1 1/2 times its size (SRR-3, SRR-4): at the left the money, the map and the time left under it; at the
+			 * right the passenger's own clock over the face (48x48 at 184,32; Performance's guest at 184,8, with its gauge).
+			 * Paused, all but the map goes back */
+			.moves = { { 168, 8, 239, 55, 'X', 126, 'Y', 26, .q = 3 }, { 184, 56, 239, 79, 'X', 150, 'Y', 98, .q = 3, .ifMem = &srrNotOver },
+			           { 0, 24, 95, 39, 'X', 0, 'Y', 5, .q = 3 }, { 4, 92, 67, 156, 'X', 6, 'Y', 34, .q = 3 },
+			           { 8, 8, 95, 23, 'X', 6, 'Y', 134, .q = 3 }, { 8, 40, 95, 55, 'X', 144, 'Y', 34, .q = 3 },
+			           { 0, 56, 95, 91, 0, 0, 0, 0, true }, { 96, 0, 239, 159, 0, 0, 0, 0, true },
+			           { 0, 0, 239, 87, 0, 0, 0, 0, true, .always = true, .plain = true },
+			           { 72, 88, 239, 159, 0, 0, 0, 0, true, .always = true, .plain = true } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0x1,
+			.objs = { { -4, 84, 76, 160, 0, 1023, 0, 0, 0, 1u << 0 } },
+			.still = { .layers = 0x2, .from = { 0, 0, 239, 67 }, .dim = 50, .anew = true },
+		},
+	},
+	{
 		/* V-Rally 3 (docs/games/v-rally-3.md), the racing games' second
 		 * screen. A stage is a bitmap (mode 4, DISPCNT 0x1444 / 0x1454 as
 		 * the game flips its frames) with the HUD, sky and scenery as
@@ -25857,6 +26245,37 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Need for Speed: Most Wanted (docs/games/need-for-speed-most-wanted.md; one release for the USA and Europe): the
+		 * Underground games' engine. The place and lap discs (32x32, palette 5) with their figures, the time and the split
+		 * (palette 7; Tollbooth's bonus, palette 12), and the course map (64x64 at 0,96, palette 6) with the cars' dots
+		 * (8x8, palette 11) go, and the rev dial with the gear and the speed (from x 168) (NSMW-3). */
+		.codes = { "BNWE" },
+		.title = "Need for Speed: Most Wanted",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 500 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 500 } }, .mask = &logoMaskNSMW },
+		.hud = {
+			.redraw = true,
+			/* a race loaded (0x03005558) and not paused (0x03005508), as Underground's (NSMW-2, NSMW-5) */
+			.on = { { 0x03005558, 0xFF, 1, 1 }, { 0x03005508, 0xFF, 0, 1 }, { 0x04000000, 0x0007, 4, 2 } },
+			.keep = { { 0x03005558, 0xFF, 1, 1 } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			.objs = { { -4, -4, 44, 36, 0, 1023, 0, (1u << 5) | (1u << 7), 0, (1u << 0) | (1u << 2) | (1u << 8), 0, 1 },
+			          { 104, 2, 239, 28, 0, 1023, 0, (1u << 7) | (1u << 12), 0, (1u << 0) | (1u << 5), 0, 1 },
+			          { -16, 80, 72, 167, 0, 1023, 0, (1u << 6) | (1u << 11), 0, (1u << 0) | (1u << 3), 0, 1 },
+			          /* the rev dial, its needle (turned), the gear and the speed */
+			          { 160, 76, 239, 167, 0, 1023, 0, 0x1F | (1u << 7) | (1u << 10) | (1u << 12), 0, (1u << 2) | (1u << 3) | (1u << 6) | (1u << 8) } },
+			.lastRow = true, /* (its road is a row short, the sky's colour under it: NSMW-8) */
+			/* START: the sky's colour alone with the whole HUD on it for a few frames, then the page (NSMW-5) */
+			.gameHold = { .when = { 0x03005508, 0xFF, 1, 1 }, .sprites = { { 160, 90, 190, 110, 0, 1023, 0, 1u << 10, 0, 1u << 3 } } },
+			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
+			/* the time and the split over the map at the left, the discs at the top right, the dial as it is (NSMW-4) */
+			.moves = { { 110, 6, 239, 33, 'L', 6, 'Y', 4, .q = 3 }, { 0, 0, 55, 55, 'R', 236, 'Y', 3, .q = 3 },
+			           { 0, 92, 67, 159, 'X', 2, 'Y', 28, .q = 4 } },
+		},
+	},
+	{
 		/* Spider-Man: Mysterio's Menace (USA and Europe; Japan: the ASEJ
 		 * variant). In a level the display is mode 0 with sprites (DISPCNT
 		 * 0x1F40, every layer, the title's too; the Nightclub's 0x1340);
@@ -26088,6 +26507,29 @@ static const MapProfile profiles[] = {
 			.drop = true,
 			/* the game's fades (MMZ4-6) */
 			.fadeLit = mmz_lit,
+		},
+	},
+	{
+		/* Alien Hominid (Europe): the gadget screen with the HUD on it, see ah_compose (docs/games/alien-hominid.md) */
+		.codes = { "BAHP" },
+		.title = "Alien Hominid",
+		/* the title's hand-drawn letters, BG2, past the language list (AH-1) */
+		.logo = { .steps = { { 0, 1000 }, { K_A, 4 }, { 0, 100 }, { K_A, 4 }, { 0, 200 } }, .layer = 2, .maxY = 120, .holes = { { 176, 90, 200, 102 } } },
+		.compose = ah_compose,
+		.virt = ah_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.interval = 60,
+		.live = { { AH_V_PLAY, 1, 1, 4 } },
+		.logoIf = { { AH_V_PLAY, 1, 0, 4 }, { AH_V_GADGET, 1, 0, 4 } },
+		.logoIfLast = true,
+		.hud = {
+			.on = { { AH_V_PLAY, 1, 1, 4 } },
+			.freeze = { { AH_V_FADE, 1, 1, 4 } },
+			.fadeWhole = true,
+			.keep = { { AH_V_GADGET, 1, 1, 4 } },
+			.objs = { { 0, 1, 8, 17, 0, 13, 0 }, { 36, -20, 60, 8, 14, 21, 0 } },
+			.moves = { { 0, 0, 35, 24, 'C', 120, 'T', 86, .q = 4 }, { 36, 0, 80, 24, 'X', 0, 'Y', 0, .q = 2, .with = &ahNever } },
+			.mapBelow = true,
 		},
 	},
 	{
@@ -26427,6 +26869,29 @@ static const MapProfile profiles[] = {
 		.holdPage = gg_hold,
 		/* the pages taken again as a box the game puts up on BG0 (an item got) goes (GG-2) */
 		.room = { { GG_V_BG0, 0xFFFFFFFF, 0, 4 } },
+	},
+	{
+		/* Sabre Wulf (USA, Europe): two pages of START's parchment, see sw_pages (docs/games/sabre-wulf.md) */
+		.codes = { "AWUE", "AWUP" },
+		.title = "Sabre Wulf",
+		.logo = { .steps = { { 0, 1100 } }, .layer = 0, .maxY = 140, .holes = { { 206, 56, 226, 68 } } },
+		.composePages = sw_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.virt = sw_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* the coins or the armor won or lost: taken again at once */
+		.room = { { SW_V_POP, 0, 0, 4 } },
+		.live = { { SW_V_PLAY, 1, 1, 4 } },
+		.logoIf = { { SW_V_LOGO, 1, 1, 4 } },
+		.hud = {
+			/* Sabreman in his armor, and the coins as they change, off the game screen, the page having them (SW-4) */
+			.on = { { SW_V_PLAY, 1, 1, 4 } },
+			.objs = { { 56, 120, 185, 159, 0, 1023, 0, .shapes = 0xFFFu & ~(1u << 2), .modes = 2 } },
+			.drop = true,
+			/* the game's fades (SW-5) */
+			.fadeLit = sw_lit,
+		},
 	},
 	{
 		/* WarioWare, Inc.: Mega Microgame$! (docs/games/warioware-inc.md):
@@ -28050,6 +28515,29 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Driv3r (docs/games/driv3r.md; USA and Europe, the same addresses): START's map of the city on the second screen while
+		 * you play, the round minimap off the game screen; see dr3_compose. */
+		.codes = { "B3RE" },
+		.title = "Driv3r",
+		.logo = { .steps = { { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 } }, .mask = &logoMaskDR3 },
+		.compose = dr3_compose,
+		.virt = dr3_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* taken in play, about once a second: the arrow and the marks move (DR3-2) */
+		.live = { { DR3_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 60,
+		.room = { { DR3_V_PLAY, 0xFF, 0, 4 } },
+		/* the films, the menus, saving and the credits: the logo, once they've been up a third of a second (the map's first
+		 * frames have no marks yet either) (DR3-5) */
+		.logoLong = { .when = { DR3_V_OUT, 0xFF, 1, 4 }, .pause = { DR3_V_PLAY, 0xFF, 0, 4 }, .frames = 20, .gap = 20 }, /* (till a third of a second of play) */
+		/* the minimap (its disc 64x64, rotated), and what's on it: its compass mark (16x16, palette 1), its dots and M (8x8) (DR3-3) */
+		.hideSprites = { { 166, -6, 239, 10, 0, 1023, 0, 1u << 0, 0, 1u << 3 }, { 186, 14, 239, 38, 0, 1023, 0, 1u << 1, 0, 1u << 1 },
+		                 { 164, -8, 239, 72, 0, 1023, 0, 3u, 0, 1u << 0 } },
+		.hideWhen = { { DR3_V_HIDE, 0xFF, 1, 4 } },
+		.hud = { .fadeLit = dr3_lit }, /* (its crosshair: no HUD moved) (DR3-8) */
+	},
+	{
 		/* MOTHER 3 (Japan only; the fan translations are mods of it):
 		 * walking about, the area's map or the Status: see m3_compose */
 		.codes = { "A3UJ" },
@@ -29070,6 +29558,45 @@ static const MapProfile profiles[] = {
 			           /* Arcade's checkpoint flag and count under the clock, against the right edge */
 			           { 196, -8, 239, 33, 'R', 239, 'T', 34 },
 			           { 0, 110, 60, 159, 'L', 4, 'B', 157, .scale = 2 } },
+		},
+	},
+	{
+		/* Need for Speed: Underground (docs/games/need-for-speed-underground.md; one release for the USA and Europe). A race
+		 * is a mode 4 bitmap (the road, the cars and the buildings on BG2, the sky the backdrop colour written line by line)
+		 * with the HUD in priority-0 sprites, palette 8, told by place, size and shape: their tiles are handed out by the
+		 * race type. All of it goes, at its own
+		 * size and place (NSU-4); the countdown and the turn signs, in the middle of the picture, stay (NSU-3). */
+		.codes = { "BNSE" },
+		.title = "Need for Speed: Underground",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 500 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 300 }, { K_START, 4 }, { 0, 200 } }, .mask = &logoMaskNSU },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop (the racing games' shared code) */
+			/* a race loaded (0x03005B18: 1 through its pause too, 0 from the results on) and not paused (0x03005ACC), whose
+			 * menu is a mode 4 page like all the others (NSU-2, NSU-5, NSU-6) */
+			.on = { { 0x03005B18, 0xFF, 1, 1 }, { 0x03005ACC, 0xFF, 0, 1 }, { 0x04000000, 0x0007, 4, 2 } },
+			.keep = { { 0x03005B18, 0xFF, 1, 1 } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			.objs = { /* the left edge: the clock, the lap, the N2O gauge (x 3, y 40-109); a drag race's gauges (x 8-39) */
+			          { -8, 0, 44, 167, 0, 1023, 0, 1u << 8 }, { 45, 0, 72, 18, 0, 1023, 0, 1u << 8, 0, 0, 0, 1 },
+			          /* the place, or a drift event's total and place; a drag race's speed under it */
+			          { 184, 0, 239, 57, 0, 1023, 0, 1u << 8, 0, 0, 0, 1 },
+			          /* a drift event's score and combo, top centre */
+			          { 96, 0, 172, 28, 0, 1023, 0, 1u << 8, 0, 3u, 0, 1 },
+			          /* the rev dial, its needle (turned) and the speed */
+			          { 160, 88, 239, 167, 0, 1023, 0, 1u << 8 } },
+			/* START: the race's picture stands for a while with its whole HUD, then the page (NSU-5) */
+			/* your place twice its size at the top right, a drag race's speed further down under it, a drift event's total over
+			 * it; the N2O gauge beside the rev dial (NSU-4) */
+			.moves = { { 184, 0, 239, 10, 'X', 184, 'Y', 0, .q = 2, .ifObj = &nsuTotal }, { 184, 11, 239, 27, 'X', 128, 'Y', 14, .q = 4, .ifObj = &nsuTotal },
+			           { 200, 0, 239, 26, 'X', 168, 'Y', -2, .q = 4 }, { 184, 30, 239, 57, 'X', 184, 'Y', 46, .q = 2 },
+			           { 0, 38, 27, 111, 'X', 146, 'Y', 86, .q = 2, .ifObj = &nsuGauge } },
+			.gameHold = { .when = { 0x03005ACC, 0xFF, 1, 1 }, .sprites = { { 150, 80, 200, 110, 0, 1023, 0, 1u << 8, 0, 1u << 3 },
+			                                                              { 0, 8, 16, 24, 0, 1023, 0, 1u << 8, 0, 1u << 10 } } },
+			/* the sky and the buildings above the road, no car (the player's starts at row 100) (NSU-4) */
+			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
 		},
 	},
 	{
@@ -30955,6 +31482,26 @@ static void tgr_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* Driv3r in Europe: its language first, then the same new game, name and menu (DR3-1) */
+static void dr3_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 },
+	                                   { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 },
+	                                   { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 },
+	                                   { 0, 170 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+/* The Simpsons: Road Rage in five languages: its opening, once a language is chosen, draws the whole logo on BG2 (SRR-1) */
+static void srr_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1080 }, { K_A, 4 }, { 0, 180 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = NULL;
+	p->logo.recolor = srrEurColours;
+	p->logo.layers = 0;
+	p->logo.layer = 2;
+	p->logo.zoom = 0;
+}
+
 /* Road Trip: Shifting Gears in Europe (Gadget Racers: its languages, a question and a note first) and Japan (Choro Q
  * Advance 2: a note to put away with A): the same races, registers and addresses; their own titles (RTS-1) */
 static void rts_eur(MapProfile* p) {
@@ -31083,6 +31630,8 @@ static const Variant variants[] = {
 	{ "AVRP", "AVRE", 0, vr3_eur },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "BRAP", "BRAE", 0, rga_eur },
+	{ "B3RP", "B3RE", 0, dr3_eur },
+	{ "A4AX", "A4AE", 0, srr_eur },
 	{ "AQ2P", "A6RE", 0, rts_eur },
 	{ "AQ2J", "A6RE", 0, rts_jpn },
 	{ "AYEJ", "BTGE", 0, tgr_jpn },

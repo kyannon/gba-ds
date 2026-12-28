@@ -41,6 +41,17 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
+	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
+	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
+	"4f4e76cf": ("the-simpsons-road-rage", "GEO", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): "AVERAGE +$50" cut at the face's box, which took in the strip beside it
+	"ea3017a2": ("the-simpsons-road-rage", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 1): part of the big arrow taken with the moved pieces
+	"ea3017a2/2": ("the-simpsons-road-rage", "LOGO", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the logo cut from the title, where Homer covers part of it
+	"531caf51": ("need-for-speed-most-wanted", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the same as Underground's
+	"da44b9ed": ("need-for-speed-underground", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the moved figures on the game screen for a few frames as the pause page opens
+	"311765cb": ("driv3r", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): the minimap sliding in from past where it was looked for
+	"caffce00": ("driv3r", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the minimap on the game screen for a frame as a level loads and after a pause
+	"caffce00/2": ("driv3r", "TIM", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the crosshair closing to black not followed
 	"78109018": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
 	"6e6b8f5f": ("boktai-2-solar-boy-django", "MAC", "INCOMPLETE"),  # tests: the ITEM page keeps the line it was left on (SELECT + A): the clock would have been the sunrise or sunset time
 	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
@@ -1243,4 +1254,15 @@ FIX_DETAIL = {
 	"c5e7c3c7": dict(rule="RTS-4", fix="sturdy"),  # a row for every lap, the ranking lower
 	"c5e7c3c7/2": dict(rule="RTS-6", fix="sturdy"),  # told by the results' own display setting
 	"c5e7c3c7/3": dict(rule="RTS-9", fix="sturdy"),  # the whole frame's fade followed
+	"caffce00": dict(rule="DR3-3", fix="sturdy"),  # hidden through black and the map too
+	"caffce00/2": dict(rule="DR3-8", fix="sturdy"),  # by the crosshair's own size
+	"311765cb": dict(rule="DR3-3", fix="sturdy"),  # to the screen's edge
+	"da44b9ed": dict(rule="NSU-5", fix="sturdy"),  # the last clean race picture held till they are gone
+	"531caf51": dict(rule="NSMW-5", fix="sturdy"),  # the last clean race picture held till they are gone
+	"ea3017a2": dict(rule="SRR-3", fix="sturdy"),  # the pieces' own sprites only
+	"ea3017a2/2": dict(rule="SRR-1", fix="sturdy"),  # the options menu's whole one, recoloured
+	"4f4e76cf": dict(rule="SRR-3", fix="sturdy"),  # the box ends at the face
+	"b3211995": dict(rule="SW-7", fix="sturdy"),
+	"b3211995/2": dict(rule="SW-5", fix="sturdy"),
+	"b3211995/3": dict(rule="SW-2", fix="sturdy"),
 }
