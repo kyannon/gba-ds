@@ -143,6 +143,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Street Fighter II Turbo: Revival | `AXRE` `AXRP` `AXRJ` (Japan: Super Street Fighter II X: Revival) | in a fight: the health bars, time and super gauges, over the two portraits and the stage | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
+| Tekken Advance | `ATKE` `ATKP` `ATKJ` | in a fight: your fighter's Command List | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
 | TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
 | Tom and Jerry in Infurnal Escape | `AIFE` `AIFP` (no Japanese release) | in a level, a map of the whole level made from the game's own pictures, Tom's head where he is; the Final Confrontation, a still of its arena | |
@@ -1526,6 +1527,17 @@ The USA, European and Japanese releases have all been tried.
 - **With the menu open** (and on the name entry), the logo. In conversations, scenes and battles the last picture stays.
 - Battles run at 30 frames a second, as on a GBA.
 - Not tried yet: dungeon maps, the game over, the credits.
+
+## Tekken Advance
+
+The USA, European and Japanese releases.
+
+- **In a fight,** the second screen shows the Command List of the fighter you're playing, the one the game keeps in its START menu, so you can look up a move without pausing. It has up to five moves to a page, over the stage.
+- **To turn the pages,** set Settings > Second screen > Turning second screen pages to "Let me turn them", then use the button on the second screen or the hotkey (HOME + A). They never turn by themselves. With that setting off, only the first page shows.
+- In Tag Battle, the list changes with the fighter in play. Time Attack and Survival have it too, though the game's own menu doesn't there.
+- Paused, the list stays. With the game's own Command List open, the logo.
+- Everywhere else (the title, the menus, the fighter select, the VS screen, the demo fight), the logo. When the game screen cuts to black, the second screen does too.
+- On the New Nintendo 3DS, only the first four pages show. The two-player link modes and the endings haven't been tried yet.
 
 ## TOCA World Touring Cars
 

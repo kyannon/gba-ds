@@ -19912,6 +19912,179 @@ static void sfa3_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskSFA3J;
 }
 
+/* ---------------------------------------------------------------- Tekken Advance
+ *
+ * In a fight, the Command List of the fighter in play, from START's menu on the hidden copy: text on BG0 over the stage,
+ * which the game darkens and shows without its fighters. Up to five moves show at a time; DOWN moves the list on by one, and past
+ * the last it starts again from the first. The same addresses in every release. docs/games/tekken-advance.md */
+#define TK_MODE 0x030023B2u /* 0 Arcade, 2 Time Attack, 3 Survival, 4 Practice, 7 Tag Battle, 9 the demo */
+#define TK_PLAYING 0x03002454u /* -> the fighter in play, of the team's three (TK-5) */
+#define TK_TEAM 0x030042B0u
+#define TK_FIGHTER_SIZE 0x590u
+#define TK_MAP 0x0600E000u /* BG0's */
+#define TK_V_LIVE 0xF0000001u /* a fight that can be paused (TK-3) */
+#define TK_V_OFF 0xF0000002u  /* no fight of the player's (TK-2) */
+#define TK_V_LIST 0xF0000003u /* the game's own Command List open (TK-6) */
+#define TK_V_WHO 0xF0000004u  /* the fighter in play: which of the team, and who */
+#define TK_LINES 6 /* the most a page can have, whole or not */
+
+/* (BG0, the text, is off with START's menu open) */
+static bool tk_fight(Emu* e) {
+	int mode = emu_read8(e, TK_MODE);
+	return (emu_read16(e, 0x04000000) & 0x1607) == 0x1601 && emu_read16(e, 0x04000008) == 0x1C0D && emu_read16(e, 0x0400000A) == 0x1D0B &&
+	       emu_read16(e, 0x0400000C) == 0x3F8A && (mode == 0 || mode == 2 || mode == 3 || mode == 4 || mode == 7);
+}
+static bool tk_paused(Emu* e) { return tk_fight(e) && emu_read16(e, 0x04000050) == 0x00EE; }
+/* the list's text: the fighter's name on row 1 in palette 15 (its middle), the first move or heading at the left of row 3 */
+static bool tk_list(Emu* e) {
+	return tk_paused(e) && (emu_read16(e, TK_MAP + 0x40 + 15 * 2) >> 12) == 15 && emu_read16(e, TK_MAP + 3 * 0x40 + 2 * 2) & 0x3FF;
+}
+/* 1 to 0x3F: which of the team is in play and who it is; 0: none */
+static uint32_t tk_who(Emu* e) {
+	uint32_t at = emu_read32(e, TK_PLAYING) - TK_TEAM;
+	if (at % TK_FIGHTER_SIZE || at / TK_FIGHTER_SIZE > 2) return 0;
+	int id = emu_read8(e, TK_TEAM + at + 3);
+	return id > 9 ? 0 : (at / TK_FIGHTER_SIZE) << 4 | (uint32_t) (id + 1);
+}
+static uint32_t tk_virt(Emu* e, uint32_t addr) {
+	if (addr == TK_V_LIVE) return tk_fight(e) && !tk_paused(e) && tk_who(e);
+	if (addr == TK_V_OFF) return !tk_fight(e);
+	if (addr == TK_V_LIST) return tk_list(e);
+	if (addr == TK_V_WHO) return tk_fight(e) ? tk_who(e) : 0;
+	return 0;
+}
+
+static uint32_t tk_hash(Emu* s, uint32_t addr, int n) {
+	uint32_t h = 2166136261u;
+	for (int i = 0; i < n; i += 4) h = (h ^ emu_read32(s, addr + i)) * 16777619u;
+	return h ? h : 1;
+}
+/* what the list shows, by its text */
+static uint32_t tk_text(Emu* s) { return tk_hash(s, TK_MAP + 3 * 0x40, 17 * 0x40); }
+
+/* The moves on the page that are there whole, and each one's first row (tiles; top[n]: the row the rest starts on, 20 none).
+ * A move or a heading (LEFT STANCE) starts at column 2, in palette 12 or 14, its other rows further in, its buttons in palette
+ * 13 last, a blank row after it: three rows, or four or five for a long one, so the page's last can be cut off by the
+ * screen's edge. A heading isn't left alone at the end: it goes with its moves */
+static int tk_moves(Emu* s, int top[TK_LINES + 1]) {
+	int n = 0, y = 3;
+	bool heading = false;
+	while (y < 20 && n < TK_LINES) {
+		uint16_t t = emu_read16(s, TK_MAP + y * 0x40 + 2 * 2);
+		if (!(t & 0x3FF)) {
+			++y;
+			continue;
+		}
+		int end = y;
+		bool buttons = false, blank = false;
+		for (; end < 20 && !blank; ++end) {
+			blank = true;
+			for (int x = 0; x < 30; ++x) {
+				uint16_t c = emu_read16(s, TK_MAP + end * 0x40 + x * 2);
+				if (c & 0x3FF) blank = false, buttons = buttons || c >> 12 == 13;
+			}
+		}
+		top[n] = y;
+		if (!blank || !(buttons || t >> 12 == 14)) return n > 1 && heading ? n - 1 : n;
+		heading = t >> 12 == 14;
+		++n, y = end;
+	}
+	top[n] = 20;
+	return n > 1 && heading ? n - 1 : n;
+}
+
+/* START's menu, its second line, and the list up; START is asked for again while the game won't pause (ROUND and READY) */
+static const char* tk_open(Emu* s) {
+	for (int f = 0; f < 300 && !tk_paused(s) && !emu_cancelled(s); f += 8) {
+		if (!tk_fight(s)) return "map button did nothing (the fight is over)";
+		aw_run_blind(s, K_START, 2);
+		aw_run_blind(s, 0, 6);
+	}
+	if (!tk_paused(s)) return "map button did nothing (the game didn't pause)";
+	/* (the menu takes its buttons a moment after the stage has darkened) */
+	aw_run_blind(s, 0, 20);
+	aw_run_blind(s, K_DOWN, 3);
+	aw_run_blind(s, 0, 12);
+	aw_run_blind(s, K_A, 3);
+	for (int f = 0; f < 60 && !tk_list(s) && !emu_cancelled(s); ++f) emu_frame_blind(s, 0);
+	if (!tk_list(s)) return "map button did nothing (the Command List didn't open)";
+	aw_run(s, 0, 8);
+	return tk_list(s) ? NULL : "map button did nothing (the Command List closed)";
+}
+
+/* the lists as last taken, one for each of a team: the fighter and the stage don't change in a fight, so a refresh, or a tag
+ * back to a fighter seen, costs nothing */
+#define TK_KEEP 3
+BIG_FILE2(uint32_t, tkKept, TK_KEEP * MAP_MAX_FRAMES, GBA_W * GBA_H)
+static struct { uint32_t who, stage, code; int n; unsigned used; } tkHave[TK_KEEP];
+
+static const char* tk_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	static unsigned clock;
+	int most = *n;
+	*n = 0, *step = 1;
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame_blind(s, 0);
+	uint32_t who = tk_fight(s) ? tk_who(s) : 0;
+	if (!who || tk_paused(s)) return "map button did nothing (not fighting)";
+	/* the stage by its two layers' maps and the start of their tiles; the release by its code */
+	uint32_t stage = tk_hash(s, 0x0600E800, 0x800) ^ tk_hash(s, 0x0600F800, 0x400) * 31 ^ tk_hash(s, 0x06008000, 0x800) * 17;
+	uint32_t code = emu_read32(s, 0x080000AC);
+	uint32_t (*kept)[GBA_W * GBA_H] = tkKeptGet();
+	int slot = 0;
+	for (int i = 0; i < TK_KEEP; ++i) {
+		if (kept && tkHave[i].n && tkHave[i].who == who && tkHave[i].stage == stage && tkHave[i].code == code) {
+			for (int p = 0; p < tkHave[i].n && p < most; ++p, ++*n) memcpy(out[p], kept[i * MAP_MAX_FRAMES + p], PICTURE_BYTES);
+			tkHave[i].used = ++clock;
+			return NULL;
+		}
+		if (tkHave[i].used < tkHave[slot].used) slot = i;
+	}
+	/* (Time Attack's and Survival's menu has no Command List: Arcade's, TK-4) */
+	int mode = emu_read8(s, TK_MODE);
+	if (mode == 2 || mode == 3) emu_write8(s, TK_MODE, 0);
+	const char* why = tk_open(s);
+	if (why) return why;
+	if (tk_who(s) != who) return "map button did nothing (another fighter came in)";
+	const uint32_t first = tk_text(s);
+	int pages = 0, rest[MAP_MAX_FRAMES];
+	for (bool end = false; !end && pages < most;) {
+		fb_out(s, out[pages], w, h);
+		int top[TK_LINES + 1], lines = tk_moves(s, top), moved = 0;
+		if (!lines) return "map button did nothing (the Command List has nothing)";
+		/* on to the first move that isn't here whole, one at a time: a press the list hasn't taken is pressed again */
+		while (moved < lines && !end) {
+			uint32_t was = tk_text(s);
+			bool took = false;
+			for (int tries = 0; tries < 6 && !took && !emu_cancelled(s); ++tries) {
+				aw_run_blind(s, K_DOWN, 2);
+				for (int f = 0; f < 4 || (f < 10 && !took); ++f) emu_frame_blind(s, 0), took = tk_text(s) != was;
+			}
+			if (!took) return "map button did nothing (the Command List didn't move)";
+			++moved;
+			end = tk_text(s) == first; /* (round to the start again) */
+		}
+		rest[pages] = top[moved] * 8;
+		++pages;
+		if (!end) aw_run(s, 0, 2);
+		if (emu_cancelled(s)) return "called off";
+	}
+	/* below each page's last whole move the stage alone: not a move cut off by the edge, nor the list's start again. Taken
+	 * once, here, with a palette write: the renderer keeps lines nothing changes on, text and all, till there is one */
+	emu_layers(s, 0x1F & ~0x01);
+	emu_write16(s, 0x05000000, emu_read16(s, 0x05000000));
+	emu_frame(s, 0);
+	for (int p = 0; p < pages; ++p) rows_out(emu_fb(s), out[p], w, h, rest[p], GBA_H);
+	emu_layers(s, 0x1F);
+	if (kept) {
+		for (int p = 0; p < pages; ++p) memcpy(kept[slot * MAP_MAX_FRAMES + p], out[p], PICTURE_BYTES);
+		tkHave[slot].who = who, tkHave[slot].stage = stage, tkHave[slot].code = code, tkHave[slot].n = pages, tkHave[slot].used = ++clock;
+	}
+	*n = pages;
+	return NULL;
+}
+
 /* ------------------------------------------ Super Street Fighter II Turbo: Revival
  *
  * A fight's HUD is BG3, which holds nothing else, on a tile map of its own (screen base 31, characters at base 3: BG3CNT
@@ -27717,6 +27890,26 @@ static const MapProfile profiles[] = {
 		 * that yellow in the clear pixels, or it shows at the edges drawn smoothly scaled (SFA-1) */
 		.logo = { .steps = { { 0, 1100 } }, .mask = &logoMaskSFA3E, .clearBlack = true,
 		          .rev = 1 /* (made again without the yellow at its edges) */ },
+	},
+	{
+		/* Tekken Advance (USA, Europe, Japan): in a fight, the Command List of the fighter in play, up to five moves
+		 * to a page, turned by the toggle alone; the logo elsewhere (docs/games/tekken-advance.md) */
+		.codes = { "ATKE", "ATKP", "ATKJ" },
+		.title = "Tekken Advance",
+		.composePages = tk_pages,
+		.views = true, /* GEN-14, HELD: no timer (TK-3) */
+		.crop_w = GBA_W, /* a GBA screen, as the game draws it */
+		.crop_h = GBA_H,
+		.virt = tk_virt,
+		.live = { { TK_V_LIVE, 0, 1, 4 } },
+		.menu = { { TK_V_OFF, 0, 1, 4 } }, /* the last fight's list dropped (TK-2) */
+		.logoIf = { { TK_V_OFF, 0, 1, 4 } }, /* (at once) */
+		.logoIfOr = { { TK_V_LIST, 0, 1, 4 } }, /* the game's own list open (TK-6) */
+		.logoIfLast = true,
+		.cutBlack = true, /* (TK-8) */
+		.room = { { TK_V_WHO, 0, 0, 4 } }, /* a tag (TK-5) */
+		/* the title's lettering, BG3, without the TM at its lower right (TK-1) */
+		.logo = { .steps = { { 0, 600 } }, .layers = 0x08, .maxY = 91 },
 	},
 	{
 		/* Super Street Fighter II Turbo: Revival (USA; Europe and Japan's Super Street Fighter II X: Revival:

@@ -1025,6 +1025,10 @@ ROUNDS = {
 	"harry-potter-and-the-prisoner-of-azkaban": [
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
+	"tekken-advance": [
+		("2026-12-28", "side build fighting-games (d4ac94f7)", 1),  # "second screen should mirror cuts to black on the game screen"
+		("2026-12-28", "side build tekken-advance 2 (a9758a76)", 0),  # "good to merge"; the longer list is a request
+	],
 	"mega-man-zero-2": [
 		("2026-12-28", "side build mega-man-zero-2-3-4 1 (c66c685b)", 0),  # "all of these games look good"
 		("2026-12-28", "side build mega-man-zero-2-3-4 2 (8d6bed61)", 0),  # "merge all into dev"

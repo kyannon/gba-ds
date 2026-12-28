@@ -875,6 +875,9 @@ typedef struct MapProfile {
 	/* blackIf to this colour (0xAABBGGRR; 0: black), over the picture alone, not the whole screen (Gunstar Super Heroes:
 	 * the pause screen's blue) */
 	uint32_t blackTo;
+	/* The game's cuts to black, with no fade, are the second screen's too, the logo's and a captured picture's: black on the
+	 * same frames (4 seconds at most), and back at once unless the game fades in (GEN-30; Tekken Advance, TK-8) */
+	bool cutBlack;
 	/* While these match, the second screen, whatever it shows, goes to white over whiteFrames frames; white until the HUD
 	 * and its backdrop (hud.still) are up, then back in 16 (Mario & Luigi: Superstar Saga: the star that wipes the field
 	 * away before a battle, ML-3) */

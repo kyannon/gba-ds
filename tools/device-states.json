@@ -4246,6 +4246,30 @@
     ]
    }
   },
+  "tekken-advance": {
+   "Tekken Advance (USA)": {
+    "1": ["us-arcade.ss", "A fight in Arcade: Xiaoyu's Command List on the second screen after a moment. Turn its 13 pages with the button or HOME + A (TK-3). START: the list stays; the game's own Command List: the logo; B: the list again (TK-6)."],
+    "2": ["us-tag.ss", "Tag Battle, Yoshimitsu fighting: his list. Press L straight away to tag Xiaoyu in (he can't while he's knocked down): her list, from its first page (TK-5)."],
+    "3": ["us-time-attack.ss", "Time Attack: Xiaoyu's list, though the game's START menu has none (TK-4)."],
+    "4": ["us-survival.ss", "Survival: the same (TK-4)."],
+    "5": ["us-practice.ss", "Practice: Law's list (TK-4)."],
+    "6": ["us-hwoarang.ss", "Hwoarang's list, the longest (his number put in memory, so Xiaoyu is still drawn): all 21 pages, red headings with their moves. The last page ends with BRING IT ON and REVERSE THROW (TK-3)."],
+    "7": ["us-vs.ss", "On the VS screen: the logo, black for a moment as the game screen is, then the list at once (TK-2, TK-3, TK-8)."],
+    "8": ["us-demo.ss", "The demo fight after the title: the logo (TK-2)."]
+   },
+   "Tekken Advance (Europe)": {
+    "1": ["eu-arcade.ss", "A fight in Arcade: Xiaoyu's Command List on the second screen after a moment. Turn its 13 pages with the button or HOME + A (TK-3). START: the list stays; the game's own Command List: the logo; B: the list again (TK-6)."],
+    "2": ["eu-time-attack.ss", "Time Attack: the list, though the game's START menu has none (TK-4)."],
+    "3": ["eu-survival.ss", "Survival: the same (TK-4)."],
+    "4": ["eu-vs.ss", "On the VS screen: the logo, black for a moment as the game screen is, then the list at once (TK-2, TK-3, TK-8)."]
+   },
+   "Tekken Advance (Japan)": {
+    "1": ["jp-arcade.ss", "A fight in Arcade: Xiaoyu's Command List on the second screen after a moment. Turn its 13 pages with the button or HOME + A (TK-3). START: the list stays; the game's own Command List: the logo; B: the list again (TK-6)."],
+    "2": ["jp-time-attack.ss", "Time Attack: the list, though the game's START menu has none (TK-4)."],
+    "3": ["jp-survival.ss", "Survival: the same (TK-4)."],
+    "4": ["jp-vs.ss", "On the VS screen: the logo, black for a moment as the game screen is, then the list at once (TK-2, TK-3, TK-8)."]
+   }
+  },
   "super-street-fighter-ii-turbo-revival": {
    "Super Street Fighter II Turbo - Revival (USA)": {
     "1": ["us-speed.ss", "The speed select. Press A, then A again on the world map: the logo until the fight, then the HUD over the stage and both VS portraits, through ROUND and FIGHT (SSF-3, SSF-7). START in the fight: the second screen stays as it was (SSF-5)."],
