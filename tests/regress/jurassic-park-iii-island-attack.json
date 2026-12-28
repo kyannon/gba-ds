@@ -308,6 +308,29 @@
      "match": "HUD on the second screen"
     }
    ]
+  },
+  {
+   "id": "jpia-us-room-change",
+   "rom": "AJQE",
+   "state": "jurassic-park-iii-island-attack/us-room-change.ss",
+   "desc": "into the next room: no HUD on the game screen as it comes up",
+   "rules": [
+    "JPIA-3"
+   ],
+   "shots": {
+    "before": 46,
+    "first": 49,
+    "second": 50,
+    "play": 70
+   },
+   "checks": [
+    {
+     "rule": "JPIA-3",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
   }
  ]
 }
