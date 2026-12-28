@@ -81,7 +81,7 @@ extern const LogoMask logoMaskSRTOG;
 /* Tom Clancy's Rainbow Six: Rogue Spear (USA, Europe): the title's lettering and crosshair, cut from the
  * title picture */
 extern const LogoMask logoMaskAR6;
-extern const LogoMask logoMaskADM, logoMaskAES, logoMaskA7O; /* (Doom, Ecks vs. Sever, 007: NightFire) */
+extern const LogoMask logoMaskADM, logoMaskDPC, logoMaskAES, logoMaskA7O; /* (Doom, Ecks vs. Sever, 007: NightFire) */
 
 /* GT Advance Championship Racing (USA, Europe) */
 extern const LogoMask logoMaskGT1;
