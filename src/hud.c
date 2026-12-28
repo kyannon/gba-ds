@@ -1591,6 +1591,7 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 		if (mv->ifTile && !oam_has_tile(mv->ifTile)) continue;
 		if (mv->noTile && oam_has_tile(mv->noTile)) continue;
 		if (mv->ifObj && !oam_rule_shown(mv->ifObj)) continue;
+		if (mv->ifMem && !memprobes_match(mv->ifMem, 1, sec.emu)) continue;
 		if (!found.have[m]) {
 			int lo = GBA_W, hi = -1, top = GBA_H, bot = -1;
 			for (int y = S_MAX(mv->y0, 0); y <= S_MIN(mv->y1, GBA_H - 1); ++y) {
@@ -2933,6 +2934,28 @@ void hud_shot_loaded(const uint8_t* px) {
 	if (px) memcpy(shot.px, px, sizeof(shot.px));
 }
 
+/* hud.gameHold: the game screen's last picture without the HUD, till the game's own pause page is up */
+static struct { uint32_t* pic; int have, at, shown; } gh; /* the last two (have, up to 2): the newest can have the page half painted in already */
+void hud_game_hold(void) {
+	const typeof(hud.hudProf->hud.gameHold)* g = &hud.hudProf->hud.gameHold;
+	if (!g->when.addr || hud.hooks.layers) return;
+	if (!memprobes_match(&g->when, 1, sec.emu)) {
+		gh.shown = 0;
+		if (!hud.hudOn || (!gh.pic && !(gh.pic = malloc(2 * GBA_W * GBA_H * sizeof(uint32_t))))) {
+			gh.have = 0;
+			return;
+		}
+		gh.at ^= 1;
+		memcpy(gh.pic + gh.at * GBA_W * GBA_H, emu_fb(sec.emu), GBA_W * GBA_H * sizeof(uint32_t));
+		gh.have = S_MIN(gh.have + 1, 2);
+	} else if (gh.have == 2) {
+		/* (and one more frame after they go: the game can change its sprites part way down one) */
+		const bool there = oam_rule_shown(&g->sprites[0]) || (g->sprites[1].x1 && oam_rule_shown(&g->sprites[1]));
+		if (++gh.shown <= 60) hud.gameShown = gh.pic + (gh.at ^ 1) * GBA_W * GBA_H;
+		if (!there || gh.shown >= 60) gh.have = 0;
+	}
+}
+
 void update_hud(void) {
 	const typeof(hud.hudProf->hud)* h = &hud.hudProf->hud;
 	hud.composed = false;
@@ -3258,6 +3281,7 @@ void update_hud(void) {
 		           (!alt && rule_count(&h->drawWith, 1) && !oam_rule_shown(&h->drawWith)) || seeHeld) {
 			/* hud.freeze: the picture as it was (World-e's status bar
 			 * sliding away as the inventory opens, and back, SM4-8; hud.drawWith, hud.holdClear) */
+			if (h->heldGame && !h->overMap) hud.hudPicSerial += emu_hud_fresh(), hud_compose(HB_NONE); /* (the game screen's pieces go on: a pause's words) */
 		} else if (!(empty && !hud.hudShown)) {
 			if (fromState) {
 				/* (an old state has none: the scenery alone) */
@@ -3954,6 +3978,8 @@ void make_combat_canvas(void) {
 /* The HUD's pictures freed as the game ends (second_close): the fights'
  * picture and hud_over_map's. */
 void hud_close(void) {
+	free(gh.pic);
+	memset(&gh, 0, sizeof(gh));
 	free(rise.px);
 	memset(&rise, 0, sizeof(rise));
 	free(wipe.src);
@@ -3994,6 +4020,8 @@ void hud_setup(const MapProfile* lp, int screens) {
 	emu_hud_game_reg(hud.hudProf ? hud.hudProf->hud.gameReg.addr : 0, hud.hudProf ? hud.hudProf->hud.gameReg.bits : 0);
 	emu_hud_rows(hud.hudProf ? hud.hudProf->hud.rows : 0);
 	emu_hud_rows_black(hud.hudProf ? hud.hudProf->hud.rowsBlack : 0);
+	emu_hud_last_row(hud.hudProf && hud.hudProf->hud.lastRow);
+	gh.have = 0;
 	emu_hud_redraw(hud.hudProf && hud.hudProf->hud.redraw);
 	emu_hud_band(hud.hudProf && hud.hudProf->hud.band, true, hud.hudProf && hud.hudProf->hud.band == BAND_WATCH);
 	hud.combatProf = sec.mc && lp && lp->combat[0].addr && screens > 1 ? lp : NULL;
@@ -4008,6 +4036,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 		memcpy(hud.hudWorldObjs, hud.hudProf->hud.world.objs, sizeof(hud.hudWorldObjs));
 		for (int i = 0; !patched && i < 4; ++i) hud.hudWorldObjs[i].tagged = 0;
 	}
+	else if (lp) profile_unpatch_rom(lp, sec.emu);
 	hud.hudOn = false;
 	hud.composed = false;
 	hud.hudShown = false;
@@ -4113,6 +4142,7 @@ void hud_state_picture_loaded(const void* px) {
 void hud_rewound(void) {
 	wipe.last = -1, wipe.run = 0;
 	replay_reset();
+	gh.have = 0;
 	/* (run.backGrabbed stays: a rewind is in the same race) */
 	run.kept = run.backdropKept = run.mapSaved = false, run.resumeLeft = 0;
 	if (!hud.retakeBack) hud.retakeBack = RETAKE_REWOUND;

@@ -8,6 +8,8 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Banjo-Kazooie: Grunty's Revenge | `BKZE` (USA and Europe) `BKZX` `BKZI` `BKZS` (no Japanese release) | the pause screen and the world's Totals, in turn, Banjo's health and the area's name on both, over the area in grey | |
 | Banjo-Pilot | `BAJE` `BAJP` | while racing, the lap and the course map with every racer's head, twice as big, over the course's scenery | |
 | Boktai: The Sun Is in Your Hand (Bokura no Taiyou in Japan) | `U3IE` `U3IP` `U3IJ` | the game's Map, with its clock and the sunrise and sunset times | |
+| Boktai 2: Solar Boy Django (Zoku Bokura no Taiyou in Japan) | `U32E` `U32P` `U32J` (first cartridge and Rev 1) | the START menu's map, with the time and the sunrise and sunset times | |
+| Boktai 3: Sabata's Counterattack (Shin Bokura no Taiyou in Japan) | `U33J` (Japan only) | the START menu's map, with the time and the next sunrise or sunset | English v0.7b |
 | Breath of Fire (Ryuu no Senshi in Japan) | `ABFE` `ABFP` `ABFJ` `ABFX` (Europe's English, French and German release) | the world map on the overworld, the party overview elsewhere and in battles | |
 | Breath of Fire II (Shimei no Ko in Japan) | `AB2E` `AB2P` `AB2J` | the world map on the overworld, the party overview elsewhere and in battles | |
 | Car Battler Joe (Gekitou! Car Battler Go!! in Japan) | `ACBE` `ACBJ` (no European release) | on foot: the Machine and Player status windows, in turn, the money in the Player one; in battles: HP, SP and the radar twice as big, over the arena's sand | |
@@ -46,6 +48,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Fire Emblem (Rekka no Ken in Japan) | `AE7E` `AE7X` (English, French, German) `AE7Y` (English, Spanish, Italian) `AE7J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: The Sacred Stones (Seima no Kouseki in Japan) | `BE8E` `BE8P` `BE8J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: Fuuin no Tsurugi (The Binding Blade) | `AFEJ` (Japan only) | on the map: the status of the unit under the cursor | FE6 Localization v1.2.1 (English) |
+| Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe) | `AQWE` `AQWP` (no Japanese cartridge) | in a Modern game: the game's name, the score and the misses, twice as big; in a Classic game: the name | |
 | Godzilla: Domination! | `AG4E` `AG4P` `AG4J` (Japan: Gojira: Kaijuu Dairantou Advance) | in a battle: every monster's health bar and name, the timer, and the whole city with each monster's tag | |
 | Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; the game's own map on the world map; in battle, each in turn from the one choosing | |
 | Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; the game's own map on the world map; in battle, each in turn from the one choosing | |
@@ -113,12 +116,15 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Pokémon Ruby, Sapphire and Emerald (every language) | `AXVE` `AXPE` `AXVJ` `AXPJ` `AXVD` `AXPD` `AXVF` `AXPF` `AXVI` `AXPI` `AXVS` `AXPS` (Ruby, Sapphire) · `BPEE` `BPEJ` `BPED` `BPEF` `BPEI` `BPES` (Emerald) | the Party and the Pokénav's region map, in turn; only the Party in a battle | Light Platinum, Flora Sky, Glazed 9.1.0, Theta Emerald EX 1; Super MarioMon 1.5.1 and Emerald Rogue EX 2.1.1 (their own ROMs, not patches) |
 | Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big, over the track | |
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
+| Rhythm Tengoku | `BRIJ` (Japan only) | in a rhythm game: its title card, held still | Rhythm Heaven Silver beta 13a and beta 14 |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
+| Road Trip: Shifting Gears | `A6RE` `AQ2P` `AQ2J` | in a race: the course map, twice as big, with the times, ranking and laps | |
 | Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
 | SEGA Rally Championship | `AYLE` `AYLJ` (English) `AYLP` | in a race: the whole HUD, with the rev dial, gear and speed twice as big | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD at twice its size over the area's sky and sea | |
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
+| Shrek: Swamp Kart Speedway | `AS4E` | in a race: the course map, twice as big, with the time and lap | |
 | The Sims Bustin' Out (The Sims in Japan) | `ASIE` (USA and Europe) `B4PJ` | while you play, the town map from the pause menu's Show Map, your Sim marked on it | |
 | Slime Morimori Dragon Quest: Shougeki no Shippo Dan | `A9KJ` (Japan only; the English fan translation) | walking about: the pause menu's centre page and map, in turn; paused, the page the game isn't showing | the English fan translation |
 | Smuggler's Run | `ASGE` `ASGP` (no Japanese release) | in a mission: the HUD, at its own size and in its place | |
@@ -143,6 +149,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Street Fighter II Turbo: Revival | `AXRE` `AXRP` `AXRJ` (Japan: Super Street Fighter II X: Revival) | in a fight: the health bars, time and super gauges, over the two portraits and the stage | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
+| Taxi 3 | `AXQF` | driving: the mission's goal, with the time, speed and distance | |
 | Tekken Advance | `ATKE` `ATKP` `ATKJ` | in a fight: your fighter's Command List | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
 | TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
@@ -240,6 +247,27 @@ The USA, European and Japanese (Bokura no Taiyou) releases.
 - In conversations, scenes and the menus, the last Map stays. At the title, on the file menu and at the first start's set-up screens the second screen shows the logo: the title's lettering.
 - **The sun sensor:** the cartridge's solar sensor reads 6 of 10 to begin with, so the sun gauge isn't empty (`solar_level` in `gba-ds.cfg` sets that, from 0 to 10). Swipe up from the bottom of the touchscreen for the quick bar: its **Sun** row has **Dark**, **-**, **+** and **Full** to change the sunlight while you play, as RetroArch's sun sensor buttons do (for the ice dungeons, where shading the sensor keeps the ice from melting). The level is kept for the game.
 - Known: the Europe and Japan releases were checked on their logos and by start-up only. Not tried yet: bosses, the Solar Station and the World map.
+
+## Boktai 2: Solar Boy Django
+
+The USA, European and Japanese (Zoku Bokura no Taiyou) releases.
+
+- **While you walk about and fight,** bosses included, the second screen shows the **map** from the START menu, with your character's face where you are (Django's, Dark Django's or Sabata's) and the coffin beside it when you drag one. Below it are the area's name and the time. Where the game has no map (the Battle Arena, for one), it shows the game's own "unknown" page.
+- **At the top right** are the times of **sunrise** and **sunset**, the lines the ITEM page shows (SELECT + A there switches between them). Europe has a small moon and sun for them. They and the time are looked at about every 30 seconds, so they can lag a little behind the game.
+- In conversations, scenes and the menu, the last map stays. At the title, on the file menu and in the set-up, the second screen shows the logo.
+- **The sun sensor:** the quick bar's **Sun** row, as in Boktai.
+- Known: the times cover the top right corner of the map. Not tried: Europe in French, German, Italian and Spanish.
+
+## Boktai 3: Sabata's Counterattack
+
+The Japanese release (Shin Bokura no Taiyou, the only one), and the English patch v0.7b, as a patched ROM or as its `.ips` patch on the Japanese ROM.
+
+- **While you walk about and fight,** bosses included, the second screen shows the **map** from the START menu, with Django's face where you are, the place's name and the time. Until you find a floor's map, it shows the game's own "unknown" page (不明).
+- **At the top right** is the time of the next **sunrise** (日の出, at night) or **sunset** (日の入, by day), the line the STATUS page shows. It and the time are looked at about every 30 seconds, so they can lag a little behind the game.
+- **Where the game's menu has no map,** the second screen shows the logo: San Miguel's shops and houses, the opening and its boss, the last area, the boss missions and the bike race.
+- In conversations, scenes and the menu, the last map stays. At the title, on the file menu and in the set-up, the second screen shows the logo.
+- **The sun sensor:** the quick bar's **Sun** row, as in Boktai.
+- Known: the sun's time covers the top right corner of the map. With the English patch, 日の出, 日の入 and the "unknown" page stay in Japanese, as the patch leaves them. Not tried: the patch's two optional files.
 
 ## Breath of Fire
 
@@ -581,6 +609,10 @@ The Japanese game, and in English as The Binding Blade with the FE6 Localization
 - The translation works as a ROM already patched, or with its `.ups` patch on the Japanese ROM (beside the ROM, or switched on in the pause menu's Patches); its status screens are in English.
 - The logo is made once, from whichever of the Japanese game and the translation you start first, so both then show that one's title.
 - Not tried yet: the early chapters, fog of war and the trial maps.
+
+## Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe)
+
+In a Modern game, the second screen shows the game's name, your score and your misses. In a Classic game it shows the name alone, since the score is part of the LCD picture. Elsewhere it shows the game's logo, also in the older games played from the Gallery Corner.
 
 ## Godzilla: Domination!
 
@@ -1270,6 +1302,14 @@ The USA and European releases (the European one in English, French, German, Span
 - Outside battles (the title, menus, story scenes, deployment and the end of a mission) the second screen shows the logo: the title's lettering.
 - Known issue: the training missions (Boot Camp to Team Work) take over the buttons while their green instruction boxes guide you, so the second screen shows the logo for most of their guided turns.
 
+## Rhythm Tengoku
+
+In a rhythm game, the second screen holds the game's title card. It doesn't move, so it won't distract you from the beat. The card stays from the practice to the results. On the menus and the game list, in the drum lessons and in the live, the second screen shows the logo.
+
+The English translation Rhythm Heaven Silver (beta 13a and beta 14) works the same way, with English cards and its own logo. Use it with the first Japanese version, not Rev 1.
+
+A save state from another emulator shows the logo until the next title card.
+
 ## River City Ransom EX
 
 The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
@@ -1280,6 +1320,12 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 - With one screen (`layout = single`), the top bar stays where the game draws it.
 - When the game screen fades to black and back, as you walk into another street, the second screen does too.
 - Restaurants and two players haven't been tried yet.
+
+## Road Trip: Shifting Gears
+
+In a race, the course map with every car's dot is on the second screen, twice as big, with the total time, the lap time, the ranking and the laps, over the course's own sky and buildings.
+
+The speed, the rev dial, the gear, the turn signs and a Battle Race's weapon stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
 
 ## Samurai Jack: The Amulet of Time
 
@@ -1319,6 +1365,12 @@ The Japanese release and Gymzatan's English translation (v1.3b, with or without 
 ## Shin Megami Tensei II
 
 The Japanese release and the English translation (a port of the Super Famicom game's), as a patched ROM or with its `.xdelta` beside the ROM or switched on in the pause menu's Patches; the game list says "Romhack: English (port of the Super Famicom translation)" for it. As in Shin Megami Tensei, the second screen shows the game's automap, which you open with L, with the compass, the floor's name and your map markers, kept up to date as you walk and turn. The party panels are left off, so nothing is on both screens. Where a floor is taller than the game's window (Valhalla's streets), the second screen shows four scroll steps above and below it, over the game's own grid; the scroll arrows the game draws beside its window are left out. Fights, menus, conversations and the rooms between dungeons (the training room, the Virtual Battler's room) keep the last map; the title and a new game's training room show the logo. Tried in the training room, the Virtual trainer, Valhalla's first street, the Virtual Battler's first level and Virtual Space. Known issues: a step that starts a conversation (the Virtual trainer's exit, the Virtual Battler's door) keeps the map from before that step; with the translation, the Virtual Battler's levels keep their Japanese names (the patch leaves them); stairs, the overworld, shops, the name entry and later dungeons haven't been tried yet.
+
+## Shrek: Swamp Kart Speedway
+
+In a race, the course map with every kart's dot is on the second screen, twice as big, with the time and the lap, over the course's own sky and trees.
+
+Your place and the item box stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
 
 ## The Sims Bustin' Out
 
@@ -1529,6 +1581,12 @@ The USA, European and Japanese releases have all been tried.
 - **With the menu open** (and on the name entry), the logo. In conversations, scenes and battles the last picture stays.
 - Battles run at 30 frames a second, as on a GBA.
 - Not tried yet: dungeon maps, the game over, the credits.
+
+## Taxi 3
+
+While you drive, the second screen shows the mission's current goal on the taxi's blue meter, as the game's own menu does. The time, the speed and the distance to the next stop (or your place in a race) are above it, and the gas gauge is beside it.
+
+The game came out only in French. With the English translation patch on, the goal is in English too. While the game is paused, the second screen keeps everything as it was. The logo shows everywhere else.
 
 ## Tekken Advance
 

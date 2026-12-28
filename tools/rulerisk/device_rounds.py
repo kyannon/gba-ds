@@ -1050,4 +1050,32 @@ ROUNDS = {
 	"super-street-fighter-ii-turbo-revival": [
 		("2026-12-28", "side build fighting-games (d4ac94f7)", 0),  # "street fighter is good"
 	],
+	"game-and-watch-gallery-4": [
+		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
+	],
+	"rhythm-tengoku": [
+		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
+	],
+	"road-trip-shifting-gears": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 3),  # fades to white, the third lap time, the results
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+	],
+	"shrek-swamp-kart-speedway": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+	],
+	"taxi-3": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # one wish: the gauges moved
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+	],
+	"boktai-2-solar-boy-django": [
+		("2026-12-28", "side build batch-boktai-2-3 1 (6df1bb65)", 0),  # "testing states so far work well"
+		("2026-12-28", "side build batch-boktai-2-3 3 (704b682f)", 0),  # sunrise and sunset added; one wish: a border round them
+		("2026-12-28", "side build batch-boktai-2-3 4 (0500a5aa)", 0),  # "both look good"; no hitch in Boktai 3
+	],
+	"boktai-3-sabatas-counterattack": [
+		("2026-12-28", "side build batch-boktai-2-3 1 (6df1bb65)", 0),  # "testing states so far work well"
+		("2026-12-28", "side build batch-boktai-2-3 3 (704b682f)", 0),  # sunrise and sunset added; one wish: a border round them
+		("2026-12-28", "side build batch-boktai-2-3 4 (0500a5aa)", 0),  # "both look good"; no hitch in Boktai 3
+	],
 }
