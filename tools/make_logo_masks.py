@@ -44,9 +44,9 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py LS2=BLSE.png LS2P=BLSP.png LS2J=BLSJ.png  (Lilo & Stitch 2: the titles, see ls2)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
-    tools/make_logo_masks.py NSU=BNSE.png NSU2=BNFE.png NSMW=BNWE.png SRR=A4AE.png DR3=B3RE.png TX3=AXQF.png  (the driving
-        games of Dec 27, 2026: the title's frame, Driv3r's first menu after a new game's name; see nsu, nsu2, nsmw,
-        srr, dr3, tx3)
+    tools/make_logo_masks.py NSU=BNSE.png NSU2=BNFE.png NSMW=BNWE.png SRR=A4AE.png SRRE=A4AX-logo.png DR3=B3RE.png
+        TX3=AXQF.png  (the driving games of Dec 27, 2026: the title's frame, Driv3r's first menu after a new game's name;
+        SRRE the five-language Road Rage's finished logo, magenta round it; see nsu, nsu2, nsmw, srr, dr3, tx3)
 
 Masks not named on the command line are kept as they are in
 src/logo_masks.c, so one can be redone without the other games' ROMs.
@@ -2299,18 +2299,60 @@ def nsmw(a):
     return _white_letters(a, 176, (8, 12, 232, 52), 10) | _white_letters(a, 112, (98, 13, 134, 23), 4)  # (FOR is thin, and dimmer)
 
 
-def srr(a):
-    """The Simpsons: Road Rage: one of the whole logos on the options menu's wallpaper (its BG3 alone: `GBADS_LOGO_DEBUG=1
-    build/host/harness` with `logo NAME`, NAME.png.fg.png), out of the pink round it; the title's own has Homer over RAGE's E. Its fringe's
-    lightest pixels go; logo.recolor gives it the title's colours."""
-    c = a[42:102, 106:170].astype(int)
-    ink = np.any(c != np.array([255, 198, 206]), axis=2)
-    k = ndimage.binary_fill_holes(_keep_big(ink, 500))
-    out = ndimage.binary_dilation(~k, np.ones((3, 3), bool))
-    k &= ~(out & (np.all(c == np.array([255, 173, 189]), axis=2) | np.all(c == np.array([255, 198, 206]), axis=2)))
-    m = np.zeros((H, W), bool)
-    m[42:102, 106:170] = _keep_big(k, 500)
-    return m
+def srr(a, eu):
+    """The Simpsons: Road Rage: the title's road sign, and what Homer, his hairs, Bart, Krusty and the burger cover of it
+    drawn in, with the five-language release's whole one as the stencil (the owner's idea, Dec 28, 2026; an exception,
+    SRR-1): the same drawing, fitted on the title where both show. The covered part is drawn as the rest of the sign is:
+    white letters with lilac highlights, a black line round them, their dark blue shadow, the blue behind and the dark blue
+    rim. `eu` is that release's logo as GBA DS makes it, magenta where it has nothing. Returns the mask and the drawn
+    pixels (0xRRGGBB, -1 elsewhere)."""
+    sx, sy, tx, ty = 0.97172602, 0.95505133, 28.74378703, -0.33693797  # (the least difference over THE SIMPSONS and ROAD)
+    e4, e8 = ndimage.generate_binary_structure(2, 1), np.ones((3, 3), bool)
+
+    def on_title(m, n=6):  # how much of each of the title's pixels a mask of eu's covers
+        ys, xs = np.mgrid[0:H, 0:W].astype(float)
+        s = np.zeros((H, W))
+        for dy in (np.arange(n) + .5) / n - .5:
+            for dx in (np.arange(n) + .5) / n - .5:
+                u, v = np.round((xs + dx - tx) / sx).astype(int), np.round((ys + dy - ty) / sy).astype(int)
+                ok = (u >= 0) & (v >= 0) & (u < m.shape[1]) & (v < m.shape[0])
+                s[ok] += m[v[ok], u[ok]]
+        return s / n / n
+
+    whole = _keep_big(~np.all(eu == np.array([255, 0, 255]), axis=2), 2000)  # (not its TM)
+    letters = whole & (eu.min(axis=2) >= 120)
+    letters[:38] = False
+    accent = whole & (eu.max(axis=2) < 40)
+    accent[:38] = False
+    in_e = np.zeros_like(whole)
+    in_e[60:, 105:] = True
+    white = on_title(letters | (accent & in_e & ndimage.binary_dilation(letters, iterations=2)))
+    sign, dark = on_title(whole), on_title(accent)
+    ys, xs = np.mgrid[0:H, 0:W]
+    hidden = (((xs >= 139) & (ys >= 67)) | ((xs >= 137) & (ys >= 78)) | ((xs >= 131) & (ys >= 91))  # Homer
+              | ((xs >= 109) & (xs < 131) & (ys >= 86)) | ((xs >= 84) & (ys >= 98))  # Bart and Krusty
+              | ((xs >= 130) & (xs <= 163) & (ys >= 60) & (ys <= 68))  # Homer's hairs
+              | ((xs <= 42) & (ys >= 51) & (ys <= 73)))  # the burger
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    shown = (ndimage.binary_erosion(sign > .5, e8, iterations=2)
+             | (ndimage.binary_dilation(sign > .5, e8, iterations=2) & (b > 70) & (g < 95) & (r < 95))
+             | ((sign > .5) & ~((g > 95) & (r < 120) & (b > 120))))
+    m = _keep_big(np.where(hidden, sign > .5, shown), 2000)
+    m = ndimage.binary_opening(ndimage.binary_fill_holes(m), np.ones((2, 2)))
+    sky = m & ~ndimage.binary_erosion(m, e8) & (g > 28) & (r < 110) & (b > 90) & ~hidden  # the rim's pixels with sky in them
+    m &= ~(sky & (sign < .5))
+    top = (xs >= 149) & (xs <= 162) & (ys >= 67) & (ys <= 73)  # the E's top arm, its highlight in it
+    lit = (white > .5) | ((dark > .1) & top)
+    lit |= top & (ys >= 69) & ndimage.binary_closing(lit, e8, iterations=2) & ndimage.binary_erosion(ndimage.binary_fill_holes(lit), e4)
+    line = ndimage.binary_dilation(lit, e4) & ~lit
+    shade = ndimage.binary_dilation(lit, e8, iterations=2) & ~lit & ~line
+    rim = m & ~ndimage.binary_erosion(m, e8, iterations=2)
+    inner = m & ~ndimage.binary_erosion(m, e8, iterations=3) & ~rim
+    c = np.full((H, W), 0x004AEF)
+    for where, colour in ((inner, 0x085AFF), (shade, 0x0000B5), (rim, 0x0000A5), (line, 0x000000), (lit, 0xFFFFFF),
+                          (lit & (xs >= 139) & (dark > .12), 0xBDADEF), (lit & (xs >= 139) & (dark > .35), 0x5231C6)):
+        c[where] = colour
+    return m, np.where(m & hidden, c, np.where(m & sky, 0x0000A5, -1))
 
 
 def dr3(a):
@@ -2332,7 +2374,7 @@ def tx3(a):
 
 
 MASKS = (("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("LS2J", lambda a: ls2(a, japan=True)),
-         ("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", srr), ("DR3", dr3), ("TX3", tx3),
+         ("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, FRAMES["SRRE"])), ("DR3", dr3), ("TX3", tx3),
          ("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
          ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),
          ("FF12J", lambda a: ff12(a, FRAMES["FF12JW"], FRAMES["FF12JB"], FRAMES["FF12JS"])), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
@@ -2370,7 +2412,7 @@ MASKS = (("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("LS2J", lambda a: 
          ("RCRJ", rcr_jpn),
          ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
+INPUTS = ("SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
 
 
 def runs(mask):
