@@ -371,6 +371,8 @@ typedef struct GbLive {
 	void (*place)(Emu* copy, bool draw); /* the copy's work RAM, just taken from the game, put on its screen */
 } GbLive;
 
+enum { SNAP_NOTHING, SNAP_TAKE, SNAP_SHOW, SNAP_DROP }; /* snap.step */
+
 typedef struct MapProfile {
 	const char* codes[4]; /* 4-char game codes this profile handles */
 	/* A Game Boy / Game Boy Color game's (GB-15, docs/GAME-BOY.md): beside each of its codes (the app's
@@ -453,6 +455,12 @@ typedef struct MapProfile {
 		/* sprites left out of the copy (the frame is rendered again
 		 * without them): THPS2's CAREER / CASH counters and button prompts */
 		SpriteRule hide[4];
+		/* instead of show and revert (showMin 1 all the same): what to do with the screen, asked every frame (shown: the
+		 * copy is up). SNAP_TAKE keeps the screen as it is now, unseen, unless it's all one colour, and the logo is back;
+		 * SNAP_SHOW puts the one kept on the second screen; SNAP_DROP brings the logo back, the copy kept in case it's
+		 * wanted again; SNAP_NOTHING leaves things as they are. live NULL: a game starts, forget what was kept
+		 * (Rhythm Tengoku's title cards, RTG-2) */
+		int (*step)(Emu* live, bool shown);
 	} snap;
 	/* Logo-only games: a pinball table twice as tall over both screens
 	 * (Pokemon Pinball). While every `on` probe matches, the two screens

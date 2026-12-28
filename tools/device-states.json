@@ -4365,6 +4365,64 @@
      "Game Select: the logo (GWG-4)"
     ]
    }
+  },
+  "rhythm-tengoku": {
+   "Rhythm Tengoku (Japan)": {
+    "1": [
+     "jp-list.ss",
+     "The game list: the logo. Choose a rhythm game with A: the logo stays while its title card is on the game screen, then the card is on the second screen (RTG-2, RTG-3)"
+    ],
+    "2": [
+     "jp-play-clap.ss",
+     "The Clappy Trio's practice: its title card, still. SELECT skips the practice, START pauses: the card stays (RTG-2, RTG-4)"
+    ],
+    "3": [
+     "jp-play-remix.ss",
+     "Remix 1: its title card, still. Pause and quit: the list and the logo (RTG-2, RTG-3)"
+    ],
+    "4": [
+     "jp-play-batter.ss",
+     "Air Batter: its title card, still (RTG-2)"
+    ],
+    "5": [
+     "jp-drums.ss",
+     "The drum lessons: the logo (RTG-3)"
+    ],
+    "6": [
+     "jp-before-results.ss",
+     "Karate Man's last beats: its title card stays through the results (RTG-2)"
+    ],
+    "7": [
+     "jp-other-emulator.ss",
+     "The Clappy Trio, in a state from another emulator: the logo until the next title card (RTG-4)"
+    ],
+    "8": [
+     "jp-title.ss",
+     "The title: the logo (RTG-1, RTG-3)"
+    ]
+   },
+   "Rhythm Tengoku (Japan) (Rev 1)": {
+    "1": [
+     "jp1-list.ss",
+     "The game list: the logo. Choose a rhythm game with A: the logo stays while its title card is on the game screen, then the card is on the second screen (RTG-2, RTG-3)"
+    ],
+    "2": [
+     "jp1-play-clap.ss",
+     "The Clappy Trio's practice: its title card, still. SELECT skips the practice, START pauses: the card stays (RTG-2, RTG-4)"
+    ],
+    "3": [
+     "jp1-play-remix.ss",
+     "Remix 1: its title card, still. Pause and quit: the list and the logo (RTG-2, RTG-3)"
+    ],
+    "4": [
+     "jp1-play-batter.ss",
+     "Air Batter: its title card, still (RTG-2)"
+    ],
+    "5": [
+     "jp1-drums.ss",
+     "The drum lessons: the logo (RTG-3)"
+    ]
+   }
   }
  }
 }

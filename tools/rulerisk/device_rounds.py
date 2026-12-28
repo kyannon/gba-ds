@@ -1047,4 +1047,7 @@ ROUNDS = {
 	"game-and-watch-gallery-4": [
 		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
 	],
+	"rhythm-tengoku": [
+		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
+	],
 }
