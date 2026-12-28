@@ -1,0 +1,258 @@
+{
+ "game": "Jurassic Park III: Island Attack",
+ "rules": "docs/games/jurassic-park-iii-island-attack.md",
+ "cases": [
+  {
+   "id": "jpia-logo-ajqe",
+   "kind": "logo",
+   "rom": "AJQE",
+   "desc": "AJQE logo extraction",
+   "rules": [
+    "GEN-1",
+    "JPIA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "jpia-logo-ajqp",
+   "kind": "logo",
+   "rom": "AJQP",
+   "desc": "AJQP logo extraction",
+   "rules": [
+    "GEN-1",
+    "JPIA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "jpia-logo-ajqj",
+   "kind": "logo",
+   "rom": "AJQJ",
+   "desc": "AJQJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "JPIA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "jpia-us-stage-1",
+   "rom": "AJQE",
+   "state": "jurassic-park-iii-island-attack/us-stage-1.ss",
+   "desc": "Stage 1: health and item",
+   "rules": [
+    "JPIA-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "JPIA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "jpia-us-stage-1-pause",
+   "rom": "AJQE",
+   "state": "jurassic-park-iii-island-attack/us-stage-1.ss",
+   "desc": "the pause: its lines on the game screen",
+   "rules": [
+    "JPIA-4"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "JPIA-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "jpia-us-key",
+   "rom": "AJQE",
+   "state": "jurassic-park-iii-island-attack/us-key.ss",
+   "desc": "a key carried, health lost",
+   "rules": [
+    "JPIA-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "JPIA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "jpia-us-key-room",
+   "rom": "AJQE",
+   "state": "jurassic-park-iii-island-attack/us-key-room.ss",
+   "desc": "the key carried into another room, with more on the screen",
+   "rules": [
+    "JPIA-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "JPIA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "jpia-us-motorbike",
+   "rom": "AJQE",
+   "state": "jurassic-park-iii-island-attack/us-motorbike.ss",
+   "desc": "the motorbike: the health bar alone",
+   "rules": [
+    "JPIA-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "JPIA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "jpia-us-parachute",
+   "rom": "AJQE",
+   "state": "jurassic-park-iii-island-attack/us-parachute.ss",
+   "desc": "the parachute",
+   "rules": [
+    "JPIA-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "JPIA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "jpia-us-map",
+   "rom": "AJQE",
+   "state": "jurassic-park-iii-island-attack/us-map.ss",
+   "desc": "the map before a stage: the logo",
+   "rules": [
+    "JPIA-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "JPIA-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "JPIA-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "jpia-eu-stage-1",
+   "rom": "AJQP",
+   "state": "jurassic-park-iii-island-attack/eu-stage-1.ss",
+   "desc": "Europe: the same",
+   "rules": [
+    "JPIA-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "JPIA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "jpia-jp-stage-1",
+   "rom": "AJQJ",
+   "state": "jurassic-park-iii-island-attack/jp-stage-1.ss",
+   "desc": "Japan: the same",
+   "rules": [
+    "JPIA-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "JPIA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  }
+ ]
+}

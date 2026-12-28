@@ -24553,6 +24553,28 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Jurassic Park III: Island Attack (USA), Dino Attack (Europe), Advanced Action (Japan).
+		 * docs/games/jurassic-park-iii-island-attack.md */
+		.codes = { "AJQE", "AJQJ" },
+		.title = "Jurassic Park III: Island Attack",
+		.logo = { .steps = { { 0, 800 } }, .layers = 0x6, .maxY = 122, .holes = { { 200, 90, 239, 106 } } },
+		.logoOnly = true,
+		.hud = {
+			.on = { { 0x04000000, 0x1007, 0x1000, 2 } },
+			/* the health bar's left end (by place, tile and priority: its palette is another in every stage) */
+			.onWith = { 8, 8, 8, 8, 0, 199, 0, 0, 0, 1u << 0 },
+			.onLost = 4,
+			/* the health bar, the item box and the count in it: by their places (the pause's
+			 * words come before them in the tiles) */
+			.objs = { { 8, 8, 64, 16, 0, 199, 0, 0, 0, 0x3 }, { 104, 4, 104, 4, 0, 199, 0, 0, 0, 1u << 2 }, { 100, 20, 144, 30, 0, 63, 0, 0, 0, 1u << 0 },
+			          { 220, 140, 220, 140, 0, 199, 0, 0, 0, 1u << 1 } } /* (and what's carried, a key say, bottom right) */,
+			.moves = { { 0, 0, 88, 31, 'C', 120, 'T', 34, .q = 4 }, { 92, 0, 160, 47, 'C', 120, 'T', 76, .q = 4 },
+			           { 200, 128, 239, 159, 'L', 172, 'B', 139, .q = 4 } },
+			.black = true,
+			.still = { .layers = 0xE, .dim = 45 },
+		},
+	},
+	{
 		/* Goodboy Galaxy (its own release, not in No-Intro): in play, START's pause pages, MAP shown; see
 		 * gg_pages (docs/games/goodboy-galaxy.md) */
 		.codes = { "2GBP" },
@@ -28949,7 +28971,15 @@ static void rcr_jpn(MapProfile* p) {
 	p->logo.rev = 1; /* had the panel */
 }
 
+/* Jurassic Park III: Dino Attack (Europe): a list of flags first (JPIA-1) */
+static void jpia_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 200 }, { K_A, 4 }, { 0, 800 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 static const Variant variants[] = {
+	/* Jurassic Park III: Dino Attack (JPIA-1) */
+	{ "AJQP", "AJQE", 0, jpia_eur },
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */

@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 608 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 611 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1333,6 +1333,25 @@ game (
 	region "China"
 	serial "AFZC"
 	rom ( name "Jisu F-Zero Weilai Saiche (China).gba" size 4194304 crc 0E5C38B7 md5 C76CDEB30713CA9199788CB9AC95EEAC sha1 2BF6622398655A16A5D6B3D94241B72E63A71DE9 serial "AFZC" )
+)
+game (
+	name "Jurassic Park III - Advanced Action (Japan)"
+	region "Japan"
+	serial "AJQJ"
+	rom ( name "Jurassic Park III - Advanced Action (Japan).gba" size 8388608 crc D18F75E5 md5 5A84A1D3E9DB2C0A77B66B71F62D5120 sha1 0D2B1011AFA1124ACEF47E8D987DCD35FC3025D4 serial "AJQJ" )
+)
+game (
+	name "Jurassic Park III - Dino Attack (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AJQP"
+	rom ( name "Jurassic Park III - Dino Attack (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc DDCEB011 md5 875C78F20AB82D8B8E72B18D4B1FE4CC sha1 71632636A8D40762BBFDCF8DEEA667629CC9E0B9 serial "AJQP" )
+)
+game (
+	name "Jurassic Park III - Island Attack (USA)"
+	region "USA"
+	serial "AJQE"
+	rom ( name "Jurassic Park III - Island Attack (USA).gba" size 8388608 crc 1E7048D2 md5 CCAE308BACA9BAECABA1AB670DCC27C8 sha1 493349429D78EA040204F2A74526E790F3092DC2 serial "AJQE" )
 )
 game (
 	name "Kingdom Hearts - Chain of Memories (Europe) (En,Fr,De,Es,It)"

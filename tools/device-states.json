@@ -2779,6 +2779,46 @@
     "3": ["jp-practice.ss", "Japan: Practice, the logo on the second screen (GT2-9)."]
    }
   },
+  "jurassic-park-iii-island-attack": {
+   "Jurassic Park III - Island Attack (USA)": {
+    "1": [
+     "us-stage-1.ss",
+     "Stage 1: health and item (JPIA-2). Then press START: the pause: its lines on the game screen."
+    ],
+    "2": [
+     "us-key.ss",
+     "A key carried, health lost (JPIA-2)."
+    ],
+    "3": [
+     "us-key-room.ss",
+     "The key carried into another room, with more on the screen (JPIA-2)."
+    ],
+    "4": [
+     "us-motorbike.ss",
+     "The motorbike: the health bar alone (JPIA-2)."
+    ],
+    "5": [
+     "us-parachute.ss",
+     "The parachute (JPIA-2)."
+    ],
+    "6": [
+     "us-map.ss",
+     "The map before a stage: the logo (JPIA-5)."
+    ]
+   },
+   "Jurassic Park III - Dino Attack (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-stage-1.ss",
+     "Europe: the same (JPIA-2)."
+    ]
+   },
+   "Jurassic Park III - Advanced Action (Japan)": {
+    "1": [
+     "jp-stage-1.ss",
+     "Japan: the same (JPIA-2)."
+    ]
+   }
+  },
   "konami-krazy-racers": {
    "Konami Krazy Racers (USA)": {
     "1": ["us-menu.ss", "The Race Menu: the logo, KONAMI KRAZY RACERS without the TM (KKR-1, KKR-6)."],
