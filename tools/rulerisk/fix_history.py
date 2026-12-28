@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"6e6b8f5f": ("boktai-2-solar-boy-django", "MAC", "INCOMPLETE"),  # tests: the ITEM page keeps the line it was left on (SELECT + A): the clock would have been the sunrise or sunset time
 	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
 	"e1632c6b": ("boktai-3-sabatas-counterattack", "RAM", "INCOMPLETE"),  # tests: every scene visited: the same in its boss fights
 	"e1632c6b/2": ("boktai-3-sabatas-counterattack", "RAM", "INCOMPLETE"),  # tests: the same visit: places whose menu has no Map page (San Miguel, the last area, the bike race): the last dungeon's map stayed up
@@ -1201,4 +1202,5 @@ FIX_DETAIL = {
 	"b9ded35d": dict(rule="SBD-1", fix="patch"),  # 1 taken as free too
 	"e1632c6b": dict(rule="SSC-1", fix="patch"),  # 1 taken as free too
 	"e1632c6b/2": dict(rule="SSC-10", fix="sturdy"),  # the menu's own flag for a Map page
+	"6e6b8f5f": dict(rule="SBD-3", fix="sturdy"),  # by the game's own byte for the line
 }
