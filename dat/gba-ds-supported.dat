@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 608 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 610 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -135,6 +135,12 @@ game (
 	region "USA"
 	serial "BGDE"
 	rom ( name "Baldur's Gate - Dark Alliance (USA).gba" size 8388608 crc DEEDD7D9 md5 13FD90AE7070BA25C2CE4223B8F51A1E sha1 C7C264EC85976F326B34BBD9F5E91DDC6EB29E17 serial "BGDE" )
+)
+game (
+	name "Ballistic - Ecks vs. Sever (USA)"
+	region "USA"
+	serial "AEEE"
+	rom ( name "Ballistic - Ecks vs. Sever (USA).gba" size 8388608 crc 0477F153 md5 95ABF2BD63A3758B6D86E278EE1FCA6E sha1 D66A33C71466FFB6558BA6381156D14F73C8C6D8 serial "AEEE" )
 )
 game (
 	name "Banjo-Kazooie - Grunty's Revenge (Europe) (En,Fr,De)"
@@ -750,6 +756,13 @@ game (
 	region "USA"
 	serial "BDUE"
 	rom ( name "Duel Masters - Shadow of the Code (USA).gba" size 16777216 crc 94D9053D md5 7E4B22C8A115D33A30A3E130884CDE5D sha1 88B4D57BCFDA1E8E96656395D80C2552CA4066FE serial "BDUE" )
+)
+game (
+	name "Ecks vs. Sever II - Ballistic (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AEEP"
+	rom ( name "Ecks vs. Sever II - Ballistic (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 83297D13 md5 0687FDAC8B7FBC2D5147EC9F5F4D2525 sha1 F294D72470C4001C6ED66BAEAA8745EDFB011762 serial "AEEP" )
 )
 game (
 	name "Eragon (Europe) (En,Fr,De,Es,It)"

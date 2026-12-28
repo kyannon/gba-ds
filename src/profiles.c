@@ -21710,6 +21710,9 @@ static bool ppg_armed_e(Emu* g) {
 	return emu_read8(g, 0xD902) == 5 && (y < 0x28 || y >= 0xA4);
 }
 
+/* ---- The first-person shooters (docs/games/doom.md and the others): what each needs in a file of its own */
+#include "ballistic.inc"
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -27857,6 +27860,41 @@ static const MapProfile profiles[] = {
 			.live = &ppgLive, /* (both halves live, the ball crossing with nothing stopped: PPG-2, PPG-3) */
 		},
 	},
+	/* ---- The first-person shooters: each game's code and addresses in its own file, src/<game>.inc */
+	{
+		/* Ballistic: Ecks vs. Sever: the HUD over START's Objectives page (bes_compose; BES-2, BES-3) */
+		.codes = { "AEEE" },
+		.title = "Ballistic: Ecks vs. Sever",
+		.compose = bes_compose,
+		.virt = bes_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { BES_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 180,
+		.room = { { BES_V_PLAY, 0, 0, 4 } },
+		.menu = { { BES_V_OUT, 0xFF, 1, 4 } },
+		/* the title's plate of lettering, painted into BG0 (BES-1) */
+		.logo = { .steps = { { 0, 500 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 320 } }, .layer = 0,
+		          .minX = 16, .maxX = 225, .minY = 60, .maxY = 104 },
+		.hud = {
+			.on = { { BES_V_PLAY, 0xFF, 1, 4 } },
+			/* START's menu, the fade to black before it too: the HUD on, its last picture held (not `keep`, whose picture
+			 * stays dark after a fade like that one) */
+			.stay = { { BES_V_PAUSE, 0xFF, 1, 4 } },
+			.freezeOr = { { BES_V_HELD, 0xFF, 1, 4 } },
+			.bgMask = 0,
+			/* the dial (32x32 at 2,2), the ammunition's and the clips' pictures (16x16) and their numbers (16x8), all with
+			 * their tops in rows 2 to 4 (the crosshair: row 72; the weapon: priority 1) */
+			.objs = { { 0, 2, 239, 4, 0, 1023, 0 } },
+			.moves = {
+				{ 0, 0, 119, 40, 'L', 8, 'B', 156, .q = 3 },
+				{ 120, 0, 239, 40, 'R', 232, 'B', 156, .q = 4 },
+			},
+			.mapBelow = true,
+			.black = true,
+		},
+		.controls = { .fps = bes_fps },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -28949,6 +28987,13 @@ static void rcr_jpn(MapProfile* p) {
 	p->logo.rev = 1; /* had the panel */
 }
 
+/* Ballistic in Europe: a language first, and its title's plate a few rows higher (BES-1) */
+static void bes_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1700 }, { K_A, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 320 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.minY = 57, p->logo.maxY = 103;
+}
+
 static const Variant variants[] = {
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
@@ -29210,6 +29255,8 @@ static const Variant variants[] = {
 	 * screens at their own addresses (cbp_region) */
 	{ "BD4P", "BD4E", 0, cbp_eur },
 	{ "BKDJ", "BD4E", 0, cbp_jpn },
+	/* (the first-person shooters: the same addresses in Europe; Duke's menu by region: DUKE_PAUSE_P) */
+	{ "AEEP", "AEEE", 0, bes_eur },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];
