@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AQWE` entry (`gwg_live_view`: the name and the pattern; `gwg_pick`: how each game lays out its counters), `AQWP` a variant (`gwg_eur`) |
 | Tests | `tests/regress/game-and-watch-gallery-4.json` (`tools/regress.py game-and-watch-gallery-4`) |
 | Toggle | `none`: one picture (GEN-14) |
-| Status | on its branch, `game/game-and-watch-gallery-4` |
+| Status | in v1.9.7 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list game-and-watch-gallery-4`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -17,7 +17,7 @@ Every game also follows the [general rules](README.md#general-rules).
 
 Eleven games, each in a Modern version (Mario and his friends, in colour) and a Classic one (the LCD handheld it was made from). In a Modern game the score and the misses are the only information on the screen, on a layer of their own along the top, so they can move over and the game fills the space they leave. In a Classic game the score is part of the LCD picture, so it stays there.
 
-What ties the two together is the game's name. Game Select shows it on a sign with a gold frame, over a pattern of mushrooms, stars and question blocks. The second screen is made from those two pieces, so it looks like one more screen of the game (Philosophy 4, GEN-29).
+What ties the two together is the game's name. Game Select shows it on a sign with a gold frame, over a pattern of mushrooms, stars and question blocks. The second screen is made from those two pieces, so it looks like one more screen of the game (Philosophy 4, GEN-29). The owner confirmed the pattern on the device (Dec 28, 2026).
 
 ## Rules
 
