@@ -303,7 +303,7 @@
    "id": "nsu-drag",
    "rom": "BNSE",
    "state": "need-for-speed-underground/drag.ss",
-   "desc": "a drag race: the place and the speed; the gauges stay on the game screen, driving",
+   "desc": "a drag race: its gauges, gear, speed and place, driving",
    "rules": [
     "NSU-2",
     "NSU-3",
@@ -462,6 +462,7 @@
    "driver": true,
    "shots": {
     "before": 95,
+    "at_once": 105,
     "paused": 160,
     "again": 300
    },
@@ -471,6 +472,20 @@
      "what": "the second screen live (not the idle logo)",
      "type": "not_pixels",
      "shot": "before",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "at_once",
      "probes": [
       [
        40,
