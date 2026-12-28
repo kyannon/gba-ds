@@ -40,6 +40,8 @@ The other design considered is Street Fighter Alpha 3's, with the HUD moved over
 
 **TK-7. Every release.** Europe and Japan follow the same rules. Japan's list has its moves in Japanese.
 
+**TK-8. Cuts to black.** When the game screen cuts to black, the second screen is black on the same frames, whether it shows the logo or the list, and comes back with the game screen at once (the owner's request, Dec 28, 2026). The game does this for 3 to 36 frames before and after its title cards (the fighter select, the VS screen), into a fight and between rounds. Where the game fades out or in instead, the second screen fades (GEN-30).
+
 ## Addresses
 
 All three releases (the same addresses):

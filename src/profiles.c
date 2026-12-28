@@ -27628,6 +27628,7 @@ static const MapProfile profiles[] = {
 		.logoIf = { { TK_V_OFF, 0, 1, 4 } }, /* (at once) */
 		.logoIfOr = { { TK_V_LIST, 0, 1, 4 } }, /* the game's own list open (TK-6) */
 		.logoIfLast = true,
+		.cutBlack = true, /* (TK-8) */
 		.room = { { TK_V_WHO, 0, 0, 4 } }, /* a tag (TK-5) */
 		/* the title's lettering, BG3, without the TM at its lower right (TK-1) */
 		.logo = { .steps = { { 0, 600 } }, .layers = 0x08, .maxY = 91 },
