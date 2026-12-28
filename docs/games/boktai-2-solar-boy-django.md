@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `U32E` entry (`sbd_compose`; the Map page of START's menu, places in `sbdGames`); variants `U32J` (as `U32E`) and `U32P` (`sbd_eur`) |
 | Tests | `tests/regress/boktai-2-solar-boy-django.json` (`tools/regress.py boktai-2-solar-boy-django`) |
 | Toggle | `none`: the Map is the only picture worth showing, the menu's other pages being interactive (as in Boktai) · GEN-14 |
-| Status | first test build |
+| Status | in v1.9.7 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them. Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused.
 
@@ -75,16 +75,3 @@ All 260 maps of Japan's Rev 1 were visited so on Dec 28, 2026: every one where S
 - French, German, Italian and Spanish: the same code, not looked at.
 - The bike: Boktai 2 has none on the road; Boktai 3's race is SSC-10's.
 - The recorded run of the Japanese game (TASVideos 9369) doesn't play right on the emulator version its file names, even with its light sensor and without the BIOS intro. It goes wrong at the first set-up screens, so it wasn't used.
-
-## For the merge
-
-**Changelog line:** Boktai 2: Solar Boy Django (Zoku Bokura no Taiyou in Japan): the map of the area you're in is on the second screen as you walk about, with Django's place on it, the area's name, the time, and the times of sunrise and sunset.
-
-**Wiki section:**
-
-### Boktai 2: Solar Boy Django (Zoku Bokura no Taiyou in Japan)
-
-- **Walking about and fighting, bosses included:** the map from the START menu, with your character's face where you are, the area's name, the time, and sunrise and sunset at the top right. Where you have no map, the game's own "unknown" page.
-- **Conversations, scenes and the menu:** the last map stays.
-- **Title and set-up:** the logo.
-- **The sun:** swipe up for the quick bar, and use its Sun row to change the sunlight.

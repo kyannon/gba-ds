@@ -607,7 +607,8 @@ static void map_back(MapCapture* mc, const void* state) {
 	if (on) {
 		uint32_t sig = 2166136261u;
 		for (int i = 0; i < 2 && p->mapBack.place[i].addr; ++i) sig = (sig ^ (memprobe_read(s, &p->mapBack.place[i]) & p->mapBack.place[i].mask)) * 16777619u;
-		if (!mc->backTakes || sig != mc->backSig || mc->backTakes < 2 || p->mapBack.alike) {
+		const bool keep = p->mapBack.keepIf.addr && memprobes_match(&p->mapBack.keepIf, 1, s);
+		if (!keep && (!mc->backTakes || sig != mc->backSig || mc->backTakes < 2 || p->mapBack.alike)) {
 			emu_layers(s, p->mapBack.layers & 0xF);
 			emu_write16(s, 0x04000000, emu_read16(s, 0x04000000)); /* (the renderer takes them at DISPCNT's next write) */
 			emu_frame(s, 0);
@@ -887,12 +888,12 @@ static const char* do_capture_(MapCapture* mc, const void* state) {
 		if (mc->underValid) patch_under(mc, mc->work[0]);
 	}
 	mc->workFrames = 1;
-	int want = p->animFrames > MAP_MAX_FRAMES ? MAP_MAX_FRAMES : p->animFrames;
+	int want = p->animFrames > MAP_ANIM_FRAMES ? MAP_ANIM_FRAMES : p->animFrames;
 	int step = p->animStep;
 	/* (fewer frames than the profile's: spread over the same time) */
 	if (p->animFrames > want && want > 0) step = (p->animFrames * p->animStep + want - 1) / want;
 	if (mc->still && p->animCycle > want * step) {
-		want = MAP_MAX_FRAMES;
+		want = MAP_ANIM_FRAMES;
 		step = (p->animCycle + want - 1) / want;
 	}
 	mc->workStep = step;
@@ -1345,7 +1346,8 @@ __attribute__((export_name("web_serve_job"))) void web_serve_job(uint32_t job, i
 }
 /* The job finished since the last call (0: none), with in info: frames,
  * step, cell valid, cell pointer, pixels per frame, error text (0: none),
- * then the frames' pointers. */
+ * then the frames' pointers (the worker's room for all of it: 32 words). */
+_Static_assert(6 + MAP_MAX_FRAMES <= 32, "web/player/worker.js: serve.info");
 __attribute__((export_name("web_serve_result"))) uint32_t web_serve_result(uint32_t* info) {
 	MapCapture* mc = serveMc;
 	uint32_t j = serveDone;

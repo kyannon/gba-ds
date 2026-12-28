@@ -128,6 +128,8 @@ typedef struct {
 	int q;
 	/* racing moves: only while a sprite like this is shown (Mario Pinball Land's falling item); NULL: always */
 	const SpriteRule* ifObj;
+	/* racing moves: only while this matches (The Simpsons: Road Rage's GAME OVER, drawn across the passenger's place) */
+	const MemProbe* ifMem;
 	/* with q: drawn only while a sprite like this is shown, and nowhere else either (Dragon Ball: Advanced Adventure's
 	 * fights: a piece still sliding in from the edge of the screen would be cut off in the middle of it); NULL: always */
 	const SpriteRule* with;
@@ -256,6 +258,12 @@ typedef struct {
  * Europe release asks for twelve presses before its title: a language, a warning, a tilt calibration) */
 #define LOGO_STEPS 32
 
+typedef struct LogoRecolor {
+	uint32_t from, to;
+	int y0, y1;
+	bool edge;
+} LogoRecolor;
+
 /* How a title screen's logo is pulled out of the running game (MapProfile.logo). */
 #define STRAY_COLOURS 12 /* logo.stray.colour's */
 typedef struct {
@@ -317,6 +325,11 @@ typedef struct {
 	/* The logo is painted into the whole title picture: render every
 	 * layer and keep the pixels inside this mask (THPS2). */
 	const LogoMask* mask;
+	/* With mask: the game's own logo, but in other colours than its title's (The Simpsons: Road Rage draws the whole one only
+	 * in the pinks of its options menu): each colour of it given the title's (SRR-1). The first that fits counts: 0xRRGGBB, in
+	 * rows y0-y1 (0, 0: any); `edge`: only within two pixels of the mask's outside. The mask then cuts it out of `layers`
+	 * instead of the whole picture. Ends at from == to */
+	const LogoRecolor* recolor;
 	/* Bytes written into the ROM of the copy the logo is taken from
 	 * (never the game played), if it holds `orig` there: Golden Sun:
 	 * The Lost Age shows its title only with a save, so its save check
@@ -370,6 +383,8 @@ typedef struct GbLive {
 	uint16_t drawOnly;     /* a byte place may change to draw with, put back after */
 	void (*place)(Emu* copy, bool draw); /* the copy's work RAM, just taken from the game, put on its screen */
 } GbLive;
+
+enum { SNAP_NOTHING, SNAP_TAKE, SNAP_SHOW, SNAP_DROP }; /* snap.step */
 
 typedef struct MapProfile {
 	const char* codes[4]; /* 4-char game codes this profile handles */
@@ -453,6 +468,12 @@ typedef struct MapProfile {
 		/* sprites left out of the copy (the frame is rendered again
 		 * without them): THPS2's CAREER / CASH counters and button prompts */
 		SpriteRule hide[4];
+		/* instead of show and revert (showMin 1 all the same): what to do with the screen, asked every frame (shown: the
+		 * copy is up). SNAP_TAKE keeps the screen as it is now, unseen, unless it's all one colour, and the logo is back;
+		 * SNAP_SHOW puts the one kept on the second screen; SNAP_DROP brings the logo back, the copy kept in case it's
+		 * wanted again; SNAP_NOTHING leaves things as they are. live NULL: a game starts, forget what was kept
+		 * (Rhythm Tengoku's title cards, RTG-2) */
+		int (*step)(Emu* live, bool shown);
 	} snap;
 	/* Logo-only games: a pinball table twice as tall over both screens
 	 * (Pokemon Pinball). While every `on` probe matches, the two screens
@@ -875,7 +896,10 @@ typedef struct MapProfile {
 	/* blackIf to this colour (0xAABBGGRR; 0: black), over the picture alone, not the whole screen (Gunstar Super Heroes:
 	 * the pause screen's blue) */
 	uint32_t blackTo;
-	/* While these match, the second screen, whatever it shows, goes to white over whiteFrames frames; white until the HUD
+	/* The game's cuts to black, with no fade, are the second screen's too, the logo's and a captured picture's: black on the
+	 * same frames (4 seconds at most), and back at once unless the game fades in (GEN-30; Tekken Advance, TK-8) */
+	bool cutBlack;
+	/* While these match, the second screen, whatever it shows, goes to white over whiteFrames frames (hud.still's last backdrop forgotten); white until the HUD
 	 * and its backdrop (hud.still) are up, then back in 16 (Mario & Luigi: Superstar Saga: the star that wipes the field
 	 * away before a battle, ML-3) */
 	MemProbe whiteIf[2];
@@ -1228,6 +1252,10 @@ typedef struct MapProfile {
 		 * Advance 4: World-e's status bar sliding off and back as the
 		 * inventory opens and closes, SM4-8) */
 		MemProbe freeze[2];
+		/* While the second screen's picture is held (freeze, drawWith, holdClear), the pieces that go back onto the game screen
+		 * still do, live: the game writes its pause menu on the HUD's own layer (Shrek: Swamp Kart Speedway, The Simpsons:
+		 * Road Rage) */
+		bool heldGame;
 		/* hud.overMap: `freeze` holds its pieces as they were (Dragon Ball Z: The Legacy of Goku's, DBZ-3). Not in
 		 * Dragon Ball: Advanced Adventure, whose pieces go on through its freeze */
 		bool freezePieces;
@@ -1288,6 +1316,13 @@ typedef struct MapProfile {
 		 * the HUD covered on the GBA, often garbage the game fills as its camera goes: Gunstar Super Heroes, GSH-2); may
 		 * be more than `rows` (a HUD row left off the second screen). Not on the 3DS's armGBA */
 		int rowsBlack;
+		/* The game screen's last row drawn as the one above it while the split is on: a game that draws its road one row short,
+		 * the sky's colour under it (Need for Speed: Most Wanted, NSMW-8). Not on the 3DS's armGBA */
+		bool lastRow;
+		/* The game screen's last picture with the HUD off it, held while `when` matches and one of these sprites is still
+		 * there: a game that takes its picture away, or stops in it, for a few frames before its pause page is up, with its
+		 * whole HUD on it (the Need for Speed games: NSMW-5). Never longer than a second */
+		struct { MemProbe when; SpriteRule sprites[2]; } gameHold;
 		/* The same (unused). */
 		bool logoBehind;
 		/* With logoBelow: the logo goes in the room below this row
@@ -1516,6 +1551,7 @@ typedef struct MapProfile {
 		int down; /* the captured picture this many rows lower first */
 		MemProbe when[2]; /* only while these match (none: every capture) */
 		MemProbe place[2]; /* the place: other values here are another place, and its own backdrop */
+		MemProbe keepIf; /* while this matches, no backdrop is taken: the last one stays (a boss drawn on those layers) */
 		bool alike; /* another place too where the layers have other colours (a level's rooms, told by nothing else) */
 	} mapBack;
 	/* with captureLayers: the colour behind them (GBA BGR555; 0: black):
@@ -1642,6 +1678,8 @@ int profile_logo_art_rev(void);
 /* Applies p's romPatch list (all of it, or nothing if any part doesn't
  * match); true if there was one and it went in. */
 bool profile_patch_rom(const MapProfile* p, Emu* e);
+/* ... and taken out again (one screen now: what the patch took off the game screen has nowhere else to go; Taxi 3's gauges) */
+void profile_unpatch_rom(const MapProfile* p, Emu* e);
 /* True for a regional release whose RAM layout differs from the USA one
  * (cheat codes made for other regions would write the wrong addresses). */
 bool profile_ram_moved(const char* gameCode);
