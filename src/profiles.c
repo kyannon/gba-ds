@@ -8200,7 +8200,7 @@ typedef struct {
 static const HhbRegion hhbRegions[] = {
 	{ 'E', 0x03002C48, 0x03001F58, 0x03002C50, 0x02003990, 0x0201D0B0, 0x0804D424 },
 	{ 'P', 0x03002C58, 0x03001F68, 0x03002C60, 0x02004520, 0x0201DC40, 0x080202F4 },
-	{ 'J', 0x03002B28, 0x03001E38, 0x03002B30, 0x02005550, 0x0201EC70, 0x0804C398 },
+	{ 'J', 0x03002B28, 0x03001E38, 0x03002B30, 0x02005550, 0x0201EC70, 0x0804C394 },
 };
 #define HHB_WAIT 0x03000014 /* bytes the script skips before its next command, and that command (the same in every release) */
 #define HHB_COMMAND 0x03000010
