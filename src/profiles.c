@@ -32010,6 +32010,8 @@ static void composers_forget(void) {
 	cbpBgArea = 0;
 	/* The Huge Adventure's and N-Tranced's faces at rest and each page's fullest frame */
 	memset(&crashKept, 0, sizeof(crashKept));
+	/* Tekken Advance's command lists */
+	memset(tkHave, 0, sizeof(tkHave));
 }
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {
