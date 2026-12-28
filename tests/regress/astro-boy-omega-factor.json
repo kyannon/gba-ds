@@ -45,7 +45,7 @@
    "id": "abof-us-stage-1",
    "rom": "BTAE",
    "state": "astro-boy-omega-factor/us-stage-1.ss",
-   "desc": "Stage 1: the readouts over the honeycomb, one character met",
+   "desc": "Stage 1: the readouts over the blue grid",
    "rules": [
     "ABOF-2"
    ],
@@ -66,7 +66,7 @@
    "id": "abof-us-asteroids",
    "rom": "BTAE",
    "state": "astro-boy-omega-factor/us-asteroids.ss",
-   "desc": "a late flying stage: the honeycomb full",
+   "desc": "a late flying stage",
    "rules": [
     "ABOF-2"
    ],
@@ -111,6 +111,63 @@
     ],
     [
      285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "ABOF-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "abof-us-asteroids-pause-move",
+   "rom": "BTAE",
+   "state": "astro-boy-omega-factor/us-asteroids.ss",
+   "desc": "the pause, moving to RETRY and EXIT: as dark on each line",
+   "rules": [
+    "ABOF-4"
+   ],
+   "shots": {
+    "first": 260,
+    "second": 320,
+    "third": 380,
+    "back": 520
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     290,
+     "DOWN"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     350,
+     "DOWN"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     400,
+     "START"
+    ],
+    [
+     405,
      "-"
     ]
    ],
