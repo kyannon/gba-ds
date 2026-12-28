@@ -1046,5 +1046,6 @@ ROUNDS = {
 	],
 	"cima-the-enemy": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 1),  # SELECT on an item brought the party screen back; the bar off the game screen is a request
+		("2026-12-28", "side build rpg-batch-dec27 2 (952ed3d5)", 1),  # the health bar flickers as the status screen closes
 	],
 }
