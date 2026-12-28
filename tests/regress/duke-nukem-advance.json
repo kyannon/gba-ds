@@ -32,9 +32,10 @@
    "id": "dna-play-us",
    "rom": "AD9E",
    "state": "duke-nukem-advance/us-play.ss",
-   "desc": "level 1: START's MAP page, the objective under it",
+   "desc": "level 1: START's MAP page, the objective under it, the HUD in its top corners and off the game screen",
    "rules": [
-    "DNA-2"
+    "DNA-2",
+    "DNA-7"
    ],
    "shots": {
     "play": 90
@@ -64,10 +65,11 @@
    "id": "dna-paused-us",
    "rom": "AD9E",
    "state": "duke-nukem-advance/us-play.ss",
-   "desc": "START's menu: the page stays; MAP opened there: the logo",
+   "desc": "START's menu: the page and the HUD stay; MAP opened there: the logo",
    "rules": [
     "DNA-3",
-    "DNA-4"
+    "DNA-4",
+    "DNA-7"
    ],
    "input": [
     [
@@ -131,9 +133,10 @@
    "id": "dna-play-eu",
    "rom": "AD9P",
    "state": "duke-nukem-advance/eu-play.ss",
-   "desc": "level 1: START's MAP page, the objective under it",
+   "desc": "level 1: START's MAP page, the objective under it, the HUD in its top corners and off the game screen",
    "rules": [
-    "DNA-2"
+    "DNA-2",
+    "DNA-7"
    ],
    "shots": {
     "play": 90
@@ -163,10 +166,11 @@
    "id": "dna-paused-eu",
    "rom": "AD9P",
    "state": "duke-nukem-advance/eu-play.ss",
-   "desc": "START's menu: the page stays; MAP opened there: the logo",
+   "desc": "START's menu: the page and the HUD stay; MAP opened there: the logo",
    "rules": [
     "DNA-3",
-    "DNA-4"
+    "DNA-4",
+    "DNA-7"
    ],
    "input": [
     [

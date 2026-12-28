@@ -27926,6 +27926,16 @@ static const MapProfile profiles[] = {
 		.room = { { DUKE_V_PLAY, 0, 0, 4 } },
 		.menu = { { DUKE_V_OUT, 0xFF, 1, 4 } },
 		.logoIf = { { DUKE_V_MAP, 0xFF, 1, 4 } },
+		.hud = {
+			.on = { { DUKE_V_PLAY, 0xFF, 1, 4 } },
+			.keep = { { DUKE_V_HELD, 0xFF, 1, 4 } },
+			.bgMask = 0,
+			/* the HUD: its two frames with their figures, and the bar under the first: palettes 11 and 15 along
+			 * the top (duke_eur: 5 and 9), priority 0; the crosshair and the weapon in others */
+			.objs = { { -8, 0, 239, 28, 0, 1023, 0, 1u << 11 | 1u << 15 } },
+			.mapBelow = true,
+			.black = true,
+		},
 		/* the title's lettering: sprites, above PRESS START (DNA-1) */
 		.logo = { .wait = 1190, .layer = 4, .maxY = 120 },
 		.controls = { .fps = duke_fps },
@@ -29124,6 +29134,7 @@ static void duke_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1400 }, { K_A, 6 }, { 0, 300 } };
 	SET_LOGO_STEPS(p, steps);
 	p->logo.wait = 0;
+	p->hud.objs[0].palMask = 1u << 5 | 1u << 9;
 }
 
 /* Ballistic in Europe: a language first, and its title's plate a few rows higher (BES-1) */

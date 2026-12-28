@@ -11,6 +11,7 @@
 #define DUKE_SET 0x03000EA5u   /* Edit Control Settings: 0 Standard, 1 to 3 Control 1 to 3 */
 #define DUKE_V_PLAY 0xF0000A20u  /* playing: the page can be taken (DNA-2) */
 #define DUKE_V_OUT 0xF0000A21u   /* no level: the logo, the page forgotten (DNA-5) */
+#define DUKE_V_HELD 0xF0000A23u  /* paused, or a conversation: the page and the HUD as they were (DNA-4) */
 #define DUKE_V_MAP 0xF0000A22u   /* the player's own MAP open: the logo, the page kept (DNA-3) */
 
 static bool duke_paused(Emu* e) {
@@ -23,6 +24,7 @@ static uint32_t duke_virt(Emu* e, uint32_t addr) {
 	case DUKE_V_PLAY: return sc == 1;
 	case DUKE_V_OUT: return sc != 1 && sc != 2 && sc != 4 && !duke_paused(e);
 	case DUKE_V_MAP: return sc == 2;
+	case DUKE_V_HELD: return sc == 4 || duke_paused(e);
 	}
 	return 0;
 }
