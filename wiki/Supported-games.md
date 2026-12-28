@@ -33,6 +33,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Dragon Ball Z: Buu's Fury | `BG3E` (USA only) | the Scouter's area map; flying, the world map twice as big | |
 | Dragon Ball Z: The Legacy of Goku | `ALGE` `ALGP` (no Japanese release) | the pause menu, with the HP and Ki bars (or the counter SELECT and flying show) in place of its options | |
 | Dragon Ball Z: The Legacy of Goku II (The Legacy of Goku II International in Japan) | `ALFE` `ALFP` `ALFJ` | the Scouter's area map (before the Scouter, the Status page); flying, the world map twice as big | |
+| Driv3r | `B3RE` `B3RP` | the map of the city | |
 | Duel Masters: Kaijudo Showdown | `BD6E` `BD6P` | Card Details of the card under the cursor | |
 | Duel Masters: Sempai Legends | `AA9E` `AA9P` | Card Detail of the card under the cursor; walking around, Map & Objective | |
 | Duel Masters: Shadow of the Code | `BDUE` `BDUP` | Card Details of the card under the cursor | |
@@ -103,6 +104,8 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
 | Moto Racer Advance | `A9ME` `A9MP` (no Japanese release) | in a race: the whole HUD, with the nitro meter, lap counter and speedometer twice as big | |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
+| Need for Speed: Most Wanted | `BNWE` | in a race: the course map, twice as big, with the place, lap, time and rev dial | |
+| Need for Speed: Underground | `BNSE` | in a race: the whole HUD, rev dial and N2O gauge included | |
 | Nicktoons Racing | `ANQE` `ANQP` | the race HUD: lap, times, the leading racers and the course map twice as big; the results | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD at twice its size over the stage's scenery (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
@@ -129,6 +132,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
 | Shrek: Swamp Kart Speedway | `AS4E` | in a race: the course map, twice as big, with the time and lap | |
 | The Sims Bustin' Out (The Sims in Japan) | `ASIE` (USA and Europe) `B4PJ` | while you play, the town map from the pause menu's Show Map, your Sim marked on it | |
+| The Simpsons: Road Rage | `A4AE` `A4AX` | driving: the town map, 1½ times as big, with the money, the time and your passenger | |
 | Slime Morimori Dragon Quest: Shougeki no Shippo Dan | `A9KJ` (Japan only; the English fan translation) | walking about: the pause menu's centre page and map, in turn; paused, the page the game isn't showing | the English fan translation |
 | Smuggler's Run | `ASGE` `ASGP` (no Japanese release) | in a mission: the HUD, at its own size and in its place | |
 | Sonic Advance | `ASOE` `ASOP` `ASOJ` | the zone card, with the rings, score, time and lives | |
@@ -473,6 +477,12 @@ The USA, European and Japanese (International) releases.
 - The HP and EP bars stay on the game screen.
 - In conversations, at save points, and in the game's own pause menu, map and Dragon Radar, the second screen keeps its picture. On the title and menus it shows the logo.
 - Not tried yet: boss fights, the Hyperbolic Time Chamber, the Cell Games and the ending.
+
+## Driv3r
+
+While you play, the second screen shows the map of the city that START opens. It has your arrow, the mission's mark, the enemies and the checkpoints, and it follows you about every second. The round minimap leaves the game screen, since the map says the same.
+
+While you have the game's own map open, the second screen keeps the last map. The logo shows in the menus and during the story's films.
 
 ## Duel Masters: Kaijudo Showdown
 
@@ -1171,6 +1181,18 @@ The USA release and Europe's.
 
 Known issues: Adventure's move from one table to the next (once a table's goals are done) hasn't been tried yet.
 
+## Need for Speed: Most Wanted
+
+In a race, the course map is on the second screen, twice as big, with your place, the lap, the time and the split, and the rev dial with the gear and the speed, over the course's own scenery. Tollbooth shows the time left and the bonus there.
+
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the map as it was. The logo shows everywhere else.
+
+## Need for Speed: Underground
+
+In a race, the whole HUD is on the second screen: the clock, the lap, your place (twice as big), the N2O gauge and the rev dial with the speed. Drag races and drift events show their own figures there. Behind it are the course's own sky and buildings.
+
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else.
+
 ## Nicktoons Racing
 
 The USA and European releases.
@@ -1414,6 +1436,12 @@ Your place and the item box stay on the game screen. While the game is paused, t
 ## The Sims Bustin' Out
 
 While your Sim is out and about, indoors or out, the second screen shows the town map that Show Map opens from the pause menu, with your Sim marked on it, kept up to date as you go. It stays through conversations, an object's menu and the game's own pause. At the title, Create-a-Sim and the menus, the game's logo. Works in the USA and European release (and the USA's Rev 1) and in Japan's The Sims. Tested on the farm, the first lot; other lots, jobs and mini-games haven't been tried yet.
+
+## The Simpsons: Road Rage
+
+While you drive, the town map is on the second screen, one and a half times its size, with your money above it and the time left below. It shows where you are and where your passenger wants to go. In Mission Mode, the count to reach is there instead of the money. With a passenger aboard, their face and their own time are at the right.
+
+The arrow that shows the way and the game's messages stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
 
 ## Slime Morimori Dragon Quest: Shougeki no Shippo Dan
 

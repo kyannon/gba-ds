@@ -8,7 +8,7 @@
 | Profile | `src/profiles.c`: the `A6RE` entry (`AQ2P`, `AQ2J` variants: `rts_eur`, `rts_jpn`) |
 | Tests | `tests/regress/road-trip-shifting-gears.json` (`tools/regress.py road-trip-shifting-gears`) |
 | Toggle | none |
-| Status | in testing (branch `game/road-trip-shifting-gears`) |
+| Status | in v1.9.7 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list road-trip-shifting-gears`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
