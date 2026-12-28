@@ -1067,6 +1067,7 @@ ROUNDS = {
 	"sigma-star-saga": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 1),  # a lost battle didn't go to white; the strip on foot is a request
 		("2026-12-28", "side build rpg-batch-dec27 2 (952ed3d5)", 1),  # slot 7's fades; the scenery in the strip's place is a request
+		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"; a black row above and below the figures is a request
 	],
 	"game-and-watch-gallery-4": [
 		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
