@@ -40,7 +40,7 @@ As in [Boktai 2](boktai-2-solar-boy-django.md): START opens the game's own menu,
 
 **SSC-10. No Map page.** Where the game's menu has no Map page, the second screen shows the logo, not the map of the place before, and nothing is tried: San Miguel's shops and houses, the opening, the last area, the boss missions and the bike race (which has no menu at all).
 
-**SSC-11. Sunrise or sunset.** At the map's top right, the second screen has the time of the next one: the sunset (日の入) by day, the sunrise (日の出) by night. It is the STATUS page's own line, cut out with the page's cream round it; the game has no page with both. It covers that corner of the map. It is taken with the clock, and stays with the map (SSC-4); the "unknown" page has it too. With the English patch the words stay in Japanese, as the patch leaves them.
+**SSC-11. Sunrise or sunset.** At the map's top right, the second screen has the time of the next one: the sunset (日の入) by day, the sunrise (日の出) by night. It is the STATUS page's own line, cut out with the page's cream round it; the game has no page with both. It covers that corner of the map, in a box edged as the name bar is (as Boktai 2's, SBD-10). It is taken with the clock, and stays with the map (SSC-4); the "unknown" page has it too. With the English patch the words stay in Japanese, as the patch leaves them.
 
 ## Addresses
 
