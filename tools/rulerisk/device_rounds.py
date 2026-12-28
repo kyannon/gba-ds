@@ -1092,4 +1092,24 @@ ROUNDS = {
 		("2026-12-28", "side build batch-boktai-2-3 3 (704b682f)", 0),  # sunrise and sunset added; one wish: a border round them
 		("2026-12-28", "side build batch-boktai-2-3 4 (0500a5aa)", 0),  # "both look good"; no hitch in Boktai 3
 	],
+	"driv3r": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 2),  # the crosshair, the minimap for a frame
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 1),  # the minimap sliding in at UNDERCOVER's start
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+	],
+	"need-for-speed-underground": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # figures on the game screen as it pauses; the rest a change of layout
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+	],
+	"need-for-speed-most-wanted": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # figures on the game screen as it pauses; the stray line is the game's own
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+	],
+	"the-simpsons-road-rage": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 2),  # the logo, the arrow
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 1),  # "AVERAGE" cut; the logo made whole
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+	],
 }

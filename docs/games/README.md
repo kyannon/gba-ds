@@ -133,6 +133,10 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Street Fighter Alpha 3 (Street Fighter Zero 3 Upper in Japan)](street-fighter-alpha-3.md) | SFA | `AZUE` + 2 |
 | [Super Street Fighter II Turbo: Revival (Super Street Fighter II X: Revival in Japan)](super-street-fighter-ii-turbo-revival.md) | SSF | `AXRE` + 2 |
 | [Tekken Advance](tekken-advance.md) | TK | `ATKE` + 2 |
+| [The Simpsons: Road Rage](the-simpsons-road-rage.md) | SRR | `A4AE` + 1 |
+| [Need for Speed: Most Wanted](need-for-speed-most-wanted.md) | NSMW | `BNWE` |
+| [Need for Speed: Underground](need-for-speed-underground.md) | NSU | `BNSE` |
+| [Driv3r](driv3r.md) | DR3 | `B3RE` + 1 |
 | [Taxi 3](taxi-3.md) | TX3 | `AXQF` |
 | [Shrek: Swamp Kart Speedway](shrek-swamp-kart-speedway.md) | SKS | `AS4E` |
 | [Road Trip: Shifting Gears (Gadget Racers in Europe, Choro Q Advance 2 in Japan)](road-trip-shifting-gears.md) | RTS | `A6RE` + 2 |
