@@ -221,6 +221,7 @@ static struct {
 static void ww_step(uint32_t keys);
 static void ww_state_loaded(void);
 static float ww_rumble(float level);
+static float gb_rumble(float level);
 static void tilt_step(uint32_t keys);
 
 /* profile swallow: the game's keys held back while it matches (set in ss_setup) */
@@ -5843,16 +5844,12 @@ static void game_under(void* arg) {
 	if (menuOpen) draw_menu();
 }
 
-/* GB-19: a Game Boy cartridge's motor goes on and off from frame to frame, and each change was a command to the
- * device's, which the RG DS Plus froze under. One pulse that runs out by itself, then a rest, as WWT-11's. Also a GBA
- * game's whose profile says so (rumblePulses: DDZ-6).
+/* GEN-36, GB-19: a game's motor goes on and off from frame to frame, and each change was a command to the device's,
+ * which the RG DS Plus froze under (Drill Dozer: up to 60 in a second). One pulse that runs out by itself, then a rest,
+ * as WWT-11's: for every game with a motor, Game Boy, GBA and through the Game Boy Player.
  * Called once a frame; returns what ui_rumble is to keep the motor at: nothing. */
 static int gbRumWait;   /* frames until the next pulse can start */
 static long gbRumPulses;
-static bool rumble_pulses(void) {
-	const MapProfile* p = sec.mc ? mapcap_profile(sec.mc) : hud.hudProf;
-	return emu_is_gb(&emu) || (p && p->rumblePulses);
-}
 static float gb_rumble(float level) {
 	if (gbRumWait > 0) {
 		--gbRumWait;
@@ -8949,7 +8946,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		/* the game's motor, at the player's strength (issue #83); not while rewinding or fast-forwarding
 		 * (a frame in the loop isn't a frame of the game's time), and a paused game stops by itself:
 		 * each request to the motor runs out after 120 ms */
-		ui_rumble((rewinding || ran > 1 || ffMax) ? 0.0f : (rumble_pulses() ? gb_rumble(emu_rumble_level(&emu)) : ww_rumble(emu_rumble_level(&emu))) * SDL_clamp(cfg->rumbleStrength, 0, 100) / 100.0f);
+		ui_rumble((rewinding || ran > 1 || ffMax) ? 0.0f : (emu_is_gb(&emu) ? gb_rumble(emu_rumble_level(&emu)) : ww_rumble(emu_rumble_level(&emu))) * SDL_clamp(cfg->rumbleStrength, 0, 100) / 100.0f);
 		{ /* (the log says what the game did, for a device that doesn't buzz) */
 			static bool rumbleSaid, stopSaid;
 			if (rumbleSaid && !stopSaid && emu_rumble_level(&emu) <= 0) stopSaid = true, fprintf(stderr, "rumble: the game stopped rumble (frame %llu)\n", (unsigned long long) sec.frame);
@@ -9237,7 +9234,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	webPlaying = false;
 #endif
 	ui_rumble(0);
-	if (gbRumPulses) fprintf(stderr, "rumble: %ld pulses sent this run (GB-19)\n", gbRumPulses);
+	if (gbRumPulses) fprintf(stderr, "rumble: %ld pulses sent this run (GEN-36)\n", gbRumPulses);
 	gbRumPulses = 0, gbRumWait = 0;
 	tX = trace_since("game exit: live view copies closed", tX);
 	emu_close(&emu); /* flushes the battery save */

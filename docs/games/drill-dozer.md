@@ -29,7 +29,7 @@ SELECT opens the Equipment page: the drill bit and type, the gear, energy, chips
 
 **DDZ-5. Logo elsewhere.** The health warning, the title, the files, the trailer and its map of areas.
 
-**DDZ-6. Rumble in short pulses.** The game drives its cartridge's motor by switching it on and off up to 60 times a second. On the device each buzz becomes a few short pulses with a rest between them, as GB-19 says for Game Boy games: handing every switch to the RG DS Plus's motor froze the device. *By hand: with Rumble on, drill for a few minutes.*
+**DDZ-6. Rumble in short pulses.** The game drives its cartridge's motor by switching it on and off up to 60 times a second, which froze the RG DS Plus. The device gets a few short pulses for each buzz instead, as every game's rumble does (GEN-36). *By hand: with Rumble on, drill for a few minutes.*
 
 ## Addresses and how it was checked
 

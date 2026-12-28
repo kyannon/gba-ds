@@ -832,9 +832,6 @@ typedef struct MapProfile {
 	/* frames between captures instead of map_interval when fewer (0: the
 	 * setting's; Summon Night: Swordcraft Story, a half second) */
 	int interval;
-	/* the cartridge's motor sent on as short pulses with a rest between, one command each, not as the game drives it
-	 * (game.c gb_rumble, GB-19's: the RG DS Plus freezes when its motor is worked harder; Drill Dozer: DDZ-6) */
-	bool rumblePulses;
 	int stableFrames;  /* consecutive "quiet" frames required */
 	int maxDiff;       /* pixels allowed to change between quiet frames (blinking markers) */
 	int crop_x, crop_y, crop_w, crop_h;
@@ -1275,7 +1272,7 @@ typedef struct MapProfile {
 		} fadeAll;
 		uint16_t fadeFull;
 		/* fadeAll by the game's own count of its fade instead of a colour: 256 (none) to 0 (black); *white: how far it is
-		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6) */
+		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6). Works without a HUD too (`on` empty) */
 		int (*fadeLit)(Emu* live, int* white);
 		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
 		 * (to white and back, up from black; second.c whole_palette): the second screen
@@ -1757,6 +1754,12 @@ typedef struct {
 } KnownPatch;
 /* the n-th entry for a patch file (one per ROM it's made for), or NULL */
 const KnownPatch* profile_patch(const uint8_t* file, size_t size, int n);
+/* For hud.fadeLit: the game's fade of its whole screen, whichever way it's made (BLDY, the whole palette, or nothing
+ * on between two scenes). 256: none on */
+int screen_fade_lit(Emu* live, int* white);
+/* How much of the game screen isn't black, 0 to 256 (a wipe with nothing to draw its shape on: the fade in its place), and
+ * its brightest channel, 0 to 255 */
+int screen_uncovered(Emu* live, int* most);
 bool memprobes_match(const MemProbe* list, int n, Emu* e);
 /* the profile's virt (set when a game's map capture starts): MemProbe
  * addresses from 0xF0000000 */
