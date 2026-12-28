@@ -8,6 +8,7 @@
 #define NF_PAUSE 0x03007E60u /* the loop of START's menu */
 #define NF_PAUSED 0x08017497u
 #define NF_PAGE 0x03007E04u  /* the page of it that is up */
+#define NF_PAGES 0x0800Bu /* (all of them are in this part of the ROM) */
 #define NF_OBJECTIVES 0x0800BD5Bu
 #define NF_KEYS 0x020232D0u  /* the control setting in force: a halfword of buttons for each thing (nf_fps) */
 #define NF_FLOAT 0x02027318u /* how Bond moves: 0 on foot, 2 and 3 floating (under water, in space) */
@@ -16,7 +17,9 @@
 #define NF_V_OUT 0xF0000A52u
 
 static uint32_t nf_virt(Emu* e, uint32_t addr) {
-	const bool in = emu_read32(e, NF_LOOP) == NF_IN_MISSION, paused = emu_read32(e, NF_PAUSE) == NF_PAUSED;
+	const bool in = emu_read32(e, NF_LOOP) == NF_IN_MISSION, 
+		/* (its loop's word is left on the stack for a frame now and then in play: the page's says the menu is really up) */
+		paused = emu_read32(e, NF_PAUSE) == NF_PAUSED && emu_read32(e, NF_PAGE) >> 12 == NF_PAGES;
 	switch (addr) {
 	case NF_V_PLAY: return in && !paused;
 	case NF_V_PAUSE: return in && paused;
