@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 608 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 610 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -642,6 +642,18 @@ game (
 	language "English / French / German / Spanish / Italian"
 	serial "BDGE"
 	rom ( name "Digimon Racing (USA) (En,Fr,De,Es,It).gba" size 8388608 crc DADD4C10 md5 0B8E817C956BF56035C3A5C73174F81B sha1 37C0BC3C8FC1B79EFD18121FEC6F2DF97DDB3BDF serial "BDGE" )
+)
+game (
+	name "Doom II (Europe)"
+	region "Europe"
+	serial "A9DP"
+	rom ( name "Doom II (Europe).gba" size 16777216 crc 60CD3207 md5 3DF76EB314F21144D2D68758C11DEA5F sha1 38C7BAFDC2E6D7B9700385C01FBEF6B6888E4A33 serial "A9DP" )
+)
+game (
+	name "Doom II (USA)"
+	region "USA"
+	serial "A9DE"
+	rom ( name "Doom II (USA).gba" size 16777216 crc C885D9E9 md5 EFEFEE9082A83FC6E49F87510746EAC0 sha1 2FEEFFC96386CF2CC0B2076928B010F18E9E9748 serial "A9DE" )
 )
 game (
 	name "Downtown - Nekketsu Monogatari EX (Japan)"

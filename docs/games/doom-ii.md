@@ -1,0 +1,55 @@
+# Doom II
+
+| | |
+|---|---|
+| Releases | `A9DE` USA · `A9DP` Europe |
+| Dumps | `A9DE` cartridge `c885d9e9` (tested) · `A9DP` cartridge `60cd3207` (tested) |
+| Profile | `src/profiles.c`: the `A9DE` entry (both releases have the same addresses); what it needs is in `src/doom_ii.inc` |
+| Tests | `tests/regress/doom-ii.json` (`tools/regress.py doom-ii`) |
+| Toggle | `none`: one picture, the map (GEN-14) |
+| Status | new, on its branch `game/doom-ii`: checked in the emulator only, not on the device yet (Dec 27, 2026) |
+
+What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list doom-ii`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Every game also follows the [general rules](README.md#general-rules).
+
+## Why these screens
+
+As in [Doom](doom.md), the automap is what a player stops for, so it moves to the second screen, whole, without the status bar, which stays on the game screen. The game is another engine (Torus Games'), so the profile is another too. It writes no level name on its map.
+
+## Rules
+
+**DOOM2-1. Logo.** The logo is the DOOM II over the main menu, without the menu's lines.
+
+**DOOM2-2. In a level: the automap.** While you play, the second screen shows the game's automap with you in the middle, taken again three times every two seconds. The status bar's rows at the bottom are black.
+
+**DOOM2-3. Your own automap open: the logo.** While the automap is on the game screen, the second screen shows the logo. When you close it, the map is back within a second.
+
+**DOOM2-4. Paused: the map stays.** While START's menu is open, the second screen keeps the last map.
+
+**DOOM2-5. Everywhere else: the logo.** The title, the menus, a level's end and the story texts show the logo.
+
+**DOOM2-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons open doors and press switches; the top button takes the next weapon, L1 and the right button the one before; SELECT is the automap. It reads the game's own list of buttons, so it works with every setup in Options. The game runs by itself (Always Run is on at first; Options has it).
+
+## Addresses
+
+The same in both releases.
+
+- `0x03007F54` (32 bits): the main loop's return address on the stack, `0x08009FA3` while a level is played.
+- `0x03001140`: 1 while the automap is open.
+- `0x030026CC`: the menu that is up (a pointer), 0 in play.
+- `0x030010B0`: the buttons for each thing, a halfword each: 2 forward, 3 back, 4 and 5 sidestep, 6 and 7 turn, 8 use, 9 fire, 10 and 11 previous and next weapon, 13 the automap; `0xFFFF` or 0 none.
+- `0x02016344`: the weapons held (level 1). `0x03007E80`: the level.
+
+## Not covered yet
+
+- **A level's end and the story texts** follow the same test as the menus, and weren't reached in the emulator.
+- **Control setups other than the first.** The automap is opened from START's menu where a setup has no button for it; this was written from the game's list and not played.
+- **The PC-conversion romhack (`DoomII-PC-Conv-1.3.1`).** To be tried once the clean game is good.
+- **Multiplayer.** Not looked at: it needs two consoles.
+
+## For the merge
+
+- **Changelog (New games):** **Doom II**: the automap on the second screen while you play. With two analog sticks, pick **FPS** controls: left stick to move, right stick to turn, R1 to fire.
+- **Wiki, Supported games:** Doom II (USA, Europe). In a level: the game's automap. While your own automap is open: the logo. Controls: GBA or FPS (two sticks).
+- **Philosophy, exceptions:** the two-stick controls (GEN-36), in the exceptions list beside the four-button and SNES layouts (written on the shared branch).
