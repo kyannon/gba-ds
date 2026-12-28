@@ -9013,6 +9013,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (ahead_start(keys)) aheadInFlight = true, shownFb = aheadFb, shownPitch = GBA_W;
 		}
 		if (hud.mirrorOn && hud.mirrorHave) shownFb = hud.mirrorHeld, shownPitch = GBA_W; /* (hud.mirror: the picture from before) */
+		if (hud.gameTall) shownFb = hud.gameTall, shownPitch = GBA_W; /* (profile.above) */
 		if (tallLive) shownFb = cfg->swap ? tallBot : tallTop, shownPitch = GBA_W; /* (profile.tall: the table's upper half on the top screen) */
 		if (ghost_mode() != GH_OFF) shownFb = ghost_frame(shownFb && shownPitch == GBA_W ? shownFb : emu_fb(&emu), ghost_mode()), shownPitch = GBA_W;
 		if (dots_on()) shownFb = dots_filter(shownFb && shownPitch == GBA_W ? shownFb : emu_fb(&emu)), shownPitch = GBA_W;
