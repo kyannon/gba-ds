@@ -1714,7 +1714,7 @@ typedef struct {
 /* the n-th entry for a patch file (one per ROM it's made for), or NULL */
 const KnownPatch* profile_patch(const uint8_t* file, size_t size, int n);
 /* For hud.fadeLit: the game's fade of its whole screen, whichever way it's made (BLDY, the whole palette, or nothing
- * on between two scenes). -1: none on */
+ * on between two scenes). 256: none on */
 int screen_fade_lit(Emu* live, int* white);
 bool memprobes_match(const MemProbe* list, int n, Emu* e);
 /* the profile's virt (set when a game's map capture starts): MemProbe
