@@ -775,6 +775,87 @@
      "frac": 0.99
     }
    ]
+  },
+  {
+   "id": "cva-us-menu-after-play",
+   "rom": "A2CE",
+   "state": "castlevania-aria-of-sorrow/us-play.ss",
+   "desc": "playing, then the title or file menu: the logo, not the last map",
+   "rules": [
+    "CVA-4"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:castlevania-aria-of-sorrow/us-menu.ss"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "menu": 400
+   },
+   "checks": [
+    {
+     "rule": "CVA-4",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "cva-eu-menu-after-play",
+   "rom": "A2CP",
+   "state": "castlevania-aria-of-sorrow/eu-play.ss",
+   "desc": "playing, then the title or file menu: the logo, not the last map",
+   "rules": [
+    "CVA-4"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:castlevania-aria-of-sorrow/eu-menu.ss"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "menu": 400
+   },
+   "checks": [
+    {
+     "rule": "CVA-4",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "cva-jp-menu-after-play",
+   "rom": "A2CJ",
+   "state": "castlevania-aria-of-sorrow/jp-play.ss",
+   "desc": "playing, then the title or file menu: the logo, not the last map",
+   "rules": [
+    "CVA-4"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:castlevania-aria-of-sorrow/jp-menu.ss"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "menu": 400
+   },
+   "checks": [
+    {
+     "rule": "CVA-4",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
   }
  ]
 }
