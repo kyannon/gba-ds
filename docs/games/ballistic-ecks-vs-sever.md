@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AEEE` entry; `AEEP` is a variant of it (`bes_eur`: its title); what it needs is in `src/ballistic.inc` |
 | Tests | `tests/regress/ballistic-ecks-vs-sever.json` (`tools/regress.py ballistic-ecks-vs-sever`) |
 | Toggle | `none`: one picture, the Objectives page (GEN-14) |
-| Status | new, on its branch `game/ballistic-ecks-vs-sever`: tried on the device once (Dec 28, 2026); the ! moved since then, not tried there yet |
+| Status | new, on its branch `game/ballistic-ecks-vs-sever`: tried on the device twice (Dec 28, 2026); the second screen flashes with a hit since then, not tried there yet |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list ballistic-ecks-vs-sever`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -34,6 +34,8 @@ The second Ecks vs. Sever game keeps a mission's objectives on a page of START's
 
 **BES-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons act (doors, switches; the game changes weapon with the same button when there's nothing to act on); the top button takes the next weapon; the right button crouches or dives; L1 and SELECT aim. Aiming, the right stick moves the sight, up and down too, and the left stick zooms (up is closer). It works with each of the game's three control sets (A, B and C).
 
+**BES-7. A hit: the whole second screen flashes.** When you're shot, the game turns its HUD white and lets it fade back over half a second. The whole second screen goes white and back with it.
+
 ## Addresses
 
 The same in both releases, but for `BES_IDLE`.
@@ -43,6 +45,7 @@ The same in both releases, but for `BES_IDLE`.
 - `0x0200471C`: the player (a pointer; it stays after a mission); its byte at +0x1F, bit 1: aiming.
 - `0x02001E54` (a halfword): the control set: 0 or 1 A, 2 B, 4 C.
 - The HUD is sprites of priority 0 with their tops in rows 2 to 4, and the ! (8x16) at 36,10; the hand (top centre) is a prompt and stays; the crosshair is at row 72, the weapon priority 1.
+- `0x05000208`: a black of the HUD's palette, on its way from white to black after a hit (BES-7).
 - On its way to START's menu the game turns every colour black while it still counts as playing (about five frames): the HUD's picture is held from there (`BES_V_HELD`).
 
 ## Not covered yet

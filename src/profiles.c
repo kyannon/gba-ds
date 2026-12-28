@@ -28052,6 +28052,7 @@ static const MapProfile profiles[] = {
 			.mapBelow = true,
 			.black = true,
 		},
+		.whiteBy = 0x05000208, /* (the HUD's black, which goes white with the rest of it as you're hit: BES-7) */
 		.controls = { .fps = bes_fps },
 	},
 	{

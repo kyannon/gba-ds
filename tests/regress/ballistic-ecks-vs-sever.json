@@ -675,6 +675,41 @@
    ]
   },
   {
+   "id": "bes-hit",
+   "rom": "AEEE",
+   "state": "ballistic-ecks-vs-sever/us-alert.ss",
+   "desc": "the owner's session: shot, the whole second screen white, then back",
+   "rules": [
+    "BES-7"
+   ],
+   "shots": {
+    "white": 159,
+    "back": 172,
+    "after": 200
+   },
+   "golden": [
+    "back",
+    "after"
+   ],
+   "checks": [
+    {
+     "rule": "BES-7",
+     "what": "white",
+     "type": "uniform",
+     "shot": "white",
+     "screen": "second",
+     "rect": [
+      40,
+      72,
+      984,
+      696
+     ],
+     "color": "ffffff",
+     "frac": 0.99
+    }
+   ]
+  },
+  {
    "id": "bes-hand",
    "rom": "AEEE",
    "state": "ballistic-ecks-vs-sever/us-hand.ss",
