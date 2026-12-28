@@ -1738,7 +1738,7 @@ static void wipe_white_step(void) {
 	const MapProfile* lp = sec.mc ? mapcap_profile(sec.mc) : hud.hudProf;
 	if (!lp || !lp->whiteIf[0].addr) return;
 	if (memprobes_match(lp->whiteIf, 2, sec.emu)) {
-		if (!wipeWhite.up) wipeWhite.level = 0;
+		if (!wipeWhite.up) wipeWhite.level = 0, hud_still_forget();
 		wipeWhite.up = true, wipeWhite.back = wipeWhite.waited = 0;
 	} else if (wipeWhite.up) {
 		++wipeWhite.waited;

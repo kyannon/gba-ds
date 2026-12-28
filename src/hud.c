@@ -363,6 +363,12 @@ static void still_forget(void) {
 	hud.hudBackValid = still.have = still.again = false, still.quick = true, still.last = -1, still.tries = still.next = 0, still.phase = 0, still.mix = 0;
 }
 
+/* (MapProfile.whiteIf: a battle on its way, the last one's scenery isn't its) */
+void hud_still_forget(void) {
+	if (!hud.hudProf || !hud.hudProf->hud.still.dim || !still.src || hud.hudOn) return;
+	still_forget();
+}
+
 /* What the place is known by: hud.still.place's values, else the tiles of the backdrop's lowest layer */
 static uint32_t still_sig(const HudStill* st) {
 	uint32_t sum = 2166136261u;

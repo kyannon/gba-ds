@@ -3969,7 +3969,12 @@ static const char* bf_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * 0x498C, 0x18C6 again once it's all in (the same in every release) (ML-3) */
 #define ML_PALBUF 0x02000260
 #define ML_V_STAR 0xF0000164
+#define ML_V_AWAY 0xF0000165 /* 1 in a battle, on the title, in the credits and after them (ML-1) */
 static uint32_t ml_virt(Emu* e, uint32_t addr) {
+	if (addr == ML_V_AWAY) {
+		const uint16_t st = emu_read16(e, ML_STATE);
+		return (st & 0xFF) == 3 || (st & 0xFF) == 2 || st == 0x1F08 || st == 0x8605 || st == 0x1808;
+	}
 	if (addr != ML_V_STAR) return 0;
 	const uint16_t c = emu_read16(e, ML_PALBUF + 2);
 	return !emu_read16(e, ML_PALBUF) && c && emu_read16(e, ML_PALBUF + 4) == 2 * c && emu_read16(e, ML_PALBUF + 6) == 3 * c;
@@ -6762,8 +6767,9 @@ static const char* hm_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * memory, not pixels:
  *   GS_FMENU  1 while SELECT's menu or one of its screens is up, else 0
  *             (walking about, in a battle, on the title)
- *   GS_SCREEN 1 while one of the menu's screens (Psynergy, Item, Status)
- *             is up, else 0
+ *   GS_SCREEN bit 2 while the menu's Status (or its Djinn screen) is up;
+ *             on the world map too. (Its other bits come and go. Until Dec 28, 2026 0x02030E64, whose place holds
+ *             other things on the world map: no Status was ever taken there)
  * The menu always opens on its first icon, and its last is Status (LEFT
  * from the first wraps to it), so reaching it by LEFT needs no count of
  * the icons (Djinn come later). Nothing in memory tells the Status from
@@ -6776,14 +6782,18 @@ static const char* hm_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * B back to the party menu, LEFT to Status, A, R to that character.
  *   GS_INPUT  5 while the player chooses (the menus, the Status), else 0
  *   GS_BSCENE 0x5F walking about and on the title (0xFF for a moment going
- *             through a doorway); in a battle 3 while
+ *             through a doorway; 0x5F in the battle a Djinni shows, which plays by itself, told by the
+ *             video mode: 1 in battles, 0 walking about, 2 on the world map); in a battle 3 while
  *             it plays out, 6 on its Status, 255 in its menus
  *   GS_BMENU  0 in the party menu, 2 in a character's menu, 3 on the Status
  *             (GS_BSCENE reads 6 or 7 there: not used for it)
  *   GS_WHO    the character choosing (0 the first)
- * The title: its emblem (GS_V_TITLE). */
+ * The title: its emblem (GS_V_TITLE). The start-up logos, the opening and the file menu before it: GS_BOOT_DISP. */
+#define GS_BOOT_DISP 0x1540
+#define GS_CREDITS_DISP 0x1C40 /* (0x1040 for the last of them, on black) */
 #define GS_FMENU 0x02030172
-#define GS_SCREEN 0x02030E64
+#define GS_SCREEN 0x0200006A
+#define GS_SCREEN_BIT 4
 #define GS_INPUT 0x0300037A
 #define GS_BSCENE 0x03001812
 #define GS_BMENU 0x030017C3
@@ -6796,22 +6806,33 @@ static const char* hm_compose(Emu* s, const void* state, uint32_t* out, int w, i
                                 * the pictures from before go (GS-4, GS-8) */
 static const Probe gsTitle[8] = { { 150, 50, 0x844A29 }, { 165, 53, 0x945A29 }, { 134, 57, 0x734A29 }, { 149, 57, 0xBD734A },
                                   { 164, 60, 0xB5734A }, { 64, 63, 0x8C6B4A }, { 79, 63, 0x9C6339 }, { 94, 63, 0x9C6B4A } };
+/* (The Lost Age's too) the last pictures taken are a battle's (set where they're taken, on the hidden copy's thread): not for walking about (GS-7) */
+static volatile bool gsTakenBattle;
+/* the battle a Djinni shows, playing by itself (GS-8) */
+static bool gs_shown_battle(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 7) == 1 && emu_read8(e, GS_BSCENE + GS_GER(e)) == 0x5F;
+}
 static uint32_t gs_virt(Emu* e, uint32_t addr) {
 	bool title = som_probes(e, gsTitle, 8, 7, 8);
 	if (addr == GS_V_TITLE) return title;
+	if (addr == GS_V_FORGET) {
+		const uint16_t disp = emu_read16(e, 0x04000000);
+		if (disp == GS_BOOT_DISP || disp == GS_CREDITS_DISP || disp == 0x1040 || gs_shown_battle(e)) return 1;
+		if (gsTakenBattle && emu_read8(e, GS_BSCENE + GS_GER(e)) == 0x5F && emu_read8(e, GS_INPUT) != 5) return 1; /* (out of the battle) */
+	}
 	if (addr == GS_V_FORGET) return title || (emu_read8(e, GS_BSCENE + GS_GER(e)) < 0x5F && emu_read8(e, GS_INPUT) != 5); /* (0xFF going through a doorway too: not a battle) */
 	return 0;
 }
 
 static bool gs_walking(Emu* s) {
-	return emu_read8(s, GS_FMENU) == 0 && emu_read8(s, GS_SCREEN) == 0;
+	return emu_read8(s, GS_FMENU) == 0;
 }
 static bool gs_menu(Emu* s) {
-	return emu_read8(s, GS_FMENU) == 1 && emu_read8(s, GS_SCREEN) == 0;
+	return emu_read8(s, GS_FMENU) == 1 && !(emu_read8(s, GS_SCREEN) & GS_SCREEN_BIT);
 }
 /* one of the menu's screens: the Status, when reached by its icon */
 static bool gs_status(Emu* s) {
-	return emu_read8(s, GS_FMENU) == 1 && emu_read8(s, GS_SCREEN) == 1;
+	return emu_read8(s, GS_FMENU) == 1 && (emu_read8(s, GS_SCREEN) & GS_SCREEN_BIT);
 }
 /* a battle's party menu, settled (a character's menu passes through 0
  * on the way back to the one before) */
@@ -6979,24 +7000,32 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 	emu_hide_sprites(s, NULL, 0); /* (what the last picture left out) */
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
+	if (gs_shown_battle(s)) return "a battle the game plays by itself"; /* (the logo: GS-8) */
 	if (emu_read8(s, GS_INPUT) == 5) {
 		/* a battle, the player choosing: the battle's Status of the one choosing (GS-7) */
 		int who = emu_read8(s, GS_WHO);
 		bool wasStatus = emu_read8(s, GS_BMENU + GS_GER(s)) == 3; /* (back in the menu, its cursor stays on Status) */
-		for (int i = 0; i < 6 && !gs_party_menu(s); ++i) aw_run(s, K_B, 6);
-		if (!gs_party_menu(s)) return "not in the party menu";
-		if (!wasStatus) {
-			aw_run(s, K_LEFT, 6); /* (to its last icon: Status) */
-			aw_run(s, 0, 12);
+		/* LEFT to its last icon, Status: once from Fight, where it opens, twice from Flee, none from Status. Nothing found
+		 * says where the cursor is: the next number tried, from the start, when it isn't the Status that opened */
+		for (int t = 0; t < 3; ++t) {
+			if (t && (!emu_state_load(s, state) || emu_cancelled(s))) return "called off";
+			for (int i = 0; i < 6 && !gs_party_menu(s); ++i) aw_run(s, K_B, 6);
+			if (!gs_party_menu(s)) return "not in the party menu";
+			for (int left = wasStatus ? t : (t + 1) % 3; left > 0; --left) {
+				aw_run(s, K_LEFT, 6);
+				aw_run(s, 0, 12);
+			}
+			aw_run(s, K_A, 6);
+			for (int f = 0; f < 60 && emu_read8(s, GS_BMENU + GS_GER(s)) != 3; ++f) emu_frame_blind(s, 0);
+			if (emu_read8(s, GS_BMENU + GS_GER(s)) == 3) break;
 		}
-		aw_run(s, K_A, 6);
-		for (int f = 0; f < 60 && emu_read8(s, GS_BMENU + GS_GER(s)) != 3; ++f) emu_frame_blind(s, 0);
 		if (emu_read8(s, GS_BMENU + GS_GER(s)) != 3) return "the battle's Status didn't open";
 		emu_hide_sprites(s, &gsHandBattle, 1); /* (GS-7) */
 		aw_run(s, 0, 16);
 		/* a page per fighter, the one choosing first (GS-7) */
 		const char* err = gs_battle_pages(s, gs_battle_status, who < 8 ? who : 0, max, nOut);
 		if (err) return err;
+		gsTakenBattle = true;
 		uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_battle_pages) */
 		for (int k = 0; k < *nOut; ++k) {
 			rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -7007,6 +7036,7 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 	if (emu_read8(s, GS_BSCENE + GS_GER(s)) != 0x5F) return "a battle playing out"; /* (the logo: GS-8) */
 	const char* err = gs_status_pages(s, gs_walking, gs_menu, gs_status, &gsHandWalk, 1, max, nOut); /* (GS-1) */
 	if (err) return err;
+	gsTakenBattle = false;
 	uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_status_pages) */
 	for (int k = 0; k < *nOut; ++k) {
 		rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -7085,7 +7115,7 @@ static uint32_t gs2_virt(Emu* e, uint32_t addr) {
 	const Gs2Addr* a = gs2_addr(e);
 	uint16_t map = emu_read16(e, a->map);
 	if (addr == GS2_V_TITLE) return map == 0;
-	if (addr == GS2_V_FORGET) return map == 0 || (map == GS2_BATTLE && emu_read8(e, a->input) != 5);
+	if (addr == GS2_V_FORGET) return map == 0 || (map == GS2_BATTLE ? emu_read8(e, a->input) != 5 : gsTakenBattle); /* (out of the battle: GS2-7) */
 	return 0;
 }
 
@@ -7151,6 +7181,7 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 		/* a page per fighter, the one choosing first (GS2-7) */
 		const char* err = gs_battle_pages(s, gs2_battle_status, slot, max, nOut);
 		if (err) return err;
+		gsTakenBattle = true;
 		uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_battle_pages) */
 		for (int k = 0; k < *nOut; ++k) {
 			rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -7161,6 +7192,7 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 	}
 	const char* err = gs_status_pages(s, gs2_walking, gs2_menu, gs2_status, gs2Walk, 2, max, nOut); /* (GS2-1) */
 	if (err) return err;
+	gsTakenBattle = false;
 	uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_status_pages) */
 	for (int k = 0; k < *nOut; ++k) {
 		rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -11195,13 +11227,17 @@ static const char* hpa_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define SM3_V_LIVE 0xF0000070
 /* 1 anywhere but a level or a world's panel (the titles, file menu,
  * opening, island map, a bonus game, Mario Bros.): the logo, the last
- * picture forgotten (SM3-4) */
+ * picture forgotten (SM3-4); on a world's panel too, while that picture
+ * is a level's status screen (SM3-3) */
 #define SM3_V_MENU 0xF0000071
+
+/* the last picture taken: the screen it's of (set where it's taken, on the hidden copy's thread) */
+static volatile uint8_t sm3Taken = SM3_ON_PANEL;
 
 static uint32_t sm3_virt(Emu* e, uint32_t addr) {
 	uint8_t s = emu_read8(e, SM3_SCREEN);
 	if (addr == SM3_V_LIVE) return s == SM3_IN_LEVEL || s == SM3_ON_PANEL;
-	if (addr == SM3_V_MENU) return s != SM3_IN_LEVEL && s != SM3_ON_PANEL;
+	if (addr == SM3_V_MENU) return s != SM3_IN_LEVEL && (s != SM3_ON_PANEL || sm3Taken == SM3_IN_LEVEL);
 	return 0;
 }
 
@@ -11479,9 +11515,11 @@ static const char* sm3_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	uint8_t screen = emu_read8(s, SM3_SCREEN);
-	if (screen == SM3_IN_LEVEL) return sm3_status_page(s, out, w, h);
-	if (screen == SM3_ON_PANEL) return sm3_score_page(s, out, w, h);
-	return "map button did nothing";
+	const char* err = "map button did nothing";
+	if (screen == SM3_IN_LEVEL) err = sm3_status_page(s, out, w, h);
+	if (screen == SM3_ON_PANEL) err = sm3_score_page(s, out, w, h);
+	if (!err && !emu_cancelled(s)) sm3Taken = screen;
+	return err;
 }
 
 /* ---------------------------------------------------------------- Eragon
@@ -25277,7 +25315,8 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		.virt = sm3_virt,
 		/* the level's far background behind the status screen, in dark grey (SM3-1); not behind a score page */
-		.mapBack = { .layers = 0x4, .dim = 30, .grey = true, .when = { { SM3_SCREEN, 0xFF, SM3_IN_LEVEL, 1 } }, .alike = true },
+		.mapBack = { .layers = 0x4, .dim = 30, .grey = true, .when = { { SM3_SCREEN, 0xFF, SM3_IN_LEVEL, 1 } }, .alike = true,
+		             .keepIf = { 0x0400000C, 0xFF00, 0xF600, 2 } /* (BG2 a giant boss: 76xx in a level) */ },
 		/* in a level or on a world's panel: taken (about once a second;
 		 * the score page only when its world or scores change) */
 		.live = { { SM3_V_LIVE, 0, 1, 1 } },
@@ -25322,8 +25361,8 @@ static const MapProfile profiles[] = {
 		/* walking about: taken (about once a second); elsewhere (scenes,
 		 * conversations) the last picture stays */
 		.live = { { ML_STATE, 0xFFFF, ML_WALKING, 2 } },
-		/* a battle, the title: the logo (ML-1, ML-3) */
-		.menu = { { ML_STATE, 0xFF, 3, 1, true, 2 } },
+		/* a battle, the title, the credits: the logo (ML-1, ML-3) */
+		.menu = { { ML_V_AWAY, 0, 1, 4 } },
 		/* the star before a battle: to white as it grows, the battle's screen in from white (ML-3) */
 		.virt = ml_virt,
 		.whiteIf = { { ML_V_STAR, 0, 1, 4 } },
@@ -25376,7 +25415,7 @@ static const MapProfile profiles[] = {
 			 * 1-21) stays on the game screen, out of their way */
 			.moves = { { 0, 120, 117, 159, 'L', 0, 'T', 0 }, { 0, 0, 103, 22, 0, 0, 0, 0, true } },
 			/* behind them the battle's own scenery (BG0 the far, BG1 the near), dimmed (ML-3) */
-			.still = { .layers = 3, .dim = 50, .when = { { ML_PALBUF, 0xFFFFFFFF, 0x18C6498C, 4 } } }, /* (not in the star's colour) */
+			.still = { .layers = 3, .dim = 50, .sky = true, .when = { { ML_PALBUF, 0xFFFFFFFF, 0x18C6498C, 4 } } }, /* (not in the star's colour) */
 		},
 	},
 	{
@@ -29835,7 +29874,7 @@ static void composers_forget(void) {
 	/* Tactics Ogre */
 	toNoAimsAt = 0, toStale = 0, toLastWorld = 0, toWasWorld = 0, toAfterEnemy = 0;
 	/* Super Mario Advance 3's last score page; MOTHER 3's map found */
-	sm3Have = false;
+	sm3Have = false, sm3Taken = SM3_ON_PANEL, gsTakenBattle = false;
 	m3HasMap = false;
 	/* the Final Fantasies' parties kept for battles (and I & II's map found
 	 * for a party) */
