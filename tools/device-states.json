@@ -1252,6 +1252,18 @@
     ]
    }
   },
+  "go-go-beckham": {
+   "Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-trial-2.ss",
+     "The second trial: count, hearts and coins over the forest (GGB-2, GGB-3). Then press START: the pause: its words stay on the game screen, the counters on the second."
+    ],
+    "2": [
+     "eu-club.ss",
+     "The club: the logo (GGB-5)."
+    ]
+   }
+  },
   "dk-king-of-swing": {
    "DK - King of Swing (USA)": {
     "1": ["us-level.ss", "The first real level: the game with its hearts on the bottom screen, the trees and pegs above it on the top one, one tall view moving with the camera (DKKS-3). Press START: the pause menu on the bottom screen, the level stays on the top one with no black frame. Then Return to Map: the world map on the top screen and the logo on the bottom (DKKS-2)"],

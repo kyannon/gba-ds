@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 608 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 609 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1131,6 +1131,13 @@ game (
 	region "Japan"
 	serial "ACBJ"
 	rom ( name "Gekitou! Car Battler Go!! (Japan).gba" size 8388608 crc 321B19B6 md5 386358B358D4A578D7CDC195529016EE sha1 CD3D70E6CF3C7DEC72D4F1F3678113D44A00FACC serial "ACBJ" )
+)
+game (
+	name "Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AGQP"
+	rom ( name "Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It).gba" size 4194304 crc DFF3E861 md5 B1E538380C4C0595AC47EE8059F5A614 sha1 63300C8CBB3B3622E6B5F7FEF7E552C24AEE9C86 serial "AGQP" )
 )
 game (
 	name "Godzilla - Domination! (Europe) (En,Fr,De,Es,It)"

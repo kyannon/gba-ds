@@ -24496,6 +24496,25 @@ static const MapProfile profiles[] = {
 		.room = { { BK_AREA, 0xFF, 0, 1 } },
 	},
 	{
+		/* Go! Go! Beckham! Adventure on Soccer Island (Europe). docs/games/go-go-beckham.md */
+		.codes = { "AGQP" },
+		.title = "Go! Go! Beckham!",
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 400 } }, .layers = 0x10, .maxY = 90 },
+		.logoOnly = true,
+		.hud = {
+			/* a level: the foreground's layer as a level has it (BG2 a map 512 wide in tiles 0, BG3 512 high) */
+			.on = { { 0x0400000C, 0xFFFF, 0x5E02, 2 }, { 0x04000000, 0x1007, 0x1000, 2 } },
+			.onWith = { 60, 4, 140, 12, 0, 1023, 0, 1u << 11, 0, 1u << 1 }, /* the coin */
+			.onLost = 4,
+			/* the hearts, the coin and the figures (not the pause's LEVEL, in the same colours) */
+			.objs = { { 0, 0, 239, 31, 400, 475, 0, 1u << 0 | 1u << 11 } },
+			.moves = { { 0, 0, 80, 31, 'X', 12, 'T', 14, .q = 4 }, { 171, 0, 239, 31, 'R', 228, 'T', 14, .q = 4 },
+			           { 81, 0, 170, 31, 'C', 120, 'T', 74, .q = 4 } },
+			.black = true,
+			.still = { .layers = 0x8, .dim = 55 },
+		},
+	},
+	{
 		/* Ninja Five-O (USA; Europe, Ninja Cop: the ANXP variant). No
 		 * screen of the game's own holds its status (its pause is a menu
 		 * over the stage), so the HUD moves: see .hud below. */

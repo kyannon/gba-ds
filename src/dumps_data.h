@@ -167,6 +167,7 @@ static const KnownDump knownDumps[] = {
 	{ "AGFJ", 0x830b795f, true, false, "Ougon no Taiyou - Ushinawareshi Toki (Japan)" },
 	{ "AGFJ", 0x8c9ec3da, false, false, "Ougon no Taiyou - Ushinawareshi Toki (Japan) (Virtual Console)" },
 	{ "AGFS", 0xee38ba94, true, false, "Golden Sun - La Edad Perdida (Spain)" },
+	{ "AGQP", 0xdff3e861, true, false, "Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It)" },
 	{ "AGSD", 0x1053dce4, true, false, "Golden Sun (Germany)" },
 	{ "AGSE", 0xe1fb68e8, true, false, "Golden Sun (USA, Europe)" },
 	{ "AGSF", 0xf6521161, true, false, "Golden Sun (France)" },
