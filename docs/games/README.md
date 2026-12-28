@@ -129,6 +129,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Pinball Tycoon](pinball-tycoon.md) | PT | `A2TE` + 1 |
 | [Pokemon FireRed, LeafGreen, Ruby, Sapphire and Emerald](pokemon.md) | PK | `BPRE` + 29 |
 | [Street Fighter Alpha 3 (Street Fighter Zero 3 Upper in Japan)](street-fighter-alpha-3.md) | SFA | `AZUE` + 2 |
+| [Super Street Fighter II Turbo: Revival (Super Street Fighter II X: Revival in Japan)](super-street-fighter-ii-turbo-revival.md) | SSF | `AXRE` + 2 |
 | [The Pinball of the Dead](the-pinball-of-the-dead.md) | POTD | `APDE` + 2 |
 | [WarioWare: Twisted! (Mawaru: Made in Wario in Japan)](warioware-twisted.md) | WWT | `RZWE` + 1 |
 | [Racing Gears Advance](racing-gears-advance.md) | RGA | `BRAE` + 1 |
@@ -162,6 +163,9 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Kirby Tilt 'n' Tumble (Korokoro Kirby in Japan)](kirby-tilt-n-tumble.md) | KTT | `c8kl` `c49u` |
 | [Pokémon Pinball (Game Boy Color)](pokemon-pinball-gbc.md) | PPG | `cjng` `cjl9` `c9wf` |
 | [Mega Man Zero (Rockman Zero in Japan)](mega-man-zero.md) | MMZ | `AZCE` `ARZJ` |
+| [Mega Man Zero 2 (Rockman Zero 2 in Japan)](mega-man-zero-2.md) | MMZ2 | `A62E` `A62P` `A62J` |
+| [Mega Man Zero 3 (Rockman Zero 3 in Japan)](mega-man-zero-3.md) | MMZ3 | `BZ3E` `BZ3P` `BZ3J` |
+| [Mega Man Zero 4 (Rockman Zero 4 in Japan)](mega-man-zero-4.md) | MMZ4 | `B4ZE` `B4ZP` `B4ZJ` |
 
 ## General rules
 
