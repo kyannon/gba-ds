@@ -214,6 +214,7 @@ void hud_state_picture_loaded(const void* px);
  * state put up again */
 const uint32_t* hud_still_picture(uint32_t* sig);
 void hud_still_loaded(const void* px, uint32_t sig);
+void hud_still_forget(void);
 /* what update_hud put onto the game picture, onto this frame's: a frame the
  * module doesn't step (second_game_pieces) */
 void hud_game_pieces(void);
