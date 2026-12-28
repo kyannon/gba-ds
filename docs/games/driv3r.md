@@ -21,7 +21,7 @@ The simplest thing works here: START's map of the whole city, opened on the hidd
 
 **DR3-2. The city's map.** While you play, on foot, driving, at sea or indoors, the second screen shows START's map of the city as the game draws it, centred on you, with your arrow and every mark on it (the mission's M, the enemies, the checkpoints), without CONTINUE, its yellow corner and the button prompts. It is taken again about every second.
 
-**DR3-3. No minimap.** The round minimap at the top right, its compass mark and its dots leave the game screen while you play, from the first frame of a place loading or a pause ending: the city's map says the same.
+**DR3-3. No minimap.** The round minimap at the top right, its compass mark and its dots leave the game screen while you play, from the first frame of a place loading or a pause ending, also while it slides in from the right as a level starts: the city's map says the same.
 
 **DR3-4. What stays.** The health bar, a chase's felony bar, a target's bar, the clock and the counts, the weapon, the words that scroll across the screen and the yellow arrows stay on the game screen.
 

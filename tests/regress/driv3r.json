@@ -467,6 +467,21 @@
    ]
   },
   {
+   "id": "dr3-us-undercover",
+   "rom": "B3RE",
+   "state": "driv3r/us-undercover.ss",
+   "desc": "UNDERCOVER's start (from the owner's recording): the minimap slides in from the right in the game, and isn't on the game screen",
+   "rules": [
+    "DR3-3"
+   ],
+   "shots": {
+    "sliding": 32,
+    "sliding2": 37,
+    "slid": 46,
+    "after": 80
+   }
+  },
+  {
    "id": "dr3-eu-foot",
    "rom": "B3RP",
    "state": "driv3r/eu-foot.ss",

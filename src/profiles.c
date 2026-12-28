@@ -26749,7 +26749,7 @@ static const MapProfile profiles[] = {
 		 * frames have no marks yet either) (DR3-5) */
 		.logoLong = { .when = { DR3_V_OUT, 0xFF, 1, 4 }, .pause = { DR3_V_PLAY, 0xFF, 0, 4 }, .frames = 20, .gap = 20 }, /* (till a third of a second of play) */
 		/* the minimap (its disc 64x64, rotated), and what's on it: its compass mark (16x16, palette 1), its dots and M (8x8) (DR3-3) */
-		.hideSprites = { { 166, -6, 180, 10, 0, 1023, 0, 1u << 0, 0, 1u << 3 }, { 186, 14, 210, 38, 0, 1023, 0, 1u << 1, 0, 1u << 1 },
+		.hideSprites = { { 166, -6, 239, 10, 0, 1023, 0, 1u << 0, 0, 1u << 3 }, { 186, 14, 239, 38, 0, 1023, 0, 1u << 1, 0, 1u << 1 },
 		                 { 164, -8, 239, 72, 0, 1023, 0, 3u, 0, 1u << 0 } },
 		.hideWhen = { { DR3_V_HIDE, 0xFF, 1, 4 } },
 		.hud = { .fadeLit = dr3_lit }, /* (its crosshair: no HUD moved) (DR3-8) */
