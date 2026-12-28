@@ -8142,9 +8142,9 @@ static bool cima_bar(Emu* e) {
 }
 static uint32_t cima_virt(Emu* e, uint32_t addr) {
 	if (addr == CIMA_V_TITLE) {
-		/* the makers' logos: BG0 alone; the title's wave and its menu: a window on, with no health bar */
+		/* the makers' logos: BG0 alone; the title: BG0 to BG2, its wave and its menu with a window on (no health bar) */
 		uint16_t d = emu_io16(e, 0x00);
-		return (d & 0x0E00) == 0 || ((d & 0x6000) && !cima_bar(e));
+		return (d & 0x0E00) == 0 || (d & 0x0F00) == 0x0700 || ((d & 0x6000) && !cima_bar(e));
 	}
 	if (addr == CIMA_V_PARTY) return cima_party(e);
 	if (addr == CIMA_V_WALK) return cima_bar(e) && !cima_party(e);
