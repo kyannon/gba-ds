@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"6e6a199e": ("jurassic-park-iii-island-attack", "OAM", "RANGE"),  # device: the item box slides in from the side: matched only at its place
+	"77c17949": ("jurassic-park-iii-island-attack", "TIM", "RACE"),  # device: the HUD known only once its sprites are drawn: one frame late
 	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
 	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
 	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
@@ -1265,4 +1267,6 @@ FIX_DETAIL = {
 	"b3211995": dict(rule="SW-7", fix="sturdy"),
 	"b3211995/2": dict(rule="SW-5", fix="sturdy"),
 	"b3211995/3": dict(rule="SW-2", fix="sturdy"),
+	"6e6a199e": dict(rule="JPIA-3", fix="patch"),
+	"77c17949": dict(rule="JPIA-3", fix="sturdy"),
 }
