@@ -21712,6 +21712,7 @@ static bool ppg_armed_e(Emu* g) {
 
 /* ---- The first-person shooters (docs/games/doom.md and the others): what each needs in a file of its own */
 #include "doom.inc"
+#include "doom_ii.inc"
 
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
@@ -27879,6 +27880,23 @@ static const MapProfile profiles[] = {
 		 * out by its colours (tools/make_logo_masks.py, adm) (DOOM-1) */
 		.logo = { .steps = { { 0, 1060 }, { K_START, 6 }, { 0, 60 } }, .mask = &logoMaskADM },
 		.controls = { .fps = doom_fps },
+	},
+	{
+		/* Doom II: the automap (d2_compose; DOOM2-2) */
+		.codes = { "A9DE", "A9DP" },
+		.title = "Doom II",
+		.compose = d2_compose,
+		.virt = d2_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { D2_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 40,
+		.room = { { D2_V_PLAY, 0, 0, 4 } },
+		.menu = { { D2_V_OUT, 0xFF, 1, 4 } },
+		.logoIf = { { D2_V_MAP, 0xFF, 1, 4 } },
+		/* the DOOM II over the main menu: sprites, down to row 58 (the menu's lines below them) (DOOM2-1) */
+		.logo = { .steps = { { 0, 1200 }, { K_START, 6 }, { 0, 120 } }, .layer = 4, .maxY = 58 },
+		.controls = { .fps = d2_fps },
 	},
 };
 

@@ -82,6 +82,8 @@ static const KnownDump knownDumps[] = {
 	{ "A9BP", 0xa519feb5, true, false, "Medabots - Rokusho (Europe)" },
 	{ "A9BP", 0xe37a0705, false, false, "Medabots - Rokusho (Europe) (Virtual Console)" },
 	{ "A9BS", 0x046d86c4, true, false, "Medabots - Rokusho (Spain)" },
+	{ "A9DE", 0xc885d9e9, true, false, "Doom II (USA)" },
+	{ "A9DP", 0x60cd3207, true, false, "Doom II (Europe)" },
 	{ "A9KJ", 0x1194d33b, true, false, "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan)" },
 	{ "A9ME", 0x2fdbe7a8, true, false, "Moto Racer Advance (USA) (En,Fr,De,Es,It)" },
 	{ "A9MP", 0x8cb19da0, true, false, "Moto Racer Advance (Europe) (En,Fr,De,Es,It)" },
