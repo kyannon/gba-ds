@@ -809,6 +809,550 @@
      "frac": 0.3
     }
    ]
+  },
+  {
+   "id": "srj-logo-gametranslate",
+   "kind": "logo",
+   "rom": "B6JJ+gametranslate",
+   "desc": "GameTranslate's English translation 1.13: its logo",
+   "rules": [
+    "GEN-1",
+    "SRTJ-1",
+    "SRTJ-3"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "srj-aerie-intermission",
+   "rom": "B6JJ+aerie",
+   "state": "super-robot-taisen-j/aerie-intermission.ss",
+   "desc": "the Aerie's translation, the intermission: the logo",
+   "rules": [
+    "SRTJ-1",
+    "SRTJ-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 200
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTJ-1",
+     "what": "the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srj-aerie-talk",
+   "rom": "B6JJ+aerie",
+   "state": "super-robot-taisen-j/aerie-talk.ss",
+   "desc": "the Aerie's translation, the talk before scenario 31: the logo",
+   "rules": [
+    "SRTJ-1",
+    "SRTJ-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 200
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTJ-1",
+     "what": "the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srj-gt-intermission",
+   "rom": "B6JJ+gametranslate",
+   "state": "super-robot-taisen-j/gt-intermission.ss",
+   "desc": "GameTranslate's translation, the intermission: the logo",
+   "rules": [
+    "SRTJ-1",
+    "SRTJ-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 200
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTJ-1",
+     "what": "the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srj-gt-talk",
+   "rom": "B6JJ+gametranslate",
+   "state": "super-robot-taisen-j/gt-talk.ss",
+   "desc": "GameTranslate's translation, the talk before scenario 31: the logo",
+   "rules": [
+    "SRTJ-1",
+    "SRTJ-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 200
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTJ-1",
+     "what": "the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srj-gt-deploy",
+   "rom": "B6JJ+gametranslate",
+   "state": "super-robot-taisen-j/gt-deploy.ss",
+   "desc": "GameTranslate's translation, the choice of units: the logo",
+   "rules": [
+    "SRTJ-1",
+    "SRTJ-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 200
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTJ-1",
+     "what": "the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srj-gt-hover",
+   "rom": "B6JJ+gametranslate",
+   "state": "super-robot-taisen-j/gt-map.ss",
+   "desc": "GameTranslate's translation: the Mission screen on an empty square; Ryoko's window with the bar left off (its bar is 6 rows high); A: held for her turn",
+   "rules": [
+    "SRTJ-2",
+    "SRTJ-3",
+    "SRTJ-4",
+    "SRTJ-5",
+    "SRTJ-10"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     270,
+     "RIGHT"
+    ],
+    [
+     274,
+     "-"
+    ],
+    [
+     290,
+     "RIGHT"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     310,
+     "RIGHT"
+    ],
+    [
+     314,
+     "-"
+    ],
+    [
+     330,
+     "RIGHT"
+    ],
+    [
+     334,
+     "-"
+    ],
+    [
+     480,
+     "A"
+    ],
+    [
+     484,
+     "-"
+    ]
+   ],
+   "shots": {
+    "free": 200,
+    "hover": 460,
+    "picked": 560
+   },
+   "checks": [
+    {
+     "rule": "SRTJ-3",
+     "what": "the Mission screen",
+     "type": "not_uniform",
+     "shot": "free",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTJ-4",
+     "what": "her window, not the Mission screen",
+     "type": "differs",
+     "a": {
+      "shot": "free",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "hover",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.2
+    },
+    {
+     "rule": "SRTJ-10",
+     "what": "no bar",
+     "type": "not_uniform",
+     "shot": "hover",
+     "screen": "game",
+     "rect": [
+      0,
+      460,
+      1024,
+      636
+     ],
+     "color": "00007B",
+     "frac": 0.3
+    },
+    {
+     "rule": "SRTJ-5",
+     "what": "held as she's picked",
+     "type": "same",
+     "a": {
+      "shot": "hover",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "picked",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "srj-gt-enemy-attack",
+   "rom": "B6JJ+gametranslate",
+   "state": "super-robot-taisen-j/gt-map.ss",
+   "desc": "GameTranslate's translation: Masato's window known (the cursor on him), the phase ended: the enemy's attack on him shows his window, at the forecast and in the battle scene",
+   "rules": [
+    "SRTJ-3",
+    "SRTJ-6"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     202,
+     "-"
+    ],
+    [
+     216,
+     "RIGHT"
+    ],
+    [
+     218,
+     "-"
+    ],
+    [
+     232,
+     "RIGHT"
+    ],
+    [
+     234,
+     "-"
+    ],
+    [
+     248,
+     "RIGHT"
+    ],
+    [
+     250,
+     "-"
+    ],
+    [
+     264,
+     "RIGHT"
+    ],
+    [
+     266,
+     "-"
+    ],
+    [
+     280,
+     "RIGHT"
+    ],
+    [
+     282,
+     "-"
+    ],
+    [
+     296,
+     "DOWN"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     412,
+     "UP"
+    ],
+    [
+     414,
+     "-"
+    ],
+    [
+     428,
+     "LEFT"
+    ],
+    [
+     430,
+     "-"
+    ],
+    [
+     444,
+     "LEFT"
+    ],
+    [
+     446,
+     "-"
+    ],
+    [
+     460,
+     "LEFT"
+    ],
+    [
+     462,
+     "-"
+    ],
+    [
+     476,
+     "LEFT"
+    ],
+    [
+     478,
+     "-"
+    ],
+    [
+     492,
+     "LEFT"
+    ],
+    [
+     494,
+     "-"
+    ],
+    [
+     508,
+     "LEFT"
+    ],
+    [
+     510,
+     "-"
+    ],
+    [
+     624,
+     "A"
+    ],
+    [
+     628,
+     "-"
+    ],
+    [
+     664,
+     "A"
+    ],
+    [
+     668,
+     "-"
+    ],
+    [
+     704,
+     "A"
+    ],
+    [
+     708,
+     "-"
+    ],
+    [
+     1124,
+     "A"
+    ],
+    [
+     1128,
+     "-"
+    ]
+   ],
+   "shots": {
+    "zeorymer": 400,
+    "forecast": 1104,
+    "scene": 1424
+   },
+   "checks": [
+    {
+     "rule": "SRTJ-6",
+     "what": "his window at the forecast",
+     "type": "same",
+     "a": {
+      "shot": "zeorymer",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "forecast",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "SRTJ-6",
+     "what": "and in the battle scene",
+     "type": "same",
+     "a": {
+      "shot": "forecast",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "scene",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
   }
  ]
 }

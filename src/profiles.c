@@ -3583,8 +3583,14 @@ static const char* srog2_compose(Emu* s, const void* state, uint32_t* const* out
 #define SRJ_TOTAL 0x02029762 /* every battle's turns: the same through a battle */
 #define SRJ_UI 0x0202ECF7    /* over the map: 0 nothing, 2 the weapons, 4 B's window, 6 Mission, 8 a unit's commands,
                               * 9 the battle forecast, 12 the map menu, 13 a conversation */
-#define SRJ_UI_WINDOW 4
-#define SRJ_UI_MISSION 6
+/* GameTranslate's English translation (1.13) redraws the windows: its ROM is longer than 16 MB, and its screen byte
+ * has other values for B's window (2) and the Mission screen (8: a unit's commands too, but those come only on a
+ * unit, the Mission screen only from an empty square); its bar is 6 rows high (SRTJ-3) */
+static bool srj_gt(Emu* e) {
+	return emu_read32(e, 0x09000000) == 0x0000012Cu;
+}
+#define SRJ_UI_WINDOW (srj_gt(s) ? 2 : 4)
+#define SRJ_UI_MISSION (srj_gt(s) ? 8 : 6)
 #define SRJ_UI_COMMANDS 8
 #define SRJ_UI_FORECAST 9
 #define SRJ_UI_MENU 12
@@ -3612,7 +3618,8 @@ static uint32_t srj_virt(Emu* e, uint32_t addr) {
 		if (scene != 1 || emu_read8(e, SRJ_UI) != 0) return 0;
 		if ((emu_io16(e, 0x00) & 0x0F00) == 0x0400) return 0; /* (SELECT's minimap) */
 		const uint32_t map = 0x06000000u + ((emu_io16(e, 0x08) >> 8 & 0x1F) << 11);
-		for (int i = 0; i < 17 * 32; ++i) {
+		const int top = srj_gt(e) ? 14 : 17; /* (the bar's first row) */
+		for (int i = 0; i < top * 32; ++i) {
 			if ((i & 31) < 30 && emu_read16(e, map + i * 2) != 0x03FF) return 0;
 		}
 		return 1;
@@ -3629,8 +3636,8 @@ static uint32_t srj_virt(Emu* e, uint32_t addr) {
 }
 
 /* a unit's name, in its window (B's) and on the battle forecast's right (the player's unit): the same pixels */
-static uint32_t srj_window_name(const uint32_t* g) {
-	return srtog_name(g, 2, 104, 134, 118);
+static uint32_t srj_window_name(Emu* s, const uint32_t* g) {
+	return srtog_name(g, 2, 104, srj_gt(s) ? 160 : 134, 118); /* (GameTranslate's name box is wider) */
 }
 static uint32_t srj_forecast_name(const uint32_t* f) {
 	return srtog_name(f, 122, 24, 236, 38);
@@ -3717,7 +3724,7 @@ static void srj_sweep(Emu* s, const void* state) {
 		aw_run(s, 0, 30);
 		if (emu_read8(s, SRJ_UI) == SRJ_UI_WINDOW) {
 			emu_fb_copy(s, pic);
-			srj_know(srj_window_name(pic), pic);
+			srj_know(srj_window_name(s, pic), pic);
 		}
 		aw_tap(s, K_B, 1);
 		aw_run(s, 0, 16);
@@ -3835,7 +3842,7 @@ static const char* srj_compose(Emu* s, const void* state, uint32_t* const* out, 
 			if (emu_cancelled(s)) return "called off";
 			if (window) {
 				memcpy(srjHover, g, GBA_W * GBA_H * 4);
-				srj_know(srj_window_name(g), g);
+				srj_know(srj_window_name(s, g), g);
 				/* the player's? A on the copy opens its commands; an enemy's, its range */
 				bool own = false;
 				if (emu_state_load(s, state)) {
@@ -3863,7 +3870,7 @@ static const char* srj_compose(Emu* s, const void* state, uint32_t* const* out, 
 	} else if (srjTurn) {
 		show = srjHaveTurn && !srjTurnTalk ? SRTOG_TURN : SRTOG_HOLD;
 		if (srjTurnTalk) srjWhy = "after a conversation in a turn";
-	} else if (srjBattle && srjHoverOwn && at == srjHoverAt && ui != SRJ_UI_WINDOW && ui != SRJ_UI_MENU && ui != SRJ_UI_MISSION) {
+	} else if (srjBattle && srjHoverOwn && at == srjHoverAt && ui != SRJ_UI_WINDOW && ui != SRJ_UI_MENU) {
 		/* the unit picked: its window for the turn (SRTJ-5) */
 		memcpy(srjTurnPic, srjHover, GBA_W * GBA_H * 4);
 		srjTurn = srjHaveTurn = true, srjTurnTalk = false;

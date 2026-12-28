@@ -688,7 +688,7 @@ static const KnownDump knownDumps[] = {
 	{ "AZLP", 0x72e519b7, true, true, "Voice removal v0.1" },
 	{ "B3DJ", 0x7d5ec993, true, true, "The Legendary Starfy 3 English v1.0.5 (Starfy translation patches)" },
 	{ "B6JJ", 0x3b3cd715, true, true, "English translation 1.0 by the Romhacking Aerie" },
-	{ "B6JJ", 0x7bbf87c3, false, true, "English translation 1.13 by GameTranslate" },
+	{ "B6JJ", 0x7bbf87c3, true, true, "English translation 1.13 by GameTranslate" },
 	{ "BD4P", 0x15f796ab, true, true, "Brazilian Portuguese translation 1.0 by Tradu-Gamex" },
 	{ "BD4P", 0x7bb8f83e, true, true, "Polish translation" },
 	{ "BFTJ", 0x80366a0a, true, true, "F-Zero Climax English Patch 1.1" },
