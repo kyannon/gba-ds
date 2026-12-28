@@ -21,7 +21,7 @@ A turn is planned with the cursor: over each unit in turn, looking for a fight t
 
 **YU-1. Logo.** The logo is the title screen's lettering and silhouette, without the picture behind them, the choices or the copyright line. Japan's has its own letters under the name.
 
-**YU-2. The unit under the cursor: its Status page.** While the player moves the cursor on the battlefield, the second screen shows the Status page of the unit under it, whole, for the player's units and the enemy's. It changes within a second or so of the cursor stopping on another unit, and at once for one looked at just before. It has the unit's morale and item of that moment.
+**YU-2. The unit under the cursor: its Status page.** While the player moves the cursor on the battlefield, the second screen shows the Status page of the unit under it, whole, for the player's units and the enemy's. It changes within a second or so of the cursor stopping on another unit, and at once for one looked at just before. It has the unit's morale and item of that moment. It's the same when the game, or another region's, is started again without closing GBA DS.
 
 **YU-3. Nobody under the cursor: the conditions.** With the cursor on empty ground, the second screen shows the Conditions screen of the main menu: the battlefield's name, and what wins and loses the battle (the owner, Dec 28, 2026; as Advance Wars has its map there). It is taken once for each card played.
 

@@ -5338,13 +5338,16 @@ static const char* yu_open(Emu* s, const void* state, int down) {
 #define YU_KEPT 8
 BIG_FILE2(uint32_t, yuKept, YU_KEPT + 2, GBA_W * GBA_H) /* the units', the card, Conditions */
 #define yuKept (yuKeptGet())
+/* what each is of, and the next unit's place: forgotten with the pictures as a game ends (composers_forget) */
+static struct {
+	uint32_t unit[YU_KEPT], card, cond;
+	int next;
+} yuHave;
 /* The unit under the cursor: its Status page, from L's Unit List, SELECT on the unit (YU-2, YU-3); behind the toggle the
  * turn's card, the first of L's Card List, SELECT (YU-4). The list's cursor is put on the unit here, in the hidden copy:
  * it's the row and the column that say which. The last units' pages are kept, so going back to one shows it at once.
  * Nobody under the cursor: L's Conditions in the Status page's place, taken once a card (YU-3). */
 static const char* yu_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
-	static uint32_t unitKey[YU_KEPT], cardKey, condKey;
-	static int next;
 	int max = *n;
 	*n = 0;
 	*step = 300;
@@ -5356,14 +5359,14 @@ static const char* yu_compose(Emu* s, const void* state, uint32_t* const* out, i
 	const uint32_t uk = at >= 0 ? yu_unit_key(s, at) : 0, ck = yu_card_key(s);
 	if (at < 0) {
 		slot = YU_KEPT + 1;
-		if (condKey != ck) {
+		if (yuHave.cond != ck) {
 			const char* err = yu_open_conditions(s, state);
 			if (err) return err;
 			fb_out(s, yuKept[slot], GBA_W, GBA_H);
-			condKey = ck;
+			yuHave.cond = ck;
 		}
 	} else {
-		while (slot < YU_KEPT && unitKey[slot] != uk) ++slot;
+		while (slot < YU_KEPT && yuHave.unit[slot] != uk) ++slot;
 	}
 	if (slot == YU_KEPT) {
 		const char* err = yu_open(s, state, 1);
@@ -5378,18 +5381,18 @@ static const char* yu_compose(Emu* s, const void* state, uint32_t* const* out, i
 		if (!on) return "not in the list";
 		aw_run_blind(s, K_SELECT, 3);
 		if (!up_held(s, yu_page, 60, 160)) return "map button did nothing (SELECT)";
-		slot = next;
-		next = (next + 1) % YU_KEPT;
+		slot = yuHave.next;
+		yuHave.next = (yuHave.next + 1) % YU_KEPT;
 		fb_out(s, yuKept[slot], GBA_W, GBA_H);
-		unitKey[slot] = uk;
+		yuHave.unit[slot] = uk;
 	}
-	if (max > 1 && ck != cardKey) {
+	if (max > 1 && ck != yuHave.card) {
 		const char* err = yu_open(s, state, 2);
 		if (err) return err;
 		aw_run_blind(s, K_SELECT, 3);
 		if (!up_held(s, yu_page, 60, 160)) return "map button did nothing (SELECT)";
 		fb_out(s, yuKept[YU_KEPT], GBA_W, GBA_H);
-		cardKey = ck;
+		yuHave.card = ck;
 	}
 	for (int i = 0; i < 2 && i < max; ++i) {
 		const uint32_t* p = yuKept[i ? YU_KEPT : slot];
@@ -30060,6 +30063,8 @@ static void composers_forget(void) {
 	cbpBgArea = 0;
 	/* The Huge Adventure's and N-Tranced's faces at rest and each page's fullest frame */
 	memset(&crashKept, 0, sizeof(crashKept));
+	/* Yggdra Union's units' pages, its card and its conditions */
+	memset(&yuHave, 0, sizeof(yuHave));
 }
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {

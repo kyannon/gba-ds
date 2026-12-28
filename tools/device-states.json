@@ -4294,7 +4294,7 @@
   },
   "yggdra-union": {
    "Yggdra Union - We'll Never Fight Alone (USA)": {
-    "1": ["us-field.ss", "The cursor on Milanor: his Status page. Move right: Flunky's. Right again, empty ground: the Conditions screen. On an enemy: theirs (YU-2, YU-3). With the toggle on, turn it: the card Steal (YU-4)."],
+    "1": ["us-field.ss", "The cursor on Milanor: his Status page. Right: Flunky's. Right again, empty ground: the Conditions screen. Now close the game, start it again from the list and load this slot again, then do the same with Europe's and Japan's: the pages come up every time, never black (YU-2, YU-3)."],
     "2": ["us-turn3.ss", "The third turn, a unit less: Milanor's page; the toggle turns to the card Mind Change (YU-2, YU-4)."],
     "3": ["us-after-fight.ss", "Press L, UP, A, A to end the turn: Milanor's page stays through the enemy's turn and fight, then the logo at the choice of a card (YU-5, YU-6)."],
     "4": ["us-union.ss", "Load slot 1 first, then this one: a union formed. Press A: the page stays through the fight (YU-5)."],

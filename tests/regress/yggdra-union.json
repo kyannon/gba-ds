@@ -664,6 +664,168 @@
    ]
   },
   {
+   "id": "yu-us-twice",
+   "rom": "BYUE",
+   "desc": "a battlefield, the game closed and started again in the same run: the unit's page both times, and the conditions",
+   "rules": [
+    "YU-2",
+    "YU-3"
+   ],
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     100,
+     "LOAD:yggdra-union/us-field.ss"
+    ],
+    [
+     300,
+     "TAP:0.5,0.25"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     330,
+     "TAP:0.84,0.924"
+    ],
+    [
+     334,
+     "-"
+    ],
+    [
+     350,
+     "RIGHT"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     370,
+     "A"
+    ],
+    [
+     374,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     454,
+     "-"
+    ],
+    [
+     560,
+     "LOAD:yggdra-union/us-field.ss"
+    ],
+    [
+     660,
+     "LOAD:yggdra-union/us-empty.ss"
+    ]
+   ],
+   "shots": {
+    "first": 250,
+    "second": 640,
+    "empty": 800
+   },
+   "checks": [
+    {
+     "rule": "YU-2",
+     "what": "the unit's page",
+     "type": "not_pixels",
+     "shot": "first",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-2",
+     "what": "the same page",
+     "type": "same",
+     "a": {
+      "shot": "first",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "YU-3",
+     "what": "the conditions",
+     "type": "not_pixels",
+     "shot": "empty",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ],
+   "kind": "library",
+   "config": {
+    "update_check": 0
+   }
+  },
+  {
    "id": "yu-us-conditions-card",
    "rom": "BYUE",
    "state": "yggdra-union/us-empty.ss",
