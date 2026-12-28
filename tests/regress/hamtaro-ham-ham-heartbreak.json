@@ -1,0 +1,1104 @@
+{
+ "game": "Hamtaro: Ham-Ham Heartbreak",
+ "rules": "docs/games/hamtaro-ham-ham-heartbreak.md",
+ "cases": [
+  {
+   "id": "hhb-logo-ah3e",
+   "kind": "logo",
+   "rom": "AH3E",
+   "desc": "USA: the logo taken from the title screen",
+   "rules": [
+    "HHB-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "hhb-logo-ah3p",
+   "kind": "logo",
+   "rom": "AH3P",
+   "desc": "Europe, in English: the logo taken from the title screen",
+   "rules": [
+    "HHB-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "hhb-logo-ah3j",
+   "kind": "logo",
+   "rom": "AH3J",
+   "desc": "Japan: the logo taken from the title screen",
+   "rules": [
+    "HHB-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "hhb-us-title",
+   "rom": "AH3E",
+   "desc": "from power-on to the title: the logo",
+   "rules": [
+    "HHB-1",
+    "HHB-4"
+   ],
+   "shots": {
+    "start-nohint": 60,
+    "title": 1500
+   },
+   "checks": [
+    {
+     "rule": "HHB-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "HHB-4",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "hhb-us-clubhouse",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-clubhouse.ss",
+   "desc": "in the Clubhouse, the game finished: the map",
+   "rules": [
+    "HHB-2",
+    "HHB-7"
+   ],
+   "shots": {
+    "map": 100
+   },
+   "checks": [
+    {
+     "rule": "HHB-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhb-us-place",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-sunny-peak.ss",
+   "desc": "another place, few words learned: its map",
+   "rules": [
+    "HHB-2"
+   ],
+   "shots": {
+    "map": 100
+   },
+   "checks": [
+    {
+     "rule": "HHB-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhb-us-toggle",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-clubhouse.ss",
+   "desc": "the contextual toggle: the Status, and the map again",
+   "rules": [
+    "HHB-2",
+    "HHB-3"
+   ],
+   "input": [
+    [
+     110,
+     "HOME+A"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     150,
+     "HOME+A"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 100,
+    "status": 140,
+    "back": 180
+   },
+   "checks": [
+    {
+     "rule": "HHB-3",
+     "what": "the Status in place of the map",
+     "type": "differs",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HHB-2",
+     "what": "the map again",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
+  },
+  {
+   "id": "hhb-us-own-status",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-clubhouse.ss",
+   "desc": "the Status opened in the game: the map stays; closed again",
+   "rules": [
+    "HHB-5",
+    "HHB-6"
+   ],
+   "input": [
+    [
+     100,
+     "SELECT"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     210,
+     "SELECT"
+    ],
+    [
+     214,
+     "-"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "status": 200,
+    "back": 360
+   },
+   "checks": [
+    {
+     "rule": "HHB-5",
+     "what": "the map, held",
+     "type": "same",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "hhb-us-own-status-toggled",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-clubhouse.ss",
+   "desc": "the Status opened in the game while the second screen is turned to it: the map",
+   "rules": [
+    "HHB-6"
+   ],
+   "input": [
+    [
+     100,
+     "HOME+A"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     160,
+     "SELECT"
+    ],
+    [
+     164,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 90,
+    "status": 150,
+    "own": 280
+   },
+   "checks": [
+    {
+     "rule": "HHB-3",
+     "what": "turned to the Status",
+     "type": "differs",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HHB-6",
+     "what": "the map while the Status is on the game screen",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "own",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
+  },
+  {
+   "id": "hhb-us-own-map",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-clubhouse.ss",
+   "desc": "the map up on the game screen, between two places: the Status",
+   "rules": [
+    "HHB-6"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:hamtaro-ham-ham-heartbreak/us-own-map.ss"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "own": 200
+   },
+   "checks": [
+    {
+     "rule": "HHB-6",
+     "what": "the Status in place of the map",
+     "type": "differs",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "own",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "hhb-us-dictionary",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-clubhouse.ss",
+   "desc": "the Ham-Chat dictionary open: the map stays",
+   "rules": [
+    "HHB-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "dictionary": 200
+   },
+   "checks": [
+    {
+     "rule": "HHB-5",
+     "what": "the map, held",
+     "type": "same",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "dictionary",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "hhb-us-chat",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-clubhouse.ss",
+   "desc": "choosing what to say, and saying it: the map stays",
+   "rules": [
+    "HHB-5"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:hamtaro-ham-ham-heartbreak/us-chat.ss"
+    ],
+    [
+     140,
+     "LOAD:hamtaro-ham-ham-heartbreak/us-talk.ss"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "chat": 130,
+    "talk": 200
+   },
+   "checks": [
+    {
+     "rule": "HHB-5",
+     "what": "the map, held",
+     "type": "same",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "chat",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "HHB-5",
+     "what": "the map, held",
+     "type": "same",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "hhb-us-talk-loaded",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-talk.ss",
+   "desc": "a state loaded in a conversation: the logo, never bits of a map",
+   "rules": [
+    "HHB-5"
+   ],
+   "shots": {
+    "talk": 60
+   },
+   "checks": [
+    {
+     "rule": "HHB-5",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "talk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhb-us-opening",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-clubhouse.ss",
+   "desc": "a new game's opening, after another game's map: the logo",
+   "rules": [
+    "HHB-4"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:hamtaro-ham-ham-heartbreak/us-opening.ss"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "opening": 160
+   },
+   "checks": [
+    {
+     "rule": "HHB-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "opening",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhb-us-ham-jam",
+   "rom": "AH3E",
+   "state": "hamtaro-ham-ham-heartbreak/us-clubhouse.ss",
+   "desc": "Ham-Jam from the title's menu, after a game's map: the logo",
+   "rules": [
+    "HHB-4"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:hamtaro-ham-ham-heartbreak/us-title-menu.ss"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     175,
+     "A"
+    ],
+    [
+     179,
+     "-"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "menu": 130,
+    "jam": 420
+   },
+   "checks": [
+    {
+     "rule": "HHB-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "HHB-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "jam",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhb-eu-clubhouse",
+   "rom": "AH3P",
+   "state": "hamtaro-ham-ham-heartbreak/eu-clubhouse.ss",
+   "desc": "Europe: the map, and the Status by the toggle",
+   "rules": [
+    "HHB-2",
+    "HHB-3"
+   ],
+   "input": [
+    [
+     110,
+     "HOME+A"
+    ],
+    [
+     114,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 100,
+    "status": 140
+   },
+   "checks": [
+    {
+     "rule": "HHB-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HHB-3",
+     "what": "the Status",
+     "type": "differs",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
+  },
+  {
+   "id": "hhb-eu-french",
+   "rom": "AH3P",
+   "state": "hamtaro-ham-ham-heartbreak/eu-fr-ham-parc.ss",
+   "desc": "Europe in French: both pictures in French",
+   "rules": [
+    "HHB-2",
+    "HHB-3"
+   ],
+   "input": [
+    [
+     110,
+     "HOME+A"
+    ],
+    [
+     114,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 100,
+    "status": 140
+   },
+   "checks": [
+    {
+     "rule": "HHB-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
+  },
+  {
+   "id": "hhb-eu-own-status",
+   "rom": "AH3P",
+   "state": "hamtaro-ham-ham-heartbreak/eu-clubhouse.ss",
+   "desc": "Europe: the Status opened in the game: the map stays",
+   "rules": [
+    "HHB-5"
+   ],
+   "input": [
+    [
+     100,
+     "SELECT"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "status": 200
+   },
+   "checks": [
+    {
+     "rule": "HHB-5",
+     "what": "the map, held",
+     "type": "same",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "hhb-jp-fun-land",
+   "rom": "AH3J",
+   "state": "hamtaro-ham-ham-heartbreak/jp-fun-land.ss",
+   "desc": "Japan: the map, and the Status by the toggle",
+   "rules": [
+    "HHB-2",
+    "HHB-3"
+   ],
+   "input": [
+    [
+     110,
+     "HOME+A"
+    ],
+    [
+     114,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 100,
+    "status": 140
+   },
+   "checks": [
+    {
+     "rule": "HHB-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HHB-3",
+     "what": "the Status",
+     "type": "differs",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "status",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
+  },
+  {
+   "id": "hhb-jp-dictionary",
+   "rom": "AH3J",
+   "state": "hamtaro-ham-ham-heartbreak/jp-fun-land.ss",
+   "desc": "Japan: the dictionary open: the map stays",
+   "rules": [
+    "HHB-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "dictionary": 220
+   },
+   "checks": [
+    {
+     "rule": "HHB-5",
+     "what": "the map, held",
+     "type": "same",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "dictionary",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  }
+ ]
+}
