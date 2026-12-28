@@ -405,6 +405,53 @@
    ]
   },
   {
+   "id": "doom2-menu-by-wall",
+   "rom": "A9DE",
+   "state": "doom-ii/us-play.ss",
+   "desc": "START right by a wall and again: the rows over the view join in every frame, the menu whole until it's gone",
+   "rules": [
+    "DOOM2-8",
+    "DOOM2-4"
+   ],
+   "input": [
+    [
+     20,
+     "UP+LEFT"
+    ],
+    [
+     62,
+     "UP+LEFT+START"
+    ],
+    [
+     68,
+     "-"
+    ],
+    [
+     101,
+     "START"
+    ],
+    [
+     107,
+     "-"
+    ]
+   ],
+   "shots": {
+    "walk": 66,
+    "menu": 90,
+    "closing": 103,
+    "first": 108,
+    "after": 112
+   },
+   "golden": [
+    "walk",
+    "menu",
+    "closing",
+    "first",
+    "after"
+   ],
+   "checks": []
+  },
+  {
    "id": "doom2-title",
    "rom": "A9DE",
    "desc": "from power-on: the logo",
