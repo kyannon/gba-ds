@@ -16600,14 +16600,14 @@ typedef struct SbdGame {
 	int bar;      /* the name bar's first row */
 	int clockX0, clockX1; /* the clock's digits on the ITEM page: columns */
 	int nPages;
-	uint32_t race; /* the bike race's scene (Boktai 3), which has no menu; 0: none */
+	uint32_t race0, race1; /* the bike race's scenes, first and last (Boktai 3), which have no menu; 0: none */
 } SbdGame;
 #define SBD_SCENE 0x030039F0 /* Boktai 3's scene number */
 static const SbdGame sbdGames[] = {
 	{ "U32E", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 199, 239, 10 },
 	{ "U32P", 0x0200387C, 0x0200387E, 0x02003DD6, 0x03004788, 142, 199, 239, 10 },
 	{ "U32J", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 176, 215, 10 },
-	{ "U33J", 0x020040B0, 0x020040B2, 0x02004A68, 0x030053D8, 141, 192, 231, 10, 0x18D8 }, /* Boktai 3 */
+	{ "U33J", 0x020040B0, 0x020040B2, 0x02004A68, 0x030053D8, 141, 192, 231, 10, 0x187D, 0x18D8 }, /* Boktai 3 */
 };
 static const SbdGame* sbd_game(const Emu* s) {
 	for (size_t i = 0; i < COUNT(sbdGames); ++i) {
@@ -16621,7 +16621,13 @@ static const SbdGame* sbd_game(const Emu* s) {
 static uint32_t sbd_virt(Emu* e, uint32_t addr) {
 	const SbdGame* g = sbd_game(e);
 	const bool run = emu_read8(e, g->run) != 0, menu = emu_read8(e, g->lock + 1) == 0xFF, map = emu_read8(e, g->page + 2) != 0;
-	if (addr == SBD_V_NOMAP) return !run || (menu && !map) || (g->race && emu_read32(e, SBD_SCENE) == g->race);
+	if (addr == SBD_V_NOMAP) {
+		if (g->race0) {
+			uint32_t scene = emu_read32(e, SBD_SCENE);
+			if (scene >= g->race0 && scene <= g->race1) return 1;
+		}
+		return !run || (menu && !map);
+	}
 	return addr == SBD_V_FREE && run && menu && map && emu_read8(e, g->open) == 0 && emu_read8(e, g->lock) <= 1;
 }
 #define SBD_8X8 0x1

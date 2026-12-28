@@ -649,6 +649,207 @@
    ]
   },
   {
+   "id": "ssc-jp-boss-fight",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-boss-fight.ss",
+   "desc": "a boss in the White Forest: the map is taken in the fight, its room red",
+   "rules": [
+    "SSC-1",
+    "SSC-2"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-dark-castle",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-dark-castle.ss",
+   "desc": "the Dark Castle's earth floor, in the rain",
+   "rules": [
+    "SSC-1",
+    "SSC-3"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-pirate-island",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-pirate-island.ss",
+   "desc": "Pirate Island's ship",
+   "rules": [
+    "SSC-1",
+    "SSC-3"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-shop",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-dark-castle.ss",
+   "desc": "from the Dark Castle into a house in San Miguel, whose menu has no Map page: the logo, not the last map",
+   "rules": [
+    "SSC-10"
+   ],
+   "shots": {
+    "map": 150,
+    "none": 420
+   },
+   "input": [
+    [
+     160,
+     "LOAD:boktai-3-sabatas-counterattack/jp-shop.ss"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "SSC-10",
+     "what": "the Map before it",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-bike-race",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-dark-castle.ss",
+   "desc": "from the Dark Castle to the bike race: the logo",
+   "rules": [
+    "SSC-10"
+   ],
+   "shots": {
+    "map": 150,
+    "none": 420
+   },
+   "input": [
+    [
+     160,
+     "LOAD:boktai-3-sabatas-counterattack/jp-bike-race.ss"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "SSC-10",
+     "what": "the Map before it",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-last-area",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-last-area.ss",
+   "desc": "the last area: the logo",
+   "rules": [
+    "SSC-10"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-10",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-en-boss-fight",
+   "rom": "U33J+en07b",
+   "state": "boktai-3-sabatas-counterattack/en-boss-fight.ss",
+   "desc": "English patch: the White Forest's boss",
+   "rules": [
+    "SSC-9",
+    "SSC-1"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-en-dark-castle",
+   "rom": "U33J+en07b",
+   "state": "boktai-3-sabatas-counterattack/en-dark-castle.ss",
+   "desc": "English patch: a long name beside the clock",
+   "rules": [
+    "SSC-9",
+    "SSC-1",
+    "SSC-3"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-en-shop",
+   "rom": "U33J+en07b",
+   "state": "boktai-3-sabatas-counterattack/en-shop.ss",
+   "desc": "English patch: a house in San Miguel, the logo",
+   "rules": [
+    "SSC-9",
+    "SSC-10"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-10",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
    "id": "ssc-jp-first-boss",
    "rom": "U33J",
    "state": "boktai-3-sabatas-counterattack/jp-first-boss.ss",
