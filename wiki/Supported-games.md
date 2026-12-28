@@ -88,6 +88,9 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 6 (Cybeast Gregar and Cybeast Falzar; Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan) | `BR5E` `BR6E` `BR5P` `BR6P` `BR5J` `BR6J` | MegaMan's status (HP, his look, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Mega Man Zero (Rockman Zero in Japan) | `AZCE` `ARZJ` | the pause menu's status page (health, lives, crystals, weapons); paused, the Cyber-elf list; the logo in full-screen story pictures | |
+| Mega Man Zero 2 (Rockman Zero 2 in Japan) | `A62E` `A62P` `A62J` | the pause menu's status page (health, lives, crystals, weapons); paused, the Cyber-elf list; the logo in full-screen story pictures | |
+| Mega Man Zero 3 (Rockman Zero 3 in Japan) | `BZ3E` `BZ3P` `BZ3J` | the pause menu's status page (health, lives, E-Crystals, weapons, chips); paused, the EX Skills page; the logo in full-screen story pictures | |
+| Mega Man Zero 4 (Rockman Zero 4 in Japan) | `B4ZE` `B4ZP` `B4ZJ` | the pause menu's status page (health, lives, E-Crystals, weapons, EX Skills); paused, the Cyber-elf page; the logo in full-screen story pictures | |
 | Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement (USA) |
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
@@ -1015,6 +1018,42 @@ The USA and European release, and Rockman Zero in Japan.
 - When the game screen fades to black or white, the second screen fades with it.
 
 Known issues: the Cyber-elf list always shows its first kind, Nurse. On the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there. Jackson mode hasn't been tried.
+
+## Mega Man Zero 2
+
+The USA and European releases, and Rockman Zero 2 in Japan.
+
+- **During play:** the pause menu's status page: Zero's face, lives, level, health, code name, crystals, play time, his weapons, element, Cyber-elf and Sub Tanks. The health bar and the weapon icons under it leave the game screen.
+- **Paused:** the menu's ELF LIST page: the elves Zero has, on its first kind (Nurse), as it opens. Turn to another page yourself, and the status page is back on the second screen.
+- **Conversations, results and the base's menus:** the status page stays as it was.
+- **Title, a new game's opening until you can move Zero, full-screen story pictures and credits:** the logo.
+- When the game screen fades to black or white, the second screen fades with it.
+
+Known issues: the Cyber-elf list always shows its first kind, Nurse. The bosses, the results and the ending haven't been looked at one by one. On the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there.
+
+## Mega Man Zero 3
+
+The USA and European releases, and Rockman Zero 3 in Japan.
+
+- **During play:** the pause menu's status page: Zero's face, lives, level, health, play time, E-Crystals, code name, his weapons, Sub Tanks and the head, body and foot chips. The health bar and the weapon icons under it leave the game screen.
+- **Paused:** the menu's EX Skills page: the skills Zero has, and what the first one does. Turn to another page yourself, and the status page is back on the second screen.
+- **Conversations, results and the base's menus:** the status page stays as it was.
+- **Title, a new game's opening story and its first scenes until you can move Zero, the mini-games, full-screen story pictures and credits:** the logo.
+- When the game screen fades to black or white, the second screen fades with it.
+
+Known issues: the EX Skills page always describes the first skill. One brown story picture in the first mission keeps the status page instead of the logo. On the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there.
+
+## Mega Man Zero 4
+
+The USA and European releases, and Rockman Zero 4 in Japan.
+
+- **During play:** the pause menu's status page: Zero's face, lives, level, health, play time, E-Crystals, code name, his weapons, EX Skills and Sub Tanks. The health bar and the weapon icons under it leave the game screen.
+- **Paused:** the menu's Elf page: the elf carried, its levels and what it does, as it opens. Turn to another page yourself, and the status page is back on the second screen.
+- **Conversations, results and the base's menus:** the status page stays as it was.
+- **Title, a new game's opening story and its first scenes until you can move Zero, the database and the mini-games, full-screen story pictures and credits:** the logo.
+- When the game screen fades to black or white, the second screen fades with it.
+
+Known issues: on the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there.
 
 ## MOTHER 1+2
 

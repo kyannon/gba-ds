@@ -162,6 +162,9 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Kirby Tilt 'n' Tumble (Korokoro Kirby in Japan)](kirby-tilt-n-tumble.md) | KTT | `c8kl` `c49u` |
 | [Pokémon Pinball (Game Boy Color)](pokemon-pinball-gbc.md) | PPG | `cjng` `cjl9` `c9wf` |
 | [Mega Man Zero (Rockman Zero in Japan)](mega-man-zero.md) | MMZ | `AZCE` `ARZJ` |
+| [Mega Man Zero 2 (Rockman Zero 2 in Japan)](mega-man-zero-2.md) | MMZ2 | `A62E` `A62P` `A62J` |
+| [Mega Man Zero 3 (Rockman Zero 3 in Japan)](mega-man-zero-3.md) | MMZ3 | `BZ3E` `BZ3P` `BZ3J` |
+| [Mega Man Zero 4 (Rockman Zero 4 in Japan)](mega-man-zero-4.md) | MMZ4 | `B4ZE` `B4ZP` `B4ZJ` |
 
 ## General rules
 
