@@ -114,6 +114,7 @@
    ],
    "shots": {
     "open": 160,
+    "first": 218,
     "again": 300
    },
    "checks": [
@@ -122,6 +123,20 @@
      "what": "the second screen live (not the idle logo)",
      "type": "not_pixels",
      "shot": "open",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "DR3-3",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "first",
      "probes": [
       [
        40,
@@ -404,6 +419,50 @@
       ]
      ],
      "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "dr3-us-crosshair",
+   "rom": "B3RE",
+   "state": "driv3r/us-crosshair.ss",
+   "desc": "the opening's crosshair closing and opening (from the owner's recording): the logo fades to black and back with it",
+   "rules": [
+    "DR3-8"
+   ],
+   "shots": {
+    "before": 10,
+    "closing": 28,
+    "shut": 90,
+    "opening": 140,
+    "after": 170
+   },
+   "checks": [
+    {
+     "rule": "DR3-8",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "before",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "DR3-8",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "after",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
     }
    ]
   },

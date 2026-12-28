@@ -14941,6 +14941,7 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define DR3_ENGINE 0x03007818u
 #define DR3_ENGINE_ON 0xE2123004u /* ands r3, r2, #4: the loop's; anywhere else, other code */
 #define DR3_V_PLAY 0xF0000E40u /* on foot, driving, at sea or indoors: the map can be opened */
+#define DR3_V_HIDE 0xF0000E42u /* play, the game's own map and the black round them: the minimap off, from before it's drawn (DR3-3) */
 #define DR3_V_OUT 0xF0000E41u  /* a film, a menu, saving, the credits (not the game's own map, nor the black between) */
 
 static bool dr3_marks(Emu* e) {
@@ -14956,8 +14957,42 @@ static uint32_t dr3_virt(Emu* e, uint32_t addr) {
 	const int mode = emu_io16(e, 0) & 7; /* 4 in play, on the map and in the menus; 3 a film */
 	const bool lit = mode == 4, engine = emu_read32(e, DR3_ENGINE) == DR3_ENGINE_ON;
 	if (addr == DR3_V_PLAY) return lit && engine;
-	if (addr == DR3_V_OUT) return !engine && (mode == 3 || (lit && !dr3_marks(e)));
+	const bool out = !engine && (mode == 3 || (lit && !dr3_marks(e)));
+	if (addr == DR3_V_OUT) return out;
+	if (addr == DR3_V_HIDE) return !out;
 	return 0;
+}
+
+/* The game goes from picture to picture through a gun's crosshair closing on the screen's middle and opening again: how lit
+ * the second screen is meanwhile, 256 to 0 (DR3-8). It's told by its look: black round a disc as wide as it's high, its
+ * middle the screen's. Black all over is black here too; but in play (the game's own
+ * map being opened, or closed) isn't one. */
+static int dr3_lit(Emu* e, int* white) {
+	static bool shut = true; /* the last picture before a black wasn't play's nor the game's own map's */
+	*white = 0;
+	int y0 = 0, y1 = GBA_H - 1, x0 = GBA_W, x1 = -1;
+#define DR3_LIT(x, y) (emu_pixel_n(e, (y) * GBA_W + (x)) & 0xF8F8F8)
+	for (; y0 < GBA_H; ++y0) {
+		int x = 0;
+		while (x < GBA_W && !DR3_LIT(x, y0)) ++x;
+		if (x < GBA_W) break;
+	}
+	if (y0 == GBA_H) return shut ? 0 : 256;
+	if (y0 == 0) return shut = emu_read32(e, DR3_ENGINE) != DR3_ENGINE_ON && !dr3_marks(e), 256;
+	for (; y1 > y0; --y1) {
+		int x = 0;
+		while (x < GBA_W && !DR3_LIT(x, y1)) ++x;
+		if (x < GBA_W) break;
+	}
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = 0; x < x0; ++x) if (DR3_LIT(x, y)) x0 = x;
+		for (int x = GBA_W - 1; x > x1; --x) if (DR3_LIT(x, y)) x1 = x;
+	}
+#undef DR3_LIT
+	const int w = x1 - x0 + 1, h = y1 - y0 + 1;
+	if (abs(w - h) > 4 || abs(x0 + x1 - (GBA_W - 1)) > 4 || abs(y0 + y1 - (GBA_H - 1)) > 4) return shut = emu_read32(e, DR3_ENGINE) != DR3_ENGINE_ON && !dr3_marks(e), 256;
+	shut = true;
+	return h * 256 / GBA_H;
 }
 
 /* The city's map (DR3-2): START on the hidden copy, and the map whole once its marks are up, without CONTINUE and its corner */
@@ -26226,7 +26261,8 @@ static const MapProfile profiles[] = {
 		/* the minimap (its disc 64x64, rotated), and what's on it: its compass mark (16x16, palette 1), its dots and M (8x8) (DR3-3) */
 		.hideSprites = { { 166, -6, 180, 10, 0, 1023, 0, 1u << 0, 0, 1u << 3 }, { 186, 14, 210, 38, 0, 1023, 0, 1u << 1, 0, 1u << 1 },
 		                 { 164, -8, 239, 72, 0, 1023, 0, 3u, 0, 1u << 0 } },
-		.hideWhen = { { DR3_V_PLAY, 0xFF, 1, 4 } },
+		.hideWhen = { { DR3_V_HIDE, 0xFF, 1, 4 } },
+		.hud = { .fadeLit = dr3_lit }, /* (its crosshair: no HUD moved) (DR3-8) */
 	},
 	{
 		/* MOTHER 3 (Japan only; the fan translations are mods of it):

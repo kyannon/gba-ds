@@ -21,7 +21,7 @@ The simplest thing works here: START's map of the whole city, opened on the hidd
 
 **DR3-2. The city's map.** While you play, on foot, driving, at sea or indoors, the second screen shows START's map of the city as the game draws it, centred on you, with your arrow and every mark on it (the mission's M, the enemies, the checkpoints), without CONTINUE, its yellow corner and the button prompts. It is taken again about every second.
 
-**DR3-3. No minimap.** The round minimap at the top right, its compass mark and its dots leave the game screen while you play: the city's map says the same.
+**DR3-3. No minimap.** The round minimap at the top right, its compass mark and its dots leave the game screen while you play, from the first frame of a place loading or a pause ending: the city's map says the same.
 
 **DR3-4. What stays.** The health bar, a chase's felony bar, a target's bar, the clock and the counts, the weapon, the words that scroll across the screen and the yellow arrows stay on the game screen.
 
@@ -30,6 +30,8 @@ The simplest thing works here: START's map of the whole city, opened on the hidd
 **DR3-6. Logo elsewhere.** The companies, the games' list, the menus, the story's films, saving and the credits show the idle logo, a third of a second after they come up. The map is back a third of a second after play is.
 
 **DR3-7. One screen.** With `layout = single` there is no second screen, and the minimap stays where the game draws it.
+
+**DR3-8. The crosshair.** The game goes from one picture to the next through a crosshair closing on the middle of the screen and opening again, over black. The second screen fades to black and back with it.
 
 ## How it's told apart
 
