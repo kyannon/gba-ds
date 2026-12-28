@@ -50,8 +50,6 @@ What the copy changes (DOOM2-8): `0x02031F60`, the horizon's row, which the engi
 
 ## Not covered yet
 
-- **Right up against a wall**, the wall's picture can be a few pixels out where the added rows meet the game's own: the engine rounds it differently there.
-
 - **A level's end and the story texts** follow the same test as the menus, and weren't reached in the emulator.
 - **Control setups other than the first.** The automap is opened from START's menu where a setup has no button for it; this was written from the game's list and not played.
 - **The PC conversion past level 1**, or from a state of the unchanged game (its colours are then the unchanged game's: a state holds them).
