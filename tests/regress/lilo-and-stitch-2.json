@@ -134,6 +134,27 @@
    ]
   },
   {
+   "id": "las2-us-weapons",
+   "rom": "BLSE",
+   "state": "lilo-and-stitch-2/us-weapons.ss",
+   "desc": "two other weapons found: their pictures and counts under the score",
+   "rules": [
+    "LAS2-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
    "id": "las2-us-map",
    "rom": "BLSE",
    "state": "lilo-and-stitch-2/us-map.ss",

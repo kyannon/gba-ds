@@ -21,7 +21,7 @@ The game has no status screen: START is a menu. In a level the face, lives, heal
 
 **LAS2-1. Logo.** The title's surfboard with the name on it, the badge with the 2, and in the USA the Hämsterviel Havoc box; Japan's own lettering, without a badge. Without the green towel, the characters or the beach.
 
-**LAS2-2. In a level: the HUD over the map.** The face, lives and health bar, and the score under them, at one and a half times their size at the top right, over the map the game shows before the level (the pause's Exit to Map), opened on the hidden copy once in each level and held still at 60% of its brightness. Till it has been taken (about a second) the pieces are on black.
+**LAS2-2. In a level: the HUD over the map.** The face, lives and health bar, the score under them, and under that the picture and count of each other weapon Stitch has found, one under the other, at one and a half times their size at the top right, over the map the game shows before the level (the pause's Exit to Map), opened on the hidden copy once in each level and held still at 60% of its brightness. Till it has been taken (about a second) the pieces are on black.
 
 **LAS2-3. What stays on the game screen.** Conversations and the tutorial's lines, whole: the speaker's face, the words and the bar behind them. The second screen keeps the HUD as it was meanwhile.
 
@@ -31,7 +31,7 @@ The game has no status screen: START is a menu. In a level the face, lives, heal
 
 ## Addresses and how it was checked
 
-The HUD is BG3 (BG3CNT 0x0604) with the face a 32x32 sprite, tile 976, at 5,3. The pause: BG0CNT 0x0007, DISPCNT 0x0F40. The fades are the display's brightness (BLDCNT 0x00BF). A conversation is on the HUD's layer too, moved in by its scroll (BG3VOFS other than 0x1FE).
+The HUD is BG3 (BG3CNT 0x0604) with the face a 32x32 sprite, tile 976, at 5,3. The pause: BG0CNT 0x0007, DISPCNT 0x0F40. The fades are the display's brightness (BLDCNT 0x00BF). A conversation is on the HUD's layer too, moved in by its scroll (BG3VOFS other than 0x1FE). The other weapons' counts are on the HUD's layer at x 192-239, rows 8 and 25, their pictures 16x16 sprites of priority 0 at x 196.
 
 ## Not covered yet
 
@@ -41,7 +41,7 @@ The HUD is BG3 (BG3CNT 0x0604) with the face a 32x32 sprite, tile 976, at 5,3. T
 
 Changelog line:
 
-- **Lilo & Stitch 2: Hämsterviel Havoc** (USA, Europe, Japan): Stitch's lives, health and score on the second screen, over the map that shows where the level is.
+- **Lilo & Stitch 2: Hämsterviel Havoc** (USA, Europe, Japan): Stitch's lives, health, score and weapons on the second screen, over the map that shows where the level is.
 
 Wiki, Supported games:
 

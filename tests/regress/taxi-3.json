@@ -1,0 +1,488 @@
+{
+ "game": "Taxi 3",
+ "rules": "docs/games/taxi-3.md",
+ "cases": [
+  {
+   "id": "tx3-logo-axqf",
+   "kind": "logo",
+   "rom": "AXQF",
+   "desc": "AXQF logo extraction",
+   "rules": [
+    "GEN-1",
+    "TX3-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tx3-title",
+   "rom": "AXQF",
+   "state": "taxi-3/title.ss",
+   "desc": "the title: the idle logo",
+   "rules": [
+    "TX3-7"
+   ],
+   "shots": {
+    "title": 20
+   },
+   "checks": [
+    {
+     "rule": "TX3-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tx3-brief",
+   "rom": "AXQF",
+   "state": "taxi-3/brief.ss",
+   "desc": "a briefing: the idle logo",
+   "rules": [
+    "TX3-7"
+   ],
+   "shots": {
+    "brief": 20
+   },
+   "checks": [
+    {
+     "rule": "TX3-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "brief",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tx3-map",
+   "rom": "AXQF",
+   "state": "taxi-3/map.ss",
+   "desc": "the map before a mission: the idle logo",
+   "rules": [
+    "TX3-7"
+   ],
+   "shots": {
+    "map": 20
+   },
+   "checks": [
+    {
+     "rule": "TX3-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tx3-drive",
+   "rom": "AXQF",
+   "state": "taxi-3/drive.ss",
+   "desc": "driving: the goal on the meter, the time, speed and distance above it, the gas gauge beside it",
+   "rules": [
+    "TX3-2",
+    "TX3-3",
+    "TX3-4",
+    "TX3-9"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "driver": true,
+   "shots": {
+    "start": 30,
+    "goal": 240
+   },
+   "checks": [
+    {
+     "rule": "TX3-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "goal",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TX3-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TX3-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "tx3-position",
+   "rom": "AXQF",
+   "state": "taxi-3/position.ss",
+   "desc": "a race in the mountains: your place where the distance was, two gauges",
+   "rules": [
+    "TX3-2",
+    "TX3-4",
+    "TX3-9"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "race": 180
+   },
+   "checks": [
+    {
+     "rule": "TX3-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TX3-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "tx3-pause",
+   "rom": "AXQF",
+   "state": "taxi-3/drive.ss",
+   "desc": "driving, START: the menu on the game screen, the goal, time and speed kept; A (Continuer): on",
+   "rules": [
+    "TX3-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     190,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     306,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 195,
+    "paused": 260,
+    "again": 450
+   },
+   "checks": [
+    {
+     "rule": "TX3-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "before",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TX3-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TX3-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "again",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TX3-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TX3-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "tx3-en-title",
+   "rom": "AXQF",
+   "state": "taxi-3/en-title.ss",
+   "desc": "the English patch: the title, the same logo",
+   "rules": [
+    "TX3-8",
+    "TX3-1"
+   ],
+   "patch": "Taxi 3 (English) v1.0.ips",
+   "shots": {
+    "title": 500
+   },
+   "checks": [
+    {
+     "rule": "TX3-8",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tx3-en-drive",
+   "rom": "AXQF",
+   "state": "taxi-3/en-drive.ss",
+   "desc": "the English patch: the goal in English",
+   "rules": [
+    "TX3-8",
+    "TX3-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "patch": "Taxi 3 (English) v1.0.ips",
+   "shots": {
+    "goal": 500
+   },
+   "checks": [
+    {
+     "rule": "TX3-8",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "goal",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TX3-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "tx3-start",
+   "rom": "AXQF",
+   "state": "taxi-3/brief.ss",
+   "desc": "from a briefing into the drive: the logo, then the goal, time and speed from the countdown on",
+   "rules": [
+    "TX3-2",
+    "TX3-3",
+    "TX3-4",
+    "TX3-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     110,
+     "START"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     290,
+     "START"
+    ],
+    [
+     296,
+     "-"
+    ]
+   ],
+   "shots": {
+    "brief": 10,
+    "count": 450,
+    "drive": 700
+   },
+   "checks": [
+    {
+     "rule": "TX3-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "brief",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TX3-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "count",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TX3-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TX3-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TX3-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    },
+    {
+     "rule": "TX3-2",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "tx3-single",
+   "rom": "AXQF",
+   "state": "taxi-3/drive.ss",
+   "desc": "one screen: everything where the game draws it, the gauges too",
+   "rules": [
+    "TX3-6",
+    "TX3-9"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "drive": 60
+   }
+  }
+ ]
+}
