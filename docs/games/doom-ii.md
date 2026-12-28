@@ -8,7 +8,7 @@
 | Profile | `src/profiles.c`: the `A9DE` entry (both releases have the same addresses); what it needs is in `src/doom_ii.inc` |
 | Tests | `tests/regress/doom-ii.json` (`tools/regress.py doom-ii`) |
 | Toggle | `none`: one picture, the map (GEN-14) |
-| Status | new, on its branch `game/doom-ii`: checked in the emulator only, not on the device yet (Dec 27, 2026) |
+| Status | new, on its branch `game/doom-ii`: tried on the device once (Dec 28, 2026); the status bar moved since then, not tried there yet |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list doom-ii`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -16,17 +16,17 @@ Every game also follows the [general rules](README.md#general-rules).
 
 ## Why these screens
 
-As in [Doom](doom.md), the automap is what a player stops for, so it moves to the second screen, whole, without the status bar, which stays on the game screen. The game is another engine (Torus Games'), so the profile is another too. It writes no level name on its map.
+As in [Doom](doom.md), the automap is what a player stops for, so it moves to the second screen, whole, with the status bar above it (the owner's choice, Dec 28, 2026). The game is another engine (Torus Games'), so the profile is another too. It writes no level name on its map.
 
 ## Rules
 
 **DOOM2-1. Logo.** The logo is the DOOM II over the main menu, without the menu's lines.
 
-**DOOM2-2. In a level: the automap.** While you play, the second screen shows the game's automap with you in the middle, taken again three times every two seconds. The status bar's rows at the bottom are black.
+**DOOM2-2. In a level: the status bar and the automap.** While you play, the status bar is at the top of the second screen, live, and off the game screen: its place there, the bottom fifth, is black, and the view stays where it is. Under the bar is the game's automap, taken again three times every two seconds.
 
-**DOOM2-3. Your own automap open: the logo.** While the automap is on the game screen, the second screen shows the logo. When you close it, the map is back within a second.
+**DOOM2-3. Your own automap open: the logo under the bar.** While the automap is on the game screen, the second screen keeps the status bar and shows the logo in the map's place. When you close it, the map is back within a second.
 
-**DOOM2-4. Paused: the map stays.** While START's menu is open, the second screen keeps the last map.
+**DOOM2-4. Paused: the bar and the map stay.** While START's menu is open, the second screen keeps the status bar and the last map. The menu is on the game screen, whole: its last lines are over the bar's empty place.
 
 **DOOM2-5. Everywhere else: the logo.** The title, the menus, a level's end and the story texts show the logo.
 
@@ -53,6 +53,6 @@ The same in both releases.
 
 ## For the merge
 
-- **Changelog (New games):** **Doom II**: the automap on the second screen while you play. With two analog sticks, pick **FPS** controls: left stick to move, right stick to turn, R1 to fire.
-- **Wiki, Supported games:** Doom II (USA, Europe). In a level: the game's automap. While your own automap is open: the logo. Controls: GBA or FPS (two sticks). Works with the PC conversion romhack (DoomII-PC-Conv 1.3.1).
+- **Changelog (New games):** **Doom II**: the status bar and the automap on the second screen while you play. With two analog sticks, pick **FPS** controls: left stick to move, right stick to turn, R1 to fire.
+- **Wiki, Supported games:** Doom II (USA, Europe). In a level: the status bar, and under it the game's automap. While your own automap is open: the status bar and the logo. Controls: GBA or FPS (two sticks). Works with the PC conversion romhack (DoomII-PC-Conv 1.3.1).
 - **Philosophy, exceptions:** the two-stick controls (GEN-36), in the exceptions list beside the four-button and SNES layouts (written on the shared branch).
