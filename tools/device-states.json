@@ -4177,6 +4177,58 @@
      "On the street: the Status with its bar. Press START, then A (the item list): the bar stays on the second screen and isn't on the game's (RCR-2, RCR-3)."
     ]
    }
+  },
+  "doom": {
+   "Doom (USA, Europe)": {
+    "1": ["us-play.ss", "The Hangar, in play: the automap with the level's name on the second screen, black at its bottom, following you as you walk (DOOM-2). SELECT: the logo; SELECT again: the map (DOOM-3). START: the map stays (DOOM-4). Then pick FPS under Controls in the quick bar (or when the game asks) and play with both sticks (DOOM-6)."],
+    "2": ["us-weapons.ss", "The Hangar with every weapon: with FPS, the top button takes the next weapon and L1 the one before; the left stick pushed all the way runs (DOOM-6)."],
+    "3": ["us-level-end.ss", "A level's end, its tally: the logo (DOOM-5). A: the next level loads, then its map."]
+   }
+  },
+  "doom-ii": {
+   "Doom II (USA)": {
+    "1": ["us-play.ss", "Level 1, in play: the automap on the second screen, following you (DOOM2-2). SELECT: the logo, and back (DOOM2-3). START: the map stays (DOOM2-4). Then pick FPS under Controls in the quick bar (or when the game asks) and play with both sticks (DOOM2-6)."],
+    "2": ["us-weapons.ss", "Every weapon, your own automap open: the logo; SELECT closes it: the map. With FPS, the top button and L1 change weapon (DOOM2-3, DOOM2-6)."]
+   },
+   "Doom II (Europe)": {
+    "1": ["eu-play.ss", "As USA slot 1 (DOOM2-2 to DOOM2-6)."]
+   }
+  },
+  "duke-nukem-advance": {
+   "Duke Nukem Advance (USA)": {
+    "1": ["us-play.ss", "Level 1, in play: the MAP page with the objective, taken again about every two seconds; play as smooth as before (DNA-2). START: the page stays; MAP: the logo (DNA-3, DNA-4). Then pick FPS under Controls in the quick bar (or when the game asks) and play with both sticks (DNA-6)."],
+    "2": ["us-talk.ss", "A conversation as the level starts: the logo; read on with A: the page comes within about two seconds and stays through later conversations (DNA-2, DNA-5)."],
+    "3": ["us-weapons.ss", "Every weapon: with FPS, the top button takes the next one (DNA-6)."]
+   },
+   "Duke Nukem Advance (Europe) (En,Fr,De,It)": {
+    "1": ["eu-play.ss", "As USA slot 1 (DNA-2 to DNA-6)."]
+   }
+  },
+  "ecks-vs-sever": {
+   "Ecks vs Sever (USA) (En,Fr,De,Es,It)": {
+    "1": ["us-play.ss", "A mission: health, ammunition and clips twice as big on the second screen, over the menus' picture, and gone from the game screen (EVS-2, EVS-3). START: they stay (EVS-4). Then pick FPS under Controls in the quick bar (or when the game asks) and play with both sticks (EVS-6)."],
+    "2": ["us-weapons.ss", "Every weapon: with FPS, the top button changes weapon, L1 crouches while held (EVS-6)."],
+    "3": ["us-sniper.ss", "The sniper rifle: with FPS, R1 raises the scope, the right stick aims every way, the left stick up and down zooms, R1 fires, the bottom button lowers it (EVS-6)."],
+    "4": ["us-briefing.ss", "A briefing: the logo; START begins the mission: the HUD (EVS-5)."]
+   }
+  },
+  "ballistic-ecks-vs-sever": {
+   "Ballistic - Ecks vs. Sever (USA)": {
+    "1": ["us-play.ss", "The first mission: the Objectives page with the dial, ammunition and clips along its bottom, gone from the game screen (BES-2, BES-3). START: all of it stays, through the black before the menu too (BES-4). Then pick FPS under Controls in the quick bar (or when the game asks) and play with both sticks; L1 aims, then the right stick moves the sight and the left one zooms (BES-6)."],
+    "2": ["us-weapons.ss", "Every weapon: the top button changes weapon; the knife has only the dial (BES-3, BES-6)."],
+    "3": ["us-controls-c.ss", "The game's own control set C: with FPS the sticks and R1 do the same as in slot 1 (BES-6)."]
+   },
+   "Ecks vs. Sever II - Ballistic (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-play.ss", "As USA slot 1 (BES-2 to BES-6)."]
+   }
+  },
+  "007-nightfire": {
+   "007 - NightFire (USA, Europe) (En,Fr,De)": {
+    "1": ["us-play.ss", "Mission 1: the Objectives page with the dial, ammunition and weapon along its bottom, gone from the game screen; no \"A Continue\" (NF-2, NF-3). START: all of it stays (NF-4). Then pick FPS under Controls in the quick bar (or when the game asks) and play with both sticks; hold L1 to look up and down (NF-6)."],
+    "2": ["us-beach.ss", "Mission 7, enemies ahead: with FPS, move, turn and fire together; jump with the bottom button, duck with the right one (NF-6)."],
+    "3": ["us-kiko.ss", "Mission 8: an objective on two lines, clear of the dial (NF-2, NF-3)."],
+    "4": ["us-space.ss", "Mission 9, in space: it fails within seconds; the logo on Mission Failed (NF-5)."]
+   }
   }
  }
 }
