@@ -219,6 +219,9 @@ typedef struct {
 	/* the game has places in almost one shade (Super Mario Advance's sky, near white all over): the game screen counts as
 	 * blank only when it's one colour */
 	bool pale;
+	/* the game darkens its layers in a band behind its words (BLDCNT inside a window): the takes leave its blending out, and
+	 * the backdrop isn't darkened with it (Super Street Fighter II's ROUND and FIGHT, SSF-3) */
+	bool plain;
 } HudStill;
 
 /* While it's on, the BG layers in bgMask (the lowest with nothing drawn inside `empty`, and those above it), taken
@@ -872,6 +875,9 @@ typedef struct MapProfile {
 	/* blackIf to this colour (0xAABBGGRR; 0: black), over the picture alone, not the whole screen (Gunstar Super Heroes:
 	 * the pause screen's blue) */
 	uint32_t blackTo;
+	/* The game's cuts to black, with no fade, are the second screen's too, the logo's and a captured picture's: black on the
+	 * same frames (4 seconds at most), and back at once unless the game fades in (GEN-30; Tekken Advance, TK-8) */
+	bool cutBlack;
 	/* While these match, the second screen, whatever it shows, goes to white over whiteFrames frames (hud.still's last backdrop forgotten); white until the HUD
 	 * and its backdrop (hud.still) are up, then back in 16 (Mario & Luigi: Superstar Saga: the star that wipes the field
 	 * away before a battle, ML-3) */
@@ -1344,6 +1350,9 @@ typedef struct MapProfile {
 			 * at full brightness (Street Fighter Alpha 3: the VS screen's two portraits over the stage, SFA-6);
 			 * 0: the whole picture */
 			unsigned layers;
+			/* while this matches, what's kept is forgotten (Super Street Fighter II's Mode menu: Training shows no VS
+			 * screen, and the last fight's two fighters aren't its own, SSF-7); addr 0: never */
+			MemProbe drop[1];
 		} held;
 		/* While every `mirror` probe matches, or every `mirrorOr` one: the
 		 * whole game screen goes to the second screen, and the game screen

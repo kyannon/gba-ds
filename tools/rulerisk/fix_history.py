@@ -52,6 +52,7 @@ FIXES = {
 	"563c5bf0/9": ("golden-sun", "RAM", "INCOMPLETE"),  # tests: the same run: the battle's Status kept after fleeing
 	"563c5bf0/10": ("golden-sun", "MAC", "INCOMPLETE"),  # tests: found beside it: the party menu's cursor on Flee: no Status
 	"563c5bf0/11": ("golden-sun-2", "RAM", "INCOMPLETE"),  # tests: found beside it: the battle's Status kept after the battle
+	"116eefe0": ("tekken-advance", "TIM", "INCOMPLETE"),  # device: the game cuts to black round its title cards with no fade: the second screen stayed lit
 	"f5b49866": ("super-monkey-ball-jr", "REG", "INCOMPLETE"),  # tests: a TAS on its own core: a preview skipped while the floor loads: a close-up of the floor kept for the whole floor
 	"ed23ec8f": ("river-city-ransom-ex", "REG", "OVERLOAD"),  # device: the game's fade registers run on an empty, black screen after the ATLUS logo: the second screen lit up and went out again
 	"e79cc395": ("sonic-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: four boss fights' display has other layers on: the logo, the HUD on the game screen
@@ -1217,4 +1218,5 @@ FIX_DETAIL = {
 	"563c5bf0/10": dict(rule="GS-7", fix="sturdy"),
 	"563c5bf0/11": dict(rule="GS2-7", fix="sturdy"),
 	"f5b49866": dict(rule="SMBJ-1", fix="sturdy"),  # taken again from the loading, the button left out
+	"116eefe0": dict(rule="TK-8", fix="sturdy"),  # the game screen itself read each frame
 }
