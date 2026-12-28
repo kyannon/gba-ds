@@ -27873,6 +27873,8 @@ static const MapProfile profiles[] = {
 		.interval = 180,
 		.room = { { NF_V_PLAY, 0, 0, 4 } },
 		.menu = { { NF_V_OUT, 0xFF, 1, 4 } },
+		/* (at once as a mission is left, in the black: `menu` alone is asked twice a second, and the page came up again) */
+		.logoIf = { { NF_V_OUT, 0xFF, 1 } },
 		/* the menus' heading, painted into their picture: cut out by its shape (tools/make_logo_masks.py, a7o) (NF-1) */
 		.logo = { .steps = { { 0, 600 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 } }, .mask = &logoMaskA7O },
 		.hud = {
@@ -27892,6 +27894,8 @@ static const MapProfile profiles[] = {
 			},
 			.mapBelow = true,
 			.black = true,
+			.fadeWhole = true, /* (every fade is the whole screen's, by BLDY: NF-7, GEN-30) */
+			.goneAfter = 2, /* (the logo at once in the black, never the last picture coming up again) */
 		},
 		.controls = { .fps = nf_fps },
 	},

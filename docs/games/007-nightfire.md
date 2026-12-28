@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `A7OE` entry; what it needs is in `src/nightfire.inc` |
 | Tests | `tests/regress/007-nightfire.json` (`tools/regress.py 007-nightfire`) |
 | Toggle | `none`: one picture, the Objectives page (GEN-14) |
-| Status | new, on its branch `game/007-nightfire`: checked in the emulator only, not on the device yet (Dec 27, 2026) |
+| Status | new, on its branch `game/007-nightfire`: tried on the device once (Dec 28, 2026); the fades and the objectives were put right since then, not tried there yet |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list 007-nightfire`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -34,10 +34,12 @@ NightFire keeps a mission's objectives on a page of START's menu, with plenty of
 
 **NF-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps; the right stick turns; R1 fires, and acts on what's in front of you, as the game's A does; the bottom button jumps; the right button ducks; the left button and SELECT reload; the top button takes the next weapon. L1 aims while held: the right stick then looks up and down too, and you stand still. Under water and in space, the right stick looks every way, and the left stick pushed up or the bottom button goes forward. It reads the game's own list of buttons, so it works with every setting in Controls.
 
+**NF-7. Fades.** When Bond dies, and wherever else the game fades out, the second screen fades with it, the page and the HUD together. After the black, the logo comes up with Mission Failed.
+
 ## Addresses
 
 - `0x03007ED4` (32 bits): `0x08009997` in a mission, paused or not.
-- `0x03007E60`: `0x08017497` in START's menu and its pages, and now and then for a frame in play. `0x03007E04`: the page that is up, always at `0x0800Bxxx` in the menu, `0x0800BD5B` on Objectives; in play never there. Both together are the pause.
+- `0x03007E04`: the page that is up, always at `0x0800Bxxx` in the menu, `0x0800BD5B` on Objectives; in play never there (checked on all 9031 frames of a recorded session). It's the pause. `0x03007E60` was asked too at first; in a mission's second area it holds something else, so the objectives weren't taken again there.
 - `0x020232D0`: the buttons for each thing, a halfword each: 0 to 3 the D-pad, 4 fire, 5 aim, 6 and 7 next and previous weapon, 8 the button held for those, jumping and ducking, 9 jump, 10 duck, 11 and 12 sidestep, 14 reload, 15 thrust.
 - `0x02027318` (a halfword): 0 on foot, 2 or 3 floating.
 - The HUD is sprites of priority 0, told by place and size, as the weapon and the crosshair have the same priority: the dial 32x32 at 4,124; the ammunition 8x8 pieces on row 140; the weapon's picture 32x32 at 208,128.
