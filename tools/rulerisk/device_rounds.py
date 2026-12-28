@@ -1071,4 +1071,9 @@ ROUNDS = {
 		("2026-12-28", "side build batch-boktai-2-3 3 (704b682f)", 0),  # sunrise and sunset added; one wish: a border round them
 		("2026-12-28", "side build batch-boktai-2-3 4 (0500a5aa)", 0),  # "both look good"; no hitch in Boktai 3
 	],
+	"boktai-3-sabatas-counterattack": [
+		("2026-12-28", "side build batch-boktai-2-3 1 (6df1bb65)", 0),  # "testing states so far work well"
+		("2026-12-28", "side build batch-boktai-2-3 3 (704b682f)", 0),  # sunrise and sunset added; one wish: a border round them
+		("2026-12-28", "side build batch-boktai-2-3 4 (0500a5aa)", 0),  # "both look good"; no hitch in Boktai 3
+	],
 }

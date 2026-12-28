@@ -16735,7 +16735,8 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
 
 /* ---------------------------------------------- Boktai 2 and 3
  *
- * docs/games/boktai-2-solar-boy-django.md: the Map page of START's menu,
+ * docs/games/boktai-2-solar-boy-django.md and
+ * docs/games/boktai-3-sabatas-counterattack.md: the Map page of START's menu,
  * opened on the shadow core from the live state at every capture, with the
  * menu's own clock in its name bar. One engine: the same bytes at other
  * places in each release (SbdGame).
@@ -16766,13 +16767,14 @@ typedef struct SbdGame {
 	int sunPage;
 	uint32_t sunKind;
 	int sunX0, sunX1, sunY;
-	uint32_t race; /* the bike race's scene (Boktai 3), which has no menu; 0: none */
+	uint32_t race0, race1; /* the bike race's scenes, first and last (Boktai 3), which have no menu; 0: none */
 } SbdGame;
 #define SBD_SCENE 0x030039F0 /* Boktai 3's scene number */
 static const SbdGame sbdGames[] = {
 	{ "U32E", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 199, 239, 10, 1, 0x02006906, 136, 239, 0 },
 	{ "U32P", 0x0200387C, 0x0200387E, 0x02003DD6, 0x03004788, 142, 199, 239, 10, 1, 0x02006EA6, 136, 239, 0 },
 	{ "U32J", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 176, 215, 10, 1, 0x02006906, 136, 239, 0 },
+	{ "U33J", 0x020040B0, 0x020040B2, 0x02004A68, 0x030053D8, 141, 192, 231, 10, 6, 0, 152, 233, 88, 0x187D, 0x18D8 }, /* Boktai 3 */
 };
 static const SbdGame* sbd_game(const Emu* s) {
 	for (size_t i = 0; i < COUNT(sbdGames); ++i) {
@@ -16786,7 +16788,13 @@ static const SbdGame* sbd_game(const Emu* s) {
 static uint32_t sbd_virt(Emu* e, uint32_t addr) {
 	const SbdGame* g = sbd_game(e);
 	const bool run = emu_read8(e, g->run) != 0, menu = emu_read8(e, g->lock + 1) == 0xFF, map = emu_read8(e, g->page + 2) != 0;
-	if (addr == SBD_V_NOMAP) return !run || (menu && !map) || (g->race && emu_read32(e, SBD_SCENE) == g->race);
+	if (addr == SBD_V_NOMAP) {
+		if (g->race0) {
+			uint32_t scene = emu_read32(e, SBD_SCENE);
+			if (scene >= g->race0 && scene <= g->race1) return 1;
+		}
+		return !run || (menu && !map);
+	}
 	return addr == SBD_V_FREE && run && menu && map && emu_read8(e, g->open) == 0 && emu_read8(e, g->lock) <= 1;
 }
 #define SBD_8X8 0x1
@@ -27450,6 +27458,28 @@ static const MapProfile profiles[] = {
 		          .edgeClear = { 0x9C8484, 0x846B6B },
 		          /* the TM: over the I in USA and Europe, at the banner's right end in Japan */
 		          .hide = { { 160, 16, 192, 38, 0, 1023, -1 }, { 214, 66, 239, 86, 0, 1023, -1 } } },
+	},
+	{
+		/* Boktai 3 (Shin Bokura no Taiyou, Japan only): Boktai 2's engine and
+		 * capture, see sbd_compose */
+		.codes = { "U33J" },
+		.title = "Boktai 3: Sabata's Counterattack",
+		.compose = sbd_compose,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* captures only while the player has control, boss fights included (SSC-1, SSC-4) */
+		.live = { { SBD_V_FREE, 1, 1, 4 } }, .virt = sbd_virt,
+		/* the title and the file menu, and places without a Map page (SSC-5, SSC-10), as Boktai 2's */
+		.menu = { { SBD_V_NOMAP, 1, 1, 4 } },
+		/* another area or room of it (SSC-1) */
+		.room = { { 0x0203C9AC, 0xFFFFFFFF, 0, 4 } },
+		/* the flames (BG2) and the lettering (sprites), above the copyright
+		 * line; the first start as Boktai 2's (SSC-6) */
+		.logo = { .steps = { { 0, 600 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 },
+		                     { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 },
+		                     { K_START, 3 }, { 0, 150 }, { K_A, 3 }, { 0, 1300 } },
+		          .layers = 0x14, .maxY = 128,
+		          .hide = { { 220, 66, 239, 92, 0, 1023, -1 } } }, /* the TM */
 	},
 	{
 		/* the area's map, made on a copy and drawn live: see s2_live_view

@@ -123,7 +123,7 @@ What this means in practice:
   - Spyro 2: Season of Flame's maps of its areas, made the same way, and the head from its lives counter marking where Spyro is;
   - Spyro: Attack of the Rhynocs' maps of its places, made the same way, and the icon of the breath Spyro has selected, from its pause screen, marking where he is;
   - Tom and Jerry in Infurnal Escape's maps of its levels, made the same way from the game's playfield, and the head from its lives counter marking where Tom is;
-  - Boktai's clock and sunrise and sunset times, three lines of the game's own from its ITEM page, kept on the Map at the top (on both screens when that page is open on the game screen), with the Map's title bar left out; and Boktai 2's, the same, its sunrise and sunset in a box in the map's corner, edged with the two lines of the map's own name bar;
+  - Boktai's clock and sunrise and sunset times, three lines of the game's own from its ITEM page, kept on the Map at the top (on both screens when that page is open on the game screen), with the Map's title bar left out; and Boktai 2's and 3's, the same, their sunrise and sunset in a box in the map's corner, edged with the two lines of the map's own name bar;
   - TOCA World Touring Cars' rev dial and course map swapped between the bottom corners of the second screen, the dial's needle taken out of the kerbs' layer by its colour;
   - Shin Megami Tensei's and Shin Megami Tensei II's automap taller than the game's window, made from the game's own scrolling and drawn over its own grid, which is continued above and below it to fill the second screen.
   - Cartoon Network Speedway's main menu's logo drawn twice its size;

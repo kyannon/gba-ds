@@ -9,6 +9,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Banjo-Pilot | `BAJE` `BAJP` | while racing, the lap and the course map with every racer's head, twice as big, over the course's scenery | |
 | Boktai: The Sun Is in Your Hand (Bokura no Taiyou in Japan) | `U3IE` `U3IP` `U3IJ` | the game's Map, with its clock and the sunrise and sunset times | |
 | Boktai 2: Solar Boy Django (Zoku Bokura no Taiyou in Japan) | `U32E` `U32P` `U32J` (first cartridge and Rev 1) | the START menu's map, with the time and the sunrise and sunset times | |
+| Boktai 3: Sabata's Counterattack (Shin Bokura no Taiyou in Japan) | `U33J` (Japan only) | the START menu's map, with the time and the next sunrise or sunset | English v0.7b |
 | Breath of Fire (Ryuu no Senshi in Japan) | `ABFE` `ABFP` `ABFJ` `ABFX` (Europe's English, French and German release) | the world map on the overworld, the party overview elsewhere and in battles | |
 | Breath of Fire II (Shimei no Ko in Japan) | `AB2E` `AB2P` `AB2J` | the world map on the overworld, the party overview elsewhere and in battles | |
 | Car Battler Joe (Gekitou! Car Battler Go!! in Japan) | `ACBE` `ACBJ` (no European release) | on foot: the Machine and Player status windows, in turn, the money in the Player one; in battles: HP, SP and the radar twice as big, over the arena's sand | |
@@ -256,6 +257,17 @@ The USA, European and Japanese (Zoku Bokura no Taiyou) releases.
 - In conversations, scenes and the menu, the last map stays. At the title, on the file menu and in the set-up, the second screen shows the logo.
 - **The sun sensor:** the quick bar's **Sun** row, as in Boktai.
 - Known: the times cover the top right corner of the map. Not tried: Europe in French, German, Italian and Spanish.
+
+## Boktai 3: Sabata's Counterattack
+
+The Japanese release (Shin Bokura no Taiyou, the only one), and the English patch v0.7b, as a patched ROM or as its `.ips` patch on the Japanese ROM.
+
+- **While you walk about and fight,** bosses included, the second screen shows the **map** from the START menu, with Django's face where you are, the place's name and the time. Until you find a floor's map, it shows the game's own "unknown" page (不明).
+- **At the top right** is the time of the next **sunrise** (日の出, at night) or **sunset** (日の入, by day), the line the STATUS page shows. It and the time are looked at about every 30 seconds, so they can lag a little behind the game.
+- **Where the game's menu has no map,** the second screen shows the logo: San Miguel's shops and houses, the opening and its boss, the last area, the boss missions and the bike race.
+- In conversations, scenes and the menu, the last map stays. At the title, on the file menu and in the set-up, the second screen shows the logo.
+- **The sun sensor:** the quick bar's **Sun** row, as in Boktai.
+- Known: the sun's time covers the top right corner of the map. With the English patch, 日の出, 日の入 and the "unknown" page stay in Japanese, as the patch leaves them. Not tried: the patch's two optional files.
 
 ## Breath of Fire
 

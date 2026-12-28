@@ -1,6 +1,27 @@
 {
  "_about": "States baked into the final dev test zip (docs: CLAUDE.md, 'Final dev build'). Each game: its releases as No-Intro names (checked against src/dumps_data.h), each with slots 1-9 -> [fixture state in gba-ds-tests/states/<game>/, what to check]. tools/make_device_states.py writes <name>.slotN.state files; scripts/build-rocknix.sh puts them in the zip's states/ folder when GBADS_DEVICE_STATES names the output folder.",
  "games": {
+  "boktai-3-sabatas-counterattack": {
+   "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan)": {
+    "1": ["jp-cell-map.ss", "The first cell, with its map: the room, Django's face, the blue stairs, the place's name [B4F] and the time (SSC-1 to SSC-3). The next sunrise (日の出) at the top right (SSC-11). No MAP title, no dots under it, no switch-map box at the bottom right. (The map was given by hand: the game hasn't handed it out yet here)"],
+    "2": ["jp-stairs-map.ss", "Walk up the stairs (up and right): the lower floor's map stays through the black and Otenko's words, with no logo between; press A to the end and it becomes the next floor's, [B3F] (SSC-1, SSC-4)"],
+    "3": ["jp-b3f-hall.ss", "A room further on, with no map found yet: the game's own unknown page (不明), the place's name and the time (SSC-1). Then the quick bar's Sun row: Full fills the SUN gauge, Dark empties it (SSC-8)"],
+    "4": ["jp-first-boss.ss", "The opening boss: the logo, all through the fight (SSC-4). The game should run at full speed"],
+    "5": ["jp-boss-fight.ss", "New: a boss in the White Forest: its map during the fight, the room red with Django's face in it (SSC-1)"],
+    "6": ["jp-dark-castle.ss", "New: the Dark Castle's earth floor, a maze (SSC-1). The next sunset (日の入) at the top right (SSC-11). Walk through it: the map follows"],
+    "7": ["jp-title.ss", "The title: the logo with its flames, no white dots along their edge, no TM (SSC-5, SSC-6)"],
+    "8": ["jp-shop.ss", "New: a house in San Miguel, where the game's menu has no map: the logo (SSC-10). Walk out to the bottom left and look round town: the logo wherever START has no Map page"],
+    "9": ["jp-bike-race.ss", "New: the bike race: the logo (SSC-10). The game should run at full speed"]
+   },
+   "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan) + shinbok_e_0.7b": {
+    "1": ["en-cell-map.ss", "With the English patch on: the first cell's map, SEALED PRISON [B4F] and the time (SSC-9)"],
+    "2": ["en-b3f.ss", "With the English patch on: the next floor, SEALED PRISON [B3F], the unknown page still in Japanese (SSC-9)"],
+    "3": ["en-first-boss.ss", "With the English patch on: the opening boss, the logo (SSC-9)"],
+    "4": ["en-boss-fight.ss", "New, with the English patch on: a boss in the White Forest: WHITE FOREST B [1F], the room red (SSC-1, SSC-9)"],
+    "5": ["en-dark-castle.ss", "New, with the English patch on: DARK CASTLE [B15F MAIN], clear of the clock (SSC-3, SSC-9). Walk about: the map follows"],
+    "6": ["en-shop.ss", "New, with the English patch on: a house in San Miguel: the logo (SSC-9, SSC-10)"]
+   }
+  },
   "boktai-2-solar-boy-django": {
    "Boktai 2 - Solar Boy Django (USA)": {
     "1": ["us-6th-avenue.ss", "The town's 6th Avenue: the map with Django's face in the middle, a blue warp to the left, 6TH AVENUE and the time in the bar below (SBD-1 to SBD-3). SUNRISE and SUNSET at the top right, in a box edged like the name bar (SBD-10). No MAP title, no B BACK, no small arrows at the edges. Walk about: the map follows within about a second. Walk down through the door: the avenue's map stays through the black and the title card, then the Battle Arena's UNKNOWN page (SBD-4)"],
