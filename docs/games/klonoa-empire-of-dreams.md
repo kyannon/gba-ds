@@ -15,17 +15,17 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## What the second screen is for
 
-The game has no status screen: START only pauses. What the player needs while playing is the wooden strip along the bottom of the screen: the hearts, the keys, the three stars, the gems and the lives. It goes to the second screen in larger pieces, over the vision's own sky.
+The game has no status screen: START only pauses. What the player needs while playing is the wooden strip along the bottom of the screen: the hearts, the keys, the three stars, the gems and the lives. The hearts, keys, stars and gems go to the second screen in larger pieces, over the vision's own sky; the strip on the game screen says which vision this is and how many lives are left.
 
 ## Rules
 
 **KEOD-1. Logo.** The title's lettering with the words under it (KLONOA and Empire of Dreams; Japan's own lettering with its flag), without the ® or ™, the sky, PRESS START or the copyright line.
 
-**KEOD-2. In a vision: the strip's pieces on the second screen.** In every vision (on foot, on the hoverboard, scrolling by itself, against the clock) and boss fight, the strip is shown there as three wooden planks at twice their size: the hearts with the keys (two, three in later worlds), the stars with the gems, the lives. Behind them is the vision's own sky, held still at 55% of its brightness, taken as GEN-29 says (in the last fight, whose sky is empty, the island behind it). What a vision doesn't have (the stars and gems in a boss fight, the keys) leaves plain wood, as in the game.
+**KEOD-2. In a vision: two planks on the second screen.** In every vision (on foot, on the hoverboard, scrolling by itself, against the clock) and boss fight, what was on the strip is shown there on two wooden planks of the same width, each with the strip's carved ends, at twice their size: the hearts with the keys (two, three in later worlds) on the upper one, the stars with the gems on the lower one, each centred on its plank. Behind them is the vision's own sky, held still at 55% of its brightness, taken as GEN-29 says (in the last fight, whose sky is empty, the island behind it). What a vision doesn't have (the stars and gems in a boss fight, the keys) leaves plain wood, as in the game.
 
-**KEOD-3. The game screen keeps a plain strip.** The strip stays at the bottom of the game screen with nothing on it: the levels are drawn only down to its top edge, so without it 16 rows would be empty. Its wood and ends are the game's own.
+**KEOD-3. The strip on the game screen: the vision's name and the lives.** The strip stays at the bottom of the game screen, since the levels are drawn only down to its top edge. On it is what the pause's Select Vision writes there (VISION 1-1 with its gems and stars, BOSS in a boss fight), taken once in each vision from the hidden copy, and the lives as they are now. *A vision against the clock has no Select Vision in its pause: the wood is plain there, with the lives. The same till a boss's upside-down world ends, when the fight is started in it.*
 
-**KEOD-4. The pause.** START's menu stays on the game screen; the second screen keeps its last picture.
+**KEOD-4. The pause.** START's menu is on the game screen, and the strip stays as it was in play while its lines are chosen; the second screen keeps its last picture.
 
 **KEOD-5. Logo elsewhere.** The title, the menus, the world map, the story, the picture of a vision before it starts (with the vision's name on the strip) and its notices: the logo. *Known: the title's demo of a vision, played by the game, shows the planks as play does.*
 
@@ -33,7 +33,7 @@ The game has no status screen: START only pauses. What the player needs while pl
 
 ## Addresses and how it was checked
 
-The strip is BG0's rows 18-19 (map 0x0600E000), window 0 over rows 144-159 (WIN0V 0x90A0, WININ's low byte 0x21); its wood is palette 14, what is on it palettes 12 and 13. A vision has BG0CNT 0x1C43, the pause 0x1C40. A vision's own picture before it starts has its name where the first heart is, whose second tile is wood. A whole recorded run on Japan's release (dogindagrass, inconsistent and Tompa's 100%, 1:16:42, matched read for read: 273,066 of 273,066) was played in the app to the end and looked through every 25 seconds.
+The strip is BG0's rows 18-19 (map 0x0600E000), window 0 over rows 144-159 (WIN0V 0x90A0, WININ's low byte 0x21); its wood is palette 14, what is on it palettes 12 and 13. A vision has BG0CNT 0x1C43, the pause 0x1C40. A vision's own picture before it starts has its name where the first heart is, whose second tile is wood. A whole recorded run on Japan's release (dogindagrass, inconsistent and Tompa's 100%, 1:16:42, matched read for read: 273,066 of 273,066) was played in the app to the end and looked through every 25 seconds. Select Vision (the pause's third line, not in a timed vision) writes the vision's name on the same strip; it was checked against the vision played through the whole recorded run.
 
 ## Not covered yet
 
@@ -43,8 +43,8 @@ The strip is BG0's rows 18-19 (map 0x0600E000), window 0 over rows 144-159 (WIN0
 
 Changelog line:
 
-- **Klonoa: Empire of Dreams** (USA, Europe, Japan): your hearts, keys, stars, gems and lives on the second screen, on the game's own wooden planks over the vision's sky.
+- **Klonoa: Empire of Dreams** (USA, Europe, Japan): your hearts, keys, stars and gems on the second screen, on the game's own wooden planks over the vision's sky; the vision's name and your lives stay on the game screen.
 
 Wiki, Supported games:
 
-**Klonoa: Empire of Dreams (Kaze no Klonoa: Yumemiru Teikoku in Japan)**. The game has no status screen: START only pauses. What the player needs while playing is the wooden strip along the bottom of the screen: the hearts, the keys, the three stars, the gems and the lives. It goes to the second screen in larger pieces, over the vision's own sky.
+**Klonoa: Empire of Dreams (Kaze no Klonoa: Yumemiru Teikoku in Japan)**. The game has no status screen: START only pauses. What the player needs while playing is the wooden strip along the bottom of the screen: the hearts, the keys, the three stars, the gems and the lives. The hearts, keys, stars and gems go to the second screen in larger pieces, over the vision's own sky; the strip on the game screen says which vision this is and how many lives are left.

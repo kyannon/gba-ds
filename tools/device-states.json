@@ -607,7 +607,7 @@
    "Klonoa - Empire of Dreams (USA)": {
     "1": [
      "us-vision-1-1.ss",
-     "Vision 1-1: hearts, stars and gems, lives on three planks over the sky; the strip on the game screen plain (KEOD-2, KEOD-3). Then press START: the pause in Vision 1-1: the last picture stays."
+     "Vision 1-1: hearts, stars and gems on two planks over the sky; VISION 1-1 and the lives on the game screen's strip (KEOD-2, KEOD-3). Then press START: the pause in Vision 1-1: the last picture stays."
     ],
     "2": [
      "us-world-map.ss",
@@ -4173,7 +4173,75 @@
     "2": ["jp-status.ss", "The pause menu open: ELF LIST below (MMZ-3)"],
     "3": ["jp-new-game.ss", "Load slot 1 first, then this, and press A: a new game's opening, with the logo from its first picture on (MMZ-4)"]
    }
+  },  "mega-man-zero-2": {
+   "Mega Man Zero 2 (USA)": {
+    "1": ["us-play.ss", "The status page below, no health bar at the game screen's left edge (MMZ2-2, MMZ2-7). START: both screens fade to black together, then the ELF LIST page below (MMZ2-3, MMZ2-6). L: the status page below"],
+    "2": ["us-status.ss", "The pause menu open: the ELF LIST page below, no button names (MMZ2-3). START: the status page"],
+    "3": ["us-elves.ss", "The Cyber-elves' page open on the game screen: the status page below (MMZ2-3)"],
+    "4": ["us-stage.ss", "The first stage: run right and fight. The status page below; its health drops as soon as Zero is hit; no health bar (MMZ2-2, MMZ2-7)"],
+    "5": ["us-lava.ss", "A later stage, over lava: as slot 4 (MMZ2-2, MMZ2-7)"],
+    "6": ["us-talk-no-page.ss", "Loaded first: the logo while the pilot talks, the status page once Zero can be moved (MMZ2-4). Loaded after slot 1: the status page stays (MMZ2-5)"],
+    "7": ["us-game-over.ss", "Load slot 1 first, then this: GAME OVER, the status page stays (MMZ2-5). Choose QUIT THE GAME: black, then the logo, and it stays through the title (MMZ2-4)"],
+    "8": ["us-right-page.ss", "FORM open on the game screen: the status page below (MMZ2-3)"]
+   },
+   "Megaman Zero 2 (Europe)": {
+    "1": ["eu-play.ss", "The status page below, no health bar at the game screen's left edge (MMZ2-2, MMZ2-7). START: both screens fade to black together, then the ELF LIST page below (MMZ2-3, MMZ2-6). L: the status page below"],
+    "2": ["eu-status.ss", "The pause menu open: the ELF LIST page below, no button names (MMZ2-3). START: the status page"],
+    "3": ["eu-elves.ss", "The Cyber-elves' page open on the game screen: the status page below (MMZ2-3)"]
+   },
+   "Rockman Zero 2 (Japan)": {
+    "1": ["jp-play.ss", "The status page below, no health bar at the game screen's left edge (MMZ2-2, MMZ2-7). START: both screens fade to black together, then the ELF LIST page below (MMZ2-3, MMZ2-6). L: the status page below"],
+    "2": ["jp-status.ss", "The pause menu open: the ELF LIST page below, no button names (MMZ2-3). START: the status page"],
+    "3": ["jp-elves.ss", "The Cyber-elves' page open on the game screen: the status page below (MMZ2-3)"]
+   }
   },
+  "mega-man-zero-3": {
+   "Mega Man Zero 3 (USA)": {
+    "1": ["us-play.ss", "The status page below, no health bar at the game screen's left edge (MMZ3-2, MMZ3-7). START: both screens fade to black together, then the EX Skills page below (MMZ3-3, MMZ3-6). L: the status page below"],
+    "2": ["us-status.ss", "The pause menu open: the EX Skills page below, no button names, no cursor (MMZ3-3). START: the status page"],
+    "3": ["us-no-skills.ss", "A new file. START: the EX Skills page below says None learned (MMZ3-3)"],
+    "4": ["us-picture-ahead.ss", "Load slot 1 first, then this, and wait: a talk (the status page stays), then a full-screen picture: the logo (MMZ3-4, MMZ3-5)"],
+    "5": ["us-result.ss", "Load slot 1 first, then this: Result, the status page stays (MMZ3-5)"],
+    "6": ["us-choose.ss", "Load slot 1 first, then this: choosing a mission, the status page stays (MMZ3-5)"],
+    "7": ["us-credits.ss", "The credits: the logo, lit (MMZ3-4, MMZ3-6)"],
+    "8": ["us-game-over.ss", "Load slot 1 first, then this: GAME OVER, the status page stays (MMZ3-5). Choose QUIT THE GAME: black, then the logo, and it stays through the title (MMZ3-4)"],
+    "9": ["us-right-page.ss", "EX Skills open on the game screen: the status page below (MMZ3-3)"]
+   },
+   "Megaman Zero 3 (Europe)": {
+    "1": ["eu-play.ss", "The status page below, no health bar at the game screen's left edge (MMZ3-2, MMZ3-7). START: both screens fade to black together, then the EX Skills page below (MMZ3-3, MMZ3-6). L: the status page below"],
+    "2": ["eu-status.ss", "The pause menu open: the EX Skills page below, no button names, no cursor (MMZ3-3). START: the status page"],
+    "3": ["eu-elves.ss", "The Cyber-elves' page open on the game screen: the status page below (MMZ3-3)"]
+   },
+   "Rockman Zero 3 (Japan)": {
+    "1": ["jp-play.ss", "The status page below, no health bar at the game screen's left edge (MMZ3-2, MMZ3-7). START: both screens fade to black together, then the EX Skills page below (MMZ3-3, MMZ3-6). L: the status page below"],
+    "2": ["jp-status.ss", "The pause menu open: the EX Skills page below, no button names, no cursor (MMZ3-3). START: the status page"],
+    "3": ["jp-elves.ss", "The Cyber-elves' page open on the game screen: the status page below (MMZ3-3)"]
+   }
+  },
+  "mega-man-zero-4": {
+   "Mega Man Zero 4 (USA)": {
+    "1": ["us-play.ss", "The status page below, no health bar at the game screen's left edge (MMZ4-2, MMZ4-7). START: both screens fade to black together, then the Elf page below (MMZ4-3, MMZ4-6). L: the status page below"],
+    "2": ["us-status.ss", "The pause menu open: the Elf page below, no button names (MMZ4-3). START: the status page"],
+    "3": ["us-elf-carried.ss", "In the base with an elf. START: the Elf page below with all its level bars whole and no cursor (MMZ4-3)"],
+    "4": ["us-boss.ss", "A boss: the status page below, no health bar at the left edge, the boss's own at the right (MMZ4-2, MMZ4-7)"],
+    "5": ["us-map.ss", "Load slot 1 first, then this: the map missions are chosen on, the status page stays (MMZ4-5)"],
+    "6": ["us-white-ahead.ss", "Load slot 1 first, then this: a boss's end, both screens to white and back (MMZ4-6)"],
+    "7": ["us-picture.ss", "A full-screen picture of the story: the logo (MMZ4-4)"],
+    "8": ["us-game-over.ss", "Load slot 1 first, then this: GAME OVER, the status page stays (MMZ4-5). Choose QUIT THE GAME: black, then the logo, and it stays through the title (MMZ4-4)"],
+    "9": ["us-right-page.ss", "Chips open on the game screen: the status page below (MMZ4-3)"]
+   },
+   "Megaman Zero 4 (Europe)": {
+    "1": ["eu-play.ss", "The status page below, no health bar at the game screen's left edge (MMZ4-2, MMZ4-7). START: both screens fade to black together, then the Elf page below (MMZ4-3, MMZ4-6). L: the status page below"],
+    "2": ["eu-status.ss", "The pause menu open: the Elf page below, no button names (MMZ4-3). START: the status page"],
+    "3": ["eu-elves.ss", "The Cyber-elves' page open on the game screen: the status page below (MMZ4-3)"]
+   },
+   "Rockman Zero 4 (Japan)": {
+    "1": ["jp-play.ss", "The status page below, no health bar at the game screen's left edge (MMZ4-2, MMZ4-7). START: both screens fade to black together, then the Elf page below (MMZ4-3, MMZ4-6). L: the status page below"],
+    "2": ["jp-status.ss", "The pause menu open: the Elf page below, no button names (MMZ4-3). START: the status page"],
+    "3": ["jp-elves.ss", "The Cyber-elves' page open on the game screen: the status page below (MMZ4-3)"]
+   }
+  },
+
   "dragon-ball-z-legacy-of-goku": {
    "Dragon Ball Z - The Legacy of Goku (USA)": {
     "1": [
@@ -4236,6 +4304,52 @@
      "jp-street.ss",
      "On the street: the Status with its bar. Press START, then A (the item list): the bar stays on the second screen and isn't on the game's (RCR-2, RCR-3)."
     ]
+   }
+  },
+  "tekken-advance": {
+   "Tekken Advance (USA)": {
+    "1": ["us-arcade.ss", "A fight in Arcade: Xiaoyu's Command List on the second screen after a moment. Turn its 13 pages with the button or HOME + A (TK-3). START: the list stays; the game's own Command List: the logo; B: the list again (TK-6)."],
+    "2": ["us-tag.ss", "Tag Battle, Yoshimitsu fighting: his list. Press L straight away to tag Xiaoyu in (he can't while he's knocked down): her list, from its first page (TK-5)."],
+    "3": ["us-time-attack.ss", "Time Attack: Xiaoyu's list, though the game's START menu has none (TK-4)."],
+    "4": ["us-survival.ss", "Survival: the same (TK-4)."],
+    "5": ["us-practice.ss", "Practice: Law's list (TK-4)."],
+    "6": ["us-hwoarang.ss", "Hwoarang's list, the longest (his number put in memory, so Xiaoyu is still drawn): all 21 pages, red headings with their moves. The last page ends with BRING IT ON and REVERSE THROW (TK-3)."],
+    "7": ["us-vs.ss", "On the VS screen: the logo, black for a moment as the game screen is, then the list at once (TK-2, TK-3, TK-8)."],
+    "8": ["us-demo.ss", "The demo fight after the title: the logo (TK-2)."]
+   },
+   "Tekken Advance (Europe)": {
+    "1": ["eu-arcade.ss", "A fight in Arcade: Xiaoyu's Command List on the second screen after a moment. Turn its 13 pages with the button or HOME + A (TK-3). START: the list stays; the game's own Command List: the logo; B: the list again (TK-6)."],
+    "2": ["eu-time-attack.ss", "Time Attack: the list, though the game's START menu has none (TK-4)."],
+    "3": ["eu-survival.ss", "Survival: the same (TK-4)."],
+    "4": ["eu-vs.ss", "On the VS screen: the logo, black for a moment as the game screen is, then the list at once (TK-2, TK-3, TK-8)."]
+   },
+   "Tekken Advance (Japan)": {
+    "1": ["jp-arcade.ss", "A fight in Arcade: Xiaoyu's Command List on the second screen after a moment. Turn its 13 pages with the button or HOME + A (TK-3). START: the list stays; the game's own Command List: the logo; B: the list again (TK-6)."],
+    "2": ["jp-time-attack.ss", "Time Attack: the list, though the game's START menu has none (TK-4)."],
+    "3": ["jp-survival.ss", "Survival: the same (TK-4)."],
+    "4": ["jp-vs.ss", "On the VS screen: the logo, black for a moment as the game screen is, then the list at once (TK-2, TK-3, TK-8)."]
+   }
+  },
+  "super-street-fighter-ii-turbo-revival": {
+   "Super Street Fighter II Turbo - Revival (USA)": {
+    "1": ["us-speed.ss", "The speed select. Press A, then A again on the world map: the logo until the fight, then the HUD over the stage and both VS portraits, through ROUND and FIGHT (SSF-3, SSF-7). START in the fight: the second screen stays as it was (SSF-5)."],
+    "2": ["us-fight-portraits.ss", "A fight, Ryu against T. Hawk, saved by GBA DS: the HUD, the stage and both portraits at once (SSF-7). Then START, Exit, and Training: its fight has the stage alone, no portraits."],
+    "3": ["us-fight.ss", "The same fight from a state without portraits: the HUD over the stage alone (SSF-3)."],
+    "4": ["us-round2.ss", "Round 2, Guile against Ken: a V beside the time on the second screen (SSF-3)."],
+    "5": ["us-super.ss", "A super move starting: the logo for about two seconds, then the HUD over the stage (SSF-6, a known issue for a state loaded there)."],
+    "6": ["us-ko.ss", "A knockout: K.O. and its dark band on the game screen only; the second screen's stage has no band (SSF-3, SSF-4)."],
+    "7": ["us-car.ss", "The car bonus stage: the logo, and the game's own score and time on the game screen (SSF-2)."],
+    "8": ["us-quote.ss", "A win quote: the logo (SSF-2). Then A: the next fight's VS screen, and its two new portraits in the fight."],
+    "9": ["us-menu.ss", "The Mode menu: the logo. Try Training from here (SSF-2, SSF-7)."]
+   },
+   "Super Street Fighter II Turbo - Revival (Europe)": {
+    "1": ["eu-speed.ss", "The speed select. Press A, then A again on the world map: the logo until the fight, then the HUD over the stage and both VS portraits, through ROUND and FIGHT (SSF-3, SSF-7). START in the fight: the second screen stays as it was (SSF-5)."]
+   },
+   "Super Street Fighter II Turbo - Revival (Europe) (Rev 1)": {
+    "1": ["eu-rev1-speed.ss", "The speed select. Press A, then A again on the world map: the logo until the fight, then the HUD over the stage and both VS portraits, through ROUND and FIGHT (SSF-3, SSF-7). START in the fight: the second screen stays as it was (SSF-5)."]
+   },
+   "Super Street Fighter II X - Revival (Japan)": {
+    "1": ["jp-speed.ss", "The speed select. Press A, then A again on the world map: the logo until the fight, then the HUD over the stage and both VS portraits, through ROUND and FIGHT (SSF-3, SSF-7). START in the fight: the second screen stays as it was (SSF-5)."]
    }
   }
  }

@@ -45,7 +45,7 @@
    "id": "keod-us-vision-1-1",
    "rom": "AKLE",
    "state": "klonoa-empire-of-dreams/us-vision-1-1.ss",
-   "desc": "Vision 1-1: hearts, stars and gems, lives on three planks over the sky; the strip on the game screen plain",
+   "desc": "Vision 1-1: hearts, stars and gems on two planks over the sky; VISION 1-1 and the lives on the game screen's strip",
    "rules": [
     "KEOD-2",
     "KEOD-3"
@@ -369,6 +369,64 @@
    "checks": [
     {
      "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "keod-us-vision-1-1-pause-move",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-vision-1-1.ss",
+   "desc": "the pause, moving to Retry and on: the strip stays as it was",
+   "rules": [
+    "KEOD-3",
+    "KEOD-4"
+   ],
+   "shots": {
+    "first": 260,
+    "second": 320,
+    "third": 380,
+    "back": 520
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     290,
+     "DOWN"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     350,
+     "DOWN"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     400,
+     "START"
+    ],
+    [
+     405,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KEOD-3",
      "what": "the HUD on the second screen",
      "type": "log",
      "match": "HUD on the second screen"
