@@ -21710,6 +21710,9 @@ static bool ppg_armed_e(Emu* g) {
 	return emu_read8(g, 0xD902) == 5 && (y < 0x28 || y >= 0xA4);
 }
 
+/* ---- The first-person shooters (docs/games/doom.md and the others): what each needs in a file of its own */
+#include "ecks.inc"
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -27856,6 +27859,36 @@ static const MapProfile profiles[] = {
 			.hold = ppg_hold,
 			.live = &ppgLive, /* (both halves live, the ball crossing with nothing stopped: PPG-2, PPG-3) */
 		},
+	},
+	/* ---- The first-person shooters: each game's code and addresses in its own file, src/<game>.inc */
+	{
+		/* Ecks vs. Sever: the HUD on the second screen, over the menus' picture (EVS-2, EVS-3) */
+		.codes = { "AESE" },
+		.title = "Ecks vs. Sever",
+		.virt = evs_virt,
+		/* the title's lettering, painted into its picture: cut out by its colours (tools/make_logo_masks.py, aes);
+		 * its near-black words get a thin light edge, or they'd not show on black (EVS-1) */
+		.logo = { .steps = { { 0, 2400 }, { K_A, 6 }, { 0, 330 } }, .mask = &logoMaskAES,
+		          .rim = { 1, { 0x9FB8BE } }, .back = { .under = 0x1, .menu = 120 } },
+		.logoOnly = true,
+		.hud = {
+			.on = { { EVS_V_PLAY, 0xFF, 1, 4 } },
+			.stay = { { EVS_V_PAUSE, 0xFF, 1, 4 } },
+			.bgMask = 0,
+			/* the HUD's pieces: priority 0, palettes 13 and 14, their tops in rows 2 to 10 (the crosshair, the messages
+			 * and the pause menu are in other palettes, the weapon priority 1) */
+			.objs = { { 0, 2, 239, 10, 0, 1023, 0, 1u << 13 | 1u << 14 } },
+			.moves = {
+				/* twice as big, as one block: the ammunition and the clips over the health bar, all placed by the game's
+				 * own columns, so a figure that changes width moves nothing */
+				{ 0, 0, 119, 20, 'X', 38, 'B', 126, .q = 4 },
+				{ 176, 0, 212, 20, 'R', 104, 'B', 86, .q = 4 },
+				{ 213, 0, 239, 20, 'R', 184, 'B', 86, .q = 4 },
+			},
+			.black = true,
+			.still = { .title = true, .dim = 45 },
+		},
+		.controls = { .fps = evs_fps },
 	},
 };
 
