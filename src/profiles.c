@@ -5227,7 +5227,7 @@ static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define YU_LIST 0x030037B8   /* the Unit List's cursor: its column, then its row (0: the player's units, 1: the enemy's) */
 #define YU_CHOSEN 0x0300380F /* the unit it's on, by its place in the table */
 #define YU_V_OFF 0xF0000001  /* 1 anywhere but a battlefield and its fights: the logo */
-#define YU_V_FREE 0xF0000002 /* 1 while the player moves the cursor on the field */
+#define YU_V_FREE 0xF0000002 /* 1 while the player moves the cursor on the field, or a unit */
 #define YU_V_KEY 0xF0000003  /* what the pictures are about: the unit under it as it is, or nobody, and the turn's card */
 #define YU_V_HUD 0xF0000004  /* never: there's no HUD to move (`hud` is there for fadeLit) */
 static bool yu_sprite(Emu* e, int x, int y, int tile) {
@@ -5243,6 +5243,11 @@ static bool yu_field(Emu* e) {
 /* the player's turn, nothing open and nobody picked up: the CARD hand beside the turn's card */
 static bool yu_hand(Emu* e) {
 	return yu_field(e) && emu_io16(e, 0x00) == 0x1661 && emu_io16(e, 0x0A) == 0x1D46 && yu_sprite(e, 48, 146, 550);
+}
+/* a unit of the player's picked up, or on its way: the same without the hand, on the player's card (the enemy's has no
+ * skill's sort). It's still the one "under the cursor", wherever its path has got to */
+static bool yu_picked(Emu* e) {
+	return yu_field(e) && emu_io16(e, 0x00) == 0x1661 && emu_io16(e, 0x0A) == 0x1D46 && emu_read8(e, YU_TURN(e)) && !yu_hand(e);
 }
 /* the unit under the cursor by its place in the table, -1: none */
 static int yu_at(Emu* e) {
@@ -5270,10 +5275,10 @@ static bool yu_off(Emu* e) {
 }
 static uint32_t yu_virt(Emu* e, uint32_t addr) {
 	if (addr == YU_V_OFF) return yu_off(e);
-	if (addr == YU_V_FREE) return yu_hand(e);
+	if (addr == YU_V_FREE) return yu_hand(e) || (yu_picked(e) && yu_at(e) >= 0);
 	if (addr == YU_V_KEY) {
 		int at = yu_at(e);
-		return yu_hand(e) ? ((at >= 0 ? yu_unit_key(e, at) : 0) ^ yu_card_key(e) * 2654435761u) | 1 : 0;
+		return yu_hand(e) || (yu_picked(e) && at >= 0) ? ((at >= 0 ? yu_unit_key(e, at) : 0) ^ yu_card_key(e) * 2654435761u) | 1 : 0;
 	}
 	return 0;
 }
@@ -5315,10 +5320,16 @@ static bool yu_page(Emu* e) {
 static bool yu_conditions(Emu* e) {
 	return emu_io16(e, 0x00) == 0x1F40 && emu_io16(e, 0x0A) == 0x1DC2 && emu_io16(e, 0x0C) == 0x1E41 && !top_faded(e);
 }
+/* the state in the hidden copy, a unit picked up put down again: B, once for each step of its path */
+static bool yu_start(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return false;
+	emu_frame(s, 0);
+	for (int i = 0; i < 16 && yu_picked(s) && !emu_cancelled(s); ++i) aw_run_blind(s, K_B, 3), aw_run(s, 0, 12);
+	return yu_hand(s);
+}
 /* the main menu's Conditions, the third from its end (it wraps), its lines slid in */
 static const char* yu_open_conditions(Emu* s, const void* state) {
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_frame(s, 0);
+	if (!yu_start(s, state)) return "not on the field";
 	aw_run_blind(s, K_L, 3);
 	if (!up_held(s, yu_menu, 14, 60)) return "map button did nothing";
 	for (int i = 0; i < 3; ++i) aw_run_blind(s, K_UP, 3), aw_run_blind(s, 0, 7);
@@ -5327,8 +5338,7 @@ static const char* yu_open_conditions(Emu* s, const void* state) {
 }
 /* the main menu's list `down` rows below View Map, opened */
 static const char* yu_open(Emu* s, const void* state, int down) {
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_frame(s, 0);
+	if (!yu_start(s, state)) return "not on the field";
 	aw_run_blind(s, K_L, 3);
 	if (!up_held(s, yu_menu, 14, 60)) return "map button did nothing";
 	for (int i = 0; i < down; ++i) aw_run_blind(s, K_DOWN, 3), aw_run_blind(s, 0, 7);
@@ -5355,7 +5365,7 @@ static const char* yu_compose(Emu* s, const void* state, uint32_t* const* out, i
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	int at = yu_at(s), slot = 0;
-	if (!yu_hand(s)) return "not on the field";
+	if (!yu_hand(s) && !(yu_picked(s) && at >= 0)) return "not on the field";
 	const uint32_t uk = at >= 0 ? yu_unit_key(s, at) : 0, ck = yu_card_key(s);
 	if (at < 0) {
 		slot = YU_KEPT + 1;

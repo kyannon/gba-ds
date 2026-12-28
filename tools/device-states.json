@@ -4301,7 +4301,7 @@
     "5": ["us-talk-during.ss", "Load slot 1 first, then this one: talk in the middle of a battle, and the page stays (YU-5)."],
     "6": ["us-card-choice.ss", "Choosing the turn's card: the logo (YU-6)."],
     "7": ["us-talk-before.ss", "The talk before a battle: the logo (YU-6)."],
-    "8": ["us-last-fight.ss", "The logo at first, as a unit is picked up. Press B: Milanor's page. Then START, DOWN, A: the last fight. The page stays, then the logo from the items won to saving (YU-5, YU-6). The enemy's leader was given 10 morale."],
+    "8": ["us-last-fight.ss", "A unit is already picked up: Milanor's page all the same. Press B to put him down, then START, DOWN, A: the last fight. The page stays, then the logo from the items won to saving (YU-5, YU-6). The enemy's leader was given 10 morale."],
     "9": ["us-title.ss", "The title: the logo. Press A: it goes to black and back with the game screen, all through the start of a new game (YU-1, YU-8). Start the game from power-on too: black between the makers' names, white just before the title."]
    },
    "Yggdra Union - We'll Never Fight Alone (Europe)": {

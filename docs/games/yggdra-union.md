@@ -27,7 +27,7 @@ A turn is planned with the cursor: over each unit in turn, looking for a fight t
 
 **YU-4. The turn's card is behind the toggle.** With the contextual toggle on, a press turns to the page of the card played this turn (its power, moves, skill and who can use it), and another back to the unit or the conditions. Moving the cursor to another unit brings back the units' pages, that unit's first.
 
-**YU-5. The last picture stays through fights, the enemy's turn and talk.** While a unit is moved or a union is formed, while two sides fight, through a fight's result and the enemy's turn, in the main menu, and while people talk in the middle of a battle, the second screen keeps the picture from just before.
+**YU-5. The last picture stays through fights, the enemy's turn and talk.** While a unit is moved or a union is formed, while two sides fight, through a fight's result and the enemy's turn, in the main menu, and while people talk in the middle of a battle, the second screen keeps the picture from just before. With no picture yet (a state loaded, or the game resumed, with a unit already picked up), that unit's page comes up.
 
 **YU-6. The logo elsewhere.** On the title, in the story and the talk before a battle, while the cards for a battle or the turn's card are chosen, in the main menu's full-screen lists and its Conditions, and from the items and cards won after a battle through saving to the next one, the second screen shows the logo.
 
@@ -43,7 +43,7 @@ USA and Europe the same; Japan's in brackets.
 - **`0x0300493C`** (`0x030048A8`) the unit under the cursor, as the address of its place in the table below; 0 for none. The enemy's turn moves it too.
 - **`0x02017D24`** (`0x02017D04`) the units, `0x28` bytes each: +0x0C morale, +0x10 the most it can be. A unit's place in it is its number.
 - **`0x030037B8`**, `0x030037B9` the Unit List's cursor: column and row (0 the player's units, 1 the enemy's). **`0x0300380F`** the number of the unit it's on, set by the game the frame after. All three are the same in Japan.
-- **The battlefield:** BG0CNT = `0x1C45` or `0x1CC5`. BG1CNT = `0x1D46` with the cursor, `0x1D47` with the main menu or the choice of a card, `0x1D45` in talk. The cursor is the player's while the hand of cards beside CARD is up: a sprite of tile 550 at 48, 146. Choosing the turn's card: the TURN sign, a sprite of tile 580 at 104, 72.
+- **The battlefield:** BG0CNT = `0x1C45` or `0x1CC5`. BG1CNT = `0x1D46` with the cursor, `0x1D47` with the main menu or the choice of a card, `0x1D45` in talk. The cursor is the player's while the hand of cards beside CARD is up: a sprite of tile 550 at 48, 146. With a unit picked up the hand is away and nothing else changes; the unit under the cursor stays that one, wherever its path goes. Choosing the turn's card: the TURN sign, a sprite of tile 580 at 104, 72.
 - **A fight's screens:** DISPCNT = `0x1F40`, BG2CNT = `0x1EC1` or `0x1EC2`. The full-screen lists have BG2CNT `0x..42` there.
 - **Fades:** by the palette, a few colours at a time, with no register or entry that tells for every screen: read off the picture (YU-8).
 - L opens the main menu: Unit List is the second, Card List the third, Conditions the third from the end (the list wraps; UP three times). Conditions has DISPCNT = `0x1F40`, BG1CNT = `0x1DC2`, BG2CNT = `0x1E41`; its lines slide in. SELECT opens the page of the one chosen. The turn's card is the first in the Card List.

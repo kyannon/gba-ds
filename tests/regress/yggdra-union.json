@@ -1356,6 +1356,131 @@
    ]
   },
   {
+   "id": "yu-us-picked",
+   "rom": "BYUE",
+   "state": "yggdra-union/us-last-fight.ss",
+   "desc": "a state with a unit picked up: its page; its path begun, put down: the same",
+   "rules": [
+    "YU-5",
+    "YU-2"
+   ],
+   "input": [
+    [
+     110,
+     "LEFT"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     230,
+     "B"
+    ],
+    [
+     234,
+     "-"
+    ],
+    [
+     280,
+     "B"
+    ],
+    [
+     284,
+     "-"
+    ]
+   ],
+   "shots": {
+    "picked": 100,
+    "path": 200,
+    "down": 420
+   },
+   "checks": [
+    {
+     "rule": "YU-5",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "YU-5",
+     "what": "the unit's page",
+     "type": "not_pixels",
+     "shot": "picked",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-5",
+     "what": "the same page",
+     "type": "same",
+     "a": {
+      "shot": "picked",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "path",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "YU-5",
+     "what": "the same page",
+     "type": "same",
+     "a": {
+      "shot": "picked",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
    "id": "yu-us-enemy-turn",
    "rom": "BYUE",
    "state": "yggdra-union/us-after-fight.ss",
