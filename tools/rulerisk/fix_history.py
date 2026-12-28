@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"503980bf": ("riviera-the-promised-land", "MAC", "STICKY"),  # device: kept pages empty on a second start in the same run: black
+	"503980bf/2": ("riviera-the-promised-land", "TIM", "RACE"),  # device: the little map on the game screen for a frame as a screen closes
 	"eaeb23e8": ("riviera-the-promised-land", "LOGO", "CONTENT"),  # device: the title's lettering cut out of a painting looked rough
 	"eaeb23e8/2": ("riviera-the-promised-land", "REG", "INCOMPLETE"),  # device: SELECT's menu took the map for the logo
 	"116eefe0": ("tekken-advance", "TIM", "INCOMPLETE"),  # device: the game cuts to black round its title cards with no fade: the second screen stayed lit
@@ -1201,4 +1203,6 @@ FIX_DETAIL = {
 	"116eefe0": dict(rule="TK-8", fix="sturdy"),  # the game screen itself read each frame
 	"eaeb23e8": dict(rule="RIV-1", fix="sturdy"),  # another screen of the game's, plain lettering on black
 	"eaeb23e8/2": dict(rule="RIV-2", fix="sturdy"),  # by the game's own screen byte
+	"503980bf": dict(rule="RIV-3", fix="sturdy"),  # forgotten with their pictures
+	"503980bf/2": dict(rule="RIV-8", fix="sturdy"),  # by the screen byte, five frames before
 }

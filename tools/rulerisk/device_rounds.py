@@ -1046,5 +1046,6 @@ ROUNDS = {
 	],
 	"riviera-the-promised-land": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 2),  # the logo rough, SELECT's menu lost the map; the little map off the game screen is a request
+		("2026-12-28", "side build rpg-batch-dec27 2 (952ed3d5)", 1),  # the little map flickers as START's map closes; its black second start was found from Yggdra Union's
 	],
 }
