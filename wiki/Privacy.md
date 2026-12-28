@@ -8,7 +8,7 @@ The app uses the network in two cases only, both of which you can switch off.
 
 ## RetroAchievements (off unless you sign in)
 
-If you sign in to [RetroAchievements](https://retroachievements.org) (on ROCKNIX and BananaOS, an account already set up in the system; on Android, **Settings > System > RetroAchievements: Sign In**), GBA DS talks to RetroAchievements' servers for the games you play. It sends:
+If you sign in to [RetroAchievements](https://retroachievements.org) (on ROCKNIX and BananaOS, an account already set up in the system; on Android, **Settings > System > More options > RetroAchievements**), GBA DS talks to RetroAchievements' servers for the games you play. It sends:
 
 - **Your user name and password**, once, to sign in. GBA DS keeps the token RetroAchievements answers with, not the password, and uses the token from then on.
 - **The checksum of the game's ROM file** (an MD5 of the whole file), to find the game's achievements. The ROM itself is never sent. A game played with a patch sends nothing: RetroAchievements is off for it.
@@ -37,7 +37,7 @@ Switch the check off with **Settings > System > Updates > Automatic checks**, or
 
 ## Logs and bug reports
 
-The log (`gba-ds.log`) and **Submit a Bug Report** stay on your device. A bug report is a `.zip` in the `bug-reports` folder, and nothing sends it: you attach it to a GitHub issue if you choose to. It holds your note, the device and system, the settings, a save state of the moment and one from about ten seconds before, the buttons you pressed in between, a picture of both screens, and copies of the log, GBA DS's settings files, and the game's cheats, patch choices and battery save. Passwords and sign-in tokens are taken out. File and folder names, and your RetroAchievements user name, can be in it. The game itself (the ROM) never is. Anything you attach to a public issue is public.
+The log (`gba-ds.log`) and **Bug report** stay on your device. A bug report is a `.zip` in the `bug-reports` folder, and nothing sends it: you attach it to a GitHub issue if you choose to. It holds your note, the device and system, the settings, a save state of the moment and one from about ten seconds before, the buttons you pressed in between, a picture of both screens, and copies of the log, GBA DS's settings files, and the game's cheats, patch choices and battery save. Passwords and sign-in tokens are taken out. File and folder names, and your RetroAchievements user name, can be in it. The game itself (the ROM) never is. Anything you attach to a public issue is public.
 
 ## The browser version
 

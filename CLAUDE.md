@@ -9,7 +9,7 @@ map (captured from a hidden second copy of the game) or the game's logo.
 User docs live in `wiki/` (published to the GitHub wiki by
 `.github/workflows/wiki.yml` when `main` moves, i.e. at release time; edit
 the pages there for user-visible changes, never the wiki directly); the
-README is the overview and build guide; CHANGELOG.md the history.
+README is the overview (building: `wiki/Building.md`); CHANGELOG.md the history.
 
 The owner (kyannon) tests every build on real hardware (the RG DS Plus on
 BananaOS) and reports back
@@ -316,7 +316,10 @@ into `dev` once it's in good shape, so that `dev` stays releasable.
 - **The merge, when the owner says the game is good:** merge `dev` into the
   branch, run `tools/regress.py <slug>`, then merge the branch into `dev` in
   one step. In that same merge, the changelog line goes under the open
-  version, the game into `wiki/Supported-games.md` (table and section) and
+  version, the game into the wiki (a row in its kind's page, such as
+  `wiki/Racing-games.md`, with its picture from `tools/make_game_picture.py`;
+  a line in `wiki/Compatible-games.md`'s list, and the counts on both pages;
+  tested romhacks in `wiki/Romhacks-and-patched-games.md`) and
   `docs/games/README.md`'s table (title, prefix, releases), and the README's count, and the "For the merge" heading comes out of the rules
   file. Then run only the cases the merge needs (the game's own, plus the
   cases of any shared code the branch changed: `tools/regress.py --changed`
@@ -444,7 +447,7 @@ release zip, which replaces the main install.
   including at a game branch's merge; a rules file's hand-written Mods row,
   romhacks known to work, goes into the table too; it also writes
   `dat/gba-ds-supported.dat`, No-Intro's entries for those official dumps, for
-  players' ROM managers: issue #129, the wiki's "Checking your ROMs"). At start the app logs
+  players' ROM managers: issue #129, the wiki's "Checking your games"). At start the app logs
   `ROM: CRC32 ...` (the tested dump, another official one, a known mod, or
   modified), and bug reports' info.txt has it as `ROM dump:`
   (`profile_dump`). Romhack support (issue #17; branch `patch-support`, merged into
@@ -977,7 +980,10 @@ release zip, which replaces the main install.
 - Shell safety checks block `rm` with a bare variable: use `"${VAR:?}"` or
   a literal path. `pkill -f PATTERN` can kill the shell running it (the
   pattern is in its own command line): keep a PID file instead.
-- **The owner's preferences:** player-facing text in plain sentence case;
+- **The owner's preferences:** README and wiki in casual, plain language (Dec 28,
+  2026): short sentences, what the player does first, technical detail only for
+  advanced settings and in "Under the hood" sections; menu names exactly as the
+  app shows them; player-facing text in plain sentence case;
   changelog lines and release notes written for players (What's new /
   Fixes / Known issues / Install / upgrade, checksums at the end); a test
   zip after every change (a widescreen patch alone: the `.ips` instead), with a short note of what changed and what to

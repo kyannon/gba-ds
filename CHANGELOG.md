@@ -100,6 +100,9 @@
 - In games played over both screens, changing a Display setting or swapping the screens in the pause menu no longer shows the wrong half until you go back to the game.
 - Super Mario Advance 2: with the SNES layout, X (top) now runs and carries, as on the Super Nintendo. It did a spin jump, which is still on A (right).
 
+### Documentation
+- **A new README and a new guide.** The [wiki](https://github.com/kyannon/gba-ds/wiki) now has a page for each kind of game, with a picture of every game on both screens; a guide to every menu and setting, with pictures; and install guides for GammaOS and the web player. All of it is in plainer words.
+
 ### Known issues
 - The new second screens: a save state made in the middle of a race or stage takes its picture from that moment, so it can differ from the one you get from the start.
 - Pokémon Mystery Dungeon: Red Rescue Team: the new floor picture has been tried in Tiny Woods only. Tony Hawk's Pro Skater 3: the picture behind the goal list has been tried in the Foundry only.
