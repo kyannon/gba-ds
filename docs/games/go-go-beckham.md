@@ -29,9 +29,11 @@ The game has no status screen. In a level the count and the hearts are along the
 
 **GGB-5. Logo elsewhere.** The language list, the title and its demo, the island, the club, the trials' map and the results.
 
+**GGB-6. Fades.** The second screen fades to white and to black and back with the game, whatever it shows: between the club, the trials' map and the cards, into a level and out of it.
+
 ## Addresses and how it was checked
 
-A level: BG2CNT 0x5E02. The HUD is sprites at priority 0 at rows 8 and 24: hearts tile 406 at x 192-218 and the coin tile 414 at 104 in palette 11, the figures tiles 434-469 in palette 0. The camera, the face and the ball are tiles 418-429 at x 8 and 24, y 136. The pause's words are palette 0 from tile 734.
+A level: BG2CNT 0x5E02. The HUD is sprites at priority 0 at rows 8 and 24: hearts tile 406 at x 192-218 and the coin tile 414 at 104 in palette 11, the figures tiles 434-469 in palette 0. The camera, the face and the ball are tiles 418-429 at x 8 and 24, y 136. The pause's words are palette 0 from tile 734. The fades are the whole palette's: its first colour (black) says how far to white, its third (white) how far to black, in every place with BG0CNT 0x1A00.
 
 ## Not covered yet
 
