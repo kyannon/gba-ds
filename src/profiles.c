@@ -19646,7 +19646,8 @@ static bool keod_strip(Emu* e) {
 	/* no heart left (he falls): wood where the three are, with nothing written there, and the lives at the right */
 	for (int x = 1; x < 7; ++x)
 		if (emu_read16(e, 0x0600E480 + x * 2) >> 12 == 12) return false;
-	return emu_read16(e, 0x0600E480 + 28 * 2) >> 12 == 12;
+	/* (the seventh column is the first key's outline, plain wood on the map before it writes a vision's name) */
+	return emu_read16(e, 0x0600E480 + 7 * 2) >> 12 == 13 && emu_read16(e, 0x0600E480 + 28 * 2) >> 12 == 12;
 }
 /* the last boss's place: nothing on the sky's layer, one tile all over it (its scenery is on BG1) */
 static bool keod_no_sky(Emu* e) {

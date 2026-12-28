@@ -262,6 +262,32 @@
    ]
   },
   {
+   "id": "keod-jp-map-bare",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-map-bare.ss",
+   "desc": "Japan, the way to a vision, its strip still bare: the logo, no planks",
+   "rules": [
+    "KEOD-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "KEOD-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
    "id": "keod-jp-no-hearts",
    "rom": "AKLJ",
    "state": "klonoa-empire-of-dreams/jp-no-hearts.ss",
