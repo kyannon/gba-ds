@@ -8185,6 +8185,156 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
 	return NULL;
 }
 
+/* ------------------------------ Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan)
+ *
+ * docs/games/hamtaro-ham-ham-heartbreak.md, "Addresses", has where these come from. The game is a set of screens (a
+ * group and a number in it), each run by a script; the scripts' variables are bytes at `vars`. */
+typedef struct {
+	char region;
+	uint32_t group, screen; /* the screen up: its group and its number */
+	uint32_t script;        /* where the script has got to */
+	uint32_t vars;          /* the scripts' variables: HHB_GO, HHB_PLACE */
+	uint32_t counts;        /* what the Status counts (seeds, acorns, rocks and the rest), halfwords */
+	uint32_t change;        /* in the ROM: the script command that goes to group HHB_PAGES, which looks at HHB_GO */
+} HhbRegion;
+static const HhbRegion hhbRegions[] = {
+	{ 'E', 0x03002C48, 0x03001F58, 0x03002C50, 0x02003990, 0x0201D0B0, 0x0804D424 },
+	{ 'P', 0x03002C58, 0x03001F68, 0x03002C60, 0x02004520, 0x0201DC40, 0x080202F8 },
+	{ 'J', 0x03002B28, 0x03001E38, 0x03002B30, 0x02005550, 0x0201EC70, 0x0804C398 },
+};
+#define HHB_WAIT 0x03000014 /* bytes the script skips before its next command, and that command (the same in every release) */
+#define HHB_COMMAND 0x03000010
+#define HHB_CHANGE_IS 0x0A0E /* what `change` holds: the command, and the group */
+#define HHB_PAGES 0x0A  /* the group of the screens over the game: */
+#define HHB_MAP 3
+#define HHB_DICTIONARY 4
+#define HHB_STATUS 5    /* (with its Items, Gems and A-Box) */
+#define HHB_GO 0x0F     /* variable: which of them to go to */
+#define HHB_PLACE 0x6C  /* variable: the place on the map, 1 the Clubhouse to 7; 0 before the map is first seen */
+#define HHB_V_LOGO 0xF0000300  /* 1 where the logo is shown (HHB-4) */
+#define HHB_V_TITLE 0xF0000301 /* 1 from power-on to the naming screen */
+#define HHB_V_COUNTS 0xF0000302 /* what the Status counts, hashed */
+#define HHB_V_PLACE 0xF0000303
+#define HHB_V_FIELD 0xF0000304  /* 1 in a place, walking or talking: where the copy can go to the pictures from */
+
+static const HhbRegion* hhb_region(Emu* e) {
+	for (size_t i = 1; i < sizeof(hhbRegions) / sizeof(*hhbRegions); ++i)
+		if (hhbRegions[i].region == e->gameCode[3]) return &hhbRegions[i];
+	return &hhbRegions[0];
+}
+static uint8_t hhb_place(Emu* e, const HhbRegion* r) {
+	return emu_read8(e, r->vars + HHB_PLACE);
+}
+/* a screen of group HHB_PAGES */
+static bool hhb_page(Emu* e, const HhbRegion* r, int screen) {
+	return emu_read8(e, r->group) == HHB_PAGES && emu_read8(e, r->screen) == screen;
+}
+static uint32_t hhb_virt(Emu* e, uint32_t addr) {
+	const HhbRegion* r = hhb_region(e);
+	const uint8_t group = emu_read8(e, r->group), screen = emu_read8(e, r->screen), place = hhb_place(e, r);
+	switch (addr) {
+	case HHB_V_TITLE:
+		return group == 0 || (group == HHB_PAGES && screen <= 2);
+	case HHB_V_LOGO:
+		return group == 0 || group > HHB_PAGES || place < 1 || place > 7
+		    || (group == HHB_PAGES && (screen < HHB_MAP || screen > HHB_STATUS));
+	case HHB_V_COUNTS: {
+		uint32_t h = 2166136261u;
+		for (uint32_t a = 0; a < 0x20; a += 2) h = (h ^ emu_read16(e, r->counts + a)) * 16777619u;
+		return h;
+	}
+	case HHB_V_PLACE:
+		return place;
+	case HHB_V_FIELD:
+		return group >= 1 && group < HHB_PAGES && place >= 1 && place <= 7;
+	}
+	return 0;
+}
+/* the game's own map open: the Status (HHB-6) */
+static int hhb_hold(Emu* live) {
+	const HhbRegion* r = hhb_region(live);
+	if (hhb_page(live, r, HHB_MAP)) return 1;
+	return hhb_page(live, r, HHB_STATUS) ? 0 : -1;
+}
+/* The player's Status opened with SELECT. Tried for a second and a half: rolling along, the two come to a stop first.
+ * `before`: the game as it was when the press that worked was made */
+static bool hhb_open_status(Emu* s, const HhbRegion* r, void* before) {
+	aw_run_blind(s, 0, 2);
+	for (int t = 0; t < 4 && !emu_cancelled(s); ++t) {
+		emu_state_save(s, before);
+		aw_run_blind(s, K_SELECT, 3);
+		for (int f = 0; f < 20; ++f) {
+			if (hhb_page(s, r, HHB_STATUS)) return true;
+			emu_frame_blind(s, 0);
+		}
+	}
+	return false;
+}
+/* Run till `screen` has come up and is whole. Window 0 is the wipe that uncovers it: there, then gone. The Status keeps
+ * the other windows for its meter, and its background never stops moving, so each is taken a set time after the wipe:
+ * every capture the same. `open`: the frames it may take to be the screen up at all */
+static bool hhb_whole(Emu* s, const HhbRegion* r, int screen, int open) {
+	bool wiped = false;
+	for (int f = 0, whole = 0; f < 120 && !emu_cancelled(s); ++f) {
+		const bool up = hhb_page(s, r, screen);
+		if (!up && f > open) return false;
+		if (up) emu_frame(s, 0);
+		else emu_frame_blind(s, 0);
+		if (!hhb_page(s, r, screen) || (emu_read16(s, 0x04000000) & 0x2000)) wiped = hhb_page(s, r, screen), whole = 0;
+		else if (wiped && ++whole == 4) return true;
+	}
+	return false;
+}
+/* The two pictures: the map (HHB-2), then the Status (HHB-3) without its choices and its button names: their sprites
+ * left out, and the rows they're on drawn without BG1, their cards' and names' layer (the word Status down the right
+ * is on it too, and stays). The Status first, with SELECT, as the player opens it: where that does nothing (words on
+ * the screen, a scene, a place still coming up) neither is taken, for the map would have bits of it. The map is only
+ * ever shown between two places, so the copy is sent there as the game's own scripts go. */
+static const char* hhb_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	static const SpriteRule choices[] = { { 0, 100, 160, 159, 0, 1023, -1 } };
+	const HhbRegion* r = hhb_region(s);
+	const int max = *n;
+	*n = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	if (emu_read16(s, r->change) != HHB_CHANGE_IS) return "not the game's own script there";
+	if (!emu_state_load(s, state)) return "no state";
+	void* before = malloc(emu_state_size(s));
+	if (!before) return "no memory";
+	const char* why = NULL;
+	if (!hhb_open_status(s, r, before)) {
+		why = "map button did nothing";
+	} else if (!hhb_whole(s, r, HHB_STATUS, 0)) {
+		why = "the Status didn't come up whole";
+	} else {
+		fb_out(s, out[1], w, GBA_H);
+		emu_hide_sprites(s, choices, 1);
+		paint_layers(s, out[1], w, 0x1D, 0, 103, 225, GBA_H - 1);
+		emu_hide_sprites(s, NULL, 0);
+		emu_state_load(s, before);
+		emu_write8(s, r->vars + HHB_GO, HHB_MAP);
+		emu_write32(s, r->script, r->change);
+		emu_write32(s, HHB_WAIT, 0);
+		emu_write8(s, HHB_COMMAND, 0);
+		if (hhb_whole(s, r, HHB_MAP, 30)) fb_out(s, out[0], w, GBA_H);
+		else why = "the map didn't open";
+	}
+	free(before);
+	if (!why) *n = 2;
+	return why;
+}
+static void hhb_eur(MapProfile* p) {
+	/* a language list first (A: English) */
+	static const MacroStep steps[] = { { 0, 50 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 },
+		{ 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 },
+		{ K_A, 3 }, { 0, 209 } };
+	SET_LOGO_STEPS(p, steps);
+}
+static void hhb_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 60 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 309 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* ------------------------------ Mega Man Zero (Rockman Zero in Japan)
  *
  * The same RAM in both releases. docs/games/mega-man-zero.md, "Addresses", has where these come from. */
@@ -24232,6 +24382,31 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 	},
 	{
+		/* Hamtaro: Ham-Ham Heartbreak (USA; Europe and Japan, Tottoko Hamutarou 3, in variants[]): the game's map and,
+		 * beside it, its Status: hhb_pages. */
+		.codes = { "AH3E" },
+		.title = "Hamtaro: Ham-Ham Heartbreak",
+		/* the lettering alone on BG1; START skips the notices and the heart's film (HHB-1) */
+		.logo = { .steps = { { 0, 60 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 },
+		                     { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 309 } },
+		          .layer = 1 },
+		.composePages = hhb_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = hhb_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* in a place, conversations too: the copy goes to its screens by itself. Not from those screens (a copy taken with
+		 * the player's Status open came out black): the last pictures stay (HHB-5) */
+		.live = { { HHB_V_FIELD, 1, 1, 4 } },
+		.menu = { { HHB_V_TITLE, 1, 1, 4 } },
+		.virt = hhb_virt,
+		/* another place, or something found or spent: taken again at once */
+		.room = { { HHB_V_PLACE, 0, 0, 4 }, { HHB_V_COUNTS, 0, 0, 4 } },
+		/* Ham-Jam, dressing up, the ending (HHB-4) */
+		.logoIf = { { HHB_V_LOGO, 1, 1, 4 } },
+		.logoIfLast = true,
+	},
+	{
 		/* Mega Man Zero (USA and Europe; Rockman Zero in Japan, the same RAM and screens): the pause menu's
 		 * status page, and beside it its ELF LIST, for while the player has the status page open: mmz_pages. */
 		.codes = { "AZCE", "ARZJ" },
@@ -28959,6 +29134,9 @@ static const Variant variants[] = {
 	{ "APC2", "APCE", 0, pmc_arrangement },
 	{ "APC3", "APCE", 0, pmc_pacattack },
 	{ "APC4", "APCE", 0, pmc_pacmania },
+	/* Hamtaro: Ham-Ham Heartbreak (Europe; Japan): its own titles (HHB-1) */
+	{ "AH3P", "AH3E", 0, hhb_eur },
+	{ "AH3J", "AH3E", 0, hhb_jpn },
 	/* The Sims (Japan): The Sims Bustin' Out's game, its own title (TSB-1) */
 	{ "B4PJ", "ASIE", 0, tsb_jpn },
 	/* Tom and Jerry in Infurnal Escape (Europe): its language list first (TJ-1) */
