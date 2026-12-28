@@ -1092,4 +1092,9 @@ ROUNDS = {
 		("2026-12-28", "side build batch-boktai-2-3 3 (704b682f)", 0),  # sunrise and sunset added; one wish: a border round them
 		("2026-12-28", "side build batch-boktai-2-3 4 (0500a5aa)", 0),  # "both look good"; no hitch in Boktai 3
 	],
+	"alien-hominid": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 0),  # "looks good"
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
+	],
 }
