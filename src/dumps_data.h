@@ -378,6 +378,8 @@ static const KnownDump knownDumps[] = {
 	{ "B24E", 0xdd0ac86c, true, false, "Pokemon Mystery Dungeon - Red Rescue Team (USA, Australia)" },
 	{ "B24J", 0x1a1baa50, true, false, "Pokemon Fushigi no Dungeon - Aka no Kyuujotai (Japan)" },
 	{ "B24P", 0xc1d18fe4, true, false, "Pokemon Mystery Dungeon - Red Rescue Team (Europe) (En,Fr,De,Es,It)" },
+	{ "B2RE", 0x2aee0380, true, false, "Super Robot Taisen - Original Generation 2 (USA)" },
+	{ "B2RJ", 0xa608800f, true, false, "Super Robot Taisen - Original Generation 2 (Japan)" },
 	{ "B3DJ", 0x2d6e4c3b, true, false, "Densetsu no Stafy 3 (Japan) (Rev 1)" },
 	{ "B3DJ", 0x59ca95c6, false, false, "Densetsu no Stafy 3 (Japan) (Rev 1) (Virtual Console)" },
 	{ "B3DJ", 0xfcaf1aa8, true, false, "Densetsu no Stafy 3 (Japan)" },

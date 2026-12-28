@@ -536,6 +536,8 @@ FIXES = {
 	"092ffaa7/2": ("super-mario-advance", "LOGO", "CONTENT"),  # device: stray pixels left on Japan's
 	"4e16125c": ("super-robot-taisen-original-generation", "LOGO", "RANGE"),  # device (the owner, side build 22): all three logos cut at the top or bottom
 	"4e16125c/2": ("super-robot-taisen-original-generation", "LOGO", "CONTENT"),  # device (the owner, side build 22): Japan's blue line round the ring
+	"1b1084c4": ("super-robot-taisen-original-generation-2", "RAM", "WRONGVAR"),  # device (the owner, side build 3): the hover bar stayed on the battleship (0x02000850 isn't an aiming flag)
+	"1b1084c4/2": ("super-robot-taisen-original-generation-2", "RAM", "RACE"),  # device (the owner, side build 3): the hover bar showed for a frame (the test read after the frame it came)
 	"3bf2a2ab": ("mega-man-zero", "GEO", "INCOMPLETE"),  # device: sprites behind the hidden health bar lost a bar-shaped piece
 	"43ab2aa9": ("mega-man-zero", "GEO", "INCOMPLETE"),  # review: a longer health bar starts higher
 	"43ab2aa9/2": ("mega-man-zero", "RAM", "RACE"),  # review: the tile map emptied for a frame in a slowdown
@@ -1118,6 +1120,8 @@ FIX_DETAIL = {
 	"092ffaa7/2": dict(rule="SMB2-6", fix="patch"),  # more colours on its list
 	"4e16125c": dict(rule="SRTOG-1", fix="sturdy"),  # the whole ring measured on the title
 	"4e16125c/2": dict(rule="SRTOG-1", fix="sturdy"),  # the edge's shades left out
+	"1b1084c4": dict(rule="SRTOG2-10", fix="sturdy"),  # the aiming test dropped for the bars' shape
+	"1b1084c4/2": dict(rule="SRTOG2-10", fix="sturdy"),  # the rested-frames count, a frame ahead
 	"3bf2a2ab": dict(rule="MMZ-7", fix="sturdy"),  # the picture behind the bar has the game's sprites in it
 	"43ab2aa9": dict(rule="MMZ-2", fix="sturdy"),  # every length the game has, measured
 	"43ab2aa9/2": dict(rule="MMZ-7/slow", fix="sturdy"),  # the screen's own map too

@@ -1,0 +1,1485 @@
+{
+ "game": "Super Robot Taisen: Original Generation 2",
+ "rules": "docs/games/super-robot-taisen-original-generation-2.md",
+ "cases": [
+  {
+   "id": "og2-logo-b2re",
+   "kind": "logo",
+   "rom": "B2RE",
+   "desc": "B2RE logo extraction",
+   "rules": [
+    "GEN-1",
+    "SRTOG2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "og2-us-title",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-title.ss",
+   "desc": "the title screen (USA): the logo",
+   "rules": [
+    "SRTOG2-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 200
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-1",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "og2-us-intermission",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-intermission.ss",
+   "desc": "the intermission between episodes (USA): the logo",
+   "rules": [
+    "SRTOG2-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "intermission": 200
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-1",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "intermission",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "og2-us-story",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-story.ss",
+   "desc": "a story scene with a conversation before the battle (USA): the logo",
+   "rules": [
+    "SRTOG2-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "story": 200
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-1",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "story",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "og2-us-mission",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-map.ss",
+   "desc": "the cursor on an empty square (USA): the Mission screen, then Btl Mastery's",
+   "rules": [
+    "SRTOG2-2",
+    "SRTOG2-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     60,
+     "RIGHT"
+    ],
+    [
+     66,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 260,
+    "second": 570
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-2",
+     "what": "two pages",
+     "type": "log",
+     "match": "map updated \\(2 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "SRTOG2-2",
+     "what": "the second page after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.01
+    }
+   ]
+  },
+  {
+   "id": "og2-us-hover",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-map.ss",
+   "desc": "the cursor on Excellen (USA): his window, widened; A picks him, his move, the cursor moved: held",
+   "rules": [
+    "SRTOG2-4",
+    "SRTOG2-5",
+    "SRTOG2-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     0,
+     "-"
+    ],
+    [
+     220,
+     "A"
+    ],
+    [
+     226,
+     "-"
+    ],
+    [
+     330,
+     "UP"
+    ],
+    [
+     336,
+     "-"
+    ],
+    [
+     360,
+     "UP"
+    ],
+    [
+     366,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hover": 200,
+    "picked": 300,
+    "moved": 520
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-4",
+     "what": "Excellen's window",
+     "type": "not_uniform",
+     "shot": "hover",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG2-5",
+     "what": "held as he's picked",
+     "type": "same",
+     "a": {
+      "shot": "hover",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "picked",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-5",
+     "what": "held as he moves",
+     "type": "same",
+     "a": {
+      "shot": "hover",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "og2-us-enemy-attack",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-map.ss",
+   "desc": "the cursor rests (the units' windows taken), End Phase; an enemy attacks Kyosuke (USA): his window through the forecast and battle scene; partway into the battle scene: the second screen as faded as the game screen",
+   "rules": [
+    "SRTOG2-2",
+    "SRTOG2-6",
+    "SRTOG2-8"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     300,
+     "RIGHT"
+    ],
+    [
+     306,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     426,
+     "-"
+    ],
+    [
+     470,
+     "A"
+    ],
+    [
+     476,
+     "-"
+    ],
+    [
+     520,
+     "A"
+    ],
+    [
+     526,
+     "-"
+    ],
+    [
+     801,
+     "A"
+    ],
+    [
+     807,
+     "-"
+    ]
+   ],
+   "shots": {
+    "rest": 400,
+    "forecast": 800,
+    "battle": 1000,
+    "fade": 822
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-6",
+     "what": "the unit attacked",
+     "type": "not_uniform",
+     "shot": "forecast",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG2-6",
+     "what": "through the battle scene",
+     "type": "same",
+     "a": {
+      "shot": "forecast",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "battle",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "og2-us-minimap",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-map.ss",
+   "desc": "SELECT's minimap (USA): the Mission screen",
+   "rules": [
+    "SRTOG2-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     60,
+     "RIGHT"
+    ],
+    [
+     66,
+     "-"
+    ],
+    [
+     360,
+     "SELECT"
+    ],
+    [
+     366,
+     "-"
+    ]
+   ],
+   "shots": {
+    "mini": 560
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-2",
+     "what": "the Mission screen",
+     "type": "not_uniform",
+     "shot": "mini",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "og2-logo-b2rj",
+   "kind": "logo",
+   "rom": "B2RJ",
+   "desc": "B2RJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "SRTOG2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "og2-jp-title",
+   "rom": "B2RJ",
+   "state": "super-robot-taisen-original-generation-2/jp-title.ss",
+   "desc": "the title screen (Japan): the logo",
+   "rules": [
+    "SRTOG2-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 200
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-1",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "title",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "og2-jp-intermission",
+   "rom": "B2RJ",
+   "state": "super-robot-taisen-original-generation-2/jp-intermission.ss",
+   "desc": "the intermission between episodes (Japan): the logo",
+   "rules": [
+    "SRTOG2-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "intermission": 200
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-1",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "intermission",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "og2-jp-story",
+   "rom": "B2RJ",
+   "state": "super-robot-taisen-original-generation-2/jp-story.ss",
+   "desc": "a story scene with a conversation before the battle (Japan): the logo",
+   "rules": [
+    "SRTOG2-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "story": 200
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-1",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "story",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "og2-jp-mission",
+   "rom": "B2RJ",
+   "state": "super-robot-taisen-original-generation-2/jp-map.ss",
+   "desc": "the cursor on an empty square (Japan): the Mission screen, then Btl Mastery's",
+   "rules": [
+    "SRTOG2-2",
+    "SRTOG2-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 260,
+    "second": 570
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-2",
+     "what": "two pages",
+     "type": "log",
+     "match": "map updated \\(2 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "SRTOG2-2",
+     "what": "the second page after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.01
+    }
+   ]
+  },
+  {
+   "id": "og2-jp-hover",
+   "rom": "B2RJ",
+   "state": "super-robot-taisen-original-generation-2/jp-map.ss",
+   "desc": "the cursor on Kyosuke (Japan): his window, widened; A picks him, his move, the cursor moved: held",
+   "rules": [
+    "SRTOG2-4",
+    "SRTOG2-5",
+    "SRTOG2-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     60,
+     "RIGHT"
+    ],
+    [
+     66,
+     "-"
+    ],
+    [
+     220,
+     "A"
+    ],
+    [
+     226,
+     "-"
+    ],
+    [
+     330,
+     "UP"
+    ],
+    [
+     336,
+     "-"
+    ],
+    [
+     360,
+     "UP"
+    ],
+    [
+     366,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hover": 200,
+    "picked": 300,
+    "moved": 520
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-4",
+     "what": "Kyosuke's window",
+     "type": "not_uniform",
+     "shot": "hover",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG2-5",
+     "what": "held as he's picked",
+     "type": "same",
+     "a": {
+      "shot": "hover",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "picked",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-5",
+     "what": "held as he moves",
+     "type": "same",
+     "a": {
+      "shot": "hover",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "moved",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "og2-jp-enemy-attack",
+   "rom": "B2RJ",
+   "state": "super-robot-taisen-original-generation-2/jp-map.ss",
+   "desc": "the cursor rests (the units' windows taken), End Phase; an enemy attacks Kyosuke (Japan): his window through the forecast and battle scene; partway into the battle scene: the second screen as faded as the game screen",
+   "rules": [
+    "SRTOG2-2",
+    "SRTOG2-6",
+    "SRTOG2-8"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     426,
+     "-"
+    ],
+    [
+     470,
+     "A"
+    ],
+    [
+     476,
+     "-"
+    ],
+    [
+     520,
+     "A"
+    ],
+    [
+     526,
+     "-"
+    ],
+    [
+     801,
+     "A"
+    ],
+    [
+     807,
+     "-"
+    ]
+   ],
+   "shots": {
+    "rest": 400,
+    "forecast": 800,
+    "battle": 1000,
+    "fade": 822
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-6",
+     "what": "the unit attacked",
+     "type": "not_uniform",
+     "shot": "forecast",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG2-6",
+     "what": "through the battle scene",
+     "type": "same",
+     "a": {
+      "shot": "forecast",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "battle",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "og2-jp-minimap",
+   "rom": "B2RJ",
+   "state": "super-robot-taisen-original-generation-2/jp-map.ss",
+   "desc": "SELECT's minimap (Japan): the Mission screen",
+   "rules": [
+    "SRTOG2-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     0,
+     "-"
+    ],
+    [
+     360,
+     "SELECT"
+    ],
+    [
+     366,
+     "-"
+    ]
+   ],
+   "shots": {
+    "mini": 560
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-2",
+     "what": "the Mission screen",
+     "type": "not_uniform",
+     "shot": "mini",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "og2-us-midtalk",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-s12-start.ss",
+   "desc": "scenario 0x12 (found by the bot from the episode 9 data, Dec 26): the battle's first free cursor; End Phase; an enemy attacks Ibis: her window; her line in the middle of the enemy's turn: the logo",
+   "rules": [
+    "SRTOG2-1",
+    "SRTOG2-6"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     300,
+     "B"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     328,
+     "B"
+    ],
+    [
+     332,
+     "-"
+    ],
+    [
+     348,
+     "RIGHT"
+    ],
+    [
+     352,
+     "-"
+    ],
+    [
+     368,
+     "B"
+    ],
+    [
+     372,
+     "-"
+    ],
+    [
+     396,
+     "B"
+    ],
+    [
+     400,
+     "-"
+    ],
+    [
+     416,
+     "A"
+    ],
+    [
+     420,
+     "-"
+    ],
+    [
+     444,
+     "A"
+    ],
+    [
+     448,
+     "-"
+    ],
+    [
+     472,
+     "A"
+    ],
+    [
+     476,
+     "-"
+    ],
+    [
+     516,
+     "A"
+    ],
+    [
+     520,
+     "-"
+    ],
+    [
+     540,
+     "A"
+    ],
+    [
+     544,
+     "-"
+    ],
+    [
+     564,
+     "A"
+    ],
+    [
+     568,
+     "-"
+    ],
+    [
+     588,
+     "A"
+    ],
+    [
+     592,
+     "-"
+    ],
+    [
+     612,
+     "A"
+    ],
+    [
+     616,
+     "-"
+    ],
+    [
+     636,
+     "A"
+    ],
+    [
+     640,
+     "-"
+    ],
+    [
+     660,
+     "A"
+    ],
+    [
+     664,
+     "-"
+    ],
+    [
+     684,
+     "A"
+    ],
+    [
+     688,
+     "-"
+    ],
+    [
+     708,
+     "DOWN"
+    ],
+    [
+     712,
+     "-"
+    ],
+    [
+     724,
+     "DOWN"
+    ],
+    [
+     728,
+     "-"
+    ],
+    [
+     740,
+     "A"
+    ],
+    [
+     744,
+     "-"
+    ],
+    [
+     764,
+     "UP"
+    ],
+    [
+     768,
+     "-"
+    ],
+    [
+     780,
+     "UP"
+    ],
+    [
+     784,
+     "-"
+    ],
+    [
+     796,
+     "A"
+    ],
+    [
+     800,
+     "-"
+    ]
+   ],
+   "shots": {
+    "attacked": 780,
+    "talk": 840
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-6",
+     "what": "the unit attacked",
+     "type": "not_uniform",
+     "shot": "attacked",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "SRTOG2-1",
+     "what": "the logo during the conversation",
+     "type": "uniform",
+     "shot": "talk",
+     "rect": [
+      40,
+      80,
+      240,
+      120
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "og2-us-bar",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-turn3-menu.ss",
+   "desc": "turn 3 of the first battle, Lamia's command menu: B, the cursor on her: no HP and EN bar on the game screen (her window on the second); A, attack, Illusion Arrow, the cursor on an enemy: the two aiming bars show",
+   "rules": [
+    "SRTOG2-4",
+    "SRTOG2-10"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     30,
+     "B"
+    ],
+    [
+     36,
+     "-"
+    ],
+    [
+     210,
+     "B"
+    ],
+    [
+     216,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     266,
+     "-"
+    ],
+    [
+     300,
+     "DOWN"
+    ],
+    [
+     306,
+     "-"
+    ],
+    [
+     330,
+     "A"
+    ],
+    [
+     336,
+     "-"
+    ],
+    [
+     380,
+     "DOWN"
+    ],
+    [
+     386,
+     "-"
+    ],
+    [
+     400,
+     "DOWN"
+    ],
+    [
+     406,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     426,
+     "-"
+    ],
+    [
+     480,
+     "LEFT"
+    ],
+    [
+     486,
+     "-"
+    ],
+    [
+     500,
+     "LEFT"
+    ],
+    [
+     506,
+     "-"
+    ],
+    [
+     520,
+     "LEFT"
+    ],
+    [
+     526,
+     "-"
+    ],
+    [
+     540,
+     "UP"
+    ],
+    [
+     546,
+     "-"
+    ],
+    [
+     560,
+     "UP"
+    ],
+    [
+     566,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hover": 120,
+    "aim": 640
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-10",
+     "what": "the aiming bars on the game screen, not the hover bar",
+     "type": "differs",
+     "a": {
+      "shot": "hover",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "aim",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "og2-us-bar-frames",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-map.ss",
+   "desc": "the cursor off Excellen and back: no HP and EN bar on any frame as it comes (the owner saw one frame of it); R to the battleship: none either",
+   "rules": [
+    "SRTOG2-10"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     61,
+     "RIGHT"
+    ],
+    [
+     67,
+     "-"
+    ],
+    [
+     100,
+     "LEFT"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "R"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "shots": {
+    "f136": 136,
+    "f137": 137,
+    "f138": 138,
+    "f139": 139,
+    "f140": 140,
+    "f141": 141,
+    "f142": 142,
+    "ship_early": 225,
+    "ship": 300,
+    "f135": 135
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 136 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f136",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 137 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f137",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 138 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f138",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 139 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f139",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 140 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f140",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 141 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f141",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 142 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f142",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on the battleship (HP 14000, its weapons' range up)",
+     "type": "same",
+     "a": {
+      "shot": "ship_early",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "ship",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -866,7 +866,7 @@ static void second_map_setup(const char* code, bool logoOnly) {
 		int nRules = 0;
 		while (prof && nRules < (int) (sizeof(prof->hideSprites) / sizeof(prof->hideSprites[0])) && prof->hideSprites[nRules].x1) ++nRules;
 		/* (with hideWhen: off until the frame loop finds it matching) */
-		sec.hideWhenProf = prof && nRules && prof->hideWhen[0].addr ? prof : NULL;
+		sec.hideWhenProf = prof && (nRules || prof->hideLayers) && prof->hideWhen[0].addr ? prof : NULL; /* (layers alone: SRTOG2-10) */
 		sec.hideWhenN = nRules, sec.hideWhenOn = false;
 		if (sec.hideWhenProf && sec.hideWhenProf->hideLayers) emu_layers(sec.emu, 0x1F); /* (hideLayers: on until hideWhen matches) */
 		emu_hide_sprites(sec.emu, prof && !sec.hideWhenProf ? prof->hideSprites : NULL, sec.hideWhenProf ? 0 : nRules);
@@ -1533,13 +1533,42 @@ static int whole_palette(void) {
 	return whole.byPal > 0 ? (low * WHOLE_FULL + 15) / 31 : whole.byPal < 0 ? -((31 - high) * WHOLE_FULL / 31) : 0;
 }
 
+/* hud.fadeFrame: a fade read from the game screen, 0 to WHOLE_FULL of white (> 0) or black (< 0): its brightest channel
+ * coming down from full by a few steps at a time (to black), or its darkest up from none (to white); back as they return.
+ * frameFade.dir: 0 none, -1 black, 1 white */
+static struct {
+	int dir, high, low, stood;
+} frameFade;
+static int whole_frame(void) {
+	int high = 0, low = 255;
+	for (int i = 0; i < GBA_W * GBA_H; i += EMU_DARK_STEP) {
+		const uint32_t c = emu_pixel_n(sec.emu, i);
+		const int r = c & 0xFF, g = c >> 8 & 0xFF, b = c >> 16 & 0xFF, hi = S_MAX(r, S_MAX(g, b)), lo = S_MIN(r, S_MIN(g, b));
+		if (hi > high) high = hi;
+		if (lo < low) low = lo;
+	}
+	const int highWas = frameFade.high, lowWas = frameFade.low;
+	frameFade.stood = high == highWas && low == lowWas ? frameFade.stood + 1 : 0;
+	frameFade.high = high, frameFade.low = low;
+	if (!frameFade.dir) {
+		/* (a step of at most 40 of 255 from full: a fade, not a cut to a darker scene) */
+		if (highWas >= 247 && high < highWas && highWas - high <= 40 && low == 0) frameFade.dir = -1;
+		else if (lowWas <= 8 && low > lowWas && low - lowWas <= 40 && high >= 247) frameFade.dir = 1;
+	}
+	/* (over: all the way back, or standing part way for a while: a scene that is that dark) */
+	if (frameFade.dir < 0 && (high >= 247 || (high && frameFade.stood > 12))) frameFade.dir = 0;
+	if (frameFade.dir > 0 && (low <= 8 || (low < 255 && frameFade.stood > 12))) frameFade.dir = 0;
+	return frameFade.dir < 0 ? -((255 - high) * WHOLE_FULL / 255) : frameFade.dir > 0 ? low * WHOLE_FULL / 255 : 0;
+}
+
 /* hud.fadeWhole: how far the game's fade is this frame */
 static void whole_step(void) {
 	const uint16_t disp = emu_read16(sec.emu, 0x04000000), bld = emu_read16(sec.emu, 0x04000050);
 	const unsigned on = (disp >> 8) & 0x1F;
 	const int mode = (bld >> 6) & 3, was = whole.amount;
 	const bool wasWhite = whole.white;
-	const int pal = whole_palette();
+	int pal = whole_palette();
+	if (!pal && hud.hudProf && hud.hudProf->hud.fadeFrame) pal = whole_frame();
 	if (on && mode >= 2 && !(on & ~bld)) {
 		whole.amount = S_MIN(emu_read16(sec.emu, 0x04000054) & 31, WHOLE_FULL);
 		whole.white = mode == 2;

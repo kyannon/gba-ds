@@ -997,6 +997,12 @@ ROUNDS = {
 	"dk-king-of-swing": [
 		("2026-12-26", "side build logo-outlines-redrawn-8 1 (dd7a1c69)", 0),  # the redrawn logo: "other logos in this set look good"
 	],
+	"super-robot-taisen-original-generation-2": [
+		("2026-12-26", "side build super-robot-taisen-original-generation-2 1 (2b95ea35)", 0),  # "the rules feel OK so far" (four wishes, no faults)
+		("2026-12-27", "side build super-robot-taisen-original-generation-2 2 (d413223d)", 0),  # "rules otherwise are working as intended on device"
+		("2026-12-27", "side build super-robot-taisen-original-generation-2 3 (c708aa4d)", 2),  # the hover bar for a frame; not hidden on the battleship
+		("2026-12-27", "side build super-robot-taisen-original-generation-2 4 (2bbd2cb8)", 0),  # "works in testing": the merge
+	],
 	"game-boy-wars-advance-1-2": [
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 0),  # the stray pixels removed: not on the owner's list of faults
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"

@@ -3413,6 +3413,23 @@
     "3": ["jp-town-arrive.ss", "Cyril's menu on the world map: its Laws on the second screen (FT-14); A into the Pub, then its Shop and Monster Bank: the logo in each, not a Status (FT-7; issue #169's other side)"]
    }
   },
+  "super-robot-taisen-original-generation-2": {
+   "Super Robot Taisen - Original Generation 2 (USA)": {
+    "1": ["us-map.ss", "The first battle, the player's turn 2 (the owner's suspend save): the cursor on a unit shows its window, rebuilt as big as the whole screen (the portrait top left); move to an empty square (RIGHT): the Mission screen, then Btl Mastery's every 5 seconds, each one's two boxes across the whole screen; pick a unit (A) and its window stays through its turn; SELECT's minimap: the Mission screen (SRTOG2-2, SRTOG2-4, SRTOG2-5, SRTOG2-7)"],
+    "2": ["us-map.ss", "The same moment: leave the cursor still a few seconds, then End Phase (A on an empty square, End Phase, Yes): when an enemy attacks Kyosuke, his window, from the forecast through the battle scene; the second screen fades with the game (SRTOG2-6, SRTOG2-8)"],
+    "3": ["us-story.ss", "A story scene before a battle: the logo, through the conversation and onto the battle map until the cursor is free (SRTOG2-1)"],
+    "4": ["us-intermission.ss", "The intermission: the logo (SRTOG2-1)"],
+    "5": ["us-title.ss", "The title: the logo, without the ring round it (SRTOG2-1)"],
+    "6": ["us-s12-start.ss", "A battle's first turn (scenario 0x12, from the episode 9 data): End Phase (an empty square, A, End Phase, Yes); an enemy attacks Ibis: her window; then her line during the enemy's turn: the logo; after it, the battle goes on (SRTOG2-1, SRTOG2-6)"]
+   },
+   "Super Robot Taisen - Original Generation 2 (Japan)": {
+    "1": ["jp-map.ss", "The first battle, the player's turn 2 (the owner's suspend save): the cursor on a unit shows its window, rebuilt as big as the whole screen (the portrait top left); move to an empty square (the cursor starts on one): the Mission screen, then Btl Mastery's every 5 seconds, each one's two boxes across the whole screen; pick a unit (A) and its window stays through its turn; SELECT's minimap: the Mission screen (SRTOG2-2, SRTOG2-4, SRTOG2-5, SRTOG2-7)"],
+    "2": ["jp-map.ss", "The same moment: leave the cursor still a few seconds, then End Phase (A on an empty square, End Phase, Yes): when an enemy attacks Kyosuke, his window, from the forecast through the battle scene; the second screen fades with the game (SRTOG2-6, SRTOG2-8)"],
+    "3": ["jp-story.ss", "A story scene before a battle: the logo, through the conversation and onto the battle map until the cursor is free (SRTOG2-1)"],
+    "4": ["jp-intermission.ss", "The intermission: the logo (SRTOG2-1)"],
+    "5": ["jp-title.ss", "The title: the logo, without the ring round it (SRTOG2-1)"]
+   }
+  },
   "super-robot-taisen-original-generation": {
    "Super Robot Taisen - Original Generation (USA)": {
     "1": ["us-r-hover-own.ss", "Episode 1, the player's turn (the owner's recording, Dec 25): the cursor on Elzam shows his window, as wide as the screen; pick him (A) and it stays through his whole turn (SRTOG-4, SRTOG-5, SRTOG-7). An empty square: the Mission screen (SRTOG-2)"],

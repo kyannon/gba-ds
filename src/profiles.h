@@ -1249,6 +1249,11 @@ typedef struct MapProfile {
 		 * fade by themselves; a HUD's picture held through it, so `freeze` has to match meanwhile; the logo), instead of
 		 * GEN-30's own reading of the palette (Dragon Ball: Advanced Adventure: DBA-14) */
 		bool fadeWhole;
+		/* With fadeWhole: also a fade the game screen shows that neither its registers at the frame's end nor its palette
+		 * have (registers changed during the frame): read from the screen itself, its brightest channel going down step
+		 * by step from full (to black) or its darkest going up from none (to white), and back. A flash all at once isn't
+		 * one (Super Robot Taisen: Original Generation 2's battle scenes: SRTOG2-8) */
+		bool fadeFrame;
 		/* While every one of these matches (0: never), the logo goes to white and back with the game screen, step for step,
 		 * when the game fades all of it to white: by BLDCNT and BLDY, or by raising its whole palette (GEN-30 follows only
 		 * fades to black by itself) (Densetsu no Stafy: STF-7) */

@@ -135,6 +135,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Mario Advance 3: Yoshi's Island | `A3AE` `A3AP` `A3AJ` | the status screen in levels, over the level's background in grey; a world's score page on its panel; optional SNES layout | Colour restoration (USA, Europe), voice removal (USA, Europe) |
 | Super Mario Advance 4: Super Mario Bros. 3 | `AX4E` `AX4P` `AX4J` | the item inventory and status bar on the world map; the status bar and P meter, larger, over the level's background in levels | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
 | Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
+| Super Robot Taisen: Original Generation 2 | `B2RE` `B2RJ` | in battle: the window of the unit under the cursor, as big as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission and Btl Mastery screens | |
 | Super Robot Taisen: Original Generation | `AOGE` `AOGP` `AOGJ` | in battle: the window of the unit under the cursor, made as wide as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission screen | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
@@ -1436,6 +1437,15 @@ The USA, European and Japanese releases.
 - **Otherwise** (the cursor on an empty square, the enemy moving), the Mission screen: the victory and defeat conditions, then the second page.
 - **Outside battle** (the title, the intermission, the story between battles) and **in conversations,** the logo. The second screen fades in and out with the game.
 - Known issues: the window of a unit that's attacked can show its HP from before the attack. A unit that joins in the middle of a turn shows once the next turn starts. Played through the first four episodes and, from an endgame save, 66 of the 75 scenarios; combined attacks, map weapons, transforming and the ending haven't been tried.
+
+## Super Robot Taisen: Original Generation 2
+
+- **In battle,** the second screen shows the window of the unit under the cursor (pilot, robot, HP and EN), rebuilt as big as the screen with the portrait top left. Once you pick one of your units, its window stays up through its whole turn: moving, choosing a weapon and the battle.
+- **When an enemy attacks,** the window of the unit it attacks.
+- **Otherwise** (the cursor on an empty square, the enemy moving, the minimap), the Mission screen and the Btl Mastery screen in turn, each as big as the second screen.
+- **Outside battle** (the title, the intermission, the story between battles) and **in conversations,** even in the middle of a battle, the logo. The second screen fades to black or white with the game.
+- **On the game screen,** the small HP and EN bar the cursor brings up over a unit is left off, as the second screen shows the same. The bars when you aim at an enemy stay.
+- Known issues: the window of a unit that's attacked can show its HP from before the attack. A unit that joins in the middle of a turn shows once the next turn starts. Conversations in the middle of battles were checked in the USA release only. Combined attacks, map weapons and the ending haven't been tried.
 
 ## Sword of Mana
 
