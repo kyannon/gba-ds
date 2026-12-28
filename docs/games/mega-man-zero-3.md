@@ -6,7 +6,7 @@
 | Dumps | `BZ3E` cartridge `2784f3f2` (tested), Virtual Console `cbd24ac4` · `BZ3P` cartridge `b099577f` (tested), Virtual Console `87e8656e` · `BZ3J` cartridge `5a2c41a9` (tested), Virtual Console `c0ee255f` |
 | Profile | `src/profiles.c`: the `BZ3E` entry (`mmz_pages`, with this game's row in `mmzGames`) |
 | Tests | `tests/regress/mega-man-zero-3.json` (`tools/regress.py mega-man-zero-3`) |
-| Toggle | `views`, `HELD`: the status page and the Cyber-elves' page (MMZ3-2, MMZ3-3), both taken together · GEN-14 |
+| Toggle | `views`, `HELD`: the status page and the EX Skills page (MMZ3-2, MMZ3-3), both taken together · GEN-14 |
 | Status | on its branch, not in a release yet |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list mega-man-zero-3`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
@@ -26,7 +26,7 @@ The same as [Mega Man Zero](mega-man-zero.md)'s, whose engine this game has: the
 - the green light that goes on and off behind MAIN
 - the line of words at the bottom, which is about the choice that light is on ("Your main weapon."), its bar left empty
 
-**MMZ3-3. The player's own pause menu.** While the player has the status page open, the second screen shows the menu's Elf List page: the elf equipped as Satellite 1 and what it does, as it opens, without the buttons named along the bottom or the line of words ("Select and press A BUTTON."). When the player turns to Elf List, EX Skills or Options, the second screen shows the status page again. The change comes as the page starts to slide, and, on opening and closing the menu, while both screens are black.
+**MMZ3-3. The player's own pause menu.** While the player has the status page open, the second screen shows the menu's EX Skills page as it opens: the skills Zero has, and the first one's name and what it does ("None learned" before he has any). The buttons named along the bottom and the cursor are left out. (The owner chose it over the Elf List on Dec 28, 2026.) When the player turns to Elf List, EX Skills or Options, the second screen shows the status page again. The change comes as the page starts to slide, and, on opening and closing the menu, while both screens are black.
 
 **MMZ3-4. The logo.** The second screen shows the logo from power-on through the title and its demos, choosing a file there, a new game's opening story and its first scenes until Zero can be moved, the mini-games, the story's full-screen pictures, and the credits. After a picture, the status page is back at once. Going back to the title, after GAME OVER or the ending, forgets the status page.
 
@@ -53,7 +53,6 @@ The first game's, found again here (`tools/romxref.py` and by comparing RAM), th
 
 ## Not covered yet
 
-- **The Elf List page is a menu:** its first choice (SATELLITE1) is lit, as the words beside it are about that one. The owner's first proposal; EX Skills could take its place.
 - **One picture of the story keeps the status page** (MMZ3-4): the brown one of the Dark Elf in the first mission, which the game draws as it does its results.
 - **The mini-games:** the logo, only Zero's looked at.
 - **The other recorded run** (buster only): on the emulator its file names it dies early, so it was no use.
@@ -69,7 +68,7 @@ The 100% run was played whole in the app, from power-on to the ending, on Dec 27
 
 **Shared with Mega Man Zero:** its code in `src/profiles.c` (`mmz_*`) now takes its addresses from a table with a row for each game. The first game's row has what it had, and its 37 cases pass unchanged: run `mega-man-zero` at the merge too. No code outside `profiles.c` changed. Zero 2, 3 and 4 are on one branch, `game/mega-man-zero-2`, and are merged together.
 
-**Changelog line:** **Mega Man Zero 3** (Rockman Zero 3 in Japan): the pause menu's status page is on the second screen while you play, with your health, lives, E-Crystals, weapons, Sub Tanks and chips, and the health bar is gone from the game screen. Pause, and the second screen shows your equipped Cyber-elf instead.
+**Changelog line:** **Mega Man Zero 3** (Rockman Zero 3 in Japan): the pause menu's status page is on the second screen while you play, with your health, lives, E-Crystals, weapons, Sub Tanks and chips, and the health bar is gone from the game screen. Pause, and the second screen shows your EX Skills instead.
 
 **Known issues line:** Mega Man Zero 3: on the New Nintendo 3DS, the health bar stays on the game screen, and the game hasn't been tried there.
 
@@ -80,7 +79,7 @@ The 100% run was played whole in the app, from power-on to the ending, on Dec 27
 The USA and European releases, and Rockman Zero 3 in Japan.
 
 - **During play:** the pause menu's status page: Zero's face, lives, level, health, play time, E-Crystals, code name, his weapons, Sub Tanks and the head, body and foot chips. The health bar and the weapon icons under it leave the game screen.
-- **Paused:** the menu's Elf List page: the elf equipped as Satellite 1 and what it does, as it opens. Turn to another page yourself, and the status page is back on the second screen.
+- **Paused:** the menu's EX Skills page: the skills Zero has, and what the first one does. Turn to another page yourself, and the status page is back on the second screen.
 - **Conversations, results and the base's menus:** the status page stays as it was.
 - **Title, a new game's opening story and its first scenes until Zero can be moved, the mini-games, full-screen story pictures and credits:** the logo.
 - When the game screen fades to black or white, the second screen fades with it.

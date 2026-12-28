@@ -1025,4 +1025,13 @@ ROUNDS = {
 	"harry-potter-and-the-prisoner-of-azkaban": [
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
+	"mega-man-zero-2": [
+		("2026-12-28", "side build mega-man-zero-2-3-4 1 (c66c685b)", 0),  # "all of these games look good"
+	],
+	"mega-man-zero-3": [
+		("2026-12-28", "side build mega-man-zero-2-3-4 1 (c66c685b)", 0),  # "look good"; EX Skills in the Elf List's place: a choice, not a fault
+	],
+	"mega-man-zero-4": [
+		("2026-12-28", "side build mega-man-zero-2-3-4 1 (c66c685b)", 0),  # "all of these games look good"
+	],
 }

@@ -8202,11 +8202,12 @@ typedef struct {
 	uint16_t title;   /* the title's BG2CNT, whatever step it's in (Zero 2 to 4; 0: the first game's own way) */
 	uint16_t intro;   /* its opening titles' BG3CNT */
 	uint8_t menuOpen; /* the pause menu's step while it takes buttons */
-	uint8_t elves;    /* the page the Cyber-elves are on */
+	uint8_t other;    /* the second picture's page: the Cyber-elves' (L), or 1, the one on R (Zero 3's EX Skills) */
 	bool menuJump;    /* the pause menu is half lit, then whole at once (and half dark at once as it closes) */
 	uint8_t light[2]; /* a pixel MAIN's green light is on, dark while it's off */
 	uint8_t words;    /* the row the line about the choice starts on */
-	void (*tidy)(uint32_t* out, int w, bool elves); /* the buttons' names off a page */
+	uint16_t cursor;  /* the tile of the second picture's cursor, four corners round its first choice (0: none) */
+	void (*tidy)(uint32_t* out, int w, bool other); /* the buttons' names off a page */
 } MmzGame;
 /* a box of the picture in one colour */
 static void mmz_fill(uint32_t* out, int w, int x0, int y0, int x1, int y1, uint32_t c) {
@@ -8266,13 +8267,13 @@ static void mmz2_tidy(uint32_t* out, int w, bool elves) {
 		mmz_fill(out, w, 138, 8, 170, 12, plate);
 	}
 }
-/* Zero 3's: a small plate for the button over a wide one for the page, on both pages in the same place; the right pair
+/* Zero 3's: a small plate for the button over a wide one for the page, 16 rows further down on the EX Skills page; the right pair
  * is the left one's mirror image */
-static void mmz3_tidy(uint32_t* out, int w, bool elves) {
-	(void) elves;
-	const uint32_t edge = out[126 * w + 3], plate = out[126 * w + 4];
+static void mmz3_tidy(uint32_t* out, int w, bool other) {
+	const int down = other ? 16 : 0;
+	const uint32_t edge = out[(126 + down) * w + 3], plate = out[(126 + down) * w + 4];
 	for (int side = 0; side < 2; ++side) {
-#define MMZ_BOX(x0, y0, x1, y1, c) mmz_fill(out, w, side ? 239 - (x1) : (x0), y0, side ? 239 - (x0) : (x1), y1, c)
+#define MMZ_BOX(x0, y0, x1, y1, c) mmz_fill(out, w, side ? 239 - (x1) : (x0), (y0) + down, side ? 239 - (x0) : (x1), (y1) + down, c)
 		MMZ_BOX(5, 123, 42, 123, edge);
 		MMZ_BOX(5, 124, 5, 124, edge);
 		MMZ_BOX(6, 124, 41, 124, plate);
@@ -8305,14 +8306,14 @@ static void mmz4_tidy(uint32_t* out, int w, bool elves) {
 }
 static const MmzGame mmzGames[] = {
 	/* Mega Man Zero */
-	{ { "AZCE", "ARZJ" }, 0x020236E0, 0x020240CC, 0x020236EC, 0x03001BA0, 0x030017A0, 3, 8, 0, 0, 1, 2, false, { 13, 60 }, 144, mmz_tidy },
+	{ { "AZCE", "ARZJ" }, 0x020236E0, 0x020240CC, 0x020236EC, 0x03001BA0, 0x030017A0, 3, 8, 0, 0, 1, 2, false, { 13, 60 }, 144, 0, mmz_tidy },
 	/* Mega Man Zero 2 */
-	{ { "A62E", "A62P", "A62J" }, 0x0202F8E0, 0x020306C4, 0x0202F8F8, 0x03002EC0, 0x03002AC0, 4, 10, 0x0485, 0x4807, 1, 3, false, { 11, 16 }, 144, mmz2_tidy },
+	{ { "A62E", "A62P", "A62J" }, 0x0202F8E0, 0x020306C4, 0x0202F8F8, 0x03002EC0, 0x03002AC0, 4, 10, 0x0485, 0x4807, 1, 3, false, { 11, 16 }, 144, 0, mmz2_tidy },
 	/* Mega Man Zero 3; Japan's RAM is 0x340 lower */
-	{ { "BZ3E", "BZ3P" }, 0x02030EA0, 0x02031CB9, 0x02030EB0, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x5A42, 2, 3, true, { 61, 63 }, 144, mmz3_tidy },
-	{ { "BZ3J" }, 0x02030B60, 0x02031979, 0x02030B70, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x5A42, 2, 3, true, { 61, 63 }, 144, mmz3_tidy },
+	{ { "BZ3E", "BZ3P" }, 0x02030EA0, 0x02031CB9, 0x02030EB0, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x5A42, 2, 1, true, { 61, 63 }, 144, 630, mmz3_tidy },
+	{ { "BZ3J" }, 0x02030B60, 0x02031979, 0x02030B70, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x5A42, 2, 1, true, { 61, 63 }, 144, 630, mmz3_tidy },
 	/* Mega Man Zero 4 */
-	{ { "B4ZE", "B4ZP", "B4ZJ" }, 0x0202F610, 0x02030409, 0x0202F620, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x4807, 2, 3, true, { 52, 55 }, 128, mmz4_tidy },
+	{ { "B4ZE", "B4ZP", "B4ZJ" }, 0x0202F610, 0x02030409, 0x0202F620, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x4807, 2, 3, true, { 52, 55 }, 128, 784, mmz4_tidy },
 };
 #define MMZ_MISSION 0x02022B60 /* (the first game's) the mission, 1 to 16 (0 none: the base and the areas) */
 #define MMZ_ZERO 0x02022B7C  /* (the first game's) where Zero is kept; 0 before he's in the first mission */
@@ -8494,26 +8495,26 @@ static const char* mmz_pages(Emu* s, const void* state, uint32_t* const* out, in
 	/* the line under it is about the choice MAIN's light is on: its bar without the words, which are BG0's */
 	paint_layers(s, out[0], w, 0x1E, 0, g->words, GBA_W - 1, GBA_H - 1);
 	g->tidy(out[0], w, false);
-	/* L slides ELF LIST in, then its words are put up: there once the page and the words have stayed for 12 frames (the
+	/* L slides ELF LIST in (Zero 3: R, EX Skills), then its words are put up: there once the page and the words have stayed for 12 frames (the
 	 * picture itself doesn't: the panel and the heart glow) */
-	aw_run_blind(s, K_L, 4);
+	aw_run_blind(s, g->other == 1 ? K_R : K_L, 4);
 	uint32_t was = 0;
 	int stood = 0;
 	for (f = 0; stood < 12; ++f) {
-		if (f == 120 || emu_cancelled(s)) return "ELF LIST didn't settle";
+		if (f == 120 || emu_cancelled(s)) return "the menu's second page didn't settle";
 		emu_frame_blind(s, 0);
 		const uint32_t now = mmz_hash(s, g->tiles, 30, 19) ^ emu_read16(s, 0x04000014);
-		stood = emu_read8(s, g->page) == g->elves && mmz_menu(s) && now == was ? stood + 1 : 0;
+		stood = emu_read8(s, g->page) == g->other && mmz_menu(s) && now == was ? stood + 1 : 0;
 		was = now;
 	}
-	/* (Zero 4's has a cursor round the first kind, four corners in a tile of their own) */
-	const SpriteRule cursor = { 0, 16, 47, 63, 784, 784, -1 };
-	if (g->words == 128) emu_hide_sprites(s, &cursor, 1);
+	/* (Zero 3's and 4's cursor, by its tile) */
+	const SpriteRule cursor = { 0, 16, 47, 63, g->cursor, g->cursor, -1 };
+	if (g->cursor) emu_hide_sprites(s, &cursor, 1);
 	emu_frame(s, 0);
 	fb_out(s, out[1], w, GBA_H);
-	/* Zero 3's and 4's has a line about the choice too */
-	if (g->menuJump) paint_layers(s, out[1], w, 0x1E, 0, 144, GBA_W - 1, GBA_H - 1);
-	if (g->words == 128) emu_hide_sprites(s, NULL, 0);
+	/* Zero 4's has a line about the choice too */
+	if (g->words == 128) paint_layers(s, out[1], w, 0x1E, 0, 144, GBA_W - 1, GBA_H - 1);
+	if (g->cursor) emu_hide_sprites(s, NULL, 0);
 	g->tidy(out[1], w, true);
 	*n = 2;
 	return NULL;

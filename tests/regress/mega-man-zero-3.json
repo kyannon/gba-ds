@@ -89,7 +89,7 @@
    "id": "mmz3-us-pause",
    "rom": "BZ3E",
    "state": "mega-man-zero-3/us-play.ss",
-   "desc": "USA: play, START, L to the elves' page, START again: the fades followed, the elves' page beside the status page, the status page beside the elves' page",
+   "desc": "USA: play, START, L to the elves' page, START again: the fades followed, EX Skills beside the status page, the status page beside the elves' page",
    "rules": [
     "MMZ3-2",
     "MMZ3-3",
@@ -233,29 +233,29 @@
     },
     {
      "rule": "MMZ3-3",
-     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "what": "the EX Skills page, no buttons along the bottom",
      "type": "pixels",
      "shot": "status",
      "probes": [
       [
        114,
-       570,
+       634,
        "00396B"
       ],
       [
        154,
-       614,
+       678,
+       "00396B"
+      ],
+      [
+       894,
+       634,
        "00396B"
       ],
       [
        854,
-       614,
+       678,
        "00396B"
-      ],
-      [
-       274,
-       674,
-       "000021"
       ]
      ]
     },
@@ -375,29 +375,29 @@
    "checks": [
     {
      "rule": "MMZ3-3",
-     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "what": "the EX Skills page, no buttons along the bottom",
      "type": "pixels",
      "shot": "status",
      "probes": [
       [
        114,
-       570,
+       634,
        "00396B"
       ],
       [
        154,
-       614,
+       678,
+       "00396B"
+      ],
+      [
+       894,
+       634,
        "00396B"
       ],
       [
        854,
-       614,
+       678,
        "00396B"
-      ],
-      [
-       274,
-       674,
-       "000021"
       ]
      ]
     }
@@ -459,7 +459,7 @@
    "id": "mmz3-eu-pause",
    "rom": "BZ3P",
    "state": "mega-man-zero-3/eu-play.ss",
-   "desc": "Europe: play, START, L to the elves' page, START again: the fades followed, the elves' page beside the status page, the status page beside the elves' page",
+   "desc": "Europe: play, START, L to the elves' page, START again: the fades followed, EX Skills beside the status page, the status page beside the elves' page",
    "rules": [
     "MMZ3-2",
     "MMZ3-3",
@@ -601,29 +601,29 @@
     },
     {
      "rule": "MMZ3-3",
-     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "what": "the EX Skills page, no buttons along the bottom",
      "type": "pixels",
      "shot": "status",
      "probes": [
       [
        114,
-       570,
+       634,
        "00396B"
       ],
       [
        154,
-       614,
+       678,
+       "00396B"
+      ],
+      [
+       894,
+       634,
        "00396B"
       ],
       [
        854,
-       614,
+       678,
        "00396B"
-      ],
-      [
-       274,
-       674,
-       "000021"
       ]
      ]
     },
@@ -743,29 +743,29 @@
    "checks": [
     {
      "rule": "MMZ3-3",
-     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "what": "the EX Skills page, no buttons along the bottom",
      "type": "pixels",
      "shot": "status",
      "probes": [
       [
        114,
-       570,
+       634,
        "00396B"
       ],
       [
        154,
-       614,
+       678,
+       "00396B"
+      ],
+      [
+       894,
+       634,
        "00396B"
       ],
       [
        854,
-       614,
+       678,
        "00396B"
-      ],
-      [
-       274,
-       674,
-       "000021"
       ]
      ]
     }
@@ -827,7 +827,7 @@
    "id": "mmz3-jp-pause",
    "rom": "BZ3J",
    "state": "mega-man-zero-3/jp-play.ss",
-   "desc": "Japan: play, START, L to the elves' page, START again: the fades followed, the elves' page beside the status page, the status page beside the elves' page",
+   "desc": "Japan: play, START, L to the elves' page, START again: the fades followed, EX Skills beside the status page, the status page beside the elves' page",
    "rules": [
     "MMZ3-2",
     "MMZ3-3",
@@ -969,29 +969,29 @@
     },
     {
      "rule": "MMZ3-3",
-     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "what": "the EX Skills page, no buttons along the bottom",
      "type": "pixels",
      "shot": "status",
      "probes": [
       [
        114,
-       570,
+       634,
        "00396B"
       ],
       [
        154,
-       614,
+       678,
+       "00396B"
+      ],
+      [
+       894,
+       634,
        "00396B"
       ],
       [
        854,
-       614,
+       678,
        "00396B"
-      ],
-      [
-       274,
-       674,
-       "000021"
       ]
      ]
     },
@@ -1111,29 +1111,29 @@
    "checks": [
     {
      "rule": "MMZ3-3",
-     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "what": "the EX Skills page, no buttons along the bottom",
      "type": "pixels",
      "shot": "status",
      "probes": [
       [
        114,
-       570,
+       634,
        "00396B"
       ],
       [
        154,
-       614,
+       678,
+       "00396B"
+      ],
+      [
+       894,
+       634,
        "00396B"
       ],
       [
        854,
-       614,
+       678,
        "00396B"
-      ],
-      [
-       274,
-       674,
-       "000021"
       ]
      ]
     }
@@ -1660,6 +1660,98 @@
        980,
        690,
        "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-no-skills",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-no-skills.ss",
+   "desc": "a new file, START: EX Skills with none learned, no cursor",
+   "rules": [
+    "MMZ3-2",
+    "MMZ3-3"
+   ],
+   "input": [
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 20,
+    "status": 130
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "play",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-3",
+     "what": "the EX Skills page, no buttons along the bottom",
+     "type": "pixels",
+     "shot": "status",
+     "probes": [
+      [
+       114,
+       634,
+       "00396B"
+      ],
+      [
+       154,
+       678,
+       "00396B"
+      ],
+      [
+       894,
+       634,
+       "00396B"
+      ],
+      [
+       854,
+       678,
+       "00396B"
       ]
      ]
     }
