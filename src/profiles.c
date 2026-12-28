@@ -24174,6 +24174,31 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Need for Speed: Most Wanted (docs/games/need-for-speed-most-wanted.md; one release for the USA and Europe): the
+		 * Underground games' engine. The place and lap discs (32x32, palette 5) with their figures, the time and the split
+		 * (palette 7; Tollbooth's bonus, palette 12), and the course map (64x64 at 0,96, palette 6) with the cars' dots
+		 * (8x8, palette 11) go; the rev dial with the gear and the speed (from x 168) stays (NSMW-3). */
+		.codes = { "BNWE" },
+		.title = "Need for Speed: Most Wanted",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 500 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 500 } }, .mask = &logoMaskNSMW },
+		.hud = {
+			.redraw = true,
+			/* a race loaded (0x03005558) and not paused (0x03005508), as Underground's (NSMW-2, NSMW-5) */
+			.on = { { 0x03005558, 0xFF, 1, 1 }, { 0x03005508, 0xFF, 0, 1 }, { 0x04000000, 0x0007, 4, 2 } },
+			.keep = { { 0x03005558, 0xFF, 1, 1 } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			.objs = { { -4, -4, 44, 36, 0, 1023, 0, (1u << 5) | (1u << 7), 0, (1u << 0) | (1u << 2) | (1u << 8), 0, 1 },
+			          { 104, 2, 239, 28, 0, 1023, 0, (1u << 7) | (1u << 12), 0, (1u << 0) | (1u << 5), 0, 1 },
+			          { -16, 80, 72, 167, 0, 1023, 0, (1u << 6) | (1u << 11), 0, (1u << 0) | (1u << 3), 0, 1 } },
+			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
+			.moves = { { 110, 6, 239, 33, 'X', 42, 'Y', 4, .q = 3 }, { 0, 0, 55, 55, 'X', 6, 'Y', 50, .q = 3 },
+			           { 0, 92, 67, 159, 'X', 100, 'Y', 28, .q = 4 } },
+		},
+	},
+	{
 		/* Spider-Man: Mysterio's Menace (USA and Europe; Japan: the ASEJ
 		 * variant). In a level the display is mode 0 with sprites (DISPCNT
 		 * 0x1F40, every layer, the title's too; the Nightclub's 0x1340);

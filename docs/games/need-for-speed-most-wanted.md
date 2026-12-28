@@ -1,0 +1,63 @@
+# Need for Speed: Most Wanted
+
+| | |
+|---|---|
+| Releases | `BNWE` USA, Europe (one release, four languages) |
+| Dumps | `BNWE` cartridge `ea15a16e` (tested) |
+| Profile | `src/profiles.c`: the `BNWE` entry |
+| Tests | `tests/regress/need-for-speed-most-wanted.json` (`tools/regress.py need-for-speed-most-wanted`) |
+| Toggle | none |
+| Status | in testing (branch `game/need-for-speed-most-wanted`) |
+
+What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list need-for-speed-most-wanted`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
+
+The three Need for Speed games on the GBA share an engine and the same screens, and so the same rules here. As the owner asked (Dec 27, 2026), the course map goes to the second screen at twice its size, with the place, the lap, the time and the split.
+
+## Rules
+
+**NSMW-1. Logo.** The logo is the title screen's white lettering, NEED FOR SPEED over MOST WANTED, without the black it's sprayed on (its edges run into the picture), the car or PRESS START.
+
+**NSMW-2. Moved, not copied.** From the first frame of a race to its last, each frame is drawn twice: the game screen without the pieces that move and the second screen with only those.
+
+**NSMW-3. Racing: game screen.** The game screen keeps the rev dial with the gear and the speed, the countdown and the turn signs.
+
+**NSMW-4. Racing: second screen.** The time and the split along the top and the place and lap discs at the left, one and a half times their size; the course map with every car's dot at the right, twice as big. In Tollbooth the time left and the bonus are along the top, and there are no discs. Behind them is the course's own sky and scenery, without the player's car, taken as the race starts (GEN-29), at half brightness.
+
+**NSMW-5. Pause.** START's menu, a page of its own, is on the game screen; the second screen keeps the map and the figures as they were.
+
+**NSMW-6. Logo elsewhere.** The flags, the title, every menu, the safehouse, the pages before a race and the results show the idle logo.
+
+**NSMW-7. One screen.** With `layout = single` everything stays where the game draws it.
+
+## How it's told apart
+
+As Underground, at other addresses: a race's flag `0x03005558`, its pause's `0x03005508`. The discs are 32x32 sprites in palette 5, their figures and the time in palette 7, the bonus in palette 12, the map one 64x64 sprite in palette 6 at 0,96, the cars' dots 8x8 sprites in palette 11.
+
+## Not covered yet
+
+- A police chase: races with police on were driven, and none met any. If a chase adds a meter, it stays on the game screen where the game draws it.
+- Link play: it needs a link cable.
+- A lap race driven to its end: Tollbooth was (it ends on the results page). The Blacklist's own events.
+- A state loaded in the middle of a pause shows the logo until the race goes on, unless GBA DS saved it.
+
+## Exceptions
+
+- NSMW-4's course map at twice its size, as the other racing games' (GEN-29).
+
+## For the merge
+
+Changelog line (New games): "**Need for Speed: Most Wanted** (USA, Europe): in a race, the course map moves to the second screen at twice its size, with your place, the lap, the time and the split, over the course's own scenery, dimmed. The rev dial with the gear and speed stays on the game screen. Not yet tried: a police chase, link play."
+
+`wiki/Supported-games.md`, the table: `| Need for Speed: Most Wanted | `BNWE` | in a race: the course map, twice as big, with the place, lap and time | |`
+
+Its section:
+
+### Need for Speed: Most Wanted
+
+In a race, the course map is on the second screen, twice as big, with your place, the lap, the time and the split, over the course's own scenery. Tollbooth shows the time left and the bonus there.
+
+The rev dial with the gear and the speed, the countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the map as it was. The logo shows everywhere else.
+
+`docs/games/README.md`, the table: `| [Need for Speed: Most Wanted](need-for-speed-most-wanted.md) | NSMW | `BNWE` |`
