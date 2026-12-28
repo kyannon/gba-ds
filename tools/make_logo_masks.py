@@ -37,6 +37,7 @@ full-screen title picture rather than drawn on a layer of their own.
         the logo's frame, see sims)
     tools/make_logo_masks.py RCRJ=BDTJ.fg.png  (River City Ransom EX, Japan: GBADS_LOGO_DEBUG's .fg.png of
         its title card, see rcr_jpn)
+    tools/make_logo_masks.py SSF2=AXRE.png SSF2X=AXRJ.png  (Super Street Fighter II: the title frame, see ssf2)
     tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
         of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
         are given with it)
@@ -1516,6 +1517,15 @@ def sfa3(a):
     return logo, np.where(logo & soft, 0, -1)
 
 
+def ssf2(a, name="ssf2"):
+    """Super Street Fighter II Turbo: Revival (USA and Europe: the same title) and Super Street Fighter II X: Revival
+    (Japan): SUPER, STREET FIGHTER II TURBO (X) and the REVIVAL plaque, painted into the title picture over its burst of
+    light, whose whites and pinks are the letters' own shades too, so no colour rule follows their outline: it's a
+    stencil, tools/logo_stencils/ssf2.png (ssf2x.png), cut from the title frame. The light seen between the
+    letters stays, as on the title."""
+    return np.asarray(Image.open(os.path.join(ROOT, "tools", "logo_stencils", name + ".png")).convert("L")) > 127
+
+
 def ar6(a):
     """Tom Clancy's Rainbow Six: Rogue Spear (USA, Europe: the same title): the lettering painted
     into the title picture with the soldier and the sky. Its red (the crosshair, RAINBOW SIX, the line round ROGUE
@@ -2260,7 +2270,8 @@ MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", son
          ("MBKJ", lambda a: medarot(a, FRAMES["MBKJL"])), ("MBQJ", lambda a: medarot(a, FRAMES["MBQJL"])),
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
-         ("RCRJ", rcr_jpn))
+         ("RCRJ", rcr_jpn),
+         ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
 

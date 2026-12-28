@@ -8258,28 +8258,155 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
 	return NULL;
 }
 
-/* ------------------------------ Mega Man Zero (Rockman Zero in Japan)
+/* ------------------------------ Mega Man Zero, and Zero 2 to 4 (Rockman Zero in Japan)
  *
- * The same RAM in both releases. docs/games/mega-man-zero.md, "Addresses", has where these come from. */
-#define MMZ_MODE 0x020236E0  /* the game's screen and its step (two bytes): 0 the title and play, 1 the pause menu */
-#define MMZ_PAGE 0x020240CC  /* the pause menu's page: 0 status, 1 OPTION, 2 ELF LIST */
-#define MMZ_TILES 0x020236EC /* BG0's tile map as the next frame shows it, 32 halfwords a row */
-#define MMZ_FADE 0x03001BA0  /* how far the screen's red, green and blue are faded: 0 black, 32 as they are, 64 white */
+ * One engine: the same screens, steps, fades and health bar, at other addresses. docs/games/mega-man-zero.md and
+ * mega-man-zero-2.md to -4.md, "Addresses", have where these come from. */
 #define MMZ_LIT 32
-#define MMZ_COLOURS 0x030017A0 /* the 512 colours before the fade */
-#define MMZ_PLAY 3           /* the step a stage is played in (its scenes too) */
-#define MMZ_MISSION 0x02022B60 /* the mission, 1 to 16 (0 none: the base and the areas) */
-#define MMZ_ZERO 0x02022B7C  /* where Zero is kept; 0 before he's in the first mission */
-#define MMZ_CREDITS 8        /* the step the credits roll in */
-#define MMZ_MENU_OPEN 1      /* the pause menu's step while it takes buttons */
+typedef struct {
+	const char* codes[3];
+	uint32_t mode;    /* the game's screen and its steps (bytes): 0 the title and play, 1 the pause menu; the step in it */
+	uint32_t page;    /* the pause menu's page, as it starts to slide in: 0 status */
+	uint32_t tiles;   /* BG0's tile map as the next frame shows it, 32 halfwords a row */
+	uint32_t fade;    /* how far the screen's red, green and blue are faded: 0 black, 32 as they are, 64 white */
+	uint32_t colours; /* the 512 colours before the fade */
+	uint8_t play;     /* the step a stage is played in (its scenes too) */
+	uint8_t credits;  /* the step the credits roll in */
+	uint16_t title;   /* the title's BG2CNT, whatever step it's in (Zero 2 to 4; 0: the first game's own way) */
+	uint16_t intro;   /* its opening titles' BG3CNT */
+	uint8_t menuOpen; /* the pause menu's step while it takes buttons */
+	uint8_t other;    /* the second picture's page: the Cyber-elves' (L), or 1, the one on R (Zero 3's EX Skills) */
+	bool menuJump;    /* the pause menu is half lit, then whole at once (and half dark at once as it closes) */
+	uint8_t light[2]; /* a pixel MAIN's green light is on, dark while it's off */
+	uint8_t words;    /* the row the line about the choice starts on */
+	uint16_t cursor;  /* the tile of the second picture's cursor, four corners round its first choice (0: none) */
+	void (*tidy)(uint32_t* out, int w, bool other); /* the buttons' names off a page */
+} MmzGame;
+/* a box of the picture in one colour */
+static void mmz_fill(uint32_t* out, int w, int x0, int y0, int x1, int y1, uint32_t c) {
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = x0; x <= x1; ++x) out[y * w + x] = c;
+	}
+}
+/* The page's two plates, their lettering, L and R and arrows painted over with the plates' own colours; the row `top` is
+ * the plates' first one. The right one is the left one's mirror image. */
+static void mmz_tidy(uint32_t* out, int w, bool elves) {
+	const int top = elves ? 144 : 128;
+	const bool striped = elves;
+	const uint32_t dark = out[(top + 4) * w + 20], edge = out[(top + 1) * w + 20], plate = out[(top + (striped ? 5 : 4)) * w + 57];
+	for (int side = 0; side < 2; ++side) {
+#define MMZ_BOX(x0, y0, x1, y1, c) mmz_fill(out, w, side ? 239 - (x1) : (x0), y0, side ? 239 - (x0) : (x1), y1, c)
+		/* the arrow, inside the plate's cut corner */
+		for (int y = 0; y < 4; ++y) MMZ_BOX(2, top + y, 9 + y, top + y, dark);
+		MMZ_BOX(2, top + 4, 55, top + 13, dark);
+		/* the button's ring: the plate, and the plate's edges */
+		if (!striped) MMZ_BOX(59, top + 2, 67, top + 2, plate);
+		MMZ_BOX(57, top + 3, striped ? 69 : 70, top + 3, plate);
+		MMZ_BOX(57, top + 4, 70, top + 12, plate);
+		MMZ_BOX(57, top + 13, 72, top + 13, edge);
+#undef MMZ_BOX
+	}
+}
+/* Zero 2's: the plates' lettering, bright green outlined in near-black, in the plates' own green (their greys and dark
+ * edges aren't touched). On the status page the right one is at the top. */
+static void mmz2_letters(uint32_t* out, int w, int x0, int y0, int x1, int y1, uint32_t plate) {
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = x0; x <= x1; ++x) {
+			const int r = out[y * w + x] & 0xFF, g = out[y * w + x] >> 8 & 0xFF, b = out[y * w + x] >> 16 & 0xFF;
+			if (g - r >= 0x28 || (r < 0x18 && g < 0x18 && b < 0x18)) out[y * w + x] = plate;
+		}
+	}
+}
+static void mmz2_tidy(uint32_t* out, int w, bool elves) {
+	const uint32_t plate = 0xFF73844A; /* (no place on them is clear of lettering in every language) */
+	if (elves) {
+		mmz2_letters(out, w, 3, 147, 100, 157, plate);
+		mmz2_letters(out, w, 139, 147, 236, 157, plate);
+		/* the lettering's own shading is the plates' edge colour: inside the edges, whole boxes */
+		mmz_fill(out, w, 7, 147, 60, 157, plate);
+		mmz_fill(out, w, 77, 153, 97, 157, plate);
+		mmz_fill(out, w, 182, 147, 232, 157, plate);
+		mmz_fill(out, w, 233, 149, 234, 155, plate);
+		mmz_fill(out, w, 144, 148, 149, 157, plate);
+		mmz_fill(out, w, 153, 153, 177, 157, plate);
+	} else {
+		mmz2_letters(out, w, 10, 131, 108, 141, plate);
+		mmz2_letters(out, w, 135, 2, 229, 12, plate);
+		mmz_fill(out, w, 13, 131, 65, 141, plate);
+		mmz_fill(out, w, 82, 137, 102, 141, plate);
+		mmz_fill(out, w, 176, 2, 226, 12, plate);
+		mmz_fill(out, w, 227, 4, 228, 11, plate);
+		mmz_fill(out, w, 137, 4, 142, 11, plate);
+		mmz_fill(out, w, 138, 8, 170, 12, plate);
+	}
+}
+/* Zero 3's: a small plate for the button over a wide one for the page, 16 rows further down on the EX Skills page; the right pair
+ * is the left one's mirror image */
+static void mmz3_tidy(uint32_t* out, int w, bool other) {
+	const int down = other ? 16 : 0;
+	const uint32_t edge = out[(126 + down) * w + 3], plate = out[(126 + down) * w + 4];
+	for (int side = 0; side < 2; ++side) {
+#define MMZ_BOX(x0, y0, x1, y1, c) mmz_fill(out, w, side ? 239 - (x1) : (x0), (y0) + down, side ? 239 - (x0) : (x1), (y1) + down, c)
+		MMZ_BOX(5, 123, 42, 123, edge);
+		MMZ_BOX(5, 124, 5, 124, edge);
+		MMZ_BOX(6, 124, 41, 124, plate);
+		MMZ_BOX(4, 125, 42, 127, plate);
+		MMZ_BOX(4, 128, 41, 128, plate);
+		MMZ_BOX(5, 129, 42, 129, edge);
+		MMZ_BOX(0, 131, 47, 131, edge);
+		MMZ_BOX(48, 131, 58, 131, plate);
+		MMZ_BOX(0, 132, 58, 142, plate);
+#undef MMZ_BOX
+	}
+}
+/* Zero 4's: a dark plate for the page's name and a bright one for the button, both with the page's grid going through
+ * them (a line every 8 columns, and one row); its lines are kept. The two sides have it in the same columns. The same
+ * plates 16 rows further down on the elves' page, whose cursor goes too: put there by mmz_pages */
+static void mmz4_tidy(uint32_t* out, int w, bool elves) {
+	const int top = elves ? 132 : 116;
+	for (int y = top; y < top + 10; ++y) {
+		const bool line = y == top + 7;
+		/* the plates' own colours, from where they have no lettering */
+		const uint32_t* row = &out[(line ? y : top) * w];
+		const uint32_t dark = row[0], darkLine = row[line ? 19 : 3];
+		const uint32_t* clean = &out[(line ? y : top + 10) * w];
+		const uint32_t bright = clean[line ? 48 : 49], brightLine = clean[line ? 83 : 51];
+		for (int x = 0; x < 82; ++x) {
+			const int at[2] = { x, 239 - x };
+			for (int k = 0; k < 2; ++k) out[y * w + at[k]] = x < 48 ? (at[k] % 8 == 3 ? darkLine : dark) : at[k] % 8 == 3 ? brightLine : bright;
+		}
+	}
+}
+static const MmzGame mmzGames[] = {
+	/* Mega Man Zero */
+	{ { "AZCE", "ARZJ" }, 0x020236E0, 0x020240CC, 0x020236EC, 0x03001BA0, 0x030017A0, 3, 8, 0, 0, 1, 2, false, { 13, 60 }, 144, 0, mmz_tidy },
+	/* Mega Man Zero 2 */
+	{ { "A62E", "A62P", "A62J" }, 0x0202F8E0, 0x020306C4, 0x0202F8F8, 0x03002EC0, 0x03002AC0, 4, 10, 0x0485, 0x4807, 1, 3, false, { 11, 16 }, 144, 0, mmz2_tidy },
+	/* Mega Man Zero 3; Japan's RAM is 0x340 lower */
+	{ { "BZ3E", "BZ3P" }, 0x02030EA0, 0x02031CB9, 0x02030EB0, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x5A42, 2, 1, true, { 61, 63 }, 144, 630, mmz3_tidy },
+	{ { "BZ3J" }, 0x02030B60, 0x02031979, 0x02030B70, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x5A42, 2, 1, true, { 61, 63 }, 144, 630, mmz3_tidy },
+	/* Mega Man Zero 4 */
+	{ { "B4ZE", "B4ZP", "B4ZJ" }, 0x0202F610, 0x02030409, 0x0202F620, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x4807, 2, 3, true, { 52, 55 }, 128, 784, mmz4_tidy },
+};
+#define MMZ_MISSION 0x02022B60 /* (the first game's) the mission, 1 to 16 (0 none: the base and the areas) */
+#define MMZ_ZERO 0x02022B7C  /* (the first game's) where Zero is kept; 0 before he's in the first mission */
 #define MMZ_V_HUD 0xF0000001     /* 1 while Zero's health bar is up */
 #define MMZ_V_READY 0xF0000002   /* 1 where the pause menu can be opened, or is */
 #define MMZ_V_PICTURE 0xF0000003 /* 1 while the story's full-screen pictures are up, and through the credits */
 #define MMZ_V_TITLE 0xF0000005   /* 1 from power-on through the title, and as a new game's opening starts */
 #define MMZ_V_BAR 0xF0000004     /* what the bar shows, hashed: health, weapons */
 
+/* the game's row: its own code's, the first game's for a mod with another */
+static const MmzGame* mmz_of(Emu* e) {
+	for (size_t i = 1; i < sizeof(mmzGames) / sizeof(mmzGames[0]); ++i) {
+		for (int k = 0; k < 3; ++k) {
+			if (mmzGames[i].codes[k] && !strcmp(e->gameCode, mmzGames[i].codes[k])) return &mmzGames[i];
+		}
+	}
+	return &mmzGames[0];
+}
 static bool mmz_step(Emu* e, int screen, int step) {
-	return emu_read8(e, MMZ_MODE) == screen && emu_read8(e, MMZ_MODE + 1) == step;
+	return emu_read8(e, mmz_of(e)->mode) == screen && emu_read8(e, mmz_of(e)->mode + 1) == step;
 }
 /* the bar's own top, two different tiles (as a mission starts, the whole layer has the first one for a frame): on row 5
  * as the game begins, a row higher with every 4 more of health's most, row 1 at 32, all a Nurse elf can give */
@@ -8296,10 +8423,12 @@ static uint32_t mmz_map(Emu* e) {
 /* Up in the next frame's map, or in the screen's own: where the game slows down, a frame of the screen can find the next
  * one's map emptied and not filled again yet, the bar still up. */
 static bool mmz_hud(Emu* e) {
-	return emu_read8(e, MMZ_MODE) == 0 && (mmz_top(e, MMZ_TILES) || mmz_top(e, mmz_map(e)));
+	return emu_read8(e, mmz_of(e)->mode) == 0 && (mmz_top(e, mmz_of(e)->tiles) || mmz_top(e, mmz_map(e)));
 }
 static bool mmz_menu(Emu* e) {
-	return mmz_step(e, 1, MMZ_MENU_OPEN) && emu_read8(e, MMZ_FADE) == MMZ_LIT;
+	/* (Zero 3 and 4: the byte after is 1 while the page takes buttons, else on its way; the first two games have it 0) */
+	const MmzGame* g = mmz_of(e);
+	return mmz_step(e, 1, g->menuOpen) && (!g->menuJump || emu_read8(e, g->mode + 2) == 1) && emu_read8(e, g->fade) == MMZ_LIT;
 }
 /* a BG0 map's columns 0 to cols - 1, rows 0 to y1, hashed */
 static uint32_t mmz_hash(Emu* e, uint32_t map, uint32_t cols, uint32_t y1) {
@@ -8311,32 +8440,57 @@ static uint32_t mmz_hash(Emu* e, uint32_t map, uint32_t cols, uint32_t y1) {
 }
 /* a full-screen picture of the story: they alone are drawn in 256 colours on BG1 */
 static bool mmz_picture(Emu* e) {
-	return mmz_step(e, 0, MMZ_PLAY) && (emu_read16(e, 0x0400000A) & 0x80);
+	return mmz_step(e, 0, mmz_of(e)->play) && (emu_read16(e, 0x0400000A) & 0x80);
+}
+/* the title, choosing a file or a mode there, and its opening titles */
+static bool mmz_title(Emu* e) {
+	const MmzGame* g = mmz_of(e);
+	const int screen = emu_read8(e, g->mode), step = emu_read8(e, g->mode + 1);
+	if (screen == 0 && step == 0) return true;
+	const uint16_t bg2 = emu_read16(e, 0x0400000C);
+	/* (Zero 2 to 4: the step stays another's after QUIT THE GAME and after the ending, play's too once its opening titles
+	 * have come round. Zero 3's opening story keeps the title's BG2 under its picture) */
+	if (g->title) return screen != 1 && (bg2 == g->title || emu_read16(e, 0x0400000E) == g->intro);
+	/* (on after QUIT THE GAME too, where the step stays CONTINUE?'s: BG2 has the logo in 256 colours, never in play) */
+	if (screen == 0 && step != g->play && (bg2 & 0x80)) return true;
+	/* (and as a new game's opening starts, the first mission's pictures before Zero is in it: a cleared file loaded in the
+	 * base has no title before it. Its RETRY has no Zero for a while either, but no picture) */
+	return mmz_picture(e) && emu_read8(e, MMZ_MISSION) == 1 && !emu_read32(e, MMZ_ZERO);
 }
 static uint32_t mmz_virt(Emu* e, uint32_t addr) {
 	switch (addr) {
 	case MMZ_V_HUD: return mmz_hud(e);
-	case MMZ_V_READY: return (mmz_step(e, 0, MMZ_PLAY) && mmz_hud(e)) || mmz_menu(e);
-	case MMZ_V_PICTURE: return mmz_picture(e) || mmz_step(e, 0, MMZ_CREDITS);
-	/* (on after QUIT THE GAME too, where the step stays CONTINUE?'s: BG2 has the logo in 256 colours, never in play) */
-	/* (and as a new game's opening starts, the first mission's pictures before Zero is in it: a cleared file loaded in the
-	 * base has no title before it. Its RETRY has no Zero for a while either, but no picture) */
-	case MMZ_V_TITLE: return mmz_step(e, 0, 0) || (mmz_picture(e) && emu_read8(e, MMZ_MISSION) == 1 && !emu_read32(e, MMZ_ZERO)) || (emu_read8(e, MMZ_MODE) == 0 && emu_read8(e, MMZ_MODE + 1) != MMZ_PLAY && (emu_read16(e, 0x0400000C) & 0x80));
+	case MMZ_V_READY: return (mmz_step(e, 0, mmz_of(e)->play) && mmz_hud(e)) || mmz_menu(e);
+	case MMZ_V_PICTURE: return mmz_picture(e) || mmz_step(e, 0, mmz_of(e)->credits);
+	case MMZ_V_TITLE: return mmz_title(e);
 	case MMZ_V_BAR: return mmz_hud(e) ? mmz_hash(e, mmz_map(e), 3, 15) : 0;
 	}
 	return 0;
 }
 /* the player's own pause menu: its status page has ELF LIST beside it, its other pages the status page (MMZ-3) */
 static int mmz_hold(Emu* live) {
-	if (emu_read8(live, MMZ_MODE) != 1) return -1;
-	return emu_read8(live, MMZ_PAGE) == 0;
+	if (emu_read8(live, mmz_of(live)->mode) != 1) return -1;
+	return emu_read8(live, mmz_of(live)->page) == 0;
+}
+/* Zero 2 to 4's credits roll in the step play has, with the layers as the last full-screen picture left them, none of them
+ * on. Between two pictures it's the same for a few frames, but there are no words */
+static bool mmz_credits(Emu* e) {
+	const MmzGame* g = mmz_of(e);
+	if (mmz_step(e, 0, g->credits)) return true;
+	if (!g->title || !mmz_picture(e)) return false;
+	const uint32_t map = mmz_map(e);
+	for (uint32_t i = 0; i < 32 * 32; ++i) {
+		if ((emu_read16(e, map + i * 2) & 0x0FFF) != 0x03C0) return true;
+	}
+	return false;
 }
 /* the game's fades (MMZ-6): how lit it is, 0 (black) to 256, and how far to white, 0 to 255. A red alarm's tint is neither */
 static int mmz_lit(Emu* live, int* white) {
+	const MmzGame* g = mmz_of(live);
 	*white = 0;
 	/* between two scenes the count is back in the middle while there's no scenery on (BG1 to BG3): the plain backdrop,
 	 * black or on its way from white to it, with a few words at most (the credits are all words) */
-	if (!(emu_read16(live, 0x04000000) & 0x0E00) && !mmz_step(live, 0, MMZ_CREDITS)) {
+	if (!(emu_read16(live, 0x04000000) & 0x0E00) && !mmz_credits(live)) {
 		const uint16_t c = emu_read16(live, 0x05000000);
 		int grey = 0;
 		for (int k = 0; k < 15; k += 5) {
@@ -8347,18 +8501,20 @@ static int mmz_lit(Emu* live, int* white) {
 	}
 	int most = 0, least = 255;
 	for (uint32_t c = 0; c < 3; ++c) {
-		const int v = emu_read8(live, MMZ_FADE + c);
+		const int v = emu_read8(live, g->fade + c);
 		if (v > most) most = v;
 		if (v < least) least = v;
 	}
 	const bool up = least > MMZ_LIT;
-	if (most >= MMZ_LIT && !up) return 256;
+	/* (Zero 3's and 4's pause menu goes from half lit to lit in one step, and back: there the screen's own colours say) */
+	const bool jump = g->menuJump && emu_read8(live, g->mode) == 1;
+	if (most >= MMZ_LIT && !up && !jump) return 256;
 	/* The count is the next frame's: this one's is in its colours, of them the one a fade changes most (the brightest one's
 	 * way to black, the darkest one's to white) beside what it is unfaded; within a step of the count, as the unfaded ones
 	 * can be the next scene's already. */
 	int count = up ? least : most, room = 0, moved = 0;
 	for (uint32_t i = 0; i < 512 && room < 31; ++i) {
-		const uint16_t c = emu_read16(live, MMZ_COLOURS + i * 2);
+		const uint16_t c = emu_read16(live, g->colours + i * 2);
 		for (int k = 0; k < 15; k += 5) {
 			const int v = c >> k & 31, r = up ? 31 - v : v;
 			if (r > room) room = r, moved = abs((emu_read16(live, 0x05000000 + i * 2) >> k & 31) - v);
@@ -8366,7 +8522,7 @@ static int mmz_lit(Emu* live, int* white) {
 	}
 	if (room) {
 		const int part = (moved * MMZ_LIT + room / 2) / room, was = up ? MMZ_LIT + part : MMZ_LIT - part;
-		count = was < count - 2 ? count - 2 : was > count + 2 ? count + 2 : was;
+		count = jump ? was : was < count - 2 ? count - 2 : was > count + 2 ? count + 2 : was;
 	}
 	if (!up) return count * 256 / MMZ_LIT;
 	count -= MMZ_LIT;
@@ -8381,40 +8537,18 @@ static bool mmz_start(Emu* s, bool (*there)(Emu*)) {
 		for (int f = 0; f < 60; ++f) {
 			if (there(s)) return true;
 			/* (not taken: the game would be fading by now) */
-			if (f == 6 && emu_read8(s, MMZ_FADE) == MMZ_LIT) break;
+			if (f == 6 && emu_read8(s, mmz_of(s)->fade) == MMZ_LIT) break;
 			emu_frame_blind(s, 0);
 		}
 	}
 	return false;
 }
 static bool mmz_playing(Emu* s) {
-	return mmz_step(s, 0, MMZ_PLAY) && mmz_hud(s) && emu_read8(s, MMZ_FADE) == MMZ_LIT;
-}
-/* a box of the picture in one colour */
-static void mmz_fill(uint32_t* out, int w, int x0, int y0, int x1, int y1, uint32_t c) {
-	for (int y = y0; y <= y1; ++y) {
-		for (int x = x0; x <= x1; ++x) out[y * w + x] = c;
-	}
-}
-/* The page's two plates, their lettering, L and R and arrows painted over with the plates' own colours; the row `top` is
- * the plates' first one. The right one is the left one's mirror image. */
-static void mmz_plates(uint32_t* out, int w, int top, bool striped) {
-	const uint32_t dark = out[(top + 4) * w + 20], edge = out[(top + 1) * w + 20], plate = out[(top + (striped ? 5 : 4)) * w + 57];
-	for (int side = 0; side < 2; ++side) {
-#define MMZ_BOX(x0, y0, x1, y1, c) mmz_fill(out, w, side ? 239 - (x1) : (x0), y0, side ? 239 - (x0) : (x1), y1, c)
-		/* the arrow, inside the plate's cut corner */
-		for (int y = 0; y < 4; ++y) MMZ_BOX(2, top + y, 9 + y, top + y, dark);
-		MMZ_BOX(2, top + 4, 55, top + 13, dark);
-		/* the button's ring: the plate, and the plate's edges */
-		if (!striped) MMZ_BOX(59, top + 2, 67, top + 2, plate);
-		MMZ_BOX(57, top + 3, striped ? 69 : 70, top + 3, plate);
-		MMZ_BOX(57, top + 4, 70, top + 12, plate);
-		MMZ_BOX(57, top + 13, 72, top + 13, edge);
-#undef MMZ_BOX
-	}
+	return mmz_step(s, 0, mmz_of(s)->play) && mmz_hud(s) && emu_read8(s, mmz_of(s)->fade) == MMZ_LIT;
 }
 /* The two pictures (docs/games/mega-man-zero.md): the pause menu's status page (MMZ-2), then its ELF LIST (MMZ-3) */
 static const char* mmz_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	const MmzGame* g = mmz_of(s);
 	const int max = *n;
 	*n = 0;
 	*step = 300;
@@ -8422,33 +8556,39 @@ static const char* mmz_pages(Emu* s, const void* state, uint32_t* const* out, in
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame_blind(s, 0);
 	/* (the player's own menu closed first: it's opened on its first page, MAIN chosen) */
-	if (emu_read8(s, MMZ_MODE) == 1 && !mmz_start(s, mmz_playing)) return "map button did nothing (START, closing)";
+	if (emu_read8(s, mmz_of(s)->mode) == 1 && !mmz_start(s, mmz_playing)) return "map button did nothing (START, closing)";
 	if (!mmz_start(s, mmz_menu)) return "map button did nothing";
-	/* MAIN's green light goes on and off, 48 frames in all: taken while it's off, its plate as dark as the page */
+	/* MAIN's green light goes on and off, 48 frames in all: taken while it's off, its plate dark */
 	int f = 0;
 	do {
 		if (f++ == 70 || emu_cancelled(s)) return "MAIN's light stayed on";
 		emu_frame(s, 0);
-	} while ((emu_pixel(s, 13, 60) ^ emu_pixel(s, 20, 132)) & 0xFFFFFF);
+	} while ((emu_pixel(s, g->light[0], g->light[1]) >> 8 & 0xFF) >= 0x20);
 	fb_out(s, out[0], w, GBA_H);
 	/* the line under it is about the choice MAIN's light is on: its bar without the words, which are BG0's */
-	paint_layers(s, out[0], w, 0x1E, 0, 144, GBA_W - 1, GBA_H - 1);
-	mmz_plates(out[0], w, 128, false);
-	/* L slides ELF LIST in, then its words are put up: there once the page and the words have stayed for 12 frames (the
+	paint_layers(s, out[0], w, 0x1E, 0, g->words, GBA_W - 1, GBA_H - 1);
+	g->tidy(out[0], w, false);
+	/* L slides ELF LIST in (Zero 3: R, EX Skills), then its words are put up: there once the page and the words have stayed for 12 frames (the
 	 * picture itself doesn't: the panel and the heart glow) */
-	aw_run_blind(s, K_L, 4);
+	aw_run_blind(s, g->other == 1 ? K_R : K_L, 4);
 	uint32_t was = 0;
 	int stood = 0;
 	for (f = 0; stood < 12; ++f) {
-		if (f == 120 || emu_cancelled(s)) return "ELF LIST didn't settle";
+		if (f == 120 || emu_cancelled(s)) return "the menu's second page didn't settle";
 		emu_frame_blind(s, 0);
-		const uint32_t now = mmz_hash(s, MMZ_TILES, 30, 19) ^ emu_read16(s, 0x04000014);
-		stood = emu_read8(s, MMZ_PAGE) == 2 && mmz_menu(s) && now == was ? stood + 1 : 0;
+		const uint32_t now = mmz_hash(s, g->tiles, 30, 19) ^ emu_read16(s, 0x04000014);
+		stood = emu_read8(s, g->page) == g->other && mmz_menu(s) && now == was ? stood + 1 : 0;
 		was = now;
 	}
+	/* (Zero 3's and 4's cursor, by its tile) */
+	const SpriteRule cursor = { 0, 16, 47, 63, g->cursor, g->cursor, -1 };
+	if (g->cursor) emu_hide_sprites(s, &cursor, 1);
 	emu_frame(s, 0);
 	fb_out(s, out[1], w, GBA_H);
-	mmz_plates(out[1], w, 144, true);
+	/* Zero 4's has a line about the choice too */
+	if (g->words == 128) paint_layers(s, out[1], w, 0x1E, 0, 144, GBA_W - 1, GBA_H - 1);
+	if (g->cursor) emu_hide_sprites(s, NULL, 0);
+	g->tidy(out[1], w, true);
 	*n = 2;
 	return NULL;
 }
@@ -19845,6 +19985,223 @@ static void sfa3_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskSFA3J;
 }
 
+/* ---------------------------------------------------------------- Tekken Advance
+ *
+ * In a fight, the Command List of the fighter in play, from START's menu on the hidden copy: text on BG0 over the stage,
+ * which the game darkens and shows without its fighters. Up to five moves show at a time; DOWN moves the list on by one, and past
+ * the last it starts again from the first. The same addresses in every release. docs/games/tekken-advance.md */
+#define TK_MODE 0x030023B2u /* 0 Arcade, 2 Time Attack, 3 Survival, 4 Practice, 7 Tag Battle, 9 the demo */
+#define TK_PLAYING 0x03002454u /* -> the fighter in play, of the team's three (TK-5) */
+#define TK_TEAM 0x030042B0u
+#define TK_FIGHTER_SIZE 0x590u
+#define TK_MAP 0x0600E000u /* BG0's */
+#define TK_V_LIVE 0xF0000001u /* a fight that can be paused (TK-3) */
+#define TK_V_OFF 0xF0000002u  /* no fight of the player's (TK-2) */
+#define TK_V_LIST 0xF0000003u /* the game's own Command List open (TK-6) */
+#define TK_V_WHO 0xF0000004u  /* the fighter in play: which of the team, and who */
+#define TK_LINES 6 /* the most a page can have, whole or not */
+
+/* (BG0, the text, is off with START's menu open) */
+static bool tk_fight(Emu* e) {
+	int mode = emu_read8(e, TK_MODE);
+	return (emu_read16(e, 0x04000000) & 0x1607) == 0x1601 && emu_read16(e, 0x04000008) == 0x1C0D && emu_read16(e, 0x0400000A) == 0x1D0B &&
+	       emu_read16(e, 0x0400000C) == 0x3F8A && (mode == 0 || mode == 2 || mode == 3 || mode == 4 || mode == 7);
+}
+static bool tk_paused(Emu* e) { return tk_fight(e) && emu_read16(e, 0x04000050) == 0x00EE; }
+/* the list's text: the fighter's name on row 1 in palette 15 (its middle), the first move or heading at the left of row 3 */
+static bool tk_list(Emu* e) {
+	return tk_paused(e) && (emu_read16(e, TK_MAP + 0x40 + 15 * 2) >> 12) == 15 && emu_read16(e, TK_MAP + 3 * 0x40 + 2 * 2) & 0x3FF;
+}
+/* 1 to 0x3F: which of the team is in play and who it is; 0: none */
+static uint32_t tk_who(Emu* e) {
+	uint32_t at = emu_read32(e, TK_PLAYING) - TK_TEAM;
+	if (at % TK_FIGHTER_SIZE || at / TK_FIGHTER_SIZE > 2) return 0;
+	int id = emu_read8(e, TK_TEAM + at + 3);
+	return id > 9 ? 0 : (at / TK_FIGHTER_SIZE) << 4 | (uint32_t) (id + 1);
+}
+static uint32_t tk_virt(Emu* e, uint32_t addr) {
+	if (addr == TK_V_LIVE) return tk_fight(e) && !tk_paused(e) && tk_who(e);
+	if (addr == TK_V_OFF) return !tk_fight(e);
+	if (addr == TK_V_LIST) return tk_list(e);
+	if (addr == TK_V_WHO) return tk_fight(e) ? tk_who(e) : 0;
+	return 0;
+}
+
+static uint32_t tk_hash(Emu* s, uint32_t addr, int n) {
+	uint32_t h = 2166136261u;
+	for (int i = 0; i < n; i += 4) h = (h ^ emu_read32(s, addr + i)) * 16777619u;
+	return h ? h : 1;
+}
+/* what the list shows, by its text */
+static uint32_t tk_text(Emu* s) { return tk_hash(s, TK_MAP + 3 * 0x40, 17 * 0x40); }
+
+/* The moves on the page that are there whole, and each one's first row (tiles; top[n]: the row the rest starts on, 20 none).
+ * A move or a heading (LEFT STANCE) starts at column 2, in palette 12 or 14, its other rows further in, its buttons in palette
+ * 13 last, a blank row after it: three rows, or four or five for a long one, so the page's last can be cut off by the
+ * screen's edge. A heading isn't left alone at the end: it goes with its moves */
+static int tk_moves(Emu* s, int top[TK_LINES + 1]) {
+	int n = 0, y = 3;
+	bool heading = false;
+	while (y < 20 && n < TK_LINES) {
+		uint16_t t = emu_read16(s, TK_MAP + y * 0x40 + 2 * 2);
+		if (!(t & 0x3FF)) {
+			++y;
+			continue;
+		}
+		int end = y;
+		bool buttons = false, blank = false;
+		for (; end < 20 && !blank; ++end) {
+			blank = true;
+			for (int x = 0; x < 30; ++x) {
+				uint16_t c = emu_read16(s, TK_MAP + end * 0x40 + x * 2);
+				if (c & 0x3FF) blank = false, buttons = buttons || c >> 12 == 13;
+			}
+		}
+		top[n] = y;
+		if (!blank || !(buttons || t >> 12 == 14)) return n > 1 && heading ? n - 1 : n;
+		heading = t >> 12 == 14;
+		++n, y = end;
+	}
+	top[n] = 20;
+	return n > 1 && heading ? n - 1 : n;
+}
+
+/* START's menu, its second line, and the list up; START is asked for again while the game won't pause (ROUND and READY) */
+static const char* tk_open(Emu* s) {
+	for (int f = 0; f < 300 && !tk_paused(s) && !emu_cancelled(s); f += 8) {
+		if (!tk_fight(s)) return "map button did nothing (the fight is over)";
+		aw_run_blind(s, K_START, 2);
+		aw_run_blind(s, 0, 6);
+	}
+	if (!tk_paused(s)) return "map button did nothing (the game didn't pause)";
+	/* (the menu takes its buttons a moment after the stage has darkened) */
+	aw_run_blind(s, 0, 20);
+	aw_run_blind(s, K_DOWN, 3);
+	aw_run_blind(s, 0, 12);
+	aw_run_blind(s, K_A, 3);
+	for (int f = 0; f < 60 && !tk_list(s) && !emu_cancelled(s); ++f) emu_frame_blind(s, 0);
+	if (!tk_list(s)) return "map button did nothing (the Command List didn't open)";
+	aw_run(s, 0, 8);
+	return tk_list(s) ? NULL : "map button did nothing (the Command List closed)";
+}
+
+/* the lists as last taken, one for each of a team: the fighter and the stage don't change in a fight, so a refresh, or a tag
+ * back to a fighter seen, costs nothing */
+#define TK_KEEP 3
+BIG_FILE2(uint32_t, tkKept, TK_KEEP * MAP_MAX_FRAMES, GBA_W * GBA_H)
+static struct { uint32_t who, stage, code; int n; unsigned used; } tkHave[TK_KEEP];
+
+static const char* tk_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	static unsigned clock;
+	int most = *n;
+	*n = 0, *step = 1;
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame_blind(s, 0);
+	uint32_t who = tk_fight(s) ? tk_who(s) : 0;
+	if (!who || tk_paused(s)) return "map button did nothing (not fighting)";
+	/* the stage by its two layers' maps and the start of their tiles; the release by its code */
+	uint32_t stage = tk_hash(s, 0x0600E800, 0x800) ^ tk_hash(s, 0x0600F800, 0x400) * 31 ^ tk_hash(s, 0x06008000, 0x800) * 17;
+	uint32_t code = emu_read32(s, 0x080000AC);
+	uint32_t (*kept)[GBA_W * GBA_H] = tkKeptGet();
+	int slot = 0;
+	for (int i = 0; i < TK_KEEP; ++i) {
+		if (kept && tkHave[i].n && tkHave[i].who == who && tkHave[i].stage == stage && tkHave[i].code == code) {
+			for (int p = 0; p < tkHave[i].n && p < most; ++p, ++*n) memcpy(out[p], kept[i * MAP_MAX_FRAMES + p], PICTURE_BYTES);
+			tkHave[i].used = ++clock;
+			return NULL;
+		}
+		if (tkHave[i].used < tkHave[slot].used) slot = i;
+	}
+	/* (Time Attack's and Survival's menu has no Command List: Arcade's, TK-4) */
+	int mode = emu_read8(s, TK_MODE);
+	if (mode == 2 || mode == 3) emu_write8(s, TK_MODE, 0);
+	const char* why = tk_open(s);
+	if (why) return why;
+	if (tk_who(s) != who) return "map button did nothing (another fighter came in)";
+	const uint32_t first = tk_text(s);
+	int pages = 0, rest[MAP_MAX_FRAMES];
+	for (bool end = false; !end && pages < most;) {
+		fb_out(s, out[pages], w, h);
+		int top[TK_LINES + 1], lines = tk_moves(s, top), moved = 0;
+		if (!lines) return "map button did nothing (the Command List has nothing)";
+		/* on to the first move that isn't here whole, one at a time: a press the list hasn't taken is pressed again */
+		while (moved < lines && !end) {
+			uint32_t was = tk_text(s);
+			bool took = false;
+			for (int tries = 0; tries < 6 && !took && !emu_cancelled(s); ++tries) {
+				aw_run_blind(s, K_DOWN, 2);
+				for (int f = 0; f < 4 || (f < 10 && !took); ++f) emu_frame_blind(s, 0), took = tk_text(s) != was;
+			}
+			if (!took) return "map button did nothing (the Command List didn't move)";
+			++moved;
+			end = tk_text(s) == first; /* (round to the start again) */
+		}
+		rest[pages] = top[moved] * 8;
+		++pages;
+		if (!end) aw_run(s, 0, 2);
+		if (emu_cancelled(s)) return "called off";
+	}
+	/* below each page's last whole move the stage alone: not a move cut off by the edge, nor the list's start again. Taken
+	 * once, here, with a palette write: the renderer keeps lines nothing changes on, text and all, till there is one */
+	emu_layers(s, 0x1F & ~0x01);
+	emu_write16(s, 0x05000000, emu_read16(s, 0x05000000));
+	emu_frame(s, 0);
+	for (int p = 0; p < pages; ++p) rows_out(emu_fb(s), out[p], w, h, rest[p], GBA_H);
+	emu_layers(s, 0x1F);
+	if (kept) {
+		for (int p = 0; p < pages; ++p) memcpy(kept[slot * MAP_MAX_FRAMES + p], out[p], PICTURE_BYTES);
+		tkHave[slot].who = who, tkHave[slot].stage = stage, tkHave[slot].code = code, tkHave[slot].n = pages, tkHave[slot].used = ++clock;
+	}
+	*n = pages;
+	return NULL;
+}
+
+/* ------------------------------------------ Super Street Fighter II Turbo: Revival
+ *
+ * A fight's HUD is BG3, which holds nothing else, on a tile map of its own (screen base 31, characters at base 3: BG3CNT
+ * 0x1F0C or 0x1F0D, stage by stage), with the portraits, the time's digits and the SUPER words as sprites over it; the
+ * stage is BG0 to BG2. The map says what the game draws there: the first portrait's frame (tiles 0x62 and 1 of palette
+ * 15) while the HUD is up, blank tiles with the pause menu's words while paused.
+ * docs/games/super-street-fighter-ii-turbo-revival.md */
+#define SSF_V_HUD 0xF0000001u  /* 1: the HUD drawn (SSF-3) */
+#define SSF_V_HOLD 0xF0000002u /* 1: the fight goes on without it: paused, a super move's start, a super finish (SSF-5, SSF-6) */
+#define SSF_V_SOON 0xF0000003u /* 1: the HUD comes up on the next frame */
+enum { SSF_NONE, SSF_HUD, SSF_HOLD };
+static int ssf_screen(Emu* e) {
+	uint16_t disp = emu_read16(e, 0x04000000), bg3 = emu_read16(e, 0x0400000E);
+	if ((disp & 0x7) || (bg3 & 0x1F0C) != 0x1F0C) return SSF_NONE;
+	/* a super finish: the fighters on a burst of yellow light, BG0 alone on tiles of its own, the stage's other layers
+	 * switched off but still set up (BG1 on a stage's screen base, 0x10 to 0x14) */
+	if ((disp & 0x0F00) == 0x0100 && emu_read16(e, 0x04000008) == 0x1C00 && (emu_read16(e, 0x0400000A) & 0xF000) == 0x5000) return SSF_HOLD;
+	uint16_t frame = emu_read16(e, 0x0600F800), edge = emu_read16(e, 0x0600F802);
+	if (frame == 0xF062 && edge == 0xF001) return disp & 0x0800 ? SSF_HUD : SSF_HOLD; /* (off: a super move starting, or black between rounds) */
+	/* paused: the same layer, the HUD wiped from it */
+	return frame == 0xF000 && edge == 0xF000 && (disp & 0x0800) ? SSF_HOLD : SSF_NONE;
+}
+static uint32_t ssf_virt(Emu* e, uint32_t addr) {
+	if (addr == SSF_V_HUD) return ssf_screen(e) == SSF_HUD;
+	if (addr == SSF_V_HOLD) return ssf_screen(e) == SSF_HOLD;
+	/* (a fight's first frames: the stage without its fighters yet, the HUD in its map, its layer on from the next; a super
+	 * move's start has them both) */
+	if (addr == SSF_V_SOON) {
+		if (ssf_screen(e) != SSF_HOLD || (emu_read16(e, 0x04000000) & 0xF900) != 0x1100 || emu_read16(e, 0x0600F800) != 0xF062) return 0;
+		for (uint32_t i = 0; i < 128; ++i) {
+			if ((emu_read16(e, 0x07000000 + i * 8) & 0x0300) != 0x0200) return 0;
+		}
+		return 1;
+	}
+	return 0;
+}
+/* Europe (AXRP, both ROMs): the title comes later (SSF-1, SSF-8) */
+static void ssf_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1520 } };
+	SET_LOGO_STEPS(p, steps);
+}
+/* Japan (AXRJ), Super Street Fighter II X: Revival: its own lettering (SSF-1, SSF-8) */
+static void ssf_jpn(MapProfile* p) { p->logo.mask = &logoMaskSSF2X; }
+
 /* Crash Nitro Kart's hubs: the trophy at the top, a tall sprite no race has (CNK-4) */
 #define CNK_HUB { 64, 4, 80, 13, 0, 1023, 0, 0, 0, 0xFu << 8 }
 static const SpriteRule cnkHub = CNK_HUB;
@@ -24356,6 +24713,100 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Mega Man Zero 2 (Rockman Zero 2 in Japan): the first game's engine (mmzGames) and its rules, on its own pause
+		 * menu's pages. */
+		.codes = { "A62E", "A62P", "A62J" },
+		.title = "Mega Man Zero 2",
+		.logo = { .wait = 900, .layer = 1, .maxY = 100, .blackIsClear = true, .innerBlack = 1 },
+		.composePages = mmz_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = mmz_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* where Zero can be moved, or in the pause menu: elsewhere START opens nothing, and the last picture
+		 * stays (MMZ2-5) */
+		.live = { { MMZ_V_READY, 1, 1, 4 } },
+		/* the title */
+		.menu = { { MMZ_V_TITLE, 1, 1, 4 } },
+		.virt = mmz_virt,
+		/* health lost or won, another weapon: taken again at once */
+		.room = { { MMZ_V_BAR, 0, 0, 4 } },
+		/* the story's full-screen pictures and the credits (MMZ2-4) */
+		.logoIf = { { MMZ_V_PICTURE, 1, 1, 4 } },
+		.logoIfLast = true,
+		.hud = {
+			/* Zero's health bar and weapons off the game screen (MMZ2-7): BG0's pixels in palette 1 at the left
+			 * edge, the rest of the layer (a boss's bar, the words) staying */
+			.on = { { MMZ_V_HUD, 1, 1, 4 } },
+			.key = { .bg1 = 1, .lo = 16, .hi = 31, .x0 = 0, .y0 = 0, .x1 = 23, .y1 = 127 },
+			.drop = true,
+			/* the game's fades (MMZ2-6) */
+			.fadeLit = mmz_lit,
+		},
+	},
+	{
+		/* Mega Man Zero 3 (Rockman Zero 3 in Japan): as Zero 2. */
+		.codes = { "BZ3E", "BZ3P", "BZ3J" },
+		.title = "Mega Man Zero 3",
+		.logo = { .wait = 1000, .layer = 2, .maxY = 100 },
+		.composePages = mmz_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = mmz_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* where Zero can be moved, or in the pause menu: elsewhere START opens nothing, and the last picture
+		 * stays (MMZ3-5) */
+		.live = { { MMZ_V_READY, 1, 1, 4 } },
+		/* the title */
+		.menu = { { MMZ_V_TITLE, 1, 1, 4 } },
+		.virt = mmz_virt,
+		/* health lost or won, another weapon: taken again at once */
+		.room = { { MMZ_V_BAR, 0, 0, 4 } },
+		/* the story's full-screen pictures and the credits (MMZ3-4) */
+		.logoIf = { { MMZ_V_PICTURE, 1, 1, 4 } },
+		.logoIfLast = true,
+		.hud = {
+			/* Zero's health bar and weapons off the game screen (MMZ3-7): BG0's pixels in palette 1 at the left
+			 * edge, the rest of the layer (a boss's bar, the words) staying */
+			.on = { { MMZ_V_HUD, 1, 1, 4 } },
+			.key = { .bg1 = 1, .lo = 16, .hi = 31, .x0 = 0, .y0 = 0, .x1 = 23, .y1 = 127 },
+			.drop = true,
+			/* the game's fades (MMZ3-6) */
+			.fadeLit = mmz_lit,
+		},
+	},
+	{
+		/* Mega Man Zero 4 (Rockman Zero 4 in Japan): as Zero 2. */
+		.codes = { "B4ZE", "B4ZP", "B4ZJ" },
+		.title = "Mega Man Zero 4",
+		.logo = { .wait = 1000, .layer = 2, .maxY = 100 },
+		.composePages = mmz_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = mmz_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* where Zero can be moved, or in the pause menu: elsewhere START opens nothing, and the last picture
+		 * stays (MMZ4-5) */
+		.live = { { MMZ_V_READY, 1, 1, 4 } },
+		/* the title */
+		.menu = { { MMZ_V_TITLE, 1, 1, 4 } },
+		.virt = mmz_virt,
+		/* health lost or won, another weapon: taken again at once */
+		.room = { { MMZ_V_BAR, 0, 0, 4 } },
+		/* the story's full-screen pictures and the credits (MMZ4-4) */
+		.logoIf = { { MMZ_V_PICTURE, 1, 1, 4 } },
+		.logoIfLast = true,
+		.hud = {
+			/* Zero's health bar and weapons off the game screen (MMZ4-7): BG0's pixels in palette 1 at the left
+			 * edge, the rest of the layer (a boss's bar, the words) staying */
+			.on = { { MMZ_V_HUD, 1, 1, 4 } },
+			.key = { .bg1 = 1, .lo = 16, .hi = 31, .x0 = 0, .y0 = 0, .x1 = 23, .y1 = 127 },
+			.drop = true,
+			/* the game's fades (MMZ4-6) */
+			.fadeLit = mmz_lit,
+		},
+	},
+	{
 		/* Lady Sia (USA; Europe: the ALDP variant, same addresses). Where
 		 * the game is: LS_LEVEL (the level, 0x10-0x33; ls_virt) and
 		 * LS_PAUSE (the pause screen up). (0x03003090 looked like it at
@@ -27532,6 +27983,60 @@ static const MapProfile profiles[] = {
 		          .rev = 1 /* (made again without the yellow at its edges) */ },
 	},
 	{
+		/* Tekken Advance (USA, Europe, Japan): in a fight, the Command List of the fighter in play, up to five moves
+		 * to a page, turned by the toggle alone; the logo elsewhere (docs/games/tekken-advance.md) */
+		.codes = { "ATKE", "ATKP", "ATKJ" },
+		.title = "Tekken Advance",
+		.composePages = tk_pages,
+		.views = true, /* GEN-14, HELD: no timer (TK-3) */
+		.crop_w = GBA_W, /* a GBA screen, as the game draws it */
+		.crop_h = GBA_H,
+		.virt = tk_virt,
+		.live = { { TK_V_LIVE, 0, 1, 4 } },
+		.menu = { { TK_V_OFF, 0, 1, 4 } }, /* the last fight's list dropped (TK-2) */
+		.logoIf = { { TK_V_OFF, 0, 1, 4 } }, /* (at once) */
+		.logoIfOr = { { TK_V_LIST, 0, 1, 4 } }, /* the game's own list open (TK-6) */
+		.logoIfLast = true,
+		.cutBlack = true, /* (TK-8) */
+		.room = { { TK_V_WHO, 0, 0, 4 } }, /* a tag (TK-5) */
+		/* the title's lettering, BG3, without the TM at its lower right (TK-1) */
+		.logo = { .steps = { { 0, 600 } }, .layers = 0x08, .maxY = 91 },
+	},
+	{
+		/* Super Street Fighter II Turbo: Revival (USA; Europe and Japan's Super Street Fighter II X: Revival:
+		 * variants). Logo-only but for fights, where the HUD moves to the second screen over the stage and the
+		 * VS screen's two portraits, as Street Fighter Alpha 3's (docs/games/super-street-fighter-ii-turbo-revival.md) */
+		.codes = { "AXRE" },
+		.title = "Super Street Fighter II Turbo: Revival",
+		.logoOnly = true,
+		.virt = ssf_virt,
+		.hud = {
+			.on = { { SSF_V_HUD, 0, 1, 4 } },
+			.keep = { { SSF_V_HOLD, 0, 1, 4 } }, /* (SSF-5, SSF-6) */
+			.onSoon = { { SSF_V_SOON, 0, 1, 4 } }, /* (never a frame of it on the game screen) */
+			.comeUp = { 12, true }, /* (the game cuts from black to the fight: no logo in between, GEN-30) */
+			.bgMask = 0x8,
+			/* the HUD's sprites, each always in its place: the two portraits (tiles 280-287 and 344-351, palettes 6
+			 * and 7), the time (digits 264-273, palette 10) and SUPER on a full gauge (256-263, palette 10). ROUND,
+			 * FIGHT, the hit counts and K.O. are sprites too, in the middle, and stay (SSF-3, SSF-4) */
+			.objs = { { 0, 0, 12, 16, 280, 347, -1, 0x40 }, { 212, 0, 232, 16, 284, 351, -1, 0x80 },
+			          { 110, 5, 122, 9, 264, 273, -1, 0x400 }, { 14, 150, 218, 154, 256, 263, -1, 0x400 } },
+			/* behind them the stage without the fighters (BG0-2), still and dimmed, and over it the VS screen's two
+			 * portraits (SSF-7, GEN-29; the owner's request, Dec 27, 2026) */
+			.black = true,
+			.still = { .layers = 0x7, .dim = 45, .sky = true, .plain = true },
+			/* the VS screen with its VS at full brightness: BG0, the two portraits, clear where the screen's white
+			 * shows (BG1); the VS and the lettering are sprites */
+			.held = { .when = { { 0x04000008, 0xFFFF, 0x1F80, 2 }, { 0x0400000A, 0xFFFF, 0x1E8D, 2 } },
+			          .probes = { { 100, 116, 0xFF7B00 }, { 103, 117, 0xFF7B00 }, { 106, 116, 0xFF7B00 }, { 135, 117, 0xFF7B00 } },
+			          .tol = 2, .y0 = 0, .y1 = 159, .at = 0, .layers = 0x1,
+			          .drop = { { 0x0400000A, 0xFFFF, 0x0A00, 2 } } }, /* (the Mode menu: Training has no VS screen) */
+		},
+		/* the title's lettering cut from its picture (tools/make_logo_masks.py, ssf2), reached with no button
+		 * pressed; without PRESS START, a sprite */
+		.logo = { .steps = { { 0, 1090 } }, .mask = &logoMaskSSF2, .clearBlack = true, .hide = { { -64, -64, 255, 255, 0, 1023, -1 } } },
+	},
+	{
 		/* The Lord of the Rings: The Return of the King (USA and Europe in one ROM): in a level the
 		 * stats page from START's menu, the backpack the other view; with the menu open, the page it
 		 * isn't showing; the logo off-game. See lotr_pages_at
@@ -29305,6 +29810,8 @@ static const Variant variants[] = {
 	 * screen, their own titles (SFA-7) */
 	{ "AZUP", "AZUE", 0, sfa3_eur },
 	{ "AZUJ", "AZUE", 0, sfa3_jpn },
+	{ "AXRP", "AXRE", 0, ssf_eur },
+	{ "AXRJ", "AXRE", 0, ssf_jpn },
 	/* Crash Bandicoot Fusion (Europe) and Crash Bandicoot Advance:
 	 * Wakuwaku Tomodachi Daisakusen! (Japan): Crash Bandicoot Purple's
 	 * screens at their own addresses (cbp_region) */
