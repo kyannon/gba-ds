@@ -1,0 +1,956 @@
+{
+ "game": "Road Trip: Shifting Gears",
+ "rules": "docs/games/road-trip-shifting-gears.md",
+ "cases": [
+  {
+   "id": "rts-logo-a6re",
+   "kind": "logo",
+   "rom": "A6RE",
+   "desc": "A6RE logo extraction",
+   "rules": [
+    "GEN-1",
+    "RTS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rts-logo-aq2p",
+   "kind": "logo",
+   "rom": "AQ2P",
+   "desc": "AQ2P logo extraction",
+   "rules": [
+    "GEN-1",
+    "RTS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rts-logo-aq2j",
+   "kind": "logo",
+   "rom": "AQ2J",
+   "desc": "AQ2J logo extraction",
+   "rules": [
+    "GEN-1",
+    "RTS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "rts-title",
+   "rom": "A6RE",
+   "state": "road-trip-shifting-gears/us-title.ss",
+   "desc": "the title: the idle logo",
+   "rules": [
+    "RTS-7"
+   ],
+   "shots": {
+    "title": 20
+   },
+   "checks": [
+    {
+     "rule": "RTS-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rts-demo",
+   "rom": "A6RE",
+   "state": "road-trip-shifting-gears/us-demo.ss",
+   "desc": "the title's demo race: the idle logo, everything left on the game screen",
+   "rules": [
+    "RTS-7"
+   ],
+   "shots": {
+    "demo": 60
+   },
+   "checks": [
+    {
+     "rule": "RTS-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "demo",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rts-factory",
+   "rom": "A6RE",
+   "state": "road-trip-shifting-gears/us-factory.ss",
+   "desc": "the factory: the idle logo",
+   "rules": [
+    "RTS-7"
+   ],
+   "shots": {
+    "factory": 20
+   },
+   "checks": [
+    {
+     "rule": "RTS-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "factory",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rts-battle",
+   "rom": "A6RE",
+   "state": "road-trip-shifting-gears/us-battle.ss",
+   "desc": "a Battle Race: the weapon box stays on the game screen",
+   "rules": [
+    "RTS-2",
+    "RTS-3",
+    "RTS-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "race": 120
+   },
+   "checks": [
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "rts-event",
+   "rom": "A6RE",
+   "state": "road-trip-shifting-gears/us-event.ss",
+   "desc": "Road Trip's first sport: the straight course and its time",
+   "rules": [
+    "RTS-2",
+    "RTS-3",
+    "RTS-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "race": 120
+   },
+   "checks": [
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "rts-retire",
+   "rom": "A6RE",
+   "state": "road-trip-shifting-gears/us-pause.ss",
+   "desc": "paused, Retire: back to the menus, with the logo",
+   "rules": [
+    "RTS-6"
+   ],
+   "input": [
+    [
+     20,
+     "DOWN"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     40,
+     "DOWN"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     60,
+     "A"
+    ],
+    [
+     66,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     126,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 500
+   },
+   "checks": [
+    {
+     "rule": "RTS-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rts-us-race",
+   "rom": "A6RE",
+   "state": "road-trip-shifting-gears/us-race.ss",
+   "desc": "a Sprint Race, driving: the map, times, ranking and laps on the second screen",
+   "rules": [
+    "RTS-2",
+    "RTS-3",
+    "RTS-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "driver": true,
+   "shots": {
+    "start": 30,
+    "later": 240
+   },
+   "checks": [
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "rts-us-pause",
+   "rom": "A6RE",
+   "state": "road-trip-shifting-gears/us-race.ss",
+   "desc": "racing, START: the menu on the game screen, the map kept; A (Continue): on",
+   "rules": [
+    "RTS-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 160,
+    "again": 300
+   },
+   "checks": [
+    {
+     "rule": "RTS-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "again",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RTS-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "rts-eu-race",
+   "rom": "AQ2P",
+   "state": "road-trip-shifting-gears/eu-race.ss",
+   "desc": "a Sprint Race, driving: the map, times, ranking and laps on the second screen",
+   "rules": [
+    "RTS-2",
+    "RTS-3",
+    "RTS-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 30,
+    "later": 240
+   },
+   "checks": [
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "rts-eu-pause",
+   "rom": "AQ2P",
+   "state": "road-trip-shifting-gears/eu-race.ss",
+   "desc": "racing, START: the menu on the game screen, the map kept; A (Continue): on",
+   "rules": [
+    "RTS-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 160,
+    "again": 300
+   },
+   "checks": [
+    {
+     "rule": "RTS-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "again",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RTS-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "rts-jp-race",
+   "rom": "AQ2J",
+   "state": "road-trip-shifting-gears/jp-race.ss",
+   "desc": "a Sprint Race, driving: the map, times, ranking and laps on the second screen",
+   "rules": [
+    "RTS-2",
+    "RTS-3",
+    "RTS-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 30,
+    "later": 240
+   },
+   "checks": [
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "rts-jp-pause",
+   "rom": "AQ2J",
+   "state": "road-trip-shifting-gears/jp-race.ss",
+   "desc": "racing, START: the menu on the game screen, the map kept; A (Continue): on",
+   "rules": [
+    "RTS-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 160,
+    "again": 300
+   },
+   "checks": [
+    {
+     "rule": "RTS-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "again",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RTS-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "rts-eu-white",
+   "rom": "AQ2P",
+   "state": "road-trip-shifting-gears/eu-white.ss",
+   "desc": "the opening's fade to white and back (from the owner's recording): the logo fades with it",
+   "rules": [
+    "RTS-9"
+   ],
+   "shots": {
+    "to": 20,
+    "white": 30,
+    "back": 50,
+    "after": 90
+   },
+   "checks": [
+    {
+     "rule": "RTS-9",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "after",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rts-eu-laps",
+   "rom": "AQ2P",
+   "state": "road-trip-shifting-gears/eu-laps.ss",
+   "desc": "the third lap: all three lap times on the second screen (from the owner's recording)",
+   "rules": [
+    "RTS-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "laps": 30
+   },
+   "checks": [
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "laps",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "rts-eu-results",
+   "rom": "AQ2P",
+   "state": "road-trip-shifting-gears/eu-finish.ss",
+   "desc": "the finish, then the results (Time): whole on the game screen, the logo (from the owner's recording)",
+   "rules": [
+    "RTS-2",
+    "RTS-6"
+   ],
+   "shots": {
+    "finish": 30,
+    "results": 330
+   },
+   "checks": [
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "finish",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "results",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "rts-single",
+   "rom": "A6RE",
+   "state": "road-trip-shifting-gears/us-race.ss",
+   "desc": "one screen: everything where the game draws it",
+   "rules": [
+    "RTS-8"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "race": 60
+   }
+  },
+  {
+   "id": "rts-us-lights",
+   "rom": "A6RE",
+   "state": "road-trip-shifting-gears/us-late.ss",
+   "desc": "a finished save, a night course and a car with its own dial: the race fades in, the start lights, the race, with the map up throughout",
+   "rules": [
+    "RTS-2",
+    "RTS-3",
+    "RTS-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ]
+   ],
+   "shots": {
+    "menu": 10,
+    "grid": 300,
+    "lights": 700,
+    "race": 1000
+   },
+   "checks": [
+    {
+     "rule": "RTS-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "grid",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "lights",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "RTS-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  }
+ ]
+}
