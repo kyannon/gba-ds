@@ -9300,7 +9300,7 @@ static void bk_name_put(uint32_t* out, int w, const uint32_t* white) {
  * screen's health bar in its place, where the pause screen has it (held
  * still as the pages turn). Where START doesn't bring up the pause screen
  * (a conversation, a scene), the quick failure: the last pictures stay
- * (SBD-4). The Totals page not as expected: the first page alone (GEN-3). */
+ * (BK-4). The Totals page not as expected: the first page alone (GEN-3). */
 static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	int max = *nOut;
 	*nOut = 1;
@@ -26345,7 +26345,7 @@ static const MapProfile profiles[] = {
 		/* about (BK_OBJS), not paused (the player's own pause screen
 		 * stays on the game screen, the last picture kept: BK-5) */
 		.live = { { BK_OBJS, 0xFF000000, 0x02000000, 4 }, { BK_PAUSE, 0xFF, 0, 1 } },
-		/* the title, the file screen, the intro: the logo (SBD-4) */
+		/* the title, the file screen, the intro: the logo (BK-4) */
 		.menu = { { BK_OBJS, 0xFFFFFFFF, 0, 4 } },
 		/* another area: a capture at once (GEN-6) */
 		.room = { { BK_AREA, 0xFF, 0, 1 } },
