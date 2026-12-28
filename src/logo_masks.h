@@ -21,6 +21,7 @@ typedef struct LogoMask {
 extern const LogoMask logoMaskTHPS2;
 extern const LogoMask logoMaskSK8;
 extern const LogoMask logoMaskTHPS3;
+extern const LogoMask logoMaskRIV, logoMaskRIVJ; /* Riviera: The Promised Land, and Japan's */
 extern const LogoMask logoMaskDBZ, logoMaskDBZP; /* (each title's own shadow behind the letters) */
 /* Golden Sun: The Lost Age, each release's */
 extern const LogoMask logoMaskGS2E, logoMaskGS2D, logoMaskGS2F, logoMaskGS2I, logoMaskGS2S, logoMaskGS2J;

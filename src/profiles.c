@@ -5215,6 +5215,147 @@ static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ------------------------------ Riviera: The Promised Land
+ *
+ * docs/games/riviera-the-promised-land.md, "Addresses", has where these come from. The table of a battle's fighters is
+ * 9 slots of 0x38 bytes, the player's from 0, the enemies from 5; +0x14 the health as it's drawn (it runs down),
+ * +0x16 what it is. The other screens are told by the registers and by the white titles and lines they draw. */
+#define RIV_FIGHTERS 0x02007A00 /* (Japan's the same) */
+#define RIV_V_OFF 0xF0000001  /* 1 anywhere but walking the stages and a battle: the logo; and with the game's own map or status open */
+#define RIV_V_OPEN 0xF0000002 /* 1 where START opens the map (exploring) or the battle's menu (choosing an item) */
+#define RIV_V_KEY 0xF0000003  /* what the picture is about: the little map in the corner; the fighter choosing and everyone's health */
+static bool riv_white(Emu* e, int x, int y) {
+	uint32_t c = emu_pixel(e, x, y);
+	return (c & 0xF0F0F0) == 0xF0F0F0;
+}
+static bool riv_line(Emu* e, int x0, int x1, int y) {
+	for (int x = x0; x <= x1; x += 4) if (!riv_white(e, x, y)) return false;
+	return true;
+}
+/* From the first frame of a battle's field: BG0 at priority 0 (0x0041 everywhere else, and for some frames between two
+ * turns), or the Over Drive gauge drawn (its tiles, on BG1's second row). Not Triumph: the gauge gone, no enemy left. */
+static bool riv_battle(Emu* e) {
+	if ((emu_read16(e, 0x06000840) & 0xFFF0) == 0x8200) return true;
+	if (emu_io16(e, 0x08) != 0x0040) return false;
+	for (uint32_t i = 5; i < 9; ++i) if (emu_read16(e, RIV_FIGHTERS + i * 0x38 + 0x16)) return true;
+	return false;
+}
+/* the stages: the window over the corner's little map (MAP, or T.P while looking), kept through the talk there */
+static bool riv_stage(Emu* e) {
+	return emu_io16(e, 0x08) == 0x0041 && emu_io16(e, 0x40) == 0x0038 && emu_io16(e, 0x44) == 0x0018;
+}
+/* a screen with a title: the white line under it, right across but for a portrait over its right half (the titles
+ * themselves are other words in Japan) */
+static bool riv_titled(Emu* e) {
+	return riv_line(e, 2, 98, 28) && !riv_white(e, 60, 32) && !riv_white(e, 2, 23);
+}
+/* the map: with the place's name on its white plate */
+static bool riv_map(Emu* e) {
+	if (!riv_titled(e) || riv_white(e, 124, 45)) return false;
+	/* (its two ends: the letters touch its edges) */
+	for (int y = 41; y <= 50; y += 3) if (!riv_white(e, 129, y) || !riv_white(e, 232, y) || !riv_white(e, 238, y)) return false;
+	return true;
+}
+static bool riv_status(Emu* e) {
+	return riv_battle(e) && riv_titled(e);
+}
+/* choosing an item in a battle: the box with the name and the health, its bottom and right lines */
+static bool riv_pick(Emu* e) {
+	return riv_battle(e) && (emu_io16(e, 0x00) & 0x4000) && riv_line(e, 30, 106, 86) && riv_white(e, 110, 70) && riv_white(e, 110, 80);
+}
+/* the battle's menu, slid in: WAIT's white plate */
+static bool riv_menu(Emu* e) {
+	return riv_line(e, 0, 64, 10) && riv_line(e, 0, 64, 18) && riv_white(e, 95, 14) && riv_line(e, 0, 60, 24) && !riv_white(e, 20, 27);
+}
+static int riv_fighters(Emu* e) {
+	int n = 0;
+	for (uint32_t i = 0; i < 9; ++i) n += emu_read16(e, RIV_FIGHTERS + i * 0x38 + 0x16) != 0;
+	return n;
+}
+/* the white pixels of a box, hashed */
+static uint32_t riv_hash(Emu* e, int x0, int y0, int x1, int y1) {
+	uint32_t h = 2166136261u;
+	for (int y = y0; y <= y1; ++y) for (int x = x0; x <= x1; ++x) h = (h ^ (uint32_t) riv_white(e, x, y)) * 16777619u;
+	return h;
+}
+static uint32_t riv_key(Emu* e) {
+	if (riv_pick(e)) {
+		uint32_t h = riv_hash(e, 30, 66, 108, 84);
+		for (uint32_t i = 0; i < 9; ++i) h = (h ^ emu_read16(e, RIV_FIGHTERS + i * 0x38 + 0x16)) * 16777619u;
+		return h | 1;
+	}
+	return riv_stage(e) ? riv_hash(e, 0, 0, 55, 23) | 1 : 0;
+}
+static uint32_t riv_virt(Emu* e, uint32_t addr) {
+	if (addr == RIV_V_OFF) return riv_battle(e) ? riv_status(e) : !riv_stage(e);
+	if (addr == RIV_V_OPEN) return riv_pick(e) || (riv_stage(e) && (emu_io16(e, 0x00) & 0x2000));
+	if (addr == RIV_V_KEY) return riv_key(e);
+	return 0;
+}
+#define RIV_PAGES 8
+BIG_FILE2(uint32_t, rivPage, RIV_PAGES, GBA_W * GBA_H)
+#define rivPage (rivPageGet())
+/* Exploring: START's Map Of, with the place's name and what's told of it (RIV-2). In a battle, while an item is chosen:
+ * START, then A (Status, where the choice starts) opens the Battle Status of whoever is choosing; RIGHT goes round the
+ * other fighters, till the first one's portrait is back (RIV-3, RIV-4). A turn's pages are opened once and kept. */
+static const char* riv_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	static uint32_t keptFor;
+	static int kept;
+	int max = *n < RIV_PAGES ? *n : RIV_PAGES;
+	*n = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!riv_battle(s)) {
+		if (!riv_stage(s)) return "not exploring";
+		aw_run_blind(s, K_START, 3);
+		if (!up_held(s, riv_map, 12, 100)) return "map button did nothing";
+		/* the mark of where you are pulses: the brightest picture of a pulse */
+		long best = -1;
+		for (int f = 0; f < 40 && !emu_cancelled(s); ++f) {
+			emu_frame(s, 0);
+			long lit = 0;
+			for (int y = 35; y < 118; ++y) for (int x = 0; x < 96; ++x) lit += emu_pixel(s, x, y) >> 8 & 0xFF;
+			if (lit > best) best = lit, fb_out(s, out[0], w, h);
+		}
+		if (best < 0) return "called off";
+		*n = 1;
+		return NULL;
+	}
+	if (!riv_pick(s)) return "nobody is choosing";
+	const uint32_t key = riv_key(s);
+	if (!kept || key != keptFor) {
+		int all = riv_fighters(s);
+		kept = 0;
+		aw_run_blind(s, K_START, 3);
+		/* (the fighters go on moving: the plates held, not the picture) */
+		if (!up_held(s, riv_menu, 24, 120)) return "map button did nothing";
+		aw_run_blind(s, K_A, 3);
+		if (!up_held(s, riv_status, 24, 120)) return "map button did nothing (A)";
+		int got = 0;
+		while (got < max && got < all) {
+			const uint32_t* fb = emu_fb(s);
+			/* (round again: the portrait of the first) */
+			bool first = got > 0;
+			for (int y = 40; y < 150 && first; ++y) first = !memcmp(&fb[y * GBA_W + 150], &rivPage[0][y * GBA_W + 150], 80 * 4);
+			if (first) break;
+			fb_out(s, rivPage[got++], GBA_W, GBA_H);
+			if (got >= max || got >= all) break;
+			aw_run_blind(s, K_RIGHT, 3);
+			aw_run_blind(s, 0, 10);
+			if (!up_held(s, riv_status, 24, 120)) break;
+		}
+		if (emu_cancelled(s)) return "called off";
+		kept = got, keptFor = key;
+	}
+	for (int i = 0; i < kept && i < max; ++i) {
+		for (int y = 0; y < GBA_H; ++y) memcpy(&out[i][y * w], &rivPage[i][y * GBA_W], GBA_W * 4);
+	}
+	*n = kept < max ? kept : max;
+	return NULL;
+}
+
 /* ------------------------------ Yu-Gi-Oh! The Sacred Cards and Reshef of Destruction
  *
  * The second screen (YSC-1 to YSC-3; Reshef's RSD-1 to RSD-3): the Details
@@ -24080,6 +24221,21 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Riviera: The Promised Land (USA; Japan's Yakusoku no Chi Riviera): exploring, the map screen; in a battle, the
+		 * Battle Status of whoever is choosing, the other fighters' behind the toggle: riv_compose. */
+		.codes = { "BREE" },
+		.title = "Riviera: The Promised Land",
+		.logo = { .steps = { { 0, 500 }, { K_START, 4 }, { 0, 360 } }, .mask = &logoMaskRIV },
+		.composePages = riv_compose,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.virt = riv_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { RIV_V_OPEN, 1, 1, 4 } },
+		.logoIf = { { RIV_V_OFF, 1, 1, 4 } },
+		.room = { { RIV_V_KEY, 0, 0, 4 } },
+	},
+	{
 		/* Tales of Phantasia (USA; Europe, Japan): on the world map its little
 		 * map, elsewhere the party's boxes from the menu, see top_compose
 		 * (TOP-1, TOP-2, TOP-7) */
@@ -28474,6 +28630,9 @@ static void smbj_eur(MapProfile* p) {
 }
 /* Tales of Phantasia (Europe): English chosen on the language screen, then
  * the warning, before the title (TOP-4, TOP-5) */
+static void riv_jpn(MapProfile* p) {
+	p->logo.mask = &logoMaskRIVJ; /* (its own lettering: RIV-1) */
+}
 static void top_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1200 }, { K_A, 4 }, { 0, 300 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 },
 	                                   { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 520 } };
@@ -29001,6 +29160,7 @@ static const Variant variants[] = {
 	{ "BYGJ", "BYGE", 0, gxda_jpn },
 	/* Tales of Phantasia: Japan, and Europe (a language screen and a warning
 	 * first): the USA release's menu and address (TOP-5) */
+	{ "BREJ", "BREE", 0, riv_jpn },
 	{ "AN8J", "AN8E", 0, NULL },
 	{ "AN8P", "AN8E", 0, top_eur },
 	/* Super Monkey Ball Jr. (Europe): its mode's address, the language screen
