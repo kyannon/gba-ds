@@ -926,6 +926,398 @@
     "isaac": 220,
     "garet": 400
    }
+  },
+  {
+   "id": "gs-jp-world-map",
+   "rom": "AGSJ",
+   "state": "golden-sun/jp-world-map.ss",
+   "desc": "On the world map (from a recorded run): the game's own map (R's), with Present location and the pointer",
+   "rules": [
+    "GS-9"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "GS-9",
+     "what": "the game's own map, one picture",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "gs-jp-djinn-battle",
+   "rom": "AGSJ",
+   "state": "golden-sun/jp-field.ss",
+   "desc": "The battle a Djinni shows, which plays by itself, its menu up: the logo, not the Status from walking about",
+   "rules": [
+    "GS-8"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:golden-sun/jp-djinn-battle.ss"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "battle": 300
+   }
+  },
+  {
+   "id": "gs-jp-credits",
+   "rom": "AGSJ",
+   "state": "golden-sun/jp-field.ss",
+   "desc": "The credits: the logo, not the last Status",
+   "rules": [
+    "GS-4"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:golden-sun/jp-credits.ss"
+    ]
+   ],
+   "shots": {
+    "credits": 300
+   }
+  },
+  {
+   "id": "gs-us-out-of-battle-talk",
+   "rom": "AGSE",
+   "state": "golden-sun/us-battle-party.ss",
+   "desc": "Out of a battle into a conversation, where no Status can be taken: the logo, not the battle's Status",
+   "rules": [
+    "GS-7"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:golden-sun/us-talk.ss"
+    ]
+   ],
+   "shots": {
+    "battle": 190,
+    "talk": 400
+   }
+  },
+  {
+   "id": "gs-us-world-map",
+   "rom": "AGSE",
+   "state": "golden-sun/us-world-map.ss",
+   "desc": "USA, on the world map: the game's own map (R's), with Present location and the pointer",
+   "rules": [
+    "GS-9"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "GS-9",
+     "what": "the game's own map, one picture",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "gs-de-world-map",
+   "rom": "AGSD",
+   "state": "golden-sun/de-world-map.ss",
+   "desc": "Germany, on the world map: the game's own map (R's), with Present location and the pointer",
+   "rules": [
+    "GS-9"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "GS-9",
+     "what": "the game's own map, one picture",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "gs-fr-world-map",
+   "rom": "AGSF",
+   "state": "golden-sun/fr-world-map.ss",
+   "desc": "France, on the world map: the game's own map (R's), with Present location and the pointer",
+   "rules": [
+    "GS-9"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "GS-9",
+     "what": "the game's own map, one picture",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "gs-it-world-map",
+   "rom": "AGSI",
+   "state": "golden-sun/it-world-map.ss",
+   "desc": "Italy, on the world map: the game's own map (R's), with Present location and the pointer",
+   "rules": [
+    "GS-9"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "GS-9",
+     "what": "the game's own map, one picture",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "gs-es-world-map",
+   "rom": "AGSS",
+   "state": "golden-sun/es-world-map.ss",
+   "desc": "Spain, on the world map: the game's own map (R's), with Present location and the pointer",
+   "rules": [
+    "GS-9"
+   ],
+   "shots": {
+    "map": 120
+   },
+   "checks": [
+    {
+     "rule": "GS-9",
+     "what": "the game's own map, one picture",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "gs-jp-battle-flee",
+   "rom": "AGSJ",
+   "state": "golden-sun/jp-battle-flee.ss",
+   "desc": "A battle's party menu with its cursor on Flee: the battle's Status all the same; fled, the logo, then the Status from walking about",
+   "rules": [
+    "GS-7",
+    "GS-8"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     205,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     305,
+     "-"
+    ]
+   ],
+   "shots": {
+    "cursor": 150,
+    "fled": 290,
+    "walking": 900
+   }
+  },
+  {
+   "id": "gs-jp-soft-reset",
+   "rom": "AGSJ",
+   "state": "golden-sun/jp-world-map.ss",
+   "desc": "A soft reset (A+B+START+SELECT): the logo from the start-up logos on, not the world map",
+   "rules": [
+    "GS-4"
+   ],
+   "input": [
+    [
+     200,
+     "A+B+START+SELECT"
+    ],
+    [
+     215,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "logos": 400,
+    "opening": 600
+   }
+  },
+  {
+   "id": "gs-us-world-map-to-desert",
+   "rom": "AGSE",
+   "state": "golden-sun/us-world-map.ss",
+   "desc": "From the world map into the desert: the Status there, a page per party member; the map until it's taken",
+   "rules": [
+    "GS-1",
+    "GS-9"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     330,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "desert": 420,
+    "next": 740
+   },
+   "checks": [
+    {
+     "rule": "GS-1",
+     "what": "the Status instead of the map",
+     "type": "differs",
+     "a": {
+      "shot": "map",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "b": {
+      "shot": "desert",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "frac": 0.2
+    },
+    {
+     "rule": "GS-9",
+     "what": "no logo between",
+     "type": "no_log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "gs-us-world-map-open",
+   "rom": "AGSE",
+   "state": "golden-sun/us-world-map.ss",
+   "desc": "On the world map, its map opened in the game (R) and the pointer moved: the second screen's stays at your spot",
+   "rules": [
+    "GS-9"
+   ],
+   "input": [
+    [
+     100,
+     "R"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "LEFT"
+    ],
+    [
+     240,
+     "-"
+    ]
+   ],
+   "shots": {
+    "moved": 400
+   },
+   "checks": [
+    {
+     "rule": "GS-9",
+     "what": "the game's own map, one picture",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "gs-us-world-map-menu",
+   "rom": "AGSE",
+   "state": "golden-sun/us-world-map.ss",
+   "desc": "On the world map, SELECT's menu open in the game: the map all the same",
+   "rules": [
+    "GS-9"
+   ],
+   "input": [
+    [
+     100,
+     "SELECT"
+    ],
+    [
+     106,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 300
+   },
+   "checks": [
+    {
+     "rule": "GS-9",
+     "what": "the game's own map, one picture",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
+  },
+  {
+   "id": "gs-us-world-map-toggle",
+   "rom": "AGSE",
+   "state": "golden-sun/us-world-map.ss",
+   "desc": "The contextual toggle on the world map: one picture, nothing to turn",
+   "rules": [
+    "GEN-14",
+    "GS-9"
+   ],
+   "input": [
+    [
+     200,
+     "HOME+A"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "shots": {
+    "pressed": 300
+   },
+   "checks": [
+    {
+     "rule": "GS-9",
+     "what": "the game's own map, one picture",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
   }
  ]
 }

@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `B4ZE` entry (`mmz_pages`, with this game's row in `mmzGames`) |
 | Tests | `tests/regress/mega-man-zero-4.json` (`tools/regress.py mega-man-zero-4`) |
 | Toggle | `views`, `HELD`: the status page and the Cyber-elves' page (MMZ4-2, MMZ4-3), both taken together · GEN-14 |
-| Status | in v1.9.7 |
+| Status | in v2.0 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list mega-man-zero-4`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
