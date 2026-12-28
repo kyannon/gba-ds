@@ -55,6 +55,7 @@ ROUNDS = {
 	],
 	"hamtaro-ham-ham-games": [
 		("2026-12-28", "side build hamtaro 1 (c4156a04)", 1),  # the medal table stayed lit as the game faded to black at a door
+		("2026-12-28", "side build hamtaro 2 (ae807acd)", 0),  # "all tests pass on device"
 	],
 	"slime-morimori-dragon-quest": [
 		("2026-12-08", "side build 2", 2),  # the logo after walking back a room, slow paused pages (d7a10be2)
