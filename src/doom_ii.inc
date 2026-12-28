@@ -2,8 +2,8 @@
  *
  * docs/games/doom-ii.md. As Doom, on another engine (Torus Games', Duke Nukem Advance's too): the game's own automap,
  * opened on the hidden copy. The same addresses in both releases. */
-#define D2_LOOP 0x03007F54u /* the stack where the main loop leaves its return address while a level is played */
-#define D2_IN_LEVEL 0x08009FA3u
+#define D2_VIEW 0x03002694u /* a pointer to what draws the screen: D2_IN_LEVEL in a level, paused too; one in the ROM in the menus */
+#define D2_IN_LEVEL 0x03007B8Cu
 #define D2_MAP 0x03001140u  /* 1 while the automap is up */
 #define D2_MENU 0x030026CCu /* the menu that is up (a pointer), 0 in play */
 #define D2_KEYS 0x030010B0u /* the control setup in force: a halfword of buttons for each thing (d2_fps) */
@@ -13,7 +13,7 @@
 #define D2_V_MAP 0xF0000A12u
 
 static bool d2_level(Emu* e) {
-	return emu_read32(e, D2_LOOP) == D2_IN_LEVEL;
+	return emu_read32(e, D2_VIEW) == D2_IN_LEVEL;
 }
 
 static uint32_t d2_virt(Emu* e, uint32_t addr) {

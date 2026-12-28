@@ -364,6 +364,832 @@
    ]
   },
   {
+   "id": "doom2-start-us-a",
+   "rom": "A9DE",
+   "desc": "from power-on into level 1, one of three ways through the menus: the logo in them, the map in the level",
+   "rules": [
+    "DOOM2-2",
+    "DOOM2-5"
+   ],
+   "input": [
+    [
+     1200,
+     "START"
+    ],
+    [
+     1206,
+     "-"
+    ],
+    [
+     1306,
+     "A"
+    ],
+    [
+     1312,
+     "-"
+    ],
+    [
+     1380,
+     "A"
+    ],
+    [
+     1386,
+     "-"
+    ],
+    [
+     1500,
+     "A"
+    ],
+    [
+     1506,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 1295,
+    "play": 1700
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "DOOM2-5",
+     "what": "the logo in the menu",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "the automap",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.995
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "... not the logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "doom2-start-us-b",
+   "rom": "A9DE",
+   "desc": "from power-on into level 1, one of three ways through the menus: the logo in them, the map in the level",
+   "rules": [
+    "DOOM2-2",
+    "DOOM2-5"
+   ],
+   "input": [
+    [
+     1200,
+     "START"
+    ],
+    [
+     1206,
+     "-"
+    ],
+    [
+     1306,
+     "A"
+    ],
+    [
+     1312,
+     "-"
+    ],
+    [
+     1330,
+     "DOWN"
+    ],
+    [
+     1336,
+     "-"
+    ],
+    [
+     1380,
+     "A"
+    ],
+    [
+     1386,
+     "-"
+    ],
+    [
+     1500,
+     "A"
+    ],
+    [
+     1506,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 1295,
+    "play": 1700
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "DOOM2-5",
+     "what": "the logo in the menu",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "the automap",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.995
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "... not the logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "doom2-start-us-c",
+   "rom": "A9DE",
+   "desc": "from power-on into level 1, one of three ways through the menus: the logo in them, the map in the level",
+   "rules": [
+    "DOOM2-2",
+    "DOOM2-5"
+   ],
+   "input": [
+    [
+     1200,
+     "START"
+    ],
+    [
+     1206,
+     "-"
+    ],
+    [
+     1306,
+     "A"
+    ],
+    [
+     1312,
+     "-"
+    ],
+    [
+     1417,
+     "A"
+    ],
+    [
+     1423,
+     "-"
+    ],
+    [
+     1500,
+     "A"
+    ],
+    [
+     1506,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 1295,
+    "play": 1700
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "DOOM2-5",
+     "what": "the logo in the menu",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "the automap",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.995
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "... not the logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "doom2-start-eu-a",
+   "rom": "A9DP",
+   "desc": "from power-on into level 1, one of three ways through the menus: the logo in them, the map in the level",
+   "rules": [
+    "DOOM2-2",
+    "DOOM2-5"
+   ],
+   "input": [
+    [
+     1200,
+     "START"
+    ],
+    [
+     1206,
+     "-"
+    ],
+    [
+     1306,
+     "A"
+    ],
+    [
+     1312,
+     "-"
+    ],
+    [
+     1380,
+     "A"
+    ],
+    [
+     1386,
+     "-"
+    ],
+    [
+     1500,
+     "A"
+    ],
+    [
+     1506,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 1295,
+    "play": 1700
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "DOOM2-5",
+     "what": "the logo in the menu",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "the automap",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.995
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "... not the logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "doom2-start-eu-b",
+   "rom": "A9DP",
+   "desc": "from power-on into level 1, one of three ways through the menus: the logo in them, the map in the level",
+   "rules": [
+    "DOOM2-2",
+    "DOOM2-5"
+   ],
+   "input": [
+    [
+     1200,
+     "START"
+    ],
+    [
+     1206,
+     "-"
+    ],
+    [
+     1306,
+     "A"
+    ],
+    [
+     1312,
+     "-"
+    ],
+    [
+     1330,
+     "DOWN"
+    ],
+    [
+     1336,
+     "-"
+    ],
+    [
+     1380,
+     "A"
+    ],
+    [
+     1386,
+     "-"
+    ],
+    [
+     1500,
+     "A"
+    ],
+    [
+     1506,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 1295,
+    "play": 1700
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "DOOM2-5",
+     "what": "the logo in the menu",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "the automap",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.995
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "... not the logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "doom2-start-eu-c",
+   "rom": "A9DP",
+   "desc": "from power-on into level 1, one of three ways through the menus: the logo in them, the map in the level",
+   "rules": [
+    "DOOM2-2",
+    "DOOM2-5"
+   ],
+   "input": [
+    [
+     1200,
+     "START"
+    ],
+    [
+     1206,
+     "-"
+    ],
+    [
+     1306,
+     "A"
+    ],
+    [
+     1312,
+     "-"
+    ],
+    [
+     1417,
+     "A"
+    ],
+    [
+     1423,
+     "-"
+    ],
+    [
+     1500,
+     "A"
+    ],
+    [
+     1506,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 1295,
+    "play": 1700
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "DOOM2-5",
+     "what": "the logo in the menu",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "the automap",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000",
+     "frac": 0.995
+    },
+    {
+     "rule": "DOOM2-2",
+     "what": "... not the logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "doom2-pc-conv-eu",
+   "rom": "A9DP+pc-conv-1.3.1",
+   "desc": "the PC conversion from power-on into level 1: the map; its own automap: the logo; the two sticks",
+   "rules": [
+    "DOOM2-7",
+    "DOOM2-2",
+    "DOOM2-3",
+    "DOOM2-6"
+   ],
+   "input": [
+    [
+     1200,
+     "START"
+    ],
+    [
+     1206,
+     "-"
+    ],
+    [
+     1306,
+     "A"
+    ],
+    [
+     1312,
+     "-"
+    ],
+    [
+     1330,
+     "DOWN"
+    ],
+    [
+     1336,
+     "-"
+    ],
+    [
+     1380,
+     "A"
+    ],
+    [
+     1386,
+     "-"
+    ],
+    [
+     1500,
+     "A"
+    ],
+    [
+     1506,
+     "-"
+    ],
+    [
+     1705,
+     "JOYAXIS:2,32767"
+    ],
+    [
+     1715,
+     "JOYAXIS:2,0"
+    ],
+    [
+     1720,
+     "JOYBTN:4"
+    ],
+    [
+     1726,
+     "JOYBTN:-"
+    ]
+   ],
+   "shots": {
+    "play": 1700,
+    "open": 1790
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "DOOM2-7",
+     "what": "the automap, not the logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    },
+    {
+     "rule": "DOOM2-7",
+     "what": "its own automap open: the logo",
+     "type": "uniform",
+     "shot": "open",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "DOOM2-7",
+     "what": "in play, for the sticks",
+     "type": "log",
+     "match": "fps controls: play$"
+    },
+    {
+     "rule": "DOOM2-7",
+     "what": "right stick right: turn right",
+     "type": "log",
+     "match": "^frame (1704|1705|1706): game keys 010$"
+    }
+   ],
+   "controls": "fps"
+  },
+  {
+   "id": "doom2-pc-conv-us",
+   "rom": "A9DE+pc-conv-1.3.1",
+   "desc": "the PC conversion from power-on into level 1: the map; its own automap: the logo; the two sticks",
+   "rules": [
+    "DOOM2-7",
+    "DOOM2-2",
+    "DOOM2-3",
+    "DOOM2-6"
+   ],
+   "input": [
+    [
+     1200,
+     "START"
+    ],
+    [
+     1206,
+     "-"
+    ],
+    [
+     1306,
+     "A"
+    ],
+    [
+     1312,
+     "-"
+    ],
+    [
+     1330,
+     "DOWN"
+    ],
+    [
+     1336,
+     "-"
+    ],
+    [
+     1380,
+     "A"
+    ],
+    [
+     1386,
+     "-"
+    ],
+    [
+     1500,
+     "A"
+    ],
+    [
+     1506,
+     "-"
+    ],
+    [
+     1705,
+     "JOYAXIS:2,32767"
+    ],
+    [
+     1715,
+     "JOYAXIS:2,0"
+    ],
+    [
+     1720,
+     "JOYBTN:4"
+    ],
+    [
+     1726,
+     "JOYBTN:-"
+    ]
+   ],
+   "shots": {
+    "play": 1700,
+    "open": 1790
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "DOOM2-7",
+     "what": "the automap, not the logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    },
+    {
+     "rule": "DOOM2-7",
+     "what": "its own automap open: the logo",
+     "type": "uniform",
+     "shot": "open",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    },
+    {
+     "rule": "DOOM2-7",
+     "what": "in play, for the sticks",
+     "type": "log",
+     "match": "fps controls: play$"
+    },
+    {
+     "rule": "DOOM2-7",
+     "what": "right stick right: turn right",
+     "type": "log",
+     "match": "^frame (1704|1705|1706): game keys 010$"
+    }
+   ],
+   "controls": "fps"
+  },
+  {
    "id": "doom2-fps",
    "rom": "A9DE",
    "state": "doom-ii/us-play.ss",

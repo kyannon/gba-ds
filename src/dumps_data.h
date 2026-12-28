@@ -649,6 +649,8 @@ static const KnownDump knownDumps[] = {
 	{ "A88E", 0x10edf89c, false, true, "Superstar Saga+ v1.5 (80%)" },
 	{ "A88E", 0xba4791f4, true, true, "Superstar Saga+ v1.5 (100%)" },
 	{ "A88E", 0xe9f4ab5e, false, true, "Superstar Saga+ v1.5 (60%)" },
+	{ "A9DE", 0x88053052, true, true, "DoomII-PC-Conv 1.3.1" },
+	{ "A9DP", 0x204ddbbc, true, true, "DoomII-PC-Conv 1.3.1" },
 	{ "A9KJ", 0x529a9ca9, true, true, "English translation" },
 	{ "AA2E", 0x18301d3b, true, true, "Super Mario World Color Restoration v0.91" },
 	{ "AA2E", 0xc8ebf77b, true, true, "Voice removal v1.0" },
