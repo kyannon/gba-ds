@@ -24572,7 +24572,7 @@ static const MapProfile profiles[] = {
 		/* Need for Speed: Most Wanted (docs/games/need-for-speed-most-wanted.md; one release for the USA and Europe): the
 		 * Underground games' engine. The place and lap discs (32x32, palette 5) with their figures, the time and the split
 		 * (palette 7; Tollbooth's bonus, palette 12), and the course map (64x64 at 0,96, palette 6) with the cars' dots
-		 * (8x8, palette 11) go; the rev dial with the gear and the speed (from x 168) stays (NSMW-3). */
+		 * (8x8, palette 11) go, and the rev dial with the gear and the speed (from x 168) (NSMW-3). */
 		.codes = { "BNWE" },
 		.title = "Need for Speed: Most Wanted",
 		.logoOnly = true,
@@ -24587,13 +24587,16 @@ static const MapProfile profiles[] = {
 			.bgMask = 0,
 			.objs = { { -4, -4, 44, 36, 0, 1023, 0, (1u << 5) | (1u << 7), 0, (1u << 0) | (1u << 2) | (1u << 8), 0, 1 },
 			          { 104, 2, 239, 28, 0, 1023, 0, (1u << 7) | (1u << 12), 0, (1u << 0) | (1u << 5), 0, 1 },
-			          { -16, 80, 72, 167, 0, 1023, 0, (1u << 6) | (1u << 11), 0, (1u << 0) | (1u << 3), 0, 1 } },
+			          { -16, 80, 72, 167, 0, 1023, 0, (1u << 6) | (1u << 11), 0, (1u << 0) | (1u << 3), 0, 1 },
+			          /* the rev dial, its needle (turned), the gear and the speed */
+			          { 160, 76, 239, 167, 0, 1023, 0, 0x1F | (1u << 7) | (1u << 10) | (1u << 12), 0, (1u << 2) | (1u << 3) | (1u << 6) | (1u << 8) } },
 			.lastRow = true, /* (its road is a row short, the sky's colour under it: NSMW-8) */
 			/* START: the sky's colour alone with the whole HUD on it for a few frames, then the page (NSMW-5) */
 			.gameHold = { .when = { 0x03005508, 0xFF, 1, 1 }, .sprites = { { 160, 90, 190, 110, 0, 1023, 0, 1u << 10, 0, 1u << 3 } } },
 			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
-			.moves = { { 110, 6, 239, 33, 'X', 42, 'Y', 4, .q = 3 }, { 0, 0, 55, 55, 'X', 6, 'Y', 50, .q = 3 },
-			           { 0, 92, 67, 159, 'X', 100, 'Y', 28, .q = 4 } },
+			/* the time and the split over the map at the left, the discs at the top right, the dial as it is (NSMW-4) */
+			.moves = { { 110, 6, 239, 33, 'L', 6, 'Y', 4, .q = 3 }, { 0, 0, 55, 55, 'R', 236, 'Y', 3, .q = 3 },
+			           { 0, 92, 67, 159, 'X', 2, 'Y', 28, .q = 4 } },
 		},
 	},
 	{

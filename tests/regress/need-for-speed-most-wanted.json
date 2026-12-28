@@ -366,6 +366,34 @@
    ]
   },
   {
+   "id": "nsmw-german",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/de-sprint.ss",
+   "desc": "a sprint in German, whose Abstand is the longest word: beside the disc, not under it",
+   "rules": [
+    "NSMW-4"
+   ],
+   "shots": {
+    "race": 30
+   },
+   "checks": [
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
    "id": "nsmw-pause",
    "rom": "BNWE",
    "state": "need-for-speed-most-wanted/race.ss",

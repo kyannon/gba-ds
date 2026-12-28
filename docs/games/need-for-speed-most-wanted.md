@@ -13,7 +13,7 @@ What GBA DS does with this game. Each rule is a promise the profile keeps; the r
 
 Every game also follows the [general rules](README.md#general-rules) (GEN-1 onward).
 
-The three Need for Speed games on the GBA share an engine and the same screens, and so the same rules here. As the owner asked (Dec 27, 2026), the course map goes to the second screen at twice its size, with the place, the lap, the time and the split.
+The three Need for Speed games on the GBA share an engine and the same screens, and so the same rules here. As the owner asked (Dec 27, 2026), the course map goes to the second screen at twice its size, with the place, the lap, the time and the split; since his device test of Dec 28, the rev dial too.
 
 ## Rules
 
@@ -21,9 +21,9 @@ The three Need for Speed games on the GBA share an engine and the same screens, 
 
 **NSMW-2. Moved, not copied.** From the first frame of a race to its last, each frame is drawn twice: the game screen without the pieces that move and the second screen with only those.
 
-**NSMW-3. Racing: game screen.** The game screen keeps the rev dial with the gear and the speed, the countdown and the turn signs.
+**NSMW-3. Racing: game screen.** The game screen keeps the countdown and the turn signs, and nothing else of the HUD.
 
-**NSMW-4. Racing: second screen.** The time and the split along the top and the place and lap discs at the left, one and a half times their size; the course map with every car's dot at the right, twice as big. In Tollbooth the time left and the bonus are along the top, and there are no discs. Behind them is the course's own sky and scenery, without the player's car, taken as the race starts (GEN-29), at half brightness.
+**NSMW-4. Racing: second screen.** The whole HUD, laid out as the owner chose (Dec 28, 2026): the time and the split at the top left, one and a half times their size, with the course map and every car's dot under them, twice as big; the place and lap discs at the top right, one and a half times their size; the rev dial with the gear and the speed at the bottom right, at its own size. In Tollbooth the time left and the bonus are at the top left, and there are no discs. Behind them is the course's own sky and scenery, without the player's car, taken as the race starts (GEN-29), at half brightness.
 
 **NSMW-5. Pause.** START goes straight from the race to its menu, a page of its own: the race's picture is held for the few frames the game shows the sky's colour alone with its HUD on it. The second screen keeps the map and the figures as they were.
 
@@ -50,16 +50,16 @@ As Underground, at other addresses: a race's flag `0x03005558`, its pause's `0x0
 
 ## For the merge
 
-Changelog line (New games): "**Need for Speed: Most Wanted** (USA, Europe): in a race, the course map moves to the second screen at twice its size, with your place, the lap, the time and the split, over the course's own scenery, dimmed. The rev dial with the gear and speed stays on the game screen. Not yet tried: a police chase, link play."
+Changelog line (New games): "**Need for Speed: Most Wanted** (USA, Europe): in a race, the course map moves to the second screen at twice its size, with your place, the lap, the time and the split, over the course's own scenery, dimmed. The rev dial with the gear and speed is there too. Not yet tried: a police chase, link play."
 
-`wiki/Supported-games.md`, the table: `| Need for Speed: Most Wanted | `BNWE` | in a race: the course map, twice as big, with the place, lap and time | |`
+`wiki/Supported-games.md`, the table: `| Need for Speed: Most Wanted | `BNWE` | in a race: the course map, twice as big, with the place, lap, time and rev dial | |`
 
 Its section:
 
 ### Need for Speed: Most Wanted
 
-In a race, the course map is on the second screen, twice as big, with your place, the lap, the time and the split, over the course's own scenery. Tollbooth shows the time left and the bonus there.
+In a race, the course map is on the second screen, twice as big, with your place, the lap, the time and the split, and the rev dial with the gear and the speed, over the course's own scenery. Tollbooth shows the time left and the bonus there.
 
-The rev dial with the gear and the speed, the countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the map as it was. The logo shows everywhere else.
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the map as it was. The logo shows everywhere else.
 
 `docs/games/README.md`, the table: `| [Need for Speed: Most Wanted](need-for-speed-most-wanted.md) | NSMW | `BNWE` |`
