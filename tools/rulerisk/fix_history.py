@@ -68,6 +68,7 @@ FIXES = {
 	"e79cc395/4": ("crash-bandicoot-the-huge-adventure", "REG", "INCOMPLETE"),  # tests: found beside it: WARP ROOM from the pause: the page on the black between
 	"e79cc395/5": ("crash-bandicoot-2-n-tranced", "TIM", "RACE"),  # tests: the same as The Huge Adventure's
 	"e79cc395/6": ("crash-bandicoot-2-n-tranced", "REG", "INCOMPLETE"),  # tests: the same as The Huge Adventure's
+	"0da02fd6": ("hamtaro-rainbow-rescue", "REG", "INCOMPLETE"),  # device (the owner's notes, Dec 28, side build 1): the logo stayed lit through the fades to white as the game starts
 	"e79cc395/7": ("super-monkey-ball-jr", "RAM", "WRONGVAR"),  # tests: a TAS that goes wrong here: the "mode" wanders in play, 0 for up to 50 frames: the preview gone
 	"a5baab78": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # device: a beaten castle's own fade (mode 0x28) not held: the bar back on the game screen for it, in every release
 	"bb8e87bf": ("super-mario-advance-2", "REG", "REGION"),  # tests: a whole TAS played here (Dec 26): BG0's screen block 0x10 lower in Japan, and another value in Bowser's fight: the bar back on the game screen
@@ -663,6 +664,7 @@ FIX_DETAIL = {
 	"f7092af7": dict(rule="RSD-4", fix="sturdy"),  # the title layer's palette indices instead of colours
 	"32d491b2": dict(rule="RSD-4", fix="sturdy"),  # a mask along the lettering's outlines
 	"95ff6f42": dict(rule="YSC-4", fix="sturdy"),  # a mask along the lettering's outlines
+	"0da02fd6": dict(rule="HRR-4", fix="sturdy"),
 	"a1d5416b": dict(rule="YSC-9", fix="sturdy"),  # the duel and walking screens told apart by their registers
 	"b74eeb52": dict(rule="RSD-9", fix="sturdy"),  # the duel and walking screens told apart by their registers
 	"8640d750": dict(rule="TOP-2", fix="sturdy"),  # the logo with the menu open, no picture taken from it

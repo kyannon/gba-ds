@@ -59,6 +59,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big, over the course's sky | |
 | Gunstar Super Heroes (Gunstar Future Heroes in Europe) | `BHGE` `BGXJ` `BHGP` | in a stage: the HUD, over the pause screen's blue with the logo; a black bar in its place on the game screen | |
 | Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan) | `AH3E` `AH3P` `AH3J` | the map of the places, or the Status by the toggle | |
+| Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan) | `A84P` `A84J` (no USA release) | the town's map, or the Items by the toggle | |
 | Hardcore Pinball | `AH6E` (USA and Europe) (no Japanese release) | the table twice as tall over both screens, live, with the score |  |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
@@ -720,6 +721,18 @@ The USA, European and Japanese releases (Tottoko Hamutarou 3: Love Love Daibouke
 - **The title, Ham-Jam, dressing up and the ending** show the logo.
 
 Known issues: a save state loaded in a conversation shows the logo until you can move. Europe's logo is the English one in every language.
+
+## Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan)
+
+The European and Japanese releases (Tottoko Hamutarou 4: Nijiiro Daikoushin Dechu in Japan).
+
+- **In any place,** the second screen shows the town's map: the places opened so far, and the Ham-Hams with you. The game itself only shows it between two places.
+- **The toggle** turns to the Items, with your sunflower seeds.
+- **While the game shows the map or the Items itself,** the second screen has the other one.
+- **Conversations, small games and the menu** keep the last picture. The second screen fades with the game at doors and into menus.
+- **The title and the ending** show the logo.
+
+Known issues: the map doesn't mark where you are. Europe's logo is the English one in every language.
 
 ## Hardcore Pinball
 

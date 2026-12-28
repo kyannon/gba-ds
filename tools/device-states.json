@@ -4631,6 +4631,32 @@
      "Fun Land: the map, and the Status by the toggle (HHB-2, HHB-3). Walk into another place: the map follows."
     ]
    }
+  },
+  "hamtaro-rainbow-rescue": {
+   "Hamtaro - Rainbow Rescue (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-finished.ss",
+     "A finished game (in French): the town's map with every place, and the Ham-Hams along the bottom; no name on its sign (HRR-2). The toggle: the Items and 986 seeds (HRR-3). Walk left into another place, and press START: the map fades to black and back with the game screen (HRR-5). Then Objets: the map is on the second screen, never the Items twice (HRR-6)."
+    ],
+    "2": [
+     "eu-new-game.ss",
+     "A new game: the map, and nothing to turn to with the toggle, as there are no items yet (HRR-2, HRR-3). Walk on and talk to someone: the map stays (HRR-5)."
+    ],
+    "3": [
+     "eu-town.ss",
+     "Early in the game: the map with the places opened so far (HRR-2)."
+    ],
+    "4": [
+     "eu-own-map.ss",
+     "Loaded after slot 1: the town's map on the game screen, so the Items are on the second one (HRR-6). Choose a place: the map comes back."
+    ]
+   },
+   "Tottoko Hamutarou 4 - Nijiiro Daikoushin Dechu (Japan)": {
+    "1": [
+     "jp-new-game.ss",
+     "A new game: the town's map; it stays in the menu (HRR-2, HRR-5)."
+    ]
+   }
   }
  }
 }

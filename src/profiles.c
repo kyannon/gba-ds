@@ -8217,6 +8217,175 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
 	return NULL;
 }
 
+/* ------------------------------ Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan)
+ *
+ * docs/games/hamtaro-rainbow-rescue.md, "Addresses", has where these come from. The screen up is an object, with a
+ * four-letter name in it: the game's own word for what it is. */
+typedef struct {
+	char region;
+	uint32_t screen; /* a pointer to the screen up, 0 before a game is started */
+	uint32_t seeds;  /* the sunflower seeds, a halfword */
+	uint32_t menu;   /* in the ROM: the routine START calls to open the menu, */
+	uint32_t map;    /* and the one that opens the town's map, between two places */
+} HrrRegion;
+static const HrrRegion hrrRegions[] = {
+	{ 'P', 0x030015EC, 0x0300160E, 0x080E1848, 0x080E8F14 },
+	{ 'J', 0x0300159C, 0x030015BE, 0x08092DAC, 0x0809A438 },
+};
+#define HRR_NAME(a, b, c, d) ((uint32_t) (a) | (uint32_t) (b) << 8 | (uint32_t) (c) << 16 | (uint32_t) (d) << 24)
+#define HRR_GAME HRR_NAME('G', 'A', 'M', 'E') /* a place, walking or talking */
+#define HRR_MENU HRR_NAME('M', 'e', 'n', 'u')
+#define HRR_ITEMS HRR_NAME('I', 'T', 'E', 'M')
+#define HRR_MAP HRR_NAME('W', 'M', 'a', 'p')
+#define HRR_END HRR_NAME('E', 'N', 'D', 0) /* (ENDM, ENDB, ENDR: the ending's) */
+#define HRR_V_PLACE 0xF0000310 /* 1 in a place */
+#define HRR_V_LOGO 0xF0000311  /* 1 where the logo is shown (HRR-4) */
+#define HRR_V_TITLE 0xF0000312 /* 1 before a game is started */
+#define HRR_V_SEEDS 0xF0000313
+
+static const HrrRegion* hrr_region(Emu* e) {
+	return &hrrRegions[e->gameCode[3] == 'J'];
+}
+/* the name of the screen up; 0: none */
+static uint32_t hrr_name(Emu* e) {
+	const uint32_t p = emu_read32(e, hrr_region(e)->screen);
+	return p >> 24 == 2 || p >> 24 == 3 ? emu_read32(e, p + 8) : 0;
+}
+static uint32_t hrr_virt(Emu* e, uint32_t addr) {
+	const uint32_t name = hrr_name(e);
+	switch (addr) {
+	case HRR_V_PLACE:
+		return name == HRR_GAME;
+	case HRR_V_TITLE:
+		return !name;
+	case HRR_V_LOGO:
+		return !name || (name & 0xFFFFFF) == HRR_END;
+	case HRR_V_SEEDS:
+		return emu_read16(e, hrr_region(e)->seeds);
+	}
+	return 0;
+}
+/* the map open in the game itself: the Items; the Items open: the map (HRR-6) */
+static int hrr_hold(Emu* live) {
+	const uint32_t name = hrr_name(live);
+	return name == HRR_MAP ? 1 : name == HRR_ITEMS ? 0 : -1;
+}
+/* START pressed till a screen called `name` is up, for a second and a half: walking, the Ham-Hams stop first. `before`:
+ * the game as it was when the press that worked was made (NULL: not wanted) */
+static bool hrr_start(Emu* s, uint32_t name, void* before) {
+	aw_run_blind(s, 0, 2);
+	for (int t = 0; t < 4 && !emu_cancelled(s); ++t) {
+		if (before) emu_state_save(s, before);
+		aw_run_blind(s, K_START, 3);
+		for (int f = 0; f < 20; ++f) {
+			if (hrr_name(s) == name) return true;
+			emu_frame_blind(s, 0);
+		}
+	}
+	return false;
+}
+/* Rows 0 to rows - 1 as they are once lit (the menus fade in from black) and unchanged for 4 frames: the menu's icons
+ * further down never stop swinging */
+static bool hrr_settle(Emu* s, uint32_t name, int rows, uint32_t* px) {
+	int still = 0;
+	for (int f = 0; f < 90 && !emu_cancelled(s) && hrr_name(s) == name; ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		const size_t n = (size_t) rows * GBA_W;
+		bool same = f > 0 && !memcmp(px, fb, n * sizeof(*px)), lit = false;
+		memcpy(px, fb, n * sizeof(*px));
+		for (size_t i = 0; same && !lit && i < n; ++i) lit = (px[i] & 0xFF) > 0xE0;
+		still = same && lit ? still + 1 : 0;
+		if (still == 4) return true;
+	}
+	return false;
+}
+/* an item in the Items' grid: a 32x32 sprite there */
+static bool hrr_any_item(Emu* s) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		const uint16_t a0 = emu_read16(s, a), a1 = emu_read16(s, a + 2);
+		if (!(a0 & 0x0300) && a0 >> 14 == 0 && a1 >> 14 == 2 && (a0 & 0xFF) >= 24 && (a0 & 0xFF) < 104) return true;
+	}
+	return false;
+}
+/* The two pictures: the town's map (HRR-2), which the game only shows between two places: in the copy, whose program is
+ * its own, START's routine goes to the map's instead of the menu's; without its cursor. Where START does nothing (words on the screen, a
+ * scene) neither is taken. Then the Items (HRR-3), but not empty ones: without the cursor, the words and the picture for
+ * the item it's on, and the Return prompt; the seeds from the menu's corner in their place. */
+static const char* hrr_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	static const SpriteRule chosen[] = { { 0, 24, GBA_W - 1, GBA_H - 1, 0, 0, 0, 1u << 0, 0, 1u << 0 }, /* (the cursor's corners) */
+	                                     { 184, 108, GBA_W - 1, GBA_H - 1, 0, 1023, -1 } };
+	/* (the map is where a place is chosen: its cursor, Hamtaro's face with a ring, starts on the Clubhouse wherever they
+	 * are, and the name on the sign, BG2, is the cursor's) */
+	static const SpriteRule cursor[] = { { -32, -32, GBA_W - 1, 110, 0, 1023, 3, 0, 0, 1u << 2 } };
+	enum { SEEDS_X = 8, SEEDS_Y = 4, SEEDS_W = 56, SEEDS_H = 20, SEEDS_TO_X = 8, SEEDS_TO_Y = 124 };
+	BIG2(uint32_t, px, 3, GBA_W * GBA_H);
+	const HrrRegion* r = hrr_region(s);
+	const int max = *n;
+	*n = 0;
+	*step = 300;
+	if (!px || w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	void* before = malloc(emu_state_size(s));
+	if (!before) return "no memory";
+	const char* why = NULL;
+	uint16_t was[6];
+	for (int i = 0; i < 6; ++i) was[i] = emu_read16(s, r->menu + (uint32_t) i * 2);
+	const uint32_t to = r->map | 1;
+	/* ldr r1, [pc, #4]; movs r0, #8 (no treasure just found); bx r1; (nothing); the routine */
+	const uint16_t go[6] = { 0x4901, 0x2008, 0x4708, 0x46C0, to & 0xFFFF, to >> 16 };
+	if (was[0] != 0xB570 || !emu_state_load(s, state)) {
+		free(before);
+		return "not the game's own routine there";
+	}
+	for (int i = 0; i < 6; ++i) emu_write16(s, r->menu + (uint32_t) i * 2, go[i]);
+	emu_hide_sprites(s, cursor, 1);
+	emu_layers(s, 0x1B);
+	if (!hrr_start(s, HRR_MAP, before)) why = "map button did nothing";
+	else if (!hrr_settle(s, HRR_MAP, GBA_H, px[0])) why = "the map didn't come up whole";
+	emu_hide_sprites(s, NULL, 0);
+	emu_layers(s, 0x1F);
+	for (int i = 0; i < 6; ++i) emu_write16(s, r->menu + (uint32_t) i * 2, was[i]);
+	if (why) {
+		free(before);
+		return why;
+	}
+	rows_out(px[0], out[0], w, h, 0, GBA_H);
+	*n = 1;
+
+	emu_state_load(s, before);
+	bool items = hrr_start(s, HRR_MENU, NULL) && hrr_settle(s, HRR_MENU, SEEDS_Y + SEEDS_H, px[1]);
+	if (items) {
+		/* the corner's plate without the seeds: its own layer and what's behind it */
+		rows_out(px[1], px[2], GBA_W, GBA_H, 0, SEEDS_Y + SEEDS_H);
+		paint_layers(s, px[2], GBA_W, 0x0A, SEEDS_X, SEEDS_Y, SEEDS_X + SEEDS_W - 1, SEEDS_Y + SEEDS_H - 1);
+		aw_run_blind(s, K_A, 3);
+		for (int f = 0; f < 60 && hrr_name(s) != HRR_ITEMS; ++f) emu_frame_blind(s, 0);
+		emu_hide_sprites(s, chosen, 2);
+		items = hrr_settle(s, HRR_ITEMS, GBA_H, px[0]) && hrr_any_item(s);
+		if (items) {
+			paint_layers(s, px[0], GBA_W, 0x1E, 0, 106, GBA_W - 1, GBA_H - 1); /* the words (BG0) */
+			paint_layers(s, px[0], GBA_W, 0x08, 160, 0, GBA_W - 1, 21); /* the prompt, on the title's layer */
+		}
+		emu_hide_sprites(s, NULL, 0);
+	}
+	if (items) {
+		for (int y = 0; y < SEEDS_H; ++y)
+			for (int x = 0; x < SEEDS_W; ++x) {
+				const int at = (SEEDS_Y + y) * GBA_W + SEEDS_X + x;
+				if (px[1][at] != px[2][at]) px[0][(SEEDS_TO_Y + y) * GBA_W + SEEDS_TO_X + x] = px[1][at];
+			}
+		rows_out(px[0], out[1], w, h, 0, GBA_H);
+		*n = 2;
+	}
+	free(before);
+	return NULL;
+}
+static void hrr_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 60 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 },
+		{ K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 57 }, { K_START, 3 }, { 0, 309 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* ------------------------------ Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan)
  *
  * docs/games/hamtaro-ham-ham-heartbreak.md, "Addresses", has where these come from. The game is a set of screens (a
@@ -25497,6 +25666,28 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Hamtaro: Rainbow Rescue (Europe; Japan, Tottoko Hamutarou 4, in variants[]): the town's map and, beside it,
+		 * the Items with the seeds: hrr_pages. */
+		.codes = { "A84P" },
+		.title = "Hamtaro: Rainbow Rescue",
+		/* the lettering alone on BG1; a language list first (A: English), START skips the rainbow (HRR-1) */
+		.logo = { .steps = { { 0, 300 }, { K_A, 3 }, { 0, 109 }, { K_START, 3 }, { 0, 69 }, { K_START, 3 }, { 0, 109 } }, .layer = 1 },
+		.composePages = hrr_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = hrr_hold,
+		/* the game's fades to white and to black, the map's and the logo's too (HRR-4, HRR-5) */
+		.hud = { .fadeLit = screen_fade_lit },
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { HRR_V_PLACE, 1, 1, 4 } },
+		.menu = { { HRR_V_TITLE, 1, 1, 4 } },
+		.virt = hrr_virt,
+		/* seeds found or spent: taken again at once */
+		.room = { { HRR_V_SEEDS, 0, 0, 4 } },
+		.logoIf = { { HRR_V_LOGO, 1, 1, 4 } },
+		.logoIfLast = true,
+	},
+	{
 		/* Mega Man Zero 2 (Rockman Zero 2 in Japan): the first game's engine (mmzGames) and its rules, on its own pause
 		 * menu's pages. */
 		.codes = { "A62E", "A62P", "A62J" },
@@ -30512,6 +30703,8 @@ static const Variant variants[] = {
 	{ "GWA8", "AQWE", 0, gwg_classic },
 	/* The Sims (Japan): The Sims Bustin' Out's game, its own title (TSB-1) */
 	{ "B4PJ", "ASIE", 0, tsb_jpn },
+	/* Tottoko Hamutarou 4 (Japan), Hamtaro: Rainbow Rescue: its own title (HRR-1) */
+	{ "A84J", "A84P", 0, hrr_jpn },
 	/* Tom and Jerry in Infurnal Escape (Europe): its language list first (TJ-1) */
 	{ "AIFP", "AIFE", 0, tj_eur },
 	/* Yoshi Topsy-Turvy: its own steps to the title in each release (YTT-1) */

@@ -175,6 +175,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe)](game-and-watch-gallery-4.md) | GWG | `AQWE` + 1 |
 | [Rhythm Tengoku](rhythm-tengoku.md) | RTG | `BRIJ` |
 | [Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan)](hamtaro-ham-ham-heartbreak.md) | HHB | `AH3E` `AH3P` `AH3J` |
+| [Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan)](hamtaro-rainbow-rescue.md) | HRR | `A84P` `A84J` |
 
 ## General rules
 
