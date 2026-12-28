@@ -8199,6 +8199,8 @@ typedef struct {
 	uint32_t colours; /* the 512 colours before the fade */
 	uint8_t play;     /* the step a stage is played in (its scenes too) */
 	uint8_t credits;  /* the step the credits roll in */
+	uint16_t title;   /* the title's BG2CNT, whatever step it's in (Zero 2 to 4; 0: the first game's own way) */
+	uint16_t intro;   /* its opening titles' BG3CNT */
 	uint8_t menuOpen; /* the pause menu's step while it takes buttons */
 	uint8_t elves;    /* the page the Cyber-elves are on */
 	bool menuJump;    /* the pause menu is half lit, then whole at once (and half dark at once as it closes) */
@@ -8303,14 +8305,14 @@ static void mmz4_tidy(uint32_t* out, int w, bool elves) {
 }
 static const MmzGame mmzGames[] = {
 	/* Mega Man Zero */
-	{ { "AZCE", "ARZJ" }, 0x020236E0, 0x020240CC, 0x020236EC, 0x03001BA0, 0x030017A0, 3, 8, 1, 2, false, { 13, 60 }, 144, mmz_tidy },
+	{ { "AZCE", "ARZJ" }, 0x020236E0, 0x020240CC, 0x020236EC, 0x03001BA0, 0x030017A0, 3, 8, 0, 0, 1, 2, false, { 13, 60 }, 144, mmz_tidy },
 	/* Mega Man Zero 2 */
-	{ { "A62E", "A62P", "A62J" }, 0x0202F8E0, 0x020306C4, 0x0202F8F8, 0x03002EC0, 0x03002AC0, 4, 9, 1, 3, false, { 11, 16 }, 144, mmz2_tidy },
+	{ { "A62E", "A62P", "A62J" }, 0x0202F8E0, 0x020306C4, 0x0202F8F8, 0x03002EC0, 0x03002AC0, 4, 10, 0x0485, 0x4807, 1, 3, false, { 11, 16 }, 144, mmz2_tidy },
 	/* Mega Man Zero 3; Japan's RAM is 0x340 lower */
-	{ { "BZ3E", "BZ3P" }, 0x02030EA0, 0x02031CB9, 0x02030EB0, 0x03002EC0, 0x03002AC0, 4, 9, 2, 3, true, { 61, 63 }, 144, mmz3_tidy },
-	{ { "BZ3J" }, 0x02030B60, 0x02031979, 0x02030B70, 0x03002EC0, 0x03002AC0, 4, 9, 2, 3, true, { 61, 63 }, 144, mmz3_tidy },
+	{ { "BZ3E", "BZ3P" }, 0x02030EA0, 0x02031CB9, 0x02030EB0, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x5A42, 2, 3, true, { 61, 63 }, 144, mmz3_tidy },
+	{ { "BZ3J" }, 0x02030B60, 0x02031979, 0x02030B70, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x5A42, 2, 3, true, { 61, 63 }, 144, mmz3_tidy },
 	/* Mega Man Zero 4 */
-	{ { "B4ZE", "B4ZP", "B4ZJ" }, 0x0202F610, 0x02030409, 0x0202F620, 0x03002EC0, 0x03002AC0, 4, 9, 2, 3, true, { 52, 55 }, 128, mmz4_tidy },
+	{ { "B4ZE", "B4ZP", "B4ZJ" }, 0x0202F610, 0x02030409, 0x0202F620, 0x03002EC0, 0x03002AC0, 4, 11, 0x0486, 0x4807, 2, 3, true, { 52, 55 }, 128, mmz4_tidy },
 };
 #define MMZ_MISSION 0x02022B60 /* (the first game's) the mission, 1 to 16 (0 none: the base and the areas) */
 #define MMZ_ZERO 0x02022B7C  /* (the first game's) where Zero is kept; 0 before he's in the first mission */
@@ -8366,15 +8368,27 @@ static uint32_t mmz_hash(Emu* e, uint32_t map, uint32_t cols, uint32_t y1) {
 static bool mmz_picture(Emu* e) {
 	return mmz_step(e, 0, mmz_of(e)->play) && (emu_read16(e, 0x0400000A) & 0x80);
 }
+/* the title, choosing a file or a mode there, and its opening titles */
+static bool mmz_title(Emu* e) {
+	const MmzGame* g = mmz_of(e);
+	const int screen = emu_read8(e, g->mode), step = emu_read8(e, g->mode + 1);
+	if (screen == 0 && step == 0) return true;
+	const uint16_t bg2 = emu_read16(e, 0x0400000C);
+	/* (Zero 2 to 4: the step stays another's after QUIT THE GAME and after the ending, play's too once its opening titles
+	 * have come round. Zero 3's opening story keeps the title's BG2 under its picture) */
+	if (g->title) return screen != 1 && (bg2 == g->title || emu_read16(e, 0x0400000E) == g->intro);
+	/* (on after QUIT THE GAME too, where the step stays CONTINUE?'s: BG2 has the logo in 256 colours, never in play) */
+	if (screen == 0 && step != g->play && (bg2 & 0x80)) return true;
+	/* (and as a new game's opening starts, the first mission's pictures before Zero is in it: a cleared file loaded in the
+	 * base has no title before it. Its RETRY has no Zero for a while either, but no picture) */
+	return mmz_picture(e) && emu_read8(e, MMZ_MISSION) == 1 && !emu_read32(e, MMZ_ZERO);
+}
 static uint32_t mmz_virt(Emu* e, uint32_t addr) {
 	switch (addr) {
 	case MMZ_V_HUD: return mmz_hud(e);
 	case MMZ_V_READY: return (mmz_step(e, 0, mmz_of(e)->play) && mmz_hud(e)) || mmz_menu(e);
 	case MMZ_V_PICTURE: return mmz_picture(e) || mmz_step(e, 0, mmz_of(e)->credits);
-	/* (on after QUIT THE GAME too, where the step stays CONTINUE?'s: BG2 has the logo in 256 colours, never in play) */
-	/* (and as a new game's opening starts, the first mission's pictures before Zero is in it: a cleared file loaded in the
-	 * base has no title before it. Its RETRY has no Zero for a while either, but no picture) */
-	case MMZ_V_TITLE: return mmz_step(e, 0, 0) || (mmz_picture(e) && mmz_of(e) == &mmzGames[0] && emu_read8(e, MMZ_MISSION) == 1 && !emu_read32(e, MMZ_ZERO)) || (emu_read8(e, mmz_of(e)->mode) == 0 && emu_read8(e, mmz_of(e)->mode + 1) != mmz_of(e)->play && (emu_read16(e, 0x0400000C) & 0x80));
+	case MMZ_V_TITLE: return mmz_title(e);
 	case MMZ_V_BAR: return mmz_hud(e) ? mmz_hash(e, mmz_map(e), 3, 15) : 0;
 	}
 	return 0;
@@ -8384,13 +8398,25 @@ static int mmz_hold(Emu* live) {
 	if (emu_read8(live, mmz_of(live)->mode) != 1) return -1;
 	return emu_read8(live, mmz_of(live)->page) == 0;
 }
+/* Zero 2 to 4's credits roll in the step play has, with the layers as the last full-screen picture left them, none of them
+ * on. Between two pictures it's the same for a few frames, but there are no words */
+static bool mmz_credits(Emu* e) {
+	const MmzGame* g = mmz_of(e);
+	if (mmz_step(e, 0, g->credits)) return true;
+	if (!g->title || !mmz_picture(e)) return false;
+	const uint32_t map = mmz_map(e);
+	for (uint32_t i = 0; i < 32 * 32; ++i) {
+		if ((emu_read16(e, map + i * 2) & 0x0FFF) != 0x03C0) return true;
+	}
+	return false;
+}
 /* the game's fades (MMZ-6): how lit it is, 0 (black) to 256, and how far to white, 0 to 255. A red alarm's tint is neither */
 static int mmz_lit(Emu* live, int* white) {
 	const MmzGame* g = mmz_of(live);
 	*white = 0;
 	/* between two scenes the count is back in the middle while there's no scenery on (BG1 to BG3): the plain backdrop,
 	 * black or on its way from white to it, with a few words at most (the credits are all words) */
-	if (!(emu_read16(live, 0x04000000) & 0x0E00) && !mmz_step(live, 0, g->credits)) {
+	if (!(emu_read16(live, 0x04000000) & 0x0E00) && !mmz_credits(live)) {
 		const uint16_t c = emu_read16(live, 0x05000000);
 		int grey = 0;
 		for (int k = 0; k < 15; k += 5) {
