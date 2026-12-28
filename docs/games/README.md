@@ -111,6 +111,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Nicktoons Racing](nicktoons-racing.md) | NTR | `ANQE` + 1 |
 | [WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan)](warioware-inc.md) | WWI | `AZWE` + 2 |
 | [Boktai: The Sun Is in Your Hand (Bokura no Taiyou in Japan)](boktai-the-sun-is-in-your-hand.md) | BT | `U3IE` + 2 |
+| [Boktai 2: Solar Boy Django (Zoku Bokura no Taiyou in Japan)](boktai-2-solar-boy-django.md) | SBD | `U32E` + 2 |
 | [Crash Nitro Kart](crash-nitro-kart.md) | CNK | `BCNE` + 2 |
 | [Dragon Ball Z: The Legacy of Goku](dragon-ball-z-legacy-of-goku.md) | DBZ | `ALGE` + 1 |
 | [Dragon Ball Z: The Legacy of Goku II](dragon-ball-z-legacy-of-goku-2.md) | DBZ2 | `ALFE` + 2 |

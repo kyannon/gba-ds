@@ -8,6 +8,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Banjo-Kazooie: Grunty's Revenge | `BKZE` (USA and Europe) `BKZX` `BKZI` `BKZS` (no Japanese release) | the pause screen and the world's Totals, in turn, Banjo's health and the area's name on both, over the area in grey | |
 | Banjo-Pilot | `BAJE` `BAJP` | while racing, the lap and the course map with every racer's head, twice as big, over the course's scenery | |
 | Boktai: The Sun Is in Your Hand (Bokura no Taiyou in Japan) | `U3IE` `U3IP` `U3IJ` | the game's Map, with its clock and the sunrise and sunset times | |
+| Boktai 2: Solar Boy Django (Zoku Bokura no Taiyou in Japan) | `U32E` `U32P` `U32J` (first cartridge and Rev 1) | the START menu's map, with the time and the sunrise and sunset times | |
 | Breath of Fire (Ryuu no Senshi in Japan) | `ABFE` `ABFP` `ABFJ` `ABFX` (Europe's English, French and German release) | the world map on the overworld, the party overview elsewhere and in battles | |
 | Breath of Fire II (Shimei no Ko in Japan) | `AB2E` `AB2P` `AB2J` | the world map on the overworld, the party overview elsewhere and in battles | |
 | Car Battler Joe (Gekitou! Car Battler Go!! in Japan) | `ACBE` `ACBJ` (no European release) | on foot: the Machine and Player status windows, in turn, the money in the Player one; in battles: HP, SP and the radar twice as big, over the arena's sand | |
@@ -245,6 +246,16 @@ The USA, European and Japanese (Bokura no Taiyou) releases.
 - In conversations, scenes and the menus, the last Map stays. At the title, on the file menu and at the first start's set-up screens the second screen shows the logo: the title's lettering.
 - **The sun sensor:** the cartridge's solar sensor reads 6 of 10 to begin with, so the sun gauge isn't empty (`solar_level` in `gba-ds.cfg` sets that, from 0 to 10). Swipe up from the bottom of the touchscreen for the quick bar: its **Sun** row has **Dark**, **-**, **+** and **Full** to change the sunlight while you play, as RetroArch's sun sensor buttons do (for the ice dungeons, where shading the sensor keeps the ice from melting). The level is kept for the game.
 - Known: the Europe and Japan releases were checked on their logos and by start-up only. Not tried yet: bosses, the Solar Station and the World map.
+
+## Boktai 2: Solar Boy Django
+
+The USA, European and Japanese (Zoku Bokura no Taiyou) releases.
+
+- **While you walk about and fight,** bosses included, the second screen shows the **map** from the START menu, with your character's face where you are (Django's, Dark Django's or Sabata's) and the coffin beside it when you drag one. Below it are the area's name and the time. Where the game has no map (the Battle Arena, for one), it shows the game's own "unknown" page.
+- **At the top right** are the times of **sunrise** and **sunset**, the lines the ITEM page shows (SELECT + A there switches between them). Europe has a small moon and sun for them. They and the time are looked at about every 30 seconds, so they can lag a little behind the game.
+- In conversations, scenes and the menu, the last map stays. At the title, on the file menu and in the set-up, the second screen shows the logo.
+- **The sun sensor:** the quick bar's **Sun** row, as in Boktai.
+- Known: the times cover the top right corner of the map. Not tried: Europe in French, German, Italian and Spanish.
 
 ## Breath of Fire
 

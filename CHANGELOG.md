@@ -3,6 +3,7 @@
 ## v1.9.7 (not yet released)
 
 ### New games
+- **Boktai 2: Solar Boy Django** (USA, Europe; Zoku Bokura no Taiyou in Japan): the map from the START menu is always up on the second screen as you walk about and fight, with your place on it, the area's name, the time, and the times of sunrise and sunset. The quick bar has the Sun row, as in Boktai.
 - **Game & Watch Gallery 4** (USA, and Game & Watch Gallery Advance in Europe): in a Modern game the score and the misses move to the second screen, twice as big, under the game's name from Game Select. In a Classic game the second screen shows the name, and the LCD picture stays as it is.
 - **Kirby Tilt 'n' Tumble** (Korokoro Kirby, Game Boy Color): tilt with the left stick, R to jump; tap **Touch** on the second screen to tip the game by dragging on the touchscreen instead (a tap jumps). The game's logo on the second screen leans as you tilt. Game Boy games with second-screen support now show their logo there, as GBA games do.
 - **Mega Man Zero** (Rockman Zero in Japan): the pause menu's status page is on the second screen while you play, with your health, lives, crystals, weapons and Cyber-elves, and the health bar is gone from the game screen. Pause, and the second screen shows your Cyber-elf list instead.

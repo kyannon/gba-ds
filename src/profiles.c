@@ -8708,7 +8708,7 @@ static void bk_name_put(uint32_t* out, int w, const uint32_t* white) {
  * screen's health bar in its place, where the pause screen has it (held
  * still as the pages turn). Where START doesn't bring up the pause screen
  * (a conversation, a scene), the quick failure: the last pictures stay
- * (BK-4). The Totals page not as expected: the first page alone (GEN-3). */
+ * (SBD-4). The Totals page not as expected: the first page alone (GEN-3). */
 static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
 	int max = *nOut;
 	*nOut = 1;
@@ -16730,6 +16730,226 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	emu_hide_sprites(s, NULL, 0);
 	if (btCutAt < 0 || bt_ms() - btCutAt >= BT_REFRESH_MS) bt_visit_item(s);
 	bt_lines(out, w, h);
+	return NULL;
+}
+
+/* ---------------------------------------------- Boktai 2 and 3
+ *
+ * docs/games/boktai-2-solar-boy-django.md: the Map page of START's menu,
+ * opened on the shadow core from the live state at every capture, with the
+ * menu's own clock in its name bar. One engine: the same bytes at other
+ * places in each release (SbdGame).
+ *   open  (byte) 1 while START's menu is up
+ *   lock  (byte) 0 while the player has control, 1 in a boss fight (START
+ *         still opens the menu there), more in a conversation, a scene or a
+ *         load
+ *   page  (byte) the menu's page: 0 Map, 1 Item... (it opens on the page last
+ *         used); 2 bytes on, whether the menu has a Map page at all here (1;
+ *         0 in Boktai 3's towns and last area, for one). Both are cleared
+ *         while there is no menu, as between two places: the byte after lock
+ *         is 0xFF once there is one
+ *   run   (byte) 1 while a game is running: not the title or the file menu
+ * The menu's prompts are priority-0 sprites (the title, its L and R, B Back,
+ * the floor switch); the map's own marks (Django, doors, warps) are
+ * priority 1, and so are the 8x8 arrows at its edges that say it scrolls. The
+ * name bar is BG0, the map BG1. */
+typedef struct SbdGame {
+	const char* code;
+	uint32_t open, lock, page, run;
+	int bar;      /* the name bar's first row */
+	int clockX0, clockX1; /* the clock's digits on the ITEM page: columns */
+	int nPages;
+	/* sunrise and sunset (SBD-10): the page they are on (the clock is on it
+	 * too), the byte that says which line shows there (0 the time, 1 the
+	 * sunrise, 2 the sunset; 0: no such switch, the next of them has a line
+	 * of its own), and the line's place */
+	int sunPage;
+	uint32_t sunKind;
+	int sunX0, sunX1, sunY;
+	uint32_t race; /* the bike race's scene (Boktai 3), which has no menu; 0: none */
+} SbdGame;
+#define SBD_SCENE 0x030039F0 /* Boktai 3's scene number */
+static const SbdGame sbdGames[] = {
+	{ "U32E", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 199, 239, 10, 1, 0x02006906, 136, 239, 0 },
+	{ "U32P", 0x0200387C, 0x0200387E, 0x02003DD6, 0x03004788, 142, 199, 239, 10, 1, 0x02006EA6, 136, 239, 0 },
+	{ "U32J", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 176, 215, 10, 1, 0x02006906, 136, 239, 0 },
+};
+static const SbdGame* sbd_game(const Emu* s) {
+	for (size_t i = 0; i < COUNT(sbdGames); ++i) {
+		if (!strncmp(sbdGames[i].code, s->gameCode, 4)) return &sbdGames[i];
+	}
+	return &sbdGames[0];
+}
+/* what the game lets the menu do now (sbd_virt) */
+#define SBD_V_NOMAP 0xF0000630 /* 1: no Map page: no game running, or a place without one (SBD-5, SBD-9): the logo */
+#define SBD_V_FREE 0xF0000631  /* 1: START can open the menu on a Map page (SBD-1, SBD-4) */
+static uint32_t sbd_virt(Emu* e, uint32_t addr) {
+	const SbdGame* g = sbd_game(e);
+	const bool run = emu_read8(e, g->run) != 0, menu = emu_read8(e, g->lock + 1) == 0xFF, map = emu_read8(e, g->page + 2) != 0;
+	if (addr == SBD_V_NOMAP) return !run || (menu && !map) || (g->race && emu_read32(e, SBD_SCENE) == g->race);
+	return addr == SBD_V_FREE && run && menu && map && emu_read8(e, g->open) == 0 && emu_read8(e, g->lock) <= 1;
+}
+#define SBD_8X8 0x1
+static const SpriteRule sbdPrompts[] = {
+	{ -64, -32, 239, 20, 0, 1023, 0, 0, 0, 0 },    /* the title with its L and R */
+	{ -64, 120, 239, 159, 0, 1023, 0, 0, 0, 0 },   /* B Back, the floor switch */
+	/* the arrows at the map's edges */
+	{ 0, 64, 6, 80, 0, 1023, 1, 0, 0, SBD_8X8 },
+	{ 226, 64, 239, 80, 0, 1023, 1, 0, 0, SBD_8X8 },
+	{ 104, 0, 239, 3, 0, 1023, 1, 0, 0, SBD_8X8 },
+	{ 112, 128, 128, 140, 0, 1023, 1, 0, 0, SBD_8X8 },
+};
+static bool sbd_page_is(Emu* s, int page) {
+	const SbdGame* g = sbd_game(s);
+	return emu_read8(s, g->open) == 1 && emu_read8(s, g->page) == page;
+}
+static bool sbd_map_up(Emu* s) { return sbd_page_is(s, 0); }
+/* The clock's digits (SBD-3), cut from the top right of the ITEM page: brown
+ * and a paler brown on the page's cream, which is the name bar's too. Kept
+ * from capture to capture, as Boktai's (reset by composers_forget). */
+#define SBD_CLOCK_H 6
+#define SBD_CREAM 0xE7FFFF
+#define SBD_BROWN 0x6B6BA5
+#define SBD_CLOCK_W 48
+#define SBD_CLOCK_Y 151 /* where they go in the name bar: their row, */
+#define SBD_CLOCK_R 235 /* and their last column */
+static struct { int w; uint32_t px[SBD_CLOCK_H][SBD_CLOCK_W]; } sbdClock;
+static long sbdClockAt = -1;
+static bool sbd_clock_cut(Emu* s, const SbdGame* g) {
+	const uint32_t* px = emu_fb(s);
+	int brown = 0, cream = 0, n = 0, x0 = GBA_W, x1 = -1;
+	for (int y = 0; y <= SBD_CLOCK_H + 1; ++y) {
+		for (int x = g->clockX0; x <= g->clockX1; ++x, ++n) {
+			uint32_t c = px[y * GBA_W + x] & 0xFFFFFF;
+			brown += c == SBD_BROWN;
+			if (c == SBD_CREAM) {
+				++cream;
+				continue;
+			}
+			if (y == 0 || y > SBD_CLOCK_H) return false; /* (not the page: the clock has clear rows round it) */
+			if (x < x0) x0 = x;
+			if (x > x1) x1 = x;
+		}
+	}
+	int w = x1 - x0 + 1;
+	if (brown < 30 || brown + cream < n * 9 / 10 || w < 20 || w > SBD_CLOCK_W) return false;
+	sbdClock.w = w;
+	for (int y = 0; y < SBD_CLOCK_H; ++y) memcpy(sbdClock.px[y], px + (y + 1) * GBA_W + x0, (size_t) w * sizeof(*px));
+	return true;
+}
+/* The sunrise and sunset lines (SBD-10), a tile row each, trimmed at both ends. */
+#define SBD_SUN_H 8
+#define SBD_SUN_W 104
+#define SBD_SUN_PAD 3 /* the cream round them */
+static struct { int w; uint32_t px[SBD_SUN_H][SBD_SUN_W]; } sbdSun[2];
+static bool sbd_sun_cut(Emu* s, const SbdGame* g, int which) {
+	const uint32_t* px = emu_fb(s) + g->sunY * GBA_W;
+	int brown = 0, x0 = GBA_W, x1 = -1;
+	for (int y = 0; y < SBD_SUN_H; ++y) {
+		for (int x = g->sunX0; x <= g->sunX1; ++x) {
+			uint32_t c = px[y * GBA_W + x] & 0xFFFFFF;
+			brown += c == SBD_BROWN;
+			if (c == SBD_CREAM) continue;
+			if (x < x0) x0 = x;
+			if (x > x1) x1 = x;
+		}
+	}
+	int w = x1 - x0 + 1;
+	if (brown < 60 || w < 48 || w > SBD_SUN_W) return false;
+	sbdSun[which].w = w;
+	for (int y = 0; y < SBD_SUN_H; ++y) memcpy(sbdSun[which].px[y], px + y * GBA_W + x0, (size_t) w * sizeof(*px));
+	return true;
+}
+/* over the map's top right corner, one above the other, ending where the clock
+ * does; edged on the left and below as the name bar is on top (its two rows of
+ * pixels, the dark one against the map) */
+static void sbd_sun_put(uint32_t* px, const SbdGame* g) {
+	int n = 0, w = 0;
+	for (int i = 0; i < 2; ++i) {
+		n += sbdSun[i].w > 0;
+		if (sbdSun[i].w > w) w = sbdSun[i].w;
+	}
+	if (!n) return;
+	const uint32_t dark = px[g->bar * GBA_W], pale = px[(g->bar + 1) * GBA_W], cream = px[(g->bar + 2) * GBA_W];
+	const int x0 = SBD_CLOCK_R + 1 - w - SBD_SUN_PAD - 2, y1 = n * SBD_SUN_H + 2 * SBD_SUN_PAD + 1;
+	for (int y = 0; y <= y1; ++y) {
+		for (int x = x0; x < GBA_W; ++x) {
+			int in = x - x0 < y1 - y ? x - x0 : y1 - y; /* how far in from the edge */
+			px[y * GBA_W + x] = in == 0 ? dark : in == 1 ? pale : cream;
+		}
+	}
+	int row = SBD_SUN_PAD;
+	for (int i = 0; i < 2; ++i) {
+		if (!sbdSun[i].w) continue;
+		for (int y = 0; y < SBD_SUN_H; ++y, ++row) {
+			memcpy(px + row * GBA_W + SBD_CLOCK_R + 1 - sbdSun[i].w, sbdSun[i].px[y], (size_t) sbdSun[i].w * sizeof(*px));
+		}
+	}
+}
+/* the menu turned to a page the short way round (pages not found yet are passed over) */
+static bool sbd_turn(Emu* s, const SbdGame* g, int page) {
+	for (int tries = 0; tries < g->nPages && emu_read8(s, g->page) != page; ++tries) {
+		int was = emu_read8(s, g->page), up = (page - was + g->nPages) % g->nPages;
+		aw_run(s, up <= g->nPages / 2 ? K_R : K_L, 3);
+		for (int f = 0; f < 30 && emu_read8(s, g->page) == was; ++f) emu_frame_blind(s, 0);
+	}
+	return emu_read8(s, g->page) == page;
+}
+/* the clock and the sun's times cut from their page, just turned to */
+static bool sbd_visit(Emu* s, const SbdGame* g) {
+	bool clock = false;
+	for (int f = 0; f < 60 && !clock && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (f < 4 || !sbd_page_is(s, g->sunPage)) continue;
+		if (g->sunKind) break;
+		clock = sbd_clock_cut(s, g) && sbd_sun_cut(s, g, 0);
+	}
+	/* (one line for the three: each in turn, from the one the player left there) */
+	for (int i = 0; g->sunKind && i < 3 && !emu_cancelled(s); ++i) {
+		int kind = emu_read8(s, g->sunKind);
+		if (kind == 0) clock = sbd_clock_cut(s, g);
+		else if (kind <= 2) sbd_sun_cut(s, g, kind - 1);
+		if (i == 2) break;
+		aw_run(s, K_SELECT, 2);
+		aw_run(s, K_SELECT | K_A, 3);
+		for (int f = 0; f < 10 && emu_read8(s, g->sunKind) == kind; ++f) emu_frame_blind(s, 0);
+		for (int f = 0; f < 4; ++f) emu_frame(s, 0);
+	}
+	return clock;
+}
+static const char* sbd_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	const SbdGame* g = sbd_game(s);
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!sbd_virt(s, SBD_V_FREE)) return "not playing";
+	/* (START does nothing for a moment after a swing, a shot or a roll, and as a place fades in: pressed again) */
+	for (int tries = 0; tries < 5 && emu_read8(s, g->open) != 1 && emu_read8(s, g->lock) <= 1; ++tries) {
+		aw_run(s, K_START, 3);
+		for (int f = 0; f < 24 && emu_read8(s, g->open) != 1; ++f) emu_frame_blind(s, 0);
+	}
+	if (emu_read8(s, g->open) != 1) return "START opened no menu";
+	emu_hide_sprites(s, sbdPrompts, COUNT(sbdPrompts));
+	const char* err = NULL;
+	BIG(uint32_t, px, GBA_W * GBA_H);
+	if (!px) err = "out of memory";
+	else if (!sbd_turn(s, g, 0) || !aw_settle(s, sbd_map_up, 240)) err = "the Map did not open";
+	if (!err) {
+		/* the name bar from the whole screen, the map above it without BG0
+		 * (in Europe, and in Boktai 3, the title's box is on it) */
+		emu_fb_copy(s, px);
+		paint_layers(s, px, GBA_W, 0x1E, 0, 0, GBA_W - 1, g->bar - 1);
+	}
+	emu_hide_sprites(s, NULL, 0);
+	if (err) return err;
+	/* SBD-3, SBD-10: the clock, sunrise and sunset, now and then */
+	if ((sbdClockAt < 0 || bt_ms() - sbdClockAt >= BT_REFRESH_MS) && sbd_turn(s, g, g->sunPage) && sbd_visit(s, g)) sbdClockAt = bt_ms();
+	if (sbdClockAt >= 0) {
+		sbd_sun_put(px, g);
+		for (int y = 0; y < SBD_CLOCK_H; ++y) {
+			memcpy(px + (SBD_CLOCK_Y + y) * GBA_W + SBD_CLOCK_R + 1 - sbdClock.w, sbdClock.px[y], (size_t) sbdClock.w * sizeof(*px));
+		}
+	}
+	rows_out(px, out, w, h, 0, GBA_H);
 	return NULL;
 }
 
@@ -25430,7 +25650,7 @@ static const MapProfile profiles[] = {
 		/* about (BK_OBJS), not paused (the player's own pause screen
 		 * stays on the game screen, the last picture kept: BK-5) */
 		.live = { { BK_OBJS, 0xFF000000, 0x02000000, 4 }, { BK_PAUSE, 0xFF, 0, 1 } },
-		/* the title, the file screen, the intro: the logo (BK-4) */
+		/* the title, the file screen, the intro: the logo (SBD-4) */
 		.menu = { { BK_OBJS, 0xFFFFFFFF, 0, 4 } },
 		/* another area: a capture at once (GEN-6) */
 		.room = { { BK_AREA, 0xFF, 0, 1 } },
@@ -27203,6 +27423,33 @@ static const MapProfile profiles[] = {
 		           * sun's colours dithered in) are clear, so the outline
 		           * is the edge (BT-5) */
 		          .edgeClear = { 0x8C634A, 0xC68C63, 0x7B524A, 0xDEA542 }, .rev = 1 },
+	},
+	{
+		/* Boktai 2: Solar Boy Django (USA; the other releases are
+		 * variants): the Map page of START's menu, see sbd_compose */
+		.codes = { "U32E" },
+		.title = "Boktai 2: Solar Boy Django",
+		.compose = sbd_compose,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* captures only while the player has control, boss fights included (SBD-1, SBD-4) */
+		.live = { { SBD_V_FREE, 1, 1, 4 } }, .virt = sbd_virt,
+		/* the title, the file menu and places without a Map page (SBD-5, SBD-9). Not "no place loaded"
+		 * (0x02003824): that is so for a moment between two places too */
+		.menu = { { SBD_V_NOMAP, 1, 1, 4 } },
+		/* another area or room of it (SBD-1) */
+		.room = { { 0x0203C654, 0xFFFFFFFF, 0, 4 } },
+		/* the lettering and its banner (BG2) and the banner's words (sprites), above PUSH START; the first
+		 * start asks for the sensor, the clock and the region first (in Europe the language too: A through
+		 * them, START ends the clock, A the region), as Boktai's (SBD-6) */
+		.logo = { .steps = { { 0, 600 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 },
+		                     { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 },
+		                     { K_START, 3 }, { 0, 150 }, { K_A, 3 }, { 0, 1000 } },
+		          .layers = 0x14, .maxY = 122,
+		          /* the grey and pink specks along the letters' dark sides, softened for the sky */
+		          .edgeClear = { 0x9C8484, 0x846B6B },
+		          /* the TM: over the I in USA and Europe, at the banner's right end in Japan */
+		          .hide = { { 160, 16, 192, 38, 0, 1023, -1 }, { 214, 66, 239, 86, 0, 1023, -1 } } },
 	},
 	{
 		/* the area's map, made on a copy and drawn live: see s2_live_view
@@ -30095,6 +30342,9 @@ static const Variant variants[] = {
 	/* Boktai: Europe and Japan (the USA release's addresses: bk_compose) */
 	{ "U3IP", "U3IE", 0, NULL },
 	{ "U3IJ", "U3IE", 0, NULL },
+	/* Boktai 2: Japan and Europe (their addresses are in sbdGames) */
+	{ "U32J", "U32E", 0, NULL },
+	{ "U32P", "U32E", 0, NULL },
 	/* Golden Sun: The Lost Age's other releases */
 	{ "AGFD", "AGFE", 0, gs2_ger },
 	{ "AGFF", "AGFE", 0, gs2_fra },
@@ -30431,6 +30681,8 @@ static void composers_forget(void) {
 	/* Boktai's clock and sun lines */
 	memset(&btClock, 0, sizeof(btClock)), memset(&btRise, 0, sizeof(btRise)), memset(&btSet, 0, sizeof(btSet));
 	btCutAt = -1;
+	sbdClockAt = -1; /* Boktai 2's clock, sunrise and sunset */
+	sbdSun[0].w = sbdSun[1].w = 0;
 	/* the Breath of Fires' party overviews kept for battles */
 	bofKept.ok = false;
 	bof2Kept.ok = false;
