@@ -2583,6 +2583,30 @@
     "9": ["title.ss", "SLM-1, SLM-7: the title: the logo (スライムもりもり over the DRAGON QUEST emblem, the subtitle, the ®; no PUSH START BUTTON). After slot 1, load this: the logo, the pages gone."]
    }
   },
+  "lilo-and-stitch-2": {
+   "Lilo & Stitch 2 - Haemsterviel Havoc (USA)": {
+    "1": [
+     "us-docks.ss",
+     "The first level: face, lives, health and score over the sky (LAS2-2). Then press START: the pause: the HUD stays, not white."
+    ],
+    "2": [
+     "us-map.ss",
+     "The map between levels: the logo (LAS2-5)."
+    ]
+   },
+   "Lilo & Stitch 2 (Europe) (En,Fr,De,Es)": {
+    "1": [
+     "eu-docks.ss",
+     "Europe: the same (LAS2-2)."
+    ]
+   },
+   "Lilo & Stitch (Japan)": {
+    "1": [
+     "jp-docks.ss",
+     "Japan: the same (LAS2-2)."
+    ]
+   }
+  },
   "street-fighter-alpha-3": {
    "Street Fighter Alpha 3 (USA)": {
     "1": ["us-title.ss", "The title: STREET FIGHTER ALPHA 3 on the other screen, at half strength on dark grey, its board white and LPHA's letters yellow in their black boxes; no (R), PRESS START or copyright lines (SFA-1, SFA-2)"],

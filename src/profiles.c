@@ -8119,6 +8119,16 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 	return 0;
 }
 
+/* ------------------------------------------------------ Lilo & Stitch 2
+ *
+ * docs/games/lilo-and-stitch-2.md. The game fades to white (into the pause menu and back) and to black by the display's
+ * brightness: 1 while it does, the HUD's picture held as it was and the whole second screen following the fade
+ * (hud.fadeWhole), or the picture kept through the pause would be the last one, all white (LAS2-4). */
+#define LS2_V_FADE 0xF0000001u
+static uint32_t ls2_virt(Emu* e, uint32_t addr) {
+	return addr == LS2_V_FADE && (emu_io16(e, 0x50) & 0x80) && (emu_io16(e, 0x54) & 0x1F);
+}
+
 /* ------------------------------ Samurai Jack: The Amulet of Time
  *
  * One release. docs/games/samurai-jack.md, "Addresses", has where these come from. */
@@ -26690,6 +26700,28 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Lilo & Stitch 2: Hamsterviel Havoc (USA, Europe; Lilo & Stitch in Japan): the same registers and sprites.
+		 * docs/games/lilo-and-stitch-2.md */
+		.codes = { "BLSE" },
+		.title = "Lilo & Stitch 2",
+		.logo = { .steps = { { 0, 850 } }, .mask = &logoMaskLS2 },
+		.logoOnly = true,
+		.virt = ls2_virt,
+		.hud = {
+			/* in a level: the HUD's own layer (BG3, screen 6, priority 0) on */
+			.on = { { 0x0400000E, 0xFFFF, 0x0604, 2 }, { 0x04000000, 0x1807, 0x1800, 2 } },
+			.keep = { { 0x04000008, 0xFFFF, 0x0007, 2 }, { 0x04000000, 0x1F07, 0x0F00, 2 } },
+			.freeze = { { LS2_V_FADE, 1, 1, 4 } },
+			.fadeWhole = true,
+			.bgMask = 0x8,
+			/* the face beside the health bar */
+			.objs = { { -4, -4, 12, 10, 976, 991, 0, 0, 0, 1u << 2 } },
+			.moves = { { 0, 0, 95, 23, 'C', 120, 'T', 28, .q = 4 }, { 96, 0, 170, 12, 'C', 120, 'T', 96, .q = 4 } },
+			.black = true,
+			.still = { .layers = 0x1, .dim = 60 },
+		},
+	},
+	{
 		/* the HUD SELECT opens, in a column over the area's dimmed
 		 * scenery: see cbp_compose
 		 * (docs/games/crash-bandicoot-purple.md) */
@@ -28949,7 +28981,23 @@ static void rcr_jpn(MapProfile* p) {
 	p->logo.rev = 1; /* had the panel */
 }
 
+/* Lilo & Stitch 2 in Europe: a list of flags before the title, whose surfboard has no Hamsterviel Havoc; Lilo & Stitch in
+ * Japan: D3's screen first, its own lettering, no badge (LAS2-1) */
+static void ls2_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 850 }, { K_A, 4 }, { 0, 200 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskLS2P;
+}
+static void ls2_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1250 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskLS2J;
+}
+
 static const Variant variants[] = {
+	/* Lilo & Stitch 2 (LAS2-1) */
+	{ "BLSP", "BLSE", 0, ls2_eur },
+	{ "BLSJ", "BLSE", 0, ls2_jpn },
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */

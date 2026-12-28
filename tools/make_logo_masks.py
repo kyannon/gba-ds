@@ -40,6 +40,7 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
         of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
         are given with it)
+    tools/make_logo_masks.py LS2=BLSE.png LS2P=BLSP.png LS2J=BLSJ.png  (Lilo & Stitch 2: the titles, see ls2)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
 
@@ -737,6 +738,24 @@ def nfo_eur(a):
     bgc = (a.max(axis=2) < 160) | ((b > r + 80) & (b > g + 80)) | ((r > g + 20) & (b > g) & (g > 60))
     keep = _from_edges(bgc)
     keep[100:] = False
+    return keep
+
+
+def _ellipse(cx, cy, rx, ry):
+    y, x = np.mgrid[0:160, 0:240]
+    return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+
+
+def ls2(a, japan=False, usa=False):
+    """Lilo & Stitch 2: the cream surfboard with the name on it, and the USA's and Europe's badge with the 2; in the
+    USA the box with Hamsterviel Havoc below. Without the green towel, Stitch, Lilo or the beach. The shapes are plain
+    ones, measured on the title."""
+    if japan:
+        return _ellipse(131.6, 110.8, 91.8, 24.6)
+    keep = _ellipse(121, 110.8, 97, 24.6) | _ellipse(210.2, 110.2, 20.6, 20.6)
+    if usa:
+        keep[128:143, 41:188] = True
+        keep[130:141, 40:189] = True
     return keep
 
 
@@ -2226,7 +2245,8 @@ def ppg_jpn(a):
     return ppg_drawn(a, keep, b)
 
 
-MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
+MASKS = (("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("LS2J", lambda a: ls2(a, japan=True)),
+         ("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
          ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),
          ("FF12J", lambda a: ff12(a, FRAMES["FF12JW"], FRAMES["FF12JB"], FRAMES["FF12JS"])), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
          ("GS2E", gs2), ("GS2D", lambda a: gs2_dial(a, "GS2D")), ("GS2F", lambda a: gs2_dial(a, "GS2F")),
