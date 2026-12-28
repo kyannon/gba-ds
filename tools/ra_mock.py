@@ -19,6 +19,13 @@ ACH = [
 ] + [dict(ID=110 + i, Title=f"Filler {i}", Description=f"Locked achievement number {i}, to fill the list and test scrolling", Points=i, MemAddr="0=1", BadgeName=f"0011{i}") for i in range(1, 9)]
 DOWN = os.environ.get("RA_MOCK_DOWN", "/tmp/ra_mock_down")
 RICH = "Format:Pts\nFormatType=VALUE\n\nDisplay:\nSkating in the hangar, byte 0 is @Pts(0xH0000)\n"
+# RA_MOCK_CHALLENGES=ADDR (hex, RetroAchievements' address of a byte that counts up each frame): three more, challenges
+# only, never earned, that overlap over its 256 frames: A 0-99, B 50-199, C 120-239 (each one's badge up while it's on;
+# A and then B end with a later one still up: the badges' list closing up, Dec 27, 2026)
+if os.environ.get("RA_MOCK_CHALLENGES"):
+    C = "0xH" + os.environ["RA_MOCK_CHALLENGES"]
+    ACH += [dict(ID=201 + i, Title=f"Challenge {n}", Description="A challenge", Points=1, MemAddr=m + "_T:0=1", BadgeName=f"0020{i + 1}")
+            for i, (n, m) in enumerate([("A", f"{C}<100"), ("B", f"{C}>=50_{C}<200"), ("C", f"{C}>=120_{C}<240")])]
 LBOARDS = [dict(ID=501, Title="Hangar high score", Description="The most points in a run", Mem="STA:1=1.30.::CAN:0=1::SUB:1=1.100.::VAL:0xH0000",
                 Format="VALUE", LowerIsBetter=False, Hidden=False)]
 log = open("requests.log", "a")

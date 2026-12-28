@@ -171,6 +171,8 @@ if [ -n "${GBADS_DEVICE_STATES:-}" ]; then
 	fi
 	mkdir -p "$PKG/states"
 	cp "$GBADS_DEVICE_STATES"/*.state "$GBADS_DEVICE_STATES"/TEST-STATES.txt "$PKG/states/"
+	# (their pictures, GEN-35; an older one of the same slot goes with it)
+	cp "$GBADS_DEVICE_STATES"/*.state.png "$PKG/states/"
 	echo "test states: $(ls "$PKG/states"/*.state | wc -l) in states/"
 fi
 chmod +x "$PKG"/*.sh "$PKG/gba-ds" "$ROOT/build/pkg/$ENTRY.sh"
