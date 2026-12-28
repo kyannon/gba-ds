@@ -27128,6 +27128,45 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Need for Speed: Underground (docs/games/need-for-speed-underground.md; one release for the USA and Europe). A race
+		 * is a mode 4 bitmap (the road, the cars and the buildings on BG2, the sky the backdrop colour written line by line)
+		 * with the HUD in priority-0 sprites, palette 8, told by place, size and shape: their tiles are handed out by the
+		 * race type. The rev dial (from x 170, y 92), the N2O gauge (x 3, y 40-109) and a drag race's gauges (x 8-39) stay
+		 * (NSU-3); so do the countdown and the turn signs, which are scaled or 32x32. */
+		.codes = { "BNSE" },
+		.title = "Need for Speed: Underground",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 500 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 300 }, { K_START, 4 }, { 0, 200 } }, .mask = &logoMaskNSU },
+		.hud = {
+			.redraw = true, /* lines drawn again for its backdrop (the racing games' shared code) */
+			/* a race loaded (0x03005B18: 1 through its pause too, 0 from the results on) and not paused (0x03005ACC), whose
+			 * menu is a mode 4 page like all the others (NSU-2, NSU-5, NSU-6) */
+			.on = { { 0x03005B18, 0xFF, 1, 1 }, { 0x03005ACC, 0xFF, 0, 1 }, { 0x04000000, 0x0007, 4, 2 } },
+			.keep = { { 0x03005B18, 0xFF, 1, 1 } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			.objs = { /* the clock (16x16 figures, 8x8 hundredths) */
+			          { -8, 0, 60, 6, 0, 1023, 0, 0, 0, 1u << 1, 0, 1 }, { 52, 8, 72, 18, 0, 1023, 0, 0, 0, 1u << 0, 0, 1 },
+			          /* the lap (1/4) under it */
+			          { 4, 20, 24, 28, 0, 1023, 0, 0, 0, 1u << 1, 0, 1 }, { 22, 28, 36, 36, 0, 1023, 0, 0, 0, 1u << 0, 0, 1 },
+			          /* the place at the top right; a drift event's total and place */
+			          { 184, 0, 239, 20, 0, 1023, 0, 0, 0, 3u, 0, 1 },
+			          /* a drag race's speed (its figures and MPH), under the place */
+			          { 184, 34, 239, 48, 0, 1023, 0, 0, 0, (1u << 1) | (1u << 5), 0, 1 },
+			          /* a drift event's score and combo, top centre */
+			          { 96, 0, 172, 28, 0, 1023, 0, 0, 0, 3u, 0, 1 } },
+			/* the sky and the buildings above the road, no car (the player's starts at row 100) (NSU-4) */
+			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
+			/* all twice their size, by their boxes, so a figure that changes width moves nothing: the clock and the place in
+			 * the top corners, the lap at the bottom left; a drag race's speed at the bottom right; a drift event's score
+			 * and combo in the middle (NSU-4) */
+			.moves = { { 0, 0, 78, 22, 'X', 2, 'Y', 2, .q = 4 }, { 8, 23, 44, 45, 'X', 8, 'Y', 112, .q = 4 },
+			           { 192, 0, 239, 32, 'X', 142, 'Y', 2, .q = 4 }, { 184, 36, 239, 57, 'X', 124, 'Y', 114, .q = 4 },
+			           { 96, 0, 172, 35, 'X', 80, 'Y', 70, .q = 4 } },
+		},
+	},
+	{
 		/* Tom Clancy's Rainbow Six: Rogue Spear (USA; Europe a variant with no patch: its addresses
 		 * are in r6s_virt and r6s_pause). In a mission, the game's own mission map (SELECT), opened on the hidden copy;
 		 * with the map open on the game screen, START's list of objectives (r6s_compose; RSP-3, RSP-4).
