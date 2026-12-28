@@ -27873,7 +27873,18 @@ static const MapProfile profiles[] = {
 		.interval = 40,
 		.room = { { D2_V_PLAY, 0, 0, 4 } },
 		.menu = { { D2_V_OUT, 0xFF, 1, 4 } },
-		.logoIf = { { D2_V_MAP, 0xFF, 1, 4 } },
+		/* the status bar: the bottom 32 rows of the picture the game draws (BG2), off the game screen and along the
+		 * second screen's top, the map under it; the logo there while the player's own automap is open */
+		.hud = {
+			.on = { { D2_V_IN, 0xFF, 1, 4 } },
+			.bgMask = 1u << 2,
+			.copyAbove = DOOM_BAR,
+			.moves = { { 0, DOOM_BAR, 239, 159, 'X', 0, 'T', 0 } },
+			.mapBelow = true,
+			.black = true,
+			.logoFor = { { D2_V_MAP, 0xFF, 1, 4 } },
+			.logoTop = DOOM_DOWN,
+		},
 		/* the DOOM II over the main menu: sprites, down to row 58 (the menu's lines below them) (DOOM2-1) */
 		.logo = { .steps = { { 0, 1200 }, { K_START, 6 }, { 0, 120 } }, .layer = 4, .maxY = 58 },
 		.controls = { .fps = d2_fps },

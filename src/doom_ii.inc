@@ -2,15 +2,17 @@
  *
  * docs/games/doom-ii.md. As Doom, on another engine (Torus Games', Duke Nukem Advance's too): the game's own automap,
  * opened on the hidden copy. The same addresses in both releases. */
+#include "doom_bar.inc"
+
 #define D2_VIEW 0x03002694u /* a pointer to what draws the screen: D2_IN_LEVEL in a level, paused too; one in the ROM in the menus */
 #define D2_IN_LEVEL 0x03007B8Cu
 #define D2_MAP 0x03001140u  /* 1 while the automap is up */
 #define D2_MENU 0x030026CCu /* the menu that is up (a pointer), 0 in play */
 #define D2_KEYS 0x030010B0u /* the control setup in force: a halfword of buttons for each thing (d2_fps) */
-#define D2_BAR 128
 #define D2_V_PLAY 0xF0000A10u
 #define D2_V_OUT 0xF0000A11u
 #define D2_V_MAP 0xF0000A12u
+#define D2_V_IN 0xF0000A13u /* in a level: the status bar is on the second screen */
 
 static bool d2_level(Emu* e) {
 	return emu_read32(e, D2_VIEW) == D2_IN_LEVEL;
@@ -22,6 +24,7 @@ static uint32_t d2_virt(Emu* e, uint32_t addr) {
 	case D2_V_PLAY: return in && !menu && !map;
 	case D2_V_OUT: return !in;
 	case D2_V_MAP: return in && map;
+	case D2_V_IN: return in;
 	}
 	return 0;
 }
@@ -45,8 +48,7 @@ static const char* d2_compose(Emu* s, const void* state, uint32_t* out, int w, i
 	aw_run(s, 0, 2);
 	if (emu_cancelled(s)) return "called off";
 	if (!d2_level(s) || !(emu_read32(s, D2_MAP) & 1) || emu_read32(s, D2_MENU)) return "the automap closed";
-	const uint32_t* fb = emu_fb(s);
-	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = i < D2_BAR * GBA_W ? fb[i] | 0xFF000000 : 0xFF000000;
+	doom_lower(emu_fb(s), out);
 	return NULL;
 }
 
