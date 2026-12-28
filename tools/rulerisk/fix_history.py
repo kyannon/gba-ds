@@ -41,6 +41,9 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"e17b0fff": ("astro-boy-omega-factor", "GEO", "RANGE"),  # device: the HUD a few rows down: the portrait looked cut off
+	"e17b0fff/2": ("astro-boy-omega-factor", "OAM", "INCOMPLETE"),  # device: the pause told by CONTINUE's last letter: RETRY chosen, the HUD dimmed
+	"027bfd25": ("astro-boy-omega-factor", "TIM", "RACE"),  # tests: the HUD slides in: three frames of it on the game screen, now one
 	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
 	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
 	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
@@ -1265,4 +1268,7 @@ FIX_DETAIL = {
 	"b3211995": dict(rule="SW-7", fix="sturdy"),
 	"b3211995/2": dict(rule="SW-5", fix="sturdy"),
 	"b3211995/3": dict(rule="SW-2", fix="sturdy"),
+	"e17b0fff": dict(rule="ABOF-2", fix="patch"),
+	"e17b0fff/2": dict(rule="ABOF-4", fix="sturdy"),
+	"027bfd25": dict(rule="ABOF-2", fix="patch"),
 }
