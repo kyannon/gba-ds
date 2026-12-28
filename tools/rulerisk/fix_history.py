@@ -41,7 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
-	"9215a355": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
+	"78109018": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
 	"563c5bf0": ("super-mario-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: a giant boss on the scenery's layer: grey behind the status screen
 	"563c5bf0/2": ("super-mario-advance-3", "RAM", "INCOMPLETE"),  # tests: the same run: the last level's status on the world's panel, and into the next level when the page wasn't ready
 	"563c5bf0/3": ("mario-and-luigi-superstar-saga", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: scenery on the plain backdrop colour: black holes
@@ -1207,7 +1207,7 @@ FIX_DETAIL = {
 	"e79cc395/6": dict(rule="CB2-6", fix="sturdy"),  # held from the pause to the next place
 	"e79cc395/7": dict(rule="SMBJ-3", fix="sturdy"),  # the top HUD's own sprite says play
 	"ed23ec8f": dict(rule="RCR-6", fix="sturdy"),  # black for as long as the game's own picture is
-	"9215a355": dict(rule="GS2-1", fix="sturdy"),
+	"78109018": dict(rule="GS2-1", fix="sturdy"),
 	"563c5bf0": dict(rule="SM3-1", fix="sturdy"),
 	"563c5bf0/2": dict(rule="SM3-3", fix="sturdy"),
 	"563c5bf0/3": dict(rule="ML-3", fix="sturdy"),
