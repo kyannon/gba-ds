@@ -4177,6 +4177,80 @@
      "On the street: the Status with its bar. Press START, then A (the item list): the bar stays on the second screen and isn't on the game's (RCR-2, RCR-3)."
     ]
    }
+  },
+  "game-and-watch-gallery-4": {
+   "Game & Watch Gallery 4 (USA)": {
+    "1": [
+     "us-modern-chef.ss",
+     "Chef, Modern: CHEF, the score and, as you miss, Miss with a face each, on the second screen; none of them on the game screen. Then START: the box is on the game screen (GWG-2, GWG-6)"
+    ],
+    "2": [
+     "us-modern-mario.ss",
+     "Mario Bros., Modern: the same; the windows at the top of the wall stay on the game screen (GWG-2)"
+    ],
+    "3": [
+     "us-modern-dk.ss",
+     "Donkey Kong, Modern: the score and the Marios left (GWG-2)"
+    ],
+    "4": [
+     "us-modern-fire.ss",
+     "Fire, Modern: the score and the misses move, the flames stay (GWG-2)"
+    ],
+    "5": [
+     "us-modern-dkjr.ss",
+     "Donkey Kong Jr., Modern: the misses, from the bottom right (GWG-2)"
+    ],
+    "6": [
+     "us-modern-dk3.ss",
+     "Donkey Kong 3, Modern: the score alone; the spray gauges stay (GWG-2)"
+    ],
+    "7": [
+     "us-modern-boxing.ss",
+     "Boxing, Modern: both boxers' hearts under the name (GWG-2)"
+    ],
+    "8": [
+     "us-classic-chef.ss",
+     "Chef, Classic: the name alone; the LCD picture as it was (GWG-3)"
+    ],
+    "9": [
+     "us-card.ss",
+     "The card before Chef: the logo. Press A: the logo till the mushrooms have opened, then the name and the score (GWG-4, GWG-5)"
+    ]
+   },
+   "Game & Watch Gallery Advance (Europe)": {
+    "1": [
+     "eu-modern-mario.ss",
+     "Mario Bros., Modern: the same; the windows at the top of the wall stay on the game screen (GWG-2)"
+    ],
+    "2": [
+     "eu-modern-fireattack.ss",
+     "Fire Attack, Modern: Miss and the faces side by side (GWG-2)"
+    ],
+    "3": [
+     "eu-modern-fire.ss",
+     "Fire, Modern: the score and the misses move, the flames stay (GWG-2)"
+    ],
+    "4": [
+     "eu-modern-dkjr.ss",
+     "Donkey Kong Jr., Modern: the misses, from the bottom right (GWG-2)"
+    ],
+    "5": [
+     "eu-modern-boxing.ss",
+     "Boxing, Modern: both boxers' hearts under the name (GWG-2)"
+    ],
+    "6": [
+     "eu-classic-fireattack.ss",
+     "Fire Attack, Classic: the name alone (GWG-3)"
+    ],
+    "7": [
+     "eu-classic-rain.ss",
+     "Rain Shower, Classic: the name alone (GWG-3)"
+    ],
+    "8": [
+     "eu-game-select.ss",
+     "Game Select: the logo (GWG-4)"
+    ]
+   }
   }
  }
 }
