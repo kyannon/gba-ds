@@ -140,6 +140,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
 | Super Robot Taisen: Original Generation 2 | `B2RE` `B2RJ` | in battle: the window of the unit under the cursor, as big as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission and Btl Mastery screens | |
 | Super Robot Taisen: Original Generation | `AOGE` `AOGP` `AOGJ` | in battle: the window of the unit under the cursor, made as wide as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission screen | |
+| Super Street Fighter II Turbo: Revival | `AXRE` `AXRP` `AXRJ` (Japan: Super Street Fighter II X: Revival) | in a fight: the health bars, time and super gauges, over the two portraits and the stage | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
@@ -1485,6 +1486,16 @@ The USA, European and Japanese releases.
 - **Outside battle** (the title, the intermission, the story between battles) and **in conversations,** even in the middle of a battle, the logo. The second screen fades to black or white with the game.
 - **On the game screen,** the small HP and EN bar the cursor brings up over a unit is left off, as the second screen shows the same. The bars when you aim at an enemy stay.
 - Known issues: the window of a unit that's attacked can show its HP from before the attack. A unit that joins in the middle of a turn shows once the next turn starts. Conversations in the middle of battles were checked in the USA release only. Combined attacks, map weapons and the ending haven't been tried.
+
+## Super Street Fighter II Turbo: Revival
+
+The USA and European releases, and the Japanese one (Super Street Fighter II X: Revival).
+
+- **In a fight,** everything the game draws round the edge of the screen moves to the second screen: the health bars, small portraits, names, time and rounds at the top, and the super gauges at the bottom. The game screen is left clear for the fight.
+- Behind them, the two large portraits from the VS screen before the fight, over a dimmed picture of the stage. Training has no VS screen, so it has the stage alone.
+- ROUND, FIGHT, the hit counts, K.O. and the pause menu stay on the game screen. Paused, the second screen stays as it was.
+- Everywhere else (the title, the menus, the map, the VS screen, the win quotes, the two bonus stages, the demo fights), the logo.
+- Known issues: loading a state saved while the game is paused, or as a super move starts or ends, shows the logo until the health bars are back. V.S. mode, Survival, Time Attack and the ending haven't been tried yet.
 
 ## Sword of Mana
 

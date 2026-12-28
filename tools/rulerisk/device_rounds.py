@@ -1037,4 +1037,7 @@ ROUNDS = {
 		("2026-12-28", "side build mega-man-zero-2-3-4 1 (c66c685b)", 0),  # "all of these games look good"
 		("2026-12-28", "side build mega-man-zero-2-3-4 2 (8d6bed61)", 0),  # "merge all into dev"
 	],
+	"super-street-fighter-ii-turbo-revival": [
+		("2026-12-28", "side build fighting-games (d4ac94f7)", 0),  # "street fighter is good"
+	],
 }

@@ -129,6 +129,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Pinball Tycoon](pinball-tycoon.md) | PT | `A2TE` + 1 |
 | [Pokemon FireRed, LeafGreen, Ruby, Sapphire and Emerald](pokemon.md) | PK | `BPRE` + 29 |
 | [Street Fighter Alpha 3 (Street Fighter Zero 3 Upper in Japan)](street-fighter-alpha-3.md) | SFA | `AZUE` + 2 |
+| [Super Street Fighter II Turbo: Revival (Super Street Fighter II X: Revival in Japan)](super-street-fighter-ii-turbo-revival.md) | SSF | `AXRE` + 2 |
 | [The Pinball of the Dead](the-pinball-of-the-dead.md) | POTD | `APDE` + 2 |
 | [WarioWare: Twisted! (Mawaru: Made in Wario in Japan)](warioware-twisted.md) | WWT | `RZWE` + 1 |
 | [Racing Gears Advance](racing-gears-advance.md) | RGA | `BRAE` + 1 |

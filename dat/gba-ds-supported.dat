@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 626 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 633 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3481,6 +3481,48 @@ game (
 	region "USA"
 	serial "B2RE"
 	rom ( name "Super Robot Taisen - Original Generation 2 (USA).gba" size 16777216 crc 2AEE0380 md5 F3D168D87D3E2AE25DBEC012471CD9B5 sha1 7610191AB48B27D368C5FBC1DCF2672EE49F408C serial "B2RE" )
+)
+game (
+	name "Super Street Fighter II Turbo - Revival (Europe)"
+	region "Europe"
+	serial "AXRP"
+	rom ( name "Super Street Fighter II Turbo - Revival (Europe).gba" size 8388608 crc 461B4590 md5 B9E0B9A3D0B7AFBDE1AAF9A26A827723 sha1 3EBFDCEA237844B027C05080F5FB175D7809876F serial "AXRP" )
+)
+game (
+	name "Super Street Fighter II Turbo - Revival (Europe) (Rev 1)"
+	region "Europe"
+	serial "AXRP"
+	rom ( name "Super Street Fighter II Turbo - Revival (Europe) (Rev 1).gba" size 8388608 crc 459600A9 md5 722051662EC02AA9CE30B934616063C2 sha1 BBC144106397937344689B22F3C5B978CA31D691 serial "AXRP" )
+)
+game (
+	name "Super Street Fighter II Turbo - Revival (Europe) (Rev 1) (Virtual Console)"
+	region "Europe"
+	serial "AXRP"
+	rom ( name "Super Street Fighter II Turbo - Revival (Europe) (Rev 1) (Virtual Console).gba" size 8388608 crc 8D423E8D md5 4F39DD42E67D2EF988336EF6D4BF19F0 sha1 854CCCAD6515B08DA9B3382BCD20610EFA6CB493 serial "AXRP" )
+)
+game (
+	name "Super Street Fighter II Turbo - Revival (USA)"
+	region "USA"
+	serial "AXRE"
+	rom ( name "Super Street Fighter II Turbo - Revival (USA).gba" size 8388608 crc 063045AA md5 7A36A7486EF2C534111EE417B8ACF9B7 sha1 00B0508E2774D0BBCB8F0994766CB362E62D7537 serial "AXRE" )
+)
+game (
+	name "Super Street Fighter II Turbo - Revival (USA) (Virtual Console)"
+	region "USA"
+	serial "AXRE"
+	rom ( name "Super Street Fighter II Turbo - Revival (USA) (Virtual Console).gba" size 8388608 crc 17D7636A md5 153DFB9B03FD758D737B8671B743CE4A sha1 2DAB7651F2E8692D0E1FA21867A980FE4FC56EAE serial "AXRE" )
+)
+game (
+	name "Super Street Fighter II X - Revival (Japan)"
+	region "Japan"
+	serial "AXRJ"
+	rom ( name "Super Street Fighter II X - Revival (Japan).gba" size 8388608 crc 7A2C0D61 md5 FAC044FE59B25AE95471A85C072F716A sha1 9B1BB641E9804F472444FD35C32F34140A6C12DC serial "AXRJ" )
+)
+game (
+	name "Super Street Fighter II X - Revival (Japan) (Virtual Console)"
+	region "Japan"
+	serial "AXRJ"
+	rom ( name "Super Street Fighter II X - Revival (Japan) (Virtual Console).gba" size 8388608 crc 660C5754 md5 441B09D96AD9DAEC72086C99639DF063 sha1 84DFD5F0F2AC3ADC5D3818E2A9BDB1696F3A25E4 serial "AXRJ" )
 )
 game (
 	name "Sword of Mana (Europe) (Es,It)"

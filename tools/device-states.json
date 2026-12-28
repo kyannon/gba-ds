@@ -4245,6 +4245,28 @@
      "On the street: the Status with its bar. Press START, then A (the item list): the bar stays on the second screen and isn't on the game's (RCR-2, RCR-3)."
     ]
    }
+  },
+  "super-street-fighter-ii-turbo-revival": {
+   "Super Street Fighter II Turbo - Revival (USA)": {
+    "1": ["us-speed.ss", "The speed select. Press A, then A again on the world map: the logo until the fight, then the HUD over the stage and both VS portraits, through ROUND and FIGHT (SSF-3, SSF-7). START in the fight: the second screen stays as it was (SSF-5)."],
+    "2": ["us-fight-portraits.ss", "A fight, Ryu against T. Hawk, saved by GBA DS: the HUD, the stage and both portraits at once (SSF-7). Then START, Exit, and Training: its fight has the stage alone, no portraits."],
+    "3": ["us-fight.ss", "The same fight from a state without portraits: the HUD over the stage alone (SSF-3)."],
+    "4": ["us-round2.ss", "Round 2, Guile against Ken: a V beside the time on the second screen (SSF-3)."],
+    "5": ["us-super.ss", "A super move starting: the logo for about two seconds, then the HUD over the stage (SSF-6, a known issue for a state loaded there)."],
+    "6": ["us-ko.ss", "A knockout: K.O. and its dark band on the game screen only; the second screen's stage has no band (SSF-3, SSF-4)."],
+    "7": ["us-car.ss", "The car bonus stage: the logo, and the game's own score and time on the game screen (SSF-2)."],
+    "8": ["us-quote.ss", "A win quote: the logo (SSF-2). Then A: the next fight's VS screen, and its two new portraits in the fight."],
+    "9": ["us-menu.ss", "The Mode menu: the logo. Try Training from here (SSF-2, SSF-7)."]
+   },
+   "Super Street Fighter II Turbo - Revival (Europe)": {
+    "1": ["eu-speed.ss", "The speed select. Press A, then A again on the world map: the logo until the fight, then the HUD over the stage and both VS portraits, through ROUND and FIGHT (SSF-3, SSF-7). START in the fight: the second screen stays as it was (SSF-5)."]
+   },
+   "Super Street Fighter II Turbo - Revival (Europe) (Rev 1)": {
+    "1": ["eu-rev1-speed.ss", "The speed select. Press A, then A again on the world map: the logo until the fight, then the HUD over the stage and both VS portraits, through ROUND and FIGHT (SSF-3, SSF-7). START in the fight: the second screen stays as it was (SSF-5)."]
+   },
+   "Super Street Fighter II X - Revival (Japan)": {
+    "1": ["jp-speed.ss", "The speed select. Press A, then A again on the world map: the logo until the fight, then the HUD over the stage and both VS portraits, through ROUND and FIGHT (SSF-3, SSF-7). START in the fight: the second screen stays as it was (SSF-5)."]
+   }
   }
  }
 }
