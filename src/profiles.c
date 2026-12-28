@@ -8185,6 +8185,69 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
 	return NULL;
 }
 
+/* ------------------------------ Sigma Star Saga
+ *
+ * One release. docs/games/sigma-star-saga.md, "Addresses", has where these come from. */
+#define SSS_MODE 0x03001630 /* the game's screen, a byte: 0x04-0x09 and 0x11-0x17 on foot, 0x84 a shooting battle, 0x8F the map */
+#define SSS_V_FOOT 0xF0000001  /* 1 on foot, the HUD up */
+#define SSS_V_SHOOT 0xF0000002 /* 1 in a shooting battle, the HUD up */
+#define SSS_V_LOGO 0xF0000003  /* 1 on every other screen: the makers' logos, the title, the files, the story, a planet's title; the map */
+#define SSS_V_START 0xF0000004 /* 1 from power-on to the files: the last game's map forgotten */
+static int sss_mode(Emu* e) {
+	return emu_read8(e, SSS_MODE);
+}
+static bool sss_foot(Emu* e) {
+	int m = sss_mode(e);
+	return (m >= 0x04 && m <= 0x09) || (m >= 0x11 && m <= 0x17);
+}
+/* BG3 set up for the HUD: its top two rows (in most places the layer is on for those lines alone, so DISPCNT, as the
+ * frame ends, doesn't tell) */
+static bool sss_hud(Emu* e) {
+	return emu_io16(e, 0x0E) == 0x1B08;
+}
+static uint32_t sss_virt(Emu* e, uint32_t addr) {
+	int m = sss_mode(e);
+	if (addr == SSS_V_FOOT) return sss_foot(e) && sss_hud(e);
+	if (addr == SSS_V_SHOOT) return m == 0x84 && sss_hud(e);
+	if (addr == SSS_V_LOGO) return !sss_foot(e) && m != 0x84;
+	if (addr == SSS_V_START) return m == 0x00 || (m >= 0x0A && m <= 0x0E) || m == 0x1A;
+	return 0;
+}
+static bool sss_map(Emu* e) {
+	return sss_mode(e) == 0x8F && !top_faded(e) && (emu_io16(e, 0x00) & 0x0F00) == 0x0900;
+}
+/* The map screen (SSS-3): SELECT on the hidden copy. Left out: the choice's corners on the items, L and R, Weapon
+ * Select with its B, and the line of text running along the bottom (BG3). The room you're in blinks, white and dark:
+ * the brightest picture of one blink. */
+static const char* sss_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	static const SpriteRule hide[] = {
+		{ 40, 106, 239, 135, 0, 1023, 0, 1u << 0, 0, 1u << 0 }, /* the corners */
+		{ -31, 100, 239, 120, 0, 1023, 0, 0, 0, 1u << 2 },       /* L, R */
+		{ 176, -8, 239, 24, 0, 1023, 0, 1u << 9 },               /* Weapon Select */
+	};
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame_blind(s, 0);
+	if (!sss_foot(s)) return "not on foot";
+	aw_run_blind(s, K_SELECT, 3);
+	bool up = false;
+	for (int f = 0; f < 60 && !up && !emu_cancelled(s); ++f) emu_frame_blind(s, 0), up = sss_map(s);
+	if (!up) return "map button did nothing";
+	aw_run_blind(s, 0, 40); /* (the items pop up one after another) */
+	emu_hide_sprites(s, hide, COUNT(hide));
+	emu_layers(s, 0x11);
+	long best = -1;
+	for (int f = 0; f < 44 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		long lit = 0;
+		for (int y = 16; y < 96; ++y) for (int x = 16; x < 128; ++x) lit += (fb[y * GBA_W + x] & 0xE0E0E0) == 0xE0E0E0;
+		if (lit > best) best = lit, fb_out(s, out, w, h);
+	}
+	emu_layers(s, 0x1F);
+	emu_hide_sprites(s, NULL, 0);
+	return best < 0 ? "called off" : NULL;
+}
+
 /* ------------------------------ Mega Man Zero (Rockman Zero in Japan)
  *
  * The same RAM in both releases. docs/games/mega-man-zero.md, "Addresses", has where these come from. */
@@ -24230,6 +24293,34 @@ static const MapProfile profiles[] = {
 		/* a story picture (SJ-6) */
 		.logoIf = { { SJ_STORY, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
 		.logoIfLast = true,
+	},
+	{
+		/* Sigma Star Saga (one release): on foot the map screen, sss_compose; in a shooting battle the HUD twice as big
+		 * over the battle's own sky (docs/games/sigma-star-saga.md). */
+		.codes = { "B3GE" },
+		.title = "Sigma Star Saga",
+		.logo = { .steps = { { 0, 960 }, { K_START, 3 }, { 0, 280 } }, .mask = &logoMaskSSS },
+		.compose = sss_compose,
+		.virt = sss_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { SSS_V_FOOT, 1, 1, 4 } },
+		.menu = { { SSS_V_START, 1, 1, 4 } },
+		.logoIf = { { SSS_V_LOGO, 1, 1, 4 } },
+		.logoIfLast = true,
+		/* another planet or starbase */
+		.room = { { SSS_MODE, 0xFF, 0, 1 } },
+		.hud = {
+			.on = { { SSS_V_SHOOT, 1, 1, 4 } },
+			/* the HUD, BG3's rows 0-15: HP and BOMB at the left, the gun's emblem, NEXT at the right (SSS-2) */
+			.bgMask = 1u << 3,
+			.rows = 16,
+			.rowsBlack = 16,
+			.moves = { { 0, 0, 99, 15, 'X', 20, 'Y', 16, .q = 4 }, { 100, 0, 139, 15, 'C', 120, 'Y', 64, .q = 4 },
+			           { 172, 0, 239, 15, 'R', 220, 'Y', 112, .q = 4 } },
+			/* the sky and the far scenery: BG1-BG3 below the HUD's rows, without BG0, the ground the ship can hit */
+			.still = { .layers = 0xE, .from = { 0, 16, 239, 159 }, .dim = 50, .place = { { SSS_MODE, 0xFF, 0, 1 } }, .anew = true },
+			.black = true,
+		},
 	},
 	{
 		/* Mega Man Zero (USA and Europe; Rockman Zero in Japan, the same RAM and screens): the pause menu's
