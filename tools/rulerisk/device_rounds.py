@@ -1044,4 +1044,7 @@ ROUNDS = {
 	"super-street-fighter-ii-turbo-revival": [
 		("2026-12-28", "side build fighting-games (d4ac94f7)", 0),  # "street fighter is good"
 	],
+	"jurassic-park-iii-island-attack": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # the item box on the game screen as another is chosen
+	],
 }
