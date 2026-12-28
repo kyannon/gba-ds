@@ -4682,6 +4682,99 @@
      "match": "rumble: the game found a Game Boy Player"
     }
    ]
+  },
+  {
+   "id": "ml-eu-credits",
+   "rom": "A88P",
+   "state": "mario-and-luigi-superstar-saga/eu-field.ss",
+   "desc": "The credits: the logo, not Bros. Info",
+   "rules": [
+    "ML-1"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mario-and-luigi-superstar-saga/eu-credits.ss"
+    ]
+   ],
+   "shots": {
+    "credits": 300
+   }
+  },
+  {
+   "id": "ml-eu-battle-teehee",
+   "rom": "A88P",
+   "state": "mario-and-luigi-superstar-saga/eu-battle-blocks.ss",
+   "desc": "A battle on Teehee Valley's sand, which is the game's plain backdrop colour: the scenery whole on the second screen, no black holes",
+   "rules": [
+    "ML-3",
+    "ML-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:mario-and-luigi-superstar-saga/eu-teehee-star.ss"
+    ]
+   ],
+   "shots": {
+    "battle": 360
+   }
+  },
+  {
+   "id": "ml-eu-battle-hammer",
+   "rom": "A88P",
+   "state": "mario-and-luigi-superstar-saga/eu-after-boss-hammer.ss",
+   "desc": "Into a battle by the star (A, to the end of the talk), the last battle's scenery saved in the state: white, then this battle's scenery, its sky too, never the last one's",
+   "rules": [
+    "ML-3"
+   ],
+   "input": [
+    [
+     160,
+     "A"
+    ],
+    [
+     164,
+     "-"
+    ],
+    [
+     250,
+     "A"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     400,
+     "A"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     600,
+     "A"
+    ],
+    [
+     604,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ],
+    [
+     724,
+     "-"
+    ]
+   ],
+   "shots": {
+    "star": 790,
+    "white": 850,
+    "battle": 940
+   }
   }
  ]
 }
