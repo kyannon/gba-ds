@@ -434,6 +434,7 @@ void emu_hide_exact(Emu* e, const uint16_t (*attrs)[3], int n);
 /* Which layers are drawn: bits 0-3 BG0-3, bit 4 sprites (0x1F = all). Takes
  * effect when the display registers are next written (e.g. a state load). */
 void emu_layers(Emu* e, unsigned mask);
+void emu_windows(Emu* e, bool on);
 /* Pictures compared pixel by pixel as a whole (a layer's picture against
  * the backdrop's, emu_layers 0): the fourth byte of each pixel tells the
  * backdrop's from a layer's or sprite's, so a pixel drawn the backdrop's

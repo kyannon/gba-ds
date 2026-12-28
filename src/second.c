@@ -385,6 +385,7 @@ static void map_refresh_step(void) {
 			sec.hideWhenOn = !sec.hideWhenOn;
 			emu_hide_sprites(sec.emu, sec.hideWhenOn ? sec.hideWhenProf->hideSprites : NULL, sec.hideWhenOn ? sec.hideWhenN : 0);
 			if (sec.hideWhenProf->hideLayers) emu_layers(sec.emu, sec.hideWhenOn ? 0x1F & ~sec.hideWhenProf->hideLayers : 0x1F);
+			if (sec.hideWhenProf->hideLayers & HIDE_WINDOWS) emu_windows(sec.emu, !sec.hideWhenOn);
 			if (sec.debug) fprintf(stderr, "frame %llu: sprite hiding %s\n", (unsigned long long) sec.frame, sec.hideWhenOn ? "on" : "off");
 		}
 		bool dark = frame_is_dark(sec.emu);
@@ -869,6 +870,7 @@ static void second_map_setup(const char* code, bool logoOnly) {
 		sec.hideWhenProf = prof && (nRules || prof->hideLayers) && prof->hideWhen[0].addr ? prof : NULL; /* (layers alone: SRTOG2-10) */
 		sec.hideWhenN = nRules, sec.hideWhenOn = false;
 		if (sec.hideWhenProf && sec.hideWhenProf->hideLayers) emu_layers(sec.emu, 0x1F); /* (hideLayers: on until hideWhen matches) */
+		if (sec.hideWhenProf && (sec.hideWhenProf->hideLayers & HIDE_WINDOWS)) emu_windows(sec.emu, true);
 		emu_hide_sprites(sec.emu, prof && !sec.hideWhenProf ? prof->hideSprites : NULL, sec.hideWhenProf ? 0 : nRules);
 		emu_hide_grouped(sec.emu, prof && prof->hideGrouped);
 	} else if (!logoOnly) {

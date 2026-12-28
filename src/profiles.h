@@ -1485,6 +1485,8 @@ typedef struct MapProfile {
 	/* BG layers (bit n: BGn) left off the game screen with hideSprites, while hideWhen matches (it must be set):
 	 * Tales of Phantasia's little map, on BG0 inside its sprite frame (TOP-8) */
 	unsigned hideLayers;
+#define HIDE_WINDOWS 0x20 /* hideLayers: the game's windows off too, so the layers left show where a window kept only
+                           * the hidden one (Super Robot Taisen J's bar, SRTJ-10) */
 	/* Sprites left out of the map capture: prompts the
 	 * game draws over the map as sprites (Fusion's "A OBJECTIVE"), so the map
 	 * underneath shows instead. */

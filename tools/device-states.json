@@ -4177,6 +4177,34 @@
      "On the street: the Status with its bar. Press START, then A (the item list): the bar stays on the second screen and isn't on the game's (RCR-2, RCR-3)."
     ]
    }
+  },
+  "super-robot-taisen-j": {
+   "Super Robot Taisen J (Japan)": {
+    "1": [
+     "jp-map.ss",
+     "A battle's suspend, the cursor on an empty square: the Mission screen (勝利条件 / 敗北条件) on the second screen (SRTJ-2)."
+    ],
+    "2": [
+     "jp-map.ss",
+     "Same as slot 1. Press RIGHT four times onto Ryoko: her status window on the second screen, and no unit bar along the bottom of the game screen (SRTJ-4, SRTJ-10). Press A: the window stays through her move (SRTJ-5)."
+    ],
+    "3": [
+     "jp-map.ss",
+     "Same as slot 1. Put the cursor on Masato (RIGHT six times, DOWN once), wait a moment, go back, then A, A, A to end the phase: when the enemy attacks Masato, his window shows from the forecast through the battle scene (SRTJ-6)."
+    ],
+    "4": [
+     "jp-intermission.ss",
+     "The intermission after scenario 30: the logo (SRTJ-1)."
+    ],
+    "5": [
+     "jp-talk.ss",
+     "The talk on the map before scenario 31: the logo (SRTJ-1)."
+    ],
+    "6": [
+     "jp-deploy.ss",
+     "The choice of units before scenario 31: the logo (SRTJ-1)."
+    ]
+   }
   }
  }
 }
