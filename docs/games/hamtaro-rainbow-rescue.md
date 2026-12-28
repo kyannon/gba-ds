@@ -27,7 +27,7 @@ Hamtaro walks about town looking for the rainbow's colours, with other Ham-Hams 
 
 **HRR-4. The logo outside a game.** The second screen shows the logo from power-on through the title, its menu and the opening, and in the ending. The map of the game before never stays there. From the moment the game starts, the logo fades to white and to black with the game screen, step for step.
 
-**HRR-5. The last picture stays through what interrupts play.** In conversations and scenes, in the small games, and in the menu and its pages, the second screen keeps the picture from just before.
+**HRR-5. The last picture stays through what interrupts play.** In conversations and scenes, in the small games, and in the menu and its pages, the second screen keeps the picture from just before. It goes with the game's fades: when the game screen fades to black (at a door, into the menu and out of it, to the town's map), the second screen fades with it step for step, whatever it shows, and comes back with it.
 
 **HRR-6. The same screen is never on both.** While the game screen shows the town's map, the second screen shows the Items (the map stays if there are none). While the player has the Items open, the second screen shows the map, even if it had been turned to the Items.
 
