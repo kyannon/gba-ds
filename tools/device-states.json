@@ -3219,6 +3219,38 @@
     "2": ["eu-paused.ss", "Paused in the game (French): the second screen black (GSH-5)."]
    }
   },
+  "astro-boy-omega-factor": {
+   "Astro Boy - Omega Factor (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": [
+     "us-stage-1.ss",
+     "Stage 1: the readouts over the honeycomb, one character met (ABOF-2)."
+    ],
+    "2": [
+     "us-asteroids.ss",
+     "A late flying stage: the honeycomb full (ABOF-2). Then press START: the pause: the readouts stay as they were."
+    ],
+    "3": [
+     "us-boss.ss",
+     "A boss: its ten lights stay on the game screen (ABOF-2, ABOF-3)."
+    ],
+    "4": [
+     "us-files.ss",
+     "The files: the logo (ABOF-5)."
+    ]
+   },
+   "Astro Boy - Omega Factor (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": [
+     "eu-stage-1.ss",
+     "Europe: the same (ABOF-2)."
+    ]
+   },
+   "Astro Boy - Tetsuwan Atom - Atom Heart no Himitsu (Japan)": {
+    "1": [
+     "jp-stage-1.ss",
+     "Japan: the same (ABOF-2)."
+    ]
+   }
+  },
   "spyro-2-season-of-flame": {
    "Spyro 2 - Season of Flame (USA)": {
     "1": ["us-title.ss", "The title (PRESS START): the logo, idle (S2-2)"],
