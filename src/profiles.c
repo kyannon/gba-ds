@@ -24090,10 +24090,11 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 1850 } }, .layer = 0 },
 		.hud = {
 			.redraw = true,
-			.on = { { 0x04000000, 0x0107, 0x0101, 2 }, { 0x04000008, 0xFFFF, 0x0808, 2 }, { 0x0400000C, 0x1F8F, 0x1802, 2 },
+			.on = { { 0x04000000, 0x2107, 0x0101, 2 } /* (0x2000: the results' dark box) */, { 0x04000008, 0xFFFF, 0x0808, 2 }, { 0x0400000C, 0x1F8F, 0x1802, 2 },
 			        /* 0 in the title's demo, a race too; 2 in the player's, 3 through its start lights (and in its menus,
 			         * whose registers aren't a race's) (RTS-7) */
 			        { .addr = 0x03001334, .mask = 0xFF, .value = 1, .size = 1, .hasAlt = true, .alt = 0xFF, .range = true } },
+			.fadeWhole = true, /* (white and black, all of the screen: RTS-9) */
 			.emptyIsOff = true,
 			.black = true,
 			.bgMask = 0x1,
@@ -24107,9 +24108,8 @@ static const MapProfile profiles[] = {
 			 * middle (the game's messages, the pause menu); the rest is the second screen's (RTS-3, RTS-4) */
 			.moves = { { 172, 80, 239, 159, 0, 0, 0, 0, true }, { 0, 122, 71, 159, 0, 0, 0, 0, true },
 			           { 73, 0, 171, 159, 0, 0, 0, 0, true }, { 40, 76, 72, 121, 0, 0, 0, 0, true },
-			           { 172, 42, 239, 79, 0, 0, 0, 0, true },
 			           { 0, 0, 65, 67, 'X', 4, 'Y', 14, .q = 4 },
-			           { 176, 0, 239, 41, 'X', 140, 'Y', 6, .q = 3 }, { 0, 76, 39, 121, 'X', 150, 'Y', 80, .q = 3 } },
+			           { 172, 0, 239, 79, 'X', 134, 'Y', 6, .q = 3 }, { 0, 76, 39, 121, 'X', 150, 'Y', 90, .q = 3 } },
 		},
 	},
 	{

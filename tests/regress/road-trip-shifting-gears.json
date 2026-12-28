@@ -713,6 +713,125 @@
    ]
   },
   {
+   "id": "rts-eu-white",
+   "rom": "AQ2P",
+   "state": "road-trip-shifting-gears/eu-white.ss",
+   "desc": "the opening's fade to white and back (from the owner's recording): the logo fades with it",
+   "rules": [
+    "RTS-9"
+   ],
+   "shots": {
+    "to": 20,
+    "white": 30,
+    "back": 50,
+    "after": 90
+   },
+   "checks": [
+    {
+     "rule": "RTS-9",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "after",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rts-eu-laps",
+   "rom": "AQ2P",
+   "state": "road-trip-shifting-gears/eu-laps.ss",
+   "desc": "the third lap: all three lap times on the second screen (from the owner's recording)",
+   "rules": [
+    "RTS-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "laps": 30
+   },
+   "checks": [
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "laps",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "rts-eu-results",
+   "rom": "AQ2P",
+   "state": "road-trip-shifting-gears/eu-finish.ss",
+   "desc": "the finish, then the results (Time): whole on the game screen, the logo (from the owner's recording)",
+   "rules": [
+    "RTS-2",
+    "RTS-6"
+   ],
+   "shots": {
+    "finish": 30,
+    "results": 330
+   },
+   "checks": [
+    {
+     "rule": "RTS-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "finish",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "RTS-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "results",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RTS-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
    "id": "rts-single",
    "rom": "A6RE",
    "state": "road-trip-shifting-gears/us-race.ss",
