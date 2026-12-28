@@ -1058,4 +1058,8 @@ ROUNDS = {
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 3),  # fades to white, the third lap time, the results
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
 	],
+	"shrek-swamp-kart-speedway": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+	],
 }

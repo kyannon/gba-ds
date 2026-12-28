@@ -268,6 +268,8 @@ static const KnownDump knownDumps[] = {
 	{ "ARJJ", 0xf533dc13, true, false, "Custom Robo GX (Japan)" },
 	{ "ARZJ", 0xe85a6525, false, false, "Rockman Zero (Japan) (Virtual Console)" },
 	{ "ARZJ", 0xff2a67b1, true, false, "Rockman Zero (Japan)" },
+	{ "AS4E", 0x41f55560, true, false, "Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1)" },
+	{ "AS4E", 0x91483d87, true, false, "Shrek - Swamp Kart Speedway (USA, Europe) (En,Fr,De,Es,It,Nl)" },
 	{ "ASEE", 0x6e135b4d, true, false, "Spider-Man - Mysterio's Menace (USA, Europe)" },
 	{ "ASEJ", 0xf8125c4b, true, false, "Spider-Man - Mysterio no Kyoui (Japan)" },
 	{ "ASGE", 0x1a6aea5e, true, false, "Smuggler's Run (USA)" },

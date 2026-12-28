@@ -4515,6 +4515,18 @@
    "Choro Q Advance 2 (Japan)": {
     "1": ["jp-race.ss", "Japan, a Sprint Race, then START: the same, in Japanese (RTS-1, RTS-4, RTS-5)."]
    }
+  },
+  "shrek-swamp-kart-speedway": {
+   "Shrek - Swamp Kart Speedway (USA, Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": ["title.ss", "Title: the idle logo (SKS-1, SKS-6)."],
+    "2": ["select.ss", "Choose a racer: the logo (SKS-6)."],
+    "3": ["race.ss", "A race: the time, lap and course map twice as big; place and item box on the game screen (SKS-3, SKS-4)."],
+    "4": ["item.ss", "A race with an item: it stays on the game screen (SKS-3)."],
+    "5": ["race.ss", "A race, then START: the whole menu on the game screen (its title blinks), the map with its dots kept (SKS-5)."]
+   },
+   "Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1)": {
+    "1": ["race-rev1.ss", "Rev 1, a race: the same (SKS-4)."]
+   }
   }
  }
 }

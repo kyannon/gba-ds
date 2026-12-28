@@ -25255,6 +25255,35 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Shrek: Swamp Kart Speedway (docs/games/shrek-swamp-kart-speedway.md; the first release and Rev 1, one code). A race
+		 * is display mode 1 at the frame's end (DISPCNT 0x1741), mode 0 above the horizon: BG2 (BG2CNT 0xF3C0 for the road)
+		 * is the HUD there and the road below, BG0 the sky and the trees, BG1 and BG3 the scenery before them. The racers'
+		 * dots on the course map are 8x8 priority-0 sprites; the pause menu's words are sprites too, and stay. */
+		.codes = { "AS4E" },
+		.title = "Shrek: Swamp Kart Speedway",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 116 } }, .layer = 2 },
+		.hud = {
+			.redraw = true,
+			.on = { { 0x04000000, 0x1F07, 0x1701, 2 }, { 0x0400000C, 0xFFFF, 0xF3C0, 2 }, { 0x04000008, 0xFFFF, 0x1F47, 2 } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0x4,
+			.rows = 52, /* the road's below (SKS-2) */
+			.objs = { { 184, -4, 239, 52, 0, 1023, 0, 1u << 0, 0, 1u << 0, 0, 1 },
+			          /* the pause menu's title, back onto the game screen over the item box, which would cover it (SKS-5) */
+			          { 40, -8, 136, 8, 0, 1023, 0, 0, 0, 1u << 7 } },
+			/* paused, the game takes the dots off the map: the second screen's picture as it was (SKS-5) */
+			.drawWith = { 184, -4, 239, 52, 0, 1023, 0, 1u << 0, 0, 1u << 0, 0, 1 },
+			.heldGame = true,
+			.still = { .layers = 0xB, .from = { 0, 0, 239, 67 }, .dim = 50, .anew = true },
+			/* your place and the item box back where they are (SKS-3); the time, the lap and the map (SKS-4) */
+			.moves = { { 0, 0, 22, 51, 0, 0, 0, 0, true }, { 90, 0, 165, 51, 0, 0, 0, 0, true },
+			           { 23, 0, 89, 24, 'X', 4, 'Y', 4, .q = 4 }, { 166, 0, 192, 24, 'X', 180, 'Y', 4, .q = 4 },
+			           { 193, 0, 239, 51, 'X', 73, 'Y', 48, .q = 4 } },
+		},
+	},
+	{
 		/* Banjo-Kazooie: Grunty's Revenge (USA and Europe; Europe's
 		 * English, French and German BKZX, Italy's BKZI and Spain's BKZS
 		 * are variants, the same RAM). See bk_compose. */
