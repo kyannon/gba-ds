@@ -401,6 +401,8 @@ static const KnownDump knownDumps[] = {
 	{ "B4WJ", 0xcf0e8b05, true, false, "Rockman EXE 4 - Tournament Red Sun (Japan) (Rev 1)" },
 	{ "B4WP", 0x0cb136c2, true, false, "Megaman - Battle Network 4 - Red Sun (Europe)" },
 	{ "B4WP", 0xcb3bbf74, true, false, "Megaman - Battle Network 4 - Red Sun (Europe) (Virtual Console)" },
+	{ "B85A", 0xcc1cf806, true, false, "Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja)" },
+	{ "B85P", 0xd9341d9c, true, false, "Hamtaro - Ham-Ham Games (Europe) (En,Fr,De,Es,It)" },
 	{ "B8CE", 0xd031ce67, true, false, "Kingdom Hearts - Chain of Memories (USA)" },
 	{ "B8CJ", 0x8d5a0d84, true, false, "Kingdom Hearts - Chain of Memories (Japan)" },
 	{ "B8CP", 0x772d97fb, true, false, "Kingdom Hearts - Chain of Memories (Europe) (En,Fr,De,Es,It)" },

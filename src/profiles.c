@@ -8218,8 +8218,10 @@ static const SpriteRule hhgHud[] = { HHG_HUD };
 /* a board up: each (the event's name, the draw, the results) has its picture, 64x64 at the top left, in front of
  * everything, and small sprites of its own */
 static bool hhg_board(Emu* e) {
-	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8)
-		if (emu_read16(e, a) == 0 && emu_read16(e, a + 2) == 0xC000 && !(emu_read16(e, a + 4) >> 10 & 3)) return true;
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		const uint16_t a0 = emu_read16(e, a); /* (spun into place: it stays a turned sprite) */
+		if (!(a0 & 0xC0FF) && (a0 & 0x0300) != 0x0200 && (emu_read16(e, a + 2) & 0xC1FF) == 0xC000 && !(emu_read16(e, a + 4) >> 10 & 3)) return true;
+	}
 	return false;
 }
 /* a sprite of the frame up that one of hhgHud matches */
