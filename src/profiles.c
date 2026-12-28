@@ -29868,3 +29868,16 @@ int screen_fade_lit(Emu* live, int* white) {
 	}
 	return high < 28 ? high * 256 / 28 : 256;
 }
+
+int screen_uncovered(Emu* live, int* most) {
+	int seen = 0, all = 0;
+	*most = 0;
+	for (int i = 0; i < GBA_W * GBA_H; i += 7, ++all) {
+		const uint32_t c = emu_pixel_n(live, i);
+		if (c & 0xFFFFFF) ++seen;
+		for (int k = 0; k < 24; k += 8) {
+			if ((int) (c >> k & 0xFF) > *most) *most = c >> k & 0xFF;
+		}
+	}
+	return seen * 256 / all;
+}
