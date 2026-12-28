@@ -153,6 +153,94 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "sw-us-clearing-toggle",
+   "rom": "AWUE",
+   "state": "sabre-wulf/us-clearing.ss",
+   "desc": "the toggle on (clearing): HOME + A turns the parchment to its other page, and the next press back",
+   "rules": [
+    "GEN-14",
+    "SW-4"
+   ],
+   "config": {
+    "toggle": "1"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     700,
+     "HOME+A"
+    ],
+    [
+     704,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "other": 600,
+    "back": 1000
+   },
+   "checks": [
+    {
+     "rule": "SW-4",
+     "what": "the other page",
+     "type": "log",
+     "match": "toggle: "
+    }
+   ]
+  },
+  {
+   "id": "sw-us-camp-toggle",
+   "rom": "AWUE",
+   "state": "sabre-wulf/us-camp.ss",
+   "desc": "the toggle on (camp): HOME + A turns the parchment to its other page, and the next press back",
+   "rules": [
+    "GEN-14",
+    "SW-4"
+   ],
+   "config": {
+    "toggle": "1"
+   },
+   "input": [
+    [
+     300,
+     "HOME+A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     700,
+     "HOME+A"
+    ],
+    [
+     704,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 290,
+    "other": 600,
+    "back": 1000
+   },
+   "checks": [
+    {
+     "rule": "SW-4",
+     "what": "the other page",
+     "type": "log",
+     "match": "toggle: "
+    }
+   ]
   }
  ]
 }
