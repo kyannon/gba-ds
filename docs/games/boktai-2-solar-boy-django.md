@@ -23,7 +23,7 @@ START opens the game's own menu, and its first page is a map of where you are. B
 
 **SBD-2. No prompts.** The menu's title with L and R, "B Back", the floor switch and the small arrows at the map's edges (they say it scrolls) are left out. The map shows whole where they were.
 
-**SBD-3. Clock.** The menu's own clock is at the right end of the name bar, where "B Back" was: the digits only, cut from the menu's ITEM page. It is taken about every 30 seconds.
+**SBD-3. Clock.** The menu's own clock is at the right end of the name bar, where "B Back" was: the digits only, cut from the menu's ITEM page. It is taken about every 30 seconds. It is always the time, whichever line you left on the ITEM page.
 
 **SBD-4. Last one stays.** In a conversation, a scene, an area's title card or the black between two places, and while the game's own menu is open, the last map stays. Before the first map, the logo.
 
@@ -37,6 +37,8 @@ START opens the game's own menu, and its first page is a map of where you are. B
 
 **SBD-9. No Map page.** In a place whose menu has no Map page at all, the second screen shows the logo, not the map of the place before, and nothing is tried. (The game can switch the page off anywhere; the only such places found so far are in Boktai 3.)
 
+**SBD-10. Sunrise and sunset.** At the map's top right, the second screen has the times of sunrise and sunset, the sunrise above, as in Boktai (BT-8). They are the ITEM page's own lines (SELECT + A there turns the clock into the sunrise, then the sunset), cut out with the page's cream round them on the hidden copy; your own page keeps the line you left it on. They cover that corner of the map. The USA has SUNRISE and SUNSET, Japan 日の出 and 日の入, Europe its little moon and sun. They are taken with the clock, and stay with the map (SBD-4); the "unknown" page has them too.
+
 ## Addresses
 
 One engine with Boktai 3. EWRAM, USA and Japan (both cartridges); Europe's are 0x60 further on:
@@ -48,6 +50,7 @@ One engine with Boktai 3. EWRAM, USA and Japan (both cartridges); Europe's are 0
 | A game is running (1; 0 on the title and the file menu, a soft reset included), IWRAM | `0x03004788` | the same |
 | A place is loaded (0x34; 0 on the title and for a moment between two places: not used) | `0x02003824` | `0x02003884` |
 | The menu's page: 0 Map, 1 Item, 2 Valuables, 3 Weapon, 4 Protector, 5 Magic, 6 Status, 7 Config, 8 Sleep, 9 Save (pages not found yet are passed over) | `0x02003D76` | `0x02003DD6` |
+| The ITEM page's top line: 0 the time, 1 the sunrise, 2 the sunset (kept after the menu closes) | `0x02006906` | `0x02006EA6` |
 | The menu has a Map page here (1; 0 none, SBD-9) | `0x02003D78` | `0x02003DD8` |
 | The area, then the room (halfwords) | `0x0203C654` | the same |
 
@@ -75,13 +78,13 @@ All 260 maps of Japan's Rev 1 were visited so on Dec 28, 2026: every one where S
 
 ## For the merge
 
-**Changelog line:** Boktai 2: Solar Boy Django (Zoku Bokura no Taiyou in Japan): the map of the area you're in is on the second screen as you walk about, with Django's place on it, the area's name and the time.
+**Changelog line:** Boktai 2: Solar Boy Django (Zoku Bokura no Taiyou in Japan): the map of the area you're in is on the second screen as you walk about, with Django's place on it, the area's name, the time, and the times of sunrise and sunset.
 
 **Wiki section:**
 
 ### Boktai 2: Solar Boy Django (Zoku Bokura no Taiyou in Japan)
 
-- **Walking about and fighting, bosses included:** the map from the START menu, with your character's face where you are, the area's name and the time. Where you have no map, the game's own "unknown" page.
+- **Walking about and fighting, bosses included:** the map from the START menu, with your character's face where you are, the area's name, the time, and sunrise and sunset at the top right. Where you have no map, the game's own "unknown" page.
 - **Conversations, scenes and the menu:** the last map stays.
 - **Title and set-up:** the logo.
 - **The sun:** swipe up for the quick bar, and use its Sun row to change the sunlight.

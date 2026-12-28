@@ -16599,13 +16599,20 @@ typedef struct SbdGame {
 	int bar;      /* the name bar's first row */
 	int clockX0, clockX1; /* the clock's digits on the ITEM page: columns */
 	int nPages;
+	/* sunrise and sunset (SBD-10): the page they are on (the clock is on it
+	 * too), the byte that says which line shows there (0 the time, 1 the
+	 * sunrise, 2 the sunset; 0: no such switch, the next of them has a line
+	 * of its own), and the line's place */
+	int sunPage;
+	uint32_t sunKind;
+	int sunX0, sunX1, sunY;
 	uint32_t race; /* the bike race's scene (Boktai 3), which has no menu; 0: none */
 } SbdGame;
 #define SBD_SCENE 0x030039F0 /* Boktai 3's scene number */
 static const SbdGame sbdGames[] = {
-	{ "U32E", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 199, 239, 10 },
-	{ "U32P", 0x0200387C, 0x0200387E, 0x02003DD6, 0x03004788, 142, 199, 239, 10 },
-	{ "U32J", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 176, 215, 10 },
+	{ "U32E", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 199, 239, 10, 1, 0x02006906, 136, 239, 0 },
+	{ "U32P", 0x0200387C, 0x0200387E, 0x02003DD6, 0x03004788, 142, 199, 239, 10, 1, 0x02006EA6, 136, 239, 0 },
+	{ "U32J", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 176, 215, 10, 1, 0x02006906, 136, 239, 0 },
 };
 static const SbdGame* sbd_game(const Emu* s) {
 	for (size_t i = 0; i < COUNT(sbdGames); ++i) {
@@ -16670,6 +16677,48 @@ static bool sbd_clock_cut(Emu* s, const SbdGame* g) {
 	for (int y = 0; y < SBD_CLOCK_H; ++y) memcpy(sbdClock.px[y], px + (y + 1) * GBA_W + x0, (size_t) w * sizeof(*px));
 	return true;
 }
+/* The sunrise and sunset lines (SBD-10), a tile row each, trimmed at both ends. */
+#define SBD_SUN_H 8
+#define SBD_SUN_W 104
+#define SBD_SUN_PAD 3 /* the cream round them */
+static struct { int w; uint32_t px[SBD_SUN_H][SBD_SUN_W]; } sbdSun[2];
+static bool sbd_sun_cut(Emu* s, const SbdGame* g, int which) {
+	const uint32_t* px = emu_fb(s) + g->sunY * GBA_W;
+	int brown = 0, x0 = GBA_W, x1 = -1;
+	for (int y = 0; y < SBD_SUN_H; ++y) {
+		for (int x = g->sunX0; x <= g->sunX1; ++x) {
+			uint32_t c = px[y * GBA_W + x] & 0xFFFFFF;
+			brown += c == SBD_BROWN;
+			if (c == SBD_CREAM) continue;
+			if (x < x0) x0 = x;
+			if (x > x1) x1 = x;
+		}
+	}
+	int w = x1 - x0 + 1;
+	if (brown < 60 || w < 48 || w > SBD_SUN_W) return false;
+	sbdSun[which].w = w;
+	for (int y = 0; y < SBD_SUN_H; ++y) memcpy(sbdSun[which].px[y], px + y * GBA_W + x0, (size_t) w * sizeof(*px));
+	return true;
+}
+/* over the map's top right corner, one above the other, ending where the clock does */
+static void sbd_sun_put(uint32_t* px) {
+	int n = 0, w = 0;
+	for (int i = 0; i < 2; ++i) {
+		n += sbdSun[i].w > 0;
+		if (sbdSun[i].w > w) w = sbdSun[i].w;
+	}
+	if (!n) return;
+	for (int y = 0; y < n * SBD_SUN_H + 2 * SBD_SUN_PAD; ++y) {
+		for (int x = SBD_CLOCK_R + 1 - w - SBD_SUN_PAD; x < GBA_W; ++x) px[y * GBA_W + x] = SBD_CREAM | 0xFF000000u;
+	}
+	int row = SBD_SUN_PAD;
+	for (int i = 0; i < 2; ++i) {
+		if (!sbdSun[i].w) continue;
+		for (int y = 0; y < SBD_SUN_H; ++y, ++row) {
+			memcpy(px + row * GBA_W + SBD_CLOCK_R + 1 - sbdSun[i].w, sbdSun[i].px[y], (size_t) sbdSun[i].w * sizeof(*px));
+		}
+	}
+}
 /* the menu turned to a page the short way round (pages not found yet are passed over) */
 static bool sbd_turn(Emu* s, const SbdGame* g, int page) {
 	for (int tries = 0; tries < g->nPages && emu_read8(s, g->page) != page; ++tries) {
@@ -16678,6 +16727,28 @@ static bool sbd_turn(Emu* s, const SbdGame* g, int page) {
 		for (int f = 0; f < 30 && emu_read8(s, g->page) == was; ++f) emu_frame_blind(s, 0);
 	}
 	return emu_read8(s, g->page) == page;
+}
+/* the clock and the sun's times cut from their page, just turned to */
+static bool sbd_visit(Emu* s, const SbdGame* g) {
+	bool clock = false;
+	for (int f = 0; f < 60 && !clock && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (f < 4 || !sbd_page_is(s, g->sunPage)) continue;
+		if (g->sunKind) break;
+		clock = sbd_clock_cut(s, g) && sbd_sun_cut(s, g, 0);
+	}
+	/* (one line for the three: each in turn, from the one the player left there) */
+	for (int i = 0; g->sunKind && i < 3 && !emu_cancelled(s); ++i) {
+		int kind = emu_read8(s, g->sunKind);
+		if (kind == 0) clock = sbd_clock_cut(s, g);
+		else if (kind <= 2) sbd_sun_cut(s, g, kind - 1);
+		if (i == 2) break;
+		aw_run(s, K_SELECT, 2);
+		aw_run(s, K_SELECT | K_A, 3);
+		for (int f = 0; f < 10 && emu_read8(s, g->sunKind) == kind; ++f) emu_frame_blind(s, 0);
+		for (int f = 0; f < 4; ++f) emu_frame(s, 0);
+	}
+	return clock;
 }
 static const char* sbd_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	const SbdGame* g = sbd_game(s);
@@ -16703,17 +16774,10 @@ static const char* sbd_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	}
 	emu_hide_sprites(s, NULL, 0);
 	if (err) return err;
-	/* SBD-3: the clock, now and then */
-	if ((sbdClockAt < 0 || bt_ms() - sbdClockAt >= BT_REFRESH_MS) && sbd_turn(s, g, 1)) {
-		for (int f = 0; f < 60 && !emu_cancelled(s); ++f) {
-			emu_frame(s, 0);
-			if (f >= 4 && sbd_page_is(s, 1) && sbd_clock_cut(s, g)) {
-				sbdClockAt = bt_ms();
-				break;
-			}
-		}
-	}
+	/* SBD-3, SBD-10: the clock, sunrise and sunset, now and then */
+	if ((sbdClockAt < 0 || bt_ms() - sbdClockAt >= BT_REFRESH_MS) && sbd_turn(s, g, g->sunPage) && sbd_visit(s, g)) sbdClockAt = bt_ms();
 	if (sbdClockAt >= 0) {
+		sbd_sun_put(px);
 		for (int y = 0; y < SBD_CLOCK_H; ++y) {
 			memcpy(px + (SBD_CLOCK_Y + y) * GBA_W + SBD_CLOCK_R + 1 - sbdClock.w, sbdClock.px[y], (size_t) sbdClock.w * sizeof(*px));
 		}
@@ -29836,7 +29900,8 @@ static void composers_forget(void) {
 	/* Boktai's clock and sun lines */
 	memset(&btClock, 0, sizeof(btClock)), memset(&btRise, 0, sizeof(btRise)), memset(&btSet, 0, sizeof(btSet));
 	btCutAt = -1;
-	sbdClockAt = -1; /* Boktai 2's clock */
+	sbdClockAt = -1; /* Boktai 2's clock, sunrise and sunset */
+	sbdSun[0].w = sbdSun[1].w = 0;
 	/* the Breath of Fires' party overviews kept for battles */
 	bofKept.ok = false;
 	bof2Kept.ok = false;

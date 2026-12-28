@@ -11,7 +11,8 @@
     "SBD-1",
     "SBD-2",
     "SBD-3",
-    "SBD-7"
+    "SBD-7",
+    "SBD-10"
    ],
    "shots": {
     "start": 120,
@@ -29,6 +30,27 @@
      "what": "game screen untouched",
      "type": "no_log",
      "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-sunset-line",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-sunset-line.ss",
+   "desc": "the ITEM page left on SUNSET: the clock is still the time, and both of the sun's lines are there",
+   "rules": [
+    "SBD-3",
+    "SBD-10"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SBD-10",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
     }
    ]
   },
@@ -126,7 +148,8 @@
    "desc": "the Undead Zone, which has no map: the game's own page says so",
    "rules": [
     "SBD-1",
-    "SBD-3"
+    "SBD-3",
+    "SBD-10"
    ],
    "shots": {
     "start": 120
@@ -559,7 +582,8 @@
     "SBD-1",
     "SBD-2",
     "SBD-3",
-    "SBD-7"
+    "SBD-7",
+    "SBD-10"
    ],
    "shots": {
     "start": 120,
@@ -589,7 +613,8 @@
     "SBD-1",
     "SBD-2",
     "SBD-3",
-    "SBD-7"
+    "SBD-7",
+    "SBD-10"
    ],
    "shots": {
     "start": 120
@@ -667,7 +692,8 @@
     "SBD-1",
     "SBD-2",
     "SBD-3",
-    "SBD-7"
+    "SBD-7",
+    "SBD-10"
    ],
    "shots": {
     "start": 120
@@ -716,7 +742,8 @@
     "SBD-1",
     "SBD-2",
     "SBD-3",
-    "SBD-7"
+    "SBD-7",
+    "SBD-10"
    ],
    "shots": {
     "start": 120
@@ -874,7 +901,8 @@
    "desc": "the Spiral Tower, many floors",
    "rules": [
     "SBD-1",
-    "SBD-3"
+    "SBD-3",
+    "SBD-10"
    ],
    "shots": {
     "start": 200
