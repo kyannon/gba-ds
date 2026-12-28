@@ -26,6 +26,7 @@
 #define DPC_DEMO 0x020000A8u  /* 1 while a recorded demo plays */
 #define DPC_EPISODE 0x02000394u /* the episode being played, 0 before the first game */
 #define DPC_MENU 0x0200057Eu  /* 1 while a menu is up */
+#define DPC_ARUN 0x0200055Cu  /* Options > Always Run: 1 on. A then walks */
 #define DPC_TICS 0x02000CF0u  /* the level's clock: it stands at 2 until the old picture has melted away */
 
 static bool doom_pc(Emu* e) {
@@ -94,6 +95,7 @@ static int doom_fps(Emu* e, FpsKeys* k) {
 	const typeof(sets[0])* c = &sets[n];
 	*k = (FpsKeys) { .up = K_UP, .down = K_DOWN, .left = K_LEFT, .right = K_RIGHT, .strafeL = c->left, .strafeR = c->right, .run = c->run,
 		         .fire = c->fire, .bottom = c->use, .leftBtn = c->use, .select = K_SELECT };
+	if (doom_pc(e) && emu_read32(e, DPC_ARUN)) k->run = 0; /* (it runs by itself) */
 	if (map) return FPS_MAP; /* (L turns the map's following off there, so nothing that uses it) */
 	k->top = c->next, k->rightBtn = k->l1 = c->prev;
 	return FPS_PLAY;
