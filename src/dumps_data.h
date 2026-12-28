@@ -613,6 +613,7 @@ static const KnownDump knownDumps[] = {
 	{ "BZMJ", 0x6ce771a5, true, false, "Zelda no Densetsu - Fushigi no Boushi (Japan)" },
 	{ "BZMP", 0xe8637292, true, false, "Legend of Zelda, The - The Minish Cap (Europe) (En,Fr,De,Es,It)" },
 	{ "CSAE", 0x31265c5d, true, false, "Shantae Advance - Risky Revolution (World) (Limited Run Games)" },
+	{ "GBDM", 0x1f9f7248, true, false, "Doom (USA, Europe) (GBADoom-PC 1.7)" },
 	{ "KYGE", 0xe64c265c, true, false, "Yoshi Topsy-Turvy (USA)" },
 	{ "KYGJ", 0x31594b7a, true, false, "Yoshi no Banyuuinryoku (Japan)" },
 	{ "KYGP", 0x05f4d0aa, true, false, "Yoshi's Universal Gravitation (Europe) (En,Fr,De,Es,It)" },
@@ -827,5 +828,6 @@ static const KnownPatch knownPatches[] = {
 /* Dumps with no game code in their header, and the code they're filed under
  * (make_dumps.py's CODELESS): known by their CRC32, for a file this size. */
 static const CodelessDump codelessDumps[] = {
+	{ 0x1f9f7248, 14111436, "GBDM" },
 	{ 0x31265c5d, 16777216, "CSAE" },
 };

@@ -58,6 +58,7 @@ CODELESS = {
 # Official releases No-Intro doesn't list (a cartridge or digital release of a game made since),
 # by code: (CRC32, the name GBA DS gives it, the fixture's file name). Never in dat/gba-ds-supported.dat.
 NOT_IN_NO_INTRO = {
+    "GBDM": [("1f9f7248", "Doom (USA, Europe) (GBADoom-PC 1.7)")],  # Doom's PC conversion, a romhack that is another program
     "2GBP": [("159ff629", "Goodboy Galaxy")],  # the cartridge / digital release (32 MB), version not identified
 }
 
@@ -69,7 +70,7 @@ def kind(name):
     return ", ".join(rest) or "cartridge"
 
 
-codeless = []  # (crc, size, code): read_dat's rows found for CODELESS
+codeless = [("1f9f7248", 14111436, "GBDM")]  # (crc, size, code): read_dat's rows found for CODELESS, and those No-Intro hasn't
 
 
 def read_dat(path):

@@ -1947,6 +1947,11 @@ static void hud_compose(int band) {
 		const bool back = h->still.dim && heldBackOk; /* (as it was in that picture) */
 		for (size_t i = c0; i < c0 + cn && i < (size_t) (h->alt.rows + (h->still.dim != 0)) * 2 * HUD_CW; ++i) hud.hudCanvas[i] = back ? heldBack[i] : plain;
 		hud_base_changed(0);
+	} else if (h->logoFor[0].addr && memprobes_match(h->logoFor, 2, sec.emu)) {
+		/* (hud.logoFor) */
+		for (size_t i = c0; i < c0 + cn; ++i) hud.hudCanvas[i] = plain;
+		logo_draw_scaled(hud.hudCanvas, HUD_CW, h->logoAbove ? S_MIN(h->logoAbove * 2, HUD_CH) : HUD_CH, HUD_CW / GBA_W, h->logoTop * 2, 255, 1, 1);
+		hud_base_changed(0);
 	} else if (!liveOver && (hud.hudAlt ? h->alt.mapBelow : h->mapBelow) && ((sec.liveOn && sec.livePx) || (sec.mapShownIdx >= 0 && sec.mapW == GBA_W && sec.mapH == GBA_H && map_px(sec.mapShownIdx)))) {
 		/* (hud.mapBelow, hud.alt.mapBelow: the map picture behind, at the game's size; the profile's live
 		 * picture when it has one: Godzilla: Domination!'s arena, GZD-7) */
@@ -3220,6 +3225,8 @@ void update_hud(void) {
 			hud.hudShown = true;
 		}
 	} else if (hud.hudOn && race) {
+		/* (hud.copyAbove: the rest of that layer is the game screen's, not the HUD) */
+		for (int i = 0, n = h->copyAbove * GBA_W, c = (int) emu_hud_clear(); i < n; ++i) hud.hudPx[i] = (uint32_t) c;
 		/* hud.emptyIsOff: nothing drawn for 20 frames: the logo */
 		bool empty = false;
 		if (h->emptyIsOff) {
@@ -3984,6 +3991,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 	emu_hud_game_reg(hud.hudProf ? hud.hudProf->hud.gameReg.addr : 0, hud.hudProf ? hud.hudProf->hud.gameReg.bits : 0);
 	emu_hud_rows(hud.hudProf ? hud.hudProf->hud.rows : 0);
 	emu_hud_rows_black(hud.hudProf ? hud.hudProf->hud.rowsBlack : 0);
+	emu_hud_copy_above(hud.hudProf ? hud.hudProf->hud.copyAbove : 0);
 	emu_hud_redraw(hud.hudProf && hud.hudProf->hud.redraw);
 	emu_hud_band(hud.hudProf && hud.hudProf->hud.band, true, hud.hudProf && hud.hudProf->hud.band == BAND_WATCH);
 	hud.combatProf = sec.mc && lp && lp->combat[0].addr && screens > 1 ? lp : NULL;
