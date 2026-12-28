@@ -886,7 +886,7 @@ typedef struct MapProfile {
 	/* The game's cuts to black, with no fade, are the second screen's too, the logo's and a captured picture's: black on the
 	 * same frames (4 seconds at most), and back at once unless the game fades in (GEN-30; Tekken Advance, TK-8) */
 	bool cutBlack;
-	/* While these match, the second screen, whatever it shows, goes to white over whiteFrames frames; white until the HUD
+	/* While these match, the second screen, whatever it shows, goes to white over whiteFrames frames (hud.still's last backdrop forgotten); white until the HUD
 	 * and its backdrop (hud.still) are up, then back in 16 (Mario & Luigi: Superstar Saga: the star that wipes the field
 	 * away before a battle, ML-3) */
 	MemProbe whiteIf[2];
@@ -1527,6 +1527,7 @@ typedef struct MapProfile {
 		int down; /* the captured picture this many rows lower first */
 		MemProbe when[2]; /* only while these match (none: every capture) */
 		MemProbe place[2]; /* the place: other values here are another place, and its own backdrop */
+		MemProbe keepIf; /* while this matches, no backdrop is taken: the last one stays (a boss drawn on those layers) */
 		bool alike; /* another place too where the layers have other colours (a level's rooms, told by nothing else) */
 	} mapBack;
 	/* with captureLayers: the colour behind them (GBA BGR555; 0: black):
