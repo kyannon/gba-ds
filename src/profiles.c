@@ -5219,7 +5219,7 @@ static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, 
  *
  * docs/games/riviera-the-promised-land.md, "Addresses", has where these come from. The table of a battle's fighters is
  * 9 slots of 0x38 bytes, the player's from 0, the enemies from 5; +0x14 the health as it's drawn (it runs down),
- * +0x16 what it is. The other screens are told by the registers and by the white titles and lines they draw. */
+ * +0x16 the most it can be. The other screens are told by the registers and by the white titles and lines they draw. */
 #define RIV_FIGHTERS 0x02007A00 /* (Japan's the same) */
 #define RIV_V_OFF 0xF0000001  /* 1 anywhere but walking the stages and a battle: the logo; and with the game's own map or status open */
 #define RIV_V_OPEN 0xF0000002 /* 1 where START opens the map (exploring) or the battle's menu (choosing an item) */
@@ -5237,7 +5237,7 @@ static bool riv_line(Emu* e, int x0, int x1, int y) {
 static bool riv_battle(Emu* e) {
 	if ((emu_read16(e, 0x06000840) & 0xFFF0) == 0x8200) return true;
 	if (emu_io16(e, 0x08) != 0x0040) return false;
-	for (uint32_t i = 5; i < 9; ++i) if (emu_read16(e, RIV_FIGHTERS + i * 0x38 + 0x16)) return true;
+	for (uint32_t i = 5; i < 9; ++i) if (emu_read16(e, RIV_FIGHTERS + i * 0x38 + 0x14)) return true;
 	return false;
 }
 /* the stages: the window over the corner's little map (MAP, or T.P while looking), kept through the talk there */
@@ -5281,7 +5281,7 @@ static uint32_t riv_hash(Emu* e, int x0, int y0, int x1, int y1) {
 static uint32_t riv_key(Emu* e) {
 	if (riv_pick(e)) {
 		uint32_t h = riv_hash(e, 30, 66, 108, 84);
-		for (uint32_t i = 0; i < 9; ++i) h = (h ^ emu_read16(e, RIV_FIGHTERS + i * 0x38 + 0x16)) * 16777619u;
+		for (uint32_t i = 0; i < 9; ++i) h = (h ^ emu_read32(e, RIV_FIGHTERS + i * 0x38 + 0x14)) * 16777619u;
 		return h | 1;
 	}
 	return riv_stage(e) ? riv_hash(e, 0, 0, 55, 23) | 1 : 0;
