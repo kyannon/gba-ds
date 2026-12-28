@@ -15,15 +15,15 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## What the second screen is for
 
-The game has no status screen. In a level the count, the coins and the hearts are along the top: they go to the second screen, larger, over the level's own background.
+The game has no status screen. In a level the count and the hearts are along the top, the coins between them, and the camera (whom the view follows) at the bottom: they go to the second screen, larger, over the level's own background.
 
 ## Rules
 
 **GGB-1. Logo.** The title's GO! GO! BECKHAM! and Adventure On Soccer Island, without the island, the copyright line or Press START.
 
-**GGB-2. In a level: the counters on the second screen.** The count at the top left, the hearts at the top right and the coins in the middle, at twice their size, over the level's own far background held still at 55% of its brightness (GEN-29).
+**GGB-2. In a level: the counters on the second screen.** The count at the top left and the hearts at the top right; under them the camera with the face or the ball at the bottom left, and the coins at the bottom right, all at twice their size, over the level's own far background held still at 55% of its brightness (GEN-29). The camera says who the view follows, Beckham or the ball he has kicked away.
 
-**GGB-3. What stays on the game screen.** The camera and the ball's face at the bottom left, which say how the view and the ball behave just now, and the coach's speech bubbles.
+**GGB-3. What stays on the game screen.** The coach's speech bubbles.
 
 **GGB-4. The pause.** Continue, Restart, Quit and the level's number stay on the game screen; the counters stay on the second.
 
@@ -31,7 +31,7 @@ The game has no status screen. In a level the count, the coins and the hearts ar
 
 ## Addresses and how it was checked
 
-A level: BG2CNT 0x5E02. The HUD is sprites at priority 0 at rows 8 and 24: hearts tile 406 at x 192-218 and the coin tile 414 at 104 in palette 11, the figures tiles 434-469 in palette 0. The pause's words are palette 0 from tile 734.
+A level: BG2CNT 0x5E02. The HUD is sprites at priority 0 at rows 8 and 24: hearts tile 406 at x 192-218 and the coin tile 414 at 104 in palette 11, the figures tiles 434-469 in palette 0. The camera, the face and the ball are tiles 418-429 at x 8 and 24, y 136. The pause's words are palette 0 from tile 734.
 
 ## Not covered yet
 
@@ -42,8 +42,8 @@ A level: BG2CNT 0x5E02. The HUD is sprites at priority 0 at rows 8 and 24: heart
 
 Changelog line:
 
-- **Go! Go! Beckham! Adventure on Soccer Island** (Europe): the count, coins and hearts on the second screen, over the level's own background.
+- **Go! Go! Beckham! Adventure on Soccer Island** (Europe): the count, hearts, coins and camera on the second screen, over the level's own background.
 
 Wiki, Supported games:
 
-**Go! Go! Beckham! Adventure on Soccer Island**. The game has no status screen. In a level the count, the coins and the hearts are along the top: they go to the second screen, larger, over the level's own background.
+**Go! Go! Beckham! Adventure on Soccer Island**. The game has no status screen. In a level the count and the hearts are along the top, the coins between them, and the camera (whom the view follows) at the bottom: they go to the second screen, larger, over the level's own background.

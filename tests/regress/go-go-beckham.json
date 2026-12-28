@@ -19,7 +19,7 @@
    "id": "ggb-eu-trial-2",
    "rom": "AGQP",
    "state": "go-go-beckham/eu-trial-2.ss",
-   "desc": "the second trial: count, hearts and coins over the forest",
+   "desc": "the second trial: count, hearts, camera and coins over the forest",
    "rules": [
     "GGB-2",
     "GGB-3"
