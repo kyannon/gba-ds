@@ -1,0 +1,683 @@
+{
+ "game": "Hamtaro: Rainbow Rescue",
+ "rules": "docs/games/hamtaro-rainbow-rescue.md",
+ "cases": [
+  {
+   "id": "hrr-logo-a84p",
+   "kind": "logo",
+   "rom": "A84P",
+   "desc": "Europe, in English: the logo taken from the title screen",
+   "rules": [
+    "HRR-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "hrr-logo-a84j",
+   "kind": "logo",
+   "rom": "A84J",
+   "desc": "Japan: the logo taken from the title screen",
+   "rules": [
+    "HRR-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "hrr-eu-title",
+   "rom": "A84P",
+   "desc": "from power-on to the title: the logo",
+   "rules": [
+    "HRR-1",
+    "HRR-4"
+   ],
+   "input": [
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     412,
+     "START"
+    ],
+    [
+     416,
+     "-"
+    ],
+    [
+     484,
+     "START"
+    ],
+    [
+     488,
+     "-"
+    ]
+   ],
+   "shots": {
+    "start-nohint": 60,
+    "title": 590
+   },
+   "checks": [
+    {
+     "rule": "HRR-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "HRR-4",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "hrr-eu-finished",
+   "rom": "A84P",
+   "state": "hamtaro-rainbow-rescue/eu-finished.ss",
+   "desc": "a finished game: every place and all the Ham-Hams on the map; the Items by the toggle",
+   "rules": [
+    "HRR-2",
+    "HRR-3",
+    "HRR-7"
+   ],
+   "input": [
+    [
+     110,
+     "HOME+A"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     150,
+     "HOME+A"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 100,
+    "items": 140,
+    "back": 180
+   },
+   "checks": [
+    {
+     "rule": "HRR-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HRR-3",
+     "what": "the Items in place of the map",
+     "type": "differs",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "items",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HRR-2",
+     "what": "the map again",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
+  },
+  {
+   "id": "hrr-eu-new-game",
+   "rom": "A84P",
+   "state": "hamtaro-rainbow-rescue/eu-new-game.ss",
+   "desc": "a new game, with no items yet: the map; nothing to turn to",
+   "rules": [
+    "HRR-2",
+    "HRR-3"
+   ],
+   "input": [
+    [
+     110,
+     "HOME+A"
+    ],
+    [
+     114,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 100,
+    "pressed": 140
+   },
+   "checks": [
+    {
+     "rule": "HRR-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HRR-3",
+     "what": "no Items page while there are none",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "pressed",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
+  },
+  {
+   "id": "hrr-eu-town",
+   "rom": "A84P",
+   "state": "hamtaro-rainbow-rescue/eu-town.ss",
+   "desc": "early in the game: the map with the places opened so far",
+   "rules": [
+    "HRR-2"
+   ],
+   "shots": {
+    "map": 100
+   },
+   "checks": [
+    {
+     "rule": "HRR-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hrr-eu-menu",
+   "rom": "A84P",
+   "state": "hamtaro-rainbow-rescue/eu-finished.ss",
+   "desc": "the game's own menu: the map stays",
+   "rules": [
+    "HRR-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "menu": 180
+   },
+   "checks": [
+    {
+     "rule": "HRR-5",
+     "what": "the map, held",
+     "type": "same",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "hrr-eu-own-items",
+   "rom": "A84P",
+   "state": "hamtaro-rainbow-rescue/eu-finished.ss",
+   "desc": "the Items open in the game while the second screen is turned to them: the map",
+   "rules": [
+    "HRR-6"
+   ],
+   "input": [
+    [
+     100,
+     "HOME+A"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     234,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 90,
+    "items": 135,
+    "own": 330
+   },
+   "checks": [
+    {
+     "rule": "HRR-3",
+     "what": "turned to the Items",
+     "type": "differs",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "items",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HRR-6",
+     "what": "the map while the Items are on the game screen",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "own",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
+  },
+  {
+   "id": "hrr-eu-own-map",
+   "rom": "A84P",
+   "state": "hamtaro-rainbow-rescue/eu-finished.ss",
+   "desc": "the town map up on the game screen: the Items",
+   "rules": [
+    "HRR-6"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:hamtaro-rainbow-rescue/eu-own-map.ss"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "own": 170
+   },
+   "checks": [
+    {
+     "rule": "HRR-6",
+     "what": "the Items in place of the map",
+     "type": "differs",
+     "a": {
+      "shot": "field",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "own",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "hrr-eu-reset",
+   "rom": "A84P",
+   "state": "hamtaro-rainbow-rescue/eu-finished.ss",
+   "desc": "back to the title from a game: the logo",
+   "rules": [
+    "HRR-4"
+   ],
+   "input": [
+    [
+     100,
+     "A+B+START+SELECT"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "field": 90,
+    "title": 700
+   },
+   "checks": [
+    {
+     "rule": "HRR-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hrr-jp-new-game",
+   "rom": "A84J",
+   "state": "hamtaro-rainbow-rescue/jp-new-game.ss",
+   "desc": "Japan, a new game: the map, kept in the menu",
+   "rules": [
+    "HRR-2",
+    "HRR-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 90,
+    "menu": 180
+   },
+   "checks": [
+    {
+     "rule": "HRR-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ],
+      [
+       40,
+       72,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HRR-5",
+     "what": "the map, held",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  }
+ ]
+}

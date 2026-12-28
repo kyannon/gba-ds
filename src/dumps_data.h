@@ -66,6 +66,8 @@ static const KnownDump knownDumps[] = {
 	{ "A7KJ", 0xc55a3c2c, true, false, "Hoshi no Kirby - Yume no Izumi Deluxe (Japan)" },
 	{ "A7KP", 0x3b7a7477, true, false, "Kirby - Nightmare in Dream Land (Europe) (En,Fr,De,Es,It)" },
 	{ "A7KP", 0x7336b1fa, false, false, "Kirby - Nightmare in Dream Land (Europe) (En,Fr,De,Es,It) (Virtual Console)" },
+	{ "A84J", 0x1b6e5617, true, false, "Tottoko Hamutarou 4 - Nijiiro Daikoushin Dechu (Japan)" },
+	{ "A84P", 0x5d051081, true, false, "Hamtaro - Rainbow Rescue (Europe) (En,Fr,De,Es,It)" },
 	{ "A88E", 0xe718d850, true, false, "Mario & Luigi - Superstar Saga (USA)" },
 	{ "A88E", 0xf87ea3c3, false, false, "Mario & Luigi - Superstar Saga (USA) (Virtual Console)" },
 	{ "A88J", 0x4ef93d41, true, false, "Mario & Luigi RPG (Japan)" },
