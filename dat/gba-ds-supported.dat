@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 608 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 610 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -711,6 +711,12 @@ game (
 	region "Japan"
 	serial "ALFJ"
 	rom ( name "Dragon Ball Z - The Legacy of Goku II International (Japan).gba" size 8388608 crc B3297D59 md5 EAEC6E4F1192AD24C484B05056E3AA76 sha1 4E18F54B8BACE6ED32B6315B159E903F61D69339 serial "ALFJ" )
+)
+game (
+	name "Drill Dozer (USA)"
+	region "USA"
+	serial "V49E"
+	rom ( name "Drill Dozer (USA).gba" size 8388608 crc E60EC183 md5 14DAB12E795098988D46B96885170538 sha1 C1058CC2482B91204100CC8515DA99AEB06773F5 serial "V49E" )
 )
 game (
 	name "Duel Masters - Kaijudo Showdown (Europe) (En,Fr,De,Es,It)"
@@ -2865,6 +2871,12 @@ game (
 	region "USA / Europe"
 	serial "AJTE"
 	rom ( name "Samurai Jack - The Amulet of Time (USA, Europe).gba" size 8388608 crc B250366C md5 473C1F5BD97F5F96A5B19F3E18121D81 sha1 27A5604B4AA89D2FEC216AEAC2B99E76165F531F serial "AJTE" )
+)
+game (
+	name "Screw Breaker - Goushin DoriRureRo (Japan)"
+	region "Japan"
+	serial "V49J"
+	rom ( name "Screw Breaker - Goushin DoriRureRo (Japan).gba" size 8388608 crc B17532EE md5 1455D99497A4D004AA0EDC0E50BD2530 sha1 84AFA7108E4D604E7B1A6D105DF5760869A247FA serial "V49J" )
 )
 game (
 	name "Shantae Advance - Risky Revolution (World) (Limited Run Games)"

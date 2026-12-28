@@ -1,0 +1,160 @@
+{
+ "game": "Drill Dozer",
+ "rules": "docs/games/drill-dozer.md",
+ "cases": [
+  {
+   "id": "ddz-logo-v49e",
+   "kind": "logo",
+   "rom": "V49E",
+   "desc": "V49E logo extraction",
+   "rules": [
+    "GEN-1",
+    "DDZ-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ddz-logo-v49j",
+   "kind": "logo",
+   "rom": "V49J",
+   "desc": "V49J logo extraction",
+   "rules": [
+    "GEN-1",
+    "DDZ-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ddz-us-dark-pit",
+   "rom": "V49E",
+   "state": "drill-dozer/us-dark-pit.ss",
+   "desc": "the Dark Pit: the Equipment page; the gears alone on the game screen",
+   "rules": [
+    "DDZ-2",
+    "DDZ-3"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "DDZ-2",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ddz-us-dark-pit-pause",
+   "rom": "V49E",
+   "state": "drill-dozer/us-dark-pit.ss",
+   "desc": "START's Save: the page stays",
+   "rules": [
+    "DDZ-4"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "DDZ-4",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ddz-us-missile-nozzle",
+   "rom": "V49E",
+   "state": "drill-dozer/us-missile-nozzle.ss",
+   "desc": "Area 6-1 on a finished file: the Mega Bit, 10,000 chips",
+   "rules": [
+    "DDZ-2"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "DDZ-2",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ddz-us-files",
+   "rom": "V49E",
+   "state": "drill-dozer/us-files.ss",
+   "desc": "the files: the logo",
+   "rules": [
+    "DDZ-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "DDZ-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "DDZ-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ddz-jp-pit",
+   "rom": "V49J",
+   "state": "drill-dozer/jp-pit.ss",
+   "desc": "Japan: its own page",
+   "rules": [
+    "DDZ-2",
+    "DDZ-3"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "DDZ-2",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}

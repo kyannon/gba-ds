@@ -3030,6 +3030,28 @@
     "5": ["eu-fin.ss", "Europe, the race over: the lap times on the game screen, then Try again with the logo (MRA-6)."]
    }
   },
+  "drill-dozer": {
+   "Drill Dozer (USA)": {
+    "1": [
+     "us-dark-pit.ss",
+     "The Dark Pit: the Equipment page; the gears alone on the game screen (DDZ-2, DDZ-3). Then press START: START's Save: the page stays."
+    ],
+    "2": [
+     "us-missile-nozzle.ss",
+     "Area 6-1 on a finished file: the Mega Bit, 10,000 chips (DDZ-2)."
+    ],
+    "3": [
+     "us-files.ss",
+     "The files: the logo (DDZ-5)."
+    ]
+   },
+   "Screw Breaker - Goushin DoriRureRo (Japan)": {
+    "1": [
+     "jp-pit.ss",
+     "Japan: its own page (DDZ-2, DDZ-3)."
+    ]
+   }
+  },
   "smugglers-run": {
    "Smuggler's Run (USA)": {
     "1": ["us-title.ss", "Title: the idle logo, the orange SMUGGLER'S RUN lettering (SMR-1, SMR-7)."],
