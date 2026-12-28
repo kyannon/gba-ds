@@ -2928,14 +2928,15 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 				row[x] = (row[x] & 0xFF000000u) | (t[(x + fillSx) & 7] & 0xFFFFFF);
 		}
 	}
+	if (split.active && split.keyOn && y >= split.keyY0 && y <= split.keyY1) key_apply(r, y);
 	if (split.active && splitRowsBlack && y < splitRowsBlack && !splitCopying) {
 		/* emu_hud_rows_black: the HUD's rows on the game screen black, over everything the game draws there (the rows
-		 * the HUD covered on the GBA hold what the game fills as its camera goes: Gunstar Super Heroes' garbage) */
+		 * the HUD covered on the GBA hold what the game fills as its camera goes: Gunstar Super Heroes' garbage), and what
+		 * the key left there too (Sigma Star Saga's strip, faded to white with the rest of the screen) */
 		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
 		uint32_t* row = (uint32_t*) &g->outputBuffer[g->outputBufferStride * y];
 		for (int x = 0; x < GBA_W; ++x) row[x] &= 0xFF000000u;
 	}
-	if (split.active && split.keyOn && y >= split.keyY0 && y <= split.keyY1) key_apply(r, y);
 }
 static void split_finish(struct GBAVideoRenderer* r) {
 	if (split.active && bandOn) lastBandY0 = split.bandY0, lastBandY1 = split.bandY1;

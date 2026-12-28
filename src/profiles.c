@@ -24315,6 +24315,8 @@ static const MapProfile profiles[] = {
 			.bgMask = 1u << 3,
 			.rows = 16,
 			.rowsBlack = 16,
+			/* the strip's own black (one palette entry) stays on the game screen, so the figures lie on the sky itself */
+			.key = { 4, 255, 255, 0, 0, 239, 15 },
 			.moves = { { 0, 0, 99, 15, 'X', 20, 'Y', 16, .q = 4 }, { 100, 0, 139, 15, 'C', 120, 'Y', 64, .q = 4 },
 			           { 172, 0, 239, 15, 'R', 220, 'Y', 112, .q = 4 } },
 			/* the sky and the far scenery: BG1-BG3 below the HUD's rows, without BG0, the ground the ship can hit */

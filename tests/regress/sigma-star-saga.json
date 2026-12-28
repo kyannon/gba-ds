@@ -1,0 +1,961 @@
+{
+ "game": "Sigma Star Saga",
+ "rules": "docs/games/sigma-star-saga.md",
+ "cases": [
+  {
+   "id": "sss-logo-b3ge",
+   "kind": "logo",
+   "rom": "B3GE",
+   "desc": "the title's lettering",
+   "rules": [
+    "SSS-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sss-title",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-title.ss",
+   "desc": "the title: the logo",
+   "rules": [
+    "SSS-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "SSS-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SSS-6",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sss-planet-title",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-planet-title.ss",
+   "desc": "a planet's name: the logo",
+   "rules": [
+    "SSS-6"
+   ],
+   "shots": {
+    "name": 40
+   },
+   "checks": [
+    {
+     "rule": "SSS-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "name",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sss-battle",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-battle.ss",
+   "desc": "the first battle: the figures over its sky",
+   "rules": [
+    "SSS-2",
+    "SSS-7"
+   ],
+   "shots": {
+    "shoot": 90
+   },
+   "checks": [
+    {
+     "rule": "SSS-2",
+     "what": "the figures over the sky",
+     "type": "not_pixels",
+     "shot": "shoot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SSS-2",
+     "what": "the strip at the top of the game screen black",
+     "type": "uniform",
+     "shot": "shoot",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      988,
+      120
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "sss-battle-forest",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-battle-forest.ss",
+   "desc": "the forest planet's battle: the figures over its sky",
+   "rules": [
+    "SSS-2",
+    "SSS-7"
+   ],
+   "shots": {
+    "shoot": 90
+   },
+   "checks": [
+    {
+     "rule": "SSS-2",
+     "what": "the figures over the sky",
+     "type": "not_pixels",
+     "shot": "shoot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SSS-2",
+     "what": "the strip at the top of the game screen black",
+     "type": "uniform",
+     "shot": "shoot",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      988,
+      120
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "sss-battle-fire",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-battle-fire.ss",
+   "desc": "the fire planet's battle: the figures over its sky",
+   "rules": [
+    "SSS-2",
+    "SSS-7"
+   ],
+   "shots": {
+    "shoot": 90
+   },
+   "checks": [
+    {
+     "rule": "SSS-2",
+     "what": "the figures over the sky",
+     "type": "not_pixels",
+     "shot": "shoot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SSS-2",
+     "what": "the strip at the top of the game screen black",
+     "type": "uniform",
+     "shot": "shoot",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      988,
+      120
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "sss-battle-ice",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-battle-ice.ss",
+   "desc": "the ice planet's battle: the figures over its sky",
+   "rules": [
+    "SSS-2",
+    "SSS-7"
+   ],
+   "shots": {
+    "shoot": 90
+   },
+   "checks": [
+    {
+     "rule": "SSS-2",
+     "what": "the figures over the sky",
+     "type": "not_pixels",
+     "shot": "shoot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SSS-2",
+     "what": "the strip at the top of the game screen black",
+     "type": "uniform",
+     "shot": "shoot",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      988,
+      120
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "sss-battle-forgotten",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-battle-forgotten.ss",
+   "desc": "the forgotten planet's battle: the figures over its sky",
+   "rules": [
+    "SSS-2",
+    "SSS-7"
+   ],
+   "shots": {
+    "shoot": 90
+   },
+   "checks": [
+    {
+     "rule": "SSS-2",
+     "what": "the figures over the sky",
+     "type": "not_pixels",
+     "shot": "shoot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SSS-2",
+     "what": "the strip at the top of the game screen black",
+     "type": "uniform",
+     "shot": "shoot",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      988,
+      120
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "sss-earth",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-earth.ss",
+   "desc": "on Earth: the area map",
+   "rules": [
+    "SSS-3"
+   ],
+   "shots": {
+    "foot": 150
+   },
+   "checks": [
+    {
+     "rule": "SSS-3",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSS-3",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "foot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sss-forest",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-forest.ss",
+   "desc": "the forest planet: the area map",
+   "rules": [
+    "SSS-3"
+   ],
+   "shots": {
+    "foot": 150
+   },
+   "checks": [
+    {
+     "rule": "SSS-3",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSS-3",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "foot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sss-fire",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-fire.ss",
+   "desc": "the fire planet: the area map",
+   "rules": [
+    "SSS-3"
+   ],
+   "shots": {
+    "foot": 150
+   },
+   "checks": [
+    {
+     "rule": "SSS-3",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSS-3",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "foot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sss-sand",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-sand.ss",
+   "desc": "the sand planet: the area map",
+   "rules": [
+    "SSS-3"
+   ],
+   "shots": {
+    "foot": 150
+   },
+   "checks": [
+    {
+     "rule": "SSS-3",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSS-3",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "foot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sss-krill",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-krill.ss",
+   "desc": "on the Krill's ship: the area map",
+   "rules": [
+    "SSS-3"
+   ],
+   "shots": {
+    "foot": 150
+   },
+   "checks": [
+    {
+     "rule": "SSS-3",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSS-3",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "foot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sss-base1",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-base1.ss",
+   "desc": "the first starbase: the area map",
+   "rules": [
+    "SSS-3"
+   ],
+   "shots": {
+    "foot": 150
+   },
+   "checks": [
+    {
+     "rule": "SSS-3",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSS-3",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "foot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sss-base3",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-base3.ss",
+   "desc": "the third starbase: the area map",
+   "rules": [
+    "SSS-3"
+   ],
+   "shots": {
+    "foot": 150
+   },
+   "checks": [
+    {
+     "rule": "SSS-3",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSS-3",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "foot",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sss-talk-kept",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-forest.ss",
+   "desc": "people talk: the map from before stays",
+   "rules": [
+    "SSS-4"
+   ],
+   "input": [
+    [
+     160,
+     "LOAD:sigma-star-saga/us-ice-talk.ss"
+    ]
+   ],
+   "shots": {
+    "foot": 150,
+    "talk": 190
+   },
+   "checks": [
+    {
+     "rule": "SSS-4",
+     "what": "not the logo",
+     "type": "not_pixels",
+     "shot": "talk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sss-own-map",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-earth.ss",
+   "desc": "the player opens the map and closes it: logo, then the map again",
+   "rules": [
+    "SSS-5",
+    "SSS-3"
+   ],
+   "input": [
+    [
+     160,
+     "SELECT"
+    ],
+    [
+     164,
+     "-"
+    ],
+    [
+     320,
+     "SELECT"
+    ],
+    [
+     324,
+     "-"
+    ]
+   ],
+   "shots": {
+    "foot": 150,
+    "own": 300,
+    "back": 520
+   },
+   "checks": [
+    {
+     "rule": "SSS-5",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SSS-5",
+     "what": "the map again",
+     "type": "not_pixels",
+     "shot": "back",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sss-map-state",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-map.ss",
+   "desc": "a state with the map open: the logo",
+   "rules": [
+    "SSS-5"
+   ],
+   "shots": {
+    "own": 90
+   },
+   "checks": [
+    {
+     "rule": "SSS-5",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sss-title-after",
+   "rom": "B3GE",
+   "state": "sigma-star-saga/us-earth.ss",
+   "desc": "back at the title: the map of before is gone",
+   "rules": [
+    "SSS-6"
+   ],
+   "input": [
+    [
+     160,
+     "LOAD:sigma-star-saga/us-title.ss"
+    ]
+   ],
+   "shots": {
+    "foot": 150,
+    "title": 260
+   },
+   "checks": [
+    {
+     "rule": "SSS-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
