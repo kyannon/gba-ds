@@ -8506,13 +8506,14 @@ static const char* mmz_pages(Emu* s, const void* state, uint32_t* const* out, in
 		stood = emu_read8(s, g->page) == g->elves && mmz_menu(s) && now == was ? stood + 1 : 0;
 		was = now;
 	}
+	/* (Zero 4's has a cursor round the first kind, four corners in a tile of their own) */
+	const SpriteRule cursor = { 0, 16, 47, 63, 784, 784, -1 };
+	if (g->words == 128) emu_hide_sprites(s, &cursor, 1);
 	emu_frame(s, 0);
 	fb_out(s, out[1], w, GBA_H);
-	if (g->menuJump) {
-		/* Zero 3's and 4's elves' page has a line about the choice too, and Zero 4's a cursor, round the first kind */
-		paint_layers(s, out[1], w, 0x1E, 0, 144, GBA_W - 1, GBA_H - 1);
-		if (g->words == 128) paint_layers(s, out[1], w, 0x0F, 0, 20, 31, 57);
-	}
+	/* Zero 3's and 4's has a line about the choice too */
+	if (g->menuJump) paint_layers(s, out[1], w, 0x1E, 0, 144, GBA_W - 1, GBA_H - 1);
+	if (g->words == 128) emu_hide_sprites(s, NULL, 0);
 	g->tidy(out[1], w, true);
 	*n = 2;
 	return NULL;

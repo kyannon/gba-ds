@@ -1,0 +1,1740 @@
+{
+ "game": "Mega Man Zero 3",
+ "rules": "docs/games/mega-man-zero-3.md",
+ "cases": [
+  {
+   "id": "mmz3-logo-bz3e",
+   "kind": "logo",
+   "rom": "BZ3E",
+   "desc": "USA: the logo taken from the title screen",
+   "rules": [
+    "MMZ3-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mmz3-logo-bz3p",
+   "kind": "logo",
+   "rom": "BZ3P",
+   "desc": "Europe: the logo taken from the title screen",
+   "rules": [
+    "MMZ3-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mmz3-logo-bz3j",
+   "kind": "logo",
+   "rom": "BZ3J",
+   "desc": "Japan: the logo taken from the title screen",
+   "rules": [
+    "MMZ3-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mmz3-us-title",
+   "rom": "BZ3E",
+   "desc": "from power-on to the title: the logo",
+   "rules": [
+    "MMZ3-4"
+   ],
+   "driver": true,
+   "core": false,
+   "shots": {
+    "company": 250,
+    "title": 900
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-pause",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-play.ss",
+   "desc": "USA: play, START, L to the elves' page, START again: the fades followed, the elves' page beside the status page, the status page beside the elves' page",
+   "rules": [
+    "MMZ3-2",
+    "MMZ3-3",
+    "MMZ3-6",
+    "MMZ3-7"
+   ],
+   "input": [
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     110,
+     "L"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     180,
+     "START"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "driver": true,
+   "core": false,
+   "shots": {
+    "play": 20,
+    "fade-out": 38,
+    "black": 50,
+    "fade-in": 62,
+    "status": 100,
+    "slide": 118,
+    "elves": 170,
+    "closing": 194,
+    "back": 290
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "play",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-7",
+     "what": "no health bar at the left edge",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       50,
+       402,
+       "FFFFFF"
+      ],
+      [
+       94,
+       470,
+       "FFFFFF"
+      ],
+      [
+       82,
+       562,
+       "FFFFFF"
+      ]
+     ],
+     "screen": "game"
+    },
+    {
+     "rule": "MMZ3-6",
+     "what": "black with the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       512,
+       384,
+       "000000"
+      ],
+      [
+       114,
+       602,
+       "000000"
+      ],
+      [
+       290,
+       606,
+       "000000"
+      ],
+      [
+       834,
+       186,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-3",
+     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "type": "pixels",
+     "shot": "status",
+     "probes": [
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-3",
+     "what": "the status page beside the player's own elves' page",
+     "type": "pixels",
+     "shot": "elves",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "back",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-7",
+     "what": "no health bar at the left edge",
+     "type": "not_pixels",
+     "shot": "back",
+     "probes": [
+      [
+       50,
+       402,
+       "FFFFFF"
+      ],
+      [
+       94,
+       470,
+       "FFFFFF"
+      ],
+      [
+       82,
+       562,
+       "FFFFFF"
+      ]
+     ],
+     "screen": "game"
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-status-loaded",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-status.ss",
+   "desc": "USA: a state with the player's own status page open",
+   "rules": [
+    "MMZ3-3"
+   ],
+   "shots": {
+    "status": 60
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-3",
+     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "type": "pixels",
+     "shot": "status",
+     "probes": [
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-elves-loaded",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-elves.ss",
+   "desc": "USA: a state with the player's own elves' page open",
+   "rules": [
+    "MMZ3-3"
+   ],
+   "shots": {
+    "elves": 60
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-3",
+     "what": "the status page beside the player's own elves' page",
+     "type": "pixels",
+     "shot": "elves",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-eu-pause",
+   "rom": "BZ3P",
+   "state": "mega-man-zero-3/eu-play.ss",
+   "desc": "Europe: play, START, L to the elves' page, START again: the fades followed, the elves' page beside the status page, the status page beside the elves' page",
+   "rules": [
+    "MMZ3-2",
+    "MMZ3-3",
+    "MMZ3-6",
+    "MMZ3-7"
+   ],
+   "input": [
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     110,
+     "L"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     180,
+     "START"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 20,
+    "fade-out": 38,
+    "black": 50,
+    "fade-in": 62,
+    "status": 100,
+    "slide": 118,
+    "elves": 170,
+    "closing": 194,
+    "back": 290
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "play",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-7",
+     "what": "no health bar at the left edge",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       50,
+       402,
+       "FFFFFF"
+      ],
+      [
+       94,
+       470,
+       "FFFFFF"
+      ],
+      [
+       82,
+       562,
+       "FFFFFF"
+      ]
+     ],
+     "screen": "game"
+    },
+    {
+     "rule": "MMZ3-6",
+     "what": "black with the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       512,
+       384,
+       "000000"
+      ],
+      [
+       114,
+       602,
+       "000000"
+      ],
+      [
+       290,
+       606,
+       "000000"
+      ],
+      [
+       834,
+       186,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-3",
+     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "type": "pixels",
+     "shot": "status",
+     "probes": [
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-3",
+     "what": "the status page beside the player's own elves' page",
+     "type": "pixels",
+     "shot": "elves",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "back",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-7",
+     "what": "no health bar at the left edge",
+     "type": "not_pixels",
+     "shot": "back",
+     "probes": [
+      [
+       50,
+       402,
+       "FFFFFF"
+      ],
+      [
+       94,
+       470,
+       "FFFFFF"
+      ],
+      [
+       82,
+       562,
+       "FFFFFF"
+      ]
+     ],
+     "screen": "game"
+    }
+   ]
+  },
+  {
+   "id": "mmz3-eu-status-loaded",
+   "rom": "BZ3P",
+   "state": "mega-man-zero-3/eu-status.ss",
+   "desc": "Europe: a state with the player's own status page open",
+   "rules": [
+    "MMZ3-3"
+   ],
+   "shots": {
+    "status": 60
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-3",
+     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "type": "pixels",
+     "shot": "status",
+     "probes": [
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-eu-elves-loaded",
+   "rom": "BZ3P",
+   "state": "mega-man-zero-3/eu-elves.ss",
+   "desc": "Europe: a state with the player's own elves' page open",
+   "rules": [
+    "MMZ3-3"
+   ],
+   "shots": {
+    "elves": 60
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-3",
+     "what": "the status page beside the player's own elves' page",
+     "type": "pixels",
+     "shot": "elves",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-jp-pause",
+   "rom": "BZ3J",
+   "state": "mega-man-zero-3/jp-play.ss",
+   "desc": "Japan: play, START, L to the elves' page, START again: the fades followed, the elves' page beside the status page, the status page beside the elves' page",
+   "rules": [
+    "MMZ3-2",
+    "MMZ3-3",
+    "MMZ3-6",
+    "MMZ3-7"
+   ],
+   "input": [
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     110,
+     "L"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     180,
+     "START"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 20,
+    "fade-out": 38,
+    "black": 50,
+    "fade-in": 62,
+    "status": 100,
+    "slide": 118,
+    "elves": 170,
+    "closing": 194,
+    "back": 290
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "play",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-7",
+     "what": "no health bar at the left edge",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       50,
+       402,
+       "FFFFFF"
+      ],
+      [
+       94,
+       470,
+       "FFFFFF"
+      ],
+      [
+       82,
+       562,
+       "FFFFFF"
+      ]
+     ],
+     "screen": "game"
+    },
+    {
+     "rule": "MMZ3-6",
+     "what": "black with the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       512,
+       384,
+       "000000"
+      ],
+      [
+       114,
+       602,
+       "000000"
+      ],
+      [
+       290,
+       606,
+       "000000"
+      ],
+      [
+       834,
+       186,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-3",
+     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "type": "pixels",
+     "shot": "status",
+     "probes": [
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-3",
+     "what": "the status page beside the player's own elves' page",
+     "type": "pixels",
+     "shot": "elves",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-2",
+     "what": "the status page, no light on MAIN, no buttons or words along the bottom",
+     "type": "pixels",
+     "shot": "back",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-7",
+     "what": "no health bar at the left edge",
+     "type": "not_pixels",
+     "shot": "back",
+     "probes": [
+      [
+       50,
+       402,
+       "FFFFFF"
+      ],
+      [
+       94,
+       470,
+       "FFFFFF"
+      ],
+      [
+       82,
+       562,
+       "FFFFFF"
+      ]
+     ],
+     "screen": "game"
+    }
+   ]
+  },
+  {
+   "id": "mmz3-jp-status-loaded",
+   "rom": "BZ3J",
+   "state": "mega-man-zero-3/jp-status.ss",
+   "desc": "Japan: a state with the player's own status page open",
+   "rules": [
+    "MMZ3-3"
+   ],
+   "shots": {
+    "status": 60
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-3",
+     "what": "the Cyber-elves' page, no buttons along the bottom",
+     "type": "pixels",
+     "shot": "status",
+     "probes": [
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-jp-elves-loaded",
+   "rom": "BZ3J",
+   "state": "mega-man-zero-3/jp-elves.ss",
+   "desc": "Japan: a state with the player's own elves' page open",
+   "rules": [
+    "MMZ3-3"
+   ],
+   "shots": {
+    "elves": 60
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-3",
+     "what": "the status page beside the player's own elves' page",
+     "type": "pixels",
+     "shot": "elves",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-right-page",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-right-page.ss",
+   "desc": "the menu's page on R: the status page beside it",
+   "rules": [
+    "MMZ3-3"
+   ],
+   "shots": {
+    "page": 60
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-3",
+     "what": "the status page beside the player's own page",
+     "type": "pixels",
+     "shot": "page",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-one-screen",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-play.ss",
+   "desc": "layout = single: the bar stays on the game screen",
+   "rules": [
+    "MMZ3-8"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "play": 60
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-8",
+     "what": "nothing split off the game screen",
+     "type": "no_log",
+     "match": "HUD on"
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-game-over",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-play.ss",
+   "desc": "after play, GAME OVER: held; QUIT THE GAME: black, then the logo through the opening titles to the title",
+   "rules": [
+    "MMZ3-4",
+    "MMZ3-5",
+    "MMZ3-6"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero-3/us-game-over.ss"
+    ],
+    [
+     180,
+     "DOWN"
+    ],
+    [
+     183,
+     "-"
+    ],
+    [
+     195,
+     "DOWN"
+    ],
+    [
+     198,
+     "-"
+    ],
+    [
+     210,
+     "A"
+    ],
+    [
+     214,
+     "-"
+    ]
+   ],
+   "shots": {
+    "over": 160,
+    "black": 260,
+    "intro": 400,
+    "title": 1000
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-5",
+     "what": "the status page held",
+     "type": "pixels",
+     "shot": "over",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-6",
+     "what": "black with the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       512,
+       384,
+       "000000"
+      ],
+      [
+       114,
+       602,
+       "000000"
+      ],
+      [
+       290,
+       606,
+       "000000"
+      ],
+      [
+       834,
+       186,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "intro",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-talk",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-play.ss",
+   "desc": "after play, Ciel's base: a talk: held",
+   "rules": [
+    "MMZ3-5"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero-3/us-talk.ss"
+    ]
+   ],
+   "shots": {
+    "talk": 160
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-5",
+     "what": "the status page held",
+     "type": "pixels",
+     "shot": "talk",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-choose",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-play.ss",
+   "desc": "after play, choosing a mission: held",
+   "rules": [
+    "MMZ3-5"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero-3/us-choose.ss"
+    ]
+   ],
+   "shots": {
+    "choose": 160
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-5",
+     "what": "the status page held",
+     "type": "pixels",
+     "shot": "choose",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-result",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-play.ss",
+   "desc": "after play, the results: held",
+   "rules": [
+    "MMZ3-5"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero-3/us-result.ss"
+    ]
+   ],
+   "shots": {
+    "result": 160
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-5",
+     "what": "the status page held",
+     "type": "pixels",
+     "shot": "result",
+     "probes": [
+      [
+       278,
+       318,
+       "000000"
+      ],
+      [
+       114,
+       570,
+       "00396B"
+      ],
+      [
+       154,
+       614,
+       "00396B"
+      ],
+      [
+       894,
+       570,
+       "00396B"
+      ],
+      [
+       854,
+       614,
+       "00396B"
+      ],
+      [
+       274,
+       674,
+       "000021"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-picture",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-play.ss",
+   "desc": "after play, a full-screen picture of the story: the logo",
+   "rules": [
+    "MMZ3-4"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:mega-man-zero-3/us-picture-ahead.ss"
+    ]
+   ],
+   "shots": {
+    "before": 110,
+    "picture": 260
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "picture",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmz3-us-credits",
+   "rom": "BZ3E",
+   "state": "mega-man-zero-3/us-credits.ss",
+   "desc": "the credits: the logo, lit",
+   "rules": [
+    "MMZ3-4",
+    "MMZ3-6"
+   ],
+   "shots": {
+    "credits": 120
+   },
+   "checks": [
+    {
+     "rule": "MMZ3-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "credits",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MMZ3-6",
+     "what": "the logo lit beside the credits",
+     "type": "pixels",
+     "shot": "credits",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
