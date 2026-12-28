@@ -8185,6 +8185,168 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
 	return NULL;
 }
 
+/* ------------------------------ Hamtaro: Ham-Ham Games
+ *
+ * docs/games/hamtaro-ham-ham-games.md, "Addresses", has where these come from: the same in both releases. */
+#define HHG_KIND 0x02000500   /* what's up: 0 the title and the opening, 1 a place, 3 an event, a menu or a scene */
+#define HHG_PLACE 0x02008A88  /* 1 while a place is up to walk about in */
+#define HHG_EVENTS 0x02000C6C /* a bit for the event entered last (and that it's evening); bit 0 while it's on */
+#define HHG_FREE 0x0200AA64   /* 0 in an event, Free Play's (from the title's menu) too, which HHG_EVENTS leaves out; 255 in menus and places */
+#define HHG_LAST 0x4000       /* (HHG_EVENTS) the marathon, on the last day */
+#define HHG_V_PLACE 0xF0000320  /* 1 in a place */
+#define HHG_V_HUD 0xF0000321    /* 1 while an event shows its time or its score */
+#define HHG_V_KEEP 0xF0000322   /* 1 while an event is on and no board is up */
+#define HHG_V_TITLE 0xF0000324  /* 1 on the title, in its menu and all it leads to, but Free Play's events */
+#define HHG_V_ENDING 0xF0000323 /* 1 from the last event's end, no place up: the closing ceremony and the credits */
+
+/* The small sprites, 8x8 to 32x8, that every event draws its figures with, always at priority 0, by where they are: the
+ * time and the record at the bottom right or the top right, the tries and the record at the left, the course's bar in
+ * the middle, the dives down the right; and the two at priority 1, the ball games' score and the place in a race */
+#define HHG_SMALL (1u << 0 | 1u << 4 | 1u << 5 | 1u << 8)
+#define HHG_SET 0x7u /* the figures' own tiles, 0 to 51, by the event in one of these palettes */
+#define HHG_HUD \
+	{ 64, 138, GBA_W - 1, GBA_H - 1, 0, 51, 0, HHG_SET, 0, HHG_SMALL }, \
+	{ -8, -8, 60, 56, 0, 51, 0, HHG_SET, 0, HHG_SMALL }, \
+	{ -8, 124, 60, GBA_H - 1, 0, 51, 0, HHG_SET, 0, HHG_SMALL }, \
+	{ 64, -8, GBA_W - 1, 20, 0, 51, 0, HHG_SET, 0, HHG_SMALL }, \
+	{ 64, -8, GBA_W - 1, GBA_H - 1, 63, 114, 0, 1u << 10, 0, HHG_SMALL }, /* (the relay's) */ \
+	{ 184, 76, GBA_W - 1, GBA_H - 1, 148, 217, 0, 1u << 1, 0, HHG_SMALL }, /* (the dives) */ \
+	{ 140, 130, GBA_W - 1, GBA_H - 1, 0, 3, 1, 1u << 0, 0, 1u << 4 | 1u << 8 }, \
+	{ -8, -8, 5, 8, 0, 1023, 1, 0, 0, 1u << 1 }, \
+	{ 9, 6, 40, 16, 0, 1023, 1, 1u << 5 | 1u << 10, 0, 1u << 0 | 1u << 4 },
+static const SpriteRule hhgHud[] = { HHG_HUD };
+/* a board up: each (the event's name, the draw, the results) has its picture, 64x64 at the top left, in front of
+ * everything, and small sprites of its own */
+static bool hhg_board(Emu* e) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8)
+		if (emu_read16(e, a) == 0 && emu_read16(e, a + 2) == 0xC000 && !(emu_read16(e, a + 4) >> 10 & 3)) return true;
+	return false;
+}
+/* a sprite of the frame up that one of hhgHud matches */
+static bool hhg_hud(Emu* e) {
+	bool any = false;
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		const uint16_t a0 = emu_read16(e, a);
+		if ((a0 & 0x0300) == 0x0200) continue;
+		const uint16_t a1 = emu_read16(e, a + 2), a2 = emu_read16(e, a + 4);
+		const int x = (a1 & 0x1FF) >= GBA_W ? (a1 & 0x1FF) - 512 : a1 & 0x1FF, y = (a0 & 0xFF) >= GBA_H ? (a0 & 0xFF) - 256 : a0 & 0xFF;
+		const unsigned shape = 1u << ((a0 >> 14) * 4 + (a1 >> 14));
+		/* (a point: the score comes up large in the middle, then goes to its corner. On the game's screen till it's there) */
+		if ((a2 >> 10 & 3) == 1 && !(a2 >> 12) && (a2 & 1023) <= 3 && (shape & (1u << 4 | 1u << 8)) && (x < 140 || y < 130)) return false;
+		for (size_t i = 0; !any && i < COUNT(hhgHud) - 2; ++i) { /* (the place alone isn't enough) */
+			const SpriteRule* r = &hhgHud[i];
+			if (x >= r->x0 && x <= r->x1 && y >= r->y0 && y <= r->y1 && (a2 >> 10 & 3) == r->prio && (r->shapes & shape)
+			    && (a2 & 1023) >= r->tileMin && (a2 & 1023) <= r->tileMax && (!r->palMask || (r->palMask >> (a2 >> 12) & 1))) any = true;
+		}
+	}
+	return any;
+}
+static uint32_t hhg_virt(Emu* e, uint32_t addr) {
+	const uint16_t kind = emu_read16(e, HHG_KIND);
+	const uint32_t events = emu_read32(e, HHG_EVENTS);
+	const bool place = kind == 1 && emu_read16(e, HHG_PLACE) == 1, event = kind == 3 ? events & 1 : !kind && emu_read8(e, HHG_FREE) == 0;
+	switch (addr) {
+	case HHG_V_PLACE:
+		return place;
+	case HHG_V_HUD:
+		return event && !hhg_board(e) && hhg_hud(e);
+	case HHG_V_TITLE:
+		return !kind && !event;
+	case HHG_V_KEEP:
+		return event && !hhg_board(e);
+	case HHG_V_ENDING:
+		return kind == 3 && !emu_read16(e, HHG_PLACE) && (events & 0xFFFF) == HHG_LAST;
+	}
+	return 0;
+}
+/* The menu's pages up in the emulator, by their own sprites: the Results' four rows of three medals, or the moon at the
+ * right of the Schedule's day */
+static bool hhg_results_up(Emu* e) {
+	int medals = 0;
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		const uint16_t a0 = emu_read16(e, a), a1 = emu_read16(e, a + 2);
+		const int x = a1 & 0x1FF, y = a0 & 0xFF;
+		if (!(a0 & 0xC300) && a1 >> 14 == 1 && (x == 96 || x == 144 || x == 192) && y >= 34 && y <= 130 && (y - 34) % 32 == 0) ++medals;
+	}
+	return medals == 12;
+}
+static bool hhg_schedule_up(Emu* e) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8)
+		if (emu_read16(e, a) == (0x4000 | 32) && emu_read16(e, a + 2) == (0x8000 | 208) && (emu_read16(e, a + 4) & 0x3FF) == 12) return true;
+	return false;
+}
+/* From the menu as it opened: `right` pages on, and in. False: that isn't `up` */
+static bool hhg_page(Emu* s, const void* menu, int right, bool (*up)(Emu*), const SpriteRule* hide, int nHide) {
+	if (!emu_state_load(s, menu)) return false;
+	for (int i = 0; i < right; ++i) {
+		aw_run_blind(s, K_RIGHT, 2);
+		aw_run_blind(s, 0, 50); /* (he walks there) */
+	}
+	aw_run_blind(s, K_A, 2);
+	bool in = false, whole = false;
+	for (int f = 0; f < 50 && !in && !emu_cancelled(s); ++f) {
+		emu_frame_blind(s, 0);
+		in = up(s);
+	}
+	if (!in) return false;
+	emu_hide_sprites(s, hide, nHide);
+	for (int f = 0, still = 0; f < 120 && !whole && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		/* (lit: the strip of its background at the left edge, near the bottom, is black till it fades in) */
+		whole = held_still(s, f > 8 && (emu_pixel(s, 2, 158) & 0xFFFFFF) != 0, &still, 4);
+	}
+	emu_hide_sprites(s, NULL, 0);
+	return whole;
+}
+/* The two pictures: the Results (HHG-2), then the Schedule (HHG-3), both without the Return prompt, and the Schedule
+ * without its cursor and the arrows round it */
+static const char* hhg_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	static const SpriteRule prompt[] = { { 180, 0, GBA_W - 1, 20, 0, 1023, 0 } };
+	static const SpriteRule chosen[] = { { 180, 0, GBA_W - 1, 20, 0, 1023, 0 }, { -32, 24, GBA_W - 1, 112, 0, 1023, 0, 1u << 1 } };
+	const int max = *n;
+	*n = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	if (!emu_state_load(s, state)) return "no state";
+	aw_run_blind(s, 0, 2);
+	/* (for a second and a half: walking, he stops first) */
+	bool open = false;
+	for (int t = 0; t < 4 && !open && !emu_cancelled(s); ++t) {
+		aw_run_blind(s, K_START, 3);
+		for (int f = 0; f < 20 && !open; ++f) {
+			emu_frame_blind(s, 0);
+			open = emu_read16(s, HHG_KIND) == 3;
+		}
+	}
+	if (!open) return "map button did nothing";
+	/* (it takes buttons once it has faded in) */
+	aw_run_blind(s, 0, 50);
+	void* menu = malloc(emu_state_size(s));
+	if (!menu || !emu_state_save(s, menu)) {
+		free(menu);
+		return "no memory";
+	}
+	/* It opens on its first page always: the Schedule in the week of the Games, with the Results next; the card file
+	 * otherwise, with one more to go */
+	const char* why = "the Results didn't open";
+	for (int right = 2; right >= 1 && why && !emu_cancelled(s); --right) {
+		if (!hhg_page(s, menu, right, hhg_results_up, prompt, 1)) continue;
+		fb_out(s, out[0], w, GBA_H);
+		why = "the Schedule didn't open";
+		if (!hhg_page(s, menu, right - 1, hhg_schedule_up, chosen, 2)) break;
+		fb_out(s, out[1], w, GBA_H);
+		*n = 2;
+		why = NULL;
+	}
+	free(menu);
+	return why;
+}
+/* the Results open in the game itself: the Schedule (HHG-6). The Schedule open is left: the Results are what shows,
+ * unless it was turned to by hand */
+static int hhg_hold(Emu* live) {
+	return emu_read16(live, HHG_KIND) == 3 && !(emu_read32(live, HHG_EVENTS) & 1) && hhg_results_up(live) ? 1 : -1;
+}
+
 /* ------------------------------ Mega Man Zero (Rockman Zero in Japan)
  *
  * The same RAM in both releases. docs/games/mega-man-zero.md, "Addresses", has where these come from. */
@@ -24107,6 +24269,51 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 300 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 116 },
 		                     { K_START, 4 }, { 0, 116 }, { K_START, 4 }, { 0, 520 } },
 		          .layers = 0x11, .maxY = 72, .objMaxY = 72 },
+	},
+	{
+		/* Hamtaro: Ham-Ham Games (Japan and USA, one release; Europe): the medal table and, beside it, the schedule:
+		 * hhg_pages. In an event, its figures: hhgHud. */
+		.codes = { "B85A", "B85P" },
+		.title = "Hamtaro: Ham-Ham Games",
+		/* the lettering alone on BG1. A language first (A: Europe's is English; Japan and USA's variant goes RIGHT to it) */
+		.logo = { .steps = { { 0, 200 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 },
+		                     { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 209 } },
+		          .layer = 1 },
+		.composePages = hhg_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = hhg_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { HHG_V_PLACE, 1, 1, 4 } },
+		/* the title and its menu, the opening (HHG-7) */
+		.menu = { { HHG_V_TITLE, 1, 1, 4 } },
+		.virt = hhg_virt,
+		/* an event entered or over: taken again at once */
+		.room = { { HHG_EVENTS, 0, 0, 4 } },
+		/* the closing ceremony and the credits (the menu looks the same, on the way there: 5 seconds) */
+		.logoLong = { .when = { HHG_V_ENDING, 1, 1, 4 }, .frames = 300, .gap = 1 },
+		.hud = {
+			.on = { { HHG_V_HUD, 1, 1, 4 } },
+			.objs = { HHG_HUD },
+			/* twice their size, in the middle: the course's bar at the top, the place or the tries below it, the time and
+			 * the record, or the score, at the bottom; the dives, a tall list, half as big again (HHG-4) */
+			.moves = { { 64, 138, 175, 159, 'C', 120, 'T', 10, .q = 4, .ifObj = &(const SpriteRule) { 160, 138, 175, 150, 0, 1023, 0, 0, 0, 1u << 8 } },
+			           { 64, 138, 167, 159, 'C', 120, 'T', 10, .q = 4, .ifObj = &(const SpriteRule) { 130, 138, 159, 150, 0, 1023, 0, 0, 0, 1u << 8 } },
+			           { 64, 0, 175, 28, 'C', 120, 'T', 10, .q = 4, .ifObj = &(const SpriteRule) { 100, 0, 175, 12, 0, 1023, 0, 0, 0, 1u << 8 } },
+			           { 184, 76, 239, 159, 'C', 120, 'M', 80, .q = 3, .ifObj = &(const SpriteRule) { 186, 78, 190, 82, 0, 1023, 0, 0, 0, 1u << 0 } },
+			           { 140, 126, 239, 159, 'C', 120, 'B', 150, .q = 4 },
+			           { 150, 0, 239, 20, 'C', 120, 'B', 150, .q = 4 },
+			           { 0, 0, 48, 20, 'C', 120, 'M', 84, .q = 4, .ifObj = &(const SpriteRule) { -8, -8, 5, 8, 0, 1023, 1, 0, 0, 1u << 1 } },
+			           { 0, 0, 64, 60, 'X', 64, 'Y', 30, .q = 4 },
+			           { 0, 124, 64, 159, 'X', 64, 'Y', 48, .q = 4 } },
+			.black = true,
+			/* the event's own place behind them, dimmed, as it was once it had come up (HHG-4); not BG0, the page about
+			 * the buttons that START brings */
+			.still = { .layers = 0xE, .dim = 40, .place = { { HHG_EVENTS, 0x1FFFE, 0, 4 } }, .when = { { HHG_V_HUD, 1, 1, 4 } }, .once = true, .anew = true },
+			.emptyIsOff = true,
+			/* (between two tries, or a point and the next, and with that page up) */
+			.keep = { { HHG_V_KEEP, 1, 1, 4 } },
+		},
 	},
 	{
 		/* Summon Night: Swordcraft Story 2 (USA; in Japan Craft Sword
