@@ -29459,6 +29459,15 @@ bool profile_patch_rom(const MapProfile* p, Emu* e) {
 	return true;
 }
 
+void profile_unpatch_rom(const MapProfile* p, Emu* e) {
+	for (const RomPatch* r = p->romPatch; r < p->romPatch + COUNT(p->romPatch) && r->addr; ++r) {
+		if (!r->orig) continue;
+		int same = 0;
+		while (same < r->len && emu_read8(e, r->addr + same) == r->bytes[same]) ++same;
+		for (int i = 0; same == r->len && i < r->len; ++i) emu_write8(e, r->addr + i, r->orig[i]);
+	}
+}
+
 /* ---------------------------------------------------------- known dumps */
 typedef struct {
 	char code[5];
