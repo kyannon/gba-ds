@@ -218,6 +218,29 @@
    ]
   },
   {
+   "id": "keod-jp-three-keys",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-three-keys.ss",
+   "desc": "Japan, through a door in a later world: white on both screens, then three keys (one not found yet) beside the hearts",
+   "rules": [
+    "KEOD-2",
+    "KEOD-3",
+    "KEOD-6"
+   ],
+   "shots": {
+    "white": 20,
+    "play": 120
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
    "id": "keod-jp-timed",
    "rom": "AKLJ",
    "state": "klonoa-empire-of-dreams/jp-timed.ss",

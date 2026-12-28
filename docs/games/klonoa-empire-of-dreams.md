@@ -21,7 +21,7 @@ The game has no status screen: START only pauses. What the player needs while pl
 
 **KEOD-1. Logo.** The title's lettering with the words under it (KLONOA and Empire of Dreams; Japan's own lettering with its flag), without the ® or ™, the sky, PRESS START or the copyright line.
 
-**KEOD-2. In a vision: the strip's pieces on the second screen.** In every vision (on foot, on the hoverboard, scrolling by itself, against the clock) and boss fight, the strip is shown there as three wooden planks at twice their size: the hearts with the two keys, the stars with the gems, the lives. Behind them is the vision's own sky, held still at 55% of its brightness, taken as GEN-29 says (in the last fight, whose sky is empty, the island behind it). What a vision doesn't have (the stars and gems in a boss fight, the keys) leaves plain wood, as in the game.
+**KEOD-2. In a vision: the strip's pieces on the second screen.** In every vision (on foot, on the hoverboard, scrolling by itself, against the clock) and boss fight, the strip is shown there as three wooden planks at twice their size: the hearts with the keys (two, three in later worlds), the stars with the gems, the lives. Behind them is the vision's own sky, held still at 55% of its brightness, taken as GEN-29 says (in the last fight, whose sky is empty, the island behind it). What a vision doesn't have (the stars and gems in a boss fight, the keys) leaves plain wood, as in the game.
 
 **KEOD-3. The game screen keeps a plain strip.** The strip stays at the bottom of the game screen with nothing on it: the levels are drawn only down to its top edge, so without it 16 rows would be empty. Its wood and ends are the game's own.
 

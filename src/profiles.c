@@ -19671,8 +19671,8 @@ static uint32_t keod_virt(Emu* e, uint32_t addr) {
 }
 /* (matches no sprite: the sky and the strip's own plain wood, in the HUD's layer too, are drawn nowhere) */
 static const SpriteRule keodNever = { -512, -256, -512, -256, 1023, 1023, -1 };
-/* the strip on the game screen: its own wood, the two columns between the hearts and the stars that never hold
- * anything, repeated from edge to edge (KEOD-3) */
+/* the strip on the game screen: its own wood, the column before the lives, which never holds anything (the ones
+ * before the stars have the later worlds' third key), repeated from edge to edge (KEOD-3) */
 static void keod_place(Emu* e, const char* rom, bool on) {
 	(void) rom;
 	if (keod_strip(e) && keod_no_sky(e)) on = true; /* (hud.alt's layer: `on` is the main one's) */
@@ -19688,7 +19688,7 @@ static void keod_place(Emu* e, const char* rom, bool on) {
 	for (int y = 0; y < GBA_H - KEOD_ROW; ++y)
 		for (int x = 0; x < GBA_W; ++x) {
 			int col = x / 8;
-			if (col > 0 && col < 29) col = 11 + (col & 1);
+			if (col > 0 && col < 29) col = 24;
 			uint16_t t = vram[(0xE000 >> 1) + (18 + y / 8) * 32 + col];
 			int px = t & 0x400 ? 7 - x % 8 : x % 8, py = t & 0x800 ? 7 - y % 8 : y % 8;
 			uint16_t two = vram[((t & 0x3FF) * 32 + py * 4 + (px >> 2) * 2) >> 1];
@@ -22741,12 +22741,11 @@ static const MapProfile profiles[] = {
 			.fadeWhole = true,
 			.bgMask = 0x1,
 			.place = keod_place,
-			/* the strip in three planks, twice their size: the hearts (and the keys beside them), the stars and
+			/* the strip in three planks, twice their size: the hearts (and up to three keys beside them), the stars and
 			 * the gems, the lives (KEOD-2) */
-			.moves = { { 0, 144, 95, 159, 'X', 24, 'Y', 20, .q = 4 }, { 104, 144, 199, 159, 'X', 24, 'Y', 64, .q = 4 },
+			.moves = { { 0, 144, 103, 159, 'X', 16, 'Y', 20, .q = 4 }, { 104, 144, 199, 159, 'X', 24, 'Y', 64, .q = 4 },
 			           { 200, 144, 239, 159, 'X', 80, 'Y', 108, .q = 4 },
-			           { 0, 0, 239, 143, 'X', 0, 'Y', 0, .q = 2, .with = &keodNever },
-			           { 96, 144, 103, 159, 'X', 0, 'Y', 0, .q = 2, .with = &keodNever } },
+			           { 0, 0, 239, 143, 'X', 0, 'Y', 0, .q = 2, .with = &keodNever } },
 			.black = true,
 			/* the last boss: the same strip, over the scenery on BG1 */
 			.alt = { .on = { { KEOD_V_LAST, 1, 1, 4 } }, .bgMask = 0x1,
