@@ -136,7 +136,16 @@ static uint32_t fps_held_keys(const bool* now, bool asGame, int modBtn, int comb
 		if (FPS_HELD(B_DOWN)) pad |= K_DOWN;
 		if (FPS_HELD(B_LEFT)) pad |= K_LEFT;
 		if (FPS_HELD(B_RIGHT)) pad |= K_RIGHT;
-		if (!alone) keys |= move | turn | pad;
+		move |= pad;
+		/* What moves the player never makes up a weapon button's keys by itself, or with a door's button held (Doom's
+		 * PC conversion: A runs and opens doors, A with L or R changes weapon and doesn't sidestep). The run goes
+		 * first; with the door's button down, the step does. */
+		for (int i = 0; i < FB_FPS_N && !alone; ++i) {
+			const uint32_t g = gives[i] & 0x3FF;
+			if (!(gives[i] & FPS_ALONE) || !(g & (g - 1)) || ((move | held) & g) != g) continue;
+			move &= ~(k->run & g & move & ~held ? k->run : g);
+		}
+		if (!alone) keys |= move | turn;
 		keys = (keys & ~drop) | held;
 	} else if (asGame) {
 		keys |= fb_keys_in(now, false) & (K_UP | K_DOWN | K_LEFT | K_RIGHT);
