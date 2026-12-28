@@ -47,8 +47,8 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Fire Emblem: The Sacred Stones (Seima no Kouseki in Japan) | `BE8E` `BE8P` `BE8J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: Fuuin no Tsurugi (The Binding Blade) | `AFEJ` (Japan only) | on the map: the status of the unit under the cursor | FE6 Localization v1.2.1 (English) |
 | Godzilla: Domination! | `AG4E` `AG4P` `AG4J` (Japan: Gojira: Kaijuu Dairantou Advance) | in a battle: every monster's health bar and name, the timer, and the whole city with each monster's tag | |
-| Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
-| Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
+| Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; the game's own map on the world map; in battle, each in turn from the one choosing | |
+| Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; the game's own map on the world map; in battle, each in turn from the one choosing | |
 | Goodboy Galaxy | `2GBP` (the cartridge and digital release; not the Evercade one yet) | in play: the map from the pause screen, the toggle turning through its other pages | |
 | Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 | GT Advance Championship Racing (Advance GTA in Japan) | `ACAE` (USA and Europe) `AG7J` | the race's HUD over the course's own scenery, with the course map twice as big | |
@@ -597,6 +597,7 @@ The USA and European releases, and the Japanese one (Gojira: Kaijuu Dairantou Ad
 Every release has been tried walking about (USA / Europe, German, French, Italian, Spanish, Japanese), and battles in the USA / Europe and German ones; if a battle in another release doesn't work, its second screen keeps the logo.
 
 - **While you walk about,** the second screen shows the **Status** screen (the one in SELECT's menu), at the game screen's size and in your chosen window colour, turning to the next party member every 5 seconds. It's brought up in the background on a silent copy of the game, so it stays up to date without you opening it; your game is never paused or touched.
+- **On the world map,** it shows the game's own map instead (the one R opens), with the pointer on your spot and "Present location". The pointer follows you as you walk.
 - **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the party every 5 seconds, starting with the character choosing (the first one in the Fight / Flee / Status menu). While the turn plays out, it shows the logo.
 - With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene), the last pictures stay.
@@ -607,6 +608,7 @@ Every release has been tried walking about (USA / Europe, German, French, Italia
 Every release has been tried walking about and in a battle (USA / Europe, German, French, Italian, Spanish, Japanese); sailing on Piers's ship hasn't been tried yet.
 
 - **While you walk about,** the second screen shows the **Status** screen (the one in SELECT's menu), at the game screen's size and in your chosen window colour, turning to the next party member every 5 seconds: all of them, up to eight, the ones in the back too. It's brought up in the background on a silent copy of the game, so it stays up to date without you opening it; your game is never paused or touched.
+- **On the world map,** it shows the game's own map instead (the one R opens), with the pointer on your spot and "Present location". The pointer follows you as you walk. The world is larger than the screen, so you see the part around you.
 - **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the whole party every 5 seconds (the ones in the back too, as in the game's own), starting with the character choosing (the party's first in the Fight / Switch / Flee / Status menu). While the turn plays out, it shows the logo.
 - With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
