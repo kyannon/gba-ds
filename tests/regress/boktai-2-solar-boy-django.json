@@ -737,6 +737,158 @@
    ]
   },
   {
+   "id": "sbd-us-boss-fight",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-boss-fight.ss",
+   "desc": "a boss in the Battle Arena: the map is taken in the fight",
+   "rules": [
+    "SBD-1"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map in a boss fight",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-dark-django",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-dark-django.ss",
+   "desc": "2nd Avenue as Dark Django: his face on the map",
+   "rules": [
+    "SBD-1",
+    "SBD-2"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map as Dark Django",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-sabata",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-sabata.ss",
+   "desc": "2nd Avenue as Sabata: his face on the map",
+   "rules": [
+    "SBD-1",
+    "SBD-2"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map as Sabata",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-no-map-page",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-6th-avenue.ss",
+   "desc": "into a place whose menu has no Map page (6th Avenue with the page switched off in memory): the logo, not the last map",
+   "rules": [
+    "SBD-9"
+   ],
+   "shots": {
+    "map": 150,
+    "none": 420
+   },
+   "input": [
+    [
+     160,
+     "LOAD:boktai-2-solar-boy-django/us-no-map-page.ss"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "SBD-9",
+     "what": "the Map before it",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-jp-rev1-coffin",
+   "rom": "U32J+rev1",
+   "state": "boktai-2-solar-boy-django/jp-rev1-coffin.ss",
+   "desc": "the Cathedral with a coffin: it is on the map, and the floor switch is left out",
+   "rules": [
+    "SBD-1",
+    "SBD-2"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map with a coffin",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-jp-rev1-boss-room",
+   "rom": "U32J+rev1",
+   "state": "boktai-2-solar-boy-django/jp-rev1-boss-room.ss",
+   "desc": "a boss room, marked red on its floor",
+   "rules": [
+    "SBD-1",
+    "SBD-3"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map in the boss room",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-jp-rev1-tower",
+   "rom": "U32J+rev1",
+   "state": "boktai-2-solar-boy-django/jp-rev1-tower.ss",
+   "desc": "the Spiral Tower, many floors",
+   "rules": [
+    "SBD-1",
+    "SBD-3"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map in the tower",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
    "id": "sbd-us-reset",
    "rom": "U32E",
    "state": "boktai-2-solar-boy-django/us-6th-avenue.ss",

@@ -8,9 +8,9 @@
     "3": ["us-house.ss", "Inside the House of Time: its floor's rooms, HOUSE OF TIME [1F] (SBD-1). Then try the quick bar's Sun row: Full fills the SUN gauge on the game screen, Dark empties it (SBD-8)"],
     "4": ["us-undead-zone.ss", "The Undead Zone, which has no map: the game's own ...UNKNOWN... page with UNDEAD ZONE [?] and the time (SBD-1)"],
     "5": ["us-conversation.ss", "A conversation, loaded with no map before it: the logo (SBD-4). Press A to its end: the UNKNOWN page once you can move"],
-    "6": ["us-menu-open.ss", "The game's own menu open on ITEM: the logo (SBD-4). B closes it: the Solar Tree's map. START: the menu on the game screen, and the map stays below"],
-    "7": ["us-hill-of-promises.ss", "The Hill of Promises: the longest name we have, with clear space between it and the clock (SBD-3). Swing or shoot without a break: the map stays up, and follows when you stop"],
-    "8": ["us-dark-loans.ss", "Dark Loans' greeting as a saved game loads: the logo (SBD-5). Press B through it: the 6th Avenue's map"],
+    "6": ["us-boss-fight.ss", "New: a boss in the Battle Arena. The arena's own UNKNOWN page comes up during the fight, not the logo or another place's map (SBD-1)"],
+    "7": ["us-dark-django.ss", "New: 2nd Avenue as Dark Django: his face on the map, the House of Time beside it (SBD-1)"],
+    "8": ["us-sabata.ss", "New: 2nd Avenue as Sabata: his face on the map (SBD-1)"],
     "9": ["us-title.ss", "The title: the logo, boktai 2 with Solar Boy Django, no sun behind it and no TM (SBD-5, SBD-6)"]
    },
    "Boktai 2 - Solar Boy Django (Europe) (En,Fr,De,Es,It)": {
@@ -25,7 +25,10 @@
    },
    "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan) (Rev 1)": {
     "1": ["jp-rev1-valley.ss", "As the first cartridge's slot 1 (SBD-1, SBD-3)"],
-    "2": ["jp-rev1-conversation.ss", "As the first cartridge's slot 2 (SBD-4)"]
+    "2": ["jp-rev1-conversation.ss", "As the first cartridge's slot 2 (SBD-4)"],
+    "3": ["jp-rev1-coffin.ss", "New: the Cathedral with a coffin: it is beside your face on the map (SBD-1). Drag it about: the map stays up and follows"],
+    "4": ["jp-rev1-boss-room.ss", "New: a boss room: red, with your face in it (SBD-1). Walk out: the next room's map"],
+    "5": ["jp-rev1-tower.ss", "New: the Spiral Tower's third floor (SBD-1). Take the stairs: the new floor's map, with no logo in between (SBD-4)"]
    }
   },
   "mother-3": {

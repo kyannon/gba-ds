@@ -16580,31 +16580,47 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * menu's own clock in its name bar. One engine: the same bytes at other
  * places in each release (SbdGame).
  *   open  (byte) 1 while START's menu is up
- *   lock  (byte) bits set while the game doesn't let the menu open (a
- *         conversation, a scene, the title): 0 while the player has control
+ *   lock  (byte) 0 while the player has control, 1 in a boss fight (START
+ *         still opens the menu there), more in a conversation, a scene or a
+ *         load
  *   page  (byte) the menu's page: 0 Map, 1 Item... (it opens on the page last
- *         used)
+ *         used); 2 bytes on, whether the menu has a Map page at all here (1;
+ *         0 in Boktai 3's towns and last area, for one). Both are cleared
+ *         while there is no menu, as between two places: the byte after lock
+ *         is 0xFF once there is one
+ *   run   (byte) 1 while a game is running: not the title or the file menu
  * The menu's prompts are priority-0 sprites (the title, its L and R, B Back,
  * the floor switch); the map's own marks (Django, doors, warps) are
  * priority 1, and so are the 8x8 arrows at its edges that say it scrolls. The
  * name bar is BG0, the map BG1. */
 typedef struct SbdGame {
 	const char* code;
-	uint32_t open, lock, page;
+	uint32_t open, lock, page, run;
 	int bar;      /* the name bar's first row */
 	int clockX0, clockX1; /* the clock's digits on the ITEM page: columns */
 	int nPages;
+	uint32_t race; /* the bike race's scene (Boktai 3), which has no menu; 0: none */
 } SbdGame;
+#define SBD_SCENE 0x030039F0 /* Boktai 3's scene number */
 static const SbdGame sbdGames[] = {
-	{ "U32E", 0x0200381C, 0x0200381E, 0x02003D76, 142, 199, 239, 10 },
-	{ "U32P", 0x0200387C, 0x0200387E, 0x02003DD6, 142, 199, 239, 10 },
-	{ "U32J", 0x0200381C, 0x0200381E, 0x02003D76, 142, 176, 215, 10 },
+	{ "U32E", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 199, 239, 10 },
+	{ "U32P", 0x0200387C, 0x0200387E, 0x02003DD6, 0x03004788, 142, 199, 239, 10 },
+	{ "U32J", 0x0200381C, 0x0200381E, 0x02003D76, 0x03004788, 142, 176, 215, 10 },
 };
 static const SbdGame* sbd_game(const Emu* s) {
 	for (size_t i = 0; i < COUNT(sbdGames); ++i) {
 		if (!strncmp(sbdGames[i].code, s->gameCode, 4)) return &sbdGames[i];
 	}
 	return &sbdGames[0];
+}
+/* what the game lets the menu do now (sbd_virt) */
+#define SBD_V_NOMAP 0xF0000630 /* 1: no Map page: no game running, or a place without one (SBD-5, SBD-9): the logo */
+#define SBD_V_FREE 0xF0000631  /* 1: START can open the menu on a Map page (SBD-1, SBD-4) */
+static uint32_t sbd_virt(Emu* e, uint32_t addr) {
+	const SbdGame* g = sbd_game(e);
+	const bool run = emu_read8(e, g->run) != 0, menu = emu_read8(e, g->lock + 1) == 0xFF, map = emu_read8(e, g->page + 2) != 0;
+	if (addr == SBD_V_NOMAP) return !run || (menu && !map) || (g->race && emu_read32(e, SBD_SCENE) == g->race);
+	return addr == SBD_V_FREE && run && menu && map && emu_read8(e, g->open) == 0 && emu_read8(e, g->lock) <= 1;
 }
 #define SBD_8X8 0x1
 static const SpriteRule sbdPrompts[] = {
@@ -16667,9 +16683,9 @@ static const char* sbd_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	const SbdGame* g = sbd_game(s);
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
-	if (emu_read8(s, g->open) != 0 || emu_read8(s, g->lock) != 0) return "not playing";
+	if (!sbd_virt(s, SBD_V_FREE)) return "not playing";
 	/* (START does nothing for a moment after a swing, a shot or a roll, and as a place fades in: pressed again) */
-	for (int tries = 0; tries < 5 && emu_read8(s, g->open) != 1 && emu_read8(s, g->lock) == 0; ++tries) {
+	for (int tries = 0; tries < 5 && emu_read8(s, g->open) != 1 && emu_read8(s, g->lock) <= 1; ++tries) {
 		aw_run(s, K_START, 3);
 		for (int f = 0; f < 24 && emu_read8(s, g->open) != 1; ++f) emu_frame_blind(s, 0);
 	}
@@ -26642,11 +26658,11 @@ static const MapProfile profiles[] = {
 		.compose = sbd_compose,
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
-		/* captures only while the player has control (SBD-4) */
-		.live = { { 0x0200381C, 0xFF, 0, 1 }, { 0x0200381E, 0xFF, 0, 1 } },
-		/* the title and the file menu: no game running (SBD-5; the same byte in every release). Not "no place
-		 * loaded" (0x02003824): that is so for a moment between two places too */
-		.menu = { { 0x03004788, 0xFF, 0, 1 } },
+		/* captures only while the player has control, boss fights included (SBD-1, SBD-4) */
+		.live = { { SBD_V_FREE, 1, 1, 4 } }, .virt = sbd_virt,
+		/* the title, the file menu and places without a Map page (SBD-5, SBD-9). Not "no place loaded"
+		 * (0x02003824): that is so for a moment between two places too */
+		.menu = { { SBD_V_NOMAP, 1, 1, 4 } },
 		/* another area or room of it (SBD-1) */
 		.room = { { 0x0203C654, 0xFFFFFFFF, 0, 4 } },
 		/* the lettering and its banner (BG2) and the banner's words (sprites), above PUSH START; the first
@@ -28944,11 +28960,6 @@ static void smbj_eur(MapProfile* p) {
 	p->logo.steps[1] = (MacroStep) { K_A, 4 };
 	p->logo.steps[2] = (MacroStep) { 0, 600 };
 }
-/* Boktai 2 (Europe): the menu's bytes 0x60 on (sbdGames has the capture's) */
-static void sbd_eur(MapProfile* p) {
-	p->live[0].addr = 0x0200387C;
-	p->live[1].addr = 0x0200387E;
-}
 /* Tales of Phantasia (Europe): English chosen on the language screen, then
  * the warning, before the title (TOP-4, TOP-5) */
 static void top_eur(MapProfile* p) {
@@ -29488,9 +29499,9 @@ static const Variant variants[] = {
 	/* Boktai: Europe and Japan (the USA release's addresses: bk_compose) */
 	{ "U3IP", "U3IE", 0, NULL },
 	{ "U3IJ", "U3IE", 0, NULL },
-	/* Boktai 2: Japan (the USA release's addresses), Europe (the same bytes 0x60 on: sbdGames) */
+	/* Boktai 2: Japan and Europe (their addresses are in sbdGames) */
 	{ "U32J", "U32E", 0, NULL },
-	{ "U32P", "U32E", 0, sbd_eur },
+	{ "U32P", "U32E", 0, NULL },
 	/* Golden Sun: The Lost Age's other releases */
 	{ "AGFD", "AGFE", 0, gs2_ger },
 	{ "AGFF", "AGFE", 0, gs2_fra },
