@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `A7OE` entry; what it needs is in `src/nightfire.inc` |
 | Tests | `tests/regress/007-nightfire.json` (`tools/regress.py 007-nightfire`) |
 | Toggle | `none`: one picture, the Objectives page (GEN-14) |
-| Status | new, on its branch `game/007-nightfire`: tried on the device once (Dec 28, 2026); the fades and the objectives were put right since then, not tried there yet |
+| Status | new, on its branch `game/007-nightfire`: tried on the device twice (Dec 28, 2026), good; the two-stick controls still to try on a device with two sticks |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list 007-nightfire`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
