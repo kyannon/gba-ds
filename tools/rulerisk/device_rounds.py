@@ -1066,4 +1066,8 @@ ROUNDS = {
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # one wish: the gauges moved
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
 	],
+	"lilo-and-stitch-2": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # dialogue on the second screen, its portrait on the first
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 1),  # the HUD broken once other weapons are found
+	],
 }
