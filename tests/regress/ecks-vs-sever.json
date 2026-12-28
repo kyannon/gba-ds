@@ -333,6 +333,129 @@
     }
    ],
    "controls": "fps"
+  },
+  {
+   "id": "evs-quit",
+   "rom": "AESE",
+   "state": "ecks-vs-sever/us-play.ss",
+   "desc": "QUIT GAME from the pause: the second screen fades with the game screen, which never has the HUD; then the logo",
+   "rules": [
+    "EVS-7",
+    "EVS-5",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     86,
+     "-"
+    ],
+    [
+     130,
+     "DOWN"
+    ],
+    [
+     136,
+     "-"
+    ],
+    [
+     160,
+     "A"
+    ],
+    [
+     166,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fade": 204,
+    "dark": 232,
+    "after": 248,
+    "title": 312
+   },
+   "golden": [
+    "fade",
+    "after"
+   ],
+   "checks": [
+    {
+     "rule": "EVS-7",
+     "what": "black, as the game screen is",
+     "type": "uniform",
+     "shot": "dark",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "000000",
+     "frac": 0.995
+    },
+    {
+     "rule": "EVS-5",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.4
+    }
+   ]
+  },
+  {
+   "id": "evs-complete",
+   "rom": "AESE",
+   "state": "ecks-vs-sever/us-complete.ss",
+   "desc": "a mission complete: the same fade (the state is made by setting the game's to it)",
+   "rules": [
+    "EVS-7",
+    "GEN-30"
+   ],
+   "shots": {
+    "fade": 48,
+    "dark": 74,
+    "after": 100
+   },
+   "golden": [
+    "fade",
+    "after"
+   ],
+   "checks": [
+    {
+     "rule": "EVS-7",
+     "what": "black, as the game screen is",
+     "type": "uniform",
+     "shot": "dark",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "000000",
+     "frac": 0.995
+    }
+   ]
   }
  ]
 }

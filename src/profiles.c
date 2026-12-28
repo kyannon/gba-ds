@@ -27952,7 +27952,6 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		.hud = {
 			.on = { { EVS_V_PLAY, 0xFF, 1, 4 } },
-			.stay = { { EVS_V_PAUSE, 0xFF, 1, 4 } },
 			.bgMask = 0,
 			/* the HUD's pieces: priority 0, palettes 13 and 14, their tops in rows 2 to 10 (the crosshair, the messages
 			 * and the pause menu are in other palettes, the weapon priority 1) */
@@ -27966,6 +27965,8 @@ static const MapProfile profiles[] = {
 			},
 			.black = true,
 			.still = { .title = true, .dim = 45 },
+			.fadeWhole = true, /* (every fade is the whole screen's, by BLDY: EVS-7, GEN-30) */
+			.goneAfter = 2, /* (the logo at once in the black, never the last picture coming up again) */
 		},
 		.controls = { .fps = evs_fps },
 	},
