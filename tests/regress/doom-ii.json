@@ -3,6 +3,93 @@
  "rules": "docs/games/doom-ii.md",
  "cases": [
   {
+   "id": "doom2-fps-moves",
+   "rom": "A9DE",
+   "state": "doom-ii/us-play.ss",
+   "desc": "the left stick each way, and with the door's button: no weapon change",
+   "rules": [
+    "DOOM2-6",
+    "GEN-36"
+   ],
+   "input": [
+    [
+     20,
+     "JOYAXIS:0,32767"
+    ],
+    [
+     40,
+     "JOYAXIS:1,-32767"
+    ],
+    [
+     60,
+     "JOYAXIS:0,0"
+    ],
+    [
+     80,
+     "JOYAXIS:1,0"
+    ],
+    [
+     81,
+     "JOYAXIS:0,-32767"
+    ],
+    [
+     100,
+     "JOYBTN:0"
+    ],
+    [
+     120,
+     "JOYBTN:-"
+    ],
+    [
+     121,
+     "JOYAXIS:0,-32767"
+    ],
+    [
+     140,
+     "JOYAXIS:0,0"
+    ]
+   ],
+   "shots": {
+    "end": 190
+   },
+   "golden": [
+    "end"
+   ],
+   "checks": [
+    {
+     "rule": "DOOM2-6",
+     "what": "sidestep right",
+     "type": "log",
+     "match": "^frame (19|20|21): game keys 100$"
+    },
+    {
+     "rule": "DOOM2-6",
+     "what": "ahead and right",
+     "type": "log",
+     "match": "^frame (39|40|41): game keys 140$"
+    },
+    {
+     "rule": "DOOM2-6",
+     "what": "straight ahead",
+     "type": "log",
+     "match": "^frame (59|60|61): game keys 040$"
+    },
+    {
+     "rule": "DOOM2-6",
+     "what": "sidestep left with the door's button: the button alone",
+     "type": "log",
+     "match": "^frame (99|100|101): game keys 001$"
+    },
+    {
+     "rule": "DOOM2-6",
+     "what": "the button let go: the sidestep again",
+     "type": "log",
+     "match": "^frame (120|121|122): game keys 200$"
+    }
+   ],
+   "controls": "fps"
+  },
+  {
    "id": "doom2-logo-a9de",
    "kind": "logo",
    "rom": "A9DE",
