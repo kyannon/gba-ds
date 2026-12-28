@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"78109018": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
 	"6e6b8f5f": ("boktai-2-solar-boy-django", "MAC", "INCOMPLETE"),  # tests: the ITEM page keeps the line it was left on (SELECT + A): the clock would have been the sunrise or sunset time
 	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
 	"e1632c6b": ("boktai-3-sabatas-counterattack", "RAM", "INCOMPLETE"),  # tests: every scene visited: the same in its boss fights
@@ -1213,6 +1214,7 @@ FIX_DETAIL = {
 	"e79cc395/6": dict(rule="CB2-6", fix="sturdy"),  # held from the pause to the next place
 	"e79cc395/7": dict(rule="SMBJ-3", fix="sturdy"),  # the top HUD's own sprite says play
 	"ed23ec8f": dict(rule="RCR-6", fix="sturdy"),  # black for as long as the game's own picture is
+	"78109018": dict(rule="GS2-1", fix="sturdy"),
 	"563c5bf0": dict(rule="SM3-1", fix="sturdy"),
 	"563c5bf0/2": dict(rule="SM3-3", fix="sturdy"),
 	"563c5bf0/3": dict(rule="ML-3", fix="sturdy"),
