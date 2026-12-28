@@ -33,96 +33,20 @@
    "id": "gs2-us-field",
    "rom": "AGFE",
    "state": "golden-sun-2/us-field.ss",
-   "desc": "walking about on the world map, all eight in the party (Felix's four, then Isaac's in the back)",
+   "desc": "on the world map: the game's own map (R's), with Present location and the pointer",
    "rules": [
-    "GS2-1",
-    "GS2-2",
+    "GS2-9",
     "GS2-6"
    ],
    "shots": {
-    "felix": 120,
-    "jenna": 420,
-    "mia": 2220,
-    "round": 2520
+    "map": 120
    },
    "checks": [
     {
-     "rule": "GS2-2",
-     "what": "eight pages",
+     "rule": "GS2-9",
+     "what": "the game's own map, one picture",
      "type": "log",
-     "match": "map updated \\(8 frame\\(s\\) 300 apart"
-    },
-    {
-     "rule": "GS2-2",
-     "what": "the next party member after 5 seconds",
-     "type": "differs",
-     "a": {
-      "shot": "felix",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "b": {
-      "shot": "jenna",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "frac": 0.2
-    },
-    {
-     "rule": "GS2-2",
-     "what": "the eighth after 35",
-     "type": "differs",
-     "a": {
-      "shot": "felix",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "b": {
-      "shot": "mia",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "frac": 0.2
-    },
-    {
-     "rule": "GS2-2",
-     "what": "back to the first after 40",
-     "type": "same",
-     "a": {
-      "shot": "felix",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "b": {
-      "shot": "round",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "frac": 0.001
+     "match": "map updated \\(1 frame"
     },
     {
      "rule": "GS2-6",
@@ -136,19 +60,19 @@
    "id": "gs2-us-status-open",
    "rom": "AGFE",
    "state": "golden-sun-2/us-status.ss",
-   "desc": "the Status screen open in the game (on Jenna)",
+   "desc": "the Status screen open in the game (on Jenna), on the world map: its map all the same",
    "rules": [
-    "GS2-1"
+    "GS2-9"
    ],
    "shots": {
-    "start": 120
+    "map": 120
    },
    "checks": [
     {
-     "rule": "GS2-1",
-     "what": "the Status, from the first",
+     "rule": "GS2-9",
+     "what": "the game's own map, one picture",
      "type": "log",
-     "match": "map updated \\(8 frame"
+     "match": "map updated \\(1 frame"
     }
    ]
   },
@@ -156,19 +80,19 @@
    "id": "gs2-us-djinn-open",
    "rom": "AGFE",
    "state": "golden-sun-2/us-djinn.ss",
-   "desc": "the menu's Djinn screen open in the game",
+   "desc": "the menu's Djinn screen open in the game, on the world map: its map all the same",
    "rules": [
-    "GS2-1"
+    "GS2-9"
    ],
    "shots": {
-    "start": 120
+    "map": 120
    },
    "checks": [
     {
-     "rule": "GS2-1",
-     "what": "the Status was shown, not the Djinn screen",
+     "rule": "GS2-9",
+     "what": "the game's own map, one picture",
      "type": "log",
-     "match": "map updated \\(8 frame"
+     "match": "map updated \\(1 frame"
     }
    ]
   },
@@ -176,7 +100,7 @@
    "id": "gs2-us-pause",
    "rom": "AGFE",
    "state": "golden-sun-2/us-field.ss",
-   "desc": "walking about, then the START menu (Pause) open",
+   "desc": "on the world map, then the START menu (Pause) open",
    "rules": [
     "GS2-3"
    ],
@@ -187,16 +111,16 @@
     ]
    ],
    "shots": {
-    "field": 300,
-    "pause": 700
+    "map": 300,
+    "map-pause": 700
    },
    "checks": [
     {
      "rule": "GS2-3",
-     "what": "the Status pictures stay",
+     "what": "the map stays",
      "type": "same",
      "a": {
-      "shot": "field",
+      "shot": "map",
       "rect": [
        32,
        64,
@@ -205,7 +129,7 @@
       ]
      },
      "b": {
-      "shot": "pause",
+      "shot": "map-pause",
       "rect": [
        32,
        64,
@@ -227,7 +151,7 @@
    "id": "gs2-us-message",
    "rom": "AGFE",
    "state": "golden-sun-2/us-field.ss",
-   "desc": "walking about, then a message up (Retreat's)",
+   "desc": "on the world map, then a message up (Retreat's)",
    "rules": [
     "GS2-3"
    ],
@@ -238,16 +162,16 @@
     ]
    ],
    "shots": {
-    "field": 300,
-    "message": 700
+    "map": 300,
+    "map-message": 700
    },
    "checks": [
     {
      "rule": "GS2-3",
-     "what": "the Status pictures stay",
+     "what": "the map stays",
      "type": "same",
      "a": {
-      "shot": "field",
+      "shot": "map",
       "rect": [
        32,
        64,
@@ -256,7 +180,7 @@
       ]
      },
      "b": {
-      "shot": "message",
+      "shot": "map-message",
       "rect": [
        32,
        64,
@@ -350,7 +274,7 @@
    "id": "gs2-us-title-again",
    "rom": "AGFE",
    "state": "golden-sun-2/us-field.ss",
-   "desc": "walking about, then the opening's story text of a new game",
+   "desc": "on the world map, then the opening's story text of a new game",
    "rules": [
     "GS2-4"
    ],
@@ -361,7 +285,7 @@
     ]
    ],
    "shots": {
-    "field": 300,
+    "map": 300,
     "story": 600
    },
    "checks": [
@@ -608,9 +532,10 @@
    "id": "gs2-us-battle-start",
    "rom": "AGFE",
    "state": "golden-sun-2/us-field.ss",
-   "desc": "walking about (the Status up), then a battle starting (the enemies appearing)",
+   "desc": "on the world map (its map up), then a battle starting (the enemies appearing)",
    "rules": [
-    "GS2-8"
+    "GS2-8",
+    "GS2-9"
    ],
    "input": [
     [
@@ -619,15 +544,15 @@
     ]
    ],
    "shots": {
-    "field": 300,
+    "map": 300,
     "battle": 520
    },
    "checks": [
     {
-     "rule": "GS2-8",
-     "what": "the Status while walking about",
+     "rule": "GS2-9",
+     "what": "the map before it",
      "type": "log",
-     "match": "map updated \\(8 frame"
+     "match": "map updated \\(1 frame"
     },
     {
      "type": "uniform",
@@ -711,45 +636,19 @@
    "id": "gs2-us-after-battle",
    "rom": "AGFE",
    "state": "golden-sun-2/us-after-battle.ss",
-   "desc": "walking about straight after a battle (Isaac's party in front)",
+   "desc": "on the world map straight after a battle: its map",
    "rules": [
-    "GS2-1",
-    "GS2-2"
+    "GS2-9"
    ],
    "shots": {
-    "first": 120,
-    "second": 420
+    "map": 120
    },
    "checks": [
     {
-     "rule": "GS2-1",
-     "what": "eight pages",
+     "rule": "GS2-9",
+     "what": "the game's own map, one picture",
      "type": "log",
-     "match": "map updated \\(8 frame\\(s\\) 300 apart"
-    },
-    {
-     "rule": "GS2-2",
-     "what": "the next party member after 5 seconds",
-     "type": "differs",
-     "a": {
-      "shot": "first",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "b": {
-      "shot": "second",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "frac": 0.2
+     "match": "map updated \\(1 frame"
     }
    ]
   },
@@ -757,45 +656,19 @@
    "id": "gs2-de-field",
    "rom": "AGFD",
    "state": "golden-sun-2/de-field.ss",
-   "desc": "walking about on the world map, all eight in the party (AGFD)",
+   "desc": "on the world map: the game's own map (R's), with Present location and the pointer",
    "rules": [
-    "GS2-1",
-    "GS2-2"
+    "GS2-9"
    ],
    "shots": {
-    "first": 120,
-    "second": 420
+    "map": 120
    },
    "checks": [
     {
-     "rule": "GS2-1",
-     "what": "the Status, eight pages",
+     "rule": "GS2-9",
+     "what": "the game's own map, one picture",
      "type": "log",
-     "match": "map updated \\(8 frame\\(s\\) 300 apart"
-    },
-    {
-     "rule": "GS2-2",
-     "what": "the next party member after 5 seconds",
-     "type": "differs",
-     "a": {
-      "shot": "first",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "b": {
-      "shot": "second",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "frac": 0.2
+     "match": "map updated \\(1 frame"
     },
     {
      "rule": "GS2-1",
@@ -835,45 +708,19 @@
    "id": "gs2-fr-field",
    "rom": "AGFF",
    "state": "golden-sun-2/fr-field.ss",
-   "desc": "walking about on the world map, all eight in the party (AGFF)",
+   "desc": "on the world map: the game's own map (R's), with Present location and the pointer",
    "rules": [
-    "GS2-1",
-    "GS2-2"
+    "GS2-9"
    ],
    "shots": {
-    "first": 120,
-    "second": 420
+    "map": 120
    },
    "checks": [
     {
-     "rule": "GS2-1",
-     "what": "the Status, eight pages",
+     "rule": "GS2-9",
+     "what": "the game's own map, one picture",
      "type": "log",
-     "match": "map updated \\(8 frame\\(s\\) 300 apart"
-    },
-    {
-     "rule": "GS2-2",
-     "what": "the next party member after 5 seconds",
-     "type": "differs",
-     "a": {
-      "shot": "first",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "b": {
-      "shot": "second",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "frac": 0.2
+     "match": "map updated \\(1 frame"
     },
     {
      "rule": "GS2-1",
@@ -913,45 +760,19 @@
    "id": "gs2-it-field",
    "rom": "AGFI",
    "state": "golden-sun-2/it-field.ss",
-   "desc": "walking about on the world map, all eight in the party (AGFI)",
+   "desc": "on the world map: the game's own map (R's), with Present location and the pointer",
    "rules": [
-    "GS2-1",
-    "GS2-2"
+    "GS2-9"
    ],
    "shots": {
-    "first": 120,
-    "second": 420
+    "map": 120
    },
    "checks": [
     {
-     "rule": "GS2-1",
-     "what": "the Status, eight pages",
+     "rule": "GS2-9",
+     "what": "the game's own map, one picture",
      "type": "log",
-     "match": "map updated \\(8 frame\\(s\\) 300 apart"
-    },
-    {
-     "rule": "GS2-2",
-     "what": "the next party member after 5 seconds",
-     "type": "differs",
-     "a": {
-      "shot": "first",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "b": {
-      "shot": "second",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "frac": 0.2
+     "match": "map updated \\(1 frame"
     },
     {
      "rule": "GS2-1",
@@ -991,45 +812,19 @@
    "id": "gs2-es-field",
    "rom": "AGFS",
    "state": "golden-sun-2/es-field.ss",
-   "desc": "walking about on the world map, all eight in the party (AGFS)",
+   "desc": "on the world map: the game's own map (R's), with Present location and the pointer",
    "rules": [
-    "GS2-1",
-    "GS2-2"
+    "GS2-9"
    ],
    "shots": {
-    "first": 120,
-    "second": 420
+    "map": 120
    },
    "checks": [
     {
-     "rule": "GS2-1",
-     "what": "the Status, eight pages",
+     "rule": "GS2-9",
+     "what": "the game's own map, one picture",
      "type": "log",
-     "match": "map updated \\(8 frame\\(s\\) 300 apart"
-    },
-    {
-     "rule": "GS2-2",
-     "what": "the next party member after 5 seconds",
-     "type": "differs",
-     "a": {
-      "shot": "first",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "b": {
-      "shot": "second",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "frac": 0.2
+     "match": "map updated \\(1 frame"
     },
     {
      "rule": "GS2-1",
@@ -1069,45 +864,19 @@
    "id": "gs2-jp-field",
    "rom": "AGFJ",
    "state": "golden-sun-2/jp-field.ss",
-   "desc": "walking about on the world map, all eight in the party (AGFJ)",
+   "desc": "on the world map: the game's own map (R's), with Present location and the pointer",
    "rules": [
-    "GS2-1",
-    "GS2-2"
+    "GS2-9"
    ],
    "shots": {
-    "first": 120,
-    "second": 420
+    "map": 120
    },
    "checks": [
     {
-     "rule": "GS2-1",
-     "what": "the Status, eight pages",
+     "rule": "GS2-9",
+     "what": "the game's own map, one picture",
      "type": "log",
-     "match": "map updated \\(8 frame\\(s\\) 300 apart"
-    },
-    {
-     "rule": "GS2-2",
-     "what": "the next party member after 5 seconds",
-     "type": "differs",
-     "a": {
-      "shot": "first",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "b": {
-      "shot": "second",
-      "rect": [
-       64,
-       240,
-       192,
-       368
-      ]
-     },
-     "frac": 0.2
+     "match": "map updated \\(1 frame"
     },
     {
      "rule": "GS2-1",
@@ -1239,6 +1008,453 @@
     "battle": 190,
     "message": 400
    }
+  },
+  {
+   "id": "gs2-us-town",
+   "rom": "AGFE",
+   "state": "golden-sun-2/us-town.ss",
+   "desc": "walking about in a house, all eight in the party (Isaac's four, then Felix's in the back)",
+   "rules": [
+    "GS2-1",
+    "GS2-2",
+    "GS2-6"
+   ],
+   "shots": {
+    "isaac": 120,
+    "garet": 420,
+    "piers": 2220,
+    "round": 2520
+   },
+   "checks": [
+    {
+     "rule": "GS2-2",
+     "what": "eight pages",
+     "type": "log",
+     "match": "map updated \\(8 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "GS2-2",
+     "what": "the next party member after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "isaac",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "b": {
+      "shot": "garet",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "frac": 0.2
+    },
+    {
+     "rule": "GS2-2",
+     "what": "the eighth after 35",
+     "type": "differs",
+     "a": {
+      "shot": "isaac",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "b": {
+      "shot": "piers",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "frac": 0.2
+    },
+    {
+     "rule": "GS2-2",
+     "what": "back to the first after 40",
+     "type": "same",
+     "a": {
+      "shot": "isaac",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "b": {
+      "shot": "round",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "frac": 0.001
+    },
+    {
+     "rule": "GS2-6",
+     "what": "the game screen is the game's own",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "gs2-de-town",
+   "rom": "AGFD",
+   "state": "golden-sun-2/de-town.ss",
+   "desc": "walking about in a house, all eight in the party (AGFD)",
+   "rules": [
+    "GS2-1",
+    "GS2-2"
+   ],
+   "shots": {
+    "first": 120,
+    "second": 420
+   },
+   "checks": [
+    {
+     "rule": "GS2-1",
+     "what": "the Status, eight pages",
+     "type": "log",
+     "match": "map updated \\(8 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "GS2-2",
+     "what": "the next party member after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "frac": 0.2
+    },
+    {
+     "rule": "GS2-1",
+     "what": "not taken for a battle",
+     "type": "no_log",
+     "match": "a battle playing out"
+    }
+   ]
+  },
+  {
+   "id": "gs2-fr-town",
+   "rom": "AGFF",
+   "state": "golden-sun-2/fr-town.ss",
+   "desc": "walking about in a house, all eight in the party (AGFF)",
+   "rules": [
+    "GS2-1",
+    "GS2-2"
+   ],
+   "shots": {
+    "first": 120,
+    "second": 420
+   },
+   "checks": [
+    {
+     "rule": "GS2-1",
+     "what": "the Status, eight pages",
+     "type": "log",
+     "match": "map updated \\(8 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "GS2-2",
+     "what": "the next party member after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "frac": 0.2
+    },
+    {
+     "rule": "GS2-1",
+     "what": "not taken for a battle",
+     "type": "no_log",
+     "match": "a battle playing out"
+    }
+   ]
+  },
+  {
+   "id": "gs2-it-town",
+   "rom": "AGFI",
+   "state": "golden-sun-2/it-town.ss",
+   "desc": "walking about in a house, all eight in the party (AGFI)",
+   "rules": [
+    "GS2-1",
+    "GS2-2"
+   ],
+   "shots": {
+    "first": 120,
+    "second": 420
+   },
+   "checks": [
+    {
+     "rule": "GS2-1",
+     "what": "the Status, eight pages",
+     "type": "log",
+     "match": "map updated \\(8 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "GS2-2",
+     "what": "the next party member after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "frac": 0.2
+    },
+    {
+     "rule": "GS2-1",
+     "what": "not taken for a battle",
+     "type": "no_log",
+     "match": "a battle playing out"
+    }
+   ]
+  },
+  {
+   "id": "gs2-es-town",
+   "rom": "AGFS",
+   "state": "golden-sun-2/es-town.ss",
+   "desc": "walking about in a house, all eight in the party (AGFS)",
+   "rules": [
+    "GS2-1",
+    "GS2-2"
+   ],
+   "shots": {
+    "first": 120,
+    "second": 420
+   },
+   "checks": [
+    {
+     "rule": "GS2-1",
+     "what": "the Status, eight pages",
+     "type": "log",
+     "match": "map updated \\(8 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "GS2-2",
+     "what": "the next party member after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "frac": 0.2
+    },
+    {
+     "rule": "GS2-1",
+     "what": "not taken for a battle",
+     "type": "no_log",
+     "match": "a battle playing out"
+    }
+   ]
+  },
+  {
+   "id": "gs2-jp-town",
+   "rom": "AGFJ",
+   "state": "golden-sun-2/jp-town.ss",
+   "desc": "walking about in a house, all eight in the party (AGFJ)",
+   "rules": [
+    "GS2-1",
+    "GS2-2"
+   ],
+   "shots": {
+    "first": 120,
+    "second": 420
+   },
+   "checks": [
+    {
+     "rule": "GS2-1",
+     "what": "the Status, eight pages",
+     "type": "log",
+     "match": "map updated \\(8 frame\\(s\\) 300 apart"
+    },
+    {
+     "rule": "GS2-2",
+     "what": "the next party member after 5 seconds",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       64,
+       240,
+       192,
+       368
+      ]
+     },
+     "frac": 0.2
+    },
+    {
+     "rule": "GS2-1",
+     "what": "not taken for a battle",
+     "type": "no_log",
+     "match": "a battle playing out"
+    }
+   ]
+  },
+  {
+   "id": "gs2-us-town-status-open",
+   "rom": "AGFE",
+   "state": "golden-sun-2/us-town.ss",
+   "desc": "the Status opened in the game, in a house: the Status, all eight",
+   "rules": [
+    "GS2-1"
+   ],
+   "input": [
+    [
+     100,
+     "SELECT"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     160,
+     "LEFT"
+    ],
+    [
+     166,
+     "-"
+    ],
+    [
+     190,
+     "A"
+    ],
+    [
+     196,
+     "-"
+    ]
+   ],
+   "shots": {
+    "open": 300
+   },
+   "checks": [
+    {
+     "rule": "GS2-1",
+     "what": "eight pages",
+     "type": "log",
+     "match": "map updated \\(8 frame"
+    }
+   ]
+  },
+  {
+   "id": "gs2-us-world-map-open",
+   "rom": "AGFE",
+   "state": "golden-sun-2/us-field.ss",
+   "desc": "On the world map, its map opened in the game (R) and moved: the second screen's stays at your spot",
+   "rules": [
+    "GS2-9"
+   ],
+   "input": [
+    [
+     100,
+     "R"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     260,
+     "-"
+    ]
+   ],
+   "shots": {
+    "moved": 400
+   },
+   "checks": [
+    {
+     "rule": "GS2-9",
+     "what": "the game's own map, one picture",
+     "type": "log",
+     "match": "map updated \\(1 frame"
+    }
+   ]
   }
  ]
 }

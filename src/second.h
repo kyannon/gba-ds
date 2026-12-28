@@ -122,6 +122,7 @@ typedef struct {
 	bool climbOn;
 	const MapProfile* snapProf;
 	int snapShow, snapRevert;
+	bool snapHave, snapTaking; /* (snap.step: the copy below is of what's being shown; the frame before was taken too) */
 	uint32_t snapShown[GBA_W * GBA_H];
 	SecondHooks hooks;
 	unsigned logoGen; /* counted up by second_logo_changed: pictures with the logo kept from before are made again (issue #36) */
