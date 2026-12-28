@@ -23,7 +23,7 @@ The game has no status screen: START is a menu. In a level the face, lives, heal
 
 **LAS2-2. In a level: the HUD on the second screen.** The face, lives and health bar, and the score under them, at twice their size, over the level's own sky held still at 60% of its brightness (GEN-29).
 
-**LAS2-3. What stays on the game screen.** The tutorial's lines along the bottom.
+**LAS2-3. What stays on the game screen.** The tutorial's lines along the bottom. *By hand: in the first level, walk on to the first line of advice.*
 
 **LAS2-4. The pause and fades.** The pause menu is on the game screen; the second keeps the HUD as it was, and follows the white fade into the menu and back.
 
