@@ -1413,6 +1413,7 @@ static struct {
 	int hold; /* second_fade_dark's */
 	int stripes; /* second_stripes */
 	bool map; /* a map comes up in the HUD's place as it lights up again, so it fades in too */
+	bool gameBlack; /* MapProfile.cutBlack: the game screen was black last frame */
 	int waited; /* hud.comeUp.wait: frames the game screen has been lit while this one waits for the HUD */
 	int frozen; /* gameFade as the HUD's split went off, its picture held from then */
 } fade;
@@ -1480,6 +1481,14 @@ bool second_game_black(void) {
 		if (emu_pixel_n(sec.emu, i) & 0xF0F0F0) return false;
 	}
 	return true;
+}
+
+/* it has something bright on it: not the first steps of a fade in */
+static bool second_game_bright(void) {
+	for (int i = 0; i < GBA_W * GBA_H; i += 7) {
+		if (emu_pixel_n(sec.emu, i) & 0x808080) return true;
+	}
+	return false;
 }
 
 static bool second_game_white(void) {
@@ -1670,6 +1679,14 @@ static void second_fade_step(void) {
 	if (fade.stripes >= GBA_W) fade.phase = 2, fade.waited = 0, fade.stripes = 0;
 	/* (hud.comeUp.cut: from a picture straight to black) */
 	if (fh && fh->comeUp.cut && (fade.phase == 0 || fade.phase == 3) && !hud.hudOn && second_game_black()) fade.phase = 2, fade.waited = 0;
+	/* (cutBlack: the same, whatever the second screen shows) */
+	const MapProfile* cp = sec.mc ? mapcap_profile(sec.mc) : hud.hudProf;
+	const bool cut = cp && cp->cutBlack;
+	if (cut) {
+		const bool black = second_game_black();
+		if (black && !fade.gameBlack && fade.phase != 2) fade.phase = 2, fade.waited = 0;
+		fade.gameBlack = black;
+	}
 	if ((fade.phase == 0 || fade.phase == 3) && now < fade.last && fade.steady >= 12) {
 		fade.phase = 1, fade.ref = fade.last, fade.run = 1, fade.stood = 0, fade.steady = 0;
 	} else if (fade.phase == 0 || fade.phase == 3) {
@@ -1691,6 +1708,7 @@ static void second_fade_step(void) {
 		else if (fh && fh->comeUp.wait && hud_ready()) fade.phase = 3, sec.gameFade = fh->comeUp.cut ? 256 : 0;
 		else if (!second_game_black()) {
 			if (!fh || ++fade.waited > fh->comeUp.wait) fade.phase = 3;
+			if (cut && fade.phase == 3 && second_game_bright()) sec.gameFade = sec.gameLit = 256;
 		} else if (fade.black > FADE_BLACK_MAX) {
 			fade.phase = 3;
 		}
@@ -1706,6 +1724,7 @@ static void second_fade_step(void) {
 	 * in the dark stays black till it's gone, as the next room's can be a few frames away) */
 	/* (hud.keep says which it is) */
 	if (fade.phase >= 2 && (fade.frozen > 64 || (hud.hudProf && hud.hudProf->hud.keep[0].addr)) && hud_faded_out()) fade.map = true;
+	if (cut && fade.phase >= 2) fade.map = true;
 	if (fade.phase < 2) fade.map = false;
 	fade.last = now;
 	if (sec.debug && fade.phase != was && (fade.phase == 2 || was == 2 || (was == 3 && fade.phase == 0)))

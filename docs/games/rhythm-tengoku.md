@@ -9,7 +9,7 @@
 | Profile | `src/profiles.c`: the `BRIJ` entry, `rt_card` and `rtLogos` |
 | Tests | `tests/regress/rhythm-tengoku.json` (`tools/regress.py rhythm-tengoku`) |
 | Toggle | `none`: one still card, or the logo (GEN-14) |
-| Status | on its branch, `game/rhythm-tengoku` |
+| Status | in v1.9.7 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list rhythm-tengoku`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -17,7 +17,7 @@ Every game also follows the [general rules](README.md#general-rules).
 
 ## Why this screen
 
-You play by ear, and every rhythm game fills the game screen. The owner's rule (Dec 27, 2026) is that nothing moves on the second screen while you play, since anything moving would pull your eyes off the beat. The game itself shows a full-screen title card before each rhythm game, with its name and a picture. That card, held still, is what the second screen shows.
+You play by ear, and every rhythm game fills the game screen. The owner's rule (Dec 27, 2026) is that nothing moves on the second screen while you play, since anything moving would pull your eyes off the beat. The game itself shows a full-screen title card before each rhythm game, with its name and a picture. That card, held still, is what the second screen shows. The owner confirmed the whole card, full size, on the device (Dec 28, 2026).
 
 The game has no separate screen for medals or progress: the medals, the flow score and the ranks are on the game list itself, where you choose. So the list keeps the logo.
 
