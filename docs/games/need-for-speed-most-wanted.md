@@ -31,7 +31,7 @@ The three Need for Speed games on the GBA share an engine and the same screens, 
 
 **NSMW-7. One screen.** With `layout = single` everything stays where the game draws it.
 
-**NSMW-8. No stray line.** The game draws its road one row short, so the screen's last row shows the sky's colour. In a race that row is drawn as the one above it.
+**NSMW-8. No stray line.** The game draws its road one row short, so the screen's last row shows the sky's colour. In a race that row is drawn as the one above it. On the New Nintendo 3DS it stays (a known issue).
 
 ## How it's told apart
 

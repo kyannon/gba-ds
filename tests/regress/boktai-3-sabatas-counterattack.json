@@ -1,0 +1,1186 @@
+{
+ "game": "Boktai 3: Sabata's Counterattack",
+ "rules": "docs/games/boktai-3-sabatas-counterattack.md",
+ "cases": [
+  {
+   "id": "ssc-jp-cell-map",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-cell-map.ss",
+   "desc": "the first cell, its map owned (its bit set by hand)",
+   "rules": [
+    "SSC-1",
+    "SSC-2",
+    "SSC-3",
+    "SSC-7",
+    "SSC-11"
+   ],
+   "shots": {
+    "start": 120,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSC-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-b3f-map",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-b3f-map.ss",
+   "desc": "the next floor up, its map owned (its bit set by hand)",
+   "rules": [
+    "SSC-1",
+    "SSC-2",
+    "SSC-3",
+    "SSC-7",
+    "SSC-11"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSC-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-b3f-hall",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-b3f-hall.ss",
+   "desc": "a room further on, no map found yet: the game's own page says so",
+   "rules": [
+    "SSC-1",
+    "SSC-3",
+    "SSC-11"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSC-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-stairs",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-stairs-map.ss",
+   "desc": "up the stairs to the next floor: its map stays through the conversation there, then the new floor's",
+   "rules": [
+    "SSC-1",
+    "SSC-4"
+   ],
+   "shots": {
+    "below": 40,
+    "between": 215,
+    "talk": 330,
+    "above": 2300
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSC-4",
+     "what": "no logo between two floors",
+     "type": "no_log",
+     "match": "second screen back to the logo"
+    }
+   ],
+   "input": [
+    [
+     50,
+     "UP+RIGHT"
+    ],
+    [
+     200,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     444,
+     "A"
+    ],
+    [
+     448,
+     "-"
+    ],
+    [
+     468,
+     "A"
+    ],
+    [
+     472,
+     "-"
+    ],
+    [
+     492,
+     "A"
+    ],
+    [
+     496,
+     "-"
+    ],
+    [
+     516,
+     "A"
+    ],
+    [
+     520,
+     "-"
+    ],
+    [
+     540,
+     "A"
+    ],
+    [
+     544,
+     "-"
+    ],
+    [
+     564,
+     "A"
+    ],
+    [
+     568,
+     "-"
+    ],
+    [
+     588,
+     "A"
+    ],
+    [
+     592,
+     "-"
+    ],
+    [
+     612,
+     "A"
+    ],
+    [
+     616,
+     "-"
+    ],
+    [
+     636,
+     "A"
+    ],
+    [
+     640,
+     "-"
+    ],
+    [
+     660,
+     "A"
+    ],
+    [
+     664,
+     "-"
+    ],
+    [
+     684,
+     "A"
+    ],
+    [
+     688,
+     "-"
+    ],
+    [
+     708,
+     "A"
+    ],
+    [
+     712,
+     "-"
+    ],
+    [
+     732,
+     "A"
+    ],
+    [
+     736,
+     "-"
+    ],
+    [
+     756,
+     "A"
+    ],
+    [
+     760,
+     "-"
+    ],
+    [
+     780,
+     "A"
+    ],
+    [
+     784,
+     "-"
+    ],
+    [
+     804,
+     "A"
+    ],
+    [
+     808,
+     "-"
+    ],
+    [
+     828,
+     "A"
+    ],
+    [
+     832,
+     "-"
+    ],
+    [
+     852,
+     "A"
+    ],
+    [
+     856,
+     "-"
+    ],
+    [
+     876,
+     "A"
+    ],
+    [
+     880,
+     "-"
+    ],
+    [
+     900,
+     "A"
+    ],
+    [
+     904,
+     "-"
+    ],
+    [
+     924,
+     "A"
+    ],
+    [
+     928,
+     "-"
+    ],
+    [
+     948,
+     "A"
+    ],
+    [
+     952,
+     "-"
+    ],
+    [
+     972,
+     "A"
+    ],
+    [
+     976,
+     "-"
+    ],
+    [
+     996,
+     "A"
+    ],
+    [
+     1000,
+     "-"
+    ],
+    [
+     1020,
+     "A"
+    ],
+    [
+     1024,
+     "-"
+    ],
+    [
+     1044,
+     "A"
+    ],
+    [
+     1048,
+     "-"
+    ],
+    [
+     1068,
+     "A"
+    ],
+    [
+     1072,
+     "-"
+    ],
+    [
+     1092,
+     "A"
+    ],
+    [
+     1096,
+     "-"
+    ],
+    [
+     1116,
+     "A"
+    ],
+    [
+     1120,
+     "-"
+    ],
+    [
+     1140,
+     "A"
+    ],
+    [
+     1144,
+     "-"
+    ],
+    [
+     1164,
+     "A"
+    ],
+    [
+     1168,
+     "-"
+    ],
+    [
+     1188,
+     "A"
+    ],
+    [
+     1192,
+     "-"
+    ],
+    [
+     1212,
+     "A"
+    ],
+    [
+     1216,
+     "-"
+    ],
+    [
+     1236,
+     "A"
+    ],
+    [
+     1240,
+     "-"
+    ],
+    [
+     1260,
+     "A"
+    ],
+    [
+     1264,
+     "-"
+    ],
+    [
+     1284,
+     "A"
+    ],
+    [
+     1288,
+     "-"
+    ],
+    [
+     1308,
+     "A"
+    ],
+    [
+     1312,
+     "-"
+    ],
+    [
+     1332,
+     "A"
+    ],
+    [
+     1336,
+     "-"
+    ],
+    [
+     1356,
+     "A"
+    ],
+    [
+     1360,
+     "-"
+    ],
+    [
+     1380,
+     "A"
+    ],
+    [
+     1384,
+     "-"
+    ],
+    [
+     1404,
+     "A"
+    ],
+    [
+     1408,
+     "-"
+    ],
+    [
+     1428,
+     "A"
+    ],
+    [
+     1432,
+     "-"
+    ],
+    [
+     1452,
+     "A"
+    ],
+    [
+     1456,
+     "-"
+    ],
+    [
+     1476,
+     "A"
+    ],
+    [
+     1480,
+     "-"
+    ],
+    [
+     1500,
+     "A"
+    ],
+    [
+     1504,
+     "-"
+    ],
+    [
+     1524,
+     "A"
+    ],
+    [
+     1528,
+     "-"
+    ],
+    [
+     1548,
+     "A"
+    ],
+    [
+     1552,
+     "-"
+    ],
+    [
+     1572,
+     "A"
+    ],
+    [
+     1576,
+     "-"
+    ],
+    [
+     1596,
+     "A"
+    ],
+    [
+     1600,
+     "-"
+    ],
+    [
+     1620,
+     "A"
+    ],
+    [
+     1624,
+     "-"
+    ],
+    [
+     1644,
+     "A"
+    ],
+    [
+     1648,
+     "-"
+    ],
+    [
+     1668,
+     "A"
+    ],
+    [
+     1672,
+     "-"
+    ],
+    [
+     1692,
+     "A"
+    ],
+    [
+     1696,
+     "-"
+    ],
+    [
+     1716,
+     "A"
+    ],
+    [
+     1720,
+     "-"
+    ],
+    [
+     1740,
+     "A"
+    ],
+    [
+     1744,
+     "-"
+    ],
+    [
+     1764,
+     "A"
+    ],
+    [
+     1768,
+     "-"
+    ],
+    [
+     1788,
+     "A"
+    ],
+    [
+     1792,
+     "-"
+    ],
+    [
+     1812,
+     "A"
+    ],
+    [
+     1816,
+     "-"
+    ],
+    [
+     1836,
+     "A"
+    ],
+    [
+     1840,
+     "-"
+    ],
+    [
+     1860,
+     "A"
+    ],
+    [
+     1864,
+     "-"
+    ],
+    [
+     1884,
+     "A"
+    ],
+    [
+     1888,
+     "-"
+    ],
+    [
+     1908,
+     "A"
+    ],
+    [
+     1912,
+     "-"
+    ],
+    [
+     1932,
+     "A"
+    ],
+    [
+     1936,
+     "-"
+    ],
+    [
+     1956,
+     "A"
+    ],
+    [
+     1960,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "ssc-jp-boss-fight",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-boss-fight.ss",
+   "desc": "a boss in the White Forest: the map is taken in the fight, its room red",
+   "rules": [
+    "SSC-1",
+    "SSC-2",
+    "SSC-11"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-dark-castle",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-dark-castle.ss",
+   "desc": "the Dark Castle's earth floor, in the rain",
+   "rules": [
+    "SSC-1",
+    "SSC-3",
+    "SSC-11"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-pirate-island",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-pirate-island.ss",
+   "desc": "Pirate Island's ship",
+   "rules": [
+    "SSC-1",
+    "SSC-3"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-shop",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-dark-castle.ss",
+   "desc": "from the Dark Castle into a house in San Miguel, whose menu has no Map page: the logo, not the last map",
+   "rules": [
+    "SSC-10"
+   ],
+   "shots": {
+    "map": 150,
+    "none": 420
+   },
+   "input": [
+    [
+     160,
+     "LOAD:boktai-3-sabatas-counterattack/jp-shop.ss"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "SSC-10",
+     "what": "the Map before it",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-bike-race",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-dark-castle.ss",
+   "desc": "from the Dark Castle to the bike race: the logo",
+   "rules": [
+    "SSC-10"
+   ],
+   "shots": {
+    "map": 150,
+    "none": 420
+   },
+   "input": [
+    [
+     160,
+     "LOAD:boktai-3-sabatas-counterattack/jp-bike-race.ss"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "SSC-10",
+     "what": "the Map before it",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-last-area",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-last-area.ss",
+   "desc": "the last area: the logo",
+   "rules": [
+    "SSC-10"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-10",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-en-boss-fight",
+   "rom": "U33J+en07b",
+   "state": "boktai-3-sabatas-counterattack/en-boss-fight.ss",
+   "desc": "English patch: the White Forest's boss",
+   "rules": [
+    "SSC-9",
+    "SSC-1"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-en-dark-castle",
+   "rom": "U33J+en07b",
+   "state": "boktai-3-sabatas-counterattack/en-dark-castle.ss",
+   "desc": "English patch: a long name beside the clock",
+   "rules": [
+    "SSC-9",
+    "SSC-1",
+    "SSC-3",
+    "SSC-11"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-en-shop",
+   "rom": "U33J+en07b",
+   "state": "boktai-3-sabatas-counterattack/en-shop.ss",
+   "desc": "English patch: a house in San Miguel, the logo",
+   "rules": [
+    "SSC-9",
+    "SSC-10"
+   ],
+   "shots": {
+    "start": 200
+   },
+   "checks": [
+    {
+     "rule": "SSC-10",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-first-boss",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-first-boss.ss",
+   "desc": "the opening boss, where START does nothing: the logo, and nothing tried",
+   "rules": [
+    "SSC-4"
+   ],
+   "shots": {
+    "start": 60,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SSC-4",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "map (updated|capture failed)"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-conversation",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-conversation.ss",
+   "desc": "a conversation, with no map before it: the logo",
+   "rules": [
+    "SSC-4"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SSC-4",
+     "what": "nothing half-drawn: no map taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-menu-open",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-menu-open.ss",
+   "desc": "a state saved with the menu open: the logo, nothing taken",
+   "rules": [
+    "SSC-4"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SSC-4",
+     "what": "no capture while the menu is open",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-title",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-title.ss",
+   "desc": "the title screen",
+   "rules": [
+    "SSC-5"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "SSC-5",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-file-menu",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-file-menu.ss",
+   "desc": "the file menu",
+   "rules": [
+    "SSC-5"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "SSC-5",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-sun-row",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-b3f-map.ss",
+   "desc": "the quick bar's Sun row: Dark empties the game's SUN gauge, Full fills it",
+   "rules": [
+    "SSC-8"
+   ],
+   "shots": {
+    "before": 105,
+    "dark": 300,
+    "full": 500
+   },
+   "checks": [
+    {
+     "rule": "SSC-8",
+     "what": "Full fills the gauge",
+     "type": "differs",
+     "a": {
+      "shot": "dark",
+      "rect": [
+       352,
+       656,
+       680,
+       700
+      ],
+      "screen": "game"
+     },
+     "b": {
+      "shot": "full",
+      "rect": [
+       352,
+       656,
+       680,
+       700
+      ],
+      "screen": "game"
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "SSC-8",
+     "what": "Dark sets level 0",
+     "type": "log",
+     "match": "^frame \\d+: sun 0$"
+    },
+    {
+     "rule": "SSC-8",
+     "what": "Full sets level 10",
+     "type": "log",
+     "match": "^frame \\d+: sun 10$"
+    }
+   ],
+   "input": [
+    [
+     90,
+     "SWIPE:0.5,0.99,0.5,0.85"
+    ],
+    [
+     110,
+     "TAP:0.293,0.824"
+    ],
+    [
+     310,
+     "TAP:0.806,0.824"
+    ]
+   ],
+   "golden": []
+  },
+  {
+   "id": "ssc-en-cell-map",
+   "rom": "U33J+en07b",
+   "state": "boktai-3-sabatas-counterattack/en-cell-map.ss",
+   "desc": "the English patch: the first cell, its map owned (its bit set by hand)",
+   "rules": [
+    "SSC-9",
+    "SSC-1",
+    "SSC-2",
+    "SSC-3",
+    "SSC-11"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSC-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ssc-en-b3f",
+   "rom": "U33J+en07b",
+   "state": "boktai-3-sabatas-counterattack/en-b3f.ss",
+   "desc": "the English patch: the next floor, no map found yet",
+   "rules": [
+    "SSC-9",
+    "SSC-1"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SSC-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ssc-en-first-boss",
+   "rom": "U33J+en07b",
+   "state": "boktai-3-sabatas-counterattack/en-first-boss.ss",
+   "desc": "the English patch: the opening boss",
+   "rules": [
+    "SSC-9",
+    "SSC-4"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "SSC-4",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "map (updated|capture failed)"
+    }
+   ]
+  },
+  {
+   "id": "ssc-jp-cell-map-patch-en",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/en-cell-map.ss",
+   "desc": "the clean ROM with the English patch switched on",
+   "rules": [
+    "SSC-9"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SSC-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "patch": "shinbok_e_0.7b.ips"
+  },
+  {
+   "id": "ssc-jp-reset",
+   "rom": "U33J",
+   "state": "boktai-3-sabatas-counterattack/jp-cell-map.ss",
+   "desc": "a soft reset (A + B + START + SELECT) in play: back on the title, the map goes and the logo comes back",
+   "rules": [
+    "SSC-5"
+   ],
+   "shots": {
+    "map": 110,
+    "title": 1500
+   },
+   "checks": [
+    {
+     "rule": "SSC-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo"
+    }
+   ],
+   "input": [
+    [
+     120,
+     "A+B+START+SELECT"
+    ],
+    [
+     130,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "ssc-logo-u33j",
+   "kind": "logo",
+   "rom": "U33J",
+   "desc": "U33J logo extraction",
+   "rules": [
+    "GEN-1",
+    "SSC-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ssc-logo-u33j-en07b",
+   "kind": "logo",
+   "rom": "U33J+en07b",
+   "desc": "U33J+en07b logo extraction",
+   "rules": [
+    "GEN-1",
+    "SSC-6",
+    "SSC-9"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}

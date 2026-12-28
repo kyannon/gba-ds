@@ -34,8 +34,6 @@ GBA DS applies the patch each time the game starts. Your ROM file stays as it is
 
 You can also put the patch in the same folder as your ROM and give it the same name as the ROM. For example, `Taxi 3 (France).ips` goes with `Taxi 3 (France).gba`. It is then always on.
 
-Taxi 3 is not on GBA DS's list of supported games. If you don't see it in the game list, go to **Settings** > **System** > **Games shown** and choose to show every game. It plays on one screen.
-
 ### In other emulators, or on a flash cartridge
 
 Apply the patch to a copy of your ROM with a program that reads `.ips` files, such as Lunar IPS or Flips. Then play the patched copy.

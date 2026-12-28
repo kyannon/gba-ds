@@ -384,6 +384,8 @@ typedef struct GbLive {
 	void (*place)(Emu* copy, bool draw); /* the copy's work RAM, just taken from the game, put on its screen */
 } GbLive;
 
+enum { SNAP_NOTHING, SNAP_TAKE, SNAP_SHOW, SNAP_DROP }; /* snap.step */
+
 typedef struct MapProfile {
 	const char* codes[4]; /* 4-char game codes this profile handles */
 	/* A Game Boy / Game Boy Color game's (GB-15, docs/GAME-BOY.md): beside each of its codes (the app's
@@ -466,6 +468,12 @@ typedef struct MapProfile {
 		/* sprites left out of the copy (the frame is rendered again
 		 * without them): THPS2's CAREER / CASH counters and button prompts */
 		SpriteRule hide[4];
+		/* instead of show and revert (showMin 1 all the same): what to do with the screen, asked every frame (shown: the
+		 * copy is up). SNAP_TAKE keeps the screen as it is now, unseen, unless it's all one colour, and the logo is back;
+		 * SNAP_SHOW puts the one kept on the second screen; SNAP_DROP brings the logo back, the copy kept in case it's
+		 * wanted again; SNAP_NOTHING leaves things as they are. live NULL: a game starts, forget what was kept
+		 * (Rhythm Tengoku's title cards, RTG-2) */
+		int (*step)(Emu* live, bool shown);
 	} snap;
 	/* Logo-only games: a pinball table twice as tall over both screens
 	 * (Pokemon Pinball). While every `on` probe matches, the two screens
@@ -1264,7 +1272,7 @@ typedef struct MapProfile {
 		} fadeAll;
 		uint16_t fadeFull;
 		/* fadeAll by the game's own count of its fade instead of a colour: 256 (none) to 0 (black); *white: how far it is
-		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6) */
+		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6). Works without a HUD too (`on` empty) */
 		int (*fadeLit)(Emu* live, int* white);
 		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
 		 * (to white and back, up from black; second.c whole_palette): the second screen
@@ -1746,6 +1754,12 @@ typedef struct {
 } KnownPatch;
 /* the n-th entry for a patch file (one per ROM it's made for), or NULL */
 const KnownPatch* profile_patch(const uint8_t* file, size_t size, int n);
+/* For hud.fadeLit: the game's fade of its whole screen, whichever way it's made (BLDY, the whole palette, or nothing
+ * on between two scenes). 256: none on */
+int screen_fade_lit(Emu* live, int* white);
+/* How much of the game screen isn't black, 0 to 256 (a wipe with nothing to draw its shape on: the fade in its place), and
+ * its brightest channel, 0 to 255 */
+int screen_uncovered(Emu* live, int* most);
 bool memprobes_match(const MemProbe* list, int n, Emu* e);
 /* the profile's virt (set when a game's map capture starts): MemProbe
  * addresses from 0xF0000000 */

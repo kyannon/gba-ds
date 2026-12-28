@@ -1,0 +1,1035 @@
+{
+ "game": "Game & Watch Gallery 4",
+ "rules": "docs/games/game-and-watch-gallery-4.md",
+ "cases": [
+  {
+   "id": "gwg-logo-aqwe",
+   "kind": "logo",
+   "rom": "AQWE",
+   "desc": "AQWE logo extraction: the title's lettering and ribbon alone (USA)",
+   "rules": [
+    "GEN-1",
+    "GWG-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "gwg-logo-aqwp",
+   "kind": "logo",
+   "rom": "AQWP",
+   "desc": "AQWP logo extraction: the title's lettering and ribbon alone (Europe, its own title)",
+   "rules": [
+    "GEN-1",
+    "GWG-1",
+    "GWG-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "gwg-us-modern-chef",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-chef.ss",
+   "desc": "Chef, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 1500
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-modern-mario",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-mario.ss",
+   "desc": "Mario Bros., Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 1500
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-modern-dk",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-dk.ss",
+   "desc": "Donkey Kong, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 1000
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-modern-octopus",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-octopus.ss",
+   "desc": "Octopus, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 1000
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-modern-fireattack",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-fireattack.ss",
+   "desc": "Fire Attack, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 1000
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-modern-fire",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-fire.ss",
+   "desc": "Fire, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 1000
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-modern-boxing",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-boxing.ss",
+   "desc": "Boxing, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 600
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-modern-rain",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-rain.ss",
+   "desc": "Rain Shower, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 1500
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-modern-cement",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-cement.ss",
+   "desc": "Mario's Cement Factory, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 2600
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-modern-dkjr",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-dkjr.ss",
+   "desc": "Donkey Kong Jr., Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 1000
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-modern-dk3",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-dk3.ss",
+   "desc": "Donkey Kong 3, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 600
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-eu-modern-mario",
+   "rom": "AQWP",
+   "state": "game-and-watch-gallery-4/eu-modern-mario.ss",
+   "desc": "Mario Bros., Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2",
+    "GWG-7"
+   ],
+   "shots": {
+    "play": 1500
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-eu-modern-fireattack",
+   "rom": "AQWP",
+   "state": "game-and-watch-gallery-4/eu-modern-fireattack.ss",
+   "desc": "Fire Attack, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2",
+    "GWG-7"
+   ],
+   "shots": {
+    "play": 1000
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-eu-modern-fire",
+   "rom": "AQWP",
+   "state": "game-and-watch-gallery-4/eu-modern-fire.ss",
+   "desc": "Fire, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2",
+    "GWG-7"
+   ],
+   "shots": {
+    "play": 1000
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-eu-modern-boxing",
+   "rom": "AQWP",
+   "state": "game-and-watch-gallery-4/eu-modern-boxing.ss",
+   "desc": "Boxing, Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2",
+    "GWG-7"
+   ],
+   "shots": {
+    "play": 600
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-eu-modern-dkjr",
+   "rom": "AQWP",
+   "state": "game-and-watch-gallery-4/eu-modern-dkjr.ss",
+   "desc": "Donkey Kong Jr., Modern: the name, the score and the misses on the second screen (Boxing: the hearts)",
+   "rules": [
+    "GWG-2",
+    "GWG-7"
+   ],
+   "shots": {
+    "play": 1000
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-classic-chef",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-classic-chef.ss",
+   "desc": "Chef, Classic: the name alone, the LCD picture untouched",
+   "rules": [
+    "GWG-3"
+   ],
+   "shots": {
+    "play": 300
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-3",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-classic-fire",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-classic-fire.ss",
+   "desc": "Fire, Classic: the name alone, the LCD picture untouched",
+   "rules": [
+    "GWG-3"
+   ],
+   "shots": {
+    "play": 300
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-3",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-classic-boxing",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-classic-boxing.ss",
+   "desc": "Boxing, Classic: the name alone, the LCD picture untouched",
+   "rules": [
+    "GWG-3"
+   ],
+   "shots": {
+    "play": 300
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-3",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-classic-dk3",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-classic-dk3.ss",
+   "desc": "Donkey Kong 3, Classic: the name alone, the LCD picture untouched",
+   "rules": [
+    "GWG-3"
+   ],
+   "shots": {
+    "play": 300
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-3",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-eu-classic-fireattack",
+   "rom": "AQWP",
+   "state": "game-and-watch-gallery-4/eu-classic-fireattack.ss",
+   "desc": "Fire Attack, Classic: the name alone, the LCD picture untouched",
+   "rules": [
+    "GWG-3",
+    "GWG-7"
+   ],
+   "shots": {
+    "play": 300
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-3",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-eu-classic-rain",
+   "rom": "AQWP",
+   "state": "game-and-watch-gallery-4/eu-classic-rain.ss",
+   "desc": "Rain Shower, Classic: the name alone, the LCD picture untouched",
+   "rules": [
+    "GWG-3",
+    "GWG-7"
+   ],
+   "shots": {
+    "play": 300
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-3",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-long-score",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-long-score.ss",
+   "desc": "Chef with a score of four figures (the score poked): it fits under the name",
+   "rules": [
+    "GWG-2"
+   ],
+   "shots": {
+    "play": 60
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-2",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-game-over",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-modern-chef.ss",
+   "desc": "Chef to its GAME OVER: the box on the game screen, the counters kept on the second",
+   "rules": [
+    "GWG-6"
+   ],
+   "shots": {
+    "over": 2600
+   },
+   "golden": [
+    "over"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-6",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "over",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-start-pause-exit",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-card.ss",
+   "desc": "from Chef's card into the game, a pause, and EXIT back to the card: the logo till the screen is whole, the counters kept through the pause, the logo again",
+   "rules": [
+    "GWG-4",
+    "GWG-5",
+    "GWG-6"
+   ],
+   "input": [
+    [
+     2,
+     "A"
+    ],
+    [
+     6,
+     "-"
+    ],
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     214,
+     "A"
+    ],
+    [
+     218,
+     "-"
+    ]
+   ],
+   "shots": {
+    "card": 1,
+    "opening": 70,
+    "play": 130,
+    "pause": 190,
+    "exit": 300
+   },
+   "golden": [
+    "card",
+    "opening",
+    "play",
+    "pause",
+    "exit"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-4",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "card",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "GWG-5",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "opening",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "GWG-5",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "GWG-6",
+     "what": "the pattern and the name, not the idle logo",
+     "type": "not_uniform",
+     "shot": "pause",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "GWG-5",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "exit",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-game-select",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-game-select.ss",
+   "desc": "Game Select: the logo, idle",
+   "rules": [
+    "GWG-4"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-4",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "gwg-us-gallery",
+   "rom": "AQWE",
+   "state": "game-and-watch-gallery-4/us-gallery.ss",
+   "desc": "the Gallery Corner: the logo, idle",
+   "rules": [
+    "GWG-4"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-4",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "gwg-eu-game-select",
+   "rom": "AQWP",
+   "state": "game-and-watch-gallery-4/eu-game-select.ss",
+   "desc": "Game Select (Europe): the logo, idle",
+   "rules": [
+    "GWG-4",
+    "GWG-7"
+   ],
+   "shots": {
+    "idle": 60
+   },
+   "golden": [
+    "idle"
+   ],
+   "checks": [
+    {
+     "rule": "GWG-4",
+     "what": "the idle logo: dark grey beside it",
+     "type": "uniform",
+     "shot": "idle",
+     "screen": "second",
+     "rect": [
+      32,
+      168,
+      60,
+      200
+     ],
+     "color": "303030"
+    }
+   ]
+  }
+ ]
+}
