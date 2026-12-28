@@ -487,6 +487,7 @@ Done so far:
 | The Minish Cap (Japan) | BizHawk 2.9.1 | 296,492 of 296,492 | 621 of 621 |
 | WarioWare, Inc. (USA) | every microgame, BizHawk 2.2.2 | every read | 34 of 34, with states (31 loads of 2,024) |
 | Dragon Ball: Advance Adventure (Japan) | WarHippy's any%, TASVideos 6786, BizHawk 2.4.2 | 135,816 of 135,816 (`--reader=0x0810BFB2`) | to the credits with states (42 loads of 65) |
+| Mega Man Zero (USA, Europe) | computerbird and hellagels's, a `.vbm` | 68,690 of 68,690 | 19 of 19, to the last words before the credits |
 
 The `.vbm` way was first tried on a made-up movie (219,165 frames of Zero Mission: every read the same, 238 of 239
 places); Advance Wars 2's is the first real one, made on an older VisualBoyAdvance than the reference, which plays it

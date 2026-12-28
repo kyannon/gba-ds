@@ -1674,6 +1674,8 @@ int second_fade_step_at(void) {
 	return S_MAX(c & 31, S_MAX(c >> 5 & 31, c >> 10 & 31));
 }
 int second_fade_all(void) {
+	int toWhite;
+	if (hud.hudProf && hud.hudProf->hud.fadeLit) return hud.hudProf->hud.fadeLit(sec.emu, &toWhite);
 	if (!hud.hudProf || !hud.hudProf->hud.fadeAll.addr || !memprobes_match(&hud.hudProf->hud.fadeAll.when, 1, sec.emu)) return -1;
 	return fade_by(hud.hudProf->hud.fadeAll.addr, hud.hudProf->hud.fadeAll.full);
 }
@@ -1703,6 +1705,11 @@ int second_fade_white(int shown) {
 	bool wipeToWhite;
 	const int wiped = shown == SHOWN_HUD ? hud_wipe_fade(&wipeToWhite) : 0;
 	if (wiped) return wipeToWhite ? wiped : 0;
+	if (hud.hudProf && hud.hudProf->hud.fadeLit) {
+		int toWhite = 0;
+		hud.hudProf->hud.fadeLit(sec.emu, &toWhite);
+		return shown == SHOWN_LOGO || shown == SHOWN_MAP ? toWhite : 0;
+	}
 	/* (hud.fadeWhole: everything but a captured picture, which has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
 		return whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;

@@ -536,6 +536,10 @@ FIXES = {
 	"092ffaa7/2": ("super-mario-advance", "LOGO", "CONTENT"),  # device: stray pixels left on Japan's
 	"4e16125c": ("super-robot-taisen-original-generation", "LOGO", "RANGE"),  # device (the owner, side build 22): all three logos cut at the top or bottom
 	"4e16125c/2": ("super-robot-taisen-original-generation", "LOGO", "CONTENT"),  # device (the owner, side build 22): Japan's blue line round the ring
+	"3bf2a2ab": ("mega-man-zero", "GEO", "INCOMPLETE"),  # device: sprites behind the hidden health bar lost a bar-shaped piece
+	"43ab2aa9": ("mega-man-zero", "GEO", "INCOMPLETE"),  # review: a longer health bar starts higher
+	"43ab2aa9/2": ("mega-man-zero", "RAM", "RACE"),  # review: the tile map emptied for a frame in a slowdown
+	"43ab2aa9/3": ("mega-man-zero", "RAM", "INCOMPLETE"),  # review: an opening with no title before it
 	"97bc5718": ("boktai-the-sun-is-in-your-hand", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
 	"97bc5718/2": ("car-battler-joe", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
 	"97bc5718/3": ("castlevania-aria-of-sorrow", "LOGO", "CONTENT"),  # the owner's list: stray pixels outside its outline
@@ -1114,6 +1118,10 @@ FIX_DETAIL = {
 	"092ffaa7/2": dict(rule="SMB2-6", fix="patch"),  # more colours on its list
 	"4e16125c": dict(rule="SRTOG-1", fix="sturdy"),  # the whole ring measured on the title
 	"4e16125c/2": dict(rule="SRTOG-1", fix="sturdy"),  # the edge's shades left out
+	"3bf2a2ab": dict(rule="MMZ-7", fix="sturdy"),  # the picture behind the bar has the game's sprites in it
+	"43ab2aa9": dict(rule="MMZ-2", fix="sturdy"),  # every length the game has, measured
+	"43ab2aa9/2": dict(rule="MMZ-7/slow", fix="sturdy"),  # the screen's own map too
+	"43ab2aa9/3": dict(rule="MMZ-4", fix="sturdy"),  # Zero not there yet, the game's own state
 	"97bc5718": dict(rule="BT-5", fix="patch"),  # logo.stray, down to the outline
 	"97bc5718/2": dict(rule="CBJ-1", fix="patch"),  # logo.stray, down to the outline
 	"97bc5718/3": dict(rule="CVA-4", fix="patch"),  # logo.stray, down to the outline

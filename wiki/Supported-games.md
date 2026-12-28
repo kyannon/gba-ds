@@ -87,6 +87,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 6 (Cybeast Gregar and Cybeast Falzar; Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan) | `BR5E` `BR6E` `BR5P` `BR6P` `BR5J` `BR6J` | MegaMan's status (HP, his look, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
+| Mega Man Zero (Rockman Zero in Japan) | `AZCE` `ARZJ` | the pause menu's status page (health, lives, crystals, weapons); paused, the Cyber-elf list; the logo in full-screen story pictures | |
 | Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement (USA) |
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
@@ -1001,6 +1002,18 @@ On the net, the second screen shows a map of the area you're in, at a third of t
 While you choose chips in a battle, the second screen shows the chip under the cursor (its name, picture, code and damage) beside its description, in one window in the custom screen's own colours that fills the screen; it follows the cursor, keeps the last chip with the cursor on OK, and gives way to MegaMan's status once the fighting starts.
 
 Known issues: boss battles, Cross Fusion and Beast Out, the Cybeast's battles and link battles haven't been tried; on the net only Lan's homepage and Central Area 1 have been tried.
+
+## Mega Man Zero
+
+The USA and European release, and Rockman Zero in Japan.
+
+- **During play:** the pause menu's status page, with Zero's health, lives, level, crystals, play time, weapons, Cyber-elves and Sub Tanks. The health bar and the weapon icons under it leave the game screen.
+- **Paused:** the Cyber-elf list. Turn to the list or the options yourself, and the status page is back on the second screen.
+- **Conversations, results, and the menus for saving and the trans server:** the status page stays as it was.
+- **Title, a new game's opening, full-screen story pictures and credits:** the logo.
+- When the game screen fades to black or white, the second screen fades with it.
+
+Known issues: the Cyber-elf list always shows its first kind, Nurse. On the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there. Jackson mode hasn't been tried.
 
 ## MOTHER 1+2
 

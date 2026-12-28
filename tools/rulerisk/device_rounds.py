@@ -1001,6 +1001,12 @@ ROUNDS = {
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 0),  # the stray pixels removed: not on the owner's list of faults
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"
 	],
+	"mega-man-zero": [
+		("2026-12-26", "side build mega-man-zero 1 (4e2ea56c)", 1),  # holes behind the hidden bar; fades to white were an open question, answered yes
+		("2026-12-27", "side build mega-man-zero 2 (3bf2a2ab)", 0),  # "all passes on device"
+		("2026-12-27", "side build mega-man-zero 3 (fdb89fc7)", 0),  # "the game itself looks good and I'd approve it" (the pause menu's slots at fault: ra.c)
+		("2026-12-27", "side build mega-man-zero 4 (0c997f3e)", 0),  # "all seems to work well now": the merge
+	],
 	"boktai-the-sun-is-in-your-hand": [
 		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"

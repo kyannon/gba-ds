@@ -4079,6 +4079,24 @@
     ]
    }
   },
+  "mega-man-zero": {
+   "Mega Man Zero (USA, Europe)": {
+    "1": ["us-boss.ss", "The first boss: the status page below, Zero's health bar gone from the left edge, the boss's bar still at the right (MMZ-2, MMZ-7). Take a hit: the health on the page drops at once. START: both screens fade to black together and ELF LIST comes up below (MMZ-3, MMZ-6). L: the status page below, beside your ELF LIST; L again: still there, beside OPTION"],
+    "2": ["us-status.ss", "The pause menu open: ELF LIST below (MMZ-3). START: back to the base, the status page below"],
+    "3": ["us-long-bar.ss", "Health at its longest (32): the status page below, no bar at the left edge (MMZ-2, MMZ-7). Get hit: the health below drops at once"],
+    "4": ["us-talk-ahead.ss", "Walk right: Ciel talks, the status page stays as it was (MMZ-5)"],
+    "5": ["us-talk-logo.ss", "A conversation, saved with the logo up: the logo, whatever slot you came from (MMZ-4). Talk to the end and walk on: the status page"],
+    "6": ["us-opening-picture.ss", "A full-screen picture of the opening: the logo (MMZ-4). START skips the opening"],
+    "7": ["us-elves.ss", "Every Cyber-elf, three carried. START: ELF LIST with elves below (MMZ-3). Use one (ELF, right, A): the status page stays while it works, then has one elf fewer (MMZ-2, MMZ-5)"],
+    "8": ["us-first-retry.ss", "Load slot 1 first, then this, and press A on RETRY: the status page stays through Ciel's words, no logo (MMZ-4, MMZ-5)"],
+    "9": ["us-leviathan.ss", "Load slot 1 first, then this, and walk right: Leviathan talks, WARNING, the fight: the status page all the while, no health bar (MMZ-5, MMZ-7)"]
+   },
+   "Rockman Zero (Japan)": {
+    "1": ["jp-play.ss", "The first fight: the status page below, no health bar at the left edge (MMZ-2, MMZ-7). START, then L: as slot 1 of the USA release (MMZ-3)"],
+    "2": ["jp-status.ss", "The pause menu open: ELF LIST below (MMZ-3)"],
+    "3": ["jp-new-game.ss", "Load slot 1 first, then this, and press A: a new game's opening, with the logo from its first picture on (MMZ-4)"]
+   }
+  },
   "dragon-ball-z-legacy-of-goku": {
    "Dragon Ball Z - The Legacy of Goku (USA)": {
     "1": [

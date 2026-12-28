@@ -160,6 +160,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Yoshi Topsy-Turvy (Yoshi's Universal Gravitation in Europe, Yoshi no Banyuuinryoku in Japan)](yoshi-topsy-turvy.md) | YTT | `KYGE` `KYGP` `KYGJ` |
 | [Kirby Tilt 'n' Tumble (Korokoro Kirby in Japan)](kirby-tilt-n-tumble.md) | KTT | `c8kl` `c49u` |
 | [Pokémon Pinball (Game Boy Color)](pokemon-pinball-gbc.md) | PPG | `cjng` `cjl9` `c9wf` |
+| [Mega Man Zero (Rockman Zero in Japan)](mega-man-zero.md) | MMZ | `AZCE` `ARZJ` |
 
 ## General rules
 

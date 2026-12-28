@@ -4,6 +4,7 @@
 
 ### New games
 - **Kirby Tilt 'n' Tumble** (Korokoro Kirby, Game Boy Color): tilt with the left stick, R to jump; tap **Touch** on the second screen to tip the game by dragging on the touchscreen instead (a tap jumps). The game's logo on the second screen leans as you tilt. Game Boy games with second-screen support now show their logo there, as GBA games do.
+- **Mega Man Zero** (Rockman Zero in Japan): the pause menu's status page is on the second screen while you play, with your health, lives, crystals, weapons and Cyber-elves, and the health bar is gone from the game screen. Pause, and the second screen shows your Cyber-elf list instead.
 - **Pac-Man Collection:** the second screen shows the logo of the game you're playing (Pac-Man, Pac-Man Arrangement, Pac-Attack or Pac-Mania), and the collection's own on its menus. In Pac-Man's Scroll mode and in Pac-Man Arrangement, the whole maze is shown over both screens, as on the arcade's tall screen; in Pac-Mania, the game is on the bottom screen and the top one shows the maze above it, with the score moved to its top.
 - **Pokémon Pinball** (Game Boy Color; USA, Europe and Japan): on the Red and Blue fields, the top half is on the top screen and the bottom half on the bottom one, both live, and the ball passes from one to the other without the white flash or the pause. The flippers move wherever the ball is, a mode's timer stays on the top screen, and the pause menu opens on the bottom one with the field still up. Elsewhere, the game's logo on the second screen.
 - **Super Robot Taisen: Original Generation** (USA, Europe, Japan): in battle, the window of the unit under the cursor, made as wide as the screen; your unit's window through its whole turn; the unit an enemy attacks; otherwise the Mission screen. The logo outside battle and in conversations. The second screen fades with the game.
@@ -85,6 +86,7 @@
 - The Sims Bustin' Out: tested on the farm, the game's first lot, only. Other lots, jobs, mini-games and driving haven't been tried; where they show something else, the second screen shows the logo.
 - Pokémon Pinball (Game Boy Color): the flippers make no sound while the ball is in the top half. In German, French, Italian or Spanish, the European version's logo keeps the English tagline.
 - The Legend of Zelda: A Link to the Past: with the SNES layout, the game's own messages and item screen still name the GBA's buttons.
+- Mega Man Zero: beside the pause menu, the Cyber-elf list always shows its first kind, Nurse. On the New Nintendo 3DS, the health bar stays on the game screen, and the game hasn't been tried there.
 
 ## v1.9.6 (2026-12-23)
 
