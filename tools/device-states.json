@@ -68,10 +68,10 @@
   },
   "castlevania-circle-of-the-moon": {
    "Castlevania - Circle of the Moon (USA)": {
-    "1": ["us-play-100.ss", "Playing: the map. Press A, B, START and SELECT together: the logo on the start-up screens, the title and the file menu, not the map (CVC-5)"]
+    "1": ["us-play-100.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo on the start-up screens, the title and the file menu, not the map (CVC-5)"]
    },
    "Castlevania (Europe)": {
-    "1": ["eu-play.ss", "Playing: the map. Press A, B, START and SELECT together: the logo from then on, not the map (CVC-5)"]
+    "1": ["eu-play.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo from then on, not the map (CVC-5)"]
    },
    "Akumajou Dracula - Circle of the Moon (Japan) (Castlevania Advance Collection)": {
     "1": ["jp-play.ss", "Playing: the map"],
@@ -80,9 +80,8 @@
   },
   "castlevania-harmony-of-dissonance": {
    "Castlevania - Harmony of Dissonance (USA)": {
-    "1": ["us-play.ss", "Playing: the map"],
-    "2": ["us-menu.ss", "Load slot 1 first, wait for its map, then load this: the title: the logo, not the map (CVH-4)"],
-    "3": ["us-credits.ss", "Load slot 1 first, then this: the closing scene, the map from before. Press A: in the credits, the logo (CVH-4)"]
+    "1": ["us-reset.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo from then on, not the map (CVH-4)"],
+    "2": ["us-credits.ss", "Load slot 1 first, then this: the closing scene, the map from before. Press A: in the credits, the logo (CVH-4)"]
    },
    "Castlevania - Harmony of Dissonance (Europe)": {
     "1": ["eu-play.ss", "Playing: the map"],
