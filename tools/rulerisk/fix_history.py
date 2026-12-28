@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"f7c3dc47": ("yggdra-union", "MAC", "STICKY"),  # device: kept pages empty on a second start in the same run: black
 	"d40e8cc7": ("yggdra-union", "REG", "INCOMPLETE"),  # device: the intro fades by a few colours at a time, with no register: the logo stayed lit
 	"116eefe0": ("tekken-advance", "TIM", "INCOMPLETE"),  # device: the game cuts to black round its title cards with no fade: the second screen stayed lit
 	"f5b49866": ("super-monkey-ball-jr", "REG", "INCOMPLETE"),  # tests: a TAS on its own core: a preview skipped while the floor loads: a close-up of the floor kept for the whole floor
@@ -1199,4 +1200,5 @@ FIX_DETAIL = {
 	"f5b49866": dict(rule="SMBJ-1", fix="sturdy"),  # taken again from the loading, the button left out
 	"116eefe0": dict(rule="TK-8", fix="sturdy"),  # the game screen itself read each frame
 	"d40e8cc7": dict(rule="YU-8", fix="sturdy"),  # read off the picture
+	"f7c3dc47": dict(rule="YU-2", fix="sturdy"),  # forgotten with their pictures
 }

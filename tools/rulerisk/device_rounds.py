@@ -1046,5 +1046,6 @@ ROUNDS = {
 	],
 	"yggdra-union": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 1),  # the intro's fades; Conditions is a request
+		("2026-12-28", "side build rpg-batch-dec27 2 (952ed3d5)", 1),  # only the logo or black on the USA and Europe ROMs: a second start
 	],
 }
