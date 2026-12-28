@@ -486,6 +486,8 @@ FIXES = {
 	"9b71ec92": ("lady-sia", "LOGO", "CONTENT"),  # device: a ragged pink glow round it
 	"4e16125c": ("super-robot-taisen-original-generation", "LOGO", "RANGE"),  # device (the owner, side build 22): all three logos cut at the top or bottom
 	"4e16125c/2": ("super-robot-taisen-original-generation", "LOGO", "CONTENT"),  # device (the owner, side build 22): Japan's blue line round the ring
+	"1b1084c4": ("super-robot-taisen-original-generation-2", "RAM", "WRONGVAR"),  # device (the owner, side build 3): the hover bar stayed on the battleship (0x02000850 isn't an aiming flag)
+	"1b1084c4/2": ("super-robot-taisen-original-generation-2", "RAM", "RACE"),  # device (the owner, side build 3): the hover bar showed for a frame (the test read after the frame it came)
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -963,4 +965,6 @@ FIX_DETAIL = {
 	"9b71ec92": dict(rule="LS-1", fix="sturdy"),  # a mask of its own, one even edge
 	"4e16125c": dict(rule="SRTOG-1", fix="sturdy"),  # the whole ring measured on the title
 	"4e16125c/2": dict(rule="SRTOG-1", fix="sturdy"),  # the edge's shades left out
+	"1b1084c4": dict(rule="SRTOG2-10", fix="sturdy"),  # the aiming test dropped for the bars' shape
+	"1b1084c4/2": dict(rule="SRTOG2-10", fix="sturdy"),  # the rested-frames count, a frame ahead
 }

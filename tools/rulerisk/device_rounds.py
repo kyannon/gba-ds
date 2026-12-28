@@ -898,5 +898,6 @@ ROUNDS = {
 	"super-robot-taisen-original-generation-2": [
 		("2026-12-26", "side build super-robot-taisen-original-generation-2 1 (2b95ea35)", 0),  # "the rules feel OK so far" (four wishes, no faults)
 		("2026-12-27", "side build super-robot-taisen-original-generation-2 2 (d413223d)", 0),  # "rules otherwise are working as intended on device"
+		("2026-12-27", "side build super-robot-taisen-original-generation-2 3 (c708aa4d)", 2),  # the hover bar for a frame; not hidden on the battleship
 	],
 }
