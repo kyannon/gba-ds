@@ -18,6 +18,8 @@ typedef struct LogoMask {
 	int nPatch;
 } LogoMask;
 
+/* Need for Speed: Underground, Underground 2 and Most Wanted, The Simpsons: Road Rage, Driv3r and Taxi 3 (every release) */
+extern const LogoMask logoMaskNSU, logoMaskNSU2, logoMaskNSMW, logoMaskSRR, logoMaskDR3, logoMaskTX3;
 extern const LogoMask logoMaskTHPS2;
 extern const LogoMask logoMaskSK8;
 extern const LogoMask logoMaskTHPS3;

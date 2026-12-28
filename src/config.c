@@ -388,7 +388,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("save_on_quit", autoSave)
 	BOOL("auto_load", autoLoad)
 	BOOL("quick_bar_pinned", barPinned)
-	if (!strcmp(key, "quick_bar_hint")) return true; /* (the hint is gone since v1.9.7; the key is still in players' files) */
+	if (!strcmp(key, "quick_bar_hint")) return true; /* (the hint is gone since v2.0; the key is still in players' files) */
 	BOOL("show_all", showAll)
 	BOOL("left_stick_dpad", leftStickDpad)
 	if (!strcmp(key, "pause_menu")) {

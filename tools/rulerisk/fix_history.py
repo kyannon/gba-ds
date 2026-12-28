@@ -41,20 +41,54 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
+	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
+	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
+	"4f4e76cf": ("the-simpsons-road-rage", "GEO", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): "AVERAGE +$50" cut at the face's box, which took in the strip beside it
+	"ea3017a2": ("the-simpsons-road-rage", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 1): part of the big arrow taken with the moved pieces
+	"ea3017a2/2": ("the-simpsons-road-rage", "LOGO", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the logo cut from the title, where Homer covers part of it
+	"531caf51": ("need-for-speed-most-wanted", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the same as Underground's
+	"da44b9ed": ("need-for-speed-underground", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the moved figures on the game screen for a few frames as the pause page opens
+	"311765cb": ("driv3r", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): the minimap sliding in from past where it was looked for
+	"caffce00": ("driv3r", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the minimap on the game screen for a frame as a level loads and after a pause
+	"caffce00/2": ("driv3r", "TIM", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the crosshair closing to black not followed
+	"78109018": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
+	"6e6b8f5f": ("boktai-2-solar-boy-django", "MAC", "INCOMPLETE"),  # tests: the ITEM page keeps the line it was left on (SELECT + A): the clock would have been the sunrise or sunset time
+	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
+	"e1632c6b": ("boktai-3-sabatas-counterattack", "RAM", "INCOMPLETE"),  # tests: every scene visited: the same in its boss fights
+	"e1632c6b/2": ("boktai-3-sabatas-counterattack", "RAM", "INCOMPLETE"),  # tests: the same visit: places whose menu has no Map page (San Miguel, the last area, the bike race): the last dungeon's map stayed up
+	"c5e7c3c7": ("road-trip-shifting-gears", "GEO", "RANGE"),  # device (the owner, Dec 28, eight driving games 1): the third lap time cut between the screens: the moved box held two rows
+	"c5e7c3c7/2": ("road-trip-shifting-gears", "REG", "OVERLOAD"),  # device (the owner, Dec 28, eight driving games 1): the results taken for a race and cut up
+	"c5e7c3c7/3": ("road-trip-shifting-gears", "TIM", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the opening's fades to white not followed
+	"563c5bf0": ("super-mario-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: a giant boss on the scenery's layer: grey behind the status screen
+	"563c5bf0/2": ("super-mario-advance-3", "RAM", "INCOMPLETE"),  # tests: the same run: the last level's status on the world's panel, and into the next level when the page wasn't ready
+	"563c5bf0/3": ("mario-and-luigi-superstar-saga", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: scenery on the plain backdrop colour: black holes
+	"563c5bf0/4": ("mario-and-luigi-superstar-saga", "REG", "INCOMPLETE"),  # tests: the same run: the last battle's scenery as the next one's star clears
+	"563c5bf0/5": ("mario-and-luigi-superstar-saga", "RAM", "INCOMPLETE"),  # tests: the same run: Bros. Info through the credits
+	"563c5bf0/6": ("golden-sun", "RAM", "WRONGVAR"),  # tests: a whole TAS played here: the byte for the menu's screens holds other things on the world map: no Status there, in every release
+	"563c5bf0/7": ("golden-sun", "REG", "INCOMPLETE"),  # tests: the same run: the last Status after a reset and in the credits
+	"563c5bf0/8": ("golden-sun", "RAM", "INCOMPLETE"),  # tests: the same run: a Djinni's own battle reads as walking about
+	"563c5bf0/9": ("golden-sun", "RAM", "INCOMPLETE"),  # tests: the same run: the battle's Status kept after fleeing
+	"563c5bf0/10": ("golden-sun", "MAC", "INCOMPLETE"),  # tests: found beside it: the party menu's cursor on Flee: no Status
+	"563c5bf0/11": ("golden-sun-2", "RAM", "INCOMPLETE"),  # tests: found beside it: the battle's Status kept after the battle
 	"116eefe0": ("tekken-advance", "TIM", "INCOMPLETE"),  # device: the game cuts to black round its title cards with no fade: the second screen stayed lit
 	"f5b49866": ("super-monkey-ball-jr", "REG", "INCOMPLETE"),  # tests: a TAS on its own core: a preview skipped while the floor loads: a close-up of the floor kept for the whole floor
 	"ed23ec8f": ("river-city-ransom-ex", "REG", "OVERLOAD"),  # device: the game's fade registers run on an empty, black screen after the ATLUS logo: the second screen lit up and went out again
 	"e79cc395": ("sonic-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: four boss fights' display has other layers on: the logo, the HUD on the game screen
+	"38733a50": ("hamtaro-ham-ham-games", "REG", "INCOMPLETE"),  # device (the owner's notes, Dec 28, side build 1): the medal table stayed lit as the game faded to black at a door
+	"38733a50/2": ("hamtaro-ham-ham-games", "OAM", "OVERLOAD"),  # tests (Dec 28): the empty sprite list as the game starts taken for an event's figures
 	"e79cc395/2": ("sonic-advance-3", "OAM", "OVERLOAD"),  # tests: the same run: a special key in an act is the hubs' key icon: a hub's layout
 	"e79cc395/3": ("crash-bandicoot-the-huge-adventure", "TIM", "RACE"),  # tests: a whole TAS played here: the level's page over the Warp Room for up to half a second
 	"e79cc395/4": ("crash-bandicoot-the-huge-adventure", "REG", "INCOMPLETE"),  # tests: found beside it: WARP ROOM from the pause: the page on the black between
 	"e79cc395/5": ("crash-bandicoot-2-n-tranced", "TIM", "RACE"),  # tests: the same as The Huge Adventure's
 	"e79cc395/6": ("crash-bandicoot-2-n-tranced", "REG", "INCOMPLETE"),  # tests: the same as The Huge Adventure's
+	"0da02fd6": ("hamtaro-rainbow-rescue", "REG", "INCOMPLETE"),  # device (the owner's notes, Dec 28, side build 1): the logo stayed lit through the fades to white as the game starts
 	"e79cc395/7": ("super-monkey-ball-jr", "RAM", "WRONGVAR"),  # tests: a TAS that goes wrong here: the "mode" wanders in play, 0 for up to 50 frames: the preview gone
 	"a5baab78": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # device: a beaten castle's own fade (mode 0x28) not held: the bar back on the game screen for it, in every release
 	"bb8e87bf": ("super-mario-advance-2", "REG", "REGION"),  # tests: a whole TAS played here (Dec 26): BG0's screen block 0x10 lower in Japan, and another value in Bowser's fight: the bar back on the game screen
 	"bb8e87bf/2": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # tests: the same run: some levels have ground on the scenery's layer: told by the game's own kind of level
 	"bb8e87bf/3": ("super-mario-advance-2", "PIX", "OVERLOAD"),  # tests: the same run: a message box opening taken for a wipe: a hole in the second screen
+	"dac22297": ("hamtaro-ham-ham-heartbreak", "REG", "INCOMPLETE"),  # tests (Dec 28): Rainbow Rescue's fault, looked for here too
 	"bb8e87bf/4": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # tests: the same run: the bonus game, balloon ride and ending counted as the world map
 	"bb8e87bf/5": ("super-mario-advance-4", "GEO", "INCOMPLETE"),  # tests: a whole TAS played here: World 5's sky and a fortress's far pillars on a layer not taken
 	"bb8e87bf/6": ("super-mario-advance-4", "REG", "OVERLOAD"),  # tests: the same run: the credits' sea scene has the world map's layers on: the inventory
@@ -639,11 +673,14 @@ FIX_DETAIL = {
 	"a9dcf0cc": dict(rule="MMBN3-7", fix="sturdy"),  # forgotten as a state loads, not told by the cursor alone
 	"fa51831e": dict(rule="MMBN3-6", fix="patch"),  # two settling frames, not four
 	"fa51831e/2": dict(rule="MMBN-6", fix="sturdy"),  # the map's memory kept while the game's played
+	"38733a50": dict(rule="HHG-5", fix="sturdy"),
+	"38733a50/2": dict(rule="HHG-7", fix="sturdy"),
 	"13f1ad5c": dict(rule="MMBN-7", fix="sturdy"),  # the hidden copy lent, no third one
 	"3e7f4df5": dict(rule="FT-7", fix="sturdy"),  # a town told from a battle by the unit table, the game's own units, not the mode byte alone
 	"f7092af7": dict(rule="RSD-4", fix="sturdy"),  # the title layer's palette indices instead of colours
 	"32d491b2": dict(rule="RSD-4", fix="sturdy"),  # a mask along the lettering's outlines
 	"95ff6f42": dict(rule="YSC-4", fix="sturdy"),  # a mask along the lettering's outlines
+	"0da02fd6": dict(rule="HRR-4", fix="sturdy"),
 	"a1d5416b": dict(rule="YSC-9", fix="sturdy"),  # the duel and walking screens told apart by their registers
 	"b74eeb52": dict(rule="RSD-9", fix="sturdy"),  # the duel and walking screens told apart by their registers
 	"8640d750": dict(rule="TOP-2", fix="sturdy"),  # the logo with the menu open, no picture taken from it
@@ -651,6 +688,7 @@ FIX_DETAIL = {
 	"242f9d60/2": dict(rule="PMC-2", fix="patch"),  # the banner's edge colour cleared all round
 	"3707cf03": dict(rule="PMC-6", fix="patch"),  # round 2's camera and maze handled too
 	"97dea2c0": dict(rule="PMC-8", fix="patch"),  # Japan's addresses beside the others'
+	"dac22297": dict(rule="HHB-4", fix="sturdy"),
 	"39c5231d": dict(rule="PMC-8", fix="sturdy"),  # the point the game places its characters from moved in the copy as its camera is
 	"fff68f52": dict(rule="PMC-8/score", fix="patch"),  # a fallback, the cause not found
 	"8640d750/2": dict(rule="TOP-7", fix="patch"),  # the flag's address by the release
@@ -1195,6 +1233,36 @@ FIX_DETAIL = {
 	"e79cc395/6": dict(rule="CB2-6", fix="sturdy"),  # held from the pause to the next place
 	"e79cc395/7": dict(rule="SMBJ-3", fix="sturdy"),  # the top HUD's own sprite says play
 	"ed23ec8f": dict(rule="RCR-6", fix="sturdy"),  # black for as long as the game's own picture is
+	"78109018": dict(rule="GS2-1", fix="sturdy"),
+	"563c5bf0": dict(rule="SM3-1", fix="sturdy"),
+	"563c5bf0/2": dict(rule="SM3-3", fix="sturdy"),
+	"563c5bf0/3": dict(rule="ML-3", fix="sturdy"),
+	"563c5bf0/4": dict(rule="ML-3", fix="sturdy"),
+	"563c5bf0/5": dict(rule="ML-1", fix="sturdy"),
+	"563c5bf0/6": dict(rule="GS-1", fix="sturdy"),
+	"563c5bf0/7": dict(rule="GS-4", fix="patch"),
+	"563c5bf0/8": dict(rule="GS-8", fix="sturdy"),
+	"563c5bf0/9": dict(rule="GS-7", fix="sturdy"),
+	"563c5bf0/10": dict(rule="GS-7", fix="sturdy"),
+	"563c5bf0/11": dict(rule="GS2-7", fix="sturdy"),
 	"f5b49866": dict(rule="SMBJ-1", fix="sturdy"),  # taken again from the loading, the button left out
+	"b9ded35d": dict(rule="SBD-1", fix="patch"),  # 1 taken as free too
+	"e1632c6b": dict(rule="SSC-1", fix="patch"),  # 1 taken as free too
+	"e1632c6b/2": dict(rule="SSC-10", fix="sturdy"),  # the menu's own flag for a Map page
+	"6e6b8f5f": dict(rule="SBD-3", fix="sturdy"),  # by the game's own byte for the line
 	"116eefe0": dict(rule="TK-8", fix="sturdy"),  # the game screen itself read each frame
+	"c5e7c3c7": dict(rule="RTS-4", fix="sturdy"),  # a row for every lap, the ranking lower
+	"c5e7c3c7/2": dict(rule="RTS-6", fix="sturdy"),  # told by the results' own display setting
+	"c5e7c3c7/3": dict(rule="RTS-9", fix="sturdy"),  # the whole frame's fade followed
+	"caffce00": dict(rule="DR3-3", fix="sturdy"),  # hidden through black and the map too
+	"caffce00/2": dict(rule="DR3-8", fix="sturdy"),  # by the crosshair's own size
+	"311765cb": dict(rule="DR3-3", fix="sturdy"),  # to the screen's edge
+	"da44b9ed": dict(rule="NSU-5", fix="sturdy"),  # the last clean race picture held till they are gone
+	"531caf51": dict(rule="NSMW-5", fix="sturdy"),  # the last clean race picture held till they are gone
+	"ea3017a2": dict(rule="SRR-3", fix="sturdy"),  # the pieces' own sprites only
+	"ea3017a2/2": dict(rule="SRR-1", fix="sturdy"),  # the options menu's whole one, recoloured
+	"4f4e76cf": dict(rule="SRR-3", fix="sturdy"),  # the box ends at the face
+	"b3211995": dict(rule="SW-7", fix="sturdy"),
+	"b3211995/2": dict(rule="SW-5", fix="sturdy"),
+	"b3211995/3": dict(rule="SW-2", fix="sturdy"),
 }
