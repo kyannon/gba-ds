@@ -54,6 +54,7 @@ FIXES = {
 	"bb8e87bf": ("super-mario-advance-2", "REG", "REGION"),  # tests: a whole TAS played here (Dec 26): BG0's screen block 0x10 lower in Japan, and another value in Bowser's fight: the bar back on the game screen
 	"bb8e87bf/2": ("super-mario-advance-2", "GEO", "OVERLOAD"),  # tests: the same run: some levels have ground on the scenery's layer: told by the game's own kind of level
 	"bb8e87bf/3": ("super-mario-advance-2", "PIX", "OVERLOAD"),  # tests: the same run: a message box opening taken for a wipe: a hole in the second screen
+	"dac22297": ("hamtaro-ham-ham-heartbreak", "REG", "INCOMPLETE"),  # tests (Dec 28): Rainbow Rescue's fault, looked for here too
 	"bb8e87bf/4": ("super-mario-advance-2", "RAM", "INCOMPLETE"),  # tests: the same run: the bonus game, balloon ride and ending counted as the world map
 	"bb8e87bf/5": ("super-mario-advance-4", "GEO", "INCOMPLETE"),  # tests: a whole TAS played here: World 5's sky and a fortress's far pillars on a layer not taken
 	"bb8e87bf/6": ("super-mario-advance-4", "REG", "OVERLOAD"),  # tests: the same run: the credits' sea scene has the world map's layers on: the inventory
@@ -650,6 +651,7 @@ FIX_DETAIL = {
 	"242f9d60/2": dict(rule="PMC-2", fix="patch"),  # the banner's edge colour cleared all round
 	"3707cf03": dict(rule="PMC-6", fix="patch"),  # round 2's camera and maze handled too
 	"97dea2c0": dict(rule="PMC-8", fix="patch"),  # Japan's addresses beside the others'
+	"dac22297": dict(rule="HHB-4", fix="sturdy"),
 	"39c5231d": dict(rule="PMC-8", fix="sturdy"),  # the point the game places its characters from moved in the copy as its camera is
 	"fff68f52": dict(rule="PMC-8/score", fix="patch"),  # a fallback, the cause not found
 	"8640d750/2": dict(rule="TOP-7", fix="patch"),  # the flag's address by the release

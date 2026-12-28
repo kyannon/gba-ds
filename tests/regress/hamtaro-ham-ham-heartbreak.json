@@ -91,6 +91,106 @@
    ]
   },
   {
+   "id": "hhb-us-start-fades",
+   "rom": "AH3E",
+   "desc": "as the game starts, the logo fades to white and back with the game screen",
+   "rules": [
+    "HHB-4"
+   ],
+   "shots": {
+    "white": 40,
+    "rising": 98,
+    "lit": 150,
+    "white-again": 252
+   },
+   "checks": [
+    {
+     "rule": "HHB-4",
+     "what": "white, as the game screen",
+     "type": "pixels",
+     "shot": "white",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       980,
+       72,
+       "FFFFFF"
+      ],
+      [
+       40,
+       690,
+       "FFFFFF"
+      ],
+      [
+       980,
+       690,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "HHB-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "lit",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "HHB-4",
+     "what": "white, as the game screen",
+     "type": "pixels",
+     "shot": "white-again",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       980,
+       72,
+       "FFFFFF"
+      ],
+      [
+       40,
+       690,
+       "FFFFFF"
+      ],
+      [
+       980,
+       690,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "hhb-us-clubhouse",
    "rom": "AH3E",
    "state": "hamtaro-ham-ham-heartbreak/us-clubhouse.ss",
