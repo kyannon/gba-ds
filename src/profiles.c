@@ -27955,6 +27955,8 @@ static const MapProfile profiles[] = {
 		},
 		/* the DOOM II over the main menu: sprites, down to row 58 (the menu's lines below them) (DOOM2-1) */
 		.logo = { .steps = { { 0, 1200 }, { K_START, 6 }, { 0, 120 } }, .layer = 4, .maxY = 58 },
+		/* the view at the screen's bottom, 32 more rows of it over it (DOOM2-8) */
+		.above = { .on = { { D2_V_IN, 0xFF, 1 } }, .map = { { D2_V_MAP, 0xFF, 1 } }, .menu = { { D2_V_MENU, 0xFF, 1 } }, .seam = 30, .patch = d2Above, .ready = D2_READY, .sprites = true },
 		.controls = { .fps = d2_fps },
 	},
 	{

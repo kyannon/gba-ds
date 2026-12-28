@@ -9,14 +9,29 @@
 #define D2_MAP 0x03001140u  /* 1 while the automap is up */
 #define D2_MENU 0x030026CCu /* the menu that is up (a pointer), 0 in play */
 #define D2_KEYS 0x030010B0u /* the control setup in force: a halfword of buttons for each thing (d2_fps) */
+#define D2_READY 0x03000500u /* 1 when a view is finished, until the page is turned in vblank */
 #define D2_V_PLAY 0xF0000A10u
 #define D2_V_OUT 0xF0000A11u
 #define D2_V_MAP 0xF0000A12u
+#define D2_V_MENU 0xF0000A14u /* ... with a menu up */
 #define D2_V_IN 0xF0000A13u /* in a level: the status bar is on the second screen */
 
 static bool d2_level(Emu* e) {
 	return emu_read32(e, D2_VIEW) == D2_IN_LEVEL;
 }
+
+/* What the view copy changes (DOOM2-8), the same in both releases and in the PC conversion: the horizon's row, which the
+ * engine keeps in memory (64, the middle of its view); and the sky, a picture drawn row for row from the view's top: from
+ * 32 rows down, and over that the same sky upwards again. The words from 0x03004FC4 are its loop in place of the game's
+ * unrolled one: i = y - 32; for each row: *d = i < 0 ? s[-2 * i] : *s, ++s, ++i, d += a row */
+static const AbovePatch d2Above[] = {
+	{ 0x02031F60, 64, 96 },
+	{ 0x03004F8C, 0xE59E5010, 0xE3A05020 }, { 0x03004FC4, 0xE214000F, 0xE0415005 }, { 0x03004FC8, 0x0A000002, 0xE3550000 },
+	{ 0x03004FCC, 0xE2600010, 0xA1A00006 }, { 0x03004FD0, 0xE08FF180, 0xB0460105 }, { 0x03004FD4, 0xE1A00000, 0xE1D000B0 },
+	{ 0x03004FD8, 0xE0D600B2, 0xE2866002 }, { 0x03004FDC, 0xE0C30FB0, 0xE2855001 }, { 0x03004FE0, 0xE0D600B2, 0xE0C30FB0 },
+	{ 0x03004FE4, 0xE0C30FB0, 0xE2544001 }, { 0x03004FE8, 0xE0D600B2, 0xCAFFFFF6 }, { 0x03004FEC, 0xE0C30FB0, 0xEA00001B },
+	{ 0 }
+};
 
 static uint32_t d2_virt(Emu* e, uint32_t addr) {
 	const bool in = d2_level(e), menu = emu_read32(e, D2_MENU) != 0, map = emu_read32(e, D2_MAP) & 1;
@@ -24,6 +39,7 @@ static uint32_t d2_virt(Emu* e, uint32_t addr) {
 	case D2_V_PLAY: return in && !menu && !map;
 	case D2_V_OUT: return !in;
 	case D2_V_MAP: return in && map;
+	case D2_V_MENU: return in && menu;
 	case D2_V_IN: return in;
 	}
 	return 0;
