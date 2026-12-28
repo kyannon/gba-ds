@@ -734,6 +734,76 @@
      ]
     }
    ]
+  },
+  {
+   "id": "nsu2-career",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/career.ss",
+   "desc": "Go Underground (a finished save), its first event: the time left and the lap",
+   "rules": [
+    "NSU2-2",
+    "NSU2-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ]
+   ],
+   "shots": {
+    "count": 300,
+    "race": 1000
+   },
+   "checks": [
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "count",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
   }
  ]
 }
