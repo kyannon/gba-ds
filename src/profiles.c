@@ -20884,6 +20884,54 @@ static void mdg_jpn(MapProfile* p) {
 	mdg_shift(p, MDG_SHIFT_J);
 }
 
+/* ------------------------------------------------------ Alien Hominid
+ *
+ * docs/games/alien-hominid.md. START's gadget screen (SCORE, LIVES, CONTINUES on BG0, the gadget BG1, its choices
+ * sprites), taken on the hidden copy without its sprites; the level's HUD (sprites, top left) moved into it. */
+#define AH_V_PLAY 0xF0000001u
+#define AH_V_GADGET 0xF0000002u
+#define AH_V_FADE 0xF0000003u
+/* a level (on foot, driving, in the saucer): its first layer's settings, and the HUD's first icon (16x16 at 0,1, tile 0, priority 0; its palette changes with the
+ * weapon) */
+static bool ah_play(Emu* e) {
+	if (emu_read16(e, 0x04000008) != 0x1C00 || (emu_read16(e, 0x04000000) & 0x1107) != 0x1100) return false;
+	return (emu_read16(e, 0x07000000) & 0xC3FF) == 1 && (emu_read16(e, 0x07000002) & 0xC1FF) == 0x4000 && !(emu_read16(e, 0x07000004) & 0xFFF);
+}
+/* the gadget screen with its figures on it: the menus' gadget has none of BG0's */
+/* (matches no sprite: the lives' heart, which the HUD shows for a moment as a life goes and the gadget always counts, is
+ * drawn nowhere) */
+static const SpriteRule ahNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+static bool ah_gadget(Emu* e) {
+	return emu_read16(e, 0x04000008) == 0x1C40 && emu_read16(e, 0x0400000A) == 0x1D48 && (emu_read16(e, 0x04000000) & 0x1F07) == 0x1300 &&
+	       emu_read16(e, 0x0400000C) == 0x0040;
+}
+static uint32_t ah_virt(Emu* e, uint32_t addr) {
+	if (addr == AH_V_PLAY) return ah_play(e);
+	/* its fades to black and back, by the display's brightness (AH-4) */
+	if (addr == AH_V_FADE) return (emu_io16(e, 0x50) & 0x80) && (emu_io16(e, 0x54) & 0x1F);
+	/* (the game goes through black into the gadget screen and back, setting its screens up there) */
+	if (addr == AH_V_GADGET) return ah_gadget(e) || (emu_io16(e, 0x54) & 0x1F) == 16;
+	return 0;
+}
+static const char* ah_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!ah_play(s)) return "not in a level";
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, ah_gadget, 4, 120)) return "the gadget screen didn't come up";
+	/* (its fade in: until the picture holds still) */
+	uint32_t last = 0;
+	for (int f = 0, same = 0; f < 90 && same < 6 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		uint32_t v = (fb[10 * GBA_W + 40] ^ fb[70 * GBA_W + 200] << 1) & 0xFFFFFF;
+		same = v == last ? same + 1 : 0, last = v;
+	}
+	paint_layers(s, out, w, 0x0F, 0, 0, GBA_W - 1, GBA_H - 1);
+	return NULL;
+}
+
 /* ---------------------------------------------------------------- Jet Grind Radio
  *
  * docs/games/jet-grind-radio.md. Jet Grind Radio (USA) and Jet Set Radio (Europe). Skating a level:
@@ -26275,6 +26323,29 @@ static const MapProfile profiles[] = {
 			.drop = true,
 			/* the game's fades (MMZ4-6) */
 			.fadeLit = mmz_lit,
+		},
+	},
+	{
+		/* Alien Hominid (Europe): the gadget screen with the HUD on it, see ah_compose (docs/games/alien-hominid.md) */
+		.codes = { "BAHP" },
+		.title = "Alien Hominid",
+		/* the title's hand-drawn letters, BG2, past the language list (AH-1) */
+		.logo = { .steps = { { 0, 1000 }, { K_A, 4 }, { 0, 100 }, { K_A, 4 }, { 0, 200 } }, .layer = 2, .maxY = 120, .holes = { { 176, 90, 200, 102 } } },
+		.compose = ah_compose,
+		.virt = ah_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.interval = 60,
+		.live = { { AH_V_PLAY, 1, 1, 4 } },
+		.logoIf = { { AH_V_PLAY, 1, 0, 4 }, { AH_V_GADGET, 1, 0, 4 } },
+		.logoIfLast = true,
+		.hud = {
+			.on = { { AH_V_PLAY, 1, 1, 4 } },
+			.freeze = { { AH_V_FADE, 1, 1, 4 } },
+			.fadeWhole = true,
+			.keep = { { AH_V_GADGET, 1, 1, 4 } },
+			.objs = { { 0, 1, 8, 17, 0, 13, 0 }, { 36, -20, 60, 8, 14, 21, 0 } },
+			.moves = { { 0, 0, 35, 24, 'C', 120, 'T', 86, .q = 4 }, { 36, 0, 80, 24, 'X', 0, 'Y', 0, .q = 2, .with = &ahNever } },
+			.mapBelow = true,
 		},
 	},
 	{

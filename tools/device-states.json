@@ -1941,6 +1941,34 @@
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
   },
+  "alien-hominid": {
+   "Alien Hominid (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-level-1-1.ss",
+     "Level 1-1: the gadget with the two bars (AH-2, AH-3). Then press START: the pause: the last picture stays."
+    ],
+    "2": [
+     "eu-space.ss",
+     "Level 1-4, in the saucer: shield and gun on the gadget (AH-2)."
+    ],
+    "3": [
+     "eu-level-2-1.ss",
+     "Level 2-1, in the snow (AH-2)."
+    ],
+    "4": [
+     "eu-level-3-1.ss",
+     "Level 3-1, in the desert (AH-2)."
+    ],
+    "5": [
+     "eu-weapon.ss",
+     "Another weapon, the icons in other colours (AH-2)."
+    ],
+    "6": [
+     "eu-menu.ss",
+     "The menu: the logo (AH-5)."
+    ]
+   }
+  },
   "mario-power-tennis": {
    "Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It)": {
     "1": ["us-serve.ss", "The Vs. card (USA): the game as it is, the logo on the second screen (MPT-5). Press A: 1st Serve, and about two thirds of a second later the court stands still over both screens: the top screen from the fence down past the net, the bottom one the near half with Mario, 1st Serve and the point counter on the top screen (MPT-2, MPT-3). Wrong: the court scrolling up and down, a player shown twice or a head marker at a screen's edge, a message on the bottom screen or on both."],
