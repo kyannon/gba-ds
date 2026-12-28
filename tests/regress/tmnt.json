@@ -113,6 +113,28 @@
    ]
   },
   {
+   "id": "tmnt-us-act-1-bonus",
+   "rom": "BEXE",
+   "state": "tmnt/us-act-1-bonus.ss",
+   "desc": "a combo's points on their way into the score, on the second screen; the money there all along",
+   "rules": [
+    "TMNT-3",
+    "TMNT-2"
+   ],
+   "shots": {
+    "go": 10,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "TMNT-3",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
    "id": "tmnt-us-act-1-hits",
    "rom": "BEXE",
    "state": "tmnt/us-act-1-hits.ss",

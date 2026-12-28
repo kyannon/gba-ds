@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 638 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 650 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -467,6 +467,12 @@ game (
 	region "USA"
 	serial "ACHE"
 	rom ( name "Castlevania - Harmony of Dissonance (USA) (Castlevania Advance Collection).gba" size 8388608 crc 3A1E789A md5 35DB4A2BACDEC253672DB68E73A41005 sha1 58A562662F416846B7E3575DA2844F2FDA72F6C1 serial "ACHE" )
+)
+game (
+	name "Choro Q Advance 2 (Japan)"
+	region "Japan"
+	serial "AQ2J"
+	rom ( name "Choro Q Advance 2 (Japan).gba" size 4194304 crc F5ED5F14 md5 35132FB11EA80DBA872A8EDEB9BA42D6 sha1 CA76D5C2AF1CAF0B2562F922C99A0109586E9227 serial "AQ2J" )
 )
 game (
 	name "Crash Bandicoot - The Huge Adventure (USA)"
@@ -1113,6 +1119,37 @@ game (
 	region "USA"
 	serial "A2GE"
 	rom ( name "GT Advance 3 - Pro Concept Racing (USA).gba" size 8388608 crc 0A331E11 md5 C283484D8F35B059BBFF9E4D852C5420 sha1 F1B9DD89D0E1151B47545EAB381FB44C8F4DCCA5 serial "A2GE" )
+)
+game (
+	name "Gadget Racers (Europe) (En,Fr,De)"
+	region "Europe"
+	language "English / French / German"
+	serial "AQ2P"
+	rom ( name "Gadget Racers (Europe) (En,Fr,De).gba" size 8388608 crc D2BC5027 md5 963C095C626A5DAC37251853D406597F sha1 7A7CD2860C677AAF6D45814877727E0077C7707B serial "AQ2P" )
+)
+game (
+	name "Game & Watch Gallery 4 (USA)"
+	region "USA"
+	serial "AQWE"
+	rom ( name "Game & Watch Gallery 4 (USA).gba" size 4194304 crc 7E90CEA2 md5 89BD27CD7228736D9C00461ABD20C208 sha1 56BE8E044ABA698F1D573053B5AF8E0C0BFCC060 serial "AQWE" )
+)
+game (
+	name "Game & Watch Gallery 4 (USA) (Virtual Console)"
+	region "USA"
+	serial "AQWE"
+	rom ( name "Game & Watch Gallery 4 (USA) (Virtual Console).gba" size 4194304 crc 0A517352 md5 ACFD5C0223A5719665D464D72B6D1B33 sha1 3FD362B2E05F86F430BB5225CBEB4A8D04EF9D1F serial "AQWE" )
+)
+game (
+	name "Game & Watch Gallery Advance (Europe)"
+	region "Europe"
+	serial "AQWP"
+	rom ( name "Game & Watch Gallery Advance (Europe).gba" size 4194304 crc 85C837AF md5 A08C51144B35F3A09BA1C65B583FEDDD sha1 3D6935D925A375ADD5532B50816C497D3CD67C59 serial "AQWP" )
+)
+game (
+	name "Game & Watch Gallery Advance (Europe) (Virtual Console)"
+	region "Europe"
+	serial "AQWP"
+	rom ( name "Game & Watch Gallery Advance (Europe) (Virtual Console).gba" size 4194304 crc F1098A5F md5 923410C2A52DECB781A381F399F2DD2B sha1 A5E44ABD785EBA858D966BE75135D4A39687DF46 serial "AQWP" )
 )
 game (
 	name "Game Boy Wars Advance 1+2 (Japan)"
@@ -2836,6 +2873,18 @@ game (
 	rom ( name "Rebelstar - Tactical Command (USA).gba" size 4194304 crc FB6C590F md5 C4874D3F181E4293F27F25AD52763E50 sha1 E2556BCE89C4B542786C741DC49EF28AFAB917FF serial "BRLE" )
 )
 game (
+	name "Rhythm Tengoku (Japan)"
+	region "Japan"
+	serial "BRIJ"
+	rom ( name "Rhythm Tengoku (Japan).gba" size 16777216 crc 349D7025 md5 F81F60FDB2FD774C72A170A1805DB52E sha1 67F8ADACFF79C15D028FFFD90DE3A77D9AD0602D serial "BRIJ" )
+)
+game (
+	name "Rhythm Tengoku (Japan) (Rev 1)"
+	region "Japan"
+	serial "BRIJ"
+	rom ( name "Rhythm Tengoku (Japan) (Rev 1).gba" size 16777216 crc A6CD88E1 md5 5B2D4704CE570D89AE956025BD1036DB sha1 E0AACA45045E408E7E1072BDE5B39278111E1952 serial "BRIJ" )
+)
+game (
 	name "River City Ransom EX (USA)"
 	region "USA"
 	serial "BDTE"
@@ -2980,6 +3029,12 @@ game (
 	rom ( name "Shantae Advance - Risky Revolution (World) (Limited Run Games).gba" size 16777216 crc 31265C5D md5 A82BD152BAF314B0D69A12A47C38E60F sha1 13BA1AB9AF37FE874BB8A7C34C7597FA8554A241 )
 )
 game (
+	name "Shifting Gears - Road Trip (USA)"
+	region "USA"
+	serial "A6RE"
+	rom ( name "Shifting Gears - Road Trip (USA).gba" size 4194304 crc 549BF1C5 md5 740F84915F53447D3AFB111ACDFB0677 sha1 9A332CEC82DFF9130248A2525D0151FAE52DD258 serial "A6RE" )
+)
+game (
 	name "Shin Megami Tensei (Japan)"
 	region "Japan"
 	serial "AAUJ"
@@ -3008,6 +3063,20 @@ game (
 	region "Japan"
 	serial "AVSJ"
 	rom ( name "Shinyaku Seiken Densetsu (Japan).gba" size 16777216 crc 31B220E5 md5 B697E95BB90B9DC670CA4872C72BD36C sha1 2970BD5CC070C989B6C0D486263366EE718E7AEA serial "AVSJ" )
+)
+game (
+	name "Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1)"
+	region "USA"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "AS4E"
+	rom ( name "Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1).gba" size 8388608 crc 41F55560 md5 EE34036BFCC29DE83FDFFA8ADFA697C9 sha1 86E88EFE3E8C8D7341A990B1DA40EA6C7E66D9A7 serial "AS4E" )
+)
+game (
+	name "Shrek - Swamp Kart Speedway (USA, Europe) (En,Fr,De,Es,It,Nl)"
+	region "USA / Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "AS4E"
+	rom ( name "Shrek - Swamp Kart Speedway (USA, Europe) (En,Fr,De,Es,It,Nl).gba" size 8388608 crc 91483D87 md5 BE807A4D9DFE2F283760CEE1ECD28A5B sha1 E4897B897EAC0D852789D5FCA2CC587FAEC04B6E serial "AS4E" )
 )
 game (
 	name "Sims, The (Japan)"
@@ -3593,6 +3662,12 @@ game (
 	region "USA / Australia"
 	serial "AN8E"
 	rom ( name "Tales of Phantasia (USA, Australia).gba" size 8388608 crc 01A0FCA8 md5 70FA9E5D34134D1B46D9ABDB43FEA624 sha1 262E9393119CB1991A27A3DDD5A070AE3C60CEE9 serial "AN8E" )
+)
+game (
+	name "Taxi 3 (France)"
+	region "France"
+	serial "AXQF"
+	rom ( name "Taxi 3 (France).gba" size 8388608 crc 2D2B0C11 md5 577E264B8B907C407E8D03DAC71500C6 sha1 1140FEADEE8E5CD85F83FD6E98EF6685C1093945 serial "AXQF" )
 )
 game (
 	name "Tekken Advance (Europe)"
