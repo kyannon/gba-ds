@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"0a8ab1e4": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the split went off as the pause's menu moved
 	"c5e7c3c7": ("road-trip-shifting-gears", "GEO", "RANGE"),  # device (the owner, Dec 28, eight driving games 1): the third lap time cut between the screens: the moved box held two rows
 	"c5e7c3c7/2": ("road-trip-shifting-gears", "REG", "OVERLOAD"),  # device (the owner, Dec 28, eight driving games 1): the results taken for a race and cut up
 	"c5e7c3c7/3": ("road-trip-shifting-gears", "TIM", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the opening's fades to white not followed
@@ -1225,4 +1226,5 @@ FIX_DETAIL = {
 	"c5e7c3c7": dict(rule="RTS-4", fix="sturdy"),  # a row for every lap, the ranking lower
 	"c5e7c3c7/2": dict(rule="RTS-6", fix="sturdy"),  # told by the results' own display setting
 	"c5e7c3c7/3": dict(rule="RTS-9", fix="sturdy"),  # the whole frame's fade followed
+	"0a8ab1e4": dict(rule="KEOD-4", fix="sturdy"),
 }
