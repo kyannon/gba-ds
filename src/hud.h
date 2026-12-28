@@ -184,6 +184,7 @@ extern HudState hud;
 /* once a frame for a game with a HUD split (hud.hudProf): this frame's HUD
  * picture, put up through hud.hooks */
 void update_hud(void);
+void hud_game_hold(void); /* hud.gameHold, after it */
 /* MapProfile.blackShot: once a frame after the HUD (paused: blackIf matches); whether the picture is on the second screen */
 bool hud_shot_step(bool paused);
 bool hud_shot_up(void);
