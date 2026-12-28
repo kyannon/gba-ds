@@ -30,7 +30,7 @@ As in [Doom](doom.md), the automap is what a player stops for, so it moves to th
 
 **DOOM2-5. Everywhere else: the logo.** The title, the menus, a level's end and the story texts show the logo.
 
-**DOOM2-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons open doors and press switches; the top button takes the next weapon, L1 and the right button the one before; SELECT is the automap. It reads the game's own list of buttons, so it works with every setup in Options. The game runs by itself (Always Run is on at first; Options has it).
+**DOOM2-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons open doors and press switches; the top button takes the next weapon, L1 and the right button the one before; SELECT is the automap. It reads the game's own list of buttons, so it works with every setup in Options. Moving never changes the weapon: where a sidestep and the door button together are a weapon's buttons, the sidestep stops while the door button is down. The game runs by itself (Always Run is on at first; Options has it).
 
 **DOOM2-7. The PC conversion.** The romhack DoomII-PC-Conv 1.3.1, on Europe's ROM (the one it's made for) or the USA's, has the same second screen and the same two-stick controls as the game (DOOM2-1 to DOOM2-6).
 
