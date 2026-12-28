@@ -1706,7 +1706,7 @@ int second_fade_step_at(void) {
 static int fade_lit(int shown, int* toWhite) {
 	const MapProfile* p = hud.hudProf ? hud.hudProf : sec.mc ? mapcap_profile(sec.mc) : NULL;
 	*toWhite = 0;
-	if (!p || !p->hud.fadeLit || (shown != SHOWN_LOGO && (shown != SHOWN_MAP || p->hud.fadeLitLogo))) return -1;
+	if (!p || !p->hud.fadeLit || (shown != SHOWN_LOGO && shown != SHOWN_MAP)) return -1;
 	return p->hud.fadeLit(sec.emu, toWhite);
 }
 int second_fade_all(void) {
