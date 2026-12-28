@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AEEE` entry; `AEEP` is a variant of it (`bes_eur`: its title); what it needs is in `src/ballistic.inc` |
 | Tests | `tests/regress/ballistic-ecks-vs-sever.json` (`tools/regress.py ballistic-ecks-vs-sever`) |
 | Toggle | `none`: one picture, the Objectives page (GEN-14) |
-| Status | new, on its branch `game/ballistic-ecks-vs-sever`: checked in the emulator only, not on the device yet (Dec 27, 2026) |
+| Status | new, on its branch `game/ballistic-ecks-vs-sever`: tried on the device once (Dec 28, 2026); the ! moved since then, not tried there yet |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list ballistic-ecks-vs-sever`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -26,7 +26,7 @@ The second Ecks vs. Sever game keeps a mission's objectives on a page of START's
 
 **BES-2. In a mission: the Objectives page.** While you play, the second screen shows START's Objectives page without its globe, taken again about every three seconds.
 
-**BES-3. The HUD on it.** The health dial, the ammunition and the clips leave the game screen and are along the page's bottom: the dial at the left, one and a half times its size, the ammunition and the clips at the right, twice theirs. A weapon with no ammunition (the knife) has only the dial. The scope changes nothing there.
+**BES-3. The HUD on it.** The health dial, the ammunition and the clips leave the game screen and are along the page's bottom: the dial at the left, one and a half times its size, the ammunition and the clips at the right, twice theirs. The red ! that comes up beside the dial goes with it. A weapon with no ammunition (the knife) has only the dial. The hand at the top of the game screen stays there: it says that you can act on what's in front of you, like a message. The scope changes nothing there.
 
 **BES-4. Paused: all of it stays.** While START's menu or one of its pages is open, your own Objectives too, the second screen stays as it is, through the black before and after the menu.
 
@@ -42,7 +42,7 @@ The same in both releases, but for `BES_IDLE`.
 - `0x02000440`: a function's address: `0x08041A58` (USA) or `0x08041C00` (Europe) in a mission, another in the front end; tells those two `0x14`s apart.
 - `0x0200471C`: the player (a pointer; it stays after a mission); its byte at +0x1F, bit 1: aiming.
 - `0x02001E54` (a halfword): the control set: 0 or 1 A, 2 B, 4 C.
-- The HUD is sprites of priority 0 with their tops in rows 2 to 4; the crosshair is at row 72, the weapon priority 1.
+- The HUD is sprites of priority 0 with their tops in rows 2 to 4, and the ! (8x16) at 36,10; the hand (top centre) is a prompt and stays; the crosshair is at row 72, the weapon priority 1.
 - On its way to START's menu the game turns every colour black while it still counts as playing (about five frames): the HUD's picture is held from there (`BES_V_HELD`).
 
 ## Not covered yet
