@@ -4767,6 +4767,16 @@
     "6": ["drift.ss", "A drift event: time, lap and points along the top, the target over the place, which is twice as big (NSU-4)."],
     "7": ["circuit.ss", "A circuit race, then START: straight from the race to the pause page, no figures on the game screen for a moment; Quit: the logo (NSU-5, NSU-6)."]
    }
+  },
+  "need-for-speed-most-wanted": {
+   "Need for Speed - Most Wanted (USA, Europe) (En,Fr,De,It)": {
+    "1": ["title.ss", "Title: the idle logo, MOST WANTED (NSMW-1, NSMW-6)."],
+    "2": ["select.ss", "Race Info, A three times: a race fades in with the map on the second screen (NSMW-2, NSMW-4)."],
+    "3": ["circuit.ss", "A circuit race: time and split over the course map at the left, place and laps at the top right, the rev dial and gear at the bottom right; only the road on the game screen (NSMW-3, NSMW-4, NSMW-8)."],
+    "4": ["ko.ss", "A lap knockout: the same (NSMW-4)."],
+    "5": ["toll.ss", "Tollbooth: the time left and the bonus over the map, no discs (NSMW-4)."],
+    "6": ["race.ss", "A sprint, then START: straight from the race to the pause page, the map kept (NSMW-5)."]
+   }
   }
  }
 }
