@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 611 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 639 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2035,6 +2035,42 @@ game (
 	rom ( name "Mega Man Zero (USA, Europe).gba" size 8388608 crc 9707D2A1 md5 B24A17D080A01A404CBF018BA42B9803 sha1 193B14120119162518A73C70876F0B8BFFDBD96E serial "AZCE" )
 )
 game (
+	name "Mega Man Zero 2 (USA)"
+	region "USA"
+	serial "A62E"
+	rom ( name "Mega Man Zero 2 (USA).gba" size 8388608 crc CE1E37BB md5 182363B0698322E1864CED6E9EED7EAD sha1 C4D93A58F0F82C526DEC8A3FDBDA170336303689 serial "A62E" )
+)
+game (
+	name "Mega Man Zero 2 (USA) (Virtual Console)"
+	region "USA"
+	serial "A62E"
+	rom ( name "Mega Man Zero 2 (USA) (Virtual Console).gba" size 8388608 crc 30D051FE md5 C0D76FD7A2B656FDEC1802D62309C4A7 sha1 D7A1EDD912F8E01BC442809B922BCEAF5A1F0176 serial "A62E" )
+)
+game (
+	name "Mega Man Zero 3 (USA)"
+	region "USA"
+	serial "BZ3E"
+	rom ( name "Mega Man Zero 3 (USA).gba" size 8388608 crc 2784F3F2 md5 AA1D5EEFFCD5E4577DB9EE6D9B1100F9 sha1 403A78F2CAD93D41E4B0F2E520CE08026531664B serial "BZ3E" )
+)
+game (
+	name "Mega Man Zero 3 (USA) (Virtual Console)"
+	region "USA"
+	serial "BZ3E"
+	rom ( name "Mega Man Zero 3 (USA) (Virtual Console).gba" size 16777216 crc CBD24AC4 md5 D67692814D313E0F70637FB2157AB6CC sha1 DE5413481D823C53973CB29507567EF3DC6AF399 serial "BZ3E" )
+)
+game (
+	name "Mega Man Zero 4 (USA)"
+	region "USA"
+	serial "B4ZE"
+	rom ( name "Mega Man Zero 4 (USA).gba" size 16777216 crc 7EE24793 md5 0D1E88BDB09FF68ADF9877A121325F9C sha1 596993205A1895A6F51E80749407FB069B907628 serial "B4ZE" )
+)
+game (
+	name "Mega Man Zero 4 (USA) (Virtual Console)"
+	region "USA"
+	serial "B4ZE"
+	rom ( name "Mega Man Zero 4 (USA) (Virtual Console).gba" size 16777216 crc C4838CFA md5 FA34FC711555C60249603A4EBB718C8E sha1 24A774446C8F652C78BB4BD938FC57C612DB3D6C serial "B4ZE" )
+)
+game (
 	name "Megaman - Battle Network (Europe)"
 	region "Europe"
 	serial "AREP"
@@ -2123,6 +2159,42 @@ game (
 	region "Europe"
 	serial "BR5P"
 	rom ( name "Megaman - Battle Network 6 - Cybeast Gregar (Europe) (Virtual Console).gba" size 8388608 crc BB62F987 md5 28587F7914842E2104C48DA646CA0FD8 sha1 7106DC0469898CB5768EC76C99029B24039D7605 serial "BR5P" )
+)
+game (
+	name "Megaman Zero 2 (Europe)"
+	region "Europe"
+	serial "A62P"
+	rom ( name "Megaman Zero 2 (Europe).gba" size 8388608 crc 29A14B59 md5 55DCBE18E02F7D2934C537508DE532B6 sha1 C55ECA8F2C31FDF772F2605181D0B29815EA37A0 serial "A62P" )
+)
+game (
+	name "Megaman Zero 2 (Europe) (Virtual Console)"
+	region "Europe"
+	serial "A62P"
+	rom ( name "Megaman Zero 2 (Europe) (Virtual Console).gba" size 8388608 crc D76F2D1C md5 EFB231CCA7699E588D9E9C3977A04B17 sha1 4AE9CD23F80D190F21002D2FDF4B8847C9452592 serial "A62P" )
+)
+game (
+	name "Megaman Zero 3 (Europe)"
+	region "Europe"
+	serial "BZ3P"
+	rom ( name "Megaman Zero 3 (Europe).gba" size 8388608 crc B099577F md5 9CE73FF9AA1473F250D103C1BDBBD738 sha1 EDFCB606136951374F24AA8FD7E5B4E710300301 serial "BZ3P" )
+)
+game (
+	name "Megaman Zero 3 (Europe) (Virtual Console)"
+	region "Europe"
+	serial "BZ3P"
+	rom ( name "Megaman Zero 3 (Europe) (Virtual Console).gba" size 8388608 crc 87E8656E md5 CAD17987AF79A57E44FF18A892D1AA70 sha1 8245ECB895CAF0E0A2914F46BB79E4C9C5BA8C4A serial "BZ3P" )
+)
+game (
+	name "Megaman Zero 4 (Europe)"
+	region "Europe"
+	serial "B4ZP"
+	rom ( name "Megaman Zero 4 (Europe).gba" size 16777216 crc B7F022B9 md5 D3A76F1C92E3044B1A21F1AAE84D21AB sha1 8E13B9EE89A2ED665212DAA401BA9331AD11BDA9 serial "B4ZP" )
+)
+game (
+	name "Megaman Zero 4 (Europe) (Virtual Console)"
+	region "Europe"
+	serial "B4ZP"
+	rom ( name "Megaman Zero 4 (Europe) (Virtual Console).gba" size 16777216 crc FFDA95BE md5 0D221D3AD421C62DA3FE6AF1ECD67381 sha1 4424F9E08381A447192D87BBAD20DAB3C77740DB serial "B4ZP" )
 )
 game (
 	name "Metroid - Zero Mission (Europe) (En,Fr,De,Es,It)"
@@ -2854,6 +2926,42 @@ game (
 	rom ( name "Rockman Zero (Japan) (Virtual Console).gba" size 8388608 crc E85A6525 md5 7AB8DCD02C665B442B6DDF6B3556E4E4 sha1 F23C299EA127585D3B1198CA4EFC10A2184B6A5B serial "ARZJ" )
 )
 game (
+	name "Rockman Zero 2 (Japan)"
+	region "Japan"
+	serial "A62J"
+	rom ( name "Rockman Zero 2 (Japan).gba" size 8388608 crc 9B5C8A4C md5 4B59CEEA0351DEFB6EB4BAD1DCFB38BD sha1 4D5063C9729EF32F6470088FE4D3CDE5375BAF3C serial "A62J" )
+)
+game (
+	name "Rockman Zero 2 (Japan) (Virtual Console)"
+	region "Japan"
+	serial "A62J"
+	rom ( name "Rockman Zero 2 (Japan) (Virtual Console).gba" size 8388608 crc B88847AA md5 18D8C779E0B0C50BE33B84374D1F57B8 sha1 1C77BEEDDF2511B3E1DCC1500D655B6DB671EB45 serial "A62J" )
+)
+game (
+	name "Rockman Zero 3 (Japan)"
+	region "Japan"
+	serial "BZ3J"
+	rom ( name "Rockman Zero 3 (Japan).gba" size 8388608 crc 5A2C41A9 md5 AA9AEEA52DE34B25351E76D70BFBE2B8 sha1 FF7A801776DC76E6D8C7EF73A6660AE732934A3F serial "BZ3J" )
+)
+game (
+	name "Rockman Zero 3 (Japan) (Virtual Console)"
+	region "Japan"
+	serial "BZ3J"
+	rom ( name "Rockman Zero 3 (Japan) (Virtual Console).gba" size 8388608 crc C0EE255F md5 6A4F0C3E9D9024EBCAEBC29CC3692559 sha1 6E399C2CDD7E418B416E990B75DCBC10C9AC5A23 serial "BZ3J" )
+)
+game (
+	name "Rockman Zero 4 (Japan)"
+	region "Japan"
+	serial "B4ZJ"
+	rom ( name "Rockman Zero 4 (Japan).gba" size 16777216 crc ECE42D0E md5 D4E3855B1E6630921DE0E188AC974EBF sha1 DC554ADCD18EB78132B4FB724A1C69779F75D114 serial "B4ZJ" )
+)
+game (
+	name "Rockman Zero 4 (Japan) (Virtual Console)"
+	region "Japan"
+	serial "B4ZJ"
+	rom ( name "Rockman Zero 4 (Japan) (Virtual Console).gba" size 16777216 crc 41E7180E md5 9EDAAD5E2B87CF196443A996A0BDF0E2 sha1 CDE35C11AA6A4200CFD5E5B886C27C4E751B5051 serial "B4ZJ" )
+)
+game (
 	name "SEGA Rally Championship (Europe)"
 	region "Europe"
 	serial "AYLP"
@@ -3393,6 +3501,48 @@ game (
 	rom ( name "Super Robot Taisen - Original Generation 2 (USA).gba" size 16777216 crc 2AEE0380 md5 F3D168D87D3E2AE25DBEC012471CD9B5 sha1 7610191AB48B27D368C5FBC1DCF2672EE49F408C serial "B2RE" )
 )
 game (
+	name "Super Street Fighter II Turbo - Revival (Europe)"
+	region "Europe"
+	serial "AXRP"
+	rom ( name "Super Street Fighter II Turbo - Revival (Europe).gba" size 8388608 crc 461B4590 md5 B9E0B9A3D0B7AFBDE1AAF9A26A827723 sha1 3EBFDCEA237844B027C05080F5FB175D7809876F serial "AXRP" )
+)
+game (
+	name "Super Street Fighter II Turbo - Revival (Europe) (Rev 1)"
+	region "Europe"
+	serial "AXRP"
+	rom ( name "Super Street Fighter II Turbo - Revival (Europe) (Rev 1).gba" size 8388608 crc 459600A9 md5 722051662EC02AA9CE30B934616063C2 sha1 BBC144106397937344689B22F3C5B978CA31D691 serial "AXRP" )
+)
+game (
+	name "Super Street Fighter II Turbo - Revival (Europe) (Rev 1) (Virtual Console)"
+	region "Europe"
+	serial "AXRP"
+	rom ( name "Super Street Fighter II Turbo - Revival (Europe) (Rev 1) (Virtual Console).gba" size 8388608 crc 8D423E8D md5 4F39DD42E67D2EF988336EF6D4BF19F0 sha1 854CCCAD6515B08DA9B3382BCD20610EFA6CB493 serial "AXRP" )
+)
+game (
+	name "Super Street Fighter II Turbo - Revival (USA)"
+	region "USA"
+	serial "AXRE"
+	rom ( name "Super Street Fighter II Turbo - Revival (USA).gba" size 8388608 crc 063045AA md5 7A36A7486EF2C534111EE417B8ACF9B7 sha1 00B0508E2774D0BBCB8F0994766CB362E62D7537 serial "AXRE" )
+)
+game (
+	name "Super Street Fighter II Turbo - Revival (USA) (Virtual Console)"
+	region "USA"
+	serial "AXRE"
+	rom ( name "Super Street Fighter II Turbo - Revival (USA) (Virtual Console).gba" size 8388608 crc 17D7636A md5 153DFB9B03FD758D737B8671B743CE4A sha1 2DAB7651F2E8692D0E1FA21867A980FE4FC56EAE serial "AXRE" )
+)
+game (
+	name "Super Street Fighter II X - Revival (Japan)"
+	region "Japan"
+	serial "AXRJ"
+	rom ( name "Super Street Fighter II X - Revival (Japan).gba" size 8388608 crc 7A2C0D61 md5 FAC044FE59B25AE95471A85C072F716A sha1 9B1BB641E9804F472444FD35C32F34140A6C12DC serial "AXRJ" )
+)
+game (
+	name "Super Street Fighter II X - Revival (Japan) (Virtual Console)"
+	region "Japan"
+	serial "AXRJ"
+	rom ( name "Super Street Fighter II X - Revival (Japan) (Virtual Console).gba" size 8388608 crc 660C5754 md5 441B09D96AD9DAEC72086C99639DF063 sha1 84DFD5F0F2AC3ADC5D3818E2A9BDB1696F3A25E4 serial "AXRJ" )
+)
+game (
 	name "Sword of Mana (Europe) (Es,It)"
 	region "Europe"
 	language "Spanish / Italian"
@@ -3447,6 +3597,24 @@ game (
 	region "USA / Australia"
 	serial "AN8E"
 	rom ( name "Tales of Phantasia (USA, Australia).gba" size 8388608 crc 01A0FCA8 md5 70FA9E5D34134D1B46D9ABDB43FEA624 sha1 262E9393119CB1991A27A3DDD5A070AE3C60CEE9 serial "AN8E" )
+)
+game (
+	name "Tekken Advance (Europe)"
+	region "Europe"
+	serial "ATKP"
+	rom ( name "Tekken Advance (Europe).gba" size 8388608 crc 4628C1B8 md5 6D9C1A92C3B43E833676E7A2FBC0C5FE sha1 0A8665FE4E1F33427F710793DB2937485A1C9418 serial "ATKP" )
+)
+game (
+	name "Tekken Advance (Japan)"
+	region "Japan"
+	serial "ATKJ"
+	rom ( name "Tekken Advance (Japan).gba" size 8388608 crc C2EEAE53 md5 A5968BC058EA60A1E389BCD9306D9C7D sha1 F3107B1F0210D782BD3A6A38922ADEF69F9B13F4 serial "ATKJ" )
+)
+game (
+	name "Tekken Advance (USA)"
+	region "USA"
+	serial "ATKE"
+	rom ( name "Tekken Advance (USA).gba" size 8388608 crc C59EA73B md5 5D8788E5F864D576846C5FBF0A4C827A sha1 8B21CD57CACF172F963DFC7EAD4FA127A8A63870 serial "ATKE" )
 )
 game (
 	name "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)"
