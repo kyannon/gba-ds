@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 608 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 611 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -467,6 +467,12 @@ game (
 	region "USA"
 	serial "ACHE"
 	rom ( name "Castlevania - Harmony of Dissonance (USA) (Castlevania Advance Collection).gba" size 8388608 crc 3A1E789A md5 35DB4A2BACDEC253672DB68E73A41005 sha1 58A562662F416846B7E3575DA2844F2FDA72F6C1 serial "ACHE" )
+)
+game (
+	name "Choro Q Advance 2 (Japan)"
+	region "Japan"
+	serial "AQ2J"
+	rom ( name "Choro Q Advance 2 (Japan).gba" size 4194304 crc F5ED5F14 md5 35132FB11EA80DBA872A8EDEB9BA42D6 sha1 CA76D5C2AF1CAF0B2562F922C99A0109586E9227 serial "AQ2J" )
 )
 game (
 	name "Crash Bandicoot - The Huge Adventure (USA)"
@@ -1113,6 +1119,13 @@ game (
 	region "USA"
 	serial "A2GE"
 	rom ( name "GT Advance 3 - Pro Concept Racing (USA).gba" size 8388608 crc 0A331E11 md5 C283484D8F35B059BBFF9E4D852C5420 sha1 F1B9DD89D0E1151B47545EAB381FB44C8F4DCCA5 serial "A2GE" )
+)
+game (
+	name "Gadget Racers (Europe) (En,Fr,De)"
+	region "Europe"
+	language "English / French / German"
+	serial "AQ2P"
+	rom ( name "Gadget Racers (Europe) (En,Fr,De).gba" size 8388608 crc D2BC5027 md5 963C095C626A5DAC37251853D406597F sha1 7A7CD2860C677AAF6D45814877727E0077C7707B serial "AQ2P" )
 )
 game (
 	name "Game Boy Wars Advance 1+2 (Japan)"
@@ -2870,6 +2883,12 @@ game (
 	name "Shantae Advance - Risky Revolution (World) (Limited Run Games)"
 	region "World"
 	rom ( name "Shantae Advance - Risky Revolution (World) (Limited Run Games).gba" size 16777216 crc 31265C5D md5 A82BD152BAF314B0D69A12A47C38E60F sha1 13BA1AB9AF37FE874BB8A7C34C7597FA8554A241 )
+)
+game (
+	name "Shifting Gears - Road Trip (USA)"
+	region "USA"
+	serial "A6RE"
+	rom ( name "Shifting Gears - Road Trip (USA).gba" size 4194304 crc 549BF1C5 md5 740F84915F53447D3AFB111ACDFB0677 sha1 9A332CEC82DFF9130248A2525D0151FAE52DD258 serial "A6RE" )
 )
 game (
 	name "Shin Megami Tensei (Japan)"
