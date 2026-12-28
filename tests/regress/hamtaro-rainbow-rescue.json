@@ -104,6 +104,216 @@
    ]
   },
   {
+   "id": "hrr-eu-start-fades",
+   "rom": "A84P",
+   "desc": "as the game starts, the logo fades to white and back with the game screen, never darker than it is after",
+   "rules": [
+    "HRR-4"
+   ],
+   "input": [
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "white": 410,
+    "rising": 422,
+    "up": 430,
+    "lit": 470
+   },
+   "checks": [
+    {
+     "rule": "HRR-4",
+     "what": "white, as the game screen",
+     "type": "pixels",
+     "shot": "white",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       980,
+       72,
+       "FFFFFF"
+      ],
+      [
+       40,
+       690,
+       "FFFFFF"
+      ],
+      [
+       980,
+       690,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "HRR-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "up",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "HRR-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "lit",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hrr-jp-start-fades",
+   "rom": "A84J",
+   "desc": "as the game starts, the logo fades to white and back with the game screen, never darker than it is after",
+   "rules": [
+    "HRR-4"
+   ],
+   "shots": {
+    "white": 340,
+    "rising": 351,
+    "up": 363,
+    "lit": 396
+   },
+   "checks": [
+    {
+     "rule": "HRR-4",
+     "what": "white, as the game screen",
+     "type": "pixels",
+     "shot": "white",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       980,
+       72,
+       "FFFFFF"
+      ],
+      [
+       40,
+       690,
+       "FFFFFF"
+      ],
+      [
+       980,
+       690,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "HRR-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "up",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "HRR-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "lit",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "hrr-eu-finished",
    "rom": "A84P",
    "state": "hamtaro-rainbow-rescue/eu-finished.ss",

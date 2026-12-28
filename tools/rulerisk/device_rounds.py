@@ -117,6 +117,9 @@ ROUNDS = {
 		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "pac-mania seems to work great now" (bug report: the score caught)
 		("2026-12-24", "side build 19 (0db02ce3), every release", 1),  # Japan's Pac-Mania without its view (97dea2c0); USA, Europe and both Virtual Console dumps clean
 	],
+	"hamtaro-rainbow-rescue": [
+		("2026-12-28", "side build hamtaro 1 (c4156a04)", 1),  # the logo stayed lit through the fades to white as the game starts
+	],
 	"street-fighter-alpha-3": [
 		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
 		("2026-12-08", "side builds 2 and 3, every release", 0),  # "all tests pass on device for this build" (c9920321)
