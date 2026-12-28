@@ -1,6 +1,57 @@
 {
  "_about": "States baked into the final dev test zip (docs: CLAUDE.md, 'Final dev build'). Each game: its releases as No-Intro names (checked against src/dumps_data.h), each with slots 1-9 -> [fixture state in gba-ds-tests/states/<game>/, what to check]. tools/make_device_states.py writes <name>.slotN.state files; scripts/build-rocknix.sh puts them in the zip's states/ folder when GBADS_DEVICE_STATES names the output folder.",
  "games": {
+  "boktai-3-sabatas-counterattack": {
+   "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan)": {
+    "1": ["jp-cell-map.ss", "The first cell, with its map: the room, Django's face, the blue stairs, the place's name [B4F] and the time (SSC-1 to SSC-3). The next sunrise (日の出) at the top right (SSC-11). No MAP title, no dots under it, no switch-map box at the bottom right. (The map was given by hand: the game hasn't handed it out yet here)"],
+    "2": ["jp-stairs-map.ss", "Walk up the stairs (up and right): the lower floor's map stays through the black and Otenko's words, with no logo between; press A to the end and it becomes the next floor's, [B3F] (SSC-1, SSC-4)"],
+    "3": ["jp-b3f-hall.ss", "A room further on, with no map found yet: the game's own unknown page (不明), the place's name and the time (SSC-1). Then the quick bar's Sun row: Full fills the SUN gauge, Dark empties it (SSC-8)"],
+    "4": ["jp-first-boss.ss", "The opening boss: the logo, all through the fight (SSC-4). The game should run at full speed"],
+    "5": ["jp-boss-fight.ss", "New: a boss in the White Forest: its map during the fight, the room red with Django's face in it (SSC-1)"],
+    "6": ["jp-dark-castle.ss", "New: the Dark Castle's earth floor, a maze (SSC-1). The next sunset (日の入) at the top right (SSC-11). Walk through it: the map follows"],
+    "7": ["jp-title.ss", "The title: the logo with its flames, no white dots along their edge, no TM (SSC-5, SSC-6)"],
+    "8": ["jp-shop.ss", "New: a house in San Miguel, where the game's menu has no map: the logo (SSC-10). Walk out to the bottom left and look round town: the logo wherever START has no Map page"],
+    "9": ["jp-bike-race.ss", "New: the bike race: the logo (SSC-10). The game should run at full speed"]
+   },
+   "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan) + shinbok_e_0.7b": {
+    "1": ["en-cell-map.ss", "With the English patch on: the first cell's map, SEALED PRISON [B4F] and the time (SSC-9)"],
+    "2": ["en-b3f.ss", "With the English patch on: the next floor, SEALED PRISON [B3F], the unknown page still in Japanese (SSC-9)"],
+    "3": ["en-first-boss.ss", "With the English patch on: the opening boss, the logo (SSC-9)"],
+    "4": ["en-boss-fight.ss", "New, with the English patch on: a boss in the White Forest: WHITE FOREST B [1F], the room red (SSC-1, SSC-9)"],
+    "5": ["en-dark-castle.ss", "New, with the English patch on: DARK CASTLE [B15F MAIN], clear of the clock (SSC-3, SSC-9). Walk about: the map follows"],
+    "6": ["en-shop.ss", "New, with the English patch on: a house in San Miguel: the logo (SSC-9, SSC-10)"]
+   }
+  },
+  "boktai-2-solar-boy-django": {
+   "Boktai 2 - Solar Boy Django (USA)": {
+    "1": ["us-6th-avenue.ss", "The town's 6th Avenue: the map with Django's face in the middle, a blue warp to the left, 6TH AVENUE and the time in the bar below (SBD-1 to SBD-3). SUNRISE and SUNSET at the top right, in a box edged like the name bar (SBD-10). No MAP title, no B BACK, no small arrows at the edges. Walk about: the map follows within about a second. Walk down through the door: the avenue's map stays through the black and the title card, then the Battle Arena's UNKNOWN page (SBD-4)"],
+    "2": ["us-solar-tree.ss", "The Solar Tree. Hold right for about five seconds: the map becomes PLAZA as you arrive (SBD-1)"],
+    "3": ["us-house.ss", "Inside the House of Time: its floor's rooms, HOUSE OF TIME [1F] (SBD-1). Then try the quick bar's Sun row: Full fills the SUN gauge on the game screen, Dark empties it (SBD-8)"],
+    "4": ["us-undead-zone.ss", "The Undead Zone, which has no map: the game's own ...UNKNOWN... page with UNDEAD ZONE [?] and the time (SBD-1)"],
+    "5": ["us-conversation.ss", "A conversation, loaded with no map before it: the logo (SBD-4). Press A to its end: the UNKNOWN page once you can move"],
+    "6": ["us-boss-fight.ss", "New: a boss in the Battle Arena. The arena's own UNKNOWN page comes up during the fight, not the logo or another place's map (SBD-1)"],
+    "7": ["us-dark-django.ss", "New: 2nd Avenue as Dark Django: his face on the map, the House of Time beside it (SBD-1)"],
+    "8": ["us-sabata.ss", "New: 2nd Avenue as Sabata: his face on the map (SBD-1)"],
+    "9": ["us-title.ss", "The title: the logo, boktai 2 with Solar Boy Django, no sun behind it and no TM (SBD-5, SBD-6)"]
+   },
+   "Boktai 2 - Solar Boy Django (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-mall.ss", "The Mall: its map right to the top edge, with a blue warp at the top left and no pale box where the title was (SBD-1, SBD-2)"],
+    "2": ["eu-dark-city.ss", "The Dark City, a dungeon: its rooms, an orange dot, DARK CITY A [1F] and the time (SBD-1, SBD-3)"],
+    "3": ["eu-aqueduct.ss", "The Aqueduct: AQUEDUCT A [1F] (SBD-1)"],
+    "4": ["eu-title.ss", "The title: the logo (SBD-5, SBD-6)"]
+   },
+   "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan)": {
+    "1": ["jp-valley.ss", "The opening valley, with no map yet: the game's own unknown page (不明), the place's name and the time (SBD-1, SBD-3)"],
+    "2": ["jp-conversation.ss", "The opening's conversation: the logo (SBD-4). Press A to its end: the unknown page"]
+   },
+   "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan) (Rev 1)": {
+    "1": ["jp-rev1-valley.ss", "As the first cartridge's slot 1 (SBD-1, SBD-3)"],
+    "2": ["jp-rev1-conversation.ss", "As the first cartridge's slot 2 (SBD-4)"],
+    "3": ["jp-rev1-coffin.ss", "New: the Cathedral with a coffin: it is beside your face on the map (SBD-1). Drag it about: the map stays up and follows"],
+    "4": ["jp-rev1-boss-room.ss", "New: a boss room: red, with your face in it (SBD-1). Walk out: the next room's map"],
+    "5": ["jp-rev1-tower.ss", "New: the Spiral Tower's third floor (SBD-1). Take the stairs: the new floor's map, with no logo in between (SBD-4)"]
+   }
+  },
   "mother-3": {
    "Mother 3 (Japan)": {
     "1": [
@@ -1890,6 +1941,34 @@
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
   },
+  "alien-hominid": {
+   "Alien Hominid (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-level-1-1.ss",
+     "Level 1-1: the gadget with the two bars (AH-2, AH-3). Then press START: the pause: the last picture stays."
+    ],
+    "2": [
+     "eu-space.ss",
+     "Level 1-4, in the saucer: shield and gun on the gadget (AH-2)."
+    ],
+    "3": [
+     "eu-level-2-1.ss",
+     "Level 2-1, in the snow (AH-2)."
+    ],
+    "4": [
+     "eu-level-3-1.ss",
+     "Level 3-1, in the desert (AH-2)."
+    ],
+    "5": [
+     "eu-weapon.ss",
+     "Another weapon, the icons in other colours (AH-2)."
+    ],
+    "6": [
+     "eu-menu.ss",
+     "The menu: the logo (AH-5)."
+    ]
+   }
+  },
   "mario-power-tennis": {
    "Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It)": {
     "1": ["us-serve.ss", "The Vs. card (USA): the game as it is, the logo on the second screen (MPT-5). Press A: 1st Serve, and about two thirds of a second later the court stands still over both screens: the top screen from the fence down past the net, the bottom one the near half with Mario, 1st Serve and the point counter on the top screen (MPT-2, MPT-3). Wrong: the court scrolling up and down, a player shown twice or a head marker at a screen's edge, a message on the bottom screen or on both."],
@@ -2098,7 +2177,7 @@
     "4": ["us-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then Isaac's. Press A to attack and let the turn play out: the logo, then at the next turn Isaac's page first again (GS-7, GS-8)"],
     "5": ["us-battle-status.ss", "A battle with its Status open in the game: the battle Status pages, Isaac first (GS-7)"],
     "6": ["us-battle-first-turn.ss", "A battle's first turn, the party menu just up: Isaac's page first, pages turning (GS-7)"],
-    "7": ["us-world-map.ss", "On the world map: the Status on the second screen within a second, a page for each party member, 5 seconds each. (The names are odd letters: the file is from the Japanese game.) (GS-1)"],
+    "7": ["us-world-map.ss", "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Hold DOWN into the desert: the Status there, a page for each party member; back out, the map again. Press R: the second screen's map stays at your spot. (GS-1, GS-9)"],
     "8": ["us-after-battle.ss", "Walking about straight after a battle: the walking Status pages come back starting with Isaac, no hand (GS-1, GS-2)"],
     "9": ["us-doorway-talk.ss", "Out of a house, then a conversation: the Status pages stay through the conversation (GS-3)"]
    },
@@ -2107,7 +2186,7 @@
     "2": ["de-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status, Isaac then Garet, no hand (GS-7, GS-8)"],
     "3": [
      "de-world-map.ss",
-     "On the world map: the Status on the second screen within a second, a page for each party member, 5 seconds each. (The names are odd letters: the file is from the Japanese game.) (GS-1)"
+     "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Hold DOWN into the desert: the Status there, a page for each party member; back out, the map again. Press R: the second screen's map stays at your spot. (GS-1, GS-9)"
     ]
    },
    "Golden Sun (France)": {
@@ -2115,7 +2194,7 @@
     "2": ["fr-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"],
     "3": [
      "fr-world-map.ss",
-     "On the world map: the Status on the second screen within a second, a page for each party member, 5 seconds each. (The names are odd letters: the file is from the Japanese game.) (GS-1)"
+     "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Hold DOWN into the desert: the Status there, a page for each party member; back out, the map again. Press R: the second screen's map stays at your spot. (GS-1, GS-9)"
     ]
    },
    "Golden Sun (Italy)": {
@@ -2123,7 +2202,7 @@
     "2": ["it-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"],
     "3": [
      "it-world-map.ss",
-     "On the world map: the Status on the second screen within a second, a page for each party member, 5 seconds each. (The names are odd letters: the file is from the Japanese game.) (GS-1)"
+     "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Hold DOWN into the desert: the Status there, a page for each party member; back out, the map again. Press R: the second screen's map stays at your spot. (GS-1, GS-9)"
     ]
    },
    "Golden Sun (Spain)": {
@@ -2131,7 +2210,7 @@
     "2": ["es-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"],
     "3": [
      "es-world-map.ss",
-     "On the world map: the Status on the second screen within a second, a page for each party member, 5 seconds each. (The names are odd letters: the file is from the Japanese game.) (GS-1)"
+     "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Hold DOWN into the desert: the Status there, a page for each party member; back out, the map again. Press R: the second screen's map stays at your spot. (GS-1, GS-9)"
     ]
    },
    "Ougon no Taiyou - Hirakareshi Fuuin (Japan)": {
@@ -2139,7 +2218,7 @@
     "2": ["jp-battle-start.ss", "A battle beginning: the logo, then (A through its messages) the battle Status pages, no hand (GS-7, GS-8). Expect: this release's battle addresses are the USA one's, not yet tried on the device"],
     "3": [
      "jp-world-map.ss",
-     "On the world map: the Status within a second. Then hold A, B, START and SELECT together: the logo through the start-up logos and the opening, not the Status (GS-1, GS-4)."
+     "On the world map: the game's own map, with the pointer on your spot, within a second. Walk: the pointer follows. Then hold A, B, START and SELECT together: the logo through the start-up logos and the opening, not the map (GS-4, GS-9)."
     ],
     "4": [
      "jp-battle-flee.ss",
@@ -2157,35 +2236,40 @@
   },
   "golden-sun-2": {
    "Golden Sun - The Lost Age (USA, Europe)": {
-    "1": ["us-field.ss", "Walking about, all eight in the party: the Status, eight pages (Felix's four, then Isaac's), 5 s each; no hand by the party figures, no green arrows (GS2-1, GS2-2)"],
+    "1": ["us-field.ss", "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Walk: the pointer follows; a battle: the logo, then the battle's Status; after it, the map again (GS2-7, GS2-9)"],
     "2": ["us-aerie.ss", "Top of Venus Lighthouse, Jenna alone: her one page, no hand (GS2-1)"],
-    "3": ["us-status.ss", "The Status open in the game (on Jenna): the Status pages from Felix, no hand (GS2-1)"],
+    "3": ["us-town.ss", "In a house (you stand unseen at the door), all eight in the party: the Status, eight pages (Isaac's four, then Felix's), 5 s each; no hand, no green arrows. Until this build, the logo here. Then load slot 1: the map within a second (GS2-1, GS2-2)"],
     "4": ["us-battle-party.ss", "A battle's party menu: the battle Status, Isaac first, then the other seven (the four in the back included), 5 s each, back to Isaac; no hand, no 'Use the L & R Buttons' line (GS2-7)"],
     "5": ["us-battle-ivan.ss", "A battle, Ivan choosing: Ivan's page first, then Mia, then the others round to Garet (GS2-7)"],
     "6": ["us-battle-jenna.ss", "A battle with Felix's party in front, Jenna choosing: Jenna's page first (GS2-7)"],
     "7": ["us-battle-alone.ss", "A battle with Jenna alone (no Switch): her one battle Status page (GS2-7)"],
     "8": ["us-battle-status.ss", "A battle with its Status open in the game: the battle Status pages, the party's first first (GS2-7)"],
-    "9": ["us-after-battle.ss", "Walking about straight after a battle: the walking Status pages come back from the first member, no hand (GS2-1, GS2-2)"]
+    "9": ["us-after-battle.ss", "On the world map straight after a battle: the game's own map (GS2-9)"]
    },
    "Golden Sun - Die Vergessene Epoche (Germany)": {
-    "1": ["de-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
-    "2": ["de-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+    "1": ["de-field.ss", "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Walk: the pointer follows; a battle: the logo, then the battle's Status; after it, the map again (GS2-7, GS2-9)"],
+    "2": ["de-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"],
+    "3": ["de-town.ss", "In a house (you stand unseen at the door), all eight: the Status pages, no hand. Until this build, the logo here (GS2-1, GS2-2)"]
    },
    "Golden Sun - L'Age Perdu (France)": {
-    "1": ["fr-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
-    "2": ["fr-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+    "1": ["fr-field.ss", "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Walk: the pointer follows; a battle: the logo, then the battle's Status; after it, the map again (GS2-7, GS2-9)"],
+    "2": ["fr-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"],
+    "3": ["fr-town.ss", "In a house (you stand unseen at the door), all eight: the Status pages, no hand. Until this build, the logo here (GS2-1, GS2-2)"]
    },
    "Golden Sun - L'Era Perduta (Italy)": {
-    "1": ["it-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
-    "2": ["it-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+    "1": ["it-field.ss", "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Walk: the pointer follows; a battle: the logo, then the battle's Status; after it, the map again (GS2-7, GS2-9)"],
+    "2": ["it-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"],
+    "3": ["it-town.ss", "In a house (you stand unseen at the door), all eight: the Status pages, no hand. Until this build, the logo here (GS2-1, GS2-2)"]
    },
    "Golden Sun - La Edad Perdida (Spain)": {
-    "1": ["es-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
-    "2": ["es-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+    "1": ["es-field.ss", "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Walk: the pointer follows; a battle: the logo, then the battle's Status; after it, the map again (GS2-7, GS2-9)"],
+    "2": ["es-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"],
+    "3": ["es-town.ss", "In a house (you stand unseen at the door), all eight: the Status pages, no hand. Until this build, the logo here (GS2-1, GS2-2)"]
    },
    "Ougon no Taiyou - Ushinawareshi Toki (Japan)": {
-    "1": ["jp-field.ss", "Walking about, all eight: the Status pages, no hand (GS2-1, GS2-2)"],
-    "2": ["jp-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"]
+    "1": ["jp-field.ss", "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Walk: the pointer follows; a battle: the logo, then the battle's Status; after it, the map again (GS2-7, GS2-9)"],
+    "2": ["jp-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"],
+    "3": ["jp-town.ss", "In a house (you stand unseen at the door), all eight: the Status pages, no hand. Until this build, the logo here (GS2-1, GS2-2)"]
    }
   },
   "godzilla-domination": {
@@ -3008,6 +3092,38 @@
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
   },
+  "astro-boy-omega-factor": {
+   "Astro Boy - Omega Factor (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": [
+     "us-stage-1.ss",
+     "Stage 1: the readouts over the blue grid (ABOF-2)."
+    ],
+    "2": [
+     "us-asteroids.ss",
+     "A late flying stage (ABOF-2). Then press START: the pause: the readouts stay as they were."
+    ],
+    "3": [
+     "us-boss.ss",
+     "A boss: its ten lights stay on the game screen (ABOF-2, ABOF-3)."
+    ],
+    "4": [
+     "us-files.ss",
+     "The files: the logo (ABOF-5)."
+    ]
+   },
+   "Astro Boy - Omega Factor (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": [
+     "eu-stage-1.ss",
+     "Europe: the same (ABOF-2)."
+    ]
+   },
+   "Astro Boy - Tetsuwan Atom - Atom Heart no Himitsu (Japan)": {
+    "1": [
+     "jp-stage-1.ss",
+     "Japan: the same (ABOF-2)."
+    ]
+   }
+  },
   "toca-world-touring-cars": {
    "TOCA World Touring Cars (Europe)": {
     "1": ["eu-title.ss", "Title: the idle logo, TOCA World Touring Cars in its blue pill (TOCA-1, TOCA-7)."],
@@ -3191,6 +3307,44 @@
     "2": ["eu-world.ss", "The world map (your report): the little map enlarged on the second screen, none of it on the game screen (TOP-5, TOP-7, TOP-8)"]
    }
   },
+  "sabre-wulf": {
+   "Sabre Wulf (USA)": {
+    "1": [
+     "us-clearing.ss",
+     "A level: the armor, camera and compass; coins, keys and treasure (SW-2). Then press START: the parchment open on the game screen: Treasure stays."
+    ],
+    "2": [
+     "us-river-armor.ss",
+     "The armor on: green on the page, off the game screen (SW-2, SW-7)."
+    ],
+    "3": [
+     "us-river-coins.ss",
+     "A coin won: counted on the page, not on the game screen (SW-2, SW-7)."
+    ],
+    "4": [
+     "us-camp.ss",
+     "The camp: its name, the time and percentage (SW-3)."
+    ],
+    "5": [
+     "us-study.ss",
+     "The study with the saves: the logo (SW-6)."
+    ]
+   },
+   "Sabre Wulf (Europe) (En,Fr,De)": {
+    "1": [
+     "eu-camp.ss",
+     "Europe: the same (SW-3)."
+    ],
+    "2": [
+     "eu-camp-french.ss",
+     "Europe in French (SW-3)."
+    ],
+    "3": [
+     "eu-camp-german.ss",
+     "Europe in German (SW-3)."
+    ]
+   }
+  },
   "super-monkey-ball-jr": {
    "Super Monkey Ball Jr. (USA)": {
     "1": ["us-character-select.ss", "Character Select: the logo; pick a monkey: Floor 1's preview comes in, its first whole picture on the second screen at half strength; START: play, the score, lives, timer and bananas on the second screen over the preview, READY, GO! and FALL OUT on the game screen, FLOOR 01 at its bottom left gone (SMBJ-1, SMBJ-2, SMBJ-3, SMBJ-7, SMBJ-8)"],
@@ -3249,38 +3403,6 @@
    "Gunstar Future Heroes (Europe) (En,Ja,Fr,De,Es,It)": {
     "1": ["eu-stage1.ss", "The first stage (Europe's own HUD, a heart for PLAYER): the HUD over the blue with the logo (GSH-2, GSH-3)."],
     "2": ["eu-paused.ss", "Paused in the game (French): the second screen black (GSH-5)."]
-   }
-  },
-  "astro-boy-omega-factor": {
-   "Astro Boy - Omega Factor (USA) (En,Ja,Fr,De,Es,It)": {
-    "1": [
-     "us-stage-1.ss",
-     "Stage 1: the readouts over the blue grid (ABOF-2)."
-    ],
-    "2": [
-     "us-asteroids.ss",
-     "A late flying stage (ABOF-2). Then press START: the pause: the readouts stay as they were."
-    ],
-    "3": [
-     "us-boss.ss",
-     "A boss: its ten lights stay on the game screen (ABOF-2, ABOF-3)."
-    ],
-    "4": [
-     "us-files.ss",
-     "The files: the logo (ABOF-5)."
-    ]
-   },
-   "Astro Boy - Omega Factor (Europe) (En,Ja,Fr,De,Es,It)": {
-    "1": [
-     "eu-stage-1.ss",
-     "Europe: the same (ABOF-2)."
-    ]
-   },
-   "Astro Boy - Tetsuwan Atom - Atom Heart no Himitsu (Japan)": {
-    "1": [
-     "jp-stage-1.ss",
-     "Japan: the same (ABOF-2)."
-    ]
    }
   },
   "spyro-2-season-of-flame": {
@@ -4567,6 +4689,208 @@
     "3": ["drive.ss", "Driving: the goal on the blue meter with the gas gauge to its right, the time, speed and distance above (TX3-2, TX3-4, TX3-9)."],
     "4": ["position.ss", "A mountain race: your place where the distance was, the thin red bar and the gas gauge right of the goal (TX3-4, TX3-9)."],
     "5": ["drive.ss", "Driving, then START: the menu on the game screen, the goal, time and speed kept (TX3-5)."]
+   }
+  },
+  "hamtaro-ham-ham-heartbreak": {
+   "Hamtaro - Ham-Ham Heartbreak (USA)": {
+    "1": [
+     "us-clubhouse.ss",
+     "In the Clubhouse: the map, with the Ham-Hams on the Clubhouse. Turn it with the toggle: the Status, with no choices at the bottom (HHB-2, HHB-3). Then press SELECT, and START: the map goes dark as the screen closes, and comes back with it (HHB-5, HHB-6)."
+    ],
+    "2": [
+     "us-sunny-peak.ss",
+     "Sunny Peak: the map, with the Ham-Hams there and Sunny Peak on the sign (HHB-2). Walk out to another place: the map follows."
+    ],
+    "3": [
+     "us-chat.ss",
+     "Loaded after slot 1: choosing what to say. The map stays, also while they talk (HHB-5)."
+    ],
+    "4": [
+     "us-own-map.ss",
+     "Loaded after slot 1: the map is on the game screen, so the Status is on the second one. Choose a place with A: the map comes back (HHB-6)."
+    ],
+    "5": [
+     "us-opening.ss",
+     "Loaded after slot 1: a new game's opening. The logo (HHB-4)."
+    ],
+    "6": [
+     "us-title-menu.ss",
+     "Loaded after slot 1: the title's menu. The logo, in Ham-Jam and Dress Up too (HHB-4)."
+    ]
+   },
+   "Hamtaro - Ham-Ham Heartbreak (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-clubhouse.ss",
+     "In the Clubhouse, in English: the map, and the Status by the toggle (HHB-2, HHB-3)."
+    ],
+    "2": [
+     "eu-fr-ham-parc.ss",
+     "The fun park, in French: the map and the Status in French (HHB-2, HHB-3)."
+    ]
+   },
+   "Tottoko Hamutarou 3 - Love Love Daibouken Dechu (Japan)": {
+    "1": [
+     "jp-fun-land.ss",
+     "Fun Land: the map, and the Status by the toggle (HHB-2, HHB-3). Walk into another place: the map follows."
+    ]
+   }
+  },
+  "hamtaro-rainbow-rescue": {
+   "Hamtaro - Rainbow Rescue (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-finished.ss",
+     "A finished game (in French): the town's map with every place, and the Ham-Hams along the bottom; no name on its sign (HRR-2). The toggle: the Items and 986 seeds (HRR-3). Walk left into another place, and press START: the map fades to black and back with the game screen (HRR-5). Then Objets: the map is on the second screen, never the Items twice (HRR-6)."
+    ],
+    "2": [
+     "eu-new-game.ss",
+     "A new game: the map, and nothing to turn to with the toggle, as there are no items yet (HRR-2, HRR-3). Walk on and talk to someone: the map stays (HRR-5)."
+    ],
+    "3": [
+     "eu-town.ss",
+     "Early in the game: the map with the places opened so far (HRR-2)."
+    ],
+    "4": [
+     "eu-own-map.ss",
+     "Loaded after slot 1: the town's map on the game screen, so the Items are on the second one (HRR-6). Choose a place: the map comes back."
+    ]
+   },
+   "Tottoko Hamutarou 4 - Nijiiro Daikoushin Dechu (Japan)": {
+    "1": [
+     "jp-new-game.ss",
+     "A new game: the town's map; it stays in the menu (HRR-2, HRR-5)."
+    ]
+   }
+  },
+  "hamtaro-ham-ham-games": {
+   "Hamtaro - Ham-Ham Games (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-day-4.ss",
+     "At home on day 4: the Results. Walk down out of the room: they fade to black and back with the game screen (HHG-5). The toggle: the Schedule (HHG-2, HHG-3). Then START, and open the Results: the Schedule is on the second screen (HHG-6)."
+    ],
+    "2": [
+     "eu-free-100m.ss",
+     "Free Play, the 100 m: the bar, the record and the time on the second screen, not on the game's (HHG-4). Run it to the end."
+    ],
+    "3": [
+     "eu-free-marathon.ss",
+     "The marathon: the bar, the place, the record and the time (HHG-4)."
+    ],
+    "4": [
+     "eu-free-diving.ss",
+     "The diving: the list of dives, a little smaller. The buttons to press stay on the game screen (HHG-4, HHG-8)."
+    ],
+    "5": [
+     "eu-free-hammer.ss",
+     "The hammer: the record and the three tries. Throw it: they stay up till the next try (HHG-4)."
+    ],
+    "6": [
+     "eu-free-volleyball.ss",
+     "Beach volleyball: the score. At a point it comes up large on the game screen, then goes to the second one (HHG-4)."
+    ],
+    "7": [
+     "eu-free-sailing.ss",
+     "The sailing: the place and the time; its map stays on the game screen (HHG-4, HHG-8)."
+    ],
+    "8": [
+     "eu-free-relay.ss",
+     "The swimming relay: the bar, the record and the time (HHG-4)."
+    ],
+    "9": [
+     "eu-free-tennis.ss",
+     "Tennis: nothing to show, so the logo in Free Play (HHG-4)."
+    ]
+   },
+   "Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja)": {
+    "1": [
+     "ju-first-day.ss",
+     "The first day, on the way to the first race: the Results. Talk to the lady and run it: the figures, then the Results again (HHG-2, HHG-4, HHG-5)."
+    ],
+    "2": [
+     "ju-night.ss",
+     "The evening of day 6: go to bed with A. The game shows the Results, and the second screen the Schedule (HHG-6)."
+    ],
+    "3": [
+     "ju-hammer.ss",
+     "A hammer throw about to start: its figures. Press START: they stay behind the page about the buttons (HHG-4)."
+    ],
+    "4": [
+     "ju-hurdles.ss",
+     "The hurdles: the bar leaves the top of the game screen (HHG-4)."
+    ],
+    "5": [
+     "ju-horse.ss",
+     "Riding: the time left. The number in the shield stays on the game screen (HHG-4, HHG-8)."
+    ],
+    "6": [
+     "ju-archery.ss",
+     "Archery: the six arrows and the time left (HHG-4)."
+    ],
+    "7": [
+     "ju-triple-jump.ss",
+     "The triple jump: the record and the tries (HHG-4)."
+    ],
+    "8": [
+     "ju-volleyball-score.ss",
+     "Beach volleyball, just after a point: the score goes to the second screen (HHG-4)."
+    ],
+    "9": [
+     "ju-ending.ss",
+     "The last results. Go on with A: a few seconds into the closing ceremony, the logo, to the end of the credits (HHG-7)."
+    ]
+   }
+  },
+  "driv3r": {
+   "Driv3r (USA)": {
+    "1": ["us-menu.ss", "The first menu: the idle logo on its yellow band (DR3-1, DR3-6)."],
+    "2": ["us-foot.ss", "On foot: START's map of the city, no round minimap on the game screen; START twice: none as the game comes back either (DR3-2, DR3-3)."],
+    "3": ["us-car.ss", "A car chase: the map follows about every second; the felony bar stays (DR3-2, DR3-4)."],
+    "4": ["us-sea.ss", "In a boat: the map follows (DR3-2)."],
+    "5": ["us-indoors.ss", "Indoors: the map with a dot for you (DR3-2)."],
+    "6": ["us-mission-done.ss", "MISSION COMPLETED, wait: the map, the logo while the game saves, the map again (DR3-2, DR3-6)."],
+    "7": ["us-film.ss", "A story film: the logo (DR3-6)."],
+    "8": ["us-foot.ss", "On foot, then START: the same map on both screens for as long as the game's own is open (expected) (DR3-5)."],
+    "9": ["us-undercover.ss", "UNDERCOVER starts: no round minimap slides in at the top right of the game screen (DR3-3)."]
+   },
+   "Driv3r (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-foot.ss", "Europe, on foot: the same (DR3-2, DR3-3)."]
+   }
+  },
+  "need-for-speed-underground": {
+   "Need for Speed - Underground (USA, Europe) (En,Fr,De,It)": {
+    "1": ["title.ss", "Title: the idle logo, NEED FOR SPEED UNDERGROUND (NSU-1, NSU-6)."],
+    "2": ["select.ss", "Choose a car, A several times: a race fades in with the clock, lap and place on the second screen (NSU-2, NSU-4)."],
+    "3": ["circuit.ss", "A circuit race: your place twice as big at the top right, the N2O gauge beside the rev dial at the bottom right; only the road on the game screen (NSU-3, NSU-4)."],
+    "4": ["sprint.ss", "A sprint: the clock and place, no lap (NSU-4)."],
+    "5": ["drag.ss", "A drag race: the place twice as big, the speed under it, the gauges at the left (NSU-3, NSU-4)."],
+    "6": ["drift.ss", "A drift event: time, lap and points along the top, the target over the place, which is twice as big (NSU-4)."],
+    "7": ["circuit.ss", "A circuit race, then START: straight from the race to the pause page, no figures on the game screen for a moment; Quit: the logo (NSU-5, NSU-6)."]
+   }
+  },
+  "need-for-speed-most-wanted": {
+   "Need for Speed - Most Wanted (USA, Europe) (En,Fr,De,It)": {
+    "1": ["title.ss", "Title: the idle logo, MOST WANTED (NSMW-1, NSMW-6)."],
+    "2": ["select.ss", "Race Info, A three times: a race fades in with the map on the second screen (NSMW-2, NSMW-4)."],
+    "3": ["circuit.ss", "A circuit race: time and split over the course map at the left, place and laps at the top right, the rev dial and gear at the bottom right; only the road on the game screen (NSMW-3, NSMW-4, NSMW-8)."],
+    "4": ["ko.ss", "A lap knockout: the same (NSMW-4)."],
+    "5": ["toll.ss", "Tollbooth: the time left and the bonus over the map, no discs (NSMW-4)."],
+    "6": ["race.ss", "A sprint, then START: straight from the race to the pause page, the map kept (NSMW-5)."]
+   }
+  },
+  "the-simpsons-road-rage": {
+   "Simpsons, The - Road Rage (USA, Europe)": {
+    "1": ["us-title.ss", "Title: the idle logo, the title's own sign, whole, with nothing over it (SRR-1)."],
+    "2": ["us-drive.ss", "Road Rage: the money, the map one and a half times as big and the time left below it, on the left (SRR-3, SRR-4)."],
+    "3": ["us-passenger.ss", "A passenger aboard: the fare time above the portrait on the right of the second screen, the destination a second red dot on the map (SRR-3, SRR-4)."],
+    "4": ["us-perform.ss", "Performance: the guest and mood gauge on the right of the second screen (SRR-3, SRR-4)."],
+    "5": ["us-mission.ss", "Mission Mode: the count above the map; START: count and map kept (SRR-4, SRR-5)."],
+    "6": ["us-over.ss", "Seconds left: GAME OVER on the game screen, then the rating with the logo (SRR-3, SRR-6)."],
+    "7": ["us-drive.ss", "Road Rage, then START: the menu on the game screen, the map and money kept (SRR-5)."],
+    "8": ["us-menu.ss", "The main menu, A several times: the drive starts with the map and money in place while the traffic light is up (SRR-2, SRR-4)."],
+    "9": ["us-average.ss", "A passenger pays: AVERAGE +$50, then NEAR +$100, whole on the game screen, no part on the second one (SRR-3)."]
+   },
+   "Simpsons, The - Road Rage (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-demo.ss", "Europe's demo drive: the logo, the map left on the game screen (SRR-6)."],
+    "2": ["eu-drive.ss", "Europe, Road Rage: the same as the USA, paused too (SRR-4, SRR-5)."]
    }
   }
  }

@@ -31,11 +31,12 @@ In a stage a bar of readouts runs along the top and the time is at the bottom ri
 
 ## Addresses and how it was checked
 
-The readouts are BG0 (BG0CNT 0x1F0C) and the portrait, a sprite at 0,-1 (palette 11, 15 in Japan). The pause: CONTINUE's last letter, tile 923 in palette 14, the first sprite. How dark the game is is read from the readouts' white (0x050001C2, 0x7FFF when lit). The Omega Factor: BG0CNT 0x1F82, BG1CNT 0x1E09, BG2CNT 0x1D0B. The whole first campaign (Drakodan's run on the USA release, 23 minutes, matched read for read: 80,954 of 80,954) was played in the app to the credits and looked through every 7.5 seconds. The grid is Astro's page's BG2.
+The readouts are BG0 (BG0CNT 0x1F0C) and the portrait, a sprite at 0,-1 (palette 11, 15 in Japan). The pause: CONTINUE's last letter, tile 923 in palette 14, the first sprite. How dark the game is is read from the readouts' white (0x050001C2, 0x7FFF when lit). The Omega Factor: BG0CNT 0x1F82, BG1CNT 0x1E09, BG2CNT 0x1D0B. The whole first campaign (Drakodan's run on the USA release, 23 minutes, matched read for read: 80,954 of 80,954) was played in the app to the credits and looked through every 7.5 seconds. The grid is Astro's page's BG2. The HUD slides in from the top in three frames; the sprites for the next frame are ready at 0x03004010 (Japan 0x03000F18), by which it is known.
 
 ## Not covered yet
 
 - The second campaign (a save has it).
+- As a stage begins, and as a boss does, the top of the HUD is on the game screen for one frame: nothing tells it is coming before it is drawn.
 
 ## For the merge
 
