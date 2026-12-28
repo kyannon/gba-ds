@@ -619,6 +619,10 @@ void emu_hud_shift(HudShiftFn fn);
 bool emu_hud_band_rows(int* y0, int* y1);
 /* An I/O register as last written (also the write-only ones: MOSAIC). */
 uint16_t emu_io16(Emu* e, uint32_t offset);
+/* fn is called as the game turns DISPCNT's page (a bitmap mode's double buffer), from inside the frame, and (false) as it
+ * writes something to the byte `flag` (0: none): a picture finished, the page turned at the next vblank. NULL: no more.
+ * One machine at a time (the view copy's, src/above.c). false: this core can't (armGBA) */
+bool emu_page_hook(Emu* e, uint32_t flag, void (*fn)(bool turned));
 /* writes an I/O register as the game would (the renderer told: a scroll
  * register takes effect from the next line drawn) */
 void emu_io_write16(Emu* e, uint32_t offset, uint16_t value);
