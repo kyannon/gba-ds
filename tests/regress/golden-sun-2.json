@@ -1220,6 +1220,25 @@
    "golden": [
     "logo"
    ]
+  },
+  {
+   "id": "gs2-us-out-of-battle-message",
+   "rom": "AGFE",
+   "state": "golden-sun-2/us-battle-party.ss",
+   "desc": "Out of a battle to a message, where no Status can be taken: the logo, not the battle's Status",
+   "rules": [
+    "GS2-7"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:golden-sun-2/us-message.ss"
+    ]
+   ],
+   "shots": {
+    "battle": 190,
+    "message": 400
+   }
   }
  ]
 }
