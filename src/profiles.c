@@ -8346,6 +8346,12 @@ static const char* hhg_pages(Emu* s, const void* state, uint32_t* const* out, in
 static int hhg_hold(Emu* live) {
 	return emu_read16(live, HHG_KIND) == 3 && !(emu_read32(live, HHG_EVENTS) & 1) && hhg_results_up(live) ? 1 : -1;
 }
+/* Japan and USA: its list of two languages opens on Japanese; the next is English */
+static void hhg_usa(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 200 }, { K_RIGHT, 3 }, { 0, 57 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 },
+		{ 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 209 } };
+	SET_LOGO_STEPS(p, steps);
+}
 
 /* ------------------------------ Mega Man Zero (Rockman Zero in Japan)
  *
@@ -24271,11 +24277,11 @@ static const MapProfile profiles[] = {
 		          .layers = 0x11, .maxY = 72, .objMaxY = 72 },
 	},
 	{
-		/* Hamtaro: Ham-Ham Games (Japan and USA, one release; Europe): the medal table and, beside it, the schedule:
+		/* Hamtaro: Ham-Ham Games (Europe; Japan and USA, one release, in variants[]): the medal table and, beside it, the schedule:
 		 * hhg_pages. In an event, its figures: hhgHud. */
-		.codes = { "B85A", "B85P" },
+		.codes = { "B85P" },
 		.title = "Hamtaro: Ham-Ham Games",
-		/* the lettering alone on BG1. A language first (A: Europe's is English; Japan and USA's variant goes RIGHT to it) */
+		/* the lettering alone on BG1. A language first (A: English) */
 		.logo = { .steps = { { 0, 200 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 },
 		                     { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 59 }, { K_A, 3 }, { 0, 209 } },
 		          .layer = 1 },
@@ -29168,6 +29174,8 @@ static const Variant variants[] = {
 	{ "APC4", "APCE", 0, pmc_pacmania },
 	/* The Sims (Japan): The Sims Bustin' Out's game, its own title (TSB-1) */
 	{ "B4PJ", "ASIE", 0, tsb_jpn },
+	/* Hamtaro: Ham-Ham Games (Japan, USA): its language list (HHG-1) */
+	{ "B85A", "B85P", 0, hhg_usa },
 	/* Tom and Jerry in Infurnal Escape (Europe): its language list first (TJ-1) */
 	{ "AIFP", "AIFE", 0, tj_eur },
 	/* Yoshi Topsy-Turvy: its own steps to the title in each release (YTT-1) */
