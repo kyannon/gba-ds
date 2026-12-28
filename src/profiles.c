@@ -22105,6 +22105,13 @@ static bool ppg_armed_e(Emu* g) {
 	return emu_read8(g, 0xD902) == 5 && (y < 0x28 || y >= 0xA4);
 }
 
+/* ---------------------------------------------------------- Need for Speed: Underground
+ *
+ * What tells one kind of event from another (NSU-4): a drift event's total over the place; the N2O gauge's top at the left
+ * (a drag race's is at another place). */
+static const SpriteRule nsuTotal = { 190, 2, 204, 6, 0, 1023, 0, 1u << 8, 0, 1u << 0, 0, 1 };
+static const SpriteRule nsuGauge = { 0, 36, 6, 44, 0, 1023, 0, 1u << 8, 0, 1u << 4, 0, 1 };
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -27645,6 +27652,11 @@ static const MapProfile profiles[] = {
 			          /* the rev dial, its needle (turned) and the speed */
 			          { 160, 88, 239, 167, 0, 1023, 0, 1u << 8 } },
 			/* START: the race's picture stands for a while with its whole HUD, then the page (NSU-5) */
+			/* your place twice its size at the top right, a drag race's speed further down under it, a drift event's total over
+			 * it; the N2O gauge beside the rev dial (NSU-4) */
+			.moves = { { 184, 0, 239, 10, 'X', 184, 'Y', 0, .q = 2, .ifObj = &nsuTotal }, { 184, 11, 239, 27, 'X', 128, 'Y', 14, .q = 4, .ifObj = &nsuTotal },
+			           { 200, 0, 239, 26, 'X', 168, 'Y', -2, .q = 4 }, { 184, 30, 239, 57, 'X', 184, 'Y', 46, .q = 2 },
+			           { 0, 38, 27, 111, 'X', 146, 'Y', 86, .q = 2, .ifObj = &nsuGauge } },
 			.gameHold = { .when = { 0x03005ACC, 0xFF, 1, 1 }, .sprites = { { 150, 80, 200, 110, 0, 1023, 0, 1u << 8, 0, 1u << 3 },
 			                                                              { 0, 8, 16, 24, 0, 1023, 0, 1u << 8, 0, 1u << 10 } } },
 			/* the sky and the buildings above the road, no car (the player's starts at row 100) (NSU-4) */
