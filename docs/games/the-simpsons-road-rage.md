@@ -33,7 +33,7 @@ As the owner asked (Dec 27, 2026), the town map goes to the second screen at twi
 
 ## How it's told apart
 
-Driving is display mode 1 with everything written over the picture on BG0 (`BG0CNT 0x1E08`, its map at `0x0600F000`), the sky on BG1 and the road on BG2. The mode is `0x03000C20` (0 Road Rage, 1 Performance, 2 Sunday Drive, 3 Mission Mode); `0x03000C30` is 1 in the title's demo. The pause has no flag that held in every state: it is told by its title's cells on BG0 (`0x0600F09C`, palette 14, which nothing else there uses), and in Mission Mode from the frame the stopwatch's cell (`0x0600F042`) is cleared. The dots are 8x8 priority-0 sprites over the map.
+Driving is display mode 1 with everything written over the picture on BG0 (`BG0CNT 0x1E08`, its map at `0x0600F000`), the sky on BG1 and the road on BG2. The mode is `0x03000C20` (0 Road Rage, 1 Performance, 2 Sunday Drive, 3 Mission Mode); `0x03000C30` is 1 in the title's demo. The pause has no flag that held in every state: it is told by its title's cells on BG0 (`0x0600F090`, palette 14, which nothing else there uses; the cells to its right have the traffic light of the start), and in Mission Mode from the frame the stopwatch's cell (`0x0600F042`) is cleared. The dots are 8x8 priority-0 sprites over the map.
 
 ## Not covered yet
 

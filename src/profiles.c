@@ -23813,13 +23813,13 @@ static const MapProfile profiles[] = {
 				           { 72, 42, 100, 159, 0, 0, 0, 0, true }, { 140, 38, 239, 159, 0, 0, 0, 0, true },
 				           { 140, 10, 239, 37, 'C', 120, 'T', 3, .q = 3 }, { 4, 92, 67, 156, 'X', 56, 'Y', 30, .q = 4 } },
 			},
-			/* the pause: its title's cells on BG0, palette 14, over a darkened picture without the money (SRR-5) */
+			/* the pause: its title's cells on BG0, palette 14 (left of where the start's traffic light hangs), over a darkened picture without the money (SRR-5) */
 			.drawWith = { -4, 84, 76, 160, 0, 1023, 0, 0, 0, 1u << 0 }, /* (and from the frame the map's dots go) */
 			.heldGame = true,
-			.freeze = { { 0x0600F09C, 0xF000, 0xE000, 2 } },
+			.freeze = { { 0x0600F090, 0xF000, 0xE000, 2 } },
 			/* (Mission Mode's: from the frame its stopwatch's cell is cleared, the count's with it) */
 			.freezeOr = { { 0x03000C20, 0xFF, 3, 1 }, { 0x0600F042, 0xFFFF, 0, 2 } },
-			.layout = { { 0x0600F09C, 0xF000, 0x0000, 2, true, 0xD000, true } },
+			.layout = { { 0x0600F090, 0xF000, 0x0000, 2, true, 0xD000, true } },
 			/* back onto the game screen where they are: the time left, the passenger's own clock and face; the money and
 			 * the map go (SRR-3, SRR-4); paused, all but the map goes back */
 			.moves = { { 0, 0, 100, 23, 0, 0, 0, 0, true }, { 0, 40, 71, 87, 0, 0, 0, 0, true },

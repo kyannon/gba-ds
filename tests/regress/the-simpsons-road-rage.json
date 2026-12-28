@@ -637,6 +637,134 @@
    ]
   },
   {
+   "id": "srr-us-start",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-menu.ss",
+   "desc": "from the main menu into Road Rage: the logo until the drive fades in, then the map and money, also while the traffic light is up",
+   "rules": [
+    "SRR-2",
+    "SRR-3",
+    "SRR-4",
+    "SRR-6"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     110,
+     "A"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     290,
+     "A"
+    ],
+    [
+     296,
+     "-"
+    ],
+    [
+     380,
+     "A"
+    ],
+    [
+     386,
+     "-"
+    ],
+    [
+     470,
+     "A"
+    ],
+    [
+     476,
+     "-"
+    ]
+   ],
+   "shots": {
+    "place": 450,
+    "light": 700,
+    "drive": 880
+   },
+   "checks": [
+    {
+     "rule": "SRR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "place",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "light",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SRR-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
    "id": "srr-single",
    "rom": "A4AE",
    "state": "the-simpsons-road-rage/us-drive.ss",
