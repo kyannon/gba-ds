@@ -8319,9 +8319,9 @@ static int hhg_lit(Emu* live, int* white) {
 		}
 	}
 	if (seen * 100 < all) return 0; /* (black already, or all but a line of it) */
-	if (lit > 0) return lit;
+	if (lit < 256) return lit;
 	if ((emu_read16(live, 0x04000000) & 0x6000) == 0x2000 && emu_read16(live, HHG_PLACE) == 1 && seen * 10 < all * 9) return seen * 2560 / (all * 9);
-	return most < 224 ? most * 256 / 224 : -1;
+	return most < 224 ? most * 256 / 224 : 256;
 }
 /* The two pictures: the Results (HHG-2), then the Schedule (HHG-3), both without the Return prompt, and the Schedule
  * without its cursor and the arrows round it */
