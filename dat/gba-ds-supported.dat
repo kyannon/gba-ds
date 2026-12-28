@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 608 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 612 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -259,6 +259,19 @@ game (
 	region "USA"
 	serial "U3IE"
 	rom ( name "Boktai - The Sun Is in Your Hand (USA).gba" size 16777216 crc E715AC45 md5 FF75C62AB690410CC8FCA24204D783E9 sha1 7164326283DF46A3941EC7B6CECA889CBC40E660 serial "U3IE" )
+)
+game (
+	name "Boktai 2 - Solar Boy Django (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "U32P"
+	rom ( name "Boktai 2 - Solar Boy Django (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc 748189B5 md5 66C0B2E21872F8E9AF56292D881C1516 sha1 EEACDF5A9D3D2173A4A96689B72DC6B7AD92153C serial "U32P" )
+)
+game (
+	name "Boktai 2 - Solar Boy Django (USA)"
+	region "USA"
+	serial "U32E"
+	rom ( name "Boktai 2 - Solar Boy Django (USA).gba" size 16777216 crc E1FFB2D1 md5 31231965D6A43D935E3629A67E06E0BB sha1 CD10D8ED82F4DAF4072774F70D015E39A5D32D0B serial "U32E" )
 )
 game (
 	name "Bokujou Monogatari - Mineral Town no Nakama-tachi (Japan)"
@@ -3794,4 +3807,16 @@ game (
 	region "Japan"
 	serial "AZ2J"
 	rom ( name "Zoids Saga II (Japan).gba" size 8388608 crc 0C039503 md5 F7BDD0EB9CD94D4C3BF924654998C514 sha1 6014CA7C7AF931D62634BE4BAA992A2FE187413F serial "AZ2J" )
+)
+game (
+	name "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan)"
+	region "Japan"
+	serial "U32J"
+	rom ( name "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan).gba" size 16777216 crc 2804E589 md5 F4E3DEAD5AF182598623CF89F9A428F4 sha1 54A4DCDECA2EE9A22559EB104B88586386639097 serial "U32J" )
+)
+game (
+	name "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan) (Rev 1)"
+	region "Japan"
+	serial "U32J"
+	rom ( name "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan) (Rev 1).gba" size 16777216 crc 71E2CD01 md5 6449DC62CDF67C4D4D293FEBD38DCFDA sha1 1A81843C3070DECEA4CBCA20C4563541400B2437 serial "U32J" )
 )

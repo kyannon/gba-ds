@@ -1,0 +1,792 @@
+{
+ "game": "Boktai 2: Solar Boy Django",
+ "rules": "docs/games/boktai-2-solar-boy-django.md",
+ "cases": [
+  {
+   "id": "sbd-us-6th-avenue",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-6th-avenue.ss",
+   "desc": "walking about in the town, warps on the map",
+   "rules": [
+    "SBD-1",
+    "SBD-2",
+    "SBD-3",
+    "SBD-7"
+   ],
+   "shots": {
+    "start": 120,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SBD-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-solar-tree",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-solar-tree.ss",
+   "desc": "the Solar Tree",
+   "rules": [
+    "SBD-1",
+    "SBD-2",
+    "SBD-3",
+    "SBD-7"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SBD-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-hill",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-hill-of-promises.ss",
+   "desc": "the Hill of Promises, saved in the middle of a shot: START pressed again till the menu opens, and the longest name seen beside the clock",
+   "rules": [
+    "SBD-1",
+    "SBD-2",
+    "SBD-3",
+    "SBD-7"
+   ],
+   "shots": {
+    "start": 160
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SBD-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-house",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-house.ss",
+   "desc": "inside the House of Time: a building's map with its floor",
+   "rules": [
+    "SBD-1",
+    "SBD-2",
+    "SBD-3",
+    "SBD-7"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SBD-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-unknown",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-undead-zone.ss",
+   "desc": "the Undead Zone, which has no map: the game's own page says so",
+   "rules": [
+    "SBD-1",
+    "SBD-3"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SBD-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-next-area",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-solar-tree.ss",
+   "desc": "walking from the Solar Tree into the Plaza: its map at once",
+   "rules": [
+    "SBD-1"
+   ],
+   "shots": {
+    "before": 60,
+    "after": 520
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the new area's Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     70,
+     "RIGHT"
+    ],
+    [
+     470,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "sbd-us-menu-open",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-menu-open.ss",
+   "desc": "a state saved with the menu open on ITEM: the logo, nothing taken",
+   "rules": [
+    "SBD-4"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SBD-4",
+     "what": "no capture while the menu is open",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-menu",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-6th-avenue.ss",
+   "desc": "START opened and closed in the game: the map stays through it",
+   "rules": [
+    "SBD-4"
+   ],
+   "shots": {
+    "map": 110,
+    "open": 220,
+    "closed": 420
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     120,
+     "START"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     300,
+     "B"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "sbd-us-conversation",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-conversation.ss",
+   "desc": "a conversation, with no map before it: the logo",
+   "rules": [
+    "SBD-4"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SBD-4",
+     "what": "nothing half-drawn: no map taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-title",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-title.ss",
+   "desc": "the title screen",
+   "rules": [
+    "SBD-5"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "SBD-5",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-file-menu",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-file-menu.ss",
+   "desc": "the file menu",
+   "rules": [
+    "SBD-5"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "SBD-5",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-us-dark-loans",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-dark-loans.ss",
+   "desc": "Dark Loans' greeting as a saved game loads, then the town: the logo, then its map",
+   "rules": [
+    "SBD-5",
+    "SBD-1"
+   ],
+   "shots": {
+    "greeting": 60,
+    "town": 900
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map once in the town",
+     "type": "log",
+     "match": "map updated"
+    }
+   ],
+   "input": [
+    [
+     90,
+     "B"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     114,
+     "B"
+    ],
+    [
+     118,
+     "-"
+    ],
+    [
+     138,
+     "B"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     162,
+     "B"
+    ],
+    [
+     166,
+     "-"
+    ],
+    [
+     186,
+     "B"
+    ],
+    [
+     190,
+     "-"
+    ],
+    [
+     210,
+     "B"
+    ],
+    [
+     214,
+     "-"
+    ],
+    [
+     234,
+     "B"
+    ],
+    [
+     238,
+     "-"
+    ],
+    [
+     258,
+     "B"
+    ],
+    [
+     262,
+     "-"
+    ],
+    [
+     282,
+     "B"
+    ],
+    [
+     286,
+     "-"
+    ],
+    [
+     306,
+     "B"
+    ],
+    [
+     310,
+     "-"
+    ],
+    [
+     330,
+     "B"
+    ],
+    [
+     334,
+     "-"
+    ],
+    [
+     354,
+     "B"
+    ],
+    [
+     358,
+     "-"
+    ],
+    [
+     378,
+     "B"
+    ],
+    [
+     382,
+     "-"
+    ],
+    [
+     402,
+     "B"
+    ],
+    [
+     406,
+     "-"
+    ],
+    [
+     426,
+     "B"
+    ],
+    [
+     430,
+     "-"
+    ],
+    [
+     450,
+     "B"
+    ],
+    [
+     454,
+     "-"
+    ],
+    [
+     474,
+     "B"
+    ],
+    [
+     478,
+     "-"
+    ],
+    [
+     498,
+     "B"
+    ],
+    [
+     502,
+     "-"
+    ],
+    [
+     522,
+     "B"
+    ],
+    [
+     526,
+     "-"
+    ],
+    [
+     546,
+     "B"
+    ],
+    [
+     550,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "sbd-us-sun-row",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-6th-avenue.ss",
+   "desc": "the quick bar's Sun row: Dark empties the game's SUN gauge, Full fills it",
+   "rules": [
+    "SBD-8"
+   ],
+   "shots": {
+    "before": 105,
+    "dark": 300,
+    "full": 500
+   },
+   "checks": [
+    {
+     "rule": "SBD-8",
+     "what": "Full fills the gauge",
+     "type": "differs",
+     "a": {
+      "shot": "dark",
+      "rect": [
+       352,
+       656,
+       680,
+       700
+      ],
+      "screen": "game"
+     },
+     "b": {
+      "shot": "full",
+      "rect": [
+       352,
+       656,
+       680,
+       700
+      ],
+      "screen": "game"
+     },
+     "frac": 0.1
+    },
+    {
+     "rule": "SBD-8",
+     "what": "Dark sets level 0",
+     "type": "log",
+     "match": "^frame \\d+: sun 0$"
+    },
+    {
+     "rule": "SBD-8",
+     "what": "Full sets level 10",
+     "type": "log",
+     "match": "^frame \\d+: sun 10$"
+    }
+   ],
+   "input": [
+    [
+     90,
+     "SWIPE:0.5,0.99,0.5,0.85"
+    ],
+    [
+     110,
+     "TAP:0.293,0.824"
+    ],
+    [
+     310,
+     "TAP:0.806,0.824"
+    ]
+   ],
+   "golden": []
+  },
+  {
+   "id": "sbd-eu-mall",
+   "rom": "U32P",
+   "state": "boktai-2-solar-boy-django/eu-mall.ss",
+   "desc": "Europe: the Mall, a warp under the title's box, which is on another layer there",
+   "rules": [
+    "SBD-1",
+    "SBD-2",
+    "SBD-3",
+    "SBD-7"
+   ],
+   "shots": {
+    "start": 120,
+    "later": 300
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SBD-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sbd-eu-dark-city",
+   "rom": "U32P",
+   "state": "boktai-2-solar-boy-django/eu-dark-city.ss",
+   "desc": "Europe: the Dark City",
+   "rules": [
+    "SBD-1",
+    "SBD-2",
+    "SBD-3",
+    "SBD-7"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SBD-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sbd-eu-aqueduct",
+   "rom": "U32P",
+   "state": "boktai-2-solar-boy-django/eu-aqueduct.ss",
+   "desc": "Europe: the Aqueduct",
+   "rules": [
+    "SBD-1",
+    "SBD-2",
+    "SBD-3",
+    "SBD-7"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SBD-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sbd-eu-title",
+   "rom": "U32P",
+   "state": "boktai-2-solar-boy-django/eu-title.ss",
+   "desc": "Europe: the title screen",
+   "rules": [
+    "SBD-5"
+   ],
+   "shots": {
+    "start": 60
+   },
+   "checks": [
+    {
+     "rule": "SBD-5",
+     "what": "no capture tried",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-jp-valley",
+   "rom": "U32J",
+   "state": "boktai-2-solar-boy-django/jp-valley.ss",
+   "desc": "Japan: the opening valley, with no map yet",
+   "rules": [
+    "SBD-1",
+    "SBD-2",
+    "SBD-3",
+    "SBD-7"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SBD-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sbd-jp-conversation",
+   "rom": "U32J",
+   "state": "boktai-2-solar-boy-django/jp-conversation.ss",
+   "desc": "Japan: the opening's conversation, with no map before it: the logo",
+   "rules": [
+    "SBD-4"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SBD-4",
+     "what": "nothing half-drawn: no map taken",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sbd-jp-rev1-valley",
+   "rom": "U32J+rev1",
+   "state": "boktai-2-solar-boy-django/jp-rev1-valley.ss",
+   "desc": "Japan's Rev 1: the opening valley",
+   "rules": [
+    "SBD-1",
+    "SBD-2",
+    "SBD-3",
+    "SBD-7"
+   ],
+   "shots": {
+    "start": 120
+   },
+   "checks": [
+    {
+     "rule": "SBD-1",
+     "what": "the Map",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "SBD-7",
+     "what": "game screen untouched",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "sbd-logo-u32e",
+   "kind": "logo",
+   "rom": "U32E",
+   "desc": "U32E logo extraction",
+   "rules": [
+    "GEN-1",
+    "SBD-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sbd-logo-u32p",
+   "kind": "logo",
+   "rom": "U32P",
+   "desc": "U32P logo extraction",
+   "rules": [
+    "GEN-1",
+    "SBD-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sbd-logo-u32j",
+   "kind": "logo",
+   "rom": "U32J",
+   "desc": "U32J logo extraction",
+   "rules": [
+    "GEN-1",
+    "SBD-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sbd-logo-u32j-rev1",
+   "kind": "logo",
+   "rom": "U32J+rev1",
+   "desc": "U32J+rev1 logo extraction",
+   "rules": [
+    "GEN-1",
+    "SBD-6"
+   ],
+   "golden": [
+    "logo"
+   ]
+  }
+ ]
+}
