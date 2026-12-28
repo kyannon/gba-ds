@@ -1243,6 +1243,243 @@
      "frac": 0.05
     }
    ]
+  },
+  {
+   "id": "og2-us-bar-frames",
+   "rom": "B2RE",
+   "state": "super-robot-taisen-original-generation-2/us-map.ss",
+   "desc": "the cursor off Excellen and back: no HP and EN bar on any frame as it comes (the owner saw one frame of it); R to the battleship: none either",
+   "rules": [
+    "SRTOG2-10"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     61,
+     "RIGHT"
+    ],
+    [
+     67,
+     "-"
+    ],
+    [
+     100,
+     "LEFT"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "R"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "shots": {
+    "f136": 136,
+    "f137": 137,
+    "f138": 138,
+    "f139": 139,
+    "f140": 140,
+    "f141": 141,
+    "f142": 142,
+    "ship_early": 225,
+    "ship": 300,
+    "f135": 135
+   },
+   "checks": [
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 136 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f136",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 137 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f137",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 138 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f138",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 139 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f139",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 140 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f140",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 141 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f141",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on frame 142 (the frames it comes)",
+     "type": "same",
+     "a": {
+      "shot": "f135",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "f142",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    },
+    {
+     "rule": "SRTOG2-10",
+     "what": "no bar on the battleship (HP 14000, its weapons' range up)",
+     "type": "same",
+     "a": {
+      "shot": "ship_early",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     },
+     "b": {
+      "shot": "ship",
+      "rect": [
+       32,
+       64,
+       992,
+       128
+      ]
+     }
+    }
+   ]
   }
  ]
 }

@@ -2906,23 +2906,30 @@ static uint32_t srog2_virt(Emu* e, uint32_t addr) {
 	case SROG2_V_ON: return scene == 1 || scene == 2;
 	case SROG2_V_NEVER: return 0;
 	case SROG2_V_BAR: {
-		/* on the map, not aiming (0x02000850 0xFF), BG1 on, its visible tiles (30 by 20) only a strip of the top
-		 * or bottom 2 rows, at most 15 tiles from one side: the bar's box (windows, menus, conversations and the
-		 * aiming bars fill more) */
-		const uint16_t disp = emu_read16(e, 0x04000000), cnt = emu_read16(e, 0x0400000A);
-		if (scene != 1 || emu_read8(e, 0x02000850) != 0xFF || !(disp & 0x0200) || (cnt & 0xC000)) return 0;
-		const uint32_t base = 0x06000000u + ((cnt >> 8) & 31) * 0x800u;
+		/* on the map, BG1's visible tiles (30 by 20) only a strip of the top or bottom 2 rows, at most 15
+		 * tiles from one side: the bar's box (windows, menus and conversations fill more; aiming at an enemy shows a bar
+		 * at each side). Read from the game's copy of BG1's map at 0x02004B90, a frame before it reaches the screen,
+		 * so the bar is hidden from its first frame (the owner's report, Dec 27) */
+		/* (not BG1 being on: the game turns BG0 and BG1 on with the bar, after the test has to hide them) */
+		if (scene != 1) return 0;
 		int r0 = 99, r1 = -1, c0 = 99, c1 = -1;
 		for (int r = 0; r < 20; ++r) {
 			for (int c = 0; c < 30; ++c) {
-				if (!emu_read16(e, base + (r * 32 + c) * 2)) continue;
+				if (!emu_read16(e, 0x02004B90u + (r * 32 + c) * 2)) continue;
 				if (r < r0) r0 = r;
 				if (r > r1) r1 = r;
 				if (c < c0) c0 = c;
 				if (c > c1) c1 = c;
 			}
 		}
-		if (r1 < 0 || c1 - c0 >= 15 || (c0 > 1 && c1 < 28)) return 0;
+		/* (the bar is drawn the frame its tiles reach the copy, so it's hidden from a little before: the frames
+		 * the cursor has rested, 0x02001B86, reach 32 on a unit as it comes (on an empty square they stop at 25);
+		 * from 30, while BG1 is still empty) */
+		if (r1 < 0) {
+			const uint8_t rested = emu_read8(e, 0x02001B86);
+			return rested >= 30 && rested <= 40;
+		}
+		if (c1 - c0 >= 15 || (c0 > 1 && c1 < 28)) return 0;
 		return (r1 <= 1) || (r0 >= 18);
 	}
 	case SROG2_V_VIEW: {
