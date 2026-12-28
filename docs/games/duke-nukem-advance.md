@@ -1,0 +1,53 @@
+# Duke Nukem Advance
+
+| | |
+|---|---|
+| Releases | `AD9E` USA · `AD9P` Europe (English, French, German, Italian) |
+| Dumps | `AD9E` cartridge `06570282` (tested) · `AD9P` cartridge `dc7dab56` (tested) |
+| Profile | `src/profiles.c`: the `AD9E` entry; `AD9P` is a variant of it (`duke_eur`: its logo after the language screen); what it needs is in `src/duke.inc` |
+| Tests | `tests/regress/duke-nukem-advance.json` (`tools/regress.py duke-nukem-advance`) |
+| Toggle | `none`: one picture, the MAP page (GEN-14) |
+| Status | new, on its branch `game/duke-nukem-advance`: checked in the emulator only, not on the device yet (Dec 27, 2026) |
+
+What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list duke-nukem-advance`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Every game also follows the [general rules](README.md#general-rules).
+
+## Why these screens
+
+The game keeps its map and its objective two steps away, in START's menu. That page is what the second screen shows: where you are, and what to do next. The health and ammunition stay on the game screen, small and in its corners.
+
+## Rules
+
+**DNA-1. Logo.** The logo is the title's DUKE NUKEM ADVANCE with its two signs, without PRESS START.
+
+**DNA-2. In a level: the MAP page.** While you play, the second screen shows START's MAP page: the walls you have seen, Duke's face where you are, and the objective under it. It's taken again about every two seconds, once it has stood still. It stays through a conversation.
+
+**DNA-3. Your own MAP open: the logo.** While MAP is on the game screen, the second screen shows the logo.
+
+**DNA-4. Paused: the page stays.** While START's menu is open, the second screen keeps the last page.
+
+**DNA-5. Everywhere else: the logo.** The title, the menus, the story pictures and a level's end show the logo. So does a conversation before the first page has been taken, as a level starts.
+
+**DNA-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons jump; the top and right buttons, L1 and SELECT take the next weapon (the game has one weapon button, which goes one way). It works with each of the game's four control settings.
+
+## Addresses
+
+The same in both releases, but for the menu's.
+
+- `0x030000C0` (a byte): what the game shows: 1 play, 2 MAP, 3 a menu, a story picture or the title, 4 a conversation.
+- `0x030011C8`: the menu that is up (a pointer), 0 in play; START's is `0x08030724` (USA), `0x080338E0` (Europe).
+- `0x03001344`: the level's data (a pointer), 0 until the first level.
+- `0x03000EA5` (a byte): the control setting, 0 Standard to 3.
+
+## Not covered yet
+
+- **Options opened from START's menu** shows the logo, as the main menu's Options does: the two are the same screen to the profile.
+- **A level's end, and the later levels** weren't reached in the emulator. Every level uses the same MAP page.
+- **Speed on the device.** Each picture takes about 60 frames of a second copy of the game, which draws its 3D view for some of them. If play slows down, the time between pictures (`interval`) is what to change.
+
+## For the merge
+
+- **Changelog (New games):** **Duke Nukem Advance**: the MAP page, with your objective, on the second screen while you play. With two analog sticks, pick **FPS** controls: left stick to move, right stick to turn, R1 to fire.
+- **Wiki, Supported games:** Duke Nukem Advance (USA, Europe). In a level: the MAP page from START's menu, with the objective. While your own MAP is open: the logo. Controls: GBA or FPS (two sticks).
+- **Philosophy, exceptions:** the two-stick controls (GEN-36), in the exceptions list beside the four-button and SNES layouts (written on the shared branch).

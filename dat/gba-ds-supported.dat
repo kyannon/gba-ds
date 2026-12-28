@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 608 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 610 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -750,6 +750,19 @@ game (
 	region "USA"
 	serial "BDUE"
 	rom ( name "Duel Masters - Shadow of the Code (USA).gba" size 16777216 crc 94D9053D md5 7E4B22C8A115D33A30A3E130884CDE5D sha1 88B4D57BCFDA1E8E96656395D80C2552CA4066FE serial "BDUE" )
+)
+game (
+	name "Duke Nukem Advance (Europe) (En,Fr,De,It)"
+	region "Europe"
+	language "English / French / German / Italian"
+	serial "AD9P"
+	rom ( name "Duke Nukem Advance (Europe) (En,Fr,De,It).gba" size 8388608 crc DC7DAB56 md5 54BC72AB1F56930DDB05C66F118D7608 sha1 F01522EE46F5AA821ADBBA0A97B1A745FF9059F5 serial "AD9P" )
+)
+game (
+	name "Duke Nukem Advance (USA)"
+	region "USA"
+	serial "AD9E"
+	rom ( name "Duke Nukem Advance (USA).gba" size 8388608 crc 06570282 md5 DFCA43FB18B5EE86B3ECAB2631862D6F sha1 EF9D2C9910A95E456447EE7288AE5AA659B33AD2 serial "AD9E" )
 )
 game (
 	name "Eragon (Europe) (En,Fr,De,Es,It)"
