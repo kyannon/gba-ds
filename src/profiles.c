@@ -14931,6 +14931,87 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Taxi 3
+ *
+ * Driving is one of the game's screens (TX3_SCREEN 0x1D, its pause too). START's pause is a blue taxi meter drawn into the
+ * road's bitmap: Continuer, Objectif, Quitter; Objectif shows the mission's current goal on the same meter, without a
+ * cursor. The text is the ROM's, so a translation's shows as it is: nothing here reads it (TX3-4, TX3-8). */
+#define TX3_SCREEN 0x03007018u
+#define TX3_DRIVING 0x1D
+#define TX3_PAUSED 0x03000164u /* 1 from the frame START is taken */
+#define TX3_CURSOR 0x03000165u /* 0 Continuer, 1 Objectif, 2 Quitter */
+#define TX3_PAGE 0x03000428u   /* 1 while Objectif's page is up */
+#define TX3_V_OUT 0xF0000E30u  /* not driving: the logo, the goal forgotten (TX3-7) */
+/* the meter on the game's screen: rows 20-123, x 54-181; its rounded corners, by how far in each row starts */
+#define TX3_Y0 20
+#define TX3_ROWS 104
+#define TX3_X0 54
+#define TX3_COLS 128
+#define TX3_TO_X 56 /* where it goes: the middle of the second screen, under the time, the speed and the distance */
+#define TX3_TO_Y 42
+
+static uint32_t tx3_virt(Emu* e, uint32_t addr) {
+	return addr == TX3_V_OUT && emu_read8(e, TX3_SCREEN) != TX3_DRIVING;
+}
+
+/* The goal (TX3-4): START on the hidden copy, the cursor moved to Objectif by reading it, A, and the meter alone once its
+ * page is up and still; clear round it, where the backdrop shows */
+static const char* tx3_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	static const uint8_t in[] = { 10, 8, 7, 6, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1 };        /* from the top */
+	static const uint8_t up[] = { 11, 9, 8, 7, 6, 5, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1 };       /* from the bottom */
+	if (w != GBA_W || h != GBA_H) return "wrong size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (emu_read8(s, TX3_SCREEN) != TX3_DRIVING || emu_read8(s, TX3_PAUSED)) return "not driving";
+	int f;
+	for (int t = 0; t < 4 && !emu_read8(s, TX3_PAUSED) && !emu_cancelled(s); ++t) aw_run(s, K_START, 4), aw_run(s, 0, 6);
+	if (!emu_read8(s, TX3_PAUSED)) return "START didn't pause";
+	/* (the menu takes no buttons till the meter has risen into place) */
+	for (f = 0; f < 20 && emu_read8(s, TX3_CURSOR) != 1 && emu_read8(s, TX3_PAUSED) && !emu_cancelled(s); ++f) {
+		aw_run(s, emu_read8(s, TX3_CURSOR) < 1 ? K_DOWN : K_UP, 4);
+		aw_run(s, 0, 6);
+	}
+	if (emu_read8(s, TX3_CURSOR) != 1 || !emu_read8(s, TX3_PAUSED)) return "cursor not on the goal";
+	emu_frame(s, 0);
+	uint32_t* was = calloc(2 * TX3_ROWS * TX3_COLS, 4);
+	if (!was) return "no memory";
+	uint32_t* menu = &was[TX3_ROWS * TX3_COLS];
+	for (int y = 0; y < TX3_ROWS; ++y) memcpy(&menu[y * TX3_COLS], &emu_fb(s)[(TX3_Y0 + y) * GBA_W + TX3_X0], TX3_COLS * 4);
+	aw_run(s, K_A, 4);
+	/* (the page's value is set before its picture is up: the picture has to have changed from the menu's as well. The game
+	 * draws into two pictures by turns, so it's looked at till it has held for four frames) */
+	int same = 0;
+	for (f = 0; f < 90 && same < 4 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		bool as = true, asMenu = true;
+		for (int y = 0; y < TX3_ROWS; ++y) {
+			const uint32_t* row = &fb[(TX3_Y0 + y) * GBA_W + TX3_X0];
+			const int i = y < (int) sizeof(in) ? in[y] : TX3_ROWS - 1 - y < (int) sizeof(up) ? up[TX3_ROWS - 1 - y] : 0;
+			as = as && !memcmp(&was[y * TX3_COLS + i], &row[i], (size_t) (TX3_COLS - 2 * i) * 4);
+			asMenu = asMenu && !memcmp(&menu[y * TX3_COLS + i], &row[i], (size_t) (TX3_COLS - 2 * i) * 4);
+			memcpy(&was[y * TX3_COLS], row, TX3_COLS * 4);
+		}
+		same = as && !asMenu && emu_read8(s, TX3_PAGE) == 1 ? same + 1 : 0;
+	}
+	const bool still = same >= 4;
+	/* (GEN-3: its screen's blue, left and right of the words, where no letter reaches) */
+#define TX3_BLUE(x, y) (((was[(y) * TX3_COLS + (x)] >> 16) & 0xFF) > 0x80 && ((was[(y) * TX3_COLS + (x)]) & 0xFF) < 0x30)
+	const bool blue = TX3_BLUE(11, 40) && TX3_BLUE(116, 40) && TX3_BLUE(64, 92);
+#undef TX3_BLUE
+	if (!still || !blue || emu_read8(s, TX3_PAGE) != 1) {
+		free(was);
+		return "no meter";
+	}
+	memset(out, 0, (size_t) GBA_W * GBA_H * 4);
+	for (int y = 0; y < TX3_ROWS; ++y) {
+		const int i = y < (int) sizeof(in) ? in[y] : TX3_ROWS - 1 - y < (int) sizeof(up) ? up[TX3_ROWS - 1 - y] : 0;
+		for (int x = i; x < TX3_COLS - i; ++x) out[(TX3_TO_Y + y) * GBA_W + TX3_TO_X + x] = was[y * TX3_COLS + x] | 0xFF000000;
+	}
+	free(was);
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Mario vs. Donkey Kong
  *
  * The game's state (decomp camthesaxman/mariovsdk,
@@ -26092,6 +26173,43 @@ static const MapProfile profiles[] = {
 			/* the page (the map picture) behind it; black without one */
 			.mapBelow = true,
 			.black = true,
+		},
+	},
+	{
+		/* Taxi 3 (docs/games/taxi-3.md; France only, and the owner's English translation of it). Driving is a mode 4 bitmap
+		 * (the street, with the gauge at the right painted in) with sprites over and behind it: the time (x -3 to 61, y 2),
+		 * the speed (x 58 to 121) and the distance to the next stop (x 166 to 233) along the top, priority 0, go to the second
+		 * screen, over the mission's current goal on the pause menu's meter: see tx3_compose. The gear and the revs (from
+		 * y 126), the turn signs (from y 28) and the countdown stay. */
+		.codes = { "AXQF" },
+		.title = "Taxi 3",
+		.logo = { .steps = { { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 } }, .mask = &logoMaskTX3 },
+		.compose = tx3_compose,
+		.virt = tx3_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* the goal taken while driving, about every two seconds, and at once when the pause closes (TX3-4) */
+		.live = { { TX3_SCREEN, 0xFF, TX3_DRIVING, 1 }, { TX3_PAUSED, 0xFF, 0, 1 } },
+		.interval = 120,
+		.room = { { TX3_PAUSED, 0xFF, 0, 1 } },
+		/* not driving: the logo, the goal forgotten (TX3-7) */
+		.menu = { { TX3_V_OUT, 0xFF, 1, 4 } },
+		.hud = {
+			.redraw = true,
+			.on = { { TX3_SCREEN, 0xFF, TX3_DRIVING, 1 }, { 0x04000000, 0x0007, 4, 2 } },
+			.black = true,
+			.bgMask = 0,
+			/* (from above the screen: the game slides them off the top as it pauses, and back) */
+			.objs = { { -16, -48, 121, 20, 0, 1023, 0 }, { 150, -48, 239, 20, 0, 1023, 0 },
+			          /* (the distance's own panel is priority 1, as the cars are) */
+			          { 150, -48, 239, 20, 700, 1023, 1, (1u << 9) | (1u << 10) } },
+			/* paused, and till they're back in place (the speed's panel at rest): the picture as it was (TX3-5) */
+			.freeze = { { TX3_PAUSED, 0xFF, 1, 1 } },
+			.drawWith = { 58, 2, 58, 2, 797, 797, 0 },
+			/* the goal's meter over the street the mission starts in */
+			.mapBelow = true,
+			.mapSeeThrough = true,
+			.still = { .frame = true, .layers = 0x4, .from = { 60, 20, 161, 87 }, .dim = 45, .anew = true },
 		},
 	},
 	{
