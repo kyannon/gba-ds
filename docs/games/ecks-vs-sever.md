@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AESE` entry; what it needs is in `src/ecks.inc` |
 | Tests | `tests/regress/ecks-vs-sever.json` (`tools/regress.py ecks-vs-sever`) |
 | Toggle | `none`: one picture, the HUD (GEN-14) |
-| Status | new, on its branch `game/ecks-vs-sever`: checked in the emulator only, not on the device yet (Dec 27, 2026) |
+| Status | new, on its branch `game/ecks-vs-sever`: tried on the device once (Dec 28, 2026); the fades were put right since then, not tried there yet |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list ecks-vs-sever`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -35,16 +35,18 @@ The game has no map, and no page of objectives once a mission has begun: its pau
 
 **EVS-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons act (doors, switches); the right button and L1 crouch while held; the top button and SELECT take the next weapon. With the sniper rifle, R1 raises the scope and then fires; the right stick aims, up and down too, and the left stick zooms (up is closer).
 
+**EVS-7. Fades.** As a mission starts, as it's completed, and as you leave it from the pause menu, the second screen fades with the game screen, and the HUD never shows on the game screen. After the black, the logo comes up.
+
 ## Addresses
 
-- `0x0200B7B0` (32 bits): `0x2C` playing, `0x2E` paused, `0x28` a briefing.
+- `0x0200B7B0` (32 bits): `0x28` a briefing, `0x2A` and `0x2B` a mission fading in, `0x2C` playing, `0x2D` to `0x31` the pause and the ways in and out of it (`0x2F` leaving the mission), `0x36` and `0x37` a mission complete. The game draws its HUD in all of them from `0x2A` on.
 - `0x02012750`: the player (a pointer), 0 outside a mission; at +0x38 the weapon in hand, whose halfword at +0x22 is 0 while the sniper rifle's scope is up.
 - The HUD is sprites of priority 0 in palettes 13 (numbers, ammunition, clips) and 14 (the bar), their tops in rows 2 to 10. The crosshair is palette 6, messages and the pause menu 0 and 1, the weapon priority 1.
 
 ## Not covered yet
 
 - **Europe's release (`AESP`).** Its ROM wasn't in the files, so it isn't supported. It should need only a variant: the two addresses above, and the title's timing.
-- **A mission's end and Mission Failed** weren't reached; they follow the same test as the menus.
+- **A mission's end** was seen by setting the game's state to it, not by playing one through. **Mission Failed** wasn't reached.
 - **Multiplayer.** Not looked at.
 
 ## For the merge
