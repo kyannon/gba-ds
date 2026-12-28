@@ -8,6 +8,8 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Banjo-Kazooie: Grunty's Revenge | `BKZE` (USA and Europe) `BKZX` `BKZI` `BKZS` (no Japanese release) | the pause screen and the world's Totals, in turn, Banjo's health and the area's name on both, over the area in grey | |
 | Banjo-Pilot | `BAJE` `BAJP` | while racing, the lap and the course map with every racer's head, twice as big, over the course's scenery | |
 | Boktai: The Sun Is in Your Hand (Bokura no Taiyou in Japan) | `U3IE` `U3IP` `U3IJ` | the game's Map, with its clock and the sunrise and sunset times | |
+| Boktai 2: Solar Boy Django (Zoku Bokura no Taiyou in Japan) | `U32E` `U32P` `U32J` (first cartridge and Rev 1) | the START menu's map, with the time and the sunrise and sunset times | |
+| Boktai 3: Sabata's Counterattack (Shin Bokura no Taiyou in Japan) | `U33J` (Japan only) | the START menu's map, with the time and the next sunrise or sunset | English v0.7b |
 | Breath of Fire (Ryuu no Senshi in Japan) | `ABFE` `ABFP` `ABFJ` `ABFX` (Europe's English, French and German release) | the world map on the overworld, the party overview elsewhere and in battles | |
 | Breath of Fire II (Shimei no Ko in Japan) | `AB2E` `AB2P` `AB2J` | the world map on the overworld, the party overview elsewhere and in battles | |
 | Car Battler Joe (Gekitou! Car Battler Go!! in Japan) | `ACBE` `ACBJ` (no European release) | on foot: the Machine and Player status windows, in turn, the money in the Player one; in battles: HP, SP and the radar twice as big, over the arena's sand | |
@@ -48,14 +50,17 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Fire Emblem: Fuuin no Tsurugi (The Binding Blade) | `AFEJ` (Japan only) | on the map: the status of the unit under the cursor | FE6 Localization v1.2.1 (English) |
 | Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe) | `AQWE` `AQWP` (no Japanese cartridge) | in a Modern game: the game's name, the score and the misses, twice as big; in a Classic game: the name | |
 | Godzilla: Domination! | `AG4E` `AG4P` `AG4J` (Japan: Gojira: Kaijuu Dairantou Advance) | in a battle: every monster's health bar and name, the timer, and the whole city with each monster's tag | |
-| Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
-| Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
+| Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; the game's own map on the world map; in battle, each in turn from the one choosing | |
+| Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; the game's own map on the world map; in battle, each in turn from the one choosing | |
 | Goodboy Galaxy | `2GBP` (the cartridge and digital release; not the Evercade one yet) | in play: the map from the pause screen, the toggle turning through its other pages | |
 | Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 | GT Advance Championship Racing (Advance GTA in Japan) | `ACAE` (USA and Europe) `AG7J` | the race's HUD over the course's own scenery, with the course map twice as big | |
 | GT Advance 2: Rally Racing (Advance Rally in Japan) | `AGWE` `AGWP` `AR7J` | the stage's HUD over the stage's own scenery, with the stage gauge twice as big | |
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big, over the course's sky | |
 | Gunstar Super Heroes (Gunstar Future Heroes in Europe) | `BHGE` `BGXJ` `BHGP` | in a stage: the HUD, over the pause screen's blue with the logo; a black bar in its place on the game screen | |
+| Hamtaro: Ham-Ham Games | `B85A` (Japan and USA) `B85P` (Europe) | the medal table, or the schedule by the toggle; in events, the time, record, tries, score and place, over the event's own place | |
+| Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan) | `AH3E` `AH3P` `AH3J` | the map of the places, or the Status by the toggle | |
+| Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan) | `A84P` `A84J` (no USA release) | the town's map, or the Items by the toggle | |
 | Hardcore Pinball | `AH6E` (USA and Europe) (no Japanese release) | the table twice as tall over both screens, live, with the score |  |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
@@ -245,6 +250,27 @@ The USA, European and Japanese (Bokura no Taiyou) releases.
 - In conversations, scenes and the menus, the last Map stays. At the title, on the file menu and at the first start's set-up screens the second screen shows the logo: the title's lettering.
 - **The sun sensor:** the cartridge's solar sensor reads 6 of 10 to begin with, so the sun gauge isn't empty (`solar_level` in `gba-ds.cfg` sets that, from 0 to 10). Swipe up from the bottom of the touchscreen for the quick bar: its **Sun** row has **Dark**, **-**, **+** and **Full** to change the sunlight while you play, as RetroArch's sun sensor buttons do (for the ice dungeons, where shading the sensor keeps the ice from melting). The level is kept for the game.
 - Known: the Europe and Japan releases were checked on their logos and by start-up only. Not tried yet: bosses, the Solar Station and the World map.
+
+## Boktai 2: Solar Boy Django
+
+The USA, European and Japanese (Zoku Bokura no Taiyou) releases.
+
+- **While you walk about and fight,** bosses included, the second screen shows the **map** from the START menu, with your character's face where you are (Django's, Dark Django's or Sabata's) and the coffin beside it when you drag one. Below it are the area's name and the time. Where the game has no map (the Battle Arena, for one), it shows the game's own "unknown" page.
+- **At the top right** are the times of **sunrise** and **sunset**, the lines the ITEM page shows (SELECT + A there switches between them). Europe has a small moon and sun for them. They and the time are looked at about every 30 seconds, so they can lag a little behind the game.
+- In conversations, scenes and the menu, the last map stays. At the title, on the file menu and in the set-up, the second screen shows the logo.
+- **The sun sensor:** the quick bar's **Sun** row, as in Boktai.
+- Known: the times cover the top right corner of the map. Not tried: Europe in French, German, Italian and Spanish.
+
+## Boktai 3: Sabata's Counterattack
+
+The Japanese release (Shin Bokura no Taiyou, the only one), and the English patch v0.7b, as a patched ROM or as its `.ips` patch on the Japanese ROM.
+
+- **While you walk about and fight,** bosses included, the second screen shows the **map** from the START menu, with Django's face where you are, the place's name and the time. Until you find a floor's map, it shows the game's own "unknown" page (不明).
+- **At the top right** is the time of the next **sunrise** (日の出, at night) or **sunset** (日の入, by day), the line the STATUS page shows. It and the time are looked at about every 30 seconds, so they can lag a little behind the game.
+- **Where the game's menu has no map,** the second screen shows the logo: San Miguel's shops and houses, the opening and its boss, the last area, the boss missions and the bike race.
+- In conversations, scenes and the menu, the last map stays. At the title, on the file menu and in the set-up, the second screen shows the logo.
+- **The sun sensor:** the quick bar's **Sun** row, as in Boktai.
+- Known: the sun's time covers the top right corner of the map. With the English patch, 日の出, 日の入 and the "unknown" page stay in Japanese, as the patch leaves them. Not tried: the patch's two optional files.
 
 ## Breath of Fire
 
@@ -606,6 +632,7 @@ The USA and European releases, and the Japanese one (Gojira: Kaijuu Dairantou Ad
 Every release has been tried walking about (USA / Europe, German, French, Italian, Spanish, Japanese), and battles in the USA / Europe and German ones; if a battle in another release doesn't work, its second screen keeps the logo.
 
 - **While you walk about,** the second screen shows the **Status** screen (the one in SELECT's menu), at the game screen's size and in your chosen window colour, turning to the next party member every 5 seconds. It's brought up in the background on a silent copy of the game, so it stays up to date without you opening it; your game is never paused or touched.
+- **On the world map,** it shows the game's own map instead (the one R opens), with the pointer on your spot and "Present location". The pointer follows you as you walk.
 - **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the party every 5 seconds, starting with the character choosing (the first one in the Fight / Flee / Status menu). While the turn plays out, it shows the logo.
 - With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene), the last pictures stay.
@@ -616,6 +643,7 @@ Every release has been tried walking about (USA / Europe, German, French, Italia
 Every release has been tried walking about and in a battle (USA / Europe, German, French, Italian, Spanish, Japanese); sailing on Piers's ship hasn't been tried yet.
 
 - **While you walk about,** the second screen shows the **Status** screen (the one in SELECT's menu), at the game screen's size and in your chosen window colour, turning to the next party member every 5 seconds: all of them, up to eight, the ones in the back too. It's brought up in the background on a silent copy of the game, so it stays up to date without you opening it; your game is never paused or touched.
+- **On the world map,** it shows the game's own map instead (the one R opens), with the pointer on your spot and "Present location". The pointer follows you as you walk. The world is larger than the screen, so you see the part around you.
 - **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the whole party every 5 seconds (the ones in the back too, as in the game's own), starting with the character choosing (the party's first in the Fight / Switch / Flee / Status menu). While the turn plays out, it shows the logo.
 - With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
@@ -684,6 +712,42 @@ Known issues: link play and the Wireframe and Radio Con extra modes haven't been
 ## Gunstar Super Heroes
 
 In a stage, the HUD (health, weapons, score) moves to the top of the second screen, over the pause screen's own blue with the game's logo in it, and stays there all through the stage (held as it was in conversations and between areas); on the game screen a black bar takes the HUD's place. While you're paused, the second screen is the pause screen's own blue. On the title, the stage cards and in the story's scenes it shows the logo. Gunstar Super Heroes in the USA and Japan, and Gunstar Future Heroes in Europe.
+
+## Hamtaro: Ham-Ham Games
+
+The Japanese and USA release (one cartridge for both) and the European one, in all their languages.
+
+- **On the grounds,** the second screen shows the Results: each team's medals. **The toggle** turns to the Schedule.
+- **In an event,** the time, the record, the tries, the score, the place and the bar that shows how far the runners are move to the second screen, over a dimmed picture of the event. Power meters and the buttons to press stay on the game screen. Free Play has this too.
+- **Conversations, menus and an event's results** keep the medal table. While the game shows the Results itself, the second screen has the Schedule.
+- The second screen **fades with the game,** to black and to white.
+- **The title, its menu and the ending** show the logo.
+
+Known issues: tennis and synchronized swimming have nothing to show while they're played, so the medal table stays (in Free Play, the logo). The logo is always the English one. Link play hasn't been tried.
+
+## Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan)
+
+The USA, European and Japanese releases (Tottoko Hamutarou 3: Love Love Daibouken Dechu in Japan).
+
+- **In any place,** the second screen shows the game's map, with the Ham-Hams on the place you're in. The game itself only shows it between two places.
+- **The toggle** turns to the Status: loves rescued, Ham-Chat learned, seeds, acorns, rocks and the meter.
+- **While the game shows the map or the Status itself,** the second screen has the other one.
+- **Conversations, the dictionary and menus** keep the last picture. As the game closes its screen, at a door or into a menu, the second screen goes dark with it.
+- **The title, Ham-Jam, dressing up and the ending** show the logo.
+
+Known issues: a save state loaded in a conversation shows the logo until you can move. Europe's logo is the English one in every language.
+
+## Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan)
+
+The European and Japanese releases (Tottoko Hamutarou 4: Nijiiro Daikoushin Dechu in Japan).
+
+- **In any place,** the second screen shows the town's map: the places opened so far, and the Ham-Hams with you. The game itself only shows it between two places.
+- **The toggle** turns to the Items, with your sunflower seeds.
+- **While the game shows the map or the Items itself,** the second screen has the other one.
+- **Conversations, small games and the menu** keep the last picture. The second screen fades with the game at doors and into menus.
+- **The title and the ending** show the logo.
+
+Known issues: the map doesn't mark where you are. Europe's logo is the English one in every language.
 
 ## Hardcore Pinball
 
