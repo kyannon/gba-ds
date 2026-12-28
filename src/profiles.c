@@ -21331,6 +21331,219 @@ static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, i
 	return tt_pages_at(s, state, out, n, step, w, h, &ttJ);
 }
 
+/* Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe; docs/games/game-and-watch-gallery-4.md): in a game
+ * its name from Game Select, twice its size, over Game Select's own pattern, and in a Modern game the score and the
+ * misses under it, off the game screen. The scene the game is on is a byte (the same RAM in both releases), one number
+ * for each game's Modern version and one for its Classic one; gwg_pick gives each way of laying out a Modern score a
+ * variant of its own (GWA1 to GWA7), and every Classic game one (GWA8). */
+#define GWG_SCENE 0x03001314
+#define GWG_V_LAYOUT 0xF0000001u
+enum { GWG_NONE, GWG_TOP, GWG_MARIO, GWG_FIRE_ATTACK, GWG_FIRE, GWG_DKJR, GWG_DK3, GWG_BOXING, GWG_CLASSIC };
+typedef struct {
+	uint8_t modern, classic, layout;
+	bool blue;            /* on Game Select's left list (blue), not its right one (pink) */
+	uint32_t tiles, pal;  /* its name's tiles and colours (USA's; Europe's 4 lower), 0: among the list's own */
+} GwgGame;
+static const GwgGame gwgGames[] = {
+	{ 0x0E, 0x0D, GWG_TOP, false, 0x0836A770, 0x0836A9C0 },         /* Chef */
+	{ 0x12, 0x11, GWG_MARIO, false, 0x0836AFFC, 0x0836B2D8 },       /* Mario Bros. */
+	{ 0x10, 0x0F, GWG_TOP, false, 0x0836A4C4, 0x0836A748 },         /* Donkey Kong */
+	{ 0x05, 0x06, GWG_TOP, false, 0x08369DE0, 0x0836A0BC },         /* Octopus */
+	{ 0x18, 0x17, GWG_FIRE_ATTACK, false, 0x0836B974, 0x0836BC9C }, /* Fire Attack */
+	{ 0x04, 0x03, GWG_FIRE, true, 0, 0 },                           /* Fire */
+	{ 0x16, 0x15, GWG_BOXING, true, 0x0836B300, 0x0836B63C },       /* Boxing */
+	{ 0x0C, 0x0B, GWG_TOP, true, 0x0836A0E4, 0x0836A49C },          /* Rain Shower */
+	{ 0x1A, 0x19, GWG_TOP, true, 0x0836B668, 0x0836B94C },          /* Mario's Cement Factory */
+	{ 0x14, 0x13, GWG_DKJR, true, 0x0836A9E8, 0x0836AC70 },         /* Donkey Kong Jr. */
+	{ 0x1D, 0x1B, GWG_DK3, true, 0x0836AC98, 0x0836AFCC },          /* Donkey Kong 3 */
+};
+/* the game being played, and how its counters are laid out (GWG_NONE: Game Select, a card, the title, the gallery) */
+static const GwgGame* gwg_game(Emu* e, int* layout) {
+	uint8_t sc = emu_read8(e, GWG_SCENE);
+	for (size_t i = 0; i < COUNT(gwgGames); ++i) {
+		if (sc != gwgGames[i].modern && sc != gwgGames[i].classic) continue;
+		*layout = sc == gwgGames[i].modern ? gwgGames[i].layout : GWG_CLASSIC;
+		return &gwgGames[i];
+	}
+	*layout = GWG_NONE;
+	return NULL;
+}
+static const char* gwg_pick(Emu* e) {
+	static const char* const codes[] = { NULL, "GWA1", "GWA2", "GWA3", "GWA4", "GWA5", "GWA6", "GWA7", "GWA8" };
+	int layout;
+	gwg_game(e, &layout);
+	return codes[layout];
+}
+/* the layout while the game is up: the scene's number changes as its card starts to fade, before the game is set up, and
+ * the game then opens through growing shapes with only the sprite window on; both windows are on from there to the
+ * end of the game, paused and at GAME OVER too (GWG-5) */
+static uint32_t gwg_virt(Emu* e, uint32_t addr) {
+	int layout = GWG_NONE;
+	if (addr == GWG_V_LAYOUT && (emu_io16(e, 0x00) & 0x6000) == 0x6000) gwg_game(e, &layout);
+	return (uint32_t) layout;
+}
+
+/* a block the cartridge keeps compressed (the BIOS's LZ77), `size` bytes unpacked; false if it isn't one that long */
+static bool gwg_unpack(Emu* e, uint32_t at, uint8_t* out, uint32_t size) {
+	if (emu_read32(e, at) != (size << 8 | 0x10)) return false;
+	at += 4;
+	for (uint32_t n = 0; n < size;) {
+		uint8_t flags = emu_read8(e, at++);
+		for (int i = 0; i < 8 && n < size; ++i, flags <<= 1) {
+			if (!(flags & 0x80)) {
+				out[n++] = emu_read8(e, at++);
+				continue;
+			}
+			uint32_t b = (uint32_t) emu_read8(e, at) << 8 | emu_read8(e, at + 1), back = (b & 0xFFF) + 1;
+			at += 2;
+			if (back > n) return false;
+			for (uint32_t k = (b >> 12) + 3; k && n < size; --k, ++n) out[n] = out[n - back];
+		}
+	}
+	return true;
+}
+static uint32_t gwg_rgb(const uint8_t* pal, int i) {
+	uint32_t v = pal[i * 2] | (uint32_t) pal[i * 2 + 1] << 8, r = v & 31, g = (v >> 5) & 31, b = (v >> 10) & 31;
+	return 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+}
+
+/* The chosen game's name on Game Select: its frame (the list's own tiles) and the name in it, as the game places those
+ * sprites, front to back; tiles 32 to a row */
+#define GWG_DIM 90 /* the pattern's brightness, 256ths */
+#define GWG_BAN_X 25 /* its lit pixels: columns 25 to 138, rows 48 to 87 */
+#define GWG_BAN_Y 48
+#define GWG_BAN_W 114
+#define GWG_BAN_H 40
+#define GWG_NAME_TILE 224 /* a name's own block goes in at this tile */
+typedef struct { uint8_t x, y; uint16_t tile; uint8_t pal, w, h; } GwgPiece;
+static const GwgPiece gwgName[] = { { 38, 56, 240, 1, 4, 2 }, { 70, 56, 244, 1, 4, 2 }, { 102, 56, 248, 1, 2, 2 }, { 118, 56, 250, 1, 1, 2 },
+                                    { 38, 72, 304, 1, 4, 1 }, { 70, 72, 308, 1, 4, 1 }, { 102, 72, 312, 1, 2, 1 }, { 118, 72, 314, 1, 1, 1 } };
+static const GwgPiece gwgFrame[] = { { 22, 44, 97, 6, 2, 4 }, { 22, 76, 225, 6, 2, 2 }, { 38, 44, 99, 0, 8, 4 }, { 102, 44, 107, 0, 2, 4 },
+                                     { 118, 44, 109, 0, 1, 4 }, { 38, 76, 227, 0, 4, 2 }, { 70, 76, 231, 0, 4, 2 }, { 102, 76, 235, 0, 2, 2 },
+                                     { 118, 76, 237, 0, 1, 2 }, { 126, 44, 110, 6, 2, 4 }, { 126, 76, 238, 6, 2, 2 } };
+static uint32_t gwgPx[GBA_W * GBA_H];
+static const GwgGame* gwgPxOf;
+static int gwgPxLayout;
+
+static void gwg_pieces(const GwgPiece* p, size_t n, const uint8_t* tiles, int base, const uint8_t* pal, int palBase, int top) {
+	while (n--) {
+		const GwgPiece* q = &p[n]; /* (back to front) */
+		for (int y = 0; y < q->h * 8; ++y) {
+			for (int x = 0; x < q->w * 8; ++x) {
+				const uint8_t* t = tiles + (q->tile - base + (y / 8) * 32 + x / 8) * 32;
+				int v = t[(y & 7) * 4 + (x & 7) / 2] >> (x & 1) * 4 & 15, bx = q->x - GWG_BAN_X + x, by = q->y - GWG_BAN_Y + y;
+				if (!v || bx < 0 || bx >= GWG_BAN_W || by < 0 || by >= GWG_BAN_H) continue;
+				uint32_t c = gwg_rgb(pal + (q->pal - palBase) * 32, v), *o = &gwgPx[(top + by * 2) * GBA_W + (GBA_W - GWG_BAN_W * 2) / 2 + bx * 2];
+				o[0] = o[1] = o[GBA_W] = o[GBA_W + 1] = c;
+			}
+		}
+	}
+}
+/* the second screen's picture under the counters: Game Select's pattern, dimmed, and the name twice its size (GWG-2,
+ * GWG-3), all from the cartridge */
+static bool gwg_make(Emu* e, const GwgGame* g, int layout) {
+	static uint8_t list[0x8000], name[0xC00], tiles[0x4000], map[0x800], pal[0x200], namePal[0x40], backPal[0x200];
+	uint32_t lower = e->gameCode[3] == 'P' ? 4 : 0;
+	if (!gwg_unpack(e, 0x082CFCD8, list, sizeof(list)) || !gwg_unpack(e, 0x082D58AC, pal, sizeof(pal)) ||
+	    !gwg_unpack(e, 0x082D3FDC, tiles, sizeof(tiles)) || !gwg_unpack(e, 0x082D56D0, map, sizeof(map)) ||
+	    !gwg_unpack(e, g->blue ? 0x082D5A90 : 0x082D59A8, backPal, sizeof(backPal)) ||
+	    (g->tiles && (!gwg_unpack(e, g->tiles - lower, name, sizeof(name)) || !gwg_unpack(e, g->pal - lower, namePal, sizeof(namePal))))) return false;
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			const uint8_t* m = &map[(y / 8 * 32 + x / 8) * 2];
+			uint32_t en = m[0] | (uint32_t) m[1] << 8, at = (en & 0x3FF) * 32;
+			int tx = en & 0x400 ? 7 - (x & 7) : x & 7, ty = en & 0x800 ? 7 - (y & 7) : y & 7;
+			int v = at + 32 <= sizeof(tiles) ? tiles[at + (uint32_t) (ty * 4 + tx / 2)] >> (tx & 1) * 4 & 15 : 0;
+			uint32_t c = gwg_rgb(backPal + (en >> 12) * 32, v);
+			gwgPx[y * GBA_W + x] = 0xFF000000u | (((c & 0xFF00FF) * GWG_DIM >> 8) & 0xFF00FF) | (((c & 0xFF00) * GWG_DIM >> 8) & 0xFF00);
+		}
+	}
+	int top = layout == GWG_CLASSIC ? (GBA_H - GWG_BAN_H * 2) / 2 : 6;
+	gwg_pieces(gwgFrame, COUNT(gwgFrame), list, 0, pal, 0, top);
+	if (g->tiles) gwg_pieces(gwgName, COUNT(gwgName), name, GWG_NAME_TILE, namePal, 1, top);
+	else gwg_pieces(gwgName, COUNT(gwgName), list, 0, pal, 0, top);
+	return true;
+}
+static const uint32_t* gwg_live_view(Emu* live, const char* rom) {
+	(void) rom;
+	int layout;
+	const GwgGame* g = gwg_game(live, &layout);
+	if (!g) return NULL;
+	if (g != gwgPxOf || layout != gwgPxLayout) {
+		gwgPxOf = gwg_make(live, g, layout) ? g : NULL;
+		gwgPxLayout = layout;
+	}
+	return gwgPxOf ? gwgPx : NULL;
+}
+
+/* where the counters go, under the name: the score's middle and top, the misses' left and top (GWG-2) */
+#define GWG_SCORE(...) { __VA_ARGS__, 'C', 120, 'T', 94, .q = 4 }
+#define GWG_MISS_X 44
+#define GWG_MISS_Y 122
+static void gwg_layout(MapProfile* p, int layout, unsigned bg, int rows, const HudMove* moves, size_t size) {
+	p->pick = NULL;
+	p->hud.on[0].value = (uint32_t) layout;
+	p->hud.bgMask = bg;
+	p->hud.rows = rows;
+	memcpy(p->hud.moves, moves, size);
+}
+/* Chef, Donkey Kong, Octopus, Rain Shower, Mario's Cement Factory: the top 16 rows of BG0; the little mode picture in
+ * the corner stays */
+static void gwg_top(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 15, 15, .toGame = true }, GWG_SCORE(16, 0, 160, 15), { 161, 0, 239, 15, 'X', GWG_MISS_X - 6, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_TOP, 1, 16, m, sizeof(m));
+}
+/* Mario Bros.: the same on BG2, whose windows start below */
+static void gwg_mario(MapProfile* p) {
+	gwg_top(p);
+	p->hud.on[0].value = GWG_MARIO, p->hud.bgMask = 4;
+}
+/* Fire Attack: the faces with "Miss" under them, side by side on the second screen */
+static void gwg_fire_attack(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 15, 15, .toGame = true }, GWG_SCORE(16, 0, 160, 15), { 176, 16, 239, 31, 'L', GWG_MISS_X, 'T', GWG_MISS_Y, .q = 4 },
+	                             { 192, 0, 239, 15, 'X', GWG_MISS_X + 56, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_FIRE_ATTACK, 1, 32, m, sizeof(m));
+}
+/* Fire: "Miss" with the faces under it, the same; the castle's flames, on the same layer, stay */
+static void gwg_fire(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 100, 31, .toGame = true }, GWG_SCORE(101, 0, 160, 15), { 176, 0, 239, 15, 'L', GWG_MISS_X, 'T', GWG_MISS_Y, .q = 4 },
+	                             { 192, 16, 239, 31, 'L', GWG_MISS_X + 56, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_FIRE, 1, 32, m, sizeof(m));
+}
+/* Donkey Kong Jr.: the misses are at the bottom right; the pause and game over boxes, between, stay */
+static void gwg_dkjr(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 15, 15, .toGame = true }, { 0, 16, 239, 143, .toGame = true }, { 0, 144, 159, 159, .toGame = true },
+	                             GWG_SCORE(16, 0, 160, 15), { 160, 144, 239, 159, 'X', GWG_MISS_X - 8, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_DKJR, 1, 0, m, sizeof(m));
+}
+/* Donkey Kong 3: the score alone, between the spray gauges, which stay (you act on them) */
+static void gwg_dk3(MapProfile* p) {
+	static const HudMove m[] = { { 104, 8, 143, 23, 'C', 120, 'T', 110, .q = 4 } };
+	gwg_layout(p, GWG_DK3, 0, 0, m, sizeof(m));
+	p->hud.key.bg1 = 1, p->hud.key.lo = 1, p->hud.key.hi = 255;
+	p->hud.key.x0 = 104, p->hud.key.y0 = 8, p->hud.key.x1 = 143, p->hud.key.y1 = 23;
+}
+/* Boxing: both boxers' hearts and faces, a band across the top, at its own size */
+static void gwg_boxing(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 239, 31, 'X', 0, 'T', 112, .q = 2 } };
+	static const SpriteRule hearts = { -16, -8, 255, 24, 0, 1023, 0, 1u << 4 };
+	gwg_layout(p, GWG_BOXING, 1, 32, m, sizeof(m));
+	p->hud.objs[0] = hearts;
+}
+/* a Classic game: nothing moves (GWG-3), so the split has only a sprite rule that no sprite can meet (with nothing at
+ * all to split, the picture under it is never drawn) */
+static void gwg_classic(MapProfile* p) {
+	static const HudMove none[1] = { { .how = 0 } };
+	static const SpriteRule never = { -512, -256, -512, -256, 1023, 1023, 0, 1u << 15 };
+	gwg_layout(p, GWG_CLASSIC, 0, 0, none, sizeof(none));
+	p->hud.objs[0] = never;
+}
+/* Europe: Game & Watch Gallery Advance, its own title with a line more (GWG-1) */
+static void gwg_eur(MapProfile* p) {
+	p->title = "Game & Watch Gallery Advance";
+	p->logo.maxY = 78;
+}
+
 /* Pac-Man Collection (docs/games/pac-man-collection.md): four games on one cartridge. Which one runs
  * is a byte in EWRAM (0x0200E980; Japan 0x0200EED8, tools/romxref.py): 0 Pac-Man Arrangement,
  * 1 Pac-Mania, 2 Pac-Attack, 3 Pac-Man, 4 the collection's own title and game select. The collection's
@@ -28304,6 +28517,20 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1300 } }, .mask = &logoMaskSIMS, .rev = 1 },
 	},
 	{
+		/* Game & Watch Gallery 4 (USA; Europe, Game & Watch Gallery Advance: gwg_eur). In a game its name from Game
+		 * Select over Game Select's pattern (gwg_live_view), and a Modern game's score and misses under it, a variant for
+		 * each layout (gwg_pick); elsewhere the logo (GWG-4) */
+		.codes = { "AQWE" },
+		.title = "Game & Watch Gallery 4",
+		.logoOnly = true,
+		.pick = gwg_pick,
+		.virt = gwg_virt,
+		.liveView = gwg_live_view,
+		.hud = { .on = { { GWG_V_LAYOUT, 0, 0xFF, 4 } }, .mapBelow = true, .black = true }, /* (the variants': gwg_layout) */
+		/* the title's ribbon and letters, BG0 alone, above PRESS A BUTTON (GWG-1) */
+		.logo = { .steps = { { 0, 1000 } }, .layer = 0, .maxY = 66 },
+	},
+	{
 		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). In a level, the level's map (tj_live_view, TJ-3);
 		 * elsewhere the logo (TJ-2) */
 		.codes = { "AIFE" },
@@ -29464,6 +29691,16 @@ static const Variant variants[] = {
 	{ "APC2", "APCE", 0, pmc_arrangement },
 	{ "APC3", "APCE", 0, pmc_pacattack },
 	{ "APC4", "APCE", 0, pmc_pacmania },
+	/* Game & Watch Gallery 4: Europe's release, then the ways its Modern games lay out their counters, and Classic */
+	{ "AQWP", "AQWE", 0, gwg_eur },
+	{ "GWA1", "AQWE", 0, gwg_top },
+	{ "GWA2", "AQWE", 0, gwg_mario },
+	{ "GWA3", "AQWE", 0, gwg_fire_attack },
+	{ "GWA4", "AQWE", 0, gwg_fire },
+	{ "GWA5", "AQWE", 0, gwg_dkjr },
+	{ "GWA6", "AQWE", 0, gwg_dk3 },
+	{ "GWA7", "AQWE", 0, gwg_boxing },
+	{ "GWA8", "AQWE", 0, gwg_classic },
 	/* The Sims (Japan): The Sims Bustin' Out's game, its own title (TSB-1) */
 	{ "B4PJ", "ASIE", 0, tsb_jpn },
 	/* Tom and Jerry in Infurnal Escape (Europe): its language list first (TJ-1) */

@@ -167,6 +167,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Mega Man Zero 2 (Rockman Zero 2 in Japan)](mega-man-zero-2.md) | MMZ2 | `A62E` `A62P` `A62J` |
 | [Mega Man Zero 3 (Rockman Zero 3 in Japan)](mega-man-zero-3.md) | MMZ3 | `BZ3E` `BZ3P` `BZ3J` |
 | [Mega Man Zero 4 (Rockman Zero 4 in Japan)](mega-man-zero-4.md) | MMZ4 | `B4ZE` `B4ZP` `B4ZJ` |
+| [Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe)](game-and-watch-gallery-4.md) | GWG | `AQWE` + 1 |
 
 ## General rules
 

@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 636 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 640 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1113,6 +1113,30 @@ game (
 	region "USA"
 	serial "A2GE"
 	rom ( name "GT Advance 3 - Pro Concept Racing (USA).gba" size 8388608 crc 0A331E11 md5 C283484D8F35B059BBFF9E4D852C5420 sha1 F1B9DD89D0E1151B47545EAB381FB44C8F4DCCA5 serial "A2GE" )
+)
+game (
+	name "Game & Watch Gallery 4 (USA)"
+	region "USA"
+	serial "AQWE"
+	rom ( name "Game & Watch Gallery 4 (USA).gba" size 4194304 crc 7E90CEA2 md5 89BD27CD7228736D9C00461ABD20C208 sha1 56BE8E044ABA698F1D573053B5AF8E0C0BFCC060 serial "AQWE" )
+)
+game (
+	name "Game & Watch Gallery 4 (USA) (Virtual Console)"
+	region "USA"
+	serial "AQWE"
+	rom ( name "Game & Watch Gallery 4 (USA) (Virtual Console).gba" size 4194304 crc 0A517352 md5 ACFD5C0223A5719665D464D72B6D1B33 sha1 3FD362B2E05F86F430BB5225CBEB4A8D04EF9D1F serial "AQWE" )
+)
+game (
+	name "Game & Watch Gallery Advance (Europe)"
+	region "Europe"
+	serial "AQWP"
+	rom ( name "Game & Watch Gallery Advance (Europe).gba" size 4194304 crc 85C837AF md5 A08C51144B35F3A09BA1C65B583FEDDD sha1 3D6935D925A375ADD5532B50816C497D3CD67C59 serial "AQWP" )
+)
+game (
+	name "Game & Watch Gallery Advance (Europe) (Virtual Console)"
+	region "Europe"
+	serial "AQWP"
+	rom ( name "Game & Watch Gallery Advance (Europe) (Virtual Console).gba" size 4194304 crc F1098A5F md5 923410C2A52DECB781A381F399F2DD2B sha1 A5E44ABD785EBA858D966BE75135D4A39687DF46 serial "AQWP" )
 )
 game (
 	name "Game Boy Wars Advance 1+2 (Japan)"
