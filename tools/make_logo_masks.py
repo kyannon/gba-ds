@@ -44,6 +44,9 @@ full-screen title picture rather than drawn on a layer of their own.
         are given with it)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
+    tools/make_logo_masks.py NSU=BNSE.png NSU2=BNFE.png NSMW=BNWE.png SRR=A4AE.png SRRE=A4AX-logo.png DR3=B3RE.png
+        TX3=AXQF.png  (the driving games of Dec 27, 2026: the title's frame, Driv3r's first menu after a new game's name;
+        SRRE the five-language Road Rage's finished logo, magenta round it; see nsu, nsu2, nsmw, srr, dr3, tx3)
 
 Masks not named on the command line are kept as they are in
 src/logo_masks.c, so one can be redone without the other games' ROMs.
@@ -57,7 +60,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -2253,7 +2256,123 @@ def ppg_jpn(a):
     return ppg_drawn(a, keep, b)
 
 
-MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
+def _polygon(points):
+    """The pixels inside a hand-drawn outline."""
+    im = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(im).polygon(points, fill=255, outline=255)
+    return np.asarray(im) > 0
+
+
+def _white_letters(a, light, box, least, edge=1, seed=None):
+    """White lettering painted over a photo: its light pixels in the box (x0, y0, x1, y1), pieces of at least that many
+    pixels, and `edge` pixels round them, the title's own shading."""
+    ys, xs = np.mgrid[0:H, 0:W]
+    m = (a.min(axis=2) >= light) & (xs >= box[0]) & (xs <= box[2]) & (ys >= box[1]) & (ys <= box[3])
+    lab, n = ndimage.label(m, structure=np.ones((3, 3), bool))
+    size = ndimage.sum(m, lab, range(1, n + 1))
+    m = np.isin(lab, [i + 1 for i in range(n) if size[i] >= least])
+    return ndimage.binary_dilation(m, iterations=edge) if edge else m
+
+
+def nsu(a):
+    """Need for Speed: Underground: the white lettering, NEED FOR SPEED over UNDERGROUND, with its own dark edge; not the
+    streaks of light behind it, the TM or PRESS START."""
+    m = _white_letters(a, 214, (7, 53, 232, 87), 12) | _white_letters(a, 128, (66, 53, 178, 60), 5)  # (FOR is thin, and dimmer)
+    ys, xs = np.mgrid[0:H, 0:W]
+    m &= ~((ys <= 61) & (xs >= 179))  # (the TM)
+    return _polygon([(66, 53), (180, 53), (178, 58), (232, 58), (232, 78), (226, 87), (6, 87), (12, 66), (7, 62), (7, 57), (64, 57)]) & m
+
+
+def nsu2(a):
+    """Need for Speed: Underground 2: the steel 2 and the plate across it with the lettering, along its own edge, by hand:
+    the street behind has the same blues. Not the TM."""
+    return _polygon([(7, 22), (9, 21), (50, 21), (52, 19), (69, 19), (69, 14), (74, 6), (133, 6), (136, 8), (135, 12), (132, 23),
+                     (160, 24), (166, 26), (168, 30), (166, 37), (162, 45), (158, 47), (82, 47), (84, 50), (121, 50), (117, 58),
+                     (114, 62), (43, 62), (51, 47), (10, 47), (8, 44), (10, 38), (11, 30), (8, 26)])
+
+
+def nsmw(a):
+    """Need for Speed: Most Wanted: the white lettering, NEED FOR SPEED over MOST WANTED, with a pixel of the black it's
+    sprayed on; not the rest of the black, whose edges run into the picture."""
+    return _white_letters(a, 176, (8, 12, 232, 52), 10) | _white_letters(a, 112, (98, 13, 134, 23), 4)  # (FOR is thin, and dimmer)
+
+
+def srr(a, eu):
+    """The Simpsons: Road Rage: the title's road sign, and what Homer, his hairs, Bart, Krusty and the burger cover of it
+    drawn in, with the five-language release's whole one as the stencil (the owner's idea, Dec 28, 2026; an exception,
+    SRR-1): the same drawing, fitted on the title where both show. The covered part is drawn as the rest of the sign is:
+    white letters with lilac highlights, a black line round them, their dark blue shadow, the blue behind and the dark blue
+    rim. `eu` is that release's logo as GBA DS makes it, magenta where it has nothing. Returns the mask and the drawn
+    pixels (0xRRGGBB, -1 elsewhere)."""
+    sx, sy, tx, ty = 0.97172602, 0.95505133, 28.74378703, -0.33693797  # (the least difference over THE SIMPSONS and ROAD)
+    e4, e8 = ndimage.generate_binary_structure(2, 1), np.ones((3, 3), bool)
+
+    def on_title(m, n=6):  # how much of each of the title's pixels a mask of eu's covers
+        ys, xs = np.mgrid[0:H, 0:W].astype(float)
+        s = np.zeros((H, W))
+        for dy in (np.arange(n) + .5) / n - .5:
+            for dx in (np.arange(n) + .5) / n - .5:
+                u, v = np.round((xs + dx - tx) / sx).astype(int), np.round((ys + dy - ty) / sy).astype(int)
+                ok = (u >= 0) & (v >= 0) & (u < m.shape[1]) & (v < m.shape[0])
+                s[ok] += m[v[ok], u[ok]]
+        return s / n / n
+
+    whole = _keep_big(~np.all(eu == np.array([255, 0, 255]), axis=2), 2000)  # (not its TM)
+    letters = whole & (eu.min(axis=2) >= 120)
+    letters[:38] = False
+    accent = whole & (eu.max(axis=2) < 40)
+    accent[:38] = False
+    in_e = np.zeros_like(whole)
+    in_e[60:, 105:] = True
+    white = on_title(letters | (accent & in_e & ndimage.binary_dilation(letters, iterations=2)))
+    sign, dark = on_title(whole), on_title(accent)
+    ys, xs = np.mgrid[0:H, 0:W]
+    hidden = (((xs >= 139) & (ys >= 67)) | ((xs >= 137) & (ys >= 78)) | ((xs >= 131) & (ys >= 91))  # Homer
+              | ((xs >= 109) & (xs < 131) & (ys >= 86)) | ((xs >= 84) & (ys >= 98))  # Bart and Krusty
+              | ((xs >= 130) & (xs <= 163) & (ys >= 60) & (ys <= 68))  # Homer's hairs
+              | ((xs <= 42) & (ys >= 51) & (ys <= 73)))  # the burger
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    shown = (ndimage.binary_erosion(sign > .5, e8, iterations=2)
+             | (ndimage.binary_dilation(sign > .5, e8, iterations=2) & (b > 70) & (g < 95) & (r < 95))
+             | ((sign > .5) & ~((g > 95) & (r < 120) & (b > 120))))
+    m = _keep_big(np.where(hidden, sign > .5, shown), 2000)
+    m = ndimage.binary_opening(ndimage.binary_fill_holes(m), np.ones((2, 2)))
+    sky = m & ~ndimage.binary_erosion(m, e8) & (g > 28) & (r < 110) & (b > 90) & ~hidden  # the rim's pixels with sky in them
+    m &= ~(sky & (sign < .5))
+    top = (xs >= 149) & (xs <= 162) & (ys >= 67) & (ys <= 73)  # the E's top arm, its highlight in it
+    lit = (white > .5) | ((dark > .1) & top)
+    lit |= top & (ys >= 69) & ndimage.binary_closing(lit, e8, iterations=2) & ndimage.binary_erosion(ndimage.binary_fill_holes(lit), e4)
+    line = ndimage.binary_dilation(lit, e4) & ~lit
+    shade = ndimage.binary_dilation(lit, e8, iterations=2) & ~lit & ~line
+    rim = m & ~ndimage.binary_erosion(m, e8, iterations=2)
+    inner = m & ~ndimage.binary_erosion(m, e8, iterations=3) & ~rim
+    c = np.full((H, W), 0x004AEF)
+    for where, colour in ((inner, 0x085AFF), (shade, 0x0000B5), (rim, 0x0000A5), (line, 0x000000), (lit, 0xFFFFFF),
+                          (lit & (xs >= 139) & (dark > .12), 0xBDADEF), (lit & (xs >= 139) & (dark > .35), 0x5231C6)):
+        c[where] = colour
+    return m, np.where(m & hidden, c, np.where(m & sky, 0x0000A5, -1))
+
+
+def dr3(a):
+    """Driv3r: the yellow flash across the menu's corner with DRIV3R on it, cut to a band along the lettering (the game has no
+    title screen)."""
+    return _polygon([(0, 34), (103, 0), (143, 0), (139, 13), (0, 62)]) & _polygon([(0, 30), (118, -11), (118, 21), (0, 62)])
+
+
+def tx3(a):
+    """Taxi 3: TAXi in orange and the 3 in its white ring, with their black shadow; not the taxi or the violet behind."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    orange = (r > 170) & (g > 90) & (b < 110) & (ys <= 42) & (xs >= 18) & (xs <= 158)
+    white = (a.min(axis=2) >= 190) & (xs >= 121) & (xs <= 192) & (ys >= 16) & (ys <= 64)
+    m = _keep_big(orange, 20) | _keep_big(white, 40)
+    dark = (a.max(axis=2) < 70) & (ys <= 66) & (xs >= 18) & (xs <= 194)
+    near = ndimage.binary_dilation(m, structure=np.ones((3, 3), bool), iterations=3)
+    return _keep_big(ndimage.binary_dilation(m) | (dark & near), 30)
+
+
+MASKS = (("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, FRAMES["SRRE"])), ("DR3", dr3), ("TX3", tx3),
+         ("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
          ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),
          ("FF12J", lambda a: ff12(a, FRAMES["FF12JW"], FRAMES["FF12JB"], FRAMES["FF12JS"])), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
          ("GS2E", gs2), ("GS2D", lambda a: gs2_dial(a, "GS2D")), ("GS2F", lambda a: gs2_dial(a, "GS2F")),
@@ -2291,7 +2410,7 @@ MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", son
          ("RCRJ", rcr_jpn),
          ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
+INPUTS = ("SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
 
 
 def runs(mask):

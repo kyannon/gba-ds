@@ -3057,6 +3057,10 @@ void emu_hud_rows_black(int rows) {
 	(void) rows; /* (not on armGBA: its renderer draws whole frames) */
 }
 
+void emu_hud_last_row(bool on) {
+	(void) on; /* (nor this: a game that draws its road a row short keeps the row it leaves) */
+}
+
 /* (nor these: Yoshi Topsy-Turvy's bar on the game screen isn't painted over) */
 void emu_hud_rows_fill(Emu* e, int from, unsigned layersOff, const uint32_t* tile, int sx, int sy) {
 	(void) e, (void) from, (void) layersOff, (void) tile, (void) sx, (void) sy;

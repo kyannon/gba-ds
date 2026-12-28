@@ -589,6 +589,8 @@ void emu_hud_rows_black(int rows);
 /* while the HUD split is on: the game screen's top `rows` rows as the game's layers are just below them, so what lies
  * behind the HUD shows in its place (0: off) */
 void emu_hud_rows_under(int rows);
+/* ... and the last row there as the one above it (hud.lastRow) */
+void emu_hud_last_row(bool on);
 /* while the HUD split is on: from row `from` down, the BG layers in layersOff off on the game screen and each line
  * covered by tile (8x8, the picture's own format; NULL: none, the layers only off), lined up as a layer scrolled by
  * sx, sy (the rows the HUD covered on the GBA, which the game never fills: Yoshi Topsy-Turvy's, YTT-9). from 0: off */

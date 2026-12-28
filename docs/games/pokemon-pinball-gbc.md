@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `cjng` entry (`logo`: the title screen through `logoMaskPPG`, made by tools/make_logo_masks.py's `ppg`, PPG-6; `gbTwin`: GB-18's live copy for the other half, `ppgLive`; `ppg_place`, `ppg_armed`, `ppg_hold`); Japan and Europe are its variants (`ppg_jpn`, `ppg_eur`: the addresses that moved) |
 | Tests | `tests/regress/pokemon-pinball-gbc.json` (`tools/regress.py pokemon-pinball-gbc`) |
 | Toggle | `none`: one picture (GEN-14) |
-| Status | supported since v1.9.7 (merged Dec 24, 2026, after ten side builds tested on the device) |
+| Status | supported since v2.0 (merged Dec 24, 2026, after ten side builds tested on the device) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list pokemon-pinball-gbc`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
