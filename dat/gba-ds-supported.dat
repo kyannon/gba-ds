@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 649 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 670 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -122,6 +122,13 @@ game (
 	region "Japan"
 	serial "AAMJ"
 	rom ( name "Akumajou Dracula - Circle of the Moon (Japan) (Virtual Console).gba" size 8388608 crc 2C56982D md5 4FE96BA189BC46167A95753E2F137B03 sha1 7B50B0E5E533D461F5EAE648246C442B56E91527 serial "AAMJ" )
+)
+game (
+	name "Alien Hominid (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BAHP"
+	rom ( name "Alien Hominid (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc DFF47236 md5 18EF4EC828A4BF14B6FD241230BB349A sha1 9D0E6BBBE6A364C5C190AA2695F8B58FFCCA8E21 serial "BAHP" )
 )
 game (
 	name "Baldur's Gate - Dark Alliance (Europe) (En,Fr,De,Es,It)"
@@ -259,6 +266,19 @@ game (
 	region "USA"
 	serial "U3IE"
 	rom ( name "Boktai - The Sun Is in Your Hand (USA).gba" size 16777216 crc E715AC45 md5 FF75C62AB690410CC8FCA24204D783E9 sha1 7164326283DF46A3941EC7B6CECA889CBC40E660 serial "U3IE" )
+)
+game (
+	name "Boktai 2 - Solar Boy Django (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "U32P"
+	rom ( name "Boktai 2 - Solar Boy Django (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc 748189B5 md5 66C0B2E21872F8E9AF56292D881C1516 sha1 EEACDF5A9D3D2173A4A96689B72DC6B7AD92153C serial "U32P" )
+)
+game (
+	name "Boktai 2 - Solar Boy Django (USA)"
+	region "USA"
+	serial "U32E"
+	rom ( name "Boktai 2 - Solar Boy Django (USA).gba" size 16777216 crc E1FFB2D1 md5 31231965D6A43D935E3629A67E06E0BB sha1 CD10D8ED82F4DAF4072774F70D015E39A5D32D0B serial "U32E" )
 )
 game (
 	name "Bokujou Monogatari - Mineral Town no Nakama-tachi (Japan)"
@@ -717,6 +737,19 @@ game (
 	region "Japan"
 	serial "ALFJ"
 	rom ( name "Dragon Ball Z - The Legacy of Goku II International (Japan).gba" size 8388608 crc B3297D59 md5 EAEC6E4F1192AD24C484B05056E3AA76 sha1 4E18F54B8BACE6ED32B6315B159E903F61D69339 serial "ALFJ" )
+)
+game (
+	name "Driv3r (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "B3RP"
+	rom ( name "Driv3r (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc B617B354 md5 48D7F169A879773BAB490C4C1A9DFD5B sha1 3E4DA1CD2A5915D2218CD59E061BAEB3A08BE1C6 serial "B3RP" )
+)
+game (
+	name "Driv3r (USA)"
+	region "USA"
+	serial "B3RE"
+	rom ( name "Driv3r (USA).gba" size 8388608 crc 6C66CFBE md5 3FBC7FDA7D0BBAA03EC037E710CF1DD8 sha1 DF2238FC239BDD0226A1B39DEEF06FA521EAE48E serial "B3RE" )
 )
 game (
 	name "Duel Masters - Kaijudo Showdown (Europe) (En,Fr,De,Es,It)"
@@ -1292,6 +1325,40 @@ game (
 	region "USA"
 	serial "BHGE"
 	rom ( name "Gunstar Super Heroes (USA).gba" size 8388608 crc 7CD86B02 md5 A5B75829DEBC9262B08076A94C8473EB sha1 5F3CE44716754BF0423AEDDE7CB1693CEA328A0D serial "BHGE" )
+)
+game (
+	name "Hamtaro - Ham-Ham Games (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "B85P"
+	rom ( name "Hamtaro - Ham-Ham Games (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc D9341D9C md5 58495BB95BD130A980821FD1E8CA38B5 sha1 B948E4788310C19A76AF6D69847515424B618BEA serial "B85P" )
+)
+game (
+	name "Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja)"
+	region "Japan / USA"
+	language "English / Japanese"
+	serial "B85A"
+	rom ( name "Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja).gba" size 16777216 crc CC1CF806 md5 9EECB3D524FE8BC2362B3F0B1045F4AB sha1 666F9182358D10355AC1A505F52569362AE794B8 serial "B85A" )
+)
+game (
+	name "Hamtaro - Ham-Ham Heartbreak (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AH3P"
+	rom ( name "Hamtaro - Ham-Ham Heartbreak (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc ECBD80EA md5 5B565A961547D6D0980C57E2529130E1 sha1 B016328E4880F0413B9335C95758BA9C09E53710 serial "AH3P" )
+)
+game (
+	name "Hamtaro - Ham-Ham Heartbreak (USA)"
+	region "USA"
+	serial "AH3E"
+	rom ( name "Hamtaro - Ham-Ham Heartbreak (USA).gba" size 8388608 crc CD48B673 md5 42CCA53C94C0BB8E5146631945BF0CD9 sha1 2525CC23524068DFB3A2B4E0CE7B736F95023E82 serial "AH3E" )
+)
+game (
+	name "Hamtaro - Rainbow Rescue (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "A84P"
+	rom ( name "Hamtaro - Rainbow Rescue (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc 5D051081 md5 4A4A77B12B463A758A143642F96B1846 sha1 B6446397744C10EB08F112F005E995DD9954A675 serial "A84P" )
 )
 game (
 	name "Hardcore Pinball (USA, Europe)"
@@ -2361,6 +2428,20 @@ game (
 	rom ( name "Muppet Pinball Mayhem (USA).gba" size 4194304 crc 58575F65 md5 8FEEE07008288E4DF451D639168BF1D0 sha1 CBF381536AB8D8EA02814A77F46DB13CB625C72F serial "AMWE" )
 )
 game (
+	name "Need for Speed - Most Wanted (USA, Europe) (En,Fr,De,It)"
+	region "USA / Europe"
+	language "English / French / German / Italian"
+	serial "BNWE"
+	rom ( name "Need for Speed - Most Wanted (USA, Europe) (En,Fr,De,It).gba" size 8388608 crc EA15A16E md5 0CD601F13BE95043EB1BC10E3675F25A sha1 0987705399DCF0D8B5B2F40B46919AD3D198027B serial "BNWE" )
+)
+game (
+	name "Need for Speed - Underground (USA, Europe) (En,Fr,De,It)"
+	region "USA / Europe"
+	language "English / French / German / Italian"
+	serial "BNSE"
+	rom ( name "Need for Speed - Underground (USA, Europe) (En,Fr,De,It).gba" size 8388608 crc 828020E9 md5 0053467F8F43C893299C1C18A2E971D9 sha1 DDD304481617A748AA9F37535908A37452DD2F03 serial "BNSE" )
+)
+game (
 	name "Nicktoons Racing (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -3025,6 +3106,19 @@ game (
 	rom ( name "SK8 - Tony Hawk's Pro Skater 2 (Japan).gba" size 8388608 crc 91F93500 md5 E43C13764AF931EC97E828EB15E2BC04 sha1 1B90FB68A7FB15B5EFA6BED5080639229C77977A serial "ATHJ" )
 )
 game (
+	name "Sabre Wulf (Europe) (En,Fr,De)"
+	region "Europe"
+	language "English / French / German"
+	serial "AWUP"
+	rom ( name "Sabre Wulf (Europe) (En,Fr,De).gba" size 8388608 crc 9E3EAB8D md5 6714CE5D3C2F6988776EC92E36B9DDDA sha1 49084091F79DFEC46B4FBCE62E897985CAFBC147 serial "AWUP" )
+)
+game (
+	name "Sabre Wulf (USA)"
+	region "USA"
+	serial "AWUE"
+	rom ( name "Sabre Wulf (USA).gba" size 8388608 crc 73787A16 md5 B4B8E9FBB47A947850F127465C8BEE40 sha1 D8803E742253E4B6712BDF07D49D3D7ED7FB23D6 serial "AWUE" )
+)
+game (
 	name "Samurai Jack - The Amulet of Time (USA, Europe)"
 	region "USA / Europe"
 	serial "AJTE"
@@ -3040,6 +3134,12 @@ game (
 	region "USA"
 	serial "A6RE"
 	rom ( name "Shifting Gears - Road Trip (USA).gba" size 4194304 crc 549BF1C5 md5 740F84915F53447D3AFB111ACDFB0677 sha1 9A332CEC82DFF9130248A2525D0151FAE52DD258 serial "A6RE" )
+)
+game (
+	name "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan)"
+	region "Japan"
+	serial "U33J"
+	rom ( name "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan).gba" size 16777216 crc AF453162 md5 FBAD88C14DCEDEFE6C70B06ADCD0A0DB sha1 2651C5E6875AC60ABFF734510D152166D211C87C serial "U33J" )
 )
 game (
 	name "Shin Megami Tensei (Japan)"
@@ -3084,6 +3184,19 @@ game (
 	language "English / French / German / Spanish / Italian / Dutch"
 	serial "AS4E"
 	rom ( name "Shrek - Swamp Kart Speedway (USA, Europe) (En,Fr,De,Es,It,Nl).gba" size 8388608 crc 91483D87 md5 BE807A4D9DFE2F283760CEE1ECD28A5B sha1 E4897B897EAC0D852789D5FCA2CC587FAEC04B6E serial "AS4E" )
+)
+game (
+	name "Simpsons, The - Road Rage (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "A4AX"
+	rom ( name "Simpsons, The - Road Rage (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 44548B33 md5 D3A5A53A283DE179F8B65B0B5B90D413 sha1 7DE6CBC559AF86DD3C39A80EF89FD4CABE6C0044 serial "A4AX" )
+)
+game (
+	name "Simpsons, The - Road Rage (USA, Europe)"
+	region "USA / Europe"
+	serial "A4AE"
+	rom ( name "Simpsons, The - Road Rage (USA, Europe).gba" size 8388608 crc 409E8252 md5 8F0FDAEDA361783EE74ABD980B418388 sha1 46347F021F0829EF70A4F52A9B8836D444F9551A serial "A4AE" )
 )
 game (
 	name "Sims, The (Japan)"
@@ -3776,6 +3889,18 @@ game (
 	rom ( name "Top Gear Rally (USA).gba" size 4194304 crc 4DD90762 md5 53750C05649F7344A5E2FC62C6172C48 sha1 9A6C5D013370E7B3545D5231CFAEE12D0EDC8A7D serial "BTGE" )
 )
 game (
+	name "Tottoko Hamutarou 3 - Love Love Daibouken Dechu (Japan)"
+	region "Japan"
+	serial "AH3J"
+	rom ( name "Tottoko Hamutarou 3 - Love Love Daibouken Dechu (Japan).gba" size 8388608 crc C2945D42 md5 CA4A01416F5528FE6F165981658A4B03 sha1 E9C2B72A88FECB8703D48DA0EA67BF4032BABC96 serial "AH3J" )
+)
+game (
+	name "Tottoko Hamutarou 4 - Nijiiro Daikoushin Dechu (Japan)"
+	region "Japan"
+	serial "A84J"
+	rom ( name "Tottoko Hamutarou 4 - Nijiiro Daikoushin Dechu (Japan).gba" size 8388608 crc 1B6E5617 md5 44A73FF6AC352C860EBB08625D1ABDB2 sha1 B18C228E45D4CC8F0E1F58FA139AF18E966C55F6 serial "A84J" )
+)
+game (
 	name "V-Rally 3 (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -4044,4 +4169,16 @@ game (
 	region "Japan"
 	serial "AZ2J"
 	rom ( name "Zoids Saga II (Japan).gba" size 8388608 crc 0C039503 md5 F7BDD0EB9CD94D4C3BF924654998C514 sha1 6014CA7C7AF931D62634BE4BAA992A2FE187413F serial "AZ2J" )
+)
+game (
+	name "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan)"
+	region "Japan"
+	serial "U32J"
+	rom ( name "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan).gba" size 16777216 crc 2804E589 md5 F4E3DEAD5AF182598623CF89F9A428F4 sha1 54A4DCDECA2EE9A22559EB104B88586386639097 serial "U32J" )
+)
+game (
+	name "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan) (Rev 1)"
+	region "Japan"
+	serial "U32J"
+	rom ( name "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan) (Rev 1).gba" size 16777216 crc 71E2CD01 md5 6449DC62CDF67C4D4D293FEBD38DCFDA sha1 1A81843C3070DECEA4CBCA20C4563541400B2437 serial "U32J" )
 )

@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AQWE` entry (`gwg_live_view`: the name and the pattern; `gwg_pick`: how each game lays out its counters), `AQWP` a variant (`gwg_eur`) |
 | Tests | `tests/regress/game-and-watch-gallery-4.json` (`tools/regress.py game-and-watch-gallery-4`) |
 | Toggle | `none`: one picture (GEN-14) |
-| Status | in v1.9.7 |
+| Status | in v2.0 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list game-and-watch-gallery-4`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
