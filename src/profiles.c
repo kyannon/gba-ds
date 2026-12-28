@@ -24193,6 +24193,9 @@ static const MapProfile profiles[] = {
 			.objs = { { -4, -4, 44, 36, 0, 1023, 0, (1u << 5) | (1u << 7), 0, (1u << 0) | (1u << 2) | (1u << 8), 0, 1 },
 			          { 104, 2, 239, 28, 0, 1023, 0, (1u << 7) | (1u << 12), 0, (1u << 0) | (1u << 5), 0, 1 },
 			          { -16, 80, 72, 167, 0, 1023, 0, (1u << 6) | (1u << 11), 0, (1u << 0) | (1u << 3), 0, 1 } },
+			.lastRow = true, /* (its road is a row short, the sky's colour under it: NSMW-8) */
+			/* START: the sky's colour alone with the whole HUD on it for a few frames, then the page (NSMW-5) */
+			.gameHold = { .when = { 0x03005508, 0xFF, 1, 1 }, .sprites = { { 160, 90, 190, 110, 0, 1023, 0, 1u << 10, 0, 1u << 3 } } },
 			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
 			.moves = { { 110, 6, 239, 33, 'X', 42, 'Y', 4, .q = 3 }, { 0, 0, 55, 55, 'X', 6, 'Y', 50, .q = 3 },
 			           { 0, 92, 67, 159, 'X', 100, 'Y', 28, .q = 4 } },

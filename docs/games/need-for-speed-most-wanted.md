@@ -25,11 +25,13 @@ The three Need for Speed games on the GBA share an engine and the same screens, 
 
 **NSMW-4. Racing: second screen.** The time and the split along the top and the place and lap discs at the left, one and a half times their size; the course map with every car's dot at the right, twice as big. In Tollbooth the time left and the bonus are along the top, and there are no discs. Behind them is the course's own sky and scenery, without the player's car, taken as the race starts (GEN-29), at half brightness.
 
-**NSMW-5. Pause.** START's menu, a page of its own, is on the game screen; the second screen keeps the map and the figures as they were.
+**NSMW-5. Pause.** START goes straight from the race to its menu, a page of its own: the race's picture is held for the few frames the game shows the sky's colour alone with its HUD on it. The second screen keeps the map and the figures as they were.
 
 **NSMW-6. Logo elsewhere.** The flags, the title, every menu, the safehouse, the pages before a race and the results show the idle logo.
 
 **NSMW-7. One screen.** With `layout = single` everything stays where the game draws it.
+
+**NSMW-8. No stray line.** The game draws its road one row short, so the screen's last row shows the sky's colour. In a race that row is drawn as the one above it.
 
 ## How it's told apart
 

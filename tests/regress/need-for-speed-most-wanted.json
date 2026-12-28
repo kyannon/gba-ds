@@ -402,6 +402,7 @@
    "driver": true,
    "shots": {
     "before": 95,
+    "at_once": 110,
     "paused": 160,
     "again": 300
    },
@@ -411,6 +412,20 @@
      "what": "the second screen live (not the idle logo)",
      "type": "not_pixels",
      "shot": "before",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "at_once",
      "probes": [
       [
        40,
