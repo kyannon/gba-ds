@@ -41,8 +41,6 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
-	"d649fb9b": ("drill-dozer", "GEO", "RANGE"),  # device: the Help prompt's paint box reached into the Chips label
-	"d649fb9b/2": ("drill-dozer", "TIM", "INCOMPLETE"),  # device: the motor switched up to 60 times a second: the device froze
 	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
 	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
 	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
@@ -1267,6 +1265,4 @@ FIX_DETAIL = {
 	"b3211995": dict(rule="SW-7", fix="sturdy"),
 	"b3211995/2": dict(rule="SW-5", fix="sturdy"),
 	"b3211995/3": dict(rule="SW-2", fix="sturdy"),
-	"d649fb9b": dict(rule="DDZ-2", fix="patch"),
-	"d649fb9b/2": dict(rule="DDZ-6", fix="sturdy"),
 }
