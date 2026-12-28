@@ -607,7 +607,8 @@ static void map_back(MapCapture* mc, const void* state) {
 	if (on) {
 		uint32_t sig = 2166136261u;
 		for (int i = 0; i < 2 && p->mapBack.place[i].addr; ++i) sig = (sig ^ (memprobe_read(s, &p->mapBack.place[i]) & p->mapBack.place[i].mask)) * 16777619u;
-		if (!mc->backTakes || sig != mc->backSig || mc->backTakes < 2 || p->mapBack.alike) {
+		const bool keep = p->mapBack.keepIf.addr && memprobes_match(&p->mapBack.keepIf, 1, s);
+		if (!keep && (!mc->backTakes || sig != mc->backSig || mc->backTakes < 2 || p->mapBack.alike)) {
 			emu_layers(s, p->mapBack.layers & 0xF);
 			emu_write16(s, 0x04000000, emu_read16(s, 0x04000000)); /* (the renderer takes them at DISPCNT's next write) */
 			emu_frame(s, 0);
