@@ -25,9 +25,9 @@ START opens the game's own menu, and its first page is a map of where you are. B
 
 **SBD-3. Clock.** The menu's own clock is at the right end of the name bar, where "B Back" was: the digits only, cut from the menu's ITEM page. It is taken about every 30 seconds.
 
-**SBD-4. Last one stays.** In a conversation, a scene or an area's title card, and while the game's own menu is open, the last map stays. Before the first map, the logo.
+**SBD-4. Last one stays.** In a conversation, a scene, an area's title card or the black between two places, and while the game's own menu is open, the last map stays. Before the first map, the logo.
 
-**SBD-5. Title.** On the title screen, the file menu and the first start's set-up, the second screen shows the logo, and nothing is tried. The same goes for Dark Loans' greeting as a saved game loads.
+**SBD-5. Title.** On the title screen, the file menu and the first start's set-up, the second screen shows the logo, and nothing is tried. Dark Loans' greeting as a saved game loads has the logo too, as there is no map yet.
 
 **SBD-6. Logo.** The logo is the title's lettering with its banner, without the sun, the sky, PUSH START, the copyright line and the TM.
 
@@ -43,7 +43,8 @@ One engine with Boktai 3. EWRAM, USA and Japan (both cartridges); Europe's are 0
 |---|---|---|
 | START's menu open (1) | `0x0200381C` | `0x0200387C` |
 | Menu not allowed: bits set in a conversation, a scene, a load; 0 while you have control | `0x0200381E` | `0x0200387E` |
-| A place is loaded (0x34; 0 on the title, the file menu, Dark Loans' greeting) | `0x02003824` | `0x02003884` |
+| A game is running (1; 0 on the title and the file menu, a soft reset included), IWRAM | `0x03004788` | the same |
+| A place is loaded (0x34; 0 on the title and for a moment between two places: not used) | `0x02003824` | `0x02003884` |
 | The menu's page: 0 Map, 1 Item, 2 Valuables, 3 Weapon, 4 Protector, 5 Magic, 6 Status, 7 Config, 8 Sleep, 9 Save (pages not found yet are passed over) | `0x02003D76` | `0x02003DD6` |
 | The area, then the room (halfwords) | `0x0203C654` | the same |
 

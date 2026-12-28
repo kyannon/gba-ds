@@ -737,6 +737,132 @@
    ]
   },
   {
+   "id": "sbd-us-reset",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-6th-avenue.ss",
+   "desc": "a soft reset (A + B + START + SELECT) in play: back on the title, the map goes and the logo comes back",
+   "rules": [
+    "SBD-5"
+   ],
+   "shots": {
+    "map": 110,
+    "title": 1400
+   },
+   "checks": [
+    {
+     "rule": "SBD-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo"
+    }
+   ],
+   "input": [
+    [
+     120,
+     "A+B+START+SELECT"
+    ],
+    [
+     130,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "sbd-eu-reset",
+   "rom": "U32P",
+   "state": "boktai-2-solar-boy-django/eu-mall.ss",
+   "desc": "a soft reset (A + B + START + SELECT) in play: back on the title, the map goes and the logo comes back",
+   "rules": [
+    "SBD-5"
+   ],
+   "shots": {
+    "map": 110,
+    "title": 1500
+   },
+   "checks": [
+    {
+     "rule": "SBD-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo"
+    }
+   ],
+   "input": [
+    [
+     120,
+     "A+B+START+SELECT"
+    ],
+    [
+     130,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "sbd-jp-reset",
+   "rom": "U32J",
+   "state": "boktai-2-solar-boy-django/jp-valley.ss",
+   "desc": "a soft reset (A + B + START + SELECT) in play: back on the title, the map goes and the logo comes back",
+   "rules": [
+    "SBD-5"
+   ],
+   "shots": {
+    "map": 110,
+    "title": 1400
+   },
+   "checks": [
+    {
+     "rule": "SBD-5",
+     "what": "the map let go",
+     "type": "log",
+     "match": "second screen back to the logo"
+    }
+   ],
+   "input": [
+    [
+     120,
+     "A+B+START+SELECT"
+    ],
+    [
+     130,
+     "-"
+    ]
+   ]
+  },
+  {
+   "id": "sbd-us-door",
+   "rom": "U32E",
+   "state": "boktai-2-solar-boy-django/us-6th-avenue.ss",
+   "desc": "from the 6th Avenue through a door into the Battle Arena: the avenue's map stays through the black and the title card, no logo between",
+   "rules": [
+    "SBD-4",
+    "SBD-1"
+   ],
+   "shots": {
+    "before": 110,
+    "card": 330,
+    "inside": 900
+   },
+   "checks": [
+    {
+     "rule": "SBD-4",
+     "what": "no logo between two places",
+     "type": "no_log",
+     "match": "second screen back to the logo"
+    }
+   ],
+   "input": [
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     330,
+     "-"
+    ]
+   ]
+  },
+  {
    "id": "sbd-logo-u32e",
    "kind": "logo",
    "rom": "U32E",

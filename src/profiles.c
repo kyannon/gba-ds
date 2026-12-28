@@ -26366,8 +26366,9 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		/* captures only while the player has control (SBD-4) */
 		.live = { { 0x0200381C, 0xFF, 0, 1 }, { 0x0200381E, 0xFF, 0, 1 } },
-		/* the title and the file menu: no place loaded (SBD-5) */
-		.menu = { { 0x02003824, 0xFF, 0, 1 } },
+		/* the title and the file menu: no game running (SBD-5; the same byte in every release). Not "no place
+		 * loaded" (0x02003824): that is so for a moment between two places too */
+		.menu = { { 0x03004788, 0xFF, 0, 1 } },
 		/* another area or room of it (SBD-1) */
 		.room = { { 0x0203C654, 0xFFFFFFFF, 0, 4 } },
 		/* the lettering and its banner (BG2) and the banner's words (sprites), above PUSH START; the first
@@ -28635,7 +28636,6 @@ static void smbj_eur(MapProfile* p) {
 static void sbd_eur(MapProfile* p) {
 	p->live[0].addr = 0x0200387C;
 	p->live[1].addr = 0x0200387E;
-	p->menu[0].addr = 0x02003884;
 }
 /* Tales of Phantasia (Europe): English chosen on the language screen, then
  * the warning, before the title (TOP-4, TOP-5) */
