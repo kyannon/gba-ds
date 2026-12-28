@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 612 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 613 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2883,6 +2883,12 @@ game (
 	name "Shantae Advance - Risky Revolution (World) (Limited Run Games)"
 	region "World"
 	rom ( name "Shantae Advance - Risky Revolution (World) (Limited Run Games).gba" size 16777216 crc 31265C5D md5 A82BD152BAF314B0D69A12A47C38E60F sha1 13BA1AB9AF37FE874BB8A7C34C7597FA8554A241 )
+)
+game (
+	name "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan)"
+	region "Japan"
+	serial "U33J"
+	rom ( name "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan).gba" size 16777216 crc AF453162 md5 FBAD88C14DCEDEFE6C70B06ADCD0A0DB sha1 2651C5E6875AC60ABFF734510D152166D211C87C serial "U33J" )
 )
 game (
 	name "Shin Megami Tensei (Japan)"

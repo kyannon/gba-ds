@@ -613,6 +613,7 @@ static const KnownDump knownDumps[] = {
 	{ "U32J", 0x2804e589, true, false, "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan)" },
 	{ "U32J", 0x71e2cd01, true, false, "Zoku Bokura no Taiyou - Taiyou Shounen Django (Japan) (Rev 1)" },
 	{ "U32P", 0x748189b5, true, false, "Boktai 2 - Solar Boy Django (Europe) (En,Fr,De,Es,It)" },
+	{ "U33J", 0xaf453162, true, false, "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan)" },
 	{ "U3IE", 0xe715ac45, true, false, "Boktai - The Sun Is in Your Hand (USA)" },
 	{ "U3IJ", 0xa09c0807, true, false, "Bokura no Taiyou - Taiyou Action RPG (Japan)" },
 	{ "U3IP", 0x9686c36b, true, false, "Boktai - The Sun Is in Your Hand (Europe) (En,Fr,De,Es,It)" },
@@ -711,6 +712,7 @@ static const KnownDump knownDumps[] = {
 	{ "BY6E", 0x6c0d5cb5, false, true, "WCT 2006 - Battle City v1.0.2" },
 	{ "BY6E", 0x798c146c, true, true, "WCT 2006 - Battle City v1.0.3" },
 	{ "BY6E", 0xcd7101b0, false, true, "WCT 2006 - Battle City v1.0" },
+	{ "U33J", 0x1266101a, true, true, "English v0.7b" },
 };
 /* docs/patches.md: patches known by their file's checksum (tools/patch_id.py),
  * what they're made for and what they make. */
@@ -731,6 +733,7 @@ static const KnownPatch knownPatches[] = {
 	{ "AMAJ", 0x23fed75d, 27976, 0xb993b92f, 0x7d4b7cf8, "colour", "SNES color restoration v1.2 (Mister Man)", "Super Mario Advance - Super Mario USA + Mario Brothers (Japan)", true },
 	{ "AAUJ", 0x2986ea39, 732, 0xf74db49f, 0x2050b471, "font", "English v1.3b font hack (Gymzatan; optional, on the translation; made from the font hack ROM)", "the game with English v1.3b iOS Localized (Gymzatan; made from the translated ROM: the published patch isn't in hand)", true },
 	{ "BZ6J", 0x2f796c54, 29790, 0xd67478fe, 0x00000000, "colour", "Color restoration v1.01", "Final Fantasy VI Advance (Japan)", false },
+	{ "U33J", 0x302a2191, 419111, 0xaf453162, 0x1266101a, "translation", "English v0.7b", "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan)", true },
 	{ "ACHE", 0x328ddf8c, 480701, 0x88c1b562, 0x5b8c3e50, "colour", "Recolor v1.0 (JonataGuitar and sorrow)", "Castlevania - Harmony of Dissonance (USA)", true },
 	{ "A3AP", 0x3458036c, 43361, 0x639e9d3b, 0x84ae96c9, "voice removal", "Voice removal v0.1", "Super Mario Advance 3 - Yoshi's Island (Europe) (En,Fr,De,Es,It)", true },
 	{ "A3AP", 0x386e3f75, 19210, 0x639e9d3b, 0x7323e988, "colour", "Colour restoration", "Super Mario Advance 3 - Yoshi's Island (Europe) (En,Fr,De,Es,It)", true },

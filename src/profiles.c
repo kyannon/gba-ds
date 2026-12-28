@@ -16435,7 +16435,8 @@ static const char* bt_compose(Emu* s, const void* state, uint32_t* out, int w, i
 
 /* ---------------------------------------------- Boktai 2 and 3
  *
- * docs/games/boktai-2-solar-boy-django.md: the Map page of START's menu,
+ * docs/games/boktai-2-solar-boy-django.md and
+ * docs/games/boktai-3-sabatas-counterattack.md: the Map page of START's menu,
  * opened on the shadow core from the live state at every capture, with the
  * menu's own clock in its name bar. One engine: the same bytes at other
  * places in each release (SbdGame).
@@ -16459,6 +16460,7 @@ static const SbdGame sbdGames[] = {
 	{ "U32E", 0x0200381C, 0x0200381E, 0x02003D76, 142, 199, 239, 10 },
 	{ "U32P", 0x0200387C, 0x0200387E, 0x02003DD6, 142, 199, 239, 10 },
 	{ "U32J", 0x0200381C, 0x0200381E, 0x02003D76, 142, 176, 215, 10 },
+	{ "U33J", 0x020040B0, 0x020040B2, 0x02004A68, 141, 192, 231, 10 }, /* Boktai 3 */
 };
 static const SbdGame* sbd_game(const Emu* s) {
 	for (size_t i = 0; i < COUNT(sbdGames); ++i) {
@@ -26382,6 +26384,29 @@ static const MapProfile profiles[] = {
 		          .edgeClear = { 0x9C8484, 0x846B6B },
 		          /* the TM: over the I in USA and Europe, at the banner's right end in Japan */
 		          .hide = { { 160, 16, 192, 38, 0, 1023, -1 }, { 214, 66, 239, 86, 0, 1023, -1 } } },
+	},
+	{
+		/* Boktai 3 (Shin Bokura no Taiyou, Japan only): Boktai 2's engine and
+		 * capture, see sbd_compose */
+		.codes = { "U33J" },
+		.title = "Boktai 3: Sabata's Counterattack",
+		.compose = sbd_compose,
+		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
+		.crop_h = GBA_H,
+		/* captures only while the player has control and START isn't barred
+		 * (SSC-4: the first boss) */
+		.live = { { 0x020040B0, 0xFF, 0, 1 }, { 0x020040B2, 0xFF, 0, 1 } },
+		/* the title and the file menu: no game running, as Boktai 2's (SSC-5) */
+		.menu = { { 0x030053D8, 0xFF, 0, 1 } },
+		/* another area or room of it (SSC-1) */
+		.room = { { 0x0203C9AC, 0xFFFFFFFF, 0, 4 } },
+		/* the flames (BG2) and the lettering (sprites), above the copyright
+		 * line; the first start as Boktai 2's (SSC-6) */
+		.logo = { .steps = { { 0, 600 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 },
+		                     { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 }, { K_A, 3 }, { 0, 90 },
+		                     { K_START, 3 }, { 0, 150 }, { K_A, 3 }, { 0, 1300 } },
+		          .layers = 0x14, .maxY = 128,
+		          .hide = { { 220, 66, 239, 92, 0, 1023, -1 } } }, /* the TM */
 	},
 	{
 		/* the area's map, made on a copy and drawn live: see s2_live_view

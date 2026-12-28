@@ -168,6 +168,14 @@ def boktai(k,a,t):
     for _ in range(3):
         q=c[...,3]>0;c[q&zz&(nb(q)<=2)]=0
     return drop(c,60)
+@rec('U33J')
+def boktai3(k,a,t):  # the flames' and the letters' edges cut from the title's white sky; the subtitle keeps its white line
+    Z=np.zeros(a.shape[:2],bool);Z[:P+90]=1;c=tidy(hard(a,t,only=Z))
+    for _ in range(3):  # what's left of the sky's pale tan and grey, and loose dark dots
+        s=c[...,3]>0;e=s&Z&dil(~s,1,E4)
+        c[e&(sat(c)<115)&(lum(c)>95)]=0
+    s=c[...,3]>0;d=s&Z&(lum(c)<45);c[small(d,1)&~small(d,6)&dil(~s,2)]=0
+    return back(tidy(c),a,~Z)
 @rec('ACBE')
 def cbj(k,a,t):
     r,g,b=t[...,0],t[...,1],t[...,2];H,W=r.shape
@@ -419,6 +427,7 @@ def mta(k,a,t):
 RELEASES = {
     "U3IE": "U3IE U3IP",
     "U3IJ": "U3IJ",
+    "U33J": "U33J",
     "ACBE": "ACBE",
     "ACBJ": "ACBJ",
     "A2CE": "A2CE",
