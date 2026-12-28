@@ -1,0 +1,158 @@
+{
+ "game": "Sabre Wulf",
+ "rules": "docs/games/sabre-wulf.md",
+ "cases": [
+  {
+   "id": "sw-logo-awue",
+   "kind": "logo",
+   "rom": "AWUE",
+   "desc": "AWUE logo extraction",
+   "rules": [
+    "GEN-1",
+    "SW-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sw-logo-awup",
+   "kind": "logo",
+   "rom": "AWUP",
+   "desc": "AWUP logo extraction",
+   "rules": [
+    "GEN-1",
+    "SW-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sw-us-clearing",
+   "rom": "AWUE",
+   "state": "sabre-wulf/us-clearing.ss",
+   "desc": "a level: Treasure",
+   "rules": [
+    "SW-2"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "SW-2",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sw-us-clearing-pause",
+   "rom": "AWUE",
+   "state": "sabre-wulf/us-clearing.ss",
+   "desc": "the parchment open on the game screen: Treasure stays",
+   "rules": [
+    "SW-5"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "SW-5",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sw-us-camp",
+   "rom": "AWUE",
+   "state": "sabre-wulf/us-camp.ss",
+   "desc": "the camp: its name, the time and percentage",
+   "rules": [
+    "SW-3"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "SW-3",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sw-us-study",
+   "rom": "AWUE",
+   "state": "sabre-wulf/us-study.ss",
+   "desc": "the study with the saves: the logo",
+   "rules": [
+    "SW-6"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "SW-6",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SW-6",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "sw-eu-camp",
+   "rom": "AWUP",
+   "state": "sabre-wulf/eu-camp.ss",
+   "desc": "Europe: the same",
+   "rules": [
+    "SW-3"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "SW-3",
+     "what": "the page taken",
+     "type": "log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}

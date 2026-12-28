@@ -7170,6 +7170,97 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 	return NULL;
 }
 
+/* ------------------------------------------------------ Sabre Wulf
+ *
+ * docs/games/sabre-wulf.md. START's parchment on the hidden copy, two of its pages (SW-2, SW-3): Inventory's Treasure,
+ * and the parchment's own right half (the level's name, the time, the percentage) moved to its middle. Its words are
+ * sprites on BG2; the chosen line of a list is in palette 1, at x 28. */
+#define SW_V_PLAY 0xF0000001u
+#define SW_V_LOGO 0xF0000002u
+/* in a level, seen from the side; walking about a camp or village, seen from above */
+static bool sw_level(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x9F07) == 0x9700 && emu_read16(e, 0x04000008) == 0x1F01 && emu_read16(e, 0x0400000A) == 0x1E0A;
+}
+static bool sw_walk(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x9F07) == 0x9300 && emu_read16(e, 0x04000008) == 0x1F03 && emu_read16(e, 0x0400000A) == 0x1E0B;
+}
+static bool sw_page(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x1F07) == 0x1400 && emu_read16(e, 0x0400000C) == 0x1E03;
+}
+/* the row of the list's chosen line (its first sprite's), -1: none */
+static int sw_line(Emu* e) {
+	for (int i = 0; i < 64; ++i) {
+		uint16_t a = emu_read16(e, 0x07000000 + i * 8), b = emu_read16(e, 0x07000002 + i * 8), c = emu_read16(e, 0x07000004 + i * 8);
+		if ((a & 0x300) == 0 && (b & 0x1FF) == 28 && c >> 12 == 1 && (c >> 10 & 3) == 1) return a & 0xFF;
+	}
+	return -1;
+}
+static int swWant; /* the line sw_at waits for */
+static bool sw_at(Emu* e) { return sw_page(e) && sw_line(e) == swWant; }
+/* Treasure: no list, and Silver's name at 29,120 */
+static bool sw_treasure(Emu* e) {
+	if (!sw_page(e) || sw_line(e) >= 0) return false;
+	for (int i = 0; i < 32; ++i)
+		if ((emu_read16(e, 0x07000000 + i * 8) & 0x3FF) == 120 && (emu_read16(e, 0x07000002 + i * 8) & 0x1FF) == 29) return true;
+	return false;
+}
+static uint32_t sw_virt(Emu* e, uint32_t addr) {
+	if (addr == SW_V_PLAY) return sw_level(e) || sw_walk(e);
+	/* the title, the study's saves (their own layers): not play, its menus, a scene in play's layers, nor black */
+	if (addr == SW_V_LOGO) {
+		uint16_t bg0 = emu_read16(e, 0x04000008), bg1 = emu_read16(e, 0x0400000A);
+		return !sw_page(e) && !(bg0 == 0x1F01 && bg1 == 0x1E0A) && !(bg0 == 0x1F03 && bg1 == 0x1E0B) && (emu_io16(e, 0x54) & 0x1F) != 16;
+	}
+	return 0;
+}
+static const char* sw_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	bool level = sw_level(s);
+	if (!level && !sw_walk(s)) return "not in play";
+	uint32_t* place = out[level ? 1 : 0];
+	uint32_t* treasure = out[level ? 0 : 1];
+	aw_tap(s, K_START, 1);
+	swWant = 20; /* Continue */
+	if (!up_held(s, sw_at, 40, 120)) return "the parchment didn't come up";
+	/* its words in the middle of the parchment, where the choices were beside them */
+	static const SpriteRule choices[] = { { -64, -64, 116, 255, 0, 1023, -1 } };
+	static uint32_t words[GBA_H][GBA_W];
+	emu_hide_sprites(s, choices, 1);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	memcpy(words, emu_fb(s), sizeof(words));
+	emu_hide_sprites(s, NULL, 0);
+	paint_layers(s, place, w, 0x04, 0, 0, GBA_W - 1, GBA_H - 1);
+	for (int y = 0; y < GBA_H; ++y) {
+		uint32_t bare[GBA_W];
+		memcpy(bare, &place[y * w], sizeof(bare));
+		for (int x = 117; x < GBA_W; ++x)
+			if (words[y][x] != bare[x]) place[y * w + x - 57] = words[y][x];
+	}
+	/* Inventory: the second line in a camp, the third in a level (Retry Level before it) */
+	for (int i = 0; i < (level ? 2 : 1); ++i) {
+		aw_tap(s, K_DOWN, 1);
+		swWant = 36 + 16 * i;
+		if (!up_held(s, sw_at, 6, 60)) return "Inventory wasn't reached";
+	}
+	aw_tap(s, K_A, 1);
+	swWant = 28; /* Creatures */
+	if (!up_held(s, sw_at, 20, 120)) return "Inventory didn't open";
+	aw_tap(s, K_DOWN, 1);
+	swWant = 44; /* Treasure */
+	if (!up_held(s, sw_at, 6, 60)) return "Treasure wasn't reached";
+	aw_tap(s, K_A, 1);
+	if (!up_held(s, sw_treasure, 30, 120)) return "Treasure didn't open";
+	fb_out(s, treasure, w, h);
+	*nOut = 2;
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Tactics Ogre
  *
  * The second screen (docs/games/tactics-ogre.md). In a battle, on a unit:
@@ -24572,6 +24663,19 @@ static const MapProfile profiles[] = {
 		.holdPage = gg_hold,
 		/* the pages taken again as a box the game puts up on BG0 (an item got) goes (GG-2) */
 		.room = { { GG_V_BG0, 0xFFFFFFFF, 0, 4 } },
+	},
+	{
+		/* Sabre Wulf (USA, Europe): two pages of START's parchment, see sw_pages (docs/games/sabre-wulf.md) */
+		.codes = { "AWUE", "AWUP" },
+		.title = "Sabre Wulf",
+		.logo = { .steps = { { 0, 1100 } }, .layer = 0, .maxY = 140, .holes = { { 206, 56, 226, 68 } } },
+		.composePages = sw_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.virt = sw_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { SW_V_PLAY, 1, 1, 4 } },
+		.logoIf = { { SW_V_LOGO, 1, 1, 4 } },
 	},
 	{
 		/* WarioWare, Inc.: Mega Microgame$! (docs/games/warioware-inc.md):

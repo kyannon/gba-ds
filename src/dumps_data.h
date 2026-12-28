@@ -300,6 +300,8 @@ static const KnownDump knownDumps[] = {
 	{ "AWRE", 0xdbef116c, true, false, "Advance Wars (USA)" },
 	{ "AWRP", 0x66fb29e9, true, false, "Advance Wars (Europe) (En,Fr,De,Es)" },
 	{ "AWRP", 0x8400759c, false, false, "Advance Wars (Europe) (En,Fr,De,Es) (Virtual Console)" },
+	{ "AWUE", 0x73787a16, true, false, "Sabre Wulf (USA)" },
+	{ "AWUP", 0x9e3eab8d, true, false, "Sabre Wulf (Europe) (En,Fr,De)" },
 	{ "AX4E", 0x22e12d0e, false, false, "Super Mario Advance 4 - Super Mario Bros. 3 (USA) (Rev 1) (Switch Online)" },
 	{ "AX4E", 0x88dab27f, true, false, "Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia) (Rev 1)" },
 	{ "AX4E", 0xa44ba79f, true, false, "Super Mario Advance 4 - Super Mario Bros. 3 (USA)" },

@@ -3413,6 +3413,28 @@
     "3": ["jp-town-arrive.ss", "Cyril's menu on the world map: its Laws on the second screen (FT-14); A into the Pub, then its Shop and Monster Bank: the logo in each, not a Status (FT-7; issue #169's other side)"]
    }
   },
+  "sabre-wulf": {
+   "Sabre Wulf (USA)": {
+    "1": [
+     "us-clearing.ss",
+     "A level: Treasure (SW-2). Then press START: the parchment open on the game screen: Treasure stays."
+    ],
+    "2": [
+     "us-camp.ss",
+     "The camp: its name, the time and percentage (SW-3)."
+    ],
+    "3": [
+     "us-study.ss",
+     "The study with the saves: the logo (SW-6)."
+    ]
+   },
+   "Sabre Wulf (Europe) (En,Fr,De)": {
+    "1": [
+     "eu-camp.ss",
+     "Europe: the same (SW-3)."
+    ]
+   }
+  },
   "super-robot-taisen-original-generation-2": {
    "Super Robot Taisen - Original Generation 2 (USA)": {
     "1": ["us-map.ss", "The first battle, the player's turn 2 (the owner's suspend save): the cursor on a unit shows its window, rebuilt as big as the whole screen (the portrait top left); move to an empty square (RIGHT): the Mission screen, then Btl Mastery's every 5 seconds, each one's two boxes across the whole screen; pick a unit (A) and its window stays through its turn; SELECT's minimap: the Mission screen (SRTOG2-2, SRTOG2-4, SRTOG2-5, SRTOG2-7)"],
