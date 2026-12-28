@@ -104,6 +104,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
 | Moto Racer Advance | `A9ME` `A9MP` (no Japanese release) | in a race: the whole HUD, with the nitro meter, lap counter and speedometer twice as big | |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
+| Need for Speed: Underground | `BNSE` | in a race: the whole HUD, rev dial and N2O gauge included | |
 | Nicktoons Racing | `ANQE` `ANQP` | the race HUD: lap, times, the leading racers and the course map twice as big; the results | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD at twice its size over the stage's scenery (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
@@ -1177,6 +1178,12 @@ The USA release and Europe's.
 - On the title and menus, the second screen shows the logo.
 
 Known issues: Adventure's move from one table to the next (once a table's goals are done) hasn't been tried yet.
+
+## Need for Speed: Underground
+
+In a race, the whole HUD is on the second screen: the clock, the lap, your place (twice as big), the N2O gauge and the rev dial with the speed. Drag races and drift events show their own figures there. Behind it are the course's own sky and buildings.
+
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else.
 
 ## Nicktoons Racing
 

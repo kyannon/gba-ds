@@ -1097,4 +1097,9 @@ ROUNDS = {
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 1),  # the minimap sliding in at UNDERCOVER's start
 		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
 	],
+	"need-for-speed-underground": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # figures on the game screen as it pauses; the rest a change of layout
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+	],
 }

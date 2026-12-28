@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"da44b9ed": ("need-for-speed-underground", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the moved figures on the game screen for a few frames as the pause page opens
 	"311765cb": ("driv3r", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): the minimap sliding in from past where it was looked for
 	"caffce00": ("driv3r", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the minimap on the game screen for a frame as a level loads and after a pause
 	"caffce00/2": ("driv3r", "TIM", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the crosshair closing to black not followed
@@ -1249,4 +1250,5 @@ FIX_DETAIL = {
 	"caffce00": dict(rule="DR3-3", fix="sturdy"),  # hidden through black and the map too
 	"caffce00/2": dict(rule="DR3-8", fix="sturdy"),  # by the crosshair's own size
 	"311765cb": dict(rule="DR3-3", fix="sturdy"),  # to the screen's edge
+	"da44b9ed": dict(rule="NSU-5", fix="sturdy"),  # the last clean race picture held till they are gone
 }

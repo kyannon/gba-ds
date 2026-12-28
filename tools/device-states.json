@@ -4756,6 +4756,17 @@
    "Driv3r (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-foot.ss", "Europe, on foot: the same (DR3-2, DR3-3)."]
    }
+  },
+  "need-for-speed-underground": {
+   "Need for Speed - Underground (USA, Europe) (En,Fr,De,It)": {
+    "1": ["title.ss", "Title: the idle logo, NEED FOR SPEED UNDERGROUND (NSU-1, NSU-6)."],
+    "2": ["select.ss", "Choose a car, A several times: a race fades in with the clock, lap and place on the second screen (NSU-2, NSU-4)."],
+    "3": ["circuit.ss", "A circuit race: your place twice as big at the top right, the N2O gauge beside the rev dial at the bottom right; only the road on the game screen (NSU-3, NSU-4)."],
+    "4": ["sprint.ss", "A sprint: the clock and place, no lap (NSU-4)."],
+    "5": ["drag.ss", "A drag race: the place twice as big, the speed under it, the gauges at the left (NSU-3, NSU-4)."],
+    "6": ["drift.ss", "A drift event: time, lap and points along the top, the target over the place, which is twice as big (NSU-4)."],
+    "7": ["circuit.ss", "A circuit race, then START: straight from the race to the pause page, no figures on the game screen for a moment; Quit: the logo (NSU-5, NSU-6)."]
+   }
   }
  }
 }
