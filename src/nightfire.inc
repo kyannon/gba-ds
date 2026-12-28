@@ -5,8 +5,6 @@
  * told by the functions its loops leave on the stack and in their variables, as pointers into the ROM. */
 #define NF_LOOP 0x03007ED4u  /* a mission's loop, play and START's pages alike */
 #define NF_IN_MISSION 0x08009997u
-#define NF_PAUSE 0x03007E60u /* the loop of START's menu */
-#define NF_PAUSED 0x08017497u
 #define NF_PAGE 0x03007E04u  /* the page of it that is up */
 #define NF_PAGES 0x0800Bu /* (all of them are in this part of the ROM) */
 #define NF_OBJECTIVES 0x0800BD5Bu
@@ -18,8 +16,9 @@
 
 static uint32_t nf_virt(Emu* e, uint32_t addr) {
 	const bool in = emu_read32(e, NF_LOOP) == NF_IN_MISSION, 
-		/* (its loop's word is left on the stack for a frame now and then in play: the page's says the menu is really up) */
-		paused = emu_read32(e, NF_PAUSE) == NF_PAUSED && emu_read32(e, NF_PAGE) >> 12 == NF_PAGES;
+		/* START's menu and its pages: every one of them is in this part of the ROM, and nothing in play leaves that here
+		 * (checked on every frame of a recorded session: 9031 of them, two areas of a mission) */
+		paused = emu_read32(e, NF_PAGE) >> 12 == NF_PAGES;
 	switch (addr) {
 	case NF_V_PLAY: return in && !paused;
 	case NF_V_PAUSE: return in && paused;

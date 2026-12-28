@@ -216,6 +216,192 @@
    ]
   },
   {
+   "id": "nf-death",
+   "rom": "A7OE",
+   "state": "007-nightfire/us-second-area.ss",
+   "desc": "the owner's session: a mission's second area, with its own objective; Bond dies, and the page and the HUD fade with the game screen; then the logo",
+   "rules": [
+    "NF-7",
+    "NF-2",
+    "NF-5",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     16,
+     "LEFT"
+    ],
+    [
+     23,
+     "-"
+    ],
+    [
+     65,
+     "LEFT"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     100,
+     "A"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     112,
+     "A"
+    ],
+    [
+     117,
+     "-"
+    ],
+    [
+     122,
+     "A"
+    ],
+    [
+     127,
+     "-"
+    ],
+    [
+     132,
+     "A"
+    ],
+    [
+     139,
+     "-"
+    ],
+    [
+     168,
+     "RIGHT"
+    ],
+    [
+     195,
+     "-"
+    ],
+    [
+     197,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     208,
+     "A"
+    ],
+    [
+     214,
+     "-"
+    ],
+    [
+     218,
+     "LEFT"
+    ],
+    [
+     235,
+     "-"
+    ],
+    [
+     254,
+     "A"
+    ],
+    [
+     262,
+     "-"
+    ],
+    [
+     266,
+     "LEFT"
+    ],
+    [
+     269,
+     "A+LEFT"
+    ],
+    [
+     274,
+     "A"
+    ],
+    [
+     276,
+     "-"
+    ],
+    [
+     281,
+     "A"
+    ],
+    [
+     288,
+     "-"
+    ],
+    [
+     292,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ],
+    [
+     305,
+     "A"
+    ],
+    [
+     312,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 100,
+    "fade": 350,
+    "dark": 369,
+    "after": 386,
+    "failed": 440
+   },
+   "golden": [
+    "play",
+    "fade",
+    "after"
+   ],
+   "checks": [
+    {
+     "rule": "NF-7",
+     "what": "black, as the game screen is",
+     "type": "uniform",
+     "shot": "dark",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "000000",
+     "frac": 0.995
+    },
+    {
+     "rule": "NF-5",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "failed",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
    "id": "nf-fps",
    "rom": "A7OE",
    "state": "007-nightfire/us-play.ss",
