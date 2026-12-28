@@ -461,7 +461,14 @@ tools/movie.py harness fitted.keys script.txt
   moved by the clock) drifts whatever the reads say. With states from its own core a run can still be looked at to its
   end; without them it's good for its first minute.
 - An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
-- Not played: movies that start from a save, ones with a reset, and the gyro and tilt (buttons only).
+- **A movie that switches the console off and on** (Golden Sun: twice) is played in parts: `keys --part=1`, `--part=2`...,
+  each on the reference with the same `--save=FILE`, which it starts with and leaves for the next. Keep a copy after
+  each part: movie-sync, the app and `harvest.py` need the one the part starts with (cut to the size the game's own
+  save has, 65,536 bytes there).
+- **A `.bk2` that doesn't say which BizHawk** (Golden Sun's: a build of its own): play its first 10,000 frames on each
+  reference with a few hundred bytes of IWRAM listed, group the ones that come out the same, then a longer stretch on
+  one of each group with `--shots`. One goes on with the story; the others stand still.
+- Not played: a `.vbm` that starts from a save or has a reset, and the gyro and tilt (buttons only).
 
 **What to do with a matched movie** is in the fixtures repository's `movies/README.md`, with where it's
 kept: look through it, then harvest a few cases from it with `tools/harvest.py` (a state a few seconds
@@ -483,6 +490,9 @@ Done so far:
 | Crash Bandicoot: The Huge Adventure (USA) | ThunderAxe31's, played on 2.2's core (its header says 1.11.7) | 120,814 of 120,814 | 66 of 66 |
 | Sonic Advance 3 (USA) | Dashjump's 100%, a `.vbm`, with a save already begun | 241,695 of 241,695 passes (`--reader=0x080BC58E`) | every zone to the extra last fight, with states (`--bios-states`, 67 loads of 405) |
 | Super Monkey Ball Jr. (USA) | Silverbawxer's Master, BizHawk 1.9.1's VBA-Next (give the reference `--skip-bios`: `info` doesn't show it); a Beginner run, a `.gbmv` | `--reader=0x08037A72` (GBAHawk's list has it as `0x08037A74`) | Master to its high scores with states (60 loads), to Floor 5 without; Beginner only Floor 1 |
+| Super Mario Advance 3 (Japan) | tegron and walgrey's warp glitch run, BizHawk 2.11.1 | 118,929 of 118,929 | to THE END with states on the real BIOS (121 loads of 443) |
+| Mario & Luigi: Superstar Saga (Europe) | Potato's glitchless run, in Spanish, 3 hours, BizHawk 2.9.1 | 649,278 of 649,278 | 1,018 of 1,018, to FIN, with states on the real BIOS (33 loads of 528) |
+| Golden Sun (Japan) | fx and ruadath's, 2 h 50 min, in three parts, on BizHawk 2.4.2's core | 627,126 of 627,126 | to the credits with states on the real BIOS (180 loads of 509) |
 | Mother 3 (Japan) | xxezrabxxx and RadixSmash's, BizHawk 2.8 | 1,002,135 of 1,002,135 | to the credits with states (608 loads) |
 | The Minish Cap (Japan) | BizHawk 2.9.1 | 296,492 of 296,492 | 621 of 621 |
 | WarioWare, Inc. (USA) | every microgame, BizHawk 2.2.2 | every read | 34 of 34, with states (31 loads of 2,024) |
