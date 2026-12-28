@@ -41,6 +41,9 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"f20bcead": ("doom", "MAC", "INCOMPLETE"),  # device: a pick-up's message on the map as well as the game screen
+	"f20bcead/2": ("doom", "TIM", "RACE"),  # device: the menu's logo in the rows over the view, opened as a view was begun
+	"7350e1bb": ("doom-ii", "TIM", "RACE"),  # tests: the rows a view behind right by a wall, and for a view after a menu
 	"cf84558b": ("duke-nukem-advance", "GEO", "INCOMPLETE"),  # device: old pieces of picture where the HUD was: the game draws no view under it
 	"d61d647d": ("ecks-vs-sever", "RAM", "INCOMPLETE"),  # device: QUIT GAME from the pause: the HUD back on the game screen through the fade; a mission's start and end too
 	"45f72b5b": ("ballistic-ecks-vs-sever", "OAM", "INCOMPLETE"),  # device: the ! beside the health dial left on the game screen
@@ -1209,4 +1212,7 @@ FIX_DETAIL = {
 	"3a3a9287": dict(rule="DOOM2-2", fix="sturdy"),  # what draws the screen, by every way in
 	"40f29d81": dict(rule="NF-4", fix="patch"),  # replaced by 651130c2/2
 	"cf84558b": dict(rule="DNA-8", fix="sturdy"),  # the routine that marks those columns switched off
+	"f20bcead": dict(rule="DOOM-2", fix="sturdy"),  # the game's own message word cleared before the map is taken
+	"f20bcead/2": dict(rule="DOOM-8", fix="sturdy"),  # the copy's own flags as its view is finished
+	"7350e1bb": dict(rule="DOOM2-8", fix="sturdy"),  # turns counted from the lowered horizon on
 }
