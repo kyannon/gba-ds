@@ -8231,6 +8231,7 @@ static bool hhg_hud(Emu* e) {
 		const uint16_t a0 = emu_read16(e, a);
 		if ((a0 & 0x0300) == 0x0200) continue;
 		const uint16_t a1 = emu_read16(e, a + 2), a2 = emu_read16(e, a + 4);
+		if (!a0 && !a1 && !a2) continue; /* (none put there yet: as the game starts) */
 		const int x = (a1 & 0x1FF) >= GBA_W ? (a1 & 0x1FF) - 512 : a1 & 0x1FF, y = (a0 & 0xFF) >= GBA_H ? (a0 & 0xFF) - 256 : a0 & 0xFF;
 		const unsigned shape = 1u << ((a0 >> 14) * 4 + (a1 >> 14));
 		/* (a point: the score comes up large in the middle, then goes to its corner. On the game's screen till it's there) */
@@ -8299,6 +8300,28 @@ static bool hhg_page(Emu* s, const void* menu, int right, bool (*up)(Emu*), cons
 	}
 	emu_hide_sprites(s, NULL, 0);
 	return whole;
+}
+/* the game's fades, to black and to white: the Results go with them, and the logo (HHG-5, HHG-7). An event's figures fade
+ * by their own colours */
+static int hhg_lit(Emu* live, int* white) {
+	*white = 0;
+	if (hhg_virt(live, HHG_V_HUD)) return -1;
+	const int lit = screen_fade_lit(live, white);
+	if (*white || !lit || (emu_read16(live, HHG_KIND) == 3 && (emu_read32(live, HHG_EVENTS) & 1))) return lit;
+	/* Told from the game screen: the pages at a day's end and the opening darken by some of their colours only, so nothing
+	 * on them is bright; and the circle a day closes and opens with (window 0) covers more and more in black */
+	int most = 0, seen = 0, all = 0;
+	for (int i = 0; i < GBA_W * GBA_H; i += 7, ++all) {
+		const uint32_t c = emu_pixel_n(live, i);
+		if (c & 0xFFFFFF) ++seen;
+		for (int k = 0; k < 24; k += 8) {
+			if ((int) (c >> k & 0xFF) > most) most = c >> k & 0xFF;
+		}
+	}
+	if (seen * 100 < all) return 0; /* (black already, or all but a line of it) */
+	if (lit > 0) return lit;
+	if ((emu_read16(live, 0x04000000) & 0x6000) == 0x2000 && emu_read16(live, HHG_PLACE) == 1 && seen * 10 < all * 9) return seen * 2560 / (all * 9);
+	return most < 224 ? most * 256 / 224 : -1;
 }
 /* The two pictures: the Results (HHG-2), then the Schedule (HHG-3), both without the Return prompt, and the Schedule
  * without its cursor and the arrows round it */
@@ -24303,6 +24326,7 @@ static const MapProfile profiles[] = {
 		.hud = {
 			.on = { { HHG_V_HUD, 1, 1, 4 } },
 			.objs = { HHG_HUD },
+			.fadeLit = hhg_lit,
 			/* twice their size, in the middle: the course's bar at the top, the place or the tries below it, the time and
 			 * the record, or the score, at the bottom; the dives, a tall list, half as big again (HHG-4) */
 			.moves = { { 64, 138, 175, 159, 'C', 120, 'T', 10, .q = 4, .ifObj = &(const SpriteRule) { 160, 138, 175, 150, 0, 1023, 0, 0, 0, 1u << 8 } },

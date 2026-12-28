@@ -33,11 +33,11 @@ For seven days, four teams meet in fifteen events. Between them the player walks
 
 The figures stay up between two tries and while the page about the buttons is open. When a point is scored, the score comes up large in the middle of the game screen as the game shows it, then goes to the second screen. Tennis and synchronized swimming have no figures while they are played: the second screen keeps what it had.
 
-**HHG-5. The last picture stays through what interrupts play.** In conversations, in the START menu, at the reception, while an event is announced and at its results, and from one day to the next, the second screen keeps the Results from before.
+**HHG-5. The last picture stays through what interrupts play.** In conversations, in the START menu, at the reception, while an event is announced and at its results, and from one day to the next, the second screen keeps the Results from before. It keeps them through the game's fades too, but goes with them: when the game screen fades to black or to white (out of a room, into an event, into the evening), the Results, or the Schedule, fade with it step for step and come back with it. As a day closes in a circle and the next opens from one, they fade by as much as the circle covers.
 
 **HHG-6. The same screen is never on both.** While the player has the Results open, or the game shows them at the end of a day, the second screen shows the Schedule.
 
-**HHG-7. The logo outside a tournament.** The second screen shows the logo from power-on through the title, its menu and what it leads to (the cards, the dressing room, the options, Free Play's menu), a new game's opening, and, within a few seconds, the closing ceremony and the credits. Free Play's events have their figures as in a tournament (HHG-4).
+**HHG-7. The logo outside a tournament.** The second screen shows the logo from power-on through the title, its menu and what it leads to (the cards, the dressing room, the options, Free Play's menu), a new game's opening, and, within a few seconds, the closing ceremony and the credits. Free Play's events have their figures as in a tournament (HHG-4). From the moment the game starts, the logo fades to white and to black with the game screen.
 
 **HHG-8. Game screen untouched but for the figures.** The game screen is the game as it draws itself, less the figures of HHG-4 while they are on the second screen. The power meters, the buttons to press, the number of the try as it is announced, the fence's number in the riding and the sailing's map stay on it.
 
@@ -50,6 +50,7 @@ The same in both releases:
 - `0x02000C6C` (32 bits): bit 0 while a tournament's event is on, from its announcement to its results. A bit for the event entered last, kept after it: `0x40` 100 m, `0x04` hurdles, `0x08` pole vault, `0x10` triple jump, `0x20` hammer, `0x80` diving, `0x100` synchronized swimming, `0x200` relay, `0x400` riding, `0x800` carrots, `0x1000` archery, `0x2000` sailing, `0x4000` marathon, `0x8000` tennis, `0x10000` volleyball. `0x20000`: the evening. The marathon is the last event: it over and no place up is the closing ceremony.
 - `0x0200AA64` (byte): 0 in an event, Free Play's too, else 255.
 - The menu: START opens it, always on its first page. That is the Schedule in the week of the games, with the Results next; in a tournament that is over it is the card file, with one more page to go. Its pages are told by their sprites: twelve medals, or the moon at (208, 32).
+- The fades: BLDCNT and BLDY over every layer nearly always (`screen_fade_lit`). The Results at a day's end and the opening darken by palette, sprites left out, and are told by nothing bright being on the game screen. A day's circle is window 0. As the game starts, its sprite list is all zeros: those aren't figures.
 - The figures are sprites of 8x8 to 32x8 at priority 0, from tiles 0 to 51 in palettes 0 to 2; the relay's are tiles 63 to 114 in palette 10, the dives' 148 to 217 in palette 1. The score is priority 1, palette 0, tiles 0 to 3; the place priority 1, palettes 5 and 10. The boards (an event's name, the draw, the results) have a 64x64 sprite at (0, 0), at priority 0. BG0 is the page about the buttons.
 
 ## Not covered yet
