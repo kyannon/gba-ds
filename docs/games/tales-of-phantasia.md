@@ -29,7 +29,7 @@ The owner's wish: the world or dungeon map (START) wherever there is one, and el
 
 **TOP-3. Last picture stays.** Where the player isn't walking about (a conversation, a scene, the menu's other pages, a battle), the last picture stays. So does it while the game's screen fades out or is faded to black (closing the menu with B, going through a door): the second screen doesn't fade with it (the owner's device report, Dec 19: slot 2). No picture is taken in a battle (the game's walking flag stays on there).
 
-**TOP-4. Logo.** Before the first picture (the title, the opening, a state loaded in a conversation), the logo: the title's TALES OF PHANTASIA lettering (BG0) in its gold frame (sprites), above NEW GAME and the copyright lines, START skipping the opening.
+**TOP-4. Logo.** Before the first picture (the title, the opening, a state loaded in a conversation), the logo: the title's TALES OF PHANTASIA lettering (BG0) in its gold frame (sprites), above NEW GAME and the copyright lines, START skipping the opening. The logo's edge is cut and touched up by hand (`tools/logo_art.py`; the owner's notes, Dec 25 and 26, 2026): it's on black, with a thin black edge, so that it can be read on a light screen.
 
 **TOP-5. Europe and Japan.** Europe's release (English chosen on its language screen) and Japan's have the same menu and address and follow TOP-1 to TOP-4 the same way; Japan's menu has its words in Japanese, the boxes the same. The little map's flag is at another address in each (TOP-7): USA `0x02017B35`, Europe `0x02017D75`, Japan `0x02017B15` (the owner's reports, Dec 19: no map in Europe and Japan before).
 

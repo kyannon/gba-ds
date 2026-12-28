@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 604 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 608 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2023,6 +2023,18 @@ game (
 	rom ( name "Mega Man - Battle Network 6 - Cybeast Gregar (USA) (Virtual Console).gba" size 8388608 crc E7E546FE md5 65295E47FA2BC35407211C331D8F6B7C sha1 0A8DE8417B9939573DAA04F95CDECDEAAF58A79E serial "BR5E" )
 )
 game (
+	name "Mega Man Zero (USA) (Virtual Console)"
+	region "USA"
+	serial "AZCE"
+	rom ( name "Mega Man Zero (USA) (Virtual Console).gba" size 8388608 crc 9C77209C md5 C75988E7042168414E341C102DC7776C sha1 7279705E24D32895DADA7F5476F68BBC33DD643B serial "AZCE" )
+)
+game (
+	name "Mega Man Zero (USA, Europe)"
+	region "USA / Europe"
+	serial "AZCE"
+	rom ( name "Mega Man Zero (USA, Europe).gba" size 8388608 crc 9707D2A1 md5 B24A17D080A01A404CBF018BA42B9803 sha1 193B14120119162518A73C70876F0B8BFFDBD96E serial "AZCE" )
+)
+game (
 	name "Megaman - Battle Network (Europe)"
 	region "Europe"
 	serial "AREP"
@@ -2810,6 +2822,18 @@ game (
 	region "Japan"
 	serial "BR5J"
 	rom ( name "Rockman EXE 6 - Dennoujuu Gregar (Japan) (Virtual Console).gba" size 8388608 crc D0FDBEFB md5 DE2F2CA8F0D03A8A2E14258DAC2581FD sha1 678787C7D7CBEE119EB524211487FB5DCD01426B serial "BR5J" )
+)
+game (
+	name "Rockman Zero (Japan)"
+	region "Japan"
+	serial "ARZJ"
+	rom ( name "Rockman Zero (Japan).gba" size 8388608 crc FF2A67B1 md5 A8110C3928CAFFB9A73B48A009F9044F sha1 B07DFD200C49739D33598F6142157D659997E097 serial "ARZJ" )
+)
+game (
+	name "Rockman Zero (Japan) (Virtual Console)"
+	region "Japan"
+	serial "ARZJ"
+	rom ( name "Rockman Zero (Japan) (Virtual Console).gba" size 8388608 crc E85A6525 md5 7AB8DCD02C665B442B6DDF6B3556E4E4 sha1 F23C299EA127585D3B1198CA4EFC10A2184B6A5B serial "ARZJ" )
 )
 game (
 	name "SEGA Rally Championship (Europe)"

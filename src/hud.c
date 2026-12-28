@@ -3135,6 +3135,8 @@ void update_hud(void) {
 		}
 		if (!memprobes_match(h->on, 1, sec.emu)) {
 			for (int m = 0; m < 4; ++m) changed |= hud.pieces[m].valid, hud.pieces[m].valid = false;
+		} else if (hud.hudOn && race && h->freezePieces && hud_frozen(h)) {
+			/* (the pieces as they were: Dragon Ball Z's, the game screen black between two places) */
 		} else if (hud.hudOn && race) {
 			changed = hud_take_pieces(h);
 			/* moves whose pieces stay on the game screen (toGame): what the split's layers hold that
@@ -3378,7 +3380,7 @@ void update_hud(void) {
 		/* (nothing split off: only the logo behind the map picture, as
 		 * for Fire Emblem and Final Fantasy Tactics Advance; no second
 		 * renderer) */
-		bool some = mask || nObjs || h->band;
+		bool some = mask || nObjs || h->band || h->key.bg1;
 		if (alt != hud.hudAlt && h->alt.rows) emu_hud_rows(alt ? h->alt.rows : h->rows);
 		if (some || run.splitting) {
 			emu_hud_split(sec.emu, race && some, mask, objs, nObjs, hud.hudPx);
@@ -3405,7 +3407,7 @@ void update_hud(void) {
 			for (; n < 2 && h->memLayers.when[n].addr; ++n) {
 				a[n] = h->memLayers.when[n].addr, m[n] = h->memLayers.when[n].mask, v[n] = h->memLayers.when[n].value, sz[n] = h->memLayers.when[n].size;
 			}
-			emu_hud_mem_layers(a, m, v, sz, race ? n : 0, h->memLayers.any, h->memLayers.bgMask, h->memLayers.gamePal);
+			emu_hud_mem_layers(a, m, v, sz, race ? n : 0, h->memLayers.any, h->memLayers.bgMask, h->memLayers.gamePal, h->memLayers.line);
 		}
 		hud.hudKeep = 0;
 		if (sec.debug && race && scene != hud.hudScene) fprintf(stderr, "frame %llu: HUD scene %s\n", (unsigned long long) sec.frame, scene ? "on" : "off");

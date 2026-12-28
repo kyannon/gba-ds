@@ -107,7 +107,7 @@ work as before. As built (library.c `setPages`, in this order):
 
 | Category | Rows |
 |---|---|
-| **Games** | Games shown (Supported games only / All games, #54), Game names (tags), Save on quit, Auto-load, Custom logos, Quick bar hint |
+| **Games** | Games shown (Supported games only / All games, #54), Game names (tags), Save on quit, Auto-load, Custom logos |
 | **Display** | Game screen scale, Second screen scale, the Game Boy rows (size, scale, palette, dual-mode games, border, color correction, ghosting, shader), Shader, Pattern strength, Color correction, LCD ghosting, Scaling filter (Sharp, Smooth, Scale2x, Scale4x, hq2x, MMPX, xBR-lv2, xBR-lv3, OmniScale: issue #89), Light/dark mode, Color |
 | **Screens** | Layout (Automatic / One screen, issue #159; not in the web player), Screens (game on top / below), One display, Second screen size, Controller over the screen, Screen shapes, Screen placement, Overlays, Overlays on, Bezel logo, Top / Bottom screen brightness (#56) |
 | **Controls** | Map buttons, Hotkeys, Left stick as D-pad (#57), A and B buttons, the ten button rows (#55), Turbo speed, Rumble strength (#83), Game Boy Player, In-game pause menu (#114) |
@@ -186,7 +186,8 @@ theme's key: light grey on the dark theme, the menu colour (a little lighter)
 on the light one.
 Save state and Load state open the **save-state grid** (`st_*`): slots 0 to 9,
 each with its picture (`<state>.png`, written beside every slot saved, as
-RetroArch's shared states always had), when it was saved and, shared with
+RetroArch's shared states always had, or as a state without one is first
+loaded: GEN-35), when it was saved and, shared with
 RetroArch, who saved it (GEN-13); then "Save to slot N" and "Load slot N".
 A on a slot picks it, A on a button does it, a second tap on the slot in use
 does what the grid was opened for, X deletes a slot (twice), L1 / R1 step the
@@ -207,7 +208,9 @@ and dates, and the Auto save and Quick save where the pause grid has its
 buttons (their pictures: `<state>.png`, now written for the quick and auto
 states too). A (or a second tap) on a state starts the game from it.
 Restart starts from the beginning without the automatic state
-(`cfg->skipAutoLoad`, once). This game's settings opens the tabs for this game
+(`cfg->skipAutoLoad`, once). A on the list itself starts from the same newest
+state when Auto-load is on (library.c `newest_state`, `start_from_newest`: a slot
+goes in `cfg->loadState`; GEN-25). This game's settings opens the tabs for this game
 as in the pause menu, without the game running: library.c's "list host"
 (`lh_*`) reads and writes `states/<game>.cfg` and prefs.cfg itself, with the
 same layers and the same rows left out for games that can't use them (from the
@@ -251,18 +254,20 @@ menu. Game options' **Patches** are read on a thread while the page slides in
 (`opt_patches_open` / `opt_patches_done`); "Reading the patches..." shows only
 if that outlasts the slide by 250 ms.
 
-**First-time setup** (GEN-18; boards 01-08, and step 9, Spotted a bug?: `su_report_picture`): library.c `library_setup`, run by
+**First-time setup** (GEN-18; boards 01-08, and Spotted a bug?: `su_report_picture`): library.c `library_setup`, run by
 `library_run` and game.c's first pause while `language_asked` is 0, and by
-System > Run setup again (`@setup`). Nine steps (`Setup`, `su_*`): the other
+System > Run setup again (`@setup`). Six steps, then three reminders (`SU_SETUP`, `SU_STEPS`; `Setup`, `su_*`): the other
 screen draws the logo, the step's title, the GitHub address and Dark / Light (Y)
 and the menu colour (X) (`su_draw_top`; step 3 also this device's two screens
-with `bezel_surface`, `su_screens_picture`); the touch screen draws the step
+with `bezel_surface`, `su_screens_picture`; steps 2 and 6 a device drawn once per choice into a surface,
+`su_device_picture` and `su_art_*`, its places in a 256 x 170 drawing's units; step 5 the example pages,
+`su_pages_picture`); the touch screen draws the step
 counter, the choices as keys and Back / Next (`su_draw_bottom`, laid out by
 `su_layout`, the D-pad moving by the keys' centres in `su_move`). `su_read` puts
 each step's choices where the settings are; `su_write` writes a step's choices
 as Next leaves it, through `su_set`, which skips a value that is already so
 (a default stays a default in prefs.cfg). `su_finish` writes `language` and
-`language_asked = 1`.
+`language_asked = 1` as step 6 is left (or setup skipped), before the reminders.
 
 ## What each issue becomes
 

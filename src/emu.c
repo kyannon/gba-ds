@@ -2257,6 +2257,7 @@ typedef struct {
 	unsigned baseMask, memLayers;
 	uint32_t memAddr[2], memMask[2], memVal[2];
 	int memSize[2], memN;
+	int memLine; /* the last line it's checked at */
 	bool memAny; /* any one of them holds, instead of every one */
 	int memGamePal; /* palette + 1: their lines with a tile of it stay on the game (0: none) */
 	unsigned memLineOff; /* memLayers left out of the HUD on this line, for that */
@@ -2280,7 +2281,7 @@ typedef struct {
 	uint32_t* hudBuf;
 	/* emu_hud_key: a renderer drawing layer keyBg alone on the key's rows, its palette entries keyLo..keyHi in their
 	 * colours and every other BG entry the 'nothing here' colour (keyBuf); and, keyToHud, another drawing the game's
-	 * other layers without sprites on those rows (underBuf): what's behind a pixel taken off the game */
+	 * other layers on those rows, and its sprites where none are the HUD's (underBuf): what's behind a pixel taken off the game */
 	struct GBAVideoSoftwareRenderer key, under;
 	bool keyOn, keyToHud;
 	int keyBg, keyLo, keyHi, keyX0, keyY0, keyX1, keyY1;
@@ -2450,6 +2451,7 @@ static void split_palette(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 static void split_oam(struct GBAVideoRenderer* r, uint32_t i) {
 	split.writeOAM(r, i);
 	split.hud.d.writeOAM(&split.hud.d, i);
+	if (split.keyOn && split.keyToHud) split.under.d.writeOAM(&split.under.d, i);
 }
 static void split_layers(unsigned bgMask, bool obj) {
 	for (int i = 0; i < 4; ++i) split.hud.d.disableBG[i] = !((bgMask >> i) & 1);
@@ -2731,7 +2733,8 @@ static void key_draw_scanline(struct GBAVideoRenderer* r, int y, bool row) {
 	if (split.keyToHud) {
 		struct GBAVideoSoftwareRenderer* u = &split.under;
 		for (int i = 0; i < 4; ++i) u->d.disableBG[i] = !row || i == split.keyBg || r->disableBG[i];
-		u->d.disableOBJ = true;
+		/* (the sprites too, where none of them are the HUD's: they pass behind what's taken off. Mega Man Zero: MMZ-7) */
+		u->d.disableOBJ = !row || split.nObjs > 0 || split.nKeep > 0 || r->disableOBJ;
 		u->scanlineDirty[y >> 5] |= 1u << (y & 31);
 		u->d.drawScanline(&u->d, y);
 	}
@@ -2804,8 +2807,8 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 				if (!split.grabbing) split_layers(m, split.nObjs > 0 || split.nKeep > 0);
 			}
 		}
-		if (y == 0 && split.memN) {
-			/* emu_hud_mem_layers: decided as the frame starts drawing, after
+		if (y <= split.memLine && split.memN) {
+			/* emu_hud_mem_layers: decided as the frame starts drawing (and again to a line given), after
 			 * the game's vblank code has run (it sets the flag and draws what
 			 * goes with it in the same vblank) */
 			bool match = !split.memAny;
@@ -2977,6 +2980,7 @@ static void key_sync(struct GBA* gba) {
 			uint16_t v = gba->video.palette[a >> 1];
 			h->writePalette(h, a, n ? (split.gameBackOn && a == 0 ? HUD_CLEAR_555 : v) : key_pal(a, v));
 		}
+		for (uint32_t i = 0; n && i < 512; ++i) h->writeOAM(h, i);
 	}
 }
 static void key_close(void) {
@@ -3361,7 +3365,8 @@ void emu_hud_keep_bgs(unsigned mask) {
 	split.keepBgs = mask;
 }
 
-void emu_hud_mem_layers(const uint32_t addr[2], const uint32_t mask[2], const uint32_t value[2], const int size[2], int n, bool any, unsigned layers, int gamePal) {
+void emu_hud_mem_layers(const uint32_t addr[2], const uint32_t mask[2], const uint32_t value[2], const int size[2], int n, bool any, unsigned layers, int gamePal, int line) {
+	split.memLine = line;
 	split.memN = n < 0 ? 0 : n > 2 ? 2 : n;
 	split.memGamePal = split.memN ? gamePal : 0;
 	split.memLineOff = 0;

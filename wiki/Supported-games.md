@@ -87,6 +87,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mega Man Battle Network 3 (Blue and White; Battle Network Rockman EXE 3 and its Black in Japan) | `A3XE` `A6BE` `A3XP` `A6BP` `A6BJ` `A3XJ` | MegaMan's status (HP, style, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 6 (Cybeast Gregar and Cybeast Falzar; Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan) | `BR5E` `BR6E` `BR5P` `BR6P` `BR5J` `BR6J` | MegaMan's status (HP, his look, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
+| Mega Man Zero (Rockman Zero in Japan) | `AZCE` `ARZJ` | the pause menu's status page (health, lives, crystals, weapons); paused, the Cyber-elf list; the logo in full-screen story pictures | |
 | Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement (USA) |
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
@@ -420,9 +421,9 @@ The USA and European releases.
 
 - **Walking about,** the second screen is the game's **pause menu** (START) as it draws it: Level, Experience and To Next Level at the top, HP, Ki and Time at the bottom right. It's opened in the background in a silent copy of the game about once a second; your game is never paused.
 - The pause menu's list of options is left out. In its place goes whatever the game shows at the game screen's top left, moved off it, live: the **HP and Ki bars**, or, while you hold SELECT or fly, the **counter** the game shows in their place.
-- In the game's own pause menu and its screens, the second screen keeps its picture. On the title and menus it shows the logo.
+- In the game's own pause menu and its screens, the second screen keeps its picture. On the title and menus, and through the credits, it shows the logo.
 - The title screen paints Goku's hair over the Z, so in the logo the Z is drawn again there, in the game's own colours, to the official logo's shape.
-- Not tried yet: fights and later areas (in the European release, anything past the first island).
+- Both releases have been played through to the credits.
 
 ## Dragon Ball Z: The Legacy of Goku II
 
@@ -1002,6 +1003,18 @@ While you choose chips in a battle, the second screen shows the chip under the c
 
 Known issues: boss battles, Cross Fusion and Beast Out, the Cybeast's battles and link battles haven't been tried; on the net only Lan's homepage and Central Area 1 have been tried.
 
+## Mega Man Zero
+
+The USA and European release, and Rockman Zero in Japan.
+
+- **During play:** the pause menu's status page, with Zero's health, lives, level, crystals, play time, weapons, Cyber-elves and Sub Tanks. The health bar and the weapon icons under it leave the game screen.
+- **Paused:** the Cyber-elf list. Turn to the list or the options yourself, and the status page is back on the second screen.
+- **Conversations, results, and the menus for saving and the trans server:** the status page stays as it was.
+- **Title, a new game's opening, full-screen story pictures and credits:** the logo.
+- When the game screen fades to black or white, the second screen fades with it.
+
+Known issues: the Cyber-elf list always shows its first kind, Nurse. On the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there. Jackson mode hasn't been tried.
+
 ## MOTHER 1+2
 
 Japan only; the English fan translation (v1.01, as a patched ROM or with its IPS in the Patches menu) works the same. The cartridge holds MOTHER and MOTHER 2; the translation translates MOTHER fully and only MOTHER 2's menus.
@@ -1217,11 +1230,12 @@ The USA and European releases (the European one in English, French, German, Span
 
 The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 
-- **On the street,** the second screen shows the **Status screen** (pause, Status): your name, stamina bar and money along the top, and your stats, on a plain blue background. Its message box along the bottom is left black. It's opened in the background in a silent copy of the game about once a second; your game is never paused.
-- The **bar along the top of the game screen** (name, stamina, money) isn't drawn, on the street or in the pause menu, so the street shows there instead. The message box along the bottom stays.
-- At the Story / Manage Data menu, the title card and through a story's opening conversation, the second screen shows the logo.
+- **On the street,** the second screen shows the **Status screen** (pause, Status): your stats on a plain blue background, with your name, stamina bar and money along the top, live: the money goes down as you buy. Its message box along the bottom is left black. It's opened in the background in a silent copy of the game about once a second; your game is never paused.
+- The **bar along the top of the game screen** (name, stamina, money) moves to the second screen, on the street, in shops and in the pause menu, so the street shows there instead. Stats that change in the pause menu follow once you're back on the street. The message box along the bottom stays.
+- At the Story / Manage Data menu, the title card, and through a story's opening conversation and its ending, the second screen shows the logo.
 - With one screen (`layout = single`), the top bar stays where the game draws it.
-- Shops, restaurants and two players haven't been tried yet.
+- When the game screen fades to black and back, as you walk into another street, the second screen does too.
+- Restaurants and two players haven't been tried yet.
 
 ## Samurai Jack: The Amulet of Time
 

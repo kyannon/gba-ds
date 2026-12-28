@@ -20,7 +20,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **CVA-3. Last good map stays.** When the map can't be opened (a cutscene, a menu, a fade), the last good map stays up; nothing half-drawn is ever shown.
 
-**CVA-4. Logo before the first map.** Until the first map is captured, and back at the title and file menus, the second screen shows the game's logo.
+**CVA-4. Logo before the first map.** Until the first map is captured, and back at the title and file menus, the second screen shows the game's logo. Its edge is cut and touched up by hand (`tools/logo_art.py`; the owner's notes, Dec 25 and 26, 2026): in the USA and Europe, and in the red recolour, no yellow or pink is left along the white outline or above the subtitle's band, and the band is whole, with a straight bottom edge (GBA DS draws the few pixels of it that the title's bird covers).
 
 **CVA-5. Game screen untouched.** The game screen shows the game exactly as it draws itself; nothing is moved or hidden there.
 

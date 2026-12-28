@@ -1144,6 +1144,7 @@ static struct {
 	long long time;
 	char statePath[1024];
 	int own, patches, cheats;
+	bool resumes;          /* starting the game loads that state (Auto-load, the game's own setting first) */
 } prevInfo;
 static int count_lines(const char* file, bool tabbed) {
 	FILE* f = fopen(file, "r");
@@ -1159,6 +1160,45 @@ static int count_lines(const char* file, bool tabbed) {
 	fclose(f);
 	return n;
 }
+/* A game's newest save state: where it was left (slot -1) or slots 0-9; false: none. What the preview
+ * names, Game options' Resume loads and A on the list starts from (GEN-25), so they can't disagree. */
+static bool newest_state(const GamePaths* gp, char* path, size_t n, int* slot, long long* when) {
+	bool found = false;
+	for (int i = -1; i < 10; ++i) {
+		const char* p = i < 0 ? gp->autoState : gp->slot[i];
+		struct stat st;
+		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
+		if (found && (long long) st.st_mtime <= *when) continue;
+		found = true, *slot = i, *when = (long long) st.st_mtime;
+		snprintf(path, n, "%s", p);
+	}
+	return found;
+}
+#ifndef __3DS__
+/* Auto-load as the game will have it: its own setting over all games' */
+static bool game_auto_load(const Config* cfg, const GamePaths* gp) {
+	static Config c;
+	c = *cfg;
+	config_load_game_file(&c, gp->settings);
+	return c.autoLoad;
+}
+/* A on the list: with Auto-load on, a slot saved after the game was last left (or with no automatic
+ * state at all) is what the preview says it resumes from, so it's loaded. The automatic state is
+ * game.c's own to load, and Game options' Resume and Restart have already said what they want. */
+static void start_from_newest(Config* cfg, const GameEntry* g) {
+	if (cfg->loadState[0] || cfg->skipAutoLoad) return;
+	GamePaths gp;
+	game_paths(cfg, g->path, &gp);
+	if (!game_auto_load(cfg, &gp)) return;
+	game_paths_patched(cfg, &gp, &g->patchOn);
+	char path[sizeof(prevInfo.statePath)];
+	int slot = -1;
+	long long when = 0;
+	if (!newest_state(&gp, path, sizeof(path), &slot, &when) || slot < 0) return;
+	snprintf(cfg->loadState, sizeof(cfg->loadState), "%s", path);
+	fprintf(stderr, "library: resuming from slot %d\n", slot);
+}
+#endif
 static void prev_info(Config* cfg, int idx) {
 	memset(&prevInfo, 0, sizeof(prevInfo));
 	prevInfo.slot = -1;
@@ -1169,16 +1209,9 @@ static void prev_info(Config* cfg, int idx) {
 	game_paths(cfg, g->path, &gp);
 	prevInfo.own = count_lines(gp.settings, false);
 	prevInfo.cheats = count_lines(gp.cheats, true);
+	prevInfo.resumes = game_auto_load(cfg, &gp);
 	game_paths_patched(cfg, &gp, &g->patchOn);
-	for (int i = -1; i < 10; ++i) {
-		const char* p = i < 0 ? gp.autoState : gp.slot[i];
-		struct stat st;
-		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
-		if (!prevInfo.hasState || (long long) st.st_mtime > prevInfo.time) {
-			prevInfo.hasState = true, prevInfo.slot = i, prevInfo.time = (long long) st.st_mtime;
-			snprintf(prevInfo.statePath, sizeof(prevInfo.statePath), "%s", p);
-		}
-	}
+	prevInfo.hasState = newest_state(&gp, prevInfo.statePath, sizeof(prevInfo.statePath), &prevInfo.slot, &prevInfo.time);
 #else
 	(void) cfg;
 #endif
@@ -1711,7 +1744,10 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	if (prevInfo.hasState) {
 		char when[64];
 		opt_when(prevInfo.time, when, sizeof(when));
-		if (prevInfo.slot < 0) snprintf(resume, sizeof(resume), tr("Resume where you left off, %s"), when);
+		if (!prevInfo.resumes) { /* (Auto-load off: A starts the game from the beginning, so no "Resume") */
+			if (prevInfo.slot < 0) snprintf(resume, sizeof(resume), tr("Newest save state: auto save, %s"), when);
+			else snprintf(resume, sizeof(resume), tr("Newest save state: slot %d, %s"), prevInfo.slot, when);
+		} else if (prevInfo.slot < 0) snprintf(resume, sizeof(resume), tr("Resume where you left off, %s"), when);
 		else snprintf(resume, sizeof(resume), tr("Resume from slot %d, %s"), prevInfo.slot, when);
 	} else {
 		snprintf(resume, sizeof(resume), "%s", tr("No save state yet"));
@@ -3254,7 +3290,7 @@ static const char* const grRows[GR_ALL][GR_MAX] = {
 	[GR_LAYOUT] = { "one_screen", "swap", "single_layout", "single_size", "pad_cover", "map", "@turning", "overlays", "pinball_live", "|",
 	                "screen_placement", "toggle_button", "screen_match", "@bezelcolors", "bezel_logo", "overlay_screens", "@secondbg",
 	                "logo_background", "map_interval", "custom_logos", "@logofolder" },
-	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo", "quick_bar_hint" },
+	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo" },
 	[GR_PLAY] = { "fast_forward", "rewind", "save_on_quit", "auto_load", "@hardcore", "|", "game_boy_player", "rumble_strength", "rewind_seconds", "ff_mute", "ff_rewind_signs",
 	              "show_fps", "match_display", "frame_buffer", "audio_latency", "audio_auto", "performance", "#Only in this game", "cpu_boost" },
 	[GR_SYSTEM] = { "language", "theme", "accent", "show_all", "name_tags", "!updates", "|", "!bios", "!rompath", "@saves",
@@ -5397,16 +5433,8 @@ static void opt_states_scan(void) {
 	game_paths(optLib, g->path, &optGp);
 	snprintf(optPatchesFile, sizeof(optPatchesFile), "%s", optGp.patches);
 	game_paths_patched(optLib, &optGp, &g->patchOn);
-	optHasResume = false, optResumeSlot = -1, optResumeTime = 0;
-	for (int i = -1; i < 10; ++i) {
-		const char* p = i < 0 ? optGp.autoState : optGp.slot[i];
-		struct stat st;
-		if (stat(p, &st) != 0 || st.st_size <= 0) continue;
-		if (!optHasResume || (long long) st.st_mtime > optResumeTime) {
-			optHasResume = true, optResumeSlot = i, optResumeTime = (long long) st.st_mtime;
-			snprintf(optResumePath, sizeof(optResumePath), "%s", p);
-		}
-	}
+	optResumeSlot = -1, optResumeTime = 0;
+	optHasResume = newest_state(&optGp, optResumePath, sizeof(optResumePath), &optResumeSlot, &optResumeTime);
 	struct stat qs;
 	optAnyState = optHasResume || (stat(optGp.quick, &qs) == 0 && qs.st_size > 0);
 	if (!optAnyState) optCol = 0;
@@ -5448,8 +5476,8 @@ static int game_options_run(Config* cfg, int* sel) {
 		struct stat st;
 		const char* file = strrchr(g->path, '/');
 		if (stat(g->path, &st) == 0) entry_patches(cfg, g, file ? file + 1 : g->path, (long long) st.st_size, (long long) st.st_mtime);
-		thumbFor = -2;
 	}
+	thumbFor = -2; /* (its settings, Auto-load among them, may have changed: the preview read again) */
 	*sel = optSel;
 	optSel = -1;
 	optFrom = false;
@@ -5713,7 +5741,7 @@ static void draw_wait(int scr, const char* name) {
 	char line[200];
 	fit_text(line, sizeof(line), TF_BODY, px * 4, name, r.w - px * 16);
 	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 2, px * 4, line, C_DIM, 0);
-	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Asked only the first time. B goes back.", C_DIM, 0);
+	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Only shows the first time you play. B goes back.", C_DIM, 0);
 }
 
 /* The logos (and map borders) still to make, in the order they'll be seen:
@@ -5772,9 +5800,10 @@ bool library_language_ask_built(void) {
 
 #define LA_MAX 24
 
-/* First-time setup (GEN-18; issue #112's boards 01-08, and bug reports): nine steps, every
- * choice an ordinary all-games setting, written as Next leaves its step. */
-enum { SU_STEPS = 9 };
+/* First-time setup (GEN-18; issue #112's boards 01-08, and bug reports): six steps, every
+ * choice an ordinary all-games setting, written as Next leaves its step; then, with setup
+ * done, three pages of reminders (the quick bar, per-game settings, bug reports). */
+enum { SU_SETUP = 6, SU_STEPS = 9 };
 enum { SU_ITEM_CHOICE, SU_ITEM_BACK, SU_ITEM_NEXT };
 enum { SU_PLAY_BUTTONS, SU_PLAY_PAD, SU_PLAY_TOUCH };
 #define SU_ITEMS (LA_MAX + 4)
@@ -5808,6 +5837,12 @@ typedef struct {
 	int barW, barH, turnW, turnH, lookW, lookH, frameW, frameH, lookKey;
 	SDL_Rect lookPic;
 	bool lookBase;
+	/* steps 2 and 6: the drawn device and, over its screen's words, the fingers; step 5's example pages */
+	SDL_Texture *artTex[2][2], *pageTex[4][2];
+	int artW, artH, pageW, pageH;
+	Uint32 artKey;
+	Uint32 openedAt;          /* when the step opened (step 5's pages turn from then) */
+	SDL_Rect onePic;          /* one display: where steps 2, 5 and 6 show that picture (no width: no room) */
 } Setup;
 
 /* the language a choice puts in use, as a code ("en" for Automatic on a system none of them matches) */
@@ -5931,7 +5966,7 @@ static SDL_Color su_ink(void) {
 	return ui_theme_light() ? (SDL_Color) { 22, 28, 80, 255 } : C_TEXT;
 }
 
-/* (step 9, under its title) */
+/* (the last reminder, under its title) */
 static const char* const su_report_words = N_("Make a report as soon as you see the problem. It stays on your device until you send it.");
 
 static const char* su_title(const Setup* s) {
@@ -5982,7 +6017,6 @@ static void su_write(Setup* s) {
 	switch (s->step) {
 	case 1:
 		if (v == SU_PLAY_BUTTONS) su_set(c, "left_stick_dpad", "1");
-		if (v == SU_PLAY_TOUCH) su_set(c, "quick_bar_hint", "1");
 		s->choice[5][0] = v == SU_PLAY_PAD ? 1 : 0; /* (what step 6 starts on) */
 		break;
 	case 2:
@@ -6018,17 +6052,48 @@ static void su_buttons(Setup* s, int scr) {
 	SDL_Rect r = screens[scr].rect;
 	float px = su_px(scr), h = px * 14, w = px * 40, m = px * 6;
 	int y = r.h - m - h;
-	s->items[s->nItems++] = (SuItem) { { r.w - m - w * 2 - px * 3, y, w, h }, SU_ITEM_BACK, -1, 0 };
+	/* (setup is done as the reminders start: nothing to go back to) */
+	if (s->step != SU_SETUP) s->items[s->nItems++] = (SuItem) { { r.w - m - w * 2 - px * 3, y, w, h }, SU_ITEM_BACK, -1, 0 };
 	s->items[s->nItems++] = (SuItem) { { r.w - m - w, y, w, h }, SU_ITEM_NEXT, -1, 0 };
 }
 
 /* the choices' keys, laid out for the step */
+/* step 5's two sentences: what the pages are (the other screen, or one display's top), how they turn (under the keys) */
+static const char* const su_pages_what = N_("Some games show pages on the second screen, like a map and your party, or each party member in turn.");
+static const char* const su_pages_how = N_("You can turn pages yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you.");
+static int su_pages_cap(int scr) {
+	return ui_ctr_menus() ? 12 : su_px(scr) * 11 / 2;
+}
+static int su_pages_words(int scr, int y, const char* text, bool draw) {
+	SDL_Rect r = screens[scr].rect;
+	float px = su_px(scr);
+	int maxW = SDL_min(r.w - px * 16, (int) (px * 210));
+	return su_wrap_centred(scr, TF_BODY, r.w / 2, y, maxW, su_pages_cap(scr), tr(text), C_DIM, draw);
+}
+
 static void su_layout(Setup* s, int scr, bool oneScreen) {
 	SDL_Rect r = screens[scr].rect;
 	float px = su_px(scr), m = px * 6, gap = px * 3;
-	int top = px * 18 + (oneScreen ? px * 14 + (s->step == 4 ? px * 30 : 0) : 0), bottom = r.h - m - px * 14 - px * 6;
+	int top = px * 18 + (oneScreen ? px * 14 : 0), bottom = r.h - m - px * 14 - px * 6;
 	int w = r.w - m * 2;
+	if (s->step == 4) {
+		if (oneScreen) top = su_pages_words(scr, px * 30, su_pages_what, false) + px * 4;
+		bottom -= su_pages_words(scr, 0, su_pages_how, false) + px;
+	} else if (s->step == 5 && oneScreen) {
+		bottom -= px * 9; /* (the line under the keys) */
+	}
 	s->nItems = 0;
+	s->onePic = (SDL_Rect) { 0, 0, 0, 0 };
+	if (oneScreen && (s->step == 1 || s->step == 4 || s->step == 5)) {
+		/* the other screen's picture over shorter keys, where there's room for it */
+		int keys = s->step == 4 ? px * 24 * 2 + gap : px * 24, room = bottom - top - keys - px * 6;
+		if (s->step != 4) room += px * 13; /* (the question is in the picture: no title over it) */
+		if (room >= px * 40) {
+			if (s->step != 4) top -= px * 13;
+			s->onePic = (SDL_Rect) { m, top, w, SDL_min(room, w * 3 / 4) };
+			top += s->onePic.h + px * 6;
+		}
+	}
 	switch (s->step) {
 	case 0: {
 		int rows = 1 + (s->nLang - 1 + 1) / 2;
@@ -6040,7 +6105,12 @@ static void su_layout(Setup* s, int scr, bool oneScreen) {
 		}
 		break;
 	}
-	case 1: case 4: case 5: {
+	case 4: {
+		int h = s->onePic.w ? px * 24 : SDL_min(px * 48, (bottom - top - gap) / 2);
+		for (int i = 0; i < 2; ++i) s->items[s->nItems++] = (SuItem) { { m, top + i * (h + gap), w, h }, SU_ITEM_CHOICE, 0, i };
+		break;
+	}
+	case 1: case 5: {
 		int vals[3], n = 0;
 		if (s->step == 1) {
 			for (int i = 0; i < 3; ++i)
@@ -6050,7 +6120,7 @@ static void su_layout(Setup* s, int scr, bool oneScreen) {
 		} else {
 			vals[0] = 0, vals[1] = 1, n = 2;
 		}
-		int cw = n ? (w - gap * (n - 1)) / n : 0, ch = SDL_min(bottom - top - px * 10, px * 90);
+		int cw = n ? (w - gap * (n - 1)) / n : 0, ch = s->onePic.w ? px * 24 : SDL_min(bottom - top - px * 10, px * 90);
 		for (int i = 0; i < n; ++i)
 			s->items[s->nItems++] = (SuItem) { { m + i * (cw + gap), top, cw, ch }, SU_ITEM_CHOICE, 0, vals[i] };
 		break;
@@ -6308,17 +6378,414 @@ static void su_look_picture(Setup* s, int scr, SDL_Rect box) {
 	if (s->lookTex[0] || s->lookTex[1]) ui_image(scr, s->lookTex, s->lookW, s->lookH, "stretch", &p);
 }
 
-/* step 5: the pixel map with the pages' timer under it, or the turn button as a game draws it */
-static void su_pages_picture(Setup* s, int scr, SDL_Rect a, bool button) {
-	su_mosaic(scr, a, 24, 16);
-	float u = (float) a.w / 240;
-	if (!button) {
-		/* the timer: a bar along the bottom, partly run */
-		SDL_Rect t = { a.x + (int) (8 * u), a.y + a.h - (int) (8 * u), a.w - (int) (16 * u), SDL_max(2, (int) (3 * u)) };
-		ui_fill_round(scr, t, (SDL_Color) { 255, 255, 255, 90 }, t.h / 2);
-		ui_fill_round(scr, (SDL_Rect) { t.x, t.y, t.w * 3 / 5, t.h }, (SDL_Color) { 255, 255, 255, 255 }, t.h / 2);
+/* ---- steps 2 and 6: the device the player holds, drawn by hand (no artwork file): plain shapes with
+ * smoothed edges, painted once into a surface for each choice, size, theme and menu colour. Places
+ * are in the drawing's own units (SU_ART_W x SU_ART_H, u pixels each, from ox, oy). */
+enum { SU_ART_W = 256, SU_ART_H = 170 };
+enum { SU_ART_HANDHELD, SU_ART_MONITOR, SU_ART_TOUCH, SU_ART_PAUSE_TAP, SU_ART_PAUSE_HOME };
+typedef struct {
+	SDL_Surface* sf;
+	float u, ox, oy;
+} SuArt;
+
+static SDL_Color su_mix(SDL_Color a, SDL_Color b, float t) {
+	return (SDL_Color) { (Uint8) (a.r + (b.r - a.r) * t), (Uint8) (a.g + (b.g - a.g) * t), (Uint8) (a.b + (b.b - a.b) * t), a.a };
+}
+
+/* one pixel of a shape, over what is there, by how much of the pixel the shape covers */
+static void su_art_dot(SuArt* a, int x, int y, SDL_Color c, float cover) {
+	if (cover <= 0) return;
+	Uint8* p = (Uint8*) a->sf->pixels + y * a->sf->pitch + x * 4; /* (RGBA32: bytes in that order) */
+	float sa = c.a / 255.0f * SDL_min(cover, 1.0f), da = p[3] / 255.0f * (1 - sa), oa = sa + da;
+	if (oa <= 0) return;
+	p[0] = (Uint8) ((c.r * sa + p[0] * da) / oa + 0.5f);
+	p[1] = (Uint8) ((c.g * sa + p[1] * da) / oa + 0.5f);
+	p[2] = (Uint8) ((c.b * sa + p[2] * da) / oa + 0.5f);
+	p[3] = (Uint8) (oa * 255 + 0.5f);
+}
+
+/* the pixels a shape's box (in pixels) can touch */
+static SDL_Rect su_art_box(const SuArt* a, float x0, float y0, float x1, float y1) {
+	int l = SDL_max(0, (int) floorf(x0) - 1), t = SDL_max(0, (int) floorf(y0) - 1);
+	int r = SDL_min(a->sf->w, (int) ceilf(x1) + 1), b = SDL_min(a->sf->h, (int) ceilf(y1) + 1);
+	return (SDL_Rect) { l, t, SDL_max(0, r - l), SDL_max(0, b - t) };
+}
+
+/* a rounded box, its top and bottom corners rounded by rt and rb, shaded from top to bottom */
+static void su_art_round(SuArt* a, float x, float y, float w, float h, float rt, float rb, SDL_Color top, SDL_Color bottom) {
+	float u = a->u, px = a->ox + x * u, py = a->oy + y * u, pw = w * u, ph = h * u, cx = px + pw / 2, cy = py + ph / 2;
+	SDL_Rect b = su_art_box(a, px, py, px + pw, py + ph);
+	for (int j = b.y; j < b.y + b.h; ++j) {
+		float dy = j + 0.5f - cy, r = SDL_min((dy < 0 ? rt : rb) * u, SDL_min(pw, ph) / 2), qy = fabsf(dy) - ph / 2 + r;
+		SDL_Color c = su_mix(top, bottom, SDL_clamp((j + 0.5f - py) / ph, 0.0f, 1.0f));
+		for (int i = b.x; i < b.x + b.w; ++i) {
+			float qx = fabsf(i + 0.5f - cx) - pw / 2 + r;
+			float d = (qx > 0 && qy > 0 ? sqrtf(qx * qx + qy * qy) : SDL_max(qx, qy)) - r;
+			su_art_dot(a, i, j, c, 0.5f - d);
+		}
+	}
+}
+static void su_art_disc(SuArt* a, float cx, float cy, float r, SDL_Color top, SDL_Color bottom) {
+	su_art_round(a, cx - r, cy - r, r * 2, r * 2, r, r, top, bottom);
+}
+static void su_art_ring(SuArt* a, float cx, float cy, float r, float thick, SDL_Color c) {
+	float u = a->u, x = a->ox + cx * u, y = a->oy + cy * u, e = (r + thick) * u;
+	SDL_Rect b = su_art_box(a, x - e, y - e, x + e, y + e);
+	for (int j = b.y; j < b.y + b.h; ++j)
+		for (int i = b.x; i < b.x + b.w; ++i) {
+			float dx = i + 0.5f - x, dy = j + 0.5f - y;
+			su_art_dot(a, i, j, c, 0.5f - (fabsf(sqrtf(dx * dx + dy * dy) - r * u) - thick * u / 2));
+		}
+}
+
+/* a line through n points, r thick to each side, with round ends */
+static void su_art_line(SuArt* a, const float (*pt)[2], int n, float r, SDL_Color c) {
+	float u = a->u, x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f, p[32][2];
+	n = SDL_min(n, 32);
+	for (int k = 0; k < n; ++k) {
+		p[k][0] = a->ox + pt[k][0] * u, p[k][1] = a->oy + pt[k][1] * u;
+		x0 = SDL_min(x0, p[k][0]), x1 = SDL_max(x1, p[k][0]), y0 = SDL_min(y0, p[k][1]), y1 = SDL_max(y1, p[k][1]);
+	}
+	SDL_Rect b = su_art_box(a, x0 - r * u, y0 - r * u, x1 + r * u, y1 + r * u);
+	for (int j = b.y; j < b.y + b.h; ++j)
+		for (int i = b.x; i < b.x + b.w; ++i) {
+			float best = 1e18f;
+			for (int k = 0; k + 1 < n; ++k) {
+				float vx = p[k + 1][0] - p[k][0], vy = p[k + 1][1] - p[k][1], wx = i + 0.5f - p[k][0], wy = j + 0.5f - p[k][1];
+				float t = SDL_clamp((wx * vx + wy * vy) / SDL_max(vx * vx + vy * vy, 1e-6f), 0.0f, 1.0f);
+				float ex = wx - vx * t, ey = wy - vy * t;
+				best = SDL_min(best, ex * ex + ey * ey);
+			}
+			if (best < (r * u + 1) * (r * u + 1)) su_art_dot(a, i, j, c, 0.5f - (sqrtf(best) - r * u));
+		}
+}
+static void su_art_stick(SuArt* a, float x0, float y0, float x1, float y1, float r, SDL_Color c) {
+	const float p[2][2] = { { x0, y0 }, { x1, y1 } };
+	su_art_line(a, p, 2, r, c);
+}
+static void su_art_curve(SuArt* a, const float q[4][2], float r, SDL_Color c) {
+	float p[25][2];
+	for (int k = 0; k < 25; ++k) {
+		float t = k / 24.0f, s = 1 - t;
+		for (int d = 0; d < 2; ++d) p[k][d] = s * s * s * q[0][d] + 3 * s * s * t * q[1][d] + 3 * s * t * t * q[2][d] + t * t * t * q[3][d];
+	}
+	su_art_line(a, p, 25, r, c);
+}
+
+/* the parts: the shell in the menu colour, a screen, the controls */
+static const SDL_Color suWhite = { 255, 255, 255, 255 }, suDark = { 24, 20, 44, 255 }, suGlass = { 26, 24, 48, 255 };
+static SDL_Color su_shell(void) { return ui_accent_color(AC_LIT_MID); }
+static void su_art_shell(SuArt* a, float x, float y, float w, float h, float rt, float rb) {
+	SDL_Color c = su_shell();
+	su_art_round(a, x - 1.5f, y - 1.5f, w + 3, h + 3, rt + 1.5f, rb + 1.5f, su_mix(c, suDark, 0.75f), su_mix(c, suDark, 0.85f));
+	su_art_round(a, x, y, w, h, rt, rb, su_mix(c, suWhite, 0.55f), su_mix(c, suDark, 0.35f));
+	su_art_round(a, x + 1, y + 1.2f, w - 2, h - 2.4f, rt - 1, rb - 1, su_mix(c, suWhite, 0.22f), su_mix(c, suDark, 0.16f));
+}
+static void su_art_glass(SuArt* a, float x, float y, float w, float h, float rim) {
+	su_art_round(a, x - rim, y - rim, w + rim * 2, h + rim * 2, rim, rim, (SDL_Color) { 16, 14, 26, 255 }, (SDL_Color) { 44, 42, 58, 255 });
+	su_art_round(a, x, y, w, h, 1, 1, suGlass, suGlass);
+}
+static const SDL_Color suKeyHi = { 250, 249, 255, 255 }, suKeyLo = { 196, 192, 214, 255 };
+static void su_art_dpad(SuArt* a, float cx, float cy, float s) {
+	float t = s / 3;
+	SDL_Color e = su_mix(su_shell(), suDark, 0.8f);
+	su_art_round(a, cx - s / 2 - 1.2f, cy - t / 2 - 1.2f, s + 2.4f, t + 2.4f, 3, 3, e, e);
+	su_art_round(a, cx - t / 2 - 1.2f, cy - s / 2 - 1.2f, t + 2.4f, s + 2.4f, 3, 3, e, e);
+	su_art_round(a, cx - t / 2, cy - s / 2, t, s, 2, 2, suKeyHi, suKeyLo);
+	SDL_Color m = su_mix(suKeyHi, suKeyLo, 0.5f);
+	su_art_round(a, cx - s / 2, cy - t / 2, s, t, 2, 2, su_mix(suKeyHi, suKeyLo, 0.33f), su_mix(suKeyHi, suKeyLo, 0.67f));
+	su_art_disc(a, cx, cy, t * 0.32f, su_mix(m, suDark, 0.22f), su_mix(m, suDark, 0.08f));
+}
+static void su_art_button(SuArt* a, float cx, float cy, float r) {
+	SDL_Color e = su_mix(su_shell(), suDark, 0.8f);
+	su_art_disc(a, cx, cy, r + 1.2f, e, e);
+	su_art_disc(a, cx, cy, r, suKeyHi, suKeyLo);
+}
+static void su_art_face(SuArt* a, float cx, float cy, float apart, float r) {
+	su_art_button(a, cx, cy - apart, r), su_art_button(a, cx, cy + apart, r);
+	su_art_button(a, cx - apart, cy, r), su_art_button(a, cx + apart, cy, r);
+}
+static void su_art_speaker(SuArt* a, float cx, float cy) {
+	SDL_Color e = su_mix(su_shell(), suDark, 0.7f);
+	for (int j = -1; j <= 1; ++j)
+		for (int i = -1; i <= 1; ++i) su_art_disc(a, cx + i * 5, cy + j * 5, 1.3f, e, e);
+}
+/* a fingertip on x, y, the finger coming from the direction dx, dy (a length of 1) and out of the picture */
+static void su_art_finger(SuArt* a, float x, float y, float dx, float dy, float r) {
+	SDL_Color ring = su_mix(su_shell(), suWhite, 0.6f), edge = suDark, skin = { 250, 247, 252, 255 }, shade = { 214, 208, 228, 255 };
+	ring.a = 230, su_art_ring(a, x, y, r * 1.45f, 1.6f, ring);
+	ring.a = 120, su_art_ring(a, x, y, r * 2.0f, 1.4f, ring);
+	float cx = x + dx * r * 0.7f, cy = y + dy * r * 0.7f, ex = cx + dx * 400, ey = cy + dy * 400, sx = -dy, sy = dx;
+	if (sy < 0) sx = -sx, sy = -sy; /* (the shade on the finger's lower side) */
+	su_art_stick(a, cx, cy, ex, ey, r + 1.8f, edge);
+	su_art_stick(a, cx, cy, ex, ey, r, shade);
+	su_art_stick(a, cx - sx * r * 0.14f, cy - sy * r * 0.14f, ex - sx * r * 0.14f, ey - sy * r * 0.14f, r * 0.86f, skin);
+	su_art_stick(a, cx - dx * r * 0.1f, cy - dy * r * 0.1f, cx + dx * r * 0.5f, cy + dy * r * 0.5f, r * 0.56f, shade);
+	su_art_stick(a, cx - dx * r * 0.1f, cy - dy * r * 0.1f, cx + dx * r * 0.5f, cy + dy * r * 0.5f, r * 0.44f, suWhite);
+}
+
+/* where the words go, in the drawing's units: x, y, w, h */
+static const float suArtScreen[][4] = {
+	[SU_ART_HANDHELD] = { 80, 6, 96, 70 }, [SU_ART_MONITOR] = { 55, 8, 146, 92 }, [SU_ART_TOUCH] = { 40, 16, 176, 134 },
+	[SU_ART_PAUSE_TAP] = { 60, 28, 136, 102 }, [SU_ART_PAUSE_HOME] = { 60, 28, 136, 102 },
+};
+static const float suArtLower[4] = { 80, 94, 96, 70 }; /* (the handheld's bottom screen) */
+static const float suArtHome[3] = { 33, 136, 11 };
+
+static void su_art_paint(SuArt* a, int kind) {
+	const float* g = suArtScreen[kind];
+	SDL_Color c = su_shell(), deep = su_mix(c, suDark, 0.75f);
+	switch (kind) {
+	case SU_ART_HANDHELD:
+		su_art_round(a, 66, 78, 124, 14, 3, 3, su_mix(c, suDark, 0.45f), su_mix(c, suDark, 0.7f)); /* the hinge */
+		su_art_shell(a, 38, 1.5f, 180, 79, 12, 5);
+		su_art_shell(a, 38, 89, 180, 79, 5, 12);
+		su_art_glass(a, g[0], g[1], g[2], g[3], 3);
+		su_art_glass(a, suArtLower[0], suArtLower[1], suArtLower[2], suArtLower[3], 3);
+		su_art_speaker(a, 57, 41), su_art_speaker(a, 199, 41);
+		su_art_dpad(a, 57.5f, 118, 27);
+		su_art_face(a, 198.5f, 118, 9, 4.6f);
+		su_art_disc(a, 57.5f, 149, 4, deep, deep), su_art_disc(a, 57.5f, 149, 3, suKeyHi, suKeyLo);
+		su_art_round(a, 189, 146.5f, 8, 4.5f, 2.2f, 2.2f, suKeyHi, suKeyLo), su_art_round(a, 200, 146.5f, 8, 4.5f, 2.2f, 2.2f, suKeyHi, suKeyLo);
+		break;
+	case SU_ART_MONITOR: {
+		/* the stand, the monitor, then the cable from its side to the controller in front */
+		su_art_round(a, 116, 104, 24, 18, 0, 0, su_mix(c, suDark, 0.6f), su_mix(c, suDark, 0.45f));
+		su_art_round(a, 88, 117, 80, 7, 5, 2, su_mix(c, suWhite, 0.1f), su_mix(c, suDark, 0.4f));
+		su_art_shell(a, 46, 1.5f, 164, 108, 9, 9);
+		su_art_glass(a, g[0], g[1], g[2], g[3], 3);
+		su_art_disc(a, 200, 105.5f, 1.6f, (SDL_Color) { 190, 255, 190, 255 }, (SDL_Color) { 110, 230, 120, 255 });
+		const float q[4][2] = { { 128, 134 }, { 128, 112 }, { 252, 150 }, { 217, 92 } };
+		SDL_Color wire = ui_theme_light() ? suDark : (SDL_Color) { 206, 202, 222, 255 };
+		su_art_curve(a, q, 1.7f, wire);
+		su_art_round(a, 210, 87, 9, 9, 2, 2, wire, su_mix(wire, suDark, 0.3f));
+		/* the controller: two grips and the body over them */
+		SDL_Color hi = su_mix(c, suWhite, 0.22f), lo = su_mix(c, suDark, 0.16f);
+		su_art_stick(a, 98, 146, 90, 160, 11.5f, deep), su_art_stick(a, 158, 146, 166, 160, 11.5f, deep);
+		su_art_round(a, 87, 132.5f, 82, 27, 13, 11, deep, deep);
+		su_art_stick(a, 98, 146, 90, 160, 10, lo), su_art_stick(a, 158, 146, 166, 160, 10, lo);
+		su_art_round(a, 88.5f, 134, 79, 24, 12, 10, hi, lo);
+		su_art_dpad(a, 104, 146, 15);
+		su_art_face(a, 152, 146, 5.4f, 2.7f);
+		su_art_round(a, 120, 144, 6, 3, 1.5f, 1.5f, suKeyHi, suKeyLo), su_art_round(a, 130, 144, 6, 3, 1.5f, 1.5f, suKeyHi, suKeyLo);
+		break;
+	}
+	case SU_ART_TOUCH: {
+		su_art_shell(a, 24, 6, 208, 154, 18, 18);
+		su_art_glass(a, g[0], g[1], g[2], g[3], 4);
+		break;
+	}
+	default:
+		/* the bottom half, up close: the hinge and the lid's last rows run off the top */
+		su_art_shell(a, 6, -300, 244, 306, 0, 7);
+		su_art_round(a, 40, 3, 176, 15, 4, 4, su_mix(c, suDark, 0.4f), su_mix(c, suDark, 0.7f));
+		su_art_shell(a, 6, 15, 244, 152, 7, 22);
+		su_art_glass(a, g[0], g[1], g[2], g[3], 4);
+		su_art_dpad(a, 32, 62, 36);
+		su_art_face(a, 223, 62, 12.5f, 6.4f);
+		su_art_round(a, 209, 98, 11, 6, 3, 3, suKeyHi, suKeyLo), su_art_round(a, 225, 98, 11, 6, 3, 3, suKeyHi, suKeyLo);
+		su_art_button(a, suArtHome[0], suArtHome[1], suArtHome[2]);
+		if (!ui_ctr_menus()) { /* its mark: a house (the 3DS: words, su_device_picture) */
+			float x = suArtHome[0], y = suArtHome[1];
+			for (int k = 0; k < 12; ++k) su_art_stick(a, x - k * 0.5f, y - 6 + k * 0.5f, x + k * 0.5f, y - 6 + k * 0.5f, 0.6f, deep);
+			su_art_round(a, x - 4, y - 1, 8, 6.4f, 0, 0.8f, deep, deep);
+			su_art_round(a, x - 1.2f, y + 1.6f, 2.4f, 3.8f, 0.6f, 0, suKeyHi, suKeyHi);
+		}
+		break;
+	}
+}
+/* what goes over the screen: the fingers, or the touch controls */
+static void su_art_paint_over(SuArt* a, int kind) {
+	const float d = 0.7071f;
+	if (kind == SU_ART_TOUCH) {
+		SDL_Color w = { 255, 255, 255, 110 };
+		su_art_round(a, 50, 120, 30, 10, 2, 2, w, w), su_art_round(a, 60, 110, 10, 10, 2, 0, w, w), su_art_round(a, 60, 130, 10, 10, 0, 2, w, w);
+		su_art_disc(a, 178, 132, 8, w, w), su_art_disc(a, 200, 120, 8, w, w);
+	}
+	if (kind == SU_ART_PAUSE_TAP) su_art_finger(a, 175, 117, 0.966f, 0.259f, 12);
+	if (kind == SU_ART_PAUSE_TAP || kind == SU_ART_PAUSE_HOME) su_art_finger(a, suArtHome[0] - 5, suArtHome[1] + 6, -d, d, 11);
+}
+
+/* the logo and the step's question (either can be left out) in the middle of a screen */
+static void su_screen_words(int scr, SDL_Rect g, bool logo, const char* words) {
+	float px = su_px(scr);
+	int lh = 0, lw = 0, cap = SDL_min((int) (px * 9), g.h / 8), least = ui_ctr_menus() ? 9 : 8, maxW = g.w * 92 / 100;
+	if (logo && brandW[BRAND_LOGO] && brandH[BRAND_LOGO]) {
+		lw = g.w * 84 / 100, lh = brandH[BRAND_LOGO] * lw / brandW[BRAND_LOGO];
+		int most = g.h * (words ? 46 : 80) / 100;
+		if (lh > most) lh = most, lw = brandW[BRAND_LOGO] * lh / brandH[BRAND_LOGO];
+	}
+	int th = 0;
+	if (words) {
+		for (; cap > least; --cap) {
+			/* (every word whole, and all the lines in the room there is) */
+			bool fits = true;
+			char w[200];
+			for (const char* p = words; *p && fits;) {
+				int n = 0;
+				while (*p == ' ') ++p;
+				while (*p && *p != ' ' && n < (int) sizeof(w) - 1) w[n++] = *p++;
+				w[n] = 0;
+				fits = !n || ui_font_width_as_is(TF_BOLD, cap, w) <= maxW;
+			}
+			if (fits && su_wrap_centred(scr, TF_BOLD, 0, 0, maxW, cap, words, C_TEXT, false) + lh <= g.h * 94 / 100) break;
+		}
+		th = su_wrap_centred(scr, TF_BOLD, 0, 0, maxW, cap, words, C_TEXT, false);
+	}
+	int y = g.y + (g.h - lh - th) / 2;
+	if (lh) draw_brand(scr, BRAND_LOGO, g.x + (g.w - lw) / 2, y, lh);
+	if (words) su_wrap_centred(scr, TF_BOLD, g.x + g.w / 2, y + lh, maxW, cap, words, C_TEXT, true);
+}
+
+static SDL_Rect su_art_rect(const SuArt* a, SDL_Rect box, const float* g) {
+	int x0 = (int) lroundf(a->ox + g[0] * a->u), y0 = (int) lroundf(a->oy + g[1] * a->u);
+	return (SDL_Rect) { box.x + x0, box.y + y0, (int) lroundf(a->ox + (g[0] + g[2]) * a->u) - x0, (int) lroundf(a->oy + (g[1] + g[3]) * a->u) - y0 };
+}
+
+/* (foot: rows at the box's bottom kept clear of the device; a finger may reach over them) */
+static void su_device_picture(Setup* s, int scr, SDL_Rect box, int foot) {
+	int v = s->choice[s->step][0];
+	int kind = s->step == 5 ? (v == 1 ? SU_ART_PAUSE_HOME : SU_ART_PAUSE_TAP) : v == SU_PLAY_PAD ? SU_ART_MONITOR : v == SU_PLAY_TOUCH ? SU_ART_TOUCH : SU_ART_HANDHELD;
+	SuArt a = { NULL, SDL_min((float) box.w / SU_ART_W, (float) (box.h - foot) / SU_ART_H), 0, 0 };
+	a.ox = (box.w - SU_ART_W * a.u) / 2, a.oy = (box.h - foot - SU_ART_H * a.u) / 2;
+	SDL_Color c = su_shell();
+	Uint32 key = 1u + (Uint32) kind + (ui_theme_light() ? 8u : 0u);
+	key = (((key * 31 + c.r) * 31 + c.g) * 31 + c.b) * 4099u + (Uint32) box.w * 8191u + (Uint32) box.h;
+	if (key != s->artKey) {
+		for (int k = 0; k < 2; ++k) {
+			ui_free_image(s->artTex[k]);
+			a.sf = SDL_CreateRGBSurfaceWithFormat(0, box.w, box.h, 32, SDL_PIXELFORMAT_RGBA32);
+			if (!a.sf) continue;
+			SDL_FillRect(a.sf, NULL, 0);
+			if (k) su_art_paint_over(&a, kind);
+			else su_art_paint(&a, kind);
+			ui_load_surface(a.sf, s->artTex[k], &s->artW, &s->artH, true);
+		}
+		s->artKey = key;
+	}
+	if (s->artTex[0][0] || s->artTex[0][1]) ui_image(scr, s->artTex[0], s->artW, s->artH, "stretch", &box);
+	/* (the screens filled again through the interface, so words on them are light in both themes) */
+	SDL_Rect g = su_art_rect(&a, box, suArtScreen[kind]);
+	ui_fill(scr, g, suGlass);
+	if (kind == SU_ART_HANDHELD) {
+		SDL_Rect low = su_art_rect(&a, box, suArtLower);
+		ui_fill(scr, low, suGlass);
+		su_screen_words(scr, g, true, NULL);
+		su_screen_words(scr, low, false, tr(su_title(s)));
+	} else {
+		if (kind == SU_ART_TOUCH) g.h = g.h * 68 / 100;
+		else if (kind == SU_ART_PAUSE_TAP || kind == SU_ART_PAUSE_HOME) g.h = g.h * 78 / 100; /* (clear of the finger, and still when it goes) */
+		su_screen_words(scr, g, true, tr(su_title(s)));
+	}
+	if (s->step == 5) {
+		/* (the 3DS: the name of the button that is HOME there, in place of the house) */
+		int hx = box.x + (int) (a.ox + suArtHome[0] * a.u), hy = box.y + (int) (a.oy + suArtHome[1] * a.u);
+		if (ui_ctr_menus()) ui_font_text_as_is(scr, TF_BOLD, hx, hy, 8, tr("HOME"), (SDL_Color) { 28, 26, 60, 255 }, 0);
+	}
+	if (s->artTex[1][0] || s->artTex[1][1]) ui_image(scr, s->artTex[1], s->artW, s->artH, "stretch", &box);
+}
+
+/* ---- step 5: a second screen as a game might show it, 240 x 160: a map, then three of a party (made up, not
+ * any game's), turning by themselves every two seconds, or staying with the turn button on them */
+enum { SU_PAGES = 4, SU_PAGE_MS = 2000 };
+static uint32_t suPagePx[240 * 160];
+static void su_px_fill(int x, int y, int w, int h, uint32_t rgb) {
+	uint32_t c = 0xFF000000u | (rgb & 0xFF) << 16 | (rgb & 0xFF00) | rgb >> 16; /* (ABGR) */
+	for (int j = SDL_max(0, y); j < SDL_min(160, y + h); ++j)
+		for (int i = SDL_max(0, x); i < SDL_min(240, x + w); ++i) suPagePx[j * 240 + i] = c;
+}
+static void su_px_panel(int x, int y, int w, int h, uint32_t edge, uint32_t fill) {
+	su_px_fill(x + 1, y, w - 2, h, edge), su_px_fill(x, y + 1, w, h - 2, edge);
+	su_px_fill(x + 2, y + 2, w - 4, h - 4, fill);
+}
+/* a word at twice its size, centred on cx, cy */
+static void su_px_word(int cx, int cy, const char* text, SDL_Color c) {
+	static uint32_t t[240 * 160];
+	memset(t, 0, sizeof(t));
+	game_preview_text(t, 120, 80, true, text, c);
+	for (int y = 0; y < 32; ++y)
+		for (int x = 0; x < 200; ++x) {
+			uint32_t p = t[(72 + y / 2) * 240 + 70 + x / 2];
+			int px = cx - 100 + x, py = cy - 16 + y;
+			if (p >> 24 && px >= 0 && px < 240 && py >= 0 && py < 160) suPagePx[py * 240 + px] = p;
+		}
+}
+static void su_page_draw(int page) {
+	const SDL_Color white = { 255, 255, 255, 255 }, ink = { 24, 28, 60, 255 };
+	if (page == 0) {
+		/* the map: grass, a lake, a road between three towns, and where you are */
+		static const uint32_t grass[4] = { 0x5CA84C, 0x4C9444, 0x74B85C, 0x5CA84C };
+		uint32_t seed = 0x9E3779B9u;
+		for (int y = 0; y < 16; ++y)
+			for (int x = 0; x < 24; ++x) {
+				seed = seed * 1664525u + 1013904223u;
+				int dx = x - 15, dy = y - 6, lake = dx * dx + dy * dy * 3;
+				su_px_fill(x * 10, y * 10, 10, 10, lake < 22 ? 0x4680C8 : lake < 36 ? 0xC8B060 : grass[(seed >> 24) & 3]);
+			}
+		su_px_fill(40, 118, 150, 6, 0xD8C080), su_px_fill(40, 44, 6, 80, 0xD8C080), su_px_fill(184, 100, 6, 24, 0xD8C080);
+		static const int town[3][2] = { { 43, 40 }, { 104, 121 }, { 187, 98 } };
+		for (int i = 0; i < 3; ++i) {
+			int x = town[i][0], y = town[i][1];
+			su_px_panel(x - 9, y - 7, 18, 14, 0x4A2C20, 0xF0E4C8);
+			for (int k = 0; k < 7; ++k) su_px_fill(x - 10 + k, y - 7 - k, 20 - k * 2, 1, 0xC84838);
+			su_px_fill(x - 2, y + 1, 4, 6, 0x4A2C20);
+		}
+		for (int k = 0; k < 9; ++k) su_px_fill(150 - k, 95 + k, k * 2 + 1, 1, 0xFFFFFF), su_px_fill(150 - k, 112 - k, k * 2 + 1, 1, 0xFFFFFF);
+		for (int k = 0; k < 6; ++k) su_px_fill(150 - k, 98 + k, k * 2 + 1, 1, 0xE83050), su_px_fill(150 - k, 109 - k, k * 2 + 1, 1, 0xE83050);
 		return;
 	}
+	static const char* const face[] = {
+		"....hhhhhh....", "..hhhhhhhhhh..", ".hhhhhhhhhhhh.", ".hhhsshhsshhh.", ".hhsssssssshh.", ".hsswessewssh.", "..sswessewss..",
+		"..ssssssssss..", "...ssspppss...", "....ssssss....", "..cccsssscccc.", ".cccccsscccccc", "cccccccccccccc", "cccctccccctccc", NULL,
+	};
+	static const struct {
+		const char *name, *level, *hp, *mp;
+		int hpNow, mpNow; /* of 100 */
+		uint32_t back, hair, skin, coat;
+	} who[3] = {
+		{ "Mira", "Lv 12", "84 / 96", "31 / 40", 88, 78, 0x3858A8, 0xC85030, 0xF8D0A8, 0x3890A0 },
+		{ "Bram", "Lv 14", "57 / 130", "8 / 16", 44, 50, 0x387058, 0x382820, 0xB07848, 0xA04838 },
+		{ "Otis", "Lv 11", "22 / 71", "60 / 62", 31, 97, 0x704888, 0xE8E0D0, 0xE0A880, 0x505098 },
+	};
+	int i = page - 1;
+	for (int y = 0; y < 160; y += 8)
+		for (int x = 0; x < 240; x += 8) su_px_fill(x, y, 8, 8, (x + y) / 8 % 2 ? who[i].back : who[i].back + 0x080808);
+	su_px_panel(12, 14, 76, 76, 0xF8F8F8, 0xA8C8E8);
+	for (int y = 0; face[y]; ++y)
+		for (int x = 0; face[y][x]; ++x) {
+			char k = face[y][x];
+			if (k == '.') continue;
+			su_px_fill(15 + x * 5, 18 + y * 5, 5, 5, k == 'h' ? who[i].hair : k == 's' ? who[i].skin : k == 'w' ? 0xFFFFFF : k == 'e' ? 0x202040 : k == 'p' ? 0xC06060 : k == 't' ? 0xF0D060 : who[i].coat);
+		}
+	su_px_panel(98, 14, 130, 76, 0xF8F8F8, 0xE8ECF8);
+	su_px_word(163, 36, who[i].name, ink);
+	game_preview_text(suPagePx, 163, 66, true, who[i].level, ink);
+	su_px_panel(12, 98, 216, 50, 0xF8F8F8, 0x202848);
+	for (int k = 0; k < 2; ++k) {
+		int y = 112 + k * 20;
+		game_preview_text(suPagePx, 32, y, false, k ? "MP" : "HP", white);
+		su_px_panel(50, y - 5, 104, 11, 0x9098B8, 0x101428);
+		su_px_fill(52, y - 3, k ? who[i].mpNow : who[i].hpNow, 7, k ? 0x58A0F0 : who[i].hpNow < 40 ? 0xF0B038 : 0x58D068);
+		game_preview_text(suPagePx, 190, y, false, k ? who[i].mp : who[i].hp, white);
+	}
+}
+
+static void su_pages_picture(Setup* s, int scr, SDL_Rect a) {
+	bool own = s->choice[4][0] != 1;
+	int page = own ? (int) ((SDL_GetTicks() - s->openedAt) / SU_PAGE_MS) % SU_PAGES : 0;
+	SDL_Texture** t = s->pageTex[page];
+	if (!t[0] && !t[1]) {
+		su_page_draw(page);
+		SDL_Surface* sf = SDL_CreateRGBSurfaceWithFormat(0, 240, 160, 32, SDL_PIXELFORMAT_ABGR8888);
+		if (sf) {
+			for (int y = 0; y < 160; ++y) memcpy((uint8_t*) sf->pixels + y * sf->pitch, suPagePx + y * 240, 240 * 4);
+			ui_load_surface(sf, t, &s->pageW, &s->pageH, a.w % 240 != 0);
+		}
+	}
+	int e = SDL_max(3, (int) (su_px(scr) * 2));
+	ui_fill_round(scr, (SDL_Rect) { a.x - e, a.y - e, a.w + e * 2, a.h + e * 2 }, (SDL_Color) { 40, 40, 48, 255 }, e * 3 / 2);
+	if (t[0] || t[1]) ui_image(scr, t, s->pageW, s->pageH, "stretch", &a);
+	if (own) return;
 	if (!s->turnTex[0] && !s->turnTex[1]) {
 		static uint32_t px[240 * 16];
 		int w, h;
@@ -6327,12 +6794,25 @@ static void su_pages_picture(Setup* s, int scr, SDL_Rect a, bool button) {
 	}
 	/* where a game puts it: the bottom right, 6 pixels in (toggle_button = right); at twice a game's size, so it can be
 	 * made out here (the owner, Dec 25, 2026) */
-	float k = u * 2;
+	float u = (float) a.w / 240, k = u * 2;
 	SDL_Rect b = { a.x + a.w - (int) (6 * u + s->turnW * k), a.y + a.h - (int) (7 * u + s->turnH * k), (int) (s->turnW * k), (int) (s->turnH * k) };
 	ui_image(scr, s->turnTex, s->turnW, s->turnH, "stretch", &b);
 }
+/* the largest 240 x 160 a box takes, at whole pixels where it can */
+static SDL_Rect su_page_rect(SDL_Rect box) {
+	float k = SDL_min(box.w / 240.0f, box.h / 160.0f);
+	if (k >= 2) k = floorf(k); /* (under twice its size, a whole multiple would leave half the box empty) */
+	int w = (int) (240 * k), h = (int) (160 * k);
+	return (SDL_Rect) { box.x + (box.w - w) / 2, box.y + (box.h - h) / 2, w, h };
+}
 
-/* step 7: the quick bar as a game draws it, over the pixel map */
+/* the picture that follows the choice in steps 2, 5 and 6, in a box (one display) */
+static void su_step_picture(Setup* s, int scr, SDL_Rect box) {
+	if (s->step == 4) su_pages_picture(s, scr, su_page_rect(box));
+	else load_brand(), su_device_picture(s, scr, box, 0);
+}
+
+/* the first reminder: the quick bar as a game draws it, over the pixel map */
 static void su_bar_picture(Setup* s, int scr, SDL_Rect a) {
 	if (!s->barTex[0] && !s->barTex[1]) {
 		static uint32_t px[240 * 160];
@@ -6343,7 +6823,7 @@ static void su_bar_picture(Setup* s, int scr, SDL_Rect a) {
 	ui_image(scr, s->barTex, s->barW, s->barH, "stretch", &a);
 }
 
-/* step 8: the game list, two games and a third under them, Y on the first */
+/* the second: the game list, two games and a third under them, Y on the first */
 static void su_list_picture(Setup* s, int scr, SDL_Rect a) {
 	(void) s;
 	float px = su_px(scr), rh = SDL_min(px * 22, a.h / 3 - px * 2), gap = px * 3;
@@ -6386,7 +6866,7 @@ static int su_fit_text(int scr, int font, int x, int cy, int cap, int maxW, cons
 	return ui_font_width_as_is(font, cap, buf);
 }
 
-/* step 9: a bug report in three numbered rows: the two buttons as they look, the folder, the address (GEN-34) */
+/* the last reminder: a bug report in three numbered rows: the two buttons as they look, the folder, the address (GEN-34) */
 static void su_report_picture(Setup* s, int scr, SDL_Rect a) {
 	float px = su_px(scr);
 	int gap = px * 3, rh = SDL_min((a.h - gap * 2) / 3, (int) (px * 44));
@@ -6446,17 +6926,13 @@ static void su_report_picture(Setup* s, int scr, SDL_Rect a) {
 	}
 }
 
-/* a card's picture (steps 2, 5, 6) in the box a */
+/* a card's picture (steps 2 and 6) in the box a */
 static void su_card_icon(Setup* s, int scr, SDL_Rect a, int value, bool onAccent) {
 	float px = su_px(scr), cx = a.x + a.w / 2, cy = a.y + a.h / 2;
 	SDL_Color ink = onAccent ? C_TEXT : su_ink();
 	int cell = SDL_max(2, SDL_min(a.w / 22, a.h / 16));
 	if (s->step == 1) {
 		su_pix_icon(scr, value == SU_PLAY_BUTTONS ? suIconHandheld : value == SU_PLAY_PAD ? suIconPad : suIconFinger, cx, cy, cell, ink);
-	} else if (s->step == 4) {
-		/* the pixel map, 3:2, as wide as the card takes */
-		int w = SDL_min(a.w, a.h * 3 / 2), h = w * 2 / 3;
-		su_pages_picture(s, scr, (SDL_Rect) { cx - w / 2, cy - h / 2, w, h }, value == 1);
 	} else if (s->step == 5) {
 		int ph = px * 9, hw = ui_label_width(scr, ph * 2 / 5, "HOME") + ph * 3 / 4;
 		if (value == 0) {
@@ -6485,7 +6961,7 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		if (it->kind != SU_ITEM_CHOICE) {
 			bool next = it->kind == SU_ITEM_NEXT;
 			ui_key(scr, b, px * 3, sel ? KEY_SEL : next ? KEY_LIT : KEY_PLAIN);
-			const char* word = next ? (s->step == SU_STEPS - 1 ? N_("Done") : N_("Next")) : (s->step == 0 ? N_("Skip setup") : N_("Back"));
+			const char* word = next ? (s->step == SU_SETUP - 1 || s->step == SU_STEPS - 1 ? N_("Done") : N_("Next")) : (s->step == 0 ? N_("Skip setup") : N_("Back"));
 			ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, word, C_TEXT);
 			continue;
 		}
@@ -6526,12 +7002,12 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		}
 		const char* note;
 		const char* name = su_choice_name(s, it->group, it->value, &note);
-		bool card = s->step == 1 || s->step == 4 || s->step == 5;
+		bool card = (s->step == 1 || s->step == 5) && !s->onePic.w;
 		if (card) {
 			/* a tall card: a mark top right when chosen, the picture, the name and its note at the bottom */
 			int d = px * 6;
 			ui_fill_round(scr, (SDL_Rect) { b.x + b.w - px * 4 - d, b.y + px * 4, d, d }, lit ? C_TEXT : (SDL_Color) { 0, 0, 0, 60 }, d / 2);
-			su_card_icon(s, scr, (SDL_Rect) { b.x + px * 6, b.y + px * 12, b.w - px * 12, b.h - px * (note ? 36 : 30) - (s->step == 4 && it->value == 1 ? px * 12 : 0) }, it->value, lit && !(sel && !ui_theme_light()));
+			su_card_icon(s, scr, (SDL_Rect) { b.x + px * 6, b.y + px * 12, b.w - px * 12, b.h - px * (note ? 36 : 30) }, it->value, lit && !(sel && !ui_theme_light()));
 			int ny = b.y + b.h - px * (note ? 18 : 12);
 			ui_font_wrap(scr, TF_BOLD, b.x + px * 6, ny - px * 3, b.w - px * 12, px * 5, tr(name), C_TEXT);
 			if (note) {
@@ -6540,10 +7016,18 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 				if (own) ui_font_text_as_is(scr, TF_BODY, b.x + px * 6, b.y + b.h - px * 7, px * 4, note, nc, -1);
 				else ui_font_text(scr, TF_BODY, b.x + px * 6, b.y + b.h - px * 7, px * 4, note, nc, -1);
 			}
-			if (s->step == 4 && it->value == 1) {
-				int hy = b.y + b.h - px * (note ? 18 : 12) - px * 12;
-				int hw = su_hotkey(scr, 0, hy, px * 7, cfg, HK_TOGGLE, false);
-				if (hw) su_hotkey(scr, b.x + b.w / 2 - hw / 2, hy, px * 7, cfg, HK_TOGGLE, true);
+		} else if (s->step == 4) {
+			/* the name, and under it how the pages turn: by themselves, or with the player's hotkey */
+			int hk = it->value == 1 ? su_hotkey(scr, 0, 0, px * 7, cfg, HK_TOGGLE, false) : 0;
+			bool under = it->value == 0 || hk;
+			ui_label(scr, b.x + b.w / 2, under ? b.y + b.h * 32 / 100 : cy, px * 6, name, C_TEXT);
+			int uy = b.y + b.h * 72 / 100;
+			if (hk) su_hotkey(scr, b.x + b.w / 2 - hk / 2, uy, px * 7, cfg, HK_TOGGLE, true);
+			else if (under) {
+				const char* help = tr("Pages usually turn themselves every five seconds.");
+				int hc = px * 4;
+				while (hc > 8 && ui_font_width_as_is(TF_BODY, hc, help) > b.w - px * 8) --hc;
+				ui_font_text_as_is(scr, TF_BODY, b.x + b.w / 2, uy, hc, help, sel || lit ? C_TEXT : C_DIM, 0);
 			}
 		} else if (note) {
 			ui_label(scr, b.x + b.w / 2, b.y + b.h * 2 / 5, px * 5, name, C_TEXT);
@@ -6554,6 +7038,8 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 	}
 	/* what goes round them */
 	int cap = px * 4;
+	const char* later = NULL; /* where to change the step's settings later, and its line's middle */
+	int laterY = 0;
 	if (s->step == 2) {
 		SDL_Rect a = s->items[0].r, z = s->items[s->nItems - 3].r; /* (the size's pair is the last before Back and Next) */
 		ui_font_text(scr, TF_BOLD, m, a.y - px * 5, cap, tr("Frame"), C_TEXT, -1);
@@ -6563,22 +7049,31 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		}
 		ui_font_text(scr, TF_BOLD, m, z.y - px * 5, cap, tr("Game screen size"), C_TEXT, -1);
 		if (ui_ctr_menus() || !ui_one_display()) su_hint(scr, m, z.y + z.h + px * 8, cap, cfg, HK_SWAP, tr("Swap the screens in a game with"));
+		later = ui_ctr_menus() ? N_("Change this later in the Layout menu.") : N_("You can change your screen layout later in the Layout menu."); /* (the 3DS: one short line fits) */
+		laterY = z.y + z.h + px * (ui_ctr_menus() ? 15 : ui_one_display() ? 8 : 17);
 	} else if (s->step == 3) {
 		SDL_Rect a = s->items[2].r;
 		if (!ui_ctr_menus()) su_hint(scr, m, a.y + a.h + px * 8, cap, cfg, HK_SHADER, tr("Change the look in a game with")); /* (the 3DS: no shaders) */
+		later = ui_ctr_menus() ? N_("You can change scaler settings later in the Display menu.") : N_("You can change shader and scaler settings later in the Display menu.");
+		laterY = a.y + a.h + px * (ui_ctr_menus() ? 8 : 17);
 		/* one display: the look's picture under the choices (with two, it's on the other screen) */
 		if (oneScreen) {
-			int y0 = a.y + a.h + px * 18, y1 = r.h - px * 22;
+			int y0 = a.y + a.h + px * 26, y1 = r.h - px * 22;
 			if (y1 - y0 > px * 30) su_look_picture(s, scr, (SDL_Rect) { m, y0, r.w - m * 2, y1 - y0 });
 		}
-	} else if (s->step == 5 && s->nItems == 2) {
+	} else if (s->step == 4) {
+		su_pages_words(scr, s->items[1].r.y + s->items[1].r.h + px * 4, su_pages_how, true);
+	} else if (s->step == 5 && s->nItems > 2) {
+		later = ui_ctr_menus() ? N_("Change this and hotkeys later in the Controls menu.") : N_("You can change hotkeys and other settings like this later in the Controls menu.");
+		laterY = s->items[0].r.y + s->items[0].r.h + px * 8;
+	} else if (s->step == 5) {
 		su_pix_icon(scr, suIconFinger, r.w / 2, px * 60, px * 3, su_ink());
 		su_wrap_centred(scr, TF_BOLD, r.w / 2, px * 84, r.w - m * 4, px * 5, tr("Tap the screen during a game to pause it."), C_TEXT, true);
 	} else if (s->step == 6) {
 		/* the quick bar as a game draws it, over a picture, at whole pixels; the swipe's arrow beside it */
 		/* (the 3DS: the picture at its own size, just under the step line; "Or press" beside Back and Next) */
 		bool ctr = ui_ctr_menus() && !oneScreen;
-		int top = oneScreen ? px * 46 : ctr ? px * 13 : px * 20, room = ctr ? r.h - top - px * 20 : r.h - top - px * 50;
+		int top = oneScreen ? px * 34 : ctr ? px * 6 : px * 14, room = ctr ? r.h - top - px * 20 : r.h - top - px * 50;
 		int k = SDL_max(1, SDL_min((r.w - m * 2) / 240, room / 160));
 		int bw = 240 * k, bh = 160 * k;
 		if (bw > r.w - m * 2 || bh > room) bw = SDL_min(r.w - m * 2, room * 3 / 2), bh = bw * 2 / 3;
@@ -6599,24 +7094,28 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		}
 	} else if (s->step == 7) {
 		/* the game list: two games and a third, Y on the first */
-		int top = oneScreen ? px * 46 : px * 24, w = SDL_min(r.w - m * 2, px * 150);
+		int top = oneScreen ? px * 34 : SDL_max(px * 16, (r.h - px * 20 - px * 72) / 2), w = SDL_min(r.w - m * 2, px * 150);
 		su_list_picture(s, scr, (SDL_Rect) { r.w / 2 - w / 2, top, w, r.h - top - px * 34 });
 	} else if (s->step == 8) {
 		int w = SDL_min(r.w - m * 2, (int) (px * 260));
-		int top = oneScreen ? su_wrap_centred(scr, TF_BODY, r.w / 2, px * 32, r.w - m * 4, cap, tr(su_report_words), C_DIM, true) + px * 4 : (int) (px * 18);
+		int top = oneScreen ? su_wrap_centred(scr, TF_BODY, r.w / 2, px * 20, r.w - m * 4, cap, tr(su_report_words), C_DIM, true) + px * 4 : (int) m;
 		su_report_picture(s, scr, (SDL_Rect) { r.w / 2 - w / 2, top, w, s->items[0].r.y - px * 5 - top });
 	}
+	if (later) {
+		/* (a little smaller to stay on one line, else on as many as it needs) */
+		const char* t = tr(later);
+		int lc = cap, room = r.w - m * 2;
+		while (lc > SDL_max(8, cap * 3 / 4) && ui_font_width_as_is(TF_BODY, lc, t) > room) --lc;
+		if (ui_font_width_as_is(TF_BODY, lc, t) <= room) ui_font_text_as_is(scr, TF_BODY, m, laterY, lc, t, C_DIM, -1);
+		else ui_font_wrap(scr, TF_BODY, m, laterY - lc, room, lc, t, C_DIM);
+	}
+	if (s->onePic.w) su_step_picture(s, scr, s->onePic);
 	if (oneScreen) {
 		/* (no other screen: the title over the choices) */
-		ui_font_text(scr, TF_BOLD, m, px * 23, px * 7, tr(su_title(s)), C_TEXT, -1);
-		if (s->step == 4) {
-			int y = su_wrap_centred(scr, TF_BODY, r.w / 2, px * 30, r.w - m * 4, cap,
-			                        tr("Some games show pages on the second screen, like a map and your party, or each party member in turn."), C_DIM, true);
-			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 2, r.w - m * 4, cap,
-			                tr("You can turn them yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."), C_DIM, true);
-		}
+		if (!s->onePic.w || s->step == 4) ui_font_text(scr, TF_BOLD, m, s->step >= SU_SETUP ? px * 11 : px * 23, px * 7, tr(su_title(s)), C_TEXT, -1);
+		if (s->step == 4) su_pages_words(scr, px * 30, su_pages_what, true);
 		if (s->step == 6 || s->step == 7)
-			su_wrap_centred(scr, TF_BODY, r.w / 2, px * 34, r.w - m * 4, cap, s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar.") : tr("Press Y on a game, or hold it, for its per-game settings."), C_DIM, true);
+			su_wrap_centred(scr, TF_BODY, r.w / 2, px * 22, r.w - m * 4, cap, s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar.") : tr("Press Y on a game, or hold it, for its per-game settings."), C_DIM, true);
 	}
 }
 
@@ -6635,21 +7134,24 @@ static void su_draw_bottom(Setup* s, int scr, bool oneScreen) {
 	SDL_Rect r = screens[scr].rect;
 	float px = su_px(scr), m = px * 6;
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
-	/* a dot per step, then "First-time setup, step N of 9" */
-	int cy = px * 9, d = px * 2, x = m;
-	int shown = 0, at = 0;
-	for (int i = 0; i < SU_STEPS; ++i) {
-		if (su_skipped(i)) continue;
-		++shown;
-		if (i <= s->step) at = shown;
-		int dd = i == s->step ? d * 2 : d;
-		ui_fill_round(scr, (SDL_Rect) { x, cy - dd / 2, dd, dd }, i <= s->step ? su_ink() : C_DIM, dd / 2);
-		x += dd + px * 2;
+	s->topHit[0] = s->topHit[1] = (SDL_Rect) { 0, 0, 0, 0 };
+	if (s->step < SU_SETUP) {
+		/* a dot per step, then "First-time setup, step N of 6" (the reminders after it have neither) */
+		int cy = px * 9, d = px * 2, x = m;
+		int shown = 0, at = 0;
+		for (int i = 0; i < SU_SETUP; ++i) {
+			if (su_skipped(i)) continue;
+			++shown;
+			if (i <= s->step) at = shown;
+			int dd = i == s->step ? d * 2 : d;
+			ui_fill_round(scr, (SDL_Rect) { x, cy - dd / 2, dd, dd }, i <= s->step ? su_ink() : C_DIM, dd / 2);
+			x += dd + px * 2;
+		}
+		char head[120];
+		snprintf(head, sizeof(head), tr("First-time setup, step %d of %d"), at, shown);
+		ui_font_text(scr, TF_BOLD, x + px * 3, cy, px * 4, head, C_TEXT, -1);
+		if (oneScreen) su_theme_buttons(s, scr, cy); /* (no other screen for them) */
 	}
-	char head[120];
-	snprintf(head, sizeof(head), tr("First-time setup, step %d of %d"), at, shown);
-	ui_font_text(scr, TF_BOLD, x + px * 3, cy, px * 4, head, C_TEXT, -1);
-	if (oneScreen) su_theme_buttons(s, scr, cy); /* (no other screen for them) */
 	su_draw_keys(s, scr, oneScreen);
 }
 
@@ -6741,7 +7243,7 @@ static void su_draw_top_text(Setup* s, int scr) {
 	int logoH = px * (pic ? 26 : 40);
 	int lw = brandW[BRAND_LOGO] && brandH[BRAND_LOGO] ? brandW[BRAND_LOGO] * logoH / brandH[BRAND_LOGO] : logoH * 3;
 	int cx = pic ? m + lw / 2 + px * 4 : r.w / 2;
-	int ly = s->step == 0 ? px * 16 : s->step == 4 || s->step == 8 ? px * 24 : px * 40;
+	int ly = s->step == 0 ? px * 16 : s->step == 8 ? px * 24 : px * 40;
 	if (pic) ly = px * 48;
 	draw_brand(scr, BRAND_LOGO, cx - lw / 2, ly, logoH);
 	int ty = ly + logoH + px * 4;
@@ -6758,14 +7260,20 @@ static void su_draw_top_text(Setup* s, int scr) {
 			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, ui_ctr_menus() ? 9 : px * 4, tr(su_report_words), C_DIM, true);
 		} else if (s->step == 0) {
 			la_words(scr, y + px * 6, px * 6, r.w - px * 24, true);
-		} else if (s->step == 4) {
-			int bc = ui_ctr_menus() ? 9 : px * 4; /* (the 3DS: its 9-pixel font, owner Dec 24) */
-			y = su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, bc,
-			                    tr("Some games show pages on the second screen, like a map and your party, or each party member in turn."), C_DIM, true);
-			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, bc,
-			                tr("You can turn them yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."), C_DIM, true);
 		}
 	}
+}
+
+/* step 5: the logo and the title beside the example pages, what they are under both */
+static void su_draw_top_pages(Setup* s, int scr) {
+	SDL_Rect r = screens[scr].rect;
+	float px = su_px(scr), m = px * 8;
+	int room = r.h - px * 18, th = su_pages_words(scr, 0, su_pages_what, false);
+	SDL_Rect a = su_page_rect((SDL_Rect) { 0, 0, SDL_max(240, r.w * 58 / 100), SDL_min(room - th - px * 18, r.h * 60 / 100) });
+	a.x = r.w - m - a.w, a.y = (room - a.h - px * 8 - th) / 2 + px;
+	su_pages_picture(s, scr, a);
+	su_screen_words(scr, (SDL_Rect) { m, a.y, a.x - m - px * 6, a.h }, true, tr(su_title(s)));
+	su_pages_words(scr, a.y + a.h + px * 8, su_pages_what, true);
 }
 
 static void su_draw_top(Setup* s, int scr) {
@@ -6776,24 +7284,30 @@ static void su_draw_top(Setup* s, int scr) {
 	if (s->step == 3) {
 		/* the picture alone: it has the logo and the step's question in it */
 		su_look_picture(s, scr, (SDL_Rect) { m, px * 8, r.w - m * 2, r.h - px * 30 });
+	} else if (s->step == 4) {
+		su_draw_top_pages(s, scr);
+	} else if (s->step == 1 || s->step == 5) {
+		su_device_picture(s, scr, (SDL_Rect) { 0, 0, r.w, r.h }, px * 17);
 	} else {
 		su_draw_top_text(s, scr);
 	}
-	/* the bottom: the GitHub address, then Dark / Light (Y) and the menu colour (X) */
+	/* the bottom: the GitHub address, then, in setup, Dark / Light (Y) and the menu colour (X) */
 	int by = r.h - px * 10;
 	{
 		int vpx = SDL_max(1, px / 2);
 		const char* gh = "github.com/kyannon/gba-ds";
 		pix_line(scr, r.w / 2 - pixfont_width(&pixfont_large, gh) * vpx / 2, by - vpx * pixfont_large.cap / 2, vpx, gh, C_DIM, false);
 	}
-	su_theme_buttons(s, scr, by);
+	if (s->step < SU_SETUP) su_theme_buttons(s, scr, by);
 }
 
 static void su_open_step(Setup* s, int step, int scr, bool oneScreen) {
 	s->step = step;
 	su_layout(s, scr, oneScreen);
 	s->sel = su_first(s);
-	fprintf(stderr, "setup: step %d\n", step + 1);
+	s->openedAt = SDL_GetTicks();
+	if (step < SU_SETUP) fprintf(stderr, "setup: step %d\n", step + 1);
+	else fprintf(stderr, "setup: reminder %d\n", step - SU_SETUP + 1);
 }
 
 static void su_finish(Setup* s, bool skipped) {
@@ -6816,6 +7330,8 @@ void library_setup(Config* cfg) {
 	Setup* s = &st;
 	for (int i = 0; i < 2; ++i) ui_free_image(s->scrTex[i]), ui_free_image(i ? s->barTex : s->turnTex);
 	ui_free_image(s->lookTex), ui_free_image(s->frameTex);
+	for (int i = 0; i < 2; ++i) ui_free_image(s->artTex[i]);
+	for (int i = 0; i < SU_PAGES; ++i) ui_free_image(s->pageTex[i]);
 	memset(s, 0, sizeof(*s));
 	s->cfg = cfg;
 	s->firstRun = !cfg->languageAsked;
@@ -6887,9 +7403,9 @@ void library_setup(Config* cfg) {
 			if (btn_pressed(B_RIGHT)) su_move(s, 1, 0);
 			if (btn_pressed(B_A)) act = s->sel;
 			if (btn_pressed(B_START)) go = 1;
-			if (btn_pressed(B_B) && s->step > 0) go = -1;
-			if (btn_pressed(B_Y)) themeTap = true;
-			if (btn_pressed(B_X)) colorTap = true;
+			if (btn_pressed(B_B) && s->step > 0 && s->step != SU_SETUP) go = -1;
+			if (btn_pressed(B_Y) && s->step < SU_SETUP) themeTap = true;
+			if (btn_pressed(B_X) && s->step < SU_SETUP) colorTap = true;
 		}
 		if (themeTap) {
 			cfg->lightTheme = !cfg->lightTheme;
@@ -6919,6 +7435,8 @@ void library_setup(Config* cfg) {
 			done = skipped = true;
 		} else if (go == 1) {
 			su_write(s);
+			/* (setup ends with step 6: closing the app on a reminder doesn't bring it back) */
+			if (s->step == SU_SETUP - 1) su_finish(s, false);
 			if (s->step == SU_STEPS - 1) done = true;
 			else su_open_step(s, su_next(s->step, 1), scr, oneScreen);
 		} else if (go == -1 && s->step > 0) {
@@ -6934,12 +7452,14 @@ void library_setup(Config* cfg) {
 	ui_face(faceWas);
 	for (int i = 0; i < 2; ++i) ui_free_image(s->scrTex[i]), ui_free_image(i ? s->barTex : s->turnTex);
 	ui_free_image(s->lookTex), ui_free_image(s->frameTex);
-	if (!done) { /* (the app closed: asked again next time) */
+	for (int i = 0; i < 2; ++i) ui_free_image(s->artTex[i]);
+	for (int i = 0; i < SU_PAGES; ++i) ui_free_image(s->pageTex[i]);
+	if (!done && s->step < SU_SETUP) { /* (the app closed: asked again next time) */
 		i18n_set(cfg->language);
 		ui_language_changed();
 		return;
 	}
-	su_finish(s, skipped);
+	if (skipped) su_finish(s, true);
 	/* the press that ended it shouldn't do anything after */
 	ui_read_buttons();
 	ui_read_buttons();
@@ -7609,6 +8129,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			}
 			if (!set_input(cfg, ls)) {
 				settingsOpen = false;
+				thumbFor = -2; /* (Auto-load may have changed: the preview's line) */
 				setClosing = true;
 				layer_slide(ls, UI_SLIDE_DOWN);
 				if (setRescan) {
@@ -7830,6 +8351,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	free_tiles();
 	if (chosen < 0) return false;
 	snprintf(outPath, outSize, "%s", games[chosen].path);
+#ifndef __3DS__ /* (its list doesn't look for slots: prev_info) */
+	start_from_newest(cfg, &games[chosen]);
+#endif
 	/* (Recently played) */
 	mark_find(outPath, true)->played = (long long) time(NULL);
 	marks_save(cfg);

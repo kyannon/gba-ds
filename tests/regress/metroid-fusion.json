@@ -904,7 +904,7 @@
    "patch_separate": true,
    "shots": {
     "armed": 240,
-    "after": 340
+    "after-nohint": 340
    },
    "checks": [
     {

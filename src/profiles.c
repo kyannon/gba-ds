@@ -3686,6 +3686,7 @@ static const char* som_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define DBZ_FIELD_DISP 0x1F40
 #define DBZ_PAUSE_DISP 0x1F00
 #define DBZ_PAUSE_BG0 0x1C0F
+#define DBZ_BOX 0x0600E046 /* BG0's map at 3,1: the counter's box has its corner there (tile 0x64); conversations' and messages' boxes all start lower */
 #define DBZ_COUNTER 0x0200384C /* bit 0x08: the counter at the top left, not the bars */
 /* the options panel's inside */
 #define DBZ_PANEL_X0 11
@@ -4800,6 +4801,15 @@ static const char* wct_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * over: an int), and the title's and menus' checks running (the frame thread's): both reset by profiles_shutdown */
 static volatile int smbjTaken = 0;
 static int smbjIdleFor;
+/* A preview skipped before it showed (A held while the floor loads: SMBJ-1): the game as the loading began, kept by the frame
+ * thread, which the hidden copy goes on from without the button. smbjSkip: 1 while that's wanted (the copy's thread clears it;
+ * smbjLoad isn't written then) */
+static void* smbjLoad;
+static bool smbjLoadHave, smbjLoading;
+static int smbjLoadAge; /* frames since */
+static int smbjSkipped; /* frames left to wait for the floor after a skipped preview: no menu, no other loading till it's up */
+static volatile int smbjSkip = 0;
+static void smbj_loads(uint32_t modeAddr, Emu* e);
 /* the HUD's SCORE label: palette 2, 32x8 (shape 1, size 1), at 7, 6 (its tile moves: 648 on the floors, 617 on a
  * Bonus floor: the owner's bug report, Dec 19) */
 static bool smbj_hud(Emu* e) {
@@ -4825,28 +4835,73 @@ static int smbj_black_edges(Emu* e) {
 static bool smbj_preview(uint32_t modeAddr, Emu* e) {
 	return emu_read8(e, modeAddr) == 7 && !smbj_hud(e);
 }
+/* a floor loading: the screen black, and set up as it is then */
+static bool smbj_loading(Emu* e) {
+	return emu_io16(e, 0x00) == 0x3444 && smbj_black_edges(e) == GBA_H / 4 * 2 && !(emu_pixel(e, GBA_W / 2, GBA_H / 2) & 0xFFFFFF);
+}
+static void smbj_loads(uint32_t modeAddr, Emu* e) {
+	const bool was = smbjLoading;
+	smbjLoading = smbj_loading(e);
+	if (smbjSkipped) smbjSkipped = smbj_hud(e) && smbj_black_edges(e) < GBA_H / 4 ? 0 : smbjSkipped - 1;
+	if (smbjSkip || smbjSkipped) return;
+	/* (black twice on the way to the Ready, the second time past the preview: the first is the one, for five seconds) */
+	if (smbjLoadHave && ++smbjLoadAge > 300) smbjLoadHave = false;
+	if (smbjLoading && !was && !smbjLoadHave) {
+		smbjLoadAge = 0;
+		if (!smbjLoad) smbjLoad = malloc(emu_state_size(e));
+		smbjLoadHave = smbjLoad && emu_state_save(e, smbjLoad);
+	} else if (smbjLoadHave && !smbjLoading) {
+		if (smbj_preview(modeAddr, e)) smbjLoadHave = false;
+		/* (fading out before it was ever in, or the Ready with no preview before it) */
+		else if ((emu_io16(e, 0x00) == 0x1444 && emu_io16(e, 0x50) == 0xFF && emu_read16(e, 0x04000054)) || (smbj_hud(e) && smbj_black_edges(e) < GBA_H / 4))
+			smbjLoadHave = false, smbjSkip = 1, smbjSkipped = 300;
+	}
+}
 static uint32_t smbj_virt_for(uint32_t modeAddr, Emu* e, uint32_t addr) {
 	uint8_t mode = emu_read8(e, modeAddr);
 	/* the preview coming in, or still up with no picture of it taken yet (a capture that missed the wipe: SMBJ-1) */
 	if (addr == SMBJ_V_LIVE) {
 		bool pv = smbj_preview(modeAddr, e);
 		if (!pv) smbjTaken = 0;
-		return pv && !smbjTaken; /* (once a preview: Floor 6's has black at its edges all through, its rocks) */
+		return (pv && !smbjTaken) || smbjSkip; /* (once a preview: Floor 6's has black at its edges all through, its rocks) */
 	}
-	/* the title and the menus (mode 0), and the ending's Congratulations (still mode 9, as a goal: DISPCNT bit 5,
+	/* the title and the menus (mode 0, with no top HUD: in play the byte wanders, and can stay at 0 for most of a second
+	 * in the middle of a floor), and the ending's Congratulations (still mode 9, as a goal: DISPCNT bit 5,
 	 * which the menus have and the floors don't), at two checks running (the app checks every 30 frames): a
 	 * moment's 0 mid-floor (the owner's bug reports, Dec 19, after rewinding) doesn't drop the preview (SMBJ-3) */
 	if (addr == SMBJ_V_IDLE) {
-		smbjIdleFor = mode == 0 || (emu_io16(e, 0x00) & 0x20) ? smbjIdleFor + 1 : 0;
+		smbjIdleFor = (mode == 0 && !smbj_hud(e) && !smbjSkipped) || (emu_io16(e, 0x00) & 0x20) ? smbjIdleFor + 1 : 0;
 		return smbjIdleFor >= 2;
 	}
-	if (addr == SMBJ_V_ROOM) return mode;
+	/* (once a frame. The byte wanders in play: one value while a skipped preview is taken, or each change would call it off) */
+	if (addr == SMBJ_V_ROOM) {
+		smbj_loads(modeAddr, e);
+		return smbjSkip ? 0x100 : mode;
+	}
 	if (addr == SMBJ_V_HUD) return smbj_hud(e);
 	return 0;
 }
+/* from the loading on, no button held, to the preview's start (none after a fall: the Ready comes) */
+static bool smbj_load_on(uint32_t modeAddr, Emu* s) {
+	if (!smbjLoad || !emu_state_load(s, smbjLoad)) return false;
+	/* (the last four passes' buttons: Europe's 0x50 on, its mode byte 0x30) */
+	for (uint32_t at = modeAddr == 0x03001117 ? 0x03002864 : 0x030028B4, k = 0; k < 4; ++k) emu_write16(s, at + k * 12, emu_read16(s, at + k * 12) & 0xFC00);
+	for (int f = 0; f < 240 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		if (smbj_preview(modeAddr, s)) return true;
+		if (smbj_hud(s) && smbj_black_edges(s) < GBA_H / 4) return false;
+	}
+	return false;
+}
 static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state, uint32_t* out, int w, int h) {
-	if (!emu_state_load(s, state)) return "state load failed";
-	emu_frame(s, 0);
+	if (smbjSkip) {
+		const bool there = smbj_load_on(modeAddr, s);
+		smbjSkip = 0;
+		if (!there) return "map button did nothing";
+	} else {
+		if (!emu_state_load(s, state)) return "state load failed";
+		emu_frame(s, 0);
+	}
 	/* (the goal's HUD can still be drawn for the preview's first frames) */
 	for (int f = 0; f < 30 && emu_read8(s, modeAddr) == 7 && smbj_hud(s) && !emu_cancelled(s); ++f) emu_frame(s, 0);
 	if (!smbj_preview(modeAddr, s)) return "map button did nothing";
@@ -4859,7 +4914,9 @@ static const char* smbj_compose_for(uint32_t modeAddr, Emu* s, const void* state
 	for (int f = 0, was = start; f < 90 && was && still < 6 && !emu_cancelled(s); ++f) {
 		emu_frame(s, 0);
 		int now = smbj_black_edges(s);
-		if (now > was) return "the preview is going";
+		/* (more: going, unless the wipe's window is closed: then it's in, its own black edges coming and going, Master's Floor 2) */
+		if (now > was && (emu_io16(s, 0x00) & 0x2000 || emu_io16(s, 0x50) == 0xFF)) return "the preview is going";
+		if (now > was) break;
 		/* (counted once it has begun to shrink: the wipe starts on a black screen) */
 		still = now == was && now < start ? still + 1 : 0;
 		was = now;
@@ -7987,6 +8044,24 @@ static const char* crash_pages(const CrashPause* g, Emu* s, const void* state, u
 	return NULL;
 }
 
+/* 1 while the player has the game paused, and on from there while a level is left by the pause's WARP ROOM: the screen blank,
+ * then the next one coming up before the game's level flags are off, for a dozen frames at most (CHA-6, CB2-6: the page came up
+ * for half a second on the black). The pause screen's display: BG0 and sprites alone, BG0 on block 31 at priority 3. Read once
+ * a frame (logoIf); the frame thread's own, reset by profiles_shutdown */
+#define CRASH_V_PAUSED 0xF0000182u
+static int crashPauseHeld; /* 0: not since a pause; 1: paused; 2 on: the screen has gone blank since, frames up again */
+static uint16_t crashPlayDisp; /* the level's own display, before the pause: back, the level goes on */
+static bool crash_paused(Emu* e) {
+	const uint16_t disp = emu_io16(e, 0x00);
+	if (disp == 0x1140 && emu_io16(e, 0x08) == 0x1F83) crashPauseHeld = 1;
+	else if (crashPauseHeld && (!(disp & 0x1F00) || disp & 0x80)) crashPauseHeld = 2;
+	else if (crashPauseHeld == 1 || disp == crashPlayDisp || (crashPauseHeld && ++crashPauseHeld > 14)) crashPauseHeld = 0;
+	if (!crashPauseHeld && disp & 0x1F00 && disp != 0x1140) crashPlayDisp = disp;
+	return crashPauseHeld;
+}
+static uint32_t cha_virt(Emu* e, uint32_t addr) {
+	return addr == CRASH_V_PAUSED && crash_paused(e);
+}
 static bool cha_level_up(Emu* s) {
 	const uint32_t part = emu_read32(s, cha_part(s));
 	return emu_read8(s, cha_in_level(s)) == 1 || (part && part != CHA_PART_HUB && part != CHA_PART_STORY);
@@ -7999,8 +8074,8 @@ static const char* cha_pages(Emu* s, const void* state, uint32_t* const* out, in
 
 /* the row's probes at a release's own CHA_IN_LEVEL and CHA_PART */
 static void cha_ram(MapProfile* p, uint32_t inLevel, uint32_t part) {
-	p->menu[0].addr = inLevel;
-	p->menu[1].addr = p->room[0].addr = part;
+	p->menu[0].addr = p->logoIfOr[0].addr = inLevel;
+	p->menu[1].addr = p->logoIfOr[1].addr = p->room[0].addr = part;
 }
 /* Europe: the language list (A: English) after the Vicarious Visions logo,
  * then the story, skipped as in the USA (CHA-1) */
@@ -8106,6 +8181,201 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
 	/* the choices: the right-hand plate, below the completion's; the button names: the whole bottom plate */
 	paint_layers(s, out[1], w, 0x0A, 130, 46, GBA_W - 1, 135);
 	paint_layers(s, out[1], w, 0x0A, 0, 136, GBA_W - 1, GBA_H - 1);
+	*n = 2;
+	return NULL;
+}
+
+/* ------------------------------ Mega Man Zero (Rockman Zero in Japan)
+ *
+ * The same RAM in both releases. docs/games/mega-man-zero.md, "Addresses", has where these come from. */
+#define MMZ_MODE 0x020236E0  /* the game's screen and its step (two bytes): 0 the title and play, 1 the pause menu */
+#define MMZ_PAGE 0x020240CC  /* the pause menu's page: 0 status, 1 OPTION, 2 ELF LIST */
+#define MMZ_TILES 0x020236EC /* BG0's tile map as the next frame shows it, 32 halfwords a row */
+#define MMZ_FADE 0x03001BA0  /* how far the screen's red, green and blue are faded: 0 black, 32 as they are, 64 white */
+#define MMZ_LIT 32
+#define MMZ_COLOURS 0x030017A0 /* the 512 colours before the fade */
+#define MMZ_PLAY 3           /* the step a stage is played in (its scenes too) */
+#define MMZ_MISSION 0x02022B60 /* the mission, 1 to 16 (0 none: the base and the areas) */
+#define MMZ_ZERO 0x02022B7C  /* where Zero is kept; 0 before he's in the first mission */
+#define MMZ_CREDITS 8        /* the step the credits roll in */
+#define MMZ_MENU_OPEN 1      /* the pause menu's step while it takes buttons */
+#define MMZ_V_HUD 0xF0000001     /* 1 while Zero's health bar is up */
+#define MMZ_V_READY 0xF0000002   /* 1 where the pause menu can be opened, or is */
+#define MMZ_V_PICTURE 0xF0000003 /* 1 while the story's full-screen pictures are up, and through the credits */
+#define MMZ_V_TITLE 0xF0000005   /* 1 from power-on through the title, and as a new game's opening starts */
+#define MMZ_V_BAR 0xF0000004     /* what the bar shows, hashed: health, weapons */
+
+static bool mmz_step(Emu* e, int screen, int step) {
+	return emu_read8(e, MMZ_MODE) == screen && emu_read8(e, MMZ_MODE + 1) == step;
+}
+/* the bar's own top, two different tiles (as a mission starts, the whole layer has the first one for a frame): on row 5
+ * as the game begins, a row higher with every 4 more of health's most, row 1 at 32, all a Nurse elf can give */
+static bool mmz_top(Emu* e, uint32_t map) {
+	for (uint32_t y = 0; y <= 5; ++y) {
+		if (emu_read16(e, map + y * 64) == 0x1200 && emu_read16(e, map + y * 64 + 2) == 0x1201) return true;
+	}
+	return false;
+}
+/* BG0's tile map as the screen has it */
+static uint32_t mmz_map(Emu* e) {
+	return 0x06000000 + (uint32_t) (emu_read16(e, 0x04000008) >> 8 & 31) * 0x800;
+}
+/* Up in the next frame's map, or in the screen's own: where the game slows down, a frame of the screen can find the next
+ * one's map emptied and not filled again yet, the bar still up. */
+static bool mmz_hud(Emu* e) {
+	return emu_read8(e, MMZ_MODE) == 0 && (mmz_top(e, MMZ_TILES) || mmz_top(e, mmz_map(e)));
+}
+static bool mmz_menu(Emu* e) {
+	return mmz_step(e, 1, MMZ_MENU_OPEN) && emu_read8(e, MMZ_FADE) == MMZ_LIT;
+}
+/* a BG0 map's columns 0 to cols - 1, rows 0 to y1, hashed */
+static uint32_t mmz_hash(Emu* e, uint32_t map, uint32_t cols, uint32_t y1) {
+	uint32_t h = 2166136261u;
+	for (uint32_t y = 0; y <= y1; ++y) {
+		for (uint32_t x = 0; x < cols; ++x) h = (h ^ emu_read16(e, map + y * 64 + x * 2)) * 16777619u;
+	}
+	return h;
+}
+/* a full-screen picture of the story: they alone are drawn in 256 colours on BG1 */
+static bool mmz_picture(Emu* e) {
+	return mmz_step(e, 0, MMZ_PLAY) && (emu_read16(e, 0x0400000A) & 0x80);
+}
+static uint32_t mmz_virt(Emu* e, uint32_t addr) {
+	switch (addr) {
+	case MMZ_V_HUD: return mmz_hud(e);
+	case MMZ_V_READY: return (mmz_step(e, 0, MMZ_PLAY) && mmz_hud(e)) || mmz_menu(e);
+	case MMZ_V_PICTURE: return mmz_picture(e) || mmz_step(e, 0, MMZ_CREDITS);
+	/* (on after QUIT THE GAME too, where the step stays CONTINUE?'s: BG2 has the logo in 256 colours, never in play) */
+	/* (and as a new game's opening starts, the first mission's pictures before Zero is in it: a cleared file loaded in the
+	 * base has no title before it. Its RETRY has no Zero for a while either, but no picture) */
+	case MMZ_V_TITLE: return mmz_step(e, 0, 0) || (mmz_picture(e) && emu_read8(e, MMZ_MISSION) == 1 && !emu_read32(e, MMZ_ZERO)) || (emu_read8(e, MMZ_MODE) == 0 && emu_read8(e, MMZ_MODE + 1) != MMZ_PLAY && (emu_read16(e, 0x0400000C) & 0x80));
+	case MMZ_V_BAR: return mmz_hud(e) ? mmz_hash(e, mmz_map(e), 3, 15) : 0;
+	}
+	return 0;
+}
+/* the player's own pause menu: its status page has ELF LIST beside it, its other pages the status page (MMZ-3) */
+static int mmz_hold(Emu* live) {
+	if (emu_read8(live, MMZ_MODE) != 1) return -1;
+	return emu_read8(live, MMZ_PAGE) == 0;
+}
+/* the game's fades (MMZ-6): how lit it is, 0 (black) to 256, and how far to white, 0 to 255. A red alarm's tint is neither */
+static int mmz_lit(Emu* live, int* white) {
+	*white = 0;
+	/* between two scenes the count is back in the middle while there's no scenery on (BG1 to BG3): the plain backdrop,
+	 * black or on its way from white to it, with a few words at most (the credits are all words) */
+	if (!(emu_read16(live, 0x04000000) & 0x0E00) && !mmz_step(live, 0, MMZ_CREDITS)) {
+		const uint16_t c = emu_read16(live, 0x05000000);
+		int grey = 0;
+		for (int k = 0; k < 15; k += 5) {
+			if ((c >> k & 31) > grey) grey = c >> k & 31;
+		}
+		*white = 255;
+		return grey * 256 / 31;
+	}
+	int most = 0, least = 255;
+	for (uint32_t c = 0; c < 3; ++c) {
+		const int v = emu_read8(live, MMZ_FADE + c);
+		if (v > most) most = v;
+		if (v < least) least = v;
+	}
+	const bool up = least > MMZ_LIT;
+	if (most >= MMZ_LIT && !up) return 256;
+	/* The count is the next frame's: this one's is in its colours, of them the one a fade changes most (the brightest one's
+	 * way to black, the darkest one's to white) beside what it is unfaded; within a step of the count, as the unfaded ones
+	 * can be the next scene's already. */
+	int count = up ? least : most, room = 0, moved = 0;
+	for (uint32_t i = 0; i < 512 && room < 31; ++i) {
+		const uint16_t c = emu_read16(live, MMZ_COLOURS + i * 2);
+		for (int k = 0; k < 15; k += 5) {
+			const int v = c >> k & 31, r = up ? 31 - v : v;
+			if (r > room) room = r, moved = abs((emu_read16(live, 0x05000000 + i * 2) >> k & 31) - v);
+		}
+	}
+	if (room) {
+		const int part = (moved * MMZ_LIT + room / 2) / room, was = up ? MMZ_LIT + part : MMZ_LIT - part;
+		count = was < count - 2 ? count - 2 : was > count + 2 ? count + 2 : was;
+	}
+	if (!up) return count * 256 / MMZ_LIT;
+	count -= MMZ_LIT;
+	*white = count >= MMZ_LIT ? 255 : count > 0 ? count * 255 / MMZ_LIT : 0;
+	return 256;
+}
+/* START pressed till `there`; tried three times */
+static bool mmz_start(Emu* s, bool (*there)(Emu*)) {
+	for (int t = 0; t < 3 && !emu_cancelled(s); ++t) {
+		aw_run_blind(s, 0, 2);
+		aw_run_blind(s, K_START, 4);
+		for (int f = 0; f < 60; ++f) {
+			if (there(s)) return true;
+			/* (not taken: the game would be fading by now) */
+			if (f == 6 && emu_read8(s, MMZ_FADE) == MMZ_LIT) break;
+			emu_frame_blind(s, 0);
+		}
+	}
+	return false;
+}
+static bool mmz_playing(Emu* s) {
+	return mmz_step(s, 0, MMZ_PLAY) && mmz_hud(s) && emu_read8(s, MMZ_FADE) == MMZ_LIT;
+}
+/* a box of the picture in one colour */
+static void mmz_fill(uint32_t* out, int w, int x0, int y0, int x1, int y1, uint32_t c) {
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = x0; x <= x1; ++x) out[y * w + x] = c;
+	}
+}
+/* The page's two plates, their lettering, L and R and arrows painted over with the plates' own colours; the row `top` is
+ * the plates' first one. The right one is the left one's mirror image. */
+static void mmz_plates(uint32_t* out, int w, int top, bool striped) {
+	const uint32_t dark = out[(top + 4) * w + 20], edge = out[(top + 1) * w + 20], plate = out[(top + (striped ? 5 : 4)) * w + 57];
+	for (int side = 0; side < 2; ++side) {
+#define MMZ_BOX(x0, y0, x1, y1, c) mmz_fill(out, w, side ? 239 - (x1) : (x0), y0, side ? 239 - (x0) : (x1), y1, c)
+		/* the arrow, inside the plate's cut corner */
+		for (int y = 0; y < 4; ++y) MMZ_BOX(2, top + y, 9 + y, top + y, dark);
+		MMZ_BOX(2, top + 4, 55, top + 13, dark);
+		/* the button's ring: the plate, and the plate's edges */
+		if (!striped) MMZ_BOX(59, top + 2, 67, top + 2, plate);
+		MMZ_BOX(57, top + 3, striped ? 69 : 70, top + 3, plate);
+		MMZ_BOX(57, top + 4, 70, top + 12, plate);
+		MMZ_BOX(57, top + 13, 72, top + 13, edge);
+#undef MMZ_BOX
+	}
+}
+/* The two pictures (docs/games/mega-man-zero.md): the pause menu's status page (MMZ-2), then its ELF LIST (MMZ-3) */
+static const char* mmz_pages(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	const int max = *n;
+	*n = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame_blind(s, 0);
+	/* (the player's own menu closed first: it's opened on its first page, MAIN chosen) */
+	if (emu_read8(s, MMZ_MODE) == 1 && !mmz_start(s, mmz_playing)) return "map button did nothing (START, closing)";
+	if (!mmz_start(s, mmz_menu)) return "map button did nothing";
+	/* MAIN's green light goes on and off, 48 frames in all: taken while it's off, its plate as dark as the page */
+	int f = 0;
+	do {
+		if (f++ == 70 || emu_cancelled(s)) return "MAIN's light stayed on";
+		emu_frame(s, 0);
+	} while ((emu_pixel(s, 13, 60) ^ emu_pixel(s, 20, 132)) & 0xFFFFFF);
+	fb_out(s, out[0], w, GBA_H);
+	/* the line under it is about the choice MAIN's light is on: its bar without the words, which are BG0's */
+	paint_layers(s, out[0], w, 0x1E, 0, 144, GBA_W - 1, GBA_H - 1);
+	mmz_plates(out[0], w, 128, false);
+	/* L slides ELF LIST in, then its words are put up: there once the page and the words have stayed for 12 frames (the
+	 * picture itself doesn't: the panel and the heart glow) */
+	aw_run_blind(s, K_L, 4);
+	uint32_t was = 0;
+	int stood = 0;
+	for (f = 0; stood < 12; ++f) {
+		if (f == 120 || emu_cancelled(s)) return "ELF LIST didn't settle";
+		emu_frame_blind(s, 0);
+		const uint32_t now = mmz_hash(s, MMZ_TILES, 30, 19) ^ emu_read16(s, 0x04000014);
+		stood = emu_read8(s, MMZ_PAGE) == 2 && mmz_menu(s) && now == was ? stood + 1 : 0;
+		was = now;
+	}
+	emu_frame(s, 0);
+	fb_out(s, out[1], w, GBA_H);
+	mmz_plates(out[1], w, 144, true);
 	*n = 2;
 	return NULL;
 }
@@ -8381,6 +8651,7 @@ static bool c2_in_level(Emu* s) {
 /* 1 outside the levels, and at SAVE GAME, asked before the level's part goes (CB2-2) */
 #define C2_V_LOGO 0xF0000001u
 static uint32_t c2_virt(Emu* s, uint32_t addr) {
+	if (addr == CRASH_V_PAUSED) return crash_paused(s);
 	return addr == C2_V_LOGO && ((emu_io16(s, 0) & 7) == 4 || (!emu_read8(s, C2_LEVEL + 3) && emu_read32(s, C2_PART) == C2_PART_HUB));
 }
 /* (crash_pages, in The Huge Adventure's section: CB2-3, CB2-4, CB2-7) */
@@ -18556,6 +18827,8 @@ void profiles_shutdown(void) {
 	iso_resets();
 	/* Super Monkey Ball Jr.'s preview taken and its menus' count; Gunstar Super Heroes' last modes and scenes */
 	smbjTaken = 0, smbjIdleFor = 0;
+	free(smbjLoad), smbjLoad = NULL, smbjLoadHave = smbjLoading = false, smbjSkip = 0, smbjSkipped = 0;
+	crashPauseHeld = 0, crashPlayDisp = 0;
 	gsh_forget();
 	/* GX: Duel Academy's Status taken since the island was entered */
 	gxdaStatusOk = 0;
@@ -22077,7 +22350,7 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 300 }, { K_A, 5 }, { 0, 30 }, { K_LEFT, 5 }, { 0, 10 }, { K_A, 5 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 },
 		                     { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 120 } },
-		          .mask = &logoMaskMPTE, .rev = 1 },
+		          .mask = &logoMaskMPTE, .stray = { 24 }, .rev = 3 },
 	},
 	{
 		/* Muppet Pinball Mayhem: the table over both screens, live (see
@@ -22393,7 +22666,7 @@ static const MapProfile profiles[] = {
 		/* the title: SONIC ADVANCE (BG2), above the copyright line (A for
 		 * English at the language menu of a game with no save, START past
 		 * the intro) */
-		.logo = { .steps = { { 0, 60 }, { K_A, 4 }, { 0, 900 }, { K_START, 4 }, { 0, 90 } }, .layer = 2, .maxY = 120 },
+		.logo = { .steps = { { 0, 60 }, { K_A, 4 }, { 0, 900 }, { K_START, 4 }, { 0, 90 } }, .layer = 2, .maxY = 120, .stray = { .dark = 17, .depth = 3, .inside = true, .colour = { 0x292929, 0x424239, 0x424242 } }, .rev = 2 },
 		.hud = {
 			.on = { { 0x04000000, 0x0E07, 0x0E00, 2 } },
 			/* the rings, score and time; the lives (icon and count) */
@@ -22493,13 +22766,16 @@ static const MapProfile profiles[] = {
 		 * name entry (a letter, START to END, A), the intro */
 		.logo = { .steps = { { 0, 60 }, { K_A, 3 }, { 0, 69 }, { K_A, 3 }, { 0, 29 }, { K_START, 3 }, { 0, 29 },
 		                     { K_A, 3 }, { 0, 2650 } },
-		          .layer = 1, .maxY = 110 },
+		          .layer = 1, .maxY = 110, .stray = { .dark = 16, .colour = { 0xBDBDBD, 0x9C9C9C, 0xADA5A5, 0xD6DED6 } }, .rev = 2 },
 		.hud = {
 			/* the main game (not the demo, Time Attack or multiplayer), in
 			 * an act, a boss, a hub or the factory (not a bonus game), the
-			 * display a level's: mode 0 with BG1-3, or mode 1 with BG1 (a
-			 * boss; not the title: BG3 or window 1 on too) */
-			.on = { { 0x04000000, 0x0E07, 0x0E00, 2, true, 0x0201 },
+			 * display a level's: mode 0 with BG3, or mode 1 without it (a boss;
+			 * not the title: BG3 or window 1 on too). The others either way: a
+			 * boss's machine is on BG2 (mode 1: Route 99, Sunset Hill), Twinkle
+			 * Snow's boss has no BG2 (0x7A40), the extra last fight no BG1
+			 * (0x1840, 0x3840) (SA3-2, SA3-3) */
+			.on = { { 0x04000000, 0x0807, 0x0800, 2, true, 0x0001 },
 			        { 0x04000000, 0x4800, 0x0800, 2, true, 0x4800, true },
 			        { 0x030008A3, 0xFF, 0, 1 },
 			        { 0x030008AA, 0xFF, 1, 1, true, 7, true } },
@@ -22517,7 +22793,7 @@ static const MapProfile profiles[] = {
 			 * tile and palette at priority 0. None in a hub or the factory
 			 * (SA3-4) */
 			.card = { .tile = 620, .tileMax = 623, .pal = 9, .prio1 = 3 + 1, .whole = true, .at = 165,
-			          .drop = { { 0x030008AA, 0xFF, 1, 1, true, 2, true } },
+			          .drop = { { 0x030008A8, 0x00FF0800, 0x00010000, 4, true, 0x00020000 } }, /* (act 1 or 2, but not in zone 8: the extra last fight's act is 1) */
 			          .hide = { { -64, -64, 255, 175, 0, 1023, 1, 0 },
 			                    { -64, -64, 255, 175, 0, 1023, 2, 0 },
 			                    { -64, -64, 255, 175, 0, 711, 0, 1u << 6 | 1u << 7 },
@@ -22532,17 +22808,19 @@ static const MapProfile profiles[] = {
 			          .pre = { { 0x03002BF8, 0xFFFF, 0x3FEF, 2 }, { 0x03002BFC, 0x1F, 16, 2 } } },
 			/* behind the card and the HUD: the act, or the hub, without its sprites, dimmed (SA3-2, SA3-4) */
 			/* into an act through a hub's ring: to white with the game screen, then black till the act's card (SA3-4) */
-			.fadeWhite = { { 0x030008AA, 0xFF, 1, 1, true, 2, true } },
+			.fadeWhite = { { 0x030008A8, 0x00FF0800, 0x00010000, 4, true, 0x00020000 } }, /* (as `drop`) */
 			.fadeWhiteHud = true,
 			.still = { .layers = 0xF, .off = 1, .offIf = { 0x030008AA, 0xFF, 1, 1, true, 2, true }, .dim = 50, .anew = true, .when = { { SA3_V_HUD, 0, 1, 1 } } }, /* (a hub's BG0: the message boxes) */
 			.black = true,
-			/* an act (SA3-3): the time half as big again, top centre; the character's icon and the rings down to just
-			 * above the card's white strip (rows 125-148). A hub (its key icon, tile 484, SA3-4): its label half as big again,
-			 * top centre; the icon and the keys bottom right */
-			.moves = { { 80, -16, 239, 24, 'C', 120, 'T', 6, .noTile = 484, .q = 3 },
-			           { -16, -16, 79, 40, 0, 0, 'B', 121, .noTile = 484 },
-			           { 64, 130, 239, 159, 'C', 120, 'T', 6, .ifTile = 484, .q = 3 },
-			           { -16, -16, 79, 48, 'R', 233, 'B', 156, .ifTile = 484 } },
+			/* an act (TIME, tile 497, SA3-3): the time half as big again, top centre; the character's icon and the rings
+			 * down to just above the card's white strip (rows 125-148); the key found there (tile 484, under the rings)
+			 * bottom right, where a hub has its keys. A hub (its key icon and no TIME, SA3-4): its label half as big
+			 * again, top centre; the icon and the keys bottom right */
+			.moves = { { 80, -16, 239, 24, 'C', 120, 'T', 6, .ifTile = 497, .q = 3 },
+			           { -16, -16, 79, 23, 0, 0, 'B', 121, .ifTile = 497 },
+			           { -16, 24, 79, 48, 'R', 233, 'B', 156, .ifTile = 497 },
+			           { 64, 130, 239, 159, 'C', 120, 'T', 6, .ifTile = 484, .noTile = 497, .q = 3 },
+			           { -16, -16, 79, 48, 'R', 233, 'B', 156, .ifTile = 484, .noTile = 497 } },
 		},
 	},
 	{
@@ -22936,7 +23214,7 @@ static const MapProfile profiles[] = {
 		/* the title screen settles by frame ~900 (Japan's is a little
 		 * later); BG0 holds the logo alone, with the copyright line at the
 		 * bottom (rows 147-157), so keep rows above 100 */
-		.logo = { .wait = 1000, .layer = 0, .maxY = 100 },
+		.logo = { .wait = 1000, .layer = 0, .maxY = 100, .stray = { .dark = 24, .inside = true, .colour = { 0xD6D6CE, 0x31529C } }, .rev = 2 },
 		/* The race HUD (coins, lap, item box, time, the top-4 faces, place,
 		 * the course map) is BG0, and the racers' dots on the map are the
 		 * only priority-0 sprites (karts and Lakitu are priority 1). Racing:
@@ -23954,6 +24232,39 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 	},
 	{
+		/* Mega Man Zero (USA and Europe; Rockman Zero in Japan, the same RAM and screens): the pause menu's
+		 * status page, and beside it its ELF LIST, for while the player has the status page open: mmz_pages. */
+		.codes = { "AZCE", "ARZJ" },
+		.title = "Mega Man Zero",
+		.logo = { .wait = 900, .layer = 2, .maxY = 112, .blackIsClear = true, .innerBlack = 1,
+		          .edgeClear = { 0x080808, 0x181010, 0x181821, 0x212129, 0x181818, 0x292121 } },
+		.composePages = mmz_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.holdPage = mmz_hold,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* where Zero can be moved, or in the pause menu: elsewhere START opens nothing, and the last picture
+		 * stays (MMZ-5) */
+		.live = { { MMZ_V_READY, 1, 1, 4 } },
+		/* the title (MMZ-4) */
+		.menu = { { MMZ_V_TITLE, 1, 1, 4 } },
+		.virt = mmz_virt,
+		/* health lost or won, another weapon: taken again at once */
+		.room = { { MMZ_V_BAR, 0, 0, 4 } },
+		/* the story's full-screen pictures and the credits (MMZ-4) */
+		.logoIf = { { MMZ_V_PICTURE, 1, 1, 4 } },
+		.logoIfLast = true,
+		.hud = {
+			/* Zero's health bar and weapons off the game screen (MMZ-7): BG0's pixels in palette 1 at the left
+			 * edge, the rest of the layer (a boss's bar, the words) staying */
+			.on = { { MMZ_V_HUD, 1, 1, 4 } },
+			.key = { .bg1 = 1, .lo = 16, .hi = 31, .x0 = 0, .y0 = 0, .x1 = 23, .y1 = 127 },
+			.drop = true,
+			/* the game's fades (MMZ-6) */
+			.fadeLit = mmz_lit,
+		},
+	},
+	{
 		/* Lady Sia (USA; Europe: the ALDP variant, same addresses). Where
 		 * the game is: LS_LEVEL (the level, 0x10-0x33; ls_virt) and
 		 * LS_PAUSE (the pause screen up). (0x03003090 looked like it at
@@ -24084,10 +24395,11 @@ static const MapProfile profiles[] = {
 		 * has no CHA_IN_LEVEL but his level's part: CHA-3). A level, paused or
 		 * not, is anything else (no `live` probe: cha_level_up says) */
 		.menu = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_PART, 0, CHA_PART_HUB, 4, true, CHA_PART_STORY } },
-		/* paused by the player: the logo, the pages back at once after
-		 * (CHA-6): the pause screen's display, BG0 and sprites alone, BG0
-		 * on block 31 at priority 3 */
-		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
+		/* (at once: `menu` is only looked at twice a second, the level's page over the Warp Room till then) */
+		.logoIfOr = { { CHA_IN_LEVEL, 0xFF, 0, 1 }, { CHA_PART, 0, CHA_PART_HUB, 4, true, CHA_PART_STORY } },
+		/* paused by the player, or leaving from there: the logo, the pages back at once after
+		 * (CHA-6, crash_paused) */
+		.logoIf = { { CRASH_V_PAUSED, 0xFF, 1, 4 } }, .virt = cha_virt,
 		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
 		.room = { { CHA_PART, 0, 0, 4 }, { CHA_LEVEL, 0xFF, 0, 1 } },
@@ -24268,7 +24580,7 @@ static const MapProfile profiles[] = {
 		.title = "WarioWare, Inc.: Mega Microgame$!",
 		.logoOnly = true,
 		/* the title's lettering and bomb (BG2), after the opening plays out */
-		.logo = { .wait = 6200, .layer = 2 },
+		.logo = { .wait = 6200, .layer = 2, .stray = { 24 }, .rev = 2 },
 		.hud = {
 			/* an in-between, its zooms too: the scene on BG0 (0x1C08 in every stage; microgames
 			 * leave BG0 off) once its own sprites have shown, not the stories drawn on BG0 alike.
@@ -24464,10 +24776,10 @@ static const MapProfile profiles[] = {
 		 * level, paused or not, is anything else (no `live` probe:
 		 * c2_in_level says) */
 		.menu = { { C2_V_LOGO, 0, 1, 4 } }, .virt = c2_virt,
-		/* paused by the player: the logo, the pages back at once after
-		 * (CB2-6): the pause screen's display, BG0 and sprites alone, BG0
-		 * on block 31 at priority 3 */
-		.logoIf = { { 0x04000000, 0xFFFF, 0x1140, 2 }, { 0x04000008, 0xFFFF, 0x1F83, 2 } },
+		.logoIfOr = { { C2_V_LOGO, 0, 1, 4 } }, /* (at once: `menu` is only looked at twice a second) */
+		/* paused by the player, or leaving from there: the logo, the pages back at once after
+		 * (CB2-6, crash_paused) */
+		.logoIf = { { CRASH_V_PAUSED, 0xFF, 1, 4 } },
 		.logoIfLast = true,
 		/* a new level: a capture at once (GEN-6) */
 		.room = { { C2_LEVEL, 0, 0, 4 }, { C2_PART, 0, 0, 4 } },
@@ -24629,6 +24941,8 @@ static const MapProfile profiles[] = {
 		.live = { { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2 }, { 0x04000008, 0xFFFF, 0x1C00, 2 } },
 		/* the title (its picture, then Press Start): the logo (DBZ-1) */
 		.menu = { { 0x04000000, 0xFFFF, 0x0404, 2, true, 0x0900 } },
+		/* the credits: the logo too (DBZ-1) */
+		.logoIf = { { 0x04000000, 0xFFFF, 0x0D20, 2 }, { 0x04000008, 0xFFFF, 0x1C0C, 2 } },
 		.hud = {
 			/* walking about, and in the pause menu (where the bars stay
 			 * on the second screen as last seen) */
@@ -24638,19 +24952,29 @@ static const MapProfile profiles[] = {
 			        { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2, true, DBZ_PAUSE_DISP }, { 0x04000008, 0xFFFF, 0x1C00, 2, true, DBZ_PAUSE_BG0 } },
 			/* SELECT held or flying, walking about: the counter instead,
 			 * its box on BG0 (which has nothing else then) and its icon a
-			 * sprite (DBZ-4); decided as each frame starts drawing, since
-			 * the game sets the flag and draws the box in the same vblank */
-			.memLayers = { .when = { { DBZ_COUNTER, 0x08, 0x08, 1 }, { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2 } }, .bgMask = 0x01 },
-			/* the HP / Ki bars (sprites 0-3 at the top left, palettes 14
-			 * and 15), or the counter's icon (palette 15, at 6,12) leave
-			 * the game screen for the middle of the empty options panel,
-			 * over the picture (DBZ-3) */
+			 * sprite (DBZ-4). By the box itself: the game's own flag for the
+			 * counter stays on when someone speaks while he flies (that box
+			 * stays on the game screen, DBZ-5), and goes off before the box
+			 * as a scene fades. The game copies its boxes in by line 12 */
+			.memLayers = { .when = { { DBZ_BOX, 0xFFFF, 0x0064, 2 }, { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2 } }, .bgMask = 0x01, .line = 14 },
+			/* the HP / Ki bars (four sprites at the top left) or the
+			 * counter's icon leave the game screen for the middle of the
+			 * empty options panel, over the picture (DBZ-3): by where they
+			 * are, always the same places; their palettes are whichever the
+			 * game has free there */
 			/* (any tiles: in a conversation the portrait takes the first,
 			 * and the bars' move up) */
-			.objs = { { 4, 6, 90, 12, 0, 1023, 1, (1u << 14) | (1u << 15) } },
+			.objs = { { 8, 8, 8, 8, 0, 1023, 1, .shapes = 1u << 1 }, { 24, 8, 24, 8, 0, 1023, 1, .shapes = 1u << 1 },
+			          { 40, 8, 40, 8, 0, 1023, 1, .shapes = 1u << 6 }, { 72, 8, 72, 8, 0, 1023, 1, .shapes = 1u << 1 },
+			          { 6, 12, 6, 12, 0, 1023, 1, .shapes = 1u << 1 } },
 			/* (taken again only walking about: kept as they were in the
 			 * pause menu) */
 			.layout = { { 0x04000000, 0xFFFF, DBZ_FIELD_DISP, 2 }, { 0x04000008, 0xFFFF, 0x1C00, 2 } },
+			/* (held while the whole screen is black: DBZ-3) */
+			.freeze = { { 0x05000000, 0xFFFF, 0, 2 } },
+			/* (and the counter while a conversation has its box's place) */
+			.freezeOr = { { DBZ_COUNTER, 0x08, 0x08, 1 }, { DBZ_BOX, 0xFFFF, 0, 2 } },
+			.freezePieces = true,
 			.overMap = true,
 			.mapClear = 0x000000,
 			/* (taken once it's held still two frames: as SELECT's counter
@@ -24770,22 +25094,32 @@ static const MapProfile profiles[] = {
 		.settleMax = 90, .openWithin = 60, .stableFrames = 3, .maxDiff = 40,
 		.crop_x = 0, .crop_y = 0, .crop_w = 240, .crop_h = 160,
 		.mem = { { 0x0300496E, 0xFF, 9, 1 } },
-		.live = { { 0x0300496E, 0xFF, 5, 1 } },
-		/* the title card, the Story / Manage Data menu (RCR-4) */
+		/* (not in a fade: the picture would have it in it, RCR-6) */
+		.live = { { 0x0300496E, 0xFF, 5, 1 }, { 0x04000054, 0x1F, 0, 1 } },
+		/* the title card, the ending's photo (2), the Story / Manage Data menu (RCR-4) */
 		.menu = { { 0x0300496E, 0xFF, 1, 1, true, 3, true } },
+		/* the ending's words over black: the story over, and nobody there
+		 * (the first of the characters' records, 0x80 when there's one) (RCR-4) */
+		.logoIf = { { 0x020003C0, 0xFF, 0xFF, 1 }, { 0x03004D88, 0xFF, 0, 1 } },
 		.captureLayers = 0x1,
 		.captureBack = 18 << 10,
 		.captureHide = { { -512, -256, 511, 255, 0, 1023, -1 } },
 		/* the message box along the bottom (rows 128-159: "Alex's
-		 * status", OK, Name) left black, without its text (RCR-2) */
-		.glyphs = { { 0, 128, 240, 32, -1, { 0x000000 } } },
+		 * status", OK, Name) left black, without its text, and the top
+		 * bar's rows for the live one (RCR-2) */
+		.glyphs = { { 0, 128, 240, 32, -1, { 0x000000 } }, { 0, 0, 240, 16, -1, { 0x000000 } } },
 		.hud = {
 			/* the top bar leaves the game screen on the street and in the
-			 * pause screens (RCR-3); the Status capture shows it */
+			 * pause screens (RCR-3) for its place on the Status capture, live (RCR-2) */
 			.on = { { 0x0300496E, 0xFF, 5, 1, true, 15, true } },
 			.bgMask = 0x1,
 			.rows = 16,
-			.drop = true,
+			.overMap = true,
+			.mapClear = 0x000000,
+			/* every fade the game makes (all of it by BLDY, 16 steps, then its
+			 * palette black and its layers off till the next place) (RCR-6) */
+			.fadeWhole = true,
+			.moves = { { 0, 0, 239, 15, .asIs = true } },
 		},
 	},
 	/* Fire Emblem, The Sacred Stones and Fuuin no Tsurugi: the same engine and second screen (see
@@ -24825,7 +25159,7 @@ static const MapProfile profiles[] = {
 		/* the title's lettering and sword (sprites), its shadow (BG1)
 		 * and axe (BG2), whole: the copyright line's and Japan's Press
 		 * start's sprites (tiles 896 on; 848 to 863 in palette 1) hidden (FE-1) */
-		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .rev = 1,
+		.logo = { .wait = 300, .pressStart = true, .wait2 = 64, .layers = 0x16, .stray = { .dark = 75, .depth = 1, .colour = { 0x636B73 } }, .rev = 3,
 		          .hide = { { -64, 140, 300, 220, 896, 943, -1, 1u << 2 }, { -64, 116, 300, 220, 848, 863, -1, 1u << 1 } } },
 	},
 	{
@@ -24850,7 +25184,7 @@ static const MapProfile profiles[] = {
 		 * subtitle's ribbon (sprites, above Press start from row 121 and
 		 * the copyright line) */
 		.logo = { .wait = 300, .pressStart = true, .wait2 = 150, .layers = 0x15 /* (not BG1, the lettering's shadow: see-through on
-		          * the title, solid black here) */, .maxY = 119, .rev = 1 },
+		          * the title, solid black here) */, .maxY = 119, .stray = { .dark = 40, .inside = true, .drop = 3 /* the sword's blue line */, .colour = { 0x101073, 0x5A428C, 0x101052, 0x313973, 0x636B7B } }, .rev = 3 },
 	},
 	{
 		/* Super Robot Taisen: Original Generation (USA; Europe and Japan: variants, the same RAM). The
@@ -24960,7 +25294,7 @@ static const MapProfile profiles[] = {
 		.room = { { AW2_CURSOR, 0xFFFF, 0, 2 } },
 		/* the title's lettering is sprites (PRESS START! below it too) */
 		.logo = { .wait = 240, .pressStart = true, .wait2 = 160 /* faded in from white (AW2-6) */, .layers = 0x10, .maxY = 92,
-		          .rev = 2 /* the first builds saved it with PRESS START!, then pale */ },
+		          .stray = { .dark = 50, .depth = 3, .inside = true }, .rev = 4 /* the first builds saved it with PRESS START!, then pale */ },
 	},
 	{
 		/* Game Boy Wars Advance 1+2 (Japan): Advance Wars and Advance Wars 2,
@@ -24972,7 +25306,7 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		.pick = gbw_pick,
 		/* the title's lettering is sprites (PRESS START! below it too) */
-		.logo = { .wait = 640, .layers = 0x10, .maxY = 92 },
+		.logo = { .wait = 640, .layers = 0x10, .maxY = 92, .stray = { 50 }, .rev = 2 },
 	},
 	{
 		/* Kingdom Hearts: Chain of Memories (USA; Europe and Japan:
@@ -25257,7 +25591,7 @@ static const MapProfile profiles[] = {
 		 * (BG1), the rays and Europe's flags (the other palettes) left out */
 		.logo = { .steps = { { 0, 900 }, { K_START, 5 }, { 0, 320 }, { K_START, 5 }, { 0, 300 } },
 			.layers = 0x11, .maxY = 96,
-			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x7FFF, 0, 0 } } },
+			.hide = { { -64, -64, 304, 224, 0, 1023, -1, 0x7FFF, 0, 0 } }, .stray = { .dark = 20, .inside = true }, .rev = 2 },
 	},
 	{
 		/* Yu-Gi-Oh! 7 Trials to Glory (USA): the Card View of the card under
@@ -25341,7 +25675,8 @@ static const MapProfile profiles[] = {
 		.title = "Harvest Moon: More Friends of Mineral Town",
 		HM_FIELDS
 		/* the title's sign (sprites), the other sprites hidden, as Friends of Mineral Town's (MFM-5) */
-		.logo = { .wait = 1000, .layer = 4, .rev = 1,
+		.logo = { .wait = 1000, .layer = 4, .fillHoles = 6, .stray = { .dark = 75, .depth = 3 },
+		          .holes = { { 55, 64, 59, 65 }, { 181, 65, 185, 65 } } /* white dashes beside the flowers */, .rev = 4,
 		          .hide = { { -64, -64, 300, 220, 768, 1023, -1, 0 } } },
 	},
 	{
@@ -25350,7 +25685,7 @@ static const MapProfile profiles[] = {
 		 * settings). Super Mario Bros. 2 has no map and its pause box only
 		 * the overall Ace Coin percentage: no capture, the logo, and in a
 		 * level the status bar on the second screen (SMB2-1). */
-		.codes = { "AMAE", "AMAJ" },
+		.codes = { "AMAE" },
 		.title = "Super Mario Advance",
 		/* The "map": the pause box's Ace Coin percentage (START on the
 		 * hidden copy, in a level, about once a second), which counts the
@@ -25379,7 +25714,7 @@ static const MapProfile profiles[] = {
 		 * Mario and Birdo round it, BG1 (mode 1); the choices and the
 		 * copyright line are sprites, the trees and hills BG0, the sky
 		 * BG2 (SMB2-6) */
-		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 150 } }, .layer = 1, .maxY = 140 },
+		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 150 } }, .layer = 1, .maxY = 140, .stray = { .dark = 78, .colour = { 0x847B7B, 0x948C8C, 0xADADAD, 0xB5BDBD, 0xADA59C } }, .rev = 2 },
 		/* In a level (both releases): mode 0 with BG3 on, BG3 the status
 		 * bar (0x1900, priority 0): rows 0-15 (WORLD, the level's Ace
 		 * Coins, lives, SCORE), the pause box below them on the same
@@ -25524,7 +25859,7 @@ static const MapProfile profiles[] = {
 		.room = { { MMBN4_V_HP, 0, 0, 4 }, { MMBN4_V_AREA, 0, 0, 4 }, { MMBN4_V_MONEY, 0, 0, 4 } },
 		/* the title's lettering, cut out of its backdrop (the same layer)
 		 * along its outline: each release its own mask */
-		.logo = { .wait = 450, .mask = &logoMaskMMBN4WE },
+		.logo = { .wait = 450, .mask = &logoMaskMMBN4WE, .stray = { .dark = 40, .depth = 3, .colour = { 0xEFAD8C, 0xDE5A5A, 0x8C3929 } }, .rev = 2 },
 	},
 	{
 		/* Mega Man Battle Network 6: Cybeast Gregar (USA; Falzar, Europe's and
@@ -25771,7 +26106,7 @@ static const MapProfile profiles[] = {
 		 * (tools/make_logo_masks.py mvdk): START at 600 skips the
 		 * opening film, the title up from about 120 frames on (MVDK-1).
 		 * rev 1: the greys outside the black outline left out */
-		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 300 } }, .mask = &logoMaskMVDK, .rev = 1 },
+		.logo = { .steps = { { 0, 600 }, { K_START, 4 }, { 0, 300 } }, .mask = &logoMaskMVDK, .stray = { .dark = 9 }, .rev = 3 },
 		.compose = mvdk_compose,
 		.crop_w = GBA_W, /* a GBA screen: the box at its top, black below */
 		.crop_h = GBA_H,
@@ -26287,7 +26622,7 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 		/* the lettering and the (c) line (BG0) above the sprites; START cuts the opening short (a boot's START
 		 * works from about frame 900 to 2000, and is lost at 3000 and later) */
-		.logo = { .steps = { { 0, 1300 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .maxY = 96 },
+		.logo = { .steps = { { 0, 1300 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .maxY = 96, .stray = { 20 }, .rev = 2 },
 	},
 	{
 		/* Mario Pinball Land (docs/games/mario-pinball-land.md) */
@@ -27352,10 +27687,10 @@ static const MapProfile profiles[] = {
 	/* Medabots (Metabee and Rokusho; Medarot Ni Core Kabuto and Kuwagata): see mb_pages (docs/games/medabots.md) */
 	/* (one entry per four codes: the same screens and addresses in every release) */
 #define MB_TITLE { { 0, 560 }, { K_START, 4 }, { 0, 200 } }
-#define MB_LOGO { .steps = MB_TITLE, .layers = 0x11, .maxY = 108 }
+#define MB_LOGO { .steps = MB_TITLE, .layers = 0x11, .maxY = 108, .stray = { 16 }, .rev = 2 }
 /* (Japan's fades to the green of its circuit board at the edges: cut along the lettering) */
-#define MB_LOGO_K { .steps = MB_TITLE, .mask = &logoMaskMBKJ, .rev = 1 }
-#define MB_LOGO_Q { .steps = MB_TITLE, .mask = &logoMaskMBQJ, .rev = 1 }
+#define MB_LOGO_K { .steps = MB_TITLE, .mask = &logoMaskMBKJ, .stray = { 30 }, .rev = 3 }
+#define MB_LOGO_Q { .steps = MB_TITLE, .mask = &logoMaskMBQJ, .stray = { 30 }, .rev = 3 }
 #define MB_PROFILE(TITLE, LOGO, ...) \
 	{ \
 		.codes = { __VA_ARGS__ }, \
@@ -27716,7 +28051,7 @@ static void sa2_jpn(MapProfile* p) {
  * here) (FE-1) */
 static void fe7_jpn(MapProfile* p) {
 	p->logo.layers = 0x14;
-	p->logo.rev = 2;
+	p->logo.rev = 3;
 }
 
 /* Final Fantasy VI Advance in Europe: a language screen (A: English) before
@@ -27758,7 +28093,7 @@ static void dbz_eur(MapProfile* p) {
 	p->logo.mask = &logoMaskDBZP;
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 6 }, { 0, 700 }, { K_A, 9 }, { 0, 150 } };
 	SET_LOGO_STEPS(p, steps);
-	p->hud.memLayers.when[0].addr = 0x0200000C;
+	p->hud.freezeOr[0].addr = 0x0200000C;
 }
 /* Dragon Ball Z: The Legacy of Goku II in Europe: a language menu first
  * (A: English), then the title on its own (no intro); its zone and area
@@ -28039,7 +28374,7 @@ static void vr3_jpn(MapProfile* p) {
 /* GT Advance Championship Racing in Japan (Advance GTA): its own title; its
  * RAM from 0x03005000 0x130 lower, round 0x03001200 0x50 lower */
 static void gt1_jpn(MapProfile* p) {
-	p->logo = (typeof(p->logo)) { .wait = 720, .mask = &logoMaskGT1J };
+	p->logo = (typeof(p->logo)) { .wait = 720, .mask = &logoMaskGT1J, .stray = { 24 }, .rev = 2 };
 	p->hud.on[2].addr = 0x030011D0;
 	p->hud.freeze[0].addr = 0x03005BDC;
 	p->hud.backdropWhen[0].addr = 0x030054F8;
@@ -28049,13 +28384,26 @@ static void gt1_jpn(MapProfile* p) {
  * up by itself from frame ~600 (no disclaimer to pass); the races the same
  * (GT3-1) */
 static void gt3_jpn(MapProfile* p) {
-	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J, .rev = 2 };
+	p->logo = (typeof(p->logo)) { .steps = { { 0, 750 } }, .mask = &logoMaskGT3J, .stray = { 24 }, .rev = 4 };
 }
 
 /* GT Advance 2's Advance Rally: its mode and the stage's phase elsewhere */
 static void gt2_jpn(MapProfile* p) {
 	p->hud.on[2].addr = 0x030019E2;
 	p->hud.backdropWhen[0].addr = 0x0300626C;
+}
+
+/* Super Mario Advance in Japan: the same game; its title's picture is softened in shades of its own */
+static void sma1_jpn(MapProfile* p) {
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 78, .colour = { 0xCECEC6, 0xBDC6D6, 0xE7CEB5, 0xD6D6D6, 0xB5CEEF, 0xA5BDE7, 0xE7E7E7, 0xBDBDB5, 0xCEA58C,
+	                                                  0xA5A5A5, 0xBD9C84, 0xAD8C73 } };
+	p->logo.rev = 3;
+}
+
+/* More Friends of Mineral Town in Japan: its logo's outline is brown and dark green (MFM-5) */
+static void mfomt_jpn(MapProfile* p) {
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 125, .colour = { 0x6BB56B, 0x9CCE9C } };
+	p->logo.fillHoles = 0, memset(p->logo.holes, 0, sizeof(p->logo.holes));
 }
 
 /* Ninja Cop (Europe): its title's NINJA COP to its white outline, without
@@ -28223,10 +28571,12 @@ static void mmbn6_no_prompt(MapProfile* p) {
 }
 static void mmbn6_br5j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6GJ;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 20, .inside = true, .colour = { 0x00104A, 0x102163 } }, p->logo.rev = 2;
 	mmbn6_no_prompt(p);
 }
 static void mmbn6_br6j(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN6FJ;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 20, .inside = true }, p->logo.rev = 2;
 	mmbn6_no_prompt(p);
 }
 /* Wario Land Advance (Japan): its own lettering, the layer as it is (WL4-1) */
@@ -28243,18 +28593,19 @@ static void mpl_jpn(MapProfile* p) {
 /* Mega Man Battle Network 4's other releases: their own logos */
 static void mmbn4_b4be(MapProfile* p) {
 	p->logo.mask = &logoMaskMMBN4BE;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 40, .colour = { 0x31A5BD, 0x214A73, 0xDEAD94 } };
 }
 static void mmbn4_b4wp(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4WP, p->logo.rev = 1;
+	p->logo.mask = &logoMaskMMBN4WP, p->logo.stray.dark = 0, p->logo.rev = 1;
 }
 static void mmbn4_b4bp(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4BP, p->logo.rev = 1;
+	p->logo.mask = &logoMaskMMBN4BP, p->logo.stray.dark = 0, p->logo.rev = 1;
 }
 static void mmbn4_b4wj(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4WJ, p->logo.rev = 2;
+	p->logo.mask = &logoMaskMMBN4WJ, p->logo.stray.dark = 0, p->logo.rev = 2;
 }
 static void mmbn4_b4bj(MapProfile* p) {
-	p->logo.mask = &logoMaskMMBN4BJ, p->logo.rev = 2;
+	p->logo.mask = &logoMaskMMBN4BJ, p->logo.stray.dark = 0, p->logo.rev = 2;
 }
 /* Battle Network Rockman EXE 2 (Japan; its Rev 1 the same): the title's
  * logo on BG3 over its own dark grid, which comes in later */
@@ -28272,7 +28623,8 @@ static void mmbn_jpn(MapProfile* p) {
 	p->logo.maxY = GBA_H;
 	p->logo.edgeClear[0] = 0x52B5FF;
 	p->logo.edgeClearAll = true; /* the blue between the banner and the lettering too */
-	p->logo.rev = 2;
+	p->logo.stray = (typeof(p->logo.stray)) { .dark = 34, .inside = true, .colour = { 0x5294E7, 0x5273CE, 0x4AA5F7, 0x4A52AD, 0x63A5F7 } };
+	p->logo.rev = 3;
 }
 
 /* Mega Man Battle Network 3 White (USA, Europe): its title's streaks are
@@ -28503,6 +28855,7 @@ static void kkk_jpn(MapProfile* p) {
 /* Mario Power Tennis in Europe: the USA's RAM and code, its own logo */
 static void mpt_eur(MapProfile* p) {
 	p->logo.mask = &logoMaskMPTP;
+	p->logo.stray.dark = 0; /* (its outline is green) */
 }
 /* Mario Tennis Advance: the USA's RAM; its camera code (and all around it)
  * 0x8A12C lower. No language list; A at the title would start the game */
@@ -28512,6 +28865,7 @@ static void mpt_jpn(MapProfile* p) {
 	                                   { 0, 60 }, { K_A, 3 }, { 0, 60 }, { K_A, 3 }, { 0, 120 } };
 	SET_LOGO_STEPS(p, steps);
 	p->logo.mask = &logoMaskMPTJ;
+	p->logo.stray.dark = 0; /* (its name's white edge is meant) */
 }
 
 /* Grand Theft Auto Advance in Europe: the same game, with a language screen first (A: English) */
@@ -28778,7 +29132,8 @@ static const Variant variants[] = {
 	/* (Zoids Saga II's addresses: ZlRegion) */
 	{ "AZ2J", "AZ2E", 0, NULL },
 	{ "A4NJ", "A4NE", 0, NULL },
-	{ "BFGJ", "BFGE", 0, NULL },
+	{ "BFGJ", "BFGE", 0, mfomt_jpn },
+	{ "AMAJ", "AMAE", 0, sma1_jpn },
 	/* (Mega Man Battle Network's RAM: the same in every release) */
 	{ "AREP", "AREE", 0, NULL },
 	{ "BHTJ", "BHTE", 0, hpa_jpn },
@@ -29149,6 +29504,39 @@ const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t crc) {
 	for (int i = 0; p && i < p->nLogoFor; ++i)
 		if (p->logoFor[i].crc == crc) return &p->logoFor[i].logo;
 	return p ? &p->logo : NULL;
+}
+
+/* the logos cut out by hand: tools/logo_art.py */
+#include "logo_art.h"
+
+const LogoMask* profile_logo_art(const MapProfile* p, const char* gameCode, const LogoSpec* L, const uint32_t* fg) {
+	if (!p || !gameCode || L != &p->logo) return NULL; /* (a romhack's own recipe) */
+	for (size_t i = 0; i < COUNT(logoArt); ++i) {
+		if (strncmp(logoArt[i].code, gameCode, 4)) continue;
+		const LogoMask* m = logoArt[i].art;
+		if (!fg) return m;
+		/* the ROM's own pixels in it, in order (logo_art.py) */
+		uint32_t crc = 2166136261u;
+		int pos = 0, drawn = 0;
+		for (int r = 0; r < m->nRuns; ++r) {
+			for (int k = 0; k < m->runs[r]; ++k, ++pos) {
+				int at = (m->y + pos / m->w) * GBA_W + m->x + pos % m->w;
+				if (!(r & 1)) continue;
+				if (drawn < m->nPatch && m->patchAt[drawn] == at) {
+					++drawn;
+					continue;
+				}
+				uint32_t c = fg[at];
+				crc = (crc ^ ((c & 0xFF) << 16 | (c & 0xFF00) | (c >> 16 & 0xFF))) * 16777619u;
+			}
+		}
+		if (crc == logoArt[i].crc) return m;
+	}
+	return NULL;
+}
+
+int profile_logo_art_rev(void) {
+	return LOGO_ART_REV;
 }
 
 DumpKind profile_dump(const char* gameCode, uint32_t crc, const char** name) {

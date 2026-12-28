@@ -216,7 +216,8 @@ it lives here:
      branch, from State Saver), a state for every rule and every region the
      fixtures have; say in the checklist where a region has none.
      `tools/make_device_states.py [--games a,b]` makes `build/device-states/`
-     (`<name>.slotN.state` and `TEST-STATES.txt`, stopping on a missing
+     (`<name>.slotN.state`, its picture `.state.png` (GEN-35; needs `make tools`)
+     and `TEST-STATES.txt`, stopping on a missing
      fixture or a name that isn't a dump); `GBADS_DEVICE_STATES=build/device-states GBADS_LANG_ASK=1
      GBADS_WEB_WORK=<scratch>/wasm scripts/build-rocknix.sh` puts them in the
      zip's `states/` folder (dev versions only); `GBADS_LANG_ASK=1` makes it
@@ -427,7 +428,9 @@ release zip, which replaces the main install.
   `src/fonts_data.c` (above), `src/brand_data.c` (artwork
   only: the logo, button prompts and flags; `tools/make_brand.py` needs the
   Futura Bold Italic and Gamecuben fonts, which aren't in the repo: ask the
-  owner for them), `src/logo_masks.c` (`tools/make_logo_masks.py`), `src/upscale_shaders.c`
+  owner for them), `src/logo_masks.c` (`tools/make_logo_masks.py`), `src/logo_art.h`
+  (`tools/logo_art.py`: logos cut out and touched up one by one, from the fixtures' `logo-art/`; used only where the title
+  is the one it was cut from, else the profile's recipe; raise its REV when one changes), `src/upscale_shaders.c`
   (`tools/embed_shaders.py`: the Scaling filter's upscalers, mGBA's shader
   packs in `third_party/mgba-shaders`, run by `src/upscale.c` on SDL's
   OpenGL ES context; issue #89) and
@@ -494,7 +497,7 @@ release zip, which replaces the main install.
   load, 0.5 settings, 0.678 bug, 0.857 close (tapped twice), with or without
   Controls above (profile `controls`), whose tiles are around y 0.773; the
   pin at 0.922,0.820 (0.922,0.758 with Controls), its SNES tile at 0.676,0.773; a tap elsewhere puts the bar
-  away (pinned: opens the menu from outside the bar)), `TICK QUIT`, `TICK LOAD:file.ss` (load a state, the second screen kept). `GBADS_SCREENS=1920x1080,1240x1080` (with `GBADS_WINDOW=1920x2160`) splits the window into two screens of those sizes, stacked, as on devices whose screens differ (AYN Thor; add `--screen_ppi=367,419` for `screen_match = size`). The "Swipe up for quick menu" hint is up for the first 3 s (real time), so pass `--quick_bar_hint=0` for exact pictures (regress.py does). A game with a second button layout (GEN-32) stops at its question in a fresh state folder: `GBADS_CONTROLS_ASK=0` skips it (regress.py sets it). `GBADS_DEBUG=1` logs map captures,
+  away (pinned: opens the menu from outside the bar)), `TICK QUIT`, `TICK LOAD:file.ss` (load a state, the second screen kept). `GBADS_SCREENS=1920x1080,1240x1080` (with `GBADS_WINDOW=1920x2160`) splits the window into two screens of those sizes, stacked, as on devices whose screens differ (AYN Thor; add `--screen_ppi=367,419` for `screen_match = size`). A game with a second button layout (GEN-32) stops at its question in a fresh state folder: `GBADS_CONTROLS_ASK=0` skips it (regress.py sets it). `GBADS_DEBUG=1` logs map captures,
   snapshot and control-scheme switches, taps.
 - `build/host/harness ROM OUTDIR SCRIPT` drives the core frame by frame:
   `load/save NAME`, `wait N`, `hold BUTTONS N`, `shot NAME`, `peek ADDR LEN`,
@@ -811,7 +814,8 @@ release zip, which replaces the main install.
   `tools/ra_mock.py` (a stand-in server on 127.0.0.1:8099) and
   `--retroachievements=1 --ra-username=tester --ra-password=secret
   --ra-host=http://127.0.0.1:8099` (the mock also has game 777's Rich
-  Presence and a leaderboard; `touch /tmp/ra_mock_down` makes unlocks and
+  Presence and a leaderboard; `RA_MOCK_CHALLENGES=ADDR` adds three challenges
+  that overlap; `touch /tmp/ra_mock_down` makes unlocks and
   entries fail with HTTP 503). Hardcore (rule GEN-16: `ra_hardcore`
   in prefs.cfg, the in-game Settings' Play row `@hardcore` (library.c; game.c `sh_shown` / `sh_extra` / `sh_action`), hidden by `RA_HARDCORE_MENU 0` in ra.h until RetroAchievements approves (the owner's rule, Nov 22, 2026; set 1 then, and rewrite the wiki's Hardcore section and the changelog line); `ra_hardcore()` /
   `ra_start_mode` / `ra_set_hardcore` / `ra_reset_wanted` in ra.c) is built

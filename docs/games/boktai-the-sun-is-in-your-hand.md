@@ -23,7 +23,7 @@ Every game also follows the [general rules](README.md#general-rules). The game d
 
 **BT-4. Title.** On the title screen, the file menu and the first start's set-up (sensor and clock notes, Konami logos, caution), the second screen shows the logo, and no captures are tried.
 
-**BT-5. Logo.** The logo is the title's lettering (boktai, ボクらの太陽 in Japan) with its banner, cut out of the sun behind it, the tan blends along the yellow outline left out so that the outline is its edge; PUSH START, the copyright line and the sun are left out. The first start asks about the sensor and the clock before the title, so the hidden copy answers those (A through them, START to end).
+**BT-5. Logo.** The logo is the title's lettering (boktai, ボクらの太陽 in Japan) with its banner, cut out of the sun behind it, the tan blends along the yellow outline left out so that the outline is its edge; PUSH START, the copyright line and the sun are left out. The first start asks about the sensor and the clock before the title, so the hidden copy answers those (A through them, START to end). Its edge is cut and touched up by hand (`tools/logo_art.py`; the owner's notes, Dec 25 and 26, 2026): the letters have one even outline all round, yellow with gold outside it, drawn by GBA DS; none of the tan pixels between them are left, nor along the banner, and the brown ™ is left out.
 
 **BT-6. Game screen untouched.** Nothing leaves the game screen.
 

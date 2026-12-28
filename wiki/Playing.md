@@ -8,7 +8,7 @@ GBA DS opens on a game list on the touchscreen (the bottom screen on the RG DS P
 - **Which games:** the button between the view button and **Settings** says **Supported** (only games with second-screen support, see [[Supported games]]) or **All** (every GBA ROM; the others play normally on one screen). Touch it to switch; GBA DS remembers it (`show_all`).
 - **The other screen** shows the selected game's logo, and the picture where it will resume once you've played it.
 - The list is rebuilt from the ROM folder each time it opens, so games you add or remove show up with nothing to re-run.
-- **First-time setup:** the first time GBA DS starts after it's installed, nine short steps come before the game list: your language, how you play, your screens (a frame round the pictures, where they sit, and whether the game's screen is pixel perfect or full width), how games should look (Crisp pixels, Like a GBA screen or Smooth), how the second screen's pages turn, how you pause, then where the quick bar and a game's own settings are, and how to report a bug. Each choice is an ordinary setting you can change later in Settings; **Skip setup** on the first step keeps everything as it is. Y switches dark and light menus and X the menu colour on any step. To go through it again: Settings > System > **Run setup again**.
+- **First-time setup:** the first time GBA DS starts after it's installed, six short steps come before the game list: your language, how you play, your screens (a frame round the pictures, where they sit, and whether the game's screen is pixel perfect or full width), how games should look (Crisp pixels, Like a GBA screen or Smooth), how the second screen's pages turn, and how you pause. The other screen shows what each choice looks like. Three reminders follow: where the quick bar and a game's own settings are, and how to report a bug. Each choice is an ordinary setting you can change later in Settings; **Skip setup** on the first step keeps everything as it is. Y switches dark and light menus and X the menu colour on any step. To go through it again: Settings > System > **Run setup again**.
 - **First run:** each game's logo is pulled out of the ROM in the background, once. The selected game and the ones on screen go first. Tiles say "Loading thumbnail..." until their logo is ready. You don't have to wait for all of them: if you start a game before its own logo is ready, a "Preparing the game" screen waits for just that one (a few seconds; B goes back). While you play, the rest wait, so the game doesn't start with crackling sound; they carry on when you're back in the game list.
 
 | Input | Action |
@@ -26,7 +26,7 @@ GBA DS opens on a game list on the touchscreen (the bottom screen on the RG DS P
 
 ## Resume points
 
-Leaving a game saves its state automatically, and launching it again picks up exactly there; the game list shows where. **Save on quit** and **Auto-load** (Settings > Games, or the pause menu's Speed tab) switch each half off (`save_on_quit = 0`, `auto_load = 0` in `gba-ds.cfg`). With Save on Quit off and Auto-Load on, the game picks up from the last resume point that was saved. Battery saves (in-game saves) are written as usual too, so they're never at risk.
+Leaving a game saves its state automatically, and launching it again picks up exactly there; the game list shows where. **Save on quit** and **Auto-load** (Settings > Games, or the pause menu's Speed tab) switch each half off (`save_on_quit = 0`, `auto_load = 0` in `gba-ds.cfg`). If you saved to a slot after the last resume point, or there is no resume point, the game list says **Resume from slot 1** (or whichever slot is newest), and starting the game from the list loads that slot. With Auto-load off, the list names your newest save state, but the game starts from the beginning: use **Resume** in Game options (Y) to load it. Battery saves (in-game saves) are written as usual too, so they're never at risk.
 
 ## Save states shared with RetroArch
 
@@ -120,8 +120,6 @@ Swipe up from the bottom edge of the touchscreen for the quick bar, or press **L
 - **Settings** (gear): the pause menu.
 - **Bug Report** (bug): see below.
 - **Close** (walking out of a door): opens the pause menu asking **Close <game>?** (Keep playing, Close game, Close GBA DS); your resume point is saved as usual.
-
-When a game starts, a hint at the bottom of the touchscreen says **Swipe up for quick menu**; it slides away after 3 seconds, or as soon as you touch the screen (`quick_bar_hint = 0` in `gba-ds.cfg` turns it off; with the bar pinned it isn't shown).
 
 Swipe down, or tap anywhere off its buttons, to put the bar away (tap again for the pause menu, unless **In-game pause menu** is **HOME key only**). It also goes when the pause menu opens (HOME or your menu buttons), and after 5 seconds untouched.
 

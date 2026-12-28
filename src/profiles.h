@@ -254,6 +254,7 @@ typedef struct {
 #define LOGO_STEPS 32
 
 /* How a title screen's logo is pulled out of the running game (MapProfile.logo). */
+#define STRAY_COLOURS 12 /* logo.stray.colour's */
 typedef struct {
 	int wait, wait2, layer, maxY;
 	unsigned layers; /* instead of layer: several BG layers (bit i: BG i) */
@@ -262,6 +263,8 @@ typedef struct {
 	bool pressStart, blackIsClear;
 	bool pureBlack; /* with blackIsClear: only 000000 is clear, not the near-blacks: the logo's own darkest shades
 	                 * (Castlevania: Circle of the Moon in Japan, 001010) */
+	int fillHoles; /* clear holes of up to this many pixels inside the logo, which show the title's background through its
+	                * lettering, solid in the mean colour round them (MFM-5). 0: none */
 	int innerBlack; /* clear areas of this many pixels or more, closed in by the logo, are solid where the title
 	                 * screen shows them black (Crash Bandicoot 2's sign; 1: every one); 0: they stay clear, as
 	                 * the holes in most games' letters should */
@@ -301,6 +304,12 @@ typedef struct {
 	 * can't be seen on the idle screen's grey or black: in colour[0] (0xRRGGBB), or, with colour[1] as well, in
 	 * whichever of the two is nearest on the title screen (M12-1, WWT-1, TGR-1). 0: none */
 	struct { int px; uint32_t colour[2]; } rim;
+	/* stray light pixels outside the logo's own dark outline, where the art was softened for the title's background:
+	 * edge pixels lighter than `dark` (0-255; 0: off) that touch a pixel that isn't, `depth` times over (0: 2), made as
+	 * see-through as they're mixed: the outline's colour at the mix's strength, so the edge is soft on any background
+	 * (logo.c stray_soften). `colour`: fringe colours of the game's own, whatever they touch, first; the first `drop` of
+	 * them are cleared (a line in one flat colour, no mix). `inside`: in the logo's closed shapes too, not only round it */
+	struct { int dark, depth, drop; bool inside; uint32_t colour[STRAY_COLOURS]; } stray;
 	int zoom; /* 2 or more: the logo drawn that many times its size, every pixel a whole block (CNS-1); 0: its own size */
 	/* The logo is painted into the whole title picture: render every
 	 * layer and keep the pixels inside this mask (THPS2). */
@@ -1216,6 +1225,9 @@ typedef struct MapProfile {
 		 * Advance 4: World-e's status bar sliding off and back as the
 		 * inventory opens and closes, SM4-8) */
 		MemProbe freeze[2];
+		/* hud.overMap: `freeze` holds its pieces as they were (Dragon Ball Z: The Legacy of Goku's, DBZ-3). Not in
+		 * Dragon Ball: Advanced Adventure, whose pieces go on through its freeze */
+		bool freezePieces;
 		/* A palette entry that says how far the game's fade is, its colour in full in fadeFull: the held picture is darkened
 		 * as much (GEN-30; Max Payne's doorways, whose fade is over in 8 frames) */
 		uint32_t fadeBy;
@@ -1228,6 +1240,9 @@ typedef struct MapProfile {
 			MemProbe when;
 		} fadeAll;
 		uint16_t fadeFull;
+		/* fadeAll by the game's own count of its fade instead of a colour: 256 (none) to 0 (black); *white: how far it is
+		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6) */
+		int (*fadeLit)(Emu* live, int* white);
 		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
 		 * (to white and back, up from black; second.c whole_palette): the second screen
 		 * follows it step for step, down and up, whatever it shows (a captured picture under the HUD's pieces, which
@@ -1423,6 +1438,9 @@ typedef struct MapProfile {
 			 * speech balloon, palette 15, while a box's text, palette 9,
 			 * is up: ML-5, issue #31) */
 			int gamePal;
+			/* the probes are checked again on each line down to this one, above what they're for (0: the first alone;
+			 * Dragon Ball Z: its boxes are copied in while the first lines are drawn, DBZ-5) */
+			int line;
 		} memLayers;
 	} hud;
 
@@ -1611,6 +1629,10 @@ const MapProfile* profile_find(const char* gameCode);
 const MapProfile* profile_find_stable(const char* gameCode);
 /* The logo recipe for this ROM file (its CRC32): a romhack's own, or the profile's */
 const LogoSpec* profile_logo_spec(const MapProfile* p, uint32_t crc);
+/* the release's logo cut out by hand, pixel by pixel (src/logo_art.h), if fg, the picture the recipe takes the logo from,
+ * is the title it was cut from (fg NULL: whether there is one); NULL if not. What it adds to the logo's rev */
+const LogoMask* profile_logo_art(const MapProfile* p, const char* gameCode, const LogoSpec* L, const uint32_t* fg);
+int profile_logo_art_rev(void);
 /* Applies p's romPatch list (all of it, or nothing if any part doesn't
  * match); true if there was one and it went in. */
 bool profile_patch_rom(const MapProfile* p, Emu* e);
