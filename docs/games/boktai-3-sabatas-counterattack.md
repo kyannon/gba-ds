@@ -8,7 +8,7 @@
 | Profile | `src/profiles.c`: the `U33J` entry (`sbd_compose`, Boktai 2's capture; places in `sbdGames`) |
 | Tests | `tests/regress/boktai-3-sabatas-counterattack.json` (`tools/regress.py boktai-3-sabatas-counterattack`) |
 | Toggle | `none`: the Map is the only picture worth showing, the menu's other pages being interactive (as in Boktai) · GEN-14 |
-| Status | in v1.9.7 |
+| Status | in v2.0 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them. Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused.
 
