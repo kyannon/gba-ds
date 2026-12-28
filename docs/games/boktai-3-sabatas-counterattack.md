@@ -24,7 +24,7 @@ As in [Boktai 2](boktai-2-solar-boy-django.md): START opens the game's own menu,
 
 **SSC-2. No prompts.** The menu's title with L and R and its row of dots, "B Back", the "switch map" box and the small arrows at the map's edges are left out. The map shows whole where they were.
 
-**SSC-3. Clock.** The menu's own clock is at the right end of the name bar, where "B Back" was: the digits only, cut from the menu's ITEMS page. It is taken about every 30 seconds.
+**SSC-3. Clock.** The menu's own clock is at the right end of the name bar, where "B Back" was: the digits only, cut from the menu's STATUS page. It is taken about every 30 seconds.
 
 **SSC-4. Last one stays.** In a conversation, a scene, an area's title card, the black between two places, and while the game's own menu is open, the last map stays. Before the first map, the logo.
 
@@ -39,6 +39,8 @@ As in [Boktai 2](boktai-2-solar-boy-django.md): START opens the game's own menu,
 **SSC-9. English patch.** With the English translation (v0.7b) every rule holds, and the logo is the same: the patch leaves the title as it is. The "unknown" page keeps its Japanese words, as the patch leaves them.
 
 **SSC-10. No Map page.** Where the game's menu has no Map page, the second screen shows the logo, not the map of the place before, and nothing is tried: San Miguel's shops and houses, the opening, the last area, the boss missions and the bike race (which has no menu at all).
+
+**SSC-11. Sunrise or sunset.** At the map's top right, the second screen has the time of the next one: the sunset (日の入) by day, the sunrise (日の出) by night. It is the STATUS page's own line, cut out with the page's cream round it; the game has no page with both. It covers that corner of the map. It is taken with the clock, and stays with the map (SSC-4); the "unknown" page has it too. With the English patch the words stay in Japanese, as the patch leaves them.
 
 ## Addresses
 
@@ -76,13 +78,13 @@ All 496 were visited so on Dec 28, 2026: every one where the menu has a Map page
 
 ## For the merge
 
-**Changelog line:** Boktai 3: Sabata's Counterattack (Shin Bokura no Taiyou in Japan): the map of the floor you're on is on the second screen as you walk about, with Django's place on it, the place's name and the time. The English translation (v0.7b) works too.
+**Changelog line:** Boktai 3: Sabata's Counterattack (Shin Bokura no Taiyou in Japan): the map of the floor you're on is on the second screen as you walk about, with Django's place on it, the place's name, the time, and when the sun next rises or sets. The English translation (v0.7b) works too.
 
 **Wiki section:**
 
 ### Boktai 3: Sabata's Counterattack (Shin Bokura no Taiyou in Japan)
 
-- **Walking about and fighting, bosses included:** the map from the START menu, with Django's face where you are, the place's name and the time. Until you find a floor's map, the game's own "unknown" page.
+- **Walking about and fighting, bosses included:** the map from the START menu, with Django's face where you are, the place's name, the time, and the next sunrise (日の出) or sunset (日の入) at the top right. Until you find a floor's map, the game's own "unknown" page.
 - **Conversations and the menu:** the last map stays.
 - **San Miguel's shops and houses, the last area, the boss missions and the bike race:** the logo, as the game has no map there.
 - **Title, set-up, the opening and its boss:** the logo.

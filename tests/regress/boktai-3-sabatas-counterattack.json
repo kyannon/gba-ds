@@ -11,7 +11,8 @@
     "SSC-1",
     "SSC-2",
     "SSC-3",
-    "SSC-7"
+    "SSC-7",
+    "SSC-11"
    ],
    "shots": {
     "start": 120,
@@ -41,7 +42,8 @@
     "SSC-1",
     "SSC-2",
     "SSC-3",
-    "SSC-7"
+    "SSC-7",
+    "SSC-11"
    ],
    "shots": {
     "start": 120
@@ -68,7 +70,8 @@
    "desc": "a room further on, no map found yet: the game's own page says so",
    "rules": [
     "SSC-1",
-    "SSC-3"
+    "SSC-3",
+    "SSC-11"
    ],
    "shots": {
     "start": 120
@@ -655,7 +658,8 @@
    "desc": "a boss in the White Forest: the map is taken in the fight, its room red",
    "rules": [
     "SSC-1",
-    "SSC-2"
+    "SSC-2",
+    "SSC-11"
    ],
    "shots": {
     "start": 200
@@ -676,7 +680,8 @@
    "desc": "the Dark Castle's earth floor, in the rain",
    "rules": [
     "SSC-1",
-    "SSC-3"
+    "SSC-3",
+    "SSC-11"
    ],
    "shots": {
     "start": 200
@@ -814,7 +819,8 @@
    "rules": [
     "SSC-9",
     "SSC-1",
-    "SSC-3"
+    "SSC-3",
+    "SSC-11"
    ],
    "shots": {
     "start": 200
@@ -1028,7 +1034,8 @@
     "SSC-9",
     "SSC-1",
     "SSC-2",
-    "SSC-3"
+    "SSC-3",
+    "SSC-11"
    ],
    "shots": {
     "start": 120
