@@ -3969,7 +3969,12 @@ static const char* bf_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * 0x498C, 0x18C6 again once it's all in (the same in every release) (ML-3) */
 #define ML_PALBUF 0x02000260
 #define ML_V_STAR 0xF0000164
+#define ML_V_AWAY 0xF0000165 /* 1 in a battle, on the title, in the credits and after them (ML-1) */
 static uint32_t ml_virt(Emu* e, uint32_t addr) {
+	if (addr == ML_V_AWAY) {
+		const uint16_t st = emu_read16(e, ML_STATE);
+		return (st & 0xFF) == 3 || (st & 0xFF) == 2 || st == 0x1F08 || st == 0x8605 || st == 0x1808;
+	}
 	if (addr != ML_V_STAR) return 0;
 	const uint16_t c = emu_read16(e, ML_PALBUF + 2);
 	return !emu_read16(e, ML_PALBUF) && c && emu_read16(e, ML_PALBUF + 4) == 2 * c && emu_read16(e, ML_PALBUF + 6) == 3 * c;
@@ -6762,8 +6767,9 @@ static const char* hm_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * memory, not pixels:
  *   GS_FMENU  1 while SELECT's menu or one of its screens is up, else 0
  *             (walking about, in a battle, on the title)
- *   GS_SCREEN 1 while one of the menu's screens (Psynergy, Item, Status)
- *             is up, else 0
+ *   GS_SCREEN bit 2 while the menu's Status (or its Djinn screen) is up;
+ *             on the world map too. (Its other bits come and go. Until Dec 28, 2026 0x02030E64, whose place holds
+ *             other things on the world map: no Status was ever taken there)
  * The menu always opens on its first icon, and its last is Status (LEFT
  * from the first wraps to it), so reaching it by LEFT needs no count of
  * the icons (Djinn come later). Nothing in memory tells the Status from
@@ -6776,14 +6782,18 @@ static const char* hm_compose(Emu* s, const void* state, uint32_t* out, int w, i
  * B back to the party menu, LEFT to Status, A, R to that character.
  *   GS_INPUT  5 while the player chooses (the menus, the Status), else 0
  *   GS_BSCENE 0x5F walking about and on the title (0xFF for a moment going
- *             through a doorway); in a battle 3 while
+ *             through a doorway; 0x5F in the battle a Djinni shows, which plays by itself, told by the
+ *             video mode: 1 in battles, 0 walking about, 2 on the world map); in a battle 3 while
  *             it plays out, 6 on its Status, 255 in its menus
  *   GS_BMENU  0 in the party menu, 2 in a character's menu, 3 on the Status
  *             (GS_BSCENE reads 6 or 7 there: not used for it)
  *   GS_WHO    the character choosing (0 the first)
- * The title: its emblem (GS_V_TITLE). */
+ * The title: its emblem (GS_V_TITLE). The start-up logos, the opening and the file menu before it: GS_BOOT_DISP. */
+#define GS_BOOT_DISP 0x1540
+#define GS_CREDITS_DISP 0x1C40 /* (0x1040 for the last of them, on black) */
 #define GS_FMENU 0x02030172
-#define GS_SCREEN 0x02030E64
+#define GS_SCREEN 0x0200006A
+#define GS_SCREEN_BIT 4
 #define GS_INPUT 0x0300037A
 #define GS_BSCENE 0x03001812
 #define GS_BMENU 0x030017C3
@@ -6796,22 +6806,33 @@ static const char* hm_compose(Emu* s, const void* state, uint32_t* out, int w, i
                                 * the pictures from before go (GS-4, GS-8) */
 static const Probe gsTitle[8] = { { 150, 50, 0x844A29 }, { 165, 53, 0x945A29 }, { 134, 57, 0x734A29 }, { 149, 57, 0xBD734A },
                                   { 164, 60, 0xB5734A }, { 64, 63, 0x8C6B4A }, { 79, 63, 0x9C6339 }, { 94, 63, 0x9C6B4A } };
+/* (The Lost Age's too) the last pictures taken are a battle's (set where they're taken, on the hidden copy's thread): not for walking about (GS-7) */
+static volatile bool gsTakenBattle;
+/* the battle a Djinni shows, playing by itself (GS-8) */
+static bool gs_shown_battle(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 7) == 1 && emu_read8(e, GS_BSCENE + GS_GER(e)) == 0x5F;
+}
 static uint32_t gs_virt(Emu* e, uint32_t addr) {
 	bool title = som_probes(e, gsTitle, 8, 7, 8);
 	if (addr == GS_V_TITLE) return title;
+	if (addr == GS_V_FORGET) {
+		const uint16_t disp = emu_read16(e, 0x04000000);
+		if (disp == GS_BOOT_DISP || disp == GS_CREDITS_DISP || disp == 0x1040 || gs_shown_battle(e)) return 1;
+		if (gsTakenBattle && emu_read8(e, GS_BSCENE + GS_GER(e)) == 0x5F && emu_read8(e, GS_INPUT) != 5) return 1; /* (out of the battle) */
+	}
 	if (addr == GS_V_FORGET) return title || (emu_read8(e, GS_BSCENE + GS_GER(e)) < 0x5F && emu_read8(e, GS_INPUT) != 5); /* (0xFF going through a doorway too: not a battle) */
 	return 0;
 }
 
 static bool gs_walking(Emu* s) {
-	return emu_read8(s, GS_FMENU) == 0 && emu_read8(s, GS_SCREEN) == 0;
+	return emu_read8(s, GS_FMENU) == 0;
 }
 static bool gs_menu(Emu* s) {
-	return emu_read8(s, GS_FMENU) == 1 && emu_read8(s, GS_SCREEN) == 0;
+	return emu_read8(s, GS_FMENU) == 1 && !(emu_read8(s, GS_SCREEN) & GS_SCREEN_BIT);
 }
 /* one of the menu's screens: the Status, when reached by its icon */
 static bool gs_status(Emu* s) {
-	return emu_read8(s, GS_FMENU) == 1 && emu_read8(s, GS_SCREEN) == 1;
+	return emu_read8(s, GS_FMENU) == 1 && (emu_read8(s, GS_SCREEN) & GS_SCREEN_BIT);
 }
 /* a battle's party menu, settled (a character's menu passes through 0
  * on the way back to the one before) */
@@ -6979,24 +7000,32 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 	emu_hide_sprites(s, NULL, 0); /* (what the last picture left out) */
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
+	if (gs_shown_battle(s)) return "a battle the game plays by itself"; /* (the logo: GS-8) */
 	if (emu_read8(s, GS_INPUT) == 5) {
 		/* a battle, the player choosing: the battle's Status of the one choosing (GS-7) */
 		int who = emu_read8(s, GS_WHO);
 		bool wasStatus = emu_read8(s, GS_BMENU + GS_GER(s)) == 3; /* (back in the menu, its cursor stays on Status) */
-		for (int i = 0; i < 6 && !gs_party_menu(s); ++i) aw_run(s, K_B, 6);
-		if (!gs_party_menu(s)) return "not in the party menu";
-		if (!wasStatus) {
-			aw_run(s, K_LEFT, 6); /* (to its last icon: Status) */
-			aw_run(s, 0, 12);
+		/* LEFT to its last icon, Status: once from Fight, where it opens, twice from Flee, none from Status. Nothing found
+		 * says where the cursor is: the next number tried, from the start, when it isn't the Status that opened */
+		for (int t = 0; t < 3; ++t) {
+			if (t && (!emu_state_load(s, state) || emu_cancelled(s))) return "called off";
+			for (int i = 0; i < 6 && !gs_party_menu(s); ++i) aw_run(s, K_B, 6);
+			if (!gs_party_menu(s)) return "not in the party menu";
+			for (int left = wasStatus ? t : (t + 1) % 3; left > 0; --left) {
+				aw_run(s, K_LEFT, 6);
+				aw_run(s, 0, 12);
+			}
+			aw_run(s, K_A, 6);
+			for (int f = 0; f < 60 && emu_read8(s, GS_BMENU + GS_GER(s)) != 3; ++f) emu_frame_blind(s, 0);
+			if (emu_read8(s, GS_BMENU + GS_GER(s)) == 3) break;
 		}
-		aw_run(s, K_A, 6);
-		for (int f = 0; f < 60 && emu_read8(s, GS_BMENU + GS_GER(s)) != 3; ++f) emu_frame_blind(s, 0);
 		if (emu_read8(s, GS_BMENU + GS_GER(s)) != 3) return "the battle's Status didn't open";
 		emu_hide_sprites(s, &gsHandBattle, 1); /* (GS-7) */
 		aw_run(s, 0, 16);
 		/* a page per fighter, the one choosing first (GS-7) */
 		const char* err = gs_battle_pages(s, gs_battle_status, who < 8 ? who : 0, max, nOut);
 		if (err) return err;
+		gsTakenBattle = true;
 		uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_battle_pages) */
 		for (int k = 0; k < *nOut; ++k) {
 			rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -7007,6 +7036,7 @@ static const char* gs_compose(Emu* s, const void* state, uint32_t* const* out, i
 	if (emu_read8(s, GS_BSCENE + GS_GER(s)) != 0x5F) return "a battle playing out"; /* (the logo: GS-8) */
 	const char* err = gs_status_pages(s, gs_walking, gs_menu, gs_status, &gsHandWalk, 1, max, nOut); /* (GS-1) */
 	if (err) return err;
+	gsTakenBattle = false;
 	uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_status_pages) */
 	for (int k = 0; k < *nOut; ++k) {
 		rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -7085,7 +7115,7 @@ static uint32_t gs2_virt(Emu* e, uint32_t addr) {
 	const Gs2Addr* a = gs2_addr(e);
 	uint16_t map = emu_read16(e, a->map);
 	if (addr == GS2_V_TITLE) return map == 0;
-	if (addr == GS2_V_FORGET) return map == 0 || (map == GS2_BATTLE && emu_read8(e, a->input) != 5);
+	if (addr == GS2_V_FORGET) return map == 0 || (map == GS2_BATTLE ? emu_read8(e, a->input) != 5 : gsTakenBattle); /* (out of the battle: GS2-7) */
 	return 0;
 }
 
@@ -7151,6 +7181,7 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 		/* a page per fighter, the one choosing first (GS2-7) */
 		const char* err = gs_battle_pages(s, gs2_battle_status, slot, max, nOut);
 		if (err) return err;
+		gsTakenBattle = true;
 		uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_battle_pages) */
 		for (int k = 0; k < *nOut; ++k) {
 			rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -7161,6 +7192,7 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 	}
 	const char* err = gs_status_pages(s, gs2_walking, gs2_menu, gs2_status, gs2Walk, 2, max, nOut); /* (GS2-1) */
 	if (err) return err;
+	gsTakenBattle = false;
 	uint32_t (*const gsPage)[GBA_W * GBA_H] = pageBufGet(); /* (made by gs_status_pages) */
 	for (int k = 0; k < *nOut; ++k) {
 		rows_out(gsPage[k], out[k], w, h, 0, GBA_H);
@@ -9840,8 +9872,11 @@ static bool mmbnDescOld;        /* a state was loaded since the job running bega
 static int mmbnDescTries;       /* failed tries for this key: again after half a second, three at most */
 static int mmbnDescWait;
 
+static bool rtLoaded; /* (Rhythm Tengoku, rt_card: a state was loaded) */
+
 /* a state was loaded: the last chip isn't this moment's, wherever the cursor is */
 void profile_state_loaded(void) {
+	rtLoaded = true;
 	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
 	mmbnDescOld = work_busy(&mmbnDescWork);
 }
@@ -11195,13 +11230,17 @@ static const char* hpa_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define SM3_V_LIVE 0xF0000070
 /* 1 anywhere but a level or a world's panel (the titles, file menu,
  * opening, island map, a bonus game, Mario Bros.): the logo, the last
- * picture forgotten (SM3-4) */
+ * picture forgotten (SM3-4); on a world's panel too, while that picture
+ * is a level's status screen (SM3-3) */
 #define SM3_V_MENU 0xF0000071
+
+/* the last picture taken: the screen it's of (set where it's taken, on the hidden copy's thread) */
+static volatile uint8_t sm3Taken = SM3_ON_PANEL;
 
 static uint32_t sm3_virt(Emu* e, uint32_t addr) {
 	uint8_t s = emu_read8(e, SM3_SCREEN);
 	if (addr == SM3_V_LIVE) return s == SM3_IN_LEVEL || s == SM3_ON_PANEL;
-	if (addr == SM3_V_MENU) return s != SM3_IN_LEVEL && s != SM3_ON_PANEL;
+	if (addr == SM3_V_MENU) return s != SM3_IN_LEVEL && (s != SM3_ON_PANEL || sm3Taken == SM3_IN_LEVEL);
 	return 0;
 }
 
@@ -11479,9 +11518,11 @@ static const char* sm3_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	uint8_t screen = emu_read8(s, SM3_SCREEN);
-	if (screen == SM3_IN_LEVEL) return sm3_status_page(s, out, w, h);
-	if (screen == SM3_ON_PANEL) return sm3_score_page(s, out, w, h);
-	return "map button did nothing";
+	const char* err = "map button did nothing";
+	if (screen == SM3_IN_LEVEL) err = sm3_status_page(s, out, w, h);
+	if (screen == SM3_ON_PANEL) err = sm3_score_page(s, out, w, h);
+	if (!err && !emu_cancelled(s)) sm3Taken = screen;
+	return err;
 }
 
 /* ---------------------------------------------------------------- Eragon
@@ -15068,6 +15109,125 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	emu_layers(s, 0x1F);
 	emu_state_load(s, tmp); /* every layer back on */
 	free(tmp);
+	return NULL;
+}
+
+/* ---------------------------------------------------------- Taxi 3
+ *
+ * Driving is one of the game's screens (TX3_SCREEN 0x1D, its pause too). START's pause is a blue taxi meter drawn into the
+ * road's bitmap: Continuer, Objectif, Quitter; Objectif shows the mission's current goal on the same meter, without a
+ * cursor. The text is the ROM's, so a translation's shows as it is: nothing here reads it (TX3-4, TX3-8). */
+#define TX3_SCREEN 0x03007018u
+#define TX3_DRIVING 0x1D
+#define TX3_PAUSED 0x03000164u /* 1 from the frame START is taken */
+#define TX3_CURSOR 0x03000165u /* 0 Continuer, 1 Objectif, 2 Quitter */
+#define TX3_PAGE 0x03000428u   /* 1 while Objectif's page is up */
+#define TX3_V_OUT 0xF0000E30u  /* not driving: the logo, the goal forgotten (TX3-7) */
+/* the meter on the game's screen: rows 20-123, x 54-181; its rounded corners, by how far in each row starts */
+#define TX3_Y0 20
+#define TX3_ROWS 104
+#define TX3_X0 54
+#define TX3_COLS 128
+#define TX3_TO_X 56 /* where it goes: the middle of the second screen, under the time, the speed and the distance */
+#define TX3_TO_Y 42
+
+static uint32_t tx3_virt(Emu* e, uint32_t addr) {
+	return addr == TX3_V_OUT && emu_read8(e, TX3_SCREEN) != TX3_DRIVING;
+}
+
+/* The gauges the game paints into its street, taken out of the played copy (TX3-9): the fuel (code at 0x08010264) and, in
+ * the missions that have one, the thin red bar beside it (0x08010282). The hidden copy's ROM has both, so its next street
+ * has them: at x 225-233 and 217-221, to row 100, from row 54 or 39. A black edge (colour 255) all round. */
+static const uint8_t tx3Fuel[] = { 0xFE, 0xF7, 0xEC, 0xFD }, tx3Bar[] = { 0xFF, 0xF7, 0x0F, 0xF8 };
+static const uint8_t tx3None[] = { 0xC0, 0x46, 0xC0, 0x46 }; /* nop, nop */
+#define TX3_G_X0 217
+#define TX3_G_X1 233
+#define TX3_G_Y0 30
+#define TX3_G_Y1 100
+#define TX3_G_TO_X 193 /* beside the meter */
+#define TX3_G_TO_Y 125 /* (its lowest row) */
+static bool tx3_gauges(Emu* s, uint32_t* to) {
+	uint32_t page = 0;
+#define TX3_PX(x, y) emu_read8(s, page + (uint32_t) (y) * GBA_W + (uint32_t) (x))
+#define TX3_EDGE(x, y) (TX3_PX(x, y) == 0xFF)
+	bool up = false;
+	for (int f = 0; f < 40 && !up && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		page = emu_io16(s, 0) & 0x10 ? 0x0600A000 : 0x06000000;
+		up = true;
+		for (int y = 60; y <= TX3_G_Y1 && up; ++y) up = TX3_EDGE(225, y) && TX3_EDGE(233, y);
+	}
+	if (!up) return false;
+	const bool bar = TX3_EDGE(217, 70) && TX3_EDGE(221, 70) && TX3_EDGE(217, 95) && TX3_EDGE(221, 95) && TX3_PX(219, 95) != 0xFF;
+	for (int y = TX3_G_Y1; y >= TX3_G_Y0 && TX3_EDGE(225, y) && TX3_EDGE(233, y); --y) {
+		for (int x = TX3_G_X0; x <= TX3_G_X1; ++x) {
+			if (x < 225 && (!bar || x > 221)) continue;
+			const uint16_t c = emu_read16(s, 0x05000000 + 2u * TX3_PX(x, y));
+			const uint32_t r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
+			to[(y - TX3_G_Y1 + TX3_G_TO_Y) * GBA_W + x - TX3_G_X0 + TX3_G_TO_X] = 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+		}
+	}
+#undef TX3_EDGE
+#undef TX3_PX
+	return true;
+}
+
+/* The goal (TX3-4): START on the hidden copy, the cursor moved to Objectif by reading it, A, and the meter alone once its
+ * page is up and still; clear round it, where the backdrop shows */
+static const char* tx3_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	static const uint8_t in[] = { 10, 8, 7, 6, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1 };        /* from the top */
+	static const uint8_t up[] = { 11, 9, 8, 7, 6, 5, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1 };       /* from the bottom */
+	if (w != GBA_W || h != GBA_H) return "wrong size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (emu_read8(s, TX3_SCREEN) != TX3_DRIVING || emu_read8(s, TX3_PAUSED)) return "not driving";
+	memset(out, 0, (size_t) GBA_W * GBA_H * 4);
+	tx3_gauges(s, out); /* (first: the pause has them off) */
+	int f;
+	for (int t = 0; t < 4 && !emu_read8(s, TX3_PAUSED) && !emu_cancelled(s); ++t) aw_run(s, K_START, 4), aw_run(s, 0, 6);
+	if (!emu_read8(s, TX3_PAUSED)) return "START didn't pause";
+	/* (the menu takes no buttons till the meter has risen into place) */
+	for (f = 0; f < 20 && emu_read8(s, TX3_CURSOR) != 1 && emu_read8(s, TX3_PAUSED) && !emu_cancelled(s); ++f) {
+		aw_run(s, emu_read8(s, TX3_CURSOR) < 1 ? K_DOWN : K_UP, 4);
+		aw_run(s, 0, 6);
+	}
+	if (emu_read8(s, TX3_CURSOR) != 1 || !emu_read8(s, TX3_PAUSED)) return "cursor not on the goal";
+	emu_frame(s, 0);
+	uint32_t* was = calloc(2 * TX3_ROWS * TX3_COLS, 4);
+	if (!was) return "no memory";
+	uint32_t* menu = &was[TX3_ROWS * TX3_COLS];
+	for (int y = 0; y < TX3_ROWS; ++y) memcpy(&menu[y * TX3_COLS], &emu_fb(s)[(TX3_Y0 + y) * GBA_W + TX3_X0], TX3_COLS * 4);
+	aw_run(s, K_A, 4);
+	/* (the page's value is set before its picture is up: the picture has to have changed from the menu's as well. The game
+	 * draws into two pictures by turns, so it's looked at till it has held for four frames) */
+	int same = 0;
+	for (f = 0; f < 90 && same < 4 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		bool as = true, asMenu = true;
+		for (int y = 0; y < TX3_ROWS; ++y) {
+			const uint32_t* row = &fb[(TX3_Y0 + y) * GBA_W + TX3_X0];
+			const int i = y < (int) sizeof(in) ? in[y] : TX3_ROWS - 1 - y < (int) sizeof(up) ? up[TX3_ROWS - 1 - y] : 0;
+			as = as && !memcmp(&was[y * TX3_COLS + i], &row[i], (size_t) (TX3_COLS - 2 * i) * 4);
+			asMenu = asMenu && !memcmp(&menu[y * TX3_COLS + i], &row[i], (size_t) (TX3_COLS - 2 * i) * 4);
+			memcpy(&was[y * TX3_COLS], row, TX3_COLS * 4);
+		}
+		same = as && !asMenu && emu_read8(s, TX3_PAGE) == 1 ? same + 1 : 0;
+	}
+	const bool still = same >= 4;
+	/* (GEN-3: its screen's blue, left and right of the words, where no letter reaches) */
+#define TX3_BLUE(x, y) (((was[(y) * TX3_COLS + (x)] >> 16) & 0xFF) > 0x80 && ((was[(y) * TX3_COLS + (x)]) & 0xFF) < 0x30)
+	const bool blue = TX3_BLUE(11, 40) && TX3_BLUE(116, 40) && TX3_BLUE(64, 92);
+#undef TX3_BLUE
+	if (!still || !blue || emu_read8(s, TX3_PAGE) != 1) {
+		free(was);
+		return "no meter";
+	}
+	for (int y = 0; y < TX3_ROWS; ++y) {
+		const int i = y < (int) sizeof(in) ? in[y] : TX3_ROWS - 1 - y < (int) sizeof(up) ? up[TX3_ROWS - 1 - y] : 0;
+		for (int x = i; x < TX3_COLS - i; ++x) out[(TX3_TO_Y + y) * GBA_W + TX3_TO_X + x] = was[y * TX3_COLS + x] | 0xFF000000;
+	}
+	free(was);
 	return NULL;
 }
 
@@ -21379,6 +21539,273 @@ static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, i
 	return tt_pages_at(s, state, out, n, step, w, h, &ttJ);
 }
 
+/* Rhythm Tengoku (docs/games/rhythm-tengoku.md): each rhythm game opens with a title card of its own, a whole screen
+ * drawn by an "engine" of its own (the game's word for the part of a scene that runs), before the practice. The card's last
+ * picture is kept (snap.step) and stays on the second screen from the end of the card to the end of the results (RTG-2).
+ * What the game is on is its own scene pointer; Rev 1's cartridge data is 0x30 lower, its RAM the same. */
+#define RT_SCENE 0x03000000      /* the scene running, a record in the cartridge; 0 for a frame between two */
+#define RT_SCENE_DATA 0x030046A4 /* its data, in EWRAM: a rhythm game's has its engine at +0x10 */
+#define RT_GAME_DATA 0x5BC       /* how much data a rhythm game's scene asks for (the record's +0x18), and no other's */
+#define RT_CARD_LO 0x089EA0D8    /* the title cards' engines, all together: Sneaky Spirits' the first... */
+#define RT_CARD_HI 0x089EDE74    /* ...Wizard's Waltz' the last */
+#define RT_RESULTS_LO 0x089D7634 /* the results' three scenes and the picture after them */
+#define RT_RESULTS_HI 0x089D7C18
+#define RT_PERFECT 0x089CFD60    /* the certificate for a Perfect */
+/* the logo's sprites: not the stars (tiles 264 to 279, 340 to 379; the TM is among those) */
+#define RT_LOGO { .steps = { { 0, 400 }, { K_A, 4 }, { 0, 420 } }, .layers = 0x10, .minY = 44, .maxY = 118, \
+                      .edgeClear = { 0x735AFF, 0x9484FF, 0xBDADFF }, /* (the rim mixed with the sky) */ \
+                      .hide = { { -64, -64, 255, 191, 264, 279, -1 }, { -64, -64, 255, 191, 340, 379, -1 } } }
+/* (Rhythm Heaven Silver: the line above the name comes lower, tiles 149 to 263, and the name is in other tiles) */
+#define RT_SILVER { .steps = { { 0, 400 }, { K_A, 4 }, { 0, 420 } }, .layers = 0x10, .minY = 44, .maxY = 118, \
+                      .edgeClear = { 0x735AFF, 0x9484FF, 0xBDADFF }, /* (the rim mixed with the sky) */ \
+                    .hide = { { -64, -64, 255, 191, 149, 279, -1 }, { -64, -64, 255, 191, 340, 379, -1 } } }
+static const LogoFor rtLogos[] = {
+	{ 0xBAF7FFD2, "Rhythm Heaven Silver beta 13a", RT_SILVER },
+	{ 0xBF10B2A7, "Rhythm Heaven Silver beta 14", RT_SILVER },
+};
+#define RT_SKIPPED 0xDC /* (from a game's scene to the one its practice skipped with SELECT goes on in: the next record) */
+static struct { uint32_t scene, last; bool taken; } rt; /* the card's scene; the last one seen but results */
+static int rt_card(Emu* e, bool shown) {
+	if (!e) {
+		memset(&rt, 0, sizeof(rt)), rtLoaded = false;
+		return SNAP_NOTHING;
+	}
+	uint32_t sc = emu_read32(e, RT_SCENE), up = emu_read8(e, 0x080000BC) ? 0x30 : 0; /* (the header's version byte: Rev 1) */
+	if (sc < 0x08000000 || sc >= 0x0A000000) return SNAP_NOTHING;
+	const bool game = emu_read16(e, sc + 0x18) == RT_GAME_DATA;
+	const bool results = (sc + up >= RT_RESULTS_LO && sc + up <= RT_RESULTS_HI) || sc + up == RT_PERFECT;
+	uint32_t data = emu_read32(e, RT_SCENE_DATA), engine = game && data >> 24 == 2 ? emu_read32(e, data + 0x10) : 0;
+	if (rtLoaded) {
+		/* (the state's own card, if it has one, is this moment's) */
+		rtLoaded = false;
+		memset(&rt, 0, sizeof(rt));
+		/* (the state's own picture is up in either of the game's scenes: which one the card was in doesn't matter from here) */
+		if (shown && (game || results)) rt.taken = true, rt.scene = rt.last = sc;
+	}
+	if (!game && !results) return rt.last = sc, SNAP_DROP;
+	if (results) return rt.taken && (rt.last == rt.scene || rt.last == rt.scene + RT_SKIPPED) ? SNAP_SHOW : SNAP_DROP;
+	if (!engine) return SNAP_NOTHING; /* (the scene is starting) */
+	if (engine + up >= RT_CARD_LO && engine + up <= RT_CARD_HI) {
+		rt.taken = true, rt.scene = rt.last = sc;
+		return SNAP_TAKE;
+	}
+	rt.last = sc;
+	return rt.taken && (sc == rt.scene || sc == rt.scene + RT_SKIPPED) ? SNAP_SHOW : SNAP_DROP;
+}
+
+/* Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe; docs/games/game-and-watch-gallery-4.md): in a game
+ * its name from Game Select, twice its size, over Game Select's own pattern, and in a Modern game the score and the
+ * misses under it, off the game screen. The scene the game is on is a byte (the same RAM in both releases), one number
+ * for each game's Modern version and one for its Classic one; gwg_pick gives each way of laying out a Modern score a
+ * variant of its own (GWA1 to GWA7), and every Classic game one (GWA8). */
+#define GWG_SCENE 0x03001314
+#define GWG_V_LAYOUT 0xF0000001u
+enum { GWG_NONE, GWG_TOP, GWG_MARIO, GWG_FIRE_ATTACK, GWG_FIRE, GWG_DKJR, GWG_DK3, GWG_BOXING, GWG_CLASSIC };
+typedef struct {
+	uint8_t modern, classic, layout;
+	bool blue;            /* on Game Select's left list (blue), not its right one (pink) */
+	uint32_t tiles, pal;  /* its name's tiles and colours (USA's; Europe's 4 lower), 0: among the list's own */
+} GwgGame;
+static const GwgGame gwgGames[] = {
+	{ 0x0E, 0x0D, GWG_TOP, false, 0x0836A770, 0x0836A9C0 },         /* Chef */
+	{ 0x12, 0x11, GWG_MARIO, false, 0x0836AFFC, 0x0836B2D8 },       /* Mario Bros. */
+	{ 0x10, 0x0F, GWG_TOP, false, 0x0836A4C4, 0x0836A748 },         /* Donkey Kong */
+	{ 0x05, 0x06, GWG_TOP, false, 0x08369DE0, 0x0836A0BC },         /* Octopus */
+	{ 0x18, 0x17, GWG_FIRE_ATTACK, false, 0x0836B974, 0x0836BC9C }, /* Fire Attack */
+	{ 0x04, 0x03, GWG_FIRE, true, 0, 0 },                           /* Fire */
+	{ 0x16, 0x15, GWG_BOXING, true, 0x0836B300, 0x0836B63C },       /* Boxing */
+	{ 0x0C, 0x0B, GWG_TOP, true, 0x0836A0E4, 0x0836A49C },          /* Rain Shower */
+	{ 0x1A, 0x19, GWG_TOP, true, 0x0836B668, 0x0836B94C },          /* Mario's Cement Factory */
+	{ 0x14, 0x13, GWG_DKJR, true, 0x0836A9E8, 0x0836AC70 },         /* Donkey Kong Jr. */
+	{ 0x1D, 0x1B, GWG_DK3, true, 0x0836AC98, 0x0836AFCC },          /* Donkey Kong 3 */
+};
+/* the game being played, and how its counters are laid out (GWG_NONE: Game Select, a card, the title, the gallery) */
+static const GwgGame* gwg_game(Emu* e, int* layout) {
+	uint8_t sc = emu_read8(e, GWG_SCENE);
+	for (size_t i = 0; i < COUNT(gwgGames); ++i) {
+		if (sc != gwgGames[i].modern && sc != gwgGames[i].classic) continue;
+		*layout = sc == gwgGames[i].modern ? gwgGames[i].layout : GWG_CLASSIC;
+		return &gwgGames[i];
+	}
+	*layout = GWG_NONE;
+	return NULL;
+}
+static const char* gwg_pick(Emu* e) {
+	static const char* const codes[] = { NULL, "GWA1", "GWA2", "GWA3", "GWA4", "GWA5", "GWA6", "GWA7", "GWA8" };
+	int layout;
+	gwg_game(e, &layout);
+	return codes[layout];
+}
+/* the layout while the game is up: the scene's number changes as its card starts to fade, before the game is set up, and
+ * the game then opens through growing shapes with only the sprite window on; both windows are on from there to the
+ * end of the game, paused and at GAME OVER too (GWG-5) */
+static uint32_t gwg_virt(Emu* e, uint32_t addr) {
+	int layout = GWG_NONE;
+	if (addr == GWG_V_LAYOUT && (emu_io16(e, 0x00) & 0x6000) == 0x6000) gwg_game(e, &layout);
+	return (uint32_t) layout;
+}
+
+/* a block the cartridge keeps compressed (the BIOS's LZ77), `size` bytes unpacked; false if it isn't one that long */
+static bool gwg_unpack(Emu* e, uint32_t at, uint8_t* out, uint32_t size) {
+	if (emu_read32(e, at) != (size << 8 | 0x10)) return false;
+	at += 4;
+	for (uint32_t n = 0; n < size;) {
+		uint8_t flags = emu_read8(e, at++);
+		for (int i = 0; i < 8 && n < size; ++i, flags <<= 1) {
+			if (!(flags & 0x80)) {
+				out[n++] = emu_read8(e, at++);
+				continue;
+			}
+			uint32_t b = (uint32_t) emu_read8(e, at) << 8 | emu_read8(e, at + 1), back = (b & 0xFFF) + 1;
+			at += 2;
+			if (back > n) return false;
+			for (uint32_t k = (b >> 12) + 3; k && n < size; --k, ++n) out[n] = out[n - back];
+		}
+	}
+	return true;
+}
+static uint32_t gwg_rgb(const uint8_t* pal, int i) {
+	uint32_t v = pal[i * 2] | (uint32_t) pal[i * 2 + 1] << 8, r = v & 31, g = (v >> 5) & 31, b = (v >> 10) & 31;
+	return 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+}
+
+/* The chosen game's name on Game Select: its frame (the list's own tiles) and the name in it, as the game places those
+ * sprites, front to back; tiles 32 to a row */
+#define GWG_DIM 90 /* the pattern's brightness, 256ths */
+#define GWG_BAN_X 25 /* its lit pixels: columns 25 to 138, rows 48 to 87 */
+#define GWG_BAN_Y 48
+#define GWG_BAN_W 114
+#define GWG_BAN_H 40
+#define GWG_NAME_TILE 224 /* a name's own block goes in at this tile */
+typedef struct { uint8_t x, y; uint16_t tile; uint8_t pal, w, h; } GwgPiece;
+static const GwgPiece gwgName[] = { { 38, 56, 240, 1, 4, 2 }, { 70, 56, 244, 1, 4, 2 }, { 102, 56, 248, 1, 2, 2 }, { 118, 56, 250, 1, 1, 2 },
+                                    { 38, 72, 304, 1, 4, 1 }, { 70, 72, 308, 1, 4, 1 }, { 102, 72, 312, 1, 2, 1 }, { 118, 72, 314, 1, 1, 1 } };
+static const GwgPiece gwgFrame[] = { { 22, 44, 97, 6, 2, 4 }, { 22, 76, 225, 6, 2, 2 }, { 38, 44, 99, 0, 8, 4 }, { 102, 44, 107, 0, 2, 4 },
+                                     { 118, 44, 109, 0, 1, 4 }, { 38, 76, 227, 0, 4, 2 }, { 70, 76, 231, 0, 4, 2 }, { 102, 76, 235, 0, 2, 2 },
+                                     { 118, 76, 237, 0, 1, 2 }, { 126, 44, 110, 6, 2, 4 }, { 126, 76, 238, 6, 2, 2 } };
+static uint32_t gwgPx[GBA_W * GBA_H];
+static const GwgGame* gwgPxOf;
+static int gwgPxLayout;
+
+static void gwg_pieces(const GwgPiece* p, size_t n, const uint8_t* tiles, int base, const uint8_t* pal, int palBase, int top) {
+	while (n--) {
+		const GwgPiece* q = &p[n]; /* (back to front) */
+		for (int y = 0; y < q->h * 8; ++y) {
+			for (int x = 0; x < q->w * 8; ++x) {
+				const uint8_t* t = tiles + (q->tile - base + (y / 8) * 32 + x / 8) * 32;
+				int v = t[(y & 7) * 4 + (x & 7) / 2] >> (x & 1) * 4 & 15, bx = q->x - GWG_BAN_X + x, by = q->y - GWG_BAN_Y + y;
+				if (!v || bx < 0 || bx >= GWG_BAN_W || by < 0 || by >= GWG_BAN_H) continue;
+				uint32_t c = gwg_rgb(pal + (q->pal - palBase) * 32, v), *o = &gwgPx[(top + by * 2) * GBA_W + (GBA_W - GWG_BAN_W * 2) / 2 + bx * 2];
+				o[0] = o[1] = o[GBA_W] = o[GBA_W + 1] = c;
+			}
+		}
+	}
+}
+/* the second screen's picture under the counters: Game Select's pattern, dimmed, and the name twice its size (GWG-2,
+ * GWG-3), all from the cartridge */
+static bool gwg_make(Emu* e, const GwgGame* g, int layout) {
+	static uint8_t list[0x8000], name[0xC00], tiles[0x4000], map[0x800], pal[0x200], namePal[0x40], backPal[0x200];
+	uint32_t lower = e->gameCode[3] == 'P' ? 4 : 0;
+	if (!gwg_unpack(e, 0x082CFCD8, list, sizeof(list)) || !gwg_unpack(e, 0x082D58AC, pal, sizeof(pal)) ||
+	    !gwg_unpack(e, 0x082D3FDC, tiles, sizeof(tiles)) || !gwg_unpack(e, 0x082D56D0, map, sizeof(map)) ||
+	    !gwg_unpack(e, g->blue ? 0x082D5A90 : 0x082D59A8, backPal, sizeof(backPal)) ||
+	    (g->tiles && (!gwg_unpack(e, g->tiles - lower, name, sizeof(name)) || !gwg_unpack(e, g->pal - lower, namePal, sizeof(namePal))))) return false;
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			const uint8_t* m = &map[(y / 8 * 32 + x / 8) * 2];
+			uint32_t en = m[0] | (uint32_t) m[1] << 8, at = (en & 0x3FF) * 32;
+			int tx = en & 0x400 ? 7 - (x & 7) : x & 7, ty = en & 0x800 ? 7 - (y & 7) : y & 7;
+			int v = at + 32 <= sizeof(tiles) ? tiles[at + (uint32_t) (ty * 4 + tx / 2)] >> (tx & 1) * 4 & 15 : 0;
+			uint32_t c = gwg_rgb(backPal + (en >> 12) * 32, v);
+			gwgPx[y * GBA_W + x] = 0xFF000000u | (((c & 0xFF00FF) * GWG_DIM >> 8) & 0xFF00FF) | (((c & 0xFF00) * GWG_DIM >> 8) & 0xFF00);
+		}
+	}
+	int top = layout == GWG_CLASSIC ? (GBA_H - GWG_BAN_H * 2) / 2 : 6;
+	gwg_pieces(gwgFrame, COUNT(gwgFrame), list, 0, pal, 0, top);
+	if (g->tiles) gwg_pieces(gwgName, COUNT(gwgName), name, GWG_NAME_TILE, namePal, 1, top);
+	else gwg_pieces(gwgName, COUNT(gwgName), list, 0, pal, 0, top);
+	return true;
+}
+static const uint32_t* gwg_live_view(Emu* live, const char* rom) {
+	(void) rom;
+	int layout;
+	const GwgGame* g = gwg_game(live, &layout);
+	if (!g) return NULL;
+	if (g != gwgPxOf || layout != gwgPxLayout) {
+		gwgPxOf = gwg_make(live, g, layout) ? g : NULL;
+		gwgPxLayout = layout;
+	}
+	return gwgPxOf ? gwgPx : NULL;
+}
+
+/* where the counters go, under the name: the score's middle and top, the misses' left and top (GWG-2) */
+#define GWG_SCORE(...) { __VA_ARGS__, 'C', 120, 'T', 94, .q = 4 }
+#define GWG_MISS_X 44
+#define GWG_MISS_Y 122
+static void gwg_layout(MapProfile* p, int layout, unsigned bg, int rows, const HudMove* moves, size_t size) {
+	p->pick = NULL;
+	p->hud.on[0].value = (uint32_t) layout;
+	p->hud.bgMask = bg;
+	p->hud.rows = rows;
+	memcpy(p->hud.moves, moves, size);
+}
+/* Chef, Donkey Kong, Octopus, Rain Shower, Mario's Cement Factory: the top 16 rows of BG0; the little mode picture in
+ * the corner stays */
+static void gwg_top(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 15, 15, .toGame = true }, GWG_SCORE(16, 0, 160, 15), { 161, 0, 239, 15, 'X', GWG_MISS_X - 6, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_TOP, 1, 16, m, sizeof(m));
+}
+/* Mario Bros.: the same on BG2, whose windows start below */
+static void gwg_mario(MapProfile* p) {
+	gwg_top(p);
+	p->hud.on[0].value = GWG_MARIO, p->hud.bgMask = 4;
+}
+/* Fire Attack: the faces with "Miss" under them, side by side on the second screen */
+static void gwg_fire_attack(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 15, 15, .toGame = true }, GWG_SCORE(16, 0, 160, 15), { 176, 16, 239, 31, 'L', GWG_MISS_X, 'T', GWG_MISS_Y, .q = 4 },
+	                             { 192, 0, 239, 15, 'X', GWG_MISS_X + 56, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_FIRE_ATTACK, 1, 32, m, sizeof(m));
+}
+/* Fire: "Miss" with the faces under it, the same; the castle's flames, on the same layer, stay */
+static void gwg_fire(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 100, 31, .toGame = true }, GWG_SCORE(101, 0, 160, 15), { 176, 0, 239, 15, 'L', GWG_MISS_X, 'T', GWG_MISS_Y, .q = 4 },
+	                             { 192, 16, 239, 31, 'L', GWG_MISS_X + 56, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_FIRE, 1, 32, m, sizeof(m));
+}
+/* Donkey Kong Jr.: the misses are at the bottom right; the pause and game over boxes, between, stay */
+static void gwg_dkjr(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 15, 15, .toGame = true }, { 0, 16, 239, 143, .toGame = true }, { 0, 144, 159, 159, .toGame = true },
+	                             GWG_SCORE(16, 0, 160, 15), { 160, 144, 239, 159, 'X', GWG_MISS_X - 8, 'T', GWG_MISS_Y, .q = 4 } };
+	gwg_layout(p, GWG_DKJR, 1, 0, m, sizeof(m));
+}
+/* Donkey Kong 3: the score alone, between the spray gauges, which stay (you act on them) */
+static void gwg_dk3(MapProfile* p) {
+	static const HudMove m[] = { { 104, 8, 143, 23, 'C', 120, 'T', 110, .q = 4 } };
+	gwg_layout(p, GWG_DK3, 0, 0, m, sizeof(m));
+	p->hud.key.bg1 = 1, p->hud.key.lo = 1, p->hud.key.hi = 255;
+	p->hud.key.x0 = 104, p->hud.key.y0 = 8, p->hud.key.x1 = 143, p->hud.key.y1 = 23;
+}
+/* Boxing: both boxers' hearts and faces, a band across the top, at its own size */
+static void gwg_boxing(MapProfile* p) {
+	static const HudMove m[] = { { 0, 0, 239, 31, 'X', 0, 'T', 112, .q = 2 } };
+	static const SpriteRule hearts = { -16, -8, 255, 24, 0, 1023, 0, 1u << 4 };
+	gwg_layout(p, GWG_BOXING, 1, 32, m, sizeof(m));
+	p->hud.objs[0] = hearts;
+}
+/* a Classic game: nothing moves (GWG-3), so the split has only a sprite rule that no sprite can meet (with nothing at
+ * all to split, the picture under it is never drawn) */
+static void gwg_classic(MapProfile* p) {
+	static const HudMove none[1] = { { .how = 0 } };
+	static const SpriteRule never = { -512, -256, -512, -256, 1023, 1023, 0, 1u << 15 };
+	gwg_layout(p, GWG_CLASSIC, 0, 0, none, sizeof(none));
+	p->hud.objs[0] = never;
+}
+/* Europe: Game & Watch Gallery Advance, its own title with a line more (GWG-1) */
+static void gwg_eur(MapProfile* p) {
+	p->title = "Game & Watch Gallery Advance";
+	p->logo.maxY = 78;
+}
+
 /* Pac-Man Collection (docs/games/pac-man-collection.md): four games on one cartridge. Which one runs
  * is a byte in EWRAM (0x0200E980; Japan 0x0200EED8, tools/romxref.py): 0 Pac-Man Arrangement,
  * 1 Pac-Mania, 2 Pac-Attack, 3 Pac-Man, 4 the collection's own title and game select. The collection's
@@ -24485,6 +24912,39 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Road Trip: Shifting Gears (docs/games/road-trip-shifting-gears.md; USA A6RE, Europe's Gadget Racers AQ2P and
+		 * Japan's Choro Q Advance 2 AQ2J). A race is display mode 1: BG0 the HUD at priority 0 (BG0CNT 0x0808), BG1 the
+		 * buildings and BG3 the sky above the horizon, BG2 the road. The course map (64x64, palette 15, at 0,0) and the cars'
+		 * dots are priority-0 sprites, and so is the rev dial's needle (palette 14); the cars are priority 1. */
+		.codes = { "A6RE" },
+		.title = "Road Trip: Shifting Gears",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 1850 } }, .layer = 0 },
+		.hud = {
+			.redraw = true,
+			.on = { { 0x04000000, 0x2107, 0x0101, 2 } /* (0x2000: the results' dark box) */, { 0x04000008, 0xFFFF, 0x0808, 2 }, { 0x0400000C, 0x1F8F, 0x1802, 2 },
+			        /* 0 in the title's demo, a race too; 2 in the player's, 3 through its start lights (and in its menus,
+			         * whose registers aren't a race's) (RTS-7) */
+			        { .addr = 0x03001334, .mask = 0xFF, .value = 1, .size = 1, .hasAlt = true, .alt = 0xFF, .range = true } },
+			.fadeWhole = true, /* (white and black, all of the screen: RTS-9) */
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0x1,
+			.objs = { /* the course map and the dots on it */
+			          { -8, -8, 68, 72, 0, 1023, 0, 1u << 15, 0, (1u << 0) | (1u << 3), 0, 1 },
+			          /* the needle, back onto the game screen over its dial (RTS-3) */
+			          { 170, 90, 200, 120, 0, 1023, 0, 1u << 14 } },
+			/* the sky and the buildings along the horizon (RTS-4) */
+			.still = { .layers = 0xA, .from = { 0, 0, 239, 46 }, .dim = 50, .anew = true },
+			/* back onto the game screen where they are: the speed, the dial and the gear; a Battle Race's weapon box; the
+			 * middle (the game's messages, the pause menu); the rest is the second screen's (RTS-3, RTS-4) */
+			.moves = { { 172, 80, 239, 159, 0, 0, 0, 0, true }, { 0, 122, 71, 159, 0, 0, 0, 0, true },
+			           { 73, 0, 171, 159, 0, 0, 0, 0, true }, { 40, 76, 72, 121, 0, 0, 0, 0, true },
+			           { 0, 0, 65, 67, 'X', 4, 'Y', 14, .q = 4 },
+			           { 172, 0, 239, 79, 'X', 134, 'Y', 6, .q = 3 }, { 0, 76, 39, 121, 'X', 150, 'Y', 90, .q = 3 } },
+		},
+	},
+	{
 		/* Tales of Phantasia (USA; Europe, Japan): on the world map its little
 		 * map, elsewhere the party's boxes from the menu, see top_compose
 		 * (TOP-1, TOP-2, TOP-7) */
@@ -24985,6 +25445,35 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Shrek: Swamp Kart Speedway (docs/games/shrek-swamp-kart-speedway.md; the first release and Rev 1, one code). A race
+		 * is display mode 1 at the frame's end (DISPCNT 0x1741), mode 0 above the horizon: BG2 (BG2CNT 0xF3C0 for the road)
+		 * is the HUD there and the road below, BG0 the sky and the trees, BG1 and BG3 the scenery before them. The racers'
+		 * dots on the course map are 8x8 priority-0 sprites; the pause menu's words are sprites too, and stay. */
+		.codes = { "AS4E" },
+		.title = "Shrek: Swamp Kart Speedway",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 116 } }, .layer = 2 },
+		.hud = {
+			.redraw = true,
+			.on = { { 0x04000000, 0x1F07, 0x1701, 2 }, { 0x0400000C, 0xFFFF, 0xF3C0, 2 }, { 0x04000008, 0xFFFF, 0x1F47, 2 } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0x4,
+			.rows = 52, /* the road's below (SKS-2) */
+			.objs = { { 184, -4, 239, 52, 0, 1023, 0, 1u << 0, 0, 1u << 0, 0, 1 },
+			          /* the pause menu's title, back onto the game screen over the item box, which would cover it (SKS-5) */
+			          { 40, -8, 136, 8, 0, 1023, 0, 0, 0, 1u << 7 } },
+			/* paused, the game takes the dots off the map: the second screen's picture as it was (SKS-5) */
+			.drawWith = { 184, -4, 239, 52, 0, 1023, 0, 1u << 0, 0, 1u << 0, 0, 1 },
+			.heldGame = true,
+			.still = { .layers = 0xB, .from = { 0, 0, 239, 67 }, .dim = 50, .anew = true },
+			/* your place and the item box back where they are (SKS-3); the time, the lap and the map (SKS-4) */
+			.moves = { { 0, 0, 22, 51, 0, 0, 0, 0, true }, { 90, 0, 165, 51, 0, 0, 0, 0, true },
+			           { 23, 0, 89, 24, 'X', 4, 'Y', 4, .q = 4 }, { 166, 0, 192, 24, 'X', 180, 'Y', 4, .q = 4 },
+			           { 193, 0, 239, 51, 'X', 73, 'Y', 48, .q = 4 } },
+		},
+	},
+	{
 		/* Banjo-Kazooie: Grunty's Revenge (USA and Europe; Europe's
 		 * English, French and German BKZX, Italy's BKZI and Spain's BKZS
 		 * are variants, the same RAM). See bk_compose. */
@@ -25348,7 +25837,8 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		.virt = sm3_virt,
 		/* the level's far background behind the status screen, in dark grey (SM3-1); not behind a score page */
-		.mapBack = { .layers = 0x4, .dim = 30, .grey = true, .when = { { SM3_SCREEN, 0xFF, SM3_IN_LEVEL, 1 } }, .alike = true },
+		.mapBack = { .layers = 0x4, .dim = 30, .grey = true, .when = { { SM3_SCREEN, 0xFF, SM3_IN_LEVEL, 1 } }, .alike = true,
+		             .keepIf = { 0x0400000C, 0xFF00, 0xF600, 2 } /* (BG2 a giant boss: 76xx in a level) */ },
 		/* in a level or on a world's panel: taken (about once a second;
 		 * the score page only when its world or scores change) */
 		.live = { { SM3_V_LIVE, 0, 1, 1 } },
@@ -25393,8 +25883,8 @@ static const MapProfile profiles[] = {
 		/* walking about: taken (about once a second); elsewhere (scenes,
 		 * conversations) the last picture stays */
 		.live = { { ML_STATE, 0xFFFF, ML_WALKING, 2 } },
-		/* a battle, the title: the logo (ML-1, ML-3) */
-		.menu = { { ML_STATE, 0xFF, 3, 1, true, 2 } },
+		/* a battle, the title, the credits: the logo (ML-1, ML-3) */
+		.menu = { { ML_V_AWAY, 0, 1, 4 } },
 		/* the star before a battle: to white as it grows, the battle's screen in from white (ML-3) */
 		.virt = ml_virt,
 		.whiteIf = { { ML_V_STAR, 0, 1, 4 } },
@@ -25447,7 +25937,7 @@ static const MapProfile profiles[] = {
 			 * 1-21) stays on the game screen, out of their way */
 			.moves = { { 0, 120, 117, 159, 'L', 0, 'T', 0 }, { 0, 0, 103, 22, 0, 0, 0, 0, true } },
 			/* behind them the battle's own scenery (BG0 the far, BG1 the near), dimmed (ML-3) */
-			.still = { .layers = 3, .dim = 50, .when = { { ML_PALBUF, 0xFFFFFFFF, 0x18C6498C, 4 } } }, /* (not in the star's colour) */
+			.still = { .layers = 3, .dim = 50, .sky = true, .when = { { ML_PALBUF, 0xFFFFFFFF, 0x18C6498C, 4 } } }, /* (not in the star's colour) */
 		},
 	},
 	{
@@ -26614,6 +27104,46 @@ static const MapProfile profiles[] = {
 			/* the page (the map picture) behind it; black without one */
 			.mapBelow = true,
 			.black = true,
+		},
+	},
+	{
+		/* Taxi 3 (docs/games/taxi-3.md; France only, and the owner's English translation of it). Driving is a mode 4 bitmap
+		 * (the street, with the gauges at the right painted in) with sprites over and behind it: the time (x -3 to 61, y 2),
+		 * the speed (x 58 to 121) and the distance to the next stop (x 166 to 233) along the top, priority 0, go to the second
+		 * screen, over the mission's current goal on the pause menu's meter: see tx3_compose. The gear and the revs (from
+		 * y 126), the turn signs (from y 28) and the countdown stay. */
+		.codes = { "AXQF" },
+		/* its gauges off the game screen (TX3-9) */
+		.romPatch = { { .addr = 0x08010264, .orig = tx3Fuel, .bytes = tx3None, .len = 4 },
+		              { .addr = 0x08010282, .orig = tx3Bar, .bytes = tx3None, .len = 4 } },
+		.title = "Taxi 3",
+		.logo = { .steps = { { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 } }, .mask = &logoMaskTX3 },
+		.compose = tx3_compose,
+		.virt = tx3_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* the goal taken while driving, about every second, and at once when the pause closes (TX3-4) */
+		.live = { { TX3_SCREEN, 0xFF, TX3_DRIVING, 1 }, { TX3_PAUSED, 0xFF, 0, 1 } },
+		.interval = 60,
+		.room = { { TX3_PAUSED, 0xFF, 0, 1 } },
+		/* not driving: the logo, the goal forgotten (TX3-7) */
+		.menu = { { TX3_V_OUT, 0xFF, 1, 4 } },
+		.hud = {
+			.redraw = true,
+			.on = { { TX3_SCREEN, 0xFF, TX3_DRIVING, 1 }, { 0x04000000, 0x0007, 4, 2 } },
+			.black = true,
+			.bgMask = 0,
+			/* (from above the screen: the game slides them off the top as it pauses, and back) */
+			.objs = { { -16, -48, 121, 20, 0, 1023, 0 }, { 150, -48, 239, 20, 0, 1023, 0 },
+			          /* (the distance's own panel is priority 1, as the cars are) */
+			          { 150, -48, 239, 20, 700, 1023, 1, (1u << 9) | (1u << 10) } },
+			/* paused, and till they're back in place (the speed's panel at rest): the picture as it was (TX3-5) */
+			.freeze = { { TX3_PAUSED, 0xFF, 1, 1 } },
+			.drawWith = { 58, 2, 58, 2, 797, 797, 0 },
+			/* the goal's meter over the street the mission starts in */
+			.mapBelow = true,
+			.mapSeeThrough = true,
+			.still = { .frame = true, .layers = 0x4, .from = { 60, 20, 161, 87 }, .dim = 45, .anew = true },
 		},
 	},
 	{
@@ -28333,6 +28863,19 @@ static const MapProfile profiles[] = {
 		          .layers = 0x14, .edgeClear = { 0x390021 }, .holes = { { 219, 91, 230, 97 } } /* (the ™) */ },
 	},
 	{
+		/* Rhythm Tengoku (Japan, both dumps, and Rhythm Heaven Silver, its English translation): a rhythm game's title
+		 * card, held still, while it's played (rt_card, RTG-2); elsewhere the logo (RTG-3) */
+		.codes = { "BRIJ" },
+		.title = "Rhythm Tengoku",
+		.logoOnly = true,
+		.snap = { .showMin = 1, .step = rt_card },
+		/* the title's name on its five discs, sprites, without the stars round it, the line above or PRESS A BUTTON:
+		 * past the health warning (A) (RTG-1) */
+		.logo = RT_LOGO,
+		.logoFor = rtLogos,
+		.nLogoFor = (int) COUNT(rtLogos),
+	},
+	{
 		/* Pac-Man Collection (USA, Europe, Japan in English; the Wii U Virtual Console dumps the same):
 		 * the collection's title and game select show its own logo, each game its own (pmc_pick,
 		 * logoPerPick: PMC-1, PMC-2). No second screen pictures yet: the logo throughout (PMC-3). */
@@ -28373,6 +28916,20 @@ static const MapProfile profiles[] = {
 		/* the title's lettering, cut out of the title's glow by its shape (tools/make_logo_masks.py,
 		 * sims): English on the language list (A), past EA's and Maxis's screens (TSB-1) */
 		.logo = { .steps = { { 0, 300 }, { K_A, 4 }, { 0, 1300 } }, .mask = &logoMaskSIMS, .rev = 1 },
+	},
+	{
+		/* Game & Watch Gallery 4 (USA; Europe, Game & Watch Gallery Advance: gwg_eur). In a game its name from Game
+		 * Select over Game Select's pattern (gwg_live_view), and a Modern game's score and misses under it, a variant for
+		 * each layout (gwg_pick); elsewhere the logo (GWG-4) */
+		.codes = { "AQWE" },
+		.title = "Game & Watch Gallery 4",
+		.logoOnly = true,
+		.pick = gwg_pick,
+		.virt = gwg_virt,
+		.liveView = gwg_live_view,
+		.hud = { .on = { { GWG_V_LAYOUT, 0, 0xFF, 4 } }, .mapBelow = true, .black = true }, /* (the variants': gwg_layout) */
+		/* the title's ribbon and letters, BG0 alone, above PRESS A BUTTON (GWG-1) */
+		.logo = { .steps = { { 0, 1000 } }, .layer = 0, .maxY = 66 },
 	},
 	{
 		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). In a level, the level's map (tj_live_view, TJ-3);
@@ -29506,6 +30063,18 @@ static void tgr_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* Road Trip: Shifting Gears in Europe (Gadget Racers: its languages, a question and a note first) and Japan (Choro Q
+ * Advance 2: a note to put away with A): the same races, registers and addresses; their own titles (RTS-1) */
+static void rts_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 110 }, { K_A, 4 }, { 0, 2100 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+static void rts_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 1500 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* Moto Racer Advance in Europe: its title comes later (its own licence screen first), its race's HUD is on BG1 (the same
  * BG1CNT 0x1E0C as the USA's BG0CNT; BG0 is on but empty, at priority 1), and its race's phase is 0x208 bytes lower
  * than the USA's (MRA-1, MRA-2, MRA-4) */
@@ -29535,6 +30104,16 @@ static const Variant variants[] = {
 	{ "APC2", "APCE", 0, pmc_arrangement },
 	{ "APC3", "APCE", 0, pmc_pacattack },
 	{ "APC4", "APCE", 0, pmc_pacmania },
+	/* Game & Watch Gallery 4: Europe's release, then the ways its Modern games lay out their counters, and Classic */
+	{ "AQWP", "AQWE", 0, gwg_eur },
+	{ "GWA1", "AQWE", 0, gwg_top },
+	{ "GWA2", "AQWE", 0, gwg_mario },
+	{ "GWA3", "AQWE", 0, gwg_fire_attack },
+	{ "GWA4", "AQWE", 0, gwg_fire },
+	{ "GWA5", "AQWE", 0, gwg_dkjr },
+	{ "GWA6", "AQWE", 0, gwg_dk3 },
+	{ "GWA7", "AQWE", 0, gwg_boxing },
+	{ "GWA8", "AQWE", 0, gwg_classic },
 	/* The Sims (Japan): The Sims Bustin' Out's game, its own title (TSB-1) */
 	{ "B4PJ", "ASIE", 0, tsb_jpn },
 	/* Tom and Jerry in Infurnal Escape (Europe): its language list first (TJ-1) */
@@ -29602,6 +30181,8 @@ static const Variant variants[] = {
 	{ "AVRP", "AVRE", 0, vr3_eur },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "BRAP", "BRAE", 0, rga_eur },
+	{ "AQ2P", "A6RE", 0, rts_eur },
+	{ "AQ2J", "A6RE", 0, rts_jpn },
 	{ "AYEJ", "BTGE", 0, tgr_jpn },
 	{ "BTGP", "BTGE", 0, NULL },
 	{ "BTGX", "BTGE", 0, tgr_eur },
@@ -29906,7 +30487,7 @@ static void composers_forget(void) {
 	/* Tactics Ogre */
 	toNoAimsAt = 0, toStale = 0, toLastWorld = 0, toWasWorld = 0, toAfterEnemy = 0;
 	/* Super Mario Advance 3's last score page; MOTHER 3's map found */
-	sm3Have = false;
+	sm3Have = false, sm3Taken = SM3_ON_PANEL, gsTakenBattle = false;
 	m3HasMap = false;
 	/* the Final Fantasies' parties kept for battles (and I & II's map found
 	 * for a party) */
@@ -29988,6 +30569,15 @@ bool profile_patch_rom(const MapProfile* p, Emu* e) {
 		}
 	}
 	return true;
+}
+
+void profile_unpatch_rom(const MapProfile* p, Emu* e) {
+	for (const RomPatch* r = p->romPatch; r < p->romPatch + COUNT(p->romPatch) && r->addr; ++r) {
+		if (!r->orig) continue;
+		int same = 0;
+		while (same < r->len && emu_read8(e, r->addr + same) == r->bytes[same]) ++same;
+		for (int i = 0; same == r->len && i < r->len; ++i) emu_write8(e, r->addr + i, r->orig[i]);
+	}
 }
 
 /* ---------------------------------------------------------- known dumps */
