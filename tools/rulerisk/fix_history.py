@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"c9b28e6b": ("sigma-star-saga", "REG", "INCOMPLETE"),  # device: the map opening and closing fades by the palette, the logo by its own time
+	"c9b28e6b/2": ("sigma-star-saga", "TIM", "RACE"),  # tests: the strip on the game screen for a frame after a save
 	"611f3a35": ("sigma-star-saga", "REG", "INCOMPLETE"),  # device: a battle lost goes to white by the palette, the second screen stayed
 	"611f3a35/2": ("sigma-star-saga", "TIM", "RACE"),  # tests: a still title loaded from a state kept the strip's black rows
 	"116eefe0": ("tekken-advance", "TIM", "INCOMPLETE"),  # device: the game cuts to black round its title cards with no fade: the second screen stayed lit
@@ -1201,4 +1203,6 @@ FIX_DETAIL = {
 	"116eefe0": dict(rule="TK-8", fix="sturdy"),  # the game screen itself read each frame
 	"611f3a35": dict(rule="SSS-8", fix="sturdy"),  # by two palette entries the same in every place
 	"611f3a35/2": dict(rule="SSS-7", fix="sturdy"),  # drawn again as the HUD goes off
+	"c9b28e6b": dict(rule="SSS-8", fix="sturdy"),  # by the palette's brightest colour, step for step
+	"c9b28e6b/2": dict(rule="SSS-9", fix="sturdy"),  # the HUD on all the time on foot, its picture held
 }
