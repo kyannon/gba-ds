@@ -470,6 +470,50 @@
    ]
   },
   {
+   "id": "srr-us-average",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-average.ss",
+   "desc": "a passenger pays (from the owner's recording): AVERAGE +$50, then NEAR +$100, whole on the game screen beside where the face was",
+   "rules": [
+    "SRR-3",
+    "SRR-4"
+   ],
+   "shots": {
+    "average": 90,
+    "near": 150
+   },
+   "checks": [
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "average",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "near",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
    "id": "srr-us-pause",
    "rom": "A4AE",
    "state": "the-simpsons-road-rage/us-drive.ss",

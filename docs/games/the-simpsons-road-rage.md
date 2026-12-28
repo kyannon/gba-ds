@@ -17,11 +17,11 @@ As the owner asked (Dec 27, 2026), the town map goes to the second screen with t
 
 ## Rules
 
-**SRR-1. Logo.** The logo is the road sign, THE SIMPSONS with ROAD RAGE across it, whole, in the title's colours. On the title Homer covers most of the E, so it comes from elsewhere in the game (the owner's idea, Dec 28, 2026): in the USA's release from the pink wallpaper of its options menu, given the title's red, yellow, white and blue; in the five-language one from its opening.
+**SRR-1. Logo.** The logo is the title screen's road sign, THE SIMPSONS with ROAD RAGE across it, whole. In the USA's release Homer, Bart, Krusty and the burger cover parts of it, most of the E among them: those parts are drawn in, in the sign's own colours, with the five-language release's sign as the stencil, which is the same drawing with nothing over it (the owner's idea, Dec 28, 2026; an exception). All that shows on the title is the game's own. The five-language release has its whole sign from its opening, in the title's colours.
 
 **SRR-2. Moved, not copied.** While you drive (Road Rage, Performance, Sunday Drive, Mission Mode), each frame is drawn twice: the game screen without the pieces that move and the second screen with only those.
 
-**SRR-3. Driving: game screen.** The game screen keeps the big arrow that shows the way, whole, the start lights and the game's messages (what a passenger pays, GAME OVER), where the game draws them.
+**SRR-3. Driving: game screen.** The game screen keeps the big arrow that shows the way, whole, the start lights and the game's messages (what a passenger pays, as AVERAGE +$50, and GAME OVER), whole too, where the game draws them.
 
 **SRR-4. Driving: second screen.** All one and a half times their size (the owner's choice, Dec 28, 2026): at the left the money, the town map with its dots (you, and where the passenger wants to go) under it, and the time left under that; at the right, with a passenger aboard, their own time over their face. Performance has its guest and mood gauge at the right; Mission Mode has the count to reach (Newspaper Boxes 0/12) instead of the money; Sunday Drive has the map alone. Behind them is the place's own sky and hills, taken as the drive starts (GEN-29), at half brightness.
 
