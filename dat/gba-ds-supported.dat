@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 608 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 610 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2762,6 +2762,18 @@ game (
 	region "USA"
 	serial "BRLE"
 	rom ( name "Rebelstar - Tactical Command (USA).gba" size 4194304 crc FB6C590F md5 C4874D3F181E4293F27F25AD52763E50 sha1 E2556BCE89C4B542786C741DC49EF28AFAB917FF serial "BRLE" )
+)
+game (
+	name "Rhythm Tengoku (Japan)"
+	region "Japan"
+	serial "BRIJ"
+	rom ( name "Rhythm Tengoku (Japan).gba" size 16777216 crc 349D7025 md5 F81F60FDB2FD774C72A170A1805DB52E sha1 67F8ADACFF79C15D028FFFD90DE3A77D9AD0602D serial "BRIJ" )
+)
+game (
+	name "Rhythm Tengoku (Japan) (Rev 1)"
+	region "Japan"
+	serial "BRIJ"
+	rom ( name "Rhythm Tengoku (Japan) (Rev 1).gba" size 16777216 crc A6CD88E1 md5 5B2D4704CE570D89AE956025BD1036DB sha1 E0AACA45045E408E7E1072BDE5B39278111E1952 serial "BRIJ" )
 )
 game (
 	name "River City Ransom EX (USA)"

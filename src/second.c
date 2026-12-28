@@ -711,6 +711,7 @@ void second_state_load(const uint8_t* b, size_t n) {
 	hud.heldN = 0, hud.heldNumW = 0, hud.heldArmed = true;
 	sec.logoForced = false, sec.logoHolding = 0, sec.logoLongRun = sec.logoLongGap = 0, sec.blackLevel = 0;
 	hud_shot_loaded(NULL), shotFailed = false;
+	if (sec.snapProf && sec.snapProf->snap.step) sec.mapShownIdx = -1, sec.snapHave = sec.snapTaking = false; /* (the screen kept is another moment's: the state's own, below) */
 	if (!ours) {
 		if (b && sec.debug) fprintf(stderr, "load state: its second screen is for another game or version: not used\n");
 		loadStale = false; /* (as before: GEN-7) */
@@ -745,6 +746,7 @@ void second_state_load(const uint8_t* b, size_t n) {
 		memcpy(sec.snapShown, d, sz);
 		sec.hooks.presentGba(sec.snapShown);
 		sec.mapShownIdx = 0;
+		sec.snapHave = true;
 		pic = true;
 	}
 	load_stale_set(pic);
@@ -794,6 +796,25 @@ void second_state_load(const uint8_t* b, size_t n) {
 
 static void update_snapshot(void) {
 	const typeof(sec.snapProf->snap)* sn = &sec.snapProf->snap;
+	if (sn->step) {
+		if (restorePending) return; /* (a state was just loaded: the screen kept is still the last moment's until second_frame_start) */
+		const bool up = sec.mapShownIdx >= 0;
+		const int what = sn->step(sec.emu, up);
+		/* (not frame_is_flat: Night Walk's card is black but for its name, a few stars and a walker) */
+		int i = 1;
+		if (what == SNAP_TAKE && !sec.snapTaking) sec.snapHave = false; /* (a new one: the last isn't its picture) */
+		if (what != SNAP_NOTHING) sec.snapTaking = what == SNAP_TAKE;
+		while (what == SNAP_TAKE && i < GBA_W * GBA_H && !((emu_pixel_n(sec.emu, i) ^ emu_pixel_n(sec.emu, 0)) & 0xFFFFFF)) ++i;
+		if (what == SNAP_TAKE && i < GBA_W * GBA_H) emu_fb_copy(sec.emu, sec.snapShown), sec.snapHave = true;
+		if (what == SNAP_SHOW && !up && sec.snapHave) {
+			sec.hooks.presentGba(sec.snapShown);
+			sec.mapShownIdx = 0;
+		} else if (what == SNAP_TAKE || what == SNAP_DROP) {
+			sec.mapShownIdx = -1;
+		}
+		if (up != (sec.mapShownIdx >= 0) && sec.debug) fprintf(stderr, "frame %llu: the screen kept: %s\n", (unsigned long long) sec.frame, up ? "off, the logo" : "on the second screen");
+		return;
+	}
 	int tol = sn->tol ? sn->tol : 12;
 	if (probes_hit(sec.emu, sn->show, tol) >= sn->showMin) {
 		sec.snapRevert = 0;
@@ -946,6 +967,8 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	sec.overOn = false;
 	hud_setup(lp, screens); /* (hud.c) */
 	sec.snapShow = sec.snapRevert = 0;
+	sec.snapHave = sec.snapTaking = false;
+	if (sec.snapProf && lp->snap.step) lp->snap.step(NULL, false);
 	if (sec.mc) mapcap_set_still(sec.mc, !map_anim());
 	if (sec.logoOnly) fprintf(stderr, "logo only: %s\n", lp->title);
 	second_map_setup(code, sec.logoOnly);

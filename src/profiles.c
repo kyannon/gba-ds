@@ -9700,8 +9700,11 @@ static bool mmbnDescOld;        /* a state was loaded since the job running bega
 static int mmbnDescTries;       /* failed tries for this key: again after half a second, three at most */
 static int mmbnDescWait;
 
+static bool rtLoaded; /* (Rhythm Tengoku, rt_card: a state was loaded) */
+
 /* a state was loaded: the last chip isn't this moment's, wherever the cursor is */
 void profile_state_loaded(void) {
+	rtLoaded = true;
 	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
 	mmbnDescOld = work_busy(&mmbnDescWork);
 }
@@ -20974,6 +20977,60 @@ static const char* tt_pages_j(Emu* s, const void* state, uint32_t* const* out, i
 	return tt_pages_at(s, state, out, n, step, w, h, &ttJ);
 }
 
+/* Rhythm Tengoku (docs/games/rhythm-tengoku.md): each rhythm game opens with a title card of its own, a whole screen
+ * drawn by an "engine" of its own (the game's word for the part of a scene that runs), before the practice. The card's last
+ * picture is kept (snap.step) and stays on the second screen from the end of the card to the end of the results (RTG-2).
+ * What the game is on is its own scene pointer; Rev 1's cartridge data is 0x30 lower, its RAM the same. */
+#define RT_SCENE 0x03000000      /* the scene running, a record in the cartridge; 0 for a frame between two */
+#define RT_SCENE_DATA 0x030046A4 /* its data, in EWRAM: a rhythm game's has its engine at +0x10 */
+#define RT_GAME_DATA 0x5BC       /* how much data a rhythm game's scene asks for (the record's +0x18), and no other's */
+#define RT_CARD_LO 0x089EA0D8    /* the title cards' engines, all together: Sneaky Spirits' the first... */
+#define RT_CARD_HI 0x089EDE74    /* ...Wizard's Waltz' the last */
+#define RT_RESULTS_LO 0x089D7634 /* the results' three scenes and the picture after them */
+#define RT_RESULTS_HI 0x089D7C18
+#define RT_PERFECT 0x089CFD60    /* the certificate for a Perfect */
+/* the logo's sprites: not the stars (tiles 264 to 279, 340 to 379; the TM is among those) */
+#define RT_LOGO { .steps = { { 0, 400 }, { K_A, 4 }, { 0, 420 } }, .layers = 0x10, .minY = 44, .maxY = 118, \
+                      .edgeClear = { 0x735AFF, 0x9484FF, 0xBDADFF }, /* (the rim mixed with the sky) */ \
+                      .hide = { { -64, -64, 255, 191, 264, 279, -1 }, { -64, -64, 255, 191, 340, 379, -1 } } }
+/* (Rhythm Heaven Silver: the line above the name comes lower, tiles 149 to 263, and the name is in other tiles) */
+#define RT_SILVER { .steps = { { 0, 400 }, { K_A, 4 }, { 0, 420 } }, .layers = 0x10, .minY = 44, .maxY = 118, \
+                      .edgeClear = { 0x735AFF, 0x9484FF, 0xBDADFF }, /* (the rim mixed with the sky) */ \
+                    .hide = { { -64, -64, 255, 191, 149, 279, -1 }, { -64, -64, 255, 191, 340, 379, -1 } } }
+static const LogoFor rtLogos[] = {
+	{ 0xBAF7FFD2, "Rhythm Heaven Silver beta 13a", RT_SILVER },
+	{ 0xBF10B2A7, "Rhythm Heaven Silver beta 14", RT_SILVER },
+};
+#define RT_SKIPPED 0xDC /* (from a game's scene to the one its practice skipped with SELECT goes on in: the next record) */
+static struct { uint32_t scene, last; bool taken; } rt; /* the card's scene; the last one seen but results */
+static int rt_card(Emu* e, bool shown) {
+	if (!e) {
+		memset(&rt, 0, sizeof(rt)), rtLoaded = false;
+		return SNAP_NOTHING;
+	}
+	uint32_t sc = emu_read32(e, RT_SCENE), up = emu_read8(e, 0x080000BC) ? 0x30 : 0; /* (the header's version byte: Rev 1) */
+	if (sc < 0x08000000 || sc >= 0x0A000000) return SNAP_NOTHING;
+	const bool game = emu_read16(e, sc + 0x18) == RT_GAME_DATA;
+	const bool results = (sc + up >= RT_RESULTS_LO && sc + up <= RT_RESULTS_HI) || sc + up == RT_PERFECT;
+	uint32_t data = emu_read32(e, RT_SCENE_DATA), engine = game && data >> 24 == 2 ? emu_read32(e, data + 0x10) : 0;
+	if (rtLoaded) {
+		/* (the state's own card, if it has one, is this moment's) */
+		rtLoaded = false;
+		memset(&rt, 0, sizeof(rt));
+		/* (the state's own picture is up in either of the game's scenes: which one the card was in doesn't matter from here) */
+		if (shown && (game || results)) rt.taken = true, rt.scene = rt.last = sc;
+	}
+	if (!game && !results) return rt.last = sc, SNAP_DROP;
+	if (results) return rt.taken && (rt.last == rt.scene || rt.last == rt.scene + RT_SKIPPED) ? SNAP_SHOW : SNAP_DROP;
+	if (!engine) return SNAP_NOTHING; /* (the scene is starting) */
+	if (engine + up >= RT_CARD_LO && engine + up <= RT_CARD_HI) {
+		rt.taken = true, rt.scene = rt.last = sc;
+		return SNAP_TAKE;
+	}
+	rt.last = sc;
+	return rt.taken && (sc == rt.scene || sc == rt.scene + RT_SKIPPED) ? SNAP_SHOW : SNAP_DROP;
+}
+
 /* Pac-Man Collection (docs/games/pac-man-collection.md): four games on one cartridge. Which one runs
  * is a byte in EWRAM (0x0200E980; Japan 0x0200EED8, tools/romxref.py): 0 Pac-Man Arrangement,
  * 1 Pac-Mania, 2 Pac-Attack, 3 Pac-Man, 4 the collection's own title and game select. The collection's
@@ -27755,6 +27812,19 @@ static const MapProfile profiles[] = {
 		.room = { { TT_V_PAGE, 0xFF, 0, 4 } },
 		.logo = { .steps = { { 0, 1100 } },
 		          .layers = 0x14, .edgeClear = { 0x390021 }, .holes = { { 219, 91, 230, 97 } } /* (the ™) */ },
+	},
+	{
+		/* Rhythm Tengoku (Japan, both dumps, and Rhythm Heaven Silver, its English translation): a rhythm game's title
+		 * card, held still, while it's played (rt_card, RTG-2); elsewhere the logo (RTG-3) */
+		.codes = { "BRIJ" },
+		.title = "Rhythm Tengoku",
+		.logoOnly = true,
+		.snap = { .showMin = 1, .step = rt_card },
+		/* the title's name on its five discs, sprites, without the stars round it, the line above or PRESS A BUTTON:
+		 * past the health warning (A) (RTG-1) */
+		.logo = RT_LOGO,
+		.logoFor = rtLogos,
+		.nLogoFor = (int) COUNT(rtLogos),
 	},
 	{
 		/* Pac-Man Collection (USA, Europe, Japan in English; the Wii U Virtual Console dumps the same):
