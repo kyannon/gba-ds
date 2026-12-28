@@ -1044,4 +1044,7 @@ ROUNDS = {
 	"super-street-fighter-ii-turbo-revival": [
 		("2026-12-28", "side build fighting-games (d4ac94f7)", 0),  # "street fighter is good"
 	],
+	"cima-the-enemy": [
+		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 1),  # SELECT on an item brought the party screen back; the bar off the game screen is a request
+	],
 }
