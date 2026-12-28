@@ -27984,6 +27984,7 @@ static const MapProfile profiles[] = {
 		},
 		/* the title's lettering: sprites, above PRESS START (DNA-1) */
 		.logo = { .wait = 1190, .layer = 4, .maxY = 120 },
+		.gamePatch = dukeView, /* (DNA-8) */
 		.controls = { .fps = duke_fps },
 	},
 	{
@@ -29189,6 +29190,7 @@ static void duke_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 	p->logo.wait = 0;
 	p->hud.objs[0].palMask = 1u << 5 | 1u << 9;
+	p->gamePatch = dukeViewE;
 }
 
 /* Ballistic in Europe: a language first, and its title's plate a few rows higher (BES-1) */

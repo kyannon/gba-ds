@@ -18,6 +18,11 @@ static bool duke_paused(Emu* e) {
 	return emu_read8(e, DUKE_SCREEN) == 3 && emu_read32(e, DUKE_LEVEL) && emu_read32(e, DUKE_MENU) == (e->gameCode[3] == 'P' ? DUKE_PAUSE_P : DUKE_PAUSE_E);
 }
 
+/* The game marks the columns under its HUD as covered before it draws a view, once a picture, in a routine of its own: with
+ * the HUD on the second screen those corners would keep an old picture. The routine returns at once instead (DNA-8). */
+static const GamePatch dukeView[] = { { 0x0802039C, 0x22254812, 0x22254770 }, { 0 } };
+static const GamePatch dukeViewE[] = { { 0x08020580, 0x4813B500, 0x48134770 }, { 0 } };
+
 static uint32_t duke_virt(Emu* e, uint32_t addr) {
 	const int sc = emu_read8(e, DUKE_SCREEN);
 	switch (addr) {
