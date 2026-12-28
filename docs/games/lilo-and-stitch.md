@@ -25,7 +25,7 @@ START opens a blue panel with three boxes: the choices, the password (seven smal
 
 **LAS-3. The password is never on the second screen.** Nor the advice or the choices.
 
-**LAS-4. The pause.** The game's panel is on the game screen; the last picture stays on the second.
+**LAS-4. The pause.** The game's panel is on the game screen; the last picture stays on the second, through the fade to black and back, which it follows. The HUD never shows on the game screen as the pause comes and goes, and the logo doesn't show in between.
 
 **LAS-5. Logo elsewhere.** The title, the menu, passwords, the story.
 
