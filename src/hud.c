@@ -3248,6 +3248,7 @@ void update_hud(void) {
 		           (!alt && rule_count(&h->drawWith, 1) && !oam_rule_shown(&h->drawWith)) || seeHeld) {
 			/* hud.freeze: the picture as it was (World-e's status bar
 			 * sliding away as the inventory opens, and back, SM4-8; hud.drawWith, hud.holdClear) */
+			if (h->heldGame && !h->overMap) hud.hudPicSerial += emu_hud_fresh(), hud_compose(HB_NONE); /* (the game screen's pieces go on: a pause's words) */
 		} else if (!(empty && !hud.hudShown)) {
 			if (fromState) {
 				/* (an old state has none: the scenery alone) */

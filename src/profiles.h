@@ -1225,6 +1225,10 @@ typedef struct MapProfile {
 		 * Advance 4: World-e's status bar sliding off and back as the
 		 * inventory opens and closes, SM4-8) */
 		MemProbe freeze[2];
+		/* While the second screen's picture is held (freeze, drawWith, holdClear), the pieces that go back onto the game screen
+		 * still do, live: the game writes its pause menu on the HUD's own layer (Shrek: Swamp Kart Speedway, The Simpsons:
+		 * Road Rage) */
+		bool heldGame;
 		/* hud.overMap: `freeze` holds its pieces as they were (Dragon Ball Z: The Legacy of Goku's, DBZ-3). Not in
 		 * Dragon Ball: Advanced Adventure, whose pieces go on through its freeze */
 		bool freezePieces;

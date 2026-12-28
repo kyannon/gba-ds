@@ -42,6 +42,9 @@ full-screen title picture rather than drawn on a layer of their own.
         are given with it)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
+    tools/make_logo_masks.py NSU=BNSE.png NSU2=BNFE.png NSMW=BNWE.png SRR=A4AE.png DR3=B3RE.png TX3=AXQF.png  (the driving
+        games of Dec 27, 2026: the title's frame, Driv3r's first menu after a new game's name; see nsu, nsu2, nsmw,
+        srr, dr3, tx3)
 
 Masks not named on the command line are kept as they are in
 src/logo_masks.c, so one can be redone without the other games' ROMs.
@@ -55,7 +58,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -2226,7 +2229,82 @@ def ppg_jpn(a):
     return ppg_drawn(a, keep, b)
 
 
-MASKS = (("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
+def _polygon(points):
+    """The pixels inside a hand-drawn outline."""
+    im = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(im).polygon(points, fill=255, outline=255)
+    return np.asarray(im) > 0
+
+
+def _white_letters(a, light, box, least, edge=1, seed=None):
+    """White lettering painted over a photo: its light pixels in the box (x0, y0, x1, y1), pieces of at least that many
+    pixels, and `edge` pixels round them, the title's own shading."""
+    ys, xs = np.mgrid[0:H, 0:W]
+    m = (a.min(axis=2) >= light) & (xs >= box[0]) & (xs <= box[2]) & (ys >= box[1]) & (ys <= box[3])
+    lab, n = ndimage.label(m, structure=np.ones((3, 3), bool))
+    size = ndimage.sum(m, lab, range(1, n + 1))
+    m = np.isin(lab, [i + 1 for i in range(n) if size[i] >= least])
+    return ndimage.binary_dilation(m, iterations=edge) if edge else m
+
+
+def nsu(a):
+    """Need for Speed: Underground: the white lettering, NEED FOR SPEED over UNDERGROUND, with its own dark edge; not the
+    streaks of light behind it, the TM or PRESS START."""
+    m = _white_letters(a, 214, (7, 53, 232, 87), 12) | _white_letters(a, 128, (66, 53, 178, 60), 5)  # (FOR is thin, and dimmer)
+    ys, xs = np.mgrid[0:H, 0:W]
+    m &= ~((ys <= 61) & (xs >= 179))  # (the TM)
+    return _polygon([(66, 53), (180, 53), (178, 58), (232, 58), (232, 78), (226, 87), (6, 87), (12, 66), (7, 62), (7, 57), (64, 57)]) & m
+
+
+def nsu2(a):
+    """Need for Speed: Underground 2: the steel 2 and the plate across it with the lettering, along its own edge, by hand:
+    the street behind has the same blues. Not the TM."""
+    return _polygon([(7, 22), (9, 21), (50, 21), (52, 19), (69, 19), (69, 14), (74, 6), (133, 6), (136, 8), (135, 12), (132, 23),
+                     (160, 24), (166, 26), (168, 30), (166, 37), (162, 45), (158, 47), (82, 47), (84, 50), (121, 50), (117, 58),
+                     (114, 62), (43, 62), (51, 47), (10, 47), (8, 44), (10, 38), (11, 30), (8, 26)])
+
+
+def nsmw(a):
+    """Need for Speed: Most Wanted: the white lettering, NEED FOR SPEED over MOST WANTED, with a pixel of the black it's
+    sprayed on; not the rest of the black, whose edges run into the picture."""
+    return _white_letters(a, 176, (8, 12, 232, 52), 10) | _white_letters(a, 112, (98, 13, 134, 23), 4)  # (FOR is thin, and dimmer)
+
+
+def srr(a):
+    """The Simpsons: Road Rage: the road sign with THE SIMPSONS, and ROAD RAGE across it, along their dark blue outline, by
+    hand; not Homer, Bart and Krusty in front (Homer covers most of RAGE's E), the burger or the picture behind."""
+    m = _polygon([(48, 2), (53, 5), (60, 8), (70, 9), (85, 9), (95, 6), (103, 0), (110, 5), (120, 8), (132, 9), (145, 7), (158, 2),
+                  (164, 8), (171, 18), (176, 28), (179, 38), (183, 45), (183, 55), (180, 60), (174, 64), (167, 67), (161, 69),
+                  (150, 68), (143, 72), (139, 78), (138, 85), (138, 91), (133, 91), (129, 86), (121, 90), (116, 94), (111, 99),
+                  (110, 104), (106, 101), (98, 104), (93, 106), (82, 101), (71, 96), (56, 98), (52, 96), (52, 84), (39, 70),
+                  (43, 68), (42, 61), (36, 59), (34, 54), (31, 53), (30, 45), (31, 36), (35, 24), (42, 10)])
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys = np.mgrid[0:H, 0:W][0]
+    m &= ~((g > 150) & (b > 200) & (r < 120))  # (the sky)
+    m &= ~((ys >= 50) & (g > b + 40))  # (the edges of the heads and the burger)
+    return _keep_big(m, 200)
+
+
+def dr3(a):
+    """Driv3r: the yellow flash across the menu's corner with DRIV3R on it, cut to a band along the lettering (the game has no
+    title screen)."""
+    return _polygon([(0, 34), (103, 0), (143, 0), (139, 13), (0, 62)]) & _polygon([(0, 30), (118, -11), (118, 21), (0, 62)])
+
+
+def tx3(a):
+    """Taxi 3: TAXi in orange and the 3 in its white ring, with their black shadow; not the taxi or the violet behind."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    orange = (r > 170) & (g > 90) & (b < 110) & (ys <= 42) & (xs >= 18) & (xs <= 158)
+    white = (a.min(axis=2) >= 190) & (xs >= 121) & (xs <= 192) & (ys >= 16) & (ys <= 64)
+    m = _keep_big(orange, 20) | _keep_big(white, 40)
+    dark = (a.max(axis=2) < 70) & (ys <= 66) & (xs >= 18) & (xs <= 194)
+    near = ndimage.binary_dilation(m, structure=np.ones((3, 3), bool), iterations=3)
+    return _keep_big(ndimage.binary_dilation(m) | (dark & near), 30)
+
+
+MASKS = (("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", srr), ("DR3", dr3), ("TX3", tx3),
+         ("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
          ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),
          ("FF12J", lambda a: ff12(a, FRAMES["FF12JW"], FRAMES["FF12JB"], FRAMES["FF12JS"])), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
          ("GS2E", gs2), ("GS2D", lambda a: gs2_dial(a, "GS2D")), ("GS2F", lambda a: gs2_dial(a, "GS2F")),
