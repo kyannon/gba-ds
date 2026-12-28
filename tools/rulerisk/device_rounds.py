@@ -1066,4 +1066,8 @@ ROUNDS = {
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # one wish: the gauges moved
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
 	],
+	"go-go-beckham": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 0),  # the camera and coins moved: an answer, not a fault
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 1),  # the fades to white not followed
+	],
 }
