@@ -27874,10 +27874,50 @@ static const MapProfile profiles[] = {
 		.interval = 40,
 		.room = { { DOOM_V_PLAY, 0, 0, 4 } },
 		.menu = { { DOOM_V_OUT, 0xFF, 1, 4 } },
-		.logoIf = { { DOOM_V_MAP, 0xFF, 1, 4 } },
+		/* the status bar: the bottom 32 rows of the picture the game draws (BG2), off the game screen and along the
+		 * second screen's top, the map under it; the logo there while the player's own automap is open */
+		.hud = {
+			.on = { { DOOM_V_IN, 0xFF, 1, 4 } },
+			.bgMask = 1u << 2,
+			.copyAbove = DOOM_BAR,
+			.moves = { { 0, DOOM_BAR, 239, 159, 'X', 0, 'T', 0 } },
+			.mapBelow = true,
+			.black = true,
+			.logoFor = { { DOOM_V_MAP, 0xFF, 1, 4 } },
+			.logoTop = DOOM_DOWN,
+		},
 		/* the DOOM on the main menu (the title before it has more painted over it), painted over a grey picture: cut
 		 * out by its colours (tools/make_logo_masks.py, adm) (DOOM-1) */
 		.logo = { .steps = { { 0, 1060 }, { K_START, 6 }, { 0, 60 } }, .mask = &logoMaskADM },
+		.controls = { .fps = doom_fps },
+	},
+	{
+		/* Doom's PC conversion (GBADoom-PC 1.7), known by its CRC32: as the game (DOOM-7) */
+		.codes = { "GBDM" },
+		.title = "Doom (PC conversion)",
+		.compose = doom_compose,
+		.virt = doom_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* taken in play, three times every two seconds: it follows the player */
+		.live = { { DOOM_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 40,
+		.room = { { DOOM_V_PLAY, 0, 0, 4 } },
+		.menu = { { DOOM_V_OUT, 0xFF, 1, 4 } },
+		/* the status bar: the bottom 32 rows of the picture the game draws (BG2), off the game screen and along the
+		 * second screen's top, the map under it; the logo there while the player's own automap is open */
+		.hud = {
+			.on = { { DOOM_V_IN, 0xFF, 1, 4 } },
+			.bgMask = 1u << 2,
+			.copyAbove = DOOM_BAR,
+			.moves = { { 0, DOOM_BAR, 239, 159, 'X', 0, 'T', 0 } },
+			.mapBelow = true,
+			.black = true,
+			.logoFor = { { DOOM_V_MAP, 0xFF, 1, 4 } },
+			.logoTop = DOOM_DOWN,
+		},
+		/* the DOOM over its main menu, cut out of the title's picture behind it (make_logo_masks.py, dpc) */
+		.logo = { .steps = { { 0, 700 }, { K_START, 6 }, { 0, 60 } }, .mask = &logoMaskDPC },
 		.controls = { .fps = doom_fps },
 	},
 };
