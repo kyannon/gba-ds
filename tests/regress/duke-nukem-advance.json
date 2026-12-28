@@ -231,6 +231,94 @@
    ]
   },
   {
+   "id": "dna-corners-us",
+   "rom": "AD9E",
+   "state": "duke-nukem-advance/us-play.ss",
+   "desc": "walking and turning: the view in the corners the HUD left, as everywhere else",
+   "rules": [
+    "DNA-8"
+   ],
+   "input": [
+    [
+     10,
+     "UP"
+    ],
+    [
+     50,
+     "LEFT"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     90,
+     "UP"
+    ],
+    [
+     130,
+     "RIGHT"
+    ],
+    [
+     170,
+     "-"
+    ]
+   ],
+   "shots": {
+    "a": 60,
+    "b": 130
+   },
+   "golden": [
+    "a",
+    "b"
+   ],
+   "checks": []
+  },
+  {
+   "id": "dna-corners-eu",
+   "rom": "AD9P",
+   "state": "duke-nukem-advance/eu-play.ss",
+   "desc": "walking and turning: the view in the corners the HUD left, as everywhere else",
+   "rules": [
+    "DNA-8"
+   ],
+   "input": [
+    [
+     10,
+     "UP"
+    ],
+    [
+     50,
+     "LEFT"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     90,
+     "UP"
+    ],
+    [
+     130,
+     "RIGHT"
+    ],
+    [
+     170,
+     "-"
+    ]
+   ],
+   "shots": {
+    "a": 60,
+    "b": 130
+   },
+   "golden": [
+    "a",
+    "b"
+   ],
+   "checks": []
+  },
+  {
    "id": "dna-talk",
    "rom": "AD9E",
    "state": "duke-nukem-advance/us-talk.ss",

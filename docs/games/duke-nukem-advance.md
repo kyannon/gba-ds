@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AD9E` entry; `AD9P` is a variant of it (`duke_eur`: its logo after the language screen); what it needs is in `src/duke.inc` |
 | Tests | `tests/regress/duke-nukem-advance.json` (`tools/regress.py duke-nukem-advance`) |
 | Toggle | `none`: one picture, the MAP page (GEN-14) |
-| Status | new, on its branch `game/duke-nukem-advance`: tried on the device once (Dec 28, 2026); the HUD moved since then, not tried there yet |
+| Status | new, on its branch `game/duke-nukem-advance`: tried on the device twice (Dec 28, 2026); the view fills the corners the HUD left since then, not tried there yet |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list duke-nukem-advance`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -33,6 +33,8 @@ The game keeps its map and its objective two steps away, in START's menu. That p
 
 **DNA-7. The HUD on the page.** The health and shield at the left and the ammunition and items at the right leave the game screen and are in the page's top corners, at the size and place they have in the game. They stay while the game is paused and through a conversation.
 
+**DNA-8. The view fills the corners.** The game doesn't draw its view under its own HUD, so with the HUD gone old pieces of picture stayed in those corners. GBA DS switches off the routine that marks them as covered (in memory, while the game runs on two screens; never in the ROM file, a save or a state), and the game draws its view there as everywhere else. It draws about 5% fewer pictures a second for it. An exception: GBA DS changes nothing in the game being played otherwise (GEN-2); the owner's choice (Dec 28, 2026).
+
 ## Addresses
 
 The same in both releases, but for the menu's.
@@ -41,6 +43,7 @@ The same in both releases, but for the menu's.
 
 - `0x030000C0` (a byte): what the game shows: 1 play, 2 MAP, 3 a menu, a story picture or the title, 4 a conversation.
 - `0x030011C8`: the menu that is up (a pointer), 0 in play; START's is `0x08030724` (USA), `0x080338E0` (Europe).
+- `0x0802039C` (USA), `0x08020580` (Europe): the routine that marks the columns under the HUD as drawn down to its edge, in the table at `0x03002730` (120 columns of two pixels), once a picture (DNA-8).
 - `0x03001344`: the level's data (a pointer), 0 until the first level.
 - `0x03000EA5` (a byte): the control setting, 0 Standard to 3.
 
