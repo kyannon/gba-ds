@@ -4181,7 +4181,7 @@
   "tekken-advance": {
    "Tekken Advance (USA)": {
     "1": ["us-arcade.ss", "A fight in Arcade: Xiaoyu's Command List on the second screen after a moment. Turn its 13 pages with the button or HOME + A (TK-3). START: the list stays; the game's own Command List: the logo; B: the list again (TK-6)."],
-    "2": ["us-tag.ss", "Tag Battle, Yoshimitsu fighting: his list. Press L to tag Xiaoyu in: her list, from its first page (TK-5)."],
+    "2": ["us-tag.ss", "Tag Battle, Yoshimitsu fighting: his list. Press L straight away to tag Xiaoyu in (he can't while he's knocked down): her list, from its first page (TK-5)."],
     "3": ["us-time-attack.ss", "Time Attack: Xiaoyu's list, though the game's START menu has none (TK-4)."],
     "4": ["us-survival.ss", "Survival: the same (TK-4)."],
     "5": ["us-practice.ss", "Practice: Law's list (TK-4)."],
