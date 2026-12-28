@@ -355,6 +355,118 @@
    ]
   },
   {
+   "id": "tx3-start",
+   "rom": "AXQF",
+   "state": "taxi-3/brief.ss",
+   "desc": "from a briefing into the drive: the logo, then the goal, time and speed from the countdown on",
+   "rules": [
+    "TX3-2",
+    "TX3-3",
+    "TX3-4",
+    "TX3-7"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     110,
+     "START"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     290,
+     "START"
+    ],
+    [
+     296,
+     "-"
+    ]
+   ],
+   "shots": {
+    "brief": 10,
+    "count": 450,
+    "drive": 700
+   },
+   "checks": [
+    {
+     "rule": "TX3-7",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "brief",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "TX3-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "count",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TX3-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "TX3-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TX3-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    },
+    {
+     "rule": "TX3-2",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
    "id": "tx3-single",
    "rom": "AXQF",
    "state": "taxi-3/drive.ss",
