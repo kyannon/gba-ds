@@ -113,6 +113,50 @@
    ]
   },
   {
+   "id": "tmnt-us-act-1-hits",
+   "rom": "BEXE",
+   "state": "tmnt/us-act-1-hits.ss",
+   "desc": "a combo: its count and HITS on the game screen, beside the fighters",
+   "rules": [
+    "TMNT-2",
+    "TMNT-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "TMNT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "tmnt-us-act-1-go",
+   "rom": "BEXE",
+   "state": "tmnt/us-act-1-go.ss",
+   "desc": "the street is clear: GO! on the game screen, the money on the second",
+   "rules": [
+    "TMNT-2",
+    "TMNT-3"
+   ],
+   "shots": {
+    "go": 10,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "TMNT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
    "id": "tmnt-us-act-7",
    "rom": "BEXE",
    "state": "tmnt/us-act-7.ss",
