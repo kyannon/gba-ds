@@ -616,6 +616,246 @@
    ]
   },
   {
+   "id": "hrr-eu-door-fade",
+   "rom": "A84P",
+   "state": "hamtaro-rainbow-rescue/eu-finished.ss",
+   "desc": "into another place: the map fades to black with the game screen, and back",
+   "rules": [
+    "HRR-5"
+   ],
+   "input": [
+    [
+     50,
+     "LEFT"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 90,
+    "falling": 255,
+    "black": 290,
+    "rising": 318,
+    "after": 370
+   },
+   "checks": [
+    {
+     "rule": "HRR-5",
+     "what": "darker, as the game screen",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "falling",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HRR-5",
+     "what": "black, as the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       40,
+       690,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HRR-5",
+     "what": "the map in full again",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "hrr-eu-menu-fade",
+   "rom": "A84P",
+   "state": "hamtaro-rainbow-rescue/eu-finished.ss",
+   "desc": "into the game's own menu and out: the map fades with the game screen each time",
+   "rules": [
+    "HRR-5"
+   ],
+   "input": [
+    [
+     90,
+     "START"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     190,
+     "B"
+    ],
+    [
+     194,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 88,
+    "falling": 96,
+    "menu": 130,
+    "black": 214,
+    "after": 290
+   },
+   "checks": [
+    {
+     "rule": "HRR-5",
+     "what": "darker, as the game screen",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "falling",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "HRR-5",
+     "what": "the map in full beside the menu",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "HRR-5",
+     "what": "black, as the game screen",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       40,
+       690,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "HRR-5",
+     "what": "the map in full again",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
    "id": "hrr-eu-own-items",
    "rom": "A84P",
    "state": "hamtaro-rainbow-rescue/eu-finished.ss",
