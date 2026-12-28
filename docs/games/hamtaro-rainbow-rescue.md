@@ -25,7 +25,7 @@ Hamtaro walks about town looking for the rainbow's colours, with other Ham-Hams 
 
 **HRR-3. The other view: the Items.** With the toggle, the second screen turns to the Items: the things found so far, and the number of sunflower seeds from the menu, at the bottom left. The cursor, the chosen thing's picture and description, and the Return prompt are left out. While there are no items yet there is nothing to turn to. The number of seeds is taken again as soon as it changes.
 
-**HRR-4. The logo outside a game.** The second screen shows the logo from power-on through the title, its menu and the opening, and in the ending. The map of the game before never stays there.
+**HRR-4. The logo outside a game.** The second screen shows the logo from power-on through the title, its menu and the opening, and in the ending. The map of the game before never stays there. From the moment the game starts, the logo fades to white and to black with the game screen, step for step.
 
 **HRR-5. The last picture stays through what interrupts play.** In conversations and scenes, in the small games, and in the menu and its pages, the second screen keeps the picture from just before.
 

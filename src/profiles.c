@@ -24444,6 +24444,8 @@ static const MapProfile profiles[] = {
 		.views = true,
 		.stillPick = STILL_FIRST,
 		.holdPage = hrr_hold,
+		/* the game's fades to white and to black, the logo's too (HRR-4); the map stays through them */
+		.hud = { .fadeLit = screen_fade_lit, .fadeLitLogo = true },
 		.crop_w = GBA_W, .crop_h = GBA_H,
 		.live = { { HRR_V_PLACE, 1, 1, 4 } },
 		.menu = { { HRR_V_TITLE, 1, 1, 4 } },
