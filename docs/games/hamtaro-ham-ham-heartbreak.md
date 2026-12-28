@@ -25,7 +25,7 @@ Hamtaro and Bijou travel between seven places to put couples back together. The 
 
 **HHB-3. The other view: the Status.** With the toggle, the second screen turns to the Status: loves rescued, Ham-Chat learned, sunflower seeds, acorns, rocks, and the friendship meter with its two faces. The choices along the bottom (Items, Gems, A-Box and End Game) and the names of the buttons are left out; the game's pink background goes on under them. Its counts are taken again as soon as one changes.
 
-**HHB-4. The logo outside a game.** The second screen shows the logo from power-on through the title and its menu, while the player's name is chosen, through a new game's opening, in Ham-Jam and the dressing room, and in the ending. The map of the game before never stays there.
+**HHB-4. The logo outside a game.** The second screen shows the logo from power-on through the title and its menu, while the player's name is chosen, through a new game's opening, in Ham-Jam and the dressing room, and in the ending. The map of the game before never stays there. From the moment the game starts, the logo fades to white and to black with the game screen, step for step.
 
 **HHB-5. The last picture stays through what interrupts play.** While someone is talking, while the player chooses a word to say, in the dictionary, the Status and its pages, and in the scenes between, the second screen keeps the picture from just before. If there is none yet (a save state loaded in the middle of a conversation), it shows the logo until the player can move: never a half-drawn map.
 

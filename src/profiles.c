@@ -24394,6 +24394,8 @@ static const MapProfile profiles[] = {
 		.views = true,
 		.stillPick = STILL_FIRST,
 		.holdPage = hhb_hold,
+		/* the game's fades to white and to black, the logo's too (HHB-4); the map stays through them */
+		.hud = { .fadeLit = screen_fade_lit, .fadeLitLogo = true },
 		.crop_w = GBA_W, .crop_h = GBA_H,
 		/* in a place, conversations too: the copy goes to its screens by itself. Not from those screens (a copy taken with
 		 * the player's Status open came out black): the last pictures stay (HHB-5) */
