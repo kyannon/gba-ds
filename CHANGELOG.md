@@ -35,6 +35,7 @@
 - **Yoshi Topsy-Turvy** (Yoshi's Universal Gravitation, Yoshi no Banyuuinryoku): tilt with L and R (both together flick it) while you steer Yoshi with the D-pad, or with the device's accelerometer where it has one; in a level the second screen shows the game's HUD, its sky and Yoshi turning with you, and the game screen's bar is redrawn without its apples and egg counter, with a reminder to press L and R.
 
 ### Changes
+- **American spelling in the menus:** "Dark gray" (Logo background) and "In color" (Dual-mode games) were spelled the British way. So were the notes about color patches in the Patches menu.
 - **A second screen that looks designed, in 24 games.** Where the HUD, a map or a status screen sat on black or around the logo, it's now laid out over a picture from the game itself, dimmed or in grey and held still, and many of its pieces are 1½ or 2 times as big:
   - **Densetsu no Stafy 1, 2 and 3, Shantae Advance: Risky Revolution, Ninja Five-O, Madagascar, Mario vs. Donkey Kong, Super Mario Advance 2 and 4:** the HUD over the stage's or level's own background. In Super Mario Advance 2 the item box moves to the second screen too.
   - **Max Payne:** the HUD over the title menu's picture. New York Minute's timer is now at the top left.

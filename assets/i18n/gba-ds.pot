@@ -1053,7 +1053,7 @@ msgid "Dark"
 msgstr ""
 
 #: src/config.c:624
-msgid "Dark grey"
+msgid "Dark gray"
 msgstr ""
 
 #: src/config.c:720
@@ -1830,7 +1830,7 @@ msgid "In black and white"
 msgstr ""
 
 #: src/config.c:641
-msgid "In colour"
+msgid "In color"
 msgstr ""
 
 #: src/patchlist.c:241
@@ -3988,7 +3988,7 @@ msgid "the left shoulder button"
 msgstr ""
 
 #: src/config.c:716
-msgid "The menus' buttons, dark grey or light grey like the web player's."
+msgid "The menus' buttons, dark gray or light gray like the web player's."
 msgstr ""
 
 #: src/game.c:6427
