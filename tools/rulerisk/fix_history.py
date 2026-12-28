@@ -41,8 +41,20 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
-	"d649fb9b": ("drill-dozer", "GEO", "RANGE"),  # device: the Help prompt's paint box reached into the Chips label
-	"d649fb9b/2": ("drill-dozer", "TIM", "INCOMPLETE"),  # device: the motor switched up to 60 times a second: the device froze
+	"c5e7c3c7": ("road-trip-shifting-gears", "GEO", "RANGE"),  # device (the owner, Dec 28, eight driving games 1): the third lap time cut between the screens: the moved box held two rows
+	"c5e7c3c7/2": ("road-trip-shifting-gears", "REG", "OVERLOAD"),  # device (the owner, Dec 28, eight driving games 1): the results taken for a race and cut up
+	"c5e7c3c7/3": ("road-trip-shifting-gears", "TIM", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the opening's fades to white not followed
+	"563c5bf0": ("super-mario-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: a giant boss on the scenery's layer: grey behind the status screen
+	"563c5bf0/2": ("super-mario-advance-3", "RAM", "INCOMPLETE"),  # tests: the same run: the last level's status on the world's panel, and into the next level when the page wasn't ready
+	"563c5bf0/3": ("mario-and-luigi-superstar-saga", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: scenery on the plain backdrop colour: black holes
+	"563c5bf0/4": ("mario-and-luigi-superstar-saga", "REG", "INCOMPLETE"),  # tests: the same run: the last battle's scenery as the next one's star clears
+	"563c5bf0/5": ("mario-and-luigi-superstar-saga", "RAM", "INCOMPLETE"),  # tests: the same run: Bros. Info through the credits
+	"563c5bf0/6": ("golden-sun", "RAM", "WRONGVAR"),  # tests: a whole TAS played here: the byte for the menu's screens holds other things on the world map: no Status there, in every release
+	"563c5bf0/7": ("golden-sun", "REG", "INCOMPLETE"),  # tests: the same run: the last Status after a reset and in the credits
+	"563c5bf0/8": ("golden-sun", "RAM", "INCOMPLETE"),  # tests: the same run: a Djinni's own battle reads as walking about
+	"563c5bf0/9": ("golden-sun", "RAM", "INCOMPLETE"),  # tests: the same run: the battle's Status kept after fleeing
+	"563c5bf0/10": ("golden-sun", "MAC", "INCOMPLETE"),  # tests: found beside it: the party menu's cursor on Flee: no Status
+	"563c5bf0/11": ("golden-sun-2", "RAM", "INCOMPLETE"),  # tests: found beside it: the battle's Status kept after the battle
 	"116eefe0": ("tekken-advance", "TIM", "INCOMPLETE"),  # device: the game cuts to black round its title cards with no fade: the second screen stayed lit
 	"f5b49866": ("super-monkey-ball-jr", "REG", "INCOMPLETE"),  # tests: a TAS on its own core: a preview skipped while the floor loads: a close-up of the floor kept for the whole floor
 	"ed23ec8f": ("river-city-ransom-ex", "REG", "OVERLOAD"),  # device: the game's fade registers run on an empty, black screen after the ATLUS logo: the second screen lit up and went out again
@@ -1197,8 +1209,20 @@ FIX_DETAIL = {
 	"e79cc395/6": dict(rule="CB2-6", fix="sturdy"),  # held from the pause to the next place
 	"e79cc395/7": dict(rule="SMBJ-3", fix="sturdy"),  # the top HUD's own sprite says play
 	"ed23ec8f": dict(rule="RCR-6", fix="sturdy"),  # black for as long as the game's own picture is
+	"563c5bf0": dict(rule="SM3-1", fix="sturdy"),
+	"563c5bf0/2": dict(rule="SM3-3", fix="sturdy"),
+	"563c5bf0/3": dict(rule="ML-3", fix="sturdy"),
+	"563c5bf0/4": dict(rule="ML-3", fix="sturdy"),
+	"563c5bf0/5": dict(rule="ML-1", fix="sturdy"),
+	"563c5bf0/6": dict(rule="GS-1", fix="sturdy"),
+	"563c5bf0/7": dict(rule="GS-4", fix="patch"),
+	"563c5bf0/8": dict(rule="GS-8", fix="sturdy"),
+	"563c5bf0/9": dict(rule="GS-7", fix="sturdy"),
+	"563c5bf0/10": dict(rule="GS-7", fix="sturdy"),
+	"563c5bf0/11": dict(rule="GS2-7", fix="sturdy"),
 	"f5b49866": dict(rule="SMBJ-1", fix="sturdy"),  # taken again from the loading, the button left out
 	"116eefe0": dict(rule="TK-8", fix="sturdy"),  # the game screen itself read each frame
-	"d649fb9b": dict(rule="DDZ-2", fix="patch"),
-	"d649fb9b/2": dict(rule="DDZ-6", fix="sturdy"),
+	"c5e7c3c7": dict(rule="RTS-4", fix="sturdy"),  # a row for every lap, the ranking lower
+	"c5e7c3c7/2": dict(rule="RTS-6", fix="sturdy"),  # told by the results' own display setting
+	"c5e7c3c7/3": dict(rule="RTS-9", fix="sturdy"),  # the whole frame's fade followed
 }

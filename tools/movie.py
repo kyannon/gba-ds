@@ -46,7 +46,8 @@ def read_bk2(data):
                 if b == ".":
                     continue
                 if c.endswith("Power"):
-                    sys.exit("frame %d: the console is switched off and on, which can't be played" % len(frames))
+                    info.setdefault("Power", []).append(len(frames))
+                    continue
                 k |= 1 << BITS[c.replace("P1 ", "")]
             frames.append(k)
     return info, frames
@@ -122,11 +123,20 @@ def main():
     ap.add_argument("--drop", type=int, default=0)
     ap.add_argument("--after", type=int, default=0)
     ap.add_argument("--shots", type=int, default=0)
+    ap.add_argument("--part", type=int, help="of a movie that switches the console off and on: the stretch to play, from 1")
     a = ap.parse_args()
     if a.what != "info" and not a.out:
         ap.error("OUT is missing")
     if a.what in ("info", "keys"):
         info, fr = read_movie(open(a.file, "rb").read())
+        at = [0] + info.pop("Power", []) + [len(fr)]
+        if len(at) > 2 and a.what == "info":
+            info["Parts"] = "%d, as the console is switched off and on (--part): from frames %s" % (
+                len(at) - 1, ", ".join(map(str, at[:-1])))
+        elif len(at) > 2:
+            if not a.part or not 0 < a.part < len(at):
+                sys.exit("the console is switched off and on: give --part=1 to %d" % (len(at) - 1))
+            fr = fr[at[a.part - 1]:at[a.part]]
         if a.what == "info":
             print("\n".join("%s: %s" % x for x in info.items()))
             print("Frames: %d (%d:%02d)" % (len(fr), len(fr) / 59.7275 // 60, len(fr) / 59.7275 % 60))

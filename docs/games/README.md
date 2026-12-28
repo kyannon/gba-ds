@@ -131,6 +131,9 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Street Fighter Alpha 3 (Street Fighter Zero 3 Upper in Japan)](street-fighter-alpha-3.md) | SFA | `AZUE` + 2 |
 | [Super Street Fighter II Turbo: Revival (Super Street Fighter II X: Revival in Japan)](super-street-fighter-ii-turbo-revival.md) | SSF | `AXRE` + 2 |
 | [Tekken Advance](tekken-advance.md) | TK | `ATKE` + 2 |
+| [Taxi 3](taxi-3.md) | TX3 | `AXQF` |
+| [Shrek: Swamp Kart Speedway](shrek-swamp-kart-speedway.md) | SKS | `AS4E` |
+| [Road Trip: Shifting Gears (Gadget Racers in Europe, Choro Q Advance 2 in Japan)](road-trip-shifting-gears.md) | RTS | `A6RE` + 2 |
 | [The Pinball of the Dead](the-pinball-of-the-dead.md) | POTD | `APDE` + 2 |
 | [WarioWare: Twisted! (Mawaru: Made in Wario in Japan)](warioware-twisted.md) | WWT | `RZWE` + 1 |
 | [Racing Gears Advance](racing-gears-advance.md) | RGA | `BRAE` + 1 |
@@ -167,6 +170,8 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Mega Man Zero 2 (Rockman Zero 2 in Japan)](mega-man-zero-2.md) | MMZ2 | `A62E` `A62P` `A62J` |
 | [Mega Man Zero 3 (Rockman Zero 3 in Japan)](mega-man-zero-3.md) | MMZ3 | `BZ3E` `BZ3P` `BZ3J` |
 | [Mega Man Zero 4 (Rockman Zero 4 in Japan)](mega-man-zero-4.md) | MMZ4 | `B4ZE` `B4ZP` `B4ZJ` |
+| [Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe)](game-and-watch-gallery-4.md) | GWG | `AQWE` + 1 |
+| [Rhythm Tengoku](rhythm-tengoku.md) | RTG | `BRIJ` |
 
 ## General rules
 
