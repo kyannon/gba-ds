@@ -21713,6 +21713,7 @@ static bool ppg_armed_e(Emu* g) {
 /* ---- The first-person shooters (docs/games/doom.md and the others): what each needs in a file of its own */
 #include "doom.inc"
 #include "doom_ii.inc"
+#include "duke.inc"
 
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
@@ -27898,6 +27899,23 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 1200 }, { K_START, 6 }, { 0, 120 } }, .layer = 4, .maxY = 58 },
 		.controls = { .fps = d2_fps },
 	},
+	{
+		/* Duke Nukem Advance: START's MAP page (duke_compose; DNA-2) */
+		.codes = { "AD9E" },
+		.title = "Duke Nukem Advance",
+		.compose = duke_compose,
+		.virt = duke_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { DUKE_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 120,
+		.room = { { DUKE_V_PLAY, 0, 0, 4 } },
+		.menu = { { DUKE_V_OUT, 0xFF, 1, 4 } },
+		.logoIf = { { DUKE_V_MAP, 0xFF, 1, 4 } },
+		/* the title's lettering: sprites, above PRESS START (DNA-1) */
+		.logo = { .wait = 1190, .layer = 4, .maxY = 120 },
+		.controls = { .fps = duke_fps },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -28990,6 +29008,13 @@ static void rcr_jpn(MapProfile* p) {
 	p->logo.rev = 1; /* had the panel */
 }
 
+/* Duke Nukem Advance in Europe: a language to choose before its title (A: English) (DNA-1) */
+static void duke_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1400 }, { K_A, 6 }, { 0, 300 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.wait = 0;
+}
+
 static const Variant variants[] = {
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
@@ -29251,6 +29276,8 @@ static const Variant variants[] = {
 	 * screens at their own addresses (cbp_region) */
 	{ "BD4P", "BD4E", 0, cbp_eur },
 	{ "BKDJ", "BD4E", 0, cbp_jpn },
+	/* (the first-person shooters: the same addresses in Europe; Duke's menu by region: DUKE_PAUSE_P) */
+	{ "AD9P", "AD9E", 0, duke_eur },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];

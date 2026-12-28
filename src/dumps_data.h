@@ -129,6 +129,8 @@ static const KnownDump knownDumps[] = {
 	{ "ACQE", 0x034d2d4b, true, false, "Crash Bandicoot - The Huge Adventure (USA)" },
 	{ "ACQP", 0xccfd654f, true, false, "Crash Bandicoot XS (Europe) (En,Fr,De,Es,It,Nl)" },
 	{ "ACUJ", 0x64767b34, true, false, "Crash Bandicoot Advance (Japan)" },
+	{ "AD9E", 0x06570282, true, false, "Duke Nukem Advance (USA)" },
+	{ "AD9P", 0xdc7dab56, true, false, "Duke Nukem Advance (Europe) (En,Fr,De,It)" },
 	{ "ADME", 0x58c641b3, true, false, "Doom (USA, Europe)" },
 	{ "AE2E", 0x5e88c34b, true, false, "Mega Man - Battle Network 2 (USA, Europe) (Virtual Console)" },
 	{ "AE2E", 0x6d961f82, true, false, "Mega Man - Battle Network 2 (USA)" },
