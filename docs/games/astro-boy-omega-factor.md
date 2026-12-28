@@ -23,7 +23,7 @@ In a stage a bar of readouts runs along the top and the time is at the bottom ri
 
 **ABOF-2. In a stage: the readouts over the blue grid.** The portrait with LIFE and the gauge, and SUPER to their right as in the game, across the whole width at the very top, at one and a half times their size; TIME in the middle and SCORE at the bottom in the middle, at twice theirs. Behind them is the grid of Astro's own page (SELECT, then L), without anything that's written on it. The same on foot and flying.
 
-**ABOF-3. A boss's health** (ten small lights at the bottom left) stays on the game screen.
+**ABOF-3. A boss's health** (ten small lights, which the game has at the bottom left) stays on the game screen, in the middle of its bottom edge.
 
 **ABOF-4. Pauses, scenes and the player's own Omega Factor.** In the pause the last picture stays, darkened evenly as the game is, whichever line is chosen. Through a scene inside a stage and SELECT's own pages it stays as it was, until the screen goes black.
 

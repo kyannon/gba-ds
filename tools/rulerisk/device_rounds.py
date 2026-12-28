@@ -23,6 +23,7 @@ ROUNDS = {
 	],
 	"super-mario-advance-3": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+		("2026-12-28", "side build movie-finds-5 1 (ea1bce07)", 0),  # three recorded runs: "all tests pass"
 	],
 	"f-zero-climax": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
@@ -261,12 +262,14 @@ ROUNDS = {
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
+		("2026-12-28", "side build movie-finds-5 1 (ea1bce07)", 0),  # three recorded runs: "all tests pass"
 	],
 	"golden-sun-2": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-26", "side build logo-outlines-redrawn-8 1 (dd7a1c69)", 0),  # the redrawn logo: "keep the one in the build now, it looks good"
+		("2026-12-28", "side build movie-finds-5 1 (ea1bce07)", 0),  # three recorded runs: "all tests pass"
 	],
 	"metroid-fusion": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
@@ -592,6 +595,7 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 2", 0),  # not mentioned again: fine
 		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
+		("2026-12-28", "side build movie-finds-5 1 (ea1bce07)", 0),  # three recorded runs: "all tests pass"
 	],
 	"banjo-kazooie-gruntys-revenge": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
@@ -1044,7 +1048,22 @@ ROUNDS = {
 	"super-street-fighter-ii-turbo-revival": [
 		("2026-12-28", "side build fighting-games (d4ac94f7)", 0),  # "street fighter is good"
 	],
-	"astro-boy-omega-factor": [
-		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the portrait cut off at the top; the pause dimmed on one line only
+	"game-and-watch-gallery-4": [
+		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
+	],
+	"rhythm-tengoku": [
+		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
+	],
+	"road-trip-shifting-gears": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 3),  # fades to white, the third lap time, the results
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+	],
+	"shrek-swamp-kart-speedway": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+	],
+	"taxi-3": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # one wish: the gauges moved
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
 	],
 }
