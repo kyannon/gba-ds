@@ -4183,7 +4183,9 @@
     "1": ["us-play.ss", "The Hangar, in play: the view fills the game screen, down to its bottom edge, with no seam as you walk and turn (DOOM-8). The status bar and the automap on the second screen (DOOM-2). SELECT: your map in the middle; START: the menu over the still view (DOOM-3, DOOM-4). Then FPS controls (DOOM-6)."],
     "2": ["us-weapons.ss", "The Hangar with every weapon: with FPS, the top button takes the next weapon and L1 the one before; the left stick pushed all the way runs (DOOM-6)."],
     "3": ["us-level-end.ss", "A level's end, its tally: the logo (DOOM-5). A: the next level loads, then its status bar and map."],
-    "4": ["us-outside.ss", "By the door outside: the sky goes on over the view, with no line where it joins (DOOM-8)."]
+    "4": ["us-outside.ss", "By the door outside: the sky goes on over the view, with no line where it joins (DOOM-8)."],
+    "5": ["us-message.ss", "The Hangar, just after a health bonus: its message on the game screen only, none on the map (DOOM-2)."],
+    "6": ["us-before-menu.ss", "The Hangar, walking: START at any moment, several times: the menu's DOOM once, no piece of it at the top of the view (DOOM-8)."]
    }
   },
   "doom-ii": {
