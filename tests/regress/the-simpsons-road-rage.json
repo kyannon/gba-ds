@@ -1,0 +1,655 @@
+{
+ "game": "The Simpsons: Road Rage",
+ "rules": "docs/games/the-simpsons-road-rage.md",
+ "cases": [
+  {
+   "id": "srr-logo-a4ae",
+   "kind": "logo",
+   "rom": "A4AE",
+   "desc": "A4AE logo extraction",
+   "rules": [
+    "GEN-1",
+    "SRR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "srr-logo-a4ax",
+   "kind": "logo",
+   "rom": "A4AX",
+   "desc": "A4AX logo extraction",
+   "rules": [
+    "GEN-1",
+    "SRR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "srr-title",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-title.ss",
+   "desc": "the title: the idle logo",
+   "rules": [
+    "SRR-6"
+   ],
+   "shots": {
+    "title": 20
+   },
+   "checks": [
+    {
+     "rule": "SRR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "srr-menu",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-menu.ss",
+   "desc": "the main menu: the idle logo",
+   "rules": [
+    "SRR-6"
+   ],
+   "shots": {
+    "menu": 20
+   },
+   "checks": [
+    {
+     "rule": "SRR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "srr-eu-demo",
+   "rom": "A4AX",
+   "state": "the-simpsons-road-rage/eu-demo.ss",
+   "desc": "the five-language release's demo: the idle logo, the map left on the game screen",
+   "rules": [
+    "SRR-6"
+   ],
+   "shots": {
+    "demo": 60
+   },
+   "checks": [
+    {
+     "rule": "SRR-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "demo",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "srr-us-drive",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-drive.ss",
+   "desc": "Road Rage, driving: the map and the money on the second screen",
+   "rules": [
+    "SRR-2",
+    "SRR-3",
+    "SRR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "driver": true,
+   "shots": {
+    "start": 30,
+    "later": 240
+   },
+   "checks": [
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SRR-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "srr-us-passenger",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-passenger.ss",
+   "desc": "a passenger aboard: face and time on the game screen, the destination on the map",
+   "rules": [
+    "SRR-3",
+    "SRR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "ride": 60
+   },
+   "checks": [
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "ride",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "srr-us-perform",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-perform.ss",
+   "desc": "Performance: the guest and the mood gauge stay on the game screen",
+   "rules": [
+    "SRR-3",
+    "SRR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "drive": 60
+   },
+   "checks": [
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "srr-us-sunday",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-sunday.ss",
+   "desc": "Sunday Drive: the map alone",
+   "rules": [
+    "SRR-3",
+    "SRR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "drive": 60
+   },
+   "checks": [
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "srr-us-mission",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-mission.ss",
+   "desc": "Mission Mode: the count above the map",
+   "rules": [
+    "SRR-3",
+    "SRR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "drive": 60
+   },
+   "checks": [
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "srr-us-pause",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-drive.ss",
+   "desc": "driving, START: the menu on the game screen, the map, dots and money kept; A: on",
+   "rules": [
+    "SRR-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 160,
+    "again": 300
+   },
+   "checks": [
+    {
+     "rule": "SRR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "again",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SRR-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "srr-us-mission-pause",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-mission.ss",
+   "desc": "Mission Mode, START: the count and the map kept",
+   "rules": [
+    "SRR-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "SRR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SRR-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "srr-us-over",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-over.ss",
+   "desc": "the time running out: GAME OVER on the game screen, then the rating with the logo",
+   "rules": [
+    "SRR-3",
+    "SRR-6"
+   ],
+   "shots": {
+    "drive": 10,
+    "over": 400,
+    "rating": 1000
+   },
+   "checks": [
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "srr-eu-drive",
+   "rom": "A4AX",
+   "state": "the-simpsons-road-rage/eu-drive.ss",
+   "desc": "Europe, Road Rage: the same, and paused",
+   "rules": [
+    "SRR-2",
+    "SRR-3",
+    "SRR-4",
+    "SRR-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ]
+   ],
+   "shots": {
+    "drive": 80,
+    "paused": 160
+   },
+   "checks": [
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "SRR-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    },
+    {
+     "rule": "SRR-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "srr-eu-perform",
+   "rom": "A4AX",
+   "state": "the-simpsons-road-rage/eu-perform.ss",
+   "desc": "Europe, Performance: the same",
+   "rules": [
+    "SRR-3",
+    "SRR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "drive": 60
+   },
+   "checks": [
+    {
+     "rule": "SRR-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "drive",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "SRR-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "srr-single",
+   "rom": "A4AE",
+   "state": "the-simpsons-road-rage/us-drive.ss",
+   "desc": "one screen: everything where the game draws it",
+   "rules": [
+    "SRR-7"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "drive": 60
+   }
+  }
+ ]
+}

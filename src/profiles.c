@@ -23791,6 +23791,50 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* The Simpsons: Road Rage (docs/games/the-simpsons-road-rage.md; A4AE, and A4AX in five languages). Driving is
+		 * display mode 1: BG0 everything written over the picture (BG0CNT 0x1E08: the time, the money, the passenger, the
+		 * town map in a see-through box), BG1 the sky and the hills, BG2 the road. The dots on the map are 8x8 priority-0
+		 * sprites. */
+		.codes = { "A4AE" },
+		.title = "The Simpsons: Road Rage",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSRR },
+		.hud = {
+			.redraw = true,
+			/* driving, in Road Rage, Performance and Sunday Drive (the mode, 0x03000C20: 0, 1, 2) ... */
+			.on = { { 0x04000000, 0x0107, 0x0101, 2 }, { 0x04000008, 0xFFFF, 0x1E08, 2 }, { 0x03000C20, 0xFF, 0, 1, true, 2, true },
+			        { 0x03000C30, 0xFF, 0, 1 } }, /* (1: the title's demo, SRR-7) */
+			/* ... and in Mission Mode (3), which has a count to reach at the top right, where the others show the passenger */
+			.alt = {
+				.on = { { 0x04000000, 0x0107, 0x0101, 2 }, { 0x04000008, 0xFFFF, 0x1E08, 2 }, { 0x0400000A, 0xFFFF, 0x1F4A, 2 },
+				        { 0x03000C20, 0xFF, 3, 1 } },
+				.bgMask = 0x1,
+				.moves = { { 0, 0, 100, 41, 0, 0, 0, 0, true }, { 101, 0, 139, 159, 0, 0, 0, 0, true },
+				           { 72, 42, 100, 159, 0, 0, 0, 0, true }, { 140, 38, 239, 159, 0, 0, 0, 0, true },
+				           { 140, 10, 239, 37, 'C', 120, 'T', 3, .q = 3 }, { 4, 92, 67, 156, 'X', 56, 'Y', 30, .q = 4 } },
+			},
+			/* the pause: its title's cells on BG0, palette 14, over a darkened picture without the money (SRR-5) */
+			.drawWith = { -4, 84, 76, 160, 0, 1023, 0, 0, 0, 1u << 0 }, /* (and from the frame the map's dots go) */
+			.heldGame = true,
+			.freeze = { { 0x0600F09C, 0xF000, 0xE000, 2 } },
+			/* (Mission Mode's: from the frame its stopwatch's cell is cleared, the count's with it) */
+			.freezeOr = { { 0x03000C20, 0xFF, 3, 1 }, { 0x0600F042, 0xFFFF, 0, 2 } },
+			.layout = { { 0x0600F09C, 0xF000, 0x0000, 2, true, 0xD000, true } },
+			/* back onto the game screen where they are: the time left, the passenger's own clock and face; the money and
+			 * the map go (SRR-3, SRR-4); paused, all but the map goes back */
+			.moves = { { 0, 0, 100, 23, 0, 0, 0, 0, true }, { 0, 40, 71, 87, 0, 0, 0, 0, true },
+			           { 101, 0, 239, 159, 0, 0, 0, 0, true }, { 72, 40, 100, 159, 0, 0, 0, 0, true },
+			           { 0, 24, 100, 39, 'C', 120, 'T', 3, .q = 3 }, { 4, 92, 67, 156, 'X', 56, 'Y', 30, .q = 4 },
+			           { 0, 0, 239, 87, 0, 0, 0, 0, true, .always = true, .plain = true },
+			           { 72, 88, 239, 159, 0, 0, 0, 0, true, .always = true, .plain = true } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0x1,
+			.objs = { { -4, 84, 76, 160, 0, 1023, 0, 0, 0, 1u << 0 } },
+			.still = { .layers = 0x2, .from = { 0, 0, 239, 67 }, .dim = 50, .anew = true },
+		},
+	},
+	{
 		/* V-Rally 3 (docs/games/v-rally-3.md), the racing games' second
 		 * screen. A stage is a bitmap (mode 4, DISPCNT 0x1444 / 0x1454 as
 		 * the game flips its frames) with the HUD, sky and scenery as
@@ -28930,6 +28974,12 @@ static void tgr_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* The Simpsons: Road Rage in five languages: a language list (A: English) and an opening before the same title (SRR-1) */
+static void srr_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 900 }, { K_A, 4 }, { 0, 600 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* Moto Racer Advance in Europe: its title comes later (its own licence screen first), its race's HUD is on BG1 (the same
  * BG1CNT 0x1E0C as the USA's BG0CNT; BG0 is on but empty, at priority 1), and its race's phase is 0x208 bytes lower
  * than the USA's (MRA-1, MRA-2, MRA-4) */
@@ -29026,6 +29076,7 @@ static const Variant variants[] = {
 	{ "AVRP", "AVRE", 0, vr3_eur },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "BRAP", "BRAE", 0, rga_eur },
+	{ "A4AX", "A4AE", 0, srr_eur },
 	{ "AYEJ", "BTGE", 0, tgr_jpn },
 	{ "BTGP", "BTGE", 0, NULL },
 	{ "BTGX", "BTGE", 0, tgr_eur },
