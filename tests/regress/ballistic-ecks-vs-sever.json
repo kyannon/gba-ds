@@ -641,6 +641,54 @@
     }
    ],
    "controls": "fps"
+  },
+  {
+   "id": "bes-alert",
+   "rom": "AEEE",
+   "state": "ballistic-ecks-vs-sever/us-alert.ss",
+   "desc": "the owner's session (Dec 28, 2026): the red ! beside the health dial, off the game screen",
+   "rules": [
+    "BES-3"
+   ],
+   "shots": {
+    "alert": 60
+   },
+   "golden": [
+    "alert"
+   ],
+   "checks": [
+    {
+     "rule": "BES-2",
+     "what": "the page",
+     "type": "not_uniform",
+     "shot": "alert",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "bes-hand",
+   "rom": "AEEE",
+   "state": "ballistic-ecks-vs-sever/us-hand.ss",
+   "desc": "the owner's session: the hand that says you can act stays on the game screen",
+   "rules": [
+    "BES-3"
+   ],
+   "shots": {
+    "hand": 12
+   },
+   "golden": [
+    "hand"
+   ],
+   "checks": []
   }
  ]
 }

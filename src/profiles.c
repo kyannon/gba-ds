@@ -27994,7 +27994,10 @@ static const MapProfile profiles[] = {
 			.bgMask = 0,
 			/* the dial (32x32 at 2,2), the ammunition's and the clips' pictures (16x16) and their numbers (16x8), all with
 			 * their tops in rows 2 to 4 (the crosshair: row 72; the weapon: priority 1) */
-			.objs = { { 0, 2, 239, 4, 0, 1023, 0 } },
+			.objs = {
+				{ 0, 2, 239, 4, 0, 1023, 0 },
+				{ 36, 10, 36, 10, 0, 1023, 0 }, /* the exclamation point beside the dial, once the guards know */
+			},
 			.moves = {
 				{ 0, 0, 119, 40, 'L', 8, 'B', 156, .q = 3 },
 				{ 120, 0, 239, 40, 'R', 232, 'B', 156, .q = 4 },
