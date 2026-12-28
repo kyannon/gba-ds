@@ -1,0 +1,594 @@
+{
+ "game": "Need for Speed: Most Wanted",
+ "rules": "docs/games/need-for-speed-most-wanted.md",
+ "cases": [
+  {
+   "id": "nsmw-logo-bnwe",
+   "kind": "logo",
+   "rom": "BNWE",
+   "desc": "BNWE logo extraction",
+   "rules": [
+    "GEN-1",
+    "NSMW-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "nsmw-title",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/title.ss",
+   "desc": "the title: the idle logo",
+   "rules": [
+    "NSMW-6"
+   ],
+   "shots": {
+    "title": 20
+   },
+   "checks": [
+    {
+     "rule": "NSMW-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nsmw-start",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/select.ss",
+   "desc": "from the menus into a race: the logo until the race fades in, then the pieces over the course's scenery",
+   "rules": [
+    "NSMW-2",
+    "NSMW-4",
+    "NSMW-6"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     146,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     266,
+     "-"
+    ]
+   ],
+   "shots": {
+    "select": 10,
+    "a": 300,
+    "b": 450,
+    "c": 700
+   },
+   "checks": [
+    {
+     "rule": "NSMW-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "select",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "NSMW-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsmw-race",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/race.ss",
+   "desc": "a race: the map, the discs, the time and the split, driving",
+   "rules": [
+    "NSMW-2",
+    "NSMW-3",
+    "NSMW-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "driver": true,
+   "shots": {
+    "start": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsmw-circuit",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/circuit.ss",
+   "desc": "a circuit race, driving",
+   "rules": [
+    "NSMW-2",
+    "NSMW-3",
+    "NSMW-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsmw-ko",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/ko.ss",
+   "desc": "a lap knockout, driving",
+   "rules": [
+    "NSMW-2",
+    "NSMW-3",
+    "NSMW-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsmw-toll",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/toll.ss",
+   "desc": "Tollbooth: the time left and the bonus, no discs, driving",
+   "rules": [
+    "NSMW-2",
+    "NSMW-3",
+    "NSMW-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsmw-german",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/de-sprint.ss",
+   "desc": "a sprint in German, whose Abstand is the longest word: beside the disc, not under it",
+   "rules": [
+    "NSMW-4"
+   ],
+   "shots": {
+    "race": 30
+   },
+   "checks": [
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "nsmw-pause",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/race.ss",
+   "desc": "racing, START: the pause page on the game screen, the second screen as it was; A (Continue): on",
+   "rules": [
+    "NSMW-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "driver": true,
+   "shots": {
+    "before": 95,
+    "at_once": 110,
+    "paused": 160,
+    "again": 300
+   },
+   "checks": [
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "before",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "at_once",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "again",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSMW-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "nsmw-single",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/race.ss",
+   "desc": "one screen: everything where the game draws it",
+   "rules": [
+    "NSMW-7"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "race": 60
+   }
+  },
+  {
+   "id": "nsmw-indoor",
+   "rom": "BNWE",
+   "state": "need-for-speed-most-wanted/late.ss",
+   "desc": "a finished save, Tollbooth from inside a tunnel: the same",
+   "rules": [
+    "NSMW-2",
+    "NSMW-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ]
+   ],
+   "shots": {
+    "count": 300,
+    "race": 1000
+   },
+   "checks": [
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "count",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSMW-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSMW-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  }
+ ]
+}
