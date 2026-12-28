@@ -1931,6 +1931,34 @@
     "5": ["jp-failed.ss", "Japan, Mission Failed: the logo (EON-7, EON-8)"]
    }
   },
+  "alien-hominid": {
+   "Alien Hominid (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-level-1-1.ss",
+     "Level 1-1: the gadget with the two bars (AH-2, AH-3). Then press START: the pause: the last picture stays."
+    ],
+    "2": [
+     "eu-space.ss",
+     "Level 1-4, in the saucer: shield and gun on the gadget (AH-2)."
+    ],
+    "3": [
+     "eu-level-2-1.ss",
+     "Level 2-1, in the snow (AH-2)."
+    ],
+    "4": [
+     "eu-level-3-1.ss",
+     "Level 3-1, in the desert (AH-2)."
+    ],
+    "5": [
+     "eu-weapon.ss",
+     "Another weapon, the icons in other colours (AH-2)."
+    ],
+    "6": [
+     "eu-menu.ss",
+     "The menu: the logo (AH-5)."
+    ]
+   }
+  },
   "grand-theft-auto": {
    "Grand Theft Auto (USA)": {
     "1": ["us-city.ss", "On foot in Chinatown, the mission's timer running: the second screen has the round minimap twice as big at the top left (arrow, green target dot) and the timer, money, health, stars and weapon box at the bottom right, on black. The game screen has neither; CHINATOWN is at the second screen's top right, not on the game screen (GTA-3 to GTA-7). Behind the HUD, within a second or so, the pause menu's blue city at half brightness: the six empty stars under the health now show (GTA-9). Walk or drive into another area: its name shows at the top right instead."],

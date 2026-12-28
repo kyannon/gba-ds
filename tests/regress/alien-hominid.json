@@ -1,0 +1,191 @@
+{
+ "game": "Alien Hominid",
+ "rules": "docs/games/alien-hominid.md",
+ "cases": [
+  {
+   "id": "ah-logo-bahp",
+   "kind": "logo",
+   "rom": "BAHP",
+   "desc": "BAHP logo extraction",
+   "rules": [
+    "GEN-1",
+    "AH-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ah-eu-level-1-1",
+   "rom": "BAHP",
+   "state": "alien-hominid/eu-level-1-1.ss",
+   "desc": "Level 1-1: the gadget with the two bars",
+   "rules": [
+    "AH-2",
+    "AH-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "AH-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ah-eu-level-1-1-pause",
+   "rom": "BAHP",
+   "state": "alien-hominid/eu-level-1-1.ss",
+   "desc": "the pause: the last picture stays",
+   "rules": [
+    "AH-4"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "AH-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ah-eu-space",
+   "rom": "BAHP",
+   "state": "alien-hominid/eu-space.ss",
+   "desc": "Level 1-4, in the saucer: shield and gun on the gadget",
+   "rules": [
+    "AH-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "AH-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ah-eu-level-2-1",
+   "rom": "BAHP",
+   "state": "alien-hominid/eu-level-2-1.ss",
+   "desc": "Level 2-1, in the snow",
+   "rules": [
+    "AH-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "AH-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ah-eu-level-3-1",
+   "rom": "BAHP",
+   "state": "alien-hominid/eu-level-3-1.ss",
+   "desc": "Level 3-1, in the desert",
+   "rules": [
+    "AH-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "AH-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ah-eu-weapon",
+   "rom": "BAHP",
+   "state": "alien-hominid/eu-weapon.ss",
+   "desc": "another weapon, the icons in other colours",
+   "rules": [
+    "AH-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "AH-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ah-eu-menu",
+   "rom": "BAHP",
+   "state": "alien-hominid/eu-menu.ss",
+   "desc": "the menu: the logo",
+   "rules": [
+    "AH-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "AH-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "AH-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}
