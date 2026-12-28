@@ -29,9 +29,11 @@ SELECT opens the Equipment page: the drill bit and type, the gear, energy, chips
 
 **DDZ-5. Logo elsewhere.** The health warning, the title, the files, the trailer and its map of areas.
 
+**DDZ-6. Rumble in short pulses.** The game drives its cartridge's motor by switching it on and off up to 60 times a second. On the device each buzz becomes a few short pulses with a rest between them, as GB-19 says for Game Boy games: handing every switch to the RG DS Plus's motor froze the device. *By hand: with Rumble on, drill for a few minutes.*
+
 ## Addresses and how it was checked
 
-A stage is told by the gears, a 32x32 sprite of tile 392 in palette 2 (the layers' settings change after a menu). The page: DISPCNT 0x1741, BG0CNT 0x0700, BG1CNT 0x0605. The health bar is drawn into tiles 370-391. The rumble isn't the hidden copy's: only the game's own cartridge reaches the motor. The recorded run (Mittenz, any%, BizHawk 2.1) matches read for read but goes wrong here after the first stage, with a save of zeros and with the run's own states too.
+A stage is told by the gears, a 32x32 sprite of tile 392 in palette 2 (the layers' settings change after a menu). The page: DISPCNT 0x1741, BG0CNT 0x0700, BG1CNT 0x0605. The health bar is drawn into tiles 370-391. A recording that ended in a freeze had 760 orders to the motor, up to 60 in one second; sent as pulses the same play has 60. The rumble isn't the hidden copy's: only the game's own cartridge reaches the motor. The recorded run (Mittenz, any%, BizHawk 2.1) matches read for read but goes wrong here after the first stage, with a save of zeros and with the run's own states too.
 
 ## Not covered yet
 

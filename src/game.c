@@ -5844,10 +5844,15 @@ static void game_under(void* arg) {
 }
 
 /* GB-19: a Game Boy cartridge's motor goes on and off from frame to frame, and each change was a command to the
- * device's, which the RG DS Plus froze under. One pulse that runs out by itself, then a rest, as WWT-11's.
+ * device's, which the RG DS Plus froze under. One pulse that runs out by itself, then a rest, as WWT-11's. Also a GBA
+ * game's whose profile says so (rumblePulses: DDZ-6).
  * Called once a frame; returns what ui_rumble is to keep the motor at: nothing. */
 static int gbRumWait;   /* frames until the next pulse can start */
 static long gbRumPulses;
+static bool rumble_pulses(void) {
+	const MapProfile* p = sec.mc ? mapcap_profile(sec.mc) : hud.hudProf;
+	return emu_is_gb(&emu) || (p && p->rumblePulses);
+}
 static float gb_rumble(float level) {
 	if (gbRumWait > 0) {
 		--gbRumWait;
@@ -8944,7 +8949,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		/* the game's motor, at the player's strength (issue #83); not while rewinding or fast-forwarding
 		 * (a frame in the loop isn't a frame of the game's time), and a paused game stops by itself:
 		 * each request to the motor runs out after 120 ms */
-		ui_rumble((rewinding || ran > 1 || ffMax) ? 0.0f : (emu_is_gb(&emu) ? gb_rumble(emu_rumble_level(&emu)) : ww_rumble(emu_rumble_level(&emu))) * SDL_clamp(cfg->rumbleStrength, 0, 100) / 100.0f);
+		ui_rumble((rewinding || ran > 1 || ffMax) ? 0.0f : (rumble_pulses() ? gb_rumble(emu_rumble_level(&emu)) : ww_rumble(emu_rumble_level(&emu))) * SDL_clamp(cfg->rumbleStrength, 0, 100) / 100.0f);
 		{ /* (the log says what the game did, for a device that doesn't buzz) */
 			static bool rumbleSaid, stopSaid;
 			if (rumbleSaid && !stopSaid && emu_rumble_level(&emu) <= 0) stopSaid = true, fprintf(stderr, "rumble: the game stopped rumble (frame %llu)\n", (unsigned long long) sec.frame);
