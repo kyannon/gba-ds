@@ -1025,4 +1025,7 @@ ROUNDS = {
 	"harry-potter-and-the-prisoner-of-azkaban": [
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
+	"tekken-advance": [
+		("2026-12-28", "side build fighting-games (d4ac94f7)", 1),  # "second screen should mirror cuts to black on the game screen"
+	],
 }
