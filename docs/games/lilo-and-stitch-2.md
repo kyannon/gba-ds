@@ -15,15 +15,15 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 ## What the second screen is for
 
-The game has no status screen: START is a menu. In a level the face, lives, health bar and score are along the top; they go to the second screen, larger, over the level's own sky.
+The game has no status screen: START is a menu. In a level the face, lives, health bar and score are along the top; they go to the second screen, larger, over the map of the island with the level under its magnifying glass.
 
 ## Rules
 
 **LAS2-1. Logo.** The title's surfboard with the name on it, the badge with the 2, and in the USA the Hämsterviel Havoc box; Japan's own lettering, without a badge. Without the green towel, the characters or the beach.
 
-**LAS2-2. In a level: the HUD on the second screen.** The face, lives and health bar, and the score under them, at twice their size, over the level's own sky held still at 60% of its brightness (GEN-29).
+**LAS2-2. In a level: the HUD over the map.** The face, lives and health bar, and the score under them, at one and a half times their size at the top right, over the map the game shows before the level (the pause's Exit to Map), opened on the hidden copy once in each level and held still at 60% of its brightness. Till it has been taken (about a second) the pieces are on black.
 
-**LAS2-3. What stays on the game screen.** The tutorial's lines along the bottom. *By hand: in the first level, walk on to the first line of advice.*
+**LAS2-3. What stays on the game screen.** Conversations and the tutorial's lines, whole: the speaker's face, the words and the bar behind them. The second screen keeps the HUD as it was meanwhile.
 
 **LAS2-4. The pause and fades.** The pause menu is on the game screen; the second keeps the HUD as it was, and follows the white fade into the menu and back.
 
@@ -31,7 +31,7 @@ The game has no status screen: START is a menu. In a level the face, lives, heal
 
 ## Addresses and how it was checked
 
-The HUD is BG3 (BG3CNT 0x0604) with the face a 32x32 sprite, tile 976, at 5,3. The pause: BG0CNT 0x0007, DISPCNT 0x0F40. The fades are the display's brightness (BLDCNT 0x00BF).
+The HUD is BG3 (BG3CNT 0x0604) with the face a 32x32 sprite, tile 976, at 5,3. The pause: BG0CNT 0x0007, DISPCNT 0x0F40. The fades are the display's brightness (BLDCNT 0x00BF). A conversation is on the HUD's layer too, moved in by its scroll (BG3VOFS other than 0x1FE).
 
 ## Not covered yet
 
@@ -41,8 +41,8 @@ The HUD is BG3 (BG3CNT 0x0604) with the face a 32x32 sprite, tile 976, at 5,3. T
 
 Changelog line:
 
-- **Lilo & Stitch 2: Hämsterviel Havoc** (USA, Europe, Japan): Stitch's lives, health and score on the second screen, over the level's sky.
+- **Lilo & Stitch 2: Hämsterviel Havoc** (USA, Europe, Japan): Stitch's lives, health and score on the second screen, over the map that shows where the level is.
 
 Wiki, Supported games:
 
-**Lilo & Stitch 2: Hämsterviel Havoc (Lilo & Stitch in Japan)**. The game has no status screen: START is a menu. In a level the face, lives, health bar and score are along the top; they go to the second screen, larger, over the level's own sky.
+**Lilo & Stitch 2: Hämsterviel Havoc (Lilo & Stitch in Japan)**. The game has no status screen: START is a menu. In a level the face, lives, health bar and score are along the top; they go to the second screen, larger, over the map of the island with the level under its magnifying glass.

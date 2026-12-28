@@ -570,6 +570,7 @@ static void still_draw(const HudStill* st) {
 
 /* The game fading its picture by BLDCNT right now */
 static bool still_fading(void) {
+	if (hud.hudProf && still_now()->plain) return false;
 	uint16_t bld = emu_read16(sec.emu, 0x04000050);
 	int eff = (bld >> 6) & 3;
 	return eff >= 2 && (bld & 0x0F) && (emu_read16(sec.emu, 0x04000054) & 31);
@@ -877,7 +878,7 @@ static void still_step(const HudStill* st, bool held) {
 	emu_hud_grab(sec.emu, none ? 0 : own | still_behind(st), hud.hudGrab);
 	emu_hud_grab_whole(sec.emu);
 	if (st->sky) emu_hud_grab_sky(sec.emu);
-	if (early) emu_hud_grab_plain(sec.emu);
+	if (early || st->plain) emu_hud_grab_plain(sec.emu);
 	still.phase = 1;
 }
 
@@ -1933,7 +1934,7 @@ static void hud_compose(int band) {
 	if (lay && canvas && hud.hudBaseKey && hud.hudTitleSerial == hud.hudBaseSerial && !(h->mapTitleRows && hud.mapTitleN)) hud.hudBaseKey = 0;
 	bool lit = false; /* (a base that isn't the game's own fades with the game screen: GEN-30) */
 	/* (hud.mapBelow with hud.still: the profile's live picture over the backdrop, which shows where it has nothing) */
-	const bool liveOver = !hud.hudAlt && h->mapBelow && h->still.dim && sec.liveOn && sec.livePx;
+	const bool liveOver = (hud.hudAlt ? h->alt.mapBelow && h->alt.still.dim : h->mapBelow && h->still.dim) && sec.liveOn && sec.livePx;
 	if (!canvas) {
 		/* (the picture kept as it is: only the pieces that go back onto the
 		 * game screen, below, which the game picture needs every frame) */
@@ -1989,6 +1990,8 @@ static void hud_compose(int band) {
 		 * Sonic Advance 2 darkens the level with BLDCNT under the card's
 		 * windows as it wipes off, then brings in the level's palettes) */
 		if (h->card.whole) fade = 0;
+		/* (hud.still.plain: a band behind the game's words) */
+		if (h->still.plain) fade = 0;
 		/* (hud.fadeWhole: laid over the finished picture instead; anything else the game darkens isn't a fade) */
 		if (h->fadeWhole) fade = 0;
 		/* (hud.still: to white only as the game screen is: Shantae Advance brightens its layers under a window as its
@@ -2943,6 +2946,7 @@ void update_hud(void) {
 		else game_back_tint_hold(), gb.lifted = false;
 	}
 	/* hud.held: taken from the game screen the first frame it's shown in place */
+	if (h->held.y1 && h->held.drop[0].addr && hud.heldN && memprobes_match(h->held.drop, 1, sec.emu)) hud.heldN = 0;
 	if (h->held.y1) {
 		if (!memprobes_match(h->held.when, 3, sec.emu)) {
 			hud.heldArmed = true;
@@ -3466,6 +3470,9 @@ void update_hud(void) {
 	}
 	/* hud.place: the profile's own places for the HUD's sprites, worked out
 	 * each frame (Mario Pinball Land: where the game has them paused) */
+	static uint32_t mapGone; /* (hud.place: never the picture of a place that's been left, MapProfile.menu) */
+	if (sec.mapShownIdx < 0) mapGone = sec.mapRes.serial;
+	profilesMapPic = sec.mapRes.ok && sec.mapShownIdx >= 0 && sec.mapRes.serial != mapGone && sec.mapW == GBA_W && sec.mapH == GBA_H ? map_px(sec.mapShownIdx) : NULL;
 	if (h->place) h->place(sec.emu, sec.romPath, hud.hudOn && !hud.hudAlt);
 	/* a spell or other animation: its effects are on the text box layers,
 	 * in other palettes than the text boxes; those layers stay (from the
