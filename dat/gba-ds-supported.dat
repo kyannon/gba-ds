@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 647 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 648 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3648,6 +3648,12 @@ game (
 	region "USA / Australia"
 	serial "AN8E"
 	rom ( name "Tales of Phantasia (USA, Australia).gba" size 8388608 crc 01A0FCA8 md5 70FA9E5D34134D1B46D9ABDB43FEA624 sha1 262E9393119CB1991A27A3DDD5A070AE3C60CEE9 serial "AN8E" )
+)
+game (
+	name "Taxi 3 (France)"
+	region "France"
+	serial "AXQF"
+	rom ( name "Taxi 3 (France).gba" size 8388608 crc 2D2B0C11 md5 577E264B8B907C407E8D03DAC71500C6 sha1 1140FEADEE8E5CD85F83FD6E98EF6685C1093945 serial "AXQF" )
 )
 game (
 	name "Tekken Advance (Europe)"

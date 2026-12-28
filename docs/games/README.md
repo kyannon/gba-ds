@@ -131,6 +131,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Street Fighter Alpha 3 (Street Fighter Zero 3 Upper in Japan)](street-fighter-alpha-3.md) | SFA | `AZUE` + 2 |
 | [Super Street Fighter II Turbo: Revival (Super Street Fighter II X: Revival in Japan)](super-street-fighter-ii-turbo-revival.md) | SSF | `AXRE` + 2 |
 | [Tekken Advance](tekken-advance.md) | TK | `ATKE` + 2 |
+| [Taxi 3](taxi-3.md) | TX3 | `AXQF` |
 | [Shrek: Swamp Kart Speedway](shrek-swamp-kart-speedway.md) | SKS | `AS4E` |
 | [Road Trip: Shifting Gears (Gadget Racers in Europe, Choro Q Advance 2 in Japan)](road-trip-shifting-gears.md) | RTS | `A6RE` + 2 |
 | [The Pinball of the Dead](the-pinball-of-the-dead.md) | POTD | `APDE` + 2 |

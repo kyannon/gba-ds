@@ -147,6 +147,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Street Fighter II Turbo: Revival | `AXRE` `AXRP` `AXRJ` (Japan: Super Street Fighter II X: Revival) | in a fight: the health bars, time and super gauges, over the two portraits and the stage | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
+| Taxi 3 | `AXQF` | driving: the mission's goal, with the time, speed and distance | |
 | Tekken Advance | `ATKE` `ATKP` `ATKJ` | in a fight: your fighter's Command List | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
 | TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
@@ -1555,6 +1556,12 @@ The USA, European and Japanese releases have all been tried.
 - **With the menu open** (and on the name entry), the logo. In conversations, scenes and battles the last picture stays.
 - Battles run at 30 frames a second, as on a GBA.
 - Not tried yet: dungeon maps, the game over, the credits.
+
+## Taxi 3
+
+While you drive, the second screen shows the mission's current goal on the taxi's blue meter, as the game's own menu does. The time, the speed and the distance to the next stop (or your place in a race) are above it, and the gas gauge is beside it.
+
+The game came out only in French. With the English translation patch on, the goal is in English too. While the game is paused, the second screen keeps everything as it was. The logo shows everywhere else.
 
 ## Tekken Advance
 

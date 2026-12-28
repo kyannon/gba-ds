@@ -4527,6 +4527,15 @@
    "Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1)": {
     "1": ["race-rev1.ss", "Rev 1, a race: the same (SKS-4)."]
    }
+  },
+  "taxi-3": {
+   "Taxi 3 (France)": {
+    "1": ["title.ss", "Title: the idle logo (TX3-1, TX3-7)."],
+    "2": ["brief.ss", "A briefing: the logo; START through the map into the drive (TX3-7)."],
+    "3": ["drive.ss", "Driving: the goal on the blue meter with the gas gauge to its right, the time, speed and distance above (TX3-2, TX3-4, TX3-9)."],
+    "4": ["position.ss", "A mountain race: your place where the distance was, the thin red bar and the gas gauge right of the goal (TX3-4, TX3-9)."],
+    "5": ["drive.ss", "Driving, then START: the menu on the game screen, the goal, time and speed kept (TX3-5)."]
+   }
   }
  }
 }
