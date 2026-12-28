@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 653 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 656 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1298,6 +1298,19 @@ game (
 	region "USA"
 	serial "BHGE"
 	rom ( name "Gunstar Super Heroes (USA).gba" size 8388608 crc 7CD86B02 md5 A5B75829DEBC9262B08076A94C8473EB sha1 5F3CE44716754BF0423AEDDE7CB1693CEA328A0D serial "BHGE" )
+)
+game (
+	name "Hamtaro - Ham-Ham Heartbreak (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AH3P"
+	rom ( name "Hamtaro - Ham-Ham Heartbreak (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc ECBD80EA md5 5B565A961547D6D0980C57E2529130E1 sha1 B016328E4880F0413B9335C95758BA9C09E53710 serial "AH3P" )
+)
+game (
+	name "Hamtaro - Ham-Ham Heartbreak (USA)"
+	region "USA"
+	serial "AH3E"
+	rom ( name "Hamtaro - Ham-Ham Heartbreak (USA).gba" size 8388608 crc CD48B673 md5 42CCA53C94C0BB8E5146631945BF0CD9 sha1 2525CC23524068DFB3A2B4E0CE7B736F95023E82 serial "AH3E" )
 )
 game (
 	name "Hardcore Pinball (USA, Europe)"
@@ -3786,6 +3799,12 @@ game (
 	region "USA"
 	serial "BTGE"
 	rom ( name "Top Gear Rally (USA).gba" size 4194304 crc 4DD90762 md5 53750C05649F7344A5E2FC62C6172C48 sha1 9A6C5D013370E7B3545D5231CFAEE12D0EDC8A7D serial "BTGE" )
+)
+game (
+	name "Tottoko Hamutarou 3 - Love Love Daibouken Dechu (Japan)"
+	region "Japan"
+	serial "AH3J"
+	rom ( name "Tottoko Hamutarou 3 - Love Love Daibouken Dechu (Japan).gba" size 8388608 crc C2945D42 md5 CA4A01416F5528FE6F165981658A4B03 sha1 E9C2B72A88FECB8703D48DA0EA67BF4032BABC96 serial "AH3J" )
 )
 game (
 	name "V-Rally 3 (Europe) (En,Fr,De,Es,It)"

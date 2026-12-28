@@ -58,6 +58,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | GT Advance 2: Rally Racing (Advance Rally in Japan) | `AGWE` `AGWP` `AR7J` | the stage's HUD over the stage's own scenery, with the stage gauge twice as big | |
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big, over the course's sky | |
 | Gunstar Super Heroes (Gunstar Future Heroes in Europe) | `BHGE` `BGXJ` `BHGP` | in a stage: the HUD, over the pause screen's blue with the logo; a black bar in its place on the game screen | |
+| Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan) | `AH3E` `AH3P` `AH3J` | the map of the places, or the Status by the toggle | |
 | Hardcore Pinball | `AH6E` (USA and Europe) (no Japanese release) | the table twice as tall over both screens, live, with the score |  |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
@@ -707,6 +708,18 @@ Known issues: link play and the Wireframe and Radio Con extra modes haven't been
 ## Gunstar Super Heroes
 
 In a stage, the HUD (health, weapons, score) moves to the top of the second screen, over the pause screen's own blue with the game's logo in it, and stays there all through the stage (held as it was in conversations and between areas); on the game screen a black bar takes the HUD's place. While you're paused, the second screen is the pause screen's own blue. On the title, the stage cards and in the story's scenes it shows the logo. Gunstar Super Heroes in the USA and Japan, and Gunstar Future Heroes in Europe.
+
+## Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan)
+
+The USA, European and Japanese releases (Tottoko Hamutarou 3: Love Love Daibouken Dechu in Japan).
+
+- **In any place,** the second screen shows the game's map, with the Ham-Hams on the place you're in. The game itself only shows it between two places.
+- **The toggle** turns to the Status: loves rescued, Ham-Chat learned, seeds, acorns, rocks and the meter.
+- **While the game shows the map or the Status itself,** the second screen has the other one.
+- **Conversations, the dictionary and menus** keep the last picture. As the game closes its screen, at a door or into a menu, the second screen goes dark with it.
+- **The title, Ham-Jam, dressing up and the ending** show the logo.
+
+Known issues: a save state loaded in a conversation shows the logo until you can move. Europe's logo is the English one in every language.
 
 ## Hardcore Pinball
 
