@@ -12,6 +12,7 @@
 #define DOOM_MENU 0x03004F2Cu /* 1 while START's menu is up in a level */
 #define DOOM_AM 0x030005A8u   /* the player's automap flags: bit 0 open, bit 4 follow off (L), bit 7 the menu up */
 #define DOOM_SET 0x030002E0u  /* Set Control's choice: 0 to 5 for A to F */
+#define DOOM_MSG 0x03000558u  /* the message on the screen (a pointer to its text), 0 for none */
 #define DOOM_V_PLAY 0xF0000A00u /* in a level, no menu, the automap closed: it can be taken (DOOM-2) */
 #define DOOM_V_OUT 0xF0000A01u  /* no level: the logo, the map forgotten (DOOM-5) */
 #define DOOM_V_MAP 0xF0000A02u  /* the player's own automap open: the logo under the status bar, the map kept (DOOM-3) */
@@ -63,6 +64,7 @@ static const char* doom_compose(Emu* s, const void* state, uint32_t* out, int w,
 	for (int f = 0; f < 40 && !doom_map(s) && !emu_cancelled(s); ++f) emu_frame_blind(s, f % 20 < 8 ? K_SELECT : 0);
 	if (!doom_map(s)) return "the automap didn't open";
 	if (!doom_pc(s)) emu_write32(s, DOOM_AM, emu_read32(s, DOOM_AM) & ~0x10u);
+	if (!doom_pc(s)) emu_write32(s, DOOM_MSG, 0); /* (it's on the game screen: DOOM-2) */
 	aw_run_blind(s, 0, 8);
 	aw_run(s, 0, 2);
 	if (emu_cancelled(s)) return "called off";

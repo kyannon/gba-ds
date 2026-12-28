@@ -517,6 +517,76 @@
    }
   },
   {
+   "id": "doom-message",
+   "rom": "ADME",
+   "state": "doom/us-message.ss",
+   "desc": "the owner's session (Dec 28, 2026): a health bonus's message on the game screen, not on the map",
+   "rules": [
+    "DOOM-2",
+    "DOOM-8"
+   ],
+   "shots": {
+    "message": 60
+   },
+   "golden": [
+    "message"
+   ],
+   "checks": [
+    {
+     "rule": "DOOM-2",
+     "what": "no message at the map's bottom",
+     "type": "uniform",
+     "shot": "message",
+     "screen": "second",
+     "rect": [
+      32,
+      640,
+      992,
+      700
+     ],
+     "color": "080808",
+     "frac": 0.99
+    }
+   ]
+  },
+  {
+   "id": "doom-menu-opens",
+   "rom": "ADME",
+   "state": "doom/us-before-menu.ss",
+   "desc": "the owner's session: START as a view is begun: the menu's DOOM once, not in the rows over the view too",
+   "rules": [
+    "DOOM-8",
+    "DOOM-4"
+   ],
+   "input": [
+    [
+     18,
+     "START"
+    ],
+    [
+     28,
+     "-"
+    ],
+    [
+     111,
+     "START"
+    ],
+    [
+     121,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 60,
+    "closed": 118
+   },
+   "golden": [
+    "menu",
+    "closed"
+   ],
+   "checks": []
+  },
+  {
    "id": "doom-pc-walk",
    "rom": "GBDM",
    "state": "doom/pc-play.ss",
