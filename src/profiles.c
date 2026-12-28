@@ -15792,6 +15792,19 @@ static const char* dr3_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return ok ? NULL : "the map closed";
 }
 
+/* ---------------------------------------------------------- The Simpsons: Road Rage
+ *
+ * The five-language release's opening has its logo whole and full size, in orange and light blue: given the title's colours
+ * (SRR-1) */
+static const LogoRecolor srrEurColours[] = {
+	{ 0xFF4A00, 0xFF0000 }, { 0xAD3910, 0xAD0010 }, { 0x1884FF, 0x0042E7 }, { 0x1042B5, 0x0000A5 }, { 0x292142, 0x00005A },
+	{ 0x312963, 0x00007B }, { 0, 0 },
+};
+
+/* GAME OVER's sign on BG0 crosses the whole screen (rows 56-87), the face's lower half too: any palette but the sign's at its
+ * left end (Performance has the pay's words there) */
+static const MemProbe srrNotOver = { 0x0600F242, 0xF000, 0x0000, 2, true, 0xE000, true };
+
 /* ---------------------------------------------------------- Taxi 3
  *
  * Driving is one of the game's screens (TX3_SCREEN 0x1D, its pause too). START's pause is a blue taxi meter drawn into the
@@ -25490,6 +25503,54 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* The Simpsons: Road Rage (docs/games/the-simpsons-road-rage.md; A4AE, and A4AX in five languages). Driving is
+		 * display mode 1: BG0 everything written over the picture (BG0CNT 0x1E08: the time, the money, the passenger, the
+		 * town map in a see-through box), BG1 the sky and the hills, BG2 the road. The dots on the map are 8x8 priority-0
+		 * sprites. */
+		.codes = { "A4AE" },
+		.title = "The Simpsons: Road Rage",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSRR, .rev = 1 },
+		.hud = {
+			.redraw = true,
+			/* driving, in Road Rage, Performance and Sunday Drive (the mode, 0x03000C20: 0, 1, 2) ... */
+			.on = { { 0x04000000, 0x0107, 0x0101, 2 }, { 0x04000008, 0xFFFF, 0x1E08, 2 }, { 0x03000C20, 0xFF, 0, 1, true, 2, true },
+			        { 0x03000C30, 0xFF, 0, 1 } }, /* (1: the title's demo, SRR-7) */
+			/* ... and in Mission Mode (3), which has a count to reach at the top right, where the others show the passenger */
+			.alt = {
+				.on = { { 0x04000000, 0x0107, 0x0101, 2 }, { 0x04000008, 0xFFFF, 0x1E08, 2 }, { 0x0400000A, 0xFFFF, 0x1F4A, 2 },
+				        { 0x03000C20, 0xFF, 3, 1 } },
+				.bgMask = 0x1,
+				.moves = { { 96, 0, 143, 159, 0, 0, 0, 0, true }, { 0, 24, 95, 91, 0, 0, 0, 0, true }, { 68, 92, 95, 159, 0, 0, 0, 0, true },
+				           { 144, 32, 239, 159, 0, 0, 0, 0, true },
+				           { 144, 8, 239, 31, 'L', 6, 'T', 5, .q = 3 }, { 4, 92, 67, 156, 'X', 6, 'Y', 34, .q = 3 },
+				           { 8, 8, 95, 23, 'X', 6, 'Y', 134, .q = 3 } },
+			},
+			/* the pause: its title's cells on BG0, palette 14 (left of where the start's traffic light hangs), over a darkened picture without the money (SRR-5) */
+			.drawWith = { -4, 84, 76, 160, 0, 1023, 0, 0, 0, 1u << 0 }, /* (and from the frame the map's dots go) */
+			.heldGame = true,
+			.freeze = { { 0x0600F090, 0xF000, 0xE000, 2 } },
+			/* (Mission Mode's: from the frame its stopwatch's cell is cleared, the count's with it) */
+			.freezeOr = { { 0x03000C20, 0xFF, 3, 1 }, { 0x0600F042, 0xFFFF, 0, 2 } },
+			.layout = { { 0x0600F090, 0xF000, 0x0000, 2, true, 0xD000, true } },
+			/* back onto the game screen where they are: the arrow (from x 96, beside the money) and the game's messages, whose row
+			 * ends just before the face (AVERAGE +$50, to x 183); the rest goes, at 1 1/2 times its size (SRR-3, SRR-4): at the left the money, the map and the time left under it; at the
+			 * right the passenger's own clock over the face (48x48 at 184,32; Performance's guest at 184,8, with its gauge).
+			 * Paused, all but the map goes back */
+			.moves = { { 168, 8, 239, 55, 'X', 126, 'Y', 26, .q = 3 }, { 184, 56, 239, 79, 'X', 150, 'Y', 98, .q = 3, .ifMem = &srrNotOver },
+			           { 0, 24, 95, 39, 'X', 0, 'Y', 5, .q = 3 }, { 4, 92, 67, 156, 'X', 6, 'Y', 34, .q = 3 },
+			           { 8, 8, 95, 23, 'X', 6, 'Y', 134, .q = 3 }, { 8, 40, 95, 55, 'X', 144, 'Y', 34, .q = 3 },
+			           { 0, 56, 95, 91, 0, 0, 0, 0, true }, { 96, 0, 239, 159, 0, 0, 0, 0, true },
+			           { 0, 0, 239, 87, 0, 0, 0, 0, true, .always = true, .plain = true },
+			           { 72, 88, 239, 159, 0, 0, 0, 0, true, .always = true, .plain = true } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0x1,
+			.objs = { { -4, 84, 76, 160, 0, 1023, 0, 0, 0, 1u << 0 } },
+			.still = { .layers = 0x2, .from = { 0, 0, 239, 67 }, .dim = 50, .anew = true },
+		},
+	},
+	{
 		/* V-Rally 3 (docs/games/v-rally-3.md), the racing games' second
 		 * screen. A stage is a bitmap (mode 4, DISPCNT 0x1444 / 0x1454 as
 		 * the game flips its frames) with the HUD, sky and scenery as
@@ -31152,6 +31213,17 @@ static void dr3_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* The Simpsons: Road Rage in five languages: its opening, once a language is chosen, draws the whole logo on BG2 (SRR-1) */
+static void srr_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1080 }, { K_A, 4 }, { 0, 180 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = NULL;
+	p->logo.recolor = srrEurColours;
+	p->logo.layers = 0;
+	p->logo.layer = 2;
+	p->logo.zoom = 0;
+}
+
 /* Road Trip: Shifting Gears in Europe (Gadget Racers: its languages, a question and a note first) and Japan (Choro Q
  * Advance 2: a note to put away with A): the same races, registers and addresses; their own titles (RTS-1) */
 static void rts_eur(MapProfile* p) {
@@ -31281,6 +31353,7 @@ static const Variant variants[] = {
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "BRAP", "BRAE", 0, rga_eur },
 	{ "B3RP", "B3RE", 0, dr3_eur },
+	{ "A4AX", "A4AE", 0, srr_eur },
 	{ "AQ2P", "A6RE", 0, rts_eur },
 	{ "AQ2J", "A6RE", 0, rts_jpn },
 	{ "AYEJ", "BTGE", 0, tgr_jpn },

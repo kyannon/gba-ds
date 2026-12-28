@@ -41,6 +41,9 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"4f4e76cf": ("the-simpsons-road-rage", "GEO", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): "AVERAGE +$50" cut at the face's box, which took in the strip beside it
+	"ea3017a2": ("the-simpsons-road-rage", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 1): part of the big arrow taken with the moved pieces
+	"ea3017a2/2": ("the-simpsons-road-rage", "LOGO", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the logo cut from the title, where Homer covers part of it
 	"531caf51": ("need-for-speed-most-wanted", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the same as Underground's
 	"da44b9ed": ("need-for-speed-underground", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the moved figures on the game screen for a few frames as the pause page opens
 	"311765cb": ("driv3r", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): the minimap sliding in from past where it was looked for
@@ -1253,4 +1256,7 @@ FIX_DETAIL = {
 	"311765cb": dict(rule="DR3-3", fix="sturdy"),  # to the screen's edge
 	"da44b9ed": dict(rule="NSU-5", fix="sturdy"),  # the last clean race picture held till they are gone
 	"531caf51": dict(rule="NSMW-5", fix="sturdy"),  # the last clean race picture held till they are gone
+	"ea3017a2": dict(rule="SRR-3", fix="sturdy"),  # the pieces' own sprites only
+	"ea3017a2/2": dict(rule="SRR-1", fix="sturdy"),  # the options menu's whole one, recoloured
+	"4f4e76cf": dict(rule="SRR-3", fix="sturdy"),  # the box ends at the face
 }

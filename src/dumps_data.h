@@ -42,6 +42,8 @@ static const KnownDump knownDumps[] = {
 	{ "A3XJ", 0xfd57493b, true, false, "Battle Network - Rockman EXE 3 - Black (Japan) (Rev 1)" },
 	{ "A3XP", 0x1f036cba, true, false, "Megaman - Battle Network 3 - Blue Version (Europe)" },
 	{ "A3XP", 0x3213fc2d, true, false, "Megaman - Battle Network 3 - Blue Version (Europe) (Virtual Console)" },
+	{ "A4AE", 0x409e8252, true, false, "Simpsons, The - Road Rage (USA, Europe)" },
+	{ "A4AX", 0x44548b33, true, false, "Simpsons, The - Road Rage (Europe) (En,Fr,De,Es,It)" },
 	{ "A4ND", 0xc11757d7, true, false, "Harvest Moon - Friends of Mineral Town (Germany)" },
 	{ "A4NE", 0x8e923168, true, false, "Harvest Moon - Friends of Mineral Town (USA)" },
 	{ "A4NJ", 0x09185657, true, false, "Bokujou Monogatari - Mineral Town no Nakama-tachi (Japan)" },

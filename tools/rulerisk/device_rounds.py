@@ -1107,4 +1107,9 @@ ROUNDS = {
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
 		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
 	],
+	"the-simpsons-road-rage": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 2),  # the logo, the arrow
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 1),  # "AVERAGE" cut; the logo made whole
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+	],
 }

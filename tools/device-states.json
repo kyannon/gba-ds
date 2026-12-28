@@ -4777,6 +4777,23 @@
     "5": ["toll.ss", "Tollbooth: the time left and the bonus over the map, no discs (NSMW-4)."],
     "6": ["race.ss", "A sprint, then START: straight from the race to the pause page, the map kept (NSMW-5)."]
    }
+  },
+  "the-simpsons-road-rage": {
+   "Simpsons, The - Road Rage (USA, Europe)": {
+    "1": ["us-title.ss", "Title: the idle logo, the title's own sign, whole, with nothing over it (SRR-1)."],
+    "2": ["us-drive.ss", "Road Rage: the money, the map one and a half times as big and the time left below it, on the left (SRR-3, SRR-4)."],
+    "3": ["us-passenger.ss", "A passenger aboard: the fare time above the portrait on the right of the second screen, the destination a second red dot on the map (SRR-3, SRR-4)."],
+    "4": ["us-perform.ss", "Performance: the guest and mood gauge on the right of the second screen (SRR-3, SRR-4)."],
+    "5": ["us-mission.ss", "Mission Mode: the count above the map; START: count and map kept (SRR-4, SRR-5)."],
+    "6": ["us-over.ss", "Seconds left: GAME OVER on the game screen, then the rating with the logo (SRR-3, SRR-6)."],
+    "7": ["us-drive.ss", "Road Rage, then START: the menu on the game screen, the map and money kept (SRR-5)."],
+    "8": ["us-menu.ss", "The main menu, A several times: the drive starts with the map and money in place while the traffic light is up (SRR-2, SRR-4)."],
+    "9": ["us-average.ss", "A passenger pays: AVERAGE +$50, then NEAR +$100, whole on the game screen, no part on the second one (SRR-3)."]
+   },
+   "Simpsons, The - Road Rage (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-demo.ss", "Europe's demo drive: the logo, the map left on the game screen (SRR-6)."],
+    "2": ["eu-drive.ss", "Europe, Road Rage: the same as the USA, paused too (SRR-4, SRR-5)."]
+   }
   }
  }
 }
