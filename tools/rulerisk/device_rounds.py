@@ -23,6 +23,7 @@ ROUNDS = {
 	],
 	"super-mario-advance-3": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
+		("2026-12-28", "side build movie-finds-5 1 (ea1bce07)", 0),  # three recorded runs: "all tests pass"
 	],
 	"f-zero-climax": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
@@ -52,6 +53,11 @@ ROUNDS = {
 	"v-rally-3": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 2),
 		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # "other games are good"
+	],
+	"hamtaro-ham-ham-games": [
+		("2026-12-28", "side build hamtaro 1 (c4156a04)", 1),  # the medal table stayed lit as the game faded to black at a door
+		("2026-12-28", "side build hamtaro 2 (ae807acd)", 0),  # "all tests pass on device"
+		("2026-12-28", "side build hamtaro 3 (a94a6268)", 0),  # "merge these into `dev`"
 	],
 	"slime-morimori-dragon-quest": [
 		("2026-12-08", "side build 2", 2),  # the logo after walking back a room, slow paused pages (d7a10be2)
@@ -117,6 +123,11 @@ ROUNDS = {
 		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "pac-mania seems to work great now" (bug report: the score caught)
 		("2026-12-24", "side build 19 (0db02ce3), every release", 1),  # Japan's Pac-Mania without its view (97dea2c0); USA, Europe and both Virtual Console dumps clean
 	],
+	"hamtaro-rainbow-rescue": [
+		("2026-12-28", "side build hamtaro 1 (c4156a04)", 1),  # the logo stayed lit through the fades to white as the game starts
+		("2026-12-28", "side build hamtaro 2 (ae807acd)", 0),  # "all tests pass on device"
+		("2026-12-28", "side build hamtaro 3 (a94a6268)", 0),  # "merge these into `dev`"
+	],
 	"street-fighter-alpha-3": [
 		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
 		("2026-12-08", "side builds 2 and 3, every release", 0),  # "all tests pass on device for this build" (c9920321)
@@ -181,6 +192,10 @@ ROUNDS = {
 		("2026-12-24", "side build 19 (0db02ce3), castle 3 and a club", 2),  # the HUD flickering through cat rescues, a club on the wrong screen: TJ-6 retired (f638ca7d), no fix
 		("2026-12-26", "side build logo-outlines-redrawn-5 1 (c3517bc5)", 1),  # the logo's outline rough
 		("2026-12-26", "side build logo-outlines-redrawn-5 2 (ee92441e)", 0),  # the redrawn logo: "merge"
+	],
+	"hamtaro-ham-ham-heartbreak": [
+		("2026-12-28", "side build hamtaro 2 (ae807acd)", 0),  # "all tests pass on device"
+		("2026-12-28", "side build hamtaro 3 (a94a6268)", 0),  # "merge these into `dev`"
 	],
 	"harvest-moon-more-friends-of-mineral-town": [
 		("2026-12-03", "side build 1", 0),  # "tests all pass on device"
@@ -261,12 +276,16 @@ ROUNDS = {
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
+		("2026-12-28", "side build movie-finds-5 1 (ea1bce07)", 0),  # three recorded runs: "all tests pass"
+		("2026-12-28", "side build golden-sun-world-map 1 (78109018)", 0),  # the game's own map on the world map: "all tests pass"
 	],
 	"golden-sun-2": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
 		("2026-12-16", "side build code-cleanup-11 (2df943cb)", 0),  # "all checklist items pass on device": code cleanup round 28
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-26", "side build logo-outlines-redrawn-8 1 (dd7a1c69)", 0),  # the redrawn logo: "keep the one in the build now, it looks good"
+		("2026-12-28", "side build movie-finds-5 1 (ea1bce07)", 0),  # three recorded runs: "all tests pass"
+		("2026-12-28", "side build golden-sun-world-map 1 (78109018)", 0),  # the game's own map on the world map: "all tests pass"
 	],
 	"metroid-fusion": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
@@ -592,6 +611,7 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 2", 0),  # not mentioned again: fine
 		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
+		("2026-12-28", "side build movie-finds-5 1 (ea1bce07)", 0),  # three recorded runs: "all tests pass"
 	],
 	"banjo-kazooie-gruntys-revenge": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
@@ -1047,5 +1067,63 @@ ROUNDS = {
 	"riviera-the-promised-land": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 2),  # the logo rough, SELECT's menu lost the map; the little map off the game screen is a request
 		("2026-12-28", "side build rpg-batch-dec27 2 (952ed3d5)", 1),  # the little map flickers as START's map closes; its black second start was found from Yggdra Union's
+	],
+	"game-and-watch-gallery-4": [
+		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
+	],
+	"rhythm-tengoku": [
+		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
+	],
+	"road-trip-shifting-gears": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 3),  # fades to white, the third lap time, the results
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+	],
+	"shrek-swamp-kart-speedway": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+	],
+	"taxi-3": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # one wish: the gauges moved
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+	],
+	"boktai-2-solar-boy-django": [
+		("2026-12-28", "side build batch-boktai-2-3 1 (6df1bb65)", 0),  # "testing states so far work well"
+		("2026-12-28", "side build batch-boktai-2-3 3 (704b682f)", 0),  # sunrise and sunset added; one wish: a border round them
+		("2026-12-28", "side build batch-boktai-2-3 4 (0500a5aa)", 0),  # "both look good"; no hitch in Boktai 3
+	],
+	"boktai-3-sabatas-counterattack": [
+		("2026-12-28", "side build batch-boktai-2-3 1 (6df1bb65)", 0),  # "testing states so far work well"
+		("2026-12-28", "side build batch-boktai-2-3 3 (704b682f)", 0),  # sunrise and sunset added; one wish: a border round them
+		("2026-12-28", "side build batch-boktai-2-3 4 (0500a5aa)", 0),  # "both look good"; no hitch in Boktai 3
+	],
+	"driv3r": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 2),  # the crosshair, the minimap for a frame
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 1),  # the minimap sliding in at UNDERCOVER's start
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+	],
+	"need-for-speed-underground": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # figures on the game screen as it pauses; the rest a change of layout
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+	],
+	"need-for-speed-most-wanted": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # figures on the game screen as it pauses; the stray line is the game's own
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+	],
+	"the-simpsons-road-rage": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 2),  # the logo, the arrow
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 1),  # "AVERAGE" cut; the logo made whole
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+	],
+	"alien-hominid": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 0),  # "looks good"
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
+	],
+	"sabre-wulf": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the armor and coins at the bottom of the game screen; no fade with the pause
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
 	],
 }
