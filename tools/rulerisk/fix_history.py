@@ -41,6 +41,12 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"d61d647d": ("ecks-vs-sever", "RAM", "INCOMPLETE"),  # device: QUIT GAME from the pause: the HUD back on the game screen through the fade; a mission's start and end too
+	"45f72b5b": ("ballistic-ecks-vs-sever", "OAM", "INCOMPLETE"),  # device: the ! beside the health dial left on the game screen
+	"651130c2": ("007-nightfire", "TIM", "INCOMPLETE"),  # device: the page stays lit as the game fades out on a death
+	"651130c2/2": ("007-nightfire", "RAM", "WRONGVAR"),  # device: found in the same recording: a mission's second area taken for a pause: old objectives
+	"3a3a9287": ("doom-ii", "RAM", "WRONGVAR"),  # tests: the level told by a word left on the stack: two of three ways in showed the logo
+	"40f29d81": ("007-nightfire", "RAM", "WRONGVAR"),  # tests: the pause's word is there now and then in play
 	"f5b49866": ("super-monkey-ball-jr", "REG", "INCOMPLETE"),  # tests: a TAS on its own core: a preview skipped while the floor loads: a close-up of the floor kept for the whole floor
 	"ed23ec8f": ("river-city-ransom-ex", "REG", "OVERLOAD"),  # device: the game's fade registers run on an empty, black screen after the ATLUS logo: the second screen lit up and went out again
 	"e79cc395": ("sonic-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: four boss fights' display has other layers on: the logo, the HUD on the game screen
@@ -1195,4 +1201,10 @@ FIX_DETAIL = {
 	"e79cc395/7": dict(rule="SMBJ-3", fix="sturdy"),  # the top HUD's own sprite says play
 	"ed23ec8f": dict(rule="RCR-6", fix="sturdy"),  # black for as long as the game's own picture is
 	"f5b49866": dict(rule="SMBJ-1", fix="sturdy"),  # taken again from the loading, the button left out
+	"d61d647d": dict(rule="EVS-7", fix="sturdy"),  # every state the game draws its HUD in, from its own code
+	"45f72b5b": dict(rule="BES-3", fix="sturdy"),  # its place and priority
+	"651130c2": dict(rule="NF-7", fix="sturdy"),  # hud.fadeWhole, and logoIf at once in the black
+	"651130c2/2": dict(rule="NF-2", fix="sturdy"),  # the page that is up alone, checked on every frame of a session
+	"3a3a9287": dict(rule="DOOM2-2", fix="sturdy"),  # what draws the screen, by every way in
+	"40f29d81": dict(rule="NF-4", fix="patch"),  # replaced by 651130c2/2
 }

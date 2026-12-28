@@ -1025,4 +1025,22 @@ ROUNDS = {
 	"harry-potter-and-the-prisoner-of-azkaban": [
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
 	],
+	"doom": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the status bar moved at the owner's request
+	],
+	"doom-ii": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # "DOOM II's romhack is working"; the status bar moved at his request
+	],
+	"duke-nukem-advance": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the HUD moved at his request
+	],
+	"ecks-vs-sever": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # the HUD on the game screen as QUIT GAME fades
+	],
+	"ballistic-ecks-vs-sever": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # the ! left on the game screen
+	],
+	"007-nightfire": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # "the second screen doesn't fade properly on a game over"
+	],
 }
