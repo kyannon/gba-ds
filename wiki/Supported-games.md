@@ -126,6 +126,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Rhythm Tengoku | `BRIJ` (Japan only) | in a rhythm game: its title card, held still | Rhythm Heaven Silver beta 13a and beta 14 |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
 | Road Trip: Shifting Gears | `A6RE` `AQ2P` `AQ2J` | in a race: the course map, twice as big, with the times, ranking and laps | |
+| Sabre Wulf | `AWUE` `AWUP` (no Japanese release) | in a level: your armor, camera and compass, coins, keys and treasure on one parchment; in a camp: where you are (toggle for the other) | |
 | Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
 | SEGA Rally Championship | `AYLE` `AYLJ` (English) `AYLP` | in a race: the whole HUD, with the rev dial, gear and speed twice as big | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD at twice its size over the area's sky and sea | |
@@ -1398,6 +1399,18 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 In a race, the course map with every car's dot is on the second screen, twice as big, with the total time, the lap time, the ranking and the laps, over the course's own sky and buildings.
 
 The speed, the rev dial, the gear, the turn signs and a Battle Race's weapon stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
+
+## Sabre Wulf
+
+The USA and European releases (English, French and German).
+
+- **In a level,** the second screen shows a parchment put together from the game's own Inventory: your armor, camera and compass down the left (pale until you have them), and your coins, keys, gold, silver and bronze down the right. It is taken again as soon as your coins or armor change.
+- The coins and the armor, which the game shows along the bottom of the screen, are left off the game screen.
+- **In a camp or village,** it shows the place's name, the game time and how much of the game is complete.
+- With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the other page.
+- In conversations, and while you read the parchment yourself, the last page stays. The second screen fades with the game.
+- On the title and in the study with the saves, the logo.
+- Creatures aren't on the second screen: you choose them on the game screen. Only the first places have been tried so far.
 
 ## Samurai Jack: The Amulet of Time
 
