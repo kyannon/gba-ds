@@ -14954,6 +14954,43 @@ static uint32_t tx3_virt(Emu* e, uint32_t addr) {
 	return addr == TX3_V_OUT && emu_read8(e, TX3_SCREEN) != TX3_DRIVING;
 }
 
+/* The gauges the game paints into its street, taken out of the played copy (TX3-9): the fuel (code at 0x08010264) and, in
+ * the missions that have one, the thin red bar beside it (0x08010282). The hidden copy's ROM has both, so its next street
+ * has them: at x 225-233 and 217-221, to row 100, from row 54 or 39. A black edge (colour 255) all round. */
+static const uint8_t tx3Fuel[] = { 0xFE, 0xF7, 0xEC, 0xFD }, tx3Bar[] = { 0xFF, 0xF7, 0x0F, 0xF8 };
+static const uint8_t tx3None[] = { 0xC0, 0x46, 0xC0, 0x46 }; /* nop, nop */
+#define TX3_G_X0 217
+#define TX3_G_X1 233
+#define TX3_G_Y0 30
+#define TX3_G_Y1 100
+#define TX3_G_TO_X 193 /* beside the meter */
+#define TX3_G_TO_Y 125 /* (its lowest row) */
+static bool tx3_gauges(Emu* s, uint32_t* to) {
+	uint32_t page = 0;
+#define TX3_PX(x, y) emu_read8(s, page + (uint32_t) (y) * GBA_W + (uint32_t) (x))
+#define TX3_EDGE(x, y) (TX3_PX(x, y) == 0xFF)
+	bool up = false;
+	for (int f = 0; f < 40 && !up && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		page = emu_io16(s, 0) & 0x10 ? 0x0600A000 : 0x06000000;
+		up = true;
+		for (int y = 60; y <= TX3_G_Y1 && up; ++y) up = TX3_EDGE(225, y) && TX3_EDGE(233, y);
+	}
+	if (!up) return false;
+	const bool bar = TX3_EDGE(217, 70) && TX3_EDGE(221, 70) && TX3_EDGE(217, 95) && TX3_EDGE(221, 95) && TX3_PX(219, 95) != 0xFF;
+	for (int y = TX3_G_Y1; y >= TX3_G_Y0 && TX3_EDGE(225, y) && TX3_EDGE(233, y); --y) {
+		for (int x = TX3_G_X0; x <= TX3_G_X1; ++x) {
+			if (x < 225 && (!bar || x > 221)) continue;
+			const uint16_t c = emu_read16(s, 0x05000000 + 2u * TX3_PX(x, y));
+			const uint32_t r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
+			to[(y - TX3_G_Y1 + TX3_G_TO_Y) * GBA_W + x - TX3_G_X0 + TX3_G_TO_X] = 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+		}
+	}
+#undef TX3_EDGE
+#undef TX3_PX
+	return true;
+}
+
 /* The goal (TX3-4): START on the hidden copy, the cursor moved to Objectif by reading it, A, and the meter alone once its
  * page is up and still; clear round it, where the backdrop shows */
 static const char* tx3_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
@@ -14963,6 +15000,8 @@ static const char* tx3_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	if (emu_read8(s, TX3_SCREEN) != TX3_DRIVING || emu_read8(s, TX3_PAUSED)) return "not driving";
+	memset(out, 0, (size_t) GBA_W * GBA_H * 4);
+	tx3_gauges(s, out); /* (first: the pause has them off) */
 	int f;
 	for (int t = 0; t < 4 && !emu_read8(s, TX3_PAUSED) && !emu_cancelled(s); ++t) aw_run(s, K_START, 4), aw_run(s, 0, 6);
 	if (!emu_read8(s, TX3_PAUSED)) return "START didn't pause";
@@ -15003,7 +15042,6 @@ static const char* tx3_compose(Emu* s, const void* state, uint32_t* out, int w, 
 		free(was);
 		return "no meter";
 	}
-	memset(out, 0, (size_t) GBA_W * GBA_H * 4);
 	for (int y = 0; y < TX3_ROWS; ++y) {
 		const int i = y < (int) sizeof(in) ? in[y] : TX3_ROWS - 1 - y < (int) sizeof(up) ? up[TX3_ROWS - 1 - y] : 0;
 		for (int x = i; x < TX3_COLS - i; ++x) out[(TX3_TO_Y + y) * GBA_W + TX3_TO_X + x] = was[y * TX3_COLS + x] | 0xFF000000;
@@ -26177,20 +26215,23 @@ static const MapProfile profiles[] = {
 	},
 	{
 		/* Taxi 3 (docs/games/taxi-3.md; France only, and the owner's English translation of it). Driving is a mode 4 bitmap
-		 * (the street, with the gauge at the right painted in) with sprites over and behind it: the time (x -3 to 61, y 2),
+		 * (the street, with the gauges at the right painted in) with sprites over and behind it: the time (x -3 to 61, y 2),
 		 * the speed (x 58 to 121) and the distance to the next stop (x 166 to 233) along the top, priority 0, go to the second
 		 * screen, over the mission's current goal on the pause menu's meter: see tx3_compose. The gear and the revs (from
 		 * y 126), the turn signs (from y 28) and the countdown stay. */
 		.codes = { "AXQF" },
+		/* its gauges off the game screen (TX3-9) */
+		.romPatch = { { .addr = 0x08010264, .orig = tx3Fuel, .bytes = tx3None, .len = 4 },
+		              { .addr = 0x08010282, .orig = tx3Bar, .bytes = tx3None, .len = 4 } },
 		.title = "Taxi 3",
 		.logo = { .steps = { { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 }, { K_START, 4 }, { 0, 170 } }, .mask = &logoMaskTX3 },
 		.compose = tx3_compose,
 		.virt = tx3_virt,
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
-		/* the goal taken while driving, about every two seconds, and at once when the pause closes (TX3-4) */
+		/* the goal taken while driving, about every second, and at once when the pause closes (TX3-4) */
 		.live = { { TX3_SCREEN, 0xFF, TX3_DRIVING, 1 }, { TX3_PAUSED, 0xFF, 0, 1 } },
-		.interval = 120,
+		.interval = 60,
 		.room = { { TX3_PAUSED, 0xFF, 0, 1 } },
 		/* not driving: the logo, the goal forgotten (TX3-7) */
 		.menu = { { TX3_V_OUT, 0xFF, 1, 4 } },

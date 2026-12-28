@@ -100,11 +100,12 @@
    "id": "tx3-drive",
    "rom": "AXQF",
    "state": "taxi-3/drive.ss",
-   "desc": "driving: the goal on the meter, the time, speed and distance above it",
+   "desc": "driving: the goal on the meter, the time, speed and distance above it, the gas gauge beside it",
    "rules": [
     "TX3-2",
     "TX3-3",
-    "TX3-4"
+    "TX3-4",
+    "TX3-9"
    ],
    "input": [
     [
@@ -150,10 +151,11 @@
    "id": "tx3-position",
    "rom": "AXQF",
    "state": "taxi-3/position.ss",
-   "desc": "a race in the mountains: your place where the distance was",
+   "desc": "a race in the mountains: your place where the distance was, two gauges",
    "rules": [
     "TX3-2",
-    "TX3-4"
+    "TX3-4",
+    "TX3-9"
    ],
    "input": [
     [
@@ -470,9 +472,10 @@
    "id": "tx3-single",
    "rom": "AXQF",
    "state": "taxi-3/drive.ss",
-   "desc": "one screen: everything where the game draws it",
+   "desc": "one screen: everything where the game draws it, the gauges too",
    "rules": [
-    "TX3-6"
+    "TX3-6",
+    "TX3-9"
    ],
    "config": {
     "layout": "single"
