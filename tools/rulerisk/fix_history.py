@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"8f924e57": ("doom", "MAC", "INCOMPLETE"),  # device: the PC conversion's run button with a sidestep changes weapon
+	"8a930809": ("doom-ii", "MAC", "INCOMPLETE"),  # tests, after Doom's: the door button with a sidestep changes weapon
 	"f20bcead": ("doom", "MAC", "INCOMPLETE"),  # device: a pick-up's message on the map as well as the game screen
 	"f20bcead/2": ("doom", "TIM", "RACE"),  # device: the menu's logo in the rows over the view, opened as a view was begun
 	"7350e1bb": ("doom-ii", "TIM", "RACE"),  # tests: the rows a view behind right by a wall, and for a view after a menu
@@ -1215,4 +1217,6 @@ FIX_DETAIL = {
 	"f20bcead": dict(rule="DOOM-2", fix="sturdy"),  # the game's own message word cleared before the map is taken
 	"f20bcead/2": dict(rule="DOOM-8", fix="sturdy"),  # the copy's own flags as its view is finished
 	"7350e1bb": dict(rule="DOOM2-8", fix="sturdy"),  # turns counted from the lowered horizon on
+	"8f924e57": dict(rule="DOOM-7", fix="sturdy"),  # every weapon combination checked against what moving presses, for every game
+	"8a930809": dict(rule="DOOM2-6", fix="sturdy"),  # the same
 }
