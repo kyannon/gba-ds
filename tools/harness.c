@@ -96,7 +96,8 @@ int main(int argc, char** argv) {
 	if (getenv("HARNESS_BIOS")) snprintf(emu_bios_path, sizeof(emu_bios_path), "%s", getenv("HARNESS_BIOS")); /* a BIOS file, as Settings > GBA BIOS (issue #78) */
 	if (!emu_open(&emu, argv[1], getenv("HARNESS_SAVE"), false)) {
 		return 1;
-	}
+	}	if (!getenv("GAME_PATCH") || atoi(getenv("GAME_PATCH"))) profile_game_patch(&emu); /* (as the app with two screens; GAME_PATCH=0: with one) */
+
 	fprintf(stderr, "game code %s\n", emu.gameCode);
 	profile_set_rom(emu.gameCode, emu.romCrc); /* (a known mod's own profile, as the app has it) */
 	/* the profile's ROM patches, as the app applies them (HUD split games) */

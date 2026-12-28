@@ -92,6 +92,8 @@ typedef struct {
 	bool hideBeforeOn; /* hud.hideBefore: its sprites hidden from the game screen now */
 	/* hud.slide: the game screen's picture this frame (GBA_W x GBA_H) instead of the game's; NULL: the game's */
 	const uint32_t* gameShown;
+	/* profile.above: the game screen's picture with the view lowered and the copy's rows over it; NULL: the game's */
+	const uint32_t* gameTall;
 	int hudAge; /* the game's frames since the HUD picture was last drawn, less two for each rewind step (hud.keepNotRewound) */
 	uint32_t hudCanvas[HUD_CW * HUD_CH], hudBack[HUD_CW * HUD_CH], hudGrab[GBA_W * GBA_H];
 	uint32_t hudHeld[HUD_CW * HUD_CH]; /* hud.alt.rows: the picture from before the other layer came on */

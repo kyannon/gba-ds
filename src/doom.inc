@@ -5,6 +5,7 @@
  * first frame of a level to its last, the menu and the automap included; anything else there is the title, the main
  * menu, LOADING, a level's end or a story text (checked through a run of the whole game, 28 levels' ends). */
 #include "doom_bar.inc"
+#include "doom_above.inc"
 
 #define DOOM_LOOP 0x03007E98u
 #define DOOM_IN_LEVEL 0x08002C85u
@@ -14,6 +15,7 @@
 #define DOOM_V_PLAY 0xF0000A00u /* in a level, no menu, the automap closed: it can be taken (DOOM-2) */
 #define DOOM_V_OUT 0xF0000A01u  /* no level: the logo, the map forgotten (DOOM-5) */
 #define DOOM_V_MAP 0xF0000A02u  /* the player's own automap open: the logo under the status bar, the map kept (DOOM-3) */
+#define DOOM_V_MENU 0xF0000A04u /* ... with its menu up */
 #define DOOM_V_IN 0xF0000A03u   /* in a level: the status bar is on the second screen */
 
 /* the PC conversion (GBADoom-PC 1.7: another engine, PrBoom's; its header has no code, so it's known by its CRC32 as
@@ -45,6 +47,7 @@ static uint32_t doom_virt(Emu* e, uint32_t addr) {
 	case DOOM_V_PLAY: return in && !doom_menu(e) && !doom_map(e);
 	case DOOM_V_OUT: return !in;
 	case DOOM_V_MAP: return in && doom_map(e);
+	case DOOM_V_MENU: return in && doom_menu(e);
 	case DOOM_V_IN: return in;
 	}
 	return 0;
@@ -65,6 +68,8 @@ static const char* doom_compose(Emu* s, const void* state, uint32_t* out, int w,
 	if (emu_cancelled(s)) return "called off";
 	if (!doom_level(s) || !doom_map(s)) return "the automap closed";
 	doom_lower(emu_fb(s), out);
+	/* (the PC conversion writes its messages over the map too, on its first rows: they're on the game screen) */
+	for (int i = DOOM_DOWN * GBA_W; doom_pc(s) && i < (DOOM_DOWN + 8) * GBA_W; ++i) out[i] = 0xFF000000;
 	return NULL;
 }
 

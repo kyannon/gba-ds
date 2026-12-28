@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `ADME` entry; what it needs is in `src/doom.inc` |
 | Tests | `tests/regress/doom.json` (`tools/regress.py doom`) |
 | Toggle | `none`: one picture, the map (GEN-14) |
-| Status | new, on its branch `game/doom`: tried on the device once (Dec 28, 2026); the status bar moved and the PC conversion was added since then, not tried there yet |
+| Status | new, on its branch `game/doom`: tried on the device twice (Dec 28, 2026); the view moved down with rows of its own over it since then, not tried there yet |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list doom`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -25,7 +25,7 @@ Doom's own automap is what a player stops for most often: SELECT swaps the view 
 
 **DOOM-1. Logo.** The logo is the DOOM at the top of the main menu, without the grey picture behind it. The title screen has more painted over its lettering, so the menu's is used.
 
-**DOOM-2. In a level: the status bar and the automap.** While you play, the status bar is at the top of the second screen, live, and off the game screen: its place there, the bottom fifth, is black, and the view stays where it is. Under the bar is the game's automap: the part of the level you have seen, you as the arrow, and the level's name. The map follows you, taken again three times every two seconds. It follows you even if you turned that off with L in your own automap.
+**DOOM-2. In a level: the status bar and the automap.** While you play, the status bar is at the top of the second screen, live, and off the game screen (what is there instead: DOOM-8). Under the bar is the game's automap: the part of the level you have seen, you as the arrow, and the level's name. The map follows you, taken again three times every two seconds. It follows you even if you turned that off with L in your own automap.
 
 **DOOM-3. Your own automap open: the logo under the bar.** While SELECT's automap is on the game screen, the second screen keeps the status bar and shows the logo in the map's place. When you close it, the map is back within a second.
 
@@ -35,7 +35,9 @@ Doom's own automap is what a player stops for most often: SELECT swaps the view 
 
 **DOOM-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps, and runs when pushed all the way; the right stick turns; R1 fires; the bottom and left buttons open doors and press switches; the top button takes the next weapon, L1 and the right button the one before; SELECT is the automap. It works with each of the game's six control sets (Set Control, A to F). In sets C, D and E the game sidesteps with a button and the D-pad's left and right, so there the right stick's turn comes before a sidestep. In sets D and E the game has one weapon button, which goes one way. While your own automap is open, the left stick only walks, and the weapon buttons do nothing (L is the automap's own button there).
 
-**DOOM-7. The PC conversion.** The romhack GBADoom-PC 1.7 puts another engine in the cartridge, with the PC game's sounds, levels and menus. It has the same second screen as the game (DOOM-1 to DOOM-5), with its own logo, status bar and map, and the logo while a recorded demo plays. As a level starts, the logo stays until the old picture has melted away. With **FPS** (DOOM-6): the left stick walks and sidesteps, and runs when pushed all the way; the right stick turns; R1 fires; the bottom and left buttons open doors and press switches; the top button takes the next weapon, L1 and the right button the one before; SELECT is the automap.
+**DOOM-7. The PC conversion.** The romhack GBADoom-PC 1.7 puts another engine in the cartridge, with the PC game's sounds, levels and menus. It has the same second screen as the game (DOOM-1 to DOOM-5), with its own logo, status bar and map, and the logo while a recorded demo plays. A message the game writes over its map stays on the game screen only. As a level starts, the logo stays until the old picture has melted away. With **FPS** (DOOM-6): the left stick walks and sidesteps, and runs when pushed all the way; the right stick turns; R1 fires; the bottom and left buttons open doors and press switches; the top button takes the next weapon, L1 and the right button the one before; SELECT is the automap.
+
+**DOOM-8. The view fills the game screen.** With the status bar gone, the view is at the bottom of the game screen, and 32 more rows of it are over it, so you see more of the ceiling, the walls and the sky than on a GBA. The game itself draws them: a hidden copy of it draws each view again with its horizon lower, and only the rows above the game's own are taken from it. The game you play isn't changed. The game's messages are at the screen's top. While START's menu is open the view stands still behind it. Your own automap is in the middle of the screen, as large as the game draws it (in the PC conversion, the view with the map drawn over it too). For the first moment of a level, and after a state is loaded or your automap closed, the rows are black until the copy has drawn its first view (about a tenth of a second). With **Use both screens as one** off (`pinball_live = 0`, for slower devices) there is no copy, and the view is in the middle with a black strip above and below. An exception to showing the game as it is (GEN-2), the owner's choice (Dec 28, 2026).
 
 ## Addresses
 
@@ -44,6 +46,8 @@ Doom's own automap is what a player stops for most often: SELECT swaps the view 
 - `0x030005A8`: the automap's flags: bit 0 open, bit 4 not following (L), bit 7 the menu up.
 - `0x030002E0`: the control set, 0 to 5 for A to F. (`0x03006EF4` is only the menu's cursor.)
 - The player `0x03000490`: health `0x030004B4`, weapons `0x03000500` to `0x03000518`, ammunition `0x0300051C` to `0x03000528`.
+
+What the copy changes (DOOM-8; `src/doom_above.inc`, made by `tools/doom_above.py`): the 64 and 63 the walls' and floors' rows are counted from (code in IWRAM, `0x03002974` to `0x03003154`), the sprites' 64.0 (`0x08016D00`), the floors' distance for each row (`0x086BEB40`, 135168 / the rows from the horizon), and the sky, whose picture ends at the view's top: over it, the same sky upwards again (`0x03002EC8`). In the PC conversion: `0x0300184C`, `0x0300253C`, `0x0300294C`, `0x03003BD0` to `0x03003C68`, the floors' table `0x08A522E8`, and the sky stretched to join (`0x030045E8`, `0x03004C98`).
 
 The PC conversion's (GBADoom-PC 1.7), all different, checked from power-on, through its demos, two ways into a level and a level's end:
 
