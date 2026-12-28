@@ -93,7 +93,7 @@
    "id": "yu-us-cursor",
    "rom": "BYUE",
    "state": "yggdra-union/us-field.ss",
-   "desc": "the cursor over Milanor, Flunky, empty ground, an enemy and back",
+   "desc": "the cursor over Milanor, Flunky, empty ground (the conditions), an enemy and back",
    "rules": [
     "YU-2",
     "YU-3",
@@ -205,8 +205,8 @@
     },
     {
      "rule": "YU-3",
-     "what": "the last page stays",
-     "type": "same",
+     "what": "the conditions",
+     "type": "differs",
      "a": {
       "shot": "flunky",
       "rect": [
@@ -225,7 +225,7 @@
        704
       ]
      },
-     "frac": 0
+     "frac": 0.05
     },
     {
      "rule": "YU-2",
@@ -427,6 +427,693 @@
    "config": {
     "toggle": "1"
    }
+  },
+  {
+   "id": "yu-us-conditions",
+   "rom": "BYUE",
+   "state": "yggdra-union/us-empty.ss",
+   "desc": "a state on empty ground: the conditions; more empty ground: the same; the player's own Conditions: the logo; and back",
+   "rules": [
+    "YU-3",
+    "YU-6"
+   ],
+   "input": [
+    [
+     100,
+     "LEFT"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     300,
+     "DOWN"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     400,
+     "UP"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     500,
+     "L"
+    ],
+    [
+     504,
+     "-"
+    ],
+    [
+     540,
+     "UP"
+    ],
+    [
+     544,
+     "-"
+    ],
+    [
+     550,
+     "UP"
+    ],
+    [
+     554,
+     "-"
+    ],
+    [
+     560,
+     "UP"
+    ],
+    [
+     564,
+     "-"
+    ],
+    [
+     575,
+     "A"
+    ],
+    [
+     579,
+     "-"
+    ],
+    [
+     800,
+     "B"
+    ],
+    [
+     804,
+     "-"
+    ],
+    [
+     900,
+     "B"
+    ],
+    [
+     904,
+     "-"
+    ]
+   ],
+   "shots": {
+    "empty": 90,
+    "more": 235,
+    "menu": 570,
+    "own": 700,
+    "back": 960
+   },
+   "checks": [
+    {
+     "rule": "YU-3",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "YU-3",
+     "what": "the conditions",
+     "type": "not_pixels",
+     "shot": "empty",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-3",
+     "what": "the same conditions",
+     "type": "same",
+     "a": {
+      "shot": "empty",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "more",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "YU-5",
+     "what": "the conditions kept in the main menu",
+     "type": "same",
+     "a": {
+      "shot": "empty",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "YU-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-3",
+     "what": "the conditions again",
+     "type": "same",
+     "a": {
+      "shot": "empty",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "yu-us-conditions-card",
+   "rom": "BYUE",
+   "state": "yggdra-union/us-empty.ss",
+   "desc": "on empty ground, the contextual toggle: the turn's card, and back",
+   "rules": [
+    "YU-3",
+    "YU-4"
+   ],
+   "input": [
+    [
+     100,
+     "HOME+A"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     160,
+     "HOME+A"
+    ],
+    [
+     164,
+     "-"
+    ]
+   ],
+   "shots": {
+    "empty": 90,
+    "card": 150,
+    "back": 210
+   },
+   "checks": [
+    {
+     "rule": "YU-4",
+     "what": "the card",
+     "type": "differs",
+     "a": {
+      "shot": "empty",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "card",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "YU-4",
+     "what": "the conditions again",
+     "type": "same",
+     "a": {
+      "shot": "empty",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
+  },
+  {
+   "id": "yu-us-intro",
+   "rom": "BYUE",
+   "desc": "from power-on: the logo to black and back between the makers' names, to white before the title and back",
+   "rules": [
+    "YU-8",
+    "YU-6"
+   ],
+   "input": [
+    [
+     230,
+     "A"
+    ],
+    [
+     234,
+     "-"
+    ]
+   ],
+   "shots": {
+    "maker": 490,
+    "out": 730,
+    "black": 745,
+    "whiter": 1334,
+    "white": 1375,
+    "back": 1420,
+    "title": 1600
+   },
+   "checks": [
+    {
+     "rule": "YU-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "maker",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-8",
+     "what": "darker",
+     "type": "differs",
+     "a": {
+      "shot": "maker",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "out",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "YU-8",
+     "what": "black",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       512,
+       384,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-8",
+     "what": "whiter",
+     "type": "differs",
+     "a": {
+      "shot": "maker",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "whiter",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "YU-8",
+     "what": "white",
+     "type": "pixels",
+     "shot": "white",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       980,
+       72,
+       "FFFFFF"
+      ],
+      [
+       512,
+       384,
+       "FFFFFF"
+      ],
+      [
+       980,
+       690,
+       "FFFFFF"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yu-us-new-game",
+   "rom": "BYUE",
+   "state": "yggdra-union/us-title.ss",
+   "desc": "a new game, the tutorials' question, the story: black between them on both screens",
+   "rules": [
+    "YU-8"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ]
+   ],
+   "shots": {
+    "title": 8,
+    "black": 45,
+    "question": 90,
+    "black2": 170,
+    "story": 310
+   },
+   "checks": [
+    {
+     "rule": "YU-8",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-8",
+     "what": "black",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       512,
+       384,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-8",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "question",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-8",
+     "what": "black",
+     "type": "pixels",
+     "shot": "black2",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       512,
+       384,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-8",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "story",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
   },
   {
    "id": "yu-us-fight",
@@ -3718,9 +4405,10 @@
    "id": "yu-eu-cursor",
    "rom": "BYUP",
    "state": "yggdra-union/eu-field.ss",
-   "desc": "Europe: the unit under the cursor, and the next",
+   "desc": "Europe: the unit under the cursor, the next, and empty ground: the conditions",
    "rules": [
-    "YU-2"
+    "YU-2",
+    "YU-3"
    ],
    "input": [
     [
@@ -3730,11 +4418,20 @@
     [
      104,
      "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     204,
+     "-"
     ]
    ],
    "shots": {
     "milanor": 90,
-    "flunky": 190
+    "flunky": 190,
+    "empty": 300
    },
    "checks": [
     {
@@ -3758,6 +4455,30 @@
      },
      "b": {
       "shot": "flunky",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "YU-3",
+     "what": "the conditions",
+     "type": "differs",
+     "a": {
+      "shot": "flunky",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "empty",
       "rect": [
        32,
        64,
@@ -3913,12 +4634,93 @@
    ]
   },
   {
+   "id": "yu-eu-intro",
+   "rom": "BYUP",
+   "desc": "Europe: from power-on: the logo to black and to white with the game screen",
+   "rules": [
+    "YU-8"
+   ],
+   "input": [
+    [
+     230,
+     "A"
+    ],
+    [
+     234,
+     "-"
+    ]
+   ],
+   "shots": {
+    "black": 745,
+    "white": 1375
+   },
+   "checks": [
+    {
+     "rule": "YU-8",
+     "what": "black",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       512,
+       384,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-8",
+     "what": "white",
+     "type": "pixels",
+     "shot": "white",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       980,
+       72,
+       "FFFFFF"
+      ],
+      [
+       512,
+       384,
+       "FFFFFF"
+      ],
+      [
+       980,
+       690,
+       "FFFFFF"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "yu-jp-cursor",
    "rom": "BYUJ",
    "state": "yggdra-union/jp-field.ss",
-   "desc": "Japan: the unit under the cursor, and the next",
+   "desc": "Japan: the unit under the cursor, the next, and empty ground: the conditions",
    "rules": [
-    "YU-2"
+    "YU-2",
+    "YU-3"
    ],
    "input": [
     [
@@ -3928,11 +4730,20 @@
     [
      104,
      "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     204,
+     "-"
     ]
    ],
    "shots": {
     "milanor": 90,
-    "flunky": 190
+    "flunky": 190,
+    "empty": 300
    },
    "checks": [
     {
@@ -3956,6 +4767,30 @@
      },
      "b": {
       "shot": "flunky",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "YU-3",
+     "what": "the conditions",
+     "type": "differs",
+     "a": {
+      "shot": "flunky",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "empty",
       "rect": [
        32,
        64,
@@ -4105,6 +4940,76 @@
        980,
        690,
        "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yu-jp-intro",
+   "rom": "BYUJ",
+   "desc": "Japan: from power-on: the logo to black and to white with the game screen",
+   "rules": [
+    "YU-8"
+   ],
+   "shots": {
+    "black": 270,
+    "white": 904
+   },
+   "checks": [
+    {
+     "rule": "YU-8",
+     "what": "black",
+     "type": "pixels",
+     "shot": "black",
+     "probes": [
+      [
+       40,
+       72,
+       "000000"
+      ],
+      [
+       980,
+       72,
+       "000000"
+      ],
+      [
+       512,
+       384,
+       "000000"
+      ],
+      [
+       980,
+       690,
+       "000000"
+      ]
+     ]
+    },
+    {
+     "rule": "YU-8",
+     "what": "white",
+     "type": "pixels",
+     "shot": "white",
+     "probes": [
+      [
+       40,
+       72,
+       "FFFFFF"
+      ],
+      [
+       980,
+       72,
+       "FFFFFF"
+      ],
+      [
+       512,
+       384,
+       "FFFFFF"
+      ],
+      [
+       980,
+       690,
+       "FFFFFF"
       ]
      ]
     }

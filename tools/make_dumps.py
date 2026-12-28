@@ -63,6 +63,11 @@ NO_SERIAL = {
 # by code: (CRC32, the name GBA DS gives it, the fixture's file name). Never in dat/gba-ds-supported.dat.
 NOT_IN_NO_INTRO = {
     "2GBP": [("159ff629", "Goodboy Galaxy")],  # the cartridge / digital release (32 MB), version not identified
+    # Yggdra Union's cartridges dumped with the save chip's answer in 2 to 4 of the last 256 bytes, which the game never
+    # reads as ROM: No-Intro's dumps have 0 there. The same game (docs/games/yggdra-union.md, "The ROMs")
+    "BYUE": [("3bfa68f7", "Yggdra Union - We'll Never Fight Alone (USA)")],
+    "BYUP": [("3e0df130", "Yggdra Union - We'll Never Fight Alone (Europe)")],
+    "BYUJ": [("a86f844a", "Yggdra Union (Japan)")],
 }
 
 

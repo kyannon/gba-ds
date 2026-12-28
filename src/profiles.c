@@ -5227,8 +5227,9 @@ static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, 
 #define YU_LIST 0x030037B8   /* the Unit List's cursor: its column, then its row (0: the player's units, 1: the enemy's) */
 #define YU_CHOSEN 0x0300380F /* the unit it's on, by its place in the table */
 #define YU_V_OFF 0xF0000001  /* 1 anywhere but a battlefield and its fights: the logo */
-#define YU_V_FREE 0xF0000002 /* 1 while the player moves the cursor on the field, a unit under it */
-#define YU_V_KEY 0xF0000003  /* what the pictures are about: that unit as it is, and the turn's card */
+#define YU_V_FREE 0xF0000002 /* 1 while the player moves the cursor on the field */
+#define YU_V_KEY 0xF0000003  /* what the pictures are about: the unit under it as it is, or nobody, and the turn's card */
+#define YU_V_HUD 0xF0000004  /* never: there's no HUD to move (`hud` is there for fadeLit) */
 static bool yu_sprite(Emu* e, int x, int y, int tile) {
 	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
 		uint16_t a0 = emu_read16(e, a);
@@ -5263,18 +5264,44 @@ static bool yu_off(Emu* e) {
 	if (yu_field(e)) return b1 == 0x1D47 && yu_sprite(e, 104, 72, 580);
 	if (emu_io16(e, 0x08) != 0x1C40) return false; /* a screen being set up */
 	/* a full-screen list, a chapter's card; not a fight's own screens (BG2CNT 0x1EC1 or 0x1EC2: Union Formed, the fight,
-	 * what each side loses) */
-	if (d == 0x1F40) return (b2 & 0xFE) == 0x42;
+	 * what each side loses); Conditions is 0x1E41 */
+	if (d == 0x1F40) return (b2 & 0xFE) == 0x42 || (b1 == 0x1DC2 && b2 == 0x1E41);
 	return d == 0x1F60 || d == 0x1240 || d == 0x1C40 || d == 0x1940 || d == 0x1E40;
 }
 static uint32_t yu_virt(Emu* e, uint32_t addr) {
 	if (addr == YU_V_OFF) return yu_off(e);
-	if (addr == YU_V_FREE) return yu_hand(e) && yu_at(e) >= 0;
+	if (addr == YU_V_FREE) return yu_hand(e);
 	if (addr == YU_V_KEY) {
 		int at = yu_at(e);
-		return yu_hand(e) && at >= 0 ? (yu_unit_key(e, at) ^ yu_card_key(e) * 2654435761u) | 1 : 0;
+		return yu_hand(e) ? ((at >= 0 ? yu_unit_key(e, at) : 0) ^ yu_card_key(e) * 2654435761u) | 1 : 0;
 	}
 	return 0;
+}
+/* How far the game's fade is off a battlefield (hud.fadeLit; YU-8). It fades by its colours, a few at a time, with no
+ * register or palette entry that says so for every screen: read off the picture, its brightest channel going down to black
+ * and its darkest up to white (but for its black rows: the opening's picture whitens while it still opens out over them).
+ * Held screens have 239 or more (a maker's name) and next to nothing. On a battlefield GEN-30's own reading; the LCD off,
+ * white, as at the start: no fade. */
+static int yu_lit(Emu* e, int* white) {
+	int high = 0, low = 255;
+	*white = 0;
+	if (!yu_off(e)) return -1;
+	if (emu_io16(e, 0x00) & 0x80) return 256;
+	for (int y = 0; y < GBA_H && (high < 232 || low > 16); y += 2) {
+		int top = 0, least = 255;
+		for (int x = y / 2 % 3; x < GBA_W; x += 3) {
+			const uint32_t c = emu_pixel_n(e, y * GBA_W + x);
+			for (int k = 0; k < 24; k += 8) {
+				const int v = c >> k & 0xFF;
+				if (v > top) top = v;
+				if (v < least) least = v;
+			}
+		}
+		if (top > high) high = top;
+		if (top && least < low) low = least;
+	}
+	if (high && low > 16) *white = low >= 247 ? 255 : (low - 16) * 255 / 231;
+	return high >= 232 ? 256 : high * 256 / 232;
 }
 static bool yu_menu(Emu* e) {
 	return emu_io16(e, 0x00) == 0x1761 && emu_io16(e, 0x0A) == 0x1D47 && emu_io16(e, 0x50) == 0x1442;
@@ -5284,6 +5311,19 @@ static bool yu_list(Emu* e) {
 }
 static bool yu_page(Emu* e) {
 	return emu_io16(e, 0x00) == 0x1F60 && emu_io16(e, 0x0A) == 0x1DC1 && emu_io16(e, 0x50) == 0;
+}
+static bool yu_conditions(Emu* e) {
+	return emu_io16(e, 0x00) == 0x1F40 && emu_io16(e, 0x0A) == 0x1DC2 && emu_io16(e, 0x0C) == 0x1E41 && !top_faded(e);
+}
+/* the main menu's Conditions, the third from its end (it wraps), its lines slid in */
+static const char* yu_open_conditions(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	aw_run_blind(s, K_L, 3);
+	if (!up_held(s, yu_menu, 14, 60)) return "map button did nothing";
+	for (int i = 0; i < 3; ++i) aw_run_blind(s, K_UP, 3), aw_run_blind(s, 0, 7);
+	aw_run_blind(s, K_A, 3);
+	return up_held(s, yu_conditions, 60, 160) ? NULL : "map button did nothing (A)";
 }
 /* the main menu's list `down` rows below View Map, opened */
 static const char* yu_open(Emu* s, const void* state, int down) {
@@ -5296,13 +5336,14 @@ static const char* yu_open(Emu* s, const void* state, int down) {
 	return up_held(s, yu_list, 50, 140) ? NULL : "map button did nothing (A)";
 }
 #define YU_KEPT 8
-BIG_FILE2(uint32_t, yuKept, YU_KEPT + 1, GBA_W * GBA_H)
+BIG_FILE2(uint32_t, yuKept, YU_KEPT + 2, GBA_W * GBA_H) /* the units', the card, Conditions */
 #define yuKept (yuKeptGet())
 /* The unit under the cursor: its Status page, from L's Unit List, SELECT on the unit (YU-2, YU-3); behind the toggle the
  * turn's card, the first of L's Card List, SELECT (YU-4). The list's cursor is put on the unit here, in the hidden copy:
- * it's the row and the column that say which. The last units' pages are kept, so going back to one shows it at once. */
+ * it's the row and the column that say which. The last units' pages are kept, so going back to one shows it at once.
+ * Nobody under the cursor: L's Conditions in the Status page's place, taken once a card (YU-3). */
 static const char* yu_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
-	static uint32_t unitKey[YU_KEPT], cardKey;
+	static uint32_t unitKey[YU_KEPT], cardKey, condKey;
 	static int next;
 	int max = *n;
 	*n = 0;
@@ -5311,9 +5352,19 @@ static const char* yu_compose(Emu* s, const void* state, uint32_t* const* out, i
 	if (!emu_state_load(s, state)) return "state load failed";
 	emu_frame(s, 0);
 	int at = yu_at(s), slot = 0;
-	if (!yu_hand(s) || at < 0) return "nobody under the cursor";
-	const uint32_t uk = yu_unit_key(s, at), ck = yu_card_key(s);
-	while (slot < YU_KEPT && unitKey[slot] != uk) ++slot;
+	if (!yu_hand(s)) return "not on the field";
+	const uint32_t uk = at >= 0 ? yu_unit_key(s, at) : 0, ck = yu_card_key(s);
+	if (at < 0) {
+		slot = YU_KEPT + 1;
+		if (condKey != ck) {
+			const char* err = yu_open_conditions(s, state);
+			if (err) return err;
+			fb_out(s, yuKept[slot], GBA_W, GBA_H);
+			condKey = ck;
+		}
+	} else {
+		while (slot < YU_KEPT && unitKey[slot] != uk) ++slot;
+	}
 	if (slot == YU_KEPT) {
 		const char* err = yu_open(s, state, 1);
 		if (err) return err;
@@ -24584,6 +24635,7 @@ static const MapProfile profiles[] = {
 		.live = { { YU_V_FREE, 1, 1, 4 } },
 		.menu = { { YU_V_OFF, 1, 1, 4 } },
 		.room = { { YU_V_KEY, 0, 0, 4 } },
+		.hud = { .on = { { YU_V_HUD, 1, 1, 4 } }, .fadeLit = yu_lit },
 	},
 	{
 		/* Tales of Phantasia (USA; Europe, Japan): on the world map its little

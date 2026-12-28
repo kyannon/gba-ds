@@ -4294,7 +4294,7 @@
   },
   "yggdra-union": {
    "Yggdra Union - We'll Never Fight Alone (USA)": {
-    "1": ["us-field.ss", "The cursor on Milanor: his Status page. Move right: Flunky's. Right again, empty ground: Flunky's stays. On an enemy: theirs (YU-2, YU-3). With the toggle on, turn it: the card Steal (YU-4)."],
+    "1": ["us-field.ss", "The cursor on Milanor: his Status page. Move right: Flunky's. Right again, empty ground: the Conditions screen. On an enemy: theirs (YU-2, YU-3). With the toggle on, turn it: the card Steal (YU-4)."],
     "2": ["us-turn3.ss", "The third turn, a unit less: Milanor's page; the toggle turns to the card Mind Change (YU-2, YU-4)."],
     "3": ["us-after-fight.ss", "Press L, UP, A, A to end the turn: Milanor's page stays through the enemy's turn and fight, then the logo at the choice of a card (YU-5, YU-6)."],
     "4": ["us-union.ss", "Load slot 1 first, then this one: a union formed. Press A: the page stays through the fight (YU-5)."],
@@ -4302,14 +4302,14 @@
     "6": ["us-card-choice.ss", "Choosing the turn's card: the logo (YU-6)."],
     "7": ["us-talk-before.ss", "The talk before a battle: the logo (YU-6)."],
     "8": ["us-last-fight.ss", "The logo at first, as a unit is picked up. Press B: Milanor's page. Then START, DOWN, A: the last fight. The page stays, then the logo from the items won to saving (YU-5, YU-6). The enemy's leader was given 10 morale."],
-    "9": ["us-title.ss", "The title: the logo (YU-1)."]
+    "9": ["us-title.ss", "The title: the logo. Press A: it goes to black and back with the game screen, all through the start of a new game (YU-1, YU-8). Start the game from power-on too: black between the makers' names, white just before the title."]
    },
    "Yggdra Union - We'll Never Fight Alone (Europe)": {
-    "1": ["eu-field.ss", "The cursor on Milanor: his Status page; right, Flunky's. The toggle: the card Steal (YU-2, YU-4)."],
+    "1": ["eu-field.ss", "The cursor on Milanor: his Status page; right, Flunky's; right again, the Conditions screen. The toggle: the card Steal (YU-2, YU-3, YU-4)."],
     "2": ["eu-card-choice.ss", "Choosing the turn's card: the logo (YU-6)."]
    },
    "Yggdra Union (Japan)": {
-    "1": ["jp-field.ss", "The cursor on Milanor: his Status page, in Japanese; right, the next unit's. The toggle: the card (YU-2, YU-4)."],
+    "1": ["jp-field.ss", "The cursor on Milanor: his Status page, in Japanese; right, the next unit's; right again, the conditions. The toggle: the card (YU-2, YU-3, YU-4)."],
     "2": ["jp-card-choice.ss", "Choosing the turn's card: the logo (YU-6)."]
    }
   }
