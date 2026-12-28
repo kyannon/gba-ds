@@ -2794,14 +2794,18 @@
      "The key carried into another room, with more on the screen (JPIA-2)."
     ],
     "4": [
+     "us-talk.ss",
+     "A conversation: its words on the game screen, health and item on the second (JPIA-2, JPIA-3)."
+    ],
+    "5": [
      "us-motorbike.ss",
      "The motorbike: the health bar alone (JPIA-2)."
     ],
-    "5": [
+    "6": [
      "us-parachute.ss",
      "The parachute (JPIA-2)."
     ],
-    "6": [
+    "7": [
      "us-map.ss",
      "The map before a stage: the logo (JPIA-5)."
     ]

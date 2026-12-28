@@ -145,6 +145,28 @@
    ]
   },
   {
+   "id": "jpia-us-talk",
+   "rom": "AJQE",
+   "state": "jurassic-park-iii-island-attack/us-talk.ss",
+   "desc": "a conversation: its words on the game screen, health and item on the second",
+   "rules": [
+    "JPIA-2",
+    "JPIA-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "JPIA-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
    "id": "jpia-us-motorbike",
    "rom": "AJQE",
    "state": "jurassic-park-iii-island-attack/us-motorbike.ss",
