@@ -1,0 +1,330 @@
+{
+ "game": "Klonoa: Empire of Dreams",
+ "rules": "docs/games/klonoa-empire-of-dreams.md",
+ "cases": [
+  {
+   "id": "keod-logo-akle",
+   "kind": "logo",
+   "rom": "AKLE",
+   "desc": "AKLE logo extraction",
+   "rules": [
+    "GEN-1",
+    "KEOD-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "keod-logo-aklp",
+   "kind": "logo",
+   "rom": "AKLP",
+   "desc": "AKLP logo extraction",
+   "rules": [
+    "GEN-1",
+    "KEOD-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "keod-logo-aklj",
+   "kind": "logo",
+   "rom": "AKLJ",
+   "desc": "AKLJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "KEOD-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "keod-us-vision-1-1",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-vision-1-1.ss",
+   "desc": "Vision 1-1: hearts, stars and gems, lives on three planks over the sky; the strip on the game screen plain",
+   "rules": [
+    "KEOD-2",
+    "KEOD-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "keod-us-vision-1-1-pause",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-vision-1-1.ss",
+   "desc": "the pause in Vision 1-1: the last picture stays",
+   "rules": [
+    "KEOD-4"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KEOD-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "keod-us-world-map",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-world-map.ss",
+   "desc": "the world map: the logo",
+   "rules": [
+    "KEOD-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "KEOD-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "keod-us-vision-name",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-vision-name.ss",
+   "desc": "VISION 1-1 written over the start of the vision: the planks are there already",
+   "rules": [
+    "KEOD-2",
+    "KEOD-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "keod-eu-vision-1-1",
+   "rom": "AKLP",
+   "state": "klonoa-empire-of-dreams/eu-vision-1-1.ss",
+   "desc": "Europe, Vision 1-1: as in the USA",
+   "rules": [
+    "KEOD-2",
+    "KEOD-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "keod-jp-hoverboard",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-hoverboard.ss",
+   "desc": "Japan, a hoverboard vision: gems out of 100, no stars",
+   "rules": [
+    "KEOD-2",
+    "KEOD-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "keod-jp-keys",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-keys.ss",
+   "desc": "Japan, a late vision with a key held",
+   "rules": [
+    "KEOD-2",
+    "KEOD-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "keod-jp-timed",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-timed.ss",
+   "desc": "Japan, a vision against the clock: the clock stays on the game screen",
+   "rules": [
+    "KEOD-2",
+    "KEOD-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "keod-jp-boss-reversed",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-boss-reversed.ss",
+   "desc": "Japan, a boss's upside-down world: the planks stay",
+   "rules": [
+    "KEOD-2",
+    "KEOD-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "keod-jp-no-hearts",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-no-hearts.ss",
+   "desc": "Japan, all hearts lost as he falls: the planks stay",
+   "rules": [
+    "KEOD-2",
+    "KEOD-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "keod-jp-last-boss",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-last-boss.ss",
+   "desc": "Japan, the last boss: the floating island behind the planks",
+   "rules": [
+    "KEOD-2",
+    "KEOD-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "keod-jp-boss",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-boss.ss",
+   "desc": "Japan, a boss just beaten: hearts and lives, plain wood between",
+   "rules": [
+    "KEOD-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  }
+ ]
+}

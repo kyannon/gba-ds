@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 608 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 611 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1335,6 +1335,12 @@ game (
 	rom ( name "Jisu F-Zero Weilai Saiche (China).gba" size 4194304 crc 0E5C38B7 md5 C76CDEB30713CA9199788CB9AC95EEAC sha1 2BF6622398655A16A5D6B3D94241B72E63A71DE9 serial "AFZC" )
 )
 game (
+	name "Kaze no Klonoa - Yumemiru Teikoku (Japan)"
+	region "Japan"
+	serial "AKLJ"
+	rom ( name "Kaze no Klonoa - Yumemiru Teikoku (Japan).gba" size 4194304 crc B51D97DE md5 DD311F91E8792544AF395C9E3690A478 sha1 F46410EC245DBB6FA90285C6D4071C09CC983B05 serial "AKLJ" )
+)
+game (
 	name "Kingdom Hearts - Chain of Memories (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -1398,6 +1404,18 @@ game (
 	region "USA"
 	serial "A7KE"
 	rom ( name "Kirby - Nightmare in Dream Land (USA) (Virtual Console).gba" size 8388608 crc 1AF07AC8 md5 C702F8DA946F5A50DF244151DD7F9E6A sha1 3D142008D50A64C315FD2D7CBD86BA94DFFA2E12 serial "A7KE" )
+)
+game (
+	name "Klonoa - Empire of Dreams (Europe)"
+	region "Europe"
+	serial "AKLP"
+	rom ( name "Klonoa - Empire of Dreams (Europe).gba" size 4194304 crc 69492530 md5 31D227735FBC8220DE9F1A93DA10E199 sha1 E4A81713B134E0B7409708843DAD2A4948B903EF serial "AKLP" )
+)
+game (
+	name "Klonoa - Empire of Dreams (USA)"
+	region "USA"
+	serial "AKLE"
+	rom ( name "Klonoa - Empire of Dreams (USA).gba" size 4194304 crc F74E1036 md5 F4F23F40E29451150B46D4BBDEF63F13 sha1 A0A298D9DBA1BA15D04A42FC2EB35893D1A9569B serial "AKLE" )
 )
 game (
 	name "Konami Krazy Racers (Europe)"

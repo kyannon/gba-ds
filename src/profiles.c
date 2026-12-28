@@ -19625,6 +19625,81 @@ static const char* gsh_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ------------------------------------------------------ Klonoa: Empire of Dreams
+ *
+ * docs/games/klonoa-empire-of-dreams.md. The HUD is a wooden strip in the last two tile rows of the sky's own layer
+ * (BG0, map 0x0600E000), window 0 showing that layer alone there; the level's other layers stop above it, so the
+ * strip stays on the game screen as plain wood (KEOD-3) and its pieces go to the second one. The strip's wood is
+ * palette 14, what's on it palettes 12 and 13. */
+#define KEOD_V_LEVEL 0xF0000001u
+#define KEOD_V_PAUSE 0xF0000002u
+#define KEOD_V_FADE 0xF0000003u
+#define KEOD_V_LAST 0xF0000004u
+#define KEOD_ROW 144 /* the strip's first row */
+/* the strip's window (window 0 over rows 144-159, that layer alone in it; window 1 is the clock's in a timed vision)
+ * with a first heart in it: its two tiles are palette 12 (full) or 13 (lost); the picture of a vision before it starts has the vision's name there, whose
+ * second tile is wood (KEOD-5) */
+static bool keod_strip(Emu* e) {
+	if (emu_io16(e, 0x44) != 0x90A0 || (emu_io16(e, 0x48) & 0xFF) != 0x21) return false;
+	uint16_t a = emu_read16(e, 0x0600E482), b = emu_read16(e, 0x0600E484);
+	if ((a >> 12 == 12 || a >> 12 == 13) && (b >> 12 == 12 || b >> 12 == 13)) return true;
+	/* no heart left (he falls): wood where the three are, with nothing written there, and the lives at the right */
+	for (int x = 1; x < 7; ++x)
+		if (emu_read16(e, 0x0600E480 + x * 2) >> 12 == 12) return false;
+	return emu_read16(e, 0x0600E480 + 28 * 2) >> 12 == 12;
+}
+/* the last boss's place: nothing on the sky's layer, one tile all over it (its scenery is on BG1) */
+static bool keod_no_sky(Emu* e) {
+	const uint16_t* map = emu_vram(e) + (0xE000 >> 1);
+	for (int y = 0; y < KEOD_ROW / 8; ++y)
+		for (int x = 0; x < 30; ++x)
+			if (map[y * 32 + x] != map[0]) return false;
+	return true;
+}
+static uint32_t keod_virt(Emu* e, uint32_t addr) {
+	uint16_t bg0 = emu_read16(e, 0x04000008) & 0x1F0F;
+	/* (0x1C02: a boss's upside-down world, which is the sky's layer put before the others) */
+	bool level = (bg0 == 0x1C03 || bg0 == 0x1C02) && keod_strip(e);
+	if (addr == KEOD_V_LEVEL) return level && !keod_no_sky(e);
+	if (addr == KEOD_V_LAST) return level && keod_no_sky(e);
+	if (addr == KEOD_V_PAUSE) return bg0 == 0x1C00 && keod_strip(e);
+	/* the game's fades to white and black, by the display's brightness: the HUD's picture held, the whole second screen
+	 * following (KEOD-6) */
+	if (addr == KEOD_V_FADE) return (emu_io16(e, 0x50) & 0x80) && (emu_io16(e, 0x54) & 0x1F);
+	return 0;
+}
+/* (matches no sprite: the sky and the strip's own plain wood, in the HUD's layer too, are drawn nowhere) */
+static const SpriteRule keodNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+/* the strip on the game screen: its own wood, the two columns between the hearts and the stars that never hold
+ * anything, repeated from edge to edge (KEOD-3) */
+static void keod_place(Emu* e, const char* rom, bool on) {
+	(void) rom;
+	if (keod_strip(e) && keod_no_sky(e)) on = true; /* (hud.alt's layer: `on` is the main one's) */
+	static bool was;
+	static uint32_t pic[GBA_W * (GBA_H - KEOD_ROW)];
+	if (!on) {
+		if (was) emu_hud_rows_fill(e, 0, 0, NULL, 0, 0), emu_hud_copy_above(0);
+		was = false;
+		return;
+	}
+	was = true;
+	const uint16_t* vram = emu_vram(e);
+	for (int y = 0; y < GBA_H - KEOD_ROW; ++y)
+		for (int x = 0; x < GBA_W; ++x) {
+			int col = x / 8;
+			if (col > 0 && col < 29) col = 11 + (col & 1);
+			uint16_t t = vram[(0xE000 >> 1) + (18 + y / 8) * 32 + col];
+			int px = t & 0x400 ? 7 - x % 8 : x % 8, py = t & 0x800 ? 7 - y % 8 : y % 8;
+			uint16_t two = vram[((t & 0x3FF) * 32 + py * 4 + (px >> 2) * 2) >> 1];
+			int c = two >> ((px & 3) * 4) & 15;
+			uint16_t p = emu_read16(e, 0x05000000 + ((t >> 12) * 16 + c) * 2);
+			uint32_t r = p & 31, g = p >> 5 & 31, b = p >> 10 & 31;
+			pic[y * GBA_W + x] = 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+		}
+	emu_hud_copy_above(KEOD_ROW); /* (the sky above the strip stays the game's) */
+	emu_hud_rows_pic(e, KEOD_ROW, 0, pic);
+}
+
 /* ------------------------------------------------------ Madagascar
  *
  * docs/games/madagascar.md. Its state byte: 0x0D playing, 0x0F a level's end (the
@@ -22648,6 +22723,35 @@ static const MapProfile profiles[] = {
 		},
 		/* title logo: OBJ layer (layer 4) after skipping the intro with START */
 		.logo = { .steps = { { 0, 650 }, { K_START, 4 }, { 0, 120 } }, .layer = 4, .maxY = 160 },
+	},
+	{
+		/* Klonoa: Empire of Dreams (USA, Europe), Kaze no Klonoa: Yumemiru Teikoku (Japan): see keod_virt
+		 * (docs/games/klonoa-empire-of-dreams.md) */
+		.codes = { "AKLE", "AKLP" },
+		.title = "Klonoa: Empire of Dreams",
+		/* the title's lettering: its faces are sprites, its shadow and the words under it BG1 (KEOD-1) */
+		.logo = { .steps = { { 0, 900 } }, .layers = 0x12, .maxY = 112, .holes = { { 213, 72, 224, 79 } } },
+		.logoOnly = true,
+		.virt = keod_virt,
+		.hud = {
+			.on = { { KEOD_V_LEVEL, 1, 1, 4 } },
+			.keep = { { KEOD_V_PAUSE, 1, 1, 4 } },
+			.freeze = { { KEOD_V_FADE, 1, 1, 4 } },
+			.fadeWhole = true,
+			.bgMask = 0x1,
+			.place = keod_place,
+			/* the strip in three planks, twice their size: the hearts (and the keys beside them), the stars and
+			 * the gems, the lives (KEOD-2) */
+			.moves = { { 0, 144, 95, 159, 'X', 24, 'Y', 20, .q = 4 }, { 104, 144, 199, 159, 'X', 24, 'Y', 64, .q = 4 },
+			           { 200, 144, 239, 159, 'X', 80, 'Y', 108, .q = 4 },
+			           { 0, 0, 239, 143, 'X', 0, 'Y', 0, .q = 2, .with = &keodNever },
+			           { 96, 144, 103, 159, 'X', 0, 'Y', 0, .q = 2, .with = &keodNever } },
+			.black = true,
+			/* the last boss: the same strip, over the scenery on BG1 */
+			.alt = { .on = { { KEOD_V_LAST, 1, 1, 4 } }, .bgMask = 0x1,
+			         .still = { .layers = 0x2, .dim = 55, .from = { 0, 17, 239, 143 } } },
+			.still = { .layers = 0x1, .dim = 55, .from = { 0, 17, 239, 143 } },
+		},
 	},
 	{
 		/* Sonic Advance (USA, Europe and Japan (Rev 1): the same sprites,
@@ -28949,7 +29053,15 @@ static void rcr_jpn(MapProfile* p) {
 	p->logo.rev = 1; /* had the panel */
 }
 
+/* Kaze no Klonoa: Yumemiru Teikoku (Japan): its own lettering, taller, its (R) elsewhere (KEOD-1) */
+static void keod_jpn(MapProfile* p) {
+	p->logo.maxY = 126;
+	p->logo.holes[0].x0 = 177, p->logo.holes[0].y0 = 97, p->logo.holes[0].x1 = 184, p->logo.holes[0].y1 = 104;
+}
+
 static const Variant variants[] = {
+	/* Kaze no Klonoa: Yumemiru Teikoku (KEOD-1) */
+	{ "AKLJ", "AKLE", 0, keod_jpn },
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */
