@@ -29671,3 +29671,9 @@ bool profile_release_name(const char* gameCode, char* out, size_t size) {
 	snprintf(out, size, "%.*s", (int) keep, name);
 	return true;
 }
+
+void profile_game_patch(Emu* e) {
+	const MapProfile* p = profile_find(e->gameCode);
+	for (const GamePatch* q = p ? p->gamePatch : NULL; q && q->addr; ++q)
+		if (emu_read32(e, q->addr) == q->orig) emu_write32(e, q->addr, q->word);
+}
