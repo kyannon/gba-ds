@@ -8310,17 +8310,11 @@ static int hhg_lit(Emu* live, int* white) {
 	if (*white || !lit || (emu_read16(live, HHG_KIND) == 3 && (emu_read32(live, HHG_EVENTS) & 1))) return lit;
 	/* Told from the game screen: the pages at a day's end and the opening darken by some of their colours only, so nothing
 	 * on them is bright; and the circle a day closes and opens with (window 0) covers more and more in black */
-	int most = 0, seen = 0, all = 0;
-	for (int i = 0; i < GBA_W * GBA_H; i += 7, ++all) {
-		const uint32_t c = emu_pixel_n(live, i);
-		if (c & 0xFFFFFF) ++seen;
-		for (int k = 0; k < 24; k += 8) {
-			if ((int) (c >> k & 0xFF) > most) most = c >> k & 0xFF;
-		}
-	}
-	if (seen * 100 < all) return 0; /* (black already, or all but a line of it) */
+	int most;
+	const int seen = screen_uncovered(live, &most);
+	if (seen < 3) return 0; /* (black already, or all but a line of it) */
 	if (lit < 256) return lit;
-	if ((emu_read16(live, 0x04000000) & 0x6000) == 0x2000 && emu_read16(live, HHG_PLACE) == 1 && seen * 10 < all * 9) return seen * 2560 / (all * 9);
+	if ((emu_read16(live, 0x04000000) & 0x6000) == 0x2000 && emu_read16(live, HHG_PLACE) == 1 && seen < 230) return seen * 256 / 230;
 	return most < 224 ? most * 256 / 224 : 256;
 }
 /* The two pictures: the Results (HHG-2), then the Schedule (HHG-3), both without the Return prompt, and the Schedule
