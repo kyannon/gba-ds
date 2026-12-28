@@ -33,6 +33,7 @@ static struct {
 	bool saved, saved0;
 	uint32_t keys, keys0, jobKeys, jobKeys0;
 	int page;       /* the game's page at the last frame; -1: not known */
+	bool wasMenu, jobPaused; /* a menu was up at the last frame; the view asked for is the first after one */
 	bool pending;   /* the view asked for at the last turn is the one shown at the next */
 	unsigned epoch, jobEpoch;
 	View work, shown;
@@ -42,10 +43,11 @@ static struct {
 	bool entering;  /* a level has begun and its first view isn't up yet: the page still has what was there before */
 	int layout;     /* how the picture is laid out: the view, or the player's own map in the middle (-1: not known) */
 	int toGo;       /* a page turn until the page has what the game says is up */
+	int menuFrames; /* ... that a menu's sprites are still taken to be up */
 	int waited;     /* ... and the frames so far */
 	unsigned views, lates, skips;
 	int turns;      /* (the copy's own page turns in this job) */
-	bool lowered;
+	bool lowered, done, plain;
 	pthread_t thread;
 	pthread_mutex_t lock;
 	pthread_cond_t cond;
@@ -63,9 +65,26 @@ static void lower(bool on) {
 	}
 }
 
+/* a view of a level that is being drawn: not a menu over it (the game stands still) nor the player's own map */
+static bool in_view(Emu* game) {
+	return memprobes_match(A.p->above.on, 1, game) && !memprobes_match(A.p->above.map, 1, game);
+}
+static bool drawing(Emu* game) {
+	return in_view(game) && !memprobes_match(A.p->above.menu, 1, game);
+}
+
 static void turned(bool page) {
-	if (page) ++A.turns;
-	if (!A.lowered && page == !A.p->above.ready) A.lowered = true, lower(true);
+	/* (`ready`: the frame it starts from can begin with the turn of a view before: right by a wall, one is drawn every frame) */
+	if (page && (A.lowered || !A.p->above.ready)) ++A.turns;
+	if (page != !A.p->above.ready) return;
+	if (!A.lowered) {
+		A.lowered = true, lower(true);
+	} else if (!A.done) {
+		/* (the view is finished: with a menu or the map in it, opened as it was begun, it's no use: the game stands still, and
+		 * the rows from the view before are the same) */
+		A.done = true;
+		A.plain = drawing(&A.e);
+	}
 }
 
 static bool draw_view(void) {
@@ -76,11 +95,12 @@ static bool draw_view(void) {
 	pthread_cond_broadcast(&A.cond);
 	pthread_mutex_unlock(&A.lock);
 	if (!ok) return false;
-	A.turns = 0, A.lowered = false;
+	A.turns = 0, A.lowered = A.done = A.plain = false;
+	if (A.jobPaused) A.turns = 1, A.lowered = true, lower(true); /* (no view was under way) */
 	emu_page_hook(&A.e, A.p->above.ready, turned);
 	for (int f = 0; f < MAX_FRAMES && A.turns < 2 && !A.quit; ++f) emu_frame_blind(&A.e, (f ? A.jobKeys : A.jobKeys0) & 0x3FF);
 	emu_page_hook(&A.e, 0, NULL);
-	if (A.turns < 2 || !A.lowered) return false;
+	if (A.turns < 2 || !A.plain) return false;
 	const uint8_t* v = (const uint8_t*) emu_vram(&A.e) + (emu_io16(&A.e, 0) & 0x10 ? 0xA000 : 0);
 	memcpy(A.work.px, v, sizeof(A.work.px));
 	return true;
@@ -172,28 +192,36 @@ bool above_open(const char* rom, const MapProfile* p, Emu* game) {
 
 void above_reset(void) {
 	++A.epoch;
-	A.page = -1, A.saved = A.saved0 = A.pending = A.late = A.fresh = false;
+	A.page = -1, A.saved = A.saved0 = A.wasMenu = A.pending = A.late = A.fresh = false;
 	A.shown.ok = false;
-	A.layout = -1;
+	A.layout = -1, A.menuFrames = 0;
 	A.entering = false;
-}
-
-/* a view of a level that is being drawn: not a menu over it (the game stands still) nor the player's own map */
-static bool drawing(Emu* game) {
-	const typeof(A.p->above)* a = &A.p->above;
-	return memprobes_match(a->on, 1, game) && !memprobes_match(a->map, 1, game) && !memprobes_match(a->menu, 1, game);
 }
 
 void above_begin(Emu* game, uint32_t keys) {
 	A.saved0 = A.saved, A.slot0 = A.slot, A.keys0 = A.keys;
 	A.saved = false;
-	if (!A.open || !drawing(game)) return;
+	if (!A.open || !in_view(game)) return;
 	pthread_mutex_lock(&A.lock);
 	do A.slot = (A.slot + 1) % SLOTS;
 	while (A.slotBusy && A.slot == A.jobSlot);
 	pthread_mutex_unlock(&A.lock);
 	A.saved = emu_state_save(game, A.st[A.slot]);
 	A.keys = keys;
+}
+
+/* the copy's next view: from the state in `slot`, run with these keys in its first frame and after it */
+static void ask(int slot, uint32_t first, uint32_t keys, bool paused) {
+	A.jobSlot = slot, A.jobKeys0 = first, A.jobKeys = keys, A.jobEpoch = A.epoch, A.jobPaused = paused, A.pending = true;
+	pthread_mutex_lock(&A.lock);
+	A.slotBusy = A.busy = A.req = true;
+	pthread_cond_broadcast(&A.cond);
+	pthread_mutex_unlock(&A.lock);
+	if (!A.started) {
+		A.req = false;
+		A.work.ok = draw_view();
+		A.busy = false;
+	}
 }
 
 void above_end(Emu* game) {
@@ -206,9 +234,16 @@ void above_end(Emu* game) {
 	int page = emu_io16(game, 0) >> 4 & 1, was = A.page;
 	A.page = page;
 	if (A.late && finished(0)) take();
-	if (was < 0 || page == was) return;
-	A.entering = false;
+	const bool menu = memprobes_match(A.p->above.menu, 1, game), closed = A.wasMenu && !menu;
+	A.wasMenu = menu;
+	if (page == was || was < 0) {
+		/* (`ready`: no page is turned while a menu is up, and the first view after it is begun without a turn to
+		 * ask for it at; the one asked for as the menu opened never came) */
+		if (closed && A.p->above.ready && A.saved && finished(A.sync ? -1 : 0)) ask(A.slot, A.keys, A.keys, true);
+		return;
+	}
 	if (A.toGo > 0) --A.toGo;
+	A.entering = false;
 	A.fresh = false;
 	if (A.late) A.pending = A.late = false; /* (two views behind: no use now) */
 	if (A.pending) {
@@ -216,21 +251,12 @@ void above_end(Emu* game) {
 		else A.late = true, ++A.lates;
 	}
 	const bool early = A.p->above.ready != 0; /* (the next view was started in the frame before) */
-	if (!(early ? A.saved0 : A.saved) || !drawing(game)) return;
+	if (!(early ? A.saved0 : A.saved) || !in_view(game)) return;
 	if (!finished(0)) {
 		++A.skips;
 		return;
 	}
-	A.jobSlot = early ? A.slot0 : A.slot, A.jobKeys0 = early ? A.keys0 : A.keys, A.jobKeys = A.keys, A.jobEpoch = A.epoch, A.pending = true;
-	pthread_mutex_lock(&A.lock);
-	A.slotBusy = A.busy = A.req = true;
-	pthread_cond_broadcast(&A.cond);
-	pthread_mutex_unlock(&A.lock);
-	if (!A.started) {
-		A.req = false;
-		A.work.ok = draw_view();
-		A.busy = false;
-	}
+	ask(early ? A.slot0 : A.slot, early ? A.keys0 : A.keys, A.keys, false);
 }
 
 /* the 256 colours of the game's picture, as its screen has them now */
@@ -261,7 +287,11 @@ const uint32_t* above_picture(Emu* game, const MapProfile* p) {
 	else if (!A.waited++) A.toGo = 1;
 	else if (!A.toGo || A.waited > 24) A.layout = up, A.waited = 0;
 	if (A.layout) A.shown.ok = false;
-	const bool map = A.layout, menu = memprobes_match(a->menu, 1, game);
+	bool menu = memprobes_match(a->menu, 1, game);
+	/* (a menu of sprites stays up a few frames after the game says it's closed: until the next page turn, or it goes) */
+	if (menu) A.menuFrames = 4;
+	else if (a->sprites && A.menuFrames > 0) --A.menuFrames, menu = true;
+	const bool map = A.layout;
 	/* the player's own map, or no copy: the view in the middle */
 	const int down = A.open && !map ? GBA_H - VIEW : (GBA_H - VIEW) / 2;
 	const bool have = A.open && !map && A.shown.ok;
