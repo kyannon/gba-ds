@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AD9E` entry; `AD9P` is a variant of it (`duke_eur`: its logo after the language screen); what it needs is in `src/duke.inc` |
 | Tests | `tests/regress/duke-nukem-advance.json` (`tools/regress.py duke-nukem-advance`) |
 | Toggle | `none`: one picture, the MAP page (GEN-14) |
-| Status | new, on its branch `game/duke-nukem-advance`: checked in the emulator only, not on the device yet (Dec 27, 2026) |
+| Status | new, on its branch `game/duke-nukem-advance`: tried on the device once (Dec 28, 2026); the HUD moved since then, not tried there yet |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list duke-nukem-advance`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -15,7 +15,7 @@ Every game also follows the [general rules](README.md#general-rules).
 
 ## Why these screens
 
-The game keeps its map and its objective two steps away, in START's menu. That page is what the second screen shows: where you are, and what to do next. The health and ammunition stay on the game screen, small and in its corners.
+The game keeps its map and its objective two steps away, in START's menu. That page is what the second screen shows: where you are, and what to do next. The health, the ammunition and the rest of the HUD go there too (the owner's choice, Dec 28, 2026): the page's top corners are empty, so they keep the places and the size they have in the game.
 
 ## Rules
 
@@ -31,9 +31,13 @@ The game keeps its map and its objective two steps away, in START's menu. That p
 
 **DNA-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons jump; the top and right buttons, L1 and SELECT take the next weapon (the game has one weapon button, which goes one way). It works with each of the game's four control settings.
 
+**DNA-7. The HUD on the page.** The health and shield at the left and the ammunition and items at the right leave the game screen and are in the page's top corners, at the size and place they have in the game. They stay while the game is paused and through a conversation.
+
 ## Addresses
 
 The same in both releases, but for the menu's.
+
+- The HUD is sprites with their tops in rows -8 to 28, in palettes 11 and 15 (USA) or 5 and 9 (Europe).
 
 - `0x030000C0` (a byte): what the game shows: 1 play, 2 MAP, 3 a menu, a story picture or the title, 4 a conversation.
 - `0x030011C8`: the menu that is up (a pointer), 0 in play; START's is `0x08030724` (USA), `0x080338E0` (Europe).
@@ -48,6 +52,6 @@ The same in both releases, but for the menu's.
 
 ## For the merge
 
-- **Changelog (New games):** **Duke Nukem Advance**: the MAP page, with your objective, on the second screen while you play. With two analog sticks, pick **FPS** controls: left stick to move, right stick to turn, R1 to fire.
-- **Wiki, Supported games:** Duke Nukem Advance (USA, Europe). In a level: the MAP page from START's menu, with the objective. While your own MAP is open: the logo. Controls: GBA or FPS (two sticks).
+- **Changelog (New games):** **Duke Nukem Advance**: the MAP page, with your objective, health and ammunition, on the second screen while you play. With two analog sticks, pick **FPS** controls: left stick to move, right stick to turn, R1 to fire.
+- **Wiki, Supported games:** Duke Nukem Advance (USA, Europe). In a level: the MAP page from START's menu, with the objective and the HUD. While your own MAP is open: the logo. Controls: GBA or FPS (two sticks).
 - **Philosophy, exceptions:** the two-stick controls (GEN-36), in the exceptions list beside the four-button and SNES layouts (written on the shared branch).

@@ -818,5 +818,6 @@ static const KnownPatch knownPatches[] = {
 /* Dumps with no game code in their header, and the code they're filed under
  * (make_dumps.py's CODELESS): known by their CRC32, for a file this size. */
 static const CodelessDump codelessDumps[] = {
+	{ 0x1f9f7248, 14111436, "GBDM" },
 	{ 0x31265c5d, 16777216, "CSAE" },
 };
