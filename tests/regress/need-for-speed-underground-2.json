@@ -551,6 +551,34 @@
    ]
   },
   {
+   "id": "nsu2-free-fr",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/fr-free.ss",
+   "desc": "a free run in French: TOUR at the left, TEMPS and MEIL at the right, though the game has all three at the left",
+   "rules": [
+    "NSU2-4"
+   ],
+   "shots": {
+    "race": 30
+   },
+   "checks": [
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
    "id": "nsu2-pause",
    "rom": "BNFE",
    "state": "need-for-speed-underground-2/race.ss",

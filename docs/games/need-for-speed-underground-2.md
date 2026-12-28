@@ -23,7 +23,7 @@ The three Need for Speed games on the GBA share an engine and the same screens, 
 
 **NSU2-3. Racing: game screen.** The game screen keeps the countdown, the turn signs and a drag race's reminder to shift, and nothing else of the HUD.
 
-**NSU2-4. Racing: second screen.** The game's boxes (POS and LAP, TIME and BEST) are at the top right, one and a half times their size, one under the other; a drag race has its one box there, a drift event its LAP, TIME and COMBO, with the total and the slide's points beside them at the left. The rev dial with the gear, the speed and the N2O, or a drag race's gauges, are at their own size where the game draws them (the owner's choice, Dec 28, 2026). Behind them is the course's own sky and scenery, without the player's car, taken as the race starts (GEN-29), at half brightness.
+**NSU2-4. Racing: second screen.** Everything one and a half times its size (the owner's choice, Dec 28, 2026): POS and LAP at the top left, TIME and BEST at the top right, the rev dial with the gear, the speed and the N2O at the bottom, in the middle. Where the game has the times under LAP (a time trial, a free run, a drift event with its COMBO), they are at the top right all the same. A drift event's total and points are under LAP. A drag race keeps its gauges at their own size where the game draws them, its rev bar as tall as the screen, and has its POS, TIME and BEST at the top right. Behind them is the course's own sky and scenery, without the player's car, taken as the race starts (GEN-29), at half brightness.
 
 **NSU2-5. Pause.** START goes straight from the race to its menu, a page of its own: the race's picture is held without the HUD till the page has its own words. The second screen keeps the figures as they were.
 
@@ -46,15 +46,15 @@ As Underground, at other addresses: a race's flag `0x03005598`, its pause's `0x0
 
 ## For the merge
 
-Changelog line (New games): "**Need for Speed: Underground 2** (USA, Europe): in a race, the whole HUD moves to the second screen, over the course's own scenery, dimmed: the position, lap and times one and a half times their size, and the rev dial, gear, speed and N2O gauge. The turn signs stay on the game screen. Not yet tried: link play."
+Changelog line (New games): "**Need for Speed: Underground 2** (USA, Europe): in a race, the whole HUD moves to the second screen, over the course's own scenery, dimmed: the position, lap, times, rev dial, gear, speed and N2O gauge, one and a half times their size. The turn signs stay on the game screen. Not yet tried: link play."
 
-`wiki/Supported-games.md`, the table: `| Need for Speed: Underground 2 | `BNFE` | in a race: the whole HUD, with the position, lap and times 1½ times as big | |`
+`wiki/Supported-games.md`, the table: `| Need for Speed: Underground 2 | `BNFE` | in a race: the whole HUD, 1½ times as big | |`
 
 Its section:
 
 ### Need for Speed: Underground 2
 
-In a race, the whole HUD is on the second screen, over the course's own scenery. The position, the lap and the times are at the top right, one and a half times their size. The rev dial, the gear, the speed and the N2O gauge are where the game draws them. The game has no course map in any event.
+In a race, the whole HUD is on the second screen, over the course's own scenery. It is one and a half times its size: the position and the lap at the top left, the times at the top right, and the rev dial with the gear, the speed and the N2O gauge at the bottom. In a drag race, the gauges keep their own size. The game has no course map in any event.
 
 The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else, the minigames included.
 
