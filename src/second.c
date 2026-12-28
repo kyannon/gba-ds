@@ -1744,9 +1744,15 @@ int second_fade_step_at(void) {
 	const uint16_t c = emu_read16(sec.emu, hud.hudProf->hud.fadeAll.addr);
 	return S_MAX(c & 31, S_MAX(c >> 5 & 31, c >> 10 & 31));
 }
+/* hud.fadeLit's profile: a game whose HUD doesn't move can have one too (Driv3r) */
+static const MapProfile* fade_lit_prof(void) {
+	const MapProfile* p = hud.hudProf ? hud.hudProf : sec.mc ? mapcap_profile(sec.mc) : NULL;
+	return p && p->hud.fadeLit ? p : NULL;
+}
 int second_fade_all(void) {
 	int toWhite;
-	if (hud.hudProf && hud.hudProf->hud.fadeLit) return hud.hudProf->hud.fadeLit(sec.emu, &toWhite);
+	const MapProfile* lit = fade_lit_prof();
+	if (lit) return lit->hud.fadeLit(sec.emu, &toWhite);
 	if (!hud.hudProf || !hud.hudProf->hud.fadeAll.addr || !memprobes_match(&hud.hudProf->hud.fadeAll.when, 1, sec.emu)) return -1;
 	return fade_by(hud.hudProf->hud.fadeAll.addr, hud.hudProf->hud.fadeAll.full);
 }
@@ -1776,9 +1782,10 @@ int second_fade_white(int shown) {
 	bool wipeToWhite;
 	const int wiped = shown == SHOWN_HUD ? hud_wipe_fade(&wipeToWhite) : 0;
 	if (wiped) return wipeToWhite ? wiped : 0;
-	if (hud.hudProf && hud.hudProf->hud.fadeLit) {
+	const MapProfile* litBy = fade_lit_prof();
+	if (litBy) {
 		int toWhite = 0;
-		hud.hudProf->hud.fadeLit(sec.emu, &toWhite);
+		litBy->hud.fadeLit(sec.emu, &toWhite);
 		return shown == SHOWN_LOGO || shown == SHOWN_MAP ? toWhite : 0;
 	}
 	/* (hud.fadeWhole: everything but a captured picture, which has it already, under its pieces) */
@@ -1837,7 +1844,7 @@ void second_step(int screens) {
 	if (gbTwinProf) update_gbtwin();
 	if (hud.hudProf) {
 		const bool was = hud.hudShown;
-		update_hud(), hud_wipe_step(), wipe_white_step();
+		update_hud(), hud_game_hold(), hud_wipe_step(), wipe_white_step();
 		/* (hud.comeUp: up straight from the logo, with no black before it: faded in all the same. V-Rally 3, the next
 		 * stage after one that was saved) */
 		if (hud.hudOn && hud.hudShown && !was && fade.phase != 2 && sec.frame > 30 && hud.hudProf->hud.comeUp.wait && !hud.hudProf->hud.comeUp.cut)
@@ -2092,7 +2099,9 @@ static void trace_loaded(const uint8_t* block, size_t n) {
 }
 
 static void trace_step_end(void) {
-	if (traceF && sec.emu && emu_fb_ready(sec.emu)) emu_fb_copy(sec.emu, traceGame);
+	if (!traceF) return;
+	if (hud.gameShown) memcpy(traceGame, hud.gameShown, sizeof(traceGame)); /* (as it's shown: hud.slide, hud.gameHold) */
+	else if (sec.emu && emu_fb_ready(sec.emu)) emu_fb_copy(sec.emu, traceGame);
 }
 
 /* What the screens show now (as of the last second_step), into dir/name.second

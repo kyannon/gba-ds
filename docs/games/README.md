@@ -131,6 +131,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Street Fighter Alpha 3 (Street Fighter Zero 3 Upper in Japan)](street-fighter-alpha-3.md) | SFA | `AZUE` + 2 |
 | [Super Street Fighter II Turbo: Revival (Super Street Fighter II X: Revival in Japan)](super-street-fighter-ii-turbo-revival.md) | SSF | `AXRE` + 2 |
 | [Tekken Advance](tekken-advance.md) | TK | `ATKE` + 2 |
+| [Road Trip: Shifting Gears (Gadget Racers in Europe, Choro Q Advance 2 in Japan)](road-trip-shifting-gears.md) | RTS | `A6RE` + 2 |
 | [The Pinball of the Dead](the-pinball-of-the-dead.md) | POTD | `APDE` + 2 |
 | [WarioWare: Twisted! (Mawaru: Made in Wario in Japan)](warioware-twisted.md) | WWT | `RZWE` + 1 |
 | [Racing Gears Advance](racing-gears-advance.md) | RGA | `BRAE` + 1 |

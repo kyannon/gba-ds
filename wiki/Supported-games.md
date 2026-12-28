@@ -116,6 +116,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
 | Rhythm Tengoku | `BRIJ` (Japan only) | in a rhythm game: its title card, held still | Rhythm Heaven Silver beta 13a and beta 14 |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
+| Road Trip: Shifting Gears | `A6RE` `AQ2P` `AQ2J` | in a race: the course map, twice as big, with the times, ranking and laps | |
 | Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
 | SEGA Rally Championship | `AYLE` `AYLJ` (English) `AYLP` | in a race: the whole HUD, with the rev dial, gear and speed twice as big | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD at twice its size over the area's sky and sea | |
@@ -1292,6 +1293,12 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 - With one screen (`layout = single`), the top bar stays where the game draws it.
 - When the game screen fades to black and back, as you walk into another street, the second screen does too.
 - Restaurants and two players haven't been tried yet.
+
+## Road Trip: Shifting Gears
+
+In a race, the course map with every car's dot is on the second screen, twice as big, with the total time, the lap time, the ranking and the laps, over the course's own sky and buildings.
+
+The speed, the rev dial, the gear, the turn signs and a Battle Race's weapon stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
 
 ## Samurai Jack: The Amulet of Time
 

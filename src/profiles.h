@@ -128,6 +128,8 @@ typedef struct {
 	int q;
 	/* racing moves: only while a sprite like this is shown (Mario Pinball Land's falling item); NULL: always */
 	const SpriteRule* ifObj;
+	/* racing moves: only while this matches (The Simpsons: Road Rage's GAME OVER, drawn across the passenger's place) */
+	const MemProbe* ifMem;
 	/* with q: drawn only while a sprite like this is shown, and nowhere else either (Dragon Ball: Advanced Adventure's
 	 * fights: a piece still sliding in from the edge of the screen would be cut off in the middle of it); NULL: always */
 	const SpriteRule* with;
@@ -256,6 +258,12 @@ typedef struct {
  * Europe release asks for twelve presses before its title: a language, a warning, a tilt calibration) */
 #define LOGO_STEPS 32
 
+typedef struct LogoRecolor {
+	uint32_t from, to;
+	int y0, y1;
+	bool edge;
+} LogoRecolor;
+
 /* How a title screen's logo is pulled out of the running game (MapProfile.logo). */
 #define STRAY_COLOURS 12 /* logo.stray.colour's */
 typedef struct {
@@ -317,6 +325,11 @@ typedef struct {
 	/* The logo is painted into the whole title picture: render every
 	 * layer and keep the pixels inside this mask (THPS2). */
 	const LogoMask* mask;
+	/* With mask: the game's own logo, but in other colours than its title's (The Simpsons: Road Rage draws the whole one only
+	 * in the pinks of its options menu): each colour of it given the title's (SRR-1). The first that fits counts: 0xRRGGBB, in
+	 * rows y0-y1 (0, 0: any); `edge`: only within two pixels of the mask's outside. The mask then cuts it out of `layers`
+	 * instead of the whole picture. Ends at from == to */
+	const LogoRecolor* recolor;
 	/* Bytes written into the ROM of the copy the logo is taken from
 	 * (never the game played), if it holds `orig` there: Golden Sun:
 	 * The Lost Age shows its title only with a save, so its save check
@@ -1239,6 +1252,10 @@ typedef struct MapProfile {
 		 * Advance 4: World-e's status bar sliding off and back as the
 		 * inventory opens and closes, SM4-8) */
 		MemProbe freeze[2];
+		/* While the second screen's picture is held (freeze, drawWith, holdClear), the pieces that go back onto the game screen
+		 * still do, live: the game writes its pause menu on the HUD's own layer (Shrek: Swamp Kart Speedway, The Simpsons:
+		 * Road Rage) */
+		bool heldGame;
 		/* hud.overMap: `freeze` holds its pieces as they were (Dragon Ball Z: The Legacy of Goku's, DBZ-3). Not in
 		 * Dragon Ball: Advanced Adventure, whose pieces go on through its freeze */
 		bool freezePieces;
@@ -1299,6 +1316,13 @@ typedef struct MapProfile {
 		 * the HUD covered on the GBA, often garbage the game fills as its camera goes: Gunstar Super Heroes, GSH-2); may
 		 * be more than `rows` (a HUD row left off the second screen). Not on the 3DS's armGBA */
 		int rowsBlack;
+		/* The game screen's last row drawn as the one above it while the split is on: a game that draws its road one row short,
+		 * the sky's colour under it (Need for Speed: Most Wanted, NSMW-8). Not on the 3DS's armGBA */
+		bool lastRow;
+		/* The game screen's last picture with the HUD off it, held while `when` matches and one of these sprites is still
+		 * there: a game that takes its picture away, or stops in it, for a few frames before its pause page is up, with its
+		 * whole HUD on it (the Need for Speed games: NSMW-5). Never longer than a second */
+		struct { MemProbe when; SpriteRule sprites[2]; } gameHold;
 		/* The same (unused). */
 		bool logoBehind;
 		/* With logoBelow: the logo goes in the room below this row
@@ -1654,6 +1678,8 @@ int profile_logo_art_rev(void);
 /* Applies p's romPatch list (all of it, or nothing if any part doesn't
  * match); true if there was one and it went in. */
 bool profile_patch_rom(const MapProfile* p, Emu* e);
+/* ... and taken out again (one screen now: what the patch took off the game screen has nowhere else to go; Taxi 3's gauges) */
+void profile_unpatch_rom(const MapProfile* p, Emu* e);
 /* True for a regional release whose RAM layout differs from the USA one
  * (cheat codes made for other regions would write the wrong addresses). */
 bool profile_ram_moved(const char* gameCode);

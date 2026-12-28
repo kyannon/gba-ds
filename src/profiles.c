@@ -24745,6 +24745,39 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Road Trip: Shifting Gears (docs/games/road-trip-shifting-gears.md; USA A6RE, Europe's Gadget Racers AQ2P and
+		 * Japan's Choro Q Advance 2 AQ2J). A race is display mode 1: BG0 the HUD at priority 0 (BG0CNT 0x0808), BG1 the
+		 * buildings and BG3 the sky above the horizon, BG2 the road. The course map (64x64, palette 15, at 0,0) and the cars'
+		 * dots are priority-0 sprites, and so is the rev dial's needle (palette 14); the cars are priority 1. */
+		.codes = { "A6RE" },
+		.title = "Road Trip: Shifting Gears",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 1850 } }, .layer = 0 },
+		.hud = {
+			.redraw = true,
+			.on = { { 0x04000000, 0x2107, 0x0101, 2 } /* (0x2000: the results' dark box) */, { 0x04000008, 0xFFFF, 0x0808, 2 }, { 0x0400000C, 0x1F8F, 0x1802, 2 },
+			        /* 0 in the title's demo, a race too; 2 in the player's, 3 through its start lights (and in its menus,
+			         * whose registers aren't a race's) (RTS-7) */
+			        { .addr = 0x03001334, .mask = 0xFF, .value = 1, .size = 1, .hasAlt = true, .alt = 0xFF, .range = true } },
+			.fadeWhole = true, /* (white and black, all of the screen: RTS-9) */
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0x1,
+			.objs = { /* the course map and the dots on it */
+			          { -8, -8, 68, 72, 0, 1023, 0, 1u << 15, 0, (1u << 0) | (1u << 3), 0, 1 },
+			          /* the needle, back onto the game screen over its dial (RTS-3) */
+			          { 170, 90, 200, 120, 0, 1023, 0, 1u << 14 } },
+			/* the sky and the buildings along the horizon (RTS-4) */
+			.still = { .layers = 0xA, .from = { 0, 0, 239, 46 }, .dim = 50, .anew = true },
+			/* back onto the game screen where they are: the speed, the dial and the gear; a Battle Race's weapon box; the
+			 * middle (the game's messages, the pause menu); the rest is the second screen's (RTS-3, RTS-4) */
+			.moves = { { 172, 80, 239, 159, 0, 0, 0, 0, true }, { 0, 122, 71, 159, 0, 0, 0, 0, true },
+			           { 73, 0, 171, 159, 0, 0, 0, 0, true }, { 40, 76, 72, 121, 0, 0, 0, 0, true },
+			           { 0, 0, 65, 67, 'X', 4, 'Y', 14, .q = 4 },
+			           { 172, 0, 239, 79, 'X', 134, 'Y', 6, .q = 3 }, { 0, 76, 39, 121, 'X', 150, 'Y', 90, .q = 3 } },
+		},
+	},
+	{
 		/* Tales of Phantasia (USA; Europe, Japan): on the world map its little
 		 * map, elsewhere the party's boxes from the menu, see top_compose
 		 * (TOP-1, TOP-2, TOP-7) */
@@ -29771,6 +29804,18 @@ static void tgr_eur(MapProfile* p) {
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* Road Trip: Shifting Gears in Europe (Gadget Racers: its languages, a question and a note first) and Japan (Choro Q
+ * Advance 2: a note to put away with A): the same races, registers and addresses; their own titles (RTS-1) */
+static void rts_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 110 }, { K_A, 4 }, { 0, 2100 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+static void rts_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 1500 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
 /* Moto Racer Advance in Europe: its title comes later (its own licence screen first), its race's HUD is on BG1 (the same
  * BG1CNT 0x1E0C as the USA's BG0CNT; BG0 is on but empty, at priority 1), and its race's phase is 0x208 bytes lower
  * than the USA's (MRA-1, MRA-2, MRA-4) */
@@ -29877,6 +29922,8 @@ static const Variant variants[] = {
 	{ "AVRP", "AVRE", 0, vr3_eur },
 	{ "AVRJ", "AVRE", 0, vr3_jpn },
 	{ "BRAP", "BRAE", 0, rga_eur },
+	{ "AQ2P", "A6RE", 0, rts_eur },
+	{ "AQ2J", "A6RE", 0, rts_jpn },
 	{ "AYEJ", "BTGE", 0, tgr_jpn },
 	{ "BTGP", "BTGE", 0, NULL },
 	{ "BTGX", "BTGE", 0, tgr_eur },
@@ -30263,6 +30310,15 @@ bool profile_patch_rom(const MapProfile* p, Emu* e) {
 		}
 	}
 	return true;
+}
+
+void profile_unpatch_rom(const MapProfile* p, Emu* e) {
+	for (const RomPatch* r = p->romPatch; r < p->romPatch + COUNT(p->romPatch) && r->addr; ++r) {
+		if (!r->orig) continue;
+		int same = 0;
+		while (same < r->len && emu_read8(e, r->addr + same) == r->bytes[same]) ++same;
+		for (int i = 0; same == r->len && i < r->len; ++i) emu_write8(e, r->addr + i, r->orig[i]);
+	}
 }
 
 /* ---------------------------------------------------------- known dumps */

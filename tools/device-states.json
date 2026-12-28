@@ -4495,6 +4495,26 @@
      "The drum lessons: the logo (RTG-3)"
     ]
    }
+  },
+  "road-trip-shifting-gears": {
+   "Shifting Gears - Road Trip (USA)": {
+    "1": ["us-title.ss", "Title: the idle logo, the number plate; wait for the demo race: still the logo (RTS-1, RTS-7)."],
+    "2": ["us-factory.ss", "The factory: the logo (RTS-7)."],
+    "3": ["us-race.ss", "A Sprint Race: the course map twice as big, times, ranking and laps (RTS-3, RTS-4)."],
+    "4": ["us-battle.ss", "A Battle Race: the same; the weapon box stays on the game screen (RTS-3)."],
+    "5": ["us-event.ss", "Road Trip's first sport: the straight course and its time (RTS-4)."],
+    "6": ["us-race.ss", "A Sprint Race, then START: the menu on the game screen, the map kept; Retire: the logo (RTS-5, RTS-6)."],
+    "7": ["us-late.ss", "A finished save, at a course's menu, A: the map stays up while the start lights show and after (RTS-2, RTS-4)."]
+   },
+   "Gadget Racers (Europe) (En,Fr,De)": {
+    "1": ["eu-race.ss", "Europe, a Sprint Race, then START: the same as the USA; the logo reads GADGET racers (RTS-1, RTS-4, RTS-5)."],
+    "2": ["eu-laps.ss", "Europe, just before the end of lap 2: the third lap time comes up whole on the second screen (RTS-4)."],
+    "3": ["eu-finish.ss", "Europe, the end of a race: the results whole on the game screen, the logo on the second one (RTS-6)."],
+    "4": ["eu-white.ss", "Europe, the opening titles: the second screen goes to white and back with the game (RTS-9)."]
+   },
+   "Choro Q Advance 2 (Japan)": {
+    "1": ["jp-race.ss", "Japan, a Sprint Race, then START: the same, in Japanese (RTS-1, RTS-4, RTS-5)."]
+   }
   }
  }
 }

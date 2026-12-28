@@ -41,6 +41,9 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"c5e7c3c7": ("road-trip-shifting-gears", "GEO", "RANGE"),  # device (the owner, Dec 28, eight driving games 1): the third lap time cut between the screens: the moved box held two rows
+	"c5e7c3c7/2": ("road-trip-shifting-gears", "REG", "OVERLOAD"),  # device (the owner, Dec 28, eight driving games 1): the results taken for a race and cut up
+	"c5e7c3c7/3": ("road-trip-shifting-gears", "TIM", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the opening's fades to white not followed
 	"563c5bf0": ("super-mario-advance-3", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: a giant boss on the scenery's layer: grey behind the status screen
 	"563c5bf0/2": ("super-mario-advance-3", "RAM", "INCOMPLETE"),  # tests: the same run: the last level's status on the world's panel, and into the next level when the page wasn't ready
 	"563c5bf0/3": ("mario-and-luigi-superstar-saga", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: scenery on the plain backdrop colour: black holes
@@ -1219,4 +1222,7 @@ FIX_DETAIL = {
 	"563c5bf0/11": dict(rule="GS2-7", fix="sturdy"),
 	"f5b49866": dict(rule="SMBJ-1", fix="sturdy"),  # taken again from the loading, the button left out
 	"116eefe0": dict(rule="TK-8", fix="sturdy"),  # the game screen itself read each frame
+	"c5e7c3c7": dict(rule="RTS-4", fix="sturdy"),  # a row for every lap, the ranking lower
+	"c5e7c3c7/2": dict(rule="RTS-6", fix="sturdy"),  # told by the results' own display setting
+	"c5e7c3c7/3": dict(rule="RTS-9", fix="sturdy"),  # the whole frame's fade followed
 }

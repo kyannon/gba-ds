@@ -685,7 +685,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 	emu_state_load(&e, st);
 	emu_frame(&e, 0);
 	memcpy(back, emu_fb(&e), GBA_W * GBA_H * 4);
-	if (L->mask) layers(&e, -2); /* a mask cuts the logo out of the whole picture */
+	if (L->mask && !L->recolor) layers(&e, -2); /* a mask cuts the logo out of the whole picture */
 	else if (L->layers) layer_set(&e, L->layers); /* a logo over several layers (FFTA: its shadow) */
 	else layers(&e, L->layer);
 	emu_state_load(&e, st);
@@ -756,6 +756,22 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 			fg[at] = 0xFF000000u | (c & 0xFF) << 16 | (c & 0xFF00) | (c >> 16 & 0xFF);
 			if (c >> 24 && !soft && (soft = malloc(GBA_W * GBA_H))) memset(soft, 255, GBA_W * GBA_H);
 			if (soft) soft[at] = (uint8_t) (255 - (c >> 24));
+		}
+	}
+	if (L->recolor && !art) {
+		for (int i = 0; i < GBA_W * GBA_H; ++i) {
+			if (inMask && !inMask[i]) continue;
+			const int x = i % GBA_W, y = i / GBA_W;
+			const uint32_t c = (fg[i] & 0xFF) << 16 | (fg[i] & 0xFF00) | (fg[i] >> 16 & 0xFF);
+			bool edge = false;
+			for (int dy = -2; inMask && dy <= 2 && !edge; ++dy)
+				for (int dx = -2; dx <= 2 && !edge; ++dx)
+					edge = x + dx < 0 || x + dx >= GBA_W || y + dy < 0 || y + dy >= GBA_H || !inMask[i + dy * GBA_W + dx];
+			for (const LogoRecolor* k = L->recolor; k->from != k->to; ++k) {
+				if (k->from != c || (k->edge && !edge) || (k->y1 && (y < k->y0 || y > k->y1))) continue;
+				fg[i] = 0xFF000000u | (k->to & 0xFF) << 16 | (k->to & 0xFF00) | (k->to >> 16 & 0xFF);
+				break;
+			}
 		}
 	}
 	/* opaque mask and bounding box above maxY */

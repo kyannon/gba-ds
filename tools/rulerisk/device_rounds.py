@@ -1054,4 +1054,8 @@ ROUNDS = {
 	"rhythm-tengoku": [
 		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
 	],
+	"road-trip-shifting-gears": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 3),  # fades to white, the third lap time, the results
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+	],
 }
