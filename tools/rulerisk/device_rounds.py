@@ -263,6 +263,7 @@ ROUNDS = {
 		("2026-12-18", "side build code-cleanup-13 (40dfd1d6)", 0),  # "all tests pass": code cleanup round 30
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
 		("2026-12-28", "side build movie-finds-5 1 (ea1bce07)", 0),  # three recorded runs: "all tests pass"
+		("2026-12-28", "side build golden-sun-world-map 1 (78109018)", 0),  # the game's own map on the world map: "all tests pass"
 	],
 	"golden-sun-2": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
@@ -270,6 +271,7 @@ ROUNDS = {
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
 		("2026-12-26", "side build logo-outlines-redrawn-8 1 (dd7a1c69)", 0),  # the redrawn logo: "keep the one in the build now, it looks good"
 		("2026-12-28", "side build movie-finds-5 1 (ea1bce07)", 0),  # three recorded runs: "all tests pass"
+		("2026-12-28", "side build golden-sun-world-map 1 (78109018)", 0),  # the game's own map on the world map: "all tests pass"
 	],
 	"metroid-fusion": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": every slot of its baked test states on the RG DS Plus (BananaOS)
