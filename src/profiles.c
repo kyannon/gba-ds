@@ -11475,6 +11475,7 @@ static void tj_live_end(void);
 
 /* The game's over: the map's worker stopped, and its copy of the game (a whole machine and a share of the ROM) and
  * its state closed, which kept about 20 MiB of the heap for the rest of the run. */
+static void mad_forget(void); /* (Madden NFL 2005: the play kept) */
 void profile_live_stop(void) {
 	work_stop(&mmbnWork), work_stop(&mmbnDescWork);
 	if (mmbnMapJob.work) work_stop(mmbnMapJob.work);
@@ -11499,6 +11500,7 @@ void profile_live_end(void) {
 	iso_live_end();
 	pmm_live_end();
 	tj_live_end();
+	mad_forget();
 }
 
 /* A state of the hidden copy's for a composer that takes the picture apart and
@@ -11761,6 +11763,7 @@ static bool rtLoaded; /* (Rhythm Tengoku, rt_card: a state was loaded) */
 /* a state was loaded: the last chip isn't this moment's, wherever the cursor is */
 void profile_state_loaded(void) {
 	rtLoaded = true;
+	mad_forget();
 	mmbnDescHave = mmbnDescKeyed = false, mmbnDescTries = mmbnDescWait = 0;
 	mmbnDescOld = work_busy(&mmbnDescWork);
 }
@@ -24817,6 +24820,352 @@ static void tsb_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskSIMSJ;
 }
 
+/* Madden NFL 2005 (docs/games/madden-nfl-2005.md): the play selection's scoreboard at the top of the second screen, with
+ * the game's clocks running on it, and under it the play chosen, its card twice its size on a field as wide as the
+ * screen (MAD-2 to MAD-6). The play selection is a mode 3 bitmap, so both are read from VRAM as it's up, and kept. */
+#define MAD_MATCH 0x02004218   /* (byte) 1 from the coin toss to the end of a match, 0 in the front end */
+#define MAD_PHASE 0x02005B7C   /* (byte) 3 while the play selection is up, 1 and 2 as it's made, 0 elsewhere */
+#define MAD_PLAY_OFF 0x02005B7E /* (halfword) the offence's play */
+#define MAD_PLAY_DEF 0x02005B80 /* and the defence's */
+#define MAD_PANELS 0x0201BB00  /* the panels, defence's (top) and offence's (bottom): a halfword each, 1 a person choosing, 2 the
+                                * computer, 3 chosen; the halfword after it has MAD_FORMATION while formations are shown */
+#define MAD_FORMATION 0x1000
+#define MAD_CARD_DEF 0x0201BB1A /* (halfword) the play in its formation, three to a row: 0 L, 1 A, 2 R, 3 the next row's L... */
+#define MAD_CARD_OFF 0x0201BB32
+#define MAD_CLOCK 0x02029E6C   /* (words) what the game writes on its field: the seconds left, the play clock's (over 99: none) */
+#define MAD_PLAY_CLOCK 0x02029E70
+#define MAD_QTR 0x02029E92     /* and the quarter, a string */
+#define MAD_SIDE_TEAM 0x02006300 /* (halfwords) the teams on the scoreboard's left and right */
+#define MAD_SCORE(team) (0x0201BDC0u + (uint32_t) (team) * 0x2150u + 0x20A4u) /* (byte) */
+#define MAD_TIMEOUTS(team) (MAD_SCORE(team) + 2) /* (byte) */
+#define MAD_BACK 0x0830A9F0    /* the play selection's blue picture: 240x160, a byte a pixel, its colours just before it */
+#define MAD_BACK_PAL 0x0830A7F0
+#define MAD_FONT 0x082321A0    /* the scoreboard's two fonts: height, 256 glyphs, widths; a byte a pixel */
+#define MAD_FONT_BIG 0x0823C468
+#define MAD_FONT_WIDTHS 0x404
+#define MAD_HUD_Y 63           /* the scoreboard's rows on the play selection */
+#define MAD_HUD_H 31
+#define MAD_CARD_W 75          /* a card with its border; the three are 78 apart */
+#define MAD_CARD_H 59
+#define MAD_CARD_X 5
+#define MAD_CARD_Y(side) ((side) ? 96 : 3)
+#define MAD_GREY 0x5294        /* the cards' border and the field's lines */
+#define MAD_GREEN 0x02A0
+static struct {
+	uint32_t have;       /* the scoreboard is */
+	int32_t side, picked; /* the person's panel (0 defence, 1 offence, -1 not known), and whether they've chosen */
+	uint32_t play;       /* the play it was, and whether an audible has changed it since */
+	int32_t audible, lined; /* (lined up for it 1, snapped 2) */
+	int32_t team[2], score[2], timeouts[2]; /* as the scoreboard shows them */
+	char qtr[4];
+	uint16_t hud[GBA_W * MAD_HUD_H], card[MAD_CARD_W * MAD_CARD_H];
+} mad; /* (kept in states: composeKeep) */
+static bool madWasUp, madCardOk[3], madFresh, madOpen;
+static int madTick, madRow;
+
+static void mad_forget(void) {
+	memset(&mad, 0, sizeof(mad));
+	mad.side = -1;
+	madWasUp = madOpen = false, madFresh = true, madTick = 0;
+	memset(madCardOk, 0, sizeof(madCardOk));
+}
+
+static uint32_t mad_rgb(uint32_t v) {
+	uint32_t r = v & 31, g = (v >> 5) & 31, b = (v >> 10) & 31;
+	return 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+}
+/* a pixel of the play selection where the game screen has it: the game shows the bitmap from its (1, 1) */
+static uint16_t mad_vram(Emu* e, int x, int y) {
+	return emu_read16(e, 0x06000000u + (uint32_t) ((y + 1) * GBA_W + (x < GBA_W - 1 ? x + 1 : x)) * 2) & 0x7FFF;
+}
+
+/* the play selection's scoreboard is in the bitmap, all of it: its two long lines are */
+static bool mad_hud_there(Emu* e) {
+	for (int x = 80; x < 120; ++x)
+		if (mad_vram(e, x, MAD_HUD_Y) != MAD_GREY || mad_vram(e, x, MAD_HUD_Y + 30) != 0x739C) return false;
+	return true;
+}
+
+/* The scoreboard off the play selection. The wind's arrow is two sprites. */
+static bool mad_take_hud(Emu* e) {
+	if (!mad_hud_there(e)) return false;
+	for (int i = 0; i < GBA_W * MAD_HUD_H; ++i) mad.hud[i] = mad_vram(e, i % GBA_W, MAD_HUD_Y + i / GBA_W);
+	for (int i = 15; i >= 0; --i) {
+		uint32_t at = 0x07000000u + (uint32_t) i * 8;
+		uint16_t a0 = emu_read16(e, at), a1 = emu_read16(e, at + 2), a2 = emu_read16(e, at + 4);
+		int sx = a1 & 0x1FF, sy = (a0 & 0xFF), box = (a0 & 0x300) == 0x300 ? 16 : 8;
+		/* (8x8, 16 colours, turned to the wind, in a box twice its size) */
+		if ((a0 & 0xE000) || !(a0 & 0x100) || (a1 & 0xC000) || sx < 150 || sx > GBA_W - box || sy < MAD_HUD_Y || sy > MAD_HUD_Y + MAD_HUD_H - box) continue;
+		int m[4];
+		for (int k = 0; k < 4; ++k) m[k] = (int16_t) emu_read16(e, 0x07000006u + (uint32_t) (a1 >> 9 & 31) * 32 + (uint32_t) k * 8);
+		for (int y = 0; y < box; ++y)
+			for (int x = 0; x < box; ++x) {
+				int dx = x - box / 2, dy = y - box / 2, u = ((m[0] * dx + m[1] * dy) >> 8) + 4, w = ((m[2] * dx + m[3] * dy) >> 8) + 4;
+				if (u < 0 || u > 7 || w < 0 || w > 7) continue;
+				uint32_t v = emu_read8(e, 0x06010000u + (a2 & 0x3FF) * 32u + (uint32_t) (w * 4 + u / 2)) >> (u & 1) * 4 & 15;
+				if (v) mad.hud[(sy - MAD_HUD_Y + y) * GBA_W + sx + x] = emu_read16(e, 0x05000200u + (a2 >> 12) * 32u + v * 2) & 0x7FFF;
+			}
+	}
+	for (int i = 0; i < 2; ++i) {
+		mad.team[i] = emu_read16(e, MAD_SIDE_TEAM + (uint32_t) i * 2) & 1;
+		mad.score[i] = emu_read8(e, MAD_SCORE(mad.team[i]));
+		mad.timeouts[i] = emu_read8(e, MAD_TIMEOUTS(mad.team[i]));
+	}
+	for (int i = 0; i < 3; ++i) mad.qtr[i] = (char) emu_read8(e, MAD_QTR + (uint32_t) i);
+	return true;
+}
+
+/* One of the three cards, if nothing is over it ("Defense select a play" lies across them): its border is whole */
+static bool mad_take_card(Emu* e, int side, int n, uint16_t* out) {
+	int x0 = MAD_CARD_X + n * 78, y0 = MAD_CARD_Y(side);
+	for (int y = 0; y < MAD_CARD_H; ++y)
+		if (mad_vram(e, x0, y0 + y) != MAD_GREY || mad_vram(e, x0 + MAD_CARD_W - 1, y0 + y) != MAD_GREY) return false;
+	for (int y = 0; y < MAD_CARD_H; ++y)
+		for (int x = 0; x < MAD_CARD_W; ++x) out[y * MAD_CARD_W + x] = mad_vram(e, x0 + x, y0 + y);
+	return true;
+}
+
+/* The play selection, every frame it's up */
+static bool mad_selection(Emu* e) {
+	BIG(uint16_t, cards, MAD_CARD_W * MAD_CARD_H * 3);
+	bool changed = false;
+	if (!madWasUp) mad.side = -1, mad.picked = 0, madTick = 0, changed = true, memset(madCardOk, 0, sizeof(madCardOk));
+	int st[2] = { emu_read16(e, MAD_PANELS), emu_read16(e, MAD_PANELS + 4) };
+	if ((st[0] == 1) != (st[1] == 1)) {
+		int side = st[1] == 1;
+		if (mad.picked || mad.side != side) memset(madCardOk, 0, sizeof(madCardOk)), changed = true;
+		mad.side = side, mad.picked = 0;
+	}
+	bool look = madTick++ % 4 == 0;
+	if (look) changed |= mad_take_hud(e) ? (mad.have = 1) : 0;
+	if (!cards || mad.side < 0) return changed;
+	bool chosen = st[mad.side] == 3;
+	if (emu_read16(e, MAD_PANELS + 2 + (uint32_t) mad.side * 4) & MAD_FORMATION) {
+		if (!chosen) memset(madCardOk, 0, sizeof(madCardOk));
+		return changed;
+	}
+	int n = emu_read16(e, mad.side ? MAD_CARD_OFF : MAD_CARD_DEF);
+	if (!chosen && n / 3 != madRow) madRow = n / 3, memset(madCardOk, 0, sizeof(madCardOk)); /* (another three) */
+	n %= 3;
+	if (look || (chosen && !mad.picked))
+		for (int i = 0; i < 3; ++i) madCardOk[i] |= mad_take_card(e, mad.side, i, cards + i * MAD_CARD_W * MAD_CARD_H);
+	if (chosen && madCardOk[n]) {
+		memcpy(mad.card, cards + n * MAD_CARD_W * MAD_CARD_H, sizeof(mad.card));
+		mad.picked = 1, mad.audible = mad.lined = 0, changed = true;
+		mad.play = emu_read16(e, mad.side ? MAD_PLAY_OFF : MAD_PLAY_DEF);
+	}
+	return changed;
+}
+
+/* Words in the scoreboard's place for them, centred at cx as the game centres them, in its own font; what was there is
+ * painted out first, each row from the colour left of it to the one right of it */
+static void mad_text(Emu* e, uint32_t* px, uint32_t font, const char* s, int cx, int top, int left, int right) {
+	int h = emu_read8(e, font), w = 0;
+	uint32_t widths = emu_read32(e, font + MAD_FONT_WIDTHS);
+	if ((widths >> 24) != 8 || h > 16) return; /* (another ROM's) */
+	for (int y = top; y < top + h; ++y) {
+		uint32_t* row = px + y * GBA_W;
+		for (int x = left + 1; x < right; ++x) {
+			uint32_t c = 0xFF000000u;
+			for (int k = 0; k < 24; k += 8) {
+				int a = row[left] >> k & 0xFF, b = row[right] >> k & 0xFF;
+				c |= (uint32_t) (a + (b - a) * (x - left) / (right - left)) << k;
+			}
+			row[x] = c;
+		}
+	}
+	for (const char* p = s; *p; ++p) w += emu_read8(e, widths + (uint8_t) *p);
+	int x0 = cx - (w >> 1) - 1;
+	for (const char* p = s; *p; ++p) {
+		int gw = emu_read8(e, widths + (uint8_t) *p);
+		uint32_t g = emu_read32(e, font + 4 + (uint8_t) *p * 4u);
+		for (int i = 0; (g >> 24) == 8 && i < gw * h; ++i) {
+			int v = emu_read8(e, g + (uint32_t) i), x = x0 + i % gw;
+			if (!v || x <= left || x >= right) continue;
+			uint32_t *o = &px[(top + i / gw) * GBA_W + x], c = 0xFF000000u;
+			/* (1 white, more: so many eighths of what's behind) */
+			for (int k = 0; k < 24; k += 8) c |= (uint32_t) (255 + ((int) (*o >> k & 0xFF) - 255) * (v - 1) / 8) << k;
+			*o = c;
+		}
+		x0 += gw;
+	}
+}
+
+/* The card twice its size: its name in the bar, without the button it's chosen by, and the field drawn on to both sides
+ * and down, as the card's own lines go. No play: the bar and the field alone */
+static void mad_draw_card(uint32_t* px, bool play) {
+	const int top = MAD_HUD_H, ox = (GBA_W - 71 * 2) / 2;
+	for (int y = top; y < GBA_H; ++y) {
+		int r = y < top + 2 ? 0 : (y - top) / 2; /* the card's row */
+		bool edge = r == 0 || r == 10 || y >= GBA_H - 2;
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t v;
+			if (edge || x < 2 || x >= GBA_W - 2) v = MAD_GREY;
+			else if (r < 10) v = play ? mad.card[r * MAD_CARD_W + 73] : 0x1C82;
+			else v = (r - 11) % 7 == 6 ? MAD_GREY : MAD_GREEN;
+			int cx = (x - ox) / 2 + 2;
+			if (play && !edge && x >= ox && cx < 73 && r < MAD_CARD_H - 1) {
+				uint32_t c = mad.card[r * MAD_CARD_W + cx];
+				if (r > 10) v = c;
+			}
+			px[y * GBA_W + x] = mad_rgb(v);
+		}
+	}
+	if (!play) return;
+	/* (the name, in the middle of the bar: the game's white or yellow, and the soft pixels among them, at least halfway
+	 * there from the bar. The bar can be see-through, over the blue picture and its clouds: how light it is says nothing) */
+	#define MAD_LETTER(c) ((c) == 0x7FFF || (c) == 0x03FF)
+	int x0 = MAD_CARD_W, x1 = -1, y0 = MAD_CARD_H, y1 = -1;
+	for (int r = 2; r < 9; ++r)
+		for (int x = 18; x < MAD_CARD_W - 2; ++x)
+			if (MAD_LETTER(mad.card[r * MAD_CARD_W + x])) {
+				x0 = x < x0 ? x : x0, x1 = x > x1 ? x : x1;
+				y0 = r < y0 ? r : y0, y1 = r;
+			}
+	for (int r = y0; r <= y1; ++r)
+		for (int x = x0; x <= x1; ++x) {
+			uint32_t c = mad.card[r * MAD_CARD_W + x], bar = 31;
+			bool by = MAD_LETTER(c);
+			for (int k = 0; k < 25 && !MAD_LETTER(c); ++k) {
+				int u = x + k % 5 - 2, w = r + k / 5 - 2;
+				if (u < 18 || u > MAD_CARD_W - 3 || w < 1 || w > 9) continue;
+				uint32_t o = mad.card[w * MAD_CARD_W + u];
+				if (MAD_LETTER(o)) by |= abs(u - x) < 2 && abs(w - r) < 2;
+				else if ((o & 31) < bar) bar = o & 31;
+			}
+			if (!by || (!MAD_LETTER(c) && (c & 31) < (bar + 31) / 2)) continue;
+			uint32_t* o = &px[(top + r * 2) * GBA_W + (GBA_W - (x1 - x0 + 1) * 2) / 2 + (x - x0) * 2];
+			o[0] = o[1] = o[GBA_W] = o[GBA_W + 1] = mad_rgb(c);
+		}
+	#undef MAD_LETTER
+}
+
+/* The field's corner box has the time in it, not the score: its first sprite is up and empty (the time is centred, the
+ * teams' names begin there). It's that way while the teams line up, till the snap */
+static bool mad_time_box(Emu* e) {
+	if ((emu_read16(e, 0x07000000) & 0x3FF) != 4 || (emu_read16(e, 0x07000004) & 0x3FF) != 988) return false;
+	uint32_t lit = 0;
+	for (uint32_t i = 0; i < 32; i += 4) lit |= emu_read32(e, 0x06010000u + 988 * 32 + i);
+	return !lit;
+}
+
+/* A kick's HANG TIME, which stays: it's in the play clock's place, with the same sprites, told by its H */
+static bool mad_hang_time(Emu* e) {
+	for (uint32_t i = 0; i < 24; ++i) {
+		uint32_t at = 0x07000000u + i * 8;
+		if ((emu_read16(e, at) & 0xFF) != 138 || (emu_read16(e, at + 2) & 0x1FF) != 202) continue;
+		return emu_read32(e, 0x06010000u + (emu_read16(e, at + 4) & 0x3FFu) * 32 + 12) == 0x00F00F0F;
+	}
+	return false;
+}
+
+/* Off the field once they're on the second screen (MAD-5): the corner box, its words (16x8) and its dark ground (16x16,
+ * its tile not always the same), and the play clock's */
+static void mad_hide(Emu* e) {
+	static const SpriteRule r[] = { { 4, 4, 36, 12, 0, 999, 0, 1u << 9, .shapes = 1 << 1 | 1 << 4 }, { 196, 134, 239, 150, 0, 987, 0, 1u << 9 } };
+	int n = !mad.have ? 0 : mad_hang_time(e) ? 1 : 2;
+	emu_hide_sprites(e, n ? r : NULL, n);
+}
+
+/* The play selection's own scoreboard off the game screen while the second screen has it (MAD-8): the blue picture the
+ * game draws it over, in its rows, as dark as the game's fade has it. Only the picture shown: the game's is untouched */
+static void mad_uncover(Emu* e) {
+	enum { TOP = MAD_HUD_Y - 1, ROWS = MAD_HUD_H + 1 };
+	BIG(uint16_t, back, GBA_W * ROWS);
+	static bool made, ours;
+	if (!back) return;
+	if (!made) {
+		made = true;
+		ours = emu_read32(e, 0x08012E38) == MAD_BACK && emu_read32(e, 0x08012E3C) == MAD_BACK_PAL; /* (the game's own pointers) */
+		for (int i = 0; ours && i < GBA_W * ROWS; ++i) {
+			int x = i % GBA_W + 1, y = TOP + i / GBA_W + 1;
+			uint32_t n = emu_read8(e, MAD_BACK + (uint32_t) (y * GBA_W + (x < GBA_W ? x : GBA_W - 1)));
+			back[i] = emu_read16(e, MAD_BACK_PAL + n * 2) & 0x7FFF;
+		}
+	}
+	if (!ours) return;
+	int dark = (emu_io16(e, 0x50) & 0xC0) == 0xC0 ? emu_io16(e, 0x54) & 31 : 0;
+	if (dark > 16) dark = 16;
+	for (int i = 0; i < GBA_W * ROWS; ++i) {
+		if (i % GBA_W == GBA_W - 1) continue; /* (past the bitmap's edge) */
+		uint32_t c = 0;
+		for (int k = 0; k < 3; ++k) {
+			uint32_t v = (uint32_t) (back[i] >> k * 5 & 31) << 3;
+			v = (v - v * (uint32_t) dark / 16) & 0xF8;
+			c |= (v | v >> 5) << k * 8;
+		}
+		emu_fb_put(e, i % GBA_W, TOP + i / GBA_W, 0xFF000000u | c);
+	}
+	/* the row above: a formation's lower border, which the game's shade for the team's emblem runs into (it hardly showed
+	 * beside the scoreboard): all of it as its left end */
+	if (mad_vram(e, 40, TOP - 1) == 0x4210)
+		for (int x = 40, c = (int) emu_pixel(e, 40, TOP - 1); x < 180; ++x) emu_fb_put(e, x, TOP - 1, (uint32_t) c | 0xFF000000u);
+}
+
+static const uint32_t* mad_live_view(Emu* live, const char* rom) {
+	(void) rom;
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	static char shown[32];
+	static bool shownPlay;
+	if (!out) return NULL;
+	bool bitmap = (emu_io16(live, 0) & 7) == 3;
+	if (emu_read8(live, MAD_MATCH) != 1) {
+		if (mad.have) mad_forget();
+	} else if (bitmap && emu_read8(live, MAD_PHASE) == 3) {
+		if (mad_selection(live)) madFresh = true;
+		madWasUp = true;
+	} else {
+		if (madWasUp) madFresh = true;
+		madWasUp = false;
+	}
+	bool timeBox = !bitmap && mad_time_box(live);
+	mad_hide(live);
+	if (!mad.have) return NULL;
+	/* (the play selection stays up, fading, after its phase is over; the pause menu, a bitmap too, hasn't those lines) */
+	madOpen = bitmap && (madWasUp || (madOpen && mad_hud_there(live)));
+	if (madOpen) mad_uncover(live);
+	uint32_t secs = emu_read32(live, MAD_CLOCK), pc = emu_read32(live, MAD_PLAY_CLOCK);
+	/* an audible: the play isn't the card's any more (MAD-4). Told between lining up and the snap only: a kick, a turnover
+	 * and the end of a play change the numbers too, and a kickoff (no play clock) has no audibles */
+	if (mad.picked && (emu_io16(live, 0) & 7) == 2) {
+		if (pc >= 100) mad.lined = 2;
+		else if (!timeBox) mad.lined = mad.lined ? 2 : 0;
+		else if (emu_read16(live, mad.side ? MAD_PLAY_OFF : MAD_PLAY_DEF) == mad.play) mad.lined = 1, mad.audible = 0;
+		else if (mad.lined == 1) mad.audible = 1;
+	}
+	bool play = mad.picked && !mad.audible;
+	int score[2] = { emu_read8(live, MAD_SCORE(mad.team[0])), emu_read8(live, MAD_SCORE(mad.team[1])) };
+	int left[2] = { emu_read8(live, MAD_TIMEOUTS(mad.team[0])), emu_read8(live, MAD_TIMEOUTS(mad.team[1])) };
+	char now[32], q[4] = { 0 }, s[12];
+	for (int i = 0; i < 3; ++i) q[i] = (char) emu_read8(live, MAD_QTR + (uint32_t) i);
+	snprintf(now, sizeof(now), "%u %u %d %d %d %d %s", secs % 6000, pc % 1001, score[0] % 100, score[1] % 100, left[0] & 7, left[1] & 7, q);
+	if (!madFresh && play == shownPlay && (madWasUp || !strcmp(now, shown))) return out;
+	madFresh = false, shownPlay = play;
+	snprintf(shown, sizeof(shown), "%s", now);
+	for (int i = 0; i < GBA_W * MAD_HUD_H; ++i) out[i] = mad_rgb(mad.hud[i]);
+	if (!madWasUp) {
+		/* on the play selection these are the game's own, as it draws them */
+		snprintf(s, sizeof(s), "%2u:%02u", secs / 60 % 100, secs % 60);
+		mad_text(live, out, MAD_FONT, s, 140, 85 - MAD_HUD_Y, 128, 152);
+		if (pc < 100) snprintf(s, sizeof(s), ":%02u", pc);
+		else snprintf(s, sizeof(s), "-");
+		mad_text(live, out, MAD_FONT, s, 164, 81 - MAD_HUD_Y, 157, 168);
+		if (strcmp(q, mad.qtr)) mad_text(live, out, MAD_FONT, q, 120, 85 - MAD_HUD_Y, 112, 128);
+		/* (a time-out taken: its light out) */
+		for (int i = 0; i < 2; ++i) /* (from the outside in) */
+			for (int k = 3 - mad.timeouts[i]; k >= 0 && k < 3 - left[i]; ++k)
+				for (int y = 6; y < 11; ++y)
+					for (int x = 0; x < 5; ++x) out[y * GBA_W + (i ? 146 - k * 7 : 88 + k * 7) + x] = out[y * GBA_W + (i ? 129 : 85)];
+		for (int i = 0; i < 2; ++i)
+			if (score[i] != mad.score[i] && score[i] < 100) {
+				snprintf(s, sizeof(s), "%d", score[i]);
+				mad_text(live, out, MAD_FONT_BIG, s, i ? 184 : 56, 65 - MAD_HUD_Y, i ? 174 : 46, i ? 194 : 66);
+			}
+	}
+	mad_draw_card(out, play);
+	return out;
+}
+
 /* Tom and Jerry in Infurnal Escape (docs/games/tom-and-jerry-in-infurnal-escape.md): Europe chooses its
  * language first (A: English), and its first title card comes later (TJ-1) */
 /* ---------------------------------------------------------- Tom and Jerry in Infurnal Escape: the level's map
@@ -32564,6 +32913,21 @@ static const MapProfile profiles[] = {
 		.hud = { .on = { { GWG_V_LAYOUT, 0, 0xFF, 4 } }, .mapBelow = true, .black = true }, /* (the variants': gwg_layout) */
 		/* the title's ribbon and letters, BG0 alone, above PRESS A BUTTON (GWG-1) */
 		.logo = { .steps = { { 0, 1000 } }, .layer = 0, .maxY = 66 },
+	},
+	{
+		/* Madden NFL 2005 (USA). In a match, the play selection's scoreboard with the clocks running and the play chosen
+		 * (mad_live_view, MAD-2 to MAD-6); elsewhere the logo (MAD-7) */
+		.codes = { "BMFE" },
+		.title = "Madden NFL 2005",
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.virt = tj_virt,
+		.live = { { TJ_V_NEVER, 0xFF, 1, 1 } }, /* (no captures: the picture is the live view's) */
+		.liveView = mad_live_view,
+		.composeKeep = { &mad, sizeof(mad) },
+		.hud = { .fadeLit = screen_fade_lit },
+		/* the main menu's disc: the title's has a player's arm over it. A mask (tools/make_logo_masks.py, mad) (MAD-1) */
+		.logo = { .steps = { { 0, 1100 }, { K_START, 3 }, { 0, 160 } }, .mask = &logoMaskMAD, .rev = 4 },
 	},
 	{
 		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). In a level, the level's map (tj_live_view, TJ-3);

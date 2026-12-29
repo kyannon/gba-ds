@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"104b742f": ("madden-nfl-2005", "RAM", "INCOMPLETE"),  # device: a play from a formation's lower rows, an empty field
+	"104b742f/2": ("madden-nfl-2005", "PIX", "OVERLOAD"),  # tests: light parts of the see-through bar taken for the name
 	"8f924e57": ("doom", "MAC", "INCOMPLETE"),  # device: the PC conversion's run button with a sidestep changes weapon
 	"8a930809": ("doom-ii", "MAC", "INCOMPLETE"),  # tests, after Doom's: the door button with a sidestep changes weapon
 	"f20bcead": ("doom", "MAC", "INCOMPLETE"),  # device: a pick-up's message on the map as well as the game screen
@@ -726,6 +728,8 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"104b742f": dict(rule="MAD-4", fix="sturdy"),  # the play's place in its row, whatever the row
+	"104b742f/2": dict(rule="MAD-4", fix="sturdy"),  # the letters' own two colours
 	"a9dcf0cc": dict(rule="MMBN3-7", fix="sturdy"),  # forgotten as a state loads, not told by the cursor alone
 	"fa51831e": dict(rule="MMBN3-6", fix="patch"),  # two settling frames, not four
 	"fa51831e/2": dict(rule="MMBN-6", fix="sturdy"),  # the map's memory kept while the game's played

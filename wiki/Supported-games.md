@@ -96,6 +96,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | The Lord of the Rings: The Return of the King (Ou no Kikan in Japan) | `BLRE` (USA and Europe) `BLRJ` | in a level: the hero's stats page; with the START menu on the stats, the backpack | |
 | The Lord of the Rings: The Two Towers (Futatsu no Tou in Japan) | `ALPE` (USA and Europe) `ALPJ` | in a level: the hero's Statistics page; with the START menu open, the page you're not looking at | |
 | Madagascar | `BGZE` `BGZP` `BGZX` `BGZI` `BGZH` `BGZS` `BGZJ` | in a level: the coins, the alert meter, the level's counter and the characters' health, over the level's scenery | |
+| Madden NFL 2005 | `BMFE` (USA only) | in a match: the play you chose, under the scoreboard and both clocks | |
 | Max Payne (Max Payne Advance in Europe) | `BMEE` `BMEP` | in play: the HUD at twice its size over the title menu's picture (also while paused); the logo elsewhere | |
 | Mario Golf: Advance Tour (Mario Golf: GBA Tour in Japan) | `BMGE` `BMGU` `BMGP` `BMGF` `BMGD` `BMGI` `BMGS` `BMGJ` | on the course: the HUD (the hole, par and pin, wind, strokes, club, lie and shot) over the hole's layout with the ball's mark | |
 | Mario Kart: Super Circuit (Mario Kart Advance in Japan) | `AMKE` `AMKP` `AMKJ` | the race HUD, results and podium | Better colors (USA, Europe) |
@@ -1102,6 +1103,15 @@ All seven releases: the USA, Europe's English release, Europe's French, German a
 - The pause leaf and the conversations stay on the game screen; the second screen keeps the HUD meanwhile.
 - Everywhere else (the title, the menus, the level list, the story's pictures, "Please wait") the second screen shows the logo: the title's lettering.
 - Known: the credits, losing a level and the bonus levels after the first haven't been tried yet.
+
+## Madden NFL 2005
+
+The USA release (the only one).
+
+In a match, the second screen shows the play you chose, twice its size, with the scoreboard from the play selection at the top. Both clocks run there, and the score is there too, so the field and the play selection are clear of them. On a pass, the play shows which button throws to which receiver. The play stays up until you choose the next one. While you choose, the field on the second screen is empty. The computer's play is never shown. Everywhere else, the second screen shows the game's logo.
+
+- **Known issues:** after an audible, the second screen shows an empty field until the next play selection. A hot route isn't drawn on the play.
+- Not tried yet: season, tournament and practice games, and link play.
 
 ## Max Payne
 
