@@ -108,6 +108,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
 | Need for Speed: Most Wanted | `BNWE` | in a race: the course map, twice as big, with the place, lap, time and rev dial | |
 | Need for Speed: Underground | `BNSE` | in a race: the whole HUD, rev dial and N2O gauge included | |
+| Need for Speed: Underground 2 | `BNFE` | in a race: the whole HUD, 1½ times as big | |
 | Nicktoons Racing | `ANQE` `ANQP` | the race HUD: lap, times, the leading racers and the course map twice as big; the results | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD at twice its size over the stage's scenery (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
@@ -174,6 +175,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Wario Land 4 (Wario Land Advance in Japan) | `AWAE` (USA and Europe) `AWAJ` | in levels: the pause screen, with the hearts, money, coins and the treasures found; in boss fights: the HUD | Color palette enhancement 1.1 (USA and Europe) |
 | WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
 | WarioWare: Twisted! (Mawaru Made in Wario in Japan) | `RZWE` `RZWJ` (no European release tried) | the logo on white, tilting with the device's gyro; in Touch mode, the game's menu wheel turning with your finger | |
+| Yggdra Union: We'll Never Fight Alone (Yggdra Union in Japan) | `BYUE` `BYUP` `BYUJ` | on the battlefield: the Status page of the unit under the cursor, or what wins and loses the battle on empty ground (toggle for the turn's card) | |
 | Yoshi Topsy-Turvy (Yoshi's Universal Gravitation in Europe, Yoshi no Banyuuinryoku in Japan) | `KYGE` `KYGP` `KYGJ` | tilt with L and R; in a level, the game's HUD, its sky and Yoshi turning as you tilt; elsewhere the logo, turning | |
 | Yu-Gi-Oh! The Eternal Duelist Soul (Yu-Gi-Oh! Duel Monsters 5 Expert 1 in Japan) | `AY5E` `AY5J` | Card View of the card under the cursor | |
 | Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel (Yu-Gi-Oh! Duel Monsters International: Worldwide Edition in Japan, and its original, Duel Monsters 6 Expert 2) | `AYWE` `AYWP` `AYWJ` `AY6J` | Card View of the card under the cursor | |
@@ -1217,6 +1219,12 @@ In a race, the whole HUD is on the second screen: the clock, the lap, your place
 
 The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else.
 
+## Need for Speed: Underground 2
+
+In a race, the whole HUD is on the second screen, over the course's own scenery. It is one and a half times its size: the position and the lap at the top left, the times at the top right, and the rev dial with the gear, the speed and the N2O gauge at the bottom. In a drag race, the gauges keep their own size. In a drift event, your total hangs from the top of the screen. The game has no course map in any event.
+
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else, the minigames included.
+
 ## Nicktoons Racing
 
 The USA and European releases.
@@ -1811,6 +1819,17 @@ The USA release and the Japanese one (Mawaru Made in Wario). The game plays by t
 - **Touch mode:** the touchscreen is a dial. Put your finger on the second screen and drag it round the wheel's inner white circle: the console in the middle turns with your finger, and the game turns as if you were turning the device (from the top of the circle to the bottom is half a turn: the game plays upside down). It stops when you lift your finger and stays where you leave it; touch again to carry on turning, or tap the pink circle to turn it upright at once. The game catches up with the console as fast as the cartridge's gyro can report, so after quick spins it can be up to a second behind. **Gyro!** goes back (and sets the dial upright again); **Pause** (in the opposite corner) opens the pause menu, since a tap on the picture is the dial's. Swiping up from the bottom edge still brings the quick bar.
 - **The motor** (rumble) is off in this game unless you set Rumble strength for this game (Controls, in the game's menu, with This game lit). Then it gives short pulses at most four times a second, whatever the game asks for: the RG DS Plus could freeze with this game's rumble passed on as it comes.
 - Known: the device's gyro sensor wasn't found on the RG DS Plus under BananaOS, so Gyro mode gives the game no turning there and Touch mode is how to play; the sensor's scale and direction haven't been checked against a real gyro. Bug reports don't record the gyro, so a report's keys play back inexactly in the gyro microgames.
+
+## Yggdra Union: We'll Never Fight Alone
+
+The USA, European and Japanese releases.
+
+- **While you move the cursor on the battlefield,** the second screen shows the Status page of the unit under it, yours or the enemy's. On empty ground, it shows what wins and what loses the battle.
+- With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the card you play this turn.
+- The last picture stays through fights, the enemy's turn and talk.
+- While you choose cards, between battles, on the title and in the game's own full-screen lists, it shows the logo, which fades with the game screen.
+
+A page not looked at before takes a moment to come up. Only the first battle has been tried in full.
 
 ## Yoshi Topsy-Turvy
 

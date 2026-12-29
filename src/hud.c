@@ -1509,10 +1509,24 @@ typedef struct {
 	bool moving[HUD_MOVES];
 	int dx[HUD_MOVES], dy[HUD_MOVES];
 	int lo[HUD_MOVES], top[HUD_MOVES]; /* (the piece's own left and top: a scaled one is drawn from there) */
+	int hi[HUD_MOVES]; /* (and right: HudMove.turn) */
 	int q[HUD_MOVES], cx[HUD_MOVES], cy[HUD_MOVES]; /* (HudMove.q: canvas pixels to one of its own, and where its left and top go there) */
 	const HudMove* in; /* the profile's own list they came from (NULL: put together here, hud.moves' `always` pieces) */
 	int mosV; /* the BG mosaic's rows their boxes were fitted to */
 } HudMoves;
+
+/* HudMove.turn: a row of a piece, from lo to hi, with its border the other way round and its words where they were */
+static const uint32_t* turn_border(uint32_t* out, const uint32_t* row, int lo, int hi, uint32_t border, uint32_t clear) {
+	const uint32_t line = (border >> 16 & 0xFF) | (border & 0xFF00) | (border & 0xFF) << 16; /* (as the pixels are) */
+	memcpy(out, row, GBA_W * sizeof(*out));
+#define WORDS(c) (((c) & 0xFFFFFF) != clear && ((c) & 0xFFFFFF) != line && ((c) & 0xF8F8F8))
+	for (int x = lo; x <= hi; ++x) {
+		const uint32_t other = row[lo + hi - x];
+		if (!WORDS(row[x])) out[x] = WORDS(other) ? 0xFF000000u : other;
+	}
+#undef WORDS
+	return out;
+}
 
 /* HudMove.rise: how far up the game's HUD has slid, and the piece as it was at rest, put in the HUD picture for it */
 static struct {
@@ -1663,7 +1677,7 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 			ms->q[m] = q;
 			ms->dx[m] = ms->dy[m] = 0;
 		}
-		ms->lo[m] = lo, ms->top[m] = top;
+		ms->lo[m] = lo, ms->top[m] = top, ms->hi[m] = hi;
 		pieceLo[m] = lo, pieceTop[m] = top;
 	}
 	/* HudMove.fit: its size and place, from all of its pieces' extent */
@@ -2205,10 +2219,11 @@ static void hud_compose(int band) {
 			for (; j > 0 && cuts[j - 1] > v; --j) cuts[j] = cuts[j - 1];
 			cuts[j] = v;
 		}
-		const uint32_t* row = &hud.hudPx[y * GBA_W];
+		const uint32_t* const ownRow = &hud.hudPx[y * GBA_W];
 		for (int seg = 0; seg + 1 < nCuts; ++seg) {
 			int a = S_CLAMP(cuts[seg], 0, GBA_W), b = S_CLAMP(cuts[seg + 1], 0, GBA_W);
 			if (a >= b) continue;
+			const uint32_t* row = ownRow;
 			if (signRow && a >= h->sign.x0 && a <= h->sign.x1) continue;
 			if (mapRow && a >= bx0 && a <= bx1) continue;
 			int dx = 0, dy = 0, sc = 1, slo = 0, stop = 0, qm = -1;
@@ -2226,6 +2241,8 @@ static void hud_compose(int band) {
 			if (qm >= 0) {
 				/* (HudMove.q: each of the piece's pixels q x q canvas pixels) */
 				const int q = ms.q[qm], oy = ms.cy[qm] + (y - ms.top[qm]) * q; /* (its own place, the level's name or not) */
+				uint32_t turned[GBA_W];
+				if (ms.moves[qm].turn) row = turn_border(turned, row, ms.lo[qm], ms.hi[qm], ms.moves[qm].turn, clear);
 				for (int x = a; (x = next_lit(row, x, b - 1, clear)) < b; ++x) {
 					const int ox = ms.cx[qm] + (x - ms.lo[qm]) * q;
 					drew += (row[x] & 0xF0F0F0) != 0;
