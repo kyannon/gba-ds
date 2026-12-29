@@ -5,6 +5,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Advance Wars (Game Boy Wars Advance in Japan) | `AWRE` `AWRP` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars 2) | in battles: the intel of the unit under the cursor, or the battle intel | |
 | Advance Wars 2: Black Hole Rising (Game Boy Wars Advance 2 in Japan) | `AW2E` `AW2P` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars) | in battles: the intel of the unit under the cursor, or the battle intel | |
 | Alien Hominid | `BAHP` (Europe only) | in a level: START's gadget (score, lives, continues) with your two bars on it | |
+| Astro Boy: Omega Factor | `BTAE` `BTAP` `BTAJ` (Tetsuwan Atom: Atom Heart no Himitsu) | in a stage: your life, super moves, time and score over the grid of Astro's own page | |
 | Baldur's Gate: Dark Alliance | `BGDE` `BGDP` | the area's map (made from the game's own screens), a red X where you are | |
 | Banjo-Kazooie: Grunty's Revenge | `BKZE` (USA and Europe) `BKZX` `BKZI` `BKZS` (no Japanese release) | the pause screen and the world's Totals, in turn, Banjo's health and the area's name on both, over the area in grey | |
 | Banjo-Pilot | `BAJE` `BAJP` | while racing, the lap and the course map with every racer's head, twice as big, over the course's scenery | |
@@ -193,6 +194,16 @@ The European release (the game came out in Europe only).
 - Paused, the last picture stays. The second screen fades to black and back with the game.
 - Everywhere else (the title, the menus, a level's card, the story, the high scores), the logo.
 - The mini-games on the gadget show the logo. Bosses past the first level haven't been tried yet.
+
+## Astro Boy: Omega Factor
+
+The USA, European and Japanese (Tetsuwan Atom: Atom Heart no Himitsu) releases.
+
+- **In a stage,** on foot or flying, the second screen shows your life and super moves along the top, the time in the middle and the score at the bottom, over the blue grid from Astro's own page (SELECT, then L).
+- A boss's health, the row of small lights, stays on the game screen, in the middle of the bottom edge.
+- In the pause, the last picture stays, darkened as the game is. Through a scene in a stage and the Omega Factor's pages, it stays as it was.
+- On the title, the files, stage select and in the story, the logo.
+- As a stage or a boss begins, the top edge of the game's own bar shows on the game screen for one frame. The second campaign hasn't been tried yet.
 
 ## Checking your ROMs
 

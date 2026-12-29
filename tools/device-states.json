@@ -3092,6 +3092,38 @@
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
   },
+  "astro-boy-omega-factor": {
+   "Astro Boy - Omega Factor (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": [
+     "us-stage-1.ss",
+     "Stage 1: the readouts over the blue grid (ABOF-2)."
+    ],
+    "2": [
+     "us-asteroids.ss",
+     "A late flying stage (ABOF-2). Then press START: the pause: the readouts stay as they were."
+    ],
+    "3": [
+     "us-boss.ss",
+     "A boss: its ten lights stay on the game screen (ABOF-2, ABOF-3)."
+    ],
+    "4": [
+     "us-files.ss",
+     "The files: the logo (ABOF-5)."
+    ]
+   },
+   "Astro Boy - Omega Factor (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": [
+     "eu-stage-1.ss",
+     "Europe: the same (ABOF-2)."
+    ]
+   },
+   "Astro Boy - Tetsuwan Atom - Atom Heart no Himitsu (Japan)": {
+    "1": [
+     "jp-stage-1.ss",
+     "Japan: the same (ABOF-2)."
+    ]
+   }
+  },
   "toca-world-touring-cars": {
    "TOCA World Touring Cars (Europe)": {
     "1": ["eu-title.ss", "Title: the idle logo, TOCA World Touring Cars in its blue pill (TOCA-1, TOCA-7)."],

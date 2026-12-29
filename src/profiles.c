@@ -20254,6 +20254,79 @@ static const LogoFor ppLogos[] = {
 	{ 0x58c582ac, "Pokémon Pinball: Ruby & Sapphire PLUS", { .wait = 1440, .layer = 1, .maxY = 146, .lightEdgeClear = true, .rev = 2 } },
 };
 
+/* ------------------------------------------------------ Astro Boy: Omega Factor
+ *
+ * docs/games/astro-boy-omega-factor.md. In a stage SELECT opens the Omega Factor, the honeycomb of the characters met, and
+ * L there Astro's own page, at any moment of play: that page's blue grid alone, taken on the hidden copy, is behind the
+ * stage's HUD (BG0 and the portrait, a sprite). */
+#define ABOF_V_PLAY 0xF0000001u
+#define ABOF_V_HELD 0xF0000002u
+#define ABOF_V_DIM 0xF0000003u
+#define ABOF_V_FREE 0xF0000004u
+/* the HUD's portrait: 32x16 at 0,-1, priority 0 (a conversation's is elsewhere; its palette is 11, 15 in Japan), or on
+ * its way there: 1 to 31, the rows still to come; 0: no HUD. The game slides it in and out at the top */
+static int abof_hud_in(Emu* e, uint32_t list) {
+	if ((emu_read16(e, 0x04000000) & 0x1106) != 0x1100 || (emu_read16(e, 0x04000008) & 0xFF0C) != 0x1F0C) return 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a = emu_read16(e, list + i * 8), b = emu_read16(e, list + 2 + i * 8), c = emu_read16(e, list + 4 + i * 8);
+		if ((a & 0xC3E0) == 0x40E0 && (b & 0xC1FF) == 0x8000 && !(c & 0xC00)) return 32 - (a & 0x1F);
+	}
+	return 0;
+}
+static int abof_hud(Emu* e) { return abof_hud_in(e, 0x07000000); }
+/* the list of sprites the game has made ready for the next frame: the HUD is known a frame before it's drawn (ABOF-2) */
+static bool abof_soon(Emu* e) { return abof_hud_in(e, emu_read16(e, 0x080000AE) >> 8 == 'J' ? 0x03000F18 : 0x03004010) != 0; }
+static bool abof_play(Emu* e) { return abof_hud(e) != 0; }
+static bool abof_rest(Emu* e) { return abof_hud(e) == 1; }
+/* the readouts' white, all there: the game darkens it with its whole picture, paused, or on the way into a menu */
+static bool abof_lit(Emu* e) { return emu_read16(e, 0x050001C2) == 0x7FFF; }
+static bool abof_comb(Emu* e) {
+	return emu_read16(e, 0x04000008) == 0x1F82 && emu_read16(e, 0x0400000A) == 0x1E09 && emu_read16(e, 0x0400000C) == 0x1D0B;
+}
+/* SELECT, then L: Astro's own page (LIFE, PUNCH, LASER...), its blue grid on BG2 */
+static bool abof_force(Emu* e) {
+	return emu_read16(e, 0x04000008) == 0x1F82 && emu_read16(e, 0x0400000A) == 0x1E02 && emu_read16(e, 0x0400000C) == 0x7F83;
+}
+/* (matches no sprite: the bit of frame at the HUD's right end is drawn nowhere) */
+/* the portrait in its place: the readouts aren't drawn while they slide in, for two frames */
+static const SpriteRule abofRest = { 0, -1, 0, -1, 0, 1023, 0, 0, 0, 1u << 6 };
+static const SpriteRule abofNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+static uint32_t abof_virt(Emu* e, uint32_t addr) {
+	if (addr == ABOF_V_PLAY) return abof_play(e) || abof_soon(e);
+	if (addr == ABOF_V_DIM) {
+		/* (or sliding out: the picture as it was at rest) */
+		static bool rested;
+		const bool rest = abof_rest(e), play = abof_play(e);
+		rested = rest || (rested && play);
+		return play && (!abof_lit(e) || (!rest && rested));
+	}
+	if (addr == ABOF_V_FREE) return abof_rest(e) && abof_lit(e);
+	if (addr == ABOF_V_HELD) {
+		if (abof_comb(e) || abof_force(e)) return 1;
+		/* a scene inside a stage, the HUD taken away: the stage's layers as they were, till the screen is black (ABOF-4) */
+		if (emu_read16(e, 0x04000008) != 0x1F0C || (emu_read16(e, 0x04000000) & 0x1507) != 0x1500) return 0;
+		for (int i = 1; i < 240; ++i)
+			if (emu_read16(e, 0x05000000 + i * 2)) return 1;
+	}
+	return 0;
+}
+static const char* abof_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!abof_play(s)) return "not in a stage";
+	aw_tap(s, K_SELECT, 1);
+	if (!up_held(s, abof_comb, 45, 150)) return "the Omega Factor didn't open";
+	aw_tap(s, K_L, 1);
+	if (!up_held(s, abof_force, 45, 150)) return "Astro's page didn't open";
+	emu_layers(s, 0x4);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	fb_out(s, out, w, h);
+	emu_layers(s, 0x1F);
+	return NULL;
+}
+
 /* ---------------------------------------- Grand Theft Auto Advance
  *
  * docs/games/grand-theft-auto.md. The logo but in the city: while the game draws its HUD, BG1
@@ -24403,6 +24476,33 @@ static const MapProfile profiles[] = {
 			},
 		},
 		.logo = { .steps = { { 0, 620 } }, .layer = 2, .mask = &logoMaskA2T, .rev = 6 },
+	},
+	{
+		/* Astro Boy: Omega Factor (USA, Europe), Tetsuwan Atom: Atom Heart no Himitsu (Japan): Astro's page's blue grid
+		 * behind the HUD, see abof_compose (docs/games/astro-boy-omega-factor.md) */
+		.codes = { "BTAE", "BTAP" },
+		.title = "Astro Boy: Omega Factor",
+		.logo = { .steps = { { 0, 400 }, { K_A, 4 }, { 0, 1000 } }, .layer = 0, .maxY = 72, .holes = { { 207, 41, 219, 46 } } },
+		.compose = abof_compose,
+		.virt = abof_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { ABOF_V_FREE, 1, 1, 4 } },
+		.hud = {
+			.on = { { ABOF_V_PLAY, 1, 1, 4 } },
+			/* paused, or on the way into a menu: the picture held, and darkened as far as the game is (ABOF-4) */
+			.freeze = { { ABOF_V_DIM, 1, 1, 4 } },
+			.fadeBy = 0x050001C2, .fadeFull = 0x7FFF,
+			.keep = { { ABOF_V_HELD, 1, 1, 4 } },
+			.bgMask = 0x1,
+			.objs = { { 0, -32, 0, 15, 0, 1023, 0, 0, 0, 1u << 5 | 1u << 6 } },
+			/* life and SUPER, the bar as it is, across the top; the time in the middle, the score at the bottom */
+			.moves = { { 0, 0, 159, 27, 'X', 0, 'Y', 0, .q = 3, .with = &abofRest }, { 160, 140, 239, 159, 'C', 120, 'T', 54, .q = 4, .with = &abofRest },
+			           { 160, 0, 235, 27, 'C', 120, 'B', 154, .q = 4, .with = &abofRest }, { 236, 0, 239, 27, 'X', 0, 'Y', 0, .q = 2, .with = &abofNever },
+			           /* a boss's health, a row of ten lights, stays with the action, in the middle (ABOF-3) */
+			           { 0, 140, 159, 159, 'C', 120, .toGame = true } },
+			.mapBelow = true,
+			.mapWithHud = true,
+		},
 	},
 	{
 		/* Pac-Man Pinball Advance (USA BP8E; Europe BP8P in variants[]): both
@@ -31533,7 +31633,16 @@ static void rcr_jpn(MapProfile* p) {
 	p->logo.rev = 1; /* had the panel */
 }
 
+/* Tetsuwan Atom: Atom Heart no Himitsu (Japan): no list of languages before its title (ABOF-1) */
+static void abof_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 900 } };
+	SET_LOGO_STEPS(p, steps);
+	memset(p->logo.holes, 0, sizeof(p->logo.holes));
+}
+
 static const Variant variants[] = {
+	/* Tetsuwan Atom: Atom Heart no Himitsu (ABOF-1) */
+	{ "BTAJ", "BTAE", 0, abof_jpn },
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */
