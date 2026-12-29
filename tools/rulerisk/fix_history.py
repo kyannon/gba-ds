@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"0a8ab1e4": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the split went off as the pause's menu moved
+	"3f76afcc": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the strip's window has its blending off round a sign
 	"bad38de0": ("go-go-beckham", "REG", "INCOMPLETE"),  # device: the fades are the whole palette's, to white: not read
 	"d649fb9b": ("drill-dozer", "GEO", "RANGE"),  # device: the Help prompt's paint box reached into the Chips label
 	"d649fb9b/2": ("drill-dozer", "TIM", "INCOMPLETE"),  # device: the motor switched up to 60 times a second: the device froze
@@ -1277,4 +1279,6 @@ FIX_DETAIL = {
 	"d649fb9b": dict(rule="DDZ-2", fix="patch"),
 	"d649fb9b/2": dict(rule="DDZ-6", fix="sturdy"),
 	"bad38de0": dict(rule="GGB-6", fix="sturdy"),
+	"0a8ab1e4": dict(rule="KEOD-4", fix="sturdy"),
+	"3f76afcc": dict(rule="KEOD-7", fix="sturdy"),
 }

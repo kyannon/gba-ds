@@ -1941,7 +1941,7 @@ static void hud_compose(int band) {
 	if (lay && canvas && hud.hudBaseKey && hud.hudTitleSerial == hud.hudBaseSerial && !(h->mapTitleRows && hud.mapTitleN)) hud.hudBaseKey = 0;
 	bool lit = false; /* (a base that isn't the game's own fades with the game screen: GEN-30) */
 	/* (hud.mapBelow with hud.still: the profile's live picture over the backdrop, which shows where it has nothing) */
-	const bool liveOver = !hud.hudAlt && h->mapBelow && h->still.dim && sec.liveOn && sec.livePx;
+	const bool liveOver = (hud.hudAlt ? h->alt.mapBelow && h->alt.still.dim : h->mapBelow && h->still.dim) && sec.liveOn && sec.livePx;
 	if (!canvas) {
 		/* (the picture kept as it is: only the pieces that go back onto the
 		 * game screen, below, which the game picture needs every frame) */
@@ -3500,6 +3500,9 @@ void update_hud(void) {
 	}
 	/* hud.place: the profile's own places for the HUD's sprites, worked out
 	 * each frame (Mario Pinball Land: where the game has them paused) */
+	static uint32_t mapGone; /* (hud.place: never the picture of a place that's been left, MapProfile.menu) */
+	if (sec.mapShownIdx < 0) mapGone = sec.mapRes.serial;
+	profilesMapPic = sec.mapRes.ok && sec.mapShownIdx >= 0 && sec.mapRes.serial != mapGone && sec.mapW == GBA_W && sec.mapH == GBA_H ? map_px(sec.mapShownIdx) : NULL;
 	if (h->place) h->place(sec.emu, sec.romPath, hud.hudOn && !hud.hudAlt);
 	/* a spell or other animation: its effects are on the text box layers,
 	 * in other palettes than the text boxes; those layers stay (from the

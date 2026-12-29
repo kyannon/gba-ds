@@ -12,6 +12,8 @@
 #include <stdio.h>
 #include <time.h>
 
+const uint32_t* profilesMapPic;
+
 /* The hidden copy's scratch states (0.8 MiB each on armGBA) are made at its first capture, mid-game, and given back with the game
  * (profile_live_end): kept, one sits above the heap's peak and holds malloc's break there for the rest of the run. */
 enum { SCRATCH_COMPOSE = 0, SCRATCH_COMPOSE2, SCRATCH_DBZ, SCRATCH_DBZ2, SCRATCH_TO, SCRATCH_N };
@@ -21154,6 +21156,223 @@ static const char* gsh_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ------------------------------------------------------ Klonoa: Empire of Dreams
+ *
+ * docs/games/klonoa-empire-of-dreams.md. The HUD is a wooden strip in the last two tile rows of the sky's own layer
+ * (BG0, map 0x0600E000), window 0 showing that layer alone there; the level's other layers stop above it, so the
+ * strip stays on the game screen, with the vision's name as Select Vision's strip has it and the lives (KEOD-3); the
+ * hearts, keys, stars and gems go to the second one, on two planks of the same wood (KEOD-2). The strip's wood is
+ * palette 14, what's on it palettes 12 and 13, which have the wood's shades too. */
+#define KEOD_V_LEVEL 0xF0000001u
+#define KEOD_V_PAUSE 0xF0000002u
+#define KEOD_V_FADE 0xF0000003u
+#define KEOD_V_LAST 0xF0000004u
+#define KEOD_V_STAY 0xF0000005u
+#define KEOD_V_TAKE 0xF0000006u
+#define KEOD_V_OFF 0xF0000007u
+#define KEOD_V_SIGN 0xF0000008u
+#define KEOD_ROW 144 /* the strip's first row */
+#define KEOD_NAME_X0 32 /* Select Vision's name, from the bare board before it, and the board's end */
+#define KEOD_NAME_X1 102
+#define KEOD_BOARD_X1 160
+#define KEOD_MAGIC 0xFF4B4C4Fu /* the capture's first pixel, once a vision's name was looked for */
+static uint16_t keod_tile(Emu* e, int col, int row) { return emu_vram(e)[(0xE000 >> 1) + (18 + row) * 32 + col]; }
+/* the strip's window (window 0 over rows 144-159, that layer alone in it; window 1 is the clock's in a timed vision, or a
+ * sign's instructions, for which the blending is off in the strip's: KEOD-7) */
+static bool keod_window(Emu* e) { return emu_io16(e, 0x44) == 0x90A0 && (emu_io16(e, 0x48) & 0xDF) == 0x01; }
+static bool keod_sign(Emu* e) { return emu_io16(e, 0x44) == 0x90A0 && (emu_io16(e, 0x48) & 0xFF) == 0x01; }
+/* ... with a first heart in it: its two tiles are palette 12 (full) or 13 (lost); the picture of a vision before it
+ * starts has the vision's name there, whose second tile is wood (KEOD-5) */
+static bool keod_strip(Emu* e) {
+	if (!keod_window(e)) return false;
+	uint16_t a = keod_tile(e, 1, 0) >> 12, b = keod_tile(e, 2, 0) >> 12;
+	if ((a == 12 || a == 13) && (b == 12 || b == 13)) return true;
+	/* no heart left (he falls): wood where the three are, with nothing written there, and the lives at the right */
+	for (int x = 1; x < 7; ++x)
+		if (keod_tile(e, x, 0) >> 12 == 12) return false;
+	/* (the seventh column is the first key's outline, plain wood on the map before it writes a vision's name) */
+	return keod_tile(e, 7, 0) >> 12 == 13 && keod_tile(e, 28, 0) >> 12 == 12;
+}
+/* the last boss's place: nothing on the sky's layer, one tile all over it (its scenery is on BG1) */
+static bool keod_no_sky(Emu* e) {
+	const uint16_t* map = emu_vram(e) + (0xE000 >> 1);
+	for (int y = 0; y < KEOD_ROW / 8; ++y)
+		for (int x = 0; x < 30; ++x)
+			if (map[y * 32 + x] != map[0]) return false;
+	return true;
+}
+/* the display's brightness: 0 to 16, *white: to white */
+static int keod_fade(Emu* e, bool* white) {
+	const uint16_t bld = emu_io16(e, 0x50);
+	*white = !(bld & 0x40);
+	if (keod_sign(e)) return 0; /* (the scene round the sign, not the strip) */
+	const int y = emu_io16(e, 0x54) & 0x1F;
+	return (bld & 0x80) && (bld & 1) ? (y > 16 ? 16 : y) : 0;
+}
+static uint32_t keod_virt(Emu* e, uint32_t addr) {
+	const uint16_t bg0 = emu_read16(e, 0x04000008) & 0x1F0F;
+	const bool strip = keod_strip(e);
+	/* (0x1C02: a boss's upside-down world, which is the sky's layer put before the others) */
+	const bool level = (bg0 == 0x1C03 || bg0 == 0x1C02) && strip;
+	if (addr == KEOD_V_LEVEL) return level && !keod_no_sky(e);
+	if (addr == KEOD_V_LAST) return level && keod_no_sky(e);
+	if (addr == KEOD_V_PAUSE) return bg0 == 0x1C00 && strip;
+	if (addr == KEOD_V_STAY) return strip && (level || bg0 == 0x1C00);
+	if (addr == KEOD_V_OFF) return !strip;
+	/* the game's fades to white and black, by the display's brightness: the HUD's picture held, the whole second screen
+	 * following (KEOD-6) */
+	if (addr == KEOD_V_SIGN) return keod_sign(e);
+	if (addr == KEOD_V_FADE) return !keod_sign(e) && (emu_io16(e, 0x50) & 0x80) && (emu_io16(e, 0x54) & 0x1F);
+	/* the vision's name is looked for once a vision; the clock's visions have no Select Vision in their pause */
+	if (addr == KEOD_V_TAKE) {
+		if (!level || keod_sign(e) || (emu_io16(e, 0x50) & 0x80 && emu_io16(e, 0x54) & 0x1F) || emu_read16(e, 0x04000000) & 0x4000) return 0;
+		return !(profilesMapPic && profilesMapPic[0] == KEOD_MAGIC);
+	}
+	return 0;
+}
+/* one pixel of the strip as the game has it now: its colour, whether it's something on the wood (a heart, a star, a
+ * figure; a lost one's dark shape too) */
+static uint32_t keod_px(Emu* e, int x, int y, bool* thing) {
+	const uint16_t* vram = emu_vram(e);
+	const uint16_t t = keod_tile(e, x / 8, y / 8);
+	const int px = t & 0x400 ? 7 - x % 8 : x % 8, py = t & 0x800 ? 7 - y % 8 : y % 8;
+	const uint16_t two = vram[((t & 0x3FF) * 32 + py * 4 + (px >> 2) * 2) >> 1];
+	const int c = two >> ((px & 3) * 4) & 15, pal = t >> 12;
+	const uint16_t p = emu_read16(e, 0x05000000 + (uint32_t) (c ? pal * 16 + c : 0) * 2); /* (0: the backdrop's black, the keys' outline) */
+	/* (the wood's own shades in each palette; the darkest are the strip's edges' too) */
+	const bool inside = y >= 2 && y <= 13;
+	if (thing) *thing = pal == 12 ? c <= 1 || c >= 8 || (c == 2 && inside) : pal == 13 ? (0xE197u >> c & 1) || (c == 3 && inside)
+	                              : c && c <= 3 && inside;
+	const uint32_t r = p & 31, g = p >> 5 & 31, b = p >> 10 & 31;
+	return 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+}
+/* (matches no sprite: the sky and the strip, in the HUD's layer, are drawn nowhere as they are) */
+static const SpriteRule keodNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+#define KEOD_WOOD 24 /* the column before the lives, which never holds anything */
+/* the strip on the game screen (KEOD-3): the vision's name from Select Vision's (keod_compose), or plain wood till
+ * there's one, its ends and the lives the game's, darkened, whitened and in blocks as the game has it */
+static void keod_place(Emu* e, const char* rom, bool on) {
+	(void) rom;
+	static bool was;
+	static uint32_t pic[GBA_W * (GBA_H - KEOD_ROW)];
+	(void) on; /* (not for the pause and hud.alt's layer) */
+	if (!keod_virt(e, KEOD_V_STAY)) {
+		if (was) emu_hud_rows_fill(e, 0, 0, NULL, 0, 0), emu_hud_copy_above(0);
+		was = false;
+		return;
+	}
+	was = true;
+	const uint32_t* name = profilesMapPic && profilesMapPic[0] == KEOD_MAGIC ? profilesMapPic + KEOD_ROW * GBA_W : NULL;
+	bool white;
+	const int fade = keod_fade(e, &white);
+	const uint16_t mosaic = emu_read16(e, 0x04000008) & 0x40 ? emu_io16(e, 0x4C) : 0;
+	const int mw = (mosaic & 15) + 1, mh = (mosaic >> 4 & 15) + 1;
+	for (int y = 0; y < GBA_H - KEOD_ROW; ++y) {
+		int sy = (y + KEOD_ROW) - (y + KEOD_ROW) % mh - KEOD_ROW;
+		if (sy < 0) sy = 0;
+		for (int x = 0; x < GBA_W; ++x) {
+			const int sx = x - x % mw, col = sx / 8;
+			const bool mid = col >= 1 && col <= KEOD_WOOD;
+			uint32_t c = mid && name && name[sy * GBA_W + sx] >> 24 ? name[sy * GBA_W + sx]
+			                                                        : keod_px(e, mid ? KEOD_WOOD * 8 + sx % 8 : sx, sy, NULL);
+			if (fade) {
+				uint32_t o = 0xFF000000u;
+				for (int s = 0; s < 24; s += 8) {
+					const int v = c >> s & 0xFF;
+					o |= (uint32_t) (white ? v + (255 - v) * fade / 16 : v - v * fade / 16) << s;
+				}
+				c = o;
+			}
+			pic[y * GBA_W + x] = c;
+		}
+	}
+	emu_hud_copy_above(KEOD_ROW); /* (the sky above the strip stays the game's) */
+	emu_hud_rows_pic(e, KEOD_ROW, 0, pic);
+}
+/* one plank, twice the strip's size: its two ends, plain wood between, what the strip has in columns c0 to c1 in the
+ * middle of it */
+#define KEOD_PLANK 14 /* columns, the ends included: the hearts and three keys, exactly */
+static void keod_plank(Emu* e, uint32_t* out, int top, int c0, int c1) {
+	const int left = (GBA_W - KEOD_PLANK * 16) / 2;
+	int lo = 999, hi = -1;
+	for (int c = c0; c <= c1; ++c)
+		for (int i = 0; i < 128; ++i) {
+			bool thing;
+			keod_px(e, c * 8 + i % 8, i / 8, &thing);
+			if (thing && c < lo) lo = c;
+			if (thing && c > hi) hi = c;
+		}
+	const int n = hi - lo + 1, at = hi < 0 ? 0 : 8 + ((KEOD_PLANK - 2) * 8 - n * 8) / 2;
+	for (int y = 0; y < 16; ++y)
+		for (int x = 0; x < KEOD_PLANK * 8; ++x) {
+			uint32_t c = keod_px(e, x < 8 ? x : x >= (KEOD_PLANK - 1) * 8 ? 29 * 8 + x % 8 : KEOD_WOOD * 8 + x % 8, y, NULL);
+			if (hi >= 0 && x >= at && x < at + n * 8) {
+				bool thing;
+				const uint32_t t = keod_px(e, lo * 8 + x - at, y, &thing);
+				if (thing) c = t;
+			}
+			for (int k = 0; k < 4; ++k) out[(top + y * 2 + (k >> 1)) * GBA_W + left + x * 2 + (k & 1)] = c;
+		}
+}
+static const uint32_t* keod_live_view(Emu* live, const char* rom) {
+	(void) rom;
+	static uint32_t* out;
+	if (!keod_virt(live, KEOD_V_STAY)) return NULL;
+	if (!out && !(out = calloc(GBA_W * GBA_H, 4))) return NULL;
+	keod_plank(live, out, 32, 1, 12);  /* the hearts and the keys */
+	keod_plank(live, out, 88, 13, 23); /* the stars and the gems */
+	return out;
+}
+/* Select Vision: its strip has the vision's name in palette 12 from the fourth column, wood before it */
+static bool keod_named(Emu* e) {
+	return keod_window(e) && (emu_read16(e, 0x04000008) & 0x1F0F) == 0x1C03 && keod_tile(e, 1, 0) >> 12 == 14 && keod_tile(e, 3, 0) >> 12 == 12 &&
+	       keod_tile(e, 4, 0) >> 12 == 12 && !(emu_io16(e, 0x50) & 0x80 && emu_io16(e, 0x54) & 0x1F) && !(emu_io16(e, 0x4C) & 0xFF);
+}
+static bool keod_paused(Emu* e) { return keod_virt(e, KEOD_V_PAUSE); }
+/* The vision's name for the game screen's strip: Select Vision, the pause's third line, or its second in a boss's (no
+ * Retry); a picture with only KEOD_MAGIC in it where there's no such line */
+static const char* keod_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "picture of another size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!keod_strip(s)) return "not in a vision";
+	aw_run(s, 0, 1);
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, keod_paused, 6, 60)) return "the pause didn't come up";
+	void* paused = malloc(emu_state_size(s));
+	if (!paused || !emu_state_save(s, paused)) {
+		free(paused);
+		return "out of memory";
+	}
+	bool found = false;
+	for (int downs = 2; downs >= 1 && !found && !emu_cancelled(s); --downs) {
+		emu_state_load(s, paused);
+		for (int i = 0; i < downs; ++i) aw_tap(s, K_DOWN, 1), aw_run(s, 0, 8);
+		aw_tap(s, K_A, 1);
+		for (int f = 0; f < 420 && !found && !emu_cancelled(s); f += 6) aw_run(s, 0, 6), found = keod_named(s);
+	}
+	free(paused);
+	if (emu_cancelled(s)) return "called off";
+	for (int i = 0; i < w * h; ++i) out[i] = 0;
+	if (found)
+		for (int y = 0; y < GBA_H - KEOD_ROW; ++y)
+			for (int x = 0; x < GBA_W; ++x) out[(y + KEOD_ROW) * w + x] = keod_px(s, x, y, NULL);
+	/* the gems it counts too (by the green one) are on the second screen: the name alone, in the middle of its board, as
+	 * a boss's is */
+	const uint32_t gem = out[(KEOD_ROW + 7) * w + 106];
+	if (found && (int) (gem >> 8 & 0xFF) > (int) (gem & 0xFF) + 60) {
+		for (int y = KEOD_ROW; y < GBA_H; ++y) {
+			uint32_t* row = &out[y * w];
+			uint32_t name[KEOD_NAME_X1 - KEOD_NAME_X0 + 1];
+			memcpy(name, &row[KEOD_NAME_X0], sizeof(name));
+			for (int x = KEOD_NAME_X0; x <= KEOD_BOARD_X1; ++x) row[x] = name[0];
+			memcpy(&row[KEOD_NAME_X0 + 29], name, sizeof(name));
+		}
+	}
+	out[0] = KEOD_MAGIC;
+	return NULL;
+}
+
 /* ------------------------------------------------------ Madagascar
  *
  * docs/games/madagascar.md. Its state byte: 0x0D playing, 0x0F a level's end (the
@@ -24763,6 +24982,40 @@ static const MapProfile profiles[] = {
 		},
 		/* title logo: OBJ layer (layer 4) after skipping the intro with START */
 		.logo = { .steps = { { 0, 650 }, { K_START, 4 }, { 0, 120 } }, .layer = 4, .maxY = 160 },
+	},
+	{
+		/* Klonoa: Empire of Dreams (USA, Europe), Kaze no Klonoa: Yumemiru Teikoku (Japan): see keod_virt
+		 * (docs/games/klonoa-empire-of-dreams.md) */
+		.codes = { "AKLE", "AKLP" },
+		.title = "Klonoa: Empire of Dreams",
+		/* the title's lettering: its faces are sprites, its shadow and the words under it BG1 (KEOD-1) */
+		.logo = { .steps = { { 0, 900 } }, .layers = 0x12, .maxY = 112, .holes = { { 213, 72, 224, 79 } } },
+		/* the vision's name, once a vision (KEOD-3) */
+		.compose = keod_compose,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { KEOD_V_TAKE, 1, 1, 4 } },
+		.menu = { { KEOD_V_OFF, 1, 1, 4 } }, /* (another vision's name never stays) */
+		.virt = keod_virt,
+		.liveView = keod_live_view, /* the two planks (KEOD-2) */
+		.hud = {
+			.on = { { KEOD_V_LEVEL, 1, 1, 4 } },
+			/* paused too, its picture held: the game's own strip never shows as the pause comes and goes (KEOD-4) */
+			.stay = { { KEOD_V_STAY, 1, 1, 4 } },
+			.freeze = { { KEOD_V_FADE, 1, 1, 4 } },
+			.freezeOr = { { KEOD_V_PAUSE, 1, 1, 4 } },
+			.fadeWhole = true,
+			.fadeNot = { KEOD_V_SIGN, 1, 1, 4 }, /* (the scene round a sign's instructions darkens, not the strip: KEOD-7) */
+			.bgMask = 0x1,
+			.place = keod_place,
+			.moves = { { 0, 0, 239, 159, 'X', 0, 'Y', 0, .q = 2, .with = &keodNever } },
+			.mapBelow = true,
+			.mapWithHud = true,
+			.black = true,
+			/* the last boss: the same strip, over the scenery on BG1 */
+			.alt = { .on = { { KEOD_V_LAST, 1, 1, 4 } }, .bgMask = 0x1, .mapBelow = true,
+			         .still = { .layers = 0x2, .dim = 55, .from = { 0, 17, 239, 143 } } },
+			.still = { .layers = 0x1, .dim = 55, .from = { 0, 17, 239, 143 } },
+		},
 	},
 	{
 		/* Sonic Advance (USA, Europe and Japan (Rev 1): the same sprites,
@@ -31753,6 +32006,12 @@ static void rcr_jpn(MapProfile* p) {
 	p->logo.rev = 1; /* had the panel */
 }
 
+/* Kaze no Klonoa: Yumemiru Teikoku (Japan): its own lettering, taller, its (R) elsewhere (KEOD-1) */
+static void keod_jpn(MapProfile* p) {
+	p->logo.maxY = 126;
+	p->logo.holes[0].x0 = 177, p->logo.holes[0].y0 = 97, p->logo.holes[0].x1 = 184, p->logo.holes[0].y1 = 104;
+}
+
 /* Screw Breaker: Goushin DoriRureRo (Japan): its own lettering, taller, its TM elsewhere (DDZ-1) */
 static void dd_jpn(MapProfile* p) {
 	p->logo.maxY = 140;
@@ -31771,6 +32030,8 @@ static const Variant variants[] = {
 	{ "BTAJ", "BTAE", 0, abof_jpn },
 	/* Screw Breaker: Goushin DoriRureRo (DDZ-1) */
 	{ "V49J", "V49E", 0, dd_jpn },
+	/* Kaze no Klonoa: Yumemiru Teikoku (KEOD-1) */
+	{ "AKLJ", "AKLE", 0, keod_jpn },
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */

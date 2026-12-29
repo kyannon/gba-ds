@@ -76,6 +76,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Kirby & The Amazing Mirror (Hoshi no Kirby: Kagami no Daimeikyuu in Japan) | `B8KE` `B8KP` `B8KJ` | in an area: its Area map | |
 | Kirby Tilt 'n' Tumble (Korokoro Kirby in Japan; Game Boy Color) | `c8kl` (USA) `c49u` (no European release) | the logo, leaning as you tilt; Touch and Tilt buttons for tipping by touch | |
 | Kirby: Nightmare in Dream Land (Hoshi no Kirby: Yume no Izumi Deluxe in Japan) | `A7KE` `A7KP` `A7KJ` | in a level: the pause page for Kirby's copy ability | |
+| Klonoa: Empire of Dreams | `AKLE` `AKLP` `AKLJ` (Kaze no Klonoa: Yumemiru Teikoku) | in a vision: your hearts, keys, stars and gems on two wooden planks over the vision's sky | |
 | Konami Krazy Racers (Konami Wai Wai Racing Advance in Japan) | `AKWE` `AKWP` `AKWJ` | the race's HUD, with the course map twice as big | |
 | Kurukuru Kururin | `AKRP` `AKRJ` (no USA release) | in a level: the HUD and the logo over the level's scenery | |
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart, over the level in grey; the HUD off the game screen | |
@@ -233,6 +234,16 @@ The European release (the game came out in Europe only).
 - The second screen fades to white and black with the game.
 - Everywhere else (the title, the island, the club, the trials' map, the results), the logo.
 - Levels past the second trial haven't been tried yet.
+
+## Klonoa: Empire of Dreams
+
+The USA, European and Japanese (Kaze no Klonoa: Yumemiru Teikoku) releases.
+
+- **In a vision or a boss fight,** the second screen shows your hearts and keys on one wooden plank, and your stars and gems on another, over the vision's own sky.
+- The wooden strip stays along the bottom of the game screen, because the game draws its levels only down to it. It shows the vision's name (or BOSS) and your lives.
+- In the pause, and while you read a sign, both screens stay as they were. The second screen fades with the game.
+- On the title, the menus, the world map and in the story, the logo.
+- A vision against the clock has no name on the strip: the game doesn't give it one. A state loaded while a sign is open shows the logo until you close the sign.
 
 ## Romhacks and patched ROMs
 

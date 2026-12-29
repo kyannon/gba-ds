@@ -480,6 +480,70 @@
     ]
    }
   },
+  "klonoa-empire-of-dreams": {
+   "Klonoa - Empire of Dreams (USA)": {
+    "1": [
+     "us-vision-1-1.ss",
+     "Vision 1-1: hearts, stars and gems on two planks over the sky; VISION 1-1 in the middle of its board, and the lives, on the game screen's strip (KEOD-2, KEOD-3). Then press START: the pause in Vision 1-1: the last picture stays."
+    ],
+    "2": [
+     "us-world-map.ss",
+     "The world map: the logo (KEOD-5)."
+    ],
+    "3": [
+     "us-vision-name.ss",
+     "VISION 1-1 written over the start of the vision: the planks are there already (KEOD-2, KEOD-3)."
+    ],
+    "4": [
+     "us-sign.ss",
+     "UP at a sign: its instructions on the game screen, the name and lives under them, the planks on the second screen (KEOD-7)."
+    ]
+   },
+   "Klonoa - Empire of Dreams (Europe)": {
+    "1": [
+     "eu-vision-1-1.ss",
+     "Europe, Vision 1-1: as in the USA (KEOD-2, KEOD-3)."
+    ]
+   },
+   "Kaze no Klonoa - Yumemiru Teikoku (Japan)": {
+    "1": [
+     "jp-hoverboard.ss",
+     "Japan, a hoverboard vision: gems out of 100, no stars (KEOD-2, KEOD-3)."
+    ],
+    "2": [
+     "jp-keys.ss",
+     "Japan, a late vision with a key held (KEOD-2, KEOD-3)."
+    ],
+    "3": [
+     "jp-three-keys.ss",
+     "Japan, through a door in a later world: white on both screens, then three keys (one not found yet) beside the hearts (KEOD-2, KEOD-3, KEOD-6)."
+    ],
+    "4": [
+     "jp-timed.ss",
+     "Japan, a vision against the clock: the clock stays on the game screen (KEOD-2, KEOD-3)."
+    ],
+    "5": [
+     "jp-boss-reversed.ss",
+     "Japan, a boss's upside-down world: the planks stay (KEOD-2, KEOD-3)."
+    ],
+    "6": [
+     "jp-map-bare.ss",
+     "Japan, the way to a vision, its strip still bare: the logo, no planks (KEOD-5)."
+    ],
+    "7": [
+     "jp-no-hearts.ss",
+     "Japan, all hearts lost as he falls: the planks stay (KEOD-2, KEOD-3)."
+    ],
+    "8": [
+     "jp-last-boss.ss",
+     "Japan, the last boss: the floating island behind the planks (KEOD-2, KEOD-3)."
+    ],
+    "9": [
+     "jp-boss.ss",
+     "Japan, a boss just beaten: hearts and lives, plain wood between (KEOD-2)."
+    ]
+   }
+  },
   "breath-of-fire": {
    "Breath of Fire (USA)": {
     "1": [
