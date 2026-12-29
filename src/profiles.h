@@ -153,6 +153,10 @@ typedef struct {
 	 * with this tile (palette 0, priority 0; at row y at rest) has gone `over` rows up, and back likewise (Shantae Advance's
 	 * gems, SAR-5). One piece at most. over 0: none */
 	struct { int tile, y, over; } rise;
+	/* With q: the piece's border turned round, left for right, its words as they are: the border's colour (0xRRGGBB; 0:
+	 * off), the inside black. For a box that opens at one edge of the screen, taken to the other (Need for Speed:
+	 * Underground 2's times, NSU2-4) */
+	uint32_t turn;
 } HudMove;
 
 /* A backdrop of the game's own behind the HUD (GEN-29), held still: taken once the place has faded in, again when the

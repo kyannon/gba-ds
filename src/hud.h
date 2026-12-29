@@ -124,6 +124,7 @@ typedef struct {
 	/* hud.card.hideTillTake: this card's take is made (the HUD over it from
 	 * then), and how long its start has been seen / not seen */
 	bool cardTaken;
+	bool cardGoing; /* hud.card: it went this frame, which was drawn with its sprites */
 	int cardPreFor, cardAway;
 	uint32_t cardBest[GBA_W * GBA_H];
 	bool cardHave; /* with hud.still: a taken card is laid over the backdrop (hud.c's cardOver) */

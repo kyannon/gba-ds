@@ -52,6 +52,46 @@
     "5": ["jp-rev1-tower.ss", "New: the Spiral Tower's third floor (SBD-1). Take the stairs: the new floor's map, with no logo in between (SBD-4)"]
    }
   },
+  "castlevania-aria-of-sorrow": {
+   "Castlevania - Aria of Sorrow (USA)": {
+    "1": ["us-play.ss", "Playing: the map"],
+    "2": ["us-menu.ss", "Load slot 1 first, wait for its map, then load this: the title: the logo, not the map (CVA-4)"]
+   },
+   "Castlevania - Aria of Sorrow (Europe) (En,Fr,De)": {
+    "1": ["eu-play.ss", "Playing: the map"],
+    "2": ["eu-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVA-4)"]
+   },
+   "Castlevania - Akatsuki no Minuet (Japan)": {
+    "1": ["jp-play.ss", "Playing: the map"],
+    "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVA-4)"]
+   }
+  },
+  "castlevania-circle-of-the-moon": {
+   "Castlevania - Circle of the Moon (USA)": {
+    "1": ["us-play-100.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo on the start-up screens, the title and the file menu, not the map (CVC-5)"]
+   },
+   "Castlevania (Europe)": {
+    "1": ["eu-play.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo from then on, not the map (CVC-5)"]
+   },
+   "Akumajou Dracula - Circle of the Moon (Japan) (Castlevania Advance Collection)": {
+    "1": ["jp-play.ss", "Playing: the map"],
+    "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVC-5)"]
+   }
+  },
+  "castlevania-harmony-of-dissonance": {
+   "Castlevania - Harmony of Dissonance (USA)": {
+    "1": ["us-reset.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo from then on, not the map (CVH-4)"],
+    "2": ["us-credits.ss", "Load slot 1 first, then this: the closing scene, the map from before. Press A: in the credits, the logo (CVH-4)"]
+   },
+   "Castlevania - Harmony of Dissonance (Europe)": {
+    "1": ["eu-play.ss", "Playing: the map"],
+    "2": ["eu-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVH-4)"]
+   },
+   "Castlevania - Byakuya no Concerto (Japan)": {
+    "1": ["jp-play.ss", "Playing: the map"],
+    "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVH-4)"]
+   }
+  },
   "mother-3": {
    "Mother 3 (Japan)": {
     "1": [
@@ -386,6 +426,17 @@
      "fh-cathedral.ss",
      "English v1.3b with the font hack (BPS then IPS both on in Patches) (SMT-7)"
     ]
+   }
+  },
+  "sonic-advance": {
+   "Sonic Advance (USA) (En,Ja)": {
+    "1": ["us-amy-card-skipped.ss", "Amy, the end of Ice Mountain act 2: her face beside the 9 on the second screen, none on the game screen's bottom left. In 4 seconds Angel Island's card comes: press A as it does. No card on the second screen, only the zone's picture. Load it again and press nothing: the whole card, ANGEL ISLAND ZONE (SA-2, SA-3)"],
+    "2": ["us-card-cut-off.ss", "Sonic, the end of Angel Island act 2: in 4 seconds Egg Rocket's card comes. Press A about a second later: no cut-off card, only the zone's picture. Again with nothing pressed: the whole card, and as it leaves, no scraps of it by the score (SA-2, SA-3)"]
+   },
+   "Sonic Advance (Europe) (En,Ja,Fr,De,Es)": {
+    "1": ["eu-tails-card-lead-in.ss", "Tails: press nothing: the card, then Tails' face beside the number on the second screen, none on the game screen (SA-3, SA-6)"],
+    "2": ["eu-knuckles-card-lead-in.ss", "The same with Knuckles (SA-3, SA-6)"],
+    "3": ["eu-amy-card-lead-in.ss", "The same with Amy (SA-3, SA-6)"]
    }
   },
   "zelda-the-minish-cap": {
@@ -4926,6 +4977,19 @@
    "Yggdra Union (Japan)": {
     "1": ["jp-field.ss", "The cursor on Milanor: his Status page, in Japanese; right, the next unit's; right again, the conditions. The toggle: the card (YU-2, YU-3, YU-4)."],
     "2": ["jp-card-choice.ss", "Choosing the turn's card: the logo (YU-6)."]
+   }
+  },
+  "need-for-speed-underground-2": {
+   "Need for Speed - Underground 2 (USA, Europe) (En,Fr,De,It)": {
+    "1": ["title.ss", "Title: the idle logo, the steel 2 (NSU2-1, NSU2-6)."],
+    "2": ["select.ss", "The main menu, A three times: a random race. Whatever its kind, TIME's border mirrors LAP's; a drag race has all its boxes at the right (NSU2-2, NSU2-4)."],
+    "3": ["circuit.ss", "A circuit race: POS and LAP at the top left, TIME and BEST at the top right, the dial at the bottom in the middle, all one and a half times as big (NSU2-3, NSU2-4, NSU2-8)."],
+    "4": ["race.ss", "A drag race: POS, TIME and BEST at the top right; both gauges where the game draws them, at their own size (NSU2-3, NSU2-4)."],
+    "5": ["drift.ss", "A drift event: the total hanging from the very top, LAP and TIME just under it, COMBO under TIME, the points over the dial (NSU2-4)."],
+    "6": ["trial.ss", "A time trial: LAP at the left, TIME at the right, the dial at the bottom (NSU2-4)."],
+    "7": ["circuit.ss", "A circuit race, then START: straight from the race to the pause page, the boxes kept on the second screen (NSU2-5)."],
+    "8": ["minigame.ss", "Engine Tuning: the logo, everything on the game screen (NSU2-6)."],
+    "9": ["free.ss", "A free run: LAP at the left, TIME and BEST at the right, their red border open at the screen's right edge as LAP's is at the left (NSU2-4)."]
    }
   },
   "sigma-star-saga": {

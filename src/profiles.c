@@ -79,6 +79,21 @@ static uint32_t mf_virt(Emu* e, uint32_t addr) {
 	return m == 0 || m >= 7;
 }
 
+/* The three Castlevanias: 1 off the game (logos, title, menus, the opening, the credits), where the last map goes and the
+ * logo comes (CVC-5, CVH-4, CVA-4). Circle of the Moon says it by its mode: 0 logos, 1 title, 2 and 3 menus, 5 the
+ * opening, 6 play, 8 GAME OVER. In the other two it's the player's place in the list of the things in a room: the address
+ * of its routine, 0 with none (cleared at each reset and as the credits start). The same addresses in every release
+ * (whatever the profile's shift does to this one: only one is asked for). */
+#define CV_V_OFFGAME 0xF0000400
+#define CVC_MODE 0x02004534
+#define CVH_PLAYER 0x02000490
+#define CVA_PLAYER 0x02000560
+static uint32_t cv_virt(Emu* e, uint32_t addr) {
+	(void) addr;
+	if (e->gameCode[1] == 'A') return emu_read8(e, CVC_MODE) != 6; /* (AAME, AAMP, AAMJ) */
+	return emu_read32(e, e->gameCode[1] == 'C' ? CVH_PLAYER : CVA_PLAYER) == 0; /* (ACH*, A2C*) */
+}
+
 /* Metroid Fusion's SLEEP / STATUS plates cycle through four palettes
  * (green, teal, blue, bright blue): body, edge, lettering. */
 #define PLATE_TEXT { 0x10FF84, 0x31FFAD, 0x52FFD6, 0x7BFFFF, 0x10B55A, 0x18B594, 0x29ADCE, 0x39A5FF }
@@ -16516,6 +16531,14 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Need for Speed: Underground 2
+ *
+ * What tells its events apart (NSU2-4): the box at the top left; TIME's last figure there, where LAP has none; the rev dial. */
+static const SpriteRule nsu2Left = { -4, 0, 4, 16, 0, 1023, 0, 1u << 4, 0, 1u << 2, 0, 1 };
+static const SpriteRule nsu2LeftTime = { 46, 16, 54, 24, 0, 1023, 0, 1u << 5, 0, 1u << 0, 0, 1 };
+static const SpriteRule nsu2Total = { 92, -4, 100, 4, 0, 1023, 0, 1u << 5, 0, 1u << 0, 0, 1 }; /* (a drift event's, its first figure) */
+static const SpriteRule nsu2Dial = { 168, 88, 184, 104, 0, 1023, 0, 1u << 0, 0, 1u << 3, 0, 1 };
+
 /* ---------------------------------------------------------- Driv3r
  *
  * START opens the whole city's map, centred on the player, over a mode 4 bitmap: the streets in the bitmap, the sea the
@@ -24367,6 +24390,7 @@ static const MapProfile profiles[] = {
 		.minProbes = 3, .tolerance = 8,
 		.bgColor = 0x29007B, .minForeground = 12,
 		.mem = { { 0x03002C68, 0xFF, 0x02, 1 } },
+		.menu = { { CV_V_OFFGAME, 0xFF, 1, 4 } }, .virt = cv_virt, /* (CVA-4) */
 		.logo = { .wait = 1700, .layer = 1, .maxY = 160 },
 		.animFrames = 8, .animStep = 4, .animCycle = 90, /* glow pulse: 84 frames */
 	},
@@ -24380,6 +24404,7 @@ static const MapProfile profiles[] = {
 		.minProbes = 3, .tolerance = 8,
 		.bgColor = 0x000000, .minForeground = 12,
 		.mem = { { 0x03002B28, 0xFF, 0x02, 1 } },
+		.menu = { { CV_V_OFFGAME, 0xFF, 1, 4 } }, .virt = cv_virt, /* (CVH-4) */
 		.logo = { .wait = 1700, .layer = 1, .maxY = 130 },
 		.animFrames = 8, .animStep = 3, .animCycle = 64, /* glow pulse: 64 frames */
 	},
@@ -24394,6 +24419,7 @@ static const MapProfile profiles[] = {
 		.bgColor = 0x000000, .minForeground = 8,
 		.mem = { { 0x03000C80, 0xFF, 0x01, 1 } },
 		.live = { { 0x03000C80, 0xFF, 0x00, 1 } },
+		.menu = { { CV_V_OFFGAME, 0xFF, 1, 4 } }, .virt = cv_virt, /* (CVC-5) */
 		.logo = { .wait = 700, .layer = 0, .maxY = 120, .blackIsClear = true },
 		/* the "x.x%" after RATE on the pause screen (fully drawn ~30 frames after
 		 * Start); digits only, so it fits beside a fully explored castle */
@@ -25243,7 +25269,8 @@ static const MapProfile profiles[] = {
 			.on = { { 0x04000000, 0x0E07, 0x0E00, 2 } },
 			/* the rings, score and time; the lives (icon and count) */
 			.objs = { { -16, -16, 110, 26, 64, 127, -1, 1u << 6 },
-			          { -16, 130, 48, 159, 64, 127, -1, 1u << 0 | 1u << 6 } },
+			          { -16, 130, 48, 159, 64, 67, -1, 1u << 0 | 1u << 1 | 1u << 2 | 1u << 3 }, /* (Sonic's, Tails', Knuckles' and Amy's: SA-3) */
+			          { -16, 130, 48, 159, 64, 127, -1, 1u << 6 } },
 			/* the zone card (its vertical lettering: tile 64 in palette 15;
 			 * the stripe's tiles move with what else is loaded, such as the
 			 * demo's label): the backdrop, from the frame its name is
@@ -30858,6 +30885,45 @@ static const MapProfile profiles[] = {
 			           { 170, 128, 239, 159, 'R', 239, 'B', 159, .scale = 2 },
 			           { 0, 0, 239, 7, 0, 0, 0, 0, true }, { 0, 16, 239, 94, 0, 0, 0, 0, true },
 			           { 10, 95, 239, 127, 0, 0, 0, 0, true } },
+		},
+	},
+	{
+		/* Need for Speed: Underground 2 (docs/games/need-for-speed-underground-2.md; one release for the USA and Europe): the
+		 * first game's engine and screens. The HUD's boxes are 32x32 sprites in palette 4 with 8x8 figures in palette 5; a
+		 * drift event's score is at the top centre. The rev dial (from x 174, y 96) or a drag race's
+		 * gauges go too, where they are; the countdown and the turn signs stay (NSU2-3). */
+		.codes = { "BNFE" },
+		.title = "Need for Speed: Underground 2",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 500 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 250 }, { K_START, 4 }, { 0, 160 } }, .mask = &logoMaskNSU2 },
+		.hud = {
+			.redraw = true,
+			/* a race loaded (0x03005598) and not paused (0x03005540), as Underground's (NSU2-2, NSU2-5) */
+			.on = { { 0x03005598, 0xFF, 1, 1 }, { 0x03005540, 0xFF, 0, 1 }, { 0x04000000, 0x0007, 4, 2 } },
+			.keep = { { 0x03005598, 0xFF, 1, 1 } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			.objs = { /* the boxes in the top corners and their figures */
+			          { -8, 0, 56, 36, 0, 1023, 0, (1u << 4) | (1u << 5), 0, (1u << 0) | (1u << 2), 0, 1 },
+			          { 168, 0, 239, 36, 0, 1023, 0, (1u << 4) | (1u << 5), 0, (1u << 0) | (1u << 2), 0, 1 },
+			          /* a drift event's total (its box and figures) and the slide's score under it */
+			          { 72, 0, 160, 24, 0, 1023, 0, 0, 0, (1u << 0) | (1u << 1) | (1u << 4) | (1u << 5), 0, 1 },
+			          /* the rev dial with its needle, the gear, the speed and the N2O; a drag race's rev bar at the left, its N2O
+			           * bar and its speed at the right */
+			          { 164, 60, 239, 167, 0, 1023, 0, (1u << 0) | (1u << 5) | (1u << 6) | (1u << 7) },
+			          { -8, 0, 40, 167, 0, 1023, 0, 1u << 7 } },
+			.lastRow = true, /* (its road is a row short: NSU2-8) */
+			/* START: the race's picture stands for a while with its whole HUD, then the page (NSU2-5) */
+			.gameHold = { .when = { 0x03005540, 0xFF, 1, 1 }, .sprites = { { -4, 4, 212, 12, 0, 1023, 0, 1u << 4, 0, 1u << 2 } } },
+			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
+			/* all 1 1/2 times its size (NSU2-4): POS and LAP at the top left, TIME and BEST (or a drift event's COMBO, which the
+			 * game has under LAP, their border turned round then) at the top right, the dial at the bottom, in the middle; a drift event's total at the very top, where
+			 * its box is open, the others just under it and its points over the dial. A drag race's gauges stay where they are, its rev bar as tall as the screen */
+			.moves = { { 0, 19, 66, 44, 'X', 151, 'Y', 14, .q = 3, .ox = 1, .turn = 0xFF0000, .ifObj = &nsu2Total }, { 0, 0, 66, 18, 'X', 0, 'Y', 2, .q = 3, .ifObj = &nsu2Total },
+			           { 0, 19, 66, 44, 'X', 151, 'Y', 6, .q = 3, .ox = 1, .turn = 0xFF0000, .ifObj = &nsu2LeftTime }, { 0, 0, 66, 44, 'X', 0, 'Y', -6, .q = 3, .ifObj = &nsu2Left },
+			           { 176, 0, 239, 44, 'X', 144, 'Y', -6, .q = 3 }, { 78, 0, 161, 8, 'X', 57, 'Y', 0, .q = 3 }, { 78, 12, 161, 36, 'X', 57, 'Y', 42, .q = 3 },
+			           { 174, 96, 239, 159, 'X', 70, 'Y', 63, .q = 3, .ifObj = &nsu2Dial } },
 		},
 	},
 	{
