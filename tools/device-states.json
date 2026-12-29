@@ -113,6 +113,18 @@
     "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVH-4)"]
    }
   },
+  "madden-nfl-2005": {
+   "Madden NFL 2005 (USA)": {
+    "1": ["us-select.ss", "Your ball. Choose a formation, then a play: it fills the second screen under the scoreboard, and stays until the next play selection. No scoreboard on the game screen as you choose (MAD-2, MAD-4, MAD-8)."],
+    "2": ["us-lower-row.state", "Lower rows: go down a row or two and choose with L, A or R. The play shows every time, its name clean (MAD-4)."],
+    "3": ["us-select-defence.ss", "In defence: your own play shows, never the computer's (MAD-4)."],
+    "4": ["us-kickoff.ss", "A kickoff: the play clock is a dash, and there is no box in the field's corner (MAD-3, MAD-5)."],
+    "5": ["us-third-down.ss", "Punt: the hang time stays on the game screen (MAD-5)."],
+    "6": ["us-second-quarter.ss", "The end of the half: the last play stays through half time (MAD-6)."],
+    "7": ["us-gbads-line.state", "The line-up: the scoreboard and the play are there at once. Pause: they stay (MAD-6, MAD-7)."],
+    "8": ["us-menu.ss", "The main menu: the logo, with its soft shadow (MAD-1, MAD-7)."]
+   }
+  },
   "mother-3": {
    "Mother 3 (Japan)": {
     "1": [

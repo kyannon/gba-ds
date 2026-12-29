@@ -570,6 +570,7 @@ static const KnownDump knownDumps[] = {
 	{ "BM5P", 0xca030d61, true, false, "Mario vs. Donkey Kong (Europe) (En,Fr,De,Es,It)" },
 	{ "BMEE", 0x296e1092, true, false, "Max Payne (USA)" },
 	{ "BMEP", 0x7d902b62, true, false, "Max Payne Advance (Europe) (En,Fr,De)" },
+	{ "BMFE", 0x0b79a67b, true, false, "Madden NFL 2005 (USA)" },
 	{ "BMGD", 0x3e19e279, true, false, "Mario Golf - Advance Tour (Germany)" },
 	{ "BMGE", 0x204b4eb7, false, false, "Mario Golf - Advance Tour (USA) (Virtual Console)" },
 	{ "BMGE", 0xd56c2e54, true, false, "Mario Golf - Advance Tour (USA)" },
