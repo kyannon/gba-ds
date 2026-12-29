@@ -226,8 +226,7 @@
       ]
      ]
     }
-   ],
-   "driver": true
+   ]
   },
   {
    "id": "mad-audible",
@@ -426,7 +425,8 @@
    "shots": {
     "cards": 100,
     "line": 440
-   }
+   },
+   "driver": true
   },
   {
    "id": "mad-defence",
@@ -459,7 +459,8 @@
     "message": 246,
     "chosen": 262,
     "line": 600
-   }
+   },
+   "driver": true
   },
   {
    "id": "mad-kickoff",
