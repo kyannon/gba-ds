@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 675 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 676 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3929,6 +3929,12 @@ game (
 	region "Japan"
 	serial "A84J"
 	rom ( name "Tottoko Hamutarou 4 - Nijiiro Daikoushin Dechu (Japan).gba" size 8388608 crc 1B6E5617 md5 44A73FF6AC352C860EBB08625D1ABDB2 sha1 B18C228E45D4CC8F0E1F58FA139AF18E966C55F6 serial "A84J" )
+)
+game (
+	name "Urban Yeti! (USA, Europe)"
+	region "USA / Europe"
+	serial "AYIE"
+	rom ( name "Urban Yeti! (USA, Europe).gba" size 4194304 crc 4C53BA49 md5 6F4148477F8D456C00C4099E990C2FB0 sha1 79B72B0B290490019ED26A1AE6C481AC5C9F8893 serial "AYIE" )
 )
 game (
 	name "V-Rally 3 (Europe) (En,Fr,De,Es,It)"

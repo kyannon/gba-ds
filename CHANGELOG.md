@@ -35,6 +35,7 @@
 - **The Sims Bustin' Out** (and The Sims in Japan): the town map from the pause menu's Show Map is always up on the second screen while you play.
 - **The Simpsons: Road Rage** (USA, Europe): while you drive, the town map moves to the second screen, one and a half times its size, with the money (or a mission's count), the time left, and your passenger's face and time, over the place's own sky and hills, dimmed. The arrow stays on the game screen. Not yet tried: Head to Head.
 - **Tom and Jerry in Infurnal Escape:** the game's logo on the second screen, and in a level a map of the whole level, made from the game's own pictures, with Tom's head where he is.
+- **Urban Yeti!** (USA, Europe): the clock and your health move to the second screen, twice as big, over the pause screen's painting. In the four minigames, that minigame's counters move there, over its own scenery. Everywhere else, the logo.
 - **Yoshi Topsy-Turvy** (Yoshi's Universal Gravitation, Yoshi no Banyuuinryoku): tilt with L and R (both together flick it) while you steer Yoshi with the D-pad, or with the device's accelerometer where it has one; in a level the second screen shows the game's HUD, its sky and Yoshi turning with you, and the game screen's bar is redrawn without its apples and egg counter, with a reminder to press L and R.
 
 ### Changes

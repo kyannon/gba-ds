@@ -4895,6 +4895,18 @@
     "2": ["jp-rev1-turn.ss", "A battle: Ledah's status; with the toggle, Ein with 550 of 710 and the Hell Hound with 421 of 915 (RIV-3, RIV-4)."]
    }
   },
+  "urban-yeti": {
+   "Urban Yeti! (USA, Europe)": {
+    "1": ["us-city.ss", "The city: the clock and 60 health, twice as big, beside the framed picture. Neither is on the game screen. Press START: the second screen stays (UY-2, UY-4)."],
+    "2": ["us-suburbs.ss", "The suburbs: the clock and 100 health over the same picture (UY-2)."],
+    "3": ["us-kitchen.ss", "The soup kitchen: the money and the time over the darkened kitchen (UY-3)."],
+    "4": ["us-discus.ss", "The discus rink: three discs over the darkened rink (UY-3)."],
+    "5": ["us-sewer.ss", "The sewer: the rings over the darkened water (UY-3)."],
+    "6": ["us-ranch.ss", "The chicken ranch: 30 birds and the time over the darkened ranch. Press START: they stay (UY-3, UY-4)."],
+    "7": ["us-mission.ss", "After about two seconds the game says where to go next: the logo (UY-5)."],
+    "8": ["us-title.ss", "The title: the logo (UY-1)."]
+   }
+  },
   "need-for-speed-underground-2": {
    "Need for Speed - Underground 2 (USA, Europe) (En,Fr,De,It)": {
     "1": ["title.ss", "Title: the idle logo, the steel 2 (NSU2-1, NSU2-6)."],

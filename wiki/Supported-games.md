@@ -77,7 +77,6 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Konami Krazy Racers (Konami Wai Wai Racing Advance in Japan) | `AKWE` `AKWP` `AKWJ` | the race's HUD, with the course map twice as big | |
 | Kurukuru Kururin | `AKRP` `AKRJ` (no USA release) | in a level: the HUD and the logo over the level's scenery | |
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart, over the level in grey; the HUD off the game screen | |
-| Riviera: The Promised Land (Yakusoku no Chi Riviera in Japan) | `BREE` `BREJ` (two revisions; no European release) | exploring: the area's map; in a battle: the Battle Status of the fighter whose turn it is (toggle for the others) | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps; optional SNES layout | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
 | The Lord of the Rings: The Return of the King (Ou no Kikan in Japan) | `BLRE` (USA and Europe) `BLRJ` | in a level: the hero's stats page; with the START menu on the stats, the backpack | |
@@ -128,6 +127,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
 | Rhythm Tengoku | `BRIJ` (Japan only) | in a rhythm game: its title card, held still | Rhythm Heaven Silver beta 13a and beta 14 |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
+| Riviera: The Promised Land (Yakusoku no Chi Riviera in Japan) | `BREE` `BREJ` (two revisions; no European release) | exploring: the area's map; in a battle: the Battle Status of the fighter whose turn it is (toggle for the others) | |
 | Road Trip: Shifting Gears | `A6RE` `AQ2P` `AQ2J` | in a race: the course map, twice as big, with the times, ranking and laps | |
 | Sabre Wulf | `AWUE` `AWUP` (no Japanese release) | in a level: your armor, camera and compass, coins, keys and treasure on one parchment; in a camp: where you are (toggle for the other) | |
 | Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
@@ -170,6 +170,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Tony Hawk's Pro Skater 2 (SK8 in Japan) | `ATHE` (USA and Europe) `ATHF` `ATHD` `ATHJ` | the goal sheet for the current run | |
 | Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list, over the level in grey; optional four-button layout | |
 | Top Gear Rally (TG Rally in one of its European releases) | `BTGE` `BTGX` `BTGP` (TG Rally) `AYEJ` | in a race: the HUD, with the map twice as big | |
+| Urban Yeti! | `AYIE` (USA and Europe; no Japanese release) | walking about: the clock and your health, twice as big, over the pause screen's painting; in the minigames: their own counters | |
 | V-Rally 3 | `AVRE` `AVRP` `AVRJ` | the stage's HUD, with the course map twice as big, over the stage's sky and hills | |
 | Wario Land 4 (Wario Land Advance in Japan) | `AWAE` (USA and Europe) `AWAJ` | in levels: the pause screen, with the hearts, money, coins and the treasures found; in boss fights: the HUD | Color palette enhancement 1.1 (USA and Europe) |
 | WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
@@ -891,15 +892,6 @@ The USA and European releases (one each, in English, French, German, Spanish, It
 - Pausing in the game, and conversations that don't let the pause screen open, keep the last picture on the second screen.
 - At the title, in the menus and story scenes, on the maps between levels, in the jail ("Continue?") and in the credits, the second screen shows the logo: the title's lettering.
 
-## Riviera: The Promised Land
-
-The USA release, and both revisions of Japan's Yakusoku no Chi Riviera.
-
-- **While you explore,** the second screen shows the game's map screen: the area, the place you're in and what's told of it. The little map in the corner of the game screen is gone, as it's the same one. The map stays while you have SELECT's menu open.
-- **In a battle,** it shows the Battle Status of the fighter whose turn it is. With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the other fighters' pages, the enemies' too.
-- The last picture stays while people talk and attacks play, so during an attack the health is from before it.
-- Before and after a battle, on the title, and while you have the map or a Battle Status open yourself, it shows the logo.
-
 ## The Legend of Zelda: A Link to the Past
 
 - The cartridge also holds Four Swords, which needs linked GBAs. The game list shows only A Link to the Past, and maps are only captured while it's being played.
@@ -1420,6 +1412,15 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 - When the game screen fades to black and back, as you walk into another street, the second screen does too.
 - Restaurants and two players haven't been tried yet.
 
+## Riviera: The Promised Land
+
+The USA release, and both revisions of Japan's Yakusoku no Chi Riviera.
+
+- **While you explore,** the second screen shows the game's map screen: the area, the place you're in and what's told of it. The little map in the corner of the game screen is gone, as it's the same one. The map stays while you have SELECT's menu open.
+- **In a battle,** it shows the Battle Status of the fighter whose turn it is. With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the other fighters' pages, the enemies' too.
+- The last picture stays while people talk and attacks play, so during an attack the health is from before it.
+- Before and after a battle, on the title, and while you have the map or a Battle Status open yourself, it shows the logo.
+
 ## Road Trip: Shifting Gears
 
 In a race, the course map with every car's dot is on the second screen, twice as big, with the total time, the lap time, the ranking and the laps, over the course's own sky and buildings.
@@ -1759,6 +1760,14 @@ The USA, European, Japanese and TG Rally (Europe) releases.
 - **Everywhere else** (the title, the demo, the menus, the results): the game's logo.
 
 Known issues: link play hasn't been tried.
+
+## Urban Yeti!
+
+The one release, for the USA and Europe.
+
+While you walk about, the second screen shows the clock and your health, twice as big, over the picture from the pause screen. In the four minigames it shows that minigame's counters, over its own scenery. They are gone from the game screen.
+
+While the game is paused, the last picture stays. Everywhere else, the logo.
 
 ## V-Rally 3
 
