@@ -434,6 +434,7 @@ void emu_hide_exact(Emu* e, const uint16_t (*attrs)[3], int n);
 /* Which layers are drawn: bits 0-3 BG0-3, bit 4 sprites (0x1F = all). Takes
  * effect when the display registers are next written (e.g. a state load). */
 void emu_layers(Emu* e, unsigned mask);
+void emu_windows(Emu* e, bool on);
 /* Pictures compared pixel by pixel as a whole (a layer's picture against
  * the backdrop's, emu_layers 0): the fourth byte of each pixel tells the
  * backdrop's from a layer's or sprite's, so a pixel drawn the backdrop's
@@ -624,6 +625,10 @@ void emu_hud_shift(HudShiftFn fn);
 bool emu_hud_band_rows(int* y0, int* y1);
 /* An I/O register as last written (also the write-only ones: MOSAIC). */
 uint16_t emu_io16(Emu* e, uint32_t offset);
+/* fn is called as the game turns DISPCNT's page (a bitmap mode's double buffer), from inside the frame, and (false) as it
+ * writes something to the byte `flag` (0: none): a picture finished, the page turned at the next vblank. NULL: no more.
+ * One machine at a time (the view copy's, src/above.c). false: this core can't (armGBA) */
+bool emu_page_hook(Emu* e, uint32_t flag, void (*fn)(bool turned));
 /* writes an I/O register as the game would (the renderer told: a scroll
  * register takes effect from the next line drawn) */
 void emu_io_write16(Emu* e, uint32_t offset, uint16_t value);
@@ -655,7 +660,9 @@ void emu_tidy(Emu* e);
 /* Cheats. emu_cheats_clear removes them all; emu_cheats_add adds one set
  * (applied every frame) from codes in RetroArch's .cht form: hex words
  * joined with '+', paired up into "XXXXXXXX YYYY" (Code Breaker) or
- * "XXXXXXXX YYYYYYYY" (GameShark / Action Replay) lines. type: 0 = detect,
+ * "XXXXXXXX YYYYYYYY" (GameShark / Action Replay) lines, or "XXXXXXXX:YYYY"
+ * (2, 4 or 8 digits: written there as it is; one that can't be read leaves
+ * its whole cheat out). type: 0 = detect,
  * else EMU_CHEAT_*. Returns the number of lines mGBA accepted. */
 enum { EMU_CHEAT_DETECT = 0, EMU_CHEAT_CODEBREAKER, EMU_CHEAT_GAMESHARK, EMU_CHEAT_ACTION_REPLAY };
 void emu_cheats_clear(Emu* e);

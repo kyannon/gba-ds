@@ -42,10 +42,14 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
         of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
         are given with it)
+    tools/make_logo_masks.py TMNT=BEXE.png  (TMNT: the title at the logo's frame, see tmnt)
+    tools/make_logo_masks.py LS2=BLSE.png LS2P=BLSP.png LS2J=BLSJ.png  (Lilo & Stitch 2: the titles, see ls2)
     tools/make_logo_masks.py UY=AYIE.png  (Urban Yeti!: the title frame at the logo's frame, see uy)
     tools/make_logo_masks.py MAD=BMFE.png MADB=BMFE-back.png  (Madden NFL 2005: the main menu's frame, at the logo's
         frame, and its picture without the disc: 240x160 at 0x0830A9F0, a byte a pixel, colours at 0x0830A7F0, the
         screen's (0, 0) its (1, 1); see mad)
+    tools/make_logo_masks.py ACA=BAEE.png ACAP=BAEE-start.png  (Ace Combat Advance: the title's frame with the
+        lettering, 1090, and with PRESS START, 1490, see aca)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
     tools/make_logo_masks.py NSU=BNSE.png NSU2=BNFE.png NSMW=BNWE.png SRR=A4AE.png SRRE=A4AX-logo.png DR3=B3RE.png
@@ -746,6 +750,38 @@ def nfo_eur(a):
     bgc = (a.max(axis=2) < 160) | ((b > r + 80) & (b > g + 80)) | ((r > g + 20) & (b > g) & (g > 60))
     keep = _from_edges(bgc)
     keep[100:] = False
+    return keep
+
+
+def _ellipse(cx, cy, rx, ry):
+    y, x = np.mgrid[0:160, 0:240]
+    return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+
+
+def tmnt(a):
+    """TMNT (2007): the four green letters to the outside of their white outline, over the dark globe behind them,
+    without the globe's green fire or the city: the globe is a circle, the letters outside it are what's green or
+    near white between rows 46 and 97, in one piece with it."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    green = (g > r + 24) & (g > b + 10)
+    lit = green | (a.min(axis=2) > 150) & ndimage.binary_dilation(ndimage.binary_opening(green, np.ones((3, 3), bool)), iterations=3)
+    lit[:46], lit[97:] = False, False
+    lit[:, :30], lit[:, 212:] = False, False
+    lit = ndimage.binary_opening(lit, np.ones((2, 2), bool))
+    keep = largest(ndimage.binary_closing(lit, np.ones((3, 3), bool)))
+    return ndimage.binary_fill_holes(keep | _ellipse(124, 68, 55.5, 56))
+
+
+def ls2(a, japan=False, usa=False):
+    """Lilo & Stitch 2: the cream surfboard with the name on it, and the USA's and Europe's badge with the 2; in the
+    USA the box with Hamsterviel Havoc below. Without the green towel, Stitch, Lilo or the beach. The shapes are plain
+    ones, measured on the title."""
+    if japan:
+        return _ellipse(131.6, 110.8, 91.8, 24.6)
+    keep = _ellipse(121, 110.8, 97, 24.6) | _ellipse(210.2, 110.2, 20.6, 20.6)
+    if usa:
+        keep[128:143, 41:188] = True
+        keep[130:141, 40:189] = True
     return keep
 
 
@@ -2070,6 +2106,35 @@ def sss(a):
     return ink | star | ((xx >= 10) & (xx <= 228) & (yy >= 52) & (yy <= 58))
 
 
+def aca(a, plain):
+    """Ace Combat Advance (USA, Europe): the title is one painting (display mode 4), its white lettering in front of the
+    planes and the clouds (ACA-1): ACE COMBAT, the line under it and ADVANCE, not its TM nor the lines below. First the
+    pieces near white and lighter than the same painting without them (the title once PRESS START is up; under PRESS
+    START's own letters what's near white alone); then the greys they are smoothed with, and the thin bars painted in grey
+    alone (the middle of both Es); then the border round it all, a pixel wide, drawn black: the title's own
+    is a dark grey that can't be told from the idle screen's, and over a cloud half cloud."""
+    mn, was = a.min(axis=2).astype(int), plain.min(axis=2).astype(int)
+    yy, xx = np.mgrid[0:H, 0:W]
+    area = (xx >= 12) & (xx <= 227) & (yy >= 100) & (yy <= 135) & ~((yy >= 129) & (xx >= 190))
+    ink = (mn >= 142) & ((mn - was >= 22) | (was >= 225) | (mn >= 225))
+    ink |= ((mn >= 188) & (xx <= 36)) | ((mn >= 165) & (xx >= 49) & (xx <= 63) & (yy >= 124))  # two As before a pale cloud
+    lab, n = ndimage.label(ink & area, np.ones((3, 3), int))
+    white = ndimage.sum(mn >= 235, lab, range(1, n + 1))
+    m = np.isin(lab, [i + 1 for i, v in enumerate(white) if v >= 5])
+    around = np.ones((3, 3), bool)
+    side = ndimage.generate_binary_structure(2, 1)
+    m |= ndimage.binary_dilation(m, side) & (mn >= 96) & area
+    # the middle bars of both Es, with the serif at their end
+    bars = ((yy >= 104) & (yy <= 113) & (xx >= 66) & (xx <= 73)) | ((yy >= 125) & (yy <= 131) & (xx >= 180) & (xx <= 186))
+    bars |= (yy >= 100) & (yy <= 101) & (xx >= 46) & (xx <= 51) & (mn >= 148)  # and the top of ACE's C, under PRESS START's P
+    for _ in range(8):
+        m |= ndimage.binary_dilation(m, side) & (mn >= 112) & bars
+    ring = ndimage.binary_dilation(m, around) & ~m
+    patch = np.full((H, W), -1, int)
+    patch[ring] = 0
+    return m | ring, patch
+
+
 def uy(a):
     """Urban Yeti! (USA, Europe): the title is one painting (display mode 4), its URBAN YETI! in front of the moon
     (UY-1). The lettering is its flat red and its yellow to brown, and round it, 4 pixels wide, the lines painted
@@ -2330,6 +2395,55 @@ def ppg_jpn(a):
     return ppg_drawn(a, keep, b)
 
 
+def adm(a):
+    """Doom: the DOOM at the top of the main menu (frame 1066, after START), over a grey picture of bones. Kept: the
+    coloured pixels (the lettering is blue, red and gold; the bones and the shadow under it are greys), closed over the
+    dark specks inside the letters; in the D's and the O's middles the letters' own dark blue and brown (DOOM-1)."""
+    a = a.astype(int)
+    c = (a.max(2) - a.min(2) >= 24)
+    c[60:], c[:, :50], c[:, 186:] = False, False, False
+    m = ndimage.binary_closing(np.pad(c, 4), np.ones((3, 3), bool), iterations=2)[4:-4, 4:-4]
+    m |= ndimage.binary_fill_holes(m)
+    return _keep_big(m, 200)
+
+
+def dpc(a):
+    """Doom's PC conversion: the DOOM over its main menu (DOOM-7). The frame to give is made from several of its pause menu
+    over different places: the pixels that are the same in all of them, the rest magenta. Kept: those, but the menu's lines."""
+    m = (a != (255, 0, 255)).any(2)
+    m[50:] = False
+    return _keep_big(m, 200)
+
+
+def aes(a):
+    """Ecks vs. Sever: ECKS SEVER in near-black teal and maroon, and the torn red V behind it, over the grey-blue
+    picture of a gun and a tower (EVS-1), with PRESS START off. Kept: the red pixels, and the dark ones of the rows and
+    columns the words are in (the picture is never that dark there)."""
+    a = a.astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    red = (r > 120) & (g < 70) & (b < 70)
+    dark = a.max(2) < 82
+    words = np.zeros((H, W), bool)
+    words[48:88, 6:232] = True
+    m = red | (dark & words)
+    return _keep_big(m, 5)
+
+
+def a7o(a):
+    """007: NightFire: the 007 NIGHTFIRE of the bar on top of its menus (rows 0-21): 007 in pale gold, NIGHTFIRE in
+    white, over the bar's red and gold (NF-1). Kept: the pale pixels in the lettering's box; the two TM signs are left
+    out."""
+    a = a.astype(int)
+    lum = a.min(2)
+    box = np.zeros((H, W), bool)
+    box[1:23, 60:174] = True
+    pale = (lum > 138) & box
+    pale[:6, 105:124] = False   # the first TM
+    pale[:, 60:97] |= (a[:, 60:97, 1] > 128) & (a[:, 60:97, 2] > 70) & box[:, 60:97]
+    m = _keep_big(pale, 6)
+    return m
+
+
 def _polygon(points):
     """The pixels inside a hand-drawn outline."""
     im = Image.new("L", (W, H), 0)
@@ -2445,7 +2559,8 @@ def tx3(a):
     return _keep_big(ndimage.binary_dilation(m) | (dark & near), 30)
 
 
-MASKS = (("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, FRAMES["SRRE"])), ("DR3", dr3), ("TX3", tx3),
+MASKS = (("TMNT", tmnt), ("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("LS2J", lambda a: ls2(a, japan=True)),
+         ("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, FRAMES["SRRE"])), ("DR3", dr3), ("TX3", tx3),
          ("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
          ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),
          ("FF12J", lambda a: ff12(a, FRAMES["FF12JW"], FRAMES["FF12JB"], FRAMES["FF12JS"])), ("MMBN3J", bn3_jpn), ("MRA", mra), ("THPS2", thps2), ("SK8", sk8), ("THPS3", thps3), ("DBZ", dbz), ("DBZP", dbz),
@@ -2482,9 +2597,11 @@ MASKS = (("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, 
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("SSS", sss),
          ("RCRJ", rcr_jpn), ("UY", uy), ("MAD", lambda a: mad(a, FRAMES["MADB"])),
-         ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")))
+         ("ACA", lambda a: aca(a, FRAMES["ACAP"])),
+         ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")),
+         ("ADM", adm), ("DPC", dpc), ("AES", aes), ("A7O", a7o))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("MADB", "SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
+INPUTS = ("MADB", "SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL", "ACAP")
 
 
 def runs(mask):

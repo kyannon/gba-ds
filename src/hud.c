@@ -1972,7 +1972,7 @@ static void hud_compose(int band) {
 	if (lay && canvas && hud.hudBaseKey && hud.hudTitleSerial == hud.hudBaseSerial && !(h->mapTitleRows && hud.mapTitleN)) hud.hudBaseKey = 0;
 	bool lit = false; /* (a base that isn't the game's own fades with the game screen: GEN-30) */
 	/* (hud.mapBelow with hud.still: the profile's live picture over the backdrop, which shows where it has nothing) */
-	const bool liveOver = !hud.hudAlt && h->mapBelow && h->still.dim && sec.liveOn && sec.livePx;
+	const bool liveOver = (hud.hudAlt ? h->alt.mapBelow && h->alt.still.dim : h->mapBelow && h->still.dim) && sec.liveOn && sec.livePx;
 	if (!canvas) {
 		/* (the picture kept as it is: only the pieces that go back onto the
 		 * game screen, below, which the game picture needs every frame) */
@@ -1985,6 +1985,11 @@ static void hud_compose(int band) {
 		/* (hud.still: a row more, its status line a row lower than the game's) */
 		const bool back = h->still.dim && heldBackOk; /* (as it was in that picture) */
 		for (size_t i = c0; i < c0 + cn && i < (size_t) (h->alt.rows + (h->still.dim != 0)) * 2 * HUD_CW; ++i) hud.hudCanvas[i] = back ? heldBack[i] : plain;
+		hud_base_changed(0);
+	} else if (h->logoFor[0].addr && memprobes_match(h->logoFor, 2, sec.emu)) {
+		/* (hud.logoFor) */
+		for (size_t i = c0; i < c0 + cn; ++i) hud.hudCanvas[i] = plain;
+		logo_draw_scaled(hud.hudCanvas, HUD_CW, h->logoAbove ? S_MIN(h->logoAbove * 2, HUD_CH) : HUD_CH, HUD_CW / GBA_W, h->logoTop * 2, 255, 1, 1);
 		hud_base_changed(0);
 	} else if (!liveOver && (hud.hudAlt ? h->alt.mapBelow : h->mapBelow) && ((sec.liveOn && sec.livePx) || (sec.mapShownIdx >= 0 && sec.mapW == GBA_W && sec.mapH == GBA_H && map_px(sec.mapShownIdx)))) {
 		/* (hud.mapBelow, hud.alt.mapBelow: the map picture behind, at the game's size; the profile's live
@@ -3301,6 +3306,8 @@ void update_hud(void) {
 			hud.hudShown = true;
 		}
 	} else if (hud.hudOn && race) {
+		/* (hud.copyAbove: the rest of that layer is the game screen's, not the HUD) */
+		for (int i = 0, n = h->copyAbove * GBA_W, c = (int) emu_hud_clear(); i < n; ++i) hud.hudPx[i] = (uint32_t) c;
 		/* hud.emptyIsOff: nothing drawn for 20 frames: the logo */
 		bool empty = false;
 		if (h->emptyIsOff) {
@@ -3556,6 +3563,9 @@ void update_hud(void) {
 	}
 	/* hud.place: the profile's own places for the HUD's sprites, worked out
 	 * each frame (Mario Pinball Land: where the game has them paused) */
+	static uint32_t mapGone; /* (hud.place: never the picture of a place that's been left, MapProfile.menu) */
+	if (sec.mapShownIdx < 0) mapGone = sec.mapRes.serial;
+	profilesMapPic = sec.mapRes.ok && sec.mapShownIdx >= 0 && sec.mapRes.serial != mapGone && sec.mapW == GBA_W && sec.mapH == GBA_H ? map_px(sec.mapShownIdx) : NULL;
 	if (h->place) h->place(sec.emu, sec.romPath, hud.hudOn && !hud.hudAlt);
 	/* a spell or other animation: its effects are on the text box layers,
 	 * in other palettes than the text boxes; those layers stay (from the
@@ -4079,6 +4089,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 	emu_hud_rows_under(hud.hudProf ? hud.hudProf->hud.rowsUnder : 0);
 	emu_hud_last_row(hud.hudProf && hud.hudProf->hud.lastRow);
 	gh.have = 0;
+	emu_hud_copy_above(hud.hudProf ? hud.hudProf->hud.copyAbove : 0);
 	emu_hud_redraw(hud.hudProf && hud.hudProf->hud.redraw);
 	emu_hud_band(hud.hudProf && hud.hudProf->hud.band, true, hud.hudProf && hud.hudProf->hud.band == BAND_WATCH);
 	hud.combatProf = sec.mc && lp && lp->combat[0].addr && screens > 1 ? lp : NULL;
