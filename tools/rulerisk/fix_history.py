@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"b2d9d61b": ("need-for-speed-underground-2", "GEO", "INCOMPLETE"),  # device (the owner, Dec 28, a bug report): a drift event's total moved away from the edge its box hangs from
 	"5a136019": ("need-for-speed-underground-2", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the same as Underground's
 	"4f4e76cf": ("the-simpsons-road-rage", "GEO", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): "AVERAGE +$50" cut at the face's box, which took in the strip beside it
 	"ea3017a2": ("the-simpsons-road-rage", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 1): part of the big arrow taken with the moved pieces
@@ -1261,4 +1262,5 @@ FIX_DETAIL = {
 	"ea3017a2/2": dict(rule="SRR-1", fix="sturdy"),  # the options menu's whole one, recoloured
 	"4f4e76cf": dict(rule="SRR-3", fix="sturdy"),  # the box ends at the face
 	"5a136019": dict(rule="NSU2-5", fix="sturdy"),  # the last clean race picture held till they are gone
+	"b2d9d61b": dict(rule="NSU2-4", fix="sturdy"),  # at the screen's top
 }
