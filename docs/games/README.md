@@ -188,6 +188,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Go! Go! Beckham! Adventure on Soccer Island](go-go-beckham.md) | GGB | `AGQP` |
 | [Klonoa: Empire of Dreams](klonoa-empire-of-dreams.md) | KEOD | `AKLE` + 2 |
 | [Lilo & Stitch](lilo-and-stitch.md) | LAS | `ALTE` + 1 |
+| [Lilo & Stitch 2: Hämsterviel Havoc](lilo-and-stitch-2.md) | LAS2 | `BLSE` + 2 |
 
 ## General rules
 

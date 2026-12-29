@@ -83,6 +83,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps; optional SNES layout | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
 | Lilo & Stitch | `ALTE` `ALTP` | in a level: your lives, health, shots, grenades and points in the pause screen's panel | |
+| Lilo & Stitch 2: Hämsterviel Havoc | `BLSE` `BLSP` `BLSJ` (Lilo & Stitch) | in a level: your lives, health, score and other weapons over the map that shows where the level is | |
 | The Lord of the Rings: The Return of the King (Ou no Kikan in Japan) | `BLRE` (USA and Europe) `BLRJ` | in a level: the hero's stats page; with the START menu on the stats, the backpack | |
 | The Lord of the Rings: The Two Towers (Futatsu no Tou in Japan) | `ALPE` (USA and Europe) `ALPJ` | in a level: the hero's Statistics page; with the START menu open, the page you're not looking at | |
 | Madagascar | `BGZE` `BGZP` `BGZX` `BGZI` `BGZH` `BGZS` `BGZJ` | in a level: the coins, the alert meter, the level's counter and the characters' health, over the level's scenery | |
@@ -255,6 +256,16 @@ The USA and European releases (the European one's Rev 1 too). The Japanese game 
 - In the pause, the last picture stays, and it fades with the game.
 - On the title, the menus and in the story, the logo.
 - The bosses haven't been tried yet.
+
+## Lilo & Stitch 2: Hämsterviel Havoc
+
+The USA, European and Japanese (Lilo & Stitch) releases.
+
+- **In a level,** the second screen shows the map from before the level, with the magnifying glass over the place. On it are Stitch's face, lives and health, the score, and the picture and count of each other weapon you've found.
+- Conversations stay on the game screen, and the second screen keeps its picture meanwhile.
+- In the pause, the last picture stays. The second screen fades with the game.
+- On the title, the menus, the map between levels and in the story, the logo.
+- A state loaded in the middle of a conversation shows the logo until it ends. Only the first level has been tried so far.
 
 ## Romhacks and patched ROMs
 

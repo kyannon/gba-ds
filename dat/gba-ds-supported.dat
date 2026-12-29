@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 681 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 684 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1657,10 +1657,29 @@ game (
 	rom ( name "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl) (Rev 1).gba" size 8388608 crc E7BC4EF1 md5 E7EAD9536E55C3C6FF2448712CD77EFB sha1 A4E86401593C1763FDD70C6E1F7B4CCEC7101DB7 serial "ALTP" )
 )
 game (
+	name "Lilo & Stitch (Japan)"
+	region "Japan"
+	serial "BLSJ"
+	rom ( name "Lilo & Stitch (Japan).gba" size 8388608 crc DB1E7311 md5 7E7015A37C1A5AA3D1B626B2255D0B01 sha1 14BA561F0E6498786067ED37BA2BE703A5A77BBC serial "BLSJ" )
+)
+game (
 	name "Lilo & Stitch (USA)"
 	region "USA"
 	serial "ALTE"
 	rom ( name "Lilo & Stitch (USA).gba" size 8388608 crc 542AA4AC md5 D2D38D0CA1C3594C71213E3B5F6BD6EC sha1 B86E22F7009AE20C0D8EFC51AB7C61C0CEE21A0C serial "ALTE" )
+)
+game (
+	name "Lilo & Stitch 2 (Europe) (En,Fr,De,Es)"
+	region "Europe"
+	language "English / French / German / Spanish"
+	serial "BLSP"
+	rom ( name "Lilo & Stitch 2 (Europe) (En,Fr,De,Es).gba" size 8388608 crc A88587A6 md5 E309212ADC8DA5280235F8765649858E sha1 8A3C17617C2EE950B43616A3CF9D6279FDE21050 serial "BLSP" )
+)
+game (
+	name "Lilo & Stitch 2 - Haemsterviel Havoc (USA)"
+	region "USA"
+	serial "BLSE"
+	rom ( name "Lilo & Stitch 2 - Haemsterviel Havoc (USA).gba" size 8388608 crc 021A5755 md5 3034C7101BCEEBDEA95300AE9ECD7453 sha1 70E0DC5A8DCDF876B5DD87A4C1BBCA03B6E30148 serial "BLSE" )
 )
 game (
 	name "Lord of the Rings, The - Futatsu no Tou (Japan)"

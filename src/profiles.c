@@ -8478,6 +8478,70 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 	return 0;
 }
 
+/* ------------------------------------------------------ Lilo & Stitch 2
+ *
+ * docs/games/lilo-and-stitch-2.md. The game fades to white (into the pause menu and back) and to black by the display's
+ * brightness: the HUD's picture is held as it was then and the whole second screen follows the fade (hud.fadeWhole), or
+ * the picture kept through the pause would be the last one, all white (LAS2-4). For a conversation the HUD's own layer
+ * scrolls: the HUD off the top, the words in at the bottom, on the game screen, the last HUD picture held (LAS2-3).
+ * Behind the HUD is the map the level was chosen on, which the pause's Exit to Map goes to (LAS2-2). */
+#define LS2_V_HELD 0xF0000001u
+#define LS2_V_TAKE 0xF0000002u
+#define LS2_V_MAP 0xF0000003u
+#define LS2_REST 0x1FE /* the HUD's layer's scroll with the HUD in its place */
+static bool ls2_fading(Emu* e) { return (emu_io16(e, 0x50) & 0x80) && (emu_io16(e, 0x54) & 0x1F); }
+static bool ls2_level(Emu* e) { return emu_read16(e, 0x0400000E) == 0x0604 && (emu_read16(e, 0x04000000) & 0x1807) == 0x1800; }
+static bool ls2_pause(Emu* e) { return emu_read16(e, 0x04000008) == 0x0007 && (emu_read16(e, 0x04000000) & 0x1F07) == 0x0F00 && !ls2_fading(e); }
+static bool ls2_map(Emu* e) { return emu_read16(e, 0x04000008) == 0x400B && emu_read16(e, 0x0400000E) == 0x4409 && (emu_read16(e, 0x04000000) & 0x1F07) == 0x1500; }
+static uint32_t ls2_virt(Emu* e, uint32_t addr) {
+	const bool talking = (emu_io16(e, 0x1E) & 0x1FF) != LS2_REST;
+	if (addr == LS2_V_HELD) return ls2_fading(e) || talking;
+	if (addr == LS2_V_MAP) return ls2_map(e);
+	/* (once a level: the map doesn't change in it) */
+	return addr == LS2_V_TAKE && ls2_level(e) && !ls2_fading(e) && !talking && !profilesMapPic;
+}
+/* the words of the pause menu's page (BG2) */
+static uint32_t ls2_words(Emu* e) {
+	const uint16_t* map = emu_vram(e) + (0xB800 >> 1);
+	uint32_t v = 0;
+	for (int i = 0; i < 32 * 14; ++i) v = v * 31 + map[i];
+	return v;
+}
+static const char* ls2_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "picture of another size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!ls2_level(s)) return "not in a level";
+	aw_run(s, 0, 1);
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, ls2_pause, 4, 180)) return "the pause menu didn't come up";
+	for (int i = 0; i < 2; ++i) aw_tap(s, K_DOWN, 1), aw_run(s, 0, 8);
+	uint32_t was = ls2_words(s);
+	aw_tap(s, K_A, 1);
+	/* (the page changes, then holds still) */
+	int f = 0, held = 0;
+	for (; f < 240 && held < 8 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = ls2_words(s) != was && ls2_pause(s) ? held + 1 : 0;
+	}
+	if (held < 8) return "Are you sure? didn't come up";
+	aw_tap(s, K_UP, 1);
+	aw_run(s, 0, 8);
+	aw_tap(s, K_A, 1);
+	for (f = held = 0; f < 420 && held < 20 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = ls2_map(s) && !ls2_fading(s) ? held + 1 : 0;
+	}
+	if (held < 20) return "the map didn't come up";
+	fb_out(s, out, w, h);
+	for (int i = 0; i < w * h; ++i) {
+		const uint32_t c = out[i];
+		const uint32_t r = (c & 0xFF) * 60 / 100, g = (c >> 8 & 0xFF) * 60 / 100, b = (c >> 16 & 0xFF) * 60 / 100;
+		out[i] = 0xFF000000u | b << 16 | g << 8 | r;
+	}
+	return NULL;
+}
+
 /* ------------------------------ Samurai Jack: The Amulet of Time
  *
  * One release. docs/games/samurai-jack.md, "Addresses", has where these come from. */
@@ -29661,6 +29725,35 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Lilo & Stitch 2: Hamsterviel Havoc (USA, Europe; Lilo & Stitch in Japan): the same registers and sprites.
+		 * docs/games/lilo-and-stitch-2.md */
+		.codes = { "BLSE" },
+		.title = "Lilo & Stitch 2",
+		.logo = { .steps = { { 0, 850 } }, .mask = &logoMaskLS2 },
+		.compose = ls2_compose,
+		.virt = ls2_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { LS2_V_TAKE, 1, 1, 4 } },
+		.menu = { { LS2_V_MAP, 1, 1, 4 } }, /* (another level may be chosen there: its map taken anew) */
+		.hud = {
+			/* in a level: the HUD's own layer (BG3, screen 6, priority 0) on */
+			.on = { { 0x0400000E, 0xFFFF, 0x0604, 2 }, { 0x04000000, 0x1807, 0x1800, 2 } },
+			.keep = { { 0x04000008, 0xFFFF, 0x0007, 2 }, { 0x04000000, 0x1F07, 0x0F00, 2 } },
+			.freeze = { { LS2_V_HELD, 1, 1, 4 } },
+			.fadeWhole = true,
+			.bgMask = 0x8,
+			/* the face beside the health bar, and at the top right a picture for each other weapon in hand, its count (LAS2-2) */
+			.objs = { { -4, -40, 12, 10, 976, 991, 0, 0, 0, 1u << 2 }, { 192, -30, 200, 26, 0, 1023, 0, 0, 0, 1u << 1 } },
+			/* one over the other at the top right of the map; a conversation's words stay with the action (LAS2-3) */
+			.moves = { { 0, 0, 95, 29, 'R', 234, 'T', 6, .q = 3 }, { 96, 0, 170, 29, 'R', 234, 'T', 46, .q = 3 },
+			           { 176, 0, 239, 21, 'R', 234, 'T', 70, .q = 3 }, { 176, 22, 239, 41, 'R', 234, 'T', 97, .q = 3 } },
+			.rows = 42, /* (the words are on the same layer, further down: the game's) */
+			.black = true,
+			.mapBelow = true,
+			.mapWithHud = true,
+		},
+	},
+	{
 		/* the HUD SELECT opens, in a column over the area's dimmed
 		 * scenery: see cbp_compose
 		 * (docs/games/crash-bandicoot-purple.md) */
@@ -32105,6 +32198,19 @@ static void las_eur(MapProfile* p) {
 	p->hud.moves[1].x = 68;
 }
 
+/* Lilo & Stitch 2 in Europe: a list of flags before the title, whose surfboard has no Hamsterviel Havoc; Lilo & Stitch in
+ * Japan: D3's screen first, its own lettering, no badge (LAS2-1) */
+static void ls2_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 850 }, { K_A, 4 }, { 0, 200 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskLS2P;
+}
+static void ls2_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1250 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskLS2J;
+}
+
 /* Screw Breaker: Goushin DoriRureRo (Japan): its own lettering, taller, its TM elsewhere (DDZ-1) */
 static void dd_jpn(MapProfile* p) {
 	p->logo.maxY = 140;
@@ -32123,6 +32229,9 @@ static const Variant variants[] = {
 	{ "BTAJ", "BTAE", 0, abof_jpn },
 	/* Screw Breaker: Goushin DoriRureRo (DDZ-1) */
 	{ "V49J", "V49E", 0, dd_jpn },
+	/* Lilo & Stitch 2 (LAS2-1) */
+	{ "BLSP", "BLSE", 0, ls2_eur },
+	{ "BLSJ", "BLSE", 0, ls2_jpn },
 	/* Lilo & Stitch (LAS-2) */
 	{ "ALTP", "ALTE", 0, las_eur },
 	/* Kaze no Klonoa: Yumemiru Teikoku (KEOD-1) */

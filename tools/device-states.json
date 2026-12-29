@@ -2388,6 +2388,38 @@
     "3": ["jp-town.ss", "In a house (you stand unseen at the door), all eight: the Status pages, no hand. Until this build, the logo here (GS2-1, GS2-2)"]
    }
   },
+  "lilo-and-stitch-2": {
+   "Lilo & Stitch 2 - Haemsterviel Havoc (USA)": {
+    "1": [
+     "us-docks.ss",
+     "The first level: face, lives, health and score over the map (LAS2-2). Then press START: the pause: the HUD stays, not white."
+    ],
+    "2": [
+     "us-weapons.ss",
+     "Two other weapons found: their pictures and counts under the score (LAS2-2)."
+    ],
+    "3": [
+     "us-map.ss",
+     "The map between levels: the logo (LAS2-5)."
+    ]
+   },
+   "Lilo & Stitch 2 (Europe) (En,Fr,De,Es)": {
+    "1": [
+     "eu-docks.ss",
+     "Europe: the same (LAS2-2)."
+    ],
+    "2": [
+     "eu-docks-german.ss",
+     "Europe in German: the same map (LAS2-2)."
+    ]
+   },
+   "Lilo & Stitch (Japan)": {
+    "1": [
+     "jp-docks.ss",
+     "Japan: the same (LAS2-2)."
+    ]
+   }
+  },
   "godzilla-domination": {
    "Godzilla - Domination! (USA)": {
     "1": [

@@ -1,0 +1,247 @@
+{
+ "game": "Lilo & Stitch 2",
+ "rules": "docs/games/lilo-and-stitch-2.md",
+ "cases": [
+  {
+   "id": "las2-logo-blse",
+   "kind": "logo",
+   "rom": "BLSE",
+   "desc": "BLSE logo extraction",
+   "rules": [
+    "GEN-1",
+    "LAS2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "las2-logo-blsp",
+   "kind": "logo",
+   "rom": "BLSP",
+   "desc": "BLSP logo extraction",
+   "rules": [
+    "GEN-1",
+    "LAS2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "las2-logo-blsj",
+   "kind": "logo",
+   "rom": "BLSJ",
+   "desc": "BLSJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "LAS2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "las2-us-docks",
+   "rom": "BLSE",
+   "state": "lilo-and-stitch-2/us-docks.ss",
+   "desc": "the first level: face, lives, health and score over the map",
+   "rules": [
+    "LAS2-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las2-us-docks-pause",
+   "rom": "BLSE",
+   "state": "lilo-and-stitch-2/us-docks.ss",
+   "desc": "the pause: the HUD stays, not white",
+   "rules": [
+    "LAS2-4"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "LAS2-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las2-us-docks-talk",
+   "rom": "BLSE",
+   "state": "lilo-and-stitch-2/us-docks.ss",
+   "desc": "B starts a conversation: face and words on the game screen, the HUD held on the second",
+   "rules": [
+    "LAS2-2",
+    "LAS2-3"
+   ],
+   "shots": {
+    "talk": 300
+   },
+   "input": [
+    [
+     160,
+     "B"
+    ],
+    [
+     165,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "LAS2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las2-us-weapons",
+   "rom": "BLSE",
+   "state": "lilo-and-stitch-2/us-weapons.ss",
+   "desc": "two other weapons found: their pictures and counts under the score",
+   "rules": [
+    "LAS2-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las2-us-map",
+   "rom": "BLSE",
+   "state": "lilo-and-stitch-2/us-map.ss",
+   "desc": "the map between levels: the logo",
+   "rules": [
+    "LAS2-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "LAS2-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "LAS2-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "las2-eu-docks",
+   "rom": "BLSP",
+   "state": "lilo-and-stitch-2/eu-docks.ss",
+   "desc": "Europe: the same",
+   "rules": [
+    "LAS2-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las2-jp-docks",
+   "rom": "BLSJ",
+   "state": "lilo-and-stitch-2/jp-docks.ss",
+   "desc": "Japan: the same",
+   "rules": [
+    "LAS2-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las2-eu-docks-german",
+   "rom": "BLSP",
+   "state": "lilo-and-stitch-2/eu-docks-german.ss",
+   "desc": "Europe in German: the same map",
+   "rules": [
+    "LAS2-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "LAS2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  }
+ ]
+}

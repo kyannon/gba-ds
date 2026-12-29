@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"fdb65322": ("lilo-and-stitch-2", "GEO", "OVERLOAD"),  # device: a conversation is on the HUD's own layer
+	"acfe49f4": ("lilo-and-stitch-2", "GEO", "INCOMPLETE"),  # device: their counts and pictures at the top right had no place: cut, over the health bar
 	"476918a9": ("lilo-and-stitch", "TIM", "RACE"),  # device: the sprites go before the fade does: the HUD off, the logo up
 	"e54fa647": ("lilo-and-stitch", "TIM", "RACE"),  # device: the HUD known only once its sprites are drawn: one frame late
 	"0a8ab1e4": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the split went off as the pause's menu moved
@@ -1285,4 +1287,6 @@ FIX_DETAIL = {
 	"3f76afcc": dict(rule="KEOD-7", fix="sturdy"),
 	"476918a9": dict(rule="LAS-4", fix="sturdy"),
 	"e54fa647": dict(rule="LAS-2", fix="sturdy"),
+	"fdb65322": dict(rule="LAS2-3", fix="sturdy"),
+	"acfe49f4": dict(rule="LAS2-2", fix="sturdy"),
 }
