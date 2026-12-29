@@ -3676,7 +3676,13 @@ int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, in
 		char first[20] = "", word[20];
 		for (const char* p = codes[c]; (p = cheat_word(p, word));) {
 			if (strchr(word, ':')) {
-				if (mCheatAddLine(set, word, GBA_CHEAT_VBA)) ++added;
+				/* (an address outside the GBA's memory is a Code Breaker code
+				 * written with a colon, as armGBA takes it: Summon Night -
+				 * Swordcraft Story 2's "820001A8:FFFF") */
+				unsigned long area = strtoul(word, NULL, 16) >> 24;
+				bool cb = (area < 0x2 || area > 0xD) && strlen(word) == 13;
+				if (cb) word[8] = ' ';
+				if (mCheatAddLine(set, word, cb ? GBA_CHEAT_CODEBREAKER : GBA_CHEAT_VBA)) ++added;
 				else fprintf(stderr, "cheat %s: mGBA rejected \"%s\"\n", name ? name : "", word);
 				continue;
 			}
