@@ -43,7 +43,9 @@ full-screen title picture rather than drawn on a layer of their own.
         of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
         are given with it)
     tools/make_logo_masks.py UY=AYIE.png  (Urban Yeti!: the title frame at the logo's frame, see uy)
-    tools/make_logo_masks.py MAD=BMFE.png  (Madden NFL 2005: the main menu's frame, at the logo's frame, see mad)
+    tools/make_logo_masks.py MAD=BMFE.png MADB=BMFE-back.png  (Madden NFL 2005: the main menu's frame, at the logo's
+        frame, and its picture without the disc: 240x160 at 0x0830A9F0, a byte a pixel, colours at 0x0830A7F0, the
+        screen's (0, 0) its (1, 1); see mad)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
     tools/make_logo_masks.py NSU=BNSE.png NSU2=BNFE.png NSMW=BNWE.png SRR=A4AE.png SRRE=A4AX-logo.png DR3=B3RE.png
@@ -2083,10 +2085,16 @@ def uy(a):
     return ndimage.binary_fill_holes(ndimage.binary_dilation(ink, ball))
 
 
-def mad(a):
+def mad(a, back=None):
     """Madden NFL 2005: the main menu's disc (MAD-1). The menu is blue, the disc and its lettering aren't: kept are the
     disc's middle, the ring round it and MADDEN's own box, each where it isn't blue. The menu's thin lines cross the
-    first M: its black pixels there are drawn black."""
+    first M: its black pixels there are drawn black.
+
+    Round it, its shadow and its smooth edge, see-through. `back` is the menu's picture without the disc (MADB, from
+    the ROM), so what darkens it can be measured: the disc's own shape 4 and a half pixels right and 4 down, blurred
+    by 1.5, half black, within 3 parts in 100 of the menu everywhere nothing else is drawn. An edge pixel is the
+    colour of the disc beside it over that shadow, by as much as fits the menu; where the menu's lines cross it, by how
+    much of the disc is round it."""
     yy, xx = np.mgrid[0:H, 0:W]
     top, low = a.max(axis=2), a.min(axis=2)
     blue = a[..., 2] - a[..., 0] > 16
@@ -2100,7 +2108,36 @@ def mad(a):
             above = top[y - 1, x] == 0 or patch[y - 1, x] == 0
             if dark[y, x] and (above or top[y + 1, x] == 0) and top[y, x - 1] < 100 and top[y, x + 1] < 100:
                 patch[y, x] = 0
-    return m, patch
+    if back is None:
+        return m, patch
+    solid = m.astype(float)
+    shade = 0.508 * ndimage.shift(ndimage.gaussian_filter(solid, 1.48), (3.91, 4.53), order=1)
+    near = ndimage.gaussian_filter(solid, 0.7)
+    art = np.where((patch == 0)[..., None], 0, a).astype(float)
+    # (the ring's own last pixels are part menu too; MADDEN's box has a grey line there, left as it is)
+    rim = m & ~ndimage.binary_erosion(m) & ((yy < 62) | (yy > 86))
+    deep = m & ~rim
+    ink = np.stack([ndimage.uniform_filter(art[..., k] * deep, 5) for k in range(3)], 2)
+    ink /= np.maximum(ndimage.uniform_filter(deep.astype(float), 5), 1e-6)[..., None]
+    for y, x in np.argwhere(rim | (~m & ((shade > 0.02) | (near > 0.05)))):
+        s, cover = min(max(shade[y, x], 0), 1), 0.0
+        if m[max(0, y - 1):y + 2, max(0, x - 1):x + 2].any():
+            under = back[y, x] * (1 - s)
+            d = ink[y, x] - under
+            cover = float(np.clip((d * (a[y, x] - under)).sum() / max((d * d).sum(), 1), 0, 1))
+            if np.abs(under + d * cover - a[y, x]).max() > 24:
+                # (0.5 on a straight edge: a speck out on its own nearly goes, a pixel in a dent is filled)
+                cover = float(np.clip((near[y, x] - 0.2) / 0.55, 0, 1))
+        alpha = cover + (1 - cover) * s
+        if alpha < 0.02:
+            continue
+        r, g, b = (int(round(v)) for v in np.clip(ink[y, x] * cover / alpha, 0, 255))
+        patch[y, x] = int(255 - round(alpha * 255)) << 24 | r << 16 | g << 8 | b
+    # the shadow is on two sides only: a pixel as good as clear as far out on the others, so the disc stays in the middle
+    ys, xs = np.nonzero(m)
+    ey, ex = np.nonzero(patch >= 0)
+    patch[ys.min() + ys.max() - ey.max(), xs.min() + xs.max() - ex.max()] = 254 << 24
+    return m | (patch >= 0), patch
 
 
 def sims(a):
@@ -2444,10 +2481,10 @@ MASKS = (("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, 
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("SSS", sss),
-         ("RCRJ", rcr_jpn), ("UY", uy), ("MAD", mad),
+         ("RCRJ", rcr_jpn), ("UY", uy), ("MAD", lambda a: mad(a, FRAMES["MADB"])),
          ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
+INPUTS = ("MADB", "SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
 
 
 def runs(mask):

@@ -23853,6 +23853,8 @@ static void tsb_jpn(MapProfile* p) {
 #define MAD_SIDE_TEAM 0x02006300 /* (halfwords) the teams on the scoreboard's left and right */
 #define MAD_SCORE(team) (0x0201BDC0u + (uint32_t) (team) * 0x2150u + 0x20A4u) /* (byte) */
 #define MAD_TIMEOUTS(team) (MAD_SCORE(team) + 2) /* (byte) */
+#define MAD_BACK 0x0830A9F0    /* the play selection's blue picture: 240x160, a byte a pixel, its colours just before it */
+#define MAD_BACK_PAL 0x0830A7F0
 #define MAD_FONT 0x082321A0    /* the scoreboard's two fonts: height, 256 glyphs, widths; a byte a pixel */
 #define MAD_FONT_BIG 0x0823C468
 #define MAD_FONT_WIDTHS 0x404
@@ -23873,13 +23875,13 @@ static struct {
 	char qtr[4];
 	uint16_t hud[GBA_W * MAD_HUD_H], card[MAD_CARD_W * MAD_CARD_H];
 } mad; /* (kept in states: composeKeep) */
-static bool madWasUp, madCardOk[3], madFresh;
+static bool madWasUp, madCardOk[3], madFresh, madOpen;
 static int madTick;
 
 static void mad_forget(void) {
 	memset(&mad, 0, sizeof(mad));
 	mad.side = -1;
-	madWasUp = false, madFresh = true, madTick = 0;
+	madWasUp = madOpen = false, madFresh = true, madTick = 0;
 	memset(madCardOk, 0, sizeof(madCardOk));
 }
 
@@ -23892,10 +23894,16 @@ static uint16_t mad_vram(Emu* e, int x, int y) {
 	return emu_read16(e, 0x06000000u + (uint32_t) ((y + 1) * GBA_W + (x < GBA_W - 1 ? x + 1 : x)) * 2) & 0x7FFF;
 }
 
-/* The scoreboard off the play selection, once it's all there: its two long lines are. The wind's arrow is two sprites. */
-static bool mad_take_hud(Emu* e) {
+/* the play selection's scoreboard is in the bitmap, all of it: its two long lines are */
+static bool mad_hud_there(Emu* e) {
 	for (int x = 80; x < 120; ++x)
 		if (mad_vram(e, x, MAD_HUD_Y) != MAD_GREY || mad_vram(e, x, MAD_HUD_Y + 30) != 0x739C) return false;
+	return true;
+}
+
+/* The scoreboard off the play selection. The wind's arrow is two sprites. */
+static bool mad_take_hud(Emu* e) {
+	if (!mad_hud_there(e)) return false;
 	for (int i = 0; i < GBA_W * MAD_HUD_H; ++i) mad.hud[i] = mad_vram(e, i % GBA_W, MAD_HUD_Y + i / GBA_W);
 	for (int i = 15; i >= 0; --i) {
 		uint32_t at = 0x07000000u + (uint32_t) i * 8;
@@ -24059,6 +24067,41 @@ static void mad_hide(Emu* e) {
 	emu_hide_sprites(e, n ? r : NULL, n);
 }
 
+/* The play selection's own scoreboard off the game screen while the second screen has it (MAD-8): the blue picture the
+ * game draws it over, in its rows, as dark as the game's fade has it. Only the picture shown: the game's is untouched */
+static void mad_uncover(Emu* e) {
+	enum { TOP = MAD_HUD_Y - 1, ROWS = MAD_HUD_H + 1 };
+	BIG(uint16_t, back, GBA_W * ROWS);
+	static bool made, ours;
+	if (!back) return;
+	if (!made) {
+		made = true;
+		ours = emu_read32(e, 0x08012E38) == MAD_BACK && emu_read32(e, 0x08012E3C) == MAD_BACK_PAL; /* (the game's own pointers) */
+		for (int i = 0; ours && i < GBA_W * ROWS; ++i) {
+			int x = i % GBA_W + 1, y = TOP + i / GBA_W + 1;
+			uint32_t n = emu_read8(e, MAD_BACK + (uint32_t) (y * GBA_W + (x < GBA_W ? x : GBA_W - 1)));
+			back[i] = emu_read16(e, MAD_BACK_PAL + n * 2) & 0x7FFF;
+		}
+	}
+	if (!ours) return;
+	int dark = (emu_io16(e, 0x50) & 0xC0) == 0xC0 ? emu_io16(e, 0x54) & 31 : 0;
+	if (dark > 16) dark = 16;
+	for (int i = 0; i < GBA_W * ROWS; ++i) {
+		if (i % GBA_W == GBA_W - 1) continue; /* (past the bitmap's edge) */
+		uint32_t c = 0;
+		for (int k = 0; k < 3; ++k) {
+			uint32_t v = (uint32_t) (back[i] >> k * 5 & 31) << 3;
+			v = (v - v * (uint32_t) dark / 16) & 0xF8;
+			c |= (v | v >> 5) << k * 8;
+		}
+		emu_fb_put(e, i % GBA_W, TOP + i / GBA_W, 0xFF000000u | c);
+	}
+	/* the row above: a formation's lower border, which the game's shade for the team's emblem runs into (it hardly showed
+	 * beside the scoreboard): all of it as its left end */
+	if (mad_vram(e, 40, TOP - 1) == 0x4210)
+		for (int x = 40, c = (int) emu_pixel(e, 40, TOP - 1); x < 180; ++x) emu_fb_put(e, x, TOP - 1, (uint32_t) c | 0xFF000000u);
+}
+
 static const uint32_t* mad_live_view(Emu* live, const char* rom) {
 	(void) rom;
 	BIG(uint32_t, out, GBA_W * GBA_H);
@@ -24078,6 +24121,9 @@ static const uint32_t* mad_live_view(Emu* live, const char* rom) {
 	bool timeBox = !bitmap && mad_time_box(live);
 	mad_hide(live);
 	if (!mad.have) return NULL;
+	/* (the play selection stays up, fading, after its phase is over; the pause menu, a bitmap too, hasn't those lines) */
+	madOpen = bitmap && (madWasUp || (madOpen && mad_hud_there(live)));
+	if (madOpen) mad_uncover(live);
 	uint32_t secs = emu_read32(live, MAD_CLOCK), pc = emu_read32(live, MAD_PLAY_CLOCK);
 	/* an audible: the play isn't the card's any more (MAD-4). Told between lining up and the snap only: a kick, a turnover
 	 * and the end of a play change the numbers too, and a kickoff (no play clock) has no audibles */
@@ -31475,7 +31521,7 @@ static const MapProfile profiles[] = {
 		.composeKeep = { &mad, sizeof(mad) },
 		.hud = { .fadeLit = screen_fade_lit },
 		/* the main menu's disc: the title's has a player's arm over it. A mask (tools/make_logo_masks.py, mad) (MAD-1) */
-		.logo = { .steps = { { 0, 1100 }, { K_START, 3 }, { 0, 160 } }, .mask = &logoMaskMAD, .rev = 1 },
+		.logo = { .steps = { { 0, 1100 }, { K_START, 3 }, { 0, 160 } }, .mask = &logoMaskMAD, .rev = 4 },
 	},
 	{
 		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). In a level, the level's map (tj_live_view, TJ-3);

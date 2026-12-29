@@ -73,7 +73,8 @@
     "MAD-3",
     "MAD-4",
     "MAD-5",
-    "MAD-6"
+    "MAD-6",
+    "MAD-8"
    ],
    "input": [
     [
@@ -111,7 +112,8 @@
     "pass": 540,
     "run": 700,
     "tackled": 940,
-    "next": 1130
+    "next": 1130,
+    "fading": 78
    },
    "checks": [
     {
@@ -223,6 +225,29 @@
        960,
        680,
        "00ad00"
+      ]
+     ]
+    },
+    {
+     "rule": "MAD-8",
+     "what": "the scoreboard's grey line not on the play selection",
+     "type": "not_pixels",
+     "shot": "choose",
+     "probes": [
+      [
+       354,
+       318,
+       "a5a5a5"
+      ],
+      [
+       474,
+       318,
+       "a5a5a5"
+      ],
+      [
+       434,
+       438,
+       "e7e7e7"
       ]
      ]
     }
@@ -394,7 +419,8 @@
    "state": "madden-nfl-2005/us-select.ss",
    "desc": "the plays flipped with SELECT, then one chosen (R): the flipped card",
    "rules": [
-    "MAD-4"
+    "MAD-4",
+    "MAD-8"
    ],
    "input": [
     [
@@ -434,7 +460,8 @@
    "state": "madden-nfl-2005/us-select-defence.ss",
    "desc": "in defence: your own play from the top cards, with the message across the computer's; the computer's play never",
    "rules": [
-    "MAD-4"
+    "MAD-4",
+    "MAD-8"
    ],
    "input": [
     [

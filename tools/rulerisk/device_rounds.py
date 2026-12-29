@@ -1167,4 +1167,7 @@ ROUNDS = {
 		("2026-12-28", "side build need-for-speed-underground-2 (b521e081)", 1),  # a drift event's total away from the screen's top
 		("2026-12-28", "side build need-for-speed-underground-2 (4d19398e)", 0),  # "all looks good now"
 	],
+	"madden-nfl-2005": [
+		("2026-12-29", "side build madden-nfl-2005 2 (254903a4)", 0),  # "all tests pass on device"; the logo's shadow and no scoreboard on the play selection are requests
+	],
 }
