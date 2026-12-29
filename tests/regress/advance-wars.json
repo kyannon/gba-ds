@@ -1814,6 +1814,7 @@
     "list-rom-path": 200
    },
    "golden_mask": [
+    [300, 1490, 420, 1520],
     [
      870,
      600,
@@ -2232,6 +2233,7 @@
     }
    ],
    "golden_mask": [
+    [300, 1490, 420, 1520],
     [
      870,
      725,
@@ -2965,6 +2967,134 @@
      140,
      70
     ]
+   ]
+  },
+  {
+   "id": "aw-list-start-press",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "a game resumed from the list with A held on into it: the A opens no menu there; let go and pressed again, it does",
+   "rules": [
+    "GEN-37"
+   ],
+   "state_files": {
+    "AWRE.slot1.state": "advance-wars/us-cursor-empty.ss"
+   },
+   "config": {
+    "update_check": 0,
+    "auto_load": 1
+   },
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     150,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "held": 130,
+    "let-go": 190,
+    "again": 240
+   },
+   "checks": [
+    {
+     "rule": "GEN-37",
+     "what": "no menu while A is held",
+     "type": "not_pixels",
+     "shot": "held",
+     "screen": "game",
+     "probes": [
+      [
+       800,
+       172,
+       "100808"
+      ],
+      [
+       820,
+       172,
+       "100808"
+      ],
+      [
+       720,
+       196,
+       "100808"
+      ],
+      [
+       740,
+       196,
+       "100808"
+      ]
+     ]
+    },
+    {
+     "rule": "GEN-37",
+     "what": "nor once it's let go",
+     "type": "not_pixels",
+     "shot": "let-go",
+     "screen": "game",
+     "probes": [
+      [
+       800,
+       172,
+       "100808"
+      ],
+      [
+       820,
+       172,
+       "100808"
+      ],
+      [
+       720,
+       196,
+       "100808"
+      ],
+      [
+       740,
+       196,
+       "100808"
+      ]
+     ]
+    },
+    {
+     "rule": "GEN-37",
+     "what": "the menu at the next press",
+     "type": "pixels",
+     "shot": "again",
+     "screen": "game",
+     "probes": [
+      [
+       800,
+       172,
+       "100808"
+      ],
+      [
+       820,
+       172,
+       "100808"
+      ],
+      [
+       720,
+       196,
+       "100808"
+      ],
+      [
+       740,
+       196,
+       "100808"
+      ]
+     ]
+    }
    ]
   },
   {

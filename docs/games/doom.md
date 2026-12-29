@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `ADME` entry; what it needs is in `src/doom.inc` |
 | Tests | `tests/regress/doom.json` (`tools/regress.py doom`) |
 | Toggle | `none`: one picture, the map (GEN-14) |
-| Status | new, on its branch `game/doom`: tried on the device twice (Dec 28, 2026); the view moved down with rows of its own over it since then, not tried there yet |
+| Status | new in v2.0; tried on the device five times (Dec 28, 2026), the two-stick controls on Android; good |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list doom`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -33,7 +33,7 @@ Doom's own automap is what a player stops for most often: SELECT swaps the view 
 
 **DOOM-5. Everywhere else: the logo.** The title, the demos' menus, LOADING, a level's end with its tally, and the story texts show the logo.
 
-**DOOM-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps, and runs when pushed all the way; the right stick turns; R1 fires; the bottom and left buttons open doors and press switches; the top button takes the next weapon, L1 and the right button the one before; SELECT is the automap. It works with each of the game's six control sets (Set Control, A to F). In sets C, D and E the game sidesteps with a button and the D-pad's left and right, so there the right stick's turn comes before a sidestep. In sets D and E the game has one weapon button, which goes one way. Moving never changes the weapon: where a step and the run or door button together are a weapon's buttons (sets B and F), the run is let go, or the step while the door button is down. While your own automap is open, the left stick only walks, and the weapon buttons do nothing (L is the automap's own button there).
+**DOOM-6. Two-stick controls.** With **FPS** under Controls (GEN-38): the left stick walks and sidesteps, and runs when pushed all the way; the right stick turns; R1 fires; the bottom and left buttons open doors and press switches; the top button takes the next weapon, L1 and the right button the one before; SELECT is the automap. It works with each of the game's six control sets (Set Control, A to F). In sets C, D and E the game sidesteps with a button and the D-pad's left and right, so there the right stick's turn comes before a sidestep. In sets D and E the game has one weapon button, which goes one way. Moving never changes the weapon: where a step and the run or door button together are a weapon's buttons (sets B and F), the run is let go, or the step while the door button is down. While your own automap is open, the left stick only walks, and the weapon buttons do nothing (L is the automap's own button there).
 
 **DOOM-7. The PC conversion.** The romhack GBADoom-PC 1.7 puts another engine in the cartridge, with the PC game's sounds, levels and menus. It has the same second screen as the game (DOOM-1 to DOOM-5), with its own logo, status bar and map, and the logo while a recorded demo plays. A message the game writes over its map stays on the game screen only. As a level starts, the logo stays until the old picture has melted away. With **FPS** (DOOM-6): the left stick walks and sidesteps, and runs when pushed all the way; the right stick turns; R1 fires; the bottom and left buttons open doors and press switches; the top button takes the next weapon, L1 and the right button the one before; SELECT is the automap. In this engine one button (A) runs and opens doors, and with L or R it changes weapon instead of sidestepping. So a sidestep, straight or slanting, is at walking speed, and holding the door button stops it. With the game's own **Always Run** on (Options), every step runs, sideways too.
 
@@ -62,9 +62,3 @@ The PC conversion's (GBADoom-PC 1.7), all different, checked from power-on, thro
 - **Other versions of GBADoom.** Its ROM has no game code, so GBA DS knows it by its checksum: only GBADoom-PC 1.7 (`1f9f7248`). Another version would need its addresses found again.
 - **The PC conversion as a level ends.** The game melts the old picture away, status bar included, so for less than a second the bar is seen on the game screen as it melts. A saved game loaded in the middle of a level can show the melting picture in the bar's place, as briefly.
 - **The map at another zoom.** It's shown at the size the game opens it.
-
-## For the merge
-
-- **Changelog (New games):** **Doom**: the status bar and the automap on the second screen while you play, always up to date. Works with the PC conversion romhack GBADoom-PC 1.7 too. With two analog sticks, pick **FPS** controls: left stick to move, right stick to turn, R1 to fire.
-- **Wiki, Supported games:** Doom (USA, Europe). In a level: the status bar, and under it the game's automap with the level's name. While your own automap is open: the status bar and the logo. Controls: GBA or FPS (two sticks). Works with the PC conversion romhack (GBADoom-PC 1.7).
-- **Philosophy, exceptions:** the two-stick controls (GEN-36), in the exceptions list beside the four-button and SNES layouts (written on the shared branch).

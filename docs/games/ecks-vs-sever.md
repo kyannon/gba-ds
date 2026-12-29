@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AESE` entry; what it needs is in `src/ecks.inc` |
 | Tests | `tests/regress/ecks-vs-sever.json` (`tools/regress.py ecks-vs-sever`) |
 | Toggle | `none`: one picture, the HUD (GEN-14) |
-| Status | new, on its branch `game/ecks-vs-sever`: tried on the device twice (Dec 28, 2026), good; the two-stick controls still to try on a device with two sticks |
+| Status | new in v2.0; tried on the device four times (Dec 28, 2026), the two-stick controls on Android; good |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list ecks-vs-sever`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -33,7 +33,7 @@ The game has no map, and no page of objectives once a mission has begun: its pau
 
 **EVS-5. Everywhere else: the logo.** The title, the menus, the briefings and a mission's end show the logo.
 
-**EVS-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons act (doors, switches); the right button and L1 crouch while held; the top button and SELECT take the next weapon. With the sniper rifle, R1 raises the scope and then fires; the right stick aims, up and down too, and the left stick zooms (up is closer).
+**EVS-6. Two-stick controls.** With **FPS** under Controls (GEN-38): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons act (doors, switches); the right button and L1 crouch while held; the top button and SELECT take the next weapon. With the sniper rifle, R1 raises the scope and then fires; the right stick aims, up and down too, and the left stick zooms (up is closer).
 
 **EVS-7. Fades.** As a mission starts, as it's completed, and as you leave it from the pause menu, the second screen fades with the game screen, and the HUD never shows on the game screen. After the black, the logo comes up.
 
@@ -48,9 +48,3 @@ The game has no map, and no page of objectives once a mission has begun: its pau
 - **Europe's release (`AESP`).** Its ROM wasn't in the files, so it isn't supported. It should need only a variant: the two addresses above, and the title's timing.
 - **A mission's end** was seen by setting the game's state to it, not by playing one through. **Mission Failed** wasn't reached.
 - **Multiplayer.** Not looked at.
-
-## For the merge
-
-- **Changelog (New games):** **Ecks vs. Sever** (USA): your health, ammunition and clips, twice as big, on the second screen. With two analog sticks, pick **FPS** controls: left stick to move, right stick to turn, R1 to fire.
-- **Wiki, Supported games:** Ecks vs. Sever (USA). In a mission: health, ammunition and clips at twice their size. Controls: GBA or FPS (two sticks).
-- **Philosophy, exceptions:** the HUD at twice its size; the two-stick controls (GEN-36), in the exceptions list beside the four-button and SNES layouts (written on the shared branch).

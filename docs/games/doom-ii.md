@@ -8,7 +8,7 @@
 | Profile | `src/profiles.c`: the `A9DE` entry (both releases have the same addresses); what it needs is in `src/doom_ii.inc` |
 | Tests | `tests/regress/doom-ii.json` (`tools/regress.py doom-ii`) |
 | Toggle | `none`: one picture, the map (GEN-14) |
-| Status | new, on its branch `game/doom-ii`: tried on the device twice (Dec 28, 2026); the view moved down with rows of its own over it since then, not tried there yet |
+| Status | new in v2.0; tried on the device four times (Dec 28, 2026), the two-stick controls on Android; good |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list doom-ii`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -30,7 +30,7 @@ As in [Doom](doom.md), the automap is what a player stops for, so it moves to th
 
 **DOOM2-5. Everywhere else: the logo.** The title, the menus, a level's end and the story texts show the logo.
 
-**DOOM2-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons open doors and press switches; the top button takes the next weapon, L1 and the right button the one before; SELECT is the automap. It reads the game's own list of buttons, so it works with every setup in Options. Moving never changes the weapon: where a sidestep and the door button together are a weapon's buttons, the sidestep stops while the door button is down. The game runs by itself (Always Run is on at first; Options has it).
+**DOOM2-6. Two-stick controls.** With **FPS** under Controls (GEN-38): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons open doors and press switches; the top button takes the next weapon, L1 and the right button the one before; SELECT is the automap. It reads the game's own list of buttons, so it works with every setup in Options. Moving never changes the weapon: where a sidestep and the door button together are a weapon's buttons, the sidestep stops while the door button is down. The game runs by itself (Always Run is on at first; Options has it).
 
 **DOOM2-7. The PC conversion.** The romhack DoomII-PC-Conv 1.3.1, on Europe's ROM (the one it's made for) or the USA's, has the same second screen and the same two-stick controls as the game (DOOM2-1 to DOOM2-6).
 
@@ -54,9 +54,3 @@ What the copy changes (DOOM2-8): `0x02031F60`, the horizon's row, which the engi
 - **Control setups other than the first.** The automap is opened from START's menu where a setup has no button for it; this was written from the game's list and not played.
 - **The PC conversion past level 1**, or from a state of the unchanged game (its colours are then the unchanged game's: a state holds them).
 - **Multiplayer.** Not looked at: it needs two consoles.
-
-## For the merge
-
-- **Changelog (New games):** **Doom II**: the status bar and the automap on the second screen while you play. With two analog sticks, pick **FPS** controls: left stick to move, right stick to turn, R1 to fire.
-- **Wiki, Supported games:** Doom II (USA, Europe). In a level: the status bar, and under it the game's automap. While your own automap is open: the status bar and the logo. Controls: GBA or FPS (two sticks). Works with the PC conversion romhack (DoomII-PC-Conv 1.3.1).
-- **Philosophy, exceptions:** the two-stick controls (GEN-36), in the exceptions list beside the four-button and SNES layouts (written on the shared branch).

@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `A7OE` entry; what it needs is in `src/nightfire.inc` |
 | Tests | `tests/regress/007-nightfire.json` (`tools/regress.py 007-nightfire`) |
 | Toggle | `none`: one picture, the Objectives page (GEN-14) |
-| Status | new, on its branch `game/007-nightfire`: tried on the device twice (Dec 28, 2026), good; the two-stick controls still to try on a device with two sticks |
+| Status | new in v2.0; tried on the device four times (Dec 28, 2026), the two-stick controls on Android; good |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list 007-nightfire`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -32,7 +32,7 @@ NightFire keeps a mission's objectives on a page of START's menu, with plenty of
 
 **NF-5. Everywhere else: the logo.** The language screen, the menus, the mission list, the briefings, Mission Failed and a mission's end show the logo.
 
-**NF-6. Two-stick controls.** With **FPS** under Controls (GEN-36): the left stick walks and sidesteps; the right stick turns; R1 fires, and acts on what's in front of you, as the game's A does; the bottom button jumps; the right button ducks; the left button and SELECT reload; the top button takes the next weapon. L1 aims while held: the right stick then looks up and down too, and you stand still. Under water and in space, the right stick looks every way, and the left stick pushed up or the bottom button goes forward. It reads the game's own list of buttons, so it works with every setting in Controls.
+**NF-6. Two-stick controls.** With **FPS** under Controls (GEN-38): the left stick walks and sidesteps; the right stick turns; R1 fires, and acts on what's in front of you, as the game's A does; the bottom button jumps; the right button ducks; the left button and SELECT reload; the top button takes the next weapon. L1 aims while held: the right stick then looks up and down too, and you stand still. Under water and in space, the right stick looks every way, and the left stick pushed up or the bottom button goes forward. It reads the game's own list of buttons, so it works with every setting in Controls.
 
 **NF-7. Fades.** When Bond dies, and wherever else the game fades out, the second screen fades with it, the page and the HUD together. After the black, the logo comes up with Mission Failed.
 
@@ -50,9 +50,3 @@ NightFire keeps a mission's objectives on a page of START's menu, with plenty of
 - **A page with many objectives.** Four lines of text clear the health dial; a fifth would run into it. Missions 1, 7 and 8 were seen, with one or two lines.
 - **Missions 2 to 6, driving or other play modes, and a mission's end** weren't reached. The mission in space (9) was seen only until it fails, which it does within seconds from the state used here.
 - **The recorded run given with the game** doesn't play in GBA DS's emulator: it stops at the JV Games screen.
-
-## For the merge
-
-- **Changelog (New games):** **007: NightFire**: the mission's objectives on the second screen, with your health, ammunition and weapon. With two analog sticks, pick **FPS** controls: left stick to move, right stick to turn, R1 to fire, L1 to aim.
-- **Wiki, Supported games:** 007: NightFire (USA, Europe). In a mission: the Objectives page, with health, ammunition and weapon. Controls: GBA or FPS (two sticks).
-- **Philosophy, exceptions:** the HUD at one and a half times its size; the two-stick controls (GEN-36), in the exceptions list beside the four-button and SNES layouts (written on the shared branch).

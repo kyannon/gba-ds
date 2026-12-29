@@ -48,7 +48,7 @@ void ui_left_stick(float* x, float* y) {
 	*x = stickX, *y = stickY;
 }
 
-/* the right stick, the same (GEN-36) */
+/* the right stick, the same (GEN-38) */
 static float stickRX, stickRY;
 void ui_right_stick(float* x, float* y) {
 	*x = stickRX, *y = stickRY;
@@ -79,7 +79,7 @@ volatile int uiQuit;
 static Config* cfg;
 static uint64_t ticks;
 static SDL_GameController* pads[8];
-/* a controller with two sticks is there (GEN-36) */
+/* a controller with two sticks is there (GEN-38) */
 bool ui_two_sticks(void) {
 	for (int p = 0; p < 8; ++p) {
 		if (pads[p] && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_LEFTX) && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_LEFTY)

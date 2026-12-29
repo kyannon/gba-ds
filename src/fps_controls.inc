@@ -1,4 +1,4 @@
-/* GEN-36: first-person shooters played with two sticks, as on a console: the left stick walks and sidesteps, the
+/* GEN-38: first-person shooters played with two sticks, as on a console: the left stick walks and sidesteps, the
  * right one turns, R1 fires. (game.c's; a layout like the SNES's and the four-button one, kept in <game>.controls.)
  * The game only ever gets a GBA's buttons: what each thing is there right now is the profile's (controls.fps), from the
  * game's own control set. The right stick pushed part of the way presses the turn on and off, so it turns slowly. */

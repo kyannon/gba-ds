@@ -191,7 +191,7 @@ static uint32_t aheadFb[GBA_W * GBA_H]; /* the frame on screen, while the worker
 static bool debug; /* GBADS_DEBUG (declared again below) */
 static const struct MapProfile* ctlProf; /* NULL: no alternate layout for this game */
 static bool ctl_picker(void); /* its picker is offered here */
-static bool fps_live(void); /* (GEN-36) */
+static bool fps_live(void); /* (GEN-38) */
 
 /* One frame of the game with these keys (on the worker too, while the main
  * thread leaves the core alone). */
@@ -223,6 +223,7 @@ static struct {
 static void ww_step(uint32_t keys);
 static void ww_state_loaded(void);
 static float ww_rumble(float level);
+static float gb_rumble(float level);
 static void tilt_step(uint32_t keys);
 
 /* profile swallow: the game's keys held back while it matches (set in ss_setup) */
@@ -737,7 +738,7 @@ static bool hkAlone[HK_COUNT]; /* the action's button does it alone, without the
  * left stick (as the D-pad) isn't what gave it: the stick has hotkeys of its own */
 static bool hk_pressed(int b) {
 	if (b < 0 || !btn_pressed(b)) return false;
-	if (b >= B_LS_UP && b <= B_RS_RIGHT && fps_live()) return false; /* (the sticks are the game's: GEN-36) */
+	if (b >= B_LS_UP && b <= B_RS_RIGHT && fps_live()) return false; /* (the sticks are the game's: GEN-38) */
 	return !(b >= B_UP && b <= B_RIGHT && btnNow[B_LS_UP + b - B_UP]);
 }
 static bool hk_alone_btn(int b) {
@@ -3590,7 +3591,7 @@ static int ctl_tiles(void) {
 }
 
 static bool ctl_four(void) {
-	if (ctlProf && ctlProf->controls.fps && !ui_two_sticks()) return false; /* (GEN-36: picked, but no controller with two sticks now: the GBA's) */
+	if (ctlProf && ctlProf->controls.fps && !ui_two_sticks()) return false; /* (GEN-38: picked, but no controller with two sticks now: the GBA's) */
 	return ctlProf && (ctlMode == CTL_FOUR || (ctlMode == CTL_AUTO && ctlPlaying));
 }
 
@@ -3631,7 +3632,7 @@ static void ctl_save(void) {
  * buttons are Auto: the menus keep the GBA's A and B. */
 static void ctl_ask_first(void) {
 	if (!ctlProf || !library_controls_ask_built()) return;
-	if (ctlProf->controls.fps && !ui_two_sticks()) return; /* (GEN-36: only with two sticks; asked once there are) */
+	if (ctlProf->controls.fps && !ui_two_sticks()) return; /* (GEN-38: only with two sticks; asked once there are) */
 	snprintf(ctlPath, sizeof(ctlPath), "%s/%s.controls", cfg->stateDir, gp.base);
 	if (file_exists(ctlPath)) return;
 	bool alt = false;
@@ -3644,7 +3645,7 @@ static void ctl_ask_first(void) {
 	ctl_save();
 }
 
-#include "fps_controls.inc" /* (GEN-36: two sticks) */
+#include "fps_controls.inc" /* (GEN-38: two sticks) */
 
 /* the game has a picker here: a first-person shooter's only with two sticks */
 static bool ctl_picker(void) {
@@ -5857,8 +5858,9 @@ static void game_under(void* arg) {
 	if (menuOpen) draw_menu();
 }
 
-/* GB-19: a Game Boy cartridge's motor goes on and off from frame to frame, and each change was a command to the
- * device's, which the RG DS Plus froze under. One pulse that runs out by itself, then a rest, as WWT-11's.
+/* GEN-36, GB-19: a game's motor goes on and off from frame to frame, and each change was a command to the device's,
+ * which the RG DS Plus froze under (Drill Dozer: up to 60 in a second). One pulse that runs out by itself, then a rest,
+ * as WWT-11's: for every game with a motor, Game Boy, GBA and through the Game Boy Player.
  * Called once a frame; returns what ui_rumble is to keep the motor at: nothing. */
 static int gbRumWait;   /* frames until the next pulse can start */
 static long gbRumPulses;
@@ -8180,6 +8182,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	trace_memory("game loaded");
 	trace_phase("game");
 	const char* tracePh = "game";
+	/* the press that started it (the list's A) isn't the game's, however long it's held (GEN-37) */
+	suppress_held();
 	while (!done) {
 		Uint64 loopT0 = SDL_GetPerformanceCounter(); /* (before the wait for the frame buffer's thread: capture_throttle counts it) */
 		{
@@ -9249,7 +9253,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	webPlaying = false;
 #endif
 	ui_rumble(0);
-	if (gbRumPulses) fprintf(stderr, "rumble: %ld pulses sent this run (GB-19)\n", gbRumPulses);
+	if (gbRumPulses) fprintf(stderr, "rumble: %ld pulses sent this run (GEN-36)\n", gbRumPulses);
 	gbRumPulses = 0, gbRumWait = 0;
 	tX = trace_since("game exit: live view copies closed", tX);
 	emu_close(&emu); /* flushes the battery save */

@@ -396,7 +396,7 @@ static void core_output(bool full) {
 	uint32_t* dst = core_frame(&pitchPx);
 	core_draw(dst, pitchPx);
 	videoCb(dst, CORE_W, CORE_H, pitchPx * sizeof(*dst));
-	core_audio(full);
+	if (!full) core_audio(false); /* (a full frame's: as soon as it's run, retro_run) */
 }
 
 static uint32_t core_keys(void) {
@@ -935,6 +935,8 @@ void retro_run(void) {
 	if (copyReset) copyReset = false, second_jump(), second_restarted(); /* (the first instance's reset, in the copy) */
 	core_motion();
 	second_run_frame(core_keys());
+	/* (before the module steps, as in the app: a backdrop it takes runs a frame of its own and throws away the sound there) */
+	core_audio(true);
 	if (!copyLatched) core_rumble(coreOpts.rumble ? emu_rumble_level(&emu) : 0); /* (not twice, with run-ahead's copy) */
 	++sec.frame;
 	core_pick_check();

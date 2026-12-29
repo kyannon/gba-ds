@@ -407,7 +407,7 @@
    "state": "007-nightfire/us-play.ss",
    "desc": "the FPS layout with a two-stick controller: the left stick walks and sidesteps, the right one turns (part of the way: on and off, slowly), R1 fires, the top button changes weapon",
    "rules": [
-    "GEN-36",
+    "GEN-38",
     "NF-6"
    ],
    "input": [
@@ -482,13 +482,13 @@
    "golden": [],
    "checks": [
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "the FPS layout is on",
      "type": "log",
      "match": "^controls: fps$"
     },
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "in play",
      "type": "log",
      "match": "fps controls: play$"
@@ -506,13 +506,13 @@
      "match": "^frame (59|60|61): game keys 010$"
     },
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "part of the way: the turn pressed",
      "type": "log",
      "match": "^frame (89|90|91): game keys 020$"
     },
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "... and let go again a few frames on",
      "type": "log",
      "match": "^frame (93|94|95): game keys 000$"

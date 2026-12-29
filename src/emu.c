@@ -2696,6 +2696,7 @@ static bool bg_line_has_pal(int bg, int y, int pal) {
 
 static int copyAbove; /* emu_hud_copy_above */
 static int splitRows; /* emu_hud_rows */
+static bool splitLastRow; /* emu_hud_last_row */
 static int splitRowsBlack; /* emu_hud_rows_black: how many rows */
 /* emu_hud_rows_fill: from row fillFrom down, the layers fillOff off on the game and the line covered by an 8x8 tile */
 static int fillFrom, fillSx, fillSy;
@@ -2934,6 +2935,10 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
 		uint32_t* row = (uint32_t*) &g->outputBuffer[g->outputBufferStride * y];
 		for (int x = 0; x < GBA_W; ++x) row[x] &= 0xFF000000u;
+	}
+	if (split.active && splitLastRow && y == GBA_H - 1 && !splitCopying) {
+		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
+		memcpy(&g->outputBuffer[g->outputBufferStride * y], &g->outputBuffer[g->outputBufferStride * (y - 1)], GBA_W * sizeof(mColor));
 	}
 	if (split.active && split.keyOn && y >= split.keyY0 && y <= split.keyY1) key_apply(r, y);
 }
@@ -3317,6 +3322,10 @@ void emu_hud_rows_pic(Emu* e, int from, unsigned layersOff, const uint32_t* pic)
 	if (!from || !pic || from >= GBA_H) return;
 	memcpy(fillPic, pic, sizeof(uint32_t) * GBA_W * (GBA_H - from));
 	fillPicOn = true;
+}
+
+void emu_hud_last_row(bool on) {
+	splitLastRow = on;
 }
 
 void emu_hud_rows_black(int rows) {

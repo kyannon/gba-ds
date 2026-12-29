@@ -7687,7 +7687,7 @@ static void ca_draw_top(int scr, const CtlAsk* a) {
 		la_line(scr, TF_BOLD, r.w / 2, second ? cy - (int) (u * 6) : cy, (int) (u * 9), maxW, name, C_TEXT, true);
 		if (second) la_line(scr, TF_BOLD, r.w / 2, cy + (int) (u * 9), (int) (u * 6), maxW, second, C_DIM, true);
 	}
-	/* the two-stick layout in a line, while it's picked (GEN-36) */
+	/* the two-stick layout in a line, while it's picked (GEN-38) */
 	if (a->q->fps && a->pick == CA_ALT) la_line(scr, TF_BODY, r.w / 2, r.h - m - d * 2, cap, maxW, N_("Left stick: move. Right stick: turn. R1: fire."), C_TEXT, false);
 	/* the buttons */
 	int by = r.h - m - d / 2, x = m;

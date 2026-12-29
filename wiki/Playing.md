@@ -245,6 +245,8 @@ START, A or B closes the item screen; X or B closes a map. In conversations, the
 | Ballistic | act | act | crouch | aim | aim |
 | 007: NightFire | jump | reload | duck | aim (hold) | reload |
 
+In Doom, push the left stick all the way to run. In Doom's PC conversion, a sidestep is at walking speed, as the game has no buttons for a running one; turn on **Always Run** in the game's Options to run in every direction. Holding the door button there stops a sidestep.
+
 These games have no looking up or down as you walk, so the right stick only does that while you aim. In the games' own menus, the buttons are your usual ones, so A chooses. The D-pad always works as on the GBA. With no second stick connected, the game goes back to the GBA layout by itself. **GBA** keeps the GBA layout everywhere.
 
 The choice is remembered per game.

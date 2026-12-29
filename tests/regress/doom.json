@@ -195,7 +195,7 @@
    "state": "doom/us-weapons.ss",
    "desc": "the FPS layout with a two-stick controller: the left stick walks and sidesteps, the right one turns (part of the way: on and off, slowly), R1 fires, the top button changes weapon",
    "rules": [
-    "GEN-36",
+    "GEN-38",
     "DOOM-6"
    ],
    "input": [
@@ -254,13 +254,13 @@
    "golden": [],
    "checks": [
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "the FPS layout is on",
      "type": "log",
      "match": "^controls: fps$"
     },
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "in play",
      "type": "log",
      "match": "fps controls: play$"
@@ -278,13 +278,13 @@
      "match": "^frame (59|60|61): game keys 010$"
     },
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "part of the way: the turn pressed",
      "type": "log",
      "match": "^frame (89|90|91): game keys 020$"
     },
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "... and let go again a few frames on",
      "type": "log",
      "match": "^frame (93|94|95): game keys 000$"
@@ -317,7 +317,7 @@
    "desc": "the left stick all the way, each way: no weapon change, and a run only straight ahead",
    "rules": [
     "DOOM-7",
-    "GEN-36"
+    "GEN-38"
    ],
    "input": [
     [
@@ -404,7 +404,7 @@
    "desc": "the same with the game's Always Run on: A, which walks then, isn't pressed",
    "rules": [
     "DOOM-7",
-    "GEN-36"
+    "GEN-38"
    ],
    "input": [
     [
@@ -490,7 +490,7 @@
    "desc": "the first time, with two sticks: Default (GBA) or FPS (two sticks); FPS picked, then Play game",
    "rules": [
     "GEN-32",
-    "GEN-36",
+    "GEN-38",
     "DOOM-6"
    ],
    "input": [
@@ -535,7 +535,7 @@
      "match": "^controls: asking \\(first time played\\), GBA or FPS$"
     },
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "FPS in use",
      "type": "log",
      "match": "^controls: fps$"
@@ -551,7 +551,7 @@
    "state": "doom/us-play.ss",
    "desc": "FPS picked before, but no controller with two sticks now: the GBA's buttons, and no Controls row in the quick bar",
    "rules": [
-    "GEN-36"
+    "GEN-38"
    ],
    "input": [
     [
@@ -569,7 +569,7 @@
    "golden": [],
    "checks": [
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "A is the GBA's A",
      "type": "log",
      "match": "^frame (19|20|21): game keys 001$"
@@ -1192,7 +1192,7 @@
    "state": "doom/pc-play.ss",
    "desc": "the FPS layout with a two-stick controller: the left stick walks and sidesteps, the right one turns (part of the way: on and off, slowly), R1 fires, the top button changes weapon",
    "rules": [
-    "GEN-36",
+    "GEN-38",
     "DOOM-7"
    ],
    "input": [
@@ -1251,13 +1251,13 @@
    "golden": [],
    "checks": [
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "the FPS layout is on",
      "type": "log",
      "match": "^controls: fps$"
     },
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "in play",
      "type": "log",
      "match": "fps controls: play$"
@@ -1275,13 +1275,13 @@
      "match": "^frame (59|60|61): game keys 010$"
     },
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "part of the way: the turn pressed",
      "type": "log",
      "match": "^frame (89|90|91): game keys 020$"
     },
     {
-     "rule": "GEN-36",
+     "rule": "GEN-38",
      "what": "... and let go again a few frames on",
      "type": "log",
      "match": "^frame (93|94|95): game keys 000$"
