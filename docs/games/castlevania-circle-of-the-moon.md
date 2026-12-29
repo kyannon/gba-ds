@@ -22,9 +22,10 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **CVC-4. Last good map stays.** When the map can't be opened, the last good map stays up.
 
-**CVC-5. Logo before the first map.** Until the first map is captured, and at the title and file menus, the second screen shows the logo. It's the title's lettering without the black round it; in Japan the near-black in and round its lettering is the logo's own and stays.
+**CVC-5. Logo before the first map.** Until the first map is captured, and off the game (GAME OVER, the start-up logos, the title, the file menus, the opening's text), the second screen shows the logo, and the last map is dropped. (Until Dec 28, 2026 the last map stayed through all of those once there had been one.) It's the title's lettering without the black round it; in Japan the near-black in and round its lettering is the logo's own and stays.
 
 ## Not covered yet
 
 - Each release has one moment of play, its pause screen and the file menu. Boss fights, the Battle Arena, later areas and a scene in mid-play (CVC-4) haven't been run.
 - The other modes (Magician, Fighter, Shooter, Thief) haven't been tried.
+- A recorded run of the Japanese game (klmz's "all cards", 19 minutes) couldn't be played: it needs the cartridge's dump (`f3e41d73`). The one the tests have is the Castlevania Advance Collection's, where the sound driver is replaced by calls to the collection's own player (`swi 0x80` to `0x93`), so its frames take another time and it has no sound outside the collection.
