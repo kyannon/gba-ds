@@ -108,5 +108,6 @@ extern const LogoMask logoMaskSIA; /* Lady Sia: without the pink glow, LS-1 */
 extern const LogoMask logoMaskPMDJ; /* Pokemon Mystery Dungeon: Red Rescue Team (Japan): white round its black kana, PMD-1 */
 extern const LogoMask logoMaskWL4, logoMaskGZDJ; /* Wario Land 4 (USA, Europe), WL4-1; Gojira: Kaijuu Dairantou Advance (Japan), GZD-1 */
 extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
+extern const LogoMask logoMaskUY; /* Urban Yeti! */
 
 #endif
