@@ -31521,7 +31521,8 @@ static const MapProfile profiles[] = {
 	{
 		/* Top Gear Rally (docs/games/top-gear-rally.md; USA BTGE, Europe's Top Gear Rally BTGX and TG Rally BTGP, and
 		 * Japan's AYEJ). A race is display mode 2 (DISPCNT 0x9C42; the sky and the hills above the road are drawn by a
-		 * mode change part way down: BG1 there), BG2 the roadside, BG3 the road (BG2CNT 0x5089, BG3CNT 0xFC82). The
+		 * mode change part way down: BG1 there), BG2 the roadside, BG3 the road (BG2CNT 0x5089, BG3CNT 0xFC82, or 0xDC82 on
+		 * Paradise City and Great Heights, which don't wrap it round: issue #173). The
 		 * HUD is priority-0 sprites in palette 15: pos and your place at the top left, the clock at the top middle
 		 * (x 91-150, rows 5-20), the map dial (32x32, tile 544, at 8,121) at the bottom left, the rev dial with the
 		 * gear and the speed (x 181-239, from row 93) at the bottom right; the turn signs (32x32, from row 29) under
@@ -31539,10 +31540,10 @@ static const MapProfile profiles[] = {
 		          .hide = { { -64, -64, 300, 220, 0, 1023, -1, 0xFFFF & ~(1u << 13) } } },
 		.hud = {
 			.redraw = true, /* lines drawn again for its backdrop and its layers (the racing games' shared code) */
-			/* a race: mode 2 with the race's road layers (TGR-2, TGR-7) ... */
+			/* a race: mode 2 with the race's road layers, the road's wraparound bit either way (TGR-2, TGR-7) ... */
 			.on = { { 0x04000000, 0x0F07, 0x0C02, 2 }, { 0x0400000C, 0xFFFF, 0x5089, 2 },
-			        { 0x0400000E, 0xFFFF, 0xFC82, 2 } },
-			/* ... with the HUD's "pos" up (32x16 at 5,6): not the DEMO race (TGR-7) */
+			        { 0x0400000E, 0xDFFF, 0xDC82, 2 } },
+			/* ... with the HUD's "pos" up (32x8 at 5,6): not the DEMO race (TGR-7) */
 			.onWith = { 0, 0, 12, 12, 0, 1023, 0, 0, 0, 1u << 5 },
 			.onLost = 8,
 			/* START's pause (the HUD's sprites gone, the screen darkened: BLDY 8): the HUD's last picture kept (TGR-5) */
@@ -31553,8 +31554,8 @@ static const MapProfile profiles[] = {
 			.bgMask = 0,
 			/* the HUD's sprites by their places and shapes, not their tiles or palettes (after a pause the game loads
 			 * them again elsewhere, in palette 13): the rain's drops are 8x8 (the clock's two 8x8 marks are taken by
-			 * their exact places), the start lights are in row 40 */
-			.objs = { { -16, -16, 40, 30, 0, 1023, 0, 0, 0, (1u << 1) | (1u << 5) | (1u << 8) },
+			 * their exact places), the start lights are in row 40; 2nd's "nd" is 32x16, the other places' endings 16x16 (issue #173) */
+			.objs = { { -16, -16, 40, 30, 0, 1023, 0, 0, 0, (1u << 1) | (1u << 5) | (1u << 6) | (1u << 8) },
 			          /* (the clock's 16x16 and 8x16 figures, Arcade's "timer" label, 32x16; the turn signs, 32x32 from
 			           * row 29 under it, stay) */
 			          { 80, -16, 165, 20, 0, 1023, 0, 0, 0, (1u << 1) | (1u << 6) | (1u << 8) },
@@ -31569,6 +31570,7 @@ static const MapProfile profiles[] = {
 			 * the owner's report from the device, Dec 16, 2026) (TGR-4) */
 			.backdrop = 0xE,
 			.backdropRows = 160,
+			.backdropSky = true, /* Great Heights' sky is the backdrop colour, no layer: it came out black (issue #173) */
 			.backdropWhen = { { 0x04000054, 0x001F, 0, 2 } },
 			/* the clock to the top-right corner; the map dial twice as big in the bottom-left corner; pos and the rev
 			 * dial where they are (TGR-4: the owner's layout, Dec 16, 2026) */
