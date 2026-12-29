@@ -1164,6 +1164,48 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
 	],
+	"astro-boy-omega-factor": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the portrait cut off at the top; the pause dimmed on one line only
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # the boss's bar in the middle: a request
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"drill-dozer": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the Chips label cut; the device froze on the rumble
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # "no new crash ... as of yet"
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"go-go-beckham": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 0),  # the camera and coins moved: an answer, not a fault
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 1),  # the fades to white not followed
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"klonoa-empire-of-dreams": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the HUD back on the game screen in the pause's menu, and for a moment by Select Vision
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # the gems off the name: a request
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 1),  # a sign's instructions: the strip as the game has it, the logo on the second screen
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"lilo-and-stitch": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # the logo and the HUD for a moment as the pause comes and goes
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 1),  # the HUD for a frame after the scene before a level
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"lilo-and-stitch-2": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # dialogue on the second screen, its portrait on the first
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 1),  # the HUD broken once other weapons are found
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"tmnt": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # HITS and GO! on the wrong screen; the HUD flickers as the pause comes and goes
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 2),  # a row of the gauge left on the game screen; the combo's points by the score there
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
 	"need-for-speed-underground-2": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # the same, seen in the recording; the rest a change of layout
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults

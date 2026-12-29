@@ -531,6 +531,70 @@
     ]
    }
   },
+  "klonoa-empire-of-dreams": {
+   "Klonoa - Empire of Dreams (USA)": {
+    "1": [
+     "us-vision-1-1.ss",
+     "Vision 1-1: hearts, stars and gems on two planks over the sky; VISION 1-1 in the middle of its board, and the lives, on the game screen's strip (KEOD-2, KEOD-3). Then press START: the pause in Vision 1-1: the last picture stays."
+    ],
+    "2": [
+     "us-world-map.ss",
+     "The world map: the logo (KEOD-5)."
+    ],
+    "3": [
+     "us-vision-name.ss",
+     "VISION 1-1 written over the start of the vision: the planks are there already (KEOD-2, KEOD-3)."
+    ],
+    "4": [
+     "us-sign.ss",
+     "UP at a sign: its instructions on the game screen, the name and lives under them, the planks on the second screen (KEOD-7)."
+    ]
+   },
+   "Klonoa - Empire of Dreams (Europe)": {
+    "1": [
+     "eu-vision-1-1.ss",
+     "Europe, Vision 1-1: as in the USA (KEOD-2, KEOD-3)."
+    ]
+   },
+   "Kaze no Klonoa - Yumemiru Teikoku (Japan)": {
+    "1": [
+     "jp-hoverboard.ss",
+     "Japan, a hoverboard vision: gems out of 100, no stars (KEOD-2, KEOD-3)."
+    ],
+    "2": [
+     "jp-keys.ss",
+     "Japan, a late vision with a key held (KEOD-2, KEOD-3)."
+    ],
+    "3": [
+     "jp-three-keys.ss",
+     "Japan, through a door in a later world: white on both screens, then three keys (one not found yet) beside the hearts (KEOD-2, KEOD-3, KEOD-6)."
+    ],
+    "4": [
+     "jp-timed.ss",
+     "Japan, a vision against the clock: the clock stays on the game screen (KEOD-2, KEOD-3)."
+    ],
+    "5": [
+     "jp-boss-reversed.ss",
+     "Japan, a boss's upside-down world: the planks stay (KEOD-2, KEOD-3)."
+    ],
+    "6": [
+     "jp-map-bare.ss",
+     "Japan, the way to a vision, its strip still bare: the logo, no planks (KEOD-5)."
+    ],
+    "7": [
+     "jp-no-hearts.ss",
+     "Japan, all hearts lost as he falls: the planks stay (KEOD-2, KEOD-3)."
+    ],
+    "8": [
+     "jp-last-boss.ss",
+     "Japan, the last boss: the floating island behind the planks (KEOD-2, KEOD-3)."
+    ],
+    "9": [
+     "jp-boss.ss",
+     "Japan, a boss just beaten: hearts and lives, plain wood between (KEOD-2)."
+    ]
+   }
+  },
   "breath-of-fire": {
    "Breath of Fire (USA)": {
     "1": [
@@ -1268,6 +1332,18 @@
     ]
    }
   },
+  "go-go-beckham": {
+   "Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-trial-2.ss",
+     "The second trial: count, hearts, camera and coins over the forest (GGB-2, GGB-3). Then press START: the pause: its words stay on the game screen, the counters on the second."
+    ],
+    "2": [
+     "eu-club.ss",
+     "The club: the logo (GGB-5)."
+    ]
+   }
+  },
   "f-zero-climax": {
    "F-Zero - Climax (Japan)": {
     "1": [
@@ -1708,6 +1784,44 @@
     ]
    }
   },
+  "tmnt": {
+   "TMNT (USA) (En,Fr,Es)": {
+    "1": [
+     "us-act-1.ss",
+     "Act 1: Raph's face, health and gauge over the street (TMNT-2, TMNT-3). Then press START: the pause in Act 1: the HUD stays on the second screen."
+    ],
+    "2": [
+     "us-act-1-fight.ss",
+     "A fight in Act 1: lives and hits counted (TMNT-2, TMNT-3)."
+    ],
+    "3": [
+     "us-act-1-bonus.ss",
+     "A combo's points on their way into the score, on the second screen; the money there all along (TMNT-3, TMNT-2)."
+    ],
+    "4": [
+     "us-act-1-hits.ss",
+     "A combo: its count and HITS on the game screen, beside the fighters (TMNT-2, TMNT-3)."
+    ],
+    "5": [
+     "us-act-1-go.ss",
+     "The street is clear: GO! on the game screen, the money on the second (TMNT-2, TMNT-3)."
+    ],
+    "6": [
+     "us-act-7.ss",
+     "Act 7 (Leo, a longer health bar): the pieces at one and a half times their size (TMNT-2)."
+    ],
+    "7": [
+     "us-slots.ss",
+     "Select Slot: the logo (TMNT-5)."
+    ]
+   },
+   "TMNT - Teenage Mutant Ninja Turtles (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-act-1.ss",
+     "Europe, Act 1: as in the USA (TMNT-2, TMNT-3)."
+    ]
+   }
+  },
   "pokemon-pinball": {
    "Pokemon Pinball - Ruby & Sapphire (USA)": {
     "9": ["us-ruby-catch-ball-save.ss", "Ruby, catch mode with the ball saver on: the ball drains a few seconds in, then BALL SAVE on the bottom screen over the flippers with Latios holding the ball in front of the banner, not behind it (PP-10, new in v1.6.6); the catch timer stays whole on the top screen"]
@@ -1990,6 +2104,46 @@
     "3": ["jp-ghostcastle2-play.ss", "Japan, Ghost Castle 2: the red lattice behind the HUD (KKK-6)."],
     "4": ["jp-training1-play.ss", "Japan, Training 1: the plain backdrop colour behind the HUD (KKK-6)."],
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
+   }
+  },
+  "lilo-and-stitch": {
+   "Lilo & Stitch (USA)": {
+    "1": [
+     "us-beach.ss",
+     "The beach (Stitch): the HUD in the three boxes (LAS-2, LAS-3). Then press START: the pause: the password only on the game screen."
+    ],
+    "2": [
+     "us-ship.ss",
+     "In the ship (LAS-2)."
+    ],
+    "3": [
+     "us-lilo.ss",
+     "Lilo, sneaking: no shots (LAS-2)."
+    ],
+    "4": [
+     "us-junkyard.ss",
+     "The junkyard planet (LAS-2)."
+    ],
+    "5": [
+     "us-title.ss",
+     "The title: the logo (LAS-5)."
+    ],
+    "6": [
+     "us-intro.ss",
+     "The story before the first level, then the level: no HUD on the game screen as it comes up (LAS-2)."
+    ]
+   },
+   "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": [
+     "eu-beach.ss",
+     "Europe's own panel (LAS-2, LAS-3)."
+    ]
+   },
+   "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)": {
+    "1": [
+     "eu-rev1-beach.ss",
+     "Europe Rev 1: the same (LAS-2, LAS-3)."
+    ]
    }
   },
   "alien-hominid": {
@@ -2321,6 +2475,38 @@
     "1": ["jp-field.ss", "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Walk: the pointer follows; a battle: the logo, then the battle's Status; after it, the map again (GS2-7, GS2-9)"],
     "2": ["jp-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"],
     "3": ["jp-town.ss", "In a house (you stand unseen at the door), all eight: the Status pages, no hand. Until this build, the logo here (GS2-1, GS2-2)"]
+   }
+  },
+  "lilo-and-stitch-2": {
+   "Lilo & Stitch 2 - Haemsterviel Havoc (USA)": {
+    "1": [
+     "us-docks.ss",
+     "The first level: face, lives, health and score over the map (LAS2-2). Then press START: the pause: the HUD stays, not white."
+    ],
+    "2": [
+     "us-weapons.ss",
+     "Two other weapons found: their pictures and counts under the score (LAS2-2)."
+    ],
+    "3": [
+     "us-map.ss",
+     "The map between levels: the logo (LAS2-5)."
+    ]
+   },
+   "Lilo & Stitch 2 (Europe) (En,Fr,De,Es)": {
+    "1": [
+     "eu-docks.ss",
+     "Europe: the same (LAS2-2)."
+    ],
+    "2": [
+     "eu-docks-german.ss",
+     "Europe in German: the same map (LAS2-2)."
+    ]
+   },
+   "Lilo & Stitch (Japan)": {
+    "1": [
+     "jp-docks.ss",
+     "Japan: the same (LAS2-2)."
+    ]
    }
   },
   "godzilla-domination": {
@@ -2886,6 +3072,28 @@
     "9": ["us-championship-last-lap.ss", "The Championship's first race, last lap, losing: You have placed, then FAILED TO QUALIFY (Retry, Quit) and the tries left, all on the game screen (CNS-3, CNS-5)."]
    }
   },
+  "drill-dozer": {
+   "Drill Dozer (USA)": {
+    "1": [
+     "us-dark-pit.ss",
+     "The Dark Pit: the Equipment page; the gears alone on the game screen (DDZ-2, DDZ-3). Then press START: START's Save: the page stays."
+    ],
+    "2": [
+     "us-missile-nozzle.ss",
+     "Area 6-1 on a finished file: the Mega Bit, 10,000 chips (DDZ-2)."
+    ],
+    "3": [
+     "us-files.ss",
+     "The files: the logo (DDZ-5)."
+    ]
+   },
+   "Screw Breaker - Goushin DoriRureRo (Japan)": {
+    "1": [
+     "jp-pit.ss",
+     "Japan: its own page (DDZ-2, DDZ-3)."
+    ]
+   }
+  },
   "digimon-racing": {
    "Digimon Racing (USA) (En,Fr,De,Es,It)": {
     "1": ["us-title.ss", "The title: the logo, DIGIMON Racing's lettering (DR-1, DR-8). START: the game modes, still the logo."],
@@ -3141,6 +3349,38 @@
     "2": ["jp-menu-backpack.ss", "START's menu open on the Backpack: the Statistics on the second screen (TT-3)."],
     "3": ["jp-menu-stats.ss", "START's menu open on the Statistics: the Backpack on the second screen, no slot cursor (TT-3, TT-4)."],
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
+   }
+  },
+  "astro-boy-omega-factor": {
+   "Astro Boy - Omega Factor (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": [
+     "us-stage-1.ss",
+     "Stage 1: the readouts over the blue grid (ABOF-2)."
+    ],
+    "2": [
+     "us-asteroids.ss",
+     "A late flying stage (ABOF-2). Then press START: the pause: the readouts stay as they were."
+    ],
+    "3": [
+     "us-boss.ss",
+     "A boss: its ten lights stay on the game screen (ABOF-2, ABOF-3)."
+    ],
+    "4": [
+     "us-files.ss",
+     "The files: the logo (ABOF-5)."
+    ]
+   },
+   "Astro Boy - Omega Factor (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": [
+     "eu-stage-1.ss",
+     "Europe: the same (ABOF-2)."
+    ]
+   },
+   "Astro Boy - Tetsuwan Atom - Atom Heart no Himitsu (Japan)": {
+    "1": [
+     "jp-stage-1.ss",
+     "Japan: the same (ABOF-2)."
+    ]
    }
   },
   "toca-world-touring-cars": {

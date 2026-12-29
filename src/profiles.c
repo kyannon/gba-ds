@@ -12,6 +12,8 @@
 #include <stdio.h>
 #include <time.h>
 
+const uint32_t* profilesMapPic;
+
 /* The hidden copy's scratch states (0.8 MiB each on armGBA) are made at its first capture, mid-game, and given back with the game
  * (profile_live_end): kept, one sits above the heap's peak and holds malloc's break there for the rest of the run. */
 enum { SCRATCH_COMPOSE = 0, SCRATCH_COMPOSE2, SCRATCH_DBZ, SCRATCH_DBZ2, SCRATCH_TO, SCRATCH_N };
@@ -7015,6 +7017,71 @@ static const char* yw_compose_jp(Emu* s, const void* state, uint32_t* out, int w
 	return yw_compose_for(&ywJP, s, state, out, w, h);
 }
 
+/* ------------------------------------------------------ Lilo & Stitch
+ *
+ * docs/games/lilo-and-stitch.md. START's screen, a blue panel with three boxes (the same in every kind of level; Europe's has a moon
+ * behind it, and its boxes are wider),
+ * taken on the hidden copy without its sprites (the password, the advice, the choices), the level's HUD laid out in the
+ * boxes: lives and health, the counts, the charge and the points. */
+#define LAS_V_PLAY 0xF0000001u
+#define LAS_V_STAY 0xF0000002u
+#define LAS_V_HOLD 0xF0000003u
+#define LAS_V_SOON 0xF0000004u
+/* the HUD's face: 16x16 at 0,2 in palette 14 (Stitch, Lilo or the ship; its tile moves with what else is shown) */
+#define LAS_NEXT 0x02006184 /* the sprites the game has made ready for the next frame */
+static bool las_face(Emu* e, uint32_t list) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a = emu_read16(e, list + i * 8), b = emu_read16(e, list + 2 + i * 8), c = emu_read16(e, list + 4 + i * 8);
+		if ((a & 0xC3FF) == 2 && (b & 0xC1FF) == 0x4000 && c >> 12 == 14 && !(c & 0xC00)) return true;
+	}
+	return false;
+}
+static bool las_play(Emu* e) { return (emu_read16(e, 0x04000000) & 0x1000) && las_face(e, 0x07000000); }
+/* the pause panel's colours: none in the first palette, its own in the second */
+static bool las_panel_colours(Emu* e) {
+	for (int i = 1; i < 16; ++i)
+		if (emu_read16(e, 0x05000000 + i * 2)) return false;
+	return (emu_read16(e, 0x04000000) & 0x1F47) == 0x1140 && emu_read16(e, 0x04000008) == 0x0004 && emu_read16(e, 0x05000024);
+}
+static uint32_t las_virt(Emu* e, uint32_t addr) {
+	if (addr == LAS_V_PLAY) return las_play(e);
+	/* (a frame before it's drawn too: never on the game screen as a level comes up, LAS-2) */
+	if (addr == LAS_V_SOON) return las_play(e) || ((emu_read16(e, 0x04000000) & 0x1000) && las_face(e, LAS_NEXT));
+	const bool fading = (emu_io16(e, 0x50) & 0xC0) == 0xC0 && (emu_io16(e, 0x54) & 0x1F);
+	if (addr == LAS_V_HOLD) return fading || !las_play(e);
+	if (addr == LAS_V_STAY) {
+		/* into the pause and back the game takes its sprites away while it fades: the HUD stays while the picture is still
+		 * this level's (its first colours, which don't move) or the panel's (LAS-4) */
+		static uint32_t level, fromPanel;
+		uint32_t now = 1;
+		for (int i = 0; i < 32; ++i) now = now * 31 + emu_read16(e, 0x05000000 + i * 2);
+		const bool panel = las_panel_colours(e);
+		if (las_play(e) && !panel) level = now, fromPanel = 0;
+		else if (panel && !level) fromPanel = 1; /* (a state loaded in the pause) */
+		else if (fromPanel && fading) level = now, fromPanel = 0;
+		return las_play(e) || panel || now == level;
+	}
+	return 0;
+}
+/* the panel: the green edges of its three boxes, black inside */
+static bool las_panel(Emu* e) {
+	const uint32_t* fb = emu_fb(e);
+	const uint32_t green = 0x73FF63;
+	return (fb[53 * GBA_W + 150] & 0xFFFFFF) == green && (fb[90 * GBA_W + 100] & 0xFFFFFF) == green && (fb[157 * GBA_W + 100] & 0xFFFFFF) == green &&
+	       (fb[62 * GBA_W + 100] & 0xFFFFFF) == green && !(fb[50 * GBA_W + 100] & 0xFFFFFF) && !(fb[154 * GBA_W + 100] & 0xFFFFFF);
+}
+static const char* las_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!las_play(s)) return "not in a level";
+	if (las_panel(s)) return "paused in the game";
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, las_panel, 4, 90)) return "the pause panel didn't come up";
+	paint_layers(s, out, w, 0x0F, 0, 0, GBA_W - 1, GBA_H - 1);
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Zoids: Legacy
  *
  * The second screen, from zl_compose on the hidden copy:
@@ -9192,6 +9259,70 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 		return ((l >= 0x10 && l <= 0x33) || l == LS_JAIL) && emu_read8(e, LS_PAUSE) == 3;
 	}
 	return 0;
+}
+
+/* ------------------------------------------------------ Lilo & Stitch 2
+ *
+ * docs/games/lilo-and-stitch-2.md. The game fades to white (into the pause menu and back) and to black by the display's
+ * brightness: the HUD's picture is held as it was then and the whole second screen follows the fade (hud.fadeWhole), or
+ * the picture kept through the pause would be the last one, all white (LAS2-4). For a conversation the HUD's own layer
+ * scrolls: the HUD off the top, the words in at the bottom, on the game screen, the last HUD picture held (LAS2-3).
+ * Behind the HUD is the map the level was chosen on, which the pause's Exit to Map goes to (LAS2-2). */
+#define LS2_V_HELD 0xF0000001u
+#define LS2_V_TAKE 0xF0000002u
+#define LS2_V_MAP 0xF0000003u
+#define LS2_REST 0x1FE /* the HUD's layer's scroll with the HUD in its place */
+static bool ls2_fading(Emu* e) { return (emu_io16(e, 0x50) & 0x80) && (emu_io16(e, 0x54) & 0x1F); }
+static bool ls2_level(Emu* e) { return emu_read16(e, 0x0400000E) == 0x0604 && (emu_read16(e, 0x04000000) & 0x1807) == 0x1800; }
+static bool ls2_pause(Emu* e) { return emu_read16(e, 0x04000008) == 0x0007 && (emu_read16(e, 0x04000000) & 0x1F07) == 0x0F00 && !ls2_fading(e); }
+static bool ls2_map(Emu* e) { return emu_read16(e, 0x04000008) == 0x400B && emu_read16(e, 0x0400000E) == 0x4409 && (emu_read16(e, 0x04000000) & 0x1F07) == 0x1500; }
+static uint32_t ls2_virt(Emu* e, uint32_t addr) {
+	const bool talking = (emu_io16(e, 0x1E) & 0x1FF) != LS2_REST;
+	if (addr == LS2_V_HELD) return ls2_fading(e) || talking;
+	if (addr == LS2_V_MAP) return ls2_map(e);
+	/* (once a level: the map doesn't change in it) */
+	return addr == LS2_V_TAKE && ls2_level(e) && !ls2_fading(e) && !talking && !profilesMapPic;
+}
+/* the words of the pause menu's page (BG2) */
+static uint32_t ls2_words(Emu* e) {
+	const uint16_t* map = emu_vram(e) + (0xB800 >> 1);
+	uint32_t v = 0;
+	for (int i = 0; i < 32 * 14; ++i) v = v * 31 + map[i];
+	return v;
+}
+static const char* ls2_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "picture of another size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!ls2_level(s)) return "not in a level";
+	aw_run(s, 0, 1);
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, ls2_pause, 4, 180)) return "the pause menu didn't come up";
+	for (int i = 0; i < 2; ++i) aw_tap(s, K_DOWN, 1), aw_run(s, 0, 8);
+	uint32_t was = ls2_words(s);
+	aw_tap(s, K_A, 1);
+	/* (the page changes, then holds still) */
+	int f = 0, held = 0;
+	for (; f < 240 && held < 8 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = ls2_words(s) != was && ls2_pause(s) ? held + 1 : 0;
+	}
+	if (held < 8) return "Are you sure? didn't come up";
+	aw_tap(s, K_UP, 1);
+	aw_run(s, 0, 8);
+	aw_tap(s, K_A, 1);
+	for (f = held = 0; f < 420 && held < 20 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = ls2_map(s) && !ls2_fading(s) ? held + 1 : 0;
+	}
+	if (held < 20) return "the map didn't come up";
+	fb_out(s, out, w, h);
+	for (int i = 0; i < w * h; ++i) {
+		const uint32_t c = out[i];
+		const uint32_t r = (c & 0xFF) * 60 / 100, g = (c >> 8 & 0xFF) * 60 / 100, b = (c >> 16 & 0xFF) * 60 / 100;
+		out[i] = 0xFF000000u | b << 16 | g << 8 | r;
+	}
+	return NULL;
 }
 
 /* ------------------------------ CIMA: The Enemy (Frontier Stories in Japan)
@@ -21239,6 +21370,79 @@ static const LogoFor ppLogos[] = {
 	{ 0x58c582ac, "Pokémon Pinball: Ruby & Sapphire PLUS", { .wait = 1440, .layer = 1, .maxY = 146, .lightEdgeClear = true, .rev = 2 } },
 };
 
+/* ------------------------------------------------------ Astro Boy: Omega Factor
+ *
+ * docs/games/astro-boy-omega-factor.md. In a stage SELECT opens the Omega Factor, the honeycomb of the characters met, and
+ * L there Astro's own page, at any moment of play: that page's blue grid alone, taken on the hidden copy, is behind the
+ * stage's HUD (BG0 and the portrait, a sprite). */
+#define ABOF_V_PLAY 0xF0000001u
+#define ABOF_V_HELD 0xF0000002u
+#define ABOF_V_DIM 0xF0000003u
+#define ABOF_V_FREE 0xF0000004u
+/* the HUD's portrait: 32x16 at 0,-1, priority 0 (a conversation's is elsewhere; its palette is 11, 15 in Japan), or on
+ * its way there: 1 to 31, the rows still to come; 0: no HUD. The game slides it in and out at the top */
+static int abof_hud_in(Emu* e, uint32_t list) {
+	if ((emu_read16(e, 0x04000000) & 0x1106) != 0x1100 || (emu_read16(e, 0x04000008) & 0xFF0C) != 0x1F0C) return 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a = emu_read16(e, list + i * 8), b = emu_read16(e, list + 2 + i * 8), c = emu_read16(e, list + 4 + i * 8);
+		if ((a & 0xC3E0) == 0x40E0 && (b & 0xC1FF) == 0x8000 && !(c & 0xC00)) return 32 - (a & 0x1F);
+	}
+	return 0;
+}
+static int abof_hud(Emu* e) { return abof_hud_in(e, 0x07000000); }
+/* the list of sprites the game has made ready for the next frame: the HUD is known a frame before it's drawn (ABOF-2) */
+static bool abof_soon(Emu* e) { return abof_hud_in(e, emu_read16(e, 0x080000AE) >> 8 == 'J' ? 0x03000F18 : 0x03004010) != 0; }
+static bool abof_play(Emu* e) { return abof_hud(e) != 0; }
+static bool abof_rest(Emu* e) { return abof_hud(e) == 1; }
+/* the readouts' white, all there: the game darkens it with its whole picture, paused, or on the way into a menu */
+static bool abof_lit(Emu* e) { return emu_read16(e, 0x050001C2) == 0x7FFF; }
+static bool abof_comb(Emu* e) {
+	return emu_read16(e, 0x04000008) == 0x1F82 && emu_read16(e, 0x0400000A) == 0x1E09 && emu_read16(e, 0x0400000C) == 0x1D0B;
+}
+/* SELECT, then L: Astro's own page (LIFE, PUNCH, LASER...), its blue grid on BG2 */
+static bool abof_force(Emu* e) {
+	return emu_read16(e, 0x04000008) == 0x1F82 && emu_read16(e, 0x0400000A) == 0x1E02 && emu_read16(e, 0x0400000C) == 0x7F83;
+}
+/* (matches no sprite: the bit of frame at the HUD's right end is drawn nowhere) */
+/* the portrait in its place: the readouts aren't drawn while they slide in, for two frames */
+static const SpriteRule abofRest = { 0, -1, 0, -1, 0, 1023, 0, 0, 0, 1u << 6 };
+static const SpriteRule abofNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+static uint32_t abof_virt(Emu* e, uint32_t addr) {
+	if (addr == ABOF_V_PLAY) return abof_play(e) || abof_soon(e);
+	if (addr == ABOF_V_DIM) {
+		/* (or sliding out: the picture as it was at rest) */
+		static bool rested;
+		const bool rest = abof_rest(e), play = abof_play(e);
+		rested = rest || (rested && play);
+		return play && (!abof_lit(e) || (!rest && rested));
+	}
+	if (addr == ABOF_V_FREE) return abof_rest(e) && abof_lit(e);
+	if (addr == ABOF_V_HELD) {
+		if (abof_comb(e) || abof_force(e)) return 1;
+		/* a scene inside a stage, the HUD taken away: the stage's layers as they were, till the screen is black (ABOF-4) */
+		if (emu_read16(e, 0x04000008) != 0x1F0C || (emu_read16(e, 0x04000000) & 0x1507) != 0x1500) return 0;
+		for (int i = 1; i < 240; ++i)
+			if (emu_read16(e, 0x05000000 + i * 2)) return 1;
+	}
+	return 0;
+}
+static const char* abof_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!abof_play(s)) return "not in a stage";
+	aw_tap(s, K_SELECT, 1);
+	if (!up_held(s, abof_comb, 45, 150)) return "the Omega Factor didn't open";
+	aw_tap(s, K_L, 1);
+	if (!up_held(s, abof_force, 45, 150)) return "Astro's page didn't open";
+	emu_layers(s, 0x4);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	fb_out(s, out, w, h);
+	emu_layers(s, 0x1F);
+	return NULL;
+}
+
 /* ---------------------------------------- Grand Theft Auto Advance
  *
  * docs/games/grand-theft-auto.md. The logo but in the city: while the game draws its HUD, BG1
@@ -21353,6 +21557,57 @@ static const char* gta_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	memcpy(gtaBackCode, code, 4);
 	gtaBackOk = true;
 	pthread_mutex_unlock(&gtaBackLock);
+	return NULL;
+}
+
+/* ------------------------------------------------------ Drill Dozer
+ *
+ * docs/games/drill-dozer.md. SELECT's Equipment page on the hidden copy, without its Help and Back prompts. */
+#define DD_V_PLAY 0xF0000001u
+#define DD_V_PAGE 0xF0000002u
+#define DD_V_BAR 0xF0000003u
+#define DD_V_LOGO 0xF0000004u
+/* the HUD's gears, a 32x32 sprite of tile 392 in palette 2 at the top: in a stage and free to open the page */
+static bool dd_play(Emu* e) {
+	/* (not by the layers' settings: the game moves them about, after its menus say) */
+	if ((emu_read16(e, 0x04000000) & 0x1007) != 0x1000) return false;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a = emu_read16(e, 0x07000000 + i * 8), c = emu_read16(e, 0x07000004 + i * 8);
+		if ((a & 0xC3FF) < 8 && (c & 0x3FF) == 392 && c >> 12 == 2) return true;
+	}
+	return false;
+}
+static bool dd_page(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x0707) == 0x0701 && emu_read16(e, 0x04000008) == 0x0700 && emu_read16(e, 0x0400000A) == 0x0605;
+}
+static uint32_t dd_virt(Emu* e, uint32_t addr) {
+	if (addr == DD_V_PLAY) return dd_play(e);
+	if (addr == DD_V_PAGE) return dd_page(e);
+	/* what the health bar's tiles hold: the page is taken again as it changes (DDZ-2) */
+	if (addr == DD_V_BAR) {
+		uint32_t v = 0;
+		for (int i = 0; i < 22 * 16; ++i) v = v * 31 + emu_read16(e, 0x06010000 + 370 * 32 + i * 2);
+		return dd_play(e) ? v : 0;
+	}
+	/* the title, the files, the trailer and its map of areas, by their first layer (DDZ-5) */
+	if (addr == DD_V_LOGO) {
+		uint16_t b = emu_read16(e, 0x04000008);
+		return b == 0x5C01 || b == 0x1C81 || b == 0x0708 || b == 0x1303 || b == 0x0601;
+	}
+	return 0;
+}
+static const char* dd_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!dd_play(s)) return "not in a stage";
+	aw_tap(s, K_SELECT, 1);
+	if (!up_held(s, dd_page, 50, 150)) return "the Equipment page didn't open";
+	fb_out(s, out, w, h);
+	/* Help and Back: their words are BG0's, their buttons sprites */
+	/* (round the Chips label's outline, which reaches down between the two: DDZ-2) */
+	paint_layers(s, out, w, 0x0E, 164, 133, GBA_W - 1, GBA_H - 1);
+	paint_layers(s, out, w, 0x0E, 150, 142, 163, GBA_H - 1);
 	return NULL;
 }
 
@@ -22015,6 +22270,223 @@ static const char* gsh_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ------------------------------------------------------ Klonoa: Empire of Dreams
+ *
+ * docs/games/klonoa-empire-of-dreams.md. The HUD is a wooden strip in the last two tile rows of the sky's own layer
+ * (BG0, map 0x0600E000), window 0 showing that layer alone there; the level's other layers stop above it, so the
+ * strip stays on the game screen, with the vision's name as Select Vision's strip has it and the lives (KEOD-3); the
+ * hearts, keys, stars and gems go to the second one, on two planks of the same wood (KEOD-2). The strip's wood is
+ * palette 14, what's on it palettes 12 and 13, which have the wood's shades too. */
+#define KEOD_V_LEVEL 0xF0000001u
+#define KEOD_V_PAUSE 0xF0000002u
+#define KEOD_V_FADE 0xF0000003u
+#define KEOD_V_LAST 0xF0000004u
+#define KEOD_V_STAY 0xF0000005u
+#define KEOD_V_TAKE 0xF0000006u
+#define KEOD_V_OFF 0xF0000007u
+#define KEOD_V_SIGN 0xF0000008u
+#define KEOD_ROW 144 /* the strip's first row */
+#define KEOD_NAME_X0 32 /* Select Vision's name, from the bare board before it, and the board's end */
+#define KEOD_NAME_X1 102
+#define KEOD_BOARD_X1 160
+#define KEOD_MAGIC 0xFF4B4C4Fu /* the capture's first pixel, once a vision's name was looked for */
+static uint16_t keod_tile(Emu* e, int col, int row) { return emu_vram(e)[(0xE000 >> 1) + (18 + row) * 32 + col]; }
+/* the strip's window (window 0 over rows 144-159, that layer alone in it; window 1 is the clock's in a timed vision, or a
+ * sign's instructions, for which the blending is off in the strip's: KEOD-7) */
+static bool keod_window(Emu* e) { return emu_io16(e, 0x44) == 0x90A0 && (emu_io16(e, 0x48) & 0xDF) == 0x01; }
+static bool keod_sign(Emu* e) { return emu_io16(e, 0x44) == 0x90A0 && (emu_io16(e, 0x48) & 0xFF) == 0x01; }
+/* ... with a first heart in it: its two tiles are palette 12 (full) or 13 (lost); the picture of a vision before it
+ * starts has the vision's name there, whose second tile is wood (KEOD-5) */
+static bool keod_strip(Emu* e) {
+	if (!keod_window(e)) return false;
+	uint16_t a = keod_tile(e, 1, 0) >> 12, b = keod_tile(e, 2, 0) >> 12;
+	if ((a == 12 || a == 13) && (b == 12 || b == 13)) return true;
+	/* no heart left (he falls): wood where the three are, with nothing written there, and the lives at the right */
+	for (int x = 1; x < 7; ++x)
+		if (keod_tile(e, x, 0) >> 12 == 12) return false;
+	/* (the seventh column is the first key's outline, plain wood on the map before it writes a vision's name) */
+	return keod_tile(e, 7, 0) >> 12 == 13 && keod_tile(e, 28, 0) >> 12 == 12;
+}
+/* the last boss's place: nothing on the sky's layer, one tile all over it (its scenery is on BG1) */
+static bool keod_no_sky(Emu* e) {
+	const uint16_t* map = emu_vram(e) + (0xE000 >> 1);
+	for (int y = 0; y < KEOD_ROW / 8; ++y)
+		for (int x = 0; x < 30; ++x)
+			if (map[y * 32 + x] != map[0]) return false;
+	return true;
+}
+/* the display's brightness: 0 to 16, *white: to white */
+static int keod_fade(Emu* e, bool* white) {
+	const uint16_t bld = emu_io16(e, 0x50);
+	*white = !(bld & 0x40);
+	if (keod_sign(e)) return 0; /* (the scene round the sign, not the strip) */
+	const int y = emu_io16(e, 0x54) & 0x1F;
+	return (bld & 0x80) && (bld & 1) ? (y > 16 ? 16 : y) : 0;
+}
+static uint32_t keod_virt(Emu* e, uint32_t addr) {
+	const uint16_t bg0 = emu_read16(e, 0x04000008) & 0x1F0F;
+	const bool strip = keod_strip(e);
+	/* (0x1C02: a boss's upside-down world, which is the sky's layer put before the others) */
+	const bool level = (bg0 == 0x1C03 || bg0 == 0x1C02) && strip;
+	if (addr == KEOD_V_LEVEL) return level && !keod_no_sky(e);
+	if (addr == KEOD_V_LAST) return level && keod_no_sky(e);
+	if (addr == KEOD_V_PAUSE) return bg0 == 0x1C00 && strip;
+	if (addr == KEOD_V_STAY) return strip && (level || bg0 == 0x1C00);
+	if (addr == KEOD_V_OFF) return !strip;
+	/* the game's fades to white and black, by the display's brightness: the HUD's picture held, the whole second screen
+	 * following (KEOD-6) */
+	if (addr == KEOD_V_SIGN) return keod_sign(e);
+	if (addr == KEOD_V_FADE) return !keod_sign(e) && (emu_io16(e, 0x50) & 0x80) && (emu_io16(e, 0x54) & 0x1F);
+	/* the vision's name is looked for once a vision; the clock's visions have no Select Vision in their pause */
+	if (addr == KEOD_V_TAKE) {
+		if (!level || keod_sign(e) || (emu_io16(e, 0x50) & 0x80 && emu_io16(e, 0x54) & 0x1F) || emu_read16(e, 0x04000000) & 0x4000) return 0;
+		return !(profilesMapPic && profilesMapPic[0] == KEOD_MAGIC);
+	}
+	return 0;
+}
+/* one pixel of the strip as the game has it now: its colour, whether it's something on the wood (a heart, a star, a
+ * figure; a lost one's dark shape too) */
+static uint32_t keod_px(Emu* e, int x, int y, bool* thing) {
+	const uint16_t* vram = emu_vram(e);
+	const uint16_t t = keod_tile(e, x / 8, y / 8);
+	const int px = t & 0x400 ? 7 - x % 8 : x % 8, py = t & 0x800 ? 7 - y % 8 : y % 8;
+	const uint16_t two = vram[((t & 0x3FF) * 32 + py * 4 + (px >> 2) * 2) >> 1];
+	const int c = two >> ((px & 3) * 4) & 15, pal = t >> 12;
+	const uint16_t p = emu_read16(e, 0x05000000 + (uint32_t) (c ? pal * 16 + c : 0) * 2); /* (0: the backdrop's black, the keys' outline) */
+	/* (the wood's own shades in each palette; the darkest are the strip's edges' too) */
+	const bool inside = y >= 2 && y <= 13;
+	if (thing) *thing = pal == 12 ? c <= 1 || c >= 8 || (c == 2 && inside) : pal == 13 ? (0xE197u >> c & 1) || (c == 3 && inside)
+	                              : c && c <= 3 && inside;
+	const uint32_t r = p & 31, g = p >> 5 & 31, b = p >> 10 & 31;
+	return 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+}
+/* (matches no sprite: the sky and the strip, in the HUD's layer, are drawn nowhere as they are) */
+static const SpriteRule keodNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+#define KEOD_WOOD 24 /* the column before the lives, which never holds anything */
+/* the strip on the game screen (KEOD-3): the vision's name from Select Vision's (keod_compose), or plain wood till
+ * there's one, its ends and the lives the game's, darkened, whitened and in blocks as the game has it */
+static void keod_place(Emu* e, const char* rom, bool on) {
+	(void) rom;
+	static bool was;
+	static uint32_t pic[GBA_W * (GBA_H - KEOD_ROW)];
+	(void) on; /* (not for the pause and hud.alt's layer) */
+	if (!keod_virt(e, KEOD_V_STAY)) {
+		if (was) emu_hud_rows_fill(e, 0, 0, NULL, 0, 0), emu_hud_copy_above(0);
+		was = false;
+		return;
+	}
+	was = true;
+	const uint32_t* name = profilesMapPic && profilesMapPic[0] == KEOD_MAGIC ? profilesMapPic + KEOD_ROW * GBA_W : NULL;
+	bool white;
+	const int fade = keod_fade(e, &white);
+	const uint16_t mosaic = emu_read16(e, 0x04000008) & 0x40 ? emu_io16(e, 0x4C) : 0;
+	const int mw = (mosaic & 15) + 1, mh = (mosaic >> 4 & 15) + 1;
+	for (int y = 0; y < GBA_H - KEOD_ROW; ++y) {
+		int sy = (y + KEOD_ROW) - (y + KEOD_ROW) % mh - KEOD_ROW;
+		if (sy < 0) sy = 0;
+		for (int x = 0; x < GBA_W; ++x) {
+			const int sx = x - x % mw, col = sx / 8;
+			const bool mid = col >= 1 && col <= KEOD_WOOD;
+			uint32_t c = mid && name && name[sy * GBA_W + sx] >> 24 ? name[sy * GBA_W + sx]
+			                                                        : keod_px(e, mid ? KEOD_WOOD * 8 + sx % 8 : sx, sy, NULL);
+			if (fade) {
+				uint32_t o = 0xFF000000u;
+				for (int s = 0; s < 24; s += 8) {
+					const int v = c >> s & 0xFF;
+					o |= (uint32_t) (white ? v + (255 - v) * fade / 16 : v - v * fade / 16) << s;
+				}
+				c = o;
+			}
+			pic[y * GBA_W + x] = c;
+		}
+	}
+	emu_hud_copy_above(KEOD_ROW); /* (the sky above the strip stays the game's) */
+	emu_hud_rows_pic(e, KEOD_ROW, 0, pic);
+}
+/* one plank, twice the strip's size: its two ends, plain wood between, what the strip has in columns c0 to c1 in the
+ * middle of it */
+#define KEOD_PLANK 14 /* columns, the ends included: the hearts and three keys, exactly */
+static void keod_plank(Emu* e, uint32_t* out, int top, int c0, int c1) {
+	const int left = (GBA_W - KEOD_PLANK * 16) / 2;
+	int lo = 999, hi = -1;
+	for (int c = c0; c <= c1; ++c)
+		for (int i = 0; i < 128; ++i) {
+			bool thing;
+			keod_px(e, c * 8 + i % 8, i / 8, &thing);
+			if (thing && c < lo) lo = c;
+			if (thing && c > hi) hi = c;
+		}
+	const int n = hi - lo + 1, at = hi < 0 ? 0 : 8 + ((KEOD_PLANK - 2) * 8 - n * 8) / 2;
+	for (int y = 0; y < 16; ++y)
+		for (int x = 0; x < KEOD_PLANK * 8; ++x) {
+			uint32_t c = keod_px(e, x < 8 ? x : x >= (KEOD_PLANK - 1) * 8 ? 29 * 8 + x % 8 : KEOD_WOOD * 8 + x % 8, y, NULL);
+			if (hi >= 0 && x >= at && x < at + n * 8) {
+				bool thing;
+				const uint32_t t = keod_px(e, lo * 8 + x - at, y, &thing);
+				if (thing) c = t;
+			}
+			for (int k = 0; k < 4; ++k) out[(top + y * 2 + (k >> 1)) * GBA_W + left + x * 2 + (k & 1)] = c;
+		}
+}
+static const uint32_t* keod_live_view(Emu* live, const char* rom) {
+	(void) rom;
+	static uint32_t* out;
+	if (!keod_virt(live, KEOD_V_STAY)) return NULL;
+	if (!out && !(out = calloc(GBA_W * GBA_H, 4))) return NULL;
+	keod_plank(live, out, 32, 1, 12);  /* the hearts and the keys */
+	keod_plank(live, out, 88, 13, 23); /* the stars and the gems */
+	return out;
+}
+/* Select Vision: its strip has the vision's name in palette 12 from the fourth column, wood before it */
+static bool keod_named(Emu* e) {
+	return keod_window(e) && (emu_read16(e, 0x04000008) & 0x1F0F) == 0x1C03 && keod_tile(e, 1, 0) >> 12 == 14 && keod_tile(e, 3, 0) >> 12 == 12 &&
+	       keod_tile(e, 4, 0) >> 12 == 12 && !(emu_io16(e, 0x50) & 0x80 && emu_io16(e, 0x54) & 0x1F) && !(emu_io16(e, 0x4C) & 0xFF);
+}
+static bool keod_paused(Emu* e) { return keod_virt(e, KEOD_V_PAUSE); }
+/* The vision's name for the game screen's strip: Select Vision, the pause's third line, or its second in a boss's (no
+ * Retry); a picture with only KEOD_MAGIC in it where there's no such line */
+static const char* keod_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "picture of another size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!keod_strip(s)) return "not in a vision";
+	aw_run(s, 0, 1);
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, keod_paused, 6, 60)) return "the pause didn't come up";
+	void* paused = malloc(emu_state_size(s));
+	if (!paused || !emu_state_save(s, paused)) {
+		free(paused);
+		return "out of memory";
+	}
+	bool found = false;
+	for (int downs = 2; downs >= 1 && !found && !emu_cancelled(s); --downs) {
+		emu_state_load(s, paused);
+		for (int i = 0; i < downs; ++i) aw_tap(s, K_DOWN, 1), aw_run(s, 0, 8);
+		aw_tap(s, K_A, 1);
+		for (int f = 0; f < 420 && !found && !emu_cancelled(s); f += 6) aw_run(s, 0, 6), found = keod_named(s);
+	}
+	free(paused);
+	if (emu_cancelled(s)) return "called off";
+	for (int i = 0; i < w * h; ++i) out[i] = 0;
+	if (found)
+		for (int y = 0; y < GBA_H - KEOD_ROW; ++y)
+			for (int x = 0; x < GBA_W; ++x) out[(y + KEOD_ROW) * w + x] = keod_px(s, x, y, NULL);
+	/* the gems it counts too (by the green one) are on the second screen: the name alone, in the middle of its board, as
+	 * a boss's is */
+	const uint32_t gem = out[(KEOD_ROW + 7) * w + 106];
+	if (found && (int) (gem >> 8 & 0xFF) > (int) (gem & 0xFF) + 60) {
+		for (int y = KEOD_ROW; y < GBA_H; ++y) {
+			uint32_t* row = &out[y * w];
+			uint32_t name[KEOD_NAME_X1 - KEOD_NAME_X0 + 1];
+			memcpy(name, &row[KEOD_NAME_X0], sizeof(name));
+			for (int x = KEOD_NAME_X0; x <= KEOD_BOARD_X1; ++x) row[x] = name[0];
+			memcpy(&row[KEOD_NAME_X0 + 29], name, sizeof(name));
+		}
+	}
+	out[0] = KEOD_MAGIC;
+	return NULL;
+}
+
 /* ------------------------------------------------------ Madagascar
  *
  * docs/games/madagascar.md. Its state byte: 0x0D playing, 0x0F a level's end (the
@@ -22430,6 +22902,106 @@ static void ssf_jpn(MapProfile* p) { p->logo.mask = &logoMaskSSF2X; }
 /* Crash Nitro Kart's hubs: the trophy at the top, a tall sprite no race has (CNK-4) */
 #define CNK_HUB { 64, 4, 80, 13, 0, 1023, 0, 0, 0, 0xFu << 8 }
 static const SpriteRule cnkHub = CNK_HUB;
+
+/* ------------------------------------------------------ Go! Go! Beckham!
+ *
+ * docs/games/go-go-beckham.md. The game fades to white and to black between its places by its whole palette. Its first
+ * colour, black, is as light as a fade to white is far, and its third, white, as dark as one to black (GGB-6). */
+#define GGB_V_FADE 0xF0000001u
+/* 1 to 256: to white, -1 to -256: to black, 0: none, or none of the game's own screens yet */
+static int ggb_fade(Emu* e) {
+	if (emu_read16(e, 0x04000008) != 0x1A00) return 0;
+	const int white = emu_read16(e, 0x05000000) & 31, lit = emu_read16(e, 0x05000004) & 31;
+	if (white) return white >= 30 ? 256 : white * 256 / 30;
+	return lit >= 29 ? 0 : -(30 - lit) * 256 / 30;
+}
+/* a level's own fade out: its HUD is held through it (as a level fades in, the HUD comes up with it) */
+static uint32_t ggb_virt(Emu* e, uint32_t addr) {
+	static int was, out;
+	const int now = abs(ggb_fade(e));
+	if (now != was) out = now > was, was = now;
+	return addr == GGB_V_FADE && now && out && emu_read16(e, 0x0400000C) == 0x5E02 && (emu_read16(e, 0x04000000) & 0x1000);
+}
+
+/* ------------------------------------------------------ TMNT
+ *
+ * docs/games/tmnt.md. The money, a box of its own at the bottom left of the HUD's layer (BG3, map 0x0600E000), is only
+ * shown for two seconds as it changes, and after a pause: the hidden copy pauses and goes on, and its box is drawn at
+ * twice its size where the second screen always has it (TMNT-2). */
+#define TMNT_V_PLAY 0xF0000001u
+#define TMNT_V_MONEY 0xF0000002u
+#define TMNT_ROW 138 /* the money's box: 0 to TMNT_COL, from here down */
+#define TMNT_COL 70
+/* (matches no sprite: the game's own box, in the HUD's layer, is drawn nowhere as it is) */
+static const SpriteRule tmntNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+static bool tmnt_play(Emu* e) { return emu_read16(e, 0x0400000E) == 0x3C00 && (emu_read16(e, 0x04000000) & 0x0807) == 0x0800; }
+static bool tmnt_paused(Emu* e) { return emu_read16(e, 0x0400000E) == 0x3C00 && !(emu_read16(e, 0x04000000) & 0x0807); }
+/* what the money's box has in the layer's map, 0: nothing */
+static uint32_t tmnt_money(Emu* e) {
+	const uint16_t* map = emu_vram(e) + (0xE000 >> 1);
+	uint32_t v = 0;
+	for (int y = TMNT_ROW / 8; y < GBA_H / 8; ++y)
+		for (int x = 0; x <= TMNT_COL / 8; ++x)
+			if (map[y * 32 + x] != map[TMNT_ROW / 8 * 32 + 20]) v = v * 31 + map[y * 32 + x] + 1;
+	return v;
+}
+static bool tmnt_shown(Emu* e) { return tmnt_play(e) && tmnt_money(e); }
+static uint32_t tmnt_virt(Emu* e, uint32_t addr) {
+	if (addr == TMNT_V_PLAY) return tmnt_play(e);
+	return addr == TMNT_V_MONEY ? tmnt_money(e) : 0;
+}
+static const char* tmnt_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "picture of another size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!tmnt_play(s)) return "not in an act";
+	if (!tmnt_money(s)) {
+		aw_tap(s, K_START, 1);
+		if (!up_held(s, tmnt_paused, 4, 40)) return "the pause didn't come up";
+		aw_tap(s, K_START, 1);
+	}
+	if (!up_held(s, tmnt_shown, 3, 40)) return "the money didn't come up";
+	void* shown = malloc(emu_state_size(s));
+	uint32_t* none = malloc(GBA_W * GBA_H * 4);
+	const char* err = NULL;
+	if (!shown || !none || !emu_state_save(s, shown)) {
+		err = "out of memory";
+	} else {
+		emu_mark_backdrop(s, true);
+		emu_layers(s, 0);
+		emu_state_load(s, shown);
+		emu_frame(s, 0);
+		emu_fb_copy(s, none);
+		emu_layers(s, 0x8);
+		emu_state_load(s, shown);
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		int x0 = GBA_W, x1 = -1, y1 = -1;
+		for (int i = 0; i < w * h; ++i) out[i] = 0;
+		for (int y = TMNT_ROW; y < GBA_H; ++y)
+			for (int x = 0; x <= TMNT_COL; ++x)
+				if (fb[y * GBA_W + x] != none[y * GBA_W + x]) {
+					if (x < x0) x0 = x;
+					if (x > x1) x1 = x;
+					y1 = y;
+				}
+		if (x1 < 0) err = "no money there";
+		/* in the middle, its last row at 152 */
+		const int left = GBA_W / 2 - (x1 - x0 + 1);
+		for (int y = TMNT_ROW; !err && y <= y1; ++y)
+			for (int x = x0; x <= x1; ++x) {
+				const uint32_t c = fb[y * GBA_W + x];
+				const int ty = 152 - (y1 - y + 1) * 2, tx = left + (x - x0) * 2;
+				if (c == none[y * GBA_W + x] || ty < 0) continue;
+				for (int k = 0; k < 4; ++k) out[(ty + k / 2) * w + tx + k % 2] = c | 0xFF000000u;
+			}
+		emu_mark_backdrop(s, false);
+		emu_layers(s, 0x1F);
+	}
+	free(shown);
+	free(none);
+	return err;
+}
 
 /* ---------------------------------------------------------------- Goodboy Galaxy
  *
@@ -25401,6 +25973,33 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 620 } }, .layer = 2, .mask = &logoMaskA2T, .rev = 6 },
 	},
 	{
+		/* Astro Boy: Omega Factor (USA, Europe), Tetsuwan Atom: Atom Heart no Himitsu (Japan): Astro's page's blue grid
+		 * behind the HUD, see abof_compose (docs/games/astro-boy-omega-factor.md) */
+		.codes = { "BTAE", "BTAP" },
+		.title = "Astro Boy: Omega Factor",
+		.logo = { .steps = { { 0, 400 }, { K_A, 4 }, { 0, 1000 } }, .layer = 0, .maxY = 72, .holes = { { 207, 41, 219, 46 } } },
+		.compose = abof_compose,
+		.virt = abof_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { ABOF_V_FREE, 1, 1, 4 } },
+		.hud = {
+			.on = { { ABOF_V_PLAY, 1, 1, 4 } },
+			/* paused, or on the way into a menu: the picture held, and darkened as far as the game is (ABOF-4) */
+			.freeze = { { ABOF_V_DIM, 1, 1, 4 } },
+			.fadeBy = 0x050001C2, .fadeFull = 0x7FFF,
+			.keep = { { ABOF_V_HELD, 1, 1, 4 } },
+			.bgMask = 0x1,
+			.objs = { { 0, -32, 0, 15, 0, 1023, 0, 0, 0, 1u << 5 | 1u << 6 } },
+			/* life and SUPER, the bar as it is, across the top; the time in the middle, the score at the bottom */
+			.moves = { { 0, 0, 159, 27, 'X', 0, 'Y', 0, .q = 3, .with = &abofRest }, { 160, 140, 239, 159, 'C', 120, 'T', 54, .q = 4, .with = &abofRest },
+			           { 160, 0, 235, 27, 'C', 120, 'B', 154, .q = 4, .with = &abofRest }, { 236, 0, 239, 27, 'X', 0, 'Y', 0, .q = 2, .with = &abofNever },
+			           /* a boss's health, a row of ten lights, stays with the action, in the middle (ABOF-3) */
+			           { 0, 140, 159, 159, 'C', 120, .toGame = true } },
+			.mapBelow = true,
+			.mapWithHud = true,
+		},
+	},
+	{
 		/* Pac-Man Pinball Advance (USA BP8E; Europe BP8P in variants[]): both
 		 * tables (Pac Village 388 rows, Haunted Board 406 rows, selected by
 		 * 0x03000CA7) over both screens, live (tall.live.carry without tile
@@ -25588,6 +26187,40 @@ static const MapProfile profiles[] = {
 		},
 		/* title logo: OBJ layer (layer 4) after skipping the intro with START */
 		.logo = { .steps = { { 0, 650 }, { K_START, 4 }, { 0, 120 } }, .layer = 4, .maxY = 160 },
+	},
+	{
+		/* Klonoa: Empire of Dreams (USA, Europe), Kaze no Klonoa: Yumemiru Teikoku (Japan): see keod_virt
+		 * (docs/games/klonoa-empire-of-dreams.md) */
+		.codes = { "AKLE", "AKLP" },
+		.title = "Klonoa: Empire of Dreams",
+		/* the title's lettering: its faces are sprites, its shadow and the words under it BG1 (KEOD-1) */
+		.logo = { .steps = { { 0, 900 } }, .layers = 0x12, .maxY = 112, .holes = { { 213, 72, 224, 79 } } },
+		/* the vision's name, once a vision (KEOD-3) */
+		.compose = keod_compose,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { KEOD_V_TAKE, 1, 1, 4 } },
+		.menu = { { KEOD_V_OFF, 1, 1, 4 } }, /* (another vision's name never stays) */
+		.virt = keod_virt,
+		.liveView = keod_live_view, /* the two planks (KEOD-2) */
+		.hud = {
+			.on = { { KEOD_V_LEVEL, 1, 1, 4 } },
+			/* paused too, its picture held: the game's own strip never shows as the pause comes and goes (KEOD-4) */
+			.stay = { { KEOD_V_STAY, 1, 1, 4 } },
+			.freeze = { { KEOD_V_FADE, 1, 1, 4 } },
+			.freezeOr = { { KEOD_V_PAUSE, 1, 1, 4 } },
+			.fadeWhole = true,
+			.fadeNot = { KEOD_V_SIGN, 1, 1, 4 }, /* (the scene round a sign's instructions darkens, not the strip: KEOD-7) */
+			.bgMask = 0x1,
+			.place = keod_place,
+			.moves = { { 0, 0, 239, 159, 'X', 0, 'Y', 0, .q = 2, .with = &keodNever } },
+			.mapBelow = true,
+			.mapWithHud = true,
+			.black = true,
+			/* the last boss: the same strip, over the scenery on BG1 */
+			.alt = { .on = { { KEOD_V_LAST, 1, 1, 4 } }, .bgMask = 0x1, .mapBelow = true,
+			         .still = { .layers = 0x2, .dim = 55, .from = { 0, 17, 239, 143 } } },
+			.still = { .layers = 0x1, .dim = 55, .from = { 0, 17, 239, 143 } },
+		},
 	},
 	{
 		/* Sonic Advance (USA, Europe and Japan (Rev 1): the same sprites,
@@ -27344,6 +27977,43 @@ static const MapProfile profiles[] = {
 		.menu = { { 0x03002170, 0xFFFF, 0x420C, 2 } },
 	},
 	{
+		/* TMNT (USA; Europe the same addresses and pictures). No status screen in play: the HUD (BG3, a layer of
+		 * its own at priority 0: the turtle's face, name, health and counts, the gauge, the money) moves.
+		 * docs/games/tmnt.md */
+		.codes = { "BEXE", "BEXP" },
+		.title = "TMNT",
+		/* the title's TMNT over its green globe, painted into the city's picture: cut out by a mask (TM-1) */
+		.logo = { .steps = { { 0, 110 }, { K_A, 4 }, { 0, 220 }, { K_A, 4 }, { 0, 150 }, { K_A, 4 }, { 0, 100 }, { K_A, 4 }, { 0, 200 } },
+		          .mask = &logoMaskTMNT },
+		/* the money, which the game shows only as it changes and after a pause (TMNT-2) */
+		.compose = tmnt_compose,
+		.virt = tmnt_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { TMNT_V_PLAY, 1, 1, 4 } },
+		.room = { { TMNT_V_MONEY, 0, 0, 4 } },
+		.hud = {
+			/* on the street: BG3's settings the HUD's (screen 28, 512 wide), in display mode 0 */
+			.on = { { 0x0400000E, 0xFFFF, 0x3C00, 2 }, { 0x04000000, 0x0807, 0x0800, 2 } },
+			/* paused, the game turns BG3 off and keeps its settings: the split stays on, so its HUD never shows on the
+			 * game screen as the pause comes and goes, and the last HUD picture is held (TMNT-4) */
+			.stay = { { 0x0400000E, 0xFFFF, 0x3C00, 2 }, { 0x04000000, 0x0007, 0x0000, 2 } },
+			.freeze = { { 0x0400000E, 0xFFFF, 0x3C00, 2 }, { 0x04000000, 0x0800, 0x0000, 2 } },
+			.freezeTail = 2, /* (the layer comes back part way down a frame) */
+			.bgMask = 0x8,
+			/* the points a combo won, once they are by the score, on their way into it (sprites: TMNT-3) */
+			.objs = { { 32, 16, 112, 36, 960, 1023, 0, 1u << 8, 0, 1u << 0 } },
+			/* the face, health and counts, the gauge; the money is the capture's. Whatever else the game writes on the layer
+			 * (HITS, GOOD!, the points, GO!, the !) is under them and stays with the action (TMNT-3) */
+			.moves = { { 0, 0, 157, 39, 'C', 120, 'T', 8, .q = 4, .most = 232 }, { 158, 0, 239, 39, 'C', 120, 'T', 86, .q = 4 },
+			           { 0, 138, 70, 159, 'X', 0, 'Y', 0, .q = 2, .with = &tmntNever },
+			           { 158, 40, 239, 137, .toGame = true }, { 0, 40, 157, 137, .toGame = true }, { 71, 138, 239, 159, .toGame = true } },
+			.mapPiece = { 0, 130, 239, 159, 0, 130 },
+			.mapWithHud = true,
+			.black = true,
+			.still = { .layers = 0x7, .dim = 50 },
+		},
+	},
+	{
 		/* CIMA: The Enemy (USA; Frontier Stories in Japan, the same screens and tile maps): the party screen, see
 		 * cima_compose. */
 		.codes = { "BCME" },
@@ -27452,6 +28122,29 @@ static const MapProfile profiles[] = {
 		/* Ham-Jam, dressing up, the ending (HHB-4) */
 		.logoIf = { { HHB_V_LOGO, 1, 1, 4 } },
 		.logoIfLast = true,
+	},
+	{
+		/* Lilo & Stitch (USA, Europe): the HUD in the pause panel's boxes, see las_compose
+		 * (docs/games/lilo-and-stitch.md) */
+		.codes = { "ALTE" },
+		.title = "Lilo & Stitch",
+		/* the title's surfboard with the name on it: sprites, once the opening has played (LAS-1) */
+		.logo = { .steps = { { 0, 1350 } }, .layers = 0x10, .maxY = 52 },
+		.compose = las_compose,
+		.virt = las_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { LAS_V_PLAY, 1, 1, 4 } },
+		.hud = {
+			.on = { { LAS_V_SOON, 1, 1, 4 } },
+			.stay = { { LAS_V_STAY, 1, 1, 4 } },
+			.freeze = { { LAS_V_HOLD, 1, 1, 4 } }, /* (held lit, the whole second screen darkened as the game is) */
+			.fadeWhole = true,
+			.objs = { { -8, -4, 239, 19, 0, 1023, 0, 1u << 14 } },
+			.moves = { { -8, -4, 95, 27, 'C', 120, 'M', 124, .q = 4 }, { 96, -4, 180, 16, 'C', 84, 'M', 72, .q = 3 },
+			           { 181, -4, 239, 16, 'C', 165, 'M', 32, .q = 4 } },
+			.mapBelow = true,
+			.mapWithHud = true,
+		},
 	},
 	{
 		/* Mega Man Zero (USA and Europe; Rockman Zero in Japan, the same RAM and screens): the pause menu's
@@ -27917,6 +28610,32 @@ static const MapProfile profiles[] = {
 		.menu = { { BK_OBJS, 0xFFFFFFFF, 0, 4 } },
 		/* another area: a capture at once (GEN-6) */
 		.room = { { BK_AREA, 0xFF, 0, 1 } },
+	},
+	{
+		/* Go! Go! Beckham! Adventure on Soccer Island (Europe). docs/games/go-go-beckham.md */
+		.codes = { "AGQP" },
+		.title = "Go! Go! Beckham!",
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 400 } }, .layers = 0x10, .maxY = 90 },
+		.logoOnly = true,
+		.virt = ggb_virt,
+		.hud = {
+			/* a level: the foreground's layer as a level has it (BG2 a map 512 wide in tiles 0, BG3 512 high) */
+			.on = { { 0x0400000C, 0xFFFF, 0x5E02, 2 }, { 0x04000000, 0x1007, 0x1000, 2 } },
+			.onWith = { 60, 4, 140, 12, 0, 1023, 0, 1u << 11, 0, 1u << 1 }, /* the coin */
+			.onLost = 4,
+			/* the fades to white and back between places: the whole second screen with them (GGB-6) */
+			.freeze = { { GGB_V_FADE, 1, 1, 4 } },
+			.fadeWhole = true, .fadeRead = ggb_fade,
+			.goneAfter = 2, /* (the next place's fade up is the logo's) */
+			/* the hearts, the coin and the figures (not the pause's LEVEL, in the same colours) */
+			.objs = { { 0, 0, 239, 31, 400, 475, 0, 1u << 0 | 1u << 11 },
+			          /* SELECT's: the camera and who it follows, Beckham or his ball */
+			          { 8, 136, 24, 136, 418, 429, 0, 1u << 11, 0, 1u << 1 } },
+			.moves = { { 0, 0, 80, 31, 'X', 12, 'T', 14, .q = 4 }, { 171, 0, 239, 31, 'R', 228, 'T', 14, .q = 4 },
+			           { 81, 0, 170, 31, 'R', 228, 'B', 146, .q = 4 }, { 0, 128, 47, 159, 'L', 30, 'B', 146, .q = 4 } },
+			.black = true,
+			.still = { .layers = 0x8, .dim = 55 },
+		},
 	},
 	{
 		/* Ninja Five-O (USA; Europe, Ninja Cop: the ANXP variant). No
@@ -30280,6 +30999,35 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Lilo & Stitch 2: Hamsterviel Havoc (USA, Europe; Lilo & Stitch in Japan): the same registers and sprites.
+		 * docs/games/lilo-and-stitch-2.md */
+		.codes = { "BLSE" },
+		.title = "Lilo & Stitch 2",
+		.logo = { .steps = { { 0, 850 } }, .mask = &logoMaskLS2 },
+		.compose = ls2_compose,
+		.virt = ls2_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { LS2_V_TAKE, 1, 1, 4 } },
+		.menu = { { LS2_V_MAP, 1, 1, 4 } }, /* (another level may be chosen there: its map taken anew) */
+		.hud = {
+			/* in a level: the HUD's own layer (BG3, screen 6, priority 0) on */
+			.on = { { 0x0400000E, 0xFFFF, 0x0604, 2 }, { 0x04000000, 0x1807, 0x1800, 2 } },
+			.keep = { { 0x04000008, 0xFFFF, 0x0007, 2 }, { 0x04000000, 0x1F07, 0x0F00, 2 } },
+			.freeze = { { LS2_V_HELD, 1, 1, 4 } },
+			.fadeWhole = true,
+			.bgMask = 0x8,
+			/* the face beside the health bar, and at the top right a picture for each other weapon in hand, its count (LAS2-2) */
+			.objs = { { -4, -40, 12, 10, 976, 991, 0, 0, 0, 1u << 2 }, { 192, -30, 200, 26, 0, 1023, 0, 0, 0, 1u << 1 } },
+			/* one over the other at the top right of the map; a conversation's words stay with the action (LAS2-3) */
+			.moves = { { 0, 0, 95, 29, 'R', 234, 'T', 6, .q = 3 }, { 96, 0, 170, 29, 'R', 234, 'T', 46, .q = 3 },
+			           { 176, 0, 239, 21, 'R', 234, 'T', 70, .q = 3 }, { 176, 22, 239, 41, 'R', 234, 'T', 97, .q = 3 } },
+			.rows = 42, /* (the words are on the same layer, further down: the game's) */
+			.black = true,
+			.mapBelow = true,
+			.mapWithHud = true,
+		},
+	},
+	{
 		/* the HUD SELECT opens, in a column over the area's dimmed
 		 * scenery: see cbp_compose
 		 * (docs/games/crash-bandicoot-purple.md) */
@@ -31258,6 +32006,29 @@ static const MapProfile profiles[] = {
 			           { 170, 128, 239, 159, 'R', 239, 'B', 159, .scale = 2 },
 			           { 0, 0, 239, 7, 0, 0, 0, 0, true }, { 0, 16, 239, 94, 0, 0, 0, 0, true },
 			           { 10, 95, 239, 127, 0, 0, 0, 0, true } },
+		},
+	},
+	{
+		/* Drill Dozer (USA), Screw Breaker: Goushin DoriRureRo (Japan): the Equipment page, see dd_compose
+		 * (docs/games/drill-dozer.md) */
+		.codes = { "V49E" },
+		.title = "Drill Dozer",
+		/* the title's lettering (BG0) with the drill's bit in its O (a sprite), without the bricks round it, past the
+		 * health warning (DDZ-1) */
+		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1200 } }, .layers = 0x11, .maxY = 112, .holes = { { 216, 42, 236, 49 } },
+		          .hide = { { -64, -64, 239, 159, 0, 607, -1 } } },
+		.compose = dd_compose,
+		.virt = dd_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.interval = 60,
+		.logoIf = { { DD_V_LOGO, 1, 1, 4 } },
+		.room = { { DD_V_BAR, 0, 0, 4 } },
+		.live = { { DD_V_PLAY, 1, 1, 4 } },
+		.hud = {
+			/* the health bar off the game screen, the page having it; the gears stay (DDZ-3) */
+			.on = { { DD_V_PLAY, 1, 1, 4 } },
+			.objs = { { 40, -16, 110, 24, 337, 340, -1, 1u << 2 }, { 40, -16, 160, 24, 370, 391, -1, 1u << 2 } },
+			.drop = true,
 		},
 	},
 	{
@@ -32981,7 +33752,55 @@ static void bes_eur(MapProfile* p) {
 	p->logo.minY = 57, p->logo.maxY = 103;
 }
 
+/* Kaze no Klonoa: Yumemiru Teikoku (Japan): its own lettering, taller, its (R) elsewhere (KEOD-1) */
+static void keod_jpn(MapProfile* p) {
+	p->logo.maxY = 126;
+	p->logo.holes[0].x0 = 177, p->logo.holes[0].y0 = 97, p->logo.holes[0].x1 = 184, p->logo.holes[0].y1 = 104;
+}
+
+/* Lilo & Stitch in Europe: its pause panel's middle box is further left (LAS-2) */
+static void las_eur(MapProfile* p) {
+	p->hud.moves[1].x = 68;
+}
+
+/* Lilo & Stitch 2 in Europe: a list of flags before the title, whose surfboard has no Hamsterviel Havoc; Lilo & Stitch in
+ * Japan: D3's screen first, its own lettering, no badge (LAS2-1) */
+static void ls2_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 850 }, { K_A, 4 }, { 0, 200 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskLS2P;
+}
+static void ls2_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1250 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskLS2J;
+}
+
+/* Screw Breaker: Goushin DoriRureRo (Japan): its own lettering, taller, its TM elsewhere (DDZ-1) */
+static void dd_jpn(MapProfile* p) {
+	p->logo.maxY = 140;
+	p->logo.holes[0].x0 = 206, p->logo.holes[0].y0 = 97, p->logo.holes[0].x1 = 219, p->logo.holes[0].y1 = 102;
+}
+
+/* Tetsuwan Atom: Atom Heart no Himitsu (Japan): no list of languages before its title (ABOF-1) */
+static void abof_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 900 } };
+	SET_LOGO_STEPS(p, steps);
+	memset(p->logo.holes, 0, sizeof(p->logo.holes));
+}
+
 static const Variant variants[] = {
+	/* Tetsuwan Atom: Atom Heart no Himitsu (ABOF-1) */
+	{ "BTAJ", "BTAE", 0, abof_jpn },
+	/* Screw Breaker: Goushin DoriRureRo (DDZ-1) */
+	{ "V49J", "V49E", 0, dd_jpn },
+	/* Lilo & Stitch 2 (LAS2-1) */
+	{ "BLSP", "BLSE", 0, ls2_eur },
+	{ "BLSJ", "BLSE", 0, ls2_jpn },
+	/* Lilo & Stitch (LAS-2) */
+	{ "ALTP", "ALTE", 0, las_eur },
+	/* Kaze no Klonoa: Yumemiru Teikoku (KEOD-1) */
+	{ "AKLJ", "AKLE", 0, keod_jpn },
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */

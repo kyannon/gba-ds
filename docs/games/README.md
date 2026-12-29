@@ -185,6 +185,13 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Hamtaro: Ham-Ham Games](hamtaro-ham-ham-games.md) | HHG | `B85A` `B85P` |
 | [Alien Hominid](alien-hominid.md) | AH | `BAHP` |
 | [Sabre Wulf](sabre-wulf.md) | SW | `AWUE` + 1 |
+| [Astro Boy: Omega Factor](astro-boy-omega-factor.md) | ABOF | `BTAE` + 2 |
+| [Drill Dozer](drill-dozer.md) | DDZ | `V49E` + 1 |
+| [Go! Go! Beckham! Adventure on Soccer Island](go-go-beckham.md) | GGB | `AGQP` |
+| [Klonoa: Empire of Dreams](klonoa-empire-of-dreams.md) | KEOD | `AKLE` + 2 |
+| [Lilo & Stitch](lilo-and-stitch.md) | LAS | `ALTE` + 1 |
+| [Lilo & Stitch 2: Hämsterviel Havoc](lilo-and-stitch-2.md) | LAS2 | `BLSE` + 2 |
+| [TMNT](tmnt.md) | TMNT | `BEXE` + 1 |
 | [CIMA: The Enemy (Frontier Stories in Japan)](cima-the-enemy.md) | CIMA | `BCME` `BCMJ` |
 | [Riviera: The Promised Land (Yakusoku no Chi Riviera in Japan)](riviera-the-promised-land.md) | RIV | `BREE` `BREJ` |
 | [Urban Yeti!](urban-yeti.md) | UY | `AYIE` |

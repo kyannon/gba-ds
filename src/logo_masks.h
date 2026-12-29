@@ -39,6 +39,7 @@ extern const LogoMask logoMaskVR3, logoMaskVR3J;
 /* Racing Gears Advance (USA, Europe) */
 extern const LogoMask logoMaskRGA;
 /* Ninja Five-O (USA), and Ninja Cop (Europe) */
+extern const LogoMask logoMaskTMNT; /* TMNT (2007) */
 extern const LogoMask logoMaskNFO, logoMaskNFOP;
 /* GT Advance 3: Pro Concept Racing (USA, Europe), and Japan's Advance GT2 */
 extern const LogoMask logoMaskGT3, logoMaskGT3J;
@@ -106,6 +107,7 @@ extern const LogoMask logoMaskRCRJ; /* River City Ransom EX (Japan): the letteri
 /* Mario Pinball Land (USA) and Super Mario Ball (Europe), MPL-1; Medarot Ni Core Kabuto and Kuwagata (Japan), MB-1 */
 extern const LogoMask logoMaskMPL, logoMaskMPLP, logoMaskMBKJ, logoMaskMBQJ;
 extern const LogoMask logoMaskM3; /* MOTHER 3 and its translations, M3-1 */
+extern const LogoMask logoMaskLS2, logoMaskLS2P, logoMaskLS2J; /* Lilo & Stitch 2: USA, Europe, Japan */
 extern const LogoMask logoMaskSIA; /* Lady Sia: without the pink glow, LS-1 */
 extern const LogoMask logoMaskPMDJ; /* Pokemon Mystery Dungeon: Red Rescue Team (Japan): white round its black kana, PMD-1 */
 extern const LogoMask logoMaskWL4, logoMaskGZDJ; /* Wario Land 4 (USA, Europe), WL4-1; Gojira: Kaijuu Dairantou Advance (Japan), GZD-1 */

@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 690 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 707 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -136,6 +136,26 @@ game (
 	language "English / French / German / Spanish / Italian"
 	serial "BAHP"
 	rom ( name "Alien Hominid (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc DFF47236 md5 18EF4EC828A4BF14B6FD241230BB349A sha1 9D0E6BBBE6A364C5C190AA2695F8B58FFCCA8E21 serial "BAHP" )
+)
+game (
+	name "Astro Boy - Omega Factor (Europe) (En,Ja,Fr,De,Es,It)"
+	region "Europe"
+	language "English / Japanese / French / German / Spanish / Italian"
+	serial "BTAP"
+	rom ( name "Astro Boy - Omega Factor (Europe) (En,Ja,Fr,De,Es,It).gba" size 8388608 crc 1E2E8937 md5 8D5B5381539FCAD4DF2BC7902A432DEE sha1 9A4FC3533BBDB28FD5945BD1EE7D84D992EEE12F serial "BTAP" )
+)
+game (
+	name "Astro Boy - Omega Factor (USA) (En,Ja,Fr,De,Es,It)"
+	region "USA"
+	language "English / Japanese / French / German / Spanish / Italian"
+	serial "BTAE"
+	rom ( name "Astro Boy - Omega Factor (USA) (En,Ja,Fr,De,Es,It).gba" size 8388608 crc E8619031 md5 C518725055083F6096F3268CF608ACDA sha1 4D652C24979DD7A08EE683B32D1D8986A5511A87 serial "BTAE" )
+)
+game (
+	name "Astro Boy - Tetsuwan Atom - Atom Heart no Himitsu (Japan)"
+	region "Japan"
+	serial "BTAJ"
+	rom ( name "Astro Boy - Tetsuwan Atom - Atom Heart no Himitsu (Japan).gba" size 8388608 crc E2D94B0D md5 0E24F5E435B0CF651017103DE24F4F92 sha1 CA16DC4044B9AE98A26C826BB3CC19A7E8315315 serial "BTAJ" )
 )
 game (
 	name "Baldur's Gate - Dark Alliance (Europe) (En,Fr,De,Es,It)"
@@ -776,6 +796,12 @@ game (
 	rom ( name "Dragon Ball Z - The Legacy of Goku II International (Japan).gba" size 8388608 crc B3297D59 md5 EAEC6E4F1192AD24C484B05056E3AA76 sha1 4E18F54B8BACE6ED32B6315B159E903F61D69339 serial "ALFJ" )
 )
 game (
+	name "Drill Dozer (USA)"
+	region "USA"
+	serial "V49E"
+	rom ( name "Drill Dozer (USA).gba" size 8388608 crc E60EC183 md5 14DAB12E795098988D46B96885170538 sha1 C1058CC2482B91204100CC8515DA99AEB06773F5 serial "V49E" )
+)
+game (
 	name "Driv3r (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -1273,6 +1299,13 @@ game (
 	rom ( name "Gekitou! Car Battler Go!! (Japan).gba" size 8388608 crc 321B19B6 md5 386358B358D4A578D7CDC195529016EE sha1 CD3D70E6CF3C7DEC72D4F1F3678113D44A00FACC serial "ACBJ" )
 )
 game (
+	name "Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AGQP"
+	rom ( name "Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It).gba" size 4194304 crc DFF3E861 md5 B1E538380C4C0595AC47EE8059F5A614 sha1 63300C8CBB3B3622E6B5F7FEF7E552C24AEE9C86 serial "AGQP" )
+)
+game (
 	name "Godzilla - Domination! (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -1509,6 +1542,12 @@ game (
 	rom ( name "Jisu F-Zero Weilai Saiche (China).gba" size 4194304 crc 0E5C38B7 md5 C76CDEB30713CA9199788CB9AC95EEAC sha1 2BF6622398655A16A5D6B3D94241B72E63A71DE9 serial "AFZC" )
 )
 game (
+	name "Kaze no Klonoa - Yumemiru Teikoku (Japan)"
+	region "Japan"
+	serial "AKLJ"
+	rom ( name "Kaze no Klonoa - Yumemiru Teikoku (Japan).gba" size 4194304 crc B51D97DE md5 DD311F91E8792544AF395C9E3690A478 sha1 F46410EC245DBB6FA90285C6D4071C09CC983B05 serial "AKLJ" )
+)
+game (
 	name "Kingdom Hearts - Chain of Memories (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -1572,6 +1611,18 @@ game (
 	region "USA"
 	serial "A7KE"
 	rom ( name "Kirby - Nightmare in Dream Land (USA) (Virtual Console).gba" size 8388608 crc 1AF07AC8 md5 C702F8DA946F5A50DF244151DD7F9E6A sha1 3D142008D50A64C315FD2D7CBD86BA94DFFA2E12 serial "A7KE" )
+)
+game (
+	name "Klonoa - Empire of Dreams (Europe)"
+	region "Europe"
+	serial "AKLP"
+	rom ( name "Klonoa - Empire of Dreams (Europe).gba" size 4194304 crc 69492530 md5 31D227735FBC8220DE9F1A93DA10E199 sha1 E4A81713B134E0B7409708843DAD2A4948B903EF serial "AKLP" )
+)
+game (
+	name "Klonoa - Empire of Dreams (USA)"
+	region "USA"
+	serial "AKLE"
+	rom ( name "Klonoa - Empire of Dreams (USA).gba" size 4194304 crc F74E1036 md5 F4F23F40E29451150B46D4BBDEF63F13 sha1 A0A298D9DBA1BA15D04A42FC2EB35893D1A9569B serial "AKLE" )
 )
 game (
 	name "Konami Krazy Racers (Europe)"
@@ -1660,6 +1711,45 @@ game (
 	region "USA"
 	serial "BZME"
 	rom ( name "Legend of Zelda, The - The Minish Cap (USA).gba" size 16777216 crc ABCEBBB1 md5 A104896DA0047ABE8BEE2A6E3F4C7290 sha1 B4BD50E4131B027C334547B4524E2DBBD4227130 serial "BZME" )
+)
+game (
+	name "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ALTP"
+	rom ( name "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl).gba" size 8388608 crc 2A10F7E4 md5 3A1325D0AFA9EC59246673FB01878A09 sha1 49455B812ED129AB57A7765D8E82253930751485 serial "ALTP" )
+)
+game (
+	name "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ALTP"
+	rom ( name "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl) (Rev 1).gba" size 8388608 crc E7BC4EF1 md5 E7EAD9536E55C3C6FF2448712CD77EFB sha1 A4E86401593C1763FDD70C6E1F7B4CCEC7101DB7 serial "ALTP" )
+)
+game (
+	name "Lilo & Stitch (Japan)"
+	region "Japan"
+	serial "BLSJ"
+	rom ( name "Lilo & Stitch (Japan).gba" size 8388608 crc DB1E7311 md5 7E7015A37C1A5AA3D1B626B2255D0B01 sha1 14BA561F0E6498786067ED37BA2BE703A5A77BBC serial "BLSJ" )
+)
+game (
+	name "Lilo & Stitch (USA)"
+	region "USA"
+	serial "ALTE"
+	rom ( name "Lilo & Stitch (USA).gba" size 8388608 crc 542AA4AC md5 D2D38D0CA1C3594C71213E3B5F6BD6EC sha1 B86E22F7009AE20C0D8EFC51AB7C61C0CEE21A0C serial "ALTE" )
+)
+game (
+	name "Lilo & Stitch 2 (Europe) (En,Fr,De,Es)"
+	region "Europe"
+	language "English / French / German / Spanish"
+	serial "BLSP"
+	rom ( name "Lilo & Stitch 2 (Europe) (En,Fr,De,Es).gba" size 8388608 crc A88587A6 md5 E309212ADC8DA5280235F8765649858E sha1 8A3C17617C2EE950B43616A3CF9D6279FDE21050 serial "BLSP" )
+)
+game (
+	name "Lilo & Stitch 2 - Haemsterviel Havoc (USA)"
+	region "USA"
+	serial "BLSE"
+	rom ( name "Lilo & Stitch 2 - Haemsterviel Havoc (USA).gba" size 8388608 crc 021A5755 md5 3034C7101BCEEBDEA95300AE9ECD7453 sha1 70E0DC5A8DCDF876B5DD87A4C1BBCA03B6E30148 serial "BLSE" )
 )
 game (
 	name "Lord of the Rings, The - Futatsu no Tou (Japan)"
@@ -3213,6 +3303,12 @@ game (
 	rom ( name "Samurai Jack - The Amulet of Time (USA, Europe).gba" size 8388608 crc B250366C md5 473C1F5BD97F5F96A5B19F3E18121D81 sha1 27A5604B4AA89D2FEC216AEAC2B99E76165F531F serial "AJTE" )
 )
 game (
+	name "Screw Breaker - Goushin DoriRureRo (Japan)"
+	region "Japan"
+	serial "V49J"
+	rom ( name "Screw Breaker - Goushin DoriRureRo (Japan).gba" size 8388608 crc B17532EE md5 1455D99497A4D004AA0EDC0E50BD2530 sha1 84AFA7108E4D604E7B1A6D105DF5760869A247FA serial "V49J" )
+)
+game (
 	name "Shantae Advance - Risky Revolution (World) (Limited Run Games)"
 	region "World"
 	rom ( name "Shantae Advance - Risky Revolution (World) (Limited Run Games).gba" size 16777216 crc 31265C5D md5 A82BD152BAF314B0D69A12A47C38E60F sha1 13BA1AB9AF37FE874BB8A7C34C7597FA8554A241 )
@@ -3831,6 +3927,20 @@ game (
 	region "Europe"
 	serial "BTGP"
 	rom ( name "TG Rally (Europe).gba" size 4194304 crc BE67D878 md5 5B8EB6080AE3DE50D9734DAACD6B92FE sha1 051FD2B0D38D293583BF76A1DCE7C4FA532F6EC5 serial "BTGP" )
+)
+game (
+	name "TMNT (USA) (En,Fr,Es)"
+	region "USA"
+	language "English / French / Spanish"
+	serial "BEXE"
+	rom ( name "TMNT (USA) (En,Fr,Es).gba" size 8388608 crc 916DB9D5 md5 3DAC0A2FB322EEBBDAD45ECC1EC8A943 sha1 6DAE74B04CDFE25C4C4535C4553541C71A102357 serial "BEXE" )
+)
+game (
+	name "TMNT - Teenage Mutant Ninja Turtles (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BEXP"
+	rom ( name "TMNT - Teenage Mutant Ninja Turtles (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 89103893 md5 164B2A21AFA59D6DEDAD07117296C8E7 sha1 3FBB10B419BCD6327C5BDB678A8EBE149D160B6F serial "BEXP" )
 )
 game (
 	name "TOCA World Touring Cars (Europe)"

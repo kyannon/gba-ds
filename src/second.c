@@ -1613,9 +1613,11 @@ static void whole_step(void) {
 	const unsigned on = (disp >> 8) & 0x1F;
 	const int mode = (bld >> 6) & 3, was = whole.amount;
 	const bool wasWhite = whole.white;
-	int pal = whole_palette();
-	if (!pal && hud.hudProf && hud.hudProf->hud.fadeFrame) pal = whole_frame();
-	if (on && mode >= 2 && !(on & ~bld)) {
+	const bool own = hud.hudProf && hud.hudProf->hud.fadeRead;
+	int pal = own ? hud.hudProf->hud.fadeRead(sec.emu) * WHOLE_FULL / 256 : whole_palette();
+	if (!pal && !own && hud.hudProf && hud.hudProf->hud.fadeFrame) pal = whole_frame();
+	const bool part = hud.hudProf && hud.hudProf->hud.fadeNot.addr && memprobes_match(&hud.hudProf->hud.fadeNot, 1, sec.emu);
+	if (!part && on && mode >= 2 && !(on & ~bld)) {
 		whole.amount = S_MIN(emu_read16(sec.emu, 0x04000054) & 31, WHOLE_FULL);
 		whole.white = mode == 2;
 		/* (up from black before there's anything on the game screen, or with it gone again on the way: black for as long as it is) */
