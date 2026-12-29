@@ -85,15 +85,24 @@ static uint32_t mf_virt(Emu* e, uint32_t addr) {
  * logo comes (CVC-5, CVH-4, CVA-4). Circle of the Moon says it by its mode: 0 logos, 1 title, 2 and 3 menus, 5 the
  * opening, 6 play, 8 GAME OVER. In the other two it's the player's place in the list of the things in a room: the address
  * of its routine, 0 with none (cleared at each reset and as the credits start). The same addresses in every release
- * (whatever the profile's shift does to this one: only one is asked for). */
+ * (whatever the profile's shift does to this one: only one is asked for).
+ * The closing scene is a room like any other to the game, so it goes by the picture behind it, outside the fallen castle,
+ * which nothing else uses: Circle of the Moon's furthest layer, Harmony of Dissonance's first (both its last rooms end on
+ * it). Aria of Sorrow's isn't known. */
 #define CV_V_OFFGAME 0xF0000400
 #define CVC_MODE 0x02004534
+#define CVC_FAR 0x03000D38
 #define CVH_PLAYER 0x02000490
+#define CVH_LAYER 0x0200A440
 #define CVA_PLAYER 0x02000560
 static uint32_t cv_virt(Emu* e, uint32_t addr) {
 	(void) addr;
-	if (e->gameCode[1] == 'A') return emu_read8(e, CVC_MODE) != 6; /* (AAME, AAMP, AAMJ) */
-	return emu_read32(e, e->gameCode[1] == 'C' ? CVH_PLAYER : CVA_PLAYER) == 0; /* (ACH*, A2C*) */
+	bool jp = e->gameCode[3] == 'J';
+	if (e->gameCode[1] == 'A') /* (AAME, AAMP, AAMJ) */
+		return emu_read8(e, CVC_MODE) != 6 || emu_read32(e, CVC_FAR) == (jp ? 0x08504C6C : 0x08500CA8);
+	if (e->gameCode[1] == 'C') /* (ACHE, ACHP, ACHJ) */
+		return emu_read32(e, CVH_PLAYER) == 0 || emu_read32(e, CVH_LAYER) == (jp ? 0x08193D94 : 0x0819C714);
+	return emu_read32(e, CVA_PLAYER) == 0; /* (A2C*) */
 }
 
 /* Metroid Fusion's SLEEP / STATUS plates cycle through four palettes

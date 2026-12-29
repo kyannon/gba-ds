@@ -475,6 +475,8 @@ tools/movie.py harness fitted.keys script.txt
   on; `--reader` takes the address as its own list has it.
 - **A run that goes wrong on its own core** may want another dump of the game (Circle of the Moon in Japan: the
   Advance Collection's dump has its sound driver taken out).
+- **Every read the same doesn't mean the run is right**: the keys always line up with the reads. Circle of the Moon had
+  89,624 of 89,624 and the hero stuck in the second room. Look at the pictures; with states every 100 frames it plays.
 - Not played: a `.vbm` that starts from a state or has a reset, and the gyro and tilt (buttons only).
 
 **What to do with a matched movie** is in the fixtures repository's `movies/README.md`, with where it's
@@ -501,6 +503,7 @@ Done so far:
 | Mario & Luigi: Superstar Saga (Europe) | Potato's glitchless run, in Spanish, 3 hours, BizHawk 2.9.1 | 649,278 of 649,278 | 1,018 of 1,018, to FIN, with states on the real BIOS (33 loads of 528) |
 | Golden Sun (Japan) | fx and ruadath's, 2 h 50 min, in three parts, on BizHawk 2.4.2's core | 627,126 of 627,126 | to the credits with states on the real BIOS (180 loads of 509) |
 | Castlevania: Harmony of Dissonance (USA) | hellagels's all furniture, best ending, a `.vbm` | 53,731 of 53,731 | 97 of 97, to THE END (A pressed through the closing scene; 8 loads of 92) |
+| Castlevania: Circle of the Moon (Japan, the cartridge's dump) | klmz's all cards, a `.vbm` | 71,624 of 71,624 | to the credits and the password with states (`--states=100 --bios-states`, 184 loads of 718; A pressed through the closing scene) |
 | Castlevania: Harmony of Dissonance (Europe) | Boss Rush with Juste, TASVideos 7264, a `.vbm` with its save | 20,570 of 20,570 | to Congratulations (1 load of 34) |
 | Sonic Advance (USA) | mukki's Sonic, a `.vbm` (`--reader=0x0800123E`) | 62,629 of 62,629 passes | to the credits with states (`--bios-states`, 14 loads of 104) |
 | Sonic Advance (USA) | GoddessMaria, Grincevent and VanillaCoke's Amy, a `.vbm` | 57,129 of 57,129 passes | to the last boss with states (15 loads of 95) |

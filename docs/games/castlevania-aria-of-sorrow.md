@@ -27,4 +27,5 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 ## Not covered yet
 
 - Each release has one moment of play (an early room), its pause screen and the file menu. Boss fights, the castle's later areas (a map scrolled further), warp rooms, and a scene in mid-play (where CVA-3's last good map should stay) haven't been run.
+- The closing scene hasn't been seen: if the game plays it as a room, the last map stays through it (CVC-5 and CVH-4 show the logo there).
 - Julius Mode and Boss Rush haven't been tried.

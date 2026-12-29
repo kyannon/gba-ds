@@ -20,7 +20,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **CVH-3. Last good map stays.** When the map can't be opened, the last good map stays up.
 
-**CVH-4. Logo before the first map.** Until the first map is captured, and off the game (the start-up logos, the title, the file menus, the opening's text, the credits and THE END, after a reset too), the second screen shows the logo, and the last map is dropped. The closing scene after the last fight, still in the castle's grounds, keeps the map. (Until Dec 28, 2026 the last map stayed through all of those once there had been one.) Boss Rush has no map: the logo all through.
+**CVH-4. Logo before the first map.** Until the first map is captured, and off the game (the start-up logos, the title, the file menus, the opening's text, the closing scene once the castle has fallen, the credits and THE END, after a reset too), the second screen shows the logo, and the last map is dropped. (Until Dec 28, 2026 the last map stayed through all of those once there had been one, and through the closing scene until Dec 29.) Boss Rush has no map: the logo all through.
 
 **CVH-5. Game screen untouched.** The game screen is the game as it draws itself.
 

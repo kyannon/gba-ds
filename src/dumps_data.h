@@ -109,7 +109,7 @@ static const KnownDump knownDumps[] = {
 	{ "AAME", 0xd5412e91, false, false, "Castlevania - Circle of the Moon (USA) (Virtual Console)" },
 	{ "AAMJ", 0x1e60ec88, true, false, "Akumajou Dracula - Circle of the Moon (Japan) (Castlevania Advance Collection)" },
 	{ "AAMJ", 0x2c56982d, false, false, "Akumajou Dracula - Circle of the Moon (Japan) (Virtual Console)" },
-	{ "AAMJ", 0xf3e41d73, false, false, "Akumajou Dracula - Circle of the Moon (Japan)" },
+	{ "AAMJ", 0xf3e41d73, true, false, "Akumajou Dracula - Circle of the Moon (Japan)" },
 	{ "AAMP", 0x050e2164, false, false, "Castlevania (Europe) (Castlevania Advance Collection)" },
 	{ "AAMP", 0x611535dc, true, false, "Castlevania (Europe)" },
 	{ "AAMP", 0xdba05255, false, false, "Castlevania (Europe) (Virtual Console)" },
