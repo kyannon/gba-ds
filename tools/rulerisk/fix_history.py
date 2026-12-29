@@ -233,6 +233,9 @@ FIXES = {
 	"a5843f8a": ("super-monkey-ball-jr", "OAM", "EXACT"),  # device (the owner's bug report, round 4): the SCORE label's tile is 617 on a Bonus floor, not 648: no HUD split, no preview
 	"485846a5": ("super-monkey-ball-jr", "RAM", "INCOMPLETE"),  # device (the owner, round 3): 0x02011FCD is 2 in Floor 3's preview, not 4: no preview taken from Floor 3 on
 	"236dbb6d": ("super-monkey-ball-jr", "TIM", "RACE"),  # device (the owner's bug report, round 2): Floor 3 kept Floor 2's preview: the take only in the 33-frame wipe
+	"b61b9f6e": ("top-gear-rally", "REG", "EXACT"),  # issue #173 (a player): Paradise City's and Great Heights' BG3CNT is 0xDC82, not 0xFC82: the logo through the race
+	"b61b9f6e/2": ("top-gear-rally", "OAM", "INCOMPLETE"),  # issue #173 (a player): 2nd's "nd" is 32x16, the other endings 16x16: it stayed on the game screen
+	"b61b9f6e/3": ("top-gear-rally", "GEO", "INCOMPLETE"),  # tests (issue #173's work): Great Heights' sky is the backdrop colour: black behind the HUD
 	"c173433a/3": ("top-gear-rally", "TIM", "RACE"),  # device (the owner's bug report): Arcade fades in with the HUD up: the scenery taken black
 	"c173433a/2": ("top-gear-rally", "OAM", "INCOMPLETE"),  # device (the owner's bug report): Arcade's "timer" label (32x16) and checkpoint flag with 0/8 stayed on the game screen
 	"c173433a": ("top-gear-rally", "LOGO", "CONTENT"),  # device (the racing batch's side build): the logo's clear pixels magenta, a purple fringe when smoothly scaled
@@ -1369,4 +1372,7 @@ FIX_DETAIL = {
 	"6e6a199e": dict(rule="JPIA-3", fix="patch"),
 	"77c17949": dict(rule="JPIA-3", fix="sturdy"),
 	"4ddddaa3": dict(rule="JPIA-1", fix="sturdy"),
+	"b61b9f6e": dict(rule="TGR-2", fix="patch"),  # the wraparound bit left out: every stage of the ten tracks checked
+	"b61b9f6e/2": dict(rule="TGR-4", fix="patch"),  # all eight places' sprites checked
+	"b61b9f6e/3": dict(rule="TGR-4", fix="patch"),
 }
