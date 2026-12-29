@@ -45,6 +45,14 @@ FIXES = {
 	"c9b28e6b/2": ("sigma-star-saga", "TIM", "RACE"),  # tests: the strip on the game screen for a frame after a save
 	"611f3a35": ("sigma-star-saga", "REG", "INCOMPLETE"),  # device: a battle lost goes to white by the palette, the second screen stayed
 	"611f3a35/2": ("sigma-star-saga", "TIM", "RACE"),  # tests: a still title loaded from a state kept the strip's black rows
+	"f7c3dc47": ("yggdra-union", "MAC", "STICKY"),  # device: kept pages empty on a second start in the same run: black
+	"d40e8cc7": ("yggdra-union", "REG", "INCOMPLETE"),  # device: the intro fades by a few colours at a time, with no register: the logo stayed lit
+	"503980bf": ("riviera-the-promised-land", "MAC", "STICKY"),  # device: kept pages empty on a second start in the same run: black
+	"503980bf/2": ("riviera-the-promised-land", "TIM", "RACE"),  # device: the little map on the game screen for a frame as a screen closes
+	"eaeb23e8": ("riviera-the-promised-land", "LOGO", "CONTENT"),  # device: the title's lettering cut out of a painting looked rough
+	"eaeb23e8/2": ("riviera-the-promised-land", "REG", "INCOMPLETE"),  # device: SELECT's menu took the map for the logo
+	"0afc6066": ("cima-the-enemy", "TIM", "RACE"),  # device: the name and the bar on the game screen for a frame as the party screen closes
+	"bf6b9bb7": ("cima-the-enemy", "PIX", "INCOMPLETE"),  # device: an item's description changes the party screen's frame: read as closed
 	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
 	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
 	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
@@ -1259,6 +1267,14 @@ FIX_DETAIL = {
 	"611f3a35/2": dict(rule="SSS-7", fix="sturdy"),  # drawn again as the HUD goes off
 	"c9b28e6b": dict(rule="SSS-8", fix="sturdy"),  # by the palette's brightest colour, step for step
 	"c9b28e6b/2": dict(rule="SSS-9", fix="sturdy"),  # the HUD on all the time on foot, its picture held
+	"d40e8cc7": dict(rule="YU-8", fix="sturdy"),  # read off the picture
+	"f7c3dc47": dict(rule="YU-2", fix="sturdy"),  # forgotten with their pictures
+	"eaeb23e8": dict(rule="RIV-1", fix="sturdy"),  # another screen of the game's, plain lettering on black
+	"eaeb23e8/2": dict(rule="RIV-2", fix="sturdy"),  # by the game's own screen byte
+	"503980bf": dict(rule="RIV-3", fix="sturdy"),  # forgotten with their pictures
+	"503980bf/2": dict(rule="RIV-8", fix="sturdy"),  # by the screen byte, five frames before
+	"bf6b9bb7": dict(rule="CIMA-4", fix="patch"),  # one more edge tile
+	"0afc6066": dict(rule="CIMA-7", fix="sturdy"),  # by the menus' wallpaper going, 14 frames before
 	"c5e7c3c7": dict(rule="RTS-4", fix="sturdy"),  # a row for every lap, the ranking lower
 	"c5e7c3c7/2": dict(rule="RTS-6", fix="sturdy"),  # told by the results' own display setting
 	"c5e7c3c7/3": dict(rule="RTS-9", fix="sturdy"),  # the whole frame's fade followed
