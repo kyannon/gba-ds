@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 671 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 674 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -2982,6 +2982,24 @@ game (
 	region "USA"
 	serial "BDTE"
 	rom ( name "River City Ransom EX (USA).gba" size 4194304 crc 8686436E md5 0B95FB20B9F487EB64431E9DB9F75C7F sha1 64D0B723AE4EB3F3589B535FB935618F2769229F serial "BDTE" )
+)
+game (
+	name "Riviera - The Promised Land (USA)"
+	region "USA"
+	serial "BREE"
+	rom ( name "Riviera - The Promised Land (USA).gba" size 33554432 crc 4FB6958D md5 16B5F1C6F8567CBE42F7562FCCBB6426 sha1 30EE6610AAA77BCE2FFD8911058078147D61B925 serial "BREE" )
+)
+game (
+	name "Riviera - Yakusoku no Chi Riviera (Japan)"
+	region "Japan"
+	serial "BREJ"
+	rom ( name "Riviera - Yakusoku no Chi Riviera (Japan).gba" size 16777216 crc F73B840F md5 865B424538C65F2E5A96255408752EEF sha1 A29BCBDF6829561E78433C4A4F93DDDDC8BA0BCA serial "BREJ" )
+)
+game (
+	name "Riviera - Yakusoku no Chi Riviera (Japan) (Rev 1)"
+	region "Japan"
+	serial "BREJ"
+	rom ( name "Riviera - Yakusoku no Chi Riviera (Japan) (Rev 1).gba" size 16777216 crc 146097F2 md5 E131F08B70001F4C979CF4D64F806192 sha1 7A053463964AF2FE03FAAA541B35A5F15E5E7BD9 serial "BREJ" )
 )
 game (
 	name "Rockman EXE 4 - Tournament Blue Moon (Japan)"
