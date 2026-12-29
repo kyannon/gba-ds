@@ -68,7 +68,9 @@
   "castlevania-aria-of-sorrow": {
    "Castlevania - Aria of Sorrow (USA)": {
     "1": ["us-play.ss", "Playing: the map"],
-    "2": ["us-menu.ss", "Load slot 1 first, wait for its map, then load this: the title: the logo, not the map (CVA-4)"]
+    "2": ["us-menu.ss", "Load slot 1 first, wait for its map, then load this: the title: the logo, not the map (CVA-4)"],
+    "3": ["us-late.ss", "Playing, late in the castle: the map"],
+    "4": ["us-ending.ss", "Load slot 3 first, wait for its map, then load this: the map in the last room; the logo as the castle falls, not the map. Keep pressing A through the talk: the logo at the shrine too (CVA-4)"]
    },
    "Castlevania - Aria of Sorrow (Europe) (En,Fr,De)": {
     "1": ["eu-play.ss", "Playing: the map"],

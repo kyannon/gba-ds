@@ -503,6 +503,7 @@ Done so far:
 | Mario & Luigi: Superstar Saga (Europe) | Potato's glitchless run, in Spanish, 3 hours, BizHawk 2.9.1 | 649,278 of 649,278 | 1,018 of 1,018, to FIN, with states on the real BIOS (33 loads of 528) |
 | Golden Sun (Japan) | fx and ruadath's, 2 h 50 min, in three parts, on BizHawk 2.4.2's core | 627,126 of 627,126 | to the credits with states on the real BIOS (180 loads of 509) |
 | Castlevania: Harmony of Dissonance (USA) | hellagels's all furniture, best ending, a `.vbm` | 53,731 of 53,731 | 97 of 97, to THE END (A pressed through the closing scene; 8 loads of 92) |
+| Castlevania: Aria of Sorrow (USA) | Kriole's 100% souls, a `.vbm` with its save | 93,095 of 93,095 | to The End with states (`--states=100 --bios-states`, 25 loads of 957; A pressed through the closing scene) |
 | Castlevania: Circle of the Moon (Japan, the cartridge's dump) | klmz's all cards, a `.vbm` | 71,624 of 71,624 | to the credits and the password with states (`--states=100 --bios-states`, 184 loads of 718; A pressed through the closing scene) |
 | Castlevania: Harmony of Dissonance (Europe) | Boss Rush with Juste, TASVideos 7264, a `.vbm` with its save | 20,570 of 20,570 | to Congratulations (1 load of 34) |
 | Sonic Advance (USA) | mukki's Sonic, a `.vbm` (`--reader=0x0800123E`) | 62,629 of 62,629 passes | to the credits with states (`--bios-states`, 14 loads of 104) |

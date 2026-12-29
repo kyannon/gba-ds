@@ -88,13 +88,14 @@ static uint32_t mf_virt(Emu* e, uint32_t addr) {
  * (whatever the profile's shift does to this one: only one is asked for).
  * The closing scene is a room like any other to the game, so it goes by the picture behind it, outside the fallen castle,
  * which nothing else uses: Circle of the Moon's furthest layer, Harmony of Dissonance's first (both its last rooms end on
- * it). Aria of Sorrow's isn't known. */
+ * it), Aria of Sorrow's first (two: the castle falling, then the shrine). */
 #define CV_V_OFFGAME 0xF0000400
 #define CVC_MODE 0x02004534
 #define CVC_FAR 0x03000D38
 #define CVH_PLAYER 0x02000490
 #define CVH_LAYER 0x0200A440
 #define CVA_PLAYER 0x02000560
+#define CVA_LAYER 0x0200A094
 static uint32_t cv_virt(Emu* e, uint32_t addr) {
 	(void) addr;
 	bool jp = e->gameCode[3] == 'J';
@@ -102,7 +103,10 @@ static uint32_t cv_virt(Emu* e, uint32_t addr) {
 		return emu_read8(e, CVC_MODE) != 6 || emu_read32(e, CVC_FAR) == (jp ? 0x08504C6C : 0x08500CA8);
 	if (e->gameCode[1] == 'C') /* (ACHE, ACHP, ACHJ) */
 		return emu_read32(e, CVH_PLAYER) == 0 || emu_read32(e, CVH_LAYER) == (jp ? 0x08193D94 : 0x0819C714);
-	return emu_read32(e, CVA_PLAYER) == 0; /* (A2C*) */
+	static const uint32_t end[3][2] = { { 0x0815DE6C, 0x0815DF8C }, { 0x0815DE80, 0x0815DFA0 }, { 0x0813D0F4, 0x0813D214 } }; /* (A2CE, A2CP, A2CJ) */
+	const uint32_t* p = end[jp ? 2 : e->gameCode[3] == 'P' ? 1 : 0];
+	uint32_t l = emu_read32(e, CVA_LAYER);
+	return emu_read32(e, CVA_PLAYER) == 0 || l == p[0] || l == p[1];
 }
 
 /* Metroid Fusion's SLEEP / STATUS plates cycle through four palettes

@@ -20,12 +20,12 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **CVA-3. Last good map stays.** When the map can't be opened (a cutscene, a menu, a fade), the last good map stays up; nothing half-drawn is ever shown.
 
-**CVA-4. Logo before the first map.** Until the first map is captured, and off the game (the start-up logos, the title, the file menus, the naming screen), the second screen shows the game's logo, and the last map is dropped. (Until Dec 28, 2026 the last map stayed there once there had been one.) Its edge is cut and touched up by hand (`tools/logo_art.py`; the owner's notes, Dec 25 and 26, 2026): in the USA and Europe, and in the red recolour, no yellow or pink is left along the white outline or above the subtitle's band, and the band is whole, with a straight bottom edge (GBA DS draws the few pixels of it that the title's bird covers).
+**CVA-4. Logo before the first map.** Until the first map is captured, and off the game (the start-up logos, the title, the file menus, the naming screen, the closing scene from the castle's fall on, the credits), the second screen shows the game's logo, and the last map is dropped. (Until Dec 28, 2026 the last map stayed there once there had been one, and through the closing scene until Dec 29.) Its edge is cut and touched up by hand (`tools/logo_art.py`; the owner's notes, Dec 25 and 26, 2026): in the USA and Europe, and in the red recolour, no yellow or pink is left along the white outline or above the subtitle's band, and the band is whole, with a straight bottom edge (GBA DS draws the few pixels of it that the title's bird covers).
 
 **CVA-5. Game screen untouched.** The game screen shows the game exactly as it draws itself; nothing is moved or hidden there.
 
 ## Not covered yet
 
-- Each release has one moment of play (an early room), its pause screen and the file menu. Boss fights, the castle's later areas (a map scrolled further), warp rooms, and a scene in mid-play (where CVA-3's last good map should stay) haven't been run.
-- The closing scene hasn't been seen: if the game plays it as a room, the last map stays through it (CVC-5 and CVH-4 show the logo there).
-- Julius Mode and Boss Rush haven't been tried.
+- Europe and Japan have one moment of play (an early room), the pause screen and the file menu. The USA's game was looked at on both screens in a recorded run (Kriole's 100% souls, 25 minutes), every area and boss to The End (a picture every 2.5 seconds: Dec 29, 2026). The closing scene in Europe and Japan goes by the same code and their own addresses for its pictures, not played.
+- In the Chaotic Realm the game's own map stays at its entrance, and so does ours: the realm isn't on it.
+- The other endings, Julius Mode and Boss Rush haven't been tried.

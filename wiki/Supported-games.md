@@ -391,7 +391,7 @@ Known issues: Two Player (link cable) hasn't been tried.
 - **Circle of the Moon**'s map screen has no completion rate, so GBA DS copies the percentage shown after "RATE" on the game's pause screen onto the map: in the top-right corner, which stays clear of rooms even on a fully explored castle (the bottom-right corner is the fallback).
 - The Japanese Aria of Sorrow and Harmony of Dissonance keep their data at different addresses; GBA DS knows both.
 - On the title, the file menus, the opening and the credits, and after a soft reset, the second screen shows the logo, not the last map.
-- In Circle of the Moon and Harmony of Dissonance, the logo comes for the closing scene too, once the castle has fallen.
+- The logo comes for the closing scene too, once the castle falls.
 
 ## CIMA: The Enemy
 
