@@ -187,6 +187,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Drill Dozer](drill-dozer.md) | DDZ | `V49E` + 1 |
 | [Go! Go! Beckham! Adventure on Soccer Island](go-go-beckham.md) | GGB | `AGQP` |
 | [Klonoa: Empire of Dreams](klonoa-empire-of-dreams.md) | KEOD | `AKLE` + 2 |
+| [Lilo & Stitch](lilo-and-stitch.md) | LAS | `ALTE` + 1 |
 
 ## General rules
 

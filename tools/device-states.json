@@ -2017,6 +2017,46 @@
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
   },
+  "lilo-and-stitch": {
+   "Lilo & Stitch (USA)": {
+    "1": [
+     "us-beach.ss",
+     "The beach (Stitch): the HUD in the three boxes (LAS-2, LAS-3). Then press START: the pause: the password only on the game screen."
+    ],
+    "2": [
+     "us-ship.ss",
+     "In the ship (LAS-2)."
+    ],
+    "3": [
+     "us-lilo.ss",
+     "Lilo, sneaking: no shots (LAS-2)."
+    ],
+    "4": [
+     "us-junkyard.ss",
+     "The junkyard planet (LAS-2)."
+    ],
+    "5": [
+     "us-title.ss",
+     "The title: the logo (LAS-5)."
+    ],
+    "6": [
+     "us-intro.ss",
+     "The story before the first level, then the level: no HUD on the game screen as it comes up (LAS-2)."
+    ]
+   },
+   "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": [
+     "eu-beach.ss",
+     "Europe's own panel (LAS-2, LAS-3)."
+    ]
+   },
+   "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)": {
+    "1": [
+     "eu-rev1-beach.ss",
+     "Europe Rev 1: the same (LAS-2, LAS-3)."
+    ]
+   }
+  },
   "alien-hominid": {
    "Alien Hominid (Europe) (En,Fr,De,Es,It)": {
     "1": [

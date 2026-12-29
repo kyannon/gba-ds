@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 678 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 681 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1641,6 +1641,26 @@ game (
 	region "USA"
 	serial "BZME"
 	rom ( name "Legend of Zelda, The - The Minish Cap (USA).gba" size 16777216 crc ABCEBBB1 md5 A104896DA0047ABE8BEE2A6E3F4C7290 sha1 B4BD50E4131B027C334547B4524E2DBBD4227130 serial "BZME" )
+)
+game (
+	name "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ALTP"
+	rom ( name "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl).gba" size 8388608 crc 2A10F7E4 md5 3A1325D0AFA9EC59246673FB01878A09 sha1 49455B812ED129AB57A7765D8E82253930751485 serial "ALTP" )
+)
+game (
+	name "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian / Dutch"
+	serial "ALTP"
+	rom ( name "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl) (Rev 1).gba" size 8388608 crc E7BC4EF1 md5 E7EAD9536E55C3C6FF2448712CD77EFB sha1 A4E86401593C1763FDD70C6E1F7B4CCEC7101DB7 serial "ALTP" )
+)
+game (
+	name "Lilo & Stitch (USA)"
+	region "USA"
+	serial "ALTE"
+	rom ( name "Lilo & Stitch (USA).gba" size 8388608 crc 542AA4AC md5 D2D38D0CA1C3594C71213E3B5F6BD6EC sha1 B86E22F7009AE20C0D8EFC51AB7C61C0CEE21A0C serial "ALTE" )
 )
 game (
 	name "Lord of the Rings, The - Futatsu no Tou (Japan)"

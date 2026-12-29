@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"476918a9": ("lilo-and-stitch", "TIM", "RACE"),  # device: the sprites go before the fade does: the HUD off, the logo up
+	"e54fa647": ("lilo-and-stitch", "TIM", "RACE"),  # device: the HUD known only once its sprites are drawn: one frame late
 	"0a8ab1e4": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the split went off as the pause's menu moved
 	"3f76afcc": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the strip's window has its blending off round a sign
 	"bad38de0": ("go-go-beckham", "REG", "INCOMPLETE"),  # device: the fades are the whole palette's, to white: not read
@@ -1281,4 +1283,6 @@ FIX_DETAIL = {
 	"bad38de0": dict(rule="GGB-6", fix="sturdy"),
 	"0a8ab1e4": dict(rule="KEOD-4", fix="sturdy"),
 	"3f76afcc": dict(rule="KEOD-7", fix="sturdy"),
+	"476918a9": dict(rule="LAS-4", fix="sturdy"),
+	"e54fa647": dict(rule="LAS-2", fix="sturdy"),
 }

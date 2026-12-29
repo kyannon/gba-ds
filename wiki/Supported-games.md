@@ -82,6 +82,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart, over the level in grey; the HUD off the game screen | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps; optional SNES layout | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
+| Lilo & Stitch | `ALTE` `ALTP` | in a level: your lives, health, shots, grenades and points in the pause screen's panel | |
 | The Lord of the Rings: The Return of the King (Ou no Kikan in Japan) | `BLRE` (USA and Europe) `BLRJ` | in a level: the hero's stats page; with the START menu on the stats, the backpack | |
 | The Lord of the Rings: The Two Towers (Futatsu no Tou in Japan) | `ALPE` (USA and Europe) `ALPJ` | in a level: the hero's Statistics page; with the START menu open, the page you're not looking at | |
 | Madagascar | `BGZE` `BGZP` `BGZX` `BGZI` `BGZH` `BGZS` `BGZJ` | in a level: the coins, the alert meter, the level's counter and the characters' health, over the level's scenery | |
@@ -244,6 +245,16 @@ The USA, European and Japanese (Kaze no Klonoa: Yumemiru Teikoku) releases.
 - In the pause, and while you read a sign, both screens stay as they were. The second screen fades with the game.
 - On the title, the menus, the world map and in the story, the logo.
 - A vision against the clock has no name on the strip: the game doesn't give it one. A state loaded while a sign is open shows the logo until you close the sign.
+
+## Lilo & Stitch
+
+The USA and European releases (the European one's Rev 1 too). The Japanese game called Lilo & Stitch is Lilo & Stitch 2, which has its own section.
+
+- **In a level,** the second screen shows the blue panel from the pause screen with your counters in its boxes: your lives and health, your shots and grenades, and your charge and points. It is the same for Stitch, Lilo and the ship. Lilo has no shots, so that box is empty.
+- The panel's password, advice and choices are left out.
+- In the pause, the last picture stays, and it fades with the game.
+- On the title, the menus and in the story, the logo.
+- The bosses haven't been tried yet.
 
 ## Romhacks and patched ROMs
 

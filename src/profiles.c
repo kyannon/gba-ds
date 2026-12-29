@@ -6302,6 +6302,71 @@ static const char* yw_compose_jp(Emu* s, const void* state, uint32_t* out, int w
 	return yw_compose_for(&ywJP, s, state, out, w, h);
 }
 
+/* ------------------------------------------------------ Lilo & Stitch
+ *
+ * docs/games/lilo-and-stitch.md. START's screen, a blue panel with three boxes (the same in every kind of level; Europe's has a moon
+ * behind it, and its boxes are wider),
+ * taken on the hidden copy without its sprites (the password, the advice, the choices), the level's HUD laid out in the
+ * boxes: lives and health, the counts, the charge and the points. */
+#define LAS_V_PLAY 0xF0000001u
+#define LAS_V_STAY 0xF0000002u
+#define LAS_V_HOLD 0xF0000003u
+#define LAS_V_SOON 0xF0000004u
+/* the HUD's face: 16x16 at 0,2 in palette 14 (Stitch, Lilo or the ship; its tile moves with what else is shown) */
+#define LAS_NEXT 0x02006184 /* the sprites the game has made ready for the next frame */
+static bool las_face(Emu* e, uint32_t list) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a = emu_read16(e, list + i * 8), b = emu_read16(e, list + 2 + i * 8), c = emu_read16(e, list + 4 + i * 8);
+		if ((a & 0xC3FF) == 2 && (b & 0xC1FF) == 0x4000 && c >> 12 == 14 && !(c & 0xC00)) return true;
+	}
+	return false;
+}
+static bool las_play(Emu* e) { return (emu_read16(e, 0x04000000) & 0x1000) && las_face(e, 0x07000000); }
+/* the pause panel's colours: none in the first palette, its own in the second */
+static bool las_panel_colours(Emu* e) {
+	for (int i = 1; i < 16; ++i)
+		if (emu_read16(e, 0x05000000 + i * 2)) return false;
+	return (emu_read16(e, 0x04000000) & 0x1F47) == 0x1140 && emu_read16(e, 0x04000008) == 0x0004 && emu_read16(e, 0x05000024);
+}
+static uint32_t las_virt(Emu* e, uint32_t addr) {
+	if (addr == LAS_V_PLAY) return las_play(e);
+	/* (a frame before it's drawn too: never on the game screen as a level comes up, LAS-2) */
+	if (addr == LAS_V_SOON) return las_play(e) || ((emu_read16(e, 0x04000000) & 0x1000) && las_face(e, LAS_NEXT));
+	const bool fading = (emu_io16(e, 0x50) & 0xC0) == 0xC0 && (emu_io16(e, 0x54) & 0x1F);
+	if (addr == LAS_V_HOLD) return fading || !las_play(e);
+	if (addr == LAS_V_STAY) {
+		/* into the pause and back the game takes its sprites away while it fades: the HUD stays while the picture is still
+		 * this level's (its first colours, which don't move) or the panel's (LAS-4) */
+		static uint32_t level, fromPanel;
+		uint32_t now = 1;
+		for (int i = 0; i < 32; ++i) now = now * 31 + emu_read16(e, 0x05000000 + i * 2);
+		const bool panel = las_panel_colours(e);
+		if (las_play(e) && !panel) level = now, fromPanel = 0;
+		else if (panel && !level) fromPanel = 1; /* (a state loaded in the pause) */
+		else if (fromPanel && fading) level = now, fromPanel = 0;
+		return las_play(e) || panel || now == level;
+	}
+	return 0;
+}
+/* the panel: the green edges of its three boxes, black inside */
+static bool las_panel(Emu* e) {
+	const uint32_t* fb = emu_fb(e);
+	const uint32_t green = 0x73FF63;
+	return (fb[53 * GBA_W + 150] & 0xFFFFFF) == green && (fb[90 * GBA_W + 100] & 0xFFFFFF) == green && (fb[157 * GBA_W + 100] & 0xFFFFFF) == green &&
+	       (fb[62 * GBA_W + 100] & 0xFFFFFF) == green && !(fb[50 * GBA_W + 100] & 0xFFFFFF) && !(fb[154 * GBA_W + 100] & 0xFFFFFF);
+}
+static const char* las_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!las_play(s)) return "not in a level";
+	if (las_panel(s)) return "paused in the game";
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, las_panel, 4, 90)) return "the pause panel didn't come up";
+	paint_layers(s, out, w, 0x0F, 0, 0, GBA_W - 1, GBA_H - 1);
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Zoids: Legacy
  *
  * The second screen, from zl_compose on the hidden copy:
@@ -26785,6 +26850,29 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 	},
 	{
+		/* Lilo & Stitch (USA, Europe): the HUD in the pause panel's boxes, see las_compose
+		 * (docs/games/lilo-and-stitch.md) */
+		.codes = { "ALTE" },
+		.title = "Lilo & Stitch",
+		/* the title's surfboard with the name on it: sprites, once the opening has played (LAS-1) */
+		.logo = { .steps = { { 0, 1350 } }, .layers = 0x10, .maxY = 52 },
+		.compose = las_compose,
+		.virt = las_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { LAS_V_PLAY, 1, 1, 4 } },
+		.hud = {
+			.on = { { LAS_V_SOON, 1, 1, 4 } },
+			.stay = { { LAS_V_STAY, 1, 1, 4 } },
+			.freeze = { { LAS_V_HOLD, 1, 1, 4 } }, /* (held lit, the whole second screen darkened as the game is) */
+			.fadeWhole = true,
+			.objs = { { -8, -4, 239, 19, 0, 1023, 0, 1u << 14 } },
+			.moves = { { -8, -4, 95, 27, 'C', 120, 'M', 124, .q = 4 }, { 96, -4, 180, 16, 'C', 84, 'M', 72, .q = 3 },
+			           { 181, -4, 239, 16, 'C', 165, 'M', 32, .q = 4 } },
+			.mapBelow = true,
+			.mapWithHud = true,
+		},
+	},
+	{
 		/* Mega Man Zero (USA and Europe; Rockman Zero in Japan, the same RAM and screens): the pause menu's
 		 * status page, and beside it its ELF LIST, for while the player has the status page open: mmz_pages. */
 		.codes = { "AZCE", "ARZJ" },
@@ -32012,6 +32100,11 @@ static void keod_jpn(MapProfile* p) {
 	p->logo.holes[0].x0 = 177, p->logo.holes[0].y0 = 97, p->logo.holes[0].x1 = 184, p->logo.holes[0].y1 = 104;
 }
 
+/* Lilo & Stitch in Europe: its pause panel's middle box is further left (LAS-2) */
+static void las_eur(MapProfile* p) {
+	p->hud.moves[1].x = 68;
+}
+
 /* Screw Breaker: Goushin DoriRureRo (Japan): its own lettering, taller, its TM elsewhere (DDZ-1) */
 static void dd_jpn(MapProfile* p) {
 	p->logo.maxY = 140;
@@ -32030,6 +32123,8 @@ static const Variant variants[] = {
 	{ "BTAJ", "BTAE", 0, abof_jpn },
 	/* Screw Breaker: Goushin DoriRureRo (DDZ-1) */
 	{ "V49J", "V49E", 0, dd_jpn },
+	/* Lilo & Stitch (LAS-2) */
+	{ "ALTP", "ALTE", 0, las_eur },
 	/* Kaze no Klonoa: Yumemiru Teikoku (KEOD-1) */
 	{ "AKLJ", "AKLE", 0, keod_jpn },
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
