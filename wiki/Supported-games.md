@@ -4,6 +4,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 |---|---|---|---|
 | Advance Wars (Game Boy Wars Advance in Japan) | `AWRE` `AWRP` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars 2) | in battles: the intel of the unit under the cursor, or the battle intel | |
 | Advance Wars 2: Black Hole Rising (Game Boy Wars Advance 2 in Japan) | `AW2E` `AW2P` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars) | in battles: the intel of the unit under the cursor, or the battle intel | |
+| Alien Hominid | `BAHP` (Europe only) | in a level: START's gadget (score, lives, continues) with your two bars on it | |
 | Baldur's Gate: Dark Alliance | `BGDE` `BGDP` | the area's map (made from the game's own screens), a red X where you are | |
 | Banjo-Kazooie: Grunty's Revenge | `BKZE` (USA and Europe) `BKZX` `BKZI` `BKZS` (no Japanese release) | the pause screen and the world's Totals, in turn, Banjo's health and the area's name on both, over the area in grey | |
 | Banjo-Pilot | `BAJE` `BAJP` | while racing, the lap and the course map with every racer's head, twice as big, over the course's scenery | |
@@ -17,6 +18,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Castlevania: Aria of Sorrow | `A2CE` `A2CP` `A2CJ` | map | JonataGuitar's Recolor v1.02 and Symphony of the Colors (USA) |
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
 | Castlevania: Harmony of Dissonance | `ACHE` `ACHP` `ACHJ` | map | Recolor by JonataGuitar and sorrow (USA) |
+| CIMA: The Enemy (Frontier Stories in Japan) | `BCME` `BCMJ` (no European release) | walking about: the party screen, with everyone's health | |
 | Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
 | Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan) | `AC8E` `AC8P` `AC8J` | in a level: the pause screen without its choices, its crystals, powers, gems, gem shards and relics turning; the logo while paused | |
 | Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan) | `ACQE` `ACQP` `ACUJ` | in a level: the pause screen without its choices, its crystals, powers, gems, relics and time trial turning; the logo while paused | |
@@ -125,6 +127,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Rhythm Tengoku | `BRIJ` (Japan only) | in a rhythm game: its title card, held still | Rhythm Heaven Silver beta 13a and beta 14 |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
 | Road Trip: Shifting Gears | `A6RE` `AQ2P` `AQ2J` | in a race: the course map, twice as big, with the times, ranking and laps | |
+| Sabre Wulf | `AWUE` `AWUP` (no Japanese release) | in a level: your armor, camera and compass, coins, keys and treasure on one parchment; in a camp: where you are (toggle for the other) | |
 | Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
 | SEGA Rally Championship | `AYLE` `AYLJ` (English) `AYLP` | in a race: the whole HUD, with the rev dial, gear and speed twice as big | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD at twice its size over the area's sky and sea | |
@@ -182,11 +185,29 @@ The releases listed for each game are supported (for most games, the USA, Europe
 
 The codes are what `<CODE>` means in logo and overlay file names (see [Playing](Playing#logos) and [[Overlays]]).
 
+## Alien Hominid
+
+The European release (the game came out in Europe only).
+
+- **In a level,** on foot, driving or in the saucer, the second screen shows the gadget that START opens: your score, lives and continues. The two bars from the top left of the game screen, with their icons, are on it too, at twice their size.
+- A boss's bar and the arrows stay on the game screen. The heart and coin the game shows for a moment as you lose a life aren't shown: the gadget counts them.
+- Paused, the last picture stays. The second screen fades to black and back with the game.
+- Everywhere else (the title, the menus, a level's card, the story, the high scores), the logo.
+- The mini-games on the gadget show the logo. Bosses past the first level haven't been tried yet.
+
 ## Checking your ROMs
 
 GBA DS keeps a list of the ROMs it's made for: [gba-ds-supported.dat](https://github.com/kyannon/gba-ds/blob/main/dat/gba-ds-supported.dat) ([download](https://raw.githubusercontent.com/kyannon/gba-ds/main/dat/gba-ds-supported.dat)). It's No-Intro's own entries for every official dump of the games above: each release's cartridge, its later revisions, and its Virtual Console and collection dumps. Load it into a ROM manager such as RomVault, clrmamepro or igir to check that your copies are clean, or to pick out the supported games from a collection. It's updated as games are added, so get it again after each update.
 
 Romhacks and patched ROMs aren't in it, so a ROM manager will call them unknown: GBA DS itself still knows the tested ones (below).
+
+## CIMA: The Enemy
+
+The USA release, and Japan's Frontier Stories.
+
+While you walk about, in towns and in the gates, the second screen shows the game's party screen: Ark's health and equipment, your items, and the health of everyone in your group. Ark's name and health bar are there instead of on the game screen. The party screen stays while people talk.
+
+On the title screen, and while you have the party screen open yourself, the second screen shows the logo. The game has no map of the gates to show.
 
 ## Romhacks and patched ROMs
 
@@ -1387,6 +1408,18 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 In a race, the course map with every car's dot is on the second screen, twice as big, with the total time, the lap time, the ranking and the laps, over the course's own sky and buildings.
 
 The speed, the rev dial, the gear, the turn signs and a Battle Race's weapon stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
+
+## Sabre Wulf
+
+The USA and European releases (English, French and German).
+
+- **In a level,** the second screen shows a parchment put together from the game's own Inventory: your armor, camera and compass down the left (pale until you have them), and your coins, keys, gold, silver and bronze down the right. It is taken again as soon as your coins or armor change.
+- The coins and the armor, which the game shows along the bottom of the screen, are left off the game screen.
+- **In a camp or village,** it shows the place's name, the game time and how much of the game is complete.
+- With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the other page.
+- In conversations, and while you read the parchment yourself, the last page stays. The second screen fades with the game.
+- On the title and in the study with the saves, the logo.
+- Creatures aren't on the second screen: you choose them on the game screen. Only the first places have been tried so far.
 
 ## Samurai Jack: The Amulet of Time
 

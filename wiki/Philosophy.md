@@ -87,8 +87,10 @@ What this means in practice:
   - Mario Power Tennis's court in a match spread over both screens as one tall view that stands still, with the last score the game showed over the court kept in the space under it;
   - Pac-Man Collection's scrolling mazes (Pac-Man's Scroll mode, Pac-Man Arrangement) shown whole over both screens, standing still, with the score bar above and the lives below, as on the arcade's tall screen; Pac-Mania's maze running on above the game onto the top screen, live, with the score moved to its top;
   - DK: King of Swing's levels over both screens as one tall view, the game on the bottom screen and the level above it on the top, with DK climbing across the gap between them;
+  - Sabre Wulf's parchment put together from two of its pages: the armor, camera and compass beside the coins, keys and treasure;
   - Super Mario Advance 2's level name moved above its status bar;
   - Super Mario Advance's course board, shown before each level, kept under the status bar through the level: trimmed at the top and bottom to fit, with its Ace Coin percentage taken from the pause screen;
+  - Alien Hominid's gadget (its pause screen) on the second screen without its choices, with the two bars from the top of the level on it;
   - Cruis'n Velocity's time box after the finish, showing the race's total time (the figure from the results page, added up correctly) in the game's own digits instead of the zeros the game clears it to;
   - Jet Grind Radio's second screen while the game is paused: the moment you paused at, in greys and held still, though your skater is in it;
   - River City Ransom EX's Status screen on a plain blue background (one of the game's own pause colours) instead of the tinted street behind it;

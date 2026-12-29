@@ -1941,6 +1941,34 @@
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
    }
   },
+  "alien-hominid": {
+   "Alien Hominid (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-level-1-1.ss",
+     "Level 1-1: the gadget with the two bars (AH-2, AH-3). Then press START: the pause: the last picture stays."
+    ],
+    "2": [
+     "eu-space.ss",
+     "Level 1-4, in the saucer: shield and gun on the gadget (AH-2)."
+    ],
+    "3": [
+     "eu-level-2-1.ss",
+     "Level 2-1, in the snow (AH-2)."
+    ],
+    "4": [
+     "eu-level-3-1.ss",
+     "Level 3-1, in the desert (AH-2)."
+    ],
+    "5": [
+     "eu-weapon.ss",
+     "Another weapon, the icons in other colours (AH-2)."
+    ],
+    "6": [
+     "eu-menu.ss",
+     "The menu: the logo (AH-5)."
+    ]
+   }
+  },
   "mario-power-tennis": {
    "Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It)": {
     "1": ["us-serve.ss", "The Vs. card (USA): the game as it is, the logo on the second screen (MPT-5). Press A: 1st Serve, and about two thirds of a second later the court stands still over both screens: the top screen from the fence down past the net, the bottom one the near half with Mario, 1st Serve and the point counter on the top screen (MPT-2, MPT-3). Wrong: the court scrolling up and down, a player shown twice or a head marker at a screen's edge, a message on the bottom screen or on both."],
@@ -3245,6 +3273,44 @@
    "Tales of Phantasia (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-totus.ss", "Walking in Totus (English): the party's boxes (TOP-5)"],
     "2": ["eu-world.ss", "The world map (your report): the little map enlarged on the second screen, none of it on the game screen (TOP-5, TOP-7, TOP-8)"]
+   }
+  },
+  "sabre-wulf": {
+   "Sabre Wulf (USA)": {
+    "1": [
+     "us-clearing.ss",
+     "A level: the armor, camera and compass; coins, keys and treasure (SW-2). Then press START: the parchment open on the game screen: Treasure stays."
+    ],
+    "2": [
+     "us-river-armor.ss",
+     "The armor on: green on the page, off the game screen (SW-2, SW-7)."
+    ],
+    "3": [
+     "us-river-coins.ss",
+     "A coin won: counted on the page, not on the game screen (SW-2, SW-7)."
+    ],
+    "4": [
+     "us-camp.ss",
+     "The camp: its name, the time and percentage (SW-3)."
+    ],
+    "5": [
+     "us-study.ss",
+     "The study with the saves: the logo (SW-6)."
+    ]
+   },
+   "Sabre Wulf (Europe) (En,Fr,De)": {
+    "1": [
+     "eu-camp.ss",
+     "Europe: the same (SW-3)."
+    ],
+    "2": [
+     "eu-camp-french.ss",
+     "Europe in French (SW-3)."
+    ],
+    "3": [
+     "eu-camp-german.ss",
+     "Europe in German (SW-3)."
+    ]
    }
   },
   "super-monkey-ball-jr": {
@@ -4793,6 +4859,20 @@
    "Simpsons, The - Road Rage (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-demo.ss", "Europe's demo drive: the logo, the map left on the game screen (SRR-6)."],
     "2": ["eu-drive.ss", "Europe, Road Rage: the same as the USA, paused too (SRR-4, SRR-5)."]
+   }
+  },
+  "cima-the-enemy": {
+   "CIMA - The Enemy (USA)": {
+    "1": ["us-train.ss", "In the train. Press START, A, then B: as the party screen closes, Ark's name and health bar never show on the game screen, not for a moment. They stay off with START's or B's ring open too (CIMA-2, CIMA-7)."],
+    "2": ["us-gate.ss", "The first gate. The party screen with sixteen people at the bottom (CIMA-2)."],
+    "3": ["us-ring-party.ss", "START's ring of commands open: the party screen all the same. Then press B, START, A: your own party screen opens and the second screen shows the logo (CIMA-2, CIMA-4)."],
+    "4": ["us-talk.ss", "Load slot 1 first, then this one: people talk, and the party screen stays. Loaded on its own, it shows the logo until you can walk (CIMA-5)."],
+    "5": ["us-party.ss", "The party screen open on the game screen: the logo. Press SELECT for an item's description: still the logo. Close it and the party screen (B twice): the party screen comes up on the second screen (CIMA-4)."],
+    "6": ["us-title.ss", "The title: the logo (CIMA-6)."]
+   },
+   "Frontier Stories (Japan)": {
+    "1": ["jp-train.ss", "In the train: the party screen, without L, R or SELECT on it; no name or health bar on the game screen (CIMA-2, CIMA-3, CIMA-7)."],
+    "2": ["jp-party.ss", "The party screen open on the game screen: the logo, Frontier Stories with a thin white line round it. SELECT on an item: still the logo (CIMA-1, CIMA-4)."]
    }
   },
   "need-for-speed-underground-2": {

@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 667 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 672 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -122,6 +122,13 @@ game (
 	region "Japan"
 	serial "AAMJ"
 	rom ( name "Akumajou Dracula - Circle of the Moon (Japan) (Virtual Console).gba" size 8388608 crc 2C56982D md5 4FE96BA189BC46167A95753E2F137B03 sha1 7B50B0E5E533D461F5EAE648246C442B56E91527 serial "AAMJ" )
+)
+game (
+	name "Alien Hominid (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "BAHP"
+	rom ( name "Alien Hominid (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc DFF47236 md5 18EF4EC828A4BF14B6FD241230BB349A sha1 9D0E6BBBE6A364C5C190AA2695F8B58FFCCA8E21 serial "BAHP" )
 )
 game (
 	name "Baldur's Gate - Dark Alliance (Europe) (En,Fr,De,Es,It)"
@@ -339,6 +346,12 @@ game (
 	region "Japan"
 	serial "BBKJ"
 	rom ( name "Bura Bura Donkey (Japan).gba" size 8388608 crc 89B09753 md5 CB6451EB458A51AC7D1757D2F419DD3C sha1 EC5671ABBB5DC39531F2E3630FC968EE050E12B2 serial "BBKJ" )
+)
+game (
+	name "CIMA - The Enemy (USA)"
+	region "USA"
+	serial "BCME"
+	rom ( name "CIMA - The Enemy (USA).gba" size 8388608 crc EBD928ED md5 A894D51E4C9AE34B398B7DFCDDFFC074 sha1 6F30307DF4603EE54DB4AD50490380FEB93AAA44 serial "BCME" )
 )
 game (
 	name "Car Battler Joe (USA)"
@@ -1115,6 +1128,12 @@ game (
 	region "USA / Australia"
 	serial "BE8E"
 	rom ( name "Fire Emblem - The Sacred Stones (USA, Australia).gba" size 16777216 crc A47246AE md5 005531FEF9EFBB642095FB8F64645236 sha1 C25B145E37456171ADA4B0D440BF88A19F4D509F serial "BE8E" )
+)
+game (
+	name "Frontier Stories (Japan)"
+	region "Japan"
+	serial "BCMJ"
+	rom ( name "Frontier Stories (Japan).gba" size 8388608 crc 4D6BF573 md5 8E11C9E996E0FCAE6D95483B4A2ADFDC sha1 542B83AF98FB489E420E6E8547D76351993A56C9 serial "BCMJ" )
 )
 game (
 	name "GT Advance - Championship Racing (USA, Europe)"
@@ -3097,6 +3116,19 @@ game (
 	region "Japan"
 	serial "ATHJ"
 	rom ( name "SK8 - Tony Hawk's Pro Skater 2 (Japan).gba" size 8388608 crc 91F93500 md5 E43C13764AF931EC97E828EB15E2BC04 sha1 1B90FB68A7FB15B5EFA6BED5080639229C77977A serial "ATHJ" )
+)
+game (
+	name "Sabre Wulf (Europe) (En,Fr,De)"
+	region "Europe"
+	language "English / French / German"
+	serial "AWUP"
+	rom ( name "Sabre Wulf (Europe) (En,Fr,De).gba" size 8388608 crc 9E3EAB8D md5 6714CE5D3C2F6988776EC92E36B9DDDA sha1 49084091F79DFEC46B4FBCE62E897985CAFBC147 serial "AWUP" )
+)
+game (
+	name "Sabre Wulf (USA)"
+	region "USA"
+	serial "AWUE"
+	rom ( name "Sabre Wulf (USA).gba" size 8388608 crc 73787A16 md5 B4B8E9FBB47A947850F127465C8BEE40 sha1 D8803E742253E4B6712BDF07D49D3D7ED7FB23D6 serial "AWUE" )
 )
 game (
 	name "Samurai Jack - The Amulet of Time (USA, Europe)"

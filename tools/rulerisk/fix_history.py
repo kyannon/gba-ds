@@ -43,6 +43,11 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 FIXES = {
 	"b2d9d61b": ("need-for-speed-underground-2", "GEO", "INCOMPLETE"),  # device (the owner, Dec 28, a bug report): a drift event's total moved away from the edge its box hangs from
 	"5a136019": ("need-for-speed-underground-2", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the same as Underground's
+	"0afc6066": ("cima-the-enemy", "TIM", "RACE"),  # device: the name and the bar on the game screen for a frame as the party screen closes
+	"bf6b9bb7": ("cima-the-enemy", "PIX", "INCOMPLETE"),  # device: an item's description changes the party screen's frame: read as closed
+	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
+	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
+	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
 	"4f4e76cf": ("the-simpsons-road-rage", "GEO", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): "AVERAGE +$50" cut at the face's box, which took in the strip beside it
 	"ea3017a2": ("the-simpsons-road-rage", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 1): part of the big arrow taken with the moved pieces
 	"ea3017a2/2": ("the-simpsons-road-rage", "LOGO", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the logo cut from the title, where Homer covers part of it
@@ -1250,6 +1255,8 @@ FIX_DETAIL = {
 	"e1632c6b/2": dict(rule="SSC-10", fix="sturdy"),  # the menu's own flag for a Map page
 	"6e6b8f5f": dict(rule="SBD-3", fix="sturdy"),  # by the game's own byte for the line
 	"116eefe0": dict(rule="TK-8", fix="sturdy"),  # the game screen itself read each frame
+	"bf6b9bb7": dict(rule="CIMA-4", fix="patch"),  # one more edge tile
+	"0afc6066": dict(rule="CIMA-7", fix="sturdy"),  # by the menus' wallpaper going, 14 frames before
 	"c5e7c3c7": dict(rule="RTS-4", fix="sturdy"),  # a row for every lap, the ranking lower
 	"c5e7c3c7/2": dict(rule="RTS-6", fix="sturdy"),  # told by the results' own display setting
 	"c5e7c3c7/3": dict(rule="RTS-9", fix="sturdy"),  # the whole frame's fade followed
@@ -1261,6 +1268,9 @@ FIX_DETAIL = {
 	"ea3017a2": dict(rule="SRR-3", fix="sturdy"),  # the pieces' own sprites only
 	"ea3017a2/2": dict(rule="SRR-1", fix="sturdy"),  # the options menu's whole one, recoloured
 	"4f4e76cf": dict(rule="SRR-3", fix="sturdy"),  # the box ends at the face
+	"b3211995": dict(rule="SW-7", fix="sturdy"),
+	"b3211995/2": dict(rule="SW-5", fix="sturdy"),
+	"b3211995/3": dict(rule="SW-2", fix="sturdy"),
 	"5a136019": dict(rule="NSU2-5", fix="sturdy"),  # the last clean race picture held till they are gone
 	"b2d9d61b": dict(rule="NSU2-4", fix="sturdy"),  # at the screen's top
 }

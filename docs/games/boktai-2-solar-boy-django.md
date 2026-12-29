@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `U32E` entry (`sbd_compose`; the Map page of START's menu, places in `sbdGames`); variants `U32J` (as `U32E`) and `U32P` (`sbd_eur`) |
 | Tests | `tests/regress/boktai-2-solar-boy-django.json` (`tools/regress.py boktai-2-solar-boy-django`) |
 | Toggle | `none`: the Map is the only picture worth showing, the menu's other pages being interactive (as in Boktai) · GEN-14 |
-| Status | in v1.9.7 |
+| Status | in v2.0 |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them. Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused.
 
