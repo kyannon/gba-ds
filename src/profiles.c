@@ -23003,6 +23003,85 @@ static const char* tmnt_compose(Emu* s, const void* state, uint32_t* out, int w,
 	return err;
 }
 
+/* ------------------------------------------------------ Jurassic Park III: Island Attack
+ *
+ * docs/games/jurassic-park-iii-island-attack.md. START adds STAGE, CREDIT, HIT and TIME to the dimmed scene, all of it
+ * sprites: taken on the hidden copy without anything else, they go beside the item on the second screen (JPIA-2). */
+#define JPIA_V_PLAY 0xF0000001u
+#define JPIA_V_PAUSED 0xF0000002u
+#define JPIA_V_SOON 0xF0000004u
+#define JPIA_V_STAGE 0xF0000003u /* either */
+/* a sprite of 8x8 at x, y at priority 0 */
+static bool jpia_at(Emu* e, int x, int y) {
+	for (int i = 0; i < 128; ++i) {
+		const uint32_t at = 0x07000000 + (uint32_t) i * 8;
+		if ((emu_read16(e, at) & 0xC3FF) == y && (emu_read16(e, at + 2) & 0xC1FF) == x && !(emu_read16(e, at + 4) & 0xC00)) return true;
+	}
+	return false;
+}
+#define JPIA_NEXT 0x03005D30 /* the sprites the game has made ready for the next frame, as they'll be in the hardware's list */
+static bool jpia_soon(Emu* e) {
+	for (int i = 0; i < 128; ++i) {
+		const uint32_t at = JPIA_NEXT + (uint32_t) i * 8;
+		if ((emu_read16(e, at) & 0xC3FF) == 8 && (emu_read16(e, at + 2) & 0xC1FF) == 8 && !(emu_read16(e, at + 4) & 0xC00)) return true;
+	}
+	return false;
+}
+/* (matches no sprite: the pause's lines, in the HUD's layer, are drawn nowhere as they are) */
+static const SpriteRule jpiaNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+/* the P of PAUSE and the T of TIME */
+static bool jpia_paused(Emu* e) { return jpia_at(e, 98, 56) && jpia_at(e, 60, 128); }
+static uint32_t jpia_virt(Emu* e, uint32_t addr) {
+	if (addr == JPIA_V_SOON) return (emu_read16(e, 0x04000000) & 0x1007) == 0x1000 && jpia_soon(e);
+	const bool paused = jpia_paused(e);
+	if (addr == JPIA_V_PAUSED) return paused;
+	if (addr == JPIA_V_STAGE && paused) return 1;
+	return !paused && (emu_read16(e, 0x04000000) & 0x1007) == 0x1000 && jpia_at(e, 8, 8);
+}
+/* the four lines' box on the game's screen, and with nothing round them */
+#define JPIA_X0 58
+#define JPIA_Y0 78
+#define JPIA_X1 181
+#define JPIA_Y1 143
+static const char* jpia_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "picture of another size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	const bool already = jpia_paused(s); /* (by the player: the same time on both screens) */
+	if (!already && !jpia_virt(s, JPIA_V_PLAY)) return "not in a stage";
+	if (!already) aw_run(s, 0, 1), aw_tap(s, K_START, 1);
+	if (!already && !up_held(s, jpia_paused, 2, 30)) return "the pause didn't come up";
+	/* the lines are in front of everything (the parachute hangs in the middle of them) */
+	static const SpriteRule others[] = { { -64, -64, 239, 159, 0, 1023, 1 }, { -64, -64, 239, 159, 0, 1023, 2 }, { -64, -64, 239, 159, 0, 1023, 3 } };
+	void* paused = malloc(emu_state_size(s));
+	uint32_t* none = malloc(GBA_W * GBA_H * 4);
+	const char* err = NULL;
+	if (!paused || !none || !emu_state_save(s, paused)) {
+		err = "out of memory";
+	} else {
+		emu_mark_backdrop(s, true);
+		emu_layers(s, 0);
+		emu_state_load(s, paused);
+		emu_frame(s, 0);
+		emu_fb_copy(s, none);
+		emu_layers(s, 0x10);
+		emu_hide_sprites(s, others, 3);
+		emu_state_load(s, paused);
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		for (int i = 0; i < w * h; ++i) out[i] = 0;
+		for (int y = JPIA_Y0; y <= JPIA_Y1; ++y)
+			for (int x = JPIA_X0; x <= JPIA_X1; ++x)
+				if (fb[y * GBA_W + x] != none[y * GBA_W + x]) out[y * GBA_W + x] = fb[y * GBA_W + x] | 0xFF000000u;
+		emu_hide_sprites(s, NULL, 0);
+		emu_mark_backdrop(s, false);
+		emu_layers(s, 0x1F);
+	}
+	free(paused);
+	free(none);
+	return err;
+}
+
 /* ---------------------------------------------------------------- Goodboy Galaxy
  *
  * docs/games/goodboy-galaxy.md. In play, START's pause screen, its MAP and TASKS pages, as pages
@@ -28695,6 +28774,40 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Jurassic Park III: Island Attack (USA), Dino Attack (Europe), Advanced Action (Japan).
+		 * docs/games/jurassic-park-iii-island-attack.md */
+		.codes = { "AJQE" },
+		.title = "Jurassic Park III: Island Attack",
+		.logo = { .steps = { { 0, 800 } }, .layers = 0x6, .maxY = 127, .holes = { { 205, 88, 223, 99 } } /* the TM, clear of the border and ATTACK's K */ },
+		.compose = jpia_compose,
+		.virt = jpia_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { JPIA_V_STAGE, 1, 1, 4 } },
+		.interval = 15, /* (TIME runs: four times a second) */
+		.hud = {
+			.on = { { 0x04000000, 0x1007, 0x1000, 2 } },
+			/* the health bar's left end (by place, tile and priority: its palette is another in every stage) */
+			.onWith = { 8, 8, 8, 8, 0, 199, 0, 0, 0, 1u << 0 },
+			.onLost = 4,
+			/* a frame before it's drawn: never on the game screen as a room comes up (JPIA-3) */
+			.onSoon = { { JPIA_V_SOON, 1, 1, 4 } },
+			/* the health bar, the item box and the count in it: by their places (the pause's words come before them in
+			 * the tiles); the box, and its count, slide in from either side as another item is chosen */
+			.objs = { { 8, 8, 64, 16, 0, 199, 0, 0, 0, 0x3 }, { 60, 4, 150, 4, 0, 199, 0, 0, 0, 1u << 2 }, { 76, 20, 174, 30, 0, 63, 0, 0, 0, 1u << 0 },
+			          { 220, 140, 220, 140, 0, 199, 0, 0, 0, 1u << 1 } /* (and what's carried, a key say, bottom right) */,
+			          /* the pause's four lines, which the second screen has: not PAUSE over them (JPIA-4) */
+			          { 60, 80, 178, 136, 0, 199, 0, 0, 0, 0x3 } },
+			.moves = { { 0, 0, 75, 31, 'C', 120, 'T', 16, .q = 4 }, { 76, 0, 199, 47, 'C', 172, 'T', 78, .q = 4 },
+			           { 200, 128, 239, 159, 'L', 209, 'B', 142, .q = 3 },
+			           { 56, 78, 187, 145, 'X', 0, 'Y', 0, .q = 2, .with = &jpiaNever } },
+			/* STAGE, CREDIT, HIT and TIME, from the pause (jpia_compose) */
+			.mapPiece = { JPIA_X0, JPIA_Y0, JPIA_X1, JPIA_Y1, 8, 77 },
+			.mapWithHud = true,
+			.black = true,
+			.still = { .layers = 0xE, .dim = 45 },
+		},
+	},
+	{
 		/* Goodboy Galaxy (its own release, not in No-Intro): in play, START's pause pages, MAP shown; see
 		 * gg_pages (docs/games/goodboy-galaxy.md) */
 		.codes = { "2GBP" },
@@ -33789,7 +33902,21 @@ static void abof_jpn(MapProfile* p) {
 	memset(p->logo.holes, 0, sizeof(p->logo.holes));
 }
 
+/* Jurassic Park III: Dino Attack (Europe): a list of flags first (JPIA-1) */
+static void jpia_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 200 }, { K_A, 4 }, { 0, 800 } };
+	SET_LOGO_STEPS(p, steps);
+}
+
+/* Jurassic Park III: Advanced Action (Japan): its TM is eight rows lower (JPIA-1) */
+static void jpia_jpn(MapProfile* p) {
+	p->logo.holes[0].y1 = 107;
+}
+
 static const Variant variants[] = {
+	/* Jurassic Park III: Dino Attack (JPIA-1) */
+	{ "AJQP", "AJQE", 0, jpia_eur },
+	{ "AJQJ", "AJQE", 0, jpia_jpn },
 	/* Tetsuwan Atom: Atom Heart no Himitsu (ABOF-1) */
 	{ "BTAJ", "BTAE", 0, abof_jpn },
 	/* Screw Breaker: Goushin DoriRureRo (DDZ-1) */
