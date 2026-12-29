@@ -109,6 +109,10 @@ FIXES = {
 	"ba68f2de": ("castlevania-circle-of-the-moon", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last map through the closing scene, the castle fallen
 	"ba68f2de/2": ("castlevania-harmony-of-dissonance", "RAM", "INCOMPLETE"),  # tests: found beside it: the same through its closing scene
 	"7a8a64e3": ("castlevania-aria-of-sorrow", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last map through the closing scene
+	"d818f0e0": ("dragon-ball-z-buus-fury", "RAM", "STICKY"),  # tests: a whole TAS played here: the last map over the chapters' cards, the credits and the title
+	"d818f0e0/2": ("dragon-ball-z-buus-fury", "RAM", "STICKY"),  # tests: the same run: the last map through scenes set in another place
+	"d818f0e0/3": ("dragon-ball-z-buus-fury", "RAM", "OVERLOAD"),  # tests: the same run: rooms with flying's number brought the logo up in play
+	"d818f0e0/4": ("dragon-ball-z-buus-fury", "TIM", "INCOMPLETE"),  # tests: the same run: the map up to 8 seconds late after a conversation, its failed tries backing off
 	"78109018": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
 	"6e6b8f5f": ("boktai-2-solar-boy-django", "MAC", "INCOMPLETE"),  # tests: the ITEM page keeps the line it was left on (SELECT + A): the clock would have been the sunrise or sunset time
 	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
@@ -1306,6 +1310,10 @@ FIX_DETAIL = {
 	"ba68f2de": dict(rule="CVC-5", fix="sturdy"),
 	"ba68f2de/2": dict(rule="CVH-4", fix="sturdy"),
 	"7a8a64e3": dict(rule="CVA-4", fix="sturdy"),
+	"d818f0e0": dict(rule="BF-1", fix="sturdy"),
+	"d818f0e0/2": dict(rule="BF-4", fix="sturdy"),
+	"d818f0e0/3": dict(rule="BF-5", fix="sturdy"),
+	"d818f0e0/4": dict(rule="BF-4", fix="sturdy"),
 	"78109018": dict(rule="GS2-1", fix="sturdy"),
 	"563c5bf0": dict(rule="SM3-1", fix="sturdy"),
 	"563c5bf0/2": dict(rule="SM3-3", fix="sturdy"),
