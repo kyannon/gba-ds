@@ -182,6 +182,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan)](hamtaro-rainbow-rescue.md) | HRR | `A84P` `A84J` |
 | [Hamtaro: Ham-Ham Games](hamtaro-ham-ham-games.md) | HHG | `B85A` `B85P` |
 | [Alien Hominid](alien-hominid.md) | AH | `BAHP` |
+| [Sabre Wulf](sabre-wulf.md) | SW | `AWUE` + 1 |
 
 ## General rules
 
@@ -299,6 +300,8 @@ GBA DS knows a romhack by its file's checksum. The first time the list opens, it
 **Crashes (the owner, Dec 26, 2026).** Each start begins a new `gba-ds.log`. The log of the run before is kept as `gba-ds-crash.log` when that run ended without closing: a crash, a freeze ended by switching the device off, or a start that never got as far as GBA DS. It stays, in every report from then on, until another run ends that way; the report's list gives its date. A run that closed leaves none. On Android, where the system ends apps in the background as it likes, a run that ended there counts as closed. The New 3DS always keeps the run before's (`log-prev.txt`), and its reports have that. So after a crash: start GBA DS again, open any game and make a report.
 
 **GEN-35. A save state's picture (the owner, Dec 27, 2026).** The pause menu's Save states and Game options' Load from save state show each state with a picture of the game screen as it was saved. It's `<state>.png`, written beside the state when it's saved. A slot, quick or auto state that has none (copied from elsewhere, or saved by a version that made none) gets one the first time it's loaded, from its first frame; until then its place is dark, with its date. A picture that's there is never replaced by a load. The states baked into a test build have theirs.
+
+**GEN-36. Rumble in short pulses (the owner, Dec 28, 2026).** Every game with a motor rumbles the device in short pulses, whether the motor is in its own cartridge (Drill Dozer, the Game Boy games of GB-19), added by a patch (Pokémon Pinball: Ruby & Sapphire's) or the Game Boy Player's (GEN-26): when the game asks (a level above a twentieth), the device's motor is sent **one command for one pulse of 100 ms at 60% of its strength**, which runs out by itself, then rests **150 ms** before the game can start another (at most 4 commands a second). Rumble strength scales it, 0% is off; nothing while rewinding or fast-forwarding. WarioWare: Twisted! has its own, softer ones (WWT-11). Why: games make a weaker rumble by switching the motor from frame to frame, up to 60 times a second in Drill Dozer, and the RG DS Plus freezes when its motor is worked that hard. The RetroArch core still passes the game's level on (docs/HARDWARE.md, HW-1). `game.c` `gb_rumble`. *Test: Pokémon Pinball's (Game Boy Color) pulses, which the log counts. By hand: the motor on the device, and no freeze.*
 
 ## Releases and dumps
 

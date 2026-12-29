@@ -589,7 +589,7 @@ static float ww_motor_strength(void) {
 /* The motor is driven from here, one command a pulse (ui_rumble_once: no refresh, no stop; WWT-11), so what game.c
  * hands ui_rumble is always 0 for this game */
 static float ww_rumble(float level) {
-	if (!ww.dial || ww.tiltCart) return level;
+	if (!ww.dial || ww.tiltCart) return gb_rumble(level); /* (every other game's: GEN-36) */
 	if (ww.rumOn > 0) {
 		if (--ww.rumOn == 0) ww.rumOff = WW_RUMBLE_OFF;
 		return 0;

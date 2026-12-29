@@ -7293,6 +7293,190 @@ static const char* gs2_compose(Emu* s, const void* state, uint32_t* const* out, 
 	return NULL;
 }
 
+/* ------------------------------------------------------ Sabre Wulf
+ *
+ * docs/games/sabre-wulf.md. START's parchment on the hidden copy, two pages of it (SW-2, SW-3): Inventory's three things
+ * down its left side with Treasure's counts listed down its right, and the parchment's own right half (the level's name,
+ * the time, the percentage) moved to its middle. Its words are sprites on BG2; the chosen line of a list is in palette 1,
+ * at x 28. */
+#define SW_V_PLAY 0xF0000001u
+#define SW_V_LOGO 0xF0000002u
+#define SW_V_POP 0xF0000003u
+/* in a level, seen from the side; walking about a camp or village, seen from above */
+static bool sw_level(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x9F07) == 0x9700 && emu_read16(e, 0x04000008) == 0x1F01 && emu_read16(e, 0x0400000A) == 0x1E0A;
+}
+static bool sw_walk(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x9F07) == 0x9300 && emu_read16(e, 0x04000008) == 0x1F03 && emu_read16(e, 0x0400000A) == 0x1E0B;
+}
+static bool sw_page(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x1F07) == 0x1400 && emu_read16(e, 0x0400000C) == 0x1E03;
+}
+/* the row of the list's chosen line (its first sprite's), -1: none */
+static int sw_line(Emu* e) {
+	for (int i = 0; i < 64; ++i) {
+		uint16_t a = emu_read16(e, 0x07000000 + i * 8), b = emu_read16(e, 0x07000002 + i * 8), c = emu_read16(e, 0x07000004 + i * 8);
+		if ((a & 0x300) == 0 && (b & 0x1FF) == 28 && c >> 12 == 1 && (c >> 10 & 3) == 1) return a & 0xFF;
+	}
+	return -1;
+}
+static int swWant; /* the line sw_at waits for */
+static bool sw_at(Emu* e) { return sw_page(e) && sw_line(e) == swWant; }
+/* Treasure: no list, and Silver's figure at 76,120 (its name is elsewhere in French) */
+static bool sw_treasure(Emu* e) {
+	if (!sw_page(e) || sw_line(e) >= 0) return false;
+	for (int i = 0; i < 32; ++i)
+		if ((emu_read16(e, 0x07000000 + i * 8) & 0x3FF) == 120 && (emu_read16(e, 0x07000002 + i * 8) & 0x1FF) == 76) return true;
+	return false;
+}
+/* what's at the bottom of the game screen: 1 Sabreman's armor (while he has it), 2 the coins (as they change) */
+static int sw_pop(Emu* e) {
+	int is = 0;
+	for (int i = 0; i < 24; ++i) {
+		const uint16_t a = emu_read16(e, 0x07000000 + i * 8), b = emu_read16(e, 0x07000002 + i * 8), c = emu_read16(e, 0x07000004 + i * 8);
+		if ((a & 0xFF00) != 0x0400 || (a & 0xFF) < 125 || (a & 0xFF) >= 160 || c & 0x0C00) continue; /* (semi-transparent, square, in front) */
+		if ((b & 0x1FF) == 74 && b >> 14 == 0) is |= 1;
+		if ((b & 0x1FF) == 96 && b >> 14 == 1) is |= 2;
+	}
+	return is;
+}
+/* The game's fades (the parchment opening and closing, a level's start and end): its scenery's whole palette, whose
+ * brightest channel is 29 to 31 in every place, and the hardware's fade to black. */
+static int sw_lit(Emu* live, int* white) {
+	int most = 0;
+	for (int i = 0; i < 256; ++i) {
+		const int c = emu_read16(live, 0x05000000 + i * 2);
+		for (int k = 0; k < 15; k += 5)
+			if ((c >> k & 31) > most) most = c >> k & 31;
+	}
+	const int step = emu_io16(live, 0x54) & 0x1F, y = step > 16 ? 16 : step;
+	int lit = most >= 28 ? 256 : most * 256 / 28;
+	if ((emu_io16(live, 0x50) >> 6 & 3) == 3) lit = lit * (16 - y) / 16;
+	*white = 0;
+	return lit;
+}
+static uint32_t sw_virt(Emu* e, uint32_t addr) {
+	if (addr == SW_V_PLAY) return sw_level(e) || sw_walk(e);
+	/* the title, the study's saves (their own layers): not play, its menus, a scene in play's layers, nor black */
+	if (addr == SW_V_LOGO) {
+		uint16_t bg0 = emu_read16(e, 0x04000008), bg1 = emu_read16(e, 0x0400000A);
+		return emu_read16(e, 0x0400000C) != 0x1E03 && !(bg0 == 0x1F01 && bg1 == 0x1E0A) && !(bg0 == 0x1F03 && bg1 == 0x1E0B) && (emu_io16(e, 0x54) & 0x1F) != 16;
+	}
+	if (addr == SW_V_POP) return sw_level(e) ? sw_pop(e) : 0;
+	return 0;
+}
+/* a piece of the parchment's page as it's shown (x0,y0 to x1,y1), laid on `to` at x,y: what isn't the bare parchment
+ * there. flush: its first pixel's at x, whatever its place in the box. A thing not found yet is see-through (6/16 of the parchment under it): the parchment it goes to instead. */
+static void sw_move(const uint32_t* from, const uint32_t* bare, uint32_t* to, int w, const int box[4], int x, int y, bool see, bool flush) {
+	if (flush) {
+		int first = box[2];
+		for (int j = box[1]; j <= box[3]; ++j)
+			for (int i = box[0]; i < first; ++i)
+				if ((from[j * GBA_W + i] ^ bare[j * GBA_W + i]) & 0xFFFFFF) first = i;
+		x -= first - box[0];
+	}
+	for (int j = box[1]; j <= box[3]; ++j) {
+		for (int i = box[0]; i <= box[2]; ++i) {
+			const uint32_t c = from[j * GBA_W + i], b = bare[j * GBA_W + i];
+			const int tx = x + i - box[0], ty = y + j - box[1];
+			if (!((c ^ b) & 0xFFFFFF) || tx < 0 || ty < 0 || tx >= GBA_W || ty >= GBA_H) continue;
+			uint32_t* at = &to[ty * w + tx];
+			uint32_t v = c;
+			if (see) {
+				const uint32_t n = bare[ty * GBA_W + tx];
+				v = c & 0xFF000000;
+				for (int k = 0; k < 24; k += 8) {
+					const int q = (int) (c >> k & 255) + ((int) (n >> k & 255) - (int) (b >> k & 255)) * 6 / 16;
+					v |= (uint32_t) (q < 0 ? 0 : q > 255 ? 255 : q) << k;
+				}
+			}
+			*at = v;
+		}
+	}
+}
+/* is the sprite at x,y see-through */
+static bool sw_see(Emu* e, int x0, int y0, int x1, int y1) {
+	for (int i = 0; i < 40; ++i) {
+		const uint16_t a = emu_read16(e, 0x07000000 + i * 8), b = emu_read16(e, 0x07000002 + i * 8);
+		const int x = b & 0x1FF, y = a & 0xFF;
+		if (!(a & 0x200) && x >= x0 && x <= x1 && y >= y0 && y <= y1) return (a >> 10 & 3) == 1;
+	}
+	return false;
+}
+static const char* sw_pages(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	int max = *nOut;
+	*nOut = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 2) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	bool level = sw_level(s);
+	if (!level && !sw_walk(s)) return "not in play";
+	uint32_t* place = out[level ? 1 : 0];
+	uint32_t* things = out[level ? 0 : 1];
+	aw_tap(s, K_START, 1);
+	swWant = 20; /* Continue */
+	if (!up_held(s, sw_at, 40, 120)) return "the parchment didn't come up";
+	/* its words in the middle of the parchment, where the choices were beside them */
+	static const SpriteRule choices[] = { { -64, -64, 116, 255, 0, 1023, -1 } };
+	static uint32_t words[GBA_H][GBA_W], bare[GBA_H][GBA_W];
+	emu_hide_sprites(s, choices, 1);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	memcpy(words, emu_fb(s), sizeof(words));
+	emu_hide_sprites(s, NULL, 0);
+	paint_layers(s, bare[0], GBA_W, 0x04, 0, 0, GBA_W - 1, GBA_H - 1);
+	for (int y = 0; y < GBA_H; ++y) {
+		memcpy(&place[y * w], bare[y], sizeof(bare[y]));
+		memcpy(&things[y * w], bare[y], sizeof(bare[y]));
+		for (int x = 117; x < GBA_W; ++x)
+			if (words[y][x] != bare[y][x]) place[y * w + x - 57] = words[y][x];
+	}
+	/* Inventory: the second line in a camp, the third in a level (Retry Level before it) */
+	for (int i = 0; i < (level ? 2 : 1); ++i) {
+		aw_tap(s, K_DOWN, 1);
+		swWant = 36 + 16 * i;
+		if (!up_held(s, sw_at, 6, 60)) return "Inventory wasn't reached";
+	}
+	aw_tap(s, K_A, 1);
+	swWant = 28; /* Creatures */
+	if (!up_held(s, sw_at, 20, 120)) return "Inventory didn't open";
+	/* the armor, the camera and the compass, down the left side, closer together */
+	static const struct {
+		int box[4], x, y;
+	} icons[] = { { { 130, 18, 168, 64 }, 47, 9 }, { { 180, 46, 212, 100 }, 50, 53 }, { { 130, 95, 170, 134 }, 46, 105 } };
+	emu_frame(s, 0);
+	memcpy(words, emu_fb(s), sizeof(words));
+	for (int i = 0; i < 3; ++i) {
+		const int* b = icons[i].box;
+		sw_move(words[0], bare[0], things, w, b, icons[i].x, icons[i].y, sw_see(s, b[0], b[1], b[2], b[3]), false);
+	}
+	aw_tap(s, K_DOWN, 1);
+	swWant = 44; /* Treasure */
+	if (!up_held(s, sw_at, 6, 60)) return "Treasure wasn't reached";
+	aw_tap(s, K_A, 1);
+	if (!up_held(s, sw_treasure, 30, 120)) return "Treasure didn't open";
+	/* the coins, the keys, then Gold, Silver and Bronze without their heaps, down the right side, their figures in line;
+	 * the coin turns: its face the widest */
+	static const struct {
+		int box[4], x, y;
+	} list[] = { { { 30, 34, 48, 54 }, 125, 13 }, { { 49, 38, 84, 50 }, 190, 17 }, { { 164, 30, 197, 52 }, 125, 36 }, { { 198, 36, 232, 48 }, 190, 42 },
+		         { { 99, 60, 135, 72 }, 125, 67 }, { { 136, 60, 164, 72 }, 190, 67 }, { { 20, 120, 75, 132 }, 125, 91 }, { { 76, 120, 108, 132 }, 190, 91 },
+		         { { 140, 120, 195, 132 }, 125, 115 }, { { 196, 120, 226, 132 }, 190, 115 } };
+	int widest = -1;
+	for (int f = 0; f < 40; ++f) {
+		emu_frame(s, 0);
+		const uint32_t* now = emu_fb(s);
+		int n = 0;
+		for (int y = list[0].box[1]; y <= list[0].box[3]; ++y)
+			for (int x = list[0].box[0]; x <= list[0].box[2]; ++x) n += ((now[y * GBA_W + x] ^ bare[y][x]) & 0xFFFFFF) != 0;
+		if (n > widest) widest = n, memcpy(words, now, sizeof(words));
+	}
+	for (int i = 0; i < (int) (sizeof(list) / sizeof(*list)); ++i) sw_move(words[0], bare[0], things, w, list[i].box, list[i].x, list[i].y, false, true);
+	*nOut = 2;
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Tactics Ogre
  *
  * The second screen (docs/games/tactics-ogre.md). In a battle, on a unit:
@@ -26706,6 +26890,29 @@ static const MapProfile profiles[] = {
 		.room = { { GG_V_BG0, 0xFFFFFFFF, 0, 4 } },
 	},
 	{
+		/* Sabre Wulf (USA, Europe): two pages of START's parchment, see sw_pages (docs/games/sabre-wulf.md) */
+		.codes = { "AWUE", "AWUP" },
+		.title = "Sabre Wulf",
+		.logo = { .steps = { { 0, 1100 } }, .layer = 0, .maxY = 140, .holes = { { 206, 56, 226, 68 } } },
+		.composePages = sw_pages,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.virt = sw_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		/* the coins or the armor won or lost: taken again at once */
+		.room = { { SW_V_POP, 0, 0, 4 } },
+		.live = { { SW_V_PLAY, 1, 1, 4 } },
+		.logoIf = { { SW_V_LOGO, 1, 1, 4 } },
+		.hud = {
+			/* Sabreman in his armor, and the coins as they change, off the game screen, the page having them (SW-4) */
+			.on = { { SW_V_PLAY, 1, 1, 4 } },
+			.objs = { { 56, 120, 185, 159, 0, 1023, 0, .shapes = 0xFFFu & ~(1u << 2), .modes = 2 } },
+			.drop = true,
+			/* the game's fades (SW-5) */
+			.fadeLit = sw_lit,
+		},
+	},
+	{
 		/* WarioWare, Inc.: Mega Microgame$! (docs/games/warioware-inc.md):
 		 * each stage's in-betweens, the scene on the second screen */
 		.codes = { "AZWE" },
@@ -31776,6 +31983,8 @@ static void composers_forget(void) {
 	cbpBgArea = 0;
 	/* The Huge Adventure's and N-Tranced's faces at rest and each page's fullest frame */
 	memset(&crashKept, 0, sizeof(crashKept));
+	/* Tekken Advance's command lists */
+	memset(tkHave, 0, sizeof(tkHave));
 }
 
 void profile_set_rom(const char* gameCode, uint32_t crc) {

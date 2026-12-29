@@ -1123,4 +1123,9 @@ ROUNDS = {
 	"castlevania-harmony-of-dissonance": [
 		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
 	],
+	"sabre-wulf": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the armor and coins at the bottom of the game screen; no fade with the pause
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
+	],
 }

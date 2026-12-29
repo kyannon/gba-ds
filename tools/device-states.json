@@ -3326,6 +3326,44 @@
     "2": ["eu-world.ss", "The world map (your report): the little map enlarged on the second screen, none of it on the game screen (TOP-5, TOP-7, TOP-8)"]
    }
   },
+  "sabre-wulf": {
+   "Sabre Wulf (USA)": {
+    "1": [
+     "us-clearing.ss",
+     "A level: the armor, camera and compass; coins, keys and treasure (SW-2). Then press START: the parchment open on the game screen: Treasure stays."
+    ],
+    "2": [
+     "us-river-armor.ss",
+     "The armor on: green on the page, off the game screen (SW-2, SW-7)."
+    ],
+    "3": [
+     "us-river-coins.ss",
+     "A coin won: counted on the page, not on the game screen (SW-2, SW-7)."
+    ],
+    "4": [
+     "us-camp.ss",
+     "The camp: its name, the time and percentage (SW-3)."
+    ],
+    "5": [
+     "us-study.ss",
+     "The study with the saves: the logo (SW-6)."
+    ]
+   },
+   "Sabre Wulf (Europe) (En,Fr,De)": {
+    "1": [
+     "eu-camp.ss",
+     "Europe: the same (SW-3)."
+    ],
+    "2": [
+     "eu-camp-french.ss",
+     "Europe in French (SW-3)."
+    ],
+    "3": [
+     "eu-camp-german.ss",
+     "Europe in German (SW-3)."
+    ]
+   }
+  },
   "super-monkey-ball-jr": {
    "Super Monkey Ball Jr. (USA)": {
     "1": ["us-character-select.ss", "Character Select: the logo; pick a monkey: Floor 1's preview comes in, its first whole picture on the second screen at half strength; START: play, the score, lives, timer and bananas on the second screen over the preview, READY, GO! and FALL OUT on the game screen, FLOOR 01 at its bottom left gone (SMBJ-1, SMBJ-2, SMBJ-3, SMBJ-7, SMBJ-8)"],
