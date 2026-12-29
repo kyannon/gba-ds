@@ -651,7 +651,7 @@ msgstr ""
 msgid "Bug report saved in bug-reports."
 msgstr ""
 
-#: src/game.c:8337
+#: src/game.c:8339
 msgid "Bug reports aren't available in hardcore mode."
 msgstr ""
 
@@ -1256,11 +1256,11 @@ msgstr ""
 msgid "Fast forward (hold)"
 msgstr ""
 
-#: src/game.c:8623
+#: src/game.c:8625
 msgid "Fast forward is off in the settings."
 msgstr ""
 
-#: src/game.c:8622
+#: src/game.c:8624
 msgid "Fast forward isn't available in hardcore mode."
 msgstr ""
 
@@ -2291,7 +2291,7 @@ msgstr ""
 msgid "No patches here yet"
 msgstr ""
 
-#: src/game.c:8328 src/game.c:8608
+#: src/game.c:8330 src/game.c:8610
 msgid "No quick state saved yet."
 msgstr ""
 
@@ -2674,7 +2674,7 @@ msgstr ""
 msgid "Pink"
 msgstr ""
 
-#: src/game.c:8353
+#: src/game.c:8355
 msgid "Pinned. The bar stays up."
 msgstr ""
 
@@ -3046,11 +3046,11 @@ msgstr ""
 msgid "Rewind and fast forward signs"
 msgstr ""
 
-#: src/game.c:8618
+#: src/game.c:8620
 msgid "Rewind is off in the settings."
 msgstr ""
 
-#: src/game.c:8617
+#: src/game.c:8619
 msgid "Rewind isn't available in hardcore mode."
 msgstr ""
 
@@ -3165,7 +3165,7 @@ msgstr ""
 msgid "Save failed"
 msgstr ""
 
-#: src/game.c:8324 src/game.c:8605
+#: src/game.c:8326 src/game.c:8607
 msgid "Save failed."
 msgstr ""
 
@@ -3745,7 +3745,7 @@ msgstr ""
 msgid "Starts the game from the beginning, without a save state."
 msgstr ""
 
-#: src/game.c:8329 src/game.c:8609
+#: src/game.c:8331 src/game.c:8611
 msgid "State loaded."
 msgstr ""
 
@@ -3754,7 +3754,7 @@ msgstr ""
 msgid "State saved to slot %d"
 msgstr ""
 
-#: src/game.c:8324 src/game.c:8605
+#: src/game.c:8326 src/game.c:8607
 msgid "State saved."
 msgstr ""
 
@@ -4217,7 +4217,7 @@ msgstr ""
 msgid "Unlocks will be sent when the connection is back"
 msgstr ""
 
-#: src/game.c:8353
+#: src/game.c:8355
 msgid "Unpinned. The bar hides after 5 seconds."
 msgstr ""
 
