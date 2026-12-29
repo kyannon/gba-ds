@@ -14,7 +14,16 @@ The trick is that GBA DS runs more than one copy of your game at once. You play 
 
 Everything you see on the second screen is the game's own art, not something we drew on top. **179 games** work this way so far, plus some romhacks. Every other GBA game still runs, just on one screen, and so do Game Boy and Game Boy Color games.
 
-Here's how it looks in a few kinds of games.
+## Why is this different from PokeDaisy or [insert other dual-screen companion app here]?
+
+This is both better and worse than companion apps. Companion apps like PokeDaisy are great! They tend to draw their own graphics, hook directly into memory addresses, and create custom interactivity with touch buttons or other features. GBA DS, instead, sticks to drawing what this GBA game might have drawn if it had a second screen, using only assets already in the game. This has two advantages from my point of view:
+
+1. much less decompilation-level knowledge of a game to make it work
+2. the second screen looks like it "belongs" to the GBA game — the fonts, the pixelation, and the art
+
+## OK, so what do games in GBA DS actually look like?
+
+It depends on what kind of game you're playing!
 
 ### Metroidvanias
 
