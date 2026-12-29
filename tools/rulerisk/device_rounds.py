@@ -1051,6 +1051,7 @@ ROUNDS = {
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 1),  # the logo cut by hand: the band behind the subtitle cut into
 		("2026-12-27", "side build logo-stray-pixels-2 3 (33663582)", 0),  # "merge into dev"
 		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
+		("2026-12-29", "side build movie-finds-7 2 (b02df306)", 0),  # the closing scene: "looks right on device"
 	],
 	"harry-potter-and-the-prisoner-of-azkaban": [
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
