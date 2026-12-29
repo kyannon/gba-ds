@@ -45,6 +45,8 @@ FIXES = {
 	"503980bf/2": ("riviera-the-promised-land", "TIM", "RACE"),  # device: the little map on the game screen for a frame as a screen closes
 	"eaeb23e8": ("riviera-the-promised-land", "LOGO", "CONTENT"),  # device: the title's lettering cut out of a painting looked rough
 	"eaeb23e8/2": ("riviera-the-promised-land", "REG", "INCOMPLETE"),  # device: SELECT's menu took the map for the logo
+	"0afc6066": ("cima-the-enemy", "TIM", "RACE"),  # device: the name and the bar on the game screen for a frame as the party screen closes
+	"bf6b9bb7": ("cima-the-enemy", "PIX", "INCOMPLETE"),  # device: an item's description changes the party screen's frame: read as closed
 	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
 	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
 	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
@@ -1259,6 +1261,8 @@ FIX_DETAIL = {
 	"eaeb23e8/2": dict(rule="RIV-2", fix="sturdy"),  # by the game's own screen byte
 	"503980bf": dict(rule="RIV-3", fix="sturdy"),  # forgotten with their pictures
 	"503980bf/2": dict(rule="RIV-8", fix="sturdy"),  # by the screen byte, five frames before
+	"bf6b9bb7": dict(rule="CIMA-4", fix="patch"),  # one more edge tile
+	"0afc6066": dict(rule="CIMA-7", fix="sturdy"),  # by the menus' wallpaper going, 14 frames before
 	"c5e7c3c7": dict(rule="RTS-4", fix="sturdy"),  # a row for every lap, the ranking lower
 	"c5e7c3c7/2": dict(rule="RTS-6", fix="sturdy"),  # told by the results' own display setting
 	"c5e7c3c7/3": dict(rule="RTS-9", fix="sturdy"),  # the whole frame's fade followed

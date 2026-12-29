@@ -466,6 +466,8 @@ static const KnownDump knownDumps[] = {
 	{ "BBKE", 0xd610b239, true, false, "DK - King of Swing (USA)" },
 	{ "BBKJ", 0x89b09753, true, false, "Bura Bura Donkey (Japan)" },
 	{ "BBKP", 0xf93b73d9, true, false, "DK - King of Swing (Europe) (En,Fr,De,Es,It)" },
+	{ "BCME", 0xebd928ed, true, false, "CIMA - The Enemy (USA)" },
+	{ "BCMJ", 0x4d6bf573, true, false, "Frontier Stories (Japan)" },
 	{ "BCNE", 0xe6d58aa0, true, false, "Crash Nitro Kart (USA)" },
 	{ "BCNJ", 0x70f8291f, true, false, "Crash Bandicoot Bakusou! Nitro Cart (Japan)" },
 	{ "BCNP", 0x03925772, true, false, "Crash Nitro Kart (Europe) (En,Fr,De,Es,It,Nl)" },
