@@ -25290,6 +25290,104 @@ static bool ppg_armed_e(Emu* g) {
 static const SpriteRule nsuTotal = { 190, 2, 204, 6, 0, 1023, 0, 1u << 8, 0, 1u << 0, 0, 1 };
 static const SpriteRule nsuGauge = { 0, 36, 6, 44, 0, 1023, 0, 1u << 8, 0, 1u << 4, 0, 1 };
 
+/* ------------------------------------------------------ Ace Combat Advance (docs/games/ace-combat-advance.md) */
+#define ACA_V_HUD 0xF0000001u
+#define ACA_V_PAUSED 0xF0000002u
+#define ACA_V_EARLY 0xF0000003u
+#define ACA_LOOP 0x030014B0u /* the main loop's routine */
+#define ACA_MISSION 0x0800B839u
+#define ACA_PAUSED 0x030014F2u
+#define ACA_BANNER 0x03006079u /* the banner up (SCRAMBLE, MISSION START, MISSION FAILED); 0: none */
+#define ACA_CLOCK 0x03007050u /* the mission's frames: the instruments come up at 512 in every mission */
+#define ACA_RESULT 0x0300706Cu /* how the mission ended; 0: not yet */
+/* the radar's disc: 64x64, tile 32, palette 1, priority 1 */
+static bool aca_disc(const uint16_t o[4]) {
+	return (o[0] & 0xC300) == 0 && (o[1] & 0xC000) == 0xC000 && (o[2] & 0xFFFF) == (32 | 1 << 10 | 1 << 12);
+}
+/* the instruments up: in a mission with no banner, or one that's over (MISSION FAILED), or the radar drawn all the same
+ * (START twice during the take-off); three frames ahead, so that the ground is behind them as they come (ACA-2, ACA-5, ACA-7) */
+static uint32_t aca_virt(Emu* e, uint32_t addr) {
+	if (emu_read32(e, ACA_LOOP) != ACA_MISSION) return 0;
+	const bool up = !emu_read8(e, ACA_BANNER) || emu_read16(e, ACA_RESULT) || emu_read32(e, ACA_CLOCK) >= 509;
+	/* (paused during the take-off: the logo) */
+	if (addr == ACA_V_EARLY) return !up && emu_read16(e, ACA_PAUSED);
+	if (addr == ACA_V_PAUSED) return emu_read16(e, ACA_PAUSED) != 0;
+	if (addr != ACA_V_HUD) return 0;
+	if (up) return 1;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t o[4] = { 0 };
+		for (int k = 0; k < 3; ++k) o[k] = emu_read16(e, 0x07000000u + i * 8 + k * 2);
+		if (aca_disc(o)) return 1;
+	}
+	return 0;
+}
+/* The pause menu darkens the game screen; the second screen stays as it was, in a state loaded there too (ACA-6). The
+ * other fades are followed (ACA-7) */
+static int aca_lit(Emu* e, int* white) {
+	*white = 0;
+	return aca_virt(e, ACA_V_PAUSED) ? 256 : screen_fade_lit(e, white);
+}
+/* The weapon and its ammunition, which the game takes off for a radio message: drawn from the cartridge's own graphics,
+ * where the game has them and in its colours (sprite palette 0), over the ground and under the HUD (ACA-2, ACA-4) */
+#define ACA_AMMO 0x03006B50u
+#define ACA_ICON 0x080E6284u /* 32x32 at 4, 124 */
+#define ACA_DIGITS 0x080E43A4u /* 8x8 each, 36 bytes apart; at 20 and 28, 142 */
+/* one picture, `size` pixels square: runs of words to copy, each after a count of them and of the words to skip */
+static void aca_draw(Emu* e, uint32_t* out, uint32_t from, int size, int x0, int y0) {
+	int white;
+	const int bright = aca_lit(e, &white) / 16; /* (fading as the rest does: ACA-7) */
+	const int words = size * size / 8;
+	for (int at = 0; at < words;) {
+		const int n = emu_read16(e, from);
+		at += emu_read16(e, from + 2);
+		from += 4;
+		if (!n) break;
+		for (int i = 0; i < n && at < words; ++i, ++at, from += 4) {
+			const uint32_t row = emu_read32(e, from);
+			const int tile = at >> 3, x = x0 + tile % (size / 8) * 8, y = y0 + tile / (size / 8) * 8 + (at & 7);
+			for (int c = 0; c < 8; ++c) {
+				const int v = row >> (4 * c) & 15;
+				if (v) out[y * GBA_W + x + c] = gzd_dim(gzd_rgb(emu_read16(e, 0x05000200u + 2 * v)), bright);
+			}
+		}
+	}
+}
+static const uint32_t* aca_live_view(Emu* live, const char* rom) {
+	(void) rom;
+	if (!aca_virt(live, ACA_V_HUD) || aca_virt(live, ACA_V_EARLY)) return NULL;
+	bool disc = aca_virt(live, ACA_V_PAUSED) != 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t o[4] = { 0 };
+		for (int k = 0; k < 3; ++k) o[k] = emu_read16(live, 0x07000000u + i * 8 + k * 2);
+		disc = disc || aca_disc(o);
+		/* (the game's own: 32x32 in palette 0, at the bottom left) */
+		if (o[0] == 124 && o[1] == (0x8000 | 4) && !(o[2] & 0xFC00)) return NULL;
+	}
+	/* (not up yet, or the mission lost: the others aren't there either) */
+	if (!disc) return NULL;
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	if (!out) return NULL;
+	memset(out, 0, PICTURE_BYTES);
+	const int n = emu_read16(live, ACA_AMMO) % 100;
+	aca_draw(live, out, ACA_ICON, 32, 4, 124);
+	aca_draw(live, out, ACA_DIGITS + n / 10 * 36, 8, 20, 142);
+	aca_draw(live, out, ACA_DIGITS + n % 10 * 36, 8, 28, 142);
+	return out;
+}
+
+/* The radar and the marks round it 8 pixels up and left in the HUD's own picture, so that none is cut off at the game
+ * screen's edge before it goes to the middle (ACA-3) */
+static void aca_shift(const uint16_t (*oam)[4], uint16_t (*out)[4]) {
+	for (int i = 0; i < 128; ++i) {
+		const uint16_t* o = oam[i];
+		const int tile = o[2] & 0x3FF;
+		const bool mark = (o[0] & 0xC300) == 0 && (o[1] & 0xC000) == 0 && (o[2] & 0xFC00) == 1 << 12 && tile >= 96 && tile <= 103;
+		if (!mark && !aca_disc(o)) continue;
+		out[i][0] = (uint16_t) ((o[0] & 0xFF00) | ((o[0] - 8) & 0xFF));
+		out[i][1] = (uint16_t) ((o[1] & 0xFE00) | ((o[1] - 8) & 0x1FF));
+	}
+}
+
 /* ---- The first-person shooters (docs/games/doom.md and the others): what each needs in a file of its own */
 #include "doom.inc"
 #include "doom_ii.inc"
@@ -28256,6 +28354,40 @@ static const MapProfile profiles[] = {
 			.drop = true,
 			/* the game's fades (MMZ-6) */
 			.fadeLit = mmz_lit,
+		},
+	},
+	{
+		/* Ace Combat Advance (docs/games/ace-combat-advance.md): in a mission every instrument is a sprite, over one
+		 * turning ground layer (BG3, mode 2) */
+		.codes = { "BAEE" },
+		.title = "Ace Combat Advance",
+		.logoOnly = true,
+		/* the lettering, painted into the title's picture for its first seconds, before PRESS START (ACA-1) */
+		.logo = { .wait = 1090, .mask = &logoMaskACA },
+		.virt = aca_virt,
+		.liveView = aca_live_view,
+		.logoIf = { { ACA_V_EARLY, 1, 1, 4 } },
+		.hud = {
+			.on = { { ACA_V_HUD, 1, 1, 4 } },
+			/* paused, the game takes them off: the picture as it was, in states too (ACA-6) */
+			.stay = { { ACA_V_PAUSED, 1, 1, 4 } },
+			.freeze = { { ACA_V_PAUSED, 1, 1, 4 } },
+			.statePic = true,
+			.objs = { /* the damage, the throttle, the time and the score */
+			          { -64, -64, 255, 90, 0, 183, 0, 1u << 0 },
+			          /* the radar's disc, and the marks round it */
+			          { 160, 80, 255, 175, 32, 32, 1, 1u << 1, 0, 1u << 3 }, { 160, 80, 255, 175, 96, 103, 0, 1u << 1, 0, 1u << 0 },
+			          /* the weapon; not a radio message in its place, in other palettes (ACA-4) */
+			          { -64, 110, 100, 175, 184, 1023, 0, 1u << 0 } },
+			.shift = aca_shift,
+			.fadeLit = aca_lit,
+			.fadeLitHud = true,
+			.mapBelow = true, /* (aca_live_view's, over the ground) */
+			/* the disc's middle (198, 118 as shifted) to the screen's, 1 1/2 times its size (ACA-3) */
+			.moves = { { 162, 80, 239, 159, 'X', 66, 'Y', 23, .q = 3 } },
+			.black = true,
+			/* the ground as they come up (ACA-5) */
+			.still = { .layers = 0x8, .dim = 50, .once = true, .anew = true, .when = { { ACA_V_HUD, 1, 1, 4 } } },
 		},
 	},
 	{

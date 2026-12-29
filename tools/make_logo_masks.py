@@ -45,6 +45,8 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py TMNT=BEXE.png  (TMNT: the title at the logo's frame, see tmnt)
     tools/make_logo_masks.py LS2=BLSE.png LS2P=BLSP.png LS2J=BLSJ.png  (Lilo & Stitch 2: the titles, see ls2)
     tools/make_logo_masks.py UY=AYIE.png  (Urban Yeti!: the title frame at the logo's frame, see uy)
+    tools/make_logo_masks.py ACA=BAEE.png ACAP=BAEE-start.png  (Ace Combat Advance: the title's frame with the
+        lettering, 1090, and with PRESS START, 1490, see aca)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
     tools/make_logo_masks.py NSU=BNSE.png NSU2=BNFE.png NSMW=BNWE.png SRR=A4AE.png SRRE=A4AX-logo.png DR3=B3RE.png
@@ -2101,6 +2103,35 @@ def sss(a):
     return ink | star | ((xx >= 10) & (xx <= 228) & (yy >= 52) & (yy <= 58))
 
 
+def aca(a, plain):
+    """Ace Combat Advance (USA, Europe): the title is one painting (display mode 4), its white lettering in front of the
+    planes and the clouds (ACA-1): ACE COMBAT, the line under it and ADVANCE, not its TM nor the lines below. First the
+    pieces near white and lighter than the same painting without them (the title once PRESS START is up; under PRESS
+    START's own letters what's near white alone); then the greys they are smoothed with, and the thin bars painted in grey
+    alone (the middle of both Es); then the border round it all, a pixel wide, drawn black: the title's own
+    is a dark grey that can't be told from the idle screen's, and over a cloud half cloud."""
+    mn, was = a.min(axis=2).astype(int), plain.min(axis=2).astype(int)
+    yy, xx = np.mgrid[0:H, 0:W]
+    area = (xx >= 12) & (xx <= 227) & (yy >= 100) & (yy <= 135) & ~((yy >= 129) & (xx >= 190))
+    ink = (mn >= 142) & ((mn - was >= 22) | (was >= 225) | (mn >= 225))
+    ink |= ((mn >= 188) & (xx <= 36)) | ((mn >= 165) & (xx >= 49) & (xx <= 63) & (yy >= 124))  # two As before a pale cloud
+    lab, n = ndimage.label(ink & area, np.ones((3, 3), int))
+    white = ndimage.sum(mn >= 235, lab, range(1, n + 1))
+    m = np.isin(lab, [i + 1 for i, v in enumerate(white) if v >= 5])
+    around = np.ones((3, 3), bool)
+    side = ndimage.generate_binary_structure(2, 1)
+    m |= ndimage.binary_dilation(m, side) & (mn >= 96) & area
+    # the middle bars of both Es, with the serif at their end
+    bars = ((yy >= 104) & (yy <= 113) & (xx >= 66) & (xx <= 73)) | ((yy >= 125) & (yy <= 131) & (xx >= 180) & (xx <= 186))
+    bars |= (yy >= 100) & (yy <= 101) & (xx >= 46) & (xx <= 51) & (mn >= 148)  # and the top of ACE's C, under PRESS START's P
+    for _ in range(8):
+        m |= ndimage.binary_dilation(m, side) & (mn >= 112) & bars
+    ring = ndimage.binary_dilation(m, around) & ~m
+    patch = np.full((H, W), -1, int)
+    patch[ring] = 0
+    return m | ring, patch
+
+
 def uy(a):
     """Urban Yeti! (USA, Europe): the title is one painting (display mode 4), its URBAN YETI! in front of the moon
     (UY-1). The lettering is its flat red and its yellow to brown, and round it, 4 pixels wide, the lines painted
@@ -2507,11 +2538,11 @@ MASKS = (("TMNT", tmnt), ("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("L
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("SSS", sss),
-         ("RCRJ", rcr_jpn), ("UY", uy),
+         ("RCRJ", rcr_jpn), ("UY", uy), ("ACA", lambda a: aca(a, FRAMES["ACAP"])),
          ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")),
          ("ADM", adm), ("DPC", dpc), ("AES", aes), ("A7O", a7o))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
+INPUTS = ("SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL", "ACAP")
 
 
 def runs(mask):

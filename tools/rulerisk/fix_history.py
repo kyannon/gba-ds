@@ -692,6 +692,7 @@ FIXES = {
 	"d5c030f1/36": ("harry-potter-and-the-prisoner-of-azkaban", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
 	"33663582": ("castlevania-aria-of-sorrow", "LOGO", "CONTENT"),  # device (the owner, Dec 27): the subtitle's band cut into
 	"33663582/2": ("pokemon-pinball", "LOGO", "CONTENT"),  # device: a notch at the top of the P, Europe only
+	"aa23ec89": ("ace-combat-advance", "LOGO", "RANGE"),  # device (the owner, Dec 29): the E's middle bar, painted in grey, lost
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -1375,4 +1376,5 @@ FIX_DETAIL = {
 	"b61b9f6e": dict(rule="TGR-2", fix="patch"),  # the wraparound bit left out: every stage of the ten tracks checked
 	"b61b9f6e/2": dict(rule="TGR-4", fix="patch"),  # 1st to 8th's sprites checked
 	"b61b9f6e/3": dict(rule="TGR-4", fix="patch"),
+	"aa23ec89": dict(rule="ACA-1", fix="patch"),  # the greys beside the white kept, the border drawn
 }

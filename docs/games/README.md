@@ -204,6 +204,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Ballistic: Ecks vs. Sever](ballistic-ecks-vs-sever.md) | BES | `AEEE` `AEEP` |
 | [007: NightFire](007-nightfire.md) | NF | `A7OE` |
 | [Jurassic Park III: Island Attack](jurassic-park-iii-island-attack.md) | JPIA | `AJQE` + 2 |
+| [Ace Combat Advance](ace-combat-advance.md) | ACA | `BAEE` |
 
 ## General rules
 

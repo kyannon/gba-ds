@@ -3,6 +3,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Game | Codes (USA / Europe / Japan) | Second screen | Romhacks and patches tested |
 |---|---|---|---|
 | 007: NightFire | `A7OE` (USA and Europe) | in a mission: the objectives, with your health, ammunition and weapon | |
+| Ace Combat Advance | `BAEE` (USA and Europe; no Japanese release) | in a mission: your instruments, the radar larger in the middle, over the ground the mission starts from | |
 | Advance Wars (Game Boy Wars Advance in Japan) | `AWRE` `AWRP` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars 2) | in battles: the intel of the unit under the cursor, or the battle intel | |
 | Advance Wars 2: Black Hole Rising (Game Boy Wars Advance 2 in Japan) | `AW2E` `AW2P` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars) | in battles: the intel of the unit under the cursor, or the battle intel | |
 | Alien Hominid | `BAHP` (Europe only) | in a level: START's gadget (score, lives, continues) with your two bars on it | |
@@ -238,6 +239,15 @@ In a mission, the second screen shows the Objectives page from the game's pause 
 With two analog sticks, **FPS** under Controls gives the game a console shooter's controls: see [[Playing]].
 
 Not tried yet: missions 2 to 6 (the driving ones among them) and a mission's end. More than four lines of objectives would run into the health dial.
+
+## Ace Combat Advance
+
+The one release for the USA and Europe.
+
+In a mission, the second screen has all your instruments: the time and score, your damage and throttle, and your weapon and its ammunition. The radar is in the middle, one and a half times as big. Behind them is the ground the mission starts over, darkened. The game screen is left clear for the fight, and radio messages appear there. Paused, the instruments stay as they were. Everywhere else, the second screen shows the logo.
+
+- **Known issue:** a state saved while paused in RetroArch or mGBA shows only your weapon, on black, until you continue the game.
+- Not tried yet: the credits, the Ace difficulty and most other aircraft.
 
 ## Advance Wars and Advance Wars 2: Black Hole Rising
 

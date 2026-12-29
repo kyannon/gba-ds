@@ -1215,6 +1215,11 @@ ROUNDS = {
 		("2026-12-28", "side build need-for-speed-underground-2 (b521e081)", 1),  # a drift event's total away from the screen's top
 		("2026-12-28", "side build need-for-speed-underground-2 (4d19398e)", 0),  # "all looks good now"
 	],
+	"ace-combat-advance": [
+		("2026-12-28", "side build ace-combat-advance 1 (0c96f0d0)", 0),  # radio messages wanted on the game screen: a change of layout
+		("2026-12-29", "side build ace-combat-advance 2 (5e16f157)", 1),  # the logo's E; "otherwise all rules are working properly"
+		("2026-12-29", "side build ace-combat-advance 3 (a build of aa23ec89)", 0),  # "looks good": merged
+	],
 	"doom": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the status bar moved at the owner's request
 		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # the view moved at his request

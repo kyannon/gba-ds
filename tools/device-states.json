@@ -1,6 +1,19 @@
 {
  "_about": "States baked into the final dev test zip (docs: CLAUDE.md, 'Final dev build'). Each game: its releases as No-Intro names (checked against src/dumps_data.h), each with slots 1-9 -> [fixture state in gba-ds-tests/states/<game>/, what to check]. tools/make_device_states.py writes <name>.slotN.state files; scripts/build-rocknix.sh puts them in the zip's states/ folder when GBADS_DEVICE_STATES names the output folder.",
  "games": {
+  "ace-combat-advance": {
+   "Ace Combat Advance (USA, Europe)": {
+    "1": ["us-mission-start.ss", "MISSION START with the logo. A second and a half later the instruments come up on the second screen, the radar in the middle, over the darkened forest. None of them shows on the game screen, not even for a moment (ACA-2, ACA-3, ACA-5)."],
+    "2": ["us-before-radio.ss", "Press SELECT to call Mother: the message is on the game screen alone, and the weapon stays on the second screen without a flicker. Press B to fire: the count goes down under the message. Press START: both stay (ACA-2, ACA-4, ACA-6)."],
+    "3": ["us-hit.ss", "Over the enemy's base: the instruments turn red as you are hit, and the radar is full of dots (ACA-2, ACA-3)."],
+    "4": ["us-oil-rigs.ss", "The sea. Turn: the N and the arrow go round the radar and are whole all the way, also on the right (ACA-3)."],
+    "5": ["us-desert.ss", "Load slot 4 first, then this one: the ground is the desert, never the sea (ACA-5)."],
+    "6": ["us-paused.ss", "A game saved while paused: the instruments are there at once. START: the game goes on (ACA-6)."],
+    "7": ["us-failed.ss", "MISSION FAILED: the instruments are gone, the ground stays, the message is on the game screen, and both screens fade to black together. Then the logo (ACA-7, ACA-8)."],
+    "8": ["us-select-mission.ss", "All 12 missions to choose from, with the logo. Fly any of them (ACA-8)."],
+    "9": ["us-title.ss", "The title: the logo. Every letter is whole, the middle bar of the E in ACE too, with a thin black border all round (ACA-1)."]
+   }
+  },
   "boktai-3-sabatas-counterattack": {
    "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan)": {
     "1": ["jp-cell-map.ss", "The first cell, with its map: the room, Django's face, the blue stairs, the place's name [B4F] and the time (SSC-1 to SSC-3). The next sunrise (日の出) at the top right (SSC-11). No MAP title, no dots under it, no switch-map box at the bottom right. (The map was given by hand: the game hasn't handed it out yet here)"],
