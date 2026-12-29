@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 686 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 696 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -366,6 +366,12 @@ game (
 	region "Japan"
 	serial "BBKJ"
 	rom ( name "Bura Bura Donkey (Japan).gba" size 8388608 crc 89B09753 md5 CB6451EB458A51AC7D1757D2F419DD3C sha1 EC5671ABBB5DC39531F2E3630FC968EE050E12B2 serial "BBKJ" )
+)
+game (
+	name "CIMA - The Enemy (USA)"
+	region "USA"
+	serial "BCME"
+	rom ( name "CIMA - The Enemy (USA).gba" size 8388608 crc EBD928ED md5 A894D51E4C9AE34B398B7DFCDDFFC074 sha1 6F30307DF4603EE54DB4AD50490380FEB93AAA44 serial "BCME" )
 )
 game (
 	name "Car Battler Joe (USA)"
@@ -1148,6 +1154,12 @@ game (
 	region "USA / Australia"
 	serial "BE8E"
 	rom ( name "Fire Emblem - The Sacred Stones (USA, Australia).gba" size 16777216 crc A47246AE md5 005531FEF9EFBB642095FB8F64645236 sha1 C25B145E37456171ADA4B0D440BF88A19F4D509F serial "BE8E" )
+)
+game (
+	name "Frontier Stories (Japan)"
+	region "Japan"
+	serial "BCMJ"
+	rom ( name "Frontier Stories (Japan).gba" size 8388608 crc 4D6BF573 md5 8E11C9E996E0FCAE6D95483B4A2ADFDC sha1 542B83AF98FB489E420E6E8547D76351993A56C9 serial "BCMJ" )
 )
 game (
 	name "GT Advance - Championship Racing (USA, Europe)"
@@ -2525,6 +2537,13 @@ game (
 	rom ( name "Need for Speed - Underground (USA, Europe) (En,Fr,De,It).gba" size 8388608 crc 828020E9 md5 0053467F8F43C893299C1C18A2E971D9 sha1 DDD304481617A748AA9F37535908A37452DD2F03 serial "BNSE" )
 )
 game (
+	name "Need for Speed - Underground 2 (USA, Europe) (En,Fr,De,It)"
+	region "USA / Europe"
+	language "English / French / German / Italian"
+	serial "BNFE"
+	rom ( name "Need for Speed - Underground 2 (USA, Europe) (En,Fr,De,It).gba" size 8388608 crc 9A0C5090 md5 B5509A24ACD58DDCB3D2E251A074F494 sha1 F772000FBDFB84D8D5DE9F69BD9C0DE551389929 serial "BNFE" )
+)
+game (
 	name "Nicktoons Racing (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -3060,6 +3079,24 @@ game (
 	region "USA"
 	serial "BDTE"
 	rom ( name "River City Ransom EX (USA).gba" size 4194304 crc 8686436E md5 0B95FB20B9F487EB64431E9DB9F75C7F sha1 64D0B723AE4EB3F3589B535FB935618F2769229F serial "BDTE" )
+)
+game (
+	name "Riviera - The Promised Land (USA)"
+	region "USA"
+	serial "BREE"
+	rom ( name "Riviera - The Promised Land (USA).gba" size 33554432 crc 4FB6958D md5 16B5F1C6F8567CBE42F7562FCCBB6426 sha1 30EE6610AAA77BCE2FFD8911058078147D61B925 serial "BREE" )
+)
+game (
+	name "Riviera - Yakusoku no Chi Riviera (Japan)"
+	region "Japan"
+	serial "BREJ"
+	rom ( name "Riviera - Yakusoku no Chi Riviera (Japan).gba" size 16777216 crc F73B840F md5 865B424538C65F2E5A96255408752EEF sha1 A29BCBDF6829561E78433C4A4F93DDDDC8BA0BCA serial "BREJ" )
+)
+game (
+	name "Riviera - Yakusoku no Chi Riviera (Japan) (Rev 1)"
+	region "Japan"
+	serial "BREJ"
+	rom ( name "Riviera - Yakusoku no Chi Riviera (Japan) (Rev 1).gba" size 16777216 crc 146097F2 md5 E131F08B70001F4C979CF4D64F806192 sha1 7A053463964AF2FE03FAAA541B35A5F15E5E7BD9 serial "BREJ" )
 )
 game (
 	name "Rockman EXE 4 - Tournament Blue Moon (Japan)"
@@ -4004,6 +4041,12 @@ game (
 	rom ( name "Tottoko Hamutarou 4 - Nijiiro Daikoushin Dechu (Japan).gba" size 8388608 crc 1B6E5617 md5 44A73FF6AC352C860EBB08625D1ABDB2 sha1 B18C228E45D4CC8F0E1F58FA139AF18E966C55F6 serial "A84J" )
 )
 game (
+	name "Urban Yeti! (USA, Europe)"
+	region "USA / Europe"
+	serial "AYIE"
+	rom ( name "Urban Yeti! (USA, Europe).gba" size 4194304 crc 4C53BA49 md5 6F4148477F8D456C00C4099E990C2FB0 sha1 79B72B0B290490019ED26A1AE6C481AC5C9F8893 serial "AYIE" )
+)
+game (
 	name "V-Rally 3 (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -4078,6 +4121,21 @@ game (
 	language "English / French / German / Spanish / Italian"
 	serial "AZWP"
 	rom ( name "WarioWare, Inc. - Minigame Mania (Europe) (En,Fr,De,Es,It) (Virtual Console).gba" size 8388608 crc 1FE34E43 md5 19183A3438256A96B07026BC9C2265BF sha1 DCA921C60B3686BE6B3A5FEEEC7A4F37A921AEE3 serial "AZWP" )
+)
+game (
+	name "Yggdra Union (Japan)"
+	region "Japan"
+	rom ( name "Yggdra Union (Japan).gba" size 33554432 crc BF53A3D2 md5 CA6FAB20BA47EF78F9383BD9FB7E0738 sha1 B55D786FD8F80E71D24097AE45F5FCC5948F395B )
+)
+game (
+	name "Yggdra Union - We'll Never Fight Alone (Europe)"
+	region "Europe"
+	rom ( name "Yggdra Union - We'll Never Fight Alone (Europe).gba" size 33554432 crc 2931D6A8 md5 85853646EE8ED8269A442A13BFFC6E0D sha1 7B65074CB5D75D8F12692A21E2BE77FA963F10E2 )
+)
+game (
+	name "Yggdra Union - We'll Never Fight Alone (USA)"
+	region "USA"
+	rom ( name "Yggdra Union - We'll Never Fight Alone (USA).gba" size 33554432 crc 84B5666C md5 1D651567D1A5A91C93983C5B9AF79421 sha1 75697060A9C262FD00552DDD06FAEC82FC310282 )
 )
 game (
 	name "Yoshi Topsy-Turvy (USA)"

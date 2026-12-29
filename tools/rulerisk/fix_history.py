@@ -57,6 +57,16 @@ FIXES = {
 	"e17b0fff": ("astro-boy-omega-factor", "GEO", "RANGE"),  # device: the HUD a few rows down: the portrait looked cut off
 	"e17b0fff/2": ("astro-boy-omega-factor", "OAM", "INCOMPLETE"),  # device: the pause told by CONTINUE's last letter: RETRY chosen, the HUD dimmed
 	"0da947ad": ("astro-boy-omega-factor", "TIM", "RACE"),  # tests: the HUD slides in: three frames of it on the game screen, now one
+	"b2d9d61b": ("need-for-speed-underground-2", "GEO", "INCOMPLETE"),  # device (the owner, Dec 28, a bug report): a drift event's total moved away from the edge its box hangs from
+	"5a136019": ("need-for-speed-underground-2", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the same as Underground's
+	"f7c3dc47": ("yggdra-union", "MAC", "STICKY"),  # device: kept pages empty on a second start in the same run: black
+	"d40e8cc7": ("yggdra-union", "REG", "INCOMPLETE"),  # device: the intro fades by a few colours at a time, with no register: the logo stayed lit
+	"503980bf": ("riviera-the-promised-land", "MAC", "STICKY"),  # device: kept pages empty on a second start in the same run: black
+	"503980bf/2": ("riviera-the-promised-land", "TIM", "RACE"),  # device: the little map on the game screen for a frame as a screen closes
+	"eaeb23e8": ("riviera-the-promised-land", "LOGO", "CONTENT"),  # device: the title's lettering cut out of a painting looked rough
+	"eaeb23e8/2": ("riviera-the-promised-land", "REG", "INCOMPLETE"),  # device: SELECT's menu took the map for the logo
+	"0afc6066": ("cima-the-enemy", "TIM", "RACE"),  # device: the name and the bar on the game screen for a frame as the party screen closes
+	"bf6b9bb7": ("cima-the-enemy", "PIX", "INCOMPLETE"),  # device: an item's description changes the party screen's frame: read as closed
 	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
 	"b3211995/2": ("sabre-wulf", "REG", "INCOMPLETE"),  # device: a fade by the whole palette: not followed
 	"b3211995/3": ("sabre-wulf", "OAM", "REGION"),  # tests: French and German: Silver's name is elsewhere: no page
@@ -1267,6 +1277,14 @@ FIX_DETAIL = {
 	"e1632c6b/2": dict(rule="SSC-10", fix="sturdy"),  # the menu's own flag for a Map page
 	"6e6b8f5f": dict(rule="SBD-3", fix="sturdy"),  # by the game's own byte for the line
 	"116eefe0": dict(rule="TK-8", fix="sturdy"),  # the game screen itself read each frame
+	"d40e8cc7": dict(rule="YU-8", fix="sturdy"),  # read off the picture
+	"f7c3dc47": dict(rule="YU-2", fix="sturdy"),  # forgotten with their pictures
+	"eaeb23e8": dict(rule="RIV-1", fix="sturdy"),  # another screen of the game's, plain lettering on black
+	"eaeb23e8/2": dict(rule="RIV-2", fix="sturdy"),  # by the game's own screen byte
+	"503980bf": dict(rule="RIV-3", fix="sturdy"),  # forgotten with their pictures
+	"503980bf/2": dict(rule="RIV-8", fix="sturdy"),  # by the screen byte, five frames before
+	"bf6b9bb7": dict(rule="CIMA-4", fix="patch"),  # one more edge tile
+	"0afc6066": dict(rule="CIMA-7", fix="sturdy"),  # by the menus' wallpaper going, 14 frames before
 	"c5e7c3c7": dict(rule="RTS-4", fix="sturdy"),  # a row for every lap, the ranking lower
 	"c5e7c3c7/2": dict(rule="RTS-6", fix="sturdy"),  # told by the results' own display setting
 	"c5e7c3c7/3": dict(rule="RTS-9", fix="sturdy"),  # the whole frame's fade followed
@@ -1297,4 +1315,6 @@ FIX_DETAIL = {
 	"3bb27636/2": dict(rule="TMNT-4", fix="sturdy"),
 	"676322ba": dict(rule="TMNT-3", fix="sturdy"),
 	"676322ba/2": dict(rule="TMNT-3/points", fix="sturdy"),
+	"5a136019": dict(rule="NSU2-5", fix="sturdy"),  # the last clean race picture held till they are gone
+	"b2d9d61b": dict(rule="NSU2-4", fix="sturdy"),  # at the screen's top
 }

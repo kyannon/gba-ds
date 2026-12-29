@@ -136,6 +136,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [The Simpsons: Road Rage](the-simpsons-road-rage.md) | SRR | `A4AE` + 1 |
 | [Need for Speed: Most Wanted](need-for-speed-most-wanted.md) | NSMW | `BNWE` |
 | [Need for Speed: Underground](need-for-speed-underground.md) | NSU | `BNSE` |
+| [Need for Speed: Underground 2](need-for-speed-underground-2.md) | NSU2 | `BNFE` |
 | [Driv3r](driv3r.md) | DR3 | `B3RE` + 1 |
 | [Taxi 3](taxi-3.md) | TX3 | `AXQF` |
 | [Shrek: Swamp Kart Speedway](shrek-swamp-kart-speedway.md) | SKS | `AS4E` |
@@ -190,6 +191,10 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Lilo & Stitch](lilo-and-stitch.md) | LAS | `ALTE` + 1 |
 | [Lilo & Stitch 2: Hämsterviel Havoc](lilo-and-stitch-2.md) | LAS2 | `BLSE` + 2 |
 | [TMNT](tmnt.md) | TMNT | `BEXE` + 1 |
+| [CIMA: The Enemy (Frontier Stories in Japan)](cima-the-enemy.md) | CIMA | `BCME` `BCMJ` |
+| [Riviera: The Promised Land (Yakusoku no Chi Riviera in Japan)](riviera-the-promised-land.md) | RIV | `BREE` `BREJ` |
+| [Urban Yeti!](urban-yeti.md) | UY | `AYIE` |
+| [Yggdra Union: We'll Never Fight Alone (Yggdra Union in Japan)](yggdra-union.md) | YU | `BYUE` + 2 |
 
 ## General rules
 
