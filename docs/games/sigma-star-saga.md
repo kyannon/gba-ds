@@ -55,3 +55,6 @@ Sigma Star Saga is two games in one: on foot it's an adventure on five planets, 
 - **Later places were reached through the developers' menu,** not by playing there. Their maps show the rooms of a new game.
 - **The endings.**
 - **Sigma Star Saga DX,** the 2020s release on modern systems, is another ROM and isn't supported.
+- **The New 3DS:** its emulator layer has no `hud.rowsUnder`, and its HUD picture keeps the figures' black. So the sky is
+  missing from the strip SSS-9 fills, and the figures stand in black boxes in a battle (seen in the desktop build of the 3DS
+  version, the first battle, Dec 28).
