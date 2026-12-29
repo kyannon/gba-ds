@@ -93,6 +93,7 @@ What this means in practice:
   - Super Mario Advance's course board, shown before each level, kept under the status bar through the level: trimmed at the top and bottom to fit, with its Ace Coin percentage taken from the pause screen;
   - Alien Hominid's gadget (its pause screen) on the second screen without its choices, with the two bars from the top of the level on it;
   - Cruis'n Velocity's time box after the finish, showing the race's total time (the figure from the results page, added up correctly) in the game's own digits instead of the zeros the game clears it to;
+  - Ace Combat Advance's weapon and ammunition during a radio message, when the game takes them off its screen: drawn on the second screen where they always are, from the game's own graphics, so the count is never missing;
   - Jet Grind Radio's second screen while the game is paused: the moment you paused at, in greys and held still, though your skater is in it;
   - River City Ransom EX's Status screen on a plain blue background (one of the game's own pause colours) instead of the tinted street behind it;
   - Game Boy and Game Boy Color games on one screen with the other idle (a real GBA played those cartridges too), with the option of showing the Game Boy's own 160×144 picture as the whole screen instead of centred in the GBA's frame ([[Game Boy games]]);

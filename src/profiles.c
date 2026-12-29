@@ -24676,6 +24676,54 @@ static int aca_lit(Emu* e, int* white) {
 	*white = 0;
 	return aca_virt(e, ACA_V_PAUSED) ? 256 : screen_fade_lit(e, white);
 }
+/* The weapon and its ammunition, which the game takes off for a radio message: drawn from the cartridge's own graphics,
+ * where the game has them and in its colours (sprite palette 0), over the ground and under the HUD (ACA-2, ACA-4) */
+#define ACA_AMMO 0x03006B50u
+#define ACA_ICON 0x080E6284u /* 32x32 at 4, 124 */
+#define ACA_DIGITS 0x080E43A4u /* 8x8 each, 36 bytes apart; at 20 and 28, 142 */
+/* one picture, `size` pixels square: runs of words to copy, each after a count of them and of the words to skip */
+static void aca_draw(Emu* e, uint32_t* out, uint32_t from, int size, int x0, int y0) {
+	int white;
+	const int bright = aca_lit(e, &white) / 16; /* (fading as the rest does: ACA-7) */
+	const int words = size * size / 8;
+	for (int at = 0; at < words;) {
+		const int n = emu_read16(e, from);
+		at += emu_read16(e, from + 2);
+		from += 4;
+		if (!n) break;
+		for (int i = 0; i < n && at < words; ++i, ++at, from += 4) {
+			const uint32_t row = emu_read32(e, from);
+			const int tile = at >> 3, x = x0 + tile % (size / 8) * 8, y = y0 + tile / (size / 8) * 8 + (at & 7);
+			for (int c = 0; c < 8; ++c) {
+				const int v = row >> (4 * c) & 15;
+				if (v) out[y * GBA_W + x + c] = gzd_dim(gzd_rgb(emu_read16(e, 0x05000200u + 2 * v)), bright);
+			}
+		}
+	}
+}
+static const uint32_t* aca_live_view(Emu* live, const char* rom) {
+	(void) rom;
+	if (!aca_virt(live, ACA_V_HUD) || aca_virt(live, ACA_V_EARLY)) return NULL;
+	bool disc = aca_virt(live, ACA_V_PAUSED) != 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t o[4] = { 0 };
+		for (int k = 0; k < 3; ++k) o[k] = emu_read16(live, 0x07000000u + i * 8 + k * 2);
+		disc = disc || aca_disc(o);
+		/* (the game's own: 32x32 in palette 0, at the bottom left) */
+		if (o[0] == 124 && o[1] == (0x8000 | 4) && !(o[2] & 0xFC00)) return NULL;
+	}
+	/* (not up yet, or the mission lost: the others aren't there either) */
+	if (!disc) return NULL;
+	BIG(uint32_t, out, GBA_W * GBA_H);
+	if (!out) return NULL;
+	memset(out, 0, PICTURE_BYTES);
+	const int n = emu_read16(live, ACA_AMMO) % 100;
+	aca_draw(live, out, ACA_ICON, 32, 4, 124);
+	aca_draw(live, out, ACA_DIGITS + n / 10 * 36, 8, 20, 142);
+	aca_draw(live, out, ACA_DIGITS + n % 10 * 36, 8, 28, 142);
+	return out;
+}
+
 /* The radar and the marks round it 8 pixels up and left in the HUD's own picture, so that none is cut off at the game
  * screen's edge before it goes to the middle (ACA-3) */
 static void aca_shift(const uint16_t (*oam)[4], uint16_t (*out)[4]) {
@@ -27537,6 +27585,7 @@ static const MapProfile profiles[] = {
 		/* the lettering, painted into the title's picture for its first seconds, before PRESS START (ACA-1) */
 		.logo = { .wait = 1090, .mask = &logoMaskACA },
 		.virt = aca_virt,
+		.liveView = aca_live_view,
 		.logoIf = { { ACA_V_EARLY, 1, 1, 4 } },
 		.hud = {
 			.on = { { ACA_V_HUD, 1, 1, 4 } },
@@ -27548,11 +27597,12 @@ static const MapProfile profiles[] = {
 			          { -64, -64, 255, 90, 0, 183, 0, 1u << 0 },
 			          /* the radar's disc, and the marks round it */
 			          { 160, 80, 255, 175, 32, 32, 1, 1u << 1, 0, 1u << 3 }, { 160, 80, 255, 175, 96, 103, 0, 1u << 1, 0, 1u << 0 },
-			          /* the weapon, or a radio message in its place (ACA-4) */
-			          { -64, 110, 100, 175, 184, 1023, 0 } },
+			          /* the weapon; not a radio message in its place, in other palettes (ACA-4) */
+			          { -64, 110, 100, 175, 184, 1023, 0, 1u << 0 } },
 			.shift = aca_shift,
 			.fadeLit = aca_lit,
 			.fadeLitHud = true,
+			.mapBelow = true, /* (aca_live_view's, over the ground) */
 			/* the disc's middle (198, 118 as shifted) to the screen's, 1 1/2 times its size (ACA-3) */
 			.moves = { { 162, 80, 239, 159, 'X', 66, 'Y', 23, .q = 3 } },
 			.black = true,

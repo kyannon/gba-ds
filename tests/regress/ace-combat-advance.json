@@ -474,19 +474,281 @@
   {
    "id": "aca-radio",
    "rom": "BAEE",
-   "state": "ace-combat-advance/us-radio.ss",
-   "desc": "a radio message in the weapon's place, on the second screen alone",
+   "state": "ace-combat-advance/us-before-radio.ss",
+   "desc": "a call by radio: the message on the game screen alone; the weapon stays on the second screen, the same to the pixel, from before the message to after it",
    "rules": [
+    "ACA-2",
     "ACA-4"
    ],
+   "input": [
+    [
+     10,
+     "SELECT"
+    ],
+    [
+     14,
+     "-"
+    ]
+   ],
    "shots": {
-    "calling": 10,
-    "mother": 60
+    "before": 8,
+    "calling": 20,
+    "mother": 80,
+    "answered": 300,
+    "after": 420
    },
-   "checks": [],
+   "checks": [
+    {
+     "rule": "ACA-2",
+     "what": "the weapon as the game draws it, under the message",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "b": {
+      "shot": "calling",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     }
+    },
+    {
+     "rule": "ACA-2",
+     "what": "the weapon as the game draws it, under the message",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "b": {
+      "shot": "mother",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     }
+    },
+    {
+     "rule": "ACA-2",
+     "what": "the weapon as the game draws it, under the message",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "b": {
+      "shot": "answered",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     }
+    },
+    {
+     "rule": "ACA-2",
+     "what": "the weapon as the game draws it, under the message",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     }
+    },
+    {
+     "rule": "ACA-4",
+     "what": "the message on the game screen",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "screen": "game",
+      "rect": [
+       32,
+       576,
+       392,
+       704
+      ]
+     },
+     "b": {
+      "shot": "mother",
+      "screen": "game",
+      "rect": [
+       32,
+       576,
+       392,
+       704
+      ]
+     },
+     "frac": 0.5
+    }
+   ],
    "golden": [
     "calling",
-    "mother"
+    "mother",
+    "after"
+   ],
+   "driver": true
+  },
+  {
+   "id": "aca-radio-fire",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-radio.ss",
+   "desc": "firing under a message: the count goes down on the second screen",
+   "rules": [
+    "ACA-2",
+    "ACA-4"
+   ],
+   "input": [
+    [
+     20,
+     "B"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     60,
+     "B"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 10,
+    "fired": 100
+   },
+   "checks": [
+    {
+     "rule": "ACA-2",
+     "what": "the count goes down",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "screen": "second",
+      "rect": [
+       144,
+       624,
+       176,
+       672
+      ]
+     },
+     "b": {
+      "shot": "fired",
+      "screen": "second",
+      "rect": [
+       144,
+       624,
+       176,
+       672
+      ]
+     },
+     "frac": 0.05
+    }
+   ],
+   "golden": [
+    "fired"
+   ]
+  },
+  {
+   "id": "aca-radio-hit",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-hit.ss",
+   "desc": "hit under a message: the weapon red with the others",
+   "rules": [
+    "ACA-2",
+    "ACA-4"
+   ],
+   "input": [
+    [
+     2,
+     "SELECT"
+    ],
+    [
+     6,
+     "-"
+    ]
+   ],
+   "shots": {
+    "red": 42,
+    "green": 60
+   },
+   "checks": [
+    {
+     "rule": "ACA-2",
+     "what": "the weapon changes color",
+     "type": "differs",
+     "a": {
+      "shot": "red",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "b": {
+      "shot": "green",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "frac": 0.2
+    }
+   ],
+   "golden": [
+    "red",
+    "green"
    ]
   },
   {
@@ -641,7 +903,7 @@
    "id": "aca-pause-radio",
    "rom": "BAEE",
    "state": "ace-combat-advance/us-radio.ss",
-   "desc": "paused under a radio message: it stays on the second screen, and isn't on the game screen",
+   "desc": "paused under a radio message: it stays on the game screen, the weapon on the second screen",
    "rules": [
     "ACA-4",
     "ACA-6"
@@ -963,7 +1225,7 @@
    "id": "aca-failed",
    "rom": "BAEE",
    "state": "ace-combat-advance/us-failed.ss",
-   "desc": "MISSION FAILED (the damage was poked to nothing): the ground stays, and fades with the game; then the logo",
+   "desc": "MISSION FAILED (the damage was poked to nothing) under a radio message: no weapon left, the ground stays, and fades with the game; then the logo",
    "rules": [
     "ACA-7",
     "ACA-8"
