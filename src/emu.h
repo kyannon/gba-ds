@@ -660,7 +660,9 @@ void emu_tidy(Emu* e);
 /* Cheats. emu_cheats_clear removes them all; emu_cheats_add adds one set
  * (applied every frame) from codes in RetroArch's .cht form: hex words
  * joined with '+', paired up into "XXXXXXXX YYYY" (Code Breaker) or
- * "XXXXXXXX YYYYYYYY" (GameShark / Action Replay) lines. type: 0 = detect,
+ * "XXXXXXXX YYYYYYYY" (GameShark / Action Replay) lines, or "XXXXXXXX:YYYY"
+ * (2, 4 or 8 digits: written there as it is; one that can't be read leaves
+ * its whole cheat out). type: 0 = detect,
  * else EMU_CHEAT_*. Returns the number of lines mGBA accepted. */
 enum { EMU_CHEAT_DETECT = 0, EMU_CHEAT_CODEBREAKER, EMU_CHEAT_GAMESHARK, EMU_CHEAT_ACTION_REPLAY };
 void emu_cheats_clear(Emu* e);

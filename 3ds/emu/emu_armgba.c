@@ -20,6 +20,7 @@
 #include "bench.h"
 #include "clamp.h"
 #include "emu.h"
+#include "cheatcode.h"
 #ifdef __3DS__
 #include "host.h"
 #endif
@@ -3240,16 +3241,22 @@ void emu_cheats_clear(Emu* e) {
 }
 
 /* armGBA tells the formats apart by the lines' shape (eight and four hex
- * digits: Code Breaker; eight and eight: GameShark / Action Replay). */
+ * digits: Code Breaker; eight and eight: GameShark / Action Replay; a colon
+ * between them: the address and value as they are, issue #175). */
 int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, int type) {
-	(void) name;
 	(void) type;
 	ArmCore* c = AC(e);
 	int taken = 0;
 	for (int i = 0; i < n; ++i) {
+		if (!cheat_raw_fit(codes[i])) {
+			fprintf(stderr, "cheat %s: left out whole, a code in it can't be read: \"%.60s\"\n", name ? name : "", codes[i]);
+			continue;
+		}
 		if (cheatsAdd(&c->cheats, codes[i])) ++taken;
 	}
 	if (taken) c->cheatsOn = true;
+	/* (the ones that change the ROM now, not a frame later: src/emu.c's says why) */
+	if (taken && c->cheats.patchCount && c->gba) cheatsApply(&c->cheats, c->gba);
 	return taken;
 }
 
