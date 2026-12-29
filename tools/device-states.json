@@ -65,6 +65,17 @@
     "5": ["jp-rev1-tower.ss", "New: the Spiral Tower's third floor (SBD-1). Take the stairs: the new floor's map, with no logo in between (SBD-4)"]
    }
   },
+  "dragon-ball-z-buus-fury": {
+   "Dragon Ball Z - Buu's Fury (USA)": {
+    "1": ["us-chapter-card.ss", "Playing: the map"],
+    "2": ["us-card-soon.ss", "Load slot 1 first, wait for its map, then load this and press nothing: Chapter 10's card with the logo, not the map. Keep pressing A through the scene: the map comes as you can walk (BF-1, BF-4)"],
+    "3": ["us-gravity-chamber.ss", "Playing: the map (Goten talks: press A)"],
+    "4": ["us-gravity-soon.ss", "Load slot 3 first, wait for its map, then load this and press nothing: the logo about 3 seconds into the Gravity Chamber's scene (BF-4)"],
+    "5": ["us-ship-door.ss", "Babidi's ship: wait for the map, then hold LEFT into the next room: the map stays, the logo never pops up (BF-5)"],
+    "6": ["us-lookout-talk.ss", "Keep pressing A through the talk: the logo; the map as soon as you can walk (BF-4)"],
+    "7": ["us-credits.ss", "Load slot 1 first, wait for its map, then load this: the credits with the logo, not the map (BF-1)"]
+   }
+  },
   "castlevania-aria-of-sorrow": {
    "Castlevania - Aria of Sorrow (USA)": {
     "1": ["us-play.ss", "Playing: the map"],

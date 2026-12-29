@@ -561,8 +561,8 @@ The USA release (the only one; the double pack with Dragon Ball GT: Transformati
 - **Flying over the world,** the small world map at the top right of the game screen moves to the second screen, twice as big, with your arrow on it, over the game's own sky, dimmed.
 - The map's button prompts (the scroll arrows and the L and R letters) are left out.
 - The HUD stays on the game screen.
-- In conversations, at save circles, and in the game's own pause menu and Scouter, the second screen keeps its picture. On the title, the menus and the opening story it shows the logo, each letter with its black outline.
-- Not tried yet: fights with the Scouter open, boss fights, fusion, Instant Transmission, Chapter 6's Dragon Ball search and the ending.
+- In conversations, at save circles, and in the game's own pause menu and Scouter, the second screen keeps its picture. On the title, the menus, the chapters' title cards, the credits and in scenes set somewhere else it shows the logo, each letter with its black outline; the map comes back as soon as you can walk.
+- Not tried yet: a Game Over and Instant Transmission.
 
 ## Dragon Ball Z: The Legacy of Goku
 

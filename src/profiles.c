@@ -4241,11 +4241,21 @@ static const char* dbz2_compose(Emu* s, const void* state, uint32_t* out, int w,
  */
 #define BF_FIELD_DISP 0x1F40
 #define BF_MAP_DISP 0x1D40
-#define BF_ZONE 0x0300197D /* 0 on the title and file menu, 0x32 flying */
+#define BF_PLACE 0x0300197C /* the place's group, and its number there in the next byte; group 0 is on no map */
+#define BF_FLYING 0x3200    /* both, flying over the world */
+#define BF_SCRIPTS 0x03001034 /* scripts running: 0 in control */
+#define BF_LOCKED 0x03002A5C
+#define BF_V_NOMAP 0xF0000500 /* 1 in a place on no map (BF-1), but for the shops, whose map is the last one dimmed (BF-8), and
+                               * the door at Snake Way's end, gone through in under a second */
 #define BF_AREA 0x03001980 /* the area's map data */
 /* BF-7: the frame's top corners, dark green letters on the plates' green */
 #define BF_LETTER 0x004A00 /* (0, 74, 0) as mGBA's XBGR */
 #define BF_PLATE 0x00A500  /* (0, 165, 0) */
+static uint32_t bf_virt(Emu* e, uint32_t addr) {
+	(void) addr;
+	unsigned p = emu_read16(e, BF_PLACE), n = p >> 8;
+	return !(p & 0xFF) && !(n >= 0x5B && n <= 0x5F) && n != 0x33;
+}
 static void bf_map_prompts(uint32_t* out, int w, int h) {
 	static const int box[2][4] = { { 4, 3, 11, 11 }, { 228, 3, 235, 12 } };
 	for (int k = 0; k < 2; ++k)
@@ -29811,13 +29821,15 @@ static const MapProfile profiles[] = {
 		.dimWhenUnavailable = true,
 		.crop_w = GBA_W, /* a GBA screen, scaled as the game is */
 		.crop_h = GBA_H,
-		/* walking about (the story scenes and conversations too: there
-		 * SELECT opens nothing, and the last picture or the logo stays,
-		 * BF-1, BF-4) */
-		.live = { { 0x04000000, 0xFFFF, BF_FIELD_DISP, 2 } },
-		/* 0 on the title and the file menu, 0x32 flying over the world:
-		 * the logo, the last map forgotten (BF-1, BF-5) */
-		.menu = { { BF_ZONE, 0xFF, 0x00, 1, true, 0x32 } },
+		/* walking about, in control (in a conversation or a scene SELECT
+		 * opens nothing, and the last picture or the logo stays, BF-1, BF-4) */
+		.live = { { 0x04000000, 0xFFFF, BF_FIELD_DISP, 2 }, { BF_SCRIPTS, 0xFF, 0, 1 }, { BF_LOCKED, 0xFF, 0, 1 } },
+		/* the title, the file menu, the chapters' cards, scenes in places
+		 * on no map, the credits, flying: the logo, the last map
+		 * forgotten (BF-1, BF-5) */
+		.menu = { { BF_V_NOMAP, 0xFF, 1, 4 } }, .virt = bf_virt,
+		/* a scene in another place than the map's: the logo (BF-4) */
+		.place = { BF_PLACE, 0xFF, 0, 1 }, .placeAway = 180,
 		/* the area: a new area's map at once (GEN-6) */
 		.room = { { BF_AREA, 0xFFFFFFFF, 0, 4 } },
 		/* flying over the world (DISPCNT 0x1741, zone 0x32): the inset map
@@ -29826,7 +29838,7 @@ static const MapProfile profiles[] = {
 		 * BG0's haze over the horizon, from row 56 down, and the help bar
 		 * (sprites at row 136) stay on the game screen */
 		.hud = {
-			.on = { { 0x04000000, 0xFFFF, 0x1741, 2 }, { BF_ZONE, 0xFF, 0x32, 1 } },
+			.on = { { 0x04000000, 0xFFFF, 0x1741, 2 }, { BF_PLACE, 0xFFFF, BF_FLYING, 2 } },
 			/* behind the map a piece of the sky (BG1, rows 0-55), scaled up and dimmed (BF-5) */
 			.still = { .layers = 2, .dim = 40, .from = { 28, 0, 111, 55 }, .anew = true },
 			.black = true,

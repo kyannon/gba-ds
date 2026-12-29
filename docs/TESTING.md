@@ -509,6 +509,7 @@ Done so far:
 | Sonic Advance (USA) | mukki's Sonic, a `.vbm` (`--reader=0x0800123E`) | 62,629 of 62,629 passes | to the credits with states (`--bios-states`, 14 loads of 104) |
 | Sonic Advance (USA) | GoddessMaria, Grincevent and VanillaCoke's Amy, a `.vbm` | 57,129 of 57,129 passes | to the last boss with states (15 loads of 95) |
 | Sonic Advance (USA) | GoddessMaria's Tails (`.vbm`) and Knuckles (`.gbmv`, no `--reader`) | every read | each to Casino Paradise act 2 (their states don't load, or there are none); on their own cores to the last boss and the credits |
+| Dragon Ball Z: Buu's Fury (USA) | Flint829's, TASVideos 6755, BizHawk 2.3.1, 1 h 57 min, in two parts (the second with the first's save, its first 8,192 bytes) | 381,143 of 381,143 | 874 of 874, to the credits, with no state loaded |
 | Mother 3 (Japan) | xxezrabxxx and RadixSmash's, BizHawk 2.8 | 1,002,135 of 1,002,135 | to the credits with states (608 loads) |
 | The Minish Cap (Japan) | BizHawk 2.9.1 | 296,492 of 296,492 | 621 of 621 |
 | WarioWare, Inc. (USA) | every microgame, BizHawk 2.2.2 | every read | 34 of 34, with states (31 loads of 2,024) |

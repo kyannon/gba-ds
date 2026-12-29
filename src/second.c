@@ -323,6 +323,7 @@ static bool update_still(void) {
  * kept on its own) */
 static void map_show_new(bool fresh) {
 	sec.mapInactive = false;
+	sec.mapPlace = fresh ? sec.capPlace : -1, sec.placeAway = 0;
 	if (!fresh) sec.capRoom = false; /* (a state's own picture: a loaded state) */
 	if (!fresh || sec.capSubject) sec.capSubject = false, toggle_new_subject();
 	hud_new_map(fresh); /* (what the HUD split keeps of it: hud.c) */
@@ -407,6 +408,19 @@ static void map_refresh_step(void) {
 			/* (always logged: what sends the second screen back to the logo) */
 			fprintf(stderr, "frame %llu: second screen back to the logo (the profile's menu probes matched)\n", (unsigned long long) sec.frame);
 		}
+		/* (place: a scene in another place than the map's, BF-4) */
+		const MapProfile* pp = mapcap_profile(sec.mc);
+		if (pp && pp->placeAway && sec.mapShownIdx >= 0 && sec.mapPlace >= 0) {
+			int64_t at = mapcap_place(sec.mc, sec.emu);
+			sec.placeAway = at && at != sec.mapPlace ? sec.placeAway + 1 : 0;
+			if (sec.placeAway >= pp->placeAway) {
+				sec.mapShownIdx = -1;
+				sec.mapInactive = false;
+				sec.placeAway = 0;
+				sec.refresh.forceMap = true, sec.refresh.forceRoom = false;
+				fprintf(stderr, "frame %llu: second screen back to the logo (another place than the map's)\n", (unsigned long long) sec.frame);
+			}
+		}
 		uint32_t rk = mapcap_room_key(sec.mc, sec.emu);
 		if (rk != sec.refresh.seenRoomKey) sec.refresh.seenRoomKey = rk, sec.refresh.seenRoomFor = 0;
 		else ++sec.refresh.seenRoomFor;
@@ -461,6 +475,7 @@ static void map_refresh_step(void) {
 			if (mapcap_request(sec.mc, sec.emu)) {
 				sec.refresh.sinceMapRequest = 0;
 				sec.refresh.lastRoomKey = rk;
+				sec.capPlace = mapcap_place(sec.mc, sec.emu);
 				sec.capSubject = roomChanged || sec.refresh.forceMap; /* (not a refresh of the same subject) */
 				sec.capRoom = sec.refresh.forceMap ? sec.refresh.forceRoom : roomChanged;
 				sec.refresh.forceMap = false, sec.refresh.forceRoom = false;
@@ -933,6 +948,7 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	sec.logoForced = false, sec.logoHolding = 0, sec.logoLongRun = sec.logoLongGap = 0, sec.blackLevel = 0;
 	hud_shot_loaded(NULL), shotFailed = false;
 	sec.liveOn = false, sec.livePx = NULL, sec.capSubject = false, sec.capRoom = false;
+	sec.mapPlace = sec.capPlace = -1, sec.placeAway = 0;
 	/* A quick-load can be queued just before the core detects the new subgame. */
 	if (!switching || !restorePending || !second_state_matches(restoreBlock, restoreN, sec.subCode)) second_restore_drop();
 	if (!sec.cfg->map) return;

@@ -87,6 +87,8 @@ bool mapcap_alt_here(MapCapture* mc, Emu* live);
 bool mapcap_paused_page(MapCapture* mc, Emu* live);
 /* The game is back on its title / file menus (profiles without a check: never). */
 bool mapcap_in_menu(MapCapture* mc, Emu* live);
+/* the profile's `place` as the game has it now, -1 with none told */
+int64_t mapcap_place(MapCapture* mc, Emu* live);
 /* the game that was being played is over: no picture from its moments of play any more (a briefing's Status, MF-6) */
 void mapcap_forget_play(MapCapture* mc);
 

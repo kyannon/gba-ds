@@ -932,6 +932,10 @@ typedef struct MapProfile {
 	struct { MemProbe when, pause; int frames, gap; } logoLong;
 	/* when they stop, the last picture at once (a pause screen closing), not the logo till a new one */
 	bool logoIfLast;
+	/* The place the player is in (addr, mask, size; 0: none told). Once it has been another than the map's for `placeAway`
+	 * frames with no new map, the map goes and the logo comes: Buu's Fury's scenes set elsewhere (BF-4) */
+	MemProbe place;
+	int placeAway;
 	/* While these match (a pause), the whole second screen fades to black over a quarter of a second,
 	 * whatever it shows, and back as they stop: Jet Grind Radio's and Gunstar Super Heroes' pause screens
 	 * (second.c's sec.blackLevel, drawn by game.c and the libretro core) */
