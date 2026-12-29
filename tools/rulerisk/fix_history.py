@@ -106,6 +106,7 @@ FIXES = {
 	"b0e64b70/7": ("castlevania-aria-of-sorrow", "RAM", "STICKY"),  # tests: found beside it: the last map back at the title
 	"ba68f2de": ("castlevania-circle-of-the-moon", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last map through the closing scene, the castle fallen
 	"ba68f2de/2": ("castlevania-harmony-of-dissonance", "RAM", "INCOMPLETE"),  # tests: found beside it: the same through its closing scene
+	"7a8a64e3": ("castlevania-aria-of-sorrow", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last map through the closing scene
 	"78109018": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
 	"6e6b8f5f": ("boktai-2-solar-boy-django", "MAC", "INCOMPLETE"),  # tests: the ITEM page keeps the line it was left on (SELECT + A): the clock would have been the sunrise or sunset time
 	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
@@ -1300,6 +1301,7 @@ FIX_DETAIL = {
 	"b0e64b70/7": dict(rule="CVA-4", fix="sturdy"),
 	"ba68f2de": dict(rule="CVC-5", fix="sturdy"),
 	"ba68f2de/2": dict(rule="CVH-4", fix="sturdy"),
+	"7a8a64e3": dict(rule="CVA-4", fix="sturdy"),
 	"78109018": dict(rule="GS2-1", fix="sturdy"),
 	"563c5bf0": dict(rule="SM3-1", fix="sturdy"),
 	"563c5bf0/2": dict(rule="SM3-3", fix="sturdy"),
