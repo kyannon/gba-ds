@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 681 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 684 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3708,10 +3708,28 @@ game (
 	rom ( name "Super Robot Taisen - Original Generation 2 (USA).gba" size 16777216 crc 2AEE0380 md5 F3D168D87D3E2AE25DBEC012471CD9B5 sha1 7610191AB48B27D368C5FBC1DCF2672EE49F408C serial "B2RE" )
 )
 game (
+	name "Super Robot Taisen A (Japan)"
+	region "Japan"
+	serial "ASRJ"
+	rom ( name "Super Robot Taisen A (Japan).gba" size 8388608 crc 2F6E9788 md5 A5A84AC11DE577F929C19996FA15A25E sha1 D8A9D7579C0F27CF77F04F01AB69267C859C4F34 serial "ASRJ" )
+)
+game (
+	name "Super Robot Taisen D (Japan)"
+	region "Japan"
+	serial "A6SJ"
+	rom ( name "Super Robot Taisen D (Japan).gba" size 8388608 crc EFB45117 md5 885CFE05F516278BE9678A6345C8F485 sha1 0A839D151D2E82B972DB7C5D3651061866F133D4 serial "A6SJ" )
+)
+game (
 	name "Super Robot Taisen J (Japan)"
 	region "Japan"
 	serial "B6JJ"
 	rom ( name "Super Robot Taisen J (Japan).gba" size 16777216 crc C956FD37 md5 EF32F93816B6DBCF788F08FAF1E71450 sha1 27445302AE9EB0AA09F9365C5BA6F45655FE4200 serial "B6JJ" )
+)
+game (
+	name "Super Robot Taisen R (Japan)"
+	region "Japan"
+	serial "AJ9J"
+	rom ( name "Super Robot Taisen R (Japan).gba" size 8388608 crc DF7F91BC md5 D379B595D04446ABF5335AACCD336FCF sha1 AB96D573933598E6CBEA19654A0E5CF85D746BA2 serial "AJ9J" )
 )
 game (
 	name "Super Street Fighter II Turbo - Revival (Europe)"

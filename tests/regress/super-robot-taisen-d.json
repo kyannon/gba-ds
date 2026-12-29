@@ -1,0 +1,356 @@
+{
+ "game": "Super Robot Taisen D",
+ "rules": "docs/games/super-robot-taisen-d.md",
+ "cases": [
+  {
+   "id": "srd-logo-a6sj",
+   "kind": "logo",
+   "rom": "A6SJ",
+   "desc": "A6SJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "SRTD-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "srd-intermission",
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/intermission.ss",
+   "desc": "the intermission: the logo",
+   "rules": [
+    "SRTD-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTD-1",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "srd-talk",
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/talk.ss",
+   "desc": "a conversation in the middle of a battle: the logo",
+   "rules": [
+    "SRTD-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTD-1",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "srd-scene",
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/scene.ss",
+   "desc": "a state loaded in a battle scene in the enemy's turn: the logo",
+   "rules": [
+    "SRTD-1",
+    "SRTD-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTD-2",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "srd-mission",
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/empty.ss",
+   "desc": "the cursor on an empty square: the Mission screen; the map menu keeps it",
+   "rules": [
+    "SRTD-2",
+    "SRTD-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     460,
+     "-"
+    ]
+   ],
+   "shots": {
+    "free": 400,
+    "menu": 620
+   },
+   "golden": [
+    "free"
+   ],
+   "checks": [
+    {
+     "rule": "SRTD-2",
+     "what": "the Mission screen, not the logo",
+     "type": "not_uniform",
+     "shot": "free",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTD-2",
+     "what": "kept with the map menu open",
+     "type": "same",
+     "a": {
+      "shot": "free",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "srd-hover",
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/map.ss",
+   "desc": "the cursor on one of the player's units: its window; A picks it: held",
+   "rules": [
+    "SRTD-4",
+    "SRTD-5",
+    "SRTD-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     460,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hover": 400,
+    "picked": 620
+   },
+   "golden": [
+    "hover"
+   ],
+   "checks": [
+    {
+     "rule": "SRTD-4",
+     "what": "its window, not the logo",
+     "type": "not_uniform",
+     "shot": "hover",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTD-5",
+     "what": "held as it's picked",
+     "type": "same",
+     "a": {
+      "shot": "hover",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "picked",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "srd-enemy-attack",
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/empty.ss",
+   "desc": "the cursor resting (the player's units' windows taken), the phase ended from the map menu: the enemy's attack shows the window of the unit attacked",
+   "rules": [
+    "SRTD-6"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     700,
+     "A"
+    ],
+    [
+     710,
+     "-"
+    ],
+    [
+     760,
+     "A"
+    ],
+    [
+     770,
+     "-"
+    ],
+    [
+     820,
+     "A"
+    ],
+    [
+     830,
+     "-"
+    ],
+    [
+     880,
+     "A"
+    ],
+    [
+     890,
+     "-"
+    ]
+   ],
+   "shots": {
+    "free": 400,
+    "forecast": 1800
+   },
+   "golden": [
+    "forecast"
+   ],
+   "checks": [
+    {
+     "rule": "SRTD-6",
+     "what": "a window, not the logo",
+     "type": "not_uniform",
+     "shot": "forecast",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTD-6",
+     "what": "not the Mission screen",
+     "type": "differs",
+     "a": {
+      "shot": "free",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "forecast",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,356 @@
+{
+ "game": "Super Robot Taisen A",
+ "rules": "docs/games/super-robot-taisen-a.md",
+ "cases": [
+  {
+   "id": "sra-logo-asrj",
+   "kind": "logo",
+   "rom": "ASRJ",
+   "desc": "ASRJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "SRTA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sra-intermission",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/intermission.ss",
+   "desc": "the intermission: the logo",
+   "rules": [
+    "SRTA-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTA-1",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "sra-talk",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/talk.ss",
+   "desc": "a conversation in the middle of a battle: the logo",
+   "rules": [
+    "SRTA-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTA-1",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "sra-scene",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/scene.ss",
+   "desc": "a state loaded in a battle scene in the enemy's turn: the logo",
+   "rules": [
+    "SRTA-1",
+    "SRTA-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTA-2",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "sra-mission",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/empty.ss",
+   "desc": "the cursor on an empty square: the Mission screen; the map menu keeps it",
+   "rules": [
+    "SRTA-2",
+    "SRTA-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     460,
+     "-"
+    ]
+   ],
+   "shots": {
+    "free": 400,
+    "menu": 620
+   },
+   "golden": [
+    "free"
+   ],
+   "checks": [
+    {
+     "rule": "SRTA-2",
+     "what": "the Mission screen, not the logo",
+     "type": "not_uniform",
+     "shot": "free",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTA-2",
+     "what": "kept with the map menu open",
+     "type": "same",
+     "a": {
+      "shot": "free",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sra-hover",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/map.ss",
+   "desc": "the cursor on one of the player's units: its window; A picks it: held",
+   "rules": [
+    "SRTA-4",
+    "SRTA-5",
+    "SRTA-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     460,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hover": 400,
+    "picked": 620
+   },
+   "golden": [
+    "hover"
+   ],
+   "checks": [
+    {
+     "rule": "SRTA-4",
+     "what": "its window, not the logo",
+     "type": "not_uniform",
+     "shot": "hover",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTA-5",
+     "what": "held as it's picked",
+     "type": "same",
+     "a": {
+      "shot": "hover",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "picked",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sra-enemy-attack",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/empty.ss",
+   "desc": "the cursor resting (the player's units' windows taken), the phase ended from the map menu: the enemy's attack shows the window of the unit attacked",
+   "rules": [
+    "SRTA-6"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     700,
+     "A"
+    ],
+    [
+     710,
+     "-"
+    ],
+    [
+     760,
+     "A"
+    ],
+    [
+     770,
+     "-"
+    ],
+    [
+     820,
+     "A"
+    ],
+    [
+     830,
+     "-"
+    ],
+    [
+     880,
+     "A"
+    ],
+    [
+     890,
+     "-"
+    ]
+   ],
+   "shots": {
+    "free": 400,
+    "forecast": 1800
+   },
+   "golden": [
+    "forecast"
+   ],
+   "checks": [
+    {
+     "rule": "SRTA-6",
+     "what": "a window, not the logo",
+     "type": "not_uniform",
+     "shot": "forecast",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTA-6",
+     "what": "not the Mission screen",
+     "type": "differs",
+     "a": {
+      "shot": "free",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "forecast",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

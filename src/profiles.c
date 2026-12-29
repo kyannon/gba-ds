@@ -3918,6 +3918,377 @@ static const char* srj_compose(Emu* s, const void* state, uint32_t* const* out, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Super Robot Taisen A, R and D
+ *
+ * The second screen (docs/games/super-robot-taisen-a.md, -r.md, -d.md): as J's (the logo outside a battle and in
+ * conversations, the Mission screen by default, the window B brings up for the unit under the cursor, the picked
+ * unit's window through its turn, the unit an enemy attacks), from three older games that share their screens. None
+ * of them keeps a byte for which window is up, as J does: they keep a mode byte (the cursor free, something over the
+ * map, a conversation, the enemy's battle forecast...), and the composer tells B's window, the map menu and the
+ * Mission screen apart on the copy by what they draw: B's window and the Mission screen change most of the screen,
+ * the map menu and a unit's commands show their green highlight. The unit an enemy attacks is the one under the
+ * cursor at the enemy's forecast, so the player's units' windows are kept by the square they stand on. */
+typedef struct {
+	uint32_t mode;           /* the mode byte */
+	uint8_t free, over, talk; /* its values: the cursor free; a window, menu or panel over the map; a conversation */
+	uint8_t forecast;        /* the enemy's battle forecast (0: the mode `over` in the enemy's turn) */
+	uint8_t scene;           /* a battle scene (0: told by BG1CNT's bit 14 instead) */
+	uint32_t phase;          /* the side whose turn it is */
+	uint8_t player, enemy;
+	uint32_t cursor;         /* the cursor's x in pixels times 256 (32 bits), its y at + 4 */
+	uint32_t loaded;         /* 1 while a scenario's map is loaded (0 at the intermission and the load list) */
+	uint32_t scen;           /* the scenario's number */
+	uint32_t hl;             /* the menus' highlight (0xRRGGBB) */
+	uint32_t closeKey;       /* the button that puts B's window away */
+	int keepTop, keepBottom; /* rows at the top and bottom B's window leaves as they were (the Mission screen doesn't) */
+} SrxGame;
+
+static const SrxGame srxR = { 0x02014504, 0, 2, 28, 22, 0, 0x020148EC, 1, 2, 0x02014AC4, 0x03005905, 0x02000C0F, 0x009800, K_A, 20, 0 };
+static const SrxGame srxD = { 0x02016D94, 0, 2, 29, 22, 0, 0x02017094, 1, 2, 0x020171F4, 0x020156F3, 0x020010E0, 0x009800, K_B, 6, 6 };
+static const SrxGame srxA = { 0x02005408, 1, 2, 27, 0, 18, 0x0200574C, 0, 1, 0x020069A8, 0x030046D4, 0x02000010, 0x00DE00, K_B, 13, 12 };
+
+#define SRX_V_VIEW 0xF0000001
+#define SRX_V_ON 0xF0000002
+#define SRX_V_NEVER 0xF0000003
+#define SRX_ON { SRX_V_ON, 0xFF, 1, 4 }
+#define SRX_KNOWN 48
+#define SRX_BIG 12000  /* pixels changed: B's window (a small panel, the terrain's, changes far fewer) */
+#define SRX_WHOLE 30000 /* ... the Mission screen (of 38400) */
+
+static uint32_t srx_at(const SrxGame* g, Emu* e) {
+	return (emu_read32(e, g->cursor) >> 8 & 0xFFFF) | (emu_read32(e, g->cursor + 4) >> 8 & 0xFFFF) << 16;
+}
+static bool srx_scene(const SrxGame* g, Emu* e) {
+	return g->scene ? emu_read8(e, g->mode) == g->scene : (emu_io16(e, 0x0A) & 0x4000) != 0;
+}
+
+static uint32_t srx_virt(const SrxGame* g, Emu* e, uint32_t addr) {
+	switch (addr) {
+	case SRX_V_ON: return emu_read8(e, g->loaded) == 1;
+	case SRX_V_NEVER: return 0;
+	case SRX_V_VIEW: {
+		uint32_t v[5] = { emu_read8(e, g->phase) | (uint32_t) emu_read8(e, g->mode) << 8 | (uint32_t) srx_scene(g, e) << 16,
+		                  (uint32_t) emu_io16(e, 0x00) & 0x0F07, srx_at(g, e), emu_read8(e, g->scen), emu_read8(e, g->loaded) };
+		uint32_t h = 2166136261u;
+		for (int k = 0; k < 5; ++k) h = (h ^ v[k]) * 16777619u;
+		return h;
+	}
+	}
+	return 0;
+}
+static uint32_t srx_virt_r(Emu* e, uint32_t addr) { return srx_virt(&srxR, e, addr); }
+static uint32_t srx_virt_d(Emu* e, uint32_t addr) { return srx_virt(&srxD, e, addr); }
+static uint32_t srx_virt_a(Emu* e, uint32_t addr) { return srx_virt(&srxA, e, addr); }
+
+static int srx_changed(const uint32_t* a, const uint32_t* b) {
+	int n = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) n += ((a[i] ^ b[i]) & 0xFFFFFF) != 0;
+	return n;
+}
+static int srx_hl(const SrxGame* g, const uint32_t* f) {
+	int n = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) n += (f[i] & 0xFFFFFF) == g->hl;
+	return n;
+}
+
+/* What the composer keeps between captures (as J's) */
+static bool srxBattle, srxTurn, srxTurnTalk, srxHoverOwn, srxFreeLast, srxDef, srxDefLeft, srxDefTalk;
+static bool srxHaveTurn, srxMisStale, srxSwept, srxHaveMis, srxLastOn, srxHoverWin;
+static uint32_t srxHoverAt, srxDefAt;
+static uint32_t *srxDefPic, *srxLast, *srxHover, *srxTurnPic, *srxMis, *srxPrev;
+static struct {
+	uint32_t at;
+	uint32_t* pic;
+} srxKnown[SRX_KNOWN];
+static int srxKnownN;
+static const char* srxWhy;
+static int srxScen = -1;
+static uint8_t srxPhaseWas;
+
+static void srx_forget(void) {
+	srxBattle = srxTurn = srxTurnTalk = srxHoverOwn = srxFreeLast = srxDef = srxHaveTurn = false;
+	srxHaveMis = srxMisStale = srxSwept = srxHoverWin = false, srxKnownN = 0;
+}
+
+/* a player's unit's window, by the square it stands on */
+static void srx_know(uint32_t at, const uint32_t* pic) {
+	int k = 0;
+	while (k < srxKnownN && srxKnown[k].at != at) ++k;
+	if (k == SRX_KNOWN) k = SRX_KNOWN - 1;
+	if (!srxKnown[k].pic) srxKnown[k].pic = malloc(GBA_W * GBA_H * 4);
+	if (!srxKnown[k].pic) return;
+	srxKnown[k].at = at;
+	memcpy(srxKnown[k].pic, pic, GBA_W * GBA_H * 4);
+	if (k == srxKnownN) ++srxKnownN;
+}
+static void srx_unknow(uint32_t at) {
+	for (int k = 0; k < srxKnownN; ++k) {
+		if (srxKnown[k].at == at) srxKnown[k].at = 0xFFFFFFFFu;
+	}
+}
+
+/* On the copy: put away a menu, the Mission screen or B's window a state was saved with, so the cursor is free (or
+ * resting on an empty square, its terrain panel up) */
+static void srx_settle(const SrxGame* g, Emu* s) {
+	for (int k = 0; k < 4 && emu_read8(s, g->mode) == g->over; ++k) {
+		emu_fb_copy(s, srxPrev);
+		const bool menu = srx_hl(g, srxPrev) >= 100;
+		aw_tap(s, menu ? K_B : g->closeKey, 1);
+		aw_run(s, 0, 24);
+		if (!menu && g->closeKey == K_A) {
+			/* (A on an empty square opens the map menu instead: put it away, and stop) */
+			emu_fb_copy(s, srxPrev);
+			if (srx_hl(g, srxPrev) >= 100) aw_tap(s, K_B, 1), aw_run(s, 0, 24);
+			break;
+		}
+	}
+}
+
+/* B on the copy: its window, if the cursor is on a unit (it changes most of the screen; on an empty square, nothing
+ * or the terrain's small panel). `before` is the frame before B */
+static bool srx_bwin(const SrxGame* g, Emu* s, uint32_t at, const uint32_t* before, uint32_t* out) {
+	aw_tap(s, K_B, 1);
+	aw_run(s, 0, 30);
+	if (srx_at(g, s) != at || emu_read8(s, g->mode) != g->over) return false;
+	emu_fb_copy(s, out);
+	if (srx_changed(before, out) <= SRX_BIG) return false;
+	int keep = 0, kept = 0;
+	for (int y = 0; y < GBA_H; ++y) {
+		if (y >= g->keepTop && y < GBA_H - g->keepBottom) continue;
+		for (int x = 0; x < GBA_W; ++x) keep++, kept += ((before[y * GBA_W + x] ^ out[y * GBA_W + x]) & 0xFFFFFF) == 0;
+	}
+	return kept * 4 >= keep * 3;
+}
+
+/* The Mission screen (SRTA-2, SRTR-2, SRTD-2), from the copy with the cursor free: A on an empty square (the map menu,
+ * its highlight showing), DOWN twice, A (the third item in all three). On a unit A opens its commands instead (no
+ * Mission screen after them): B, and the cursor moved a square to try again */
+static bool srx_mission(const SrxGame* g, Emu* s, const void* state, uint32_t* out) {
+	if (srxHaveMis && !srxMisStale) return true;
+	static const int dirs[5] = { 0, K_RIGHT, K_LEFT, K_DOWN, K_UP };
+	for (int d = 0; d < 5 && !emu_cancelled(s); ++d) {
+		if (!emu_state_load(s, state)) break;
+		emu_frame(s, 0);
+		aw_run(s, 0, 30);
+		srx_settle(g, s);
+		if (d) aw_tap(s, dirs[d], 1), aw_run(s, 0, 20);
+		aw_tap(s, K_A, 1);
+		aw_run(s, 0, 30);
+		emu_fb_copy(s, srxPrev);
+		if (emu_read8(s, g->mode) != g->over || srx_hl(g, srxPrev) < 100) continue;
+		aw_tap(s, K_DOWN, 1);
+		aw_run(s, 0, 10);
+		aw_tap(s, K_DOWN, 1);
+		aw_run(s, 0, 10);
+		aw_tap(s, K_A, 1);
+		aw_run(s, 0, 40);
+		emu_fb_copy(s, out);
+		if (emu_read8(s, g->mode) != g->over || srx_changed(srxPrev, out) < SRX_WHOLE) continue;
+		srxHaveMis = true, srxMisStale = false;
+		return true;
+	}
+	srxMisStale = false;
+	return srxHaveMis;
+}
+
+/* The player's units' windows for the enemy's attacks (SRTA-6...): L from one to the next, B its window, kept by
+ * its square */
+static void srx_sweep(const SrxGame* g, Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return;
+	emu_frame(s, 0);
+	aw_run(s, 0, 30);
+	uint32_t seen[40];
+	int n = 0;
+	uint32_t* pic = malloc(GBA_W * GBA_H * 4);
+	if (!pic) return;
+	for (int k = 0; k < 40 && !emu_cancelled(s); ++k) {
+		aw_tap(s, K_L, 1);
+		aw_run(s, 0, 20);
+		const uint32_t at = srx_at(g, s);
+		bool again = false;
+		for (int i = 0; i < n && !again; ++i) again = seen[i] == at;
+		if (again) break;
+		seen[n++] = at;
+		emu_fb_copy(s, srxPrev);
+		if (srx_bwin(g, s, at, srxPrev, pic)) srx_know(at, pic);
+		aw_tap(s, g->closeKey, 1);
+		aw_run(s, 0, 20);
+	}
+	free(pic);
+}
+
+static const char* srx_compose(const SrxGame* g, Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	BIG2(uint32_t, fresh, 2, GBA_W * GBA_H);
+	if (!fresh) return "out of memory";
+	uint32_t** bufs[6] = { &srxHover, &srxTurnPic, &srxLast, &srxDefPic, &srxMis, &srxPrev };
+	for (int k = 0; k < 6; ++k) {
+		if (!*bufs[k]) *bufs[k] = malloc(GBA_W * GBA_H * 4);
+		if (!*bufs[k]) return "out of memory";
+	}
+	*step = 300;
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	const uint8_t mode = emu_read8(s, g->mode), ph = emu_read8(s, g->phase);
+	const bool loaded = emu_read8(s, g->loaded) == 1, scene = srx_scene(g, s);
+	const int phase = ph == g->player ? 1 : ph == g->enemy ? 2 : 0;
+	const uint16_t disp = emu_io16(s, 0x00);
+	const uint32_t at = srx_at(g, s);
+	const uint32_t* pic = NULL;
+	int show = SRTOG_HOLD;
+	uint32_t* f = fresh[1];
+	emu_fb_copy(s, f);
+	/* another scenario, or the intermission: a state loaded from another moment, or the battle over */
+	{
+		const int scen = emu_read8(s, g->scen);
+		if (!loaded || scen != srxScen) srx_forget(), srxFreeLast = false;
+		srxScen = scen;
+	}
+	const bool freeWas = srxFreeLast;
+	if (ph != srxPhaseWas) {
+		if (phase == 1) srxSwept = false;
+		srxPhaseWas = ph;
+	}
+	srxWhy = "-";
+	srxFreeLast = false;
+	if (!loaded) {
+		show = SRTOG_LOGO, srxWhy = "outside a battle";
+	} else if (mode == g->talk) {
+		/* a conversation (SRTA-1): the logo, the battle kept */
+		show = SRTOG_LOGO, srxWhy = "conversation";
+		srxMisStale = srxHaveMis;
+		if (srxTurn) srxTurnTalk = true;
+		if (srxDef) srxDefTalk = true;
+	} else if (!phase) {
+		show = SRTOG_LOGO, srxWhy = "battle not started";
+	} else if (!(disp & 0x0F00)) {
+		srxWhy = "layers off";
+	} else if (scene) {
+		srxWhy = "battle scene";
+		if (srxBattle && phase == 1 && srxTurn && srxHaveTurn) show = SRTOG_TURN, srxTurnTalk = false;
+		if (srxBattle && phase == 2 && srxDef) show = SRTOG_PIC, pic = srxDefPic, srxDefAt = 0xFFFFFFFFu, srxDefTalk = false;
+	} else if (phase == 2) {
+		srxTurn = srxHoverOwn = false;
+		const bool forecast = mode == g->over || (g->forecast && mode == g->forecast);
+		if (!srxBattle) {
+			show = SRTOG_LOGO;
+		} else if (forecast) {
+			/* its attack: the unit attacked, under the cursor (SRTA-6) */
+			show = SRTOG_MISSION, srxDef = false, srxWhy = "unit attacked not known";
+			for (int k = 0; k < srxKnownN; ++k) {
+				if (srxKnown[k].at == at) {
+					memcpy(srxDefPic, srxKnown[k].pic, GBA_W * GBA_H * 4);
+					pic = srxDefPic, show = SRTOG_PIC, srxDef = true, srxDefAt = 0xFFFFFFFFu, srxDefTalk = false;
+					srxWhy = "unit attacked";
+				}
+			}
+		} else if (srxDef && srxDefTalk) {
+			srxWhy = "after a conversation in an attack";
+		} else if (srxDef && (srxDefAt == 0xFFFFFFFFu || at == srxDefAt || !srxDefLeft)) {
+			if (srxDefAt == 0xFFFFFFFFu) srxDefAt = at, srxDefLeft = false;
+			else if (at != srxDefAt) srxDefLeft = true;
+			show = SRTOG_PIC, pic = srxDefPic;
+		} else {
+			srxDef = false;
+			show = SRTOG_MISSION;
+		}
+	} else if (mode == g->free || (mode == g->over && !srxTurn && (!(srxBattle && at == srxHoverAt) || (!srxHoverWin && srx_hl(g, f) < 100)))) {
+		/* (the cursor resting on an empty square brings up the terrain's panel: the mode `over`, as for a menu) */
+		srxDef = false;
+		if (freeWas && at == srxHoverAt && !srxTurn) {
+			srxFreeLast = true;
+			srxWhy = "same square";
+			if (!srxSwept) {
+				srx_sweep(g, s, state);
+				if (emu_cancelled(s)) return "called off";
+				srxSwept = true, srxWhy = "same square, units swept";
+			}
+		} else {
+			/* the cursor free: B on the copy, its window if there's a unit (SRTA-4) */
+			aw_run(s, 0, 30);
+			if (mode == g->over) srx_settle(g, s);
+			const bool rested = srx_at(g, s) == at;
+			uint32_t* gpic = fresh[0];
+			emu_fb_copy(s, srxPrev);
+			const bool window = rested && srx_bwin(g, s, at, srxPrev, gpic);
+			const bool still = rested && srx_at(g, s) == at;
+			if (emu_cancelled(s)) return "called off";
+			if (window) {
+				memcpy(srxHover, gpic, GBA_W * GBA_H * 4);
+				/* the player's? A on the copy opens its commands (their highlight); an enemy's, its range */
+				bool own = false;
+				if (emu_state_load(s, state)) {
+					emu_frame(s, 0);
+					aw_run(s, 0, 30);
+					if (mode == g->over) srx_settle(g, s);
+					aw_tap(s, K_A, 1);
+					aw_run(s, 0, 30);
+					emu_fb_copy(s, srxPrev);
+					own = emu_read8(s, g->mode) == g->over && srx_hl(g, srxPrev) >= 100;
+				}
+				if (emu_cancelled(s)) return "called off";
+				if (own) srx_know(at, gpic);
+				srxBattle = true, srxTurn = false, srxHoverOwn = own, srxHoverAt = at, srxFreeLast = true, srxHoverWin = true;
+				show = SRTOG_HOVER;
+				if (!srxHaveMis || srxMisStale) srx_mission(g, s, state, srxMis);
+			} else if (still) {
+				/* an empty square */
+				srxBattle = true, srxTurn = srxHoverOwn = srxHoverWin = false, srxHoverAt = at, srxFreeLast = true;
+				show = SRTOG_MISSION;
+			} else if (srxTurn) {
+				show = srxHaveTurn && !srxTurnTalk ? SRTOG_TURN : SRTOG_HOLD;
+			} else {
+				srxWhy = !rested ? "the cursor still moving" : "B moved the cursor";
+			}
+			if (emu_cancelled(s)) return "called off";
+		}
+	} else if (srxTurn) {
+		show = srxHaveTurn && !srxTurnTalk ? SRTOG_TURN : SRTOG_HOLD;
+		if (srxTurnTalk) srxWhy = "after a conversation in a turn";
+	} else if (srxBattle && srxHoverOwn && at == srxHoverAt && mode == g->over && srx_hl(g, f) < 100) {
+		show = SRTOG_HOVER, srxWhy = "its window";
+	} else if (srxBattle && srxHoverOwn && at == srxHoverAt) {
+		/* the unit picked: its window for the turn (SRTA-5); it moves, so the window kept by its square goes */
+		memcpy(srxTurnPic, srxHover, GBA_W * GBA_H * 4);
+		srx_unknow(at);
+		srxTurn = srxHaveTurn = true, srxTurnTalk = false, srxSwept = false;
+		show = SRTOG_TURN;
+	} else if (srxBattle && srxHoverWin && at == srxHoverAt && mode == g->over && srx_hl(g, f) < 100) {
+		show = SRTOG_HOVER, srxWhy = "its window";
+	} else if (srxBattle && mode == g->over) {
+		show = SRTOG_MISSION, srxWhy = "map menu";
+	} else srxWhy = "something over the map";
+	if (show == SRTOG_MISSION) {
+		const bool have = srxBattle && srx_mission(g, s, state, srxMis);
+		if (emu_cancelled(s)) return "called off";
+		if (have) memcpy(srxLast, srxMis, GBA_W * GBA_H * 4);
+		srxLastOn = have;
+	} else if (show == SRTOG_HOVER || show == SRTOG_TURN || show == SRTOG_PIC) {
+		memcpy(srxLast, show == SRTOG_HOVER ? srxHover : show == SRTOG_TURN ? srxTurnPic : pic, GBA_W * GBA_H * 4);
+		srxLastOn = true;
+	} else if (show == SRTOG_LOGO) {
+		srxLastOn = false;
+	}
+	if (getenv("GBADS_DEBUG"))
+		fprintf(stderr, "srx: mode %d disp %04x phase %d at %08x scene %d show %d battle %d turn %d own %d def %d mis %d last %d known %d why %s\n",
+		        mode, disp, phase, at, scene, show, srxBattle, srxTurn, srxHoverOwn, srxDef, srxHaveMis, srxLastOn, srxKnownN, srxWhy);
+	*nOut = 1;
+	uint32_t* o = out[0];
+	for (int i = 0; i < w * h; ++i) o[i] = MAP_BG_NAVY;
+	for (int y = 0; srxLastOn && y < GBA_H && y < h; ++y) {
+		for (int x = 0; x < GBA_W && x < w; ++x) o[y * w + x] = srxLast[y * GBA_W + x] | 0xFF000000;
+	}
+	return NULL;
+}
+static const char* srx_compose_r(Emu* s, const void* st, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return srx_compose(&srxR, s, st, out, n, step, w, h);
+}
+static const char* srx_compose_d(Emu* s, const void* st, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return srx_compose(&srxD, s, st, out, n, step, w, h);
+}
+static const char* srx_compose_a(Emu* s, const void* st, uint32_t* const* out, int* n, int* step, int w, int h) {
+	return srx_compose(&srxA, s, st, out, n, step, w, h);
+}
+
 /* ---------------------------------------------------------- Sword of Mana
  *
  * The second screen: the Status screen (START's ring > Status > Status),
@@ -28696,6 +29067,84 @@ static const MapProfile profiles[] = {
 		          .hide = { { -64, -64, 300, 220, 0, 129, -1, 1u << 1 }, { -64, -64, 300, 220, 131, 1023, -1, 1u << 1 } } },
 	},
 	{
+		/* Super Robot Taisen A (Japan). The second screen: srx_compose (docs/games/super-robot-taisen-a.md) */
+		.codes = { "ASRJ" },
+		.title = "Super Robot Taisen A",
+		.virt = srx_virt_a,
+		.composePages = srx_compose_a,
+		.stillPick = STILL_FIRST,
+		.room = { { SRX_V_VIEW, 0, 0, 4 } },
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { SRX_ON },
+		.menu = { { SRX_V_ON, 0xFF, 0, 4 } },
+		.hud = {
+			/* nothing leaves the game screen; the logo wherever there's no picture */
+			.on = { SRX_ON },
+			.overMap = true,
+			.mapClear = MAP_BG_NAVY,
+			.logoUnder = true,
+			.logoAlways = true,
+			.fadeWhole = true, /* (GEN-30) */
+			.fadeFrame = true,
+		},
+		.combat = { { SRX_V_NEVER, 0xFF, 1, 4 } },
+		/* the title's lettering and its A, BG1 and BG2 (SRTA-1) */
+		.logo = { .steps = { { 0, 1800 } }, .layers = 0x06, .rev = 1 },
+	},
+	{
+		/* Super Robot Taisen R (Japan). The second screen: srx_compose (docs/games/super-robot-taisen-r.md) */
+		.codes = { "AJ9J" },
+		.title = "Super Robot Taisen R",
+		.virt = srx_virt_r,
+		.composePages = srx_compose_r,
+		.stillPick = STILL_FIRST,
+		.room = { { SRX_V_VIEW, 0, 0, 4 } },
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { SRX_ON },
+		.menu = { { SRX_V_ON, 0xFF, 0, 4 } },
+		.hud = {
+			/* nothing leaves the game screen; the logo wherever there's no picture */
+			.on = { SRX_ON },
+			.overMap = true,
+			.mapClear = MAP_BG_NAVY,
+			.logoUnder = true,
+			.logoAlways = true,
+			.fadeWhole = true, /* (GEN-30) */
+			.fadeFrame = true,
+		},
+		.combat = { { SRX_V_NEVER, 0xFF, 1, 4 } },
+		/* the title's lettering and its R, BG1 and BG2 (SRTR-1) */
+		.logo = { .steps = { { 0, 1800 } }, .layers = 0x06, .rev = 1 },
+	},
+	{
+		/* Super Robot Taisen D (Japan). The second screen: srx_compose (docs/games/super-robot-taisen-d.md) */
+		.codes = { "A6SJ" },
+		.title = "Super Robot Taisen D",
+		.virt = srx_virt_d,
+		.composePages = srx_compose_d,
+		.stillPick = STILL_FIRST,
+		.room = { { SRX_V_VIEW, 0, 0, 4 } },
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { SRX_ON },
+		.menu = { { SRX_V_ON, 0xFF, 0, 4 } },
+		.hud = {
+			/* nothing leaves the game screen; the logo wherever there's no picture */
+			.on = { SRX_ON },
+			.overMap = true,
+			.mapClear = MAP_BG_NAVY,
+			.logoUnder = true,
+			.logoAlways = true,
+			.fadeWhole = true, /* (GEN-30) */
+			.fadeFrame = true,
+		},
+		.combat = { { SRX_V_NEVER, 0xFF, 1, 4 } },
+		/* the title's lettering and its D on BG1 and BG2, the flames round them sprites above PUSH START (SRTD-1) */
+		.logo = { .steps = { { 0, 1800 } }, .layers = 0x16, .objMaxY = 124, .rev = 1 },
+	},
+	{
 		/* Super Robot Taisen J (Japan; the English translations are mods of it). The second screen: srj_compose
 		 * (docs/games/super-robot-taisen-j.md) */
 		.codes = { "B6JJ" },
@@ -33130,6 +33579,9 @@ static void composers_forget(void) {
 	/* Super Robot Taisen J */
 	srj_forget();
 	srjLastOn = false, srjTotal = 0xFFFF;
+	/* Super Robot Taisen A, R and D */
+	srx_forget();
+	srxLastOn = false, srxScen = -1;
 	/* Final Fantasy Tactics Advance */
 	ftCheckerOk = false, ftPartyTries = 0;
 	ftLawsW = ftLawsH = 0, ftLawsAt = 0;
