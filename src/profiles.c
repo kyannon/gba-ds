@@ -15976,6 +15976,14 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Need for Speed: Underground 2
+ *
+ * What tells its events apart (NSU2-4): the box at the top left; TIME's last figure there, where LAP has none; the rev dial. */
+static const SpriteRule nsu2Left = { -4, 0, 4, 16, 0, 1023, 0, 1u << 4, 0, 1u << 2, 0, 1 };
+static const SpriteRule nsu2LeftTime = { 46, 16, 54, 24, 0, 1023, 0, 1u << 5, 0, 1u << 0, 0, 1 };
+static const SpriteRule nsu2Total = { 92, -4, 100, 4, 0, 1023, 0, 1u << 5, 0, 1u << 0, 0, 1 }; /* (a drift event's, its first figure) */
+static const SpriteRule nsu2Dial = { 168, 88, 184, 104, 0, 1023, 0, 1u << 0, 0, 1u << 3, 0, 1 };
+
 /* ---------------------------------------------------------- Driv3r
  *
  * START opens the whole city's map, centred on the player, over a mode 4 bitmap: the streets in the bitmap, the sea the
@@ -30210,6 +30218,45 @@ static const MapProfile profiles[] = {
 			           { 170, 128, 239, 159, 'R', 239, 'B', 159, .scale = 2 },
 			           { 0, 0, 239, 7, 0, 0, 0, 0, true }, { 0, 16, 239, 94, 0, 0, 0, 0, true },
 			           { 10, 95, 239, 127, 0, 0, 0, 0, true } },
+		},
+	},
+	{
+		/* Need for Speed: Underground 2 (docs/games/need-for-speed-underground-2.md; one release for the USA and Europe): the
+		 * first game's engine and screens. The HUD's boxes are 32x32 sprites in palette 4 with 8x8 figures in palette 5; a
+		 * drift event's score is at the top centre. The rev dial (from x 174, y 96) or a drag race's
+		 * gauges go too, where they are; the countdown and the turn signs stay (NSU2-3). */
+		.codes = { "BNFE" },
+		.title = "Need for Speed: Underground 2",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 500 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 250 }, { K_START, 4 }, { 0, 160 } }, .mask = &logoMaskNSU2 },
+		.hud = {
+			.redraw = true,
+			/* a race loaded (0x03005598) and not paused (0x03005540), as Underground's (NSU2-2, NSU2-5) */
+			.on = { { 0x03005598, 0xFF, 1, 1 }, { 0x03005540, 0xFF, 0, 1 }, { 0x04000000, 0x0007, 4, 2 } },
+			.keep = { { 0x03005598, 0xFF, 1, 1 } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			.objs = { /* the boxes in the top corners and their figures */
+			          { -8, 0, 56, 36, 0, 1023, 0, (1u << 4) | (1u << 5), 0, (1u << 0) | (1u << 2), 0, 1 },
+			          { 168, 0, 239, 36, 0, 1023, 0, (1u << 4) | (1u << 5), 0, (1u << 0) | (1u << 2), 0, 1 },
+			          /* a drift event's total (its box and figures) and the slide's score under it */
+			          { 72, 0, 160, 24, 0, 1023, 0, 0, 0, (1u << 0) | (1u << 1) | (1u << 4) | (1u << 5), 0, 1 },
+			          /* the rev dial with its needle, the gear, the speed and the N2O; a drag race's rev bar at the left, its N2O
+			           * bar and its speed at the right */
+			          { 164, 60, 239, 167, 0, 1023, 0, (1u << 0) | (1u << 5) | (1u << 6) | (1u << 7) },
+			          { -8, 0, 40, 167, 0, 1023, 0, 1u << 7 } },
+			.lastRow = true, /* (its road is a row short: NSU2-8) */
+			/* START: the race's picture stands for a while with its whole HUD, then the page (NSU2-5) */
+			.gameHold = { .when = { 0x03005540, 0xFF, 1, 1 }, .sprites = { { -4, 4, 212, 12, 0, 1023, 0, 1u << 4, 0, 1u << 2 } } },
+			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
+			/* all 1 1/2 times its size (NSU2-4): POS and LAP at the top left, TIME and BEST (or a drift event's COMBO, which the
+			 * game has under LAP, their border turned round then) at the top right, the dial at the bottom, in the middle; a drift event's total at the very top, where
+			 * its box is open, the others just under it and its points over the dial. A drag race's gauges stay where they are, its rev bar as tall as the screen */
+			.moves = { { 0, 19, 66, 44, 'X', 151, 'Y', 14, .q = 3, .ox = 1, .turn = 0xFF0000, .ifObj = &nsu2Total }, { 0, 0, 66, 18, 'X', 0, 'Y', 2, .q = 3, .ifObj = &nsu2Total },
+			           { 0, 19, 66, 44, 'X', 151, 'Y', 6, .q = 3, .ox = 1, .turn = 0xFF0000, .ifObj = &nsu2LeftTime }, { 0, 0, 66, 44, 'X', 0, 'Y', -6, .q = 3, .ifObj = &nsu2Left },
+			           { 176, 0, 239, 44, 'X', 144, 'Y', -6, .q = 3 }, { 78, 0, 161, 8, 'X', 57, 'Y', 0, .q = 3 }, { 78, 12, 161, 36, 'X', 57, 'Y', 42, .q = 3 },
+			           { 174, 96, 239, 159, 'X', 70, 'Y', 63, .q = 3, .ifObj = &nsu2Dial } },
 		},
 	},
 	{

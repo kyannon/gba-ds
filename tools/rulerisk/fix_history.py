@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"b2d9d61b": ("need-for-speed-underground-2", "GEO", "INCOMPLETE"),  # device (the owner, Dec 28, a bug report): a drift event's total moved away from the edge its box hangs from
+	"5a136019": ("need-for-speed-underground-2", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the same as Underground's
 	"0afc6066": ("cima-the-enemy", "TIM", "RACE"),  # device: the name and the bar on the game screen for a frame as the party screen closes
 	"bf6b9bb7": ("cima-the-enemy", "PIX", "INCOMPLETE"),  # device: an item's description changes the party screen's frame: read as closed
 	"b3211995": ("sabre-wulf", "OAM", "INCOMPLETE"),  # device: the armor and coins the game shows in play had no rule
@@ -1269,4 +1271,6 @@ FIX_DETAIL = {
 	"b3211995": dict(rule="SW-7", fix="sturdy"),
 	"b3211995/2": dict(rule="SW-5", fix="sturdy"),
 	"b3211995/3": dict(rule="SW-2", fix="sturdy"),
+	"5a136019": dict(rule="NSU2-5", fix="sturdy"),  # the last clean race picture held till they are gone
+	"b2d9d61b": dict(rule="NSU2-4", fix="sturdy"),  # at the screen's top
 }

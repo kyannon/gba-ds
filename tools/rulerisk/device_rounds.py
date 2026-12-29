@@ -1128,4 +1128,11 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
 	],
+	"need-for-speed-underground-2": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # the same, seen in the recording; the rest a change of layout
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 1),  # the times' border the wrong way round where they come from the left
+		("2026-12-28", "side build need-for-speed-underground-2 (b521e081)", 1),  # a drift event's total away from the screen's top
+		("2026-12-28", "side build need-for-speed-underground-2 (4d19398e)", 0),  # "all looks good now"
+	],
 }

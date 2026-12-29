@@ -567,6 +567,7 @@ static const KnownDump knownDumps[] = {
 	{ "BMXP", 0xf1d92e63, true, false, "Metroid - Zero Mission (Europe) (En,Fr,De,Es,It)" },
 	{ "BNCE", 0x3c247c14, true, false, "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)" },
 	{ "BNCJ", 0x9f16857d, true, false, "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (Japan)" },
+	{ "BNFE", 0x9a0c5090, true, false, "Need for Speed - Underground 2 (USA, Europe) (En,Fr,De,It)" },
 	{ "BNSE", 0x828020e9, true, false, "Need for Speed - Underground (USA, Europe) (En,Fr,De,It)" },
 	{ "BNWE", 0xea15a16e, true, false, "Need for Speed - Most Wanted (USA, Europe) (En,Fr,De,It)" },
 	{ "BOFD", 0x77a84969, true, false, "Ottifanten Pinball (Germany)" },

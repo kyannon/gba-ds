@@ -108,6 +108,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
 | Need for Speed: Most Wanted | `BNWE` | in a race: the course map, twice as big, with the place, lap, time and rev dial | |
 | Need for Speed: Underground | `BNSE` | in a race: the whole HUD, rev dial and N2O gauge included | |
+| Need for Speed: Underground 2 | `BNFE` | in a race: the whole HUD, 1½ times as big | |
 | Nicktoons Racing | `ANQE` `ANQP` | the race HUD: lap, times, the leading racers and the course map twice as big; the results | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD at twice its size over the stage's scenery (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
@@ -1213,6 +1214,12 @@ The countdown and the turn signs stay on the game screen. While the game is paus
 In a race, the whole HUD is on the second screen: the clock, the lap, your place (twice as big), the N2O gauge and the rev dial with the speed. Drag races and drift events show their own figures there. Behind it are the course's own sky and buildings.
 
 The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else.
+
+## Need for Speed: Underground 2
+
+In a race, the whole HUD is on the second screen, over the course's own scenery. It is one and a half times its size: the position and the lap at the top left, the times at the top right, and the rev dial with the gear, the speed and the N2O gauge at the bottom. In a drag race, the gauges keep their own size. In a drift event, your total hangs from the top of the screen. The game has no course map in any event.
+
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else, the minigames included.
 
 ## Nicktoons Racing
 
