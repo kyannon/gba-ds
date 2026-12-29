@@ -1169,5 +1169,6 @@ ROUNDS = {
 	],
 	"madden-nfl-2005": [
 		("2026-12-29", "side build madden-nfl-2005 2 (254903a4)", 0),  # "all tests pass on device"; the logo's shadow and no scoreboard on the play selection are requests
+		("2026-12-29", "side build madden-nfl-2005 3 (634897e8)", 1),  # plays from a formation's lower rows left the field empty
 	],
 }

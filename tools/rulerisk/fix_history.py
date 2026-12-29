@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"104b742f": ("madden-nfl-2005", "RAM", "INCOMPLETE"),  # device: a play from a formation's lower rows, an empty field
+	"104b742f/2": ("madden-nfl-2005", "PIX", "OVERLOAD"),  # tests: light parts of the see-through bar taken for the name
 	"c9b28e6b": ("sigma-star-saga", "REG", "INCOMPLETE"),  # device: the map opening and closing fades by the palette, the logo by its own time
 	"c9b28e6b/2": ("sigma-star-saga", "TIM", "RACE"),  # tests: the strip on the game screen for a frame after a save
 	"611f3a35": ("sigma-star-saga", "REG", "INCOMPLETE"),  # device: a battle lost goes to white by the palette, the second screen stayed
@@ -691,6 +693,8 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"104b742f": dict(rule="MAD-4", fix="sturdy"),  # the play's place in its row, whatever the row
+	"104b742f/2": dict(rule="MAD-4", fix="sturdy"),  # the letters' own two colours
 	"a9dcf0cc": dict(rule="MMBN3-7", fix="sturdy"),  # forgotten as a state loads, not told by the cursor alone
 	"fa51831e": dict(rule="MMBN3-6", fix="patch"),  # two settling frames, not four
 	"fa51831e/2": dict(rule="MMBN-6", fix="sturdy"),  # the map's memory kept while the game's played
