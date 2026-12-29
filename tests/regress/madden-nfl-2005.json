@@ -1,0 +1,995 @@
+{
+ "game": "Madden NFL 2005",
+ "rules": "docs/games/madden-nfl-2005.md",
+ "cases": [
+  {
+   "id": "mad-logo-bmfe",
+   "kind": "logo",
+   "rom": "BMFE",
+   "desc": "the main menu's disc",
+   "rules": [
+    "MAD-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "mad-menu",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-menu.ss",
+   "desc": "the main menu: the logo",
+   "rules": [
+    "MAD-7"
+   ],
+   "shots": {
+    "menu": 60
+   },
+   "checks": [
+    {
+     "rule": "MAD-7",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "MAD-7",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "mad-pass",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-select.ss",
+   "desc": "a pass chosen (L): the empty field while choosing, the play at once, through the fade, the line-up, the pass and the tackle, and the empty field at the next play selection",
+   "rules": [
+    "MAD-2",
+    "MAD-3",
+    "MAD-4",
+    "MAD-5",
+    "MAD-6"
+   ],
+   "input": [
+    [
+     12,
+     "A"
+    ],
+    [
+     20,
+     "-"
+    ],
+    [
+     60,
+     "L"
+    ],
+    [
+     66,
+     "-"
+    ],
+    [
+     480,
+     "A"
+    ],
+    [
+     486,
+     "-"
+    ]
+   ],
+   "shots": {
+    "choose": 50,
+    "chosen": 64,
+    "fade": 96,
+    "score-box": 120,
+    "line-up": 160,
+    "line": 470,
+    "pass": 540,
+    "run": 700,
+    "tackled": 940,
+    "next": 1130
+   },
+   "checks": [
+    {
+     "rule": "MAD-4",
+     "what": "the field to both edges",
+     "type": "pixels",
+     "shot": "choose",
+     "probes": [
+      [
+       60,
+       300,
+       "00ad00"
+      ],
+      [
+       960,
+       300,
+       "00ad00"
+      ],
+      [
+       60,
+       680,
+       "00ad00"
+      ],
+      [
+       960,
+       680,
+       "00ad00"
+      ]
+     ]
+    },
+    {
+     "rule": "MAD-4",
+     "what": "the field to both edges",
+     "type": "pixels",
+     "shot": "chosen",
+     "probes": [
+      [
+       60,
+       300,
+       "00ad00"
+      ],
+      [
+       960,
+       300,
+       "00ad00"
+      ],
+      [
+       60,
+       680,
+       "00ad00"
+      ],
+      [
+       960,
+       680,
+       "00ad00"
+      ]
+     ]
+    },
+    {
+     "rule": "MAD-4",
+     "what": "the field to both edges",
+     "type": "pixels",
+     "shot": "line",
+     "probes": [
+      [
+       60,
+       300,
+       "00ad00"
+      ],
+      [
+       960,
+       300,
+       "00ad00"
+      ],
+      [
+       60,
+       680,
+       "00ad00"
+      ],
+      [
+       960,
+       680,
+       "00ad00"
+      ]
+     ]
+    },
+    {
+     "rule": "MAD-4",
+     "what": "the field to both edges",
+     "type": "pixels",
+     "shot": "next",
+     "probes": [
+      [
+       60,
+       300,
+       "00ad00"
+      ],
+      [
+       960,
+       300,
+       "00ad00"
+      ],
+      [
+       60,
+       680,
+       "00ad00"
+      ],
+      [
+       960,
+       680,
+       "00ad00"
+      ]
+     ]
+    }
+   ],
+   "driver": true
+  },
+  {
+   "id": "mad-audible",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-select.ss",
+   "desc": "an audible at the line: the play goes, the scoreboard stays, and it doesn't come back in the pause or after it",
+   "rules": [
+    "MAD-4",
+    "MAD-6"
+   ],
+   "input": [
+    [
+     12,
+     "A"
+    ],
+    [
+     20,
+     "-"
+    ],
+    [
+     60,
+     "L"
+    ],
+    [
+     66,
+     "-"
+    ],
+    [
+     420,
+     "B"
+    ],
+    [
+     426,
+     "-"
+    ],
+    [
+     450,
+     "R"
+    ],
+    [
+     456,
+     "-"
+    ],
+    [
+     560,
+     "START"
+    ],
+    [
+     566,
+     "-"
+    ],
+    [
+     660,
+     "B"
+    ],
+    [
+     666,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 410,
+    "after": 520,
+    "paused": 620,
+    "back": 740
+   },
+   "checks": [
+    {
+     "rule": "MAD-4",
+     "what": "the field to both edges",
+     "type": "pixels",
+     "shot": "after",
+     "probes": [
+      [
+       60,
+       300,
+       "00ad00"
+      ],
+      [
+       960,
+       300,
+       "00ad00"
+      ],
+      [
+       60,
+       680,
+       "00ad00"
+      ],
+      [
+       960,
+       680,
+       "00ad00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mad-time-out",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-select.ss",
+   "desc": "a time-out from the pause menu: the play kept, one light out on the second screen",
+   "rules": [
+    "MAD-3",
+    "MAD-6"
+   ],
+   "input": [
+    [
+     12,
+     "A"
+    ],
+    [
+     20,
+     "-"
+    ],
+    [
+     60,
+     "L"
+    ],
+    [
+     66,
+     "-"
+    ],
+    [
+     420,
+     "START"
+    ],
+    [
+     426,
+     "-"
+    ],
+    [
+     500,
+     "DOWN"
+    ],
+    [
+     506,
+     "-"
+    ],
+    [
+     530,
+     "A"
+    ],
+    [
+     536,
+     "-"
+    ],
+    [
+     600,
+     "START"
+    ],
+    [
+     606,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 490,
+    "called": 690
+   }
+  },
+  {
+   "id": "mad-flip",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-select.ss",
+   "desc": "the plays flipped with SELECT, then one chosen (R): the flipped card",
+   "rules": [
+    "MAD-4"
+   ],
+   "input": [
+    [
+     12,
+     "A"
+    ],
+    [
+     20,
+     "-"
+    ],
+    [
+     60,
+     "SELECT"
+    ],
+    [
+     66,
+     "-"
+    ],
+    [
+     110,
+     "R"
+    ],
+    [
+     116,
+     "-"
+    ]
+   ],
+   "shots": {
+    "cards": 100,
+    "line": 440
+   }
+  },
+  {
+   "id": "mad-defence",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-select-defence.ss",
+   "desc": "in defence: your own play from the top cards, with the message across the computer's; the computer's play never",
+   "rules": [
+    "MAD-4"
+   ],
+   "input": [
+    [
+     12,
+     "A"
+    ],
+    [
+     20,
+     "-"
+    ],
+    [
+     250,
+     "A"
+    ],
+    [
+     256,
+     "-"
+    ]
+   ],
+   "shots": {
+    "waiting": 200,
+    "message": 246,
+    "chosen": 262,
+    "line": 600
+   }
+  },
+  {
+   "id": "mad-kickoff",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-kickoff.ss",
+   "desc": "a kickoff: no play clock, and the play stays as the ball is caught and run back",
+   "rules": [
+    "MAD-3",
+    "MAD-4"
+   ],
+   "input": [
+    [
+     12,
+     "A"
+    ],
+    [
+     20,
+     "-"
+    ]
+   ],
+   "shots": {
+    "line": 400,
+    "return": 750,
+    "end": 1150
+   }
+  },
+  {
+   "id": "mad-half-time",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-second-quarter.ss",
+   "desc": "the end of the half: the picture stays through half time, the third quarter's kickoff play after it",
+   "rules": [
+    "MAD-3",
+    "MAD-6"
+   ],
+   "input": [
+    [
+     12,
+     "A"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     102,
+     "A"
+    ],
+    [
+     108,
+     "-"
+    ],
+    [
+     192,
+     "A"
+    ],
+    [
+     198,
+     "-"
+    ],
+    [
+     282,
+     "A"
+    ],
+    [
+     288,
+     "-"
+    ],
+    [
+     372,
+     "A"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     462,
+     "A"
+    ],
+    [
+     468,
+     "-"
+    ],
+    [
+     552,
+     "A"
+    ],
+    [
+     558,
+     "-"
+    ],
+    [
+     642,
+     "A"
+    ],
+    [
+     648,
+     "-"
+    ],
+    [
+     732,
+     "A"
+    ],
+    [
+     738,
+     "-"
+    ],
+    [
+     822,
+     "A"
+    ],
+    [
+     828,
+     "-"
+    ],
+    [
+     912,
+     "A"
+    ],
+    [
+     918,
+     "-"
+    ],
+    [
+     1002,
+     "A"
+    ],
+    [
+     1008,
+     "-"
+    ],
+    [
+     1092,
+     "A"
+    ],
+    [
+     1098,
+     "-"
+    ],
+    [
+     1182,
+     "A"
+    ],
+    [
+     1188,
+     "-"
+    ],
+    [
+     1272,
+     "A"
+    ],
+    [
+     1278,
+     "-"
+    ],
+    [
+     1362,
+     "A"
+    ],
+    [
+     1368,
+     "-"
+    ],
+    [
+     1452,
+     "A"
+    ],
+    [
+     1458,
+     "-"
+    ],
+    [
+     1542,
+     "A"
+    ],
+    [
+     1548,
+     "-"
+    ],
+    [
+     1632,
+     "A"
+    ],
+    [
+     1638,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 480,
+    "half": 1240,
+    "third": 1810
+   }
+  },
+  {
+   "id": "mad-punt",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-third-down.ss",
+   "desc": "a punt: its card, and the kick's hang time stays on the game screen",
+   "rules": [
+    "MAD-4",
+    "MAD-5"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     7,
+     "-"
+    ],
+    [
+     91,
+     "A"
+    ],
+    [
+     97,
+     "-"
+    ],
+    [
+     181,
+     "A"
+    ],
+    [
+     187,
+     "-"
+    ],
+    [
+     271,
+     "A"
+    ],
+    [
+     277,
+     "-"
+    ],
+    [
+     361,
+     "A"
+    ],
+    [
+     367,
+     "-"
+    ],
+    [
+     451,
+     "A"
+    ],
+    [
+     457,
+     "-"
+    ],
+    [
+     541,
+     "A"
+    ],
+    [
+     547,
+     "-"
+    ],
+    [
+     631,
+     "A"
+    ],
+    [
+     637,
+     "-"
+    ],
+    [
+     721,
+     "A"
+    ],
+    [
+     727,
+     "-"
+    ],
+    [
+     811,
+     "A"
+    ],
+    [
+     817,
+     "-"
+    ],
+    [
+     901,
+     "A"
+    ],
+    [
+     907,
+     "-"
+    ],
+    [
+     991,
+     "A"
+    ],
+    [
+     997,
+     "-"
+    ],
+    [
+     1081,
+     "A"
+    ],
+    [
+     1087,
+     "-"
+    ],
+    [
+     1171,
+     "A"
+    ],
+    [
+     1177,
+     "-"
+    ],
+    [
+     1261,
+     "A"
+    ],
+    [
+     1267,
+     "-"
+    ],
+    [
+     1351,
+     "A"
+    ],
+    [
+     1357,
+     "-"
+    ],
+    [
+     1441,
+     "A"
+    ],
+    [
+     1447,
+     "-"
+    ],
+    [
+     1531,
+     "A"
+    ],
+    [
+     1537,
+     "-"
+    ],
+    [
+     1621,
+     "A"
+    ],
+    [
+     1627,
+     "-"
+    ],
+    [
+     1711,
+     "A"
+    ],
+    [
+     1717,
+     "-"
+    ],
+    [
+     1801,
+     "A"
+    ],
+    [
+     1807,
+     "-"
+    ],
+    [
+     1891,
+     "A"
+    ],
+    [
+     1897,
+     "-"
+    ],
+    [
+     1981,
+     "A"
+    ],
+    [
+     1987,
+     "-"
+    ]
+   ],
+   "shots": {
+    "line": 1240,
+    "hang": 1690,
+    "end": 1990
+   }
+  },
+  {
+   "id": "mad-foreign-state",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-line.ss",
+   "desc": "a state from another emulator, on the field: the logo, and the clocks on the field",
+   "rules": [
+    "MAD-7"
+   ],
+   "shots": {
+    "line": 30
+   },
+   "checks": [
+    {
+     "rule": "MAD-7",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "line",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mad-own-state",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-gbads-line.state",
+   "desc": "a state GBA DS saved on the field: the scoreboard and the play back at once",
+   "rules": [
+    "MAD-4",
+    "MAD-5",
+    "GEN-7"
+   ],
+   "shots": {
+    "line": 20
+   },
+   "checks": [
+    {
+     "rule": "MAD-4",
+     "what": "the field to both edges",
+     "type": "pixels",
+     "shot": "line",
+     "probes": [
+      [
+       60,
+       300,
+       "00ad00"
+      ],
+      [
+       960,
+       300,
+       "00ad00"
+      ],
+      [
+       60,
+       680,
+       "00ad00"
+      ],
+      [
+       960,
+       680,
+       "00ad00"
+      ]
+     ]
+    }
+   ],
+   "driver": true
+  },
+  {
+   "id": "mad-after-match",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-gbads-line.state",
+   "desc": "back at the menu after a match: the play is gone",
+   "rules": [
+    "MAD-7"
+   ],
+   "input": [
+    [
+     60,
+     "LOAD:madden-nfl-2005/us-menu.ss"
+    ]
+   ],
+   "shots": {
+    "menu": 120
+   },
+   "checks": [
+    {
+     "rule": "MAD-7",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

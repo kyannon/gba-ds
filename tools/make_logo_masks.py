@@ -43,6 +43,7 @@ full-screen title picture rather than drawn on a layer of their own.
         of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
         are given with it)
     tools/make_logo_masks.py UY=AYIE.png  (Urban Yeti!: the title frame at the logo's frame, see uy)
+    tools/make_logo_masks.py MAD=BMFE.png  (Madden NFL 2005: the main menu's frame, at the logo's frame, see mad)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
     tools/make_logo_masks.py NSU=BNSE.png NSU2=BNFE.png NSMW=BNWE.png SRR=A4AE.png SRRE=A4AX-logo.png DR3=B3RE.png
@@ -2082,6 +2083,26 @@ def uy(a):
     return ndimage.binary_fill_holes(ndimage.binary_dilation(ink, ball))
 
 
+def mad(a):
+    """Madden NFL 2005: the main menu's disc (MAD-1). The menu is blue, the disc and its lettering aren't: kept are the
+    disc's middle, the ring round it and MADDEN's own box, each where it isn't blue. The menu's thin lines cross the
+    first M: its black pixels there are drawn black."""
+    yy, xx = np.mgrid[0:H, 0:W]
+    top, low = a.max(axis=2), a.min(axis=2)
+    blue = a[..., 2] - a[..., 0] > 16
+    r = np.hypot(xx - 180, yy - 72)
+    word = (yy >= 64) & (yy <= 83) & (xx >= 134 - (yy - 64) * 0.35) & (xx <= 227) & (top - low < 40) & ~blue
+    m = _keep_big(ndimage.binary_fill_holes((r < 38) | ((r < 46) & ~blue) | word), 500)
+    dark = (top < 100) & (top > 0) & (top - low < 30)
+    patch = np.full((H, W), -1, np.int64)
+    for y in range(65, 82):
+        for x in range(128, 152):
+            above = top[y - 1, x] == 0 or patch[y - 1, x] == 0
+            if dark[y, x] and (above or top[y + 1, x] == 0) and top[y, x - 1] < 100 and top[y, x + 1] < 100:
+                patch[y, x] = 0
+    return m, patch
+
+
 def sims(a):
     """The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering is painted
     into BG2 with the title's dark red, purple and blue glow behind it (TSB-1). The glow is
@@ -2423,7 +2444,7 @@ MASKS = (("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, 
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("SSS", sss),
-         ("RCRJ", rcr_jpn), ("UY", uy),
+         ("RCRJ", rcr_jpn), ("UY", uy), ("MAD", mad),
          ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")

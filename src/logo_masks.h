@@ -110,5 +110,6 @@ extern const LogoMask logoMaskPMDJ; /* Pokemon Mystery Dungeon: Red Rescue Team 
 extern const LogoMask logoMaskWL4, logoMaskGZDJ; /* Wario Land 4 (USA, Europe), WL4-1; Gojira: Kaijuu Dairantou Advance (Japan), GZD-1 */
 extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
 extern const LogoMask logoMaskUY; /* Urban Yeti! */
+extern const LogoMask logoMaskMAD; /* Madden NFL 2005: the main menu's disc, MAD-1 */
 
 #endif
