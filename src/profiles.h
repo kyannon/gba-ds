@@ -1280,6 +1280,9 @@ typedef struct MapProfile {
 		 * fade by themselves; a HUD's picture held through it, so `freeze` has to match meanwhile; the logo), instead of
 		 * GEN-30's own reading of the palette (Dragon Ball: Advanced Adventure: DBA-14) */
 		bool fadeWhole;
+		/* With fadeWhole: its fades by palette as the profile reads them, exactly, not by the palette's or the screen's look:
+		 * 1 to 256 to white, -1 to -256 to black, 0 none (Go! Go! Beckham!: GGB-6) */
+		int (*fadeRead)(Emu* live);
 		/* With fadeWhole: also a fade the game screen shows that neither its registers at the frame's end nor its palette
 		 * have (registers changed during the frame): read from the screen itself, its brightest channel going down step
 		 * by step from full (to black) or its darkest going up from none (to white), and back. A flash all at once isn't

@@ -185,6 +185,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Sabre Wulf](sabre-wulf.md) | SW | `AWUE` + 1 |
 | [Astro Boy: Omega Factor](astro-boy-omega-factor.md) | ABOF | `BTAE` + 2 |
 | [Drill Dozer](drill-dozer.md) | DDZ | `V49E` + 1 |
+| [Go! Go! Beckham! Adventure on Soccer Island](go-go-beckham.md) | GGB | `AGQP` |
 
 ## General rules
 

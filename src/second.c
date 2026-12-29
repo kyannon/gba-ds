@@ -1599,8 +1599,9 @@ static void whole_step(void) {
 	const unsigned on = (disp >> 8) & 0x1F;
 	const int mode = (bld >> 6) & 3, was = whole.amount;
 	const bool wasWhite = whole.white;
-	int pal = whole_palette();
-	if (!pal && hud.hudProf && hud.hudProf->hud.fadeFrame) pal = whole_frame();
+	const bool own = hud.hudProf && hud.hudProf->hud.fadeRead;
+	int pal = own ? hud.hudProf->hud.fadeRead(sec.emu) * WHOLE_FULL / 256 : whole_palette();
+	if (!pal && !own && hud.hudProf && hud.hudProf->hud.fadeFrame) pal = whole_frame();
 	if (on && mode >= 2 && !(on & ~bld)) {
 		whole.amount = S_MIN(emu_read16(sec.emu, 0x04000054) & 31, WHOLE_FULL);
 		whole.white = mode == 2;

@@ -53,6 +53,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Fire Emblem: The Sacred Stones (Seima no Kouseki in Japan) | `BE8E` `BE8P` `BE8J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: Fuuin no Tsurugi (The Binding Blade) | `AFEJ` (Japan only) | on the map: the status of the unit under the cursor | FE6 Localization v1.2.1 (English) |
 | Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe) | `AQWE` `AQWP` (no Japanese cartridge) | in a Modern game: the game's name, the score and the misses, twice as big; in a Classic game: the name | |
+| Go! Go! Beckham! Adventure on Soccer Island | `AGQP` (Europe only) | in a level: the count, your hearts, the camera and your coins over the level's background | |
 | Godzilla: Domination! | `AG4E` `AG4P` `AG4J` (Japan: Gojira: Kaijuu Dairantou Advance) | in a battle: every monster's health bar and name, the timer, and the whole city with each monster's tag | |
 | Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; the game's own map on the world map; in battle, each in turn from the one choosing | |
 | Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; the game's own map on the world map; in battle, each in turn from the one choosing | |
@@ -222,6 +223,16 @@ The USA and Japanese (Screw Breaker: Goushin DoriRureRo) releases.
 - The game's rumble works, in short pulses.
 - On the title, the files and the trailer, the logo.
 - Most of the game past the first areas hasn't been tried yet.
+
+## Go! Go! Beckham! Adventure on Soccer Island
+
+The European release (the game came out in Europe only).
+
+- **In a level,** the count and your hearts are at the top of the second screen, and under them the camera and your coins, at twice their size, over the level's own background. The camera shows whom the view follows: Beckham, or the ball when he has kicked it away.
+- The coach's speech bubbles and the pause menu stay on the game screen.
+- The second screen fades to white and black with the game.
+- Everywhere else (the title, the island, the club, the trials' map, the results), the logo.
+- Levels past the second trial haven't been tried yet.
 
 ## Romhacks and patched ROMs
 

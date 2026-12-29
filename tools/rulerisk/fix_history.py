@@ -41,6 +41,7 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"bad38de0": ("go-go-beckham", "REG", "INCOMPLETE"),  # device: the fades are the whole palette's, to white: not read
 	"d649fb9b": ("drill-dozer", "GEO", "RANGE"),  # device: the Help prompt's paint box reached into the Chips label
 	"d649fb9b/2": ("drill-dozer", "TIM", "INCOMPLETE"),  # device: the motor switched up to 60 times a second: the device froze
 	"e17b0fff": ("astro-boy-omega-factor", "GEO", "RANGE"),  # device: the HUD a few rows down: the portrait looked cut off
@@ -1275,4 +1276,5 @@ FIX_DETAIL = {
 	"0da947ad": dict(rule="ABOF-2", fix="patch"),
 	"d649fb9b": dict(rule="DDZ-2", fix="patch"),
 	"d649fb9b/2": dict(rule="DDZ-6", fix="sturdy"),
+	"bad38de0": dict(rule="GGB-6", fix="sturdy"),
 }

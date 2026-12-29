@@ -21570,6 +21570,26 @@ static void ssf_jpn(MapProfile* p) { p->logo.mask = &logoMaskSSF2X; }
 #define CNK_HUB { 64, 4, 80, 13, 0, 1023, 0, 0, 0, 0xFu << 8 }
 static const SpriteRule cnkHub = CNK_HUB;
 
+/* ------------------------------------------------------ Go! Go! Beckham!
+ *
+ * docs/games/go-go-beckham.md. The game fades to white and to black between its places by its whole palette. Its first
+ * colour, black, is as light as a fade to white is far, and its third, white, as dark as one to black (GGB-6). */
+#define GGB_V_FADE 0xF0000001u
+/* 1 to 256: to white, -1 to -256: to black, 0: none, or none of the game's own screens yet */
+static int ggb_fade(Emu* e) {
+	if (emu_read16(e, 0x04000008) != 0x1A00) return 0;
+	const int white = emu_read16(e, 0x05000000) & 31, lit = emu_read16(e, 0x05000004) & 31;
+	if (white) return white >= 30 ? 256 : white * 256 / 30;
+	return lit >= 29 ? 0 : -(30 - lit) * 256 / 30;
+}
+/* a level's own fade out: its HUD is held through it (as a level fades in, the HUD comes up with it) */
+static uint32_t ggb_virt(Emu* e, uint32_t addr) {
+	static int was, out;
+	const int now = abs(ggb_fade(e));
+	if (now != was) out = now > was, was = now;
+	return addr == GGB_V_FADE && now && out && emu_read16(e, 0x0400000C) == 0x5E02 && (emu_read16(e, 0x04000000) & 0x1000);
+}
+
 /* ---------------------------------------------------------------- Goodboy Galaxy
  *
  * docs/games/goodboy-galaxy.md. In play, START's pause screen, its MAP and TASKS pages, as pages
@@ -26942,6 +26962,32 @@ static const MapProfile profiles[] = {
 		.menu = { { BK_OBJS, 0xFFFFFFFF, 0, 4 } },
 		/* another area: a capture at once (GEN-6) */
 		.room = { { BK_AREA, 0xFF, 0, 1 } },
+	},
+	{
+		/* Go! Go! Beckham! Adventure on Soccer Island (Europe). docs/games/go-go-beckham.md */
+		.codes = { "AGQP" },
+		.title = "Go! Go! Beckham!",
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 400 } }, .layers = 0x10, .maxY = 90 },
+		.logoOnly = true,
+		.virt = ggb_virt,
+		.hud = {
+			/* a level: the foreground's layer as a level has it (BG2 a map 512 wide in tiles 0, BG3 512 high) */
+			.on = { { 0x0400000C, 0xFFFF, 0x5E02, 2 }, { 0x04000000, 0x1007, 0x1000, 2 } },
+			.onWith = { 60, 4, 140, 12, 0, 1023, 0, 1u << 11, 0, 1u << 1 }, /* the coin */
+			.onLost = 4,
+			/* the fades to white and back between places: the whole second screen with them (GGB-6) */
+			.freeze = { { GGB_V_FADE, 1, 1, 4 } },
+			.fadeWhole = true, .fadeRead = ggb_fade,
+			.goneAfter = 2, /* (the next place's fade up is the logo's) */
+			/* the hearts, the coin and the figures (not the pause's LEVEL, in the same colours) */
+			.objs = { { 0, 0, 239, 31, 400, 475, 0, 1u << 0 | 1u << 11 },
+			          /* SELECT's: the camera and who it follows, Beckham or his ball */
+			          { 8, 136, 24, 136, 418, 429, 0, 1u << 11, 0, 1u << 1 } },
+			.moves = { { 0, 0, 80, 31, 'X', 12, 'T', 14, .q = 4 }, { 171, 0, 239, 31, 'R', 228, 'T', 14, .q = 4 },
+			           { 81, 0, 170, 31, 'R', 228, 'B', 146, .q = 4 }, { 0, 128, 47, 159, 'L', 30, 'B', 146, .q = 4 } },
+			.black = true,
+			.still = { .layers = 0x8, .dim = 55 },
+		},
 	},
 	{
 		/* Ninja Five-O (USA; Europe, Ninja Cop: the ANXP variant). No
