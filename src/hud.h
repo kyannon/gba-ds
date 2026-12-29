@@ -124,6 +124,7 @@ typedef struct {
 	/* hud.card.hideTillTake: this card's take is made (the HUD over it from
 	 * then), and how long its start has been seen / not seen */
 	bool cardTaken;
+	bool cardGoing; /* hud.card: it went this frame, which was drawn with its sprites */
 	int cardPreFor, cardAway;
 	uint32_t cardBest[GBA_W * GBA_H];
 	bool cardHave; /* with hud.still: a taken card is laid over the backdrop (hud.c's cardOver) */
@@ -197,6 +198,8 @@ bool hud_wiped_shut(void); /* a wipe has closed all the way over the HUD, and th
 int hud_wipe_fade(bool* toWhite);
 bool hud_faded_out(void);
 /* hud.fadeBanks: the place has gone all the way to black: its map, its backdrop and the map's extent are done with */
+/* hud.fadeLitHud: the live HUD's picture has the game's fade in it already */
+bool hud_fades_itself(void);
 void hud_place_gone(void);
 /* the HUD is on the second screen, its backdrop with it */
 bool hud_still_settled(void); /* the HUD is up over its backdrop, and that's the final take of it */

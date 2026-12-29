@@ -1,0 +1,852 @@
+{
+ "game": "Need for Speed: Underground 2",
+ "rules": "docs/games/need-for-speed-underground-2.md",
+ "cases": [
+  {
+   "id": "nsu2-logo-bnfe",
+   "kind": "logo",
+   "rom": "BNFE",
+   "desc": "BNFE logo extraction",
+   "rules": [
+    "GEN-1",
+    "NSU2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "nsu2-title",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/title.ss",
+   "desc": "the title: the idle logo",
+   "rules": [
+    "NSU2-6"
+   ],
+   "shots": {
+    "title": 20
+   },
+   "checks": [
+    {
+     "rule": "NSU2-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nsu2-start",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/select.ss",
+   "desc": "from the menus into a race: the logo until the race fades in, then the pieces over the course's scenery",
+   "rules": [
+    "NSU2-2",
+    "NSU2-4",
+    "NSU2-6"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     86,
+     "-"
+    ],
+    [
+     140,
+     "A"
+    ],
+    [
+     146,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     266,
+     "-"
+    ],
+    [
+     320,
+     "A"
+    ],
+    [
+     326,
+     "-"
+    ],
+    [
+     380,
+     "A"
+    ],
+    [
+     386,
+     "-"
+    ]
+   ],
+   "shots": {
+    "select": 10,
+    "count": 360,
+    "race": 600
+   },
+   "checks": [
+    {
+     "rule": "NSU2-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "select",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "count",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsu2-race",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/race.ss",
+   "desc": "a drag race: its box at the top right, its gauges in their places, driving",
+   "rules": [
+    "NSU2-2",
+    "NSU2-3",
+    "NSU2-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "driver": true,
+   "shots": {
+    "start": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsu2-circuit",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/circuit.ss",
+   "desc": "a circuit race: both boxes, driving",
+   "rules": [
+    "NSU2-2",
+    "NSU2-3",
+    "NSU2-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsu2-drift",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/drift.ss",
+   "desc": "a drift event: the box and the points beside it, driving",
+   "rules": [
+    "NSU2-2",
+    "NSU2-3",
+    "NSU2-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsu2-ko",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/ko.ss",
+   "desc": "a lap knockout, driving",
+   "rules": [
+    "NSU2-2",
+    "NSU2-3",
+    "NSU2-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsu2-trial",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/trial.ss",
+   "desc": "a time trial, driving",
+   "rules": [
+    "NSU2-2",
+    "NSU2-3",
+    "NSU2-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsu2-free",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/free.ss",
+   "desc": "a free run, driving",
+   "rules": [
+    "NSU2-2",
+    "NSU2-3",
+    "NSU2-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ]
+   ],
+   "shots": {
+    "start": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "start",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "later",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  },
+  {
+   "id": "nsu2-free-fr",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/fr-free.ss",
+   "desc": "a free run in French: TOUR at the left, TEMPS and MEIL at the right, though the game has all three at the left",
+   "rules": [
+    "NSU2-4"
+   ],
+   "shots": {
+    "race": 30
+   },
+   "checks": [
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "nsu2-pause",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/race.ss",
+   "desc": "racing, START: the pause page on the game screen, the second screen as it was; A (Continue): on",
+   "rules": [
+    "NSU2-5"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     206,
+     "-"
+    ]
+   ],
+   "driver": true,
+   "shots": {
+    "before": 95,
+    "at_once": 117,
+    "paused": 160,
+    "again": 300
+   },
+   "checks": [
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "before",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "at_once",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-5",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "again",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSU2-5",
+     "what": "the pieces stay up",
+     "type": "no_log",
+     "match": "HUD (gone|empty)"
+    }
+   ]
+  },
+  {
+   "id": "nsu2-single",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/race.ss",
+   "desc": "one screen: everything where the game draws it",
+   "rules": [
+    "NSU2-7"
+   ],
+   "config": {
+    "layout": "single"
+   },
+   "shots": {
+    "race": 60
+   }
+  },
+  {
+   "id": "nsu2-mini",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/minigame.ss",
+   "desc": "Engine Tuning: the logo",
+   "rules": [
+    "NSU2-6"
+   ],
+   "shots": {
+    "game": 30
+   },
+   "checks": [
+    {
+     "rule": "NSU2-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "game",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nsu2-quit",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/quit.ss",
+   "desc": "the pause's QUIT question, YES: the menu, with the logo",
+   "rules": [
+    "NSU2-5",
+    "NSU2-6"
+   ],
+   "input": [
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     50,
+     "A"
+    ],
+    [
+     56,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 400
+   },
+   "checks": [
+    {
+     "rule": "NSU2-6",
+     "what": "the idle logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nsu2-career",
+   "rom": "BNFE",
+   "state": "need-for-speed-underground-2/career.ss",
+   "desc": "Go Underground (a finished save), its first event: the time left and the lap",
+   "rules": [
+    "NSU2-2",
+    "NSU2-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ]
+   ],
+   "shots": {
+    "count": 300,
+    "race": 1000
+   },
+   "checks": [
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "count",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    },
+    {
+     "rule": "NSU2-2",
+     "what": "the pieces on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "NSU2-4",
+     "what": "the scenery behind them taken",
+     "type": "log",
+     "match": "backdrop (from|taken)"
+    }
+   ]
+  }
+ ]
+}

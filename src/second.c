@@ -385,6 +385,7 @@ static void map_refresh_step(void) {
 			sec.hideWhenOn = !sec.hideWhenOn;
 			emu_hide_sprites(sec.emu, sec.hideWhenOn ? sec.hideWhenProf->hideSprites : NULL, sec.hideWhenOn ? sec.hideWhenN : 0);
 			if (sec.hideWhenProf->hideLayers) emu_layers(sec.emu, sec.hideWhenOn ? 0x1F & ~sec.hideWhenProf->hideLayers : 0x1F);
+			if (sec.hideWhenProf->hideLayers & HIDE_WINDOWS) emu_windows(sec.emu, !sec.hideWhenOn);
 			if (sec.debug) fprintf(stderr, "frame %llu: sprite hiding %s\n", (unsigned long long) sec.frame, sec.hideWhenOn ? "on" : "off");
 		}
 		bool dark = frame_is_dark(sec.emu);
@@ -890,6 +891,7 @@ static void second_map_setup(const char* code, bool logoOnly) {
 		sec.hideWhenProf = prof && (nRules || prof->hideLayers) && prof->hideWhen[0].addr ? prof : NULL; /* (layers alone: SRTOG2-10) */
 		sec.hideWhenN = nRules, sec.hideWhenOn = false;
 		if (sec.hideWhenProf && sec.hideWhenProf->hideLayers) emu_layers(sec.emu, 0x1F); /* (hideLayers: on until hideWhen matches) */
+		if (sec.hideWhenProf && (sec.hideWhenProf->hideLayers & HIDE_WINDOWS)) emu_windows(sec.emu, true);
 		emu_hide_sprites(sec.emu, prof && !sec.hideWhenProf ? prof->hideSprites : NULL, sec.hideWhenProf ? 0 : nRules);
 		emu_hide_grouped(sec.emu, prof && prof->hideGrouped);
 	} else if (!logoOnly) {
@@ -1599,9 +1601,11 @@ static void whole_step(void) {
 	const unsigned on = (disp >> 8) & 0x1F;
 	const int mode = (bld >> 6) & 3, was = whole.amount;
 	const bool wasWhite = whole.white;
-	int pal = whole_palette();
-	if (!pal && hud.hudProf && hud.hudProf->hud.fadeFrame) pal = whole_frame();
-	if (on && mode >= 2 && !(on & ~bld)) {
+	const bool own = hud.hudProf && hud.hudProf->hud.fadeRead;
+	int pal = own ? hud.hudProf->hud.fadeRead(sec.emu) * WHOLE_FULL / 256 : whole_palette();
+	if (!pal && !own && hud.hudProf && hud.hudProf->hud.fadeFrame) pal = whole_frame();
+	const bool part = hud.hudProf && hud.hudProf->hud.fadeNot.addr && memprobes_match(&hud.hudProf->hud.fadeNot, 1, sec.emu);
+	if (!part && on && mode >= 2 && !(on & ~bld)) {
 		whole.amount = S_MIN(emu_read16(sec.emu, 0x04000054) & 31, WHOLE_FULL);
 		whole.white = mode == 2;
 		/* (up from black before there's anything on the game screen, or with it gone again on the way: black for as long as it is) */
@@ -1786,7 +1790,7 @@ int second_fade_white(int shown) {
 	if (litBy) {
 		int toWhite = 0;
 		litBy->hud.fadeLit(sec.emu, &toWhite);
-		return shown == SHOWN_LOGO || shown == SHOWN_MAP ? toWhite : 0;
+		return shown == SHOWN_LOGO || shown == SHOWN_MAP || (shown == SHOWN_HUD && litBy->hud.fadeLitHud && !hud_fades_itself()) ? toWhite : 0;
 	}
 	/* (hud.fadeWhole: everything but a captured picture, which has it already, under its pieces) */
 	if (hud.hudProf && hud.hudProf->hud.fadeWhole)
@@ -1809,8 +1813,9 @@ int second_fade_black(int shown) {
 		return !whole.white && (shown == SHOWN_LOGO || shown == SHOWN_HUD) ? whole.amount * 255 / WHOLE_FULL : 0;
 	if (white.gone && shown == SHOWN_HUD) /* (hud.fadeWhiteHud) */
 		return !white.dark ? 0 : white.up ? (WHITE_UP - white.up) * 255 / WHITE_UP : S_MIN(white.since, WHITE_OUT) * 255 / WHITE_OUT;
+	if (shown == SHOWN_HUD && hud_fades_itself()) return 0;
 	const int all = second_fade_all();
-	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP)) lit = all;
+	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP || (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeLitHud))) lit = all;
 	else if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;
 	/* (hud.fadeBanks: with the place; the last one's picture never again after the black) */
 	else if (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeBanks)

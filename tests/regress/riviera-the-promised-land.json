@@ -1,0 +1,1506 @@
+{
+ "game": "Riviera: The Promised Land",
+ "rules": "docs/games/riviera-the-promised-land.md",
+ "cases": [
+  {
+   "id": "riv-logo-bree",
+   "kind": "logo",
+   "rom": "BREE",
+   "desc": "USA: the title's lettering",
+   "rules": [
+    "RIV-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "riv-logo-brej",
+   "kind": "logo",
+   "rom": "BREJ",
+   "desc": "Japan: the title's lettering",
+   "rules": [
+    "RIV-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "riv-us-title",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-title.ss",
+   "desc": "the title: the logo",
+   "rules": [
+    "RIV-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "RIV-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RIV-6",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "riv-us-town",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-town.ss",
+   "desc": "exploring Elendia: its map",
+   "rules": [
+    "RIV-2",
+    "RIV-7",
+    "RIV-8"
+   ],
+   "shots": {
+    "map": 90
+   },
+   "checks": [
+    {
+     "rule": "RIV-2",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "riv-us-gate",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-gate.ss",
+   "desc": "looking about in Heaven's Gate: its map",
+   "rules": [
+    "RIV-2"
+   ],
+   "shots": {
+    "map": 90
+   },
+   "checks": [
+    {
+     "rule": "RIV-2",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "riv-us-own-map",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-town.ss",
+   "desc": "the player opens the map and closes it: logo, then the map again",
+   "rules": [
+    "RIV-6",
+    "RIV-2"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     260,
+     "B"
+    ],
+    [
+     264,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 90,
+    "own": 240,
+    "back": 460
+   },
+   "checks": [
+    {
+     "rule": "RIV-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map again",
+     "type": "not_pixels",
+     "shot": "back",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "riv-us-map-state",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-town-map.ss",
+   "desc": "a state with the map open: the logo",
+   "rules": [
+    "RIV-6"
+   ],
+   "shots": {
+    "own": 90
+   },
+   "checks": [
+    {
+     "rule": "RIV-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "riv-us-select",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-town.ss",
+   "desc": "SELECT's menu, a page of it, and closed again: the map all along, the little one never on the game screen",
+   "rules": [
+    "RIV-2",
+    "RIV-8"
+   ],
+   "input": [
+    [
+     100,
+     "SELECT"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     164,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     300,
+     "B"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     400,
+     "B"
+    ],
+    [
+     404,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 90,
+    "menu": 150,
+    "page": 280,
+    "menu2": 390,
+    "closing": 405,
+    "back": 490
+   },
+   "checks": [
+    {
+     "rule": "RIV-2",
+     "what": "the map with the menu open",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map with a page open",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "page",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map with the menu again",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu2",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map as it closes",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "closing",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "riv-us-close-frames",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-town.ss",
+   "desc": "START's map and SELECT's menu opened and closed, the frames where the little map comes back: never on the game screen",
+   "rules": [
+    "RIV-8"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     140,
+     "START"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     180,
+     "SELECT"
+    ],
+    [
+     184,
+     "-"
+    ],
+    [
+     230,
+     "B"
+    ],
+    [
+     234,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 58,
+    "s1": 146,
+    "s2": 147,
+    "s3": 148,
+    "menu": 190,
+    "m1": 236,
+    "m2": 237,
+    "m3": 238
+   },
+   "checks": [
+    {
+     "rule": "RIV-8",
+     "what": "no little map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "b": {
+      "shot": "s1",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-8",
+     "what": "no little map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "b": {
+      "shot": "s2",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-8",
+     "what": "no little map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "b": {
+      "shot": "s3",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-8",
+     "what": "no little map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "b": {
+      "shot": "m1",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-8",
+     "what": "no little map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "b": {
+      "shot": "m2",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-8",
+     "what": "no little map",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "b": {
+      "shot": "m3",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       256,
+       160
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "riv-us-twice",
+   "rom": "BREE",
+   "desc": "a battle, the game closed and started again in the same run: the Battle Status both times",
+   "rules": [
+    "RIV-3"
+   ],
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     100,
+     "LOAD:riviera-the-promised-land/us-turn.ss"
+    ],
+    [
+     300,
+     "TAP:0.5,0.25"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     330,
+     "TAP:0.84,0.924"
+    ],
+    [
+     334,
+     "-"
+    ],
+    [
+     350,
+     "RIGHT"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     370,
+     "A"
+    ],
+    [
+     374,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     454,
+     "-"
+    ],
+    [
+     560,
+     "LOAD:riviera-the-promised-land/us-turn.ss"
+    ]
+   ],
+   "shots": {
+    "first": 250,
+    "second": 640
+   },
+   "checks": [
+    {
+     "rule": "RIV-3",
+     "what": "the Battle Status",
+     "type": "not_pixels",
+     "shot": "first",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RIV-3",
+     "what": "the same Battle Status",
+     "type": "same",
+     "a": {
+      "shot": "first",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "second",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ],
+   "kind": "library",
+   "config": {
+    "update_check": 0
+   }
+  },
+  {
+   "id": "riv-jp-select",
+   "rom": "BREJ",
+   "state": "riviera-the-promised-land/jp-gate.ss",
+   "desc": "Japan: SELECT's menu: the map stays",
+   "rules": [
+    "RIV-2",
+    "RIV-8"
+   ],
+   "input": [
+    [
+     100,
+     "SELECT"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 90,
+    "menu": 170
+   },
+   "checks": [
+    {
+     "rule": "RIV-2",
+     "what": "the map with the menu open",
+     "type": "same",
+     "a": {
+      "shot": "map",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "riv-us-turn",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-turn.ss",
+   "desc": "a battle, Ein choosing: his Battle Status; the attack, then Ledah's turn with the health of then",
+   "rules": [
+    "RIV-3",
+    "RIV-5"
+   ],
+   "input": [
+    [
+     100,
+     "A"
+    ],
+    [
+     104,
+     "-"
+    ]
+   ],
+   "shots": {
+    "ein": 90,
+    "attack": 300,
+    "ledah": 600
+   },
+   "checks": [
+    {
+     "rule": "RIV-3",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "RIV-5",
+     "what": "the same Battle Status through the attack",
+     "type": "same",
+     "a": {
+      "shot": "ein",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "attack",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    },
+    {
+     "rule": "RIV-3",
+     "what": "Ledah's Battle Status",
+     "type": "differs",
+     "a": {
+      "shot": "ein",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "ledah",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "riv-us-turn-status",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-turn-status.ss",
+   "desc": "a state with the Battle Status open: the logo",
+   "rules": [
+    "RIV-6"
+   ],
+   "shots": {
+    "own": 90
+   },
+   "checks": [
+    {
+     "rule": "RIV-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "riv-us-triumph",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-turn.ss",
+   "desc": "the attacks, then TRIUMPH: the logo",
+   "rules": [
+    "RIV-6"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:riviera-the-promised-land/us-triumph.ss"
+    ]
+   ],
+   "shots": {
+    "turn": 90,
+    "triumph": 300
+   },
+   "checks": [
+    {
+     "rule": "RIV-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "triumph",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "riv-us-item-select",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-item-select.ss",
+   "desc": "choosing items before a battle: the logo",
+   "rules": [
+    "RIV-6"
+   ],
+   "shots": {
+    "items": 90
+   },
+   "checks": [
+    {
+     "rule": "RIV-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "items",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "RIV-6",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "riv-us-toggle",
+   "rom": "BREE",
+   "state": "riviera-the-promised-land/us-late-turn.ss",
+   "desc": "a late battle, the contextual toggle: six fighters one after another, then the first again (the player's three given 1200 health to live to their turn)",
+   "rules": [
+    "RIV-3",
+    "RIV-4"
+   ],
+   "input": [
+    [
+     100,
+     "HOME+A"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     170,
+     "HOME+A"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     240,
+     "HOME+A"
+    ],
+    [
+     244,
+     "-"
+    ],
+    [
+     310,
+     "HOME+A"
+    ],
+    [
+     314,
+     "-"
+    ],
+    [
+     380,
+     "HOME+A"
+    ],
+    [
+     384,
+     "-"
+    ],
+    [
+     450,
+     "HOME+A"
+    ],
+    [
+     454,
+     "-"
+    ]
+   ],
+   "shots": {
+    "p1": 90,
+    "p2": 150,
+    "p3": 220,
+    "p4": 290,
+    "p5": 360,
+    "p6": 430,
+    "again": 500
+   },
+   "checks": [
+    {
+     "rule": "RIV-4",
+     "what": "another fighter",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "RIV-4",
+     "what": "an enemy",
+     "type": "differs",
+     "a": {
+      "shot": "p2",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "p3",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "RIV-4",
+     "what": "the last fighter",
+     "type": "differs",
+     "a": {
+      "shot": "p5",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "p6",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "RIV-4",
+     "what": "the first again",
+     "type": "same",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "again",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ],
+   "config": {
+    "toggle": "1"
+   }
+  },
+  {
+   "id": "riv-jp-turn",
+   "rom": "BREJ",
+   "state": "riviera-the-promised-land/jp-turn.ss",
+   "desc": "Japan: the Battle Status of the one choosing",
+   "rules": [
+    "RIV-3"
+   ],
+   "shots": {
+    "turn": 90
+   },
+   "checks": [
+    {
+     "rule": "RIV-3",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "RIV-3",
+     "what": "the Battle Status",
+     "type": "not_pixels",
+     "shot": "turn",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "riv-jp-gate",
+   "rom": "BREJ",
+   "state": "riviera-the-promised-land/jp-gate.ss",
+   "desc": "Japan: the area's map",
+   "rules": [
+    "RIV-2"
+   ],
+   "shots": {
+    "map": 90
+   },
+   "checks": [
+    {
+     "rule": "RIV-2",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "riv-jp-title",
+   "rom": "BREJ",
+   "state": "riviera-the-promised-land/jp-title.ss",
+   "desc": "Japan: the title: the logo",
+   "rules": [
+    "RIV-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "RIV-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "riv-jp1-turn",
+   "rom": "BREJ+rev1",
+   "state": "riviera-the-promised-land/jp-rev1-turn.ss",
+   "desc": "Japan, Rev 1: the Battle Status, with the health lost so far",
+   "rules": [
+    "RIV-3"
+   ],
+   "shots": {
+    "turn": 90
+   },
+   "checks": [
+    {
+     "rule": "RIV-3",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "RIV-3",
+     "what": "the Battle Status",
+     "type": "not_pixels",
+     "shot": "turn",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "riv-jp1-gate",
+   "rom": "BREJ+rev1",
+   "state": "riviera-the-promised-land/jp-rev1-gate.ss",
+   "desc": "Japan, Rev 1: the area's map",
+   "rules": [
+    "RIV-2"
+   ],
+   "shots": {
+    "map": 90
+   },
+   "checks": [
+    {
+     "rule": "RIV-2",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "RIV-2",
+     "what": "the map",
+     "type": "not_pixels",
+     "shot": "map",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

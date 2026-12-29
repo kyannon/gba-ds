@@ -12,6 +12,8 @@
 #include <stdio.h>
 #include <time.h>
 
+const uint32_t* profilesMapPic;
+
 /* The hidden copy's scratch states (0.8 MiB each on armGBA) are made at its first capture, mid-game, and given back with the game
  * (profile_live_end): kept, one sits above the heap's peak and holds malloc's break there for the rest of the run. */
 enum { SCRATCH_COMPOSE = 0, SCRATCH_COMPOSE2, SCRATCH_DBZ, SCRATCH_DBZ2, SCRATCH_TO, SCRATCH_N };
@@ -77,6 +79,21 @@ static uint32_t mf_virt(Emu* e, uint32_t addr) {
 	if (addr != METROID_V_OFFGAME) return 0;
 	uint8_t m = emu_read8(e, e->gameCode[3] == 'J' ? MF_MODE + 0x34 : MF_MODE);
 	return m == 0 || m >= 7;
+}
+
+/* The three Castlevanias: 1 off the game (logos, title, menus, the opening, the credits), where the last map goes and the
+ * logo comes (CVC-5, CVH-4, CVA-4). Circle of the Moon says it by its mode: 0 logos, 1 title, 2 and 3 menus, 5 the
+ * opening, 6 play, 8 GAME OVER. In the other two it's the player's place in the list of the things in a room: the address
+ * of its routine, 0 with none (cleared at each reset and as the credits start). The same addresses in every release
+ * (whatever the profile's shift does to this one: only one is asked for). */
+#define CV_V_OFFGAME 0xF0000400
+#define CVC_MODE 0x02004534
+#define CVH_PLAYER 0x02000490
+#define CVA_PLAYER 0x02000560
+static uint32_t cv_virt(Emu* e, uint32_t addr) {
+	(void) addr;
+	if (e->gameCode[1] == 'A') return emu_read8(e, CVC_MODE) != 6; /* (AAME, AAMP, AAMJ) */
+	return emu_read32(e, e->gameCode[1] == 'C' ? CVH_PLAYER : CVA_PLAYER) == 0; /* (ACH*, A2C*) */
 }
 
 /* Metroid Fusion's SLEEP / STATUS plates cycle through four palettes
@@ -3569,6 +3586,340 @@ static const char* srog2_compose(Emu* s, const void* state, uint32_t* const* out
 }
 #undef SROG2_PX
 
+/* ---------------------------------------------------------- Super Robot Taisen J
+ *
+ * The second screen (docs/games/super-robot-taisen-j.md): the logo outside a battle, the Mission screen by default
+ * in one, the window B brings up for the unit under the cursor, the player's picked unit's window through its turn,
+ * the window of the unit an enemy attacks. J draws its windows and the Mission screen across the whole screen
+ * already (SRTJ-7), so they're taken as they are. What's up is read from the game's memory: the screen byte at
+ * 0x0202ECF7 says which window or menu is over the map. */
+#define SRJ_SCENE 0x02003694 /* 1 the battle map, 0 a battle scene, 17 anything else (SRTJ-1) */
+#define SRJ_PHASE 0x020341F5 /* 1 the player's turn, 2 the enemy's, 255 before the battle starts */
+#define SRJ_CURSOR 0x020341D4 /* the cursor's x in pixels times 256 (32 bits), its y at + 4 */
+#define SRJ_TURNS 0x02029760 /* the battle's turns so far (16 bits) */
+#define SRJ_TOTAL 0x02029762 /* every battle's turns: the same through a battle */
+#define SRJ_UI 0x0202ECF7    /* over the map: 0 nothing, 2 the weapons, 4 B's window, 6 Mission, 8 a unit's commands,
+                              * 9 the battle forecast, 12 the map menu, 13 a conversation */
+/* GameTranslate's English translation (1.13) redraws the windows: its ROM is longer than 16 MB, and its screen byte
+ * has other values for B's window (2) and the Mission screen (8: a unit's commands too, but those come only on a
+ * unit, the Mission screen only from an empty square); its bar is 6 rows high (SRTJ-3) */
+static bool srj_gt(Emu* e) {
+	return emu_read32(e, 0x09000000) == 0x0000012Cu;
+}
+#define SRJ_UI_WINDOW (srj_gt(s) ? 2 : 4)
+#define SRJ_UI_MISSION (srj_gt(s) ? 8 : 6)
+#define SRJ_UI_COMMANDS 8
+#define SRJ_UI_FORECAST 9
+#define SRJ_UI_MENU 12
+#define SRJ_UI_TALK 13
+#define SRJ_V_VIEW 0xF0000001
+#define SRJ_V_ON 0xF0000002
+#define SRJ_V_NEVER 0xF0000003
+#define SRJ_V_BAR 0xF0000004 /* the cursor's unit bar alone on BG0 (SRTJ-10) */
+#define SRJ_ON { SRJ_V_ON, 0xFF, 1, 4 }
+#define SRJ_KNOWN 48
+
+static uint32_t srj_at(Emu* e) {
+	return (emu_read32(e, SRJ_CURSOR) >> 8 & 0xFFFF) | (emu_read32(e, SRJ_CURSOR + 4) >> 8 & 0xFFFF) << 16;
+}
+
+static uint32_t srj_virt(Emu* e, uint32_t addr) {
+	const uint8_t scene = emu_read8(e, SRJ_SCENE);
+	switch (addr) {
+	case SRJ_V_ON: return scene <= 1;
+	case SRJ_V_NEVER: return 0;
+	case SRJ_V_BAR: {
+		/* on the map with nothing over the cursor (the screen byte 0), BG0's rows 0-16 empty: then BG0 holds the bar
+		 * along the bottom, or nothing (hidden either way, so it's already hidden the frame the bar comes). Any
+		 * window, menu or question changes the screen byte, or reaches above row 17, before it's drawn */
+		if (scene != 1 || emu_read8(e, SRJ_UI) != 0) return 0;
+		if ((emu_io16(e, 0x00) & 0x0F00) == 0x0400) return 0; /* (SELECT's minimap) */
+		const uint32_t map = 0x06000000u + ((emu_io16(e, 0x08) >> 8 & 0x1F) << 11);
+		const int top = srj_gt(e) ? 14 : 17; /* (the bar's first row) */
+		for (int i = 0; i < top * 32; ++i) {
+			if ((i & 31) < 30 && emu_read16(e, map + i * 2) != 0x03FF) return 0;
+		}
+		return 1;
+	}
+	case SRJ_V_VIEW: {
+		uint32_t v[4] = { emu_read8(e, SRJ_PHASE) | (uint32_t) scene << 8 | (uint32_t) emu_read8(e, SRJ_UI) << 16,
+		                  (uint32_t) emu_io16(e, 0x00) & 0x0F07, srj_at(e), emu_read16(e, SRJ_TURNS) };
+		uint32_t h = 2166136261u;
+		for (int k = 0; k < 4; ++k) h = (h ^ v[k]) * 16777619u;
+		return h;
+	}
+	}
+	return 0;
+}
+
+/* a unit's name, in its window (B's) and on the battle forecast's right (the player's unit): the same pixels */
+static uint32_t srj_window_name(Emu* s, const uint32_t* g) {
+	return srtog_name(g, 2, 104, srj_gt(s) ? 160 : 134, 118); /* (GameTranslate's name box is wider) */
+}
+static uint32_t srj_forecast_name(const uint32_t* f) {
+	return srtog_name(f, 122, 24, 236, 38);
+}
+
+/* What the composer keeps between captures (as OG2's) */
+static bool srjBattle, srjTurn, srjTurnTalk, srjHoverOwn, srjFreeLast, srjDef, srjDefLeft, srjDefTalk;
+static bool srjHaveTurn, srjMisStale, srjSwept, srjHaveMis;
+static uint32_t srjHoverAt, srjDefAt;
+static uint32_t *srjDefPic, *srjLast, *srjHover, *srjTurnPic, *srjMis;
+static bool srjLastOn;
+static struct {
+	uint32_t name;
+	uint32_t* pic;
+} srjKnown[SRJ_KNOWN];
+static int srjKnownN;
+static const char* srjWhy;
+static uint16_t srjTotal = 0xFFFF, srjTurnsWas;
+static uint8_t srjPhaseWas;
+
+static void srj_forget(void) {
+	srjBattle = srjTurn = srjTurnTalk = srjHoverOwn = srjFreeLast = srjDef = srjHaveTurn = false;
+	srjHaveMis = srjMisStale = srjSwept = false, srjKnownN = 0;
+}
+
+static void srj_know(uint32_t name, const uint32_t* pic) {
+	if (!name) return;
+	int k = 0;
+	while (k < srjKnownN && srjKnown[k].name != name) ++k;
+	if (k == SRJ_KNOWN) k = SRJ_KNOWN - 1;
+	if (!srjKnown[k].pic) srjKnown[k].pic = malloc(GBA_W * GBA_H * 4);
+	if (!srjKnown[k].pic) return;
+	srjKnown[k].name = name;
+	memcpy(srjKnown[k].pic, pic, GBA_W * GBA_H * 4);
+	if (k == srjKnownN) ++srjKnownN;
+}
+
+/* The Mission screen (SRTJ-2), from the copy with the cursor free: A on an empty square (the map menu), DOWN twice,
+ * A. On a unit A opens its commands instead: B, and the cursor moved a square to try again */
+static bool srj_mission(Emu* s, const void* state, uint32_t* out) {
+	if (srjHaveMis && !srjMisStale) return true;
+	static const int dirs[5] = { 0, K_RIGHT, K_LEFT, K_DOWN, K_UP };
+	for (int d = 0; d < 5 && !emu_cancelled(s); ++d) {
+		if (!emu_state_load(s, state)) break;
+		emu_frame(s, 0);
+		aw_run(s, 0, 16);
+		if (d) aw_tap(s, dirs[d], 1), aw_run(s, 0, 16);
+		aw_tap(s, K_A, 1);
+		aw_run(s, 0, 16);
+		if (emu_read8(s, SRJ_UI) != SRJ_UI_MENU) continue;
+		aw_tap(s, K_DOWN, 1);
+		aw_run(s, 0, 6);
+		aw_tap(s, K_DOWN, 1);
+		aw_run(s, 0, 6);
+		aw_tap(s, K_A, 1);
+		aw_run(s, 0, 36);
+		if (emu_read8(s, SRJ_UI) != SRJ_UI_MISSION) continue;
+		emu_fb_copy(s, out);
+		srjHaveMis = true, srjMisStale = false;
+		return true;
+	}
+	srjMisStale = false;
+	return srjHaveMis;
+}
+
+/* The player's units' windows for the enemy's attacks (SRTJ-6): R from one to the next, B its window */
+static void srj_sweep(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return;
+	emu_frame(s, 0);
+	aw_run(s, 0, 16);
+	uint32_t seen[40];
+	int n = 0;
+	uint32_t* pic = malloc(GBA_W * GBA_H * 4);
+	if (!pic) return;
+	for (int k = 0; k < 40 && !emu_cancelled(s); ++k) {
+		aw_tap(s, K_R, 1);
+		aw_run(s, 0, 10);
+		uint32_t at = srj_at(s);
+		bool again = false;
+		for (int i = 0; i < n && !again; ++i) again = seen[i] == at;
+		if (again) break;
+		seen[n++] = at;
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 30);
+		if (emu_read8(s, SRJ_UI) == SRJ_UI_WINDOW) {
+			emu_fb_copy(s, pic);
+			srj_know(srj_window_name(s, pic), pic);
+		}
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 16);
+	}
+	free(pic);
+}
+
+static const char* srj_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	BIG2(uint32_t, fresh, 2, GBA_W * GBA_H);
+	if (!fresh) return "out of memory";
+	uint32_t** bufs[5] = { &srjHover, &srjTurnPic, &srjLast, &srjDefPic, &srjMis };
+	for (int k = 0; k < 5; ++k) {
+		if (!*bufs[k]) *bufs[k] = malloc(GBA_W * GBA_H * 4);
+		if (!*bufs[k]) return "out of memory";
+	}
+	*step = 300;
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	const uint8_t scene = emu_read8(s, SRJ_SCENE), phase = emu_read8(s, SRJ_PHASE), ui = emu_read8(s, SRJ_UI);
+	const uint16_t disp = emu_io16(s, 0x00);
+	const uint32_t at = srj_at(s);
+	const uint32_t* pic = NULL;
+	int show = SRTOG_HOLD;
+	uint32_t* f = fresh[1];
+	emu_fb_copy(s, f);
+	/* another battle, or its turns gone back: a state loaded from another moment */
+	{
+		const uint16_t total = emu_read16(s, SRJ_TOTAL), turns = emu_read16(s, SRJ_TURNS);
+		if (scene <= 1 && (total != srjTotal || turns < srjTurnsWas)) srj_forget(), srjFreeLast = false;
+		if (scene <= 1) srjTotal = total, srjTurnsWas = turns;
+	}
+	const bool freeWas = srjFreeLast;
+	if (phase != srjPhaseWas) {
+		if (phase == 1) srjSwept = false;
+		srjPhaseWas = phase;
+	}
+	srjWhy = "-";
+	srjFreeLast = false;
+	const bool inBattle = phase == 1 || phase == 2;
+	const bool minimap = scene == 1 && (disp & 0x0F00) == 0x0400;
+	if (scene > 1) {
+		if (inBattle && srjBattle && ui == SRJ_UI_TALK) {
+			/* a conversation in the battle (SRTJ-1): the logo, the battle kept */
+			show = SRTOG_LOGO, srjWhy = "conversation";
+			srjMisStale = srjHaveMis;
+			if (srjTurn) srjTurnTalk = true;
+			if (srjDef) srjDefTalk = true;
+		} else {
+			srj_forget();
+			show = SRTOG_LOGO, srjWhy = "outside a battle";
+		}
+	} else if (!inBattle) {
+		show = SRTOG_LOGO, srjWhy = "battle not started";
+	} else if (!(disp & 0x0F00)) {
+		srjWhy = "layers off";
+	} else if (minimap) {
+		show = srjBattle ? SRTOG_MISSION : SRTOG_LOGO, srjWhy = "minimap";
+	} else if (scene == 0) {
+		srjWhy = "battle scene";
+		if (srjBattle && phase == 1 && srjTurn && srjHaveTurn) show = SRTOG_TURN, srjTurnTalk = false;
+		if (srjBattle && phase == 2 && srjDef) show = SRTOG_PIC, pic = srjDefPic, srjDefAt = 0xFFFFFFFFu, srjDefTalk = false;
+	} else if (ui == SRJ_UI_TALK) {
+		show = SRTOG_LOGO, srjWhy = "conversation";
+		srjMisStale = srjHaveMis;
+		if (srjTurn) srjTurnTalk = true;
+		if (srjDef) srjDefTalk = true;
+	} else if (phase == 2) {
+		srjTurn = srjHoverOwn = false;
+		if (!srjBattle) {
+			show = SRTOG_LOGO;
+		} else if (ui == SRJ_UI_FORECAST) {
+			/* its attack: the unit attacked, on the forecast's right, by its name (SRTJ-6), once the forecast has
+			 * finished coming in (on the copy) */
+			aw_run(s, 0, 30);
+			emu_fb_copy(s, f);
+			const uint32_t name = emu_read8(s, SRJ_UI) == SRJ_UI_FORECAST ? srj_forecast_name(f) : 0;
+			show = SRTOG_MISSION, srjDef = false, srjWhy = "unit attacked not known";
+			for (int k = 0; k < srjKnownN; ++k) {
+				if (srjKnown[k].name == name) {
+					memcpy(srjDefPic, srjKnown[k].pic, GBA_W * GBA_H * 4);
+					pic = srjDefPic, show = SRTOG_PIC, srjDef = true, srjDefAt = 0xFFFFFFFFu, srjDefTalk = false;
+					srjWhy = "unit attacked";
+				}
+			}
+		} else if (srjDef && srjDefTalk) {
+			srjWhy = "after a conversation in an attack";
+		} else if (srjDef && (srjDefAt == 0xFFFFFFFFu || at == srjDefAt || !srjDefLeft)) {
+			if (srjDefAt == 0xFFFFFFFFu) srjDefAt = at, srjDefLeft = false;
+			else if (at != srjDefAt) srjDefLeft = true;
+			show = SRTOG_PIC, pic = srjDefPic;
+		} else {
+			srjDef = false;
+			show = SRTOG_MISSION;
+		}
+	} else if (ui == 0) {
+		srjDef = false;
+		if (freeWas && at == srjHoverAt && !srjTurn) {
+			srjFreeLast = true;
+			srjWhy = "same square";
+			if (!srjSwept) {
+				srj_sweep(s, state);
+				if (emu_cancelled(s)) return "called off";
+				srjSwept = true, srjWhy = "same square, units swept";
+			}
+		} else {
+			/* the cursor free: B on the copy, its window if there's a unit (SRTJ-4) */
+			aw_run(s, 0, 16);
+			const bool rested = srj_at(s) == at;
+			aw_tap(s, K_B, 1);
+			aw_run(s, 0, 30);
+			const bool still = rested && srj_at(s) == at;
+			const bool window = still && emu_read8(s, SRJ_UI) == SRJ_UI_WINDOW;
+			uint32_t* g = fresh[0];
+			if (window) emu_fb_copy(s, g);
+			if (emu_cancelled(s)) return "called off";
+			if (window) {
+				memcpy(srjHover, g, GBA_W * GBA_H * 4);
+				srj_know(srj_window_name(s, g), g);
+				/* the player's? A on the copy opens its commands; an enemy's, its range */
+				bool own = false;
+				if (emu_state_load(s, state)) {
+					emu_frame(s, 0);
+					aw_run(s, 0, 16);
+					aw_tap(s, K_A, 1);
+					aw_run(s, 0, 30);
+					own = emu_read8(s, SRJ_UI) == SRJ_UI_COMMANDS;
+				}
+				if (emu_cancelled(s)) return "called off";
+				srjBattle = true, srjTurn = false, srjHoverOwn = own, srjHoverAt = at, srjFreeLast = true;
+				show = SRTOG_HOVER;
+				if (!srjHaveMis || srjMisStale) srj_mission(s, state, srjMis);
+			} else if (still) {
+				/* an empty square */
+				srjBattle = true, srjTurn = srjHoverOwn = false, srjHoverAt = at, srjFreeLast = true;
+				show = SRTOG_MISSION;
+			} else if (srjTurn) {
+				show = srjHaveTurn && !srjTurnTalk ? SRTOG_TURN : SRTOG_HOLD;
+			} else {
+				srjWhy = !rested ? "the cursor still moving" : "B moved the cursor";
+			}
+			if (emu_cancelled(s)) return "called off";
+		}
+	} else if (srjTurn) {
+		show = srjHaveTurn && !srjTurnTalk ? SRTOG_TURN : SRTOG_HOLD;
+		if (srjTurnTalk) srjWhy = "after a conversation in a turn";
+	} else if (srjBattle && srjHoverOwn && at == srjHoverAt && ui != SRJ_UI_WINDOW && ui != SRJ_UI_MENU) {
+		/* the unit picked: its window for the turn (SRTJ-5) */
+		memcpy(srjTurnPic, srjHover, GBA_W * GBA_H * 4);
+		srjTurn = srjHaveTurn = true, srjTurnTalk = false;
+		show = SRTOG_TURN;
+	} else if (ui == SRJ_UI_WINDOW && srjBattle && at == srjHoverAt) {
+		show = SRTOG_HOVER, srjWhy = "its window";
+	} else if (srjBattle && (ui == SRJ_UI_MENU || ui == SRJ_UI_MISSION)) {
+		show = SRTOG_MISSION, srjWhy = "map menu";
+	} else srjWhy = "something over the map";
+	if (show == SRTOG_MISSION) {
+		const bool have = srjBattle && srj_mission(s, state, srjMis);
+		if (emu_cancelled(s)) return "called off";
+		if (have) memcpy(srjLast, srjMis, GBA_W * GBA_H * 4);
+		srjLastOn = have;
+	} else if (show == SRTOG_HOVER || show == SRTOG_TURN || show == SRTOG_PIC) {
+		memcpy(srjLast, show == SRTOG_HOVER ? srjHover : show == SRTOG_TURN ? srjTurnPic : pic, GBA_W * GBA_H * 4);
+		srjLastOn = true;
+	} else if (show == SRTOG_LOGO) {
+		srjLastOn = false;
+	}
+	if (getenv("GBADS_DEBUG"))
+		fprintf(stderr, "srj: scene %d ui %d disp %04x phase %d at %08x show %d battle %d turn %d own %d def %d mis %d last %d known %d why %s\n",
+		        scene, ui, disp, phase, at, show, srjBattle, srjTurn, srjHoverOwn, srjDef, srjHaveMis, srjLastOn, srjKnownN, srjWhy);
+	*nOut = 1;
+	uint32_t* o = out[0];
+	for (int i = 0; i < w * h; ++i) o[i] = MAP_BG_NAVY;
+	for (int y = 0; srjLastOn && y < GBA_H && y < h; ++y) {
+		for (int x = 0; x < GBA_W && x < w; ++x) o[y * w + x] = srjLast[y * GBA_W + x] | 0xFF000000;
+	}
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Sword of Mana
  *
  * The second screen: the Status screen (START's ring > Status > Status),
@@ -5220,6 +5571,372 @@ static const char* top_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ------------------------------ Riviera: The Promised Land
+ *
+ * docs/games/riviera-the-promised-land.md, "Addresses", has where these come from. The table of a battle's fighters is
+ * 9 slots of 0x38 bytes, the player's from 0, the enemies from 5; +0x14 the health as it's drawn (it runs down),
+ * +0x16 the most it can be. The other screens are told by the registers and by the white titles and lines they draw. */
+#define RIV_FIGHTERS 0x02007A00 /* (Japan's the same) */
+#define RIV_SCREEN 0x020069EC /* the game's screen while exploring: 2 moving, 3 looking, 4 the map, 5 SELECT's menu and all it opens */
+#define RIV_V_OFF 0xF0000001  /* 1 anywhere but walking the stages and a battle: the logo; and with the game's own map or status open */
+#define RIV_V_OPEN 0xF0000002 /* 1 where START opens the map (exploring) or the battle's menu (choosing an item) */
+#define RIV_V_KEY 0xF0000003  /* what the picture is about: the little map in the corner; the fighter choosing and everyone's health */
+#define RIV_V_STAGE 0xF0000004 /* 1 while exploring, the little map in the corner */
+static bool riv_white(Emu* e, int x, int y) {
+	uint32_t c = emu_pixel(e, x, y);
+	return (c & 0xF0F0F0) == 0xF0F0F0;
+}
+static bool riv_line(Emu* e, int x0, int x1, int y) {
+	for (int x = x0; x <= x1; x += 4) if (!riv_white(e, x, y)) return false;
+	return true;
+}
+/* From the first frame of a battle's field: BG0 at priority 0 (0x0041 everywhere else, and for some frames between two
+ * turns), or the Over Drive gauge drawn (its tiles, on BG1's second row). Not Triumph: the gauge gone, no enemy left. */
+static bool riv_battle(Emu* e) {
+	if ((emu_read16(e, 0x06000840) & 0xFFF0) == 0x8200) return true;
+	if (emu_io16(e, 0x08) != 0x0040) return false;
+	for (uint32_t i = 5; i < 9; ++i) if (emu_read16(e, RIV_FIGHTERS + i * 0x38 + 0x14)) return true;
+	return false;
+}
+/* the stages: the window over the corner's little map (MAP, or T.P while looking), kept through the talk there */
+static bool riv_stage(Emu* e) {
+	return emu_io16(e, 0x08) == 0x0041 && emu_io16(e, 0x40) == 0x0038 && emu_io16(e, 0x44) == 0x0018;
+}
+/* a screen with a title: the white line under it, right across but for a portrait over its right half (the titles
+ * themselves are other words in Japan) */
+static bool riv_titled(Emu* e) {
+	return riv_line(e, 2, 98, 28) && !riv_white(e, 60, 32) && !riv_white(e, 2, 23);
+}
+/* the map: with the place's name on its white plate */
+static bool riv_map(Emu* e) {
+	if (!riv_titled(e) || riv_white(e, 124, 45)) return false;
+	/* (its two ends: the letters touch its edges) */
+	for (int y = 41; y <= 50; y += 3) if (!riv_white(e, 129, y) || !riv_white(e, 232, y) || !riv_white(e, 238, y)) return false;
+	return true;
+}
+static bool riv_status(Emu* e) {
+	return riv_battle(e) && riv_titled(e);
+}
+/* choosing an item in a battle: the box with the name and the health, its bottom and right lines */
+static bool riv_pick(Emu* e) {
+	return riv_battle(e) && (emu_io16(e, 0x00) & 0x4000) && riv_line(e, 30, 106, 86) && riv_white(e, 110, 70) && riv_white(e, 110, 80);
+}
+/* the battle's menu, slid in: WAIT's white plate */
+static bool riv_menu(Emu* e) {
+	return riv_line(e, 0, 64, 10) && riv_line(e, 0, 64, 18) && riv_white(e, 95, 14) && riv_line(e, 0, 60, 24) && !riv_white(e, 20, 27);
+}
+static int riv_fighters(Emu* e) {
+	int n = 0;
+	for (uint32_t i = 0; i < 9; ++i) n += emu_read16(e, RIV_FIGHTERS + i * 0x38 + 0x16) != 0;
+	return n;
+}
+/* the white pixels of a box, hashed */
+static uint32_t riv_hash(Emu* e, int x0, int y0, int x1, int y1) {
+	uint32_t h = 2166136261u;
+	for (int y = y0; y <= y1; ++y) for (int x = x0; x <= x1; ++x) h = (h ^ (uint32_t) riv_white(e, x, y)) * 16777619u;
+	return h;
+}
+/* the corner's little map, by its tiles (it isn't drawn on the game screen any more: RIV-8) */
+static uint32_t riv_place(Emu* e) {
+	uint32_t h = 2166136261u;
+	for (uint32_t y = 0; y < 3; ++y) for (uint32_t x = 0; x < 7; ++x) {
+		const uint16_t t = emu_read16(e, 0x06000000 + y * 64 + x * 2);
+		h = (h ^ t) * 16777619u;
+		for (uint32_t i = 0; i < 32; i += 4) h = (h ^ emu_read32(e, 0x06000000 + (t & 0x3FF) * 32 + i)) * 16777619u;
+	}
+	return h | 1;
+}
+static uint32_t riv_key(Emu* e) {
+	if (riv_pick(e)) {
+		uint32_t h = riv_hash(e, 30, 66, 108, 84);
+		for (uint32_t i = 0; i < 9; ++i) h = (h ^ emu_read32(e, RIV_FIGHTERS + i * 0x38 + 0x14)) * 16777619u;
+		return h | 1;
+	}
+	return riv_stage(e) ? riv_place(e) : 0;
+}
+/* SELECT's menu and what it opens, and the four frames it takes to close (its window still set) */
+static bool riv_select(Emu* e) {
+	const int m = emu_read8(e, RIV_SCREEN);
+	return m == 5 || ((m == 2 || m == 3) && emu_io16(e, 0x40) == 0x0B45);
+}
+/* the corner's little map on BG0, or about to be: 2 and 3 come up to five frames before it's drawn as a screen closes, and
+ * it stays, in its window, for some frames after they go as one opens (RIV-8) */
+static bool riv_corner(Emu* e) {
+	const int m = emu_read8(e, RIV_SCREEN);
+	return !riv_battle(e) && (m == 2 || m == 3 || (riv_stage(e) && (emu_io16(e, 0x00) & 0x2000)));
+}
+static uint32_t riv_virt(Emu* e, uint32_t addr) {
+	/* (not SELECT's menu while exploring, nor what it opens: the map stays, RIV-2) */
+	if (addr == RIV_V_OFF) return riv_battle(e) ? riv_status(e) : !riv_stage(e) && !riv_select(e);
+	if (addr == RIV_V_STAGE) return riv_corner(e);
+	if (addr == RIV_V_OPEN) return riv_pick(e) || (riv_stage(e) && (emu_io16(e, 0x00) & 0x2000));
+	if (addr == RIV_V_KEY) return riv_key(e);
+	return 0;
+}
+#define RIV_PAGES 8
+BIG_FILE2(uint32_t, rivPage, RIV_PAGES, GBA_W * GBA_H)
+#define rivPage (rivPageGet())
+/* whose pages they are, and how many: forgotten with the pictures as a game ends (composers_forget) */
+static struct {
+	uint32_t key;
+	int n;
+} rivKept;
+/* Exploring: START's Map Of, with the place's name and what's told of it (RIV-2). In a battle, while an item is chosen:
+ * START, then A (Status, where the choice starts) opens the Battle Status of whoever is choosing; RIGHT goes round the
+ * other fighters, till the first one's portrait is back (RIV-3, RIV-4). A turn's pages are opened once and kept. */
+static const char* riv_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	int max = *n < RIV_PAGES ? *n : RIV_PAGES;
+	*n = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!riv_battle(s)) {
+		if (!riv_stage(s)) return "not exploring";
+		aw_run_blind(s, K_START, 3);
+		if (!up_held(s, riv_map, 12, 100)) return "map button did nothing";
+		/* the mark of where you are pulses: the brightest picture of a pulse */
+		long best = -1;
+		for (int f = 0; f < 40 && !emu_cancelled(s); ++f) {
+			emu_frame(s, 0);
+			long lit = 0;
+			for (int y = 35; y < 118; ++y) for (int x = 0; x < 96; ++x) lit += emu_pixel(s, x, y) >> 8 & 0xFF;
+			if (lit > best) best = lit, fb_out(s, out[0], w, h);
+		}
+		if (best < 0) return "called off";
+		*n = 1;
+		return NULL;
+	}
+	if (!riv_pick(s)) return "nobody is choosing";
+	const uint32_t key = riv_key(s);
+	if (!rivKept.n || key != rivKept.key) {
+		int all = riv_fighters(s);
+		rivKept.n = 0;
+		aw_run_blind(s, K_START, 3);
+		/* (the fighters go on moving: the plates held, not the picture) */
+		if (!up_held(s, riv_menu, 24, 120)) return "map button did nothing";
+		aw_run_blind(s, K_A, 3);
+		if (!up_held(s, riv_status, 24, 120)) return "map button did nothing (A)";
+		int got = 0;
+		while (got < max && got < all) {
+			const uint32_t* fb = emu_fb(s);
+			/* (round again: the portrait of the first) */
+			bool first = got > 0;
+			for (int y = 40; y < 150 && first; ++y) first = !memcmp(&fb[y * GBA_W + 150], &rivPage[0][y * GBA_W + 150], 80 * 4);
+			if (first) break;
+			fb_out(s, rivPage[got++], GBA_W, GBA_H);
+			if (got >= max || got >= all) break;
+			aw_run_blind(s, K_RIGHT, 3);
+			aw_run_blind(s, 0, 10);
+			if (!up_held(s, riv_status, 24, 120)) break;
+		}
+		if (emu_cancelled(s)) return "called off";
+		rivKept.n = got, rivKept.key = key;
+	}
+	for (int i = 0; i < rivKept.n && i < max; ++i) {
+		for (int y = 0; y < GBA_H; ++y) memcpy(&out[i][y * w], &rivPage[i][y * GBA_W], GBA_W * 4);
+	}
+	*n = rivKept.n < max ? rivKept.n : max;
+	return NULL;
+}
+
+/* ------------------------------ Yggdra Union: We'll Never Fight Alone
+ *
+ * docs/games/yggdra-union.md, "Addresses", has where these come from. The turn's card (YU_TURN): +0 its skill's sort (0
+ * for the enemy's), +1 the moves left, +2 its power, +4 its number (0 from a battlefield's start until the first card is
+ * played). The units (YU_UNITS): 0x28 bytes each, +0xC morale, +0x10 its most. Japan's lie a little lower. */
+#define YU_TURN(e) ((e)->gameCode[3] == 'J' ? 0x03004874u : 0x03004908u)
+#define YU_AT(e) ((e)->gameCode[3] == 'J' ? 0x030048A8u : 0x0300493Cu) /* the unit under the cursor (its address, 0: none) */
+#define YU_UNITS(e) ((e)->gameCode[3] == 'J' ? 0x02017D04u : 0x02017D24u)
+#define YU_UNIT_SIZE 0x28u
+#define YU_LIST 0x030037B8   /* the Unit List's cursor: its column, then its row (0: the player's units, 1: the enemy's) */
+#define YU_CHOSEN 0x0300380F /* the unit it's on, by its place in the table */
+#define YU_V_OFF 0xF0000001  /* 1 anywhere but a battlefield and its fights: the logo */
+#define YU_V_FREE 0xF0000002 /* 1 while the player moves the cursor on the field, or a unit */
+#define YU_V_KEY 0xF0000003  /* what the pictures are about: the unit under it as it is, or nobody, and the turn's card */
+#define YU_V_HUD 0xF0000004  /* never: there's no HUD to move (`hud` is there for fadeLit) */
+static bool yu_sprite(Emu* e, int x, int y, int tile) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(e, a);
+		if ((a0 & 0x3FF) == y && (emu_read16(e, a + 2) & 0x1FF) == x && (emu_read16(e, a + 4) & 0x3FF) == tile) return true;
+	}
+	return false;
+}
+static bool yu_field(Emu* e) {
+	return (emu_io16(e, 0x08) & ~0x80) == 0x1C45;
+}
+/* the player's turn, nothing open and nobody picked up: the CARD hand beside the turn's card */
+static bool yu_hand(Emu* e) {
+	return yu_field(e) && emu_io16(e, 0x00) == 0x1661 && emu_io16(e, 0x0A) == 0x1D46 && yu_sprite(e, 48, 146, 550);
+}
+/* a unit of the player's picked up, or on its way: the same without the hand, on the player's card (the enemy's has no
+ * skill's sort). It's still the one "under the cursor", wherever its path has got to */
+static bool yu_picked(Emu* e) {
+	return yu_field(e) && emu_io16(e, 0x00) == 0x1661 && emu_io16(e, 0x0A) == 0x1D46 && emu_read8(e, YU_TURN(e)) && !yu_hand(e);
+}
+/* the unit under the cursor by its place in the table, -1: none */
+static int yu_at(Emu* e) {
+	uint32_t p = emu_read32(e, YU_AT(e)), u = YU_UNITS(e);
+	return p >= u && p < u + 128 * YU_UNIT_SIZE && (p - u) % YU_UNIT_SIZE == 0 ? (int) ((p - u) / YU_UNIT_SIZE) : -1;
+}
+static uint32_t yu_unit_key(Emu* e, int at) {
+	uint32_t h = 2166136261u ^ (uint32_t) at, u = YU_UNITS(e) + (uint32_t) at * YU_UNIT_SIZE;
+	for (uint32_t i = 0; i < YU_UNIT_SIZE; i += 2) h = (h ^ emu_read16(e, u + i)) * 16777619u;
+	return h | 1;
+}
+static uint32_t yu_card_key(Emu* e) {
+	return (emu_read32(e, YU_TURN(e) + 4) << 16 | emu_read16(e, YU_TURN(e) + 2)) + 1;
+}
+static bool yu_off(Emu* e) {
+	uint16_t d = emu_io16(e, 0x00), b1 = emu_io16(e, 0x0A), b2 = emu_io16(e, 0x0C);
+	if (!emu_read32(e, YU_TURN(e) + 4)) return true; /* the talk before a battle, the title */
+	/* choosing the turn's card: TURN's label */
+	if (yu_field(e)) return b1 == 0x1D47 && yu_sprite(e, 104, 72, 580);
+	if (emu_io16(e, 0x08) != 0x1C40) return false; /* a screen being set up */
+	/* a full-screen list, a chapter's card; not a fight's own screens (BG2CNT 0x1EC1 or 0x1EC2: Union Formed, the fight,
+	 * what each side loses); Conditions is 0x1E41 */
+	if (d == 0x1F40) return (b2 & 0xFE) == 0x42 || (b1 == 0x1DC2 && b2 == 0x1E41);
+	return d == 0x1F60 || d == 0x1240 || d == 0x1C40 || d == 0x1940 || d == 0x1E40;
+}
+static uint32_t yu_virt(Emu* e, uint32_t addr) {
+	if (addr == YU_V_OFF) return yu_off(e);
+	if (addr == YU_V_FREE) return yu_hand(e) || (yu_picked(e) && yu_at(e) >= 0);
+	if (addr == YU_V_KEY) {
+		int at = yu_at(e);
+		return yu_hand(e) || (yu_picked(e) && at >= 0) ? ((at >= 0 ? yu_unit_key(e, at) : 0) ^ yu_card_key(e) * 2654435761u) | 1 : 0;
+	}
+	return 0;
+}
+/* How far the game's fade is off a battlefield (hud.fadeLit; YU-8). It fades by its colours, a few at a time, with no
+ * register or palette entry that says so for every screen: read off the picture, its brightest channel going down to black
+ * and its darkest up to white (but for its black rows: the opening's picture whitens while it still opens out over them).
+ * Held screens have 239 or more (a maker's name) and next to nothing. On a battlefield GEN-30's own reading; the LCD off,
+ * white, as at the start: no fade. */
+static int yu_lit(Emu* e, int* white) {
+	int high = 0, low = 255;
+	*white = 0;
+	if (!yu_off(e)) return -1;
+	if (emu_io16(e, 0x00) & 0x80) return 256;
+	for (int y = 0; y < GBA_H && (high < 232 || low > 16); y += 2) {
+		int top = 0, least = 255;
+		for (int x = y / 2 % 3; x < GBA_W; x += 3) {
+			const uint32_t c = emu_pixel_n(e, y * GBA_W + x);
+			for (int k = 0; k < 24; k += 8) {
+				const int v = c >> k & 0xFF;
+				if (v > top) top = v;
+				if (v < least) least = v;
+			}
+		}
+		if (top > high) high = top;
+		if (top && least < low) low = least;
+	}
+	if (high && low > 16) *white = low >= 247 ? 255 : (low - 16) * 255 / 231;
+	return high >= 232 ? 256 : high * 256 / 232;
+}
+static bool yu_menu(Emu* e) {
+	return emu_io16(e, 0x00) == 0x1761 && emu_io16(e, 0x0A) == 0x1D47 && emu_io16(e, 0x50) == 0x1442;
+}
+static bool yu_list(Emu* e) {
+	return emu_io16(e, 0x00) == 0x1F40 && emu_io16(e, 0x0A) == 0x1D41 && (emu_io16(e, 0x0C) & 0xFF) == 0x42 && !top_faded(e);
+}
+static bool yu_page(Emu* e) {
+	return emu_io16(e, 0x00) == 0x1F60 && emu_io16(e, 0x0A) == 0x1DC1 && emu_io16(e, 0x50) == 0;
+}
+static bool yu_conditions(Emu* e) {
+	return emu_io16(e, 0x00) == 0x1F40 && emu_io16(e, 0x0A) == 0x1DC2 && emu_io16(e, 0x0C) == 0x1E41 && !top_faded(e);
+}
+/* the state in the hidden copy, a unit picked up put down again: B, once for each step of its path */
+static bool yu_start(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return false;
+	emu_frame(s, 0);
+	for (int i = 0; i < 16 && yu_picked(s) && !emu_cancelled(s); ++i) aw_run_blind(s, K_B, 3), aw_run(s, 0, 12);
+	return yu_hand(s);
+}
+/* the main menu's Conditions, the third from its end (it wraps), its lines slid in */
+static const char* yu_open_conditions(Emu* s, const void* state) {
+	if (!yu_start(s, state)) return "not on the field";
+	aw_run_blind(s, K_L, 3);
+	if (!up_held(s, yu_menu, 14, 60)) return "map button did nothing";
+	for (int i = 0; i < 3; ++i) aw_run_blind(s, K_UP, 3), aw_run_blind(s, 0, 7);
+	aw_run_blind(s, K_A, 3);
+	return up_held(s, yu_conditions, 60, 160) ? NULL : "map button did nothing (A)";
+}
+/* the main menu's list `down` rows below View Map, opened */
+static const char* yu_open(Emu* s, const void* state, int down) {
+	if (!yu_start(s, state)) return "not on the field";
+	aw_run_blind(s, K_L, 3);
+	if (!up_held(s, yu_menu, 14, 60)) return "map button did nothing";
+	for (int i = 0; i < down; ++i) aw_run_blind(s, K_DOWN, 3), aw_run_blind(s, 0, 7);
+	aw_run_blind(s, K_A, 3);
+	return up_held(s, yu_list, 50, 140) ? NULL : "map button did nothing (A)";
+}
+#define YU_KEPT 8
+BIG_FILE2(uint32_t, yuKept, YU_KEPT + 2, GBA_W * GBA_H) /* the units', the card, Conditions */
+#define yuKept (yuKeptGet())
+/* what each is of, and the next unit's place: forgotten with the pictures as a game ends (composers_forget) */
+static struct {
+	uint32_t unit[YU_KEPT], card, cond;
+	int next;
+} yuHave;
+/* The unit under the cursor: its Status page, from L's Unit List, SELECT on the unit (YU-2, YU-3); behind the toggle the
+ * turn's card, the first of L's Card List, SELECT (YU-4). The list's cursor is put on the unit here, in the hidden copy:
+ * it's the row and the column that say which. The last units' pages are kept, so going back to one shows it at once.
+ * Nobody under the cursor: L's Conditions in the Status page's place, taken once a card (YU-3). */
+static const char* yu_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	int max = *n;
+	*n = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 1) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int at = yu_at(s), slot = 0;
+	if (!yu_hand(s) && !(yu_picked(s) && at >= 0)) return "not on the field";
+	const uint32_t uk = at >= 0 ? yu_unit_key(s, at) : 0, ck = yu_card_key(s);
+	if (at < 0) {
+		slot = YU_KEPT + 1;
+		if (yuHave.cond != ck) {
+			const char* err = yu_open_conditions(s, state);
+			if (err) return err;
+			fb_out(s, yuKept[slot], GBA_W, GBA_H);
+			yuHave.cond = ck;
+		}
+	} else {
+		while (slot < YU_KEPT && yuHave.unit[slot] != uk) ++slot;
+	}
+	if (slot == YU_KEPT) {
+		const char* err = yu_open(s, state, 1);
+		if (err) return err;
+		bool on = false;
+		for (int i = 0; i < 2 * 16 && !on; ++i) {
+			emu_write8(s, YU_LIST, (uint8_t) (i % 16));
+			emu_write8(s, YU_LIST + 1, (uint8_t) (i / 16));
+			emu_frame_blind(s, 0);
+			on = emu_read8(s, YU_CHOSEN) == at;
+		}
+		if (!on) return "not in the list";
+		aw_run_blind(s, K_SELECT, 3);
+		if (!up_held(s, yu_page, 60, 160)) return "map button did nothing (SELECT)";
+		slot = yuHave.next;
+		yuHave.next = (yuHave.next + 1) % YU_KEPT;
+		fb_out(s, yuKept[slot], GBA_W, GBA_H);
+		yuHave.unit[slot] = uk;
+	}
+	if (max > 1 && ck != yuHave.card) {
+		const char* err = yu_open(s, state, 2);
+		if (err) return err;
+		aw_run_blind(s, K_SELECT, 3);
+		if (!up_held(s, yu_page, 60, 160)) return "map button did nothing (SELECT)";
+		fb_out(s, yuKept[YU_KEPT], GBA_W, GBA_H);
+		yuHave.card = ck;
+	}
+	for (int i = 0; i < 2 && i < max; ++i) {
+		const uint32_t* p = yuKept[i ? YU_KEPT : slot];
+		for (int y = 0; y < GBA_H; ++y) memcpy(&out[i][y * w], &p[y * GBA_W], GBA_W * 4);
+		*n = i + 1;
+	}
+	return NULL;
+}
+
 /* ------------------------------ Yu-Gi-Oh! The Sacred Cards and Reshef of Destruction
  *
  * The second screen (YSC-1 to YSC-3; Reshef's RSD-1 to RSD-3): the Details
@@ -6298,6 +7015,71 @@ static const char* yw_compose_us(Emu* s, const void* state, uint32_t* out, int w
 }
 static const char* yw_compose_jp(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	return yw_compose_for(&ywJP, s, state, out, w, h);
+}
+
+/* ------------------------------------------------------ Lilo & Stitch
+ *
+ * docs/games/lilo-and-stitch.md. START's screen, a blue panel with three boxes (the same in every kind of level; Europe's has a moon
+ * behind it, and its boxes are wider),
+ * taken on the hidden copy without its sprites (the password, the advice, the choices), the level's HUD laid out in the
+ * boxes: lives and health, the counts, the charge and the points. */
+#define LAS_V_PLAY 0xF0000001u
+#define LAS_V_STAY 0xF0000002u
+#define LAS_V_HOLD 0xF0000003u
+#define LAS_V_SOON 0xF0000004u
+/* the HUD's face: 16x16 at 0,2 in palette 14 (Stitch, Lilo or the ship; its tile moves with what else is shown) */
+#define LAS_NEXT 0x02006184 /* the sprites the game has made ready for the next frame */
+static bool las_face(Emu* e, uint32_t list) {
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a = emu_read16(e, list + i * 8), b = emu_read16(e, list + 2 + i * 8), c = emu_read16(e, list + 4 + i * 8);
+		if ((a & 0xC3FF) == 2 && (b & 0xC1FF) == 0x4000 && c >> 12 == 14 && !(c & 0xC00)) return true;
+	}
+	return false;
+}
+static bool las_play(Emu* e) { return (emu_read16(e, 0x04000000) & 0x1000) && las_face(e, 0x07000000); }
+/* the pause panel's colours: none in the first palette, its own in the second */
+static bool las_panel_colours(Emu* e) {
+	for (int i = 1; i < 16; ++i)
+		if (emu_read16(e, 0x05000000 + i * 2)) return false;
+	return (emu_read16(e, 0x04000000) & 0x1F47) == 0x1140 && emu_read16(e, 0x04000008) == 0x0004 && emu_read16(e, 0x05000024);
+}
+static uint32_t las_virt(Emu* e, uint32_t addr) {
+	if (addr == LAS_V_PLAY) return las_play(e);
+	/* (a frame before it's drawn too: never on the game screen as a level comes up, LAS-2) */
+	if (addr == LAS_V_SOON) return las_play(e) || ((emu_read16(e, 0x04000000) & 0x1000) && las_face(e, LAS_NEXT));
+	const bool fading = (emu_io16(e, 0x50) & 0xC0) == 0xC0 && (emu_io16(e, 0x54) & 0x1F);
+	if (addr == LAS_V_HOLD) return fading || !las_play(e);
+	if (addr == LAS_V_STAY) {
+		/* into the pause and back the game takes its sprites away while it fades: the HUD stays while the picture is still
+		 * this level's (its first colours, which don't move) or the panel's (LAS-4) */
+		static uint32_t level, fromPanel;
+		uint32_t now = 1;
+		for (int i = 0; i < 32; ++i) now = now * 31 + emu_read16(e, 0x05000000 + i * 2);
+		const bool panel = las_panel_colours(e);
+		if (las_play(e) && !panel) level = now, fromPanel = 0;
+		else if (panel && !level) fromPanel = 1; /* (a state loaded in the pause) */
+		else if (fromPanel && fading) level = now, fromPanel = 0;
+		return las_play(e) || panel || now == level;
+	}
+	return 0;
+}
+/* the panel: the green edges of its three boxes, black inside */
+static bool las_panel(Emu* e) {
+	const uint32_t* fb = emu_fb(e);
+	const uint32_t green = 0x73FF63;
+	return (fb[53 * GBA_W + 150] & 0xFFFFFF) == green && (fb[90 * GBA_W + 100] & 0xFFFFFF) == green && (fb[157 * GBA_W + 100] & 0xFFFFFF) == green &&
+	       (fb[62 * GBA_W + 100] & 0xFFFFFF) == green && !(fb[50 * GBA_W + 100] & 0xFFFFFF) && !(fb[154 * GBA_W + 100] & 0xFFFFFF);
+}
+static const char* las_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!las_play(s)) return "not in a level";
+	if (las_panel(s)) return "paused in the game";
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, las_panel, 4, 90)) return "the pause panel didn't come up";
+	paint_layers(s, out, w, 0x0F, 0, 0, GBA_W - 1, GBA_H - 1);
+	return NULL;
 }
 
 /* ---------------------------------------------------------- Zoids: Legacy
@@ -8383,6 +9165,74 @@ static void cha_jpn(MapProfile* p) {
 	cha_ram(p, CHA_IN_LEVEL_JPN, CHA_PART_JPN);
 }
 
+/* ------------------------------ Urban Yeti!
+ *
+ * One release. docs/games/urban-yeti.md, "Addresses", has where these come from. The game's screens are told by the
+ * display registers' mode and layers with what the screen has drawn: the HUD's own sprites, the pause picture's own
+ * pixels. */
+#define YETI_V_WALK 0xF0000001 /* 1 walking about, the clock and the health up */
+#define YETI_V_MINI 0xF0000002 /* 1 in a minigame, its counters up */
+#define YETI_V_HELD 0xF0000003 /* 1 paused: the picture in its frame (walking), or a minigame with its counters away */
+/* a sprite of the HUD's: this tile and palette, priority 0, shape and size (LS_SHAPE's numbers), at the screen's left */
+static bool yeti_obj(Emu* e, int tile, int pal, int size) {
+	for (uint32_t i = 0; i < 128; ++i) {
+		uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000002 + i * 8);
+		if ((a0 & 0x0300) == 0x0200 || (a0 >> 14) != 0 || (a1 >> 14) != size || (a1 & 0x1FF) != 0) continue;
+		uint16_t a2 = emu_read16(e, 0x07000004 + i * 8);
+		if ((a2 & 0x3FF) == tile && (a2 >> 12) == pal && !(a2 & 0x0C00)) return true;
+	}
+	return false;
+}
+/* The pause screen's painting: a 256-colour picture (display mode 4), told by its own pixels at four places */
+static bool yeti_painting(Emu* e) {
+	static const struct { uint32_t at, px; } is[4] = {
+		{ 20 * 240 + 60, 0x27272727 }, { 60 * 240 + 72, 0x64646464 }, { 100 * 240 + 68, 0x1D1D5171 }, { 140 * 240 + 60, 0x7D827F25 },
+	};
+	uint16_t d = emu_io16(e, 0x00);
+	if ((d & 7) != 4) return false;
+	for (int i = 0; i < 4; ++i) if (emu_read32(e, ((d & 0x10) ? 0x0600A000 : 0x06000000) + is[i].at) != is[i].px) return false;
+	return true;
+}
+static uint32_t yeti_virt(Emu* e, uint32_t addr) {
+	const uint16_t d = emu_io16(e, 0x00);
+	/* the soup kitchen and the chicken ranch: display mode 4 with BG2 alone, the counters one 64x64 sprite; the discus
+	 * rink and the sewer: mode 0 with BG1 and BG2, the counters on BG1 */
+	const bool board = (d & 0x0F07) == 0x0404, rink = (d & 0x0F07) == 0x0600 && emu_io16(e, 0x0E) == 0x0F0C;
+	const bool counters = board && (yeti_obj(e, 708, 2, 3) || yeti_obj(e, 960, 1, 3));
+	if (addr == YETI_V_WALK) return (d & 0x0807) == 0x0800 && yeti_obj(e, 981, 4, 1);
+	if (addr == YETI_V_MINI) return counters || rink;
+	if (addr == YETI_V_HELD) {
+		/* (and the streets darkening on the way there, the clock and the health already gone) */
+		const bool dimming = (d & 0x0807) == 0x0800 && emu_io16(e, 0x0E) == 0x1F08 && (emu_io16(e, 0x50) >> 6 & 3) == 3;
+		return (board && !counters) || dimming || yeti_painting(e);
+	}
+	return 0;
+}
+/* The painting (UY-2): START on the hidden copy fades to it, and it's up a third of a second before the words come. The
+ * same picture every time, so it's opened once and kept. */
+static const char* yeti_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	static uint32_t kept[GBA_W * GBA_H]; /* (the hidden copy's thread alone) */
+	static bool have;
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!have) {
+		if (!emu_state_load(s, state)) return "state load failed";
+		emu_frame_blind(s, 0);
+		aw_run_blind(s, K_START, 4);
+		emu_layers(s, 1u << 2); /* (the words are sprites) */
+		bool up = false;
+		for (int f = 0; f < 150 && !up && !emu_cancelled(s); ++f) {
+			emu_frame(s, 0);
+			/* faded in all the way: BLDCNT's darkening over */
+			up = yeti_painting(s) && ((emu_io16(s, 0x50) >> 6 & 3) != 3 || !(emu_io16(s, 0x54) & 0x1F));
+		}
+		if (up) emu_frame(s, 0), fb_out(s, kept, GBA_W, GBA_H), have = true;
+		emu_layers(s, 0x1F);
+		if (!have) return "map button did nothing";
+	}
+	for (int y = 0; y < GBA_H; ++y) memcpy(&out[y * w], &kept[y * GBA_W], GBA_W * 4);
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Lady Sia
  *
  * The level the game is in or loading, the byte at 0x03000B50
@@ -8409,6 +9259,158 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 		return ((l >= 0x10 && l <= 0x33) || l == LS_JAIL) && emu_read8(e, LS_PAUSE) == 3;
 	}
 	return 0;
+}
+
+/* ------------------------------------------------------ Lilo & Stitch 2
+ *
+ * docs/games/lilo-and-stitch-2.md. The game fades to white (into the pause menu and back) and to black by the display's
+ * brightness: the HUD's picture is held as it was then and the whole second screen follows the fade (hud.fadeWhole), or
+ * the picture kept through the pause would be the last one, all white (LAS2-4). For a conversation the HUD's own layer
+ * scrolls: the HUD off the top, the words in at the bottom, on the game screen, the last HUD picture held (LAS2-3).
+ * Behind the HUD is the map the level was chosen on, which the pause's Exit to Map goes to (LAS2-2). */
+#define LS2_V_HELD 0xF0000001u
+#define LS2_V_TAKE 0xF0000002u
+#define LS2_V_MAP 0xF0000003u
+#define LS2_REST 0x1FE /* the HUD's layer's scroll with the HUD in its place */
+static bool ls2_fading(Emu* e) { return (emu_io16(e, 0x50) & 0x80) && (emu_io16(e, 0x54) & 0x1F); }
+static bool ls2_level(Emu* e) { return emu_read16(e, 0x0400000E) == 0x0604 && (emu_read16(e, 0x04000000) & 0x1807) == 0x1800; }
+static bool ls2_pause(Emu* e) { return emu_read16(e, 0x04000008) == 0x0007 && (emu_read16(e, 0x04000000) & 0x1F07) == 0x0F00 && !ls2_fading(e); }
+static bool ls2_map(Emu* e) { return emu_read16(e, 0x04000008) == 0x400B && emu_read16(e, 0x0400000E) == 0x4409 && (emu_read16(e, 0x04000000) & 0x1F07) == 0x1500; }
+static uint32_t ls2_virt(Emu* e, uint32_t addr) {
+	const bool talking = (emu_io16(e, 0x1E) & 0x1FF) != LS2_REST;
+	if (addr == LS2_V_HELD) return ls2_fading(e) || talking;
+	if (addr == LS2_V_MAP) return ls2_map(e);
+	/* (once a level: the map doesn't change in it) */
+	return addr == LS2_V_TAKE && ls2_level(e) && !ls2_fading(e) && !talking && !profilesMapPic;
+}
+/* the words of the pause menu's page (BG2) */
+static uint32_t ls2_words(Emu* e) {
+	const uint16_t* map = emu_vram(e) + (0xB800 >> 1);
+	uint32_t v = 0;
+	for (int i = 0; i < 32 * 14; ++i) v = v * 31 + map[i];
+	return v;
+}
+static const char* ls2_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "picture of another size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!ls2_level(s)) return "not in a level";
+	aw_run(s, 0, 1);
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, ls2_pause, 4, 180)) return "the pause menu didn't come up";
+	for (int i = 0; i < 2; ++i) aw_tap(s, K_DOWN, 1), aw_run(s, 0, 8);
+	uint32_t was = ls2_words(s);
+	aw_tap(s, K_A, 1);
+	/* (the page changes, then holds still) */
+	int f = 0, held = 0;
+	for (; f < 240 && held < 8 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = ls2_words(s) != was && ls2_pause(s) ? held + 1 : 0;
+	}
+	if (held < 8) return "Are you sure? didn't come up";
+	aw_tap(s, K_UP, 1);
+	aw_run(s, 0, 8);
+	aw_tap(s, K_A, 1);
+	for (f = held = 0; f < 420 && held < 20 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		held = ls2_map(s) && !ls2_fading(s) ? held + 1 : 0;
+	}
+	if (held < 20) return "the map didn't come up";
+	fb_out(s, out, w, h);
+	for (int i = 0; i < w * h; ++i) {
+		const uint32_t c = out[i];
+		const uint32_t r = (c & 0xFF) * 60 / 100, g = (c >> 8 & 0xFF) * 60 / 100, b = (c >> 16 & 0xFF) * 60 / 100;
+		out[i] = 0xFF000000u | b << 16 | g << 8 | r;
+	}
+	return NULL;
+}
+
+/* ------------------------------ CIMA: The Enemy (Frontier Stories in Japan)
+ *
+ * The same screens, registers and tile maps in both releases. docs/games/cima-the-enemy.md, "Addresses", has where
+ * these come from. The display registers hardly ever change, so the screens are told by their tile maps. */
+#define CIMA_HUD 0x06007800   /* BG3's tile map: the leader's name on row 0, their health bar on row 1, both from column 1 */
+#define CIMA_FRAME 0x06007000 /* BG2's tile map: the party screen's frames */
+#define CIMA_V_TITLE 0xF0000001 /* 1 from power-on through the title */
+#define CIMA_V_WALK 0xF0000002  /* 1 while the player can walk about (the health bar up), the party screen closed */
+#define CIMA_V_PARTY 0xF0000003 /* 1 while the player has the party screen open */
+#define CIMA_V_BAR 0xF0000004   /* the name and the health bar, hashed (0 while they're away) */
+#define CIMA_V_HIDE 0xF0000005  /* 1 where the name and the bar are, or are about to be (CIMA-7) */
+/* the pointer: the one 16x16 sprite in palette 15 */
+static const SpriteRule cimaHide[1] = { { -64, -64, 255, 159, 0, 1023, -1, 1u << 15 } };
+static bool cima_party(Emu* e) {
+	/* the bottom frame's top edge and its left side, on rows 10 and 11: the party's, or what SELECT tells of an item */
+	const uint16_t edge = emu_read16(e, CIMA_FRAME + 10 * 64 + 6);
+	return emu_read16(e, CIMA_FRAME + 10 * 64) == 0x2123 && (edge == 0x2126 || edge == 0x213B)
+		&& emu_read16(e, CIMA_FRAME + 11 * 64) == 0x212A;
+}
+/* the bar's first notch, there while the leader has any health, and a letter over it */
+static bool cima_bar(Emu* e) {
+	return emu_read16(e, CIMA_HUD + 64 + 2) == 0xF177 && (emu_read16(e, CIMA_HUD + 2) & 0xF000) == 0xF000;
+}
+/* A place of the game's, the bar up or not: a bar drawn as a screen closes, or as talk ends, is off the game screen from its
+ * first frame. Not on the menus' own screens (BG0's map is their wallpaper: tiles 1, 2, 3...), nor with anything else than
+ * the name and the bar on their two rows of BG3 (a box people talk in, up there) */
+static bool cima_place(Emu* e) {
+	if (emu_read16(e, 0x06005800) == 1 && emu_read16(e, 0x06005802) == 2) return false;
+	for (uint32_t x = 0; x < 30; ++x)
+		for (uint32_t y = 0; y < 2; ++y) {
+			const uint16_t t = emu_read16(e, CIMA_HUD + y * 64 + x * 2);
+			if (t && ((t & 0xF000) != 0xF000 || x > 10)) return false;
+		}
+	return !cima_party(e);
+}
+static uint32_t cima_virt(Emu* e, uint32_t addr) {
+	if (addr == CIMA_V_HIDE) return !cima_virt(e, CIMA_V_TITLE) && cima_place(e);
+	if (addr == CIMA_V_TITLE) {
+		/* the makers' logos: BG0 alone; the title: BG0 to BG2, its wave and its menu with a window on (no health bar) */
+		uint16_t d = emu_io16(e, 0x00);
+		return (d & 0x0E00) == 0 || (d & 0x0F00) == 0x0700 || ((d & 0x6000) && !cima_bar(e));
+	}
+	if (addr == CIMA_V_PARTY) return cima_party(e);
+	if (addr == CIMA_V_WALK) return cima_bar(e) && !cima_party(e);
+	if (addr == CIMA_V_BAR && cima_bar(e)) {
+		uint32_t h = 2166136261u;
+		for (uint32_t i = 0; i < 128; i += 2) h = (h ^ emu_read16(e, CIMA_HUD + i)) * 16777619u;
+		return h | 1;
+	}
+	return 0;
+}
+/* Japan's party screen names buttons, in its frames' own tiles: L and R beside the leader, SELECT under the items. The
+ * frames as the USA release has them there, in tiles both have (CIMA-3) */
+static void cima_plain(Emu* s) {
+	static const uint16_t side = 0x212D, sideR = 0x252D, none = 0, edge = 0x2139, edgeR = 0x2538;
+	if (s->gameCode[3] != 'J') return;
+	for (uint32_t y = 5; y <= 6; ++y) {
+		uint32_t row = CIMA_FRAME - 0x06000000 + y * 64;
+		emu_vram_write(s, row, &side, 2);
+		emu_vram_write(s, row + 2, &none, 2);
+		emu_vram_write(s, row + 12, &none, 2);
+		emu_vram_write(s, row + 14, &sideR, 2);
+	}
+	for (uint32_t x = 16; x <= 22; ++x) emu_vram_write(s, CIMA_FRAME - 0x06000000 + 9 * 64 + x * 2, x == 22 ? &edgeR : &edge, 2);
+	emu_frame(s, 0);
+}
+/* The party screen (CIMA-2): START's ring of commands slides in with the party in its middle, where the choice starts;
+ * A opens it. A ring already up in the state (B's items, or START's own with another command chosen) is put away with
+ * B first, when the plain way didn't get there. */
+static const char* cima_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	for (int t = 0; t < 2; ++t) {
+		if (!emu_state_load(s, state)) return "state load failed";
+		emu_frame_blind(s, 0);
+		if (!cima_bar(s) || cima_party(s)) return "map button did nothing";
+		if (t) aw_run_blind(s, K_B, 3), aw_run_blind(s, 0, 24);
+		aw_run_blind(s, K_START, 3);
+		aw_run_blind(s, 0, 24);
+		aw_run_blind(s, K_A, 3);
+		emu_hide_sprites(s, cimaHide, COUNT(cimaHide));
+		bool up = card_wait_held(s, cima_party, 80);
+		if (up) cima_plain(s), fb_out(s, out, w, h);
+		emu_hide_sprites(s, NULL, 0);
+		if (up) return NULL;
+		if (emu_cancelled(s)) return "called off";
+	}
+	return "map button did nothing";
 }
 
 /* ------------------------------ Samurai Jack: The Amulet of Time
@@ -8474,6 +9476,112 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
 	paint_layers(s, out[1], w, 0x0A, 130, 46, GBA_W - 1, 135);
 	paint_layers(s, out[1], w, 0x0A, 0, 136, GBA_W - 1, GBA_H - 1);
 	*n = 2;
+	return NULL;
+}
+
+/* ------------------------------ Sigma Star Saga
+ *
+ * One release. docs/games/sigma-star-saga.md, "Addresses", has where these come from. */
+#define SSS_MODE 0x03001630 /* the game's screen, a byte: 0x04-0x09 and 0x11-0x17 on foot, 0x84 a shooting battle, 0x8F the map */
+#define SSS_STRIP 18 /* the strip of figures on foot: its 16 rows, one black above them and one below */
+#define SSS_V_FOOT 0xF0000001  /* 1 on foot, the HUD up */
+#define SSS_V_SHOOT 0xF0000002 /* 1 in a shooting battle, the HUD up */
+#define SSS_V_LOGO 0xF0000003  /* 1 on every other screen: the makers' logos, the title, the files, the story, a planet's title; the map */
+#define SSS_V_START 0xF0000004 /* 1 from power-on to the files: the last game's map forgotten */
+#define SSS_V_KEEP 0xF0000005  /* 1 on foot, the HUD up or not (talk, a pause) */
+#define SSS_V_TAKE 0xF0000006  /* 1 where the map can be taken: on foot, the HUD up, and on the player's own map */
+#define SSS_V_HELD 0xF0000007  /* 1 on foot, the strip put away for a moment (a box saying it's saving) */
+static bool sss_map(Emu* e);
+static int sss_mode(Emu* e) {
+	return emu_read8(e, SSS_MODE);
+}
+static bool sss_foot(Emu* e) {
+	int m = sss_mode(e);
+	return (m >= 0x04 && m <= 0x09) || (m >= 0x11 && m <= 0x17);
+}
+/* BG3 set up for the HUD: its top two rows (in most places the layer is on for those lines alone, so DISPCNT, as the
+ * frame ends, doesn't tell) */
+static bool sss_hud(Emu* e) {
+	return emu_io16(e, 0x0E) == 0x1B08;
+}
+static uint32_t sss_virt(Emu* e, uint32_t addr) {
+	int m = sss_mode(e);
+	if (addr == SSS_V_FOOT) return sss_foot(e) && sss_hud(e);
+	if (addr == SSS_V_SHOOT) return m == 0x84 && sss_hud(e);
+	if (addr == SSS_V_LOGO) return !sss_foot(e) && m != 0x84;
+	if (addr == SSS_V_KEEP) return sss_foot(e);
+	if (addr == SSS_V_HELD) return sss_foot(e) && !sss_hud(e);
+	if (addr == SSS_V_TAKE) return (sss_foot(e) && sss_hud(e)) || sss_map(e);
+	if (addr == SSS_V_START) return m == 0x00 || (m >= 0x0A && m <= 0x0E) || m == 0x1A;
+	return 0;
+}
+/* How far the game's fade is (hud.fadeLit; SSS-8). With the strip up, by two of its own colours, which are the same in every
+ * place: its white (241) going dark, as a battle is won, the ship and STAGE CLEAR staying lit; its black (255) turning white,
+ * as one is lost. On the player's own map, and between it and walking about, by the brightest of all the colours, white
+ * while nothing fades. Elsewhere only from white, by the darkest (GAME OVER coming up) */
+static int sss_lit(Emu* e, int* white) {
+	int low = 31, high = 0, dark = 0;
+	if (sss_hud(e)) {
+		*white = (emu_read16(e, 0x050001FE) & 31) * 255 / 31;
+		return (emu_read16(e, 0x050001E2) & 31) * 256 / 31;
+	}
+	const bool map = sss_mode(e) == 0x8F || sss_foot(e);
+	for (uint32_t a = 0x05000000; a < 0x05000400 && (low || (map && high < 31)); a += 2) {
+		const int c = emu_read16(e, a);
+		int least = 31;
+		for (int k = 0; k < 15; k += 5) {
+			const int v = c >> k & 31;
+			if (v < least) least = v;
+			if (v > high) high = v;
+		}
+		/* (a few colours aren't faded) */
+		if (!least && ++dark > 48) low = 0;
+		else if (least && least < low) low = least;
+	}
+	*white = low * 255 / 31;
+	return low ? 256 : map ? high * 256 / 31 : -1;
+}
+static bool sss_map(Emu* e) {
+	return sss_mode(e) == 0x8F && !top_faded(e) && (emu_io16(e, 0x00) & 0x0F00) == 0x0900;
+}
+/* The map screen (SSS-3): SELECT on the hidden copy. Left out: the choice's corners on the items, L and R, Weapon
+ * Select with its B, and the line of text running along the bottom (BG3). The room you're in blinks, white and dark:
+ * the brightest picture of one blink. */
+static const char* sss_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	static const SpriteRule hide[] = {
+		{ 40, 106, 239, 135, 0, 1023, 0, 1u << 0, 0, 1u << 0 }, /* the corners */
+		{ -31, 100, 239, 120, 0, 1023, 0, 0, 0, 1u << 2 },       /* L, R */
+		{ 176, -8, 239, 24, 0, 1023, 0, 1u << 9 },               /* Weapon Select */
+	};
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame_blind(s, 0);
+	/* (the player's own map, just as it is: ready for when it closes) */
+	bool up = sss_map(s);
+	if (!up) {
+		if (!sss_foot(s)) return "not on foot";
+		/* (SELECT isn't taken while the place comes up from black) */
+		for (int f = 0; f < 24 && (emu_read16(s, 0x050001E2) & 31) < 31; ++f) emu_frame_blind(s, 0);
+		aw_run_blind(s, K_SELECT, 3);
+	}
+	for (int f = 0; f < 60 && !up && !emu_cancelled(s); ++f) emu_frame_blind(s, 0), up = sss_map(s);
+	if (!up) return "map button did nothing";
+	aw_run_blind(s, 0, 40); /* (the items pop up one after another) */
+	emu_hide_sprites(s, hide, COUNT(hide));
+	emu_layers(s, 0x11);
+	long best = -1;
+	for (int f = 0; f < 44 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		long lit = 0;
+		for (int y = 16; y < 96; ++y) for (int x = 16; x < 128; ++x) lit += (fb[y * GBA_W + x] & 0xE0E0E0) == 0xE0E0E0;
+		if (lit > best) best = lit, fb_out(s, out, w, h);
+	}
+	emu_layers(s, 0x1F);
+	emu_hide_sprites(s, NULL, 0);
+	if (best < 0) return "called off";
+	/* below the strip of figures, which hud.alt lays on the top rows; the box along the bottom goes, empty here */
+	memmove(&out[SSS_STRIP * w], out, (size_t) (h - SSS_STRIP) * w * 4);
+	memset(out, 0, (size_t) SSS_STRIP * w * 4);
 	return NULL;
 }
 
@@ -15888,6 +16996,14 @@ static const char* eon_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ---------------------------------------------------------- Need for Speed: Underground 2
+ *
+ * What tells its events apart (NSU2-4): the box at the top left; TIME's last figure there, where LAP has none; the rev dial. */
+static const SpriteRule nsu2Left = { -4, 0, 4, 16, 0, 1023, 0, 1u << 4, 0, 1u << 2, 0, 1 };
+static const SpriteRule nsu2LeftTime = { 46, 16, 54, 24, 0, 1023, 0, 1u << 5, 0, 1u << 0, 0, 1 };
+static const SpriteRule nsu2Total = { 92, -4, 100, 4, 0, 1023, 0, 1u << 5, 0, 1u << 0, 0, 1 }; /* (a drift event's, its first figure) */
+static const SpriteRule nsu2Dial = { 168, 88, 184, 104, 0, 1023, 0, 1u << 0, 0, 1u << 3, 0, 1 };
+
 /* ---------------------------------------------------------- Driv3r
  *
  * START opens the whole city's map, centred on the player, over a mode 4 bitmap: the streets in the bitmap, the sea the
@@ -20254,6 +21370,79 @@ static const LogoFor ppLogos[] = {
 	{ 0x58c582ac, "Pokémon Pinball: Ruby & Sapphire PLUS", { .wait = 1440, .layer = 1, .maxY = 146, .lightEdgeClear = true, .rev = 2 } },
 };
 
+/* ------------------------------------------------------ Astro Boy: Omega Factor
+ *
+ * docs/games/astro-boy-omega-factor.md. In a stage SELECT opens the Omega Factor, the honeycomb of the characters met, and
+ * L there Astro's own page, at any moment of play: that page's blue grid alone, taken on the hidden copy, is behind the
+ * stage's HUD (BG0 and the portrait, a sprite). */
+#define ABOF_V_PLAY 0xF0000001u
+#define ABOF_V_HELD 0xF0000002u
+#define ABOF_V_DIM 0xF0000003u
+#define ABOF_V_FREE 0xF0000004u
+/* the HUD's portrait: 32x16 at 0,-1, priority 0 (a conversation's is elsewhere; its palette is 11, 15 in Japan), or on
+ * its way there: 1 to 31, the rows still to come; 0: no HUD. The game slides it in and out at the top */
+static int abof_hud_in(Emu* e, uint32_t list) {
+	if ((emu_read16(e, 0x04000000) & 0x1106) != 0x1100 || (emu_read16(e, 0x04000008) & 0xFF0C) != 0x1F0C) return 0;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a = emu_read16(e, list + i * 8), b = emu_read16(e, list + 2 + i * 8), c = emu_read16(e, list + 4 + i * 8);
+		if ((a & 0xC3E0) == 0x40E0 && (b & 0xC1FF) == 0x8000 && !(c & 0xC00)) return 32 - (a & 0x1F);
+	}
+	return 0;
+}
+static int abof_hud(Emu* e) { return abof_hud_in(e, 0x07000000); }
+/* the list of sprites the game has made ready for the next frame: the HUD is known a frame before it's drawn (ABOF-2) */
+static bool abof_soon(Emu* e) { return abof_hud_in(e, emu_read16(e, 0x080000AE) >> 8 == 'J' ? 0x03000F18 : 0x03004010) != 0; }
+static bool abof_play(Emu* e) { return abof_hud(e) != 0; }
+static bool abof_rest(Emu* e) { return abof_hud(e) == 1; }
+/* the readouts' white, all there: the game darkens it with its whole picture, paused, or on the way into a menu */
+static bool abof_lit(Emu* e) { return emu_read16(e, 0x050001C2) == 0x7FFF; }
+static bool abof_comb(Emu* e) {
+	return emu_read16(e, 0x04000008) == 0x1F82 && emu_read16(e, 0x0400000A) == 0x1E09 && emu_read16(e, 0x0400000C) == 0x1D0B;
+}
+/* SELECT, then L: Astro's own page (LIFE, PUNCH, LASER...), its blue grid on BG2 */
+static bool abof_force(Emu* e) {
+	return emu_read16(e, 0x04000008) == 0x1F82 && emu_read16(e, 0x0400000A) == 0x1E02 && emu_read16(e, 0x0400000C) == 0x7F83;
+}
+/* (matches no sprite: the bit of frame at the HUD's right end is drawn nowhere) */
+/* the portrait in its place: the readouts aren't drawn while they slide in, for two frames */
+static const SpriteRule abofRest = { 0, -1, 0, -1, 0, 1023, 0, 0, 0, 1u << 6 };
+static const SpriteRule abofNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+static uint32_t abof_virt(Emu* e, uint32_t addr) {
+	if (addr == ABOF_V_PLAY) return abof_play(e) || abof_soon(e);
+	if (addr == ABOF_V_DIM) {
+		/* (or sliding out: the picture as it was at rest) */
+		static bool rested;
+		const bool rest = abof_rest(e), play = abof_play(e);
+		rested = rest || (rested && play);
+		return play && (!abof_lit(e) || (!rest && rested));
+	}
+	if (addr == ABOF_V_FREE) return abof_rest(e) && abof_lit(e);
+	if (addr == ABOF_V_HELD) {
+		if (abof_comb(e) || abof_force(e)) return 1;
+		/* a scene inside a stage, the HUD taken away: the stage's layers as they were, till the screen is black (ABOF-4) */
+		if (emu_read16(e, 0x04000008) != 0x1F0C || (emu_read16(e, 0x04000000) & 0x1507) != 0x1500) return 0;
+		for (int i = 1; i < 240; ++i)
+			if (emu_read16(e, 0x05000000 + i * 2)) return 1;
+	}
+	return 0;
+}
+static const char* abof_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!abof_play(s)) return "not in a stage";
+	aw_tap(s, K_SELECT, 1);
+	if (!up_held(s, abof_comb, 45, 150)) return "the Omega Factor didn't open";
+	aw_tap(s, K_L, 1);
+	if (!up_held(s, abof_force, 45, 150)) return "Astro's page didn't open";
+	emu_layers(s, 0x4);
+	emu_frame(s, 0);
+	emu_frame(s, 0);
+	fb_out(s, out, w, h);
+	emu_layers(s, 0x1F);
+	return NULL;
+}
+
 /* ---------------------------------------- Grand Theft Auto Advance
  *
  * docs/games/grand-theft-auto.md. The logo but in the city: while the game draws its HUD, BG1
@@ -20368,6 +21557,57 @@ static const char* gta_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	memcpy(gtaBackCode, code, 4);
 	gtaBackOk = true;
 	pthread_mutex_unlock(&gtaBackLock);
+	return NULL;
+}
+
+/* ------------------------------------------------------ Drill Dozer
+ *
+ * docs/games/drill-dozer.md. SELECT's Equipment page on the hidden copy, without its Help and Back prompts. */
+#define DD_V_PLAY 0xF0000001u
+#define DD_V_PAGE 0xF0000002u
+#define DD_V_BAR 0xF0000003u
+#define DD_V_LOGO 0xF0000004u
+/* the HUD's gears, a 32x32 sprite of tile 392 in palette 2 at the top: in a stage and free to open the page */
+static bool dd_play(Emu* e) {
+	/* (not by the layers' settings: the game moves them about, after its menus say) */
+	if ((emu_read16(e, 0x04000000) & 0x1007) != 0x1000) return false;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a = emu_read16(e, 0x07000000 + i * 8), c = emu_read16(e, 0x07000004 + i * 8);
+		if ((a & 0xC3FF) < 8 && (c & 0x3FF) == 392 && c >> 12 == 2) return true;
+	}
+	return false;
+}
+static bool dd_page(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x0707) == 0x0701 && emu_read16(e, 0x04000008) == 0x0700 && emu_read16(e, 0x0400000A) == 0x0605;
+}
+static uint32_t dd_virt(Emu* e, uint32_t addr) {
+	if (addr == DD_V_PLAY) return dd_play(e);
+	if (addr == DD_V_PAGE) return dd_page(e);
+	/* what the health bar's tiles hold: the page is taken again as it changes (DDZ-2) */
+	if (addr == DD_V_BAR) {
+		uint32_t v = 0;
+		for (int i = 0; i < 22 * 16; ++i) v = v * 31 + emu_read16(e, 0x06010000 + 370 * 32 + i * 2);
+		return dd_play(e) ? v : 0;
+	}
+	/* the title, the files, the trailer and its map of areas, by their first layer (DDZ-5) */
+	if (addr == DD_V_LOGO) {
+		uint16_t b = emu_read16(e, 0x04000008);
+		return b == 0x5C01 || b == 0x1C81 || b == 0x0708 || b == 0x1303 || b == 0x0601;
+	}
+	return 0;
+}
+static const char* dd_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!dd_play(s)) return "not in a stage";
+	aw_tap(s, K_SELECT, 1);
+	if (!up_held(s, dd_page, 50, 150)) return "the Equipment page didn't open";
+	fb_out(s, out, w, h);
+	/* Help and Back: their words are BG0's, their buttons sprites */
+	/* (round the Chips label's outline, which reaches down between the two: DDZ-2) */
+	paint_layers(s, out, w, 0x0E, 164, 133, GBA_W - 1, GBA_H - 1);
+	paint_layers(s, out, w, 0x0E, 150, 142, 163, GBA_H - 1);
 	return NULL;
 }
 
@@ -21030,6 +22270,223 @@ static const char* gsh_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ------------------------------------------------------ Klonoa: Empire of Dreams
+ *
+ * docs/games/klonoa-empire-of-dreams.md. The HUD is a wooden strip in the last two tile rows of the sky's own layer
+ * (BG0, map 0x0600E000), window 0 showing that layer alone there; the level's other layers stop above it, so the
+ * strip stays on the game screen, with the vision's name as Select Vision's strip has it and the lives (KEOD-3); the
+ * hearts, keys, stars and gems go to the second one, on two planks of the same wood (KEOD-2). The strip's wood is
+ * palette 14, what's on it palettes 12 and 13, which have the wood's shades too. */
+#define KEOD_V_LEVEL 0xF0000001u
+#define KEOD_V_PAUSE 0xF0000002u
+#define KEOD_V_FADE 0xF0000003u
+#define KEOD_V_LAST 0xF0000004u
+#define KEOD_V_STAY 0xF0000005u
+#define KEOD_V_TAKE 0xF0000006u
+#define KEOD_V_OFF 0xF0000007u
+#define KEOD_V_SIGN 0xF0000008u
+#define KEOD_ROW 144 /* the strip's first row */
+#define KEOD_NAME_X0 32 /* Select Vision's name, from the bare board before it, and the board's end */
+#define KEOD_NAME_X1 102
+#define KEOD_BOARD_X1 160
+#define KEOD_MAGIC 0xFF4B4C4Fu /* the capture's first pixel, once a vision's name was looked for */
+static uint16_t keod_tile(Emu* e, int col, int row) { return emu_vram(e)[(0xE000 >> 1) + (18 + row) * 32 + col]; }
+/* the strip's window (window 0 over rows 144-159, that layer alone in it; window 1 is the clock's in a timed vision, or a
+ * sign's instructions, for which the blending is off in the strip's: KEOD-7) */
+static bool keod_window(Emu* e) { return emu_io16(e, 0x44) == 0x90A0 && (emu_io16(e, 0x48) & 0xDF) == 0x01; }
+static bool keod_sign(Emu* e) { return emu_io16(e, 0x44) == 0x90A0 && (emu_io16(e, 0x48) & 0xFF) == 0x01; }
+/* ... with a first heart in it: its two tiles are palette 12 (full) or 13 (lost); the picture of a vision before it
+ * starts has the vision's name there, whose second tile is wood (KEOD-5) */
+static bool keod_strip(Emu* e) {
+	if (!keod_window(e)) return false;
+	uint16_t a = keod_tile(e, 1, 0) >> 12, b = keod_tile(e, 2, 0) >> 12;
+	if ((a == 12 || a == 13) && (b == 12 || b == 13)) return true;
+	/* no heart left (he falls): wood where the three are, with nothing written there, and the lives at the right */
+	for (int x = 1; x < 7; ++x)
+		if (keod_tile(e, x, 0) >> 12 == 12) return false;
+	/* (the seventh column is the first key's outline, plain wood on the map before it writes a vision's name) */
+	return keod_tile(e, 7, 0) >> 12 == 13 && keod_tile(e, 28, 0) >> 12 == 12;
+}
+/* the last boss's place: nothing on the sky's layer, one tile all over it (its scenery is on BG1) */
+static bool keod_no_sky(Emu* e) {
+	const uint16_t* map = emu_vram(e) + (0xE000 >> 1);
+	for (int y = 0; y < KEOD_ROW / 8; ++y)
+		for (int x = 0; x < 30; ++x)
+			if (map[y * 32 + x] != map[0]) return false;
+	return true;
+}
+/* the display's brightness: 0 to 16, *white: to white */
+static int keod_fade(Emu* e, bool* white) {
+	const uint16_t bld = emu_io16(e, 0x50);
+	*white = !(bld & 0x40);
+	if (keod_sign(e)) return 0; /* (the scene round the sign, not the strip) */
+	const int y = emu_io16(e, 0x54) & 0x1F;
+	return (bld & 0x80) && (bld & 1) ? (y > 16 ? 16 : y) : 0;
+}
+static uint32_t keod_virt(Emu* e, uint32_t addr) {
+	const uint16_t bg0 = emu_read16(e, 0x04000008) & 0x1F0F;
+	const bool strip = keod_strip(e);
+	/* (0x1C02: a boss's upside-down world, which is the sky's layer put before the others) */
+	const bool level = (bg0 == 0x1C03 || bg0 == 0x1C02) && strip;
+	if (addr == KEOD_V_LEVEL) return level && !keod_no_sky(e);
+	if (addr == KEOD_V_LAST) return level && keod_no_sky(e);
+	if (addr == KEOD_V_PAUSE) return bg0 == 0x1C00 && strip;
+	if (addr == KEOD_V_STAY) return strip && (level || bg0 == 0x1C00);
+	if (addr == KEOD_V_OFF) return !strip;
+	/* the game's fades to white and black, by the display's brightness: the HUD's picture held, the whole second screen
+	 * following (KEOD-6) */
+	if (addr == KEOD_V_SIGN) return keod_sign(e);
+	if (addr == KEOD_V_FADE) return !keod_sign(e) && (emu_io16(e, 0x50) & 0x80) && (emu_io16(e, 0x54) & 0x1F);
+	/* the vision's name is looked for once a vision; the clock's visions have no Select Vision in their pause */
+	if (addr == KEOD_V_TAKE) {
+		if (!level || keod_sign(e) || (emu_io16(e, 0x50) & 0x80 && emu_io16(e, 0x54) & 0x1F) || emu_read16(e, 0x04000000) & 0x4000) return 0;
+		return !(profilesMapPic && profilesMapPic[0] == KEOD_MAGIC);
+	}
+	return 0;
+}
+/* one pixel of the strip as the game has it now: its colour, whether it's something on the wood (a heart, a star, a
+ * figure; a lost one's dark shape too) */
+static uint32_t keod_px(Emu* e, int x, int y, bool* thing) {
+	const uint16_t* vram = emu_vram(e);
+	const uint16_t t = keod_tile(e, x / 8, y / 8);
+	const int px = t & 0x400 ? 7 - x % 8 : x % 8, py = t & 0x800 ? 7 - y % 8 : y % 8;
+	const uint16_t two = vram[((t & 0x3FF) * 32 + py * 4 + (px >> 2) * 2) >> 1];
+	const int c = two >> ((px & 3) * 4) & 15, pal = t >> 12;
+	const uint16_t p = emu_read16(e, 0x05000000 + (uint32_t) (c ? pal * 16 + c : 0) * 2); /* (0: the backdrop's black, the keys' outline) */
+	/* (the wood's own shades in each palette; the darkest are the strip's edges' too) */
+	const bool inside = y >= 2 && y <= 13;
+	if (thing) *thing = pal == 12 ? c <= 1 || c >= 8 || (c == 2 && inside) : pal == 13 ? (0xE197u >> c & 1) || (c == 3 && inside)
+	                              : c && c <= 3 && inside;
+	const uint32_t r = p & 31, g = p >> 5 & 31, b = p >> 10 & 31;
+	return 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+}
+/* (matches no sprite: the sky and the strip, in the HUD's layer, are drawn nowhere as they are) */
+static const SpriteRule keodNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+#define KEOD_WOOD 24 /* the column before the lives, which never holds anything */
+/* the strip on the game screen (KEOD-3): the vision's name from Select Vision's (keod_compose), or plain wood till
+ * there's one, its ends and the lives the game's, darkened, whitened and in blocks as the game has it */
+static void keod_place(Emu* e, const char* rom, bool on) {
+	(void) rom;
+	static bool was;
+	static uint32_t pic[GBA_W * (GBA_H - KEOD_ROW)];
+	(void) on; /* (not for the pause and hud.alt's layer) */
+	if (!keod_virt(e, KEOD_V_STAY)) {
+		if (was) emu_hud_rows_fill(e, 0, 0, NULL, 0, 0), emu_hud_copy_above(0);
+		was = false;
+		return;
+	}
+	was = true;
+	const uint32_t* name = profilesMapPic && profilesMapPic[0] == KEOD_MAGIC ? profilesMapPic + KEOD_ROW * GBA_W : NULL;
+	bool white;
+	const int fade = keod_fade(e, &white);
+	const uint16_t mosaic = emu_read16(e, 0x04000008) & 0x40 ? emu_io16(e, 0x4C) : 0;
+	const int mw = (mosaic & 15) + 1, mh = (mosaic >> 4 & 15) + 1;
+	for (int y = 0; y < GBA_H - KEOD_ROW; ++y) {
+		int sy = (y + KEOD_ROW) - (y + KEOD_ROW) % mh - KEOD_ROW;
+		if (sy < 0) sy = 0;
+		for (int x = 0; x < GBA_W; ++x) {
+			const int sx = x - x % mw, col = sx / 8;
+			const bool mid = col >= 1 && col <= KEOD_WOOD;
+			uint32_t c = mid && name && name[sy * GBA_W + sx] >> 24 ? name[sy * GBA_W + sx]
+			                                                        : keod_px(e, mid ? KEOD_WOOD * 8 + sx % 8 : sx, sy, NULL);
+			if (fade) {
+				uint32_t o = 0xFF000000u;
+				for (int s = 0; s < 24; s += 8) {
+					const int v = c >> s & 0xFF;
+					o |= (uint32_t) (white ? v + (255 - v) * fade / 16 : v - v * fade / 16) << s;
+				}
+				c = o;
+			}
+			pic[y * GBA_W + x] = c;
+		}
+	}
+	emu_hud_copy_above(KEOD_ROW); /* (the sky above the strip stays the game's) */
+	emu_hud_rows_pic(e, KEOD_ROW, 0, pic);
+}
+/* one plank, twice the strip's size: its two ends, plain wood between, what the strip has in columns c0 to c1 in the
+ * middle of it */
+#define KEOD_PLANK 14 /* columns, the ends included: the hearts and three keys, exactly */
+static void keod_plank(Emu* e, uint32_t* out, int top, int c0, int c1) {
+	const int left = (GBA_W - KEOD_PLANK * 16) / 2;
+	int lo = 999, hi = -1;
+	for (int c = c0; c <= c1; ++c)
+		for (int i = 0; i < 128; ++i) {
+			bool thing;
+			keod_px(e, c * 8 + i % 8, i / 8, &thing);
+			if (thing && c < lo) lo = c;
+			if (thing && c > hi) hi = c;
+		}
+	const int n = hi - lo + 1, at = hi < 0 ? 0 : 8 + ((KEOD_PLANK - 2) * 8 - n * 8) / 2;
+	for (int y = 0; y < 16; ++y)
+		for (int x = 0; x < KEOD_PLANK * 8; ++x) {
+			uint32_t c = keod_px(e, x < 8 ? x : x >= (KEOD_PLANK - 1) * 8 ? 29 * 8 + x % 8 : KEOD_WOOD * 8 + x % 8, y, NULL);
+			if (hi >= 0 && x >= at && x < at + n * 8) {
+				bool thing;
+				const uint32_t t = keod_px(e, lo * 8 + x - at, y, &thing);
+				if (thing) c = t;
+			}
+			for (int k = 0; k < 4; ++k) out[(top + y * 2 + (k >> 1)) * GBA_W + left + x * 2 + (k & 1)] = c;
+		}
+}
+static const uint32_t* keod_live_view(Emu* live, const char* rom) {
+	(void) rom;
+	static uint32_t* out;
+	if (!keod_virt(live, KEOD_V_STAY)) return NULL;
+	if (!out && !(out = calloc(GBA_W * GBA_H, 4))) return NULL;
+	keod_plank(live, out, 32, 1, 12);  /* the hearts and the keys */
+	keod_plank(live, out, 88, 13, 23); /* the stars and the gems */
+	return out;
+}
+/* Select Vision: its strip has the vision's name in palette 12 from the fourth column, wood before it */
+static bool keod_named(Emu* e) {
+	return keod_window(e) && (emu_read16(e, 0x04000008) & 0x1F0F) == 0x1C03 && keod_tile(e, 1, 0) >> 12 == 14 && keod_tile(e, 3, 0) >> 12 == 12 &&
+	       keod_tile(e, 4, 0) >> 12 == 12 && !(emu_io16(e, 0x50) & 0x80 && emu_io16(e, 0x54) & 0x1F) && !(emu_io16(e, 0x4C) & 0xFF);
+}
+static bool keod_paused(Emu* e) { return keod_virt(e, KEOD_V_PAUSE); }
+/* The vision's name for the game screen's strip: Select Vision, the pause's third line, or its second in a boss's (no
+ * Retry); a picture with only KEOD_MAGIC in it where there's no such line */
+static const char* keod_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "picture of another size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!keod_strip(s)) return "not in a vision";
+	aw_run(s, 0, 1);
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, keod_paused, 6, 60)) return "the pause didn't come up";
+	void* paused = malloc(emu_state_size(s));
+	if (!paused || !emu_state_save(s, paused)) {
+		free(paused);
+		return "out of memory";
+	}
+	bool found = false;
+	for (int downs = 2; downs >= 1 && !found && !emu_cancelled(s); --downs) {
+		emu_state_load(s, paused);
+		for (int i = 0; i < downs; ++i) aw_tap(s, K_DOWN, 1), aw_run(s, 0, 8);
+		aw_tap(s, K_A, 1);
+		for (int f = 0; f < 420 && !found && !emu_cancelled(s); f += 6) aw_run(s, 0, 6), found = keod_named(s);
+	}
+	free(paused);
+	if (emu_cancelled(s)) return "called off";
+	for (int i = 0; i < w * h; ++i) out[i] = 0;
+	if (found)
+		for (int y = 0; y < GBA_H - KEOD_ROW; ++y)
+			for (int x = 0; x < GBA_W; ++x) out[(y + KEOD_ROW) * w + x] = keod_px(s, x, y, NULL);
+	/* the gems it counts too (by the green one) are on the second screen: the name alone, in the middle of its board, as
+	 * a boss's is */
+	const uint32_t gem = out[(KEOD_ROW + 7) * w + 106];
+	if (found && (int) (gem >> 8 & 0xFF) > (int) (gem & 0xFF) + 60) {
+		for (int y = KEOD_ROW; y < GBA_H; ++y) {
+			uint32_t* row = &out[y * w];
+			uint32_t name[KEOD_NAME_X1 - KEOD_NAME_X0 + 1];
+			memcpy(name, &row[KEOD_NAME_X0], sizeof(name));
+			for (int x = KEOD_NAME_X0; x <= KEOD_BOARD_X1; ++x) row[x] = name[0];
+			memcpy(&row[KEOD_NAME_X0 + 29], name, sizeof(name));
+		}
+	}
+	out[0] = KEOD_MAGIC;
+	return NULL;
+}
+
 /* ------------------------------------------------------ Madagascar
  *
  * docs/games/madagascar.md. Its state byte: 0x0D playing, 0x0F a level's end (the
@@ -21445,6 +22902,106 @@ static void ssf_jpn(MapProfile* p) { p->logo.mask = &logoMaskSSF2X; }
 /* Crash Nitro Kart's hubs: the trophy at the top, a tall sprite no race has (CNK-4) */
 #define CNK_HUB { 64, 4, 80, 13, 0, 1023, 0, 0, 0, 0xFu << 8 }
 static const SpriteRule cnkHub = CNK_HUB;
+
+/* ------------------------------------------------------ Go! Go! Beckham!
+ *
+ * docs/games/go-go-beckham.md. The game fades to white and to black between its places by its whole palette. Its first
+ * colour, black, is as light as a fade to white is far, and its third, white, as dark as one to black (GGB-6). */
+#define GGB_V_FADE 0xF0000001u
+/* 1 to 256: to white, -1 to -256: to black, 0: none, or none of the game's own screens yet */
+static int ggb_fade(Emu* e) {
+	if (emu_read16(e, 0x04000008) != 0x1A00) return 0;
+	const int white = emu_read16(e, 0x05000000) & 31, lit = emu_read16(e, 0x05000004) & 31;
+	if (white) return white >= 30 ? 256 : white * 256 / 30;
+	return lit >= 29 ? 0 : -(30 - lit) * 256 / 30;
+}
+/* a level's own fade out: its HUD is held through it (as a level fades in, the HUD comes up with it) */
+static uint32_t ggb_virt(Emu* e, uint32_t addr) {
+	static int was, out;
+	const int now = abs(ggb_fade(e));
+	if (now != was) out = now > was, was = now;
+	return addr == GGB_V_FADE && now && out && emu_read16(e, 0x0400000C) == 0x5E02 && (emu_read16(e, 0x04000000) & 0x1000);
+}
+
+/* ------------------------------------------------------ TMNT
+ *
+ * docs/games/tmnt.md. The money, a box of its own at the bottom left of the HUD's layer (BG3, map 0x0600E000), is only
+ * shown for two seconds as it changes, and after a pause: the hidden copy pauses and goes on, and its box is drawn at
+ * twice its size where the second screen always has it (TMNT-2). */
+#define TMNT_V_PLAY 0xF0000001u
+#define TMNT_V_MONEY 0xF0000002u
+#define TMNT_ROW 138 /* the money's box: 0 to TMNT_COL, from here down */
+#define TMNT_COL 70
+/* (matches no sprite: the game's own box, in the HUD's layer, is drawn nowhere as it is) */
+static const SpriteRule tmntNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+static bool tmnt_play(Emu* e) { return emu_read16(e, 0x0400000E) == 0x3C00 && (emu_read16(e, 0x04000000) & 0x0807) == 0x0800; }
+static bool tmnt_paused(Emu* e) { return emu_read16(e, 0x0400000E) == 0x3C00 && !(emu_read16(e, 0x04000000) & 0x0807); }
+/* what the money's box has in the layer's map, 0: nothing */
+static uint32_t tmnt_money(Emu* e) {
+	const uint16_t* map = emu_vram(e) + (0xE000 >> 1);
+	uint32_t v = 0;
+	for (int y = TMNT_ROW / 8; y < GBA_H / 8; ++y)
+		for (int x = 0; x <= TMNT_COL / 8; ++x)
+			if (map[y * 32 + x] != map[TMNT_ROW / 8 * 32 + 20]) v = v * 31 + map[y * 32 + x] + 1;
+	return v;
+}
+static bool tmnt_shown(Emu* e) { return tmnt_play(e) && tmnt_money(e); }
+static uint32_t tmnt_virt(Emu* e, uint32_t addr) {
+	if (addr == TMNT_V_PLAY) return tmnt_play(e);
+	return addr == TMNT_V_MONEY ? tmnt_money(e) : 0;
+}
+static const char* tmnt_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "picture of another size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!tmnt_play(s)) return "not in an act";
+	if (!tmnt_money(s)) {
+		aw_tap(s, K_START, 1);
+		if (!up_held(s, tmnt_paused, 4, 40)) return "the pause didn't come up";
+		aw_tap(s, K_START, 1);
+	}
+	if (!up_held(s, tmnt_shown, 3, 40)) return "the money didn't come up";
+	void* shown = malloc(emu_state_size(s));
+	uint32_t* none = malloc(GBA_W * GBA_H * 4);
+	const char* err = NULL;
+	if (!shown || !none || !emu_state_save(s, shown)) {
+		err = "out of memory";
+	} else {
+		emu_mark_backdrop(s, true);
+		emu_layers(s, 0);
+		emu_state_load(s, shown);
+		emu_frame(s, 0);
+		emu_fb_copy(s, none);
+		emu_layers(s, 0x8);
+		emu_state_load(s, shown);
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		int x0 = GBA_W, x1 = -1, y1 = -1;
+		for (int i = 0; i < w * h; ++i) out[i] = 0;
+		for (int y = TMNT_ROW; y < GBA_H; ++y)
+			for (int x = 0; x <= TMNT_COL; ++x)
+				if (fb[y * GBA_W + x] != none[y * GBA_W + x]) {
+					if (x < x0) x0 = x;
+					if (x > x1) x1 = x;
+					y1 = y;
+				}
+		if (x1 < 0) err = "no money there";
+		/* in the middle, its last row at 152 */
+		const int left = GBA_W / 2 - (x1 - x0 + 1);
+		for (int y = TMNT_ROW; !err && y <= y1; ++y)
+			for (int x = x0; x <= x1; ++x) {
+				const uint32_t c = fb[y * GBA_W + x];
+				const int ty = 152 - (y1 - y + 1) * 2, tx = left + (x - x0) * 2;
+				if (c == none[y * GBA_W + x] || ty < 0) continue;
+				for (int k = 0; k < 4; ++k) out[(ty + k / 2) * w + tx + k % 2] = c | 0xFF000000u;
+			}
+		emu_mark_backdrop(s, false);
+		emu_layers(s, 0x1F);
+	}
+	free(shown);
+	free(none);
+	return err;
+}
 
 /* ------------------------------------------------------ Jurassic Park III: Island Attack
  *
@@ -23818,6 +25375,7 @@ static const MapProfile profiles[] = {
 		.minProbes = 3, .tolerance = 8,
 		.bgColor = 0x29007B, .minForeground = 12,
 		.mem = { { 0x03002C68, 0xFF, 0x02, 1 } },
+		.menu = { { CV_V_OFFGAME, 0xFF, 1, 4 } }, .virt = cv_virt, /* (CVA-4) */
 		.logo = { .wait = 1700, .layer = 1, .maxY = 160 },
 		.animFrames = 8, .animStep = 4, .animCycle = 90, /* glow pulse: 84 frames */
 	},
@@ -23831,6 +25389,7 @@ static const MapProfile profiles[] = {
 		.minProbes = 3, .tolerance = 8,
 		.bgColor = 0x000000, .minForeground = 12,
 		.mem = { { 0x03002B28, 0xFF, 0x02, 1 } },
+		.menu = { { CV_V_OFFGAME, 0xFF, 1, 4 } }, .virt = cv_virt, /* (CVH-4) */
 		.logo = { .wait = 1700, .layer = 1, .maxY = 130 },
 		.animFrames = 8, .animStep = 3, .animCycle = 64, /* glow pulse: 64 frames */
 	},
@@ -23845,6 +25404,7 @@ static const MapProfile profiles[] = {
 		.bgColor = 0x000000, .minForeground = 8,
 		.mem = { { 0x03000C80, 0xFF, 0x01, 1 } },
 		.live = { { 0x03000C80, 0xFF, 0x00, 1 } },
+		.menu = { { CV_V_OFFGAME, 0xFF, 1, 4 } }, .virt = cv_virt, /* (CVC-5) */
 		.logo = { .wait = 700, .layer = 0, .maxY = 120, .blackIsClear = true },
 		/* the "x.x%" after RATE on the pause screen (fully drawn ~30 frames after
 		 * Start); digits only, so it fits beside a fully explored castle */
@@ -24484,6 +26044,33 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 620 } }, .layer = 2, .mask = &logoMaskA2T, .rev = 6 },
 	},
 	{
+		/* Astro Boy: Omega Factor (USA, Europe), Tetsuwan Atom: Atom Heart no Himitsu (Japan): Astro's page's blue grid
+		 * behind the HUD, see abof_compose (docs/games/astro-boy-omega-factor.md) */
+		.codes = { "BTAE", "BTAP" },
+		.title = "Astro Boy: Omega Factor",
+		.logo = { .steps = { { 0, 400 }, { K_A, 4 }, { 0, 1000 } }, .layer = 0, .maxY = 72, .holes = { { 207, 41, 219, 46 } } },
+		.compose = abof_compose,
+		.virt = abof_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { ABOF_V_FREE, 1, 1, 4 } },
+		.hud = {
+			.on = { { ABOF_V_PLAY, 1, 1, 4 } },
+			/* paused, or on the way into a menu: the picture held, and darkened as far as the game is (ABOF-4) */
+			.freeze = { { ABOF_V_DIM, 1, 1, 4 } },
+			.fadeBy = 0x050001C2, .fadeFull = 0x7FFF,
+			.keep = { { ABOF_V_HELD, 1, 1, 4 } },
+			.bgMask = 0x1,
+			.objs = { { 0, -32, 0, 15, 0, 1023, 0, 0, 0, 1u << 5 | 1u << 6 } },
+			/* life and SUPER, the bar as it is, across the top; the time in the middle, the score at the bottom */
+			.moves = { { 0, 0, 159, 27, 'X', 0, 'Y', 0, .q = 3, .with = &abofRest }, { 160, 140, 239, 159, 'C', 120, 'T', 54, .q = 4, .with = &abofRest },
+			           { 160, 0, 235, 27, 'C', 120, 'B', 154, .q = 4, .with = &abofRest }, { 236, 0, 239, 27, 'X', 0, 'Y', 0, .q = 2, .with = &abofNever },
+			           /* a boss's health, a row of ten lights, stays with the action, in the middle (ABOF-3) */
+			           { 0, 140, 159, 159, 'C', 120, .toGame = true } },
+			.mapBelow = true,
+			.mapWithHud = true,
+		},
+	},
+	{
 		/* Pac-Man Pinball Advance (USA BP8E; Europe BP8P in variants[]): both
 		 * tables (Pac Village 388 rows, Haunted Board 406 rows, selected by
 		 * 0x03000CA7) over both screens, live (tall.live.carry without tile
@@ -24673,6 +26260,40 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 650 }, { K_START, 4 }, { 0, 120 } }, .layer = 4, .maxY = 160 },
 	},
 	{
+		/* Klonoa: Empire of Dreams (USA, Europe), Kaze no Klonoa: Yumemiru Teikoku (Japan): see keod_virt
+		 * (docs/games/klonoa-empire-of-dreams.md) */
+		.codes = { "AKLE", "AKLP" },
+		.title = "Klonoa: Empire of Dreams",
+		/* the title's lettering: its faces are sprites, its shadow and the words under it BG1 (KEOD-1) */
+		.logo = { .steps = { { 0, 900 } }, .layers = 0x12, .maxY = 112, .holes = { { 213, 72, 224, 79 } } },
+		/* the vision's name, once a vision (KEOD-3) */
+		.compose = keod_compose,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { KEOD_V_TAKE, 1, 1, 4 } },
+		.menu = { { KEOD_V_OFF, 1, 1, 4 } }, /* (another vision's name never stays) */
+		.virt = keod_virt,
+		.liveView = keod_live_view, /* the two planks (KEOD-2) */
+		.hud = {
+			.on = { { KEOD_V_LEVEL, 1, 1, 4 } },
+			/* paused too, its picture held: the game's own strip never shows as the pause comes and goes (KEOD-4) */
+			.stay = { { KEOD_V_STAY, 1, 1, 4 } },
+			.freeze = { { KEOD_V_FADE, 1, 1, 4 } },
+			.freezeOr = { { KEOD_V_PAUSE, 1, 1, 4 } },
+			.fadeWhole = true,
+			.fadeNot = { KEOD_V_SIGN, 1, 1, 4 }, /* (the scene round a sign's instructions darkens, not the strip: KEOD-7) */
+			.bgMask = 0x1,
+			.place = keod_place,
+			.moves = { { 0, 0, 239, 159, 'X', 0, 'Y', 0, .q = 2, .with = &keodNever } },
+			.mapBelow = true,
+			.mapWithHud = true,
+			.black = true,
+			/* the last boss: the same strip, over the scenery on BG1 */
+			.alt = { .on = { { KEOD_V_LAST, 1, 1, 4 } }, .bgMask = 0x1, .mapBelow = true,
+			         .still = { .layers = 0x2, .dim = 55, .from = { 0, 17, 239, 143 } } },
+			.still = { .layers = 0x1, .dim = 55, .from = { 0, 17, 239, 143 } },
+		},
+	},
+	{
 		/* Sonic Advance (USA, Europe and Japan (Rev 1): the same sprites,
 		 * registers and title steps in each). In a level
 		 * (display mode 0 with BG1-3: the zone card, play, the act's
@@ -24694,7 +26315,8 @@ static const MapProfile profiles[] = {
 			.on = { { 0x04000000, 0x0E07, 0x0E00, 2 } },
 			/* the rings, score and time; the lives (icon and count) */
 			.objs = { { -16, -16, 110, 26, 64, 127, -1, 1u << 6 },
-			          { -16, 130, 48, 159, 64, 127, -1, 1u << 0 | 1u << 6 } },
+			          { -16, 130, 48, 159, 64, 67, -1, 1u << 0 | 1u << 1 | 1u << 2 | 1u << 3 }, /* (Sonic's, Tails', Knuckles' and Amy's: SA-3) */
+			          { -16, 130, 48, 159, 64, 127, -1, 1u << 6 } },
 			/* the zone card (its vertical lettering: tile 64 in palette 15;
 			 * the stripe's tiles move with what else is loaded, such as the
 			 * demo's label): the backdrop, from the frame its name is
@@ -26151,6 +27773,42 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Yggdra Union (USA; Europe and Japan the same, Japan's memory a little lower): on the battlefield the Status page
+		 * of the unit under the cursor, the turn's card behind the toggle: yu_compose. */
+		.codes = { "BYUE", "BYUP", "BYUJ" },
+		.title = "Yggdra Union",
+		/* the lettering and the silhouette are BG2's alone; the A is for Europe's health and safety screen (YU-1) */
+		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1300 } }, .layers = 0x4 },
+		.composePages = yu_compose,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.virt = yu_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { YU_V_FREE, 1, 1, 4 } },
+		.menu = { { YU_V_OFF, 1, 1, 4 } },
+		.room = { { YU_V_KEY, 0, 0, 4 } },
+		.hud = { .on = { { YU_V_HUD, 1, 1, 4 } }, .fadeLit = yu_lit },
+	},
+	{
+		/* Riviera: The Promised Land (USA; Japan's Yakusoku no Chi Riviera): exploring, the map screen; in a battle, the
+		 * Battle Status of whoever is choosing, the other fighters' behind the toggle: riv_compose. */
+		.codes = { "BREE" },
+		.title = "Riviera: The Promised Land",
+		/* just before the title: the name and the feather in white on black, once the feather's trail has gone (RIV-1) */
+		.logo = { .steps = { { 0, 500 }, { K_START, 4 }, { 0, 208 } }, .layers = 0x1F, .blackIsClear = true, .rev = 1 },
+		.composePages = riv_compose,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.virt = riv_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { RIV_V_OPEN, 1, 1, 4 } },
+		.logoIf = { { RIV_V_OFF, 1, 1, 4 } },
+		.room = { { RIV_V_KEY, 0, 0, 4 } },
+		/* the corner's little map off the game screen: the second screen has it larger (RIV-8). It's at the top of BG0,
+		 * in a window that darkens what's behind it */
+		.hud = { .on = { { RIV_V_STAGE, 1, 1, 4 } }, .bgMask = 0x1, .rows = 24, .drop = true, .gameReg = { 0x48, 0x20 }, .redraw = true },
+	},
+	{
 		/* Road Trip: Shifting Gears (docs/games/road-trip-shifting-gears.md; USA A6RE, Europe's Gadget Racers AQ2P and
 		 * Japan's Choro Q Advance 2 AQ2J). A race is display mode 1: BG0 the HUD at priority 0 (BG0CNT 0x0808), BG1 the
 		 * buildings and BG3 the sky above the horizon, BG2 the road. The course map (64x64, palette 15, at 0,0) and the cars'
@@ -26390,6 +28048,64 @@ static const MapProfile profiles[] = {
 		.menu = { { 0x03002170, 0xFFFF, 0x420C, 2 } },
 	},
 	{
+		/* TMNT (USA; Europe the same addresses and pictures). No status screen in play: the HUD (BG3, a layer of
+		 * its own at priority 0: the turtle's face, name, health and counts, the gauge, the money) moves.
+		 * docs/games/tmnt.md */
+		.codes = { "BEXE", "BEXP" },
+		.title = "TMNT",
+		/* the title's TMNT over its green globe, painted into the city's picture: cut out by a mask (TM-1) */
+		.logo = { .steps = { { 0, 110 }, { K_A, 4 }, { 0, 220 }, { K_A, 4 }, { 0, 150 }, { K_A, 4 }, { 0, 100 }, { K_A, 4 }, { 0, 200 } },
+		          .mask = &logoMaskTMNT },
+		/* the money, which the game shows only as it changes and after a pause (TMNT-2) */
+		.compose = tmnt_compose,
+		.virt = tmnt_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { TMNT_V_PLAY, 1, 1, 4 } },
+		.room = { { TMNT_V_MONEY, 0, 0, 4 } },
+		.hud = {
+			/* on the street: BG3's settings the HUD's (screen 28, 512 wide), in display mode 0 */
+			.on = { { 0x0400000E, 0xFFFF, 0x3C00, 2 }, { 0x04000000, 0x0807, 0x0800, 2 } },
+			/* paused, the game turns BG3 off and keeps its settings: the split stays on, so its HUD never shows on the
+			 * game screen as the pause comes and goes, and the last HUD picture is held (TMNT-4) */
+			.stay = { { 0x0400000E, 0xFFFF, 0x3C00, 2 }, { 0x04000000, 0x0007, 0x0000, 2 } },
+			.freeze = { { 0x0400000E, 0xFFFF, 0x3C00, 2 }, { 0x04000000, 0x0800, 0x0000, 2 } },
+			.freezeTail = 2, /* (the layer comes back part way down a frame) */
+			.bgMask = 0x8,
+			/* the points a combo won, once they are by the score, on their way into it (sprites: TMNT-3) */
+			.objs = { { 32, 16, 112, 36, 960, 1023, 0, 1u << 8, 0, 1u << 0 } },
+			/* the face, health and counts, the gauge; the money is the capture's. Whatever else the game writes on the layer
+			 * (HITS, GOOD!, the points, GO!, the !) is under them and stays with the action (TMNT-3) */
+			.moves = { { 0, 0, 157, 39, 'C', 120, 'T', 8, .q = 4, .most = 232 }, { 158, 0, 239, 39, 'C', 120, 'T', 86, .q = 4 },
+			           { 0, 138, 70, 159, 'X', 0, 'Y', 0, .q = 2, .with = &tmntNever },
+			           { 158, 40, 239, 137, .toGame = true }, { 0, 40, 157, 137, .toGame = true }, { 71, 138, 239, 159, .toGame = true } },
+			.mapPiece = { 0, 130, 239, 159, 0, 130 },
+			.mapWithHud = true,
+			.black = true,
+			.still = { .layers = 0x7, .dim = 50 },
+		},
+	},
+	{
+		/* CIMA: The Enemy (USA; Frontier Stories in Japan, the same screens and tile maps): the party screen, see
+		 * cima_compose. */
+		.codes = { "BCME" },
+		.title = "CIMA: The Enemy",
+		/* the title's CIMA The Enemy (BG1), once its wave has settled: START skips the makers' logos (CIMA-1) */
+		.logo = { .steps = { { 0, 330 }, { K_START, 4 }, { 0, 320 } }, .layer = 1, .maxY = 110 },
+		.compose = cima_compose,
+		.virt = cima_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { CIMA_V_WALK, 1, 1, 4 } },
+		.menu = { { CIMA_V_TITLE, 1, 1, 4 } },
+		/* another leader, or their health changed: taken again at once */
+		.room = { { CIMA_V_BAR, 0, 0, 4 } },
+		/* the player's own party screen: the logo, never the same screen twice (CIMA-4) */
+		.logoIf = { { CIMA_V_PARTY, 1, 1, 4 } },
+		.logoIfLast = true,
+		/* the leader's name and health bar off the game screen: they are on the party screen (CIMA-7). BG3's top two rows
+		 * only, as people's talk is on that layer too. (redraw: a ring of commands open, the screen is still) */
+		.hud = { .on = { { CIMA_V_HIDE, 1, 1, 4 } }, .bgMask = 0x8, .rows = 16, .drop = true, .redraw = true },
+	},
+	{
 		/* Samurai Jack: The Amulet of Time (one release): the map SELECT opens, and beside it the
 		 * START menu's figures, for while the player has the map open: sj_pages. */
 		.codes = { "AJTE" },
@@ -26411,6 +28127,45 @@ static const MapProfile profiles[] = {
 		/* a story picture (SJ-6) */
 		.logoIf = { { SJ_STORY, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
 		.logoIfLast = true,
+	},
+	{
+		/* Sigma Star Saga (one release): on foot the map screen, sss_compose; in a shooting battle the HUD twice as big
+		 * over the battle's own sky (docs/games/sigma-star-saga.md). */
+		.codes = { "B3GE" },
+		.title = "Sigma Star Saga",
+		.logo = { .steps = { { 0, 960 }, { K_START, 3 }, { 0, 280 } }, .mask = &logoMaskSSS },
+		.compose = sss_compose,
+		.virt = sss_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { SSS_V_TAKE, 1, 1, 4 } },
+		.menu = { { SSS_V_START, 1, 1, 4 } },
+		.logoIf = { { SSS_V_LOGO, 1, 1, 4 } },
+		.logoIfLast = true,
+		/* another planet or starbase */
+		.room = { { SSS_MODE, 0xFF, 0, 1 } },
+		.hud = {
+			.on = { { SSS_V_SHOOT, 1, 1, 4 } },
+			/* the HUD, BG3's rows 0-15: HP and BOMB at the left, the gun's emblem, NEXT at the right (SSS-2) */
+			.bgMask = 1u << 3,
+			.rows = 16,
+			/* in its place on the game screen, what the game has behind it (SSS-9) */
+			.rowsUnder = 16,
+			/* the strip's own black (one palette entry) isn't on the second screen, so the figures lie on the sky itself */
+			.key = { 4, 255, 255, 0, 0, 239, 15 },
+			/* on foot, the strip as it is over the map, which lies lower for it (SSS-3); kept through talk and pauses (SSS-4) */
+			.alt = { .on = { { SSS_V_KEEP, 1, 1, 4 } }, .bgMask = 1u << 3, .mapBelow = true,
+			         .moves = { { 0, 0, 239, 15, 'X', 0, 'Y', 1, .q = 2 } } },
+			.keep = { { SSS_V_KEEP, 1, 1, 4 } },
+			/* its picture held while the game puts it away: off the game screen from the frame it's back */
+			.freeze = { { SSS_V_HELD, 1, 1, 4 } },
+			.moves = { { 0, 0, 99, 15, 'X', 20, 'Y', 16, .q = 4 }, { 100, 0, 139, 15, 'C', 120, 'Y', 64, .q = 4 },
+			           { 172, 0, 239, 15, 'R', 220, 'Y', 112, .q = 4 } },
+			/* the sky and the far scenery: BG1-BG3 below the HUD's rows, without BG0, the ground the ship can hit */
+			.still = { .layers = 0xE, .from = { 0, 16, 239, 159 }, .dim = 50, .when = { { SSS_V_SHOOT, 1, 1, 4 } }, .place = { { SSS_MODE, 0xFF, 0, 1 } }, .anew = true },
+			.black = true,
+			/* the game's fades, all of the second screen, to white and to black (SSS-8) */
+			.fadeLit = sss_lit, .fadeLitHud = true,
+		},
 	},
 	{
 		/* Hamtaro: Ham-Ham Heartbreak (USA; Europe and Japan, Tottoko Hamutarou 3, in variants[]): the game's map and,
@@ -26438,6 +28193,29 @@ static const MapProfile profiles[] = {
 		/* Ham-Jam, dressing up, the ending (HHB-4) */
 		.logoIf = { { HHB_V_LOGO, 1, 1, 4 } },
 		.logoIfLast = true,
+	},
+	{
+		/* Lilo & Stitch (USA, Europe): the HUD in the pause panel's boxes, see las_compose
+		 * (docs/games/lilo-and-stitch.md) */
+		.codes = { "ALTE" },
+		.title = "Lilo & Stitch",
+		/* the title's surfboard with the name on it: sprites, once the opening has played (LAS-1) */
+		.logo = { .steps = { { 0, 1350 } }, .layers = 0x10, .maxY = 52 },
+		.compose = las_compose,
+		.virt = las_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { LAS_V_PLAY, 1, 1, 4 } },
+		.hud = {
+			.on = { { LAS_V_SOON, 1, 1, 4 } },
+			.stay = { { LAS_V_STAY, 1, 1, 4 } },
+			.freeze = { { LAS_V_HOLD, 1, 1, 4 } }, /* (held lit, the whole second screen darkened as the game is) */
+			.fadeWhole = true,
+			.objs = { { -8, -4, 239, 19, 0, 1023, 0, 1u << 14 } },
+			.moves = { { -8, -4, 95, 27, 'C', 120, 'M', 124, .q = 4 }, { 96, -4, 180, 16, 'C', 84, 'M', 72, .q = 3 },
+			           { 181, -4, 239, 16, 'C', 165, 'M', 32, .q = 4 } },
+			.mapBelow = true,
+			.mapWithHud = true,
+		},
 	},
 	{
 		/* Mega Man Zero (USA and Europe; Rockman Zero in Japan, the same RAM and screens): the pause menu's
@@ -26471,6 +28249,39 @@ static const MapProfile profiles[] = {
 			/* the game's fades (MMZ-6) */
 			.fadeLit = mmz_lit,
 		},
+	},
+	{
+		/* Urban Yeti! (one release): the clock and the health twice as big over the pause screen's painting, and the
+		 * minigames' counters over their own scenery: yeti_compose, yeti_virt (docs/games/urban-yeti.md). */
+		.codes = { "AYIE" },
+		.title = "Urban Yeti!",
+		.compose = yeti_compose,
+		.virt = yeti_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.mapStill = true,
+		.live = { { YETI_V_WALK, 1, 1, 4 } },
+		.interval = 20, /* (the first painting soon: START counts for nothing as the streets fade in; copied from then on) */
+		.hud = {
+			/* walking: the clock at the top left, the health at the top right, sprites of the HUD's own (UY-2) */
+			.on = { { YETI_V_WALK, 1, 1, 4 } },
+			.objs = { { 0, -8, 239, 15, 976, 1015, 0, 1u << 4 } },
+			.moves = { { 0, 0, 63, 15, 'X', 2, 'Y', 18, .q = 4 }, { 176, 0, 239, 15, 'X', -30, 'Y', 62, .q = 4 } },
+			.mapBelow = true, .mapWithHud = true, .black = true,
+			/* the minigames: the money or the birds left with the time, or the discs, or the rings (UY-3) */
+			.alt = {
+				.on = { { YETI_V_MINI, 1, 1, 4 } },
+				.bgMask = 1u << 1,
+				.objs = { { 0, -8, 0, 0, 708, 708, 0, 1u << 2, 0, 1u << 3 }, { 0, -8, 0, 0, 960, 960, 0, 1u << 1, 0, 1u << 3 } },
+				.moves = { { 0, 0, 239, 40, 'C', 120, 'M', 80, .q = 4 } },
+				/* the kitchen, the rink, the sewer, the ranch: BG2 */
+				.still = { .layers = 1u << 2, .dim = 45, .sky = true, .when = { { YETI_V_MINI, 1, 1, 4 } } },
+			},
+			/* (the room for the minigames' backdrops; never taken for itself) */
+			.still = { .layers = 1u << 2, .dim = 45, .when = { { 0x04000000, 7, 7, 2 } } },
+			.keep = { { YETI_V_HELD, 1, 1, 4 } },
+		},
+		.logo = { .steps = { { 0, 200 }, { K_START, 3 }, { 0, 69 }, { K_START, 3 }, { 0, 69 }, { K_START, 3 }, { 0, 430 } },
+		          .mask = &logoMaskUY },
 	},
 	{
 		/* Hamtaro: Rainbow Rescue (Europe; Japan, Tottoko Hamutarou 4, in variants[]): the town's map and, beside it,
@@ -26872,6 +28683,32 @@ static const MapProfile profiles[] = {
 		.room = { { BK_AREA, 0xFF, 0, 1 } },
 	},
 	{
+		/* Go! Go! Beckham! Adventure on Soccer Island (Europe). docs/games/go-go-beckham.md */
+		.codes = { "AGQP" },
+		.title = "Go! Go! Beckham!",
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 200 }, { K_START, 4 }, { 0, 400 } }, .layers = 0x10, .maxY = 90 },
+		.logoOnly = true,
+		.virt = ggb_virt,
+		.hud = {
+			/* a level: the foreground's layer as a level has it (BG2 a map 512 wide in tiles 0, BG3 512 high) */
+			.on = { { 0x0400000C, 0xFFFF, 0x5E02, 2 }, { 0x04000000, 0x1007, 0x1000, 2 } },
+			.onWith = { 60, 4, 140, 12, 0, 1023, 0, 1u << 11, 0, 1u << 1 }, /* the coin */
+			.onLost = 4,
+			/* the fades to white and back between places: the whole second screen with them (GGB-6) */
+			.freeze = { { GGB_V_FADE, 1, 1, 4 } },
+			.fadeWhole = true, .fadeRead = ggb_fade,
+			.goneAfter = 2, /* (the next place's fade up is the logo's) */
+			/* the hearts, the coin and the figures (not the pause's LEVEL, in the same colours) */
+			.objs = { { 0, 0, 239, 31, 400, 475, 0, 1u << 0 | 1u << 11 },
+			          /* SELECT's: the camera and who it follows, Beckham or his ball */
+			          { 8, 136, 24, 136, 418, 429, 0, 1u << 11, 0, 1u << 1 } },
+			.moves = { { 0, 0, 80, 31, 'X', 12, 'T', 14, .q = 4 }, { 171, 0, 239, 31, 'R', 228, 'T', 14, .q = 4 },
+			           { 81, 0, 170, 31, 'R', 228, 'B', 146, .q = 4 }, { 0, 128, 47, 159, 'L', 30, 'B', 146, .q = 4 } },
+			.black = true,
+			.still = { .layers = 0x8, .dim = 55 },
+		},
+	},
+	{
 		/* Ninja Five-O (USA; Europe, Ninja Cop: the ANXP variant). No
 		 * screen of the game's own holds its status (its pause is a menu
 		 * over the stage), so the HUD moves: see .hud below. */
@@ -26931,9 +28768,9 @@ static const MapProfile profiles[] = {
 	{
 		/* Jurassic Park III: Island Attack (USA), Dino Attack (Europe), Advanced Action (Japan).
 		 * docs/games/jurassic-park-iii-island-attack.md */
-		.codes = { "AJQE", "AJQJ" },
+		.codes = { "AJQE" },
 		.title = "Jurassic Park III: Island Attack",
-		.logo = { .steps = { { 0, 800 } }, .layers = 0x6, .maxY = 122, .holes = { { 200, 90, 239, 106 } } },
+		.logo = { .steps = { { 0, 800 } }, .layers = 0x6, .maxY = 127, .holes = { { 205, 88, 223, 99 } } /* the TM, clear of the border and ATTACK's K */ },
 		.compose = jpia_compose,
 		.virt = jpia_virt,
 		.crop_w = GBA_W, .crop_h = GBA_H,
@@ -27689,6 +29526,37 @@ static const MapProfile profiles[] = {
 		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1100 } }, .layers = 0x10, .maxY = 140, .rev = 2,
 		          /* without the ring round it, its sprites the ones in palette 1 (the owner's wish, Dec 26: SRTOG2-1) */
 		          .hide = { { -64, -64, 300, 220, 0, 129, -1, 1u << 1 }, { -64, -64, 300, 220, 131, 1023, -1, 1u << 1 } } },
+	},
+	{
+		/* Super Robot Taisen J (Japan; the English translations are mods of it). The second screen: srj_compose
+		 * (docs/games/super-robot-taisen-j.md) */
+		.codes = { "B6JJ" },
+		.title = "Super Robot Taisen J",
+		.virt = srj_virt,
+		.composePages = srj_compose,
+		.stillPick = STILL_FIRST,
+		.room = { { SRJ_V_VIEW, 0, 0, 4 } },
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { SRJ_ON },
+		.menu = { { SRJ_V_ON, 0xFF, 0, 4 } },
+		.hud = {
+			/* nothing leaves the game screen (SRTJ-9); the logo wherever there's no picture (SRTJ-1) */
+			.on = { SRJ_ON },
+			.overMap = true,
+			.mapClear = MAP_BG_NAVY,
+			.logoUnder = true,
+			.logoAlways = true,
+			.fadeWhole = true, /* (SRTJ-8, GEN-30) */
+			.fadeFrame = true,
+		},
+		.combat = { { SRJ_V_NEVER, 0xFF, 1, 4 } },
+		/* the cursor's unit bar (BG0's bottom 3 rows) left off the game screen while it's the only thing on BG0; the
+		 * second screen shows the unit already (SRTJ-10) */
+		.hideWhen = { { SRJ_V_BAR, 0xFF, 1, 4 } },
+		.hideLayers = 0x1 | HIDE_WINDOWS, /* (its rows draw BG0 alone, through WIN0) */
+		/* the title's lettering, alone on BG0 (SRTJ-1), from frame 1400 (the translations' later: 2100) and kept */
+		.logo = { .steps = { { 0, 2400 } }, .layers = 0x01, .rev = 1 },
 	},
 	{
 		/* USA; the second screen is put together by aw_compose */
@@ -29236,6 +31104,35 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Lilo & Stitch 2: Hamsterviel Havoc (USA, Europe; Lilo & Stitch in Japan): the same registers and sprites.
+		 * docs/games/lilo-and-stitch-2.md */
+		.codes = { "BLSE" },
+		.title = "Lilo & Stitch 2",
+		.logo = { .steps = { { 0, 850 } }, .mask = &logoMaskLS2 },
+		.compose = ls2_compose,
+		.virt = ls2_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { LS2_V_TAKE, 1, 1, 4 } },
+		.menu = { { LS2_V_MAP, 1, 1, 4 } }, /* (another level may be chosen there: its map taken anew) */
+		.hud = {
+			/* in a level: the HUD's own layer (BG3, screen 6, priority 0) on */
+			.on = { { 0x0400000E, 0xFFFF, 0x0604, 2 }, { 0x04000000, 0x1807, 0x1800, 2 } },
+			.keep = { { 0x04000008, 0xFFFF, 0x0007, 2 }, { 0x04000000, 0x1F07, 0x0F00, 2 } },
+			.freeze = { { LS2_V_HELD, 1, 1, 4 } },
+			.fadeWhole = true,
+			.bgMask = 0x8,
+			/* the face beside the health bar, and at the top right a picture for each other weapon in hand, its count (LAS2-2) */
+			.objs = { { -4, -40, 12, 10, 976, 991, 0, 0, 0, 1u << 2 }, { 192, -30, 200, 26, 0, 1023, 0, 0, 0, 1u << 1 } },
+			/* one over the other at the top right of the map; a conversation's words stay with the action (LAS2-3) */
+			.moves = { { 0, 0, 95, 29, 'R', 234, 'T', 6, .q = 3 }, { 96, 0, 170, 29, 'R', 234, 'T', 46, .q = 3 },
+			           { 176, 0, 239, 21, 'R', 234, 'T', 70, .q = 3 }, { 176, 22, 239, 41, 'R', 234, 'T', 97, .q = 3 } },
+			.rows = 42, /* (the words are on the same layer, further down: the game's) */
+			.black = true,
+			.mapBelow = true,
+			.mapWithHud = true,
+		},
+	},
+	{
 		/* the HUD SELECT opens, in a column over the area's dimmed
 		 * scenery: see cbp_compose
 		 * (docs/games/crash-bandicoot-purple.md) */
@@ -30217,6 +32114,68 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Drill Dozer (USA), Screw Breaker: Goushin DoriRureRo (Japan): the Equipment page, see dd_compose
+		 * (docs/games/drill-dozer.md) */
+		.codes = { "V49E" },
+		.title = "Drill Dozer",
+		/* the title's lettering (BG0) with the drill's bit in its O (a sprite), without the bricks round it, past the
+		 * health warning (DDZ-1) */
+		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1200 } }, .layers = 0x11, .maxY = 112, .holes = { { 216, 42, 236, 49 } },
+		          .hide = { { -64, -64, 239, 159, 0, 607, -1 } } },
+		.compose = dd_compose,
+		.virt = dd_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.interval = 60,
+		.logoIf = { { DD_V_LOGO, 1, 1, 4 } },
+		.room = { { DD_V_BAR, 0, 0, 4 } },
+		.live = { { DD_V_PLAY, 1, 1, 4 } },
+		.hud = {
+			/* the health bar off the game screen, the page having it; the gears stay (DDZ-3) */
+			.on = { { DD_V_PLAY, 1, 1, 4 } },
+			.objs = { { 40, -16, 110, 24, 337, 340, -1, 1u << 2 }, { 40, -16, 160, 24, 370, 391, -1, 1u << 2 } },
+			.drop = true,
+		},
+	},
+	{
+		/* Need for Speed: Underground 2 (docs/games/need-for-speed-underground-2.md; one release for the USA and Europe): the
+		 * first game's engine and screens. The HUD's boxes are 32x32 sprites in palette 4 with 8x8 figures in palette 5; a
+		 * drift event's score is at the top centre. The rev dial (from x 174, y 96) or a drag race's
+		 * gauges go too, where they are; the countdown and the turn signs stay (NSU2-3). */
+		.codes = { "BNFE" },
+		.title = "Need for Speed: Underground 2",
+		.logoOnly = true,
+		.logo = { .steps = { { 0, 700 }, { K_A, 4 }, { 0, 500 }, { K_A, 4 }, { 0, 400 }, { K_A, 4 }, { 0, 250 }, { K_START, 4 }, { 0, 160 } }, .mask = &logoMaskNSU2 },
+		.hud = {
+			.redraw = true,
+			/* a race loaded (0x03005598) and not paused (0x03005540), as Underground's (NSU2-2, NSU2-5) */
+			.on = { { 0x03005598, 0xFF, 1, 1 }, { 0x03005540, 0xFF, 0, 1 }, { 0x04000000, 0x0007, 4, 2 } },
+			.keep = { { 0x03005598, 0xFF, 1, 1 } },
+			.emptyIsOff = true,
+			.black = true,
+			.bgMask = 0,
+			.objs = { /* the boxes in the top corners and their figures */
+			          { -8, 0, 56, 36, 0, 1023, 0, (1u << 4) | (1u << 5), 0, (1u << 0) | (1u << 2), 0, 1 },
+			          { 168, 0, 239, 36, 0, 1023, 0, (1u << 4) | (1u << 5), 0, (1u << 0) | (1u << 2), 0, 1 },
+			          /* a drift event's total (its box and figures) and the slide's score under it */
+			          { 72, 0, 160, 24, 0, 1023, 0, 0, 0, (1u << 0) | (1u << 1) | (1u << 4) | (1u << 5), 0, 1 },
+			          /* the rev dial with its needle, the gear, the speed and the N2O; a drag race's rev bar at the left, its N2O
+			           * bar and its speed at the right */
+			          { 164, 60, 239, 167, 0, 1023, 0, (1u << 0) | (1u << 5) | (1u << 6) | (1u << 7) },
+			          { -8, 0, 40, 167, 0, 1023, 0, 1u << 7 } },
+			.lastRow = true, /* (its road is a row short: NSU2-8) */
+			/* START: the race's picture stands for a while with its whole HUD, then the page (NSU2-5) */
+			.gameHold = { .when = { 0x03005540, 0xFF, 1, 1 }, .sprites = { { -4, 4, 212, 12, 0, 1023, 0, 1u << 4, 0, 1u << 2 } } },
+			.still = { .layers = 0x4, .from = { 60, 0, 179, 79 }, .dim = 50, .sky = true, .anew = true },
+			/* all 1 1/2 times its size (NSU2-4): POS and LAP at the top left, TIME and BEST (or a drift event's COMBO, which the
+			 * game has under LAP, their border turned round then) at the top right, the dial at the bottom, in the middle; a drift event's total at the very top, where
+			 * its box is open, the others just under it and its points over the dial. A drag race's gauges stay where they are, its rev bar as tall as the screen */
+			.moves = { { 0, 19, 66, 44, 'X', 151, 'Y', 14, .q = 3, .ox = 1, .turn = 0xFF0000, .ifObj = &nsu2Total }, { 0, 0, 66, 18, 'X', 0, 'Y', 2, .q = 3, .ifObj = &nsu2Total },
+			           { 0, 19, 66, 44, 'X', 151, 'Y', 6, .q = 3, .ox = 1, .turn = 0xFF0000, .ifObj = &nsu2LeftTime }, { 0, 0, 66, 44, 'X', 0, 'Y', -6, .q = 3, .ifObj = &nsu2Left },
+			           { 176, 0, 239, 44, 'X', 144, 'Y', -6, .q = 3 }, { 78, 0, 161, 8, 'X', 57, 'Y', 0, .q = 3 }, { 78, 12, 161, 36, 'X', 57, 'Y', 42, .q = 3 },
+			           { 174, 96, 239, 159, 'X', 70, 'Y', 63, .q = 3, .ifObj = &nsu2Dial } },
+		},
+	},
+	{
 		/* Dragon Ball: Advanced Adventure (USA, Japan, Korea, Europe: the
 		 * same addresses and screens, one entry). In a stage, SELECT's
 		 * collectibles screen on the second screen and the score off the
@@ -31145,6 +33104,14 @@ static void top_eur(MapProfile* p) {
 	memset(p->logo.steps, 0, sizeof(p->logo.steps));
 	memcpy(p->logo.steps, steps, sizeof(steps));
 }
+/* Frontier Stories (CIMA in Japan): its title's lettering is black and blue on a white layer: the white outside it
+ * cleared, and a line round the black, which couldn't be seen on the idle screen (CIMA-1) */
+static void cima_jpn(MapProfile* p) {
+	p->logo.edgeClear[0] = 0xFFFFFF;
+	p->logo.edgeClearAll = true;
+	p->logo.rim.px = 1;
+	p->logo.rim.colour[0] = 0xFFFFFF;
+}
 /* Yu-Gi-Oh! The Sacred Cards (Europe): the USA release's addresses; the
  * language screen first, A for English (YSC-5) */
 static void ycs_eur(MapProfile* p) {
@@ -31646,15 +33613,69 @@ static void rcr_jpn(MapProfile* p) {
 	p->logo.rev = 1; /* had the panel */
 }
 
+/* Kaze no Klonoa: Yumemiru Teikoku (Japan): its own lettering, taller, its (R) elsewhere (KEOD-1) */
+static void keod_jpn(MapProfile* p) {
+	p->logo.maxY = 126;
+	p->logo.holes[0].x0 = 177, p->logo.holes[0].y0 = 97, p->logo.holes[0].x1 = 184, p->logo.holes[0].y1 = 104;
+}
+
+/* Lilo & Stitch in Europe: its pause panel's middle box is further left (LAS-2) */
+static void las_eur(MapProfile* p) {
+	p->hud.moves[1].x = 68;
+}
+
+/* Lilo & Stitch 2 in Europe: a list of flags before the title, whose surfboard has no Hamsterviel Havoc; Lilo & Stitch in
+ * Japan: D3's screen first, its own lettering, no badge (LAS2-1) */
+static void ls2_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 850 }, { K_A, 4 }, { 0, 200 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskLS2P;
+}
+static void ls2_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1250 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.mask = &logoMaskLS2J;
+}
+
+/* Screw Breaker: Goushin DoriRureRo (Japan): its own lettering, taller, its TM elsewhere (DDZ-1) */
+static void dd_jpn(MapProfile* p) {
+	p->logo.maxY = 140;
+	p->logo.holes[0].x0 = 206, p->logo.holes[0].y0 = 97, p->logo.holes[0].x1 = 219, p->logo.holes[0].y1 = 102;
+}
+
+/* Tetsuwan Atom: Atom Heart no Himitsu (Japan): no list of languages before its title (ABOF-1) */
+static void abof_jpn(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 900 } };
+	SET_LOGO_STEPS(p, steps);
+	memset(p->logo.holes, 0, sizeof(p->logo.holes));
+}
+
 /* Jurassic Park III: Dino Attack (Europe): a list of flags first (JPIA-1) */
 static void jpia_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 200 }, { K_A, 4 }, { 0, 800 } };
 	SET_LOGO_STEPS(p, steps);
 }
 
+/* Jurassic Park III: Advanced Action (Japan): its TM is eight rows lower (JPIA-1) */
+static void jpia_jpn(MapProfile* p) {
+	p->logo.holes[0].y1 = 107;
+}
+
 static const Variant variants[] = {
 	/* Jurassic Park III: Dino Attack (JPIA-1) */
 	{ "AJQP", "AJQE", 0, jpia_eur },
+	{ "AJQJ", "AJQE", 0, jpia_jpn },
+	/* Tetsuwan Atom: Atom Heart no Himitsu (ABOF-1) */
+	{ "BTAJ", "BTAE", 0, abof_jpn },
+	/* Screw Breaker: Goushin DoriRureRo (DDZ-1) */
+	{ "V49J", "V49E", 0, dd_jpn },
+	/* Lilo & Stitch 2 (LAS2-1) */
+	{ "BLSP", "BLSE", 0, ls2_eur },
+	{ "BLSJ", "BLSE", 0, ls2_jpn },
+	/* Lilo & Stitch (LAS-2) */
+	{ "ALTP", "ALTE", 0, las_eur },
+	/* Kaze no Klonoa: Yumemiru Teikoku (KEOD-1) */
+	{ "AKLJ", "AKLE", 0, keod_jpn },
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */
@@ -31723,8 +33744,10 @@ static const Variant variants[] = {
 	{ "BYGJ", "BYGE", 0, gxda_jpn },
 	/* Tales of Phantasia: Japan, and Europe (a language screen and a warning
 	 * first): the USA release's menu and address (TOP-5) */
+	{ "BREJ", "BREE", 0, NULL },
 	{ "AN8J", "AN8E", 0, NULL },
 	{ "AN8P", "AN8E", 0, top_eur },
+	{ "BCMJ", "BCME", 0, cima_jpn },
 	/* Super Monkey Ball Jr. (Europe): its mode's address, the language screen
 	 * first (SMBJ-5) */
 	{ "ALUP", "ALUE", 0, smbj_eur },
@@ -32050,6 +34073,9 @@ static void composers_forget(void) {
 	/* Super Robot Taisen: Original Generation 2 */
 	srog2_forget();
 	srog2LastN = 0;
+	/* Super Robot Taisen J */
+	srj_forget();
+	srjLastOn = false, srjTotal = 0xFFFF;
 	/* Final Fantasy Tactics Advance */
 	ftCheckerOk = false, ftPartyTries = 0;
 	ftLawsW = ftLawsH = 0, ftLawsAt = 0;
@@ -32085,6 +34111,10 @@ static void composers_forget(void) {
 	cbpBgArea = 0;
 	/* The Huge Adventure's and N-Tranced's faces at rest and each page's fullest frame */
 	memset(&crashKept, 0, sizeof(crashKept));
+	/* Riviera's Battle Status pages */
+	memset(&rivKept, 0, sizeof(rivKept));
+	/* Yggdra Union's units' pages, its card and its conditions */
+	memset(&yuHave, 0, sizeof(yuHave));
 	/* Tekken Advance's command lists */
 	memset(tkHave, 0, sizeof(tkHave));
 }
