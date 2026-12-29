@@ -49,7 +49,3 @@ A race is display mode 2 (`DISPCNT 0x9C42`; the sky and the hills above the road
 - TGR-4's map dial drawn twice as big (as the racing games' course maps are): a GBA pixel per 2x2 of the second screen's GBA screen, so still the game's own picture at its own resolution.
 - TGR-4's clock moved from the top middle to the top-right corner (the owner's choice, Dec 16, 2026).
 - The stage's own picture behind the HUD, dimmed (as the other racing games' scenery): the game's own pixels, only ever behind the HUD.
-
-## For the merge
-
-- Changelog (Fixes): **Top Gear Rally:** the position, time, map and speed are on the second screen on Paradise City and Great Heights too, where it showed only the logo, and in 2nd place the "nd" no longer stays on the game screen ([#173](https://github.com/kyannon/gba-ds/issues/173)).
