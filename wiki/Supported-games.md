@@ -142,6 +142,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
 | Shrek: Swamp Kart Speedway | `AS4E` | in a race: the course map, twice as big, with the time and lap | |
+| Sigma Star Saga | `B3GE` (USA and Europe; no Japanese release) | on foot: the area's map, under your health, bombs, gun and experience; in a shooting battle: those twice as big, over its sky | |
 | The Sims Bustin' Out (The Sims in Japan) | `ASIE` (USA and Europe) `B4PJ` | while you play, the town map from the pause menu's Show Map, your Sim marked on it | |
 | The Simpsons: Road Rage | `A4AE` `A4AX` | driving: the town map, 1½ times as big, with the money, the time and your passenger | |
 | Slime Morimori Dragon Quest: Shougeki no Shippo Dan | `A9KJ` (Japan only; the English fan translation) | walking about: the pause menu's centre page and map, in turn; paused, the page the game isn't showing | the English fan translation |
@@ -351,6 +352,7 @@ Known issues: Two Player (link cable) hasn't been tried.
 
 - **Circle of the Moon**'s map screen has no completion rate, so GBA DS copies the percentage shown after "RATE" on the game's pause screen onto the map: in the top-right corner, which stays clear of rooms even on a fully explored castle (the bottom-right corner is the fallback).
 - The Japanese Aria of Sorrow and Harmony of Dissonance keep their data at different addresses; GBA DS knows both.
+- On the title, the file menus, the opening and the credits, and after a soft reset, the second screen shows the logo, not the last map.
 
 ## CIMA: The Enemy
 
@@ -1553,6 +1555,18 @@ In a race, the course map with every kart's dot is on the second screen, twice a
 
 Your place and the item box stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
 
+## Sigma Star Saga
+
+The one release, for the USA and Europe.
+
+- **On foot,** the second screen shows HP, BOMB, your gun's emblem and NEXT, and under them the map that SELECT opens.
+- **In a shooting battle,** it shows the same figures twice as big, over that battle's sky.
+- The figures are gone from the game screen, and the game's scenery fills their place.
+- The second screen fades to white or black with the game. While people talk or the game is paused, the last picture stays.
+- While you have the map open yourself, and on the title and story screens, it shows the logo.
+
+Bosses and the later planets haven't been tried by playing up to them.
+
 ## The Sims Bustin' Out
 
 While your Sim is out and about, indoors or out, the second screen shows the town map that Show Map opens from the pause menu, with your Sim marked on it, kept up to date as you go. It stays through conversations, an object's menu and the game's own pause. At the title, Create-a-Sim and the menus, the game's logo. Works in the USA and European release (and the USA's Rev 1) and in Japan's The Sims. Tested on the farm, the first lot; other lots, jobs and mini-games haven't been tried yet.
@@ -1581,7 +1595,8 @@ Known issues: link play hasn't been tried.
 The USA, European and Japanese releases, tried in every zone and with every character.
 
 - As each level starts, the second screen keeps the game's **zone card** (the stripe with the character's name, the zone's name and the act), taken as its name passes the middle, over a dimmed picture of the level.
-- In the level, the **rings, score and time** move from the game screen to the top right of the second screen, over the card, with the **lives** just below.
+- In the level, the **rings, score and time** move from the game screen to the top right of the second screen, over the card, with the **lives** and your character's face just below.
+- If you skip a zone's card before its name is whole, the second screen shows the level's picture without a card.
 - The act's results stay on the game screen. On the title and menus, the second screen shows the logo.
 - Pause and boss fights keep the card and the moved HUD on the second screen. In Secret Base Zone the card and HUD there are darkened with the level, and light up with it.
 - Not tried yet: special stages, the Moon Zone, Time Attack, VS and the Tiny Chao Garden.

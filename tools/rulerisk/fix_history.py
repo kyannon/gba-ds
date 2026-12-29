@@ -57,6 +57,10 @@ FIXES = {
 	"e17b0fff": ("astro-boy-omega-factor", "GEO", "RANGE"),  # device: the HUD a few rows down: the portrait looked cut off
 	"e17b0fff/2": ("astro-boy-omega-factor", "OAM", "INCOMPLETE"),  # device: the pause told by CONTINUE's last letter: RETRY chosen, the HUD dimmed
 	"0da947ad": ("astro-boy-omega-factor", "TIM", "RACE"),  # tests: the HUD slides in: three frames of it on the game screen, now one
+	"c9b28e6b": ("sigma-star-saga", "REG", "INCOMPLETE"),  # device: the map opening and closing fades by the palette, the logo by its own time
+	"c9b28e6b/2": ("sigma-star-saga", "TIM", "RACE"),  # tests: the strip on the game screen for a frame after a save
+	"611f3a35": ("sigma-star-saga", "REG", "INCOMPLETE"),  # device: a battle lost goes to white by the palette, the second screen stayed
+	"611f3a35/2": ("sigma-star-saga", "TIM", "RACE"),  # tests: a still title loaded from a state kept the strip's black rows
 	"b2d9d61b": ("need-for-speed-underground-2", "GEO", "INCOMPLETE"),  # device (the owner, Dec 28, a bug report): a drift event's total moved away from the edge its box hangs from
 	"5a136019": ("need-for-speed-underground-2", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the same as Underground's
 	"f7c3dc47": ("yggdra-union", "MAC", "STICKY"),  # device: kept pages empty on a second start in the same run: black
@@ -78,6 +82,13 @@ FIXES = {
 	"311765cb": ("driv3r", "OAM", "RANGE"),  # device (the owner, Dec 28, eight driving games 2): the minimap sliding in from past where it was looked for
 	"caffce00": ("driv3r", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the minimap on the game screen for a frame as a level loads and after a pause
 	"caffce00/2": ("driv3r", "TIM", "INCOMPLETE"),  # device (the owner, Dec 28, eight driving games 1): the crosshair closing to black not followed
+	"b0e64b70": ("sonic-advance", "OAM", "INCOMPLETE"),  # tests: four TASes played here: the lives' face matched in Sonic's palette only: the others' left on the game screen
+	"b0e64b70/2": ("sonic-advance", "PIX", "INCOMPLETE"),  # tests: the same runs: a card skipped half way kept with its names cut off
+	"b0e64b70/3": ("sonic-advance", "OAM", "STICKY"),  # tests: the same runs: a card skipped at once: the last act's stays in the next zone
+	"b0e64b70/4": ("sonic-advance", "TIM", "RACE"),  # tests: the same runs: a leaving card's sprites drawn at the HUD's places for a frame
+	"b0e64b70/5": ("castlevania-harmony-of-dissonance", "RAM", "STICKY"),  # tests: a whole TAS played here: the last map over the title, the menus and the credits
+	"b0e64b70/6": ("castlevania-circle-of-the-moon", "RAM", "STICKY"),  # tests: found beside it: the last map after a reset or GAME OVER
+	"b0e64b70/7": ("castlevania-aria-of-sorrow", "RAM", "STICKY"),  # tests: found beside it: the last map back at the title
 	"78109018": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
 	"6e6b8f5f": ("boktai-2-solar-boy-django", "MAC", "INCOMPLETE"),  # tests: the ITEM page keeps the line it was left on (SELECT + A): the clock would have been the sunrise or sunset time
 	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
@@ -1259,6 +1270,13 @@ FIX_DETAIL = {
 	"e79cc395/6": dict(rule="CB2-6", fix="sturdy"),  # held from the pause to the next place
 	"e79cc395/7": dict(rule="SMBJ-3", fix="sturdy"),  # the top HUD's own sprite says play
 	"ed23ec8f": dict(rule="RCR-6", fix="sturdy"),  # black for as long as the game's own picture is
+	"b0e64b70": dict(rule="SA-3", fix="sturdy"),
+	"b0e64b70/2": dict(rule="SA-2", fix="sturdy"),
+	"b0e64b70/3": dict(rule="SA-2", fix="sturdy"),
+	"b0e64b70/4": dict(rule="SA-3", fix="sturdy"),
+	"b0e64b70/5": dict(rule="CVH-4", fix="sturdy"),
+	"b0e64b70/6": dict(rule="CVC-5", fix="sturdy"),
+	"b0e64b70/7": dict(rule="CVA-4", fix="sturdy"),
 	"78109018": dict(rule="GS2-1", fix="sturdy"),
 	"563c5bf0": dict(rule="SM3-1", fix="sturdy"),
 	"563c5bf0/2": dict(rule="SM3-3", fix="sturdy"),
@@ -1277,6 +1295,10 @@ FIX_DETAIL = {
 	"e1632c6b/2": dict(rule="SSC-10", fix="sturdy"),  # the menu's own flag for a Map page
 	"6e6b8f5f": dict(rule="SBD-3", fix="sturdy"),  # by the game's own byte for the line
 	"116eefe0": dict(rule="TK-8", fix="sturdy"),  # the game screen itself read each frame
+	"611f3a35": dict(rule="SSS-8", fix="sturdy"),  # by two palette entries the same in every place
+	"611f3a35/2": dict(rule="SSS-7", fix="sturdy"),  # drawn again as the HUD goes off
+	"c9b28e6b": dict(rule="SSS-8", fix="sturdy"),  # by the palette's brightest colour, step for step
+	"c9b28e6b/2": dict(rule="SSS-9", fix="sturdy"),  # the HUD on all the time on foot, its picture held
 	"d40e8cc7": dict(rule="YU-8", fix="sturdy"),  # read off the picture
 	"f7c3dc47": dict(rule="YU-2", fix="sturdy"),  # forgotten with their pictures
 	"eaeb23e8": dict(rule="RIV-1", fix="sturdy"),  # another screen of the game's, plain lettering on black

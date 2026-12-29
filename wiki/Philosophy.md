@@ -90,6 +90,7 @@ What this means in practice:
   - Sabre Wulf's parchment put together from two of its pages: the armor, camera and compass beside the coins, keys and treasure;
   - Klonoa: Empire of Dreams' wooden strip left on the game screen, since the levels are drawn only down to its top edge, with the vision's name from its pause and the lives on it, while the rest of it is on two planks of the same wood on the second screen;
   - Super Mario Advance 2's level name moved above its status bar;
+  - Sigma Star Saga's figures on foot moved above its map screen, which sits lower for them, without the empty box at its bottom;
   - Super Mario Advance's course board, shown before each level, kept under the status bar through the level: trimmed at the top and bottom to fit, with its Ace Coin percentage taken from the pause screen;
   - Alien Hominid's gadget (its pause screen) on the second screen without its choices, with the two bars from the top of the level on it;
   - Cruis'n Velocity's time box after the finish, showing the race's total time (the figure from the results page, added up correctly) in the game's own digits instead of the zeros the game clears it to;

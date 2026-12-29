@@ -52,6 +52,46 @@
     "5": ["jp-rev1-tower.ss", "New: the Spiral Tower's third floor (SBD-1). Take the stairs: the new floor's map, with no logo in between (SBD-4)"]
    }
   },
+  "castlevania-aria-of-sorrow": {
+   "Castlevania - Aria of Sorrow (USA)": {
+    "1": ["us-play.ss", "Playing: the map"],
+    "2": ["us-menu.ss", "Load slot 1 first, wait for its map, then load this: the title: the logo, not the map (CVA-4)"]
+   },
+   "Castlevania - Aria of Sorrow (Europe) (En,Fr,De)": {
+    "1": ["eu-play.ss", "Playing: the map"],
+    "2": ["eu-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVA-4)"]
+   },
+   "Castlevania - Akatsuki no Minuet (Japan)": {
+    "1": ["jp-play.ss", "Playing: the map"],
+    "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVA-4)"]
+   }
+  },
+  "castlevania-circle-of-the-moon": {
+   "Castlevania - Circle of the Moon (USA)": {
+    "1": ["us-play-100.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo on the start-up screens, the title and the file menu, not the map (CVC-5)"]
+   },
+   "Castlevania (Europe)": {
+    "1": ["eu-play.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo from then on, not the map (CVC-5)"]
+   },
+   "Akumajou Dracula - Circle of the Moon (Japan) (Castlevania Advance Collection)": {
+    "1": ["jp-play.ss", "Playing: the map"],
+    "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVC-5)"]
+   }
+  },
+  "castlevania-harmony-of-dissonance": {
+   "Castlevania - Harmony of Dissonance (USA)": {
+    "1": ["us-reset.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo from then on, not the map (CVH-4)"],
+    "2": ["us-credits.ss", "Load slot 1 first, then this: the closing scene, the map from before. Press A: in the credits, the logo (CVH-4)"]
+   },
+   "Castlevania - Harmony of Dissonance (Europe)": {
+    "1": ["eu-play.ss", "Playing: the map"],
+    "2": ["eu-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVH-4)"]
+   },
+   "Castlevania - Byakuya no Concerto (Japan)": {
+    "1": ["jp-play.ss", "Playing: the map"],
+    "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVH-4)"]
+   }
+  },
   "mother-3": {
    "Mother 3 (Japan)": {
     "1": [
@@ -386,6 +426,17 @@
      "fh-cathedral.ss",
      "English v1.3b with the font hack (BPS then IPS both on in Patches) (SMT-7)"
     ]
+   }
+  },
+  "sonic-advance": {
+   "Sonic Advance (USA) (En,Ja)": {
+    "1": ["us-amy-card-skipped.ss", "Amy, the end of Ice Mountain act 2: her face beside the 9 on the second screen, none on the game screen's bottom left. In 4 seconds Angel Island's card comes: press A as it does. No card on the second screen, only the zone's picture. Load it again and press nothing: the whole card, ANGEL ISLAND ZONE (SA-2, SA-3)"],
+    "2": ["us-card-cut-off.ss", "Sonic, the end of Angel Island act 2: in 4 seconds Egg Rocket's card comes. Press A about a second later: no cut-off card, only the zone's picture. Again with nothing pressed: the whole card, and as it leaves, no scraps of it by the score (SA-2, SA-3)"]
+   },
+   "Sonic Advance (Europe) (En,Ja,Fr,De,Es)": {
+    "1": ["eu-tails-card-lead-in.ss", "Tails: press nothing: the card, then Tails' face beside the number on the second screen, none on the game screen (SA-3, SA-6)"],
+    "2": ["eu-knuckles-card-lead-in.ss", "The same with Knuckles (SA-3, SA-6)"],
+    "3": ["eu-amy-card-lead-in.ss", "The same with Amy (SA-3, SA-6)"]
    }
   },
   "zelda-the-minish-cap": {
@@ -5179,6 +5230,19 @@
     "7": ["circuit.ss", "A circuit race, then START: straight from the race to the pause page, the boxes kept on the second screen (NSU2-5)."],
     "8": ["minigame.ss", "Engine Tuning: the logo, everything on the game screen (NSU2-6)."],
     "9": ["free.ss", "A free run: LAP at the left, TIME and BEST at the right, their red border open at the screen's right edge as LAP's is at the left (NSU2-4)."]
+   }
+  },
+  "sigma-star-saga": {
+   "Sigma Star Saga (USA, Europe)": {
+    "1": ["us-battle.ss", "A shooting battle: HP, BOMB, the gun's emblem and NEXT, twice as big, over the pink sky. No black bar on the game screen: the sky goes up to the top, and enemies fly there (SSS-2, SSS-9)."],
+    "2": ["us-battle-won.ss", "A battle just won: the figures and the sky go to black as STAGE CLEAR stands on black, then white with the game's flash after you press A; then you're on foot (SSS-8, SSS-3)."],
+    "3": ["us-battle-ice.ss", "The ice planet's battle, about to be lost. Don't press anything: the second screen goes slowly to white with the game screen, figures and all, then GAME OVER, and the logo comes out of the white with it (SSS-8, SSS-6)."],
+    "4": ["us-earth.ss", "On foot on Earth: HP, BOMB, the emblem and NEXT along the top of the second screen, the map screen under them. No black bar on the game screen: the wall goes up to the top (SSS-3, SSS-9)."],
+    "5": ["us-forest.ss", "On foot, the forest planet: the strip and its map. Walk about: the trees and the ground scroll in one piece up to the top of the game screen (SSS-3, SSS-9)."],
+    "6": ["us-ice-talk.ss", "Load slot 5 first, then this one: people talk, and the strip and the forest's map stay (SSS-4)."],
+    "7": ["us-map.ss", "Your own map open: the logo. SELECT closes it: both screens go to black and come back together, the figures and the map at once. SELECT opens it again: the same (SSS-5, SSS-8)."],
+    "8": ["us-base1.ss", "A starbase: its map screen (SSS-3)."],
+    "9": ["us-title.ss", "The title: the logo (SSS-1)."]
    }
   }
  }

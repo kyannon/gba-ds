@@ -81,6 +81,21 @@ static uint32_t mf_virt(Emu* e, uint32_t addr) {
 	return m == 0 || m >= 7;
 }
 
+/* The three Castlevanias: 1 off the game (logos, title, menus, the opening, the credits), where the last map goes and the
+ * logo comes (CVC-5, CVH-4, CVA-4). Circle of the Moon says it by its mode: 0 logos, 1 title, 2 and 3 menus, 5 the
+ * opening, 6 play, 8 GAME OVER. In the other two it's the player's place in the list of the things in a room: the address
+ * of its routine, 0 with none (cleared at each reset and as the credits start). The same addresses in every release
+ * (whatever the profile's shift does to this one: only one is asked for). */
+#define CV_V_OFFGAME 0xF0000400
+#define CVC_MODE 0x02004534
+#define CVH_PLAYER 0x02000490
+#define CVA_PLAYER 0x02000560
+static uint32_t cv_virt(Emu* e, uint32_t addr) {
+	(void) addr;
+	if (e->gameCode[1] == 'A') return emu_read8(e, CVC_MODE) != 6; /* (AAME, AAMP, AAMJ) */
+	return emu_read32(e, e->gameCode[1] == 'C' ? CVH_PLAYER : CVA_PLAYER) == 0; /* (ACH*, A2C*) */
+}
+
 /* Metroid Fusion's SLEEP / STATUS plates cycle through four palettes
  * (green, teal, blue, bright blue): body, edge, lettering. */
 #define PLATE_TEXT { 0x10FF84, 0x31FFAD, 0x52FFD6, 0x7BFFFF, 0x10B55A, 0x18B594, 0x29ADCE, 0x39A5FF }
@@ -9127,6 +9142,112 @@ static const char* sj_pages(Emu* s, const void* state, uint32_t* const* out, int
 	paint_layers(s, out[1], w, 0x0A, 130, 46, GBA_W - 1, 135);
 	paint_layers(s, out[1], w, 0x0A, 0, 136, GBA_W - 1, GBA_H - 1);
 	*n = 2;
+	return NULL;
+}
+
+/* ------------------------------ Sigma Star Saga
+ *
+ * One release. docs/games/sigma-star-saga.md, "Addresses", has where these come from. */
+#define SSS_MODE 0x03001630 /* the game's screen, a byte: 0x04-0x09 and 0x11-0x17 on foot, 0x84 a shooting battle, 0x8F the map */
+#define SSS_STRIP 18 /* the strip of figures on foot: its 16 rows, one black above them and one below */
+#define SSS_V_FOOT 0xF0000001  /* 1 on foot, the HUD up */
+#define SSS_V_SHOOT 0xF0000002 /* 1 in a shooting battle, the HUD up */
+#define SSS_V_LOGO 0xF0000003  /* 1 on every other screen: the makers' logos, the title, the files, the story, a planet's title; the map */
+#define SSS_V_START 0xF0000004 /* 1 from power-on to the files: the last game's map forgotten */
+#define SSS_V_KEEP 0xF0000005  /* 1 on foot, the HUD up or not (talk, a pause) */
+#define SSS_V_TAKE 0xF0000006  /* 1 where the map can be taken: on foot, the HUD up, and on the player's own map */
+#define SSS_V_HELD 0xF0000007  /* 1 on foot, the strip put away for a moment (a box saying it's saving) */
+static bool sss_map(Emu* e);
+static int sss_mode(Emu* e) {
+	return emu_read8(e, SSS_MODE);
+}
+static bool sss_foot(Emu* e) {
+	int m = sss_mode(e);
+	return (m >= 0x04 && m <= 0x09) || (m >= 0x11 && m <= 0x17);
+}
+/* BG3 set up for the HUD: its top two rows (in most places the layer is on for those lines alone, so DISPCNT, as the
+ * frame ends, doesn't tell) */
+static bool sss_hud(Emu* e) {
+	return emu_io16(e, 0x0E) == 0x1B08;
+}
+static uint32_t sss_virt(Emu* e, uint32_t addr) {
+	int m = sss_mode(e);
+	if (addr == SSS_V_FOOT) return sss_foot(e) && sss_hud(e);
+	if (addr == SSS_V_SHOOT) return m == 0x84 && sss_hud(e);
+	if (addr == SSS_V_LOGO) return !sss_foot(e) && m != 0x84;
+	if (addr == SSS_V_KEEP) return sss_foot(e);
+	if (addr == SSS_V_HELD) return sss_foot(e) && !sss_hud(e);
+	if (addr == SSS_V_TAKE) return (sss_foot(e) && sss_hud(e)) || sss_map(e);
+	if (addr == SSS_V_START) return m == 0x00 || (m >= 0x0A && m <= 0x0E) || m == 0x1A;
+	return 0;
+}
+/* How far the game's fade is (hud.fadeLit; SSS-8). With the strip up, by two of its own colours, which are the same in every
+ * place: its white (241) going dark, as a battle is won, the ship and STAGE CLEAR staying lit; its black (255) turning white,
+ * as one is lost. On the player's own map, and between it and walking about, by the brightest of all the colours, white
+ * while nothing fades. Elsewhere only from white, by the darkest (GAME OVER coming up) */
+static int sss_lit(Emu* e, int* white) {
+	int low = 31, high = 0, dark = 0;
+	if (sss_hud(e)) {
+		*white = (emu_read16(e, 0x050001FE) & 31) * 255 / 31;
+		return (emu_read16(e, 0x050001E2) & 31) * 256 / 31;
+	}
+	const bool map = sss_mode(e) == 0x8F || sss_foot(e);
+	for (uint32_t a = 0x05000000; a < 0x05000400 && (low || (map && high < 31)); a += 2) {
+		const int c = emu_read16(e, a);
+		int least = 31;
+		for (int k = 0; k < 15; k += 5) {
+			const int v = c >> k & 31;
+			if (v < least) least = v;
+			if (v > high) high = v;
+		}
+		/* (a few colours aren't faded) */
+		if (!least && ++dark > 48) low = 0;
+		else if (least && least < low) low = least;
+	}
+	*white = low * 255 / 31;
+	return low ? 256 : map ? high * 256 / 31 : -1;
+}
+static bool sss_map(Emu* e) {
+	return sss_mode(e) == 0x8F && !top_faded(e) && (emu_io16(e, 0x00) & 0x0F00) == 0x0900;
+}
+/* The map screen (SSS-3): SELECT on the hidden copy. Left out: the choice's corners on the items, L and R, Weapon
+ * Select with its B, and the line of text running along the bottom (BG3). The room you're in blinks, white and dark:
+ * the brightest picture of one blink. */
+static const char* sss_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	static const SpriteRule hide[] = {
+		{ 40, 106, 239, 135, 0, 1023, 0, 1u << 0, 0, 1u << 0 }, /* the corners */
+		{ -31, 100, 239, 120, 0, 1023, 0, 0, 0, 1u << 2 },       /* L, R */
+		{ 176, -8, 239, 24, 0, 1023, 0, 1u << 9 },               /* Weapon Select */
+	};
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame_blind(s, 0);
+	/* (the player's own map, just as it is: ready for when it closes) */
+	bool up = sss_map(s);
+	if (!up) {
+		if (!sss_foot(s)) return "not on foot";
+		/* (SELECT isn't taken while the place comes up from black) */
+		for (int f = 0; f < 24 && (emu_read16(s, 0x050001E2) & 31) < 31; ++f) emu_frame_blind(s, 0);
+		aw_run_blind(s, K_SELECT, 3);
+	}
+	for (int f = 0; f < 60 && !up && !emu_cancelled(s); ++f) emu_frame_blind(s, 0), up = sss_map(s);
+	if (!up) return "map button did nothing";
+	aw_run_blind(s, 0, 40); /* (the items pop up one after another) */
+	emu_hide_sprites(s, hide, COUNT(hide));
+	emu_layers(s, 0x11);
+	long best = -1;
+	for (int f = 0; f < 44 && !emu_cancelled(s); ++f) {
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		long lit = 0;
+		for (int y = 16; y < 96; ++y) for (int x = 16; x < 128; ++x) lit += (fb[y * GBA_W + x] & 0xE0E0E0) == 0xE0E0E0;
+		if (lit > best) best = lit, fb_out(s, out, w, h);
+	}
+	emu_layers(s, 0x1F);
+	emu_hide_sprites(s, NULL, 0);
+	if (best < 0) return "called off";
+	/* below the strip of figures, which hud.alt lays on the top rows; the box along the bottom goes, empty here */
+	memmove(&out[SSS_STRIP * w], out, (size_t) (h - SSS_STRIP) * w * 4);
+	memset(out, 0, (size_t) SSS_STRIP * w * 4);
 	return NULL;
 }
 
@@ -24841,6 +24962,7 @@ static const MapProfile profiles[] = {
 		.minProbes = 3, .tolerance = 8,
 		.bgColor = 0x29007B, .minForeground = 12,
 		.mem = { { 0x03002C68, 0xFF, 0x02, 1 } },
+		.menu = { { CV_V_OFFGAME, 0xFF, 1, 4 } }, .virt = cv_virt, /* (CVA-4) */
 		.logo = { .wait = 1700, .layer = 1, .maxY = 160 },
 		.animFrames = 8, .animStep = 4, .animCycle = 90, /* glow pulse: 84 frames */
 	},
@@ -24854,6 +24976,7 @@ static const MapProfile profiles[] = {
 		.minProbes = 3, .tolerance = 8,
 		.bgColor = 0x000000, .minForeground = 12,
 		.mem = { { 0x03002B28, 0xFF, 0x02, 1 } },
+		.menu = { { CV_V_OFFGAME, 0xFF, 1, 4 } }, .virt = cv_virt, /* (CVH-4) */
 		.logo = { .wait = 1700, .layer = 1, .maxY = 130 },
 		.animFrames = 8, .animStep = 3, .animCycle = 64, /* glow pulse: 64 frames */
 	},
@@ -24868,6 +24991,7 @@ static const MapProfile profiles[] = {
 		.bgColor = 0x000000, .minForeground = 8,
 		.mem = { { 0x03000C80, 0xFF, 0x01, 1 } },
 		.live = { { 0x03000C80, 0xFF, 0x00, 1 } },
+		.menu = { { CV_V_OFFGAME, 0xFF, 1, 4 } }, .virt = cv_virt, /* (CVC-5) */
 		.logo = { .wait = 700, .layer = 0, .maxY = 120, .blackIsClear = true },
 		/* the "x.x%" after RATE on the pause screen (fully drawn ~30 frames after
 		 * Start); digits only, so it fits beside a fully explored castle */
@@ -25778,7 +25902,8 @@ static const MapProfile profiles[] = {
 			.on = { { 0x04000000, 0x0E07, 0x0E00, 2 } },
 			/* the rings, score and time; the lives (icon and count) */
 			.objs = { { -16, -16, 110, 26, 64, 127, -1, 1u << 6 },
-			          { -16, 130, 48, 159, 64, 127, -1, 1u << 0 | 1u << 6 } },
+			          { -16, 130, 48, 159, 64, 67, -1, 1u << 0 | 1u << 1 | 1u << 2 | 1u << 3 }, /* (Sonic's, Tails', Knuckles' and Amy's: SA-3) */
+			          { -16, 130, 48, 159, 64, 127, -1, 1u << 6 } },
 			/* the zone card (its vertical lettering: tile 64 in palette 15;
 			 * the stripe's tiles move with what else is loaded, such as the
 			 * demo's label): the backdrop, from the frame its name is
@@ -27589,6 +27714,45 @@ static const MapProfile profiles[] = {
 		/* a story picture (SJ-6) */
 		.logoIf = { { SJ_STORY, 0xFFFFFFFF, 1, 4, true, 0xFFFFFFFF, true } },
 		.logoIfLast = true,
+	},
+	{
+		/* Sigma Star Saga (one release): on foot the map screen, sss_compose; in a shooting battle the HUD twice as big
+		 * over the battle's own sky (docs/games/sigma-star-saga.md). */
+		.codes = { "B3GE" },
+		.title = "Sigma Star Saga",
+		.logo = { .steps = { { 0, 960 }, { K_START, 3 }, { 0, 280 } }, .mask = &logoMaskSSS },
+		.compose = sss_compose,
+		.virt = sss_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { SSS_V_TAKE, 1, 1, 4 } },
+		.menu = { { SSS_V_START, 1, 1, 4 } },
+		.logoIf = { { SSS_V_LOGO, 1, 1, 4 } },
+		.logoIfLast = true,
+		/* another planet or starbase */
+		.room = { { SSS_MODE, 0xFF, 0, 1 } },
+		.hud = {
+			.on = { { SSS_V_SHOOT, 1, 1, 4 } },
+			/* the HUD, BG3's rows 0-15: HP and BOMB at the left, the gun's emblem, NEXT at the right (SSS-2) */
+			.bgMask = 1u << 3,
+			.rows = 16,
+			/* in its place on the game screen, what the game has behind it (SSS-9) */
+			.rowsUnder = 16,
+			/* the strip's own black (one palette entry) isn't on the second screen, so the figures lie on the sky itself */
+			.key = { 4, 255, 255, 0, 0, 239, 15 },
+			/* on foot, the strip as it is over the map, which lies lower for it (SSS-3); kept through talk and pauses (SSS-4) */
+			.alt = { .on = { { SSS_V_KEEP, 1, 1, 4 } }, .bgMask = 1u << 3, .mapBelow = true,
+			         .moves = { { 0, 0, 239, 15, 'X', 0, 'Y', 1, .q = 2 } } },
+			.keep = { { SSS_V_KEEP, 1, 1, 4 } },
+			/* its picture held while the game puts it away: off the game screen from the frame it's back */
+			.freeze = { { SSS_V_HELD, 1, 1, 4 } },
+			.moves = { { 0, 0, 99, 15, 'X', 20, 'Y', 16, .q = 4 }, { 100, 0, 139, 15, 'C', 120, 'Y', 64, .q = 4 },
+			           { 172, 0, 239, 15, 'R', 220, 'Y', 112, .q = 4 } },
+			/* the sky and the far scenery: BG1-BG3 below the HUD's rows, without BG0, the ground the ship can hit */
+			.still = { .layers = 0xE, .from = { 0, 16, 239, 159 }, .dim = 50, .when = { { SSS_V_SHOOT, 1, 1, 4 } }, .place = { { SSS_MODE, 0xFF, 0, 1 } }, .anew = true },
+			.black = true,
+			/* the game's fades, all of the second screen, to white and to black (SSS-8) */
+			.fadeLit = sss_lit, .fadeLitHud = true,
+		},
 	},
 	{
 		/* Hamtaro: Ham-Ham Heartbreak (USA; Europe and Japan, Tottoko Hamutarou 3, in variants[]): the game's map and,

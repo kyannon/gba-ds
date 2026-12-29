@@ -4,7 +4,7 @@
  *
  * usage: movie-ref-vba BIOS ROM.gba MOVIE.vbm OUT [--after=N] [--shots=N] [--reader=ADDR] [--states=N] [ADDR...]
  *   BIOS     the GBA BIOS, for a movie made with it (others use the emulator's own)
- *   MOVIE    from power-on. Its header says how the emulator was set, which changes how long things take
+ *   MOVIE    from power-on, with the battery save it carries if it has one (--save-out=FILE writes it out, 32 KB unless --save-size=N, for movie-sync and the app). Its header says how the emulator was set, which changes how long things take
  *   OUT      a line per frame: 1 if the game left the buttons unread, the keys, the byte at each ADDR
  *   --after  frames to play on with nothing held (a movie ends at its last press, before the ending) */
 #include <cstdio>
@@ -12,6 +12,8 @@
 #include <cstring>
 #include <ctime>
 #include <string>
+#include <unistd.h>
+#include <zlib.h>
 #include "movie_readers.h"
 #include "Port.h"
 #include "common/System.h"
@@ -167,10 +169,13 @@ static uint32 le32(const uint8* p) {
 int main(int argc, char** argv) {
 	const char* arg[4] = { 0 };
 	int nArg = 0;
-	long after = 0;
+	long after = 0, saveSize = 0x8000;
+	const char* saveOut = NULL;
 	for (int i = 1; i < argc; ++i) {
 		if (!strncmp(argv[i], "--after=", 8)) after = atol(argv[i] + 8);
 		else if (readers_option(argv[i]) || states_option(argv[i])) continue;
+		else if (!strncmp(argv[i], "--save-out=", 11)) saveOut = argv[i] + 11;
+		else if (!strncmp(argv[i], "--save-size=", 12)) saveSize = atol(argv[i] + 12);
 		else if (!strncmp(argv[i], "--shots=", 8)) shots = atol(argv[i] + 8);
 		else if (nArg < 4) arg[nArg++] = argv[i];
 		else if (nWatch < 32) watch[nWatch++] = strtoul(argv[i], NULL, 0);
@@ -194,8 +199,8 @@ int main(int argc, char** argv) {
 	}
 	fclose(f);
 	uint32 start = le32(d + 0x3C);
-	if ((d[0x14] & 3) || !(d[0x16] & 1) || d[0x15] != 1 || start > (uint32) n) {
-		fprintf(stderr, "%s: only a one-player GBA movie from power-on can be played\n", arg[2]);
+	if ((d[0x14] & 1) || !(d[0x16] & 1) || d[0x15] != 1 || start > (uint32) n) {
+		fprintf(stderr, "%s: only a one-player GBA movie from power-on or a battery save can be played\n", arg[2]);
 		return 1;
 	}
 	movieId = le32(d + 8);
@@ -223,6 +228,24 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 	CPUReset();
+	/* (a movie "from SRAM": as movie.cpp, a reset and then the battery save it has, gzipped, in the emulator's own form) */
+	if (d[0x14] & 2) {
+		FILE* sf = fopen(arg[2], "rb");
+		uint32 from = le32(d + 0x38);
+		if (!sf || fseek(sf, from, SEEK_SET) || lseek(fileno(sf), from, SEEK_SET) < 0) return 1;
+		gzFile gz = utilGzReopen(dup(fileno(sf)), "rb");
+		if (!gz || !CPUReadBatteryFromStream(gz)) {
+			fprintf(stderr, "%s: its battery save can't be read\n", arg[2]);
+			return 1;
+		}
+		utilGzClose(gz);
+		fclose(sf);
+		if (saveOut) {
+			FILE* so = fopen(saveOut, "wb");
+			if (so) fwrite(flashSaveMemory, 1, saveSize, so), fclose(so);
+			fprintf(stderr, "starts from a battery save: written to %s\n", saveOut);
+		}
+	}
 	systemCounters.lagged = systemCounters.laggedLast = true;
 	fprintf(stderr, "BIOS file %d, its intro skipped %d, lag reduction %d, new save %s, clock %d, save type %d, flash %X, %ld frames\n",
 	        wantBios, skipBios, !memLagTempEnabled, sramInitFix ? "FF" : "00", (opt & 4) != 0, (int) cpuSaveType, (int) flashSize, nFrames);

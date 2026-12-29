@@ -426,6 +426,7 @@ static const KnownDump knownDumps[] = {
 	{ "B3DJ", 0x2d6e4c3b, true, false, "Densetsu no Stafy 3 (Japan) (Rev 1)" },
 	{ "B3DJ", 0x59ca95c6, false, false, "Densetsu no Stafy 3 (Japan) (Rev 1) (Virtual Console)" },
 	{ "B3DJ", 0xfcaf1aa8, true, false, "Densetsu no Stafy 3 (Japan)" },
+	{ "B3GE", 0xa8b80a7c, true, false, "Sigma Star Saga (USA, Europe)" },
 	{ "B3RE", 0x6c66cfbe, true, false, "Driv3r (USA)" },
 	{ "B3RP", 0xb617b354, true, false, "Driv3r (Europe) (En,Fr,De,Es,It)" },
 	{ "B3SE", 0x49dda5e6, true, false, "Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It)" },
