@@ -20444,6 +20444,57 @@ static const char* gta_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	return NULL;
 }
 
+/* ------------------------------------------------------ Drill Dozer
+ *
+ * docs/games/drill-dozer.md. SELECT's Equipment page on the hidden copy, without its Help and Back prompts. */
+#define DD_V_PLAY 0xF0000001u
+#define DD_V_PAGE 0xF0000002u
+#define DD_V_BAR 0xF0000003u
+#define DD_V_LOGO 0xF0000004u
+/* the HUD's gears, a 32x32 sprite of tile 392 in palette 2 at the top: in a stage and free to open the page */
+static bool dd_play(Emu* e) {
+	/* (not by the layers' settings: the game moves them about, after its menus say) */
+	if ((emu_read16(e, 0x04000000) & 0x1007) != 0x1000) return false;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t a = emu_read16(e, 0x07000000 + i * 8), c = emu_read16(e, 0x07000004 + i * 8);
+		if ((a & 0xC3FF) < 8 && (c & 0x3FF) == 392 && c >> 12 == 2) return true;
+	}
+	return false;
+}
+static bool dd_page(Emu* e) {
+	return (emu_read16(e, 0x04000000) & 0x0707) == 0x0701 && emu_read16(e, 0x04000008) == 0x0700 && emu_read16(e, 0x0400000A) == 0x0605;
+}
+static uint32_t dd_virt(Emu* e, uint32_t addr) {
+	if (addr == DD_V_PLAY) return dd_play(e);
+	if (addr == DD_V_PAGE) return dd_page(e);
+	/* what the health bar's tiles hold: the page is taken again as it changes (DDZ-2) */
+	if (addr == DD_V_BAR) {
+		uint32_t v = 0;
+		for (int i = 0; i < 22 * 16; ++i) v = v * 31 + emu_read16(e, 0x06010000 + 370 * 32 + i * 2);
+		return dd_play(e) ? v : 0;
+	}
+	/* the title, the files, the trailer and its map of areas, by their first layer (DDZ-5) */
+	if (addr == DD_V_LOGO) {
+		uint16_t b = emu_read16(e, 0x04000008);
+		return b == 0x5C01 || b == 0x1C81 || b == 0x0708 || b == 0x1303 || b == 0x0601;
+	}
+	return 0;
+}
+static const char* dd_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w < GBA_W || h < GBA_H) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!dd_play(s)) return "not in a stage";
+	aw_tap(s, K_SELECT, 1);
+	if (!up_held(s, dd_page, 50, 150)) return "the Equipment page didn't open";
+	fb_out(s, out, w, h);
+	/* Help and Back: their words are BG0's, their buttons sprites */
+	/* (round the Chips label's outline, which reaches down between the two: DDZ-2) */
+	paint_layers(s, out, w, 0x0E, 164, 133, GBA_W - 1, GBA_H - 1);
+	paint_layers(s, out, w, 0x0E, 150, 142, 163, GBA_H - 1);
+	return NULL;
+}
+
 /* ------------------------------------------------------ Kurukuru Kururin's still backgrounds
  *
  * hud.bgLive: each world's own block, the pattern that covers most of what is
@@ -30204,6 +30255,29 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Drill Dozer (USA), Screw Breaker: Goushin DoriRureRo (Japan): the Equipment page, see dd_compose
+		 * (docs/games/drill-dozer.md) */
+		.codes = { "V49E" },
+		.title = "Drill Dozer",
+		/* the title's lettering (BG0) with the drill's bit in its O (a sprite), without the bricks round it, past the
+		 * health warning (DDZ-1) */
+		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1200 } }, .layers = 0x11, .maxY = 112, .holes = { { 216, 42, 236, 49 } },
+		          .hide = { { -64, -64, 239, 159, 0, 607, -1 } } },
+		.compose = dd_compose,
+		.virt = dd_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.interval = 60,
+		.logoIf = { { DD_V_LOGO, 1, 1, 4 } },
+		.room = { { DD_V_BAR, 0, 0, 4 } },
+		.live = { { DD_V_PLAY, 1, 1, 4 } },
+		.hud = {
+			/* the health bar off the game screen, the page having it; the gears stay (DDZ-3) */
+			.on = { { DD_V_PLAY, 1, 1, 4 } },
+			.objs = { { 40, -16, 110, 24, 337, 340, -1, 1u << 2 }, { 40, -16, 160, 24, 370, 391, -1, 1u << 2 } },
+			.drop = true,
+		},
+	},
+	{
 		/* Dragon Ball: Advanced Adventure (USA, Japan, Korea, Europe: the
 		 * same addresses and screens, one entry). In a stage, SELECT's
 		 * collectibles screen on the second screen and the score off the
@@ -31633,6 +31707,12 @@ static void rcr_jpn(MapProfile* p) {
 	p->logo.rev = 1; /* had the panel */
 }
 
+/* Screw Breaker: Goushin DoriRureRo (Japan): its own lettering, taller, its TM elsewhere (DDZ-1) */
+static void dd_jpn(MapProfile* p) {
+	p->logo.maxY = 140;
+	p->logo.holes[0].x0 = 206, p->logo.holes[0].y0 = 97, p->logo.holes[0].x1 = 219, p->logo.holes[0].y1 = 102;
+}
+
 /* Tetsuwan Atom: Atom Heart no Himitsu (Japan): no list of languages before its title (ABOF-1) */
 static void abof_jpn(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 900 } };
@@ -31643,6 +31723,8 @@ static void abof_jpn(MapProfile* p) {
 static const Variant variants[] = {
 	/* Tetsuwan Atom: Atom Heart no Himitsu (ABOF-1) */
 	{ "BTAJ", "BTAE", 0, abof_jpn },
+	/* Screw Breaker: Goushin DoriRureRo (DDZ-1) */
+	{ "V49J", "V49E", 0, dd_jpn },
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */

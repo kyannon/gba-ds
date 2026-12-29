@@ -184,6 +184,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Alien Hominid](alien-hominid.md) | AH | `BAHP` |
 | [Sabre Wulf](sabre-wulf.md) | SW | `AWUE` + 1 |
 | [Astro Boy: Omega Factor](astro-boy-omega-factor.md) | ABOF | `BTAE` + 2 |
+| [Drill Dozer](drill-dozer.md) | DDZ | `V49E` + 1 |
 
 ## General rules
 

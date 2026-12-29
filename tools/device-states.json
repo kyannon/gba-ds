@@ -2835,6 +2835,28 @@
     "9": ["us-championship-last-lap.ss", "The Championship's first race, last lap, losing: You have placed, then FAILED TO QUALIFY (Retry, Quit) and the tries left, all on the game screen (CNS-3, CNS-5)."]
    }
   },
+  "drill-dozer": {
+   "Drill Dozer (USA)": {
+    "1": [
+     "us-dark-pit.ss",
+     "The Dark Pit: the Equipment page; the gears alone on the game screen (DDZ-2, DDZ-3). Then press START: START's Save: the page stays."
+    ],
+    "2": [
+     "us-missile-nozzle.ss",
+     "Area 6-1 on a finished file: the Mega Bit, 10,000 chips (DDZ-2)."
+    ],
+    "3": [
+     "us-files.ss",
+     "The files: the logo (DDZ-5)."
+    ]
+   },
+   "Screw Breaker - Goushin DoriRureRo (Japan)": {
+    "1": [
+     "jp-pit.ss",
+     "Japan: its own page (DDZ-2, DDZ-3)."
+    ]
+   }
+  },
   "digimon-racing": {
    "Digimon Racing (USA) (En,Fr,De,Es,It)": {
     "1": ["us-title.ss", "The title: the logo, DIGIMON Racing's lettering (DR-1, DR-8). START: the game modes, still the logo."],

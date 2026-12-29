@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"d649fb9b": ("drill-dozer", "GEO", "RANGE"),  # device: the Help prompt's paint box reached into the Chips label
+	"d649fb9b/2": ("drill-dozer", "TIM", "INCOMPLETE"),  # device: the motor switched up to 60 times a second: the device froze
 	"e17b0fff": ("astro-boy-omega-factor", "GEO", "RANGE"),  # device: the HUD a few rows down: the portrait looked cut off
 	"e17b0fff/2": ("astro-boy-omega-factor", "OAM", "INCOMPLETE"),  # device: the pause told by CONTINUE's last letter: RETRY chosen, the HUD dimmed
 	"0da947ad": ("astro-boy-omega-factor", "TIM", "RACE"),  # tests: the HUD slides in: three frames of it on the game screen, now one
@@ -1271,4 +1273,6 @@ FIX_DETAIL = {
 	"e17b0fff": dict(rule="ABOF-2", fix="patch"),
 	"e17b0fff/2": dict(rule="ABOF-4", fix="sturdy"),
 	"0da947ad": dict(rule="ABOF-2", fix="patch"),
+	"d649fb9b": dict(rule="DDZ-2", fix="patch"),
+	"d649fb9b/2": dict(rule="DDZ-6", fix="sturdy"),
 }

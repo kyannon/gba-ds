@@ -35,6 +35,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Dragon Ball Z: Buu's Fury | `BG3E` (USA only) | the Scouter's area map; flying, the world map twice as big | |
 | Dragon Ball Z: The Legacy of Goku | `ALGE` `ALGP` (no Japanese release) | the pause menu, with the HP and Ki bars (or the counter SELECT and flying show) in place of its options | |
 | Dragon Ball Z: The Legacy of Goku II (The Legacy of Goku II International in Japan) | `ALFE` `ALFP` `ALFJ` | the Scouter's area map (before the Scouter, the Status page); flying, the world map twice as big | |
+| Drill Dozer | `V49E` `V49J` (Screw Breaker: Goushin DoriRureRo) | in a stage: the Equipment page from SELECT (your drill, gear, energy and chips) | |
 | Driv3r | `B3RE` `B3RP` | the map of the city | |
 | Duel Masters: Kaijudo Showdown | `BD6E` `BD6P` | Card Details of the card under the cursor | |
 | Duel Masters: Sempai Legends | `AA9E` `AA9P` | Card Detail of the card under the cursor; walking around, Map & Objective | |
@@ -210,6 +211,17 @@ The USA, European and Japanese (Tetsuwan Atom: Atom Heart no Himitsu) releases.
 GBA DS keeps a list of the ROMs it's made for: [gba-ds-supported.dat](https://github.com/kyannon/gba-ds/blob/main/dat/gba-ds-supported.dat) ([download](https://raw.githubusercontent.com/kyannon/gba-ds/main/dat/gba-ds-supported.dat)). It's No-Intro's own entries for every official dump of the games above: each release's cartridge, its later revisions, and its Virtual Console and collection dumps. Load it into a ROM manager such as RomVault, clrmamepro or igir to check that your copies are clean, or to pick out the supported games from a collection. It's updated as games are added, so get it again after each update.
 
 Romhacks and patched ROMs aren't in it, so a ROM manager will call them unknown: GBA DS itself still knows the tested ones (below).
+
+## Drill Dozer
+
+The USA and Japanese (Screw Breaker: Goushin DoriRureRo) releases.
+
+- **In a stage,** the second screen shows the Equipment page that SELECT opens: your drill, gear, energy and chips, and the area's name. It is taken again about once a second, and at once as your health changes.
+- The health bar leaves the game screen, because the page has your energy. The gears stay, because you shift by them.
+- Where the game doesn't let SELECT open the page (hanging from a wall, in a conversation), and in your own menus, the last page stays.
+- The game's rumble works, in short pulses.
+- On the title, the files and the trailer, the logo.
+- Most of the game past the first areas hasn't been tried yet.
 
 ## Romhacks and patched ROMs
 
