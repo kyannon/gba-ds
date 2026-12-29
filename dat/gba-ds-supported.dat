@@ -3216,6 +3216,12 @@ game (
 	rom ( name "Shrek - Swamp Kart Speedway (USA, Europe) (En,Fr,De,Es,It,Nl).gba" size 8388608 crc 91483D87 md5 BE807A4D9DFE2F283760CEE1ECD28A5B sha1 E4897B897EAC0D852789D5FCA2CC587FAEC04B6E serial "AS4E" )
 )
 game (
+	name "Sigma Star Saga (USA, Europe)"
+	region "USA / Europe"
+	serial "B3GE"
+	rom ( name "Sigma Star Saga (USA, Europe).gba" size 8388608 crc A8B80A7C md5 29B048B4B36B3FDA168850003F2EE844 sha1 132222E0C0DDACB6281CC2EB4489ED6C8719DAC2 serial "B3GE" )
+)
+game (
 	name "Simpsons, The - Road Rage (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
