@@ -27,11 +27,11 @@ The play is on a small card on the play selection, and gone when the teams line 
 
 **MAD-4. The play chosen, under it.** As soon as you choose a play, its card fills the rest of the second screen: its name in the bar, without the button it was chosen by, and the play at twice its size, on a field drawn on to both edges as the card's own is. It stays until the next play selection. While you choose, and after an audible to a play whose card wasn't chosen, the bar and the field are empty. In defence it's your defensive play. The computer's play is never shown.
 
-**MAD-5. No clocks on the field.** The play clock's box isn't on the game screen, and the time isn't in the corner box, whose other line (the down and the yards to go) stays. The score, in the same box at other times, stays, and so does a kick's hang time. The play selection and the menus are left whole, clocks and all.
+**MAD-5. No clocks or score on the field.** The play clock's box and the whole corner box (the time and the down, or the score and the quarter) aren't on the game screen: the second screen has all of it (the owner, Dec 28, 2026). A kick's hang time, which it doesn't have, stays. The play selection and the menus are left whole, clocks and all.
 
 **MAD-6. Pauses and fades.** The second screen keeps its picture in the pause menu and at half time, and fades with the game screen between the play selection and the field.
 
-**MAD-7. The logo elsewhere.** Before the first play selection, on the title and the menus, and after a match, the second screen shows the logo. The last match's play never stays there. A state with no scoreboard in it (from another emulator) shows the logo, with the clocks on the field, until the next play selection.
+**MAD-7. The logo elsewhere.** Before the first play selection, on the title and the menus, and after a match, the second screen shows the logo. The last match's play never stays there. A state with no scoreboard in it (from another emulator) shows the logo, with both boxes on the field, until the next play selection.
 
 ## Addresses
 
@@ -53,6 +53,6 @@ The play is on a small card on the play selection, and gone when the teams line 
 
 ## For the merge
 
-- **Changelog:** Madden NFL 2005 (USA): the play you chose fills the second screen, with the scoreboard and both clocks above it. The clocks are off the field.
+- **Changelog:** Madden NFL 2005 (USA): the play you chose fills the second screen, with the scoreboard and both clocks above it. The clocks and the score are off the field.
 - **Known issues:** after an audible, the second screen shows an empty field until the next play selection. A hot route isn't drawn on the play.
-- **Wiki section:** In a match, the second screen shows the play you chose, twice its size, with the scoreboard from the play selection at the top. Both clocks run there, not on the field. On a pass, the play shows which button throws to which receiver.
+- **Wiki section:** In a match, the second screen shows the play you chose, twice its size, with the scoreboard from the play selection at the top. Both clocks and the score are there, not on the field. On a pass, the play shows which button throws to which receiver.

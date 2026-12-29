@@ -861,7 +861,7 @@
    "id": "mad-foreign-state",
    "rom": "BMFE",
    "state": "madden-nfl-2005/us-line.ss",
-   "desc": "a state from another emulator, on the field: the logo, and the clocks on the field",
+   "desc": "a state from another emulator, on the field: the logo, and both boxes on the field",
    "rules": [
     "MAD-7"
    ],

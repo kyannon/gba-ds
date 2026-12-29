@@ -24051,11 +24051,11 @@ static bool mad_hang_time(Emu* e) {
 	return false;
 }
 
-/* The clocks off the field once they're on the second screen (MAD-5): the play clock's box, and the time in the corner
- * box, whose sprites have the score in them at other times */
-static void mad_hide(Emu* e, bool timeBox) {
-	static const SpriteRule r[] = { { 196, 134, 239, 150, 0, 987, 0, 1u << 9 }, { 0, 4, 47, 4, 988, 993, 0, 1u << 9 } };
-	int n = !mad.have || mad_hang_time(e) ? 0 : timeBox ? 2 : 1;
+/* Off the field once they're on the second screen (MAD-5): the corner box, its words (16x8) and its dark ground (16x16,
+ * its tile not always the same), and the play clock's */
+static void mad_hide(Emu* e) {
+	static const SpriteRule r[] = { { 4, 4, 36, 12, 0, 999, 0, 1u << 9, .shapes = 1 << 1 | 1 << 4 }, { 196, 134, 239, 150, 0, 987, 0, 1u << 9 } };
+	int n = !mad.have ? 0 : mad_hang_time(e) ? 1 : 2;
 	emu_hide_sprites(e, n ? r : NULL, n);
 }
 
@@ -24076,7 +24076,7 @@ static const uint32_t* mad_live_view(Emu* live, const char* rom) {
 		madWasUp = false;
 	}
 	bool timeBox = !bitmap && mad_time_box(live);
-	mad_hide(live, timeBox);
+	mad_hide(live);
 	if (!mad.have) return NULL;
 	uint32_t secs = emu_read32(live, MAD_CLOCK), pc = emu_read32(live, MAD_PLAY_CLOCK);
 	/* an audible: the play isn't the card's any more (MAD-4). Told between lining up and the snap only: a kick, a turnover
