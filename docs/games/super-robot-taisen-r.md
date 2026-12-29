@@ -17,19 +17,19 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 A first version (Dec 28, 2026), written to match Super Robot Taisen J's rules (SRTJ-1 to SRTJ-9) as closely as this game's screens allow, from the owner's saves. Super Robot Taisen A, R and D share their screens, and their rules are the same.
 
-**SRTR-1. Outside a battle: the logo.** The title and its menus, the load list, the intermission between scenarios, story scenes, the choice of units before a battle, and the map before the battle's first turn: the logo (GEN-1). Every conversation, before, during and after a battle, too. The logo is the title's lettering ("スーパーロボット大戦") and its red R, without the moon and Earth behind them or the blue outline round the R.
+**SRTR-1. Outside a battle: the logo.** The title and its menus, the load list, the intermission between scenarios, story scenes, the choice of units before a battle, and the map before the battle's first turn: the logo (GEN-1). Every conversation, before, during and after a battle, too, but the lines spoken in an attack (SRTR-5, SRTR-6). The logo is the title's lettering ("スーパーロボット大戦") and its red R, without the moon and Earth behind them or the blue outline round the R.
 
 **SRTR-2. In a battle, by default: the Mission screen.** When none of SRTR-4 to SRTR-6 applies, the map menu's Mission screen (作戦目的: the winning and losing conditions), as the game draws it: it fills the whole screen. With the cursor on an empty square, with the map menu open, and in the enemy's turn. It's taken in the player's turn and kept for that battle (a state loaded from another scenario has it taken again); a state loaded in the enemy's turn shows the logo until the player's next turn.
 
 **SRTR-3. Every version.** Japan's is the only release.
 
-**SRTR-4. A unit under the cursor: its window.** With the cursor resting on a unit (the player's, an enemy's or another side's), the window B brings up for it, as the game draws it: a panel over the screen below its top 24 rows (the pilot, the robot, their numbers), over the map. It stays while the game screen shows that window itself.
+**SRTR-4. A unit under the cursor: its window.** With the cursor resting on a unit (the player's, an enemy's or another side's), the window B brings up for it, made as big as the whole second screen (SRTR-7). It stays while the game screen shows that window itself.
 
-**SRTR-5. The player's unit in its turn: its window, held.** Once the player picks a unit (A, its commands), its window stays on the second screen for the whole turn: its move, its menus, its weapons, aiming, the battle forecast and its fight, until the cursor is free again. After a conversation in its turn, the logo until the cursor is free.
+**SRTR-5. The player's unit in its turn: its window, held.** Once the player picks a unit (A, its commands), its window stays on the second screen for the whole turn: its move, its menus, its weapons, aiming, the battle forecast, its fight and the lines spoken before and after it, until the cursor is free again (the owner's wish, Dec 29: not the logo for those lines).
 
-**SRTR-6. An enemy's attack: the unit attacked.** In the enemy's turn, when an enemy attacks one of the player's units, that unit's window, from the battle forecast (where the game asks how the unit answers) through the battle scene, until the next enemy moves. The window is the one last taken in the player's turn: while the cursor rests, the hidden copy takes every one of the player's units' windows (L goes from one to the next), and keeps each by the square the unit stands on; a unit that moves is taken again at the next rest. So its HP and EN can be from before the attack. An attack on a unit not known (one that moved after the last rest, or a state loaded in the enemy's turn): the Mission screen (SRTR-2).
+**SRTR-6. An enemy's attack: the unit attacked.** In the enemy's turn, when an enemy attacks one of the player's units, that unit's window, from the battle forecast (where the game asks how the unit answers) through the battle scene and the lines spoken in it, until the next enemy moves. The window is the one last taken in the player's turn: while the cursor rests, the hidden copy takes every one of the player's units' windows (L goes from one to the next), and keeps each by the square the unit stands on; a unit that moves is taken again at the next rest. So its HP and EN can be from before the attack. An attack on a unit not known (one that moved after the last rest, or a state loaded in the enemy's turn): the Mission screen (SRTR-2).
 
-**SRTR-7. Whole-screen pictures.** The unit's window and the Mission screen are the game's own, taken whole: the window with the map round it as the game shows it. Nothing is rebuilt.
+**SRTR-7. The unit's window as big as the screen.** The window B brings up is made as big as the whole second screen from the game's own picture of it: its rows repeated where its boxes are empty (a row the same as the ones above and below it), shared out from top to bottom, so the boxes grow and the map round them goes. R's: the window's rows of boxes, from below its top 24 rows to above the map's last 12, spread over the whole height. The game keeps its windows small to leave the map visible; the second screen has no map to keep clear. *Exception* (the owner's, Dec 29, as OG2's SRTOG2-7).
 
 **SRTR-8. Fades.** The second screen fades to black or to white and back with the game screen, step for step (GEN-30): into and out of battle scenes, conversations and scenarios. A flash all at once (a hit in a battle scene) isn't a fade, and isn't followed.
 
@@ -37,7 +37,7 @@ A first version (Dec 28, 2026), written to match Super Robot Taisen J's rules (S
 
 ## Exceptions
 
-None.
+- SRTR-7: the unit's window made as big as the whole screen.
 
 ## Not covered yet
 
@@ -59,7 +59,7 @@ None.
 
 Changelog (New games; one line for the three):
 
-- **Super Robot Taisen A, R and D** (Japan): in battle, the Mission screen; the window of the unit under the cursor, as the game draws it; your unit's window through its whole turn; and the unit an enemy attacks. Outside battle and in conversations, the logo. Known issues: a unit that moved after the cursor last rested is known for the enemy's attacks only from the next rest; combined attacks and map weapons haven't been tried yet.
+- **Super Robot Taisen A, R and D** (Japan): in battle, the Mission screen; the window of the unit under the cursor; your unit's window through its whole turn; and the unit an enemy attacks. The unit windows (and A's Mission screen) are made as big as the whole screen. Outside battle and in conversations, the logo. Known issues: a unit that moved after the cursor last rested is known for the enemy's attacks only from the next rest; combined attacks and map weapons haven't been tried yet.
 
 Wiki (Supported games, one section for the three):
 
@@ -68,6 +68,6 @@ Wiki (Supported games, one section for the three):
 The Japanese releases.
 
 - **In battle,** the second screen shows the Mission screen (the winning and losing conditions) while the cursor is on an empty square, in the map menu and in the enemy's turn.
-- **With the cursor on a unit,** its status window (pilot, robot, HP and EN), as the game draws it. Once you pick one of your units, its window stays up through its whole turn: moving, choosing a weapon and the battle.
+- **With the cursor on a unit,** its status window (pilot, robot, HP and EN), made as big as the whole screen. Once you pick one of your units, its window stays up through its whole turn: moving, choosing a weapon and the battle.
 - **When an enemy attacks,** the window of the unit it attacks.
 - **Outside battle** (the title, the intermission, story scenes, the choice of units) and **in conversations,** the logo. The second screen fades to black or white with the game.
