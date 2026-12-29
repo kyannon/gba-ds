@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Releases | `AAME` USA · `AAMP` Europe · `AAMJ` Japan |
-| Dumps | `AAME` cartridge `1cc059a4` (tested), Castlevania Advance Collection `14c1ab7c`, Virtual Console `d5412e91` · `AAMP` cartridge `611535dc` (tested), Castlevania Advance Collection `050e2164`, Virtual Console `dba05255` · `AAMJ` cartridge `f3e41d73`, Castlevania Advance Collection `1e60ec88` (tested), Virtual Console `2c56982d` |
+| Dumps | `AAME` cartridge `1cc059a4` (tested), Castlevania Advance Collection `14c1ab7c`, Virtual Console `d5412e91` · `AAMP` cartridge `611535dc` (tested), Castlevania Advance Collection `050e2164`, Virtual Console `dba05255` · `AAMJ` cartridge `f3e41d73` (tested), Castlevania Advance Collection `1e60ec88` (tested), Virtual Console `2c56982d` |
 | Profile | `src/profiles.c`: the `AAME` entry; variants `AAMP`, `AAMJ` |
 | Tests | `tests/regress/castlevania-circle-of-the-moon.json` (`tools/regress.py castlevania-circle-of-the-moon`) |
 | Status | supported |
@@ -22,10 +22,11 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **CVC-4. Last good map stays.** When the map can't be opened, the last good map stays up.
 
-**CVC-5. Logo before the first map.** Until the first map is captured, and off the game (GAME OVER, the start-up logos, the title, the file menus, the opening's text), the second screen shows the logo, and the last map is dropped. (Until Dec 28, 2026 the last map stayed through all of those once there had been one.) It's the title's lettering without the black round it; in Japan the near-black in and round its lettering is the logo's own and stays.
+**CVC-5. Logo before the first map.** Until the first map is captured, and off the game (GAME OVER, the start-up logos, the title, the file menus, the opening's text, the closing scene once the castle has fallen, the credits), the second screen shows the logo, and the last map is dropped. (Until Dec 28, 2026 the last map stayed through all of those once there had been one, and through the closing scene until Dec 29.) It's the title's lettering without the black round it; in Japan the near-black in and round its lettering is the logo's own and stays.
 
 ## Not covered yet
 
-- Each release has one moment of play, its pause screen and the file menu. Boss fights, the Battle Arena, later areas and a scene in mid-play (CVC-4) haven't been run.
+- Each release has one moment of play, its pause screen and the file menu. The Battle Arena's own fights haven't been tried in the USA and Europe.
 - The other modes (Magician, Fighter, Shooter, Thief) haven't been tried.
-- A recorded run of the Japanese game (klmz's "all cards", 19 minutes) couldn't be played: it needs the cartridge's dump (`f3e41d73`). The one the tests have is the Castlevania Advance Collection's, where the sound driver is replaced by calls to the collection's own player (`swi 0x80` to `0x93`), so its frames take another time and it has no sound outside the collection.
+- Japan's game was looked at on both screens in a recorded run (klmz's "all cards", 19 minutes, on the cartridge's dump, `f3e41d73`), every boss to the credits and the password (a picture every 2 seconds: Dec 29, 2026). The closing scene in the USA and Europe goes by the same code and their own address for its picture, not played.
+- The Castlevania Advance Collection's dump, which most of Japan's cases use, has no sound outside the collection: its sound driver is replaced by calls to the collection's own player (`swi 0x80` to `0x93`).
