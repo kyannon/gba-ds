@@ -3584,6 +3584,340 @@ static const char* srog2_compose(Emu* s, const void* state, uint32_t* const* out
 }
 #undef SROG2_PX
 
+/* ---------------------------------------------------------- Super Robot Taisen J
+ *
+ * The second screen (docs/games/super-robot-taisen-j.md): the logo outside a battle, the Mission screen by default
+ * in one, the window B brings up for the unit under the cursor, the player's picked unit's window through its turn,
+ * the window of the unit an enemy attacks. J draws its windows and the Mission screen across the whole screen
+ * already (SRTJ-7), so they're taken as they are. What's up is read from the game's memory: the screen byte at
+ * 0x0202ECF7 says which window or menu is over the map. */
+#define SRJ_SCENE 0x02003694 /* 1 the battle map, 0 a battle scene, 17 anything else (SRTJ-1) */
+#define SRJ_PHASE 0x020341F5 /* 1 the player's turn, 2 the enemy's, 255 before the battle starts */
+#define SRJ_CURSOR 0x020341D4 /* the cursor's x in pixels times 256 (32 bits), its y at + 4 */
+#define SRJ_TURNS 0x02029760 /* the battle's turns so far (16 bits) */
+#define SRJ_TOTAL 0x02029762 /* every battle's turns: the same through a battle */
+#define SRJ_UI 0x0202ECF7    /* over the map: 0 nothing, 2 the weapons, 4 B's window, 6 Mission, 8 a unit's commands,
+                              * 9 the battle forecast, 12 the map menu, 13 a conversation */
+/* GameTranslate's English translation (1.13) redraws the windows: its ROM is longer than 16 MB, and its screen byte
+ * has other values for B's window (2) and the Mission screen (8: a unit's commands too, but those come only on a
+ * unit, the Mission screen only from an empty square); its bar is 6 rows high (SRTJ-3) */
+static bool srj_gt(Emu* e) {
+	return emu_read32(e, 0x09000000) == 0x0000012Cu;
+}
+#define SRJ_UI_WINDOW (srj_gt(s) ? 2 : 4)
+#define SRJ_UI_MISSION (srj_gt(s) ? 8 : 6)
+#define SRJ_UI_COMMANDS 8
+#define SRJ_UI_FORECAST 9
+#define SRJ_UI_MENU 12
+#define SRJ_UI_TALK 13
+#define SRJ_V_VIEW 0xF0000001
+#define SRJ_V_ON 0xF0000002
+#define SRJ_V_NEVER 0xF0000003
+#define SRJ_V_BAR 0xF0000004 /* the cursor's unit bar alone on BG0 (SRTJ-10) */
+#define SRJ_ON { SRJ_V_ON, 0xFF, 1, 4 }
+#define SRJ_KNOWN 48
+
+static uint32_t srj_at(Emu* e) {
+	return (emu_read32(e, SRJ_CURSOR) >> 8 & 0xFFFF) | (emu_read32(e, SRJ_CURSOR + 4) >> 8 & 0xFFFF) << 16;
+}
+
+static uint32_t srj_virt(Emu* e, uint32_t addr) {
+	const uint8_t scene = emu_read8(e, SRJ_SCENE);
+	switch (addr) {
+	case SRJ_V_ON: return scene <= 1;
+	case SRJ_V_NEVER: return 0;
+	case SRJ_V_BAR: {
+		/* on the map with nothing over the cursor (the screen byte 0), BG0's rows 0-16 empty: then BG0 holds the bar
+		 * along the bottom, or nothing (hidden either way, so it's already hidden the frame the bar comes). Any
+		 * window, menu or question changes the screen byte, or reaches above row 17, before it's drawn */
+		if (scene != 1 || emu_read8(e, SRJ_UI) != 0) return 0;
+		if ((emu_io16(e, 0x00) & 0x0F00) == 0x0400) return 0; /* (SELECT's minimap) */
+		const uint32_t map = 0x06000000u + ((emu_io16(e, 0x08) >> 8 & 0x1F) << 11);
+		const int top = srj_gt(e) ? 14 : 17; /* (the bar's first row) */
+		for (int i = 0; i < top * 32; ++i) {
+			if ((i & 31) < 30 && emu_read16(e, map + i * 2) != 0x03FF) return 0;
+		}
+		return 1;
+	}
+	case SRJ_V_VIEW: {
+		uint32_t v[4] = { emu_read8(e, SRJ_PHASE) | (uint32_t) scene << 8 | (uint32_t) emu_read8(e, SRJ_UI) << 16,
+		                  (uint32_t) emu_io16(e, 0x00) & 0x0F07, srj_at(e), emu_read16(e, SRJ_TURNS) };
+		uint32_t h = 2166136261u;
+		for (int k = 0; k < 4; ++k) h = (h ^ v[k]) * 16777619u;
+		return h;
+	}
+	}
+	return 0;
+}
+
+/* a unit's name, in its window (B's) and on the battle forecast's right (the player's unit): the same pixels */
+static uint32_t srj_window_name(Emu* s, const uint32_t* g) {
+	return srtog_name(g, 2, 104, srj_gt(s) ? 160 : 134, 118); /* (GameTranslate's name box is wider) */
+}
+static uint32_t srj_forecast_name(const uint32_t* f) {
+	return srtog_name(f, 122, 24, 236, 38);
+}
+
+/* What the composer keeps between captures (as OG2's) */
+static bool srjBattle, srjTurn, srjTurnTalk, srjHoverOwn, srjFreeLast, srjDef, srjDefLeft, srjDefTalk;
+static bool srjHaveTurn, srjMisStale, srjSwept, srjHaveMis;
+static uint32_t srjHoverAt, srjDefAt;
+static uint32_t *srjDefPic, *srjLast, *srjHover, *srjTurnPic, *srjMis;
+static bool srjLastOn;
+static struct {
+	uint32_t name;
+	uint32_t* pic;
+} srjKnown[SRJ_KNOWN];
+static int srjKnownN;
+static const char* srjWhy;
+static uint16_t srjTotal = 0xFFFF, srjTurnsWas;
+static uint8_t srjPhaseWas;
+
+static void srj_forget(void) {
+	srjBattle = srjTurn = srjTurnTalk = srjHoverOwn = srjFreeLast = srjDef = srjHaveTurn = false;
+	srjHaveMis = srjMisStale = srjSwept = false, srjKnownN = 0;
+}
+
+static void srj_know(uint32_t name, const uint32_t* pic) {
+	if (!name) return;
+	int k = 0;
+	while (k < srjKnownN && srjKnown[k].name != name) ++k;
+	if (k == SRJ_KNOWN) k = SRJ_KNOWN - 1;
+	if (!srjKnown[k].pic) srjKnown[k].pic = malloc(GBA_W * GBA_H * 4);
+	if (!srjKnown[k].pic) return;
+	srjKnown[k].name = name;
+	memcpy(srjKnown[k].pic, pic, GBA_W * GBA_H * 4);
+	if (k == srjKnownN) ++srjKnownN;
+}
+
+/* The Mission screen (SRTJ-2), from the copy with the cursor free: A on an empty square (the map menu), DOWN twice,
+ * A. On a unit A opens its commands instead: B, and the cursor moved a square to try again */
+static bool srj_mission(Emu* s, const void* state, uint32_t* out) {
+	if (srjHaveMis && !srjMisStale) return true;
+	static const int dirs[5] = { 0, K_RIGHT, K_LEFT, K_DOWN, K_UP };
+	for (int d = 0; d < 5 && !emu_cancelled(s); ++d) {
+		if (!emu_state_load(s, state)) break;
+		emu_frame(s, 0);
+		aw_run(s, 0, 16);
+		if (d) aw_tap(s, dirs[d], 1), aw_run(s, 0, 16);
+		aw_tap(s, K_A, 1);
+		aw_run(s, 0, 16);
+		if (emu_read8(s, SRJ_UI) != SRJ_UI_MENU) continue;
+		aw_tap(s, K_DOWN, 1);
+		aw_run(s, 0, 6);
+		aw_tap(s, K_DOWN, 1);
+		aw_run(s, 0, 6);
+		aw_tap(s, K_A, 1);
+		aw_run(s, 0, 36);
+		if (emu_read8(s, SRJ_UI) != SRJ_UI_MISSION) continue;
+		emu_fb_copy(s, out);
+		srjHaveMis = true, srjMisStale = false;
+		return true;
+	}
+	srjMisStale = false;
+	return srjHaveMis;
+}
+
+/* The player's units' windows for the enemy's attacks (SRTJ-6): R from one to the next, B its window */
+static void srj_sweep(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return;
+	emu_frame(s, 0);
+	aw_run(s, 0, 16);
+	uint32_t seen[40];
+	int n = 0;
+	uint32_t* pic = malloc(GBA_W * GBA_H * 4);
+	if (!pic) return;
+	for (int k = 0; k < 40 && !emu_cancelled(s); ++k) {
+		aw_tap(s, K_R, 1);
+		aw_run(s, 0, 10);
+		uint32_t at = srj_at(s);
+		bool again = false;
+		for (int i = 0; i < n && !again; ++i) again = seen[i] == at;
+		if (again) break;
+		seen[n++] = at;
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 30);
+		if (emu_read8(s, SRJ_UI) == SRJ_UI_WINDOW) {
+			emu_fb_copy(s, pic);
+			srj_know(srj_window_name(s, pic), pic);
+		}
+		aw_tap(s, K_B, 1);
+		aw_run(s, 0, 16);
+	}
+	free(pic);
+}
+
+static const char* srj_compose(Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
+	BIG2(uint32_t, fresh, 2, GBA_W * GBA_H);
+	if (!fresh) return "out of memory";
+	uint32_t** bufs[5] = { &srjHover, &srjTurnPic, &srjLast, &srjDefPic, &srjMis };
+	for (int k = 0; k < 5; ++k) {
+		if (!*bufs[k]) *bufs[k] = malloc(GBA_W * GBA_H * 4);
+		if (!*bufs[k]) return "out of memory";
+	}
+	*step = 300;
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	const uint8_t scene = emu_read8(s, SRJ_SCENE), phase = emu_read8(s, SRJ_PHASE), ui = emu_read8(s, SRJ_UI);
+	const uint16_t disp = emu_io16(s, 0x00);
+	const uint32_t at = srj_at(s);
+	const uint32_t* pic = NULL;
+	int show = SRTOG_HOLD;
+	uint32_t* f = fresh[1];
+	emu_fb_copy(s, f);
+	/* another battle, or its turns gone back: a state loaded from another moment */
+	{
+		const uint16_t total = emu_read16(s, SRJ_TOTAL), turns = emu_read16(s, SRJ_TURNS);
+		if (scene <= 1 && (total != srjTotal || turns < srjTurnsWas)) srj_forget(), srjFreeLast = false;
+		if (scene <= 1) srjTotal = total, srjTurnsWas = turns;
+	}
+	const bool freeWas = srjFreeLast;
+	if (phase != srjPhaseWas) {
+		if (phase == 1) srjSwept = false;
+		srjPhaseWas = phase;
+	}
+	srjWhy = "-";
+	srjFreeLast = false;
+	const bool inBattle = phase == 1 || phase == 2;
+	const bool minimap = scene == 1 && (disp & 0x0F00) == 0x0400;
+	if (scene > 1) {
+		if (inBattle && srjBattle && ui == SRJ_UI_TALK) {
+			/* a conversation in the battle (SRTJ-1): the logo, the battle kept */
+			show = SRTOG_LOGO, srjWhy = "conversation";
+			srjMisStale = srjHaveMis;
+			if (srjTurn) srjTurnTalk = true;
+			if (srjDef) srjDefTalk = true;
+		} else {
+			srj_forget();
+			show = SRTOG_LOGO, srjWhy = "outside a battle";
+		}
+	} else if (!inBattle) {
+		show = SRTOG_LOGO, srjWhy = "battle not started";
+	} else if (!(disp & 0x0F00)) {
+		srjWhy = "layers off";
+	} else if (minimap) {
+		show = srjBattle ? SRTOG_MISSION : SRTOG_LOGO, srjWhy = "minimap";
+	} else if (scene == 0) {
+		srjWhy = "battle scene";
+		if (srjBattle && phase == 1 && srjTurn && srjHaveTurn) show = SRTOG_TURN, srjTurnTalk = false;
+		if (srjBattle && phase == 2 && srjDef) show = SRTOG_PIC, pic = srjDefPic, srjDefAt = 0xFFFFFFFFu, srjDefTalk = false;
+	} else if (ui == SRJ_UI_TALK) {
+		show = SRTOG_LOGO, srjWhy = "conversation";
+		srjMisStale = srjHaveMis;
+		if (srjTurn) srjTurnTalk = true;
+		if (srjDef) srjDefTalk = true;
+	} else if (phase == 2) {
+		srjTurn = srjHoverOwn = false;
+		if (!srjBattle) {
+			show = SRTOG_LOGO;
+		} else if (ui == SRJ_UI_FORECAST) {
+			/* its attack: the unit attacked, on the forecast's right, by its name (SRTJ-6), once the forecast has
+			 * finished coming in (on the copy) */
+			aw_run(s, 0, 30);
+			emu_fb_copy(s, f);
+			const uint32_t name = emu_read8(s, SRJ_UI) == SRJ_UI_FORECAST ? srj_forecast_name(f) : 0;
+			show = SRTOG_MISSION, srjDef = false, srjWhy = "unit attacked not known";
+			for (int k = 0; k < srjKnownN; ++k) {
+				if (srjKnown[k].name == name) {
+					memcpy(srjDefPic, srjKnown[k].pic, GBA_W * GBA_H * 4);
+					pic = srjDefPic, show = SRTOG_PIC, srjDef = true, srjDefAt = 0xFFFFFFFFu, srjDefTalk = false;
+					srjWhy = "unit attacked";
+				}
+			}
+		} else if (srjDef && srjDefTalk) {
+			srjWhy = "after a conversation in an attack";
+		} else if (srjDef && (srjDefAt == 0xFFFFFFFFu || at == srjDefAt || !srjDefLeft)) {
+			if (srjDefAt == 0xFFFFFFFFu) srjDefAt = at, srjDefLeft = false;
+			else if (at != srjDefAt) srjDefLeft = true;
+			show = SRTOG_PIC, pic = srjDefPic;
+		} else {
+			srjDef = false;
+			show = SRTOG_MISSION;
+		}
+	} else if (ui == 0) {
+		srjDef = false;
+		if (freeWas && at == srjHoverAt && !srjTurn) {
+			srjFreeLast = true;
+			srjWhy = "same square";
+			if (!srjSwept) {
+				srj_sweep(s, state);
+				if (emu_cancelled(s)) return "called off";
+				srjSwept = true, srjWhy = "same square, units swept";
+			}
+		} else {
+			/* the cursor free: B on the copy, its window if there's a unit (SRTJ-4) */
+			aw_run(s, 0, 16);
+			const bool rested = srj_at(s) == at;
+			aw_tap(s, K_B, 1);
+			aw_run(s, 0, 30);
+			const bool still = rested && srj_at(s) == at;
+			const bool window = still && emu_read8(s, SRJ_UI) == SRJ_UI_WINDOW;
+			uint32_t* g = fresh[0];
+			if (window) emu_fb_copy(s, g);
+			if (emu_cancelled(s)) return "called off";
+			if (window) {
+				memcpy(srjHover, g, GBA_W * GBA_H * 4);
+				srj_know(srj_window_name(s, g), g);
+				/* the player's? A on the copy opens its commands; an enemy's, its range */
+				bool own = false;
+				if (emu_state_load(s, state)) {
+					emu_frame(s, 0);
+					aw_run(s, 0, 16);
+					aw_tap(s, K_A, 1);
+					aw_run(s, 0, 30);
+					own = emu_read8(s, SRJ_UI) == SRJ_UI_COMMANDS;
+				}
+				if (emu_cancelled(s)) return "called off";
+				srjBattle = true, srjTurn = false, srjHoverOwn = own, srjHoverAt = at, srjFreeLast = true;
+				show = SRTOG_HOVER;
+				if (!srjHaveMis || srjMisStale) srj_mission(s, state, srjMis);
+			} else if (still) {
+				/* an empty square */
+				srjBattle = true, srjTurn = srjHoverOwn = false, srjHoverAt = at, srjFreeLast = true;
+				show = SRTOG_MISSION;
+			} else if (srjTurn) {
+				show = srjHaveTurn && !srjTurnTalk ? SRTOG_TURN : SRTOG_HOLD;
+			} else {
+				srjWhy = !rested ? "the cursor still moving" : "B moved the cursor";
+			}
+			if (emu_cancelled(s)) return "called off";
+		}
+	} else if (srjTurn) {
+		show = srjHaveTurn && !srjTurnTalk ? SRTOG_TURN : SRTOG_HOLD;
+		if (srjTurnTalk) srjWhy = "after a conversation in a turn";
+	} else if (srjBattle && srjHoverOwn && at == srjHoverAt && ui != SRJ_UI_WINDOW && ui != SRJ_UI_MENU) {
+		/* the unit picked: its window for the turn (SRTJ-5) */
+		memcpy(srjTurnPic, srjHover, GBA_W * GBA_H * 4);
+		srjTurn = srjHaveTurn = true, srjTurnTalk = false;
+		show = SRTOG_TURN;
+	} else if (ui == SRJ_UI_WINDOW && srjBattle && at == srjHoverAt) {
+		show = SRTOG_HOVER, srjWhy = "its window";
+	} else if (srjBattle && (ui == SRJ_UI_MENU || ui == SRJ_UI_MISSION)) {
+		show = SRTOG_MISSION, srjWhy = "map menu";
+	} else srjWhy = "something over the map";
+	if (show == SRTOG_MISSION) {
+		const bool have = srjBattle && srj_mission(s, state, srjMis);
+		if (emu_cancelled(s)) return "called off";
+		if (have) memcpy(srjLast, srjMis, GBA_W * GBA_H * 4);
+		srjLastOn = have;
+	} else if (show == SRTOG_HOVER || show == SRTOG_TURN || show == SRTOG_PIC) {
+		memcpy(srjLast, show == SRTOG_HOVER ? srjHover : show == SRTOG_TURN ? srjTurnPic : pic, GBA_W * GBA_H * 4);
+		srjLastOn = true;
+	} else if (show == SRTOG_LOGO) {
+		srjLastOn = false;
+	}
+	if (getenv("GBADS_DEBUG"))
+		fprintf(stderr, "srj: scene %d ui %d disp %04x phase %d at %08x show %d battle %d turn %d own %d def %d mis %d last %d known %d why %s\n",
+		        scene, ui, disp, phase, at, show, srjBattle, srjTurn, srjHoverOwn, srjDef, srjHaveMis, srjLastOn, srjKnownN, srjWhy);
+	*nOut = 1;
+	uint32_t* o = out[0];
+	for (int i = 0; i < w * h; ++i) o[i] = MAP_BG_NAVY;
+	for (int y = 0; srjLastOn && y < GBA_H && y < h; ++y) {
+		for (int x = 0; x < GBA_W && x < w; ++x) o[y * w + x] = srjLast[y * GBA_W + x] | 0xFF000000;
+	}
+	return NULL;
+}
+
 /* ---------------------------------------------------------- Sword of Mana
  *
  * The second screen: the Status screen (START's ring > Status > Status),
@@ -28362,6 +28696,37 @@ static const MapProfile profiles[] = {
 		          .hide = { { -64, -64, 300, 220, 0, 129, -1, 1u << 1 }, { -64, -64, 300, 220, 131, 1023, -1, 1u << 1 } } },
 	},
 	{
+		/* Super Robot Taisen J (Japan; the English translations are mods of it). The second screen: srj_compose
+		 * (docs/games/super-robot-taisen-j.md) */
+		.codes = { "B6JJ" },
+		.title = "Super Robot Taisen J",
+		.virt = srj_virt,
+		.composePages = srj_compose,
+		.stillPick = STILL_FIRST,
+		.room = { { SRJ_V_VIEW, 0, 0, 4 } },
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { SRJ_ON },
+		.menu = { { SRJ_V_ON, 0xFF, 0, 4 } },
+		.hud = {
+			/* nothing leaves the game screen (SRTJ-9); the logo wherever there's no picture (SRTJ-1) */
+			.on = { SRJ_ON },
+			.overMap = true,
+			.mapClear = MAP_BG_NAVY,
+			.logoUnder = true,
+			.logoAlways = true,
+			.fadeWhole = true, /* (SRTJ-8, GEN-30) */
+			.fadeFrame = true,
+		},
+		.combat = { { SRJ_V_NEVER, 0xFF, 1, 4 } },
+		/* the cursor's unit bar (BG0's bottom 3 rows) left off the game screen while it's the only thing on BG0; the
+		 * second screen shows the unit already (SRTJ-10) */
+		.hideWhen = { { SRJ_V_BAR, 0xFF, 1, 4 } },
+		.hideLayers = 0x1 | HIDE_WINDOWS, /* (its rows draw BG0 alone, through WIN0) */
+		/* the title's lettering, alone on BG0 (SRTJ-1), from frame 1400 (the translations' later: 2100) and kept */
+		.logo = { .steps = { { 0, 2400 } }, .layers = 0x01, .rev = 1 },
+	},
+	{
 		/* USA; the second screen is put together by aw_compose */
 		.codes = { "AWRE" },
 		.title = "Advance Wars",
@@ -32762,6 +33127,9 @@ static void composers_forget(void) {
 	/* Super Robot Taisen: Original Generation 2 */
 	srog2_forget();
 	srog2LastN = 0;
+	/* Super Robot Taisen J */
+	srj_forget();
+	srjLastOn = false, srjTotal = 0xFFFF;
 	/* Final Fantasy Tactics Advance */
 	ftCheckerOk = false, ftPartyTries = 0;
 	ftLawsW = ftLawsH = 0, ftLawsAt = 0;
