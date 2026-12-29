@@ -1,4 +1,4 @@
-GBA DS gives a second screen to **179 games**. Find yours below, and choose its name to see what it does, with a screenshot.
+GBA DS gives a second screen to **201 games**. Find yours below, and choose its name to see what it does, with a screenshot.
 
 **My game isn't here!** Every other GBA game still runs, on one screen. To see them all in the game list, set **Games shown** to **All games** (Settings > System). Game Boy and Game Boy Color games work the same way: see [[Game Boy games]]. Want a game added? Ask on [Discord](https://discord.gg/TCVHSkK9wp) or in the [discussions](https://github.com/kyannon/gba-ds/discussions).
 
@@ -9,24 +9,29 @@ GBA DS gives a second screen to **179 games**. Find yours below, and choose its 
 | Kind | What the second screen does | Games |
 |---|---|---|
 | [[Metroidvanias]] | The map follows you from room to room. | 9 |
-| [[Racing games]] | The course map, lap and times move over. | 27 |
-| [[Moved-HUD games]] | Health, score, lives and timers move over. | 26 |
+| [[Racing games]] | The course map, lap and times move over. | 28 |
+| [[Moved-HUD games]] | Health, score, lives and timers move over. | 35 |
 | [[Pinball and extended-view games]] | One tall table, maze, court or climb over both screens. | 14 |
+| [[First-person shooters]] | Your health and ammo, with the map or your objectives. | 6 |
 | [[Adventure games]] | A map of where you are. | 22 |
-| [[Role-playing games]] | Your party's stats, and the world map. | 31 |
-| [[Strategy games]] | The unit under your cursor. | 10 |
+| [[Role-playing games]] | Your party's stats, and the world map. | 34 |
+| [[Strategy games]] | The unit under your cursor. | 12 |
 | [[Card games]] | The card under your cursor. | 11 |
-| [[Status-screen games]] | A useful page from the pause menu. | 20 |
+| [[Status-screen games]] | A useful page from the pause menu. | 21 |
 | [[More games]] | Everything else. | 9 |
 
 ## All games, A to Z
 
 | Game | Kind | Regions |
 |---|---|---|
+| [007: NightFire](First-person-shooters#007-nightfire) | First-person shooter | USA, Europe |
+| [Ace Combat Advance](Moved-HUD-games#ace-combat-advance) | Moved HUD | USA, Europe |
 | [Advance Wars](Strategy-games#advance-wars) | Strategy | USA, Europe, Japan |
 | [Advance Wars 2: Black Hole Rising](Strategy-games#advance-wars-2-black-hole-rising) | Strategy | USA, Europe, Japan |
 | [Alien Hominid](Moved-HUD-games#alien-hominid) | Moved HUD | Europe |
+| [Astro Boy: Omega Factor](Moved-HUD-games#astro-boy-omega-factor) | Moved HUD | USA, Europe, Japan |
 | [Baldur's Gate: Dark Alliance](Adventure-games#baldurs-gate-dark-alliance) | Adventure | USA, Europe |
+| [Ballistic: Ecks vs. Sever](First-person-shooters#ballistic-ecks-vs-sever) | First-person shooter | USA, Europe |
 | [Banjo-Kazooie: Grunty's Revenge](Status-screen-games#banjo-kazooie-gruntys-revenge) | Status screen | USA, Europe, Italy, Spain |
 | [Banjo-Pilot](Racing-games#banjo-pilot) | Racing | USA, Europe |
 | [Boktai 2: Solar Boy Django](Adventure-games#boktai-2-solar-boy-django) | Adventure | USA, Europe, Japan |
@@ -39,6 +44,7 @@ GBA DS gives a second screen to **179 games**. Find yours below, and choose its 
 | [Castlevania: Aria of Sorrow](Metroidvanias#castlevania-aria-of-sorrow) | Metroidvania | USA, Europe, Japan |
 | [Castlevania: Circle of the Moon](Metroidvanias#castlevania-circle-of-the-moon) | Metroidvania | USA, Europe, Japan |
 | [Castlevania: Harmony of Dissonance](Metroidvanias#castlevania-harmony-of-dissonance) | Metroidvania | USA, Europe, Japan |
+| [CIMA: The Enemy](Role-playing-games#cima-the-enemy) | Role-playing | USA, Japan |
 | [Crash Bandicoot 2: N-Tranced](Status-screen-games#crash-bandicoot-2-n-tranced) | Status screen | USA, Europe, Japan |
 | [Crash Bandicoot Purple: Ripto's Rampage](Moved-HUD-games#crash-bandicoot-purple-riptos-rampage) | Moved HUD | USA, Europe, Japan |
 | [Crash Bandicoot: The Huge Adventure](Status-screen-games#crash-bandicoot-the-huge-adventure) | Status screen | USA, Europe, Japan |
@@ -51,14 +57,19 @@ GBA DS gives a second screen to **179 games**. Find yours below, and choose its 
 | [Densetsu no Stafy 3](Moved-HUD-games#densetsu-no-stafy-3) | Moved HUD | Japan |
 | [Digimon Racing](Racing-games#digimon-racing) | Racing | USA, Europe, Japan |
 | [DK: King of Swing](Pinball-and-extended-view-games#dk-king-of-swing) | Pinball and extended view | USA, Europe, Japan |
+| [Doom](First-person-shooters#doom) | First-person shooter | USA, Europe |
+| [Doom II](First-person-shooters#doom-ii) | First-person shooter | USA, Europe |
 | [Dragon Ball Z: Buu's Fury](Adventure-games#dragon-ball-z-buus-fury) | Adventure | USA |
 | [Dragon Ball Z: The Legacy of Goku](Status-screen-games#dragon-ball-z-the-legacy-of-goku) | Status screen | USA, Europe |
 | [Dragon Ball Z: The Legacy of Goku II](Adventure-games#dragon-ball-z-the-legacy-of-goku-ii) | Adventure | USA, Europe, Japan |
 | [Dragon Ball: Advanced Adventure](Moved-HUD-games#dragon-ball-advanced-adventure) | Moved HUD | USA, Europe, Japan, Korea |
+| [Drill Dozer](Status-screen-games#drill-dozer) | Status screen | USA, Japan |
 | [Driv3r](Adventure-games#driv3r) | Adventure | USA, Europe |
 | [Duel Masters: Kaijudo Showdown](Card-games#duel-masters-kaijudo-showdown) | Cards | USA, Europe |
 | [Duel Masters: Sempai Legends](Card-games#duel-masters-sempai-legends) | Cards | USA, Europe |
 | [Duel Masters: Shadow of the Code](Card-games#duel-masters-shadow-of-the-code) | Cards | USA, Europe |
+| [Duke Nukem Advance](First-person-shooters#duke-nukem-advance) | First-person shooter | USA, Europe |
+| [Ecks vs. Sever](First-person-shooters#ecks-vs-sever) | First-person shooter | USA, Europe |
 | [Eragon](Role-playing-games#eragon) | Role-playing | USA, Europe |
 | [F-Zero Climax](Racing-games#f-zero-climax) | Racing | Japan |
 | [F-Zero: GP Legend](Racing-games#f-zero-gp-legend) | Racing | USA, Europe, Japan |
@@ -72,6 +83,7 @@ GBA DS gives a second screen to **179 games**. Find yours below, and choose its 
 | [Fire Emblem: The Binding Blade](Strategy-games#fire-emblem-the-binding-blade) | Strategy | Japan |
 | [Fire Emblem: The Sacred Stones](Strategy-games#fire-emblem-the-sacred-stones) | Strategy | USA, Europe, Japan |
 | [Game & Watch Gallery 4](More-games#game-and-watch-gallery-4) | More | USA, Europe |
+| [Go! Go! Beckham! Adventure on Soccer Island](Moved-HUD-games#go-go-beckham-adventure-on-soccer-island) | Moved HUD | Europe |
 | [Godzilla: Domination!](Moved-HUD-games#godzilla-domination) | Moved HUD | USA, Europe, Japan |
 | [Golden Sun](Role-playing-games#golden-sun) | Role-playing | USA, Europe, Japan, Germany, France, Italy, Spain |
 | [Golden Sun: The Lost Age](Role-playing-games#golden-sun-the-lost-age) | Role-playing | USA, Europe, Japan, Germany, France, Italy, Spain |
@@ -90,15 +102,19 @@ GBA DS gives a second screen to **179 games**. Find yours below, and choose its 
 | [Harvest Moon: More Friends of Mineral Town](Adventure-games#harvest-moon-more-friends-of-mineral-town) | Adventure | USA, Japan |
 | [James Bond 007: Everything or Nothing](Moved-HUD-games#james-bond-007-everything-or-nothing) | Moved HUD | USA, Europe, Japan |
 | [Jet Grind Radio](Adventure-games#jet-grind-radio) | Adventure | USA, Europe |
+| [Jurassic Park III: Island Attack](Moved-HUD-games#jurassic-park-iii-island-attack) | Moved HUD | USA, Europe, Japan |
 | [Kingdom Hearts: Chain of Memories](Adventure-games#kingdom-hearts-chain-of-memories) | Adventure | USA, Europe, Japan |
 | [Kirby & The Amazing Mirror](Metroidvanias#kirby-and-the-amazing-mirror) | Metroidvania | USA, Europe, Japan |
 | [Kirby Tilt 'n' Tumble](More-games#kirby-tilt-n-tumble) | More | USA, Japan |
 | [Kirby: Nightmare in Dream Land](Status-screen-games#kirby-nightmare-in-dream-land) | Status screen | USA, Europe, Japan |
+| [Klonoa: Empire of Dreams](Moved-HUD-games#klonoa-empire-of-dreams) | Moved HUD | USA, Europe, Japan |
 | [Konami Krazy Racers](Racing-games#konami-krazy-racers) | Racing | USA, Europe, Japan |
 | [Kurukuru Kururin](Moved-HUD-games#kurukuru-kururin) | Moved HUD | Europe, Japan |
 | [Lady Sia](Status-screen-games#lady-sia) | Status screen | USA, Europe |
 | [The Legend of Zelda: A Link to the Past](Adventure-games#the-legend-of-zelda-a-link-to-the-past) | Adventure | USA, Europe, Japan |
 | [The Legend of Zelda: The Minish Cap](Adventure-games#the-legend-of-zelda-the-minish-cap) | Adventure | USA, Europe, Japan |
+| [Lilo & Stitch](Moved-HUD-games#lilo-and-stitch) | Moved HUD | USA, Europe |
+| [Lilo & Stitch 2: Hämsterviel Havoc](Moved-HUD-games#lilo-and-stitch-2-hamsterviel-havoc) | Moved HUD | USA, Europe, Japan |
 | [The Lord of the Rings: The Return of the King](Status-screen-games#the-lord-of-the-rings-the-return-of-the-king) | Status screen | USA, Europe, Japan |
 | [The Lord of the Rings: The Two Towers](Status-screen-games#the-lord-of-the-rings-the-two-towers) | Status screen | USA, Europe, Japan |
 | [Madagascar](Moved-HUD-games#madagascar) | Moved HUD | USA, Europe, Japan, Italy, Spain, Netherlands |
@@ -128,6 +144,7 @@ GBA DS gives a second screen to **179 games**. Find yours below, and choose its 
 | [Muppet Pinball Mayhem](Pinball-and-extended-view-games#muppet-pinball-mayhem) | Pinball and extended view | USA, Europe |
 | [Need for Speed: Most Wanted](Racing-games#need-for-speed-most-wanted) | Racing | USA, Europe |
 | [Need for Speed: Underground](Racing-games#need-for-speed-underground) | Racing | USA, Europe |
+| [Need for Speed: Underground 2](Racing-games#need-for-speed-underground-2) | Racing | USA, Europe |
 | [Nicktoons Racing](Racing-games#nicktoons-racing) | Racing | USA, Europe |
 | [The Nightmare Before Christmas: The Pumpkin King](Metroidvanias#the-nightmare-before-christmas-the-pumpkin-king) | Metroidvania | USA, Europe, Japan |
 | [Ninja Five-O](Moved-HUD-games#ninja-five-o) | Moved HUD | USA, Europe |
@@ -146,6 +163,7 @@ GBA DS gives a second screen to **179 games**. Find yours below, and choose its 
 | [Rebelstar: Tactical Command](Strategy-games#rebelstar-tactical-command) | Strategy | USA, Europe |
 | [Rhythm Tengoku](More-games#rhythm-tengoku) | More | Japan |
 | [River City Ransom EX](Status-screen-games#river-city-ransom-ex) | Status screen | USA, Japan |
+| [Riviera: The Promised Land](Role-playing-games#riviera-the-promised-land) | Role-playing | USA, Japan |
 | [Road Trip: Shifting Gears](Racing-games#road-trip-shifting-gears) | Racing | USA, Europe, Japan |
 | [Sabre Wulf](Status-screen-games#sabre-wulf) | Status screen | USA, Europe |
 | [Samurai Jack: The Amulet of Time](Metroidvanias#samurai-jack-the-amulet-of-time) | Metroidvania | USA, Europe |
@@ -154,6 +172,7 @@ GBA DS gives a second screen to **179 games**. Find yours below, and choose its 
 | [Shin Megami Tensei](Role-playing-games#shin-megami-tensei) | Role-playing | Japan |
 | [Shin Megami Tensei II](Role-playing-games#shin-megami-tensei-ii) | Role-playing | Japan |
 | [Shrek: Swamp Kart Speedway](Racing-games#shrek-swamp-kart-speedway) | Racing | USA, Europe |
+| [Sigma Star Saga](Role-playing-games#sigma-star-saga) | Role-playing | USA, Europe |
 | [The Simpsons: Road Rage](Racing-games#the-simpsons-road-rage) | Racing | USA, Europe |
 | [The Sims Bustin' Out](Adventure-games#the-sims-bustin-out) | Adventure | USA, Europe, Japan |
 | [Slime Morimori Dragon Quest: Shougeki no Shippo Dan](Adventure-games#slime-morimori-dragon-quest-shougeki-no-shippo-dan) | Adventure | Japan |
@@ -174,6 +193,7 @@ GBA DS gives a second screen to **179 games**. Find yours below, and choose its 
 | [Super Mario Advance 3: Yoshi's Island](Status-screen-games#super-mario-advance-3-yoshis-island) | Status screen | USA, Europe, Japan |
 | [Super Mario Advance 4: Super Mario Bros. 3](Moved-HUD-games#super-mario-advance-4-super-mario-bros-3) | Moved HUD | USA, Europe, Japan |
 | [Super Monkey Ball Jr.](Moved-HUD-games#super-monkey-ball-jr) | Moved HUD | USA, Europe |
+| [Super Robot Taisen J](Strategy-games#super-robot-taisen-j) | Strategy | Japan |
 | [Super Robot Taisen: Original Generation](Strategy-games#super-robot-taisen-original-generation) | Strategy | USA, Europe, Japan |
 | [Super Robot Taisen: Original Generation 2](Strategy-games#super-robot-taisen-original-generation-2) | Strategy | USA, Japan |
 | [Super Street Fighter II Turbo: Revival](Moved-HUD-games#super-street-fighter-ii-turbo-revival) | Moved HUD | USA, Europe, Japan |
@@ -182,16 +202,19 @@ GBA DS gives a second screen to **179 games**. Find yours below, and choose its 
 | [Tales of Phantasia](Role-playing-games#tales-of-phantasia) | Role-playing | USA, Europe, Japan |
 | [Taxi 3](Racing-games#taxi-3) | Racing | France |
 | [Tekken Advance](Status-screen-games#tekken-advance) | Status screen | USA, Europe, Japan |
+| [TMNT](Moved-HUD-games#tmnt) | Moved HUD | USA, Europe |
 | [TOCA World Touring Cars](Racing-games#toca-world-touring-cars) | Racing | Europe |
 | [Tom and Jerry in Infurnal Escape](Adventure-games#tom-and-jerry-in-infurnal-escape) | Adventure | USA, Europe |
 | [Tom Clancy's Rainbow Six: Rogue Spear](Adventure-games#tom-clancys-rainbow-six-rogue-spear) | Adventure | USA, Europe |
 | [Tony Hawk's Pro Skater 2](Status-screen-games#tony-hawks-pro-skater-2) | Status screen | USA, Europe, Japan, Germany, France |
 | [Tony Hawk's Pro Skater 3](Status-screen-games#tony-hawks-pro-skater-3) | Status screen | USA, Europe, Germany, France |
 | [Top Gear Rally](Racing-games#top-gear-rally) | Racing | USA, Europe, Japan |
+| [Urban Yeti!](Moved-HUD-games#urban-yeti) | Moved HUD | USA, Europe |
 | [V-Rally 3](Racing-games#v-rally-3) | Racing | USA, Europe, Japan |
 | [Wario Land 4](Status-screen-games#wario-land-4) | Status screen | USA, Europe, Japan |
 | [WarioWare, Inc.: Mega Microgame$!](More-games#warioware-inc-mega-microgame) | More | USA, Europe, Japan |
 | [WarioWare: Twisted!](More-games#warioware-twisted) | More | USA, Japan |
+| [Yggdra Union: We'll Never Fight Alone](Strategy-games#yggdra-union-well-never-fight-alone) | Strategy | USA, Europe, Japan |
 | [Yoshi Topsy-Turvy](More-games#yoshi-topsy-turvy) | More | USA, Europe, Japan |
 | [Yu-Gi-Oh! 7 Trials to Glory: World Championship Tournament 2005](Card-games#yu-gi-oh-7-trials-to-glory-world-championship-tournament-2005) | Cards | USA, Japan |
 | [Yu-Gi-Oh! GX: Duel Academy](Card-games#yu-gi-oh-gx-duel-academy) | Cards | USA, Europe, Japan |

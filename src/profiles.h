@@ -153,6 +153,10 @@ typedef struct {
 	 * with this tile (palette 0, priority 0; at row y at rest) has gone `over` rows up, and back likewise (Shantae Advance's
 	 * gems, SAR-5). One piece at most. over 0: none */
 	struct { int tile, y, over; } rise;
+	/* With q: the piece's border turned round, left for right, its words as they are: the border's colour (0xRRGGBB; 0:
+	 * off), the inside black. For a box that opens at one edge of the screen, taken to the other (Need for Speed:
+	 * Underground 2's times, NSU2-4) */
+	uint32_t turn;
 } HudMove;
 
 /* A backdrop of the game's own behind the HUD (GEN-29), held still: taken once the place has faded in, again when the
@@ -342,6 +346,8 @@ typedef struct {
 	 * under 0: none */
 	struct {
 		unsigned under, below;
+		int menu; /* `under` alone this many frames after START at the title instead: the menu there is the title's own
+		           * picture without its lettering (Ecks vs. Sever, EVS-3). 0: the title, as above */
 		int top, shade, pct;
 		struct { int x0, y0, x1, y1; } box[2];
 	} back;
@@ -385,6 +391,28 @@ typedef struct GbLive {
 } GbLive;
 
 enum { SNAP_NOTHING, SNAP_TAKE, SNAP_SHOW, SNAP_DROP }; /* snap.step */
+/* GEN-38: a first-person shooter played with two sticks. What the game takes each thing for right now, filled by the
+ * profile from the game's own settings (its control sets move them about), GBA keys: */
+enum { FPS_NOT, FPS_PLAY, FPS_AIM, FPS_MAP }; /* not in play (menus: the player's own buttons); playing; the D-pad aims
+                                               * (a scope, swimming, space); its own map open (nothing sidesteps) */
+#define FPS_TAP 0x8000u   /* one short press, however long the button is held (a combination that changes weapon) */
+#define FPS_ALONE 0x4000u /* the game reads it together with the directions: they're let go meanwhile */
+typedef struct {
+	uint16_t up, down, left, right; /* forward, back, turn; FPS_AIM: the right stick, all four ways */
+	uint16_t strafeL, strafeR;
+	uint16_t run;              /* held with the left stick pushed most of the way */
+	uint16_t aimUp, aimDown;   /* FPS_AIM: the left stick up and down (zoom, thrust) */
+	uint16_t fire, l1;         /* R1 (and R2, where it's no hotkey), L1 (and L2) */
+	bool l1Aims;               /* the D-pad aims while l1 is held */
+	uint16_t bottom, leftBtn, top, rightBtn; /* the face buttons by place */
+	uint16_t select;
+} FpsKeys;
+
+/* A word changed while a game runs: only where `orig` is there. The list ends with addr 0 */
+typedef struct {
+	uint32_t addr, orig, word;
+} GamePatch;
+typedef GamePatch AbovePatch;
 
 typedef struct MapProfile {
 	const char* codes[4]; /* 4-char game codes this profile handles */
@@ -764,6 +792,23 @@ typedef struct MapProfile {
 		struct { uint32_t addr, orig, word; } patch[24];
 		struct { uint32_t table, x, y, map; } layer[3];
 	} climb;
+	/* The game's own code changed, in its ROM as it's played on two screens (never in a file, a state or a battery save): only
+	 * where something the HUD's move leaves behind can't be put right any other way (Duke Nukem Advance draws no view under
+	 * its HUD, DNA-8). An exception each time (docs/games) */
+	const GamePatch* gamePatch;
+	/* A 3D game whose status bar (the bottom 32 rows of the picture it draws, hud.copyAbove) is on the second screen: its view
+	 * goes to the game screen's bottom, and a copy of the game (above.c) draws the 32 rows over it, its horizon lowered by
+	 * `patch` (its RAM, and its ROM: the floors' distances, the sprites). For a game that draws in mode 4 and turns pages */
+	struct {
+		MemProbe on[1];   /* in a level */
+		MemProbe map[1];  /* the player's own map is up: that in the middle, no copy */
+		MemProbe menu[1]; /* a menu is up, the game standing still: no new views, and sprites where the game has them */
+		bool sprites;     /* the gun or the menus are sprites (else all of it is in the picture) */
+		int seam;         /* rows of messages at the view's top, taken from the copy, which has them at the screen's */
+		const AbovePatch* patch;
+		uint32_t ready;   /* the byte the game sets when a view is finished, the page being turned at the next vblank: it starts the next view
+		                   * right then (0: it starts it as it has turned the page) */
+	} above;
 	/* (GB-18, docs/GAME-BOY.md; a Game Boy game's only: gbtwin.c) The game's other screen over both
 	 * screens from a copy of the game run beside it every frame: a game that flips between screens
 	 * (Pokemon Pinball's table, its top and bottom halves) shows the one it isn't on from the copy.
@@ -828,6 +873,8 @@ typedef struct MapProfile {
 			uint32_t menuRight;
 			MemProbe menus[3];
 		} snes;
+		/* GEN-38: two sticks. The FPS_ the game is in now, *k its buttons (all 0 to start with) */
+		int (*fps)(Emu* e, FpsKeys* k);
 	} controls;
 	/* frames between captures instead of map_interval when fewer (0: the
 	 * setting's; Summon Night: Swordcraft Story, a half second) */
@@ -904,6 +951,9 @@ typedef struct MapProfile {
 	 * away before a battle, ML-3) */
 	MemProbe whiteIf[2];
 	int whiteFrames;
+	/* The second screen, whatever it shows, as white as this colour of the palette, black but for the moments the game's HUD
+	 * flashes, while the HUD is on (Ballistic: Ecks vs. Sever: a hit, BES-7) */
+	uint32_t whiteBy;
 	/* Keys the game doesn't get while every `when` probe matches, with two screens only: a button whose
 	 * only job there is what the second screen already shows (Pokemon Mystery Dungeon's SELECT, the floor map) */
 	struct { uint16_t keys; MemProbe when[4]; } swallow;
@@ -1274,12 +1324,22 @@ typedef struct MapProfile {
 		/* fadeAll by the game's own count of its fade instead of a colour: 256 (none) to 0 (black); *white: how far it is
 		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6). Works without a HUD too (`on` empty) */
 		int (*fadeLit)(Emu* live, int* white);
+		/* with fadeLit: a HUD's picture too, not only a map or the logo: what's behind its pieces by as much as the game
+		 * fades, the pieces having it already; a held one whole. A negative answer leaves it to GEN-30's own reading
+		 * (Sigma Star Saga: SSS-8) */
+		bool fadeLitHud;
 		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
 		 * (to white and back, up from black; second.c whole_palette): the second screen
 		 * follows it step for step, down and up, whatever it shows (a captured picture under the HUD's pieces, which
 		 * fade by themselves; a HUD's picture held through it, so `freeze` has to match meanwhile; the logo), instead of
 		 * GEN-30's own reading of the palette (Dragon Ball: Advanced Adventure: DBA-14) */
 		bool fadeWhole;
+		/* With fadeWhole: its fades by palette as the profile reads them, exactly, not by the palette's or the screen's look:
+		 * 1 to 256 to white, -1 to -256 to black, 0 none (Go! Go! Beckham!: GGB-6) */
+		int (*fadeRead)(Emu* live);
+		/* With fadeWhole: while it matches, what the blend registers darken is part of the scene, no fade (Klonoa: Empire of
+		 * Dreams' signs: KEOD-7) */
+		MemProbe fadeNot;
 		/* With fadeWhole: also a fade the game screen shows that neither its registers at the frame's end nor its palette
 		 * have (registers changed during the frame): read from the screen itself, its brightest channel going down step
 		 * by step from full (to black) or its darkest going up from none (to white), and back. A flash all at once isn't
@@ -1316,6 +1376,10 @@ typedef struct MapProfile {
 		 * the HUD covered on the GBA, often garbage the game fills as its camera goes: Gunstar Super Heroes, GSH-2); may
 		 * be more than `rows` (a HUD row left off the second screen). Not on the 3DS's armGBA */
 		int rowsBlack;
+		/* Instead: those rows show what's behind the HUD, drawn again with the registers the game has just below them,
+		 * where it lends the HUD a layer of its scenery for those rows alone (Sigma Star Saga, SSS-9). Not on the 3DS's
+		 * armGBA */
+		int rowsUnder;
 		/* The game screen's last row drawn as the one above it while the split is on: a game that draws its road one row short,
 		 * the sky's colour under it (Need for Speed: Most Wanted, NSMW-8). Not on the 3DS's armGBA */
 		bool lastRow;
@@ -1323,6 +1387,12 @@ typedef struct MapProfile {
 		 * there: a game that takes its picture away, or stops in it, for a few frames before its pause page is up, with its
 		 * whole HUD on it (the Need for Speed games: NSMW-5). Never longer than a second */
 		struct { MemProbe when; SpriteRule sprites[2]; } gameHold;
+		/* The HUD is the bottom of the layer the game draws all of its screen on: the split takes the whole layer, and the
+		 * game screen keeps it above this row, with nothing below (0: off) (Doom's status bar, DOOM-2) */
+		int copyAbove;
+		/* With mapBelow: while every one of these matches (0: none), black and the logo between rows logoTop and logoAbove
+		 * under the HUD, not the map picture (Doom: the player's own automap open, DOOM-3) */
+		MemProbe logoFor[2];
 		/* The same (unused). */
 		bool logoBehind;
 		/* With logoBelow: the logo goes in the room below this row
@@ -1526,6 +1596,8 @@ typedef struct MapProfile {
 	/* BG layers (bit n: BGn) left off the game screen with hideSprites, while hideWhen matches (it must be set):
 	 * Tales of Phantasia's little map, on BG0 inside its sprite frame (TOP-8) */
 	unsigned hideLayers;
+#define HIDE_WINDOWS 0x20 /* hideLayers: the game's windows off too, so the layers left show where a window kept only
+                           * the hidden one (Super Robot Taisen J's bar, SRTJ-10) */
 	/* Sprites left out of the map capture: prompts the
 	 * game draws over the map as sprites (Fusion's "A OBJECTIVE"), so the map
 	 * underneath shows instead. */
@@ -1664,6 +1736,8 @@ typedef struct MapProfile {
 } MapProfile;
 
 const MapProfile* profile_find(const char* gameCode);
+/* MapProfile.gamePatch on the running game; the replays do the same (tools/harness.c, tools/replay.c) */
+void profile_game_patch(Emu* e);
 /* The game's own profile (its release's, or its regional variant's), never the
  * one profile_set_rom rewrites for the game being played (a romhack's own
  * addresses, a colour patch's colours): safe on another thread, and for a game
@@ -1764,5 +1838,9 @@ bool memprobes_match(const MemProbe* list, int n, Emu* e);
 /* the profile's virt (set when a game's map capture starts): MemProbe
  * addresses from 0xF0000000 */
 extern uint32_t (*memprobe_virtual)(Emu* e, uint32_t addr);
+
+/* The last map picture taken of the place being played (a GBA screen's), or NULL: for hud.place and virt, which run
+ * beside the game (Klonoa: Empire of Dreams: a vision's name on the game screen's strip, KEOD-3). Set by hud.c */
+extern const uint32_t* profilesMapPic;
 
 #endif

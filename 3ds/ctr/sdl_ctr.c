@@ -2317,6 +2317,10 @@ Uint8 SDL_GameControllerGetButton(SDL_GameController* c, SDL_GameControllerButto
 	return b >= 0 && b < SDL_CONTROLLER_BUTTON_MAX && padKeys[b] && (padHeld & padKeys[b]) ? 1 : 0;
 }
 
+/* (the C-Stick isn't read as a right stick, so there's one stick here: GEN-38) */
+SDL_bool SDL_GameControllerHasAxis(SDL_GameController* c, SDL_GameControllerAxis a) {
+	return c && (a == SDL_CONTROLLER_AXIS_LEFTX || a == SDL_CONTROLLER_AXIS_LEFTY) ? SDL_TRUE : SDL_FALSE;
+}
 Sint16 SDL_GameControllerGetAxis(SDL_GameController* c, SDL_GameControllerAxis a) {
 	(void) c;
 	switch (a) {

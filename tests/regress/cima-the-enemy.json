@@ -1,0 +1,1069 @@
+{
+ "game": "CIMA: The Enemy",
+ "rules": "docs/games/cima-the-enemy.md",
+ "cases": [
+  {
+   "id": "cima-logo-bcme",
+   "kind": "logo",
+   "rom": "BCME",
+   "desc": "USA: CIMA The Enemy, taken from the title",
+   "rules": [
+    "CIMA-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cima-logo-bcmj",
+   "kind": "logo",
+   "rom": "BCMJ",
+   "desc": "Japan: Frontier Stories, with its white rim",
+   "rules": [
+    "CIMA-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "cima-us-title",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-title.ss",
+   "desc": "the title and its menu: the logo",
+   "rules": [
+    "CIMA-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "CIMA-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "CIMA-6",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cima-us-train",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-train.ss",
+   "desc": "walking about in the train: the party screen",
+   "rules": [
+    "CIMA-2",
+    "CIMA-3",
+    "CIMA-7"
+   ],
+   "shots": {
+    "walk": 90
+   },
+   "checks": [
+    {
+     "rule": "CIMA-2",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CIMA-2",
+     "what": "the party screen",
+     "type": "not_pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cima-us-gate",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-gate.ss",
+   "desc": "the first gate, sixteen people with Ark: everyone's health",
+   "rules": [
+    "CIMA-2",
+    "CIMA-3",
+    "CIMA-7"
+   ],
+   "shots": {
+    "gate": 90
+   },
+   "checks": [
+    {
+     "rule": "CIMA-2",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CIMA-2",
+     "what": "the party screen",
+     "type": "not_pixels",
+     "shot": "gate",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cima-us-platform",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-platform.ss",
+   "desc": "outside, on the train's platform: the party screen",
+   "rules": [
+    "CIMA-2"
+   ],
+   "shots": {
+    "walk": 90
+   },
+   "checks": [
+    {
+     "rule": "CIMA-2",
+     "what": "the party screen",
+     "type": "not_pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cima-us-ring-party",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-ring-party.ss",
+   "desc": "START's ring, another command chosen: the party screen all the same",
+   "rules": [
+    "CIMA-2"
+   ],
+   "shots": {
+    "ring": 90
+   },
+   "checks": [
+    {
+     "rule": "CIMA-2",
+     "what": "the party screen",
+     "type": "not_pixels",
+     "shot": "ring",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cima-us-ring-items",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-ring-items.ss",
+   "desc": "B's ring of items: the party screen all the same",
+   "rules": [
+    "CIMA-2"
+   ],
+   "shots": {
+    "ring": 90
+   },
+   "checks": [
+    {
+     "rule": "CIMA-2",
+     "what": "the party screen",
+     "type": "not_pixels",
+     "shot": "ring",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cima-us-open-close",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-train.ss",
+   "desc": "the player opens the party screen and closes it: logo, then the party screen again",
+   "rules": [
+    "CIMA-4",
+    "CIMA-2"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     150,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     280,
+     "B"
+    ],
+    [
+     284,
+     "-"
+    ]
+   ],
+   "shots": {
+    "walk": 90,
+    "own": 240,
+    "back": 420
+   },
+   "checks": [
+    {
+     "rule": "CIMA-2",
+     "what": "the party screen",
+     "type": "not_pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "CIMA-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "CIMA-4",
+     "what": "the party screen again",
+     "type": "same",
+     "a": {
+      "shot": "walk",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "cima-us-party-state",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-party.ss",
+   "desc": "a state with the party screen open: the logo",
+   "rules": [
+    "CIMA-4"
+   ],
+   "shots": {
+    "own": 90
+   },
+   "checks": [
+    {
+     "rule": "CIMA-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cima-us-item-info",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-party.ss",
+   "desc": "the player's own party screen, SELECT on an item: its description over it, still the logo",
+   "rules": [
+    "CIMA-4"
+   ],
+   "input": [
+    [
+     60,
+     "SELECT"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "own": 50,
+    "info": 120
+   },
+   "checks": [
+    {
+     "rule": "CIMA-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "CIMA-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "info",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "CIMA-4",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cima-jp-item-info",
+   "rom": "BCMJ",
+   "state": "cima-the-enemy/jp-party.ss",
+   "desc": "Japan: an item's description in the party screen: the logo",
+   "rules": [
+    "CIMA-4"
+   ],
+   "input": [
+    [
+     60,
+     "SELECT"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "info": 120
+   },
+   "checks": [
+    {
+     "rule": "CIMA-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "info",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cima-us-close-frames",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-train.ss",
+   "desc": "the party screen opened and closed, the frames where the name and the bar come back: never on the game screen",
+   "rules": [
+    "CIMA-7"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     110,
+     "A"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     180,
+     "B"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 210,
+    "f1": 214,
+    "f2": 215,
+    "f3": 216,
+    "after": 230
+   },
+   "checks": [
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f1",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f2",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f3",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "after",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "cima-jp-close-frames",
+   "rom": "BCMJ",
+   "state": "cima-the-enemy/jp-train.ss",
+   "desc": "Japan: the same",
+   "rules": [
+    "CIMA-7"
+   ],
+   "input": [
+    [
+     60,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     110,
+     "A"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     180,
+     "B"
+    ],
+    [
+     184,
+     "-"
+    ]
+   ],
+   "shots": {
+    "f1": 214,
+    "f2": 215,
+    "f3": 216
+   },
+   "checks": [
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f1",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f2",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "CIMA-7",
+     "what": "no name or bar",
+     "type": "uniform",
+     "shot": "f3",
+     "screen": "game",
+     "rect": [
+      36,
+      68,
+      240,
+      124
+     ],
+     "color": "000000"
+    }
+   ]
+  },
+  {
+   "id": "cima-us-talk-kept",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-train.ss",
+   "desc": "someone talks: the party screen from before stays",
+   "rules": [
+    "CIMA-5"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:cima-the-enemy/us-talk.ss"
+    ]
+   ],
+   "shots": {
+    "walk": 90,
+    "talk": 200
+   },
+   "checks": [
+    {
+     "rule": "CIMA-5",
+     "what": "the same party screen",
+     "type": "same",
+     "a": {
+      "shot": "walk",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0
+    }
+   ]
+  },
+  {
+   "id": "cima-us-talk-state",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-talk.ss",
+   "desc": "a state in the middle of talk: the logo",
+   "rules": [
+    "CIMA-5"
+   ],
+   "shots": {
+    "talk": 90
+   },
+   "checks": [
+    {
+     "rule": "CIMA-5",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "talk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "CIMA-5",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "cima-us-title-after",
+   "rom": "BCME",
+   "state": "cima-the-enemy/us-train.ss",
+   "desc": "back at the title: the party of before is gone",
+   "rules": [
+    "CIMA-6"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:cima-the-enemy/us-title.ss"
+    ]
+   ],
+   "shots": {
+    "walk": 90,
+    "title": 200
+   },
+   "checks": [
+    {
+     "rule": "CIMA-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cima-jp-train",
+   "rom": "BCMJ",
+   "state": "cima-the-enemy/jp-train.ss",
+   "desc": "Japan: the party screen, without L, R and SELECT",
+   "rules": [
+    "CIMA-2",
+    "CIMA-3"
+   ],
+   "shots": {
+    "walk": 90
+   },
+   "checks": [
+    {
+     "rule": "CIMA-2",
+     "what": "the screen captured",
+     "type": "log",
+     "match": "map updated"
+    },
+    {
+     "rule": "CIMA-2",
+     "what": "the party screen",
+     "type": "not_pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cima-jp-party",
+   "rom": "BCMJ",
+   "state": "cima-the-enemy/jp-party.ss",
+   "desc": "Japan: the player's own party screen: the logo",
+   "rules": [
+    "CIMA-4"
+   ],
+   "shots": {
+    "own": 90
+   },
+   "checks": [
+    {
+     "rule": "CIMA-4",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "own",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cima-jp-title",
+   "rom": "BCMJ",
+   "state": "cima-the-enemy/jp-title.ss",
+   "desc": "Japan: the title: the logo",
+   "rules": [
+    "CIMA-6"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "CIMA-6",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

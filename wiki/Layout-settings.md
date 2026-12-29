@@ -13,7 +13,7 @@ The usual choice is in **bold**.
 | **Bezel** | The frame around the picture. [See below](#the-bezel). | Off, **Generated**, Custom |
 | **Use both screens as one** | Stretches some games over both screens. Turn it off if they run slowly, then restart GBA DS. | **On**, Off |
 
-**Use both screens as one** covers the [pinball and extended-view games](Pinball-and-extended-view-games). The New 3DS doesn't have it.
+**Use both screens as one** covers the [pinball and extended-view games](Pinball-and-extended-view-games), and the taller view in Doom and Doom II. The New 3DS doesn't have it.
 
 ## If you have one screen
 

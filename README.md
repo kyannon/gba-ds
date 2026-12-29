@@ -12,7 +12,7 @@ It gives GBA games a second screen, a bit like the DS Castlevania games: you pla
 
 The trick is that GBA DS runs more than one copy of your game at once. You play the real one. A hidden copy follows along behind it, and GBA DS uses that copy to open the map or the status page and take a picture of it for the second screen. Your own game is never paused, and nothing gets pressed for you. In some games there's nothing to open, so GBA DS splits the picture instead: the action goes on one screen and the score, health bars and timer go on the other.
 
-Everything you see on the second screen is the game's own art, not something we drew on top. **179 games** work this way so far, plus some romhacks. Every other GBA game still runs, just on one screen, and so do Game Boy and Game Boy Color games.
+Everything you see on the second screen is the game's own art, not something we drew on top. **201 games** work this way so far, plus some romhacks. Every other GBA game still runs, just on one screen, and so do Game Boy and Game Boy Color games.
 
 ## Why is this different from PokeDaisy or [insert other dual-screen companion app here]?
 
@@ -69,7 +69,7 @@ The table stretches over both screens, so you can see the ball and the flippers 
 
 **[See all pinball and extended-view games](https://github.com/kyannon/gba-ds/wiki/Pinball-and-extended-view-games)**
 
-There's more: role-playing games, strategy games, card games and others. **[See every compatible game](https://github.com/kyannon/gba-ds/wiki/Compatible-games)**, or read the **[guide to all the features](https://github.com/kyannon/gba-ds/wiki/Features)**.
+There's more: first-person shooters, role-playing games, strategy games, card games and others. **[See every compatible game](https://github.com/kyannon/gba-ds/wiki/Compatible-games)**, or read the **[guide to all the features](https://github.com/kyannon/gba-ds/wiki/Features)**.
 
 ## How do I get it?
 
@@ -94,7 +94,7 @@ Here's how a change gets made:
 1. **I ask for something.** It might be a new game, a fix or a different look. I usually send save states and screenshots to show what I mean.
 2. **We write down how it should work.** Every game has a list of rules in plain words, like "the map stays up while you're in a conversation". They're all in [`docs/games`](docs/games).
 3. **Claude writes it, then checks its own work.** It runs GBA DS from a save state, presses the buttons, and looks at pictures of both screens.
-4. **The tests check that nothing else broke.** There are more than 4,800 of them. Each one plays a moment from a game and checks both screens, usually by comparing them with pictures we've already approved. If a single pixel is off where it shouldn't be, the test fails. Each change runs the tests it could affect, and every release runs all of them.
+4. **The tests check that nothing else broke.** There are more than 5,200 of them. Each one plays a moment from a game and checks both screens, usually by comparing them with pictures we've already approved. If a single pixel is off where it shouldn't be, the test fails. Each change runs the tests it could affect, and every release runs all of them.
 5. **I play it on a real device.** That's an Anbernic RG DS Plus running BananaOS. The tests can't tell you if a game feels right, so I have the last word. When something's off, it goes back to step 3.
 
 I can't try everything on every device, so anything that hasn't had that kind of testing is marked *experimental*. I also can't promise there are no bugs. If you find one, see the next section.

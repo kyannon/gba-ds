@@ -20,6 +20,7 @@
 - [[Racing games]]
 - [[Moved-HUD games]]
 - [[Pinball and extended-view games]]
+- [[First-person shooters]]
 - [[Adventure games]]
 - [[Role-playing games]]
 - [[Strategy games]]

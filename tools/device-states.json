@@ -1,6 +1,19 @@
 {
  "_about": "States baked into the final dev test zip (docs: CLAUDE.md, 'Final dev build'). Each game: its releases as No-Intro names (checked against src/dumps_data.h), each with slots 1-9 -> [fixture state in gba-ds-tests/states/<game>/, what to check]. tools/make_device_states.py writes <name>.slotN.state files; scripts/build-rocknix.sh puts them in the zip's states/ folder when GBADS_DEVICE_STATES names the output folder.",
  "games": {
+  "ace-combat-advance": {
+   "Ace Combat Advance (USA, Europe)": {
+    "1": ["us-mission-start.ss", "MISSION START with the logo. A second and a half later the instruments come up on the second screen, the radar in the middle, over the darkened forest. None of them shows on the game screen, not even for a moment (ACA-2, ACA-3, ACA-5)."],
+    "2": ["us-before-radio.ss", "Press SELECT to call Mother: the message is on the game screen alone, and the weapon stays on the second screen without a flicker. Press B to fire: the count goes down under the message. Press START: both stay (ACA-2, ACA-4, ACA-6)."],
+    "3": ["us-hit.ss", "Over the enemy's base: the instruments turn red as you are hit, and the radar is full of dots (ACA-2, ACA-3)."],
+    "4": ["us-oil-rigs.ss", "The sea. Turn: the N and the arrow go round the radar and are whole all the way, also on the right (ACA-3)."],
+    "5": ["us-desert.ss", "Load slot 4 first, then this one: the ground is the desert, never the sea (ACA-5)."],
+    "6": ["us-paused.ss", "A game saved while paused: the instruments are there at once. START: the game goes on (ACA-6)."],
+    "7": ["us-failed.ss", "MISSION FAILED: the instruments are gone, the ground stays, the message is on the game screen, and both screens fade to black together. Then the logo (ACA-7, ACA-8)."],
+    "8": ["us-select-mission.ss", "All 12 missions to choose from, with the logo. Fly any of them (ACA-8)."],
+    "9": ["us-title.ss", "The title: the logo. Every letter is whole, the middle bar of the E in ACE too, with a thin black border all round (ACA-1)."]
+   }
+  },
   "boktai-3-sabatas-counterattack": {
    "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan)": {
     "1": ["jp-cell-map.ss", "The first cell, with its map: the room, Django's face, the blue stairs, the place's name [B4F] and the time (SSC-1 to SSC-3). The next sunrise (日の出) at the top right (SSC-11). No MAP title, no dots under it, no switch-map box at the bottom right. (The map was given by hand: the game hasn't handed it out yet here)"],
@@ -50,6 +63,46 @@
     "3": ["jp-rev1-coffin.ss", "New: the Cathedral with a coffin: it is beside your face on the map (SBD-1). Drag it about: the map stays up and follows"],
     "4": ["jp-rev1-boss-room.ss", "New: a boss room: red, with your face in it (SBD-1). Walk out: the next room's map"],
     "5": ["jp-rev1-tower.ss", "New: the Spiral Tower's third floor (SBD-1). Take the stairs: the new floor's map, with no logo in between (SBD-4)"]
+   }
+  },
+  "castlevania-aria-of-sorrow": {
+   "Castlevania - Aria of Sorrow (USA)": {
+    "1": ["us-play.ss", "Playing: the map"],
+    "2": ["us-menu.ss", "Load slot 1 first, wait for its map, then load this: the title: the logo, not the map (CVA-4)"]
+   },
+   "Castlevania - Aria of Sorrow (Europe) (En,Fr,De)": {
+    "1": ["eu-play.ss", "Playing: the map"],
+    "2": ["eu-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVA-4)"]
+   },
+   "Castlevania - Akatsuki no Minuet (Japan)": {
+    "1": ["jp-play.ss", "Playing: the map"],
+    "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVA-4)"]
+   }
+  },
+  "castlevania-circle-of-the-moon": {
+   "Castlevania - Circle of the Moon (USA)": {
+    "1": ["us-play-100.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo on the start-up screens, the title and the file menu, not the map (CVC-5)"]
+   },
+   "Castlevania (Europe)": {
+    "1": ["eu-play.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo from then on, not the map (CVC-5)"]
+   },
+   "Akumajou Dracula - Circle of the Moon (Japan) (Castlevania Advance Collection)": {
+    "1": ["jp-play.ss", "Playing: the map"],
+    "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVC-5)"]
+   }
+  },
+  "castlevania-harmony-of-dissonance": {
+   "Castlevania - Harmony of Dissonance (USA)": {
+    "1": ["us-reset.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo from then on, not the map (CVH-4)"],
+    "2": ["us-credits.ss", "Load slot 1 first, then this: the closing scene, the map from before. Press A: in the credits, the logo (CVH-4)"]
+   },
+   "Castlevania - Harmony of Dissonance (Europe)": {
+    "1": ["eu-play.ss", "Playing: the map"],
+    "2": ["eu-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVH-4)"]
+   },
+   "Castlevania - Byakuya no Concerto (Japan)": {
+    "1": ["jp-play.ss", "Playing: the map"],
+    "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVH-4)"]
    }
   },
   "mother-3": {
@@ -330,6 +383,58 @@
     ]
    }
   },
+  "jurassic-park-iii-island-attack": {
+   "Jurassic Park III - Island Attack (USA)": {
+    "1": [
+     "us-stage-1.ss",
+     "Stage 1: health, the four lines and the item (JPIA-2). Then press START: the pause: its lines on the game screen."
+    ],
+    "2": [
+     "us-key.ss",
+     "A key carried, health lost (JPIA-2)."
+    ],
+    "3": [
+     "us-key-room.ss",
+     "The key carried into another room, with more on the screen (JPIA-2)."
+    ],
+    "4": [
+     "us-talk.ss",
+     "A conversation: its words on the game screen, health and item on the second (JPIA-2, JPIA-3)."
+    ],
+    "5": [
+     "us-motorbike.ss",
+     "The motorbike: the health bar alone (JPIA-2)."
+    ],
+    "6": [
+     "us-parachute.ss",
+     "The parachute (JPIA-2)."
+    ],
+    "7": [
+     "us-map.ss",
+     "The map before a stage: the logo (JPIA-5)."
+    ],
+    "8": [
+     "us-item-switch.ss",
+     "L pressed: another item slides in, on the second screen only (JPIA-2, JPIA-3)."
+    ],
+    "9": [
+     "us-room-change.ss",
+     "Into the next room: no HUD on the game screen as it comes up (JPIA-3)."
+    ]
+   },
+   "Jurassic Park III - Dino Attack (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-stage-1.ss",
+     "Europe: the same (JPIA-2)."
+    ]
+   },
+   "Jurassic Park III - Advanced Action (Japan)": {
+    "1": [
+     "jp-stage-1.ss",
+     "Japan: the same (JPIA-2)."
+    ]
+   }
+  },
   "shin-megami-tensei-2": {
    "Shin Megami Tensei II (Japan)": {
     "1": ["jp-trainer.ss", "Virtual trainer: the automap with the compass and ヴァーチャル空間 in the name box, filling the second screen; the party's panels only on the game screen. Turn and step: the arrow follows each time (SMT2-2, SMT2-4, SMT2-7)"],
@@ -386,6 +491,17 @@
      "fh-cathedral.ss",
      "English v1.3b with the font hack (BPS then IPS both on in Patches) (SMT-7)"
     ]
+   }
+  },
+  "sonic-advance": {
+   "Sonic Advance (USA) (En,Ja)": {
+    "1": ["us-amy-card-skipped.ss", "Amy, the end of Ice Mountain act 2: her face beside the 9 on the second screen, none on the game screen's bottom left. In 4 seconds Angel Island's card comes: press A as it does. No card on the second screen, only the zone's picture. Load it again and press nothing: the whole card, ANGEL ISLAND ZONE (SA-2, SA-3)"],
+    "2": ["us-card-cut-off.ss", "Sonic, the end of Angel Island act 2: in 4 seconds Egg Rocket's card comes. Press A about a second later: no cut-off card, only the zone's picture. Again with nothing pressed: the whole card, and as it leaves, no scraps of it by the score (SA-2, SA-3)"]
+   },
+   "Sonic Advance (Europe) (En,Ja,Fr,De,Es)": {
+    "1": ["eu-tails-card-lead-in.ss", "Tails: press nothing: the card, then Tails' face beside the number on the second screen, none on the game screen (SA-3, SA-6)"],
+    "2": ["eu-knuckles-card-lead-in.ss", "The same with Knuckles (SA-3, SA-6)"],
+    "3": ["eu-amy-card-lead-in.ss", "The same with Amy (SA-3, SA-6)"]
    }
   },
   "zelda-the-minish-cap": {
@@ -477,6 +593,70 @@
     "9": [
      "jp-ending.ss",
      "Loaded after slot 8: the closing story, the logo on the second screen, not the dungeon's map. Don't press anything (TMC-9)."
+    ]
+   }
+  },
+  "klonoa-empire-of-dreams": {
+   "Klonoa - Empire of Dreams (USA)": {
+    "1": [
+     "us-vision-1-1.ss",
+     "Vision 1-1: hearts, stars and gems on two planks over the sky; VISION 1-1 in the middle of its board, and the lives, on the game screen's strip (KEOD-2, KEOD-3). Then press START: the pause in Vision 1-1: the last picture stays."
+    ],
+    "2": [
+     "us-world-map.ss",
+     "The world map: the logo (KEOD-5)."
+    ],
+    "3": [
+     "us-vision-name.ss",
+     "VISION 1-1 written over the start of the vision: the planks are there already (KEOD-2, KEOD-3)."
+    ],
+    "4": [
+     "us-sign.ss",
+     "UP at a sign: its instructions on the game screen, the name and lives under them, the planks on the second screen (KEOD-7)."
+    ]
+   },
+   "Klonoa - Empire of Dreams (Europe)": {
+    "1": [
+     "eu-vision-1-1.ss",
+     "Europe, Vision 1-1: as in the USA (KEOD-2, KEOD-3)."
+    ]
+   },
+   "Kaze no Klonoa - Yumemiru Teikoku (Japan)": {
+    "1": [
+     "jp-hoverboard.ss",
+     "Japan, a hoverboard vision: gems out of 100, no stars (KEOD-2, KEOD-3)."
+    ],
+    "2": [
+     "jp-keys.ss",
+     "Japan, a late vision with a key held (KEOD-2, KEOD-3)."
+    ],
+    "3": [
+     "jp-three-keys.ss",
+     "Japan, through a door in a later world: white on both screens, then three keys (one not found yet) beside the hearts (KEOD-2, KEOD-3, KEOD-6)."
+    ],
+    "4": [
+     "jp-timed.ss",
+     "Japan, a vision against the clock: the clock stays on the game screen (KEOD-2, KEOD-3)."
+    ],
+    "5": [
+     "jp-boss-reversed.ss",
+     "Japan, a boss's upside-down world: the planks stay (KEOD-2, KEOD-3)."
+    ],
+    "6": [
+     "jp-map-bare.ss",
+     "Japan, the way to a vision, its strip still bare: the logo, no planks (KEOD-5)."
+    ],
+    "7": [
+     "jp-no-hearts.ss",
+     "Japan, all hearts lost as he falls: the planks stay (KEOD-2, KEOD-3)."
+    ],
+    "8": [
+     "jp-last-boss.ss",
+     "Japan, the last boss: the floating island behind the planks (KEOD-2, KEOD-3)."
+    ],
+    "9": [
+     "jp-boss.ss",
+     "Japan, a boss just beaten: hearts and lives, plain wood between (KEOD-2)."
     ]
    }
   },
@@ -1217,6 +1397,18 @@
     ]
    }
   },
+  "go-go-beckham": {
+   "Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-trial-2.ss",
+     "The second trial: count, hearts, camera and coins over the forest (GGB-2, GGB-3). Then press START: the pause: its words stay on the game screen, the counters on the second."
+    ],
+    "2": [
+     "eu-club.ss",
+     "The club: the logo (GGB-5)."
+    ]
+   }
+  },
   "f-zero-climax": {
    "F-Zero - Climax (Japan)": {
     "1": [
@@ -1657,6 +1849,44 @@
     ]
    }
   },
+  "tmnt": {
+   "TMNT (USA) (En,Fr,Es)": {
+    "1": [
+     "us-act-1.ss",
+     "Act 1: Raph's face, health and gauge over the street (TMNT-2, TMNT-3). Then press START: the pause in Act 1: the HUD stays on the second screen."
+    ],
+    "2": [
+     "us-act-1-fight.ss",
+     "A fight in Act 1: lives and hits counted (TMNT-2, TMNT-3)."
+    ],
+    "3": [
+     "us-act-1-bonus.ss",
+     "A combo's points on their way into the score, on the second screen; the money there all along (TMNT-3, TMNT-2)."
+    ],
+    "4": [
+     "us-act-1-hits.ss",
+     "A combo: its count and HITS on the game screen, beside the fighters (TMNT-2, TMNT-3)."
+    ],
+    "5": [
+     "us-act-1-go.ss",
+     "The street is clear: GO! on the game screen, the money on the second (TMNT-2, TMNT-3)."
+    ],
+    "6": [
+     "us-act-7.ss",
+     "Act 7 (Leo, a longer health bar): the pieces at one and a half times their size (TMNT-2)."
+    ],
+    "7": [
+     "us-slots.ss",
+     "Select Slot: the logo (TMNT-5)."
+    ]
+   },
+   "TMNT - Teenage Mutant Ninja Turtles (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-act-1.ss",
+     "Europe, Act 1: as in the USA (TMNT-2, TMNT-3)."
+    ]
+   }
+  },
   "pokemon-pinball": {
    "Pokemon Pinball - Ruby & Sapphire (USA)": {
     "9": ["us-ruby-catch-ball-save.ss", "Ruby, catch mode with the ball saver on: the ball drains a few seconds in, then BALL SAVE on the bottom screen over the flippers with Latios holding the ball in front of the banner, not behind it (PP-10, new in v1.6.6); the catch timer stays whole on the top screen"]
@@ -1939,6 +2169,46 @@
     "3": ["jp-ghostcastle2-play.ss", "Japan, Ghost Castle 2: the red lattice behind the HUD (KKK-6)."],
     "4": ["jp-training1-play.ss", "Japan, Training 1: the plain backdrop colour behind the HUD (KKK-6)."],
     "5": ["jp-title.ss", "Japan, the title: the logo, no TM (KKK-1)."]
+   }
+  },
+  "lilo-and-stitch": {
+   "Lilo & Stitch (USA)": {
+    "1": [
+     "us-beach.ss",
+     "The beach (Stitch): the HUD in the three boxes (LAS-2, LAS-3). Then press START: the pause: the password only on the game screen."
+    ],
+    "2": [
+     "us-ship.ss",
+     "In the ship (LAS-2)."
+    ],
+    "3": [
+     "us-lilo.ss",
+     "Lilo, sneaking: no shots (LAS-2)."
+    ],
+    "4": [
+     "us-junkyard.ss",
+     "The junkyard planet (LAS-2)."
+    ],
+    "5": [
+     "us-title.ss",
+     "The title: the logo (LAS-5)."
+    ],
+    "6": [
+     "us-intro.ss",
+     "The story before the first level, then the level: no HUD on the game screen as it comes up (LAS-2)."
+    ]
+   },
+   "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl)": {
+    "1": [
+     "eu-beach.ss",
+     "Europe's own panel (LAS-2, LAS-3)."
+    ]
+   },
+   "Lilo & Stitch (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)": {
+    "1": [
+     "eu-rev1-beach.ss",
+     "Europe Rev 1: the same (LAS-2, LAS-3)."
+    ]
    }
   },
   "alien-hominid": {
@@ -2270,6 +2540,38 @@
     "1": ["jp-field.ss", "On the world map: the game's own map (R's), with the pointer on your spot and Present location, within a second. Walk: the pointer follows; a battle: the logo, then the battle's Status; after it, the map again (GS2-7, GS2-9)"],
     "2": ["jp-battle-garet.ss", "A battle, Garet choosing: Garet's page first, then the others, no hand (GS2-7)"],
     "3": ["jp-town.ss", "In a house (you stand unseen at the door), all eight: the Status pages, no hand. Until this build, the logo here (GS2-1, GS2-2)"]
+   }
+  },
+  "lilo-and-stitch-2": {
+   "Lilo & Stitch 2 - Haemsterviel Havoc (USA)": {
+    "1": [
+     "us-docks.ss",
+     "The first level: face, lives, health and score over the map (LAS2-2). Then press START: the pause: the HUD stays, not white."
+    ],
+    "2": [
+     "us-weapons.ss",
+     "Two other weapons found: their pictures and counts under the score (LAS2-2)."
+    ],
+    "3": [
+     "us-map.ss",
+     "The map between levels: the logo (LAS2-5)."
+    ]
+   },
+   "Lilo & Stitch 2 (Europe) (En,Fr,De,Es)": {
+    "1": [
+     "eu-docks.ss",
+     "Europe: the same (LAS2-2)."
+    ],
+    "2": [
+     "eu-docks-german.ss",
+     "Europe in German: the same map (LAS2-2)."
+    ]
+   },
+   "Lilo & Stitch (Japan)": {
+    "1": [
+     "jp-docks.ss",
+     "Japan: the same (LAS2-2)."
+    ]
    }
   },
   "godzilla-domination": {
@@ -2835,6 +3137,28 @@
     "9": ["us-championship-last-lap.ss", "The Championship's first race, last lap, losing: You have placed, then FAILED TO QUALIFY (Retry, Quit) and the tries left, all on the game screen (CNS-3, CNS-5)."]
    }
   },
+  "drill-dozer": {
+   "Drill Dozer (USA)": {
+    "1": [
+     "us-dark-pit.ss",
+     "The Dark Pit: the Equipment page; the gears alone on the game screen (DDZ-2, DDZ-3). Then press START: START's Save: the page stays."
+    ],
+    "2": [
+     "us-missile-nozzle.ss",
+     "Area 6-1 on a finished file: the Mega Bit, 10,000 chips (DDZ-2)."
+    ],
+    "3": [
+     "us-files.ss",
+     "The files: the logo (DDZ-5)."
+    ]
+   },
+   "Screw Breaker - Goushin DoriRureRo (Japan)": {
+    "1": [
+     "jp-pit.ss",
+     "Japan: its own page (DDZ-2, DDZ-3)."
+    ]
+   }
+  },
   "digimon-racing": {
    "Digimon Racing (USA) (En,Fr,De,Es,It)": {
     "1": ["us-title.ss", "The title: the logo, DIGIMON Racing's lettering (DR-1, DR-8). START: the game modes, still the logo."],
@@ -3092,6 +3416,38 @@
     "4": ["jp-title.ss", "The title: the Japanese logo, no ™ (TT-5, TT-7)."]
    }
   },
+  "astro-boy-omega-factor": {
+   "Astro Boy - Omega Factor (USA) (En,Ja,Fr,De,Es,It)": {
+    "1": [
+     "us-stage-1.ss",
+     "Stage 1: the readouts over the blue grid (ABOF-2)."
+    ],
+    "2": [
+     "us-asteroids.ss",
+     "A late flying stage (ABOF-2). Then press START: the pause: the readouts stay as they were."
+    ],
+    "3": [
+     "us-boss.ss",
+     "A boss: its ten lights stay on the game screen (ABOF-2, ABOF-3)."
+    ],
+    "4": [
+     "us-files.ss",
+     "The files: the logo (ABOF-5)."
+    ]
+   },
+   "Astro Boy - Omega Factor (Europe) (En,Ja,Fr,De,Es,It)": {
+    "1": [
+     "eu-stage-1.ss",
+     "Europe: the same (ABOF-2)."
+    ]
+   },
+   "Astro Boy - Tetsuwan Atom - Atom Heart no Himitsu (Japan)": {
+    "1": [
+     "jp-stage-1.ss",
+     "Japan: the same (ABOF-2)."
+    ]
+   }
+  },
   "toca-world-touring-cars": {
    "TOCA World Touring Cars (Europe)": {
     "1": ["eu-title.ss", "Title: the idle logo, TOCA World Touring Cars in its blue pill (TOCA-1, TOCA-7)."],
@@ -3167,27 +3523,33 @@
     "1": ["us-title.ss", "Title: the idle logo, TOP GEAR rally (TGR-1, TGR-7)."],
     "2": ["us-track.ss", "The track menu: the logo. A: the points screen (the logo), then the start lights on the game screen and the HUD on the second, over the dimmed sky (TGR-2, TGR-3, TGR-4)."],
     "3": ["us-lights.ss", "The start lights, then racing: pos top left, the clock top right, the map twice as big bottom left, the rev dial bottom right on the second screen; the rain and the turn signs on the game screen (TGR-3, TGR-4)."],
-    "4": ["us-race.ss", "Racing, then START: the pause box on the game screen, the HUD kept on the second; resume: the HUD back, nothing of it on the game screen (TGR-5)."],
-    "5": ["us-race.ss", "Racing, START, exit, yes: the logo as the game leaves for the track menu (TGR-6)."],
+    "4": ["us-race.ss", "Racing, then START: the pause box on the game screen, the HUD kept on the second; resume: the HUD back, nothing of it on the game screen (TGR-5). START, exit, yes: the logo as the game leaves for the track menu (TGR-6)."],
+    "5": ["us-city.ss", "Paradise City (issue #173): the start lights, then racing: pos, the clock, the map and the rev dial on the second screen over the dimmed city, not the logo; START: kept through the pause (TGR-2, TGR-4, TGR-5)."],
     "6": ["us-demo.ss", "The attract mode's DEMO race: the idle logo, no HUD (TGR-7)."],
-    "7": ["us-name.ss", "Name entry and the menus: the idle logo (TGR-7)."],
-    "8": ["us-pause.ss", "Saved paused by the harness (no GBA DS picture): the logo while paused; resume: the HUD (TGR-5, GEN-7)."],
+    "7": ["us-city-2nd.ss", "Racing in 2nd place (issue #173): the whole 2nd on the second screen, no \"nd\" on the game screen (TGR-4)."],
+    "8": ["us-heights.ss", "Great Heights (issue #173): the HUD on the second screen over the cliff, the road and a dimmed blue sky, not black (TGR-2, TGR-4)."],
     "9": ["us-arcade-report-rewound.state", "Your bug report: Arcade, the black \"race to each checkpoint\" screen, then the race fading in: the time left with its \"timer\" label top right and the checkpoint flag with 0/8 under it on the second screen, the dimmed scenery behind them, not black (TGR-4)."]
    },
    "Top Gear Rally (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-title.ss", "Europe's title (after its language list): the same logo (TGR-1)."],
     "2": ["eu-track.ss", "Europe, the track menu: the logo; A: the race with the HUD on the second screen (km/h) (TGR-2, TGR-4)."],
-    "3": ["eu-race.ss", "Europe, racing, then START: the pause box on the game screen, the HUD kept; resume: back (TGR-5)."]
+    "3": ["eu-race.ss", "Europe, racing, then START: the pause box on the game screen, the HUD kept; resume: back (TGR-5)."],
+    "4": ["eu-city.ss", "Europe, Paradise City (issue #173): the start lights, then racing, the HUD on the second screen, not the logo (TGR-2, TGR-4)."],
+    "5": ["eu-city-2nd.ss", "Europe, racing in 2nd place (issue #173): no \"nd\" on the game screen (TGR-4)."]
    },
    "TG Rally (Europe)": {
     "1": ["tg-title.ss", "TG Rally's title: its own TG rally logo (TGR-1)."],
     "2": ["tg-track.ss", "TG Rally, the track menu: the logo; A: the race with the HUD on the second screen (TGR-2, TGR-4)."],
-    "3": ["tg-race.ss", "TG Rally, racing, then START: the pause box on the game screen, the HUD kept; resume: back (TGR-5)."]
+    "3": ["tg-race.ss", "TG Rally, racing, then START: the pause box on the game screen, the HUD kept; resume: back (TGR-5)."],
+    "4": ["tg-city.ss", "TG Rally, Paradise City (issue #173): the start lights, then racing, the HUD on the second screen, not the logo (TGR-2, TGR-4)."],
+    "5": ["tg-city-2nd.ss", "TG Rally, racing in 2nd place (issue #173): no \"nd\" on the game screen (TGR-4)."]
    },
    "Top Gear Rally (Japan)": {
     "1": ["jp-title.ss", "Japan's title: the same TOP GEAR rally logo (TGR-1)."],
     "2": ["jp-track.ss", "Japan, the track menu: the logo; A: the race with the HUD on the second screen (TGR-2, TGR-4)."],
-    "3": ["jp-race.ss", "Japan, racing, then START: the pause box (PAUSE, CONTINUE) on the game screen, the HUD kept; CONTINUE: back (TGR-5)."]
+    "3": ["jp-race.ss", "Japan, racing, then START: the pause box (PAUSE, CONTINUE) on the game screen, the HUD kept; CONTINUE: back (TGR-5)."],
+    "4": ["jp-city.ss", "Japan, Paradise City (issue #173): the start lights, then racing, the HUD on the second screen, not the logo (TGR-2, TGR-4)."],
+    "5": ["jp-city-2nd.ss", "Japan, racing in 2nd place (issue #173): no \"nd\" on the game screen (TGR-4)."]
    }
   },
   "goodboy-galaxy": {
@@ -4440,6 +4802,65 @@
     ]
    }
   },
+  "doom": {
+   "Doom (USA, Europe)": {
+    "1": ["us-play.ss", "The Hangar, in play: the view fills the game screen, down to its bottom edge, with no seam as you walk and turn (DOOM-8). The status bar and the automap on the second screen (DOOM-2). SELECT: your map in the middle; START: the menu over the still view (DOOM-3, DOOM-4). Then FPS controls (DOOM-6)."],
+    "2": ["us-weapons.ss", "The Hangar with every weapon: with FPS, the top button takes the next weapon and L1 the one before; the left stick pushed all the way runs (DOOM-6)."],
+    "3": ["us-level-end.ss", "A level's end, its tally: the logo (DOOM-5). A: the next level loads, then its status bar and map."],
+    "4": ["us-outside.ss", "By the door outside: the sky goes on over the view, with no line where it joins (DOOM-8)."],
+    "5": ["us-message.ss", "The Hangar, just after a health bonus: its message on the game screen only, none on the map (DOOM-2)."],
+    "6": ["us-before-menu.ss", "The Hangar, walking: START at any moment, several times: the menu's DOOM once, no piece of it at the top of the view (DOOM-8)."]
+   }
+  },
+  "doom-ii": {
+   "Doom II (USA)": {
+    "1": ["us-play.ss", "Level 1, in play: the view fills the game screen, down to its bottom edge, with no seam as you walk and turn (DOOM2-8); a message shows once, at the top. The status bar and the automap on the second screen (DOOM2-2). SELECT: your map in the middle; START: the menu whole (DOOM2-3, DOOM2-4). Then FPS controls (DOOM2-6)."],
+    "2": ["us-weapons.ss", "Every weapon, your own automap open: the status bar and the logo; SELECT closes it: the map. With FPS, the top button and L1 change weapon (DOOM2-3, DOOM2-6)."],
+    "3": ["us-outside.ss", "Outside: the sky goes on over the view, with no line where it joins (DOOM2-8)."]
+   },
+   "Doom II (Europe)": {
+    "1": ["eu-play.ss", "As USA slot 1 (DOOM2-2 to DOOM2-6)."]
+   }
+  },
+  "duke-nukem-advance": {
+   "Duke Nukem Advance (USA)": {
+    "1": ["us-play.ss", "Level 1, in play: walk and turn: no old pieces of picture in the top corners, and play as smooth as before (DNA-8). The MAP page and the HUD on the second screen (DNA-2, DNA-7). START: they stay; MAP: the logo (DNA-3, DNA-4). Then FPS controls (DNA-6)."],
+    "2": ["us-talk.ss", "A conversation as the level starts: the logo; read on with A: the page and the HUD come within about two seconds and stay through later conversations (DNA-2, DNA-5, DNA-7)."],
+    "3": ["us-weapons.ss", "Every weapon: with FPS, the top button takes the next one (DNA-6)."]
+   },
+   "Duke Nukem Advance (Europe) (En,Fr,De,It)": {
+    "1": ["eu-play.ss", "As USA slot 1 (DNA-2 to DNA-6)."]
+   }
+  },
+  "ecks-vs-sever": {
+   "Ecks vs Sever (USA) (En,Fr,De,Es,It)": {
+    "1": ["us-play.ss", "A mission: health, ammunition and clips twice as big on the second screen, gone from the game screen (EVS-2). START, QUIT GAME, YES: both screens fade together, with no HUD on the game screen; then the logo (EVS-7)."],
+    "2": ["us-weapons.ss", "Every weapon: with FPS, the top button changes weapon, L1 crouches while held (EVS-6)."],
+    "3": ["us-sniper.ss", "The sniper rifle: with FPS, R1 raises the scope, the right stick aims every way, the left stick up and down zooms, R1 fires, the bottom button lowers it (EVS-6)."],
+    "4": ["us-briefing.ss", "A briefing: the logo; START begins the mission: the HUD (EVS-5)."],
+    "5": ["us-complete.ss", "A mission complete (made by hand): both screens fade together, with no HUD on the game screen; then the logo (EVS-7)."]
+   }
+  },
+  "ballistic-ecks-vs-sever": {
+   "Ballistic - Ecks vs. Sever (USA)": {
+    "1": ["us-play.ss", "The first mission: the Objectives page with the dial, ammunition and clips along its bottom, gone from the game screen (BES-2, BES-3). START: all of it stays, through the black before the menu too (BES-4). Then pick FPS under Controls in the quick bar (or when the game asks) and play with both sticks; L1 aims, then the right stick moves the sight and the left one zooms (BES-6)."],
+    "2": ["us-weapons.ss", "Every weapon: the top button changes weapon; the knife has only the dial (BES-3, BES-6)."],
+    "3": ["us-controls-c.ss", "The game's own control set C: with FPS the sticks and R1 do the same as in slot 1 (BES-6)."],
+    "4": ["us-alert.ss", "Your own session: stand still, and a guard shoots you within three seconds: the whole second screen flashes white and comes back (BES-7). The red ! beside the health dial (BES-3)."]
+   },
+   "Ecks vs. Sever II - Ballistic (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-play.ss", "As USA slot 1 (BES-2 to BES-6)."]
+   }
+  },
+  "007-nightfire": {
+   "007 - NightFire (USA, Europe) (En,Fr,De)": {
+    "1": ["us-play.ss", "Mission 1: the Objectives page with the dial, ammunition and weapon along its bottom, gone from the game screen; no \"A Continue\" (NF-2, NF-3). START: all of it stays (NF-4). Then pick FPS under Controls in the quick bar (or when the game asks) and play with both sticks; hold L1 to look up and down (NF-6)."],
+    "2": ["us-beach.ss", "Mission 7, enemies ahead: with FPS, move, turn and fire together; jump with the bottom button, duck with the right one (NF-6)."],
+    "3": ["us-kiko.ss", "Mission 8: an objective on two lines, clear of the dial (NF-2, NF-3)."],
+    "4": ["us-space.ss", "Mission 9, in space: it fails within seconds; the logo on Mission Failed (NF-5)."],
+    "5": ["us-second-area.ss", "Your own session, the castle's yard: \"Find a way inside to the party\" within three seconds (NF-2). Let the guards shoot you: the second screen fades with the game screen, then the logo comes up with Mission Failed (NF-7)."]
+   }
+  },
   "tekken-advance": {
    "Tekken Advance (USA)": {
     "1": ["us-arcade.ss", "A fight in Arcade: Xiaoyu's Command List on the second screen after a moment. Turn its 13 pages with the button or HOME + A (TK-3). START: the list stays; the game's own Command List: the logo; B: the list again (TK-6)."],
@@ -4859,6 +5280,127 @@
    "Simpsons, The - Road Rage (Europe) (En,Fr,De,Es,It)": {
     "1": ["eu-demo.ss", "Europe's demo drive: the logo, the map left on the game screen (SRR-6)."],
     "2": ["eu-drive.ss", "Europe, Road Rage: the same as the USA, paused too (SRR-4, SRR-5)."]
+   }
+  },
+  "cima-the-enemy": {
+   "CIMA - The Enemy (USA)": {
+    "1": ["us-train.ss", "In the train. Press START, A, then B: as the party screen closes, Ark's name and health bar never show on the game screen, not for a moment. They stay off with START's or B's ring open too (CIMA-2, CIMA-7)."],
+    "2": ["us-gate.ss", "The first gate. The party screen with sixteen people at the bottom (CIMA-2)."],
+    "3": ["us-ring-party.ss", "START's ring of commands open: the party screen all the same. Then press B, START, A: your own party screen opens and the second screen shows the logo (CIMA-2, CIMA-4)."],
+    "4": ["us-talk.ss", "Load slot 1 first, then this one: people talk, and the party screen stays. Loaded on its own, it shows the logo until you can walk (CIMA-5)."],
+    "5": ["us-party.ss", "The party screen open on the game screen: the logo. Press SELECT for an item's description: still the logo. Close it and the party screen (B twice): the party screen comes up on the second screen (CIMA-4)."],
+    "6": ["us-title.ss", "The title: the logo (CIMA-6)."]
+   },
+   "Frontier Stories (Japan)": {
+    "1": ["jp-train.ss", "In the train: the party screen, without L, R or SELECT on it; no name or health bar on the game screen (CIMA-2, CIMA-3, CIMA-7)."],
+    "2": ["jp-party.ss", "The party screen open on the game screen: the logo, Frontier Stories with a thin white line round it. SELECT on an item: still the logo (CIMA-1, CIMA-4)."]
+   }
+  },
+  "riviera-the-promised-land": {
+   "Riviera - The Promised Land (USA)": {
+    "1": ["us-town.ss", "Exploring Elendia: the map, \"Lina and Fia's Place\", and no little map in the corner of the game screen. Press START again and again, and SELECT and B: the little map never shows, not for a moment. The map stays with SELECT's menu open (RIV-2, RIV-8)."],
+    "2": ["us-gate.ss", "Looking about in Heaven's Gate: its map, \"Angels' Memorial\" (RIV-2)."],
+    "3": ["us-turn.ss", "A battle, Ein choosing: his Battle Status. Press A: it stays through the attack, then Ledah's comes up at his turn. Close the game, start it again from the list and load this slot again: the same Battle Status, not black (RIV-3, RIV-5)."],
+    "4": ["us-late-turn.ss", "A late battle: Ein's Battle Status. With the toggle on, turn it: Cierra, the Minotaur, Quetzalcoatl, the Bomber Kid, Serene, and Ein again (RIV-4). The player's three were given 1200 health to get here."],
+    "5": ["us-triumph.ss", "TRIUMPH: the logo (RIV-6)."],
+    "6": ["us-item-select.ss", "Choosing items before a battle: the logo (RIV-6)."],
+    "7": ["us-town-map.ss", "Your own map open: the logo. B closes it, and the map comes up (RIV-6)."],
+    "8": ["us-title.ss", "The title: the new logo, Riviera and its feather in white (RIV-1)."]
+   },
+   "Riviera - Yakusoku no Chi Riviera (Japan)": {
+    "1": ["jp-gate.ss", "Exploring: the area's map, in Japanese; no little map in the corner; the map stays while SELECT's menu is open (RIV-2, RIV-8)."],
+    "2": ["jp-turn.ss", "A battle: Ledah's status, titled STATUS ... FOR BATTLE (RIV-3)."]
+   },
+   "Riviera - Yakusoku no Chi Riviera (Japan) (Rev 1)": {
+    "1": ["jp-rev1-gate.ss", "Exploring: the area's map (RIV-2)."],
+    "2": ["jp-rev1-turn.ss", "A battle: Ledah's status; with the toggle, Ein with 550 of 710 and the Hell Hound with 421 of 915 (RIV-3, RIV-4)."]
+   }
+  },
+  "urban-yeti": {
+   "Urban Yeti! (USA, Europe)": {
+    "1": ["us-city.ss", "The city: the clock and 60 health, twice as big, beside the framed picture. Neither is on the game screen. Press START: the second screen stays (UY-2, UY-4)."],
+    "2": ["us-suburbs.ss", "The suburbs: the clock and 100 health over the same picture (UY-2)."],
+    "3": ["us-kitchen.ss", "The soup kitchen: the money and the time over the darkened kitchen (UY-3)."],
+    "4": ["us-discus.ss", "The discus rink: three discs over the darkened rink (UY-3)."],
+    "5": ["us-sewer.ss", "The sewer: the rings over the darkened water (UY-3)."],
+    "6": ["us-ranch.ss", "The chicken ranch: 30 birds and the time over the darkened ranch. Press START: they stay (UY-3, UY-4)."],
+    "7": ["us-mission.ss", "After about two seconds the game says where to go next: the logo (UY-5)."],
+    "8": ["us-title.ss", "The title: the logo (UY-1)."]
+   }
+  },
+  "yggdra-union": {
+   "Yggdra Union - We'll Never Fight Alone (USA)": {
+    "1": ["us-field.ss", "The cursor on Milanor: his Status page. Right: Flunky's. Right again, empty ground: the Conditions screen. Now close the game, start it again from the list and load this slot again, then do the same with Europe's and Japan's: the pages come up every time, never black (YU-2, YU-3)."],
+    "2": ["us-turn3.ss", "The third turn, a unit less: Milanor's page; the toggle turns to the card Mind Change (YU-2, YU-4)."],
+    "3": ["us-after-fight.ss", "Press L, UP, A, A to end the turn: Milanor's page stays through the enemy's turn and fight, then the logo at the choice of a card (YU-5, YU-6)."],
+    "4": ["us-union.ss", "Load slot 1 first, then this one: a union formed. Press A: the page stays through the fight (YU-5)."],
+    "5": ["us-talk-during.ss", "Load slot 1 first, then this one: talk in the middle of a battle, and the page stays (YU-5)."],
+    "6": ["us-card-choice.ss", "Choosing the turn's card: the logo (YU-6)."],
+    "7": ["us-talk-before.ss", "The talk before a battle: the logo (YU-6)."],
+    "8": ["us-last-fight.ss", "A unit is already picked up: Milanor's page all the same. Press B to put him down, then START, DOWN, A: the last fight. The page stays, then the logo from the items won to saving (YU-5, YU-6). The enemy's leader was given 10 morale."],
+    "9": ["us-title.ss", "The title: the logo. Press A: it goes to black and back with the game screen, all through the start of a new game (YU-1, YU-8). Start the game from power-on too: black between the makers' names, white just before the title."]
+   },
+   "Yggdra Union - We'll Never Fight Alone (Europe)": {
+    "1": ["eu-field.ss", "The cursor on Milanor: his Status page; right, Flunky's; right again, the Conditions screen. The toggle: the card Steal (YU-2, YU-3, YU-4)."],
+    "2": ["eu-card-choice.ss", "Choosing the turn's card: the logo (YU-6)."]
+   },
+   "Yggdra Union (Japan)": {
+    "1": ["jp-field.ss", "The cursor on Milanor: his Status page, in Japanese; right, the next unit's; right again, the conditions. The toggle: the card (YU-2, YU-3, YU-4)."],
+    "2": ["jp-card-choice.ss", "Choosing the turn's card: the logo (YU-6)."]
+   }
+  },
+  "need-for-speed-underground-2": {
+   "Need for Speed - Underground 2 (USA, Europe) (En,Fr,De,It)": {
+    "1": ["title.ss", "Title: the idle logo, the steel 2 (NSU2-1, NSU2-6)."],
+    "2": ["select.ss", "The main menu, A three times: a random race. Whatever its kind, TIME's border mirrors LAP's; a drag race has all its boxes at the right (NSU2-2, NSU2-4)."],
+    "3": ["circuit.ss", "A circuit race: POS and LAP at the top left, TIME and BEST at the top right, the dial at the bottom in the middle, all one and a half times as big (NSU2-3, NSU2-4, NSU2-8)."],
+    "4": ["race.ss", "A drag race: POS, TIME and BEST at the top right; both gauges where the game draws them, at their own size (NSU2-3, NSU2-4)."],
+    "5": ["drift.ss", "A drift event: the total hanging from the very top, LAP and TIME just under it, COMBO under TIME, the points over the dial (NSU2-4)."],
+    "6": ["trial.ss", "A time trial: LAP at the left, TIME at the right, the dial at the bottom (NSU2-4)."],
+    "7": ["circuit.ss", "A circuit race, then START: straight from the race to the pause page, the boxes kept on the second screen (NSU2-5)."],
+    "8": ["minigame.ss", "Engine Tuning: the logo, everything on the game screen (NSU2-6)."],
+    "9": ["free.ss", "A free run: LAP at the left, TIME and BEST at the right, their red border open at the screen's right edge as LAP's is at the left (NSU2-4)."]
+   }
+  },
+  "super-robot-taisen-j": {
+   "Super Robot Taisen J (Japan)": {
+    "1": [
+     "jp-map.ss",
+     "A battle's suspend, the cursor on an empty square: the Mission screen (勝利条件 / 敗北条件) on the second screen (SRTJ-2)."
+    ],
+    "2": [
+     "jp-map.ss",
+     "Same as slot 1. Press RIGHT four times onto Ryoko: her status window on the second screen, and no unit bar along the bottom of the game screen (SRTJ-4, SRTJ-10). Press A: the window stays through her move (SRTJ-5)."
+    ],
+    "3": [
+     "jp-map.ss",
+     "Same as slot 1. Put the cursor on Masato (RIGHT six times, DOWN once), wait a moment, go back, then A, A, A to end the phase: when the enemy attacks Masato, his window shows from the forecast through the battle scene (SRTJ-6)."
+    ],
+    "4": [
+     "jp-intermission.ss",
+     "The intermission after scenario 30: the logo (SRTJ-1)."
+    ],
+    "5": [
+     "jp-talk.ss",
+     "The talk on the map before scenario 31: the logo (SRTJ-1)."
+    ],
+    "6": [
+     "jp-deploy.ss",
+     "The choice of units before scenario 31: the logo (SRTJ-1)."
+    ]
+   }
+  },
+  "sigma-star-saga": {
+   "Sigma Star Saga (USA, Europe)": {
+    "1": ["us-battle.ss", "A shooting battle: HP, BOMB, the gun's emblem and NEXT, twice as big, over the pink sky. No black bar on the game screen: the sky goes up to the top, and enemies fly there (SSS-2, SSS-9)."],
+    "2": ["us-battle-won.ss", "A battle just won: the figures and the sky go to black as STAGE CLEAR stands on black, then white with the game's flash after you press A; then you're on foot (SSS-8, SSS-3)."],
+    "3": ["us-battle-ice.ss", "The ice planet's battle, about to be lost. Don't press anything: the second screen goes slowly to white with the game screen, figures and all, then GAME OVER, and the logo comes out of the white with it (SSS-8, SSS-6)."],
+    "4": ["us-earth.ss", "On foot on Earth: HP, BOMB, the emblem and NEXT along the top of the second screen, the map screen under them. No black bar on the game screen: the wall goes up to the top (SSS-3, SSS-9)."],
+    "5": ["us-forest.ss", "On foot, the forest planet: the strip and its map. Walk about: the trees and the ground scroll in one piece up to the top of the game screen (SSS-3, SSS-9)."],
+    "6": ["us-ice-talk.ss", "Load slot 5 first, then this one: people talk, and the strip and the forest's map stay (SSS-4)."],
+    "7": ["us-map.ss", "Your own map open: the logo. SELECT closes it: both screens go to black and come back together, the figures and the map at once. SELECT opens it again: the same (SSS-5, SSS-8)."],
+    "8": ["us-base1.ss", "A starbase: its map screen (SSS-3)."],
+    "9": ["us-title.ss", "The title: the logo (SSS-1)."]
    }
   }
  }

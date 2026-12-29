@@ -259,6 +259,24 @@ static void unquote(const char* v, char* out, size_t size) {
 	out[o] = 0;
 }
 
+/* The file's next line, whole, however long (a cheat of hundreds of codes is
+ * one line of 10,000 characters or more: issue #175), in *buf, which grows;
+ * false at the end of the file or without memory. */
+static bool read_line(FILE* f, char** buf, size_t* size) {
+	size_t n = 0;
+	for (;;) {
+		if (*size - n < 2) {
+			size_t want = *size ? *size * 2 : 4096;
+			char* grown = realloc(*buf, want);
+			if (!grown) return false;
+			*buf = grown, *size = want;
+		}
+		if (!fgets(*buf + n, (int) (*size - n), f)) return n > 0;
+		n += strlen(*buf + n);
+		if (n && (*buf)[n - 1] == '\n') return true;
+	}
+}
+
 /* Reads one .cht file: lines "cheatN_desc", "cheatN_code" and
  * "cheatN_enable" (N below CHEATS_PER_FILE_MAX), the value quoted or not.
  * A cheat with no code is dropped. */
@@ -268,8 +286,9 @@ static void parse_file(Cheats* c, int fileIdx) {
 	struct { char desc[128]; char* code; bool on; } tmp[CHEATS_PER_FILE_MAX];
 	memset(tmp, 0, sizeof(tmp));
 	int maxIdx = -1;
-	char line[4096];
-	while (fgets(line, sizeof(line), f)) {
+	char *line = NULL, *val = NULL;
+	size_t lineSize = 0, valSize = 0;
+	while (read_line(f, &line, &lineSize)) {
 		char* p = line;
 		while (isspace((unsigned char) *p)) ++p;
 		if (strncmp(p, "cheat", 5) || !isdigit((unsigned char) p[5])) continue;
@@ -284,8 +303,12 @@ static void parse_file(Cheats* c, int fileIdx) {
 		if (kl >= sizeof(key)) continue;
 		memcpy(key, end + 1, kl);
 		key[kl] = 0;
-		char val[4096];
-		unquote(eq + 1, val, sizeof(val));
+		if (valSize < lineSize) { /* (a value is never longer than its line) */
+			char* grown = realloc(val, lineSize);
+			if (!grown) break;
+			val = grown, valSize = lineSize;
+		}
+		unquote(eq + 1, val, valSize);
 		if (!strcmp(key, "desc")) snprintf(tmp[i].desc, sizeof(tmp[i].desc), "%s", val);
 		else if (!strcmp(key, "code")) {
 			free(tmp[i].code);
@@ -294,6 +317,8 @@ static void parse_file(Cheats* c, int fileIdx) {
 		else continue;
 		if (i > maxIdx) maxIdx = (int) i;
 	}
+	free(line);
+	free(val);
 	fclose(f);
 	/* room for all of them at once (at most maxIdx + 1 are kept) */
 	Cheat* grown = maxIdx >= 0 ? realloc(c->items, sizeof(*c->items) * (c->n + maxIdx + 1)) : NULL;

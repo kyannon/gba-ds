@@ -48,7 +48,7 @@ Find your problem below. If it isn't here, or the fix doesn't help, [send a bug 
 
 - **A tiny hitch every three or four seconds:** turn on **Match display rate**.
 - **Hitches now and then:** turn on **Frame buffer**.
-- **It's slow all the time:** set **Performance** to **Max**, if you have it. In a pinball game, turn off **Use both screens as one** and restart GBA DS.
+- **It's slow all the time:** set **Performance** to **Max**, if you have it. In a pinball game, Doom or Doom II, turn off **Use both screens as one** and restart GBA DS.
 
 The first three are in **Settings > Play > More options**. The last one is in **Settings > Layout**.
 

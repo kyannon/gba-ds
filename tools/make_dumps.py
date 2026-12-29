@@ -55,10 +55,20 @@ CODE = re.compile(r"`([A-Z0-9]{4}|[gc][0-9a-z]{3})`")  # (a Game Boy game's: GBA
 CODELESS = {
     "31265c5d": "CSAE",  # Shantae Advance: Risky Revolution, the 2024 cartridge: fans' code for it
 }
+# No-Intro rows with no serial whose header does have its game code, by CRC32
+NO_SERIAL = {
+    "84b5666c": "BYUE", "2931d6a8": "BYUP", "bf53a3d2": "BYUJ",  # Yggdra Union
+}
 # Official releases No-Intro doesn't list (a cartridge or digital release of a game made since),
 # by code: (CRC32, the name GBA DS gives it, the fixture's file name). Never in dat/gba-ds-supported.dat.
 NOT_IN_NO_INTRO = {
+    "GBDM": [("1f9f7248", "Doom (USA, Europe) (GBADoom-PC 1.7)")],  # Doom's PC conversion, a romhack that is another program
     "2GBP": [("159ff629", "Goodboy Galaxy")],  # the cartridge / digital release (32 MB), version not identified
+    # Yggdra Union's cartridges dumped with the save chip's answer in 2 to 4 of the last 256 bytes, which the game never
+    # reads as ROM: No-Intro's dumps have 0 there. The same game (docs/games/yggdra-union.md, "The ROMs")
+    "BYUE": [("3bfa68f7", "Yggdra Union - We'll Never Fight Alone (USA)")],
+    "BYUP": [("3e0df130", "Yggdra Union - We'll Never Fight Alone (Europe)")],
+    "BYUJ": [("a86f844a", "Yggdra Union (Japan)")],
 }
 
 
@@ -69,7 +79,7 @@ def kind(name):
     return ", ".join(rest) or "cartridge"
 
 
-codeless = []  # (crc, size, code): read_dat's rows found for CODELESS
+codeless = [("1f9f7248", 14111436, "GBDM")]  # (crc, size, code): read_dat's rows found for CODELESS, and those No-Intro hasn't
 
 
 def read_dat(path):
@@ -86,6 +96,8 @@ def read_dat(path):
         if crc in CODELESS:
             by.setdefault(CODELESS[crc], []).append((crc, name[:-4] if name.endswith(".gba") else name))
             codeless.append((crc, size, CODELESS[crc]))
+        elif crc in NO_SERIAL:
+            by.setdefault(NO_SERIAL[crc], []).append((crc, name[:-4] if name.endswith(".gba") else name))
     return by
 
 

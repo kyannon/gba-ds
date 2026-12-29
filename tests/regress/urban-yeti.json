@@ -1,0 +1,812 @@
+{
+ "game": "Urban Yeti!",
+ "rules": "docs/games/urban-yeti.md",
+ "cases": [
+  {
+   "id": "uy-logo-ayie",
+   "kind": "logo",
+   "rom": "AYIE",
+   "desc": "the title's lettering",
+   "rules": [
+    "UY-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "uy-title",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-title.ss",
+   "desc": "the title: the logo",
+   "rules": [
+    "UY-5"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "UY-5",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "title",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    },
+    {
+     "rule": "UY-5",
+     "what": "nothing captured",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "uy-password",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-password.ss",
+   "desc": "the password screen: the logo",
+   "rules": [
+    "UY-5"
+   ],
+   "shots": {
+    "password": 60
+   },
+   "checks": [
+    {
+     "rule": "UY-5",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "password",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-city",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-city.ss",
+   "desc": "the city: the clock and the health over the pause screen's painting",
+   "rules": [
+    "UY-2",
+    "UY-6"
+   ],
+   "shots": {
+    "walk": 150
+   },
+   "checks": [
+    {
+     "rule": "UY-2",
+     "what": "the painting",
+     "type": "not_pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-bridge",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-bridge.ss",
+   "desc": "the bridge: the clock and the health over the pause screen's painting",
+   "rules": [
+    "UY-2",
+    "UY-6"
+   ],
+   "shots": {
+    "walk": 150
+   },
+   "checks": [
+    {
+     "rule": "UY-2",
+     "what": "the painting",
+     "type": "not_pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-mainland",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-mainland.ss",
+   "desc": "the mainland: the clock and the health over the pause screen's painting",
+   "rules": [
+    "UY-2",
+    "UY-6"
+   ],
+   "shots": {
+    "walk": 150
+   },
+   "checks": [
+    {
+     "rule": "UY-2",
+     "what": "the painting",
+     "type": "not_pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-downtown",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-downtown.ss",
+   "desc": "downtown: the clock and the health over the pause screen's painting",
+   "rules": [
+    "UY-2",
+    "UY-6"
+   ],
+   "shots": {
+    "walk": 150
+   },
+   "checks": [
+    {
+     "rule": "UY-2",
+     "what": "the painting",
+     "type": "not_pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-suburbs",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-suburbs.ss",
+   "desc": "the suburbs: the clock and the health over the pause screen's painting",
+   "rules": [
+    "UY-2",
+    "UY-6"
+   ],
+   "shots": {
+    "walk": 150
+   },
+   "checks": [
+    {
+     "rule": "UY-2",
+     "what": "the painting",
+     "type": "not_pixels",
+     "shot": "walk",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-kitchen",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-kitchen.ss",
+   "desc": "the soup kitchen: its own counters over its own place",
+   "rules": [
+    "UY-3",
+    "UY-6"
+   ],
+   "shots": {
+    "play": 120
+   },
+   "checks": [
+    {
+     "rule": "UY-3",
+     "what": "the counters over the place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-discus",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-discus.ss",
+   "desc": "the discus rink: its own counters over its own place",
+   "rules": [
+    "UY-3",
+    "UY-6"
+   ],
+   "shots": {
+    "play": 120
+   },
+   "checks": [
+    {
+     "rule": "UY-3",
+     "what": "the counters over the place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-sewer",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-sewer.ss",
+   "desc": "the sewer: its own counters over its own place",
+   "rules": [
+    "UY-3",
+    "UY-6"
+   ],
+   "shots": {
+    "play": 120
+   },
+   "checks": [
+    {
+     "rule": "UY-3",
+     "what": "the counters over the place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-ranch",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-ranch.ss",
+   "desc": "the chicken ranch: its own counters over its own place",
+   "rules": [
+    "UY-3",
+    "UY-6"
+   ],
+   "shots": {
+    "play": 120
+   },
+   "checks": [
+    {
+     "rule": "UY-3",
+     "what": "the counters over the place",
+     "type": "not_pixels",
+     "shot": "play",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-city-pause",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-city.ss",
+   "desc": "paused in the city: the second screen stays",
+   "rules": [
+    "UY-4",
+    "UY-2"
+   ],
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     164,
+     "-"
+    ]
+   ],
+   "shots": {
+    "walk": 150,
+    "paused": 330
+   },
+   "checks": [
+    {
+     "rule": "UY-4",
+     "what": "the painting still there",
+     "type": "same",
+     "a": {
+      "shot": "walk",
+      "rect": [
+       60,
+       480,
+       960,
+       704
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       60,
+       480,
+       960,
+       704
+      ]
+     },
+     "frac": 0.02
+    },
+    {
+     "rule": "UY-4",
+     "what": "not the logo",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-kitchen-pause",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-kitchen.ss",
+   "desc": "paused in the soup kitchen: the counters stay",
+   "rules": [
+    "UY-4"
+   ],
+   "input": [
+    [
+     130,
+     "LOAD:urban-yeti/us-kitchen-paused.ss"
+    ]
+   ],
+   "shots": {
+    "play": 120,
+    "paused": 300
+   },
+   "checks": [
+    {
+     "rule": "UY-4",
+     "what": "not the logo",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-discus-pause",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-discus-late.ss",
+   "desc": "paused in the rink: the counters stay",
+   "rules": [
+    "UY-4"
+   ],
+   "input": [
+    [
+     130,
+     "LOAD:urban-yeti/us-discus-paused.ss"
+    ]
+   ],
+   "shots": {
+    "play": 120,
+    "paused": 300
+   },
+   "checks": [
+    {
+     "rule": "UY-4",
+     "what": "not the logo",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-sewer-pause",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-sewer.ss",
+   "desc": "paused in the sewer: the counters stay",
+   "rules": [
+    "UY-4"
+   ],
+   "input": [
+    [
+     130,
+     "LOAD:urban-yeti/us-sewer-paused.ss"
+    ]
+   ],
+   "shots": {
+    "play": 120,
+    "paused": 300
+   },
+   "checks": [
+    {
+     "rule": "UY-4",
+     "what": "not the logo",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-ranch-pause",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-ranch-late.ss",
+   "desc": "paused in the ranch: the counters stay",
+   "rules": [
+    "UY-4"
+   ],
+   "input": [
+    [
+     130,
+     "LOAD:urban-yeti/us-ranch-paused.ss"
+    ]
+   ],
+   "shots": {
+    "play": 120,
+    "paused": 300
+   },
+   "checks": [
+    {
+     "rule": "UY-4",
+     "what": "not the logo",
+     "type": "not_pixels",
+     "shot": "paused",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uy-mission",
+   "rom": "AYIE",
+   "state": "urban-yeti/us-mission.ss",
+   "desc": "walking, then the game says where to go next: the logo",
+   "rules": [
+    "UY-5"
+   ],
+   "shots": {
+    "card": 150
+   },
+   "checks": [
+    {
+     "rule": "UY-5",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "card",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

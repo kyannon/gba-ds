@@ -426,10 +426,11 @@
    "state": "sonic-advance/us-knuckles-card.ss",
    "desc": "Knuckles picked, Neo Green Hill act 1's card (issue #15: his name was cut off at the top): the character's name from a frame where it's whole, the zone's name from the frame it's centred",
    "rules": [
-    "SA-2"
+    "SA-2",
+    "SA-3"
    ],
    "shots": {
-    "card": 400
+    "card-face": 400
    },
    "checks": [
     {
@@ -744,8 +745,8 @@
     "SA-3"
    ],
    "shots": {
-    "card": 250,
-    "play": 500
+    "card-face": 250,
+    "play-face": 500
    },
    "checks": [
     {
@@ -767,8 +768,8 @@
     "SA-3"
    ],
    "shots": {
-    "card": 250,
-    "play": 500
+    "card-face": 250,
+    "play-face": 500
    },
    "checks": [
     {
@@ -790,8 +791,8 @@
     "SA-3"
    ],
    "shots": {
-    "card": 250,
-    "play": 500
+    "card-face": 250,
+    "play-face": 500
    },
    "checks": [
     {
@@ -969,6 +970,429 @@
      "frac": 0.2
     }
    ]
+  },
+  {
+   "id": "sa-us-card-skipped",
+   "rom": "ASOE",
+   "state": "sonic-advance/us-amy-card-skipped.ss",
+   "desc": "Amy, from Ice Mountain act 2 to Angel Island, its card skipped at once (from a recorded run): the zone's picture alone, not the last act's card; her face with the lives",
+   "rules": [
+    "SA-2",
+    "SA-3"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     231,
+     "-"
+    ],
+    [
+     237,
+     "RIGHT"
+    ],
+    [
+     241,
+     "A+DOWN"
+    ],
+    [
+     242,
+     "-"
+    ],
+    [
+     249,
+     "RIGHT"
+    ],
+    [
+     357,
+     "A+RIGHT"
+    ],
+    [
+     358,
+     "RIGHT"
+    ],
+    [
+     417,
+     "B+DOWN"
+    ],
+    [
+     418,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "last": 100,
+    "next": 440
+   },
+   "checks": []
+  },
+  {
+   "id": "sa-us-card-half",
+   "rom": "ASOE",
+   "state": "sonic-advance/us-card-cut-off.ss",
+   "desc": "Sonic, into Egg Rocket, its card skipped half way (from a recorded run): the zone's picture alone, not a card with its names cut off",
+   "rules": [
+    "SA-2"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     241,
+     "A"
+    ],
+    [
+     242,
+     "DOWN"
+    ],
+    [
+     252,
+     "A+DOWN"
+    ],
+    [
+     253,
+     "DOWN"
+    ],
+    [
+     254,
+     "A+DOWN"
+    ],
+    [
+     255,
+     "RIGHT"
+    ],
+    [
+     259,
+     "A"
+    ],
+    [
+     260,
+     "RIGHT"
+    ],
+    [
+     261,
+     "A+RIGHT"
+    ],
+    [
+     263,
+     "A"
+    ],
+    [
+     264,
+     "A+RIGHT"
+    ],
+    [
+     267,
+     "RIGHT"
+    ],
+    [
+     344,
+     "-"
+    ],
+    [
+     345,
+     "RIGHT"
+    ],
+    [
+     346,
+     "-"
+    ],
+    [
+     347,
+     "RIGHT"
+    ],
+    [
+     348,
+     "-"
+    ],
+    [
+     349,
+     "RIGHT"
+    ],
+    [
+     350,
+     "-"
+    ],
+    [
+     351,
+     "RIGHT"
+    ],
+    [
+     352,
+     "A"
+    ],
+    [
+     353,
+     "RIGHT"
+    ],
+    [
+     354,
+     "A"
+    ],
+    [
+     355,
+     "RIGHT"
+    ],
+    [
+     356,
+     "A"
+    ],
+    [
+     357,
+     "RIGHT"
+    ],
+    [
+     358,
+     "A"
+    ],
+    [
+     359,
+     "RIGHT"
+    ],
+    [
+     360,
+     "A"
+    ],
+    [
+     361,
+     "RIGHT"
+    ],
+    [
+     362,
+     "A"
+    ],
+    [
+     363,
+     "RIGHT"
+    ],
+    [
+     364,
+     "A"
+    ],
+    [
+     365,
+     "RIGHT"
+    ],
+    [
+     366,
+     "A"
+    ],
+    [
+     367,
+     "RIGHT"
+    ],
+    [
+     376,
+     "-"
+    ],
+    [
+     377,
+     "RIGHT"
+    ],
+    [
+     378,
+     "-"
+    ],
+    [
+     379,
+     "RIGHT"
+    ],
+    [
+     380,
+     "-"
+    ],
+    [
+     381,
+     "RIGHT"
+    ],
+    [
+     382,
+     "-"
+    ],
+    [
+     383,
+     "RIGHT"
+    ],
+    [
+     384,
+     "A+LEFT"
+    ],
+    [
+     385,
+     "-"
+    ],
+    [
+     386,
+     "LEFT"
+    ],
+    [
+     387,
+     "-"
+    ],
+    [
+     388,
+     "LEFT"
+    ],
+    [
+     389,
+     "-"
+    ],
+    [
+     390,
+     "LEFT"
+    ],
+    [
+     394,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "next": 400
+   },
+   "checks": [
+    {
+     "rule": "SA-2",
+     "what": "no card kept",
+     "type": "no_log",
+     "match": "title card taken"
+    }
+   ]
+  },
+  {
+   "id": "sa-eu-card-half",
+   "rom": "ASOP",
+   "state": "sonic-advance/eu-casino-paradise-card-lead-in.ss",
+   "desc": "Casino Paradise act 1 (Sonic, Europe), A pressed while its card is still sliding in: the zone's picture alone, not a card with its names cut off",
+   "rules": [
+    "SA-2"
+   ],
+   "input": [
+    [
+     80,
+     "A"
+    ],
+    [
+     83,
+     "-"
+    ]
+   ],
+   "shots": {
+    "next": 250
+   },
+   "checks": [
+    {
+     "rule": "SA-2",
+     "what": "no card kept",
+     "type": "no_log",
+     "match": "title card taken"
+    }
+   ]
+  },
+  {
+   "id": "sa-us-card-leaves",
+   "rom": "ASOE",
+   "state": "sonic-advance/us-knuckles-card-leaves.ss",
+   "desc": "Knuckles, Casino Paradise act 2 again (from a recorded run), the frames its skipped card leaves on: none of its pieces where the HUD goes; his face with the lives",
+   "rules": [
+    "SA-3",
+    "SA-2"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     4,
+     "-"
+    ],
+    [
+     6,
+     "A"
+    ],
+    [
+     19,
+     "-"
+    ],
+    [
+     54,
+     "LEFT"
+    ],
+    [
+     80,
+     "A+LEFT"
+    ],
+    [
+     84,
+     "LEFT"
+    ],
+    [
+     85,
+     "A+LEFT"
+    ],
+    [
+     86,
+     "LEFT"
+    ],
+    [
+     88,
+     "DOWN"
+    ],
+    [
+     89,
+     "A+DOWN"
+    ],
+    [
+     90,
+     "LEFT"
+    ],
+    [
+     105,
+     "A+LEFT"
+    ],
+    [
+     106,
+     "RIGHT"
+    ],
+    [
+     107,
+     "A"
+    ],
+    [
+     108,
+     "-"
+    ],
+    [
+     110,
+     "LEFT"
+    ],
+    [
+     128,
+     "RIGHT"
+    ],
+    [
+     132,
+     "-"
+    ]
+   ],
+   "shots": {
+    "l88": 88,
+    "l89": 89,
+    "l90": 90,
+    "l91": 91,
+    "l92": 92,
+    "l93": 93,
+    "after": 130
+   },
+   "checks": []
   }
  ]
 }

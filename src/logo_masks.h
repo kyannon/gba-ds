@@ -26,6 +26,7 @@ extern const LogoMask logoMaskTHPS3;
 extern const LogoMask logoMaskDBZ, logoMaskDBZP; /* (each title's own shadow behind the letters) */
 /* Golden Sun: The Lost Age, each release's */
 extern const LogoMask logoMaskGS2E, logoMaskGS2D, logoMaskGS2F, logoMaskGS2I, logoMaskGS2S, logoMaskGS2J;
+extern const LogoMask logoMaskSSS; /* Sigma Star Saga */
 /* Crash Nitro Kart (USA, Europe), and Japan's */
 extern const LogoMask logoMaskCNK, logoMaskCNKJ;
 /* Dragon Ball Z: The Legacy of Goku II (USA, Europe), and Japan's */
@@ -38,6 +39,7 @@ extern const LogoMask logoMaskVR3, logoMaskVR3J;
 /* Racing Gears Advance (USA, Europe) */
 extern const LogoMask logoMaskRGA;
 /* Ninja Five-O (USA), and Ninja Cop (Europe) */
+extern const LogoMask logoMaskTMNT; /* TMNT (2007) */
 extern const LogoMask logoMaskNFO, logoMaskNFOP;
 /* GT Advance 3: Pro Concept Racing (USA, Europe), and Japan's Advance GT2 */
 extern const LogoMask logoMaskGT3, logoMaskGT3J;
@@ -84,6 +86,7 @@ extern const LogoMask logoMaskSRTOG;
 /* Tom Clancy's Rainbow Six: Rogue Spear (USA, Europe): the title's lettering and crosshair, cut from the
  * title picture */
 extern const LogoMask logoMaskAR6;
+extern const LogoMask logoMaskADM, logoMaskDPC, logoMaskAES, logoMaskA7O; /* (Doom, Ecks vs. Sever, 007: NightFire) */
 
 /* GT Advance Championship Racing (USA, Europe) */
 extern const LogoMask logoMaskGT1;
@@ -104,9 +107,12 @@ extern const LogoMask logoMaskRCRJ; /* River City Ransom EX (Japan): the letteri
 /* Mario Pinball Land (USA) and Super Mario Ball (Europe), MPL-1; Medarot Ni Core Kabuto and Kuwagata (Japan), MB-1 */
 extern const LogoMask logoMaskMPL, logoMaskMPLP, logoMaskMBKJ, logoMaskMBQJ;
 extern const LogoMask logoMaskM3; /* MOTHER 3 and its translations, M3-1 */
+extern const LogoMask logoMaskLS2, logoMaskLS2P, logoMaskLS2J; /* Lilo & Stitch 2: USA, Europe, Japan */
 extern const LogoMask logoMaskSIA; /* Lady Sia: without the pink glow, LS-1 */
 extern const LogoMask logoMaskPMDJ; /* Pokemon Mystery Dungeon: Red Rescue Team (Japan): white round its black kana, PMD-1 */
 extern const LogoMask logoMaskWL4, logoMaskGZDJ; /* Wario Land 4 (USA, Europe), WL4-1; Gojira: Kaijuu Dairantou Advance (Japan), GZD-1 */
 extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
+extern const LogoMask logoMaskUY; /* Urban Yeti! */
+extern const LogoMask logoMaskACA; /* Ace Combat Advance */
 
 #endif

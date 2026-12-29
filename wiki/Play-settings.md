@@ -36,6 +36,8 @@ Mario & Luigi and Super Mario Advance 4 also switch to darker colors, as they di
 
 Games with a motor in the cartridge, like Drill Dozer, rumble without this.
 
+Every game rumbles in short, gentle pulses, because the RG DS Plus can freeze if its motor works too hard.
+
 ## Limits
 
 - **Faster CPU** only shows up in games it's been tested with. Right now that's Grand Theft Auto Advance.

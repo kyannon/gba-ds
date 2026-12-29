@@ -37,7 +37,7 @@ The bar goes away after five seconds. To keep it up, tap the **pin** in its corn
 
 Some games get an extra row at the top:
 
-- **Controls**, in games with [another button layout](Controls-settings#layouts-from-other-consoles)
+- **Controls**, in games with [another button layout](Controls-settings#layouts-from-other-consoles) or [two-stick controls](Controls-settings#two-sticks-for-shooters)
 - **Sun**, in the Boktai games, to set how much sunlight the cartridge sees
 
 ## Buttons

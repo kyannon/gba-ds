@@ -1,0 +1,190 @@
+{
+ "game": "Go! Go! Beckham!",
+ "rules": "docs/games/go-go-beckham.md",
+ "cases": [
+  {
+   "id": "ggb-logo-agqp",
+   "kind": "logo",
+   "rom": "AGQP",
+   "desc": "AGQP logo extraction",
+   "rules": [
+    "GEN-1",
+    "GGB-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "ggb-eu-trial-2",
+   "rom": "AGQP",
+   "state": "go-go-beckham/eu-trial-2.ss",
+   "desc": "the second trial: count, hearts, camera and coins over the forest",
+   "rules": [
+    "GGB-2",
+    "GGB-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "GGB-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ggb-eu-trial-2-pause",
+   "rom": "AGQP",
+   "state": "go-go-beckham/eu-trial-2.ss",
+   "desc": "the pause: its words stay on the game screen, the counters on the second",
+   "rules": [
+    "GGB-4"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "GGB-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "ggb-eu-club",
+   "rom": "AGQP",
+   "state": "go-go-beckham/eu-club.ss",
+   "desc": "the club: the logo",
+   "rules": [
+    "GGB-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "GGB-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "GGB-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "ggb-eu-club-fade",
+   "rom": "AGQP",
+   "state": "go-go-beckham/eu-club.ss",
+   "desc": "DOWN, then A: through white to the trials' map",
+   "rules": [
+    "GGB-6"
+   ],
+   "shots": {
+    "going": 108,
+    "white": 118,
+    "back": 130
+   },
+   "input": [
+    [
+     30,
+     "DOWN"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "checks": []
+  },
+  {
+   "id": "ggb-eu-trial-2-quit",
+   "rom": "AGQP",
+   "state": "go-go-beckham/eu-trial-2.ss",
+   "desc": "Quit from the pause: the counters go to white with the level, and don't come back",
+   "rules": [
+    "GGB-6",
+    "GGB-5"
+   ],
+   "shots": {
+    "going": 270,
+    "white": 281,
+    "next": 292
+   },
+   "input": [
+    [
+     30,
+     "START"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     70,
+     "DOWN"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     90,
+     "DOWN"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     110,
+     "A"
+    ],
+    [
+     114,
+     "-"
+    ]
+   ],
+   "checks": []
+  }
+ ]
+}

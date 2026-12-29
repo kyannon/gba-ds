@@ -1,0 +1,548 @@
+{
+ "game": "007: NightFire",
+ "rules": "docs/games/007-nightfire.md",
+ "cases": [
+  {
+   "id": "nf-logo-a7oe",
+   "kind": "logo",
+   "rom": "A7OE",
+   "desc": "the menus' heading, cut out of its bar",
+   "rules": [
+    "GEN-1",
+    "NF-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "nf-play",
+   "rom": "A7OE",
+   "state": "007-nightfire/us-play.ss",
+   "desc": "mission 1: the Objectives page with the health dial, ammunition and weapon, off the game screen; no A Continue",
+   "rules": [
+    "NF-2",
+    "NF-3"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "NF-2",
+     "what": "the page",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nf-long-objective",
+   "rom": "A7OE",
+   "state": "007-nightfire/us-kiko.ss",
+   "desc": "an objective on two lines, clear of the health dial",
+   "rules": [
+    "NF-2",
+    "NF-3"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "golden": [
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "NF-2",
+     "what": "the page",
+     "type": "not_uniform",
+     "shot": "play",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nf-paused",
+   "rom": "A7OE",
+   "state": "007-nightfire/us-play.ss",
+   "desc": "START's menu, then the player's own Objectives: all of it stays",
+   "rules": [
+    "NF-4"
+   ],
+   "input": [
+    [
+     200,
+     "START"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     320,
+     "A"
+    ],
+    [
+     326,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 300,
+    "objectives": 420
+   },
+   "golden": [
+    "paused"
+   ],
+   "checks": [
+    {
+     "rule": "NF-4",
+     "what": "not the logo",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    },
+    {
+     "rule": "NF-4",
+     "what": "the same on the player's own Objectives",
+     "type": "same",
+     "a": {
+      "shot": "objectives",
+      "rect": [
+       32,
+       832,
+       992,
+       1472
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "rect": [
+       32,
+       832,
+       992,
+       1472
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "nf-failed",
+   "rom": "A7OE",
+   "state": "007-nightfire/us-space.ss",
+   "desc": "Mission Failed: the logo",
+   "rules": [
+    "NF-5"
+   ],
+   "shots": {
+    "failed": 150
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "NF-5",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "failed",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "nf-menu",
+   "rom": "A7OE",
+   "state": "007-nightfire/us-menu.ss",
+   "desc": "the mission list: the logo",
+   "rules": [
+    "NF-5"
+   ],
+   "shots": {
+    "menu": 90
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "NF-5",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "nf-death",
+   "rom": "A7OE",
+   "state": "007-nightfire/us-second-area.ss",
+   "desc": "the owner's session: a mission's second area, with its own objective; Bond dies, and the page and the HUD fade with the game screen; then the logo",
+   "rules": [
+    "NF-7",
+    "NF-2",
+    "NF-5",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     16,
+     "LEFT"
+    ],
+    [
+     23,
+     "-"
+    ],
+    [
+     65,
+     "LEFT"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     100,
+     "A"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     112,
+     "A"
+    ],
+    [
+     117,
+     "-"
+    ],
+    [
+     122,
+     "A"
+    ],
+    [
+     127,
+     "-"
+    ],
+    [
+     132,
+     "A"
+    ],
+    [
+     139,
+     "-"
+    ],
+    [
+     168,
+     "RIGHT"
+    ],
+    [
+     195,
+     "-"
+    ],
+    [
+     197,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     208,
+     "A"
+    ],
+    [
+     214,
+     "-"
+    ],
+    [
+     218,
+     "LEFT"
+    ],
+    [
+     235,
+     "-"
+    ],
+    [
+     254,
+     "A"
+    ],
+    [
+     262,
+     "-"
+    ],
+    [
+     266,
+     "LEFT"
+    ],
+    [
+     269,
+     "A+LEFT"
+    ],
+    [
+     274,
+     "A"
+    ],
+    [
+     276,
+     "-"
+    ],
+    [
+     281,
+     "A"
+    ],
+    [
+     288,
+     "-"
+    ],
+    [
+     292,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ],
+    [
+     305,
+     "A"
+    ],
+    [
+     312,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 100,
+    "fade": 350,
+    "dark": 369,
+    "after": 386,
+    "failed": 440
+   },
+   "golden": [
+    "play",
+    "fade",
+    "after"
+   ],
+   "checks": [
+    {
+     "rule": "NF-7",
+     "what": "black, as the game screen is",
+     "type": "uniform",
+     "shot": "dark",
+     "screen": "second",
+     "rect": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "color": "000000",
+     "frac": 0.995
+    },
+    {
+     "rule": "NF-5",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "failed",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.5
+    }
+   ]
+  },
+  {
+   "id": "nf-fps",
+   "rom": "A7OE",
+   "state": "007-nightfire/us-play.ss",
+   "desc": "the FPS layout with a two-stick controller: the left stick walks and sidesteps, the right one turns (part of the way: on and off, slowly), R1 fires, the top button changes weapon",
+   "rules": [
+    "GEN-38",
+    "NF-6"
+   ],
+   "input": [
+    [
+     20,
+     "JOYAXIS:1,-32767"
+    ],
+    [
+     50,
+     "JOYAXIS:1,0"
+    ],
+    [
+     60,
+     "JOYAXIS:2,32767"
+    ],
+    [
+     80,
+     "JOYAXIS:2,0"
+    ],
+    [
+     90,
+     "JOYAXIS:2,-16000"
+    ],
+    [
+     130,
+     "JOYAXIS:2,0"
+    ],
+    [
+     140,
+     "JOYAXIS:0,32767"
+    ],
+    [
+     160,
+     "JOYAXIS:0,0"
+    ],
+    [
+     170,
+     "JOYBTN:10"
+    ],
+    [
+     180,
+     "JOYBTN:-"
+    ],
+    [
+     200,
+     "JOYBTN:2"
+    ],
+    [
+     206,
+     "JOYBTN:-"
+    ],
+    [
+     240,
+     "JOYBTN:9"
+    ],
+    [
+     250,
+     "JOYAXIS:3,-32767"
+    ],
+    [
+     270,
+     "JOYAXIS:3,0"
+    ],
+    [
+     280,
+     "JOYBTN:-"
+    ]
+   ],
+   "shots": {
+    "end": 300
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "GEN-38",
+     "what": "the FPS layout is on",
+     "type": "log",
+     "match": "^controls: fps$"
+    },
+    {
+     "rule": "GEN-38",
+     "what": "in play",
+     "type": "log",
+     "match": "fps controls: play$"
+    },
+    {
+     "rule": "NF-6",
+     "what": "left stick up: forward",
+     "type": "log",
+     "match": "^frame (19|20|21): game keys 040$"
+    },
+    {
+     "rule": "NF-6",
+     "what": "right stick right: turn right",
+     "type": "log",
+     "match": "^frame (59|60|61): game keys 010$"
+    },
+    {
+     "rule": "GEN-38",
+     "what": "part of the way: the turn pressed",
+     "type": "log",
+     "match": "^frame (89|90|91): game keys 020$"
+    },
+    {
+     "rule": "GEN-38",
+     "what": "... and let go again a few frames on",
+     "type": "log",
+     "match": "^frame (93|94|95): game keys 000$"
+    },
+    {
+     "rule": "NF-6",
+     "what": "left stick right: sidestep",
+     "type": "log",
+     "match": "^frame (139|140|141): game keys 100$"
+    },
+    {
+     "rule": "NF-6",
+     "what": "R1: fire",
+     "type": "log",
+     "match": "^frame (169|170|171): game keys 001$"
+    },
+    {
+     "rule": "NF-6",
+     "what": "top button: next weapon",
+     "type": "log",
+     "match": "^frame (199|200|201): game keys 102$"
+    },
+    {
+     "rule": "NF-6",
+     "what": "L1 aims, and the right stick up looks up",
+     "type": "log",
+     "match": "^frame (249|250|251): game keys 340$"
+    }
+   ],
+   "controls": "fps"
+  }
+ ]
+}
