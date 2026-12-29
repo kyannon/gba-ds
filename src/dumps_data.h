@@ -386,6 +386,7 @@ static const KnownDump knownDumps[] = {
 	{ "AY8J", 0x681daf1f, true, false, "Yu-Gi-Oh! Duel Monsters 8 - Hametsu no Daijashin (Japan)" },
 	{ "AY8P", 0x460e073f, true, false, "Yu-Gi-Oh! - Reshef of Destruction (Europe) (En,Fr,De,Es,It)" },
 	{ "AYEJ", 0xc457c5db, true, false, "Top Gear Rally (Japan)" },
+	{ "AYIE", 0x4c53ba49, true, false, "Urban Yeti! (USA, Europe)" },
 	{ "AYLE", 0x1ae3eb16, true, false, "SEGA Rally Championship (USA)" },
 	{ "AYLJ", 0xe57c16f7, true, false, "SEGA Rally Championship (Japan) (En)" },
 	{ "AYLP", 0xd125a6bb, true, false, "SEGA Rally Championship (Europe)" },
