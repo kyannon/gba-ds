@@ -3963,7 +3963,7 @@ static const SrxBand srxBandsA[] = { { 16, 55, { 0 }, 240, true }, { 56, 95, { 0
 	                                  { 96, 119, { 0 }, 240, false }, { 120, 143, { 0, 71 }, 168, false }, { 0 } };
 
 static const SrxGame srxR = { 0x02014504, 0, 2, 28, 22, 0, 0x020148EC, 1, 2, 0x02014AC4, 0x03005905, 0x02000C0F, 0x009800, K_A, 20, 0, 24, 147, 0, 0, 1, 0, 0, 0, NULL, { 0, 0 } };
-static const SrxGame srxD = { 0x02016D94, 0, 2, 29, 22, 0, 0x02017094, 1, 2, 0x020171F4, 0x020156F3, 0x020010E0, 0x009800, K_B, 6, 6, 8, 151, 0, 0, 8, 0, 0x210000, 0, NULL, { 4, 124 } };
+static const SrxGame srxD = { 0x02016D94, 0, 2, 29, 22, 0, 0x02017094, 1, 2, 0x020171F4, 0x020156F3, 0x020010E0, 0x009800, K_B, 6, 6, 8, 151, 0, 159, 8, 0, 0x210000, 0, NULL, { 4, 124 } };
 static const SrxGame srxA = { 0x02005408, 1, 2, 27, 0, 18, 0x0200574C, 0, 1, 0x020069A8, 0x030046D4, 0x02000010, 0x00DE00, K_B, 13, 12, 16, 143, 8, 151, 1, 0x4A2910, 0x6B3921, 0x4A2910, srxBandsA, { 0, 0 } };
 
 #define SRX_V_VIEW 0xF0000001
@@ -4125,7 +4125,11 @@ static void srx_full(const SrxGame* g, uint32_t* pic, int y0, int y1) {
 	uint32_t* norm = g->shade ? malloc(GBA_W * GBA_H * 4) : src;
 	if (!norm) norm = src;
 	if (norm != src) {
-		for (int i = 0; i < GBA_W * GBA_H; ++i) norm[i] = (src[i] & 0xFFFFFF) == g->shade ? g->shadeAs : src[i] & 0xFFFFFF;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) {
+			const uint32_t c = src[i] & 0xFFFFFF;
+			/* (D's grid pulses from black to 0xA50000 and back: any shade of it is background) */
+			norm[i] = c == g->shade || (grid && c <= 0xA50000u && !(c & 0xFFFF)) ? g->shadeAs : c;
+		}
 	}
 	int cand[GBA_H], nc = 0;
 	for (int r = y0 + 1; r < y1; ++r) {
@@ -4154,13 +4158,209 @@ static void srx_full(const SrxGame* g, uint32_t* pic, int y0, int y1) {
 		for (int y = 0; y < GBA_H; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
 				if (pic[y * GBA_W + x] & 0xFFFFFF) continue;
-				pic[y * GBA_W + x] = (x & 7) == 7 || (y & 7) == 0 ? 0x210000 : 0;
+				pic[y * GBA_W + x] = (x & 7) == 7 || (y & 7) == 0 ? 0xA50000 : 0; /* (the grid at its bluest, SRTD-7) */
 			}
 		}
 	}
 	for (int i = 0; i < GBA_W * GBA_H; ++i) pic[i] |= 0xFF000000u;
 	if (norm != src) free(norm);
 	free(src), free(out);
+}
+
+/* A's windows rebuilt as big as the screen (SRTA-7), box by box from the game's own pieces: each box's frame (its four
+ * rows and columns along each side, the corners' ornaments as the game draws them, the straight lines between them
+ * stretched), its dotted background drawn again (an 8 by 8 pattern, taken from the boxes themselves), and its text and
+ * gauges as the game draws them, with the added room in its empty rows (between lines) and its widest empty columns
+ * (between a label and its number, so numbers set to the right stay at the right), or shared either side to keep it
+ * centred (the Mission screen's title). Colours are 0xBBGGRR, as the frame buffer's */
+#define SRXA_C 0x6B3921u /* the background's two shades */
+#define SRXA_D 0x4A2910u
+#define SRXA_EDGE 4      /* the frame's rows and columns along each side */
+#define SRXA_ORN 10      /* the corners' ornaments reach this far along the sides */
+static bool srxa_bg(uint32_t c) {
+	c &= 0xFFFFFF;
+	return c == SRXA_C || c == SRXA_D;
+}
+/* the frame's own colours (its lines and its shading; not the white of its ornaments, which is the text's too) */
+static bool srxa_frame(uint32_t c) {
+	c &= 0xFFFFFF;
+	return c == SRXA_C || c == SRXA_D || c == 0xE7DED6 || c == 0xF7CE94 || c == 0x7B5A39 || c == 0xD67B39;
+}
+/* the background's pattern: in each of the 8 by 8 places, whichever shade the boxes' backgrounds have there most */
+static void srxa_tile(const uint32_t* f, uint32_t tile[64]) {
+	int n[64] = { 0 }, c[64] = { 0 };
+	for (int y = 0; y < GBA_H; ++y) {
+		for (int x = 0; x < GBA_W; ++x) {
+			const uint32_t p = f[y * GBA_W + x] & 0xFFFFFF;
+			if (!srxa_bg(p)) continue;
+			++n[(y & 7) * 8 + (x & 7)];
+			c[(y & 7) * 8 + (x & 7)] += p == SRXA_C;
+		}
+	}
+	for (int k = 0; k < 64; ++k) tile[k] = (n[k] && c[k] * 2 > n[k] ? SRXA_C : SRXA_D) | 0xFF000000u;
+}
+/* text (or a gauge, or a box inside the box) at (x, y) of a box whose text area is x0-x1, y0-y1: not its background;
+ * on that area's outer ring (the frame's shading line), not the frame's colours either */
+static bool srxa_text(const uint32_t* s, int x, int y, int x0, int y0, int x1, int y1) {
+	const uint32_t c = s[y * GBA_W + x];
+	if (srxa_bg(c)) return false;
+	return !(x == x0 || x == x1 || y == y0 || y == y1) || !srxa_frame(c);
+}
+static bool srxa_blank_row(const uint32_t* s, int y, int xa, int xb, int x0, int y0, int x1, int y1) {
+	for (int x = xa; x <= xb; ++x) {
+		if (srxa_text(s, x, y, x0, y0, x1, y1)) return false;
+	}
+	return true;
+}
+static bool srxa_blank_col(const uint32_t* s, int x, int ya, int yb, int x0, int y0, int x1, int y1) {
+	for (int y = ya; y <= yb; ++y) {
+		if (srxa_text(s, x, y, x0, y0, x1, y1)) return false;
+	}
+	return true;
+}
+static void srxa_box(const uint32_t* s, int sx0, int sy0, int sx1, int sy1, uint32_t* d, int dx0, int dy0, int dx1, int dy1,
+                     const uint32_t tile[64], bool centre) {
+	const int E = SRXA_EDGE, O = SRXA_ORN;
+	/* the straight lines are taken where nothing but the frame's own colours are on them (text and gauges can reach
+	 * into a box's sides) */
+	int plainTop = sx0 + O + 2, plainBottom = plainTop, plainLeft = sy0 + O + 2 > sy1 - O ? (sy0 + sy1) / 2 : sy0 + O + 2,
+	    plainRight = plainLeft;
+	for (int k = 0; k < 4; ++k) {
+		const bool across = k < 2;
+		const int lo = across ? sx0 + O : sy0 + O, hi = across ? sx1 - O : sy1 - O;
+		for (int v = lo; v <= hi; ++v) {
+			bool ok = true;
+			for (int e = 0; e < E && ok; ++e) {
+				const int x = across ? v : k == 2 ? sx0 + e : sx1 - e, y = across ? (k == 0 ? sy0 + e : sy1 - e) : v;
+				ok = srxa_frame(s[y * GBA_W + x]);
+			}
+			if (!ok) continue;
+			if (k == 0) plainTop = v;
+			else if (k == 1) plainBottom = v;
+			else if (k == 2) plainLeft = v;
+			else plainRight = v;
+			break;
+		}
+	}
+	/* the frame: the corners' pieces of the side rows and columns, then the straight lines between them */
+	for (int y = dy0; y <= dy1; ++y) {
+		for (int x = dx0; x <= dx1; ++x) {
+			const int fx = x - dx0, fy = y - dy0, bx = dx1 - x, by = dy1 - y;
+			const bool top = fy < E, bottom = by < E, left = fx < E, right = bx < E;
+			if (!top && !bottom && !left && !right) continue;
+			const int sx = fx < O ? sx0 + fx : bx < O ? sx1 - bx : top ? plainTop : plainBottom;
+			const int sy = fy < O ? sy0 + fy : by < O ? sy1 - by : left ? plainLeft : plainRight;
+			uint32_t c = s[sy * GBA_W + sx];
+			if (srxa_bg(c)) c = tile[(y & 7) * 8 + (x & 7)];
+			d[y * GBA_W + x] = c | 0xFF000000u;
+		}
+	}
+	/* the inside: the background, then the text */
+	for (int y = dy0 + E; y <= dy1 - E; ++y) {
+		for (int x = dx0 + E; x <= dx1 - E; ++x) d[y * GBA_W + x] = tile[(y & 7) * 8 + (x & 7)];
+	}
+	/* (the text from the frame's innermost line in: the game draws text and gauges over its shading) */
+	const int ix0 = sx0 + E - 1, iy0 = sy0 + E - 1, ix1 = sx1 - E + 1, iy1 = sy1 - E + 1;
+	const int jx0 = dx0 + E - 1, jy0 = dy0 + E - 1, jx1 = dx1 - E + 1, jy1 = dy1 - E + 1;
+	const int sw = ix1 - ix0 + 1, sh = iy1 - iy0 + 1, dw = jx1 - jx0 + 1, dh = jy1 - jy0 + 1;
+	if (sw <= 0 || sh <= 0 || dw < sw || dh < sh) return;
+	/* the rows: the added ones shared over the empty runs between lines (and above and below them); none: at the end */
+	int lineOf[GBA_H], nl = 0;
+	for (int r = 0; r < sh; ++r) {
+		if (srxa_blank_row(s, iy0 + r, ix0, ix1, ix0, iy0, ix1, iy1)) {
+			lineOf[r] = -1;
+			continue;
+		}
+		if (!r || lineOf[r - 1] < 0) ++nl;
+		lineOf[r] = nl - 1;
+	}
+	int runAt[GBA_H], runLen[GBA_H], nr = 0;
+	for (int r = 0; r < sh; ++r) {
+		if (lineOf[r] >= 0) continue;
+		if (!r || lineOf[r - 1] >= 0) runAt[nr] = r, runLen[nr] = 0, ++nr;
+		++runLen[nr - 1];
+	}
+	const int ey = dh - sh;
+	int addAt[GBA_H] = { 0 };
+	if (!nr) addAt[sh - 1] = ey;
+	else {
+		for (int k = 0; k < nr; ++k) addAt[runAt[k] + runLen[k] / 2] += ey / nr + (k < ey % nr);
+	}
+	int rowOf[GBA_H], o = 0;
+	for (int r = 0; r < sh && o < dh; ++r) {
+		if (lineOf[r] < 0 && nr) {
+			for (int a = 0; a < addAt[r] && o < dh; ++a) rowOf[o++] = -1;
+		}
+		rowOf[o++] = r;
+		if (!nr && r == sh - 1) {
+			for (int a = 0; a < addAt[r] && o < dh; ++a) rowOf[o++] = -1;
+		}
+	}
+	while (o < dh) rowOf[o++] = -1;
+	/* the columns, line by line: the added ones in the line's widest empty run inside it, or at its end; centred: half
+	 * before the text and half after it */
+	const int ex = dw - sw;
+	int insOf[GBA_H], preOf[GBA_H];
+	for (int l = 0; l < nl; ++l) {
+		int ya = -1, yb = -1;
+		for (int r = 0; r < sh; ++r) {
+			if (lineOf[r] == l) yb = iy0 + r, ya = ya < 0 ? iy0 + r : ya;
+		}
+		int first = -1, last = -1, best = -1, bestLen = 0, run = 0;
+		for (int x = ix0; x <= ix1; ++x) {
+			const bool b = srxa_blank_col(s, x, ya, yb, ix0, iy0, ix1, iy1);
+			if (!b) last = x, first = first < 0 ? x : first;
+			run = b ? run + 1 : 0;
+			if (b && first >= 0 && run > bestLen) bestLen = run, best = x - run + 1;
+		}
+		/* (a run reaching the line's last text isn't inside it) */
+		if (best >= 0 && best + bestLen - 1 >= last) best = -1;
+		preOf[l] = centre && first >= 0 ? ex / 2 : 0;
+		insOf[l] = centre ? sw : best >= 0 && bestLen >= 6 ? best - ix0 + bestLen / 2 : sw;
+	}
+	for (int i = 0; i < dh; ++i) {
+		const int r = rowOf[i];
+		if (r < 0 || lineOf[r] < 0) continue;
+		const int l = lineOf[r], pre = preOf[l], ins = insOf[l], extra = centre ? 0 : ex;
+		for (int j = 0; j < dw; ++j) {
+			const int jj = j - pre;
+			const int cj = jj < 0 ? -1 : jj < ins ? jj : jj < ins + extra ? -1 : jj - extra;
+			if (cj < 0 || cj >= sw) continue;
+			const uint32_t c = s[(iy0 + r) * GBA_W + ix0 + cj];
+			if (srxa_text(s, ix0 + cj, iy0 + r, ix0, iy0, ix1, iy1)) d[(jy0 + i) * GBA_W + jx0 + j] = c | 0xFF000000u;
+		}
+	}
+}
+/* B's window (its boxes at rows 16-143) and the Mission screen (its title's box and two boxes) as the whole picture */
+static void srxa_window(uint32_t* pic) {
+	uint32_t* s = malloc(GBA_W * GBA_H * 4);
+	if (!s) return;
+	memcpy(s, pic, GBA_W * GBA_H * 4);
+	uint32_t tile[64];
+	srxa_tile(s, tile);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) pic[i] = tile[((i / GBA_W) & 7) * 8 + (i % GBA_W & 7)];
+	/* the portrait's and name's box; the HP and EN box and the SP box; the spirits' box; the support and next level
+	 * boxes, as wide as the screen between them (the game leaves the map beside them) */
+	srxa_box(s, 0, 16, 239, 55, pic, 0, 0, 239, 47, tile, false);
+	srxa_box(s, 0, 56, 143, 95, pic, 0, 48, 143, 99, tile, false);
+	srxa_box(s, 144, 56, 239, 95, pic, 144, 48, 239, 99, tile, false);
+	srxa_box(s, 0, 96, 239, 119, pic, 0, 100, 239, 127, tile, false);
+	srxa_box(s, 0, 120, 70, 143, pic, 0, 128, 100, 159, tile, false);
+	srxa_box(s, 71, 120, 167, 143, pic, 101, 128, 239, 159, tile, false);
+	free(s);
+}
+static void srxa_mission(uint32_t* pic) {
+	uint32_t* s = malloc(GBA_W * GBA_H * 4);
+	if (!s) return;
+	memcpy(s, pic, GBA_W * GBA_H * 4);
+	uint32_t tile[64];
+	srxa_tile(s, tile);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) pic[i] = tile[((i / GBA_W) & 7) * 8 + (i % GBA_W & 7)];
+	/* the title's box as wide as the others, on top of them */
+	srxa_box(s, 56, 8, 183, 31, pic, 0, 0, 239, 39, tile, true);
+	srxa_box(s, 0, 40, 239, 95, pic, 0, 40, 239, 99, tile, false);
+	srxa_box(s, 0, 96, 239, 151, pic, 0, 100, 239, 159, tile, false);
+	free(s);
 }
 
 /* B's window grown row of boxes by row of boxes (A's: its boxes side by side have text on different rows, so no row is
@@ -4252,7 +4452,8 @@ static bool srx_bwin(const SrxGame* g, Emu* s, uint32_t at, const uint32_t* befo
 		for (int x = 0; x < GBA_W; ++x) keep++, kept += ((before[y * GBA_W + x] ^ out[y * GBA_W + x]) & 0xFFFFFF) == 0;
 	}
 	if (kept * 4 < keep * 3) return false;
-	srx_full(g, out, g->winY0, g->winY1);
+	if (g == &srxA) srxa_window(out);
+	else srx_full(g, out, g->winY0, g->winY1);
 	return true;
 }
 
@@ -4281,7 +4482,8 @@ static bool srx_mission(const SrxGame* g, Emu* s, const void* state, uint32_t* o
 		emu_fb_copy(s, out);
 		/* (on a unit, A opened its commands, and their third item, 精神, a list with its own highlight: not it) */
 		if (emu_read8(s, g->mode) != g->over || srx_changed(srxPrev, out) < SRX_WHOLE || srx_hl(g, out) >= 50) continue;
-		srx_full(g, out, g->misY0, g->misY1);
+		if (g == &srxA) srxa_mission(out);
+		else srx_full(g, out, g->misY0, g->misY1);
 		srxHaveMis = true, srxMisStale = false;
 		return true;
 	}
@@ -4313,6 +4515,18 @@ static void srx_sweep(const SrxGame* g, Emu* s, const void* state) {
 		aw_run(s, 0, 20);
 	}
 	free(pic);
+}
+
+/* GAME OVER: the screen black but for a line of text (at most 4% of it light, at least 20 pixels) */
+static bool srx_game_over(const uint32_t* f) {
+	int dark = 0, light = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		const uint32_t c = f[i];
+		const int hi = (int) (c & 0xFF) > (int) (c >> 8 & 0xFF) ? (int) (c & 0xFF) : (int) (c >> 8 & 0xFF);
+		const int m = hi > (int) (c >> 16 & 0xFF) ? hi : (int) (c >> 16 & 0xFF);
+		dark += m < 24, light += m >= 96;
+	}
+	return dark + light >= GBA_W * GBA_H * 99 / 100 && light >= 20 && light <= GBA_W * GBA_H / 25;
 }
 
 static const char* srx_compose(const SrxGame* g, Emu* s, const void* state, uint32_t* const* out, int* nOut, int* step, int w, int h) {
@@ -4352,6 +4566,10 @@ static const char* srx_compose(const SrxGame* g, Emu* s, const void* state, uint
 	srxFreeLast = false;
 	if (!loaded && !scene && !srxBattle) {
 		show = SRTOG_LOGO, srxWhy = "outside a battle";
+	} else if (!scene && srx_game_over(f)) {
+		/* GAME OVER on black (owner's report, Dec 29): the logo, the battle forgotten */
+		srx_forget();
+		show = SRTOG_LOGO, srxWhy = "game over";
 	} else if (mode == g->talk && srx_talk_box(g, f) && !(srxBattle && ((phase == 1 && srxTurn && srxHaveTurn) || (phase == 2 && srxDef)))) {
 		/* a conversation (SRTA-1): the logo, the battle kept. Lines spoken in a unit's attack (D's before and after
 		 * its battle scene) keep the attacking or attacked unit's window instead (the owner's wish, Dec 29) */

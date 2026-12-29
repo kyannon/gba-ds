@@ -1173,11 +1173,14 @@ ROUNDS = {
 	],
 	"super-robot-taisen-a": [
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 2),  # the Mission screen stopped after battle scenes (the map flag); a spirit list taken as the Mission screen
+		("2026-12-29", "side build batch-super-robot-taisen-adr 2 (de386f91)", 1),  # GAME OVER kept the unit's window (and the boxes' redraw asked to be cleaner)
 	],
 	"super-robot-taisen-d": [
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 2),  # the logo instead of the attacking unit around its battle (the map flag, the mode 29); rough logo edges
+		("2026-12-29", "side build batch-super-robot-taisen-adr 2 (de386f91)", 1),  # the windows' grid caught mid-pulse
 	],
 	"super-robot-taisen-r": [
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 0),  # "no other issues or faults found so far" (asked for the bigger window)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 2 (de386f91)", 0),  # "R seems OK based on the current tests"
 	],
 }
