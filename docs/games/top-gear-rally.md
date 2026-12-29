@@ -42,7 +42,7 @@ A race is display mode 2 (`DISPCNT 0x9C42`; the sky and the hills above the road
 
 - Link play wasn't tried: it needs a link cable.
 - A race's end wasn't reached in the harness (the stages are long and the harness can't drive them); the HUD goes when the game takes it down, as it does for the pause.
-- Stages tried: Overland Valley's first stage (Championship, Amateur League), in every release; Arcade's first stage in the USA release (the owner's bug report); all three stages of all ten tracks in the USA release, their starts only (issue #173: the track is a byte at 0x02000BD6 and the stage 0x02000BD7, set just after "start race"; your place, from 0, is 0x03005C20).
+- Stages tried: Overland Valley's first stage (Championship, Amateur League), in every release; Arcade's first stage in the USA release (the owner's bug report); all three stages of all ten tracks in the USA release, their starts only (issue #173: the track is a byte at 0x02000BD6 and the stage 0x02000BD7, set just after "start race"; 0x03005C20 is the number of rivals, 7, not your place: setting it leaves the other cars stuck on the screen, as in the first 2nd-place state; the rivals are 0x88 bytes each from 0x03005C5C, the leader first, their distance along the track at +0x14. The 2nd-place states were driven there, six rivals held on the grid until passed).
 
 ## Exceptions
 

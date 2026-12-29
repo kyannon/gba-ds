@@ -1373,6 +1373,6 @@ FIX_DETAIL = {
 	"77c17949": dict(rule="JPIA-3", fix="sturdy"),
 	"4ddddaa3": dict(rule="JPIA-1", fix="sturdy"),
 	"b61b9f6e": dict(rule="TGR-2", fix="patch"),  # the wraparound bit left out: every stage of the ten tracks checked
-	"b61b9f6e/2": dict(rule="TGR-4", fix="patch"),  # all eight places' sprites checked
+	"b61b9f6e/2": dict(rule="TGR-4", fix="patch"),  # 1st to 8th's sprites checked
 	"b61b9f6e/3": dict(rule="TGR-4", fix="patch"),
 }

@@ -604,6 +604,7 @@ ROUNDS = {
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 		("2026-12-25", "side build logo-outlines (c57c5acb)", 0),  # the outlined logo: "merge them"
+		("2026-12-29", "side build issue-173 1 (cb553fab)", 0),  # "looks good otherwise": stray pixels in slot 7 were a rival's car stuck by the test state itself, not the build
 	],
 	"mario-and-luigi-superstar-saga": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
