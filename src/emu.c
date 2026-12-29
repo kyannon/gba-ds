@@ -2210,6 +2210,12 @@ void emu_layers(Emu* e, unsigned mask) {
 	for (int i = 0; i < 5; ++i) e->core->enableVideoLayer(e->core, i, (mask >> i) & 1);
 }
 
+/* The game's windows (WIN0, WIN1, the sprite window) drawn or not: off, every layer shows everywhere (Super Robot
+ * Taisen J's bar, SRTJ-10: its rows only BG0, through WIN0) */
+void emu_windows(Emu* e, bool on) {
+	for (int i = GBA_LAYER_WIN0; i <= GBA_LAYER_OBJWIN; ++i) e->core->enableVideoLayer(e->core, i, on);
+}
+
 static void hide_release(Emu* e) {
 	struct GBA* gba = gba_of(e);
 	if (!gba) return;

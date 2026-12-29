@@ -165,6 +165,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
 | Super Robot Taisen: Original Generation 2 | `B2RE` `B2RJ` | in battle: the window of the unit under the cursor, as big as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission and Btl Mastery screens | |
 | Super Robot Taisen: Original Generation | `AOGE` `AOGP` `AOGJ` | in battle: the window of the unit under the cursor, made as wide as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission screen | |
+| Super Robot Taisen J | `B6JJ` (Japan only; English translations by the Romhacking Aerie and GameTranslate) | in battle: the Mission screen; the window of the unit under the cursor; your unit's through its turn; the unit an enemy attacks | |
 | Super Street Fighter II Turbo: Revival | `AXRE` `AXRP` `AXRJ` (Japan: Super Street Fighter II X: Revival) | in a fight: the health bars, time and super gauges, over the two portraits and the stage | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
@@ -1567,7 +1568,7 @@ The one release, for the USA and Europe.
 - The second screen fades to white or black with the game. While people talk or the game is paused, the last picture stays.
 - While you have the map open yourself, and on the title and story screens, it shows the logo.
 
-Bosses and the later planets haven't been tried by playing up to them.
+Known issues: on the New 3DS, the sky is missing from the strip at the top of the game screen where the figures were, and the figures have black boxes behind them on the second screen. Bosses and the later planets haven't been tried by playing up to them.
 
 ## The Sims Bustin' Out
 
@@ -1745,6 +1746,17 @@ The USA, European and Japanese releases.
 - **Outside battle** (the title, the intermission, the story between battles) and **in conversations,** even in the middle of a battle, the logo. The second screen fades to black or white with the game.
 - **On the game screen,** the small HP and EN bar the cursor brings up over a unit is left off, as the second screen shows the same. The bars when you aim at an enemy stay.
 - Known issues: the window of a unit that's attacked can show its HP from before the attack. A unit that joins in the middle of a turn shows once the next turn starts. Conversations in the middle of battles were checked in the USA release only. Combined attacks, map weapons and the ending haven't been tried.
+
+## Super Robot Taisen J
+
+The Japanese release, and the English translations by the Romhacking Aerie (1.0) and GameTranslate (1.13 and 1.14), as a patched ROM or switched on in Patches.
+
+- **In battle,** the second screen shows the Mission screen (the winning and losing conditions) while the cursor is on an empty square, in the map menu, on the minimap and in the enemy's turn.
+- **With the cursor on a unit,** its status window (pilot, robot, HP and EN), as the game draws it across the whole screen. Once you pick one of your units, its window stays up through its whole turn: moving, choosing a weapon and the battle.
+- **When an enemy attacks,** the window of the unit it attacks.
+- **Outside battle** (the title, the intermission, story scenes, the choice of units) and **in conversations,** the logo. The second screen fades to black or white with the game.
+- **On the game screen,** the bar the cursor brings up along the bottom over a unit is left off, as the second screen shows the same.
+- Known issues: a unit that's attacked shows its window from earlier in the turn, so its HP can be from before the attack; a unit that already acted is known only if the cursor rested on it this turn. Conversations in the middle of battles, combined attacks, map weapons and the ending haven't been tried.
 
 ## Super Street Fighter II Turbo: Revival
 

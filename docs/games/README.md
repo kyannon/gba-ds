@@ -36,6 +36,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Sword of Mana (Shinyaku Seiken Densetsu in Japan)](sword-of-mana.md) | SOM | `AVSE` + 2 |
 | [Super Robot Taisen: Original Generation](super-robot-taisen-original-generation.md) | SRTOG | `AOGE` + 2 |
 | [Super Robot Taisen: Original Generation 2](super-robot-taisen-original-generation-2.md) | SRTOG2 | `B2RE` + 1 |
+| [Super Robot Taisen J](super-robot-taisen-j.md) | SRTJ | `B6JJ` |
 | [Golden Sun (Ougon no Taiyou in Japan)](golden-sun.md) | GS | `AGSE` + 5 |
 | [Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan)](golden-sun-2.md) | GS2 | `AGFE` + 5 |
 | [Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan)](tactics-ogre.md) | TO | `ATOE` + 1 |

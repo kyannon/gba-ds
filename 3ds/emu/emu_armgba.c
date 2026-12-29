@@ -2503,6 +2503,11 @@ void emu_layers(Emu* e, unsigned mask) {
 	layers_apply(AC(e));
 }
 
+/* (not on armGBA yet: Super Robot Taisen J's bar keeps its window there, SRTJ-10) */
+void emu_windows(Emu* e, bool on) {
+	(void) e, (void) on;
+}
+
 void emu_hide_sprites(Emu* e, const SpriteRule* rules, int n) {
 	ArmCore* c = AC(e);
 	c->nRules = n > 12 ? 12 : n;
@@ -3060,6 +3065,10 @@ void emu_hud_rows(int rows) {
 
 void emu_hud_rows_black(int rows) {
 	(void) rows; /* (not on armGBA: its renderer draws whole frames) */
+}
+
+void emu_hud_rows_under(int rows) {
+	(void) rows; /* (nor this: the rows Sigma Star Saga's figures leave stay as the game has them there, without the HUD) */
 }
 
 void emu_hud_last_row(bool on) {
