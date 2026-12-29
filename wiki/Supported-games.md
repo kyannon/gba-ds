@@ -1566,7 +1566,7 @@ The one release, for the USA and Europe.
 - The second screen fades to white or black with the game. While people talk or the game is paused, the last picture stays.
 - While you have the map open yourself, and on the title and story screens, it shows the logo.
 
-Bosses and the later planets haven't been tried by playing up to them.
+Known issues: on the New 3DS, the sky is missing from the strip at the top of the game screen where the figures were, and the figures have black boxes behind them on the second screen. Bosses and the later planets haven't been tried by playing up to them.
 
 ## The Sims Bustin' Out
 
