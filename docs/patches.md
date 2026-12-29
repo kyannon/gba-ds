@@ -64,6 +64,9 @@ the repo. Fixtures for the tested ones are in the fixtures repo's
 | Pinball Tycoon | `A2TE` | No Confederate Flag (cmyksoda) | romhack | Pinball Tycoon (USA) (No Confederate Flag).ips | 4786 | `61d46b01` | `1c4d3fdf` | `9f177a88` | yes: the table over both screens (`pt-us-gold-rush-bot-patch-noflag`), its pictures as the plain game's but for the flag |
 | Pinball Tycoon | `A2TP` | No Confederate Flag (cmyksoda) | romhack | Pinball Tycoon (Europe) (No Confederate Flag).ips | 4786 | `ce17726c` | `5d52be1e` | `0acd6fb8` | yes: the table over both screens (`pt-eu-gold-rush-patch-noflag`), its pictures as the plain game's but for the flag |
 | Pokémon FireRed | `BPRE` | FRLG+ 1.5.1 | romhack | frlgPlus.bps | 1549850 | `822a852b` | `dd88761c` | `964763c0` | yes (the Party and the Town Map; the Bag's pockets wrap round, found by their tab) |
+| Super Robot Taisen J | `B6JJ` | English translation 1.0 (Romhacking Aerie) | translation | srwjpat.xdelta | 1804520 | `29db45e4` | `c956fd37` | `3b3cd715` | yes (every rule, SRTJ-3) |
+| Super Robot Taisen J | `B6JJ` | English translation 1.13 (GameTranslate) | translation | SRWJ_English_v1.13.bps | 6528821 | `359b5206` | `c956fd37` | `7bbf87c3` | yes (every rule; its own window values, SRTJ-3) |
+| Super Robot Taisen J | `B6JJ` | English translation 1.14 (GameTranslate) | translation | SRWJ_English_v1.14.bps | 6529244 | `5c45c004` | `c956fd37` | `0f0eec5c` | yes (as 1.13) |
 | The Lost Vikings | `ALVP` | Palette restoration v1.0 | colour | Lost Vikings, The (Europe) (En,Fr,De,Es) Palette Restoration v1_0.ips | 3485 | `c4356eb6` | `1c008d32` |  |  |
 | Mother 1+2 | `A2UJ` | English v1.01 (fan translation by Jeffman and Tomato) | translation | mother12.ips | 165587 | `4e04ba9e` | `0a44569c` | `7b1ff152` | yes |
 | Mother 3 | `A3UJ` | English v1.3a (fan translation) | translation | mother3_1.3a.ups | 1547180 | `d849ce95` | `42ac9cb9` | `e73b0f7d` | yes |

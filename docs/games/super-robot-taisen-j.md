@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `B6JJ` Japan (Japan only) |
 | Dumps | `B6JJ` cartridge `c956fd37` (tested) |
-| Mods | `B6JJ` English translation 1.0 by the Romhacking Aerie `3b3cd715` (tested), English translation 1.13 by GameTranslate `7bbf87c3` (tested) |
+| Mods | `B6JJ` English translation 1.0 by the Romhacking Aerie `3b3cd715` (tested), English translation 1.13 by GameTranslate `7bbf87c3` (tested), English translation 1.14 by GameTranslate `0f0eec5c` (tested) |
 | Profile | `src/profiles.c`: the `B6JJ` entry (srj_compose) |
 | Tests | `tests/regress/super-robot-taisen-j.json` (`tools/regress.py super-robot-taisen-j`) |
 | Toggle | `none`: one picture at a time (GEN-14) |
@@ -22,7 +22,7 @@ A first version (Dec 27, 2026), written to match Super Robot Taisen: Original Ge
 
 **SRTJ-2. In a battle, by default: the Mission screen.** When none of SRTJ-4 to SRTJ-6 applies, the map menu's Mission screen (作戦目的: the winning and losing conditions), as the game draws it: it fills the whole screen. With the cursor on an empty square, with the map menu open, on SELECT's minimap, and in the enemy's turn. It's taken in the player's turn and kept for that battle (a state loaded from another battle, or from earlier in it, has it taken again); a state loaded in the enemy's turn shows the logo until the player's next turn.
 
-**SRTJ-3. Every version.** Japan's is the only release. The two English translations follow every rule here: the Romhacking Aerie's (1.0) keeps the same memory and the same screens, with its own text; GameTranslate's (1.13, Dec 28) keeps the same memory but redraws the windows and menus (the unit's window has its own layout, its bar is 6 rows high), and the second screen shows its windows as it draws them.
+**SRTJ-3. Every version.** Japan's is the only release. The two English translations follow every rule here: the Romhacking Aerie's (1.0) keeps the same memory and the same screens, with its own text; GameTranslate's (1.13 and 1.14, Dec 28) keeps the same memory but redraws the windows and menus (the unit's window has its own layout, its bar is 6 rows high), and the second screen shows its windows as it draws them.
 
 **SRTJ-4. A unit under the cursor: its window.** With the cursor free on a unit (the player's, an enemy's or another side's), the status window B brings up for it (the pilot, the robot, their numbers), as the game draws it: it fills the whole screen. It stays while the game screen shows more of that unit (its window, its move range).
 
@@ -57,11 +57,11 @@ A first version (Dec 27, 2026), written to match Super Robot Taisen: Original Ge
 - The bar: BG0 rows 17-19 (BG0's map at 0x06000000, its blank tile 0x03FF), drawn about 6 frames after the cursor stops (0x02034B88 counts the frames it has rested). The map menu's "end the phase?" question starts at row 16.
 - B's window comes in 20 frames (0x0202ECF7 is 4 from the 8th); its unit's name at x 2-134, y 104-118. The battle forecast: the player's unit always on the right, its unit's name at x 122-236, y 24-38 (the same pixels as in its window); the enemy's on the left.
 - The map menu: A on an empty square (End Phase, Units, Mission, BGM, Search, System, Save); Mission is the third. START on the map asks "Save?"; it doesn't skip story scenes.
-- GameTranslate's 1.13 (a 21.9 MB ROM: 0x09000000 holds 0x0000012C, past a 16 MB ROM's end): the screen byte's values for B's window are 2 (the weapons too) and for the Mission screen 8 (a unit's commands too: those come only on a unit, the Mission screen only from an empty square); the map menu 12 and the forecast 9 as Japan's. Its bar: BG0 rows 14-19. Its window's unit name at x 2-160, y 104-118; the forecast's as Japan's. The Aerie's: everything as Japan's.
+- GameTranslate's 1.13 and 1.14 (a 21.9 MB ROM: 0x09000000 holds 0x0000012C, past a 16 MB ROM's end): the screen byte's values for B's window are 2 (the weapons too) and for the Mission screen 8 (a unit's commands too: those come only on a unit, the Mission screen only from an empty square); the map menu 12 and the forecast 9 as Japan's. Its bar: BG0 rows 14-19. Its window's unit name at x 2-160, y 104-118; the forecast's as Japan's. The Aerie's: everything as Japan's.
 - The title's lettering is on BG0 alone from frame 1400 (Japan), 2000 (the Aerie's) and 2100 (GameTranslate's, after its own credits screen), and stays.
 
 ## For the merge
 
-- Changelog (New games): Super Robot Taisen J (Japan): the Mission screen in a battle, the window of the unit under the cursor, your picked unit's window through its turn and the window of the unit an enemy attacks; the unit bar along the bottom of the game screen is left off. Both English translations (the Romhacking Aerie's 1.0 and GameTranslate's 1.13) work the same.
+- Changelog (New games): Super Robot Taisen J (Japan): the Mission screen in a battle, the window of the unit under the cursor, your picked unit's window through its turn and the window of the unit an enemy attacks; the unit bar along the bottom of the game screen is left off. Both English translations (the Romhacking Aerie's 1.0 and GameTranslate's 1.13 and 1.14) work the same.
 - Wiki (Supported games): Super Robot Taisen J (Japan; the Romhacking Aerie's and GameTranslate's English translations). In a battle, the second screen shows the Mission screen (the winning and losing conditions), and switches to the status window of the unit under the cursor; once you pick a unit, its window stays for its turn, and in the enemy's turn it shows the window of the unit being attacked. The unit bar along the bottom of the game screen is hidden, since the second screen shows the same unit. Outside battles and during conversations: the logo.
 - docs/games/README.md: Super Robot Taisen J, SRTJ, `B6JJ`.
