@@ -24639,6 +24639,56 @@ static bool ppg_armed_e(Emu* g) {
 static const SpriteRule nsuTotal = { 190, 2, 204, 6, 0, 1023, 0, 1u << 8, 0, 1u << 0, 0, 1 };
 static const SpriteRule nsuGauge = { 0, 36, 6, 44, 0, 1023, 0, 1u << 8, 0, 1u << 4, 0, 1 };
 
+/* ------------------------------------------------------ Ace Combat Advance (docs/games/ace-combat-advance.md) */
+#define ACA_V_HUD 0xF0000001u
+#define ACA_V_PAUSED 0xF0000002u
+#define ACA_V_EARLY 0xF0000003u
+#define ACA_LOOP 0x030014B0u /* the main loop's routine */
+#define ACA_MISSION 0x0800B839u
+#define ACA_PAUSED 0x030014F2u
+#define ACA_BANNER 0x03006079u /* the banner up (SCRAMBLE, MISSION START, MISSION FAILED); 0: none */
+#define ACA_CLOCK 0x03007050u /* the mission's frames: the instruments come up at 512 in every mission */
+#define ACA_RESULT 0x0300706Cu /* how the mission ended; 0: not yet */
+/* the radar's disc: 64x64, tile 32, palette 1, priority 1 */
+static bool aca_disc(const uint16_t o[4]) {
+	return (o[0] & 0xC300) == 0 && (o[1] & 0xC000) == 0xC000 && (o[2] & 0xFFFF) == (32 | 1 << 10 | 1 << 12);
+}
+/* the instruments up: in a mission with no banner, or one that's over (MISSION FAILED), or the radar drawn all the same
+ * (START twice during the take-off); three frames ahead, so that the ground is behind them as they come (ACA-2, ACA-5, ACA-7) */
+static uint32_t aca_virt(Emu* e, uint32_t addr) {
+	if (emu_read32(e, ACA_LOOP) != ACA_MISSION) return 0;
+	const bool up = !emu_read8(e, ACA_BANNER) || emu_read16(e, ACA_RESULT) || emu_read32(e, ACA_CLOCK) >= 509;
+	/* (paused during the take-off: the logo) */
+	if (addr == ACA_V_EARLY) return !up && emu_read16(e, ACA_PAUSED);
+	if (addr == ACA_V_PAUSED) return emu_read16(e, ACA_PAUSED) != 0;
+	if (addr != ACA_V_HUD) return 0;
+	if (up) return 1;
+	for (int i = 0; i < 128; ++i) {
+		uint16_t o[4] = { 0 };
+		for (int k = 0; k < 3; ++k) o[k] = emu_read16(e, 0x07000000u + i * 8 + k * 2);
+		if (aca_disc(o)) return 1;
+	}
+	return 0;
+}
+/* The pause menu darkens the game screen; the second screen stays as it was, in a state loaded there too (ACA-6). The
+ * other fades are followed (ACA-7) */
+static int aca_lit(Emu* e, int* white) {
+	*white = 0;
+	return aca_virt(e, ACA_V_PAUSED) ? 256 : screen_fade_lit(e, white);
+}
+/* The radar and the marks round it 8 pixels up and left in the HUD's own picture, so that none is cut off at the game
+ * screen's edge before it goes to the middle (ACA-3) */
+static void aca_shift(const uint16_t (*oam)[4], uint16_t (*out)[4]) {
+	for (int i = 0; i < 128; ++i) {
+		const uint16_t* o = oam[i];
+		const int tile = o[2] & 0x3FF;
+		const bool mark = (o[0] & 0xC300) == 0 && (o[1] & 0xC000) == 0 && (o[2] & 0xFC00) == 1 << 12 && tile >= 96 && tile <= 103;
+		if (!mark && !aca_disc(o)) continue;
+		out[i][0] = (uint16_t) ((o[0] & 0xFF00) | ((o[0] - 8) & 0xFF));
+		out[i][1] = (uint16_t) ((o[1] & 0xFE00) | ((o[1] - 8) & 0x1FF));
+	}
+}
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -27476,6 +27526,38 @@ static const MapProfile profiles[] = {
 			.drop = true,
 			/* the game's fades (MMZ-6) */
 			.fadeLit = mmz_lit,
+		},
+	},
+	{
+		/* Ace Combat Advance (docs/games/ace-combat-advance.md): in a mission every instrument is a sprite, over one
+		 * turning ground layer (BG3, mode 2) */
+		.codes = { "BAEE" },
+		.title = "Ace Combat Advance",
+		.logoOnly = true,
+		/* the lettering, painted into the title's picture for its first seconds, before PRESS START (ACA-1) */
+		.logo = { .wait = 1090, .mask = &logoMaskACA },
+		.virt = aca_virt,
+		.logoIf = { { ACA_V_EARLY, 1, 1, 4 } },
+		.hud = {
+			.on = { { ACA_V_HUD, 1, 1, 4 } },
+			/* paused, the game takes them off: the picture as it was, in states too (ACA-6) */
+			.stay = { { ACA_V_PAUSED, 1, 1, 4 } },
+			.freeze = { { ACA_V_PAUSED, 1, 1, 4 } },
+			.statePic = true,
+			.objs = { /* the damage, the throttle, the time and the score */
+			          { -64, -64, 255, 90, 0, 183, 0, 1u << 0 },
+			          /* the radar's disc, and the marks round it */
+			          { 160, 80, 255, 175, 32, 32, 1, 1u << 1, 0, 1u << 3 }, { 160, 80, 255, 175, 96, 103, 0, 1u << 1, 0, 1u << 0 },
+			          /* the weapon, or a radio message in its place (ACA-4) */
+			          { -64, 110, 100, 175, 184, 1023, 0 } },
+			.shift = aca_shift,
+			.fadeLit = aca_lit,
+			.fadeLitHud = true,
+			/* the disc's middle (198, 118 as shifted) to the screen's, 1 1/2 times its size (ACA-3) */
+			.moves = { { 162, 80, 239, 159, 'X', 66, 'Y', 23, .q = 3 } },
+			.black = true,
+			/* the ground as they come up (ACA-5) */
+			.still = { .layers = 0x8, .dim = 50, .once = true, .anew = true, .when = { { ACA_V_HUD, 1, 1, 4 } } },
 		},
 	},
 	{

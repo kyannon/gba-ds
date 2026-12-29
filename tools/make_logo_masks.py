@@ -43,6 +43,8 @@ full-screen title picture rather than drawn on a layer of their own.
         of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
         are given with it)
     tools/make_logo_masks.py UY=AYIE.png  (Urban Yeti!: the title frame at the logo's frame, see uy)
+    tools/make_logo_masks.py ACA=BAEE.png ACAP=BAEE-start.png  (Ace Combat Advance: the title's frame with the
+        lettering, 1090, and with PRESS START, 1490, see aca)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
     tools/make_logo_masks.py NSU=BNSE.png NSU2=BNFE.png NSMW=BNWE.png SRR=A4AE.png SRRE=A4AX-logo.png DR3=B3RE.png
@@ -2067,6 +2069,22 @@ def sss(a):
     return ink | star | ((xx >= 10) & (xx <= 228) & (yy >= 52) & (yy <= 58))
 
 
+def aca(a, plain):
+    """Ace Combat Advance (USA, Europe): the title is one painting (display mode 4), its white lettering in front of the
+    planes and the clouds (ACA-1). The lettering is what's near white and lighter than the same painting without it (the
+    title once PRESS START is up); under PRESS START's own letters, which that one has, what's
+    near white alone. Kept: the
+    pieces with pure white in them, ACE COMBAT, the line under it and ADVANCE, not its TM nor the lines below."""
+    mn, was = a.min(axis=2).astype(int), plain.min(axis=2).astype(int)
+    yy, xx = np.mgrid[0:H, 0:W]
+    ink = (mn >= 142) & ((mn - was >= 22) | (was >= 225) | (mn >= 225))
+    ink |= ((mn >= 188) & (xx <= 36)) | ((mn >= 165) & (xx >= 49) & (xx <= 63) & (yy >= 124))  # two As before a pale cloud
+    ink &= (xx >= 12) & (xx <= 227) & (yy >= 100) & (yy <= 135) & ~((yy >= 129) & (xx >= 190))
+    lab, n = ndimage.label(ink, np.ones((3, 3), int))
+    white = ndimage.sum(mn >= 235, lab, range(1, n + 1))
+    return np.isin(lab, [i + 1 for i, v in enumerate(white) if v >= 5])
+
+
 def uy(a):
     """Urban Yeti! (USA, Europe): the title is one painting (display mode 4), its URBAN YETI! in front of the moon
     (UY-1). The lettering is its flat red and its yellow to brown, and round it, 4 pixels wide, the lines painted
@@ -2423,10 +2441,10 @@ MASKS = (("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, 
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("SSS", sss),
-         ("RCRJ", rcr_jpn), ("UY", uy),
+         ("RCRJ", rcr_jpn), ("UY", uy), ("ACA", lambda a: aca(a, FRAMES["ACAP"])),
          ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
+INPUTS = ("SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL", "ACAP")
 
 
 def runs(mask):
