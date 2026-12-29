@@ -183,6 +183,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Hamtaro: Ham-Ham Games](hamtaro-ham-ham-games.md) | HHG | `B85A` `B85P` |
 | [Alien Hominid](alien-hominid.md) | AH | `BAHP` |
 | [Sabre Wulf](sabre-wulf.md) | SW | `AWUE` + 1 |
+| [CIMA: The Enemy (Frontier Stories in Japan)](cima-the-enemy.md) | CIMA | `BCME` `BCMJ` |
 
 ## General rules
 

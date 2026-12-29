@@ -18,6 +18,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Castlevania: Aria of Sorrow | `A2CE` `A2CP` `A2CJ` | map | JonataGuitar's Recolor v1.02 and Symphony of the Colors (USA) |
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
 | Castlevania: Harmony of Dissonance | `ACHE` `ACHP` `ACHJ` | map | Recolor by JonataGuitar and sorrow (USA) |
+| CIMA: The Enemy (Frontier Stories in Japan) | `BCME` `BCMJ` (no European release) | walking about: the party screen, with everyone's health | |
 | Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
 | Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan) | `AC8E` `AC8P` `AC8J` | in a level: the pause screen without its choices, its crystals, powers, gems, gem shards and relics turning; the logo while paused | |
 | Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan) | `ACQE` `ACQP` `ACUJ` | in a level: the pause screen without its choices, its crystals, powers, gems, relics and time trial turning; the logo while paused | |
@@ -199,6 +200,14 @@ The European release (the game came out in Europe only).
 GBA DS keeps a list of the ROMs it's made for: [gba-ds-supported.dat](https://github.com/kyannon/gba-ds/blob/main/dat/gba-ds-supported.dat) ([download](https://raw.githubusercontent.com/kyannon/gba-ds/main/dat/gba-ds-supported.dat)). It's No-Intro's own entries for every official dump of the games above: each release's cartridge, its later revisions, and its Virtual Console and collection dumps. Load it into a ROM manager such as RomVault, clrmamepro or igir to check that your copies are clean, or to pick out the supported games from a collection. It's updated as games are added, so get it again after each update.
 
 Romhacks and patched ROMs aren't in it, so a ROM manager will call them unknown: GBA DS itself still knows the tested ones (below).
+
+## CIMA: The Enemy
+
+The USA release, and Japan's Frontier Stories.
+
+While you walk about, in towns and in the gates, the second screen shows the game's party screen: Ark's health and equipment, your items, and the health of everyone in your group. Ark's name and health bar are there instead of on the game screen. The party screen stays while people talk.
+
+On the title screen, and while you have the party screen open yourself, the second screen shows the logo. The game has no map of the gates to show.
 
 ## Romhacks and patched ROMs
 
