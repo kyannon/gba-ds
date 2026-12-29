@@ -19,7 +19,7 @@ The fight is seen from above, with instruments in all four corners of the screen
 
 ## Rules
 
-**ACA-1. Logo.** The logo is the title screen's white lettering: ACE COMBAT, the line under it and ADVANCE, without the planes behind it, the TM or the lines below.
+**ACA-1. Logo.** The logo is the title screen's white lettering: ACE COMBAT, the line under it and ADVANCE, without the planes behind it, the TM or the lines below. The letters are whole, with their soft grey edges and thin bars, and have a black border, one pixel wide all round, as on the title. GBA DS draws the border: the title's own is a dark grey that would be lost on the second screen (the owner's report, Dec 29, 2026).
 
 **ACA-2. In a mission: the instruments.** From the moment the game brings them up, after MISSION START, the time, the score, the damage, the throttle, the weapon and its ammunition are on the second screen, each where the game puts it and at its own size. They are gone from the game screen. They change color as the game changes them: red when you are hit. They stay there, all of them, for as long as the mission goes on. That includes the weapon and its ammunition during a radio message, when the game takes them off its own screen (ACA-4): GBA DS draws them in the same place from the cartridge's own graphics, in their colors of the moment, with the count going down as you fire.
 

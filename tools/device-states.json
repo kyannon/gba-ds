@@ -11,7 +11,7 @@
     "6": ["us-paused.ss", "A game saved while paused: the instruments are there at once. START: the game goes on (ACA-6)."],
     "7": ["us-failed.ss", "MISSION FAILED: the instruments are gone, the ground stays, the message is on the game screen, and both screens fade to black together. Then the logo (ACA-7, ACA-8)."],
     "8": ["us-select-mission.ss", "All 12 missions to choose from, with the logo. Fly any of them (ACA-8)."],
-    "9": ["us-title.ss", "The title: the logo (ACA-1)."]
+    "9": ["us-title.ss", "The title: the logo. Every letter is whole, the middle bar of the E in ACE too, with a thin black border all round (ACA-1)."]
    }
   },
   "boktai-3-sabatas-counterattack": {

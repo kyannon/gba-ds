@@ -2071,18 +2071,31 @@ def sss(a):
 
 def aca(a, plain):
     """Ace Combat Advance (USA, Europe): the title is one painting (display mode 4), its white lettering in front of the
-    planes and the clouds (ACA-1). The lettering is what's near white and lighter than the same painting without it (the
-    title once PRESS START is up); under PRESS START's own letters, which that one has, what's
-    near white alone. Kept: the
-    pieces with pure white in them, ACE COMBAT, the line under it and ADVANCE, not its TM nor the lines below."""
+    planes and the clouds (ACA-1): ACE COMBAT, the line under it and ADVANCE, not its TM nor the lines below. First the
+    pieces near white and lighter than the same painting without them (the title once PRESS START is up; under PRESS
+    START's own letters what's near white alone); then the greys they are smoothed with, and the thin bars painted in grey
+    alone (the middle of both Es); then the border round it all, a pixel wide, drawn black: the title's own
+    is a dark grey that can't be told from the idle screen's, and over a cloud half cloud."""
     mn, was = a.min(axis=2).astype(int), plain.min(axis=2).astype(int)
     yy, xx = np.mgrid[0:H, 0:W]
+    area = (xx >= 12) & (xx <= 227) & (yy >= 100) & (yy <= 135) & ~((yy >= 129) & (xx >= 190))
     ink = (mn >= 142) & ((mn - was >= 22) | (was >= 225) | (mn >= 225))
     ink |= ((mn >= 188) & (xx <= 36)) | ((mn >= 165) & (xx >= 49) & (xx <= 63) & (yy >= 124))  # two As before a pale cloud
-    ink &= (xx >= 12) & (xx <= 227) & (yy >= 100) & (yy <= 135) & ~((yy >= 129) & (xx >= 190))
-    lab, n = ndimage.label(ink, np.ones((3, 3), int))
+    lab, n = ndimage.label(ink & area, np.ones((3, 3), int))
     white = ndimage.sum(mn >= 235, lab, range(1, n + 1))
-    return np.isin(lab, [i + 1 for i, v in enumerate(white) if v >= 5])
+    m = np.isin(lab, [i + 1 for i, v in enumerate(white) if v >= 5])
+    around = np.ones((3, 3), bool)
+    side = ndimage.generate_binary_structure(2, 1)
+    m |= ndimage.binary_dilation(m, side) & (mn >= 96) & area
+    # the middle bars of both Es, with the serif at their end
+    bars = ((yy >= 104) & (yy <= 113) & (xx >= 66) & (xx <= 73)) | ((yy >= 125) & (yy <= 131) & (xx >= 180) & (xx <= 186))
+    bars |= (yy >= 100) & (yy <= 101) & (xx >= 46) & (xx <= 51) & (mn >= 148)  # and the top of ACE's C, under PRESS START's P
+    for _ in range(8):
+        m |= ndimage.binary_dilation(m, side) & (mn >= 112) & bars
+    ring = ndimage.binary_dilation(m, around) & ~m
+    patch = np.full((H, W), -1, int)
+    patch[ring] = 0
+    return m | ring, patch
 
 
 def uy(a):
