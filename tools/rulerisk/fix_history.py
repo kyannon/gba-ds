@@ -43,6 +43,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 FIXES = {
 	"b2d9d61b": ("need-for-speed-underground-2", "GEO", "INCOMPLETE"),  # device (the owner, Dec 28, a bug report): a drift event's total moved away from the edge its box hangs from
 	"5a136019": ("need-for-speed-underground-2", "TIM", "RACE"),  # device (the owner, Dec 28, eight driving games 1): the same as Underground's
+	"f7c3dc47": ("yggdra-union", "MAC", "STICKY"),  # device: kept pages empty on a second start in the same run: black
+	"d40e8cc7": ("yggdra-union", "REG", "INCOMPLETE"),  # device: the intro fades by a few colours at a time, with no register: the logo stayed lit
 	"503980bf": ("riviera-the-promised-land", "MAC", "STICKY"),  # device: kept pages empty on a second start in the same run: black
 	"503980bf/2": ("riviera-the-promised-land", "TIM", "RACE"),  # device: the little map on the game screen for a frame as a screen closes
 	"eaeb23e8": ("riviera-the-promised-land", "LOGO", "CONTENT"),  # device: the title's lettering cut out of a painting looked rough
@@ -1259,6 +1261,8 @@ FIX_DETAIL = {
 	"e1632c6b/2": dict(rule="SSC-10", fix="sturdy"),  # the menu's own flag for a Map page
 	"6e6b8f5f": dict(rule="SBD-3", fix="sturdy"),  # by the game's own byte for the line
 	"116eefe0": dict(rule="TK-8", fix="sturdy"),  # the game screen itself read each frame
+	"d40e8cc7": dict(rule="YU-8", fix="sturdy"),  # read off the picture
+	"f7c3dc47": dict(rule="YU-2", fix="sturdy"),  # forgotten with their pictures
 	"eaeb23e8": dict(rule="RIV-1", fix="sturdy"),  # another screen of the game's, plain lettering on black
 	"eaeb23e8/2": dict(rule="RIV-2", fix="sturdy"),  # by the game's own screen byte
 	"503980bf": dict(rule="RIV-3", fix="sturdy"),  # forgotten with their pictures

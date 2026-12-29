@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 676 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 679 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -4011,6 +4011,21 @@ game (
 	language "English / French / German / Spanish / Italian"
 	serial "AZWP"
 	rom ( name "WarioWare, Inc. - Minigame Mania (Europe) (En,Fr,De,Es,It) (Virtual Console).gba" size 8388608 crc 1FE34E43 md5 19183A3438256A96B07026BC9C2265BF sha1 DCA921C60B3686BE6B3A5FEEEC7A4F37A921AEE3 serial "AZWP" )
+)
+game (
+	name "Yggdra Union (Japan)"
+	region "Japan"
+	rom ( name "Yggdra Union (Japan).gba" size 33554432 crc BF53A3D2 md5 CA6FAB20BA47EF78F9383BD9FB7E0738 sha1 B55D786FD8F80E71D24097AE45F5FCC5948F395B )
+)
+game (
+	name "Yggdra Union - We'll Never Fight Alone (Europe)"
+	region "Europe"
+	rom ( name "Yggdra Union - We'll Never Fight Alone (Europe).gba" size 33554432 crc 2931D6A8 md5 85853646EE8ED8269A442A13BFFC6E0D sha1 7B65074CB5D75D8F12692A21E2BE77FA963F10E2 )
+)
+game (
+	name "Yggdra Union - We'll Never Fight Alone (USA)"
+	region "USA"
+	rom ( name "Yggdra Union - We'll Never Fight Alone (USA).gba" size 33554432 crc 84B5666C md5 1D651567D1A5A91C93983C5B9AF79421 sha1 75697060A9C262FD00552DDD06FAEC82FC310282 )
 )
 game (
 	name "Yoshi Topsy-Turvy (USA)"

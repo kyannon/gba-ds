@@ -4907,6 +4907,27 @@
     "8": ["us-title.ss", "The title: the logo (UY-1)."]
    }
   },
+  "yggdra-union": {
+   "Yggdra Union - We'll Never Fight Alone (USA)": {
+    "1": ["us-field.ss", "The cursor on Milanor: his Status page. Right: Flunky's. Right again, empty ground: the Conditions screen. Now close the game, start it again from the list and load this slot again, then do the same with Europe's and Japan's: the pages come up every time, never black (YU-2, YU-3)."],
+    "2": ["us-turn3.ss", "The third turn, a unit less: Milanor's page; the toggle turns to the card Mind Change (YU-2, YU-4)."],
+    "3": ["us-after-fight.ss", "Press L, UP, A, A to end the turn: Milanor's page stays through the enemy's turn and fight, then the logo at the choice of a card (YU-5, YU-6)."],
+    "4": ["us-union.ss", "Load slot 1 first, then this one: a union formed. Press A: the page stays through the fight (YU-5)."],
+    "5": ["us-talk-during.ss", "Load slot 1 first, then this one: talk in the middle of a battle, and the page stays (YU-5)."],
+    "6": ["us-card-choice.ss", "Choosing the turn's card: the logo (YU-6)."],
+    "7": ["us-talk-before.ss", "The talk before a battle: the logo (YU-6)."],
+    "8": ["us-last-fight.ss", "A unit is already picked up: Milanor's page all the same. Press B to put him down, then START, DOWN, A: the last fight. The page stays, then the logo from the items won to saving (YU-5, YU-6). The enemy's leader was given 10 morale."],
+    "9": ["us-title.ss", "The title: the logo. Press A: it goes to black and back with the game screen, all through the start of a new game (YU-1, YU-8). Start the game from power-on too: black between the makers' names, white just before the title."]
+   },
+   "Yggdra Union - We'll Never Fight Alone (Europe)": {
+    "1": ["eu-field.ss", "The cursor on Milanor: his Status page; right, Flunky's; right again, the Conditions screen. The toggle: the card Steal (YU-2, YU-3, YU-4)."],
+    "2": ["eu-card-choice.ss", "Choosing the turn's card: the logo (YU-6)."]
+   },
+   "Yggdra Union (Japan)": {
+    "1": ["jp-field.ss", "The cursor on Milanor: his Status page, in Japanese; right, the next unit's; right again, the conditions. The toggle: the card (YU-2, YU-3, YU-4)."],
+    "2": ["jp-card-choice.ss", "Choosing the turn's card: the logo (YU-6)."]
+   }
+  },
   "need-for-speed-underground-2": {
    "Need for Speed - Underground 2 (USA, Europe) (En,Fr,De,It)": {
     "1": ["title.ss", "Title: the idle logo, the steel 2 (NSU2-1, NSU2-6)."],
