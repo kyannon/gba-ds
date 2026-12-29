@@ -221,6 +221,7 @@ static struct {
 static void ww_step(uint32_t keys);
 static void ww_state_loaded(void);
 static float ww_rumble(float level);
+static float gb_rumble(float level);
 static void tilt_step(uint32_t keys);
 
 /* profile swallow: the game's keys held back while it matches (set in ss_setup) */
@@ -5843,8 +5844,9 @@ static void game_under(void* arg) {
 	if (menuOpen) draw_menu();
 }
 
-/* GB-19: a Game Boy cartridge's motor goes on and off from frame to frame, and each change was a command to the
- * device's, which the RG DS Plus froze under. One pulse that runs out by itself, then a rest, as WWT-11's.
+/* GEN-36, GB-19: a game's motor goes on and off from frame to frame, and each change was a command to the device's,
+ * which the RG DS Plus froze under (Drill Dozer: up to 60 in a second). One pulse that runs out by itself, then a rest,
+ * as WWT-11's: for every game with a motor, Game Boy, GBA and through the Game Boy Player.
  * Called once a frame; returns what ui_rumble is to keep the motor at: nothing. */
 static int gbRumWait;   /* frames until the next pulse can start */
 static long gbRumPulses;
@@ -8165,6 +8167,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	trace_memory("game loaded");
 	trace_phase("game");
 	const char* tracePh = "game";
+	/* the press that started it (the list's A) isn't the game's, however long it's held (GEN-37) */
+	suppress_held();
 	while (!done) {
 		Uint64 loopT0 = SDL_GetPerformanceCounter(); /* (before the wait for the frame buffer's thread: capture_throttle counts it) */
 		{
@@ -9232,7 +9236,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	webPlaying = false;
 #endif
 	ui_rumble(0);
-	if (gbRumPulses) fprintf(stderr, "rumble: %ld pulses sent this run (GB-19)\n", gbRumPulses);
+	if (gbRumPulses) fprintf(stderr, "rumble: %ld pulses sent this run (GEN-36)\n", gbRumPulses);
 	gbRumPulses = 0, gbRumWait = 0;
 	tX = trace_since("game exit: live view copies closed", tX);
 	emu_close(&emu); /* flushes the battery save */
