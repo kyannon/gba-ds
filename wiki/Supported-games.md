@@ -4,10 +4,13 @@ The releases listed for each game are supported (for most games, the USA, Europe
 |---|---|---|---|
 | Advance Wars (Game Boy Wars Advance in Japan) | `AWRE` `AWRP` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars 2) | in battles: the intel of the unit under the cursor, or the battle intel | |
 | Advance Wars 2: Black Hole Rising (Game Boy Wars Advance 2 in Japan) | `AW2E` `AW2P` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars) | in battles: the intel of the unit under the cursor, or the battle intel | |
+| Alien Hominid | `BAHP` (Europe only) | in a level: START's gadget (score, lives, continues) with your two bars on it | |
 | Baldur's Gate: Dark Alliance | `BGDE` `BGDP` | the area's map (made from the game's own screens), a red X where you are | |
 | Banjo-Kazooie: Grunty's Revenge | `BKZE` (USA and Europe) `BKZX` `BKZI` `BKZS` (no Japanese release) | the pause screen and the world's Totals, in turn, Banjo's health and the area's name on both, over the area in grey | |
 | Banjo-Pilot | `BAJE` `BAJP` | while racing, the lap and the course map with every racer's head, twice as big, over the course's scenery | |
 | Boktai: The Sun Is in Your Hand (Bokura no Taiyou in Japan) | `U3IE` `U3IP` `U3IJ` | the game's Map, with its clock and the sunrise and sunset times | |
+| Boktai 2: Solar Boy Django (Zoku Bokura no Taiyou in Japan) | `U32E` `U32P` `U32J` (first cartridge and Rev 1) | the START menu's map, with the time and the sunrise and sunset times | |
+| Boktai 3: Sabata's Counterattack (Shin Bokura no Taiyou in Japan) | `U33J` (Japan only) | the START menu's map, with the time and the next sunrise or sunset | English v0.7b |
 | Breath of Fire (Ryuu no Senshi in Japan) | `ABFE` `ABFP` `ABFJ` `ABFX` (Europe's English, French and German release) | the world map on the overworld, the party overview elsewhere and in battles | |
 | Breath of Fire II (Shimei no Ko in Japan) | `AB2E` `AB2P` `AB2J` | the world map on the overworld, the party overview elsewhere and in battles | |
 | Car Battler Joe (Gekitou! Car Battler Go!! in Japan) | `ACBE` `ACBJ` (no European release) | on foot: the Machine and Player status windows, in turn, the money in the Player one; in battles: HP, SP and the radar twice as big, over the arena's sand | |
@@ -15,6 +18,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Castlevania: Aria of Sorrow | `A2CE` `A2CP` `A2CJ` | map | JonataGuitar's Recolor v1.02 and Symphony of the Colors (USA) |
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
 | Castlevania: Harmony of Dissonance | `ACHE` `ACHP` `ACHJ` | map | Recolor by JonataGuitar and sorrow (USA) |
+| CIMA: The Enemy (Frontier Stories in Japan) | `BCME` `BCMJ` (no European release) | walking about: the party screen, with everyone's health | |
 | Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
 | Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan) | `AC8E` `AC8P` `AC8J` | in a level: the pause screen without its choices, its crystals, powers, gems, gem shards and relics turning; the logo while paused | |
 | Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan) | `ACQE` `ACQP` `ACUJ` | in a level: the pause screen without its choices, its crystals, powers, gems, relics and time trial turning; the logo while paused | |
@@ -31,6 +35,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Dragon Ball Z: Buu's Fury | `BG3E` (USA only) | the Scouter's area map; flying, the world map twice as big | |
 | Dragon Ball Z: The Legacy of Goku | `ALGE` `ALGP` (no Japanese release) | the pause menu, with the HP and Ki bars (or the counter SELECT and flying show) in place of its options | |
 | Dragon Ball Z: The Legacy of Goku II (The Legacy of Goku II International in Japan) | `ALFE` `ALFP` `ALFJ` | the Scouter's area map (before the Scouter, the Status page); flying, the world map twice as big | |
+| Driv3r | `B3RE` `B3RP` | the map of the city | |
 | Duel Masters: Kaijudo Showdown | `BD6E` `BD6P` | Card Details of the card under the cursor | |
 | Duel Masters: Sempai Legends | `AA9E` `AA9P` | Card Detail of the card under the cursor; walking around, Map & Objective | |
 | Duel Masters: Shadow of the Code | `BDUE` `BDUP` | Card Details of the card under the cursor | |
@@ -46,15 +51,19 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Fire Emblem (Rekka no Ken in Japan) | `AE7E` `AE7X` (English, French, German) `AE7Y` (English, Spanish, Italian) `AE7J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: The Sacred Stones (Seima no Kouseki in Japan) | `BE8E` `BE8P` `BE8J` | on the map: the status of the unit under the cursor | |
 | Fire Emblem: Fuuin no Tsurugi (The Binding Blade) | `AFEJ` (Japan only) | on the map: the status of the unit under the cursor | FE6 Localization v1.2.1 (English) |
+| Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe) | `AQWE` `AQWP` (no Japanese cartridge) | in a Modern game: the game's name, the score and the misses, twice as big; in a Classic game: the name | |
 | Godzilla: Domination! | `AG4E` `AG4P` `AG4J` (Japan: Gojira: Kaijuu Dairantou Advance) | in a battle: every monster's health bar and name, the timer, and the whole city with each monster's tag | |
-| Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
-| Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; in battle, each in turn from the one choosing | |
+| Golden Sun (Ougon no Taiyou: Hirakareshi Fuuin in Japan) | `AGSE` `AGSD` `AGSF` `AGSI` `AGSS` `AGSJ` | the Status screen, each party member in turn; the game's own map on the world map; in battle, each in turn from the one choosing | |
+| Golden Sun: The Lost Age (Ougon no Taiyou: Ushinawareshi Toki in Japan) | `AGFE` `AGFD` `AGFF` `AGFI` `AGFS` `AGFJ` | the Status screen, each party member in turn; the game's own map on the world map; in battle, each in turn from the one choosing | |
 | Goodboy Galaxy | `2GBP` (the cartridge and digital release; not the Evercade one yet) | in play: the map from the pause screen, the toggle turning through its other pages | |
 | Grand Theft Auto Advance | `BGTE` `BGTP` (no Japanese release) | in the city: the minimap twice as big, the money, health, armor, wanted stars, weapon, the timer or speed and the area's name | |
 | GT Advance Championship Racing (Advance GTA in Japan) | `ACAE` (USA and Europe) `AG7J` | the race's HUD over the course's own scenery, with the course map twice as big | |
 | GT Advance 2: Rally Racing (Advance Rally in Japan) | `AGWE` `AGWP` `AR7J` | the stage's HUD over the stage's own scenery, with the stage gauge twice as big | |
 | GT Advance 3: Pro Concept Racing (Advance GT2 in Japan) | `A2GE` `A2GP` `A2GJ` | the race's HUD, with the course map twice as big, over the course's sky | |
 | Gunstar Super Heroes (Gunstar Future Heroes in Europe) | `BHGE` `BGXJ` `BHGP` | in a stage: the HUD, over the pause screen's blue with the logo; a black bar in its place on the game screen | |
+| Hamtaro: Ham-Ham Games | `B85A` (Japan and USA) `B85P` (Europe) | the medal table, or the schedule by the toggle; in events, the time, record, tries, score and place, over the event's own place | |
+| Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan) | `AH3E` `AH3P` `AH3J` | the map of the places, or the Status by the toggle | |
+| Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan) | `A84P` `A84J` (no USA release) | the town's map, or the Items by the toggle | |
 | Hardcore Pinball | `AH6E` (USA and Europe) (no Japanese release) | the table twice as tall over both screens, live, with the score |  |
 | Harry Potter and the Prisoner of Azkaban (Harry Potter to Azkaban no Shuujin in Japan) | `BHTE` (USA and Europe) `BHTJ` | the party's level, experience, Stamina and Magic from the Status/Equip screen, with the current task | |
 | Harvest Moon: Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi in Japan) | `A4NE` `A4NP` `A4ND` `A4NJ` | the town map, with where you are | |
@@ -88,12 +97,18 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Mega Man Battle Network 4 (Red Sun and Blue Moon; Rockman EXE 4: Tournament Red Sun and Blue Moon in Japan) | `B4WE` `B4BE` `B4WP` `B4BP` `B4WJ` `B4BJ` | MegaMan's status (HP, souls, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Mega Man Battle Network 6 (Cybeast Gregar and Cybeast Falzar; Rockman EXE 6: Dennoujuu Gregar and Dennoujuu Falzar in Japan) | `BR5E` `BR6E` `BR5P` `BR6P` `BR5J` `BR6J` | MegaMan's status (HP, his look, buster) with your money and bug frags, in battles too; the chip and its description while you choose chips; on the net, a map of the area | |
 | Mega Man Zero (Rockman Zero in Japan) | `AZCE` `ARZJ` | the pause menu's status page (health, lives, crystals, weapons); paused, the Cyber-elf list; the logo in full-screen story pictures | |
+| Mega Man Zero 2 (Rockman Zero 2 in Japan) | `A62E` `A62P` `A62J` | the pause menu's status page (health, lives, crystals, weapons); paused, the Cyber-elf list; the logo in full-screen story pictures | |
+| Mega Man Zero 3 (Rockman Zero 3 in Japan) | `BZ3E` `BZ3P` `BZ3J` | the pause menu's status page (health, lives, E-Crystals, weapons, chips); paused, the EX Skills page; the logo in full-screen story pictures | |
+| Mega Man Zero 4 (Rockman Zero 4 in Japan) | `B4ZE` `B4ZP` `B4ZJ` | the pause menu's status page (health, lives, E-Crystals, weapons, EX Skills); paused, the Cyber-elf page; the logo in full-screen story pictures | |
 | Metroid Fusion | `AMTE` `AMTP` `AMTJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement (USA) |
 | Metroid: Zero Mission | `BMXE` `BMXP` `BMXJ` | map; paused, the pause screen's other page (the Status or the map) | Color improvement v1 and v2 (USA) |
 | MOTHER 1+2 | `A2UJ` (Japan only) | MOTHER: walking about, the map where START opens one, else the Status screen, each party member in turn; MOTHER 2: the logo | English fan translation (v1.01, Jeffman and Tomato) |
 | MOTHER 3 | `A3UJ` (Japan only) | walking about: the area map where R opens one, else the Status screen, each party member in turn | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
 | Moto Racer Advance | `A9ME` `A9MP` (no Japanese release) | in a race: the whole HUD, with the nitro meter, lap counter and speedometer twice as big | |
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
+| Need for Speed: Most Wanted | `BNWE` | in a race: the course map, twice as big, with the place, lap, time and rev dial | |
+| Need for Speed: Underground | `BNSE` | in a race: the whole HUD, rev dial and N2O gauge included | |
+| Need for Speed: Underground 2 | `BNFE` | in a race: the whole HUD, 1½ times as big | |
 | Nicktoons Racing | `ANQE` `ANQP` | the race HUD: lap, times, the leading racers and the course map twice as big; the results | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD at twice its size over the stage's scenery (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
@@ -110,13 +125,19 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Pokémon Ruby, Sapphire and Emerald (every language) | `AXVE` `AXPE` `AXVJ` `AXPJ` `AXVD` `AXPD` `AXVF` `AXPF` `AXVI` `AXPI` `AXVS` `AXPS` (Ruby, Sapphire) · `BPEE` `BPEJ` `BPED` `BPEF` `BPEI` `BPES` (Emerald) | the Party and the Pokénav's region map, in turn; only the Party in a battle | Light Platinum, Flora Sky, Glazed 9.1.0, Theta Emerald EX 1; Super MarioMon 1.5.1 and Emerald Rogue EX 2.1.1 (their own ROMs, not patches) |
 | Racing Gears Advance | `BRAE` `BRAP` (no Japanese release) | in a race: the whole HUD as the game draws it, with the course map twice as big, over the track | |
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
+| Rhythm Tengoku | `BRIJ` (Japan only) | in a rhythm game: its title card, held still | Rhythm Heaven Silver beta 13a and beta 14 |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
+| Riviera: The Promised Land (Yakusoku no Chi Riviera in Japan) | `BREE` `BREJ` (two revisions; no European release) | exploring: the area's map; in a battle: the Battle Status of the fighter whose turn it is (toggle for the others) | |
+| Road Trip: Shifting Gears | `A6RE` `AQ2P` `AQ2J` | in a race: the course map, twice as big, with the times, ranking and laps | |
+| Sabre Wulf | `AWUE` `AWUP` (no Japanese release) | in a level: your armor, camera and compass, coins, keys and treasure on one parchment; in a camp: where you are (toggle for the other) | |
 | Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
 | SEGA Rally Championship | `AYLE` `AYLJ` (English) `AYLP` | in a race: the whole HUD, with the rev dial, gear and speed twice as big | |
 | Shantae Advance: Risky Revolution | `CSAE` (Limited Run Games' 2024 cartridge, which has no code of its own) | in play: the HUD at twice its size over the area's sky and sea | |
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
+| Shrek: Swamp Kart Speedway | `AS4E` | in a race: the course map, twice as big, with the time and lap | |
 | The Sims Bustin' Out (The Sims in Japan) | `ASIE` (USA and Europe) `B4PJ` | while you play, the town map from the pause menu's Show Map, your Sim marked on it | |
+| The Simpsons: Road Rage | `A4AE` `A4AX` | driving: the town map, 1½ times as big, with the money, the time and your passenger | |
 | Slime Morimori Dragon Quest: Shougeki no Shippo Dan | `A9KJ` (Japan only; the English fan translation) | walking about: the pause menu's centre page and map, in turn; paused, the page the game isn't showing | the English fan translation |
 | Smuggler's Run | `ASGE` `ASGP` (no Japanese release) | in a mission: the HUD, at its own size and in its place | |
 | Sonic Advance | `ASOE` `ASOP` `ASOJ` | the zone card, with the rings, score, time and lives | |
@@ -137,8 +158,11 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
 | Super Robot Taisen: Original Generation 2 | `B2RE` `B2RJ` | in battle: the window of the unit under the cursor, as big as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission and Btl Mastery screens | |
 | Super Robot Taisen: Original Generation | `AOGE` `AOGP` `AOGJ` | in battle: the window of the unit under the cursor, made as wide as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission screen | |
+| Super Street Fighter II Turbo: Revival | `AXRE` `AXRP` `AXRJ` (Japan: Super Street Fighter II X: Revival) | in a fight: the health bars, time and super gauges, over the two portraits and the stage | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
 | Tales of Phantasia | `AN8E` `AN8P` `AN8J` | on the world map, its little map enlarged; elsewhere the party's HP and TP | |
+| Taxi 3 | `AXQF` | driving: the mission's goal, with the time, speed and distance | |
+| Tekken Advance | `ATKE` `ATKP` `ATKJ` | in a fight: your fighter's Command List | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
 | TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
 | Tom and Jerry in Infurnal Escape | `AIFE` `AIFP` (no Japanese release) | in a level, a map of the whole level made from the game's own pictures, Tom's head where he is; the Final Confrontation, a still of its arena | |
@@ -146,10 +170,12 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Tony Hawk's Pro Skater 2 (SK8 in Japan) | `ATHE` (USA and Europe) `ATHF` `ATHD` `ATHJ` | the goal sheet for the current run | |
 | Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list, over the level in grey; optional four-button layout | |
 | Top Gear Rally (TG Rally in one of its European releases) | `BTGE` `BTGX` `BTGP` (TG Rally) `AYEJ` | in a race: the HUD, with the map twice as big | |
+| Urban Yeti! | `AYIE` (USA and Europe; no Japanese release) | walking about: the clock and your health, twice as big, over the pause screen's painting; in the minigames: their own counters | |
 | V-Rally 3 | `AVRE` `AVRP` `AVRJ` | the stage's HUD, with the course map twice as big, over the stage's sky and hills | |
 | Wario Land 4 (Wario Land Advance in Japan) | `AWAE` (USA and Europe) `AWAJ` | in levels: the pause screen, with the hearts, money, coins and the treasures found; in boss fights: the HUD | Color palette enhancement 1.1 (USA and Europe) |
 | WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
 | WarioWare: Twisted! (Mawaru Made in Wario in Japan) | `RZWE` `RZWJ` (no European release tried) | the logo on white, tilting with the device's gyro; in Touch mode, the game's menu wheel turning with your finger | |
+| Yggdra Union: We'll Never Fight Alone (Yggdra Union in Japan) | `BYUE` `BYUP` `BYUJ` | on the battlefield: the Status page of the unit under the cursor, or what wins and loses the battle on empty ground (toggle for the turn's card) | |
 | Yoshi Topsy-Turvy (Yoshi's Universal Gravitation in Europe, Yoshi no Banyuuinryoku in Japan) | `KYGE` `KYGP` `KYGJ` | tilt with L and R; in a level, the game's HUD, its sky and Yoshi turning as you tilt; elsewhere the logo, turning | |
 | Yu-Gi-Oh! The Eternal Duelist Soul (Yu-Gi-Oh! Duel Monsters 5 Expert 1 in Japan) | `AY5E` `AY5J` | Card View of the card under the cursor | |
 | Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel (Yu-Gi-Oh! Duel Monsters International: Worldwide Edition in Japan, and its original, Duel Monsters 6 Expert 2) | `AYWE` `AYWP` `AYWJ` `AY6J` | Card View of the card under the cursor | |
@@ -162,6 +188,16 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Zoids: Legacy (Zoids Saga II in Japan) | `AZ2E` `AZ2J` (no European release) | the map screen; in battles, the Status of the Zoid choosing | |
 
 The codes are what `<CODE>` means in logo and overlay file names (see [Playing](Playing#logos) and [[Overlays]]).
+
+## Alien Hominid
+
+The European release (the game came out in Europe only).
+
+- **In a level,** on foot, driving or in the saucer, the second screen shows the gadget that START opens: your score, lives and continues. The two bars from the top left of the game screen, with their icons, are on it too, at twice their size.
+- A boss's bar and the arrows stay on the game screen. The heart and coin the game shows for a moment as you lose a life aren't shown: the gadget counts them.
+- Paused, the last picture stays. The second screen fades to black and back with the game.
+- Everywhere else (the title, the menus, a level's card, the story, the high scores), the logo.
+- The mini-games on the gadget show the logo. Bosses past the first level haven't been tried yet.
 
 ## Checking your ROMs
 
@@ -236,6 +272,27 @@ The USA, European and Japanese (Bokura no Taiyou) releases.
 - **The sun sensor:** the cartridge's solar sensor reads 6 of 10 to begin with, so the sun gauge isn't empty (`solar_level` in `gba-ds.cfg` sets that, from 0 to 10). Swipe up from the bottom of the touchscreen for the quick bar: its **Sun** row has **Dark**, **-**, **+** and **Full** to change the sunlight while you play, as RetroArch's sun sensor buttons do (for the ice dungeons, where shading the sensor keeps the ice from melting). The level is kept for the game.
 - Known: the Europe and Japan releases were checked on their logos and by start-up only. Not tried yet: bosses, the Solar Station and the World map.
 
+## Boktai 2: Solar Boy Django
+
+The USA, European and Japanese (Zoku Bokura no Taiyou) releases.
+
+- **While you walk about and fight,** bosses included, the second screen shows the **map** from the START menu, with your character's face where you are (Django's, Dark Django's or Sabata's) and the coffin beside it when you drag one. Below it are the area's name and the time. Where the game has no map (the Battle Arena, for one), it shows the game's own "unknown" page.
+- **At the top right** are the times of **sunrise** and **sunset**, the lines the ITEM page shows (SELECT + A there switches between them). Europe has a small moon and sun for them. They and the time are looked at about every 30 seconds, so they can lag a little behind the game.
+- In conversations, scenes and the menu, the last map stays. At the title, on the file menu and in the set-up, the second screen shows the logo.
+- **The sun sensor:** the quick bar's **Sun** row, as in Boktai.
+- Known: the times cover the top right corner of the map. Not tried: Europe in French, German, Italian and Spanish.
+
+## Boktai 3: Sabata's Counterattack
+
+The Japanese release (Shin Bokura no Taiyou, the only one), and the English patch v0.7b, as a patched ROM or as its `.ips` patch on the Japanese ROM.
+
+- **While you walk about and fight,** bosses included, the second screen shows the **map** from the START menu, with Django's face where you are, the place's name and the time. Until you find a floor's map, it shows the game's own "unknown" page (不明).
+- **At the top right** is the time of the next **sunrise** (日の出, at night) or **sunset** (日の入, by day), the line the STATUS page shows. It and the time are looked at about every 30 seconds, so they can lag a little behind the game.
+- **Where the game's menu has no map,** the second screen shows the logo: San Miguel's shops and houses, the opening and its boss, the last area, the boss missions and the bike race.
+- In conversations, scenes and the menu, the last map stays. At the title, on the file menu and in the set-up, the second screen shows the logo.
+- **The sun sensor:** the quick bar's **Sun** row, as in Boktai.
+- Known: the sun's time covers the top right corner of the map. With the English patch, 日の出, 日の入 and the "unknown" page stay in Japanese, as the patch leaves them. Not tried: the patch's two optional files.
+
 ## Breath of Fire
 
 The USA, European and Japanese (Ryuu no Senshi) releases, and Europe's English, French and German release.
@@ -277,6 +334,15 @@ Known issues: Two Player (link cable) hasn't been tried.
 
 - **Circle of the Moon**'s map screen has no completion rate, so GBA DS copies the percentage shown after "RATE" on the game's pause screen onto the map: in the top-right corner, which stays clear of rooms even on a fully explored castle (the bottom-right corner is the fallback).
 - The Japanese Aria of Sorrow and Harmony of Dissonance keep their data at different addresses; GBA DS knows both.
+- On the title, the file menus, the opening and the credits, and after a soft reset, the second screen shows the logo, not the last map.
+
+## CIMA: The Enemy
+
+The USA release, and Japan's Frontier Stories.
+
+While you walk about, in towns and in the gates, the second screen shows the game's party screen: Ark's health and equipment, your items, and the health of everyone in your group. Ark's name and health bar are there instead of on the game screen. The party screen stays while people talk.
+
+On the title screen, and while you have the party screen open yourself, the second screen shows the logo. The game has no map of the gates to show.
 
 ## Custom Robo GX
 
@@ -438,6 +504,12 @@ The USA, European and Japanese (International) releases.
 - In conversations, at save points, and in the game's own pause menu, map and Dragon Radar, the second screen keeps its picture. On the title and menus it shows the logo.
 - Not tried yet: boss fights, the Hyperbolic Time Chamber, the Cell Games and the ending.
 
+## Driv3r
+
+While you play, the second screen shows the map of the city that START opens. It has your arrow, the mission's mark, the enemies and the checkpoints, and it follows you about every second. The round minimap leaves the game screen, since the map says the same.
+
+While you have the game's own map open, the second screen keeps the last map. The logo shows in the menus and during the story's films.
+
 ## Duel Masters: Kaijudo Showdown
 
 The USA release and the European one (English, French, German, Spanish, Italian). Tried in the practice duel and in Deck Management, in English and Spanish; the Duel Room and the tournaments' duels weren't reached.
@@ -577,6 +649,10 @@ The Japanese game, and in English as The Binding Blade with the FE6 Localization
 - The logo is made once, from whichever of the Japanese game and the translation you start first, so both then show that one's title.
 - Not tried yet: the early chapters, fog of war and the trial maps.
 
+## Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe)
+
+In a Modern game, the second screen shows the game's name, your score and your misses. In a Classic game it shows the name alone, since the score is part of the LCD picture. Elsewhere it shows the game's logo, also in the older games played from the Gallery Corner.
+
 ## Godzilla: Domination!
 
 The USA and European releases, and the Japanese one (Gojira: Kaijuu Dairantou Advance).
@@ -592,6 +668,7 @@ The USA and European releases, and the Japanese one (Gojira: Kaijuu Dairantou Ad
 Every release has been tried walking about (USA / Europe, German, French, Italian, Spanish, Japanese), and battles in the USA / Europe and German ones; if a battle in another release doesn't work, its second screen keeps the logo.
 
 - **While you walk about,** the second screen shows the **Status** screen (the one in SELECT's menu), at the game screen's size and in your chosen window colour, turning to the next party member every 5 seconds. It's brought up in the background on a silent copy of the game, so it stays up to date without you opening it; your game is never paused or touched.
+- **On the world map,** it shows the game's own map instead (the one R opens), with the pointer on your spot and "Present location". The pointer follows you as you walk.
 - **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the party every 5 seconds, starting with the character choosing (the first one in the Fight / Flee / Status menu). While the turn plays out, it shows the logo.
 - With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene), the last pictures stay.
@@ -602,6 +679,7 @@ Every release has been tried walking about (USA / Europe, German, French, Italia
 Every release has been tried walking about and in a battle (USA / Europe, German, French, Italian, Spanish, Japanese); sailing on Piers's ship hasn't been tried yet.
 
 - **While you walk about,** the second screen shows the **Status** screen (the one in SELECT's menu), at the game screen's size and in your chosen window colour, turning to the next party member every 5 seconds: all of them, up to eight, the ones in the back too. It's brought up in the background on a silent copy of the game, so it stays up to date without you opening it; your game is never paused or touched.
+- **On the world map,** it shows the game's own map instead (the one R opens), with the pointer on your spot and "Present location". The pointer follows you as you walk. The world is larger than the screen, so you see the part around you.
 - **In a battle,** while you choose what to do, the second screen shows the battle's Status screen, turning through the whole party every 5 seconds (the ones in the back too, as in the game's own), starting with the character choosing (the party's first in the Fight / Switch / Flee / Status menu). While the turn plays out, it shows the logo.
 - With the contextual toggle on, HOME + A (or its button) turns the Status pages yourself, walking about and in a battle. The pointing hand isn't shown on either Status screen.
 - Walking about, where the menu can't be opened (a conversation, a scene, the START menu), the last pictures stay.
@@ -670,6 +748,42 @@ Known issues: link play and the Wireframe and Radio Con extra modes haven't been
 ## Gunstar Super Heroes
 
 In a stage, the HUD (health, weapons, score) moves to the top of the second screen, over the pause screen's own blue with the game's logo in it, and stays there all through the stage (held as it was in conversations and between areas); on the game screen a black bar takes the HUD's place. While you're paused, the second screen is the pause screen's own blue. On the title, the stage cards and in the story's scenes it shows the logo. Gunstar Super Heroes in the USA and Japan, and Gunstar Future Heroes in Europe.
+
+## Hamtaro: Ham-Ham Games
+
+The Japanese and USA release (one cartridge for both) and the European one, in all their languages.
+
+- **On the grounds,** the second screen shows the Results: each team's medals. **The toggle** turns to the Schedule.
+- **In an event,** the time, the record, the tries, the score, the place and the bar that shows how far the runners are move to the second screen, over a dimmed picture of the event. Power meters and the buttons to press stay on the game screen. Free Play has this too.
+- **Conversations, menus and an event's results** keep the medal table. While the game shows the Results itself, the second screen has the Schedule.
+- The second screen **fades with the game,** to black and to white.
+- **The title, its menu and the ending** show the logo.
+
+Known issues: tennis and synchronized swimming have nothing to show while they're played, so the medal table stays (in Free Play, the logo). The logo is always the English one. Link play hasn't been tried.
+
+## Hamtaro: Ham-Ham Heartbreak (Tottoko Hamutarou 3 in Japan)
+
+The USA, European and Japanese releases (Tottoko Hamutarou 3: Love Love Daibouken Dechu in Japan).
+
+- **In any place,** the second screen shows the game's map, with the Ham-Hams on the place you're in. The game itself only shows it between two places.
+- **The toggle** turns to the Status: loves rescued, Ham-Chat learned, seeds, acorns, rocks and the meter.
+- **While the game shows the map or the Status itself,** the second screen has the other one.
+- **Conversations, the dictionary and menus** keep the last picture. As the game closes its screen, at a door or into a menu, the second screen goes dark with it.
+- **The title, Ham-Jam, dressing up and the ending** show the logo.
+
+Known issues: a save state loaded in a conversation shows the logo until you can move. Europe's logo is the English one in every language.
+
+## Hamtaro: Rainbow Rescue (Tottoko Hamutarou 4 in Japan)
+
+The European and Japanese releases (Tottoko Hamutarou 4: Nijiiro Daikoushin Dechu in Japan).
+
+- **In any place,** the second screen shows the town's map: the places opened so far, and the Ham-Hams with you. The game itself only shows it between two places.
+- **The toggle** turns to the Items, with your sunflower seeds.
+- **While the game shows the map or the Items itself,** the second screen has the other one.
+- **Conversations, small games and the menu** keep the last picture. The second screen fades with the game at doors and into menus.
+- **The title and the ending** show the logo.
+
+Known issues: the map doesn't mark where you are. Europe's logo is the English one in every language.
 
 ## Hardcore Pinball
 
@@ -1016,6 +1130,42 @@ The USA and European release, and Rockman Zero in Japan.
 
 Known issues: the Cyber-elf list always shows its first kind, Nurse. On the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there. Jackson mode hasn't been tried.
 
+## Mega Man Zero 2
+
+The USA and European releases, and Rockman Zero 2 in Japan.
+
+- **During play:** the pause menu's status page: Zero's face, lives, level, health, code name, crystals, play time, his weapons, element, Cyber-elf and Sub Tanks. The health bar and the weapon icons under it leave the game screen.
+- **Paused:** the menu's ELF LIST page: the elves Zero has, on its first kind (Nurse), as it opens. Turn to another page yourself, and the status page is back on the second screen.
+- **Conversations, results and the base's menus:** the status page stays as it was.
+- **Title, a new game's opening until you can move Zero, full-screen story pictures and credits:** the logo.
+- When the game screen fades to black or white, the second screen fades with it.
+
+Known issues: the Cyber-elf list always shows its first kind, Nurse. The bosses, the results and the ending haven't been looked at one by one. On the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there.
+
+## Mega Man Zero 3
+
+The USA and European releases, and Rockman Zero 3 in Japan.
+
+- **During play:** the pause menu's status page: Zero's face, lives, level, health, play time, E-Crystals, code name, his weapons, Sub Tanks and the head, body and foot chips. The health bar and the weapon icons under it leave the game screen.
+- **Paused:** the menu's EX Skills page: the skills Zero has, and what the first one does. Turn to another page yourself, and the status page is back on the second screen.
+- **Conversations, results and the base's menus:** the status page stays as it was.
+- **Title, a new game's opening story and its first scenes until you can move Zero, the mini-games, full-screen story pictures and credits:** the logo.
+- When the game screen fades to black or white, the second screen fades with it.
+
+Known issues: the EX Skills page always describes the first skill. One brown story picture in the first mission keeps the status page instead of the logo. On the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there.
+
+## Mega Man Zero 4
+
+The USA and European releases, and Rockman Zero 4 in Japan.
+
+- **During play:** the pause menu's status page: Zero's face, lives, level, health, play time, E-Crystals, code name, his weapons, EX Skills and Sub Tanks. The health bar and the weapon icons under it leave the game screen.
+- **Paused:** the menu's Elf page: the elf carried, its levels and what it does, as it opens. Turn to another page yourself, and the status page is back on the second screen.
+- **Conversations, results and the base's menus:** the status page stays as it was.
+- **Title, a new game's opening story and its first scenes until you can move Zero, the database and the mini-games, full-screen story pictures and credits:** the logo.
+- When the game screen fades to black or white, the second screen fades with it.
+
+Known issues: on the New 3DS, Zero's health bar stays on the game screen, and the game hasn't been tried there.
+
 ## MOTHER 1+2
 
 Japan only; the English fan translation (v1.01, as a patched ROM or with its IPS in the Patches menu) works the same. The cartridge holds MOTHER and MOTHER 2; the translation translates MOTHER fully and only MOTHER 2's menus.
@@ -1056,6 +1206,24 @@ The USA release and Europe's.
 - On the title and menus, the second screen shows the logo.
 
 Known issues: Adventure's move from one table to the next (once a table's goals are done) hasn't been tried yet.
+
+## Need for Speed: Most Wanted
+
+In a race, the course map is on the second screen, twice as big, with your place, the lap, the time and the split, and the rev dial with the gear and the speed, over the course's own scenery. Tollbooth shows the time left and the bonus there.
+
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the map as it was. The logo shows everywhere else.
+
+## Need for Speed: Underground
+
+In a race, the whole HUD is on the second screen: the clock, the lap, your place (twice as big), the N2O gauge and the rev dial with the speed. Drag races and drift events show their own figures there. Behind it are the course's own sky and buildings.
+
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else.
+
+## Need for Speed: Underground 2
+
+In a race, the whole HUD is on the second screen, over the course's own scenery. It is one and a half times its size: the position and the lap at the top left, the times at the top right, and the rev dial with the gear, the speed and the N2O gauge at the bottom. In a drag race, the gauges keep their own size. In a drift event, your total hangs from the top of the screen. The game has no course map in any event.
+
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else, the minigames included.
 
 ## Nicktoons Racing
 
@@ -1227,6 +1395,14 @@ The USA and European releases (the European one in English, French, German, Span
 - Outside battles (the title, menus, story scenes, deployment and the end of a mission) the second screen shows the logo: the title's lettering.
 - Known issue: the training missions (Boot Camp to Team Work) take over the buttons while their green instruction boxes guide you, so the second screen shows the logo for most of their guided turns.
 
+## Rhythm Tengoku
+
+In a rhythm game, the second screen holds the game's title card. It doesn't move, so it won't distract you from the beat. The card stays from the practice to the results. On the menus and the game list, in the drum lessons and in the live, the second screen shows the logo.
+
+The English translation Rhythm Heaven Silver (beta 13a and beta 14) works the same way, with English cards and its own logo. Use it with the first Japanese version, not Rev 1.
+
+A save state from another emulator shows the logo until the next title card.
+
 ## River City Ransom EX
 
 The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
@@ -1237,6 +1413,33 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 - With one screen (`layout = single`), the top bar stays where the game draws it.
 - When the game screen fades to black and back, as you walk into another street, the second screen does too.
 - Restaurants and two players haven't been tried yet.
+
+## Riviera: The Promised Land
+
+The USA release, and both revisions of Japan's Yakusoku no Chi Riviera.
+
+- **While you explore,** the second screen shows the game's map screen: the area, the place you're in and what's told of it. The little map in the corner of the game screen is gone, as it's the same one. The map stays while you have SELECT's menu open.
+- **In a battle,** it shows the Battle Status of the fighter whose turn it is. With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the other fighters' pages, the enemies' too.
+- The last picture stays while people talk and attacks play, so during an attack the health is from before it.
+- Before and after a battle, on the title, and while you have the map or a Battle Status open yourself, it shows the logo.
+
+## Road Trip: Shifting Gears
+
+In a race, the course map with every car's dot is on the second screen, twice as big, with the total time, the lap time, the ranking and the laps, over the course's own sky and buildings.
+
+The speed, the rev dial, the gear, the turn signs and a Battle Race's weapon stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
+
+## Sabre Wulf
+
+The USA and European releases (English, French and German).
+
+- **In a level,** the second screen shows a parchment put together from the game's own Inventory: your armor, camera and compass down the left (pale until you have them), and your coins, keys, gold, silver and bronze down the right. It is taken again as soon as your coins or armor change.
+- The coins and the armor, which the game shows along the bottom of the screen, are left off the game screen.
+- **In a camp or village,** it shows the place's name, the game time and how much of the game is complete.
+- With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the other page.
+- In conversations, and while you read the parchment yourself, the last page stays. The second screen fades with the game.
+- On the title and in the study with the saves, the logo.
+- Creatures aren't on the second screen: you choose them on the game screen. Only the first places have been tried so far.
 
 ## Samurai Jack: The Amulet of Time
 
@@ -1277,9 +1480,21 @@ The Japanese release and Gymzatan's English translation (v1.3b, with or without 
 
 The Japanese release and the English translation (a port of the Super Famicom game's), as a patched ROM or with its `.xdelta` beside the ROM or switched on in the pause menu's Patches; the game list says "Romhack: English (port of the Super Famicom translation)" for it. As in Shin Megami Tensei, the second screen shows the game's automap, which you open with L, with the compass, the floor's name and your map markers, kept up to date as you walk and turn. The party panels are left off, so nothing is on both screens. Where a floor is taller than the game's window (Valhalla's streets), the second screen shows four scroll steps above and below it, over the game's own grid; the scroll arrows the game draws beside its window are left out. Fights, menus, conversations and the rooms between dungeons (the training room, the Virtual Battler's room) keep the last map; the title and a new game's training room show the logo. Tried in the training room, the Virtual trainer, Valhalla's first street, the Virtual Battler's first level and Virtual Space. Known issues: a step that starts a conversation (the Virtual trainer's exit, the Virtual Battler's door) keeps the map from before that step; with the translation, the Virtual Battler's levels keep their Japanese names (the patch leaves them); stairs, the overworld, shops, the name entry and later dungeons haven't been tried yet.
 
+## Shrek: Swamp Kart Speedway
+
+In a race, the course map with every kart's dot is on the second screen, twice as big, with the time and the lap, over the course's own sky and trees.
+
+Your place and the item box stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
+
 ## The Sims Bustin' Out
 
 While your Sim is out and about, indoors or out, the second screen shows the town map that Show Map opens from the pause menu, with your Sim marked on it, kept up to date as you go. It stays through conversations, an object's menu and the game's own pause. At the title, Create-a-Sim and the menus, the game's logo. Works in the USA and European release (and the USA's Rev 1) and in Japan's The Sims. Tested on the farm, the first lot; other lots, jobs and mini-games haven't been tried yet.
+
+## The Simpsons: Road Rage
+
+While you drive, the town map is on the second screen, one and a half times its size, with your money above it and the time left below. It shows where you are and where your passenger wants to go. In Mission Mode, the count to reach is there instead of the money. With a passenger aboard, their face and their own time are at the right.
+
+The arrow that shows the way and the game's messages stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
 
 ## Slime Morimori Dragon Quest: Shougeki no Shippo Dan
 
@@ -1299,7 +1514,8 @@ Known issues: link play hasn't been tried.
 The USA, European and Japanese releases, tried in every zone and with every character.
 
 - As each level starts, the second screen keeps the game's **zone card** (the stripe with the character's name, the zone's name and the act), taken as its name passes the middle, over a dimmed picture of the level.
-- In the level, the **rings, score and time** move from the game screen to the top right of the second screen, over the card, with the **lives** just below.
+- In the level, the **rings, score and time** move from the game screen to the top right of the second screen, over the card, with the **lives** and your character's face just below.
+- If you skip a zone's card before its name is whole, the second screen shows the level's picture without a card.
 - The act's results stay on the game screen. On the title and menus, the second screen shows the logo.
 - Pause and boss fights keep the card and the moved HUD on the second screen. In Secret Base Zone the card and HUD there are darkened with the level, and light up with it.
 - Not tried yet: special stages, the Moon Zone, Time Attack, VS and the Tiny Chao Garden.
@@ -1447,6 +1663,16 @@ The USA, European and Japanese releases.
 - **On the game screen,** the small HP and EN bar the cursor brings up over a unit is left off, as the second screen shows the same. The bars when you aim at an enemy stay.
 - Known issues: the window of a unit that's attacked can show its HP from before the attack. A unit that joins in the middle of a turn shows once the next turn starts. Conversations in the middle of battles were checked in the USA release only. Combined attacks, map weapons and the ending haven't been tried.
 
+## Super Street Fighter II Turbo: Revival
+
+The USA and European releases, and the Japanese one (Super Street Fighter II X: Revival).
+
+- **In a fight,** everything the game draws round the edge of the screen moves to the second screen: the health bars, small portraits, names, time and rounds at the top, and the super gauges at the bottom. The game screen is left clear for the fight.
+- Behind them, the two large portraits from the VS screen before the fight, over a dimmed picture of the stage. Training has no VS screen, so it has the stage alone.
+- ROUND, FIGHT, the hit counts, K.O. and the pause menu stay on the game screen. Paused, the second screen stays as it was.
+- Everywhere else (the title, the menus, the map, the VS screen, the win quotes, the two bonus stages, the demo fights), the logo.
+- Known issues: loading a state saved while the game is paused, or as a super move starts or ends, shows the logo until the health bars are back. V.S. mode, Survival, Time Attack and the ending haven't been tried yet.
+
 ## Sword of Mana
 
 Profile contributed by LucasAlexandrou.
@@ -1476,6 +1702,23 @@ The USA, European and Japanese releases have all been tried.
 - **With the menu open** (and on the name entry), the logo. In conversations, scenes and battles the last picture stays.
 - Battles run at 30 frames a second, as on a GBA.
 - Not tried yet: dungeon maps, the game over, the credits.
+
+## Taxi 3
+
+While you drive, the second screen shows the mission's current goal on the taxi's blue meter, as the game's own menu does. The time, the speed and the distance to the next stop (or your place in a race) are above it, and the gas gauge is beside it.
+
+The game came out only in French. With the English translation patch on, the goal is in English too. While the game is paused, the second screen keeps everything as it was. The logo shows everywhere else.
+
+## Tekken Advance
+
+The USA, European and Japanese releases.
+
+- **In a fight,** the second screen shows the Command List of the fighter you're playing, the one the game keeps in its START menu, so you can look up a move without pausing. It has up to five moves to a page, over the stage.
+- **To turn the pages,** set Settings > Second screen > Turning second screen pages to "Let me turn them", then use the button on the second screen or the hotkey (HOME + A). They never turn by themselves. With that setting off, only the first page shows.
+- In Tag Battle, the list changes with the fighter in play. Time Attack and Survival have it too, though the game's own menu doesn't there.
+- Paused, the list stays. With the game's own Command List open, the logo.
+- Everywhere else (the title, the menus, the fighter select, the VS screen, the demo fight), the logo. When the game screen cuts to black, the second screen does too.
+- On the New Nintendo 3DS, only the first four pages show. The two-player link modes and the endings haven't been tried yet.
 
 ## TOCA World Touring Cars
 
@@ -1520,6 +1763,14 @@ The USA, European, Japanese and TG Rally (Europe) releases.
 - **Everywhere else** (the title, the demo, the menus, the results): the game's logo.
 
 Known issues: link play hasn't been tried.
+
+## Urban Yeti!
+
+The one release, for the USA and Europe.
+
+While you walk about, the second screen shows the clock and your health, twice as big, over the picture from the pause screen. In the four minigames it shows that minigame's counters, over its own scenery. They are gone from the game screen.
+
+While the game is paused, the last picture stays. Everywhere else, the logo.
 
 ## V-Rally 3
 
@@ -1568,6 +1819,17 @@ The USA release and the Japanese one (Mawaru Made in Wario). The game plays by t
 - **Touch mode:** the touchscreen is a dial. Put your finger on the second screen and drag it round the wheel's inner white circle: the console in the middle turns with your finger, and the game turns as if you were turning the device (from the top of the circle to the bottom is half a turn: the game plays upside down). It stops when you lift your finger and stays where you leave it; touch again to carry on turning, or tap the pink circle to turn it upright at once. The game catches up with the console as fast as the cartridge's gyro can report, so after quick spins it can be up to a second behind. **Gyro!** goes back (and sets the dial upright again); **Pause** (in the opposite corner) opens the pause menu, since a tap on the picture is the dial's. Swiping up from the bottom edge still brings the quick bar.
 - **The motor** (rumble) is off in this game unless you set Rumble strength for this game (Controls, in the game's menu, with This game lit). Then it gives short pulses at most four times a second, whatever the game asks for: the RG DS Plus could freeze with this game's rumble passed on as it comes.
 - Known: the device's gyro sensor wasn't found on the RG DS Plus under BananaOS, so Gyro mode gives the game no turning there and Touch mode is how to play; the sensor's scale and direction haven't been checked against a real gyro. Bug reports don't record the gyro, so a report's keys play back inexactly in the gyro microgames.
+
+## Yggdra Union: We'll Never Fight Alone
+
+The USA, European and Japanese releases.
+
+- **While you move the cursor on the battlefield,** the second screen shows the Status page of the unit under it, yours or the enemy's. On empty ground, it shows what wins and what loses the battle.
+- With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the card you play this turn.
+- The last picture stays through fights, the enemy's turn and talk.
+- While you choose cards, between battles, on the title and in the game's own full-screen lists, it shows the logo, which fades with the game screen.
+
+A page not looked at before takes a moment to come up. Only the first battle has been tried in full.
 
 ## Yoshi Topsy-Turvy
 

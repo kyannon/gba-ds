@@ -18,6 +18,8 @@ typedef struct LogoMask {
 	int nPatch;
 } LogoMask;
 
+/* Need for Speed: Underground, Underground 2 and Most Wanted, The Simpsons: Road Rage, Driv3r and Taxi 3 (every release) */
+extern const LogoMask logoMaskNSU, logoMaskNSU2, logoMaskNSMW, logoMaskSRR, logoMaskDR3, logoMaskTX3;
 extern const LogoMask logoMaskTHPS2;
 extern const LogoMask logoMaskSK8;
 extern const LogoMask logoMaskTHPS3;
@@ -76,6 +78,7 @@ extern const LogoMask logoMaskAPL;
 /* Street Fighter Alpha 3 (USA, Europe) and Street Fighter Zero 3 Upper (Japan): the title's lettering
  * with the yellow it shows through its letters, cut from the title picture */
 extern const LogoMask logoMaskSFA3E, logoMaskSFA3P, logoMaskSFA3J;
+extern const LogoMask logoMaskSSF2, logoMaskSSF2X;
 /* Super Robot Taisen: Original Generation (USA and Europe: the same title picture) */
 extern const LogoMask logoMaskSRTOG;
 /* Tom Clancy's Rainbow Six: Rogue Spear (USA, Europe): the title's lettering and crosshair, cut from the
@@ -105,5 +108,6 @@ extern const LogoMask logoMaskSIA; /* Lady Sia: without the pink glow, LS-1 */
 extern const LogoMask logoMaskPMDJ; /* Pokemon Mystery Dungeon: Red Rescue Team (Japan): white round its black kana, PMD-1 */
 extern const LogoMask logoMaskWL4, logoMaskGZDJ; /* Wario Land 4 (USA, Europe), WL4-1; Gojira: Kaijuu Dairantou Advance (Japan), GZD-1 */
 extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
+extern const LogoMask logoMaskUY; /* Urban Yeti! */
 
 #endif

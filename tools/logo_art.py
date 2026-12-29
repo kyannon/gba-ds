@@ -168,6 +168,14 @@ def boktai(k,a,t):
     for _ in range(3):
         q=c[...,3]>0;c[q&zz&(nb(q)<=2)]=0
     return drop(c,60)
+@rec('U33J')
+def boktai3(k,a,t):  # the flames' and the letters' edges cut from the title's white sky; the subtitle keeps its white line
+    Z=np.zeros(a.shape[:2],bool);Z[:P+90]=1;c=tidy(hard(a,t,only=Z))
+    for _ in range(3):  # what's left of the sky's pale tan and grey, and loose dark dots
+        s=c[...,3]>0;e=s&Z&dil(~s,1,E4)
+        c[e&(sat(c)<115)&(lum(c)>95)]=0
+    s=c[...,3]>0;d=s&Z&(lum(c)<45);c[small(d,1)&~small(d,6)&dil(~s,2)]=0
+    return back(tidy(c),a,~Z)
 @rec('ACBE')
 def cbj(k,a,t):
     r,g,b=t[...,0],t[...,1],t[...,2];H,W=r.shape
@@ -415,10 +423,16 @@ def mta(k,a,t):
     st=s&script&~kana&(sat(a)<30)&(lum(a)>118);st=small(st,10);st|=(nb(st)>=6)&script&~kana
     zone=script&~kana&~k2;c[zone]=0;o=dil(st,1,E8)&~st&~kana;put(c,o&(zone|(c[...,3]==0)|~dil(B,1)),(49,49,57));put(c,st,a[...,:3][st]);return back(drop(c,6),a,tm&(yy<7))
 
+# Riviera: white on black, so each grey along the lettering's edges is white, as see-through as it is dark (RIV-1)
+@rec('BREE')
+def riviera(k,a,t):
+    c=a.copy();s=a[...,3]>0;l=lum(a);e=s&(l<240);c[e,:3]=255;c[e,3]=l[e];return c
+
 
 RELEASES = {
     "U3IE": "U3IE U3IP",
     "U3IJ": "U3IJ",
+    "U33J": "U33J",
     "ACBE": "ACBE",
     "ACBJ": "ACBJ",
     "A2CE": "A2CE",
@@ -469,6 +483,7 @@ RELEASES = {
     "AY8J": "AY8J",
     "AY7E": "AY7E AY7P",
     "BZMJ": "BZMJ",
+    "BREE": "BREE BREJ",
 }
 FIX = "../gba-ds-tests"
 

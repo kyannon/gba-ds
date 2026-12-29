@@ -67,6 +67,7 @@ the repo. Fixtures for the tested ones are in the fixtures repo's
 | Super Robot Taisen J | `B6JJ` | English translation 1.0 (Romhacking Aerie) | translation | srwjpat.xdelta | 1804520 | `29db45e4` | `c956fd37` | `3b3cd715` | yes (every rule, SRTJ-3) |
 | Super Robot Taisen J | `B6JJ` | English translation 1.13 (GameTranslate) | translation | SRWJ_English_v1.13.bps | 6528821 | `359b5206` | `c956fd37` | `7bbf87c3` | yes (every rule; its own window values, SRTJ-3) |
 | Super Robot Taisen J | `B6JJ` | English translation 1.14 (GameTranslate) | translation | SRWJ_English_v1.14.bps | 6529244 | `5c45c004` | `c956fd37` | `0f0eec5c` | yes (as 1.13) |
+| Taxi 3 | `AXQF` | English v1.0 (GBA DS's own: `translations/taxi-3`) | translation | Taxi 3 (English) v1.0.ips | 40039 | `07bd72f9` | `2d2b0c11` | `39f2e6fd` | yes: the French game's screens in English, the same logo (TX3-8) |
 | The Lost Vikings | `ALVP` | Palette restoration v1.0 | colour | Lost Vikings, The (Europe) (En,Fr,De,Es) Palette Restoration v1_0.ips | 3485 | `c4356eb6` | `1c008d32` |  |  |
 | Mother 1+2 | `A2UJ` | English v1.01 (fan translation by Jeffman and Tomato) | translation | mother12.ips | 165587 | `4e04ba9e` | `0a44569c` | `7b1ff152` | yes |
 | Mother 3 | `A3UJ` | English v1.3a (fan translation) | translation | mother3_1.3a.ups | 1547180 | `d849ce95` | `42ac9cb9` | `e73b0f7d` | yes |
@@ -91,7 +92,8 @@ the repo. Fixtures for the tested ones are in the fixtures repo's
 | Densetsu no Stafy | `ASTJ` | Densetsu no Starfy v1.1 (Starfy Translation Team; Japanese names kept) | translation | Densetsu no Starfy.bps | 470956 | `9b2db629` | `fae94c8b` | `a047b091` | yes: as The Legendary Starfy (STF-6) |
 | Densetsu no Stafy 2 | `AVFJ` | The Legendary Starfy 2 English v0.9.9 (Starfy translation patches) | translation | Starfy.2.Eng.v0.9.9.bps | 532448 | `f9d74e31` | `ea73eb54` | `ec61d726` | yes: the Japanese game's screens in English, its own logo (ST2-6) |
 | Densetsu no Stafy 3 | `B3DJ` | The Legendary Starfy 3 English v1.0.5 (Starfy translation patches) | translation | Starfy.3.Eng.v1.0.5.bps | 443600 | `0cad4576` | `2d6e4c3b` | `7d5ec993` | yes: the Japanese game's screens in English, its own logo (ST3-6) |
-| Rhythm Tengoku | `BRIJ` | Rhythm Heaven Silver beta 13a | translation | Rhythm.Heaven.Silver.-.Beta.13a.ips | 339033 | `be54e107` | `349d7025` |  |  |
+| Rhythm Tengoku | `BRIJ` | Rhythm Heaven Silver beta 13a | translation | Rhythm.Heaven.Silver.-.Beta.13a.ips | 339033 | `be54e107` | `349d7025` | `baf7ffd2` | yes: the Japanese game's screens with English title cards, its own logo (RTG-5) |
+| Rhythm Tengoku | `BRIJ` | Rhythm Heaven Silver beta 14 | translation | Rhythm.Heaven.Silver.-.Beta.14.ips | 354017 | `c0bcf478` | `349d7025` | `bf10b2a7` | yes: the Japanese game's screens with English title cards, its own logo (RTG-5) |
 | Super Mario Advance 4 | `AX4E` | GBP palette v1.0 (djedditt) | colour | AGB-AX4E_(USA)_GBPPalette.ips | 15 | `9fa926ad` | `a44ba79f` | `d4f7d398` | yes (SM4-9's check of the opening's frame colour doesn't apply: the frame is there, a shade darker) |
 | Super Mario Advance 4 | `AX4E` | GBP palette v1.0 (djedditt) | colour | AGB-AX4E_(USA, Australia)_(Rev 1)_GBPPalette.ips | 15 | `a99fb3df` | `88dab27f` | `e6c145c2` | yes |
 | Super Mario Advance 4 | `AX4E` | GBP palette v1.0 (djedditt) | colour | AGB-AX4E_(USA)_(Rev 1)_(Virtual Console)_GBPPalette.ips | 15 | `a99fb3df` | `d4c13ac3` |  |  |
@@ -141,6 +143,7 @@ the repo. Fixtures for the tested ones are in the fixtures repo's
 | Wario Land 4 | `AWAE` | Color palette enhancement 1.1 (Piggy Chan!) | colour | Wario Land 4 Color Palette Enhancement 1.1.ips | 42658 | `e6ae60dd` | `d6141609` | `c0ce2370` | yes |
 | The Legend of Zelda: A Link to the Past | `AZLE` | Voice removal v0.1 | voice removal | lozalttpgba_voice removal(U)0.1.ips | 3850 | `18ef1718` | `8e91cd13` | `abd1a38b` | yes |
 | The Legend of Zelda: A Link to the Past | `AZLP` | Voice removal v0.1 | voice removal | lozalttpgba_voice removal(E)0.1.ips | 3850 | `58129d2d` | `5a164321` | `72e519b7` | yes |
+| Boktai 3: Sabata's Counterattack | `U33J` | English v0.7b | translation | shinbok_e_0.7b.ips | 419111 | `302a2191` | `af453162` | `1266101a` | yes: the Japanese game's screens in English, its own logo (SSC-9) |
 | Shin Megami Tensei | `AAUJ` | English v1.3b iOS Localized (Gymzatan; made from the translated ROM: the published patch isn't in hand) | translation | SMT_T-En_Gymzatan_v1.3b_iOS_Localized.bps | 1145166 | `3d110b00` | `b857c3c5` | `f74db49f` | yes |
 | Shin Megami Tensei | `AAUJ` | English v1.3b font hack (Gymzatan; optional, on the translation; made from the font hack ROM) | font | SMT_T-En_Gymzatan_v1.3b_Font_Hack.ips | 732 | `2986ea39` | `f74db49f` | `2050b471` | yes |
 | Shin Megami Tensei II | `A5TJ` | English (port of the Super Famicom translation) | translation | smt2gbaengfontfix.xdelta | 527881 | `fd05f8c5` | `af40cc99` | `7e4b4978` | yes: the Japanese game's screens in English, the same logo (SMT2-9) |
