@@ -877,6 +877,44 @@
      }
     }
    ]
+  },
+  {
+   "id": "srd-enemy-window",
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/enemy-window.ss",
+   "desc": "the owner's recording (Dec 29): the cursor on an enemy: its window, as big as the screen, rows of space between its rows",
+   "rules": [
+    "SRTD-4",
+    "SRTD-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-4",
+     "what": "its window",
+     "shot": "shot"
+    }
+   ]
   }
  ]
 }

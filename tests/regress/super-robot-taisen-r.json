@@ -351,6 +351,43 @@
      }
     }
    ]
+  },
+  {
+   "id": "srr-bug-separate",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/bug-separate.ss",
+   "desc": "the owner's bug report (Dec 29): the cursor beside a unit that can separate: the Mission screen, not its 分離 question",
+   "rules": [
+    "SRTR-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-2",
+     "what": "a picture, not the logo",
+     "shot": "shot"
+    }
+   ]
   }
  ]
 }

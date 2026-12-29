@@ -1513,7 +1513,7 @@
    "id": "sra-rec-gameover",
    "rom": "ASRJ",
    "state": "super-robot-taisen-a/rec-gameover.ss",
-   "desc": "the owner's recording (Dec 29): Lamia shot down, GAME OVER (black with the game screen), then the title: the logo",
+   "desc": "the owner's recording (Dec 29): Lamia shot down, GAME OVER, then the title: the logo",
    "rules": [
     "SRTA-1"
    ],
@@ -1550,7 +1550,21 @@
    "checks": [
     {
      "rule": "SRTA-1",
-     "what": "the logo at the title after GAME OVER",
+     "what": "the logo at GAME OVER, dimmed with the game's fade",
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "232323",
+     "frac": 0.9,
+     "shot": "over"
+    },
+    {
+     "rule": "SRTA-1",
+     "what": "and at the title after it",
      "type": "uniform",
      "rect": [
       80,
@@ -1561,25 +1575,57 @@
      "color": "303030",
      "frac": 0.9,
      "shot": "title"
-    },
-    {
-     "rule": "SRTA-1",
-     "what": "no unit window left at GAME OVER",
-     "type": "uniform",
-     "rect": [
-      0,
-      0,
-      1024,
-      768
-     ],
-     "color": "000000",
-     "frac": 0.95,
-     "shot": "over"
     }
    ],
    "golden": [
     "over",
     "title"
+   ]
+  },
+  {
+   "id": "sra-enemy-window",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/enemy-window.ss",
+   "desc": "the owner's recording (Dec 29): the cursor on an enemy, B: its window rebuilt as big as the screen",
+   "rules": [
+    "SRTA-4",
+    "SRTA-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     30,
+     "B"
+    ],
+    [
+     38,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "its window",
+     "shot": "shot"
+    }
    ]
   }
  ]

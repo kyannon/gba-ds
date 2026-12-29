@@ -4148,12 +4148,40 @@ static void srx_full(const SrxGame* g, uint32_t* pic, int y0, int y1) {
 		}
 		++times[cand[best] - y0];
 	}
+	/* none to repeat (a column of text right down the window: D's enemies' skills): spacer rows instead, between the
+	 * rows that differ least, each the row below it where the row above is the same, background elsewhere (frames'
+	 * lines go on, text doesn't) */
+	bool spacer = false;
+	if (!nc && extra > 0) {
+		spacer = true;
+		int diff[GBA_H] = { 0 };
+		for (int r = y0 + 1; r <= y1; ++r) {
+			for (int x = 0; x < GBA_W; ++x) diff[r - y0] += norm[r * GBA_W + x] != norm[(r - 1) * GBA_W + x];
+		}
+		for (int k = 0; k < extra; ++k) {
+			const int target = y0 + (2 * k + 1) * band / (2 * extra);
+			int best = y0 + 1;
+			for (int r = y0 + 1; r <= y1; ++r) {
+				if (diff[r - y0] + 4 * abs(r - target) < diff[best - y0] + 4 * abs(best - target)) best = r;
+			}
+			++times[best - y0];
+		}
+	}
 	for (int r = y0; r <= y1 && o < GBA_H; ++r) {
-		for (int t = 0; t < times[r - y0] && o < GBA_H; ++t) rowOf[o++] = r;
+		for (int t = 0; t < times[r - y0] && o < GBA_H; ++t) rowOf[o++] = spacer ? -r : r;
 		if (o < GBA_H) rowOf[o++] = r;
 	}
 	while (o < GBA_H) rowOf[o++] = y1; /* (nothing to repeat: the last row again) */
-	for (int y = 0; y < GBA_H; ++y) memcpy(pic + y * GBA_W, (grid ? norm : src) + rowOf[y] * GBA_W, GBA_W * 4);
+	const uint32_t* rows = grid ? norm : src;
+	for (int y = 0; y < GBA_H; ++y) {
+		if (rowOf[y] >= 0) {
+			memcpy(pic + y * GBA_W, rows + rowOf[y] * GBA_W, GBA_W * 4);
+			continue;
+		}
+		const int r = -rowOf[y];
+		for (int x = 0; x < GBA_W; ++x)
+			pic[y * GBA_W + x] = norm[r * GBA_W + x] == norm[(r - 1) * GBA_W + x] ? rows[r * GBA_W + x] : (grid ? 0 : g->shadeAs);
+	}
 	if (grid) {
 		for (int y = 0; y < GBA_H; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
@@ -4201,7 +4229,9 @@ static void srxa_tile(const uint32_t* f, uint32_t tile[64]) {
 }
 /* text (or a gauge, or a box inside the box) at (x, y) of a box whose text area is x0-x1, y0-y1: not its background;
  * on that area's outer ring (the frame's shading line), not the frame's colours either */
+static const int* srxaEx; /* (srxa_box's ex) */
 static bool srxa_text(const uint32_t* s, int x, int y, int x0, int y0, int x1, int y1) {
+	if (srxaEx && x >= srxaEx[0] && x <= srxaEx[2] && y >= srxaEx[1] && y <= srxaEx[3]) return false;
 	const uint32_t c = s[y * GBA_W + x];
 	if (srxa_bg(c)) return false;
 	return !(x == x0 || x == x1 || y == y0 || y == y1) || !srxa_frame(c);
@@ -4218,9 +4248,13 @@ static bool srxa_blank_col(const uint32_t* s, int x, int ya, int yb, int x0, int
 	}
 	return true;
 }
+/* f: the box its frame is taken from (its own, or a clean one for all: the Mission screen's labels sit on its boxes'
+ * corners); ex: a part of the box left out of its text (a label drawn as a box of its own), or NULL */
 static void srxa_box(const uint32_t* s, int sx0, int sy0, int sx1, int sy1, uint32_t* d, int dx0, int dy0, int dx1, int dy1,
-                     const uint32_t tile[64], bool centre) {
+                     const uint32_t tile[64], bool centre, const int* f, const int* skip) {
 	const int E = SRXA_EDGE, O = SRXA_ORN;
+	const int cx0 = sx0, cy0 = sy0, cx1 = sx1, cy1 = sy1; /* (the text's box) */
+	if (f) sx0 = f[0], sy0 = f[1], sx1 = f[2], sy1 = f[3];
 	/* the straight lines are taken where nothing but the frame's own colours are on them (text and gauges can reach
 	 * into a box's sides) */
 	int plainTop = sx0 + O + 2, plainBottom = plainTop, plainLeft = sy0 + O + 2 > sy1 - O ? (sy0 + sy1) / 2 : sy0 + O + 2,
@@ -4255,12 +4289,13 @@ static void srxa_box(const uint32_t* s, int sx0, int sy0, int sx1, int sy1, uint
 			d[y * GBA_W + x] = c | 0xFF000000u;
 		}
 	}
+	srxaEx = skip;
 	/* the inside: the background, then the text */
 	for (int y = dy0 + E; y <= dy1 - E; ++y) {
 		for (int x = dx0 + E; x <= dx1 - E; ++x) d[y * GBA_W + x] = tile[(y & 7) * 8 + (x & 7)];
 	}
 	/* (the text from the frame's innermost line in: the game draws text and gauges over its shading) */
-	const int ix0 = sx0 + E - 1, iy0 = sy0 + E - 1, ix1 = sx1 - E + 1, iy1 = sy1 - E + 1;
+	const int ix0 = cx0 + E - 1, iy0 = cy0 + E - 1, ix1 = cx1 - E + 1, iy1 = cy1 - E + 1;
 	const int jx0 = dx0 + E - 1, jy0 = dy0 + E - 1, jx1 = dx1 - E + 1, jy1 = dy1 - E + 1;
 	const int sw = ix1 - ix0 + 1, sh = iy1 - iy0 + 1, dw = jx1 - jx0 + 1, dh = jy1 - jy0 + 1;
 	if (sw <= 0 || sh <= 0 || dw < sw || dh < sh) return;
@@ -4331,35 +4366,51 @@ static void srxa_box(const uint32_t* s, int sx0, int sy0, int sx1, int sy1, uint
 		}
 	}
 }
-/* B's window (its boxes at rows 16-143) and the Mission screen (its title's box and two boxes) as the whole picture */
+/* B's window and the Mission screen as the whole picture (SRTA-7) */
+static void srxa_start(const uint32_t* pic, uint32_t* s, uint32_t tile[64], uint32_t* out) {
+	memcpy(s, pic, GBA_W * GBA_H * 4);
+	srxa_tile(s, tile);
+	for (int i = 0; i < GBA_W * GBA_H; ++i) out[i] = tile[((i / GBA_W) & 7) * 8 + (i % GBA_W & 7)];
+}
 static void srxa_window(uint32_t* pic) {
 	uint32_t* s = malloc(GBA_W * GBA_H * 4);
 	if (!s) return;
-	memcpy(s, pic, GBA_W * GBA_H * 4);
 	uint32_t tile[64];
-	srxa_tile(s, tile);
-	for (int i = 0; i < GBA_W * GBA_H; ++i) pic[i] = tile[((i / GBA_W) & 7) * 8 + (i % GBA_W & 7)];
-	/* the portrait's and name's box; the HP and EN box and the SP box; the spirits' box; the support and next level
-	 * boxes, as wide as the screen between them (the game leaves the map beside them) */
-	srxa_box(s, 0, 16, 239, 55, pic, 0, 0, 239, 47, tile, false);
-	srxa_box(s, 0, 56, 143, 95, pic, 0, 48, 143, 99, tile, false);
-	srxa_box(s, 144, 56, 239, 95, pic, 144, 48, 239, 99, tile, false);
-	srxa_box(s, 0, 96, 239, 119, pic, 0, 100, 239, 127, tile, false);
-	srxa_box(s, 0, 120, 70, 143, pic, 0, 128, 100, 159, tile, false);
-	srxa_box(s, 71, 120, 167, 143, pic, 101, 128, 239, 159, tile, false);
+	srxa_start(pic, s, tile, pic);
+	if ((s[16 * GBA_W + 100] & 0xFFFFFF) == 0xE7DED6u) {
+		/* the player's (and other sides' with a pilot known): the portrait's and name's box; the HP and EN box and the
+		 * SP box; the spirits' box; the support and next level boxes, as wide as the screen between them (the game
+		 * leaves the map beside them) */
+		srxa_box(s, 0, 16, 239, 55, pic, 0, 0, 239, 47, tile, false, NULL, NULL);
+		srxa_box(s, 0, 56, 143, 95, pic, 0, 48, 143, 99, tile, false, NULL, NULL);
+		srxa_box(s, 144, 56, 239, 95, pic, 144, 48, 239, 99, tile, false, NULL, NULL);
+		srxa_box(s, 0, 96, 239, 119, pic, 0, 100, 239, 127, tile, false, NULL, NULL);
+		srxa_box(s, 0, 120, 70, 143, pic, 0, 128, 100, 159, tile, false, NULL, NULL);
+		srxa_box(s, 71, 120, 167, 143, pic, 101, 128, 239, 159, tile, false, NULL, NULL);
+	} else {
+		/* an enemy's: the portrait's and name's box; the HP and EN box and the support box (as high as it, both as
+		 * wide as the screen); the spirits' box, as wide as the screen */
+		srxa_box(s, 0, 24, 239, 63, pic, 0, 0, 239, 61, tile, false, NULL, NULL);
+		srxa_box(s, 0, 64, 143, 103, pic, 0, 62, 159, 123, tile, false, NULL, NULL);
+		srxa_box(s, 144, 64, 215, 87, pic, 160, 62, 239, 123, tile, false, NULL, NULL);
+		srxa_box(s, 0, 104, 143, 127, pic, 0, 124, 239, 159, tile, false, NULL, NULL);
+	}
 	free(s);
 }
 static void srxa_mission(uint32_t* pic) {
 	uint32_t* s = malloc(GBA_W * GBA_H * 4);
 	if (!s) return;
-	memcpy(s, pic, GBA_W * GBA_H * 4);
 	uint32_t tile[64];
-	srxa_tile(s, tile);
-	for (int i = 0; i < GBA_W * GBA_H; ++i) pic[i] = tile[((i / GBA_W) & 7) * 8 + (i % GBA_W & 7)];
-	/* the title's box as wide as the others, on top of them */
-	srxa_box(s, 56, 8, 183, 31, pic, 0, 0, 239, 39, tile, true);
-	srxa_box(s, 0, 40, 239, 95, pic, 0, 40, 239, 99, tile, false);
-	srxa_box(s, 0, 96, 239, 151, pic, 0, 100, 239, 159, tile, false);
+	srxa_start(pic, s, tile, pic);
+	/* three boxes as wide as the screen, all framed as the title's (the game's two boxes have their labels, 勝利条件
+	 * and 敗北条件, sitting on a corner, sharing its lines): the title's, the winning conditions', the losing ones'; each
+	 * label drawn as a box of its own inside its box's corner */
+	static const int head[4] = { 56, 8, 183, 31 }, win[4] = { 0, 40, 55, 63 }, lose[4] = { 184, 96, 239, 119 };
+	srxa_box(s, 56, 8, 183, 31, pic, 0, 0, 239, 39, tile, true, NULL, NULL);
+	srxa_box(s, 0, 40, 239, 95, pic, 0, 40, 239, 99, tile, false, head, win);
+	srxa_box(s, 0, 96, 239, 151, pic, 0, 100, 239, 159, tile, false, head, lose);
+	srxa_box(s, 0, 40, 55, 63, pic, 4, 44, 59, 67, tile, false, head, NULL);
+	srxa_box(s, 184, 96, 239, 119, pic, 180, 104, 235, 127, tile, false, head, NULL);
 	free(s);
 }
 
@@ -4457,6 +4508,16 @@ static bool srx_bwin(const SrxGame* g, Emu* s, uint32_t at, const uint32_t* befo
 	return true;
 }
 
+/* most of the picture dark (a window's or the Mission screen's background, not the map) */
+static bool srx_dark(const uint32_t* f) {
+	int n = 0;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) {
+		const uint32_t c = f[i];
+		n += (c & 0xFF) < 100 && (c >> 8 & 0xFF) < 100 && (c >> 16 & 0xFF) < 130;
+	}
+	return n * 10 >= GBA_W * GBA_H * 6;
+}
+
 /* The Mission screen (SRTA-2, SRTR-2, SRTD-2), from the copy with the cursor free: A on an empty square (the map menu,
  * its highlight showing), DOWN twice, A (the third item in all three). On a unit A opens its commands instead (no
  * Mission screen after them): B, and the cursor moved a square to try again */
@@ -4469,10 +4530,16 @@ static bool srx_mission(const SrxGame* g, Emu* s, const void* state, uint32_t* o
 		aw_run(s, 0, 30);
 		srx_settle(g, s);
 		if (d) aw_tap(s, dirs[d], 1), aw_run(s, 0, 20);
+		/* (not from the cursor's own square when a unit is known there: A brings up its commands instead, and their
+		 * third item can be anything, R's 分離 asking "separate?") */
+		if (!d && srxHoverWin && srx_at(g, s) == srxHoverAt) continue;
 		aw_tap(s, K_A, 1);
 		aw_run(s, 0, 30);
 		emu_fb_copy(s, srxPrev);
-		if (emu_read8(s, g->mode) != g->over || srx_hl(g, srxPrev) < 100) continue;
+		if (emu_read8(s, g->mode) != g->over || srx_hl(g, srxPrev) < 100) {
+			if (getenv("GBADS_DEBUG")) fprintf(stderr, "srx: mission try %d: no menu (mode %d hl %d)\n", d, emu_read8(s, g->mode), srx_hl(g, srxPrev));
+			continue;
+		}
 		aw_tap(s, K_DOWN, 1);
 		aw_run(s, 0, 10);
 		aw_tap(s, K_DOWN, 1);
@@ -4481,7 +4548,8 @@ static bool srx_mission(const SrxGame* g, Emu* s, const void* state, uint32_t* o
 		aw_run(s, 0, 40);
 		emu_fb_copy(s, out);
 		/* (on a unit, A opened its commands, and their third item, 精神, a list with its own highlight: not it) */
-		if (emu_read8(s, g->mode) != g->over || srx_changed(srxPrev, out) < SRX_WHOLE || srx_hl(g, out) >= 50) continue;
+		/* (and the Mission screen is dark all over, the map with a question on it isn't) */
+		if (emu_read8(s, g->mode) != g->over || srx_changed(srxPrev, out) < SRX_WHOLE || srx_hl(g, out) >= 50 || !srx_dark(out)) continue;
 		if (g == &srxA) srxa_mission(out);
 		else srx_full(g, out, g->misY0, g->misY1);
 		srxHaveMis = true, srxMisStale = false;
@@ -29510,9 +29578,10 @@ static const MapProfile profiles[] = {
 			.mapClear = MAP_BG_NAVY,
 			.logoUnder = true,
 			.logoAlways = true,
-			.fadeWhole = true, /* (GEN-30) */
-			.fadeFrame = true,
+			/* the game's fades, by BLDY or its whole palette, followed by the logo and the pictures alike (GEN-30) */
+			.fadeLit = screen_fade_lit,
 		},
+		.cutBlack = true, /* (and its cuts to black, GEN-30: the owner's, Dec 29) */
 		.combat = { { SRX_V_NEVER, 0xFF, 1, 4 } },
 		/* the title's lettering and its A, BG1 and BG2 (SRTA-1) */
 		.logo = { .steps = { { 0, 1800 } }, .layers = 0x06, .rev = 1 },
@@ -29536,9 +29605,10 @@ static const MapProfile profiles[] = {
 			.mapClear = MAP_BG_NAVY,
 			.logoUnder = true,
 			.logoAlways = true,
-			.fadeWhole = true, /* (GEN-30) */
-			.fadeFrame = true,
+			/* the game's fades, by BLDY or its whole palette, followed by the logo and the pictures alike (GEN-30) */
+			.fadeLit = screen_fade_lit,
 		},
+		.cutBlack = true, /* (and its cuts to black, GEN-30: the owner's, Dec 29) */
 		.combat = { { SRX_V_NEVER, 0xFF, 1, 4 } },
 		/* the title's lettering and its R, BG1 and BG2 (SRTR-1) */
 		.logo = { .steps = { { 0, 1800 } }, .layers = 0x06, .rev = 1 },
@@ -29562,16 +29632,14 @@ static const MapProfile profiles[] = {
 			.mapClear = MAP_BG_NAVY,
 			.logoUnder = true,
 			.logoAlways = true,
-			.fadeWhole = true, /* (GEN-30) */
-			.fadeFrame = true,
+			/* the game's fades, by BLDY or its whole palette, followed by the logo and the pictures alike (GEN-30) */
+			.fadeLit = screen_fade_lit,
 		},
+		.cutBlack = true, /* (and its cuts to black, GEN-30: the owner's, Dec 29) */
 		.combat = { { SRX_V_NEVER, 0xFF, 1, 4 } },
 		/* the title's lettering and its D on BG1 and BG2, the flames round them sprites above PUSH START (SRTD-1) */
-		.logo = { .steps = { { 0, 1800 } }, .layers = 0x16, .objMaxY = 124,
-		          /* the flames' blue fringe, made to melt into the title's Earth: cleared from outside in (their black outline
-		           * stays, as the lettering's, which reaches the outside too) */
-		          .edgeClear = { 0x295AAD, 0x394284, 0x528CDE, 0x3163B5, 0x5A73BD, 0x292142, 0x6B427B, 0x635AAD },
-		          .rev = 2 },
+		.logo = { .steps = { { 0, 1800 } }, .layers = 0x06, .rev = 3 }, /* the title's lettering and its D (BG1, BG2), without the fireball
+		                                                                  * round them (sprites) or the Earth: the owner's wish, Dec 29 (SRTD-1) */
 	},
 	{
 		/* Super Robot Taisen J (Japan; the English translations are mods of it). The second screen: srj_compose

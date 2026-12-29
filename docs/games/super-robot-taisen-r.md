@@ -19,7 +19,7 @@ A first version (Dec 28, 2026), written to match Super Robot Taisen J's rules (S
 
 **SRTR-1. Outside a battle: the logo.** The title and its menus, the load list, the intermission between scenarios, story scenes, the choice of units before a battle, and the map before the battle's first turn, and GAME OVER: the logo (GEN-1). Every conversation, before, during and after a battle, too, but the lines spoken in an attack (SRTR-5, SRTR-6). The logo is the title's lettering ("スーパーロボット大戦") and its red R, without the moon and Earth behind them or the blue outline round the R.
 
-**SRTR-2. In a battle, by default: the Mission screen.** When none of SRTR-4 to SRTR-6 applies, the map menu's Mission screen (作戦目的: the winning and losing conditions), as the game draws it: it fills the whole screen. With the cursor on an empty square, with the map menu open, and in the enemy's turn. It's taken in the player's turn and kept for that battle (a state loaded from another scenario has it taken again); a state loaded in the enemy's turn shows the logo until the player's next turn.
+**SRTR-2. In a battle, by default: the Mission screen.** When none of SRTR-4 to SRTR-6 applies, the map menu's Mission screen (作戦目的: the winning and losing conditions), as the game draws it: it fills the whole screen. With the cursor on an empty square, with the map menu open, and in the enemy's turn. It's taken in the player's turn and kept for that battle (a state loaded from another scenario has it taken again); a state loaded in the enemy's turn shows the logo until the player's next turn. The hidden copy opens it from a square with no unit on it, and keeps it only if it covers the screen in its dark colours (R, Dec 29: A on a unit brought up its commands instead, and their third item, 分離, asked "separate?", which was taken for it).
 
 **SRTR-3. Every version.** Japan's is the only release.
 
@@ -31,7 +31,7 @@ A first version (Dec 28, 2026), written to match Super Robot Taisen J's rules (S
 
 **SRTR-7. The unit's window as big as the screen.** The window B brings up is made as big as the whole second screen from the game's own picture of it: its rows repeated where its boxes are empty (a row the same as the ones above and below it), shared out from top to bottom, so the boxes grow and the map round them goes. R's: the window's rows of boxes, from below its top 24 rows to above the map's last 12, spread over the whole height. The game keeps its windows small to leave the map visible; the second screen has no map to keep clear. *Exception* (the owner's, Dec 29, as OG2's SRTOG2-7).
 
-**SRTR-8. Fades.** The second screen fades to black or to white and back with the game screen, step for step (GEN-30): into and out of battle scenes, conversations and scenarios. A flash all at once (a hit in a battle scene) isn't a fade, and isn't followed.
+**SRTR-8. Fades and cuts to black.** The second screen fades to black or to white and back with the game screen, step for step, by the game's own fade (its BLDY or its whole palette): into and out of battle scenes, conversations and scenarios (GEN-30). A cut to black on the game screen is the second screen's too, on the same frames, and back at once unless the game fades in (the owner's, Dec 29). A flash all at once (a hit in a battle scene) isn't a fade, and isn't followed.
 
 **SRTR-9. Game screen untouched.** Nothing leaves the game screen: windows, menus, the forecast, conversations and the battle scene stay where the game draws them (GEN-2).
 
