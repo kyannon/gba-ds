@@ -26,6 +26,7 @@ extern const LogoMask logoMaskTHPS3;
 extern const LogoMask logoMaskDBZ, logoMaskDBZP; /* (each title's own shadow behind the letters) */
 /* Golden Sun: The Lost Age, each release's */
 extern const LogoMask logoMaskGS2E, logoMaskGS2D, logoMaskGS2F, logoMaskGS2I, logoMaskGS2S, logoMaskGS2J;
+extern const LogoMask logoMaskSSS; /* Sigma Star Saga */
 /* Crash Nitro Kart (USA, Europe), and Japan's */
 extern const LogoMask logoMaskCNK, logoMaskCNKJ;
 /* Dragon Ball Z: The Legacy of Goku II (USA, Europe), and Japan's */
@@ -109,5 +110,6 @@ extern const LogoMask logoMaskSIA; /* Lady Sia: without the pink glow, LS-1 */
 extern const LogoMask logoMaskPMDJ; /* Pokemon Mystery Dungeon: Red Rescue Team (Japan): white round its black kana, PMD-1 */
 extern const LogoMask logoMaskWL4, logoMaskGZDJ; /* Wario Land 4 (USA, Europe), WL4-1; Gojira: Kaijuu Dairantou Advance (Japan), GZD-1 */
 extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
+extern const LogoMask logoMaskUY; /* Urban Yeti! */
 
 #endif

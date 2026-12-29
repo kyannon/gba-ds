@@ -958,6 +958,7 @@ ROUNDS = {
 	],
 	"castlevania-circle-of-the-moon": [
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
+		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
 	],
 	"tony-hawks-pro-skater-2": [
 		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 1),  # SK8's logo fine; the title's picture still showing inside the 2 of the others'
@@ -972,6 +973,7 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 1),  # the stray pixels' removal: "cutting into the actual logo"
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"
+		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
 	],
 	"sonic-advance-2": [
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
@@ -1041,6 +1043,7 @@ ROUNDS = {
 		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 1),  # the logo cut by hand: the band behind the subtitle cut into
 		("2026-12-27", "side build logo-stray-pixels-2 3 (33663582)", 0),  # "merge into dev"
+		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
 	],
 	"harry-potter-and-the-prisoner-of-azkaban": [
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
@@ -1063,6 +1066,32 @@ ROUNDS = {
 	],
 	"super-street-fighter-ii-turbo-revival": [
 		("2026-12-28", "side build fighting-games (d4ac94f7)", 0),  # "street fighter is good"
+	],
+	"sigma-star-saga": [
+		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 1),  # a lost battle didn't go to white; the strip on foot is a request
+		("2026-12-28", "side build rpg-batch-dec27 2 (952ed3d5)", 1),  # slot 7's fades; the scenery in the strip's place is a request
+		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"; a black row above and below the figures is a request
+		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+	],
+	"yggdra-union": [
+		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 1),  # the intro's fades; Conditions is a request
+		("2026-12-28", "side build rpg-batch-dec27 2 (952ed3d5)", 1),  # only the logo or black on the USA and Europe ROMs: a second start
+		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"
+		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+	],
+	"urban-yeti": [
+		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 0),  # "urban yeti is good"
+		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"
+		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+	],
+	"riviera-the-promised-land": [
+		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 2),  # the logo rough, SELECT's menu lost the map; the little map off the game screen is a request
+		("2026-12-28", "side build rpg-batch-dec27 2 (952ed3d5)", 1),  # the little map flickers as START's map closes; its black second start was found from Yggdra Union's
+		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"
+		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
 	],
 	"cima-the-enemy": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 1),  # SELECT on an item brought the party screen back; the bar off the game screen is a request
@@ -1123,10 +1152,20 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
 	],
+	"castlevania-harmony-of-dissonance": [
+		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
+	],
 	"sabre-wulf": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the armor and coins at the bottom of the game screen; no fade with the pause
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
+	],
+	"need-for-speed-underground-2": [
+		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # the same, seen in the recording; the rest a change of layout
+		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
+		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 1),  # the times' border the wrong way round where they come from the left
+		("2026-12-28", "side build need-for-speed-underground-2 (b521e081)", 1),  # a drift event's total away from the screen's top
+		("2026-12-28", "side build need-for-speed-underground-2 (4d19398e)", 0),  # "all looks good now"
 	],
 	"doom": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the status bar moved at the owner's request

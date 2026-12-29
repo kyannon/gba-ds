@@ -114,6 +114,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Muppet Pinball Mayhem | `AMWE` `AMWP` (no Japanese release) | the table twice as tall over both screens, live, with the score bar | |
 | Need for Speed: Most Wanted | `BNWE` | in a race: the course map, twice as big, with the place, lap, time and rev dial | |
 | Need for Speed: Underground | `BNSE` | in a race: the whole HUD, rev dial and N2O gauge included | |
+| Need for Speed: Underground 2 | `BNFE` | in a race: the whole HUD, 1½ times as big | |
 | Nicktoons Racing | `ANQE` `ANQP` | the race HUD: lap, times, the leading racers and the course map twice as big; the results | |
 | The Nightmare Before Christmas: The Pumpkin King | `BNCE` (USA and Europe) `BNCJ` | in play: the area's map | |
 | Ninja Five-O (Ninja Cop in Europe) | `ANXE` `ANXP` (no Japanese release) | in stages: the HUD at twice its size over the stage's scenery (bars, score or time, the boss's bar, the shuriken's level, keys and hostages) | |
@@ -132,6 +133,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
 | Rhythm Tengoku | `BRIJ` (Japan only) | in a rhythm game: its title card, held still | Rhythm Heaven Silver beta 13a and beta 14 |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
+| Riviera: The Promised Land (Yakusoku no Chi Riviera in Japan) | `BREE` `BREJ` (two revisions; no European release) | exploring: the area's map; in a battle: the Battle Status of the fighter whose turn it is (toggle for the others) | |
 | Road Trip: Shifting Gears | `A6RE` `AQ2P` `AQ2J` | in a race: the course map, twice as big, with the times, ranking and laps | |
 | Sabre Wulf | `AWUE` `AWUP` (no Japanese release) | in a level: your armor, camera and compass, coins, keys and treasure on one parchment; in a camp: where you are (toggle for the other) | |
 | Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
@@ -140,6 +142,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
 | Shrek: Swamp Kart Speedway | `AS4E` | in a race: the course map, twice as big, with the time and lap | |
+| Sigma Star Saga | `B3GE` (USA and Europe; no Japanese release) | on foot: the area's map, under your health, bombs, gun and experience; in a shooting battle: those twice as big, over its sky | |
 | The Sims Bustin' Out (The Sims in Japan) | `ASIE` (USA and Europe) `B4PJ` | while you play, the town map from the pause menu's Show Map, your Sim marked on it | |
 | The Simpsons: Road Rage | `A4AE` `A4AX` | driving: the town map, 1½ times as big, with the money, the time and your passenger | |
 | Slime Morimori Dragon Quest: Shougeki no Shippo Dan | `A9KJ` (Japan only; the English fan translation) | walking about: the pause menu's centre page and map, in turn; paused, the page the game isn't showing | the English fan translation |
@@ -174,10 +177,12 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Tony Hawk's Pro Skater 2 (SK8 in Japan) | `ATHE` (USA and Europe) `ATHF` `ATHD` `ATHJ` | the goal sheet for the current run | |
 | Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list, over the level in grey; optional four-button layout | |
 | Top Gear Rally (TG Rally in one of its European releases) | `BTGE` `BTGX` `BTGP` (TG Rally) `AYEJ` | in a race: the HUD, with the map twice as big | |
+| Urban Yeti! | `AYIE` (USA and Europe; no Japanese release) | walking about: the clock and your health, twice as big, over the pause screen's painting; in the minigames: their own counters | |
 | V-Rally 3 | `AVRE` `AVRP` `AVRJ` | the stage's HUD, with the course map twice as big, over the stage's sky and hills | |
 | Wario Land 4 (Wario Land Advance in Japan) | `AWAE` (USA and Europe) `AWAJ` | in levels: the pause screen, with the hearts, money, coins and the treasures found; in boss fights: the HUD | Color palette enhancement 1.1 (USA and Europe) |
 | WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
 | WarioWare: Twisted! (Mawaru Made in Wario in Japan) | `RZWE` `RZWJ` (no European release tried) | the logo on white, tilting with the device's gyro; in Touch mode, the game's menu wheel turning with your finger | |
+| Yggdra Union: We'll Never Fight Alone (Yggdra Union in Japan) | `BYUE` `BYUP` `BYUJ` | on the battlefield: the Status page of the unit under the cursor, or what wins and loses the battle on empty ground (toggle for the turn's card) | |
 | Yoshi Topsy-Turvy (Yoshi's Universal Gravitation in Europe, Yoshi no Banyuuinryoku in Japan) | `KYGE` `KYGP` `KYGJ` | tilt with L and R; in a level, the game's HUD, its sky and Yoshi turning as you tilt; elsewhere the logo, turning | |
 | Yu-Gi-Oh! The Eternal Duelist Soul (Yu-Gi-Oh! Duel Monsters 5 Expert 1 in Japan) | `AY5E` `AY5J` | Card View of the card under the cursor | |
 | Yu-Gi-Oh! Worldwide Edition: Stairway to the Destined Duel (Yu-Gi-Oh! Duel Monsters International: Worldwide Edition in Japan, and its original, Duel Monsters 6 Expert 2) | `AYWE` `AYWP` `AYWJ` `AY6J` | Card View of the card under the cursor | |
@@ -206,14 +211,6 @@ The European release (the game came out in Europe only).
 GBA DS keeps a list of the ROMs it's made for: [gba-ds-supported.dat](https://github.com/kyannon/gba-ds/blob/main/dat/gba-ds-supported.dat) ([download](https://raw.githubusercontent.com/kyannon/gba-ds/main/dat/gba-ds-supported.dat)). It's No-Intro's own entries for every official dump of the games above: each release's cartridge, its later revisions, and its Virtual Console and collection dumps. Load it into a ROM manager such as RomVault, clrmamepro or igir to check that your copies are clean, or to pick out the supported games from a collection. It's updated as games are added, so get it again after each update.
 
 Romhacks and patched ROMs aren't in it, so a ROM manager will call them unknown: GBA DS itself still knows the tested ones (below).
-
-## CIMA: The Enemy
-
-The USA release, and Japan's Frontier Stories.
-
-While you walk about, in towns and in the gates, the second screen shows the game's party screen: Ark's health and equipment, your items, and the health of everyone in your group. Ark's name and health bar are there instead of on the game screen. The party screen stays while people talk.
-
-On the title screen, and while you have the party screen open yourself, the second screen shows the logo. The game has no map of the gates to show.
 
 ## Romhacks and patched ROMs
 
@@ -364,6 +361,15 @@ Known issues: Two Player (link cable) hasn't been tried.
 
 - **Circle of the Moon**'s map screen has no completion rate, so GBA DS copies the percentage shown after "RATE" on the game's pause screen onto the map: in the top-right corner, which stays clear of rooms even on a fully explored castle (the bottom-right corner is the fallback).
 - The Japanese Aria of Sorrow and Harmony of Dissonance keep their data at different addresses; GBA DS knows both.
+- On the title, the file menus, the opening and the credits, and after a soft reset, the second screen shows the logo, not the last map.
+
+## CIMA: The Enemy
+
+The USA release, and Japan's Frontier Stories.
+
+While you walk about, in towns and in the gates, the second screen shows the game's party screen: Ark's health and equipment, your items, and the health of everyone in your group. Ark's name and health bar are there instead of on the game screen. The party screen stays while people talk.
+
+On the title screen, and while you have the party screen open yourself, the second screen shows the logo. The game has no map of the gates to show.
 
 ## Custom Robo GX
 
@@ -1284,6 +1290,12 @@ In a race, the whole HUD is on the second screen: the clock, the lap, your place
 
 The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else.
 
+## Need for Speed: Underground 2
+
+In a race, the whole HUD is on the second screen, over the course's own scenery. It is one and a half times its size: the position and the lap at the top left, the times at the top right, and the rev dial with the gear, the speed and the N2O gauge at the bottom. In a drag race, the gauges keep their own size. In a drift event, your total hangs from the top of the screen. The game has no course map in any event.
+
+The countdown and the turn signs stay on the game screen. While the game is paused, the second screen keeps the figures as they were. The logo shows everywhere else, the minigames included.
+
 ## Nicktoons Racing
 
 The USA and European releases.
@@ -1473,6 +1485,15 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 - When the game screen fades to black and back, as you walk into another street, the second screen does too.
 - Restaurants and two players haven't been tried yet.
 
+## Riviera: The Promised Land
+
+The USA release, and both revisions of Japan's Yakusoku no Chi Riviera.
+
+- **While you explore,** the second screen shows the game's map screen: the area, the place you're in and what's told of it. The little map in the corner of the game screen is gone, as it's the same one. The map stays while you have SELECT's menu open.
+- **In a battle,** it shows the Battle Status of the fighter whose turn it is. With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the other fighters' pages, the enemies' too.
+- The last picture stays while people talk and attacks play, so during an attack the health is from before it.
+- Before and after a battle, on the title, and while you have the map or a Battle Status open yourself, it shows the logo.
+
 ## Road Trip: Shifting Gears
 
 In a race, the course map with every car's dot is on the second screen, twice as big, with the total time, the lap time, the ranking and the laps, over the course's own sky and buildings.
@@ -1536,6 +1557,18 @@ In a race, the course map with every kart's dot is on the second screen, twice a
 
 Your place and the item box stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
 
+## Sigma Star Saga
+
+The one release, for the USA and Europe.
+
+- **On foot,** the second screen shows HP, BOMB, your gun's emblem and NEXT, and under them the map that SELECT opens.
+- **In a shooting battle,** it shows the same figures twice as big, over that battle's sky.
+- The figures are gone from the game screen, and the game's scenery fills their place.
+- The second screen fades to white or black with the game. While people talk or the game is paused, the last picture stays.
+- While you have the map open yourself, and on the title and story screens, it shows the logo.
+
+Bosses and the later planets haven't been tried by playing up to them.
+
 ## The Sims Bustin' Out
 
 While your Sim is out and about, indoors or out, the second screen shows the town map that Show Map opens from the pause menu, with your Sim marked on it, kept up to date as you go. It stays through conversations, an object's menu and the game's own pause. At the title, Create-a-Sim and the menus, the game's logo. Works in the USA and European release (and the USA's Rev 1) and in Japan's The Sims. Tested on the farm, the first lot; other lots, jobs and mini-games haven't been tried yet.
@@ -1564,7 +1597,8 @@ Known issues: link play hasn't been tried.
 The USA, European and Japanese releases, tried in every zone and with every character.
 
 - As each level starts, the second screen keeps the game's **zone card** (the stripe with the character's name, the zone's name and the act), taken as its name passes the middle, over a dimmed picture of the level.
-- In the level, the **rings, score and time** move from the game screen to the top right of the second screen, over the card, with the **lives** just below.
+- In the level, the **rings, score and time** move from the game screen to the top right of the second screen, over the card, with the **lives** and your character's face just below.
+- If you skip a zone's card before its name is whole, the second screen shows the level's picture without a card.
 - The act's results stay on the game screen. On the title and menus, the second screen shows the logo.
 - Pause and boss fights keep the card and the moved HUD on the second screen. In Secret Base Zone the card and HUD there are darkened with the level, and light up with it.
 - Not tried yet: special stages, the Moon Zone, Time Attack, VS and the Tiny Chao Garden.
@@ -1813,6 +1847,14 @@ The USA, European, Japanese and TG Rally (Europe) releases.
 
 Known issues: link play hasn't been tried.
 
+## Urban Yeti!
+
+The one release, for the USA and Europe.
+
+While you walk about, the second screen shows the clock and your health, twice as big, over the picture from the pause screen. In the four minigames it shows that minigame's counters, over its own scenery. They are gone from the game screen.
+
+While the game is paused, the last picture stays. Everywhere else, the logo.
+
 ## V-Rally 3
 
 The USA, European and Japanese releases.
@@ -1860,6 +1902,17 @@ The USA release and the Japanese one (Mawaru Made in Wario). The game plays by t
 - **Touch mode:** the touchscreen is a dial. Put your finger on the second screen and drag it round the wheel's inner white circle: the console in the middle turns with your finger, and the game turns as if you were turning the device (from the top of the circle to the bottom is half a turn: the game plays upside down). It stops when you lift your finger and stays where you leave it; touch again to carry on turning, or tap the pink circle to turn it upright at once. The game catches up with the console as fast as the cartridge's gyro can report, so after quick spins it can be up to a second behind. **Gyro!** goes back (and sets the dial upright again); **Pause** (in the opposite corner) opens the pause menu, since a tap on the picture is the dial's. Swiping up from the bottom edge still brings the quick bar.
 - **The motor** (rumble) is off in this game unless you set Rumble strength for this game (Controls, in the game's menu, with This game lit). Then it gives short pulses at most four times a second, whatever the game asks for: the RG DS Plus could freeze with this game's rumble passed on as it comes.
 - Known: the device's gyro sensor wasn't found on the RG DS Plus under BananaOS, so Gyro mode gives the game no turning there and Touch mode is how to play; the sensor's scale and direction haven't been checked against a real gyro. Bug reports don't record the gyro, so a report's keys play back inexactly in the gyro microgames.
+
+## Yggdra Union: We'll Never Fight Alone
+
+The USA, European and Japanese releases.
+
+- **While you move the cursor on the battlefield,** the second screen shows the Status page of the unit under it, yours or the enemy's. On empty ground, it shows what wins and what loses the battle.
+- With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the card you play this turn.
+- The last picture stays through fights, the enemy's turn and talk.
+- While you choose cards, between battles, on the title and in the game's own full-screen lists, it shows the logo, which fades with the game screen.
+
+A page not looked at before takes a moment to come up. Only the first battle has been tried in full.
 
 ## Yoshi Topsy-Turvy
 

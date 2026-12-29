@@ -249,6 +249,481 @@
     }
    ],
    "patch_on": "Castlevania HoD Recolor by JonataGuitar and sorrow v1.0.ips"
+  },
+  {
+   "id": "cvh-us-reset",
+   "rom": "ACHE",
+   "state": "castlevania-harmony-of-dissonance/us-reset.ss",
+   "desc": "A reset from a save room, from a recorded run: the logo on the start-up screens, the title and the file menu, then the map again",
+   "rules": [
+    "CVH-4",
+    "CVH-1"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     15,
+     "DOWN"
+    ],
+    [
+     17,
+     "-"
+    ],
+    [
+     45,
+     "UP"
+    ],
+    [
+     47,
+     "-"
+    ],
+    [
+     55,
+     "UP"
+    ],
+    [
+     56,
+     "-"
+    ],
+    [
+     59,
+     "UP"
+    ],
+    [
+     60,
+     "LEFT"
+    ],
+    [
+     61,
+     "RIGHT"
+    ],
+    [
+     62,
+     "DOWN"
+    ],
+    [
+     63,
+     "A+LEFT+DOWN"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     66,
+     "UP"
+    ],
+    [
+     67,
+     "RIGHT"
+    ],
+    [
+     70,
+     "-"
+    ],
+    [
+     71,
+     "RIGHT"
+    ],
+    [
+     72,
+     "-"
+    ],
+    [
+     73,
+     "RIGHT"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     75,
+     "RIGHT"
+    ],
+    [
+     96,
+     "-"
+    ],
+    [
+     97,
+     "RIGHT"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     127,
+     "RIGHT"
+    ],
+    [
+     128,
+     "-"
+    ],
+    [
+     129,
+     "RIGHT"
+    ],
+    [
+     130,
+     "-"
+    ],
+    [
+     131,
+     "LEFT+DOWN"
+    ],
+    [
+     132,
+     "-"
+    ],
+    [
+     133,
+     "B"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     147,
+     "L"
+    ],
+    [
+     148,
+     "A"
+    ],
+    [
+     149,
+     "UP"
+    ],
+    [
+     201,
+     "-"
+    ],
+    [
+     203,
+     "LEFT"
+    ],
+    [
+     204,
+     "A+LEFT"
+    ],
+    [
+     210,
+     "LEFT"
+    ],
+    [
+     211,
+     "LEFT+DOWN"
+    ],
+    [
+     212,
+     "A+LEFT+DOWN"
+    ],
+    [
+     213,
+     "-"
+    ],
+    [
+     214,
+     "START"
+    ],
+    [
+     215,
+     "-"
+    ],
+    [
+     253,
+     "UP"
+    ],
+    [
+     254,
+     "A"
+    ],
+    [
+     255,
+     "LEFT"
+    ],
+    [
+     256,
+     "A"
+    ],
+    [
+     257,
+     "A+B+SELECT+START"
+    ],
+    [
+     259,
+     "-"
+    ],
+    [
+     428,
+     "A"
+    ],
+    [
+     429,
+     "-"
+    ],
+    [
+     446,
+     "A"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     464,
+     "START"
+    ],
+    [
+     465,
+     "-"
+    ],
+    [
+     571,
+     "A"
+    ],
+    [
+     572,
+     "-"
+    ],
+    [
+     594,
+     "A"
+    ],
+    [
+     595,
+     "-"
+    ],
+    [
+     612,
+     "R"
+    ],
+    [
+     621,
+     "-"
+    ],
+    [
+     629,
+     "A"
+    ],
+    [
+     638,
+     "-"
+    ],
+    [
+     639,
+     "UP"
+    ],
+    [
+     647,
+     "-"
+    ],
+    [
+     649,
+     "DOWN"
+    ],
+    [
+     650,
+     "A+DOWN"
+    ],
+    [
+     651,
+     "-"
+    ],
+    [
+     690,
+     "LEFT"
+    ],
+    [
+     691,
+     "R"
+    ],
+    [
+     692,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 200,
+    "title": 470,
+    "files": 590,
+    "play": 699
+   },
+   "checks": [
+    {
+     "rule": "CVH-4",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "cvh-us-credits",
+   "rom": "ACHE",
+   "state": "castlevania-harmony-of-dissonance/us-play.ss",
+   "desc": "Playing, then the closing scene into the credits (from a recorded run): the last map stays in the scene; in the credits, the logo",
+   "rules": [
+    "CVH-4"
+   ],
+   "input": [
+    [
+     100,
+     "LOAD:castlevania-harmony-of-dissonance/us-credits.ss"
+    ],
+    [
+     220,
+     "A"
+    ],
+    [
+     224,
+     "-"
+    ],
+    [
+     280,
+     "A"
+    ],
+    [
+     284,
+     "-"
+    ],
+    [
+     340,
+     "A"
+    ],
+    [
+     344,
+     "-"
+    ],
+    [
+     400,
+     "A"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     460,
+     "A"
+    ],
+    [
+     464,
+     "-"
+    ],
+    [
+     520,
+     "A"
+    ],
+    [
+     524,
+     "-"
+    ],
+    [
+     580,
+     "A"
+    ],
+    [
+     584,
+     "-"
+    ],
+    [
+     640,
+     "A"
+    ],
+    [
+     644,
+     "-"
+    ],
+    [
+     700,
+     "A"
+    ],
+    [
+     704,
+     "-"
+    ],
+    [
+     760,
+     "A"
+    ],
+    [
+     764,
+     "-"
+    ]
+   ],
+   "shots": {
+    "scene": 190,
+    "credits": 790
+   },
+   "checks": [
+    {
+     "rule": "CVH-4",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "cvh-eu-menu-after-play",
+   "rom": "ACHP",
+   "state": "castlevania-harmony-of-dissonance/eu-play.ss",
+   "desc": "playing, then the title or file menu: the logo, not the last map",
+   "rules": [
+    "CVH-4"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:castlevania-harmony-of-dissonance/eu-menu.ss"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "menu": 400
+   },
+   "checks": [
+    {
+     "rule": "CVH-4",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "cvh-jp-menu-after-play",
+   "rom": "ACHJ",
+   "state": "castlevania-harmony-of-dissonance/jp-play.ss",
+   "desc": "playing, then the title or file menu: the logo, not the last map",
+   "rules": [
+    "CVH-4"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:castlevania-harmony-of-dissonance/jp-menu.ss"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "menu": 400
+   },
+   "checks": [
+    {
+     "rule": "CVH-4",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
   }
  ]
 }
