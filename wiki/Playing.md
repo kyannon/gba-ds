@@ -263,6 +263,7 @@ GBA DS reads RetroArch's cheat files (`.cht`, the format of the [libretro cheat 
 - Choices take effect immediately and are remembered per game (`states/<game>.cheats`); a file's own `cheatN_enable` values are used until you change something.
 - A file you expected isn't listed? The log (`gba-ds.log`, also in a bug report) says which folders GBA DS looked in and how many `.cht` files each has, and names a file it left out that looks like it's for this game, with the reason.
 - Cheats can crash or soft-lock a game, and anything they change is kept in your saves. Make a save state first.
+- Some cheats add new code to the game, such as Pokémon Emerald's "Faster Battles". Switch these on or off while walking around, not in the middle of a battle or a message, and load a save state made with one of them on only while it is still on.
 
 ## Patches
 

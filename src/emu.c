@@ -16,6 +16,7 @@
 #include <mgba/internal/gba/io.h>
 #undef GBA_H
 #include "emu.h"
+#include "cheatcode.h"
 
 #include <mgba/core/core.h>
 #include <mgba/core/cheats.h>
@@ -3636,11 +3637,23 @@ void emu_cheats_clear(Emu* e) {
 	}
 }
 
-static bool is_hex(const char* s, size_t n) {
-	for (size_t i = 0; i < n; ++i) {
-		if (!isxdigit((unsigned char) s[i])) return false;
+/* The next word of a cheat's code (between '+' and spaces) in word, and where
+ * to go on from; NULL when there are no more. One too long to be a code is
+ * left out. */
+static const char* cheat_word(const char* p, char word[20]) {
+	for (;;) {
+		while (*p == '+' || isspace((unsigned char) *p)) ++p;
+		if (!*p) return NULL;
+		const char* q = p;
+		while (*q && *q != '+' && !isspace((unsigned char) *q)) ++q;
+		size_t len = (size_t) (q - p);
+		if (len < 20) {
+			memcpy(word, p, len);
+			word[len] = 0;
+			return q;
+		}
+		p = q;
 	}
-	return true;
 }
 
 int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, int type) {
@@ -3652,30 +3665,34 @@ int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, in
 	struct mCheatSet* set = device->createSet(device, name);
 	int added = 0;
 	for (int c = 0; c < n; ++c) {
-		/* split into hex words on '+' and spaces, then pair them up:
-		 * 8 + 4 digits is a Code Breaker line, 8 + 8 a GameShark / AR one */
-		char words[64][20];
-		int nw = 0;
-		const char* p = codes[c];
-		while (*p && nw < 64) {
-			while (*p == '+' || isspace((unsigned char) *p)) ++p;
-			const char* q = p;
-			while (*q && *q != '+' && !isspace((unsigned char) *q)) ++q;
-			size_t len = (size_t) (q - p);
-			if (len && len < sizeof(words[0])) {
-				memcpy(words[nw], p, len);
-				words[nw++][len] = 0;
-			}
-			p = q;
+		/* hex words between '+' and spaces: "ADDRESS:VALUE" is a line of its
+		 * own (mGBA's and VisualBoyAdvance's format: issue #175), the others
+		 * go in pairs: 8 + 4 digits is a Code Breaker line, 8 + 8 a
+		 * GameShark / AR one */
+		if (!cheat_raw_fit(codes[c])) {
+			fprintf(stderr, "cheat %s: left out whole, a code in it can't be read: \"%.60s\"\n", name ? name : "", codes[c]);
+			continue;
 		}
-		for (int w = 0; w + 1 < nw; w += 2) {
-			size_t l1 = strlen(words[w]), l2 = strlen(words[w + 1]);
-			if (l1 != 8 || (l2 != 4 && l2 != 8) || !is_hex(words[w], l1) || !is_hex(words[w + 1], l2)) {
-				fprintf(stderr, "cheat %s: skipping \"%s %s\"\n", name ? name : "", words[w], words[w + 1]);
+		char first[20] = "", word[20];
+		for (const char* p = codes[c]; (p = cheat_word(p, word));) {
+			if (strchr(word, ':')) {
+				if (mCheatAddLine(set, word, GBA_CHEAT_VBA)) ++added;
+				else fprintf(stderr, "cheat %s: mGBA rejected \"%s\"\n", name ? name : "", word);
+				continue;
+			}
+			if (!first[0]) {
+				memcpy(first, word, sizeof(first));
+				continue;
+			}
+			size_t l1 = strlen(first), l2 = strlen(word);
+			if (l1 != 8 || (l2 != 4 && l2 != 8) || !cheat_is_hex(first, l1) || !cheat_is_hex(word, l2)) {
+				fprintf(stderr, "cheat %s: skipping \"%s %s\"\n", name ? name : "", first, word);
+				first[0] = 0;
 				continue;
 			}
 			char line[20];
-			snprintf(line, sizeof(line), "%s %s", words[w], words[w + 1]);
+			snprintf(line, sizeof(line), "%.8s %.8s", first, word);
+			first[0] = 0;
 			int t = l2 == 4 ? GBA_CHEAT_CODEBREAKER : mtype == GBA_CHEAT_CODEBREAKER ? GBA_CHEAT_AUTODETECT : mtype;
 			if (mCheatAddLine(set, line, t)) ++added;
 			else fprintf(stderr, "cheat %s: mGBA rejected \"%s\"\n", name ? name : "", line);
@@ -3702,6 +3719,10 @@ int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, in
 	}
 	set->enabled = true;
 	mCheatAddSet(device, set);
+	/* Codes that change the ROM go in now, not at the end of the next frame:
+	 * switching any cheat takes them all out and puts them back, and a game
+	 * in the middle of code a cheat added would run that frame without it. */
+	if (mCheatPatchListSize(&set->romPatches)) mCheatRefresh(device, set);
 	return added;
 }
 
