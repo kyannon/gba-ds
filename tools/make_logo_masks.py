@@ -37,6 +37,7 @@ full-screen title picture rather than drawn on a layer of their own.
         the logo's frame, see sims)
     tools/make_logo_masks.py RCRJ=BDTJ.fg.png  (River City Ransom EX, Japan: GBADS_LOGO_DEBUG's .fg.png of
         its title card, see rcr_jpn)
+    tools/make_logo_masks.py SSS=B3GE.png  (Sigma Star Saga: the title frame at the logo's frame, see sss)
     tools/make_logo_masks.py SSF2=AXRE.png SSF2X=AXRJ.png  (Super Street Fighter II: the title frame, see ssf2)
     tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
         of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
@@ -2050,6 +2051,22 @@ def tj(a):
     return keep, patch
 
 
+def sss(a):
+    """Sigma Star Saga (USA, Europe): the title is one picture (BG0), the lettering over a nebula with a black shadow
+    (SSS-1). Kept: the letters' steel blue and their white edges, the star's yellow and white with the black lines
+    between its points, and the bar with SAGA in it; the shadow and the nebula (as red as it is blue) are left out."""
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    yy, xx = np.mgrid[0:H, 0:W]
+    ink = ((b - r >= 14) & (b >= 135) & (g >= 100)) | (a.min(axis=2) >= 165) | ((r >= 170) & (g >= 135) & (r - b >= 45))
+    ink &= (xx >= 9) & (xx <= 229) & (yy >= 10) & (yy <= 58)
+    ink &= ~((xx >= 178) & (xx <= 188) & (yy >= 23) & (yy <= 31) & (r - b < 45) & (xx < 187))  # a star of the sky's
+    lab, n = ndimage.label(ink, np.ones((3, 3), int))
+    sizes = ndimage.sum(ink, lab, range(1, n + 1))
+    ink = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 30])
+    star = ndimage.binary_closing(ink, np.ones((3, 3), int), 2) & (xx >= 176) & (xx <= 209) & (yy <= 58)
+    return ink | star | ((xx >= 10) & (xx <= 228) & (yy >= 52) & (yy <= 58))
+
+
 def uy(a):
     """Urban Yeti! (USA, Europe): the title is one painting (display mode 4), its URBAN YETI! in front of the moon
     (UY-1). The lettering is its flat red and its yellow to brown, and round it, 4 pixels wide, the lines painted
@@ -2405,6 +2422,7 @@ MASKS = (("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, 
          ("MBKJ", lambda a: medarot(a, FRAMES["MBKJL"])), ("MBQJ", lambda a: medarot(a, FRAMES["MBQJL"])),
          ("SIMS", sims), ("SIMSJ", sims),
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
+         ("SSS", sss),
          ("RCRJ", rcr_jpn), ("UY", uy),
          ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")))
 # frames some masks read beside their own (FRAMES), not masks themselves

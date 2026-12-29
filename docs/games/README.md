@@ -188,6 +188,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Riviera: The Promised Land (Yakusoku no Chi Riviera in Japan)](riviera-the-promised-land.md) | RIV | `BREE` `BREJ` |
 | [Urban Yeti!](urban-yeti.md) | UY | `AYIE` |
 | [Yggdra Union: We'll Never Fight Alone (Yggdra Union in Japan)](yggdra-union.md) | YU | `BYUE` + 2 |
+| [Sigma Star Saga](sigma-star-saga.md) | SSS | `B3GE` |
 
 ## General rules
 

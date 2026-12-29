@@ -1278,6 +1278,10 @@ typedef struct MapProfile {
 		/* fadeAll by the game's own count of its fade instead of a colour: 256 (none) to 0 (black); *white: how far it is
 		 * to white, 0 to 255, the black over it (Mega Man Zero: MMZ-6). Works without a HUD too (`on` empty) */
 		int (*fadeLit)(Emu* live, int* white);
+		/* with fadeLit: a HUD's picture too, not only a map or the logo: what's behind its pieces by as much as the game
+		 * fades, the pieces having it already; a held one whole. A negative answer leaves it to GEN-30's own reading
+		 * (Sigma Star Saga: SSS-8) */
+		bool fadeLitHud;
 		/* Every fade of the game's is the whole screen's, by BLDCNT and BLDY (to black or to white) or by its whole palette
 		 * (to white and back, up from black; second.c whole_palette): the second screen
 		 * follows it step for step, down and up, whatever it shows (a captured picture under the HUD's pieces, which
@@ -1320,6 +1324,10 @@ typedef struct MapProfile {
 		 * the HUD covered on the GBA, often garbage the game fills as its camera goes: Gunstar Super Heroes, GSH-2); may
 		 * be more than `rows` (a HUD row left off the second screen). Not on the 3DS's armGBA */
 		int rowsBlack;
+		/* Instead: those rows show what's behind the HUD, drawn again with the registers the game has just below them,
+		 * where it lends the HUD a layer of its scenery for those rows alone (Sigma Star Saga, SSS-9). Not on the 3DS's
+		 * armGBA */
+		int rowsUnder;
 		/* The game screen's last row drawn as the one above it while the split is on: a game that draws its road one row short,
 		 * the sky's colour under it (Need for Speed: Most Wanted, NSMW-8). Not on the 3DS's armGBA */
 		bool lastRow;

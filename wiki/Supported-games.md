@@ -136,6 +136,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Shin Megami Tensei | `AAUJ` (Japan only; Gymzatan's English translation v1.3b, with or without its font hack) | the game's automap, taller than the game draws it | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | Shin Megami Tensei II | `A5TJ` (Japan only; the English translation) | the game's automap, taller than the game draws it | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |
 | Shrek: Swamp Kart Speedway | `AS4E` | in a race: the course map, twice as big, with the time and lap | |
+| Sigma Star Saga | `B3GE` (USA and Europe; no Japanese release) | on foot: the area's map, under your health, bombs, gun and experience; in a shooting battle: those twice as big, over its sky | |
 | The Sims Bustin' Out (The Sims in Japan) | `ASIE` (USA and Europe) `B4PJ` | while you play, the town map from the pause menu's Show Map, your Sim marked on it | |
 | The Simpsons: Road Rage | `A4AE` `A4AX` | driving: the town map, 1½ times as big, with the money, the time and your passenger | |
 | Slime Morimori Dragon Quest: Shougeki no Shippo Dan | `A9KJ` (Japan only; the English fan translation) | walking about: the pause menu's centre page and map, in turn; paused, the page the game isn't showing | the English fan translation |
@@ -1485,6 +1486,18 @@ The Japanese release and the English translation (a port of the Super Famicom ga
 In a race, the course map with every kart's dot is on the second screen, twice as big, with the time and the lap, over the course's own sky and trees.
 
 Your place and the item box stay on the game screen. While the game is paused, the second screen keeps the map. The logo shows everywhere else.
+
+## Sigma Star Saga
+
+The one release, for the USA and Europe.
+
+- **On foot,** the second screen shows HP, BOMB, your gun's emblem and NEXT, and under them the map that SELECT opens.
+- **In a shooting battle,** it shows the same figures twice as big, over that battle's sky.
+- The figures are gone from the game screen, and the game's scenery fills their place.
+- The second screen fades to white or black with the game. While people talk or the game is paused, the last picture stays.
+- While you have the map open yourself, and on the title and story screens, it shows the logo.
+
+Bosses and the later planets haven't been tried by playing up to them.
 
 ## The Sims Bustin' Out
 

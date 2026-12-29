@@ -586,6 +586,9 @@ void emu_hud_copy_above(int row);
 void emu_hud_rows(int rows);
 /* while the HUD split is on: the game screen's top `rows` rows black, over everything the game draws there (0: none) */
 void emu_hud_rows_black(int rows);
+/* while the HUD split is on: the game screen's top `rows` rows as the game's layers are just below them, so what lies
+ * behind the HUD shows in its place (0: off) */
+void emu_hud_rows_under(int rows);
 /* ... and the last row there as the one above it (hud.lastRow) */
 void emu_hud_last_row(bool on);
 /* while the HUD split is on: from row `from` down, the BG layers in layersOff off on the game screen and each line
