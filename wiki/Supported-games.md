@@ -167,6 +167,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Taxi 3 | `AXQF` | driving: the mission's goal, with the time, speed and distance | |
 | Tekken Advance | `ATKE` `ATKP` `ATKJ` | in a fight: your fighter's Command List | |
 | Tactics Ogre: The Knight of Lodis (Tactics Ogre Gaiden in Japan) | `ATOE` `ATOJ` (no European release) | in battle, the details of the unit under your cursor (on an empty square, the battle's conditions); on the world map, the location's HELP; in Organize, the unit's details | |
+| TMNT | `BEXE` `BEXP` (no Japanese release) | in an act: your turtle's face, health, counts, gauge and money over the street | |
 | TOCA World Touring Cars | `ATQP` (Europe only) | in a race: the HUD, with the course map twice as big | |
 | Tom and Jerry in Infurnal Escape | `AIFE` `AIFP` (no Japanese release) | in a level, a map of the whole level made from the game's own pictures, Tom's head where he is; the Final Confrontation, a still of its arena | |
 | Tom Clancy's Rainbow Six: Rogue Spear | `AR6E` `AR6P` (no Japanese release) | in a mission: the mission map; with the map open, the objectives | |
@@ -190,82 +191,11 @@ The releases listed for each game are supported (for most games, the USA, Europe
 
 The codes are what `<CODE>` means in logo and overlay file names (see [Playing](Playing#logos) and [[Overlays]]).
 
-## Alien Hominid
-
-The European release (the game came out in Europe only).
-
-- **In a level,** on foot, driving or in the saucer, the second screen shows the gadget that START opens: your score, lives and continues. The two bars from the top left of the game screen, with their icons, are on it too, at twice their size.
-- A boss's bar and the arrows stay on the game screen. The heart and coin the game shows for a moment as you lose a life aren't shown: the gadget counts them.
-- Paused, the last picture stays. The second screen fades to black and back with the game.
-- Everywhere else (the title, the menus, a level's card, the story, the high scores), the logo.
-- The mini-games on the gadget show the logo. Bosses past the first level haven't been tried yet.
-
-## Astro Boy: Omega Factor
-
-The USA, European and Japanese (Tetsuwan Atom: Atom Heart no Himitsu) releases.
-
-- **In a stage,** on foot or flying, the second screen shows your life and super moves along the top, the time in the middle and the score at the bottom, over the blue grid from Astro's own page (SELECT, then L).
-- A boss's health, the row of small lights, stays on the game screen, in the middle of the bottom edge.
-- In the pause, the last picture stays, darkened as the game is. Through a scene in a stage and the Omega Factor's pages, it stays as it was.
-- On the title, the files, stage select and in the story, the logo.
-- As a stage or a boss begins, the top edge of the game's own bar shows on the game screen for one frame. The second campaign hasn't been tried yet.
-
 ## Checking your ROMs
 
 GBA DS keeps a list of the ROMs it's made for: [gba-ds-supported.dat](https://github.com/kyannon/gba-ds/blob/main/dat/gba-ds-supported.dat) ([download](https://raw.githubusercontent.com/kyannon/gba-ds/main/dat/gba-ds-supported.dat)). It's No-Intro's own entries for every official dump of the games above: each release's cartridge, its later revisions, and its Virtual Console and collection dumps. Load it into a ROM manager such as RomVault, clrmamepro or igir to check that your copies are clean, or to pick out the supported games from a collection. It's updated as games are added, so get it again after each update.
 
 Romhacks and patched ROMs aren't in it, so a ROM manager will call them unknown: GBA DS itself still knows the tested ones (below).
-
-## Drill Dozer
-
-The USA and Japanese (Screw Breaker: Goushin DoriRureRo) releases.
-
-- **In a stage,** the second screen shows the Equipment page that SELECT opens: your drill, gear, energy and chips, and the area's name. It is taken again about once a second, and at once as your health changes.
-- The health bar leaves the game screen, because the page has your energy. The gears stay, because you shift by them.
-- Where the game doesn't let SELECT open the page (hanging from a wall, in a conversation), and in your own menus, the last page stays.
-- The game's rumble works, in short pulses.
-- On the title, the files and the trailer, the logo.
-- Most of the game past the first areas hasn't been tried yet.
-
-## Go! Go! Beckham! Adventure on Soccer Island
-
-The European release (the game came out in Europe only).
-
-- **In a level,** the count and your hearts are at the top of the second screen, and under them the camera and your coins, at twice their size, over the level's own background. The camera shows whom the view follows: Beckham, or the ball when he has kicked it away.
-- The coach's speech bubbles and the pause menu stay on the game screen.
-- The second screen fades to white and black with the game.
-- Everywhere else (the title, the island, the club, the trials' map, the results), the logo.
-- Levels past the second trial haven't been tried yet.
-
-## Klonoa: Empire of Dreams
-
-The USA, European and Japanese (Kaze no Klonoa: Yumemiru Teikoku) releases.
-
-- **In a vision or a boss fight,** the second screen shows your hearts and keys on one wooden plank, and your stars and gems on another, over the vision's own sky.
-- The wooden strip stays along the bottom of the game screen, because the game draws its levels only down to it. It shows the vision's name (or BOSS) and your lives.
-- In the pause, and while you read a sign, both screens stay as they were. The second screen fades with the game.
-- On the title, the menus, the world map and in the story, the logo.
-- A vision against the clock has no name on the strip: the game doesn't give it one. A state loaded while a sign is open shows the logo until you close the sign.
-
-## Lilo & Stitch
-
-The USA and European releases (the European one's Rev 1 too). The Japanese game called Lilo & Stitch is Lilo & Stitch 2, which has its own section.
-
-- **In a level,** the second screen shows the blue panel from the pause screen with your counters in its boxes: your lives and health, your shots and grenades, and your charge and points. It is the same for Stitch, Lilo and the ship. Lilo has no shots, so that box is empty.
-- The panel's password, advice and choices are left out.
-- In the pause, the last picture stays, and it fades with the game.
-- On the title, the menus and in the story, the logo.
-- The bosses haven't been tried yet.
-
-## Lilo & Stitch 2: Hämsterviel Havoc
-
-The USA, European and Japanese (Lilo & Stitch) releases.
-
-- **In a level,** the second screen shows the map from before the level, with the magnifying glass over the place. On it are Stitch's face, lives and health, the score, and the picture and count of each other weapon you've found.
-- Conversations stay on the game screen, and the second screen keeps its picture meanwhile.
-- In the pause, the last picture stays. The second screen fades with the game.
-- On the title, the menus, the map between levels and in the story, the logo.
-- A state loaded in the middle of a conversation shows the logo until it ends. Only the first level has been tried so far.
 
 ## Romhacks and patched ROMs
 
@@ -295,6 +225,26 @@ The USA and European releases of both, and in Japan Game Boy Wars Advance 1+2, w
 - **In a fight,** on the title and menus, and on a battle's results pages, the second screen shows the game's logo.
 - **Known issue (won't fix):** in Advance Wars' **Field Training** missions the second screen keeps the logo: the tutorial blocks the menus it's built from (SELECT and START). It works fully in Campaign and Versus.
 - **Game Boy Wars Advance 1+2** (Japan): GBA DS notices which of the two games you pick from the cartridge's menu and sets the second screen up as for that game (Game Boy Wars Advance as Advance Wars, Game Boy Wars Advance 2 as Advance Wars 2). On the cartridge's own title and menu, and on both games' titles, the second screen shows the cartridge's logo. Both games have been tried in battles (Game Boy Wars Advance's unit intel and the computer's turn too); Game Boy Wars Advance 2's computer's turn hasn't been seen yet.
+
+## Alien Hominid
+
+The European release (the game came out in Europe only).
+
+- **In a level,** on foot, driving or in the saucer, the second screen shows the gadget that START opens: your score, lives and continues. The two bars from the top left of the game screen, with their icons, are on it too, at twice their size.
+- A boss's bar and the arrows stay on the game screen. The heart and coin the game shows for a moment as you lose a life aren't shown: the gadget counts them.
+- Paused, the last picture stays. The second screen fades to black and back with the game.
+- Everywhere else (the title, the menus, a level's card, the story, the high scores), the logo.
+- The mini-games on the gadget show the logo. Bosses past the first level haven't been tried yet.
+
+## Astro Boy: Omega Factor
+
+The USA, European and Japanese (Tetsuwan Atom: Atom Heart no Himitsu) releases.
+
+- **In a stage,** on foot or flying, the second screen shows your life and super moves along the top, the time in the middle and the score at the bottom, over the blue grid from Astro's own page (SELECT, then L).
+- A boss's health, the row of small lights, stays on the game screen, in the middle of the bottom edge.
+- In the pause, the last picture stays, darkened as the game is. Through a scene in a stage and the Omega Factor's pages, it stays as it was.
+- On the title, the files, stage select and in the story, the logo.
+- As a stage or a boss begins, the top edge of the game's own bar shows on the game screen for one frame. The second campaign hasn't been tried yet.
 
 ## Baldur's Gate: Dark Alliance
 
@@ -557,6 +507,17 @@ The USA, European and Japanese (International) releases.
 - In conversations, at save points, and in the game's own pause menu, map and Dragon Radar, the second screen keeps its picture. On the title and menus it shows the logo.
 - Not tried yet: boss fights, the Hyperbolic Time Chamber, the Cell Games and the ending.
 
+## Drill Dozer
+
+The USA and Japanese (Screw Breaker: Goushin DoriRureRo) releases.
+
+- **In a stage,** the second screen shows the Equipment page that SELECT opens: your drill, gear, energy and chips, and the area's name. It is taken again about once a second, and at once as your health changes.
+- The health bar leaves the game screen, because the page has your energy. The gears stay, because you shift by them.
+- Where the game doesn't let SELECT open the page (hanging from a wall, in a conversation), and in your own menus, the last page stays.
+- The game's rumble works, in short pulses.
+- On the title, the files and the trailer, the logo.
+- Most of the game past the first areas hasn't been tried yet.
+
 ## Driv3r
 
 While you play, the second screen shows the map of the city that START opens. It has your arrow, the mission's mark, the enemies and the checkpoints, and it follows you about every second. The round minimap leaves the game screen, since the map says the same.
@@ -705,6 +666,16 @@ The Japanese game, and in English as The Binding Blade with the FE6 Localization
 ## Game & Watch Gallery 4 (Game & Watch Gallery Advance in Europe)
 
 In a Modern game, the second screen shows the game's name, your score and your misses. In a Classic game it shows the name alone, since the score is part of the LCD picture. Elsewhere it shows the game's logo, also in the older games played from the Gallery Corner.
+
+## Go! Go! Beckham! Adventure on Soccer Island
+
+The European release (the game came out in Europe only).
+
+- **In a level,** the count and your hearts are at the top of the second screen, and under them the camera and your coins, at twice their size, over the level's own background. The camera shows whom the view follows: Beckham, or the ball when he has kicked it away.
+- The coach's speech bubbles and the pause menu stay on the game screen.
+- The second screen fades to white and black with the game.
+- Everywhere else (the title, the island, the club, the trials' map, the results), the logo.
+- Levels past the second trial haven't been tried yet.
 
 ## Godzilla: Domination!
 
@@ -916,6 +887,16 @@ A Game Boy Color game whose cartridge feels how you tilt it. Tilt with the left 
 - Before the first page, and wherever Kirby isn't in a level (the title, the file and game select, a level's title card and the hubs of doors), the second screen shows the logo, at half strength. While the game's own pause page is open the logo shows as well, so the same page is never on both screens; the second screen doesn't fade with the game's own fade.
 - The USA release has been played in Vegetable Valley. The Europe and Japan releases have been tried on saved states only (the pause pages in Japanese there).
 
+## Klonoa: Empire of Dreams
+
+The USA, European and Japanese (Kaze no Klonoa: Yumemiru Teikoku) releases.
+
+- **In a vision or a boss fight,** the second screen shows your hearts and keys on one wooden plank, and your stars and gems on another, over the vision's own sky.
+- The wooden strip stays along the bottom of the game screen, because the game draws its levels only down to it. It shows the vision's name (or BOSS) and your lives.
+- In the pause, and while you read a sign, both screens stay as they were. The second screen fades with the game.
+- On the title, the menus, the world map and in the story, the logo.
+- A vision against the clock has no name on the strip: the game doesn't give it one. A state loaded while a sign is open shows the logo until you close the sign.
+
 ## Konami Krazy Racers
 
 The USA and European releases, and Japan's Konami Wai Wai Racing Advance.
@@ -961,6 +942,26 @@ The USA and European releases (one each, in English, French, German, Spanish, It
 - The second screen is the game's own Map tab: the map of Hyrule with your region marked and named, in the open and under a roof; in a dungeon, the dungeon's map. It's taken from a hidden copy of the game each time you change region, room or floor and about every few seconds, so the game you play isn't touched.
 - The page arrows and the "Choose" prompt (which warps to a Wind Crest) aren't on it. The red marks round your region blink as in the game; Link's head stays on.
 - Until you have the map, it shows the game's Quest Status tab instead, without its cursor, the SLEEP and SAVE buttons or the name bar. On the title and file screens, after a game over and in the credits, it shows the logo. Where the game's menu won't open (conversations, cutscenes, boss entrances), the last picture stays.
+
+## Lilo & Stitch
+
+The USA and European releases (the European one's Rev 1 too). The Japanese game called Lilo & Stitch is Lilo & Stitch 2, which has its own section.
+
+- **In a level,** the second screen shows the blue panel from the pause screen with your counters in its boxes: your lives and health, your shots and grenades, and your charge and points. It is the same for Stitch, Lilo and the ship. Lilo has no shots, so that box is empty.
+- The panel's password, advice and choices are left out.
+- In the pause, the last picture stays, and it fades with the game.
+- On the title, the menus and in the story, the logo.
+- The bosses haven't been tried yet.
+
+## Lilo & Stitch 2: Hämsterviel Havoc
+
+The USA, European and Japanese (Lilo & Stitch) releases.
+
+- **In a level,** the second screen shows the map from before the level, with the magnifying glass over the place. On it are Stitch's face, lives and health, the score, and the picture and count of each other weapon you've found.
+- Conversations stay on the game screen, and the second screen keeps its picture meanwhile.
+- In the pause, the last picture stays. The second screen fades with the game.
+- On the title, the menus, the map between levels and in the story, the logo.
+- A state loaded in the middle of a conversation shows the logo until it ends. Only the first level has been tried so far.
 
 ## The Lord of the Rings: The Return of the King
 
@@ -1756,6 +1757,16 @@ The USA, European and Japanese releases.
 - Paused, the list stays. With the game's own Command List open, the logo.
 - Everywhere else (the title, the menus, the fighter select, the VS screen, the demo fight), the logo. When the game screen cuts to black, the second screen does too.
 - On the New Nintendo 3DS, only the first four pages show. The two-player link modes and the endings haven't been tried yet.
+
+## TMNT
+
+The USA and European releases.
+
+- **In an act,** the second screen shows your turtle's face and name, the health bar and counts, the gauge and your money, over the street you're in. The game shows the money only for a moment as it changes; here it is always there.
+- HITS, GOOD!, GO! and the points beside a combo stay on the game screen. A combo's points show on the second screen for the moment they reach the score.
+- In the pause, the last picture stays.
+- On the title, the menus and in the story, the logo.
+- A state loaded in the middle of a pause shows the logo until you go on. The bosses haven't been tried yet.
 
 ## TOCA World Touring Cars
 

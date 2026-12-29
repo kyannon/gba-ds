@@ -1158,4 +1158,10 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
 	],
+	"tmnt": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # HITS and GO! on the wrong screen; the HUD flickers as the pause comes and goes
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 2),  # a row of the gauge left on the game screen; the combo's points by the score there
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
 }

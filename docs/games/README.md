@@ -189,6 +189,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Klonoa: Empire of Dreams](klonoa-empire-of-dreams.md) | KEOD | `AKLE` + 2 |
 | [Lilo & Stitch](lilo-and-stitch.md) | LAS | `ALTE` + 1 |
 | [Lilo & Stitch 2: Hämsterviel Havoc](lilo-and-stitch-2.md) | LAS2 | `BLSE` + 2 |
+| [TMNT](tmnt.md) | TMNT | `BEXE` + 1 |
 
 ## General rules
 

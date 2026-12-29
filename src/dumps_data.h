@@ -500,6 +500,8 @@ static const KnownDump knownDumps[] = {
 	{ "BE8P", 0xb3005195, true, false, "Fire Emblem - The Sacred Stones (Europe) (En,Fr,De,Es,It)" },
 	{ "BENE", 0xaf8af2e8, true, false, "Eragon (USA)" },
 	{ "BENP", 0xbb05a63f, true, false, "Eragon (Europe) (En,Fr,De,Es,It)" },
+	{ "BEXE", 0x916db9d5, true, false, "TMNT (USA) (En,Fr,Es)" },
+	{ "BEXP", 0x89103893, true, false, "TMNT - Teenage Mutant Ninja Turtles (Europe) (En,Fr,De,Es,It)" },
 	{ "BFFE", 0x1b39cdab, true, false, "Final Fantasy I & II - Dawn of Souls (USA)" },
 	{ "BFFJ", 0x0f3bd723, true, false, "Final Fantasy I, II Advance (Japan) (Rev 1)" },
 	{ "BFFJ", 0x2c58c9c1, false, false, "Final Fantasy I, II Advance (Japan) (Rev 1) (Virtual Console)" },

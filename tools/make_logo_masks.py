@@ -41,6 +41,7 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
         of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
         are given with it)
+    tools/make_logo_masks.py TMNT=BEXE.png  (TMNT: the title at the logo's frame, see tmnt)
     tools/make_logo_masks.py LS2=BLSE.png LS2P=BLSP.png LS2J=BLSJ.png  (Lilo & Stitch 2: the titles, see ls2)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
@@ -748,6 +749,20 @@ def nfo_eur(a):
 def _ellipse(cx, cy, rx, ry):
     y, x = np.mgrid[0:160, 0:240]
     return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+
+
+def tmnt(a):
+    """TMNT (2007): the four green letters to the outside of their white outline, over the dark globe behind them,
+    without the globe's green fire or the city: the globe is a circle, the letters outside it are what's green or
+    near white between rows 46 and 97, in one piece with it."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    green = (g > r + 24) & (g > b + 10)
+    lit = green | (a.min(axis=2) > 150) & ndimage.binary_dilation(ndimage.binary_opening(green, np.ones((3, 3), bool)), iterations=3)
+    lit[:46], lit[97:] = False, False
+    lit[:, :30], lit[:, 212:] = False, False
+    lit = ndimage.binary_opening(lit, np.ones((2, 2), bool))
+    keep = largest(ndimage.binary_closing(lit, np.ones((3, 3), bool)))
+    return ndimage.binary_fill_holes(keep | _ellipse(124, 68, 55.5, 56))
 
 
 def ls2(a, japan=False, usa=False):
@@ -2373,7 +2388,7 @@ def tx3(a):
     return _keep_big(ndimage.binary_dilation(m) | (dark & near), 30)
 
 
-MASKS = (("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("LS2J", lambda a: ls2(a, japan=True)),
+MASKS = (("TMNT", tmnt), ("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("LS2J", lambda a: ls2(a, japan=True)),
          ("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, FRAMES["SRRE"])), ("DR3", dr3), ("TX3", tx3),
          ("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
          ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),

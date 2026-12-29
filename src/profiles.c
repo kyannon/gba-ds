@@ -21938,6 +21938,86 @@ static uint32_t ggb_virt(Emu* e, uint32_t addr) {
 	return addr == GGB_V_FADE && now && out && emu_read16(e, 0x0400000C) == 0x5E02 && (emu_read16(e, 0x04000000) & 0x1000);
 }
 
+/* ------------------------------------------------------ TMNT
+ *
+ * docs/games/tmnt.md. The money, a box of its own at the bottom left of the HUD's layer (BG3, map 0x0600E000), is only
+ * shown for two seconds as it changes, and after a pause: the hidden copy pauses and goes on, and its box is drawn at
+ * twice its size where the second screen always has it (TMNT-2). */
+#define TMNT_V_PLAY 0xF0000001u
+#define TMNT_V_MONEY 0xF0000002u
+#define TMNT_ROW 138 /* the money's box: 0 to TMNT_COL, from here down */
+#define TMNT_COL 70
+/* (matches no sprite: the game's own box, in the HUD's layer, is drawn nowhere as it is) */
+static const SpriteRule tmntNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+static bool tmnt_play(Emu* e) { return emu_read16(e, 0x0400000E) == 0x3C00 && (emu_read16(e, 0x04000000) & 0x0807) == 0x0800; }
+static bool tmnt_paused(Emu* e) { return emu_read16(e, 0x0400000E) == 0x3C00 && !(emu_read16(e, 0x04000000) & 0x0807); }
+/* what the money's box has in the layer's map, 0: nothing */
+static uint32_t tmnt_money(Emu* e) {
+	const uint16_t* map = emu_vram(e) + (0xE000 >> 1);
+	uint32_t v = 0;
+	for (int y = TMNT_ROW / 8; y < GBA_H / 8; ++y)
+		for (int x = 0; x <= TMNT_COL / 8; ++x)
+			if (map[y * 32 + x] != map[TMNT_ROW / 8 * 32 + 20]) v = v * 31 + map[y * 32 + x] + 1;
+	return v;
+}
+static bool tmnt_shown(Emu* e) { return tmnt_play(e) && tmnt_money(e); }
+static uint32_t tmnt_virt(Emu* e, uint32_t addr) {
+	if (addr == TMNT_V_PLAY) return tmnt_play(e);
+	return addr == TMNT_V_MONEY ? tmnt_money(e) : 0;
+}
+static const char* tmnt_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "picture of another size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!tmnt_play(s)) return "not in an act";
+	if (!tmnt_money(s)) {
+		aw_tap(s, K_START, 1);
+		if (!up_held(s, tmnt_paused, 4, 40)) return "the pause didn't come up";
+		aw_tap(s, K_START, 1);
+	}
+	if (!up_held(s, tmnt_shown, 3, 40)) return "the money didn't come up";
+	void* shown = malloc(emu_state_size(s));
+	uint32_t* none = malloc(GBA_W * GBA_H * 4);
+	const char* err = NULL;
+	if (!shown || !none || !emu_state_save(s, shown)) {
+		err = "out of memory";
+	} else {
+		emu_mark_backdrop(s, true);
+		emu_layers(s, 0);
+		emu_state_load(s, shown);
+		emu_frame(s, 0);
+		emu_fb_copy(s, none);
+		emu_layers(s, 0x8);
+		emu_state_load(s, shown);
+		emu_frame(s, 0);
+		const uint32_t* fb = emu_fb(s);
+		int x0 = GBA_W, x1 = -1, y1 = -1;
+		for (int i = 0; i < w * h; ++i) out[i] = 0;
+		for (int y = TMNT_ROW; y < GBA_H; ++y)
+			for (int x = 0; x <= TMNT_COL; ++x)
+				if (fb[y * GBA_W + x] != none[y * GBA_W + x]) {
+					if (x < x0) x0 = x;
+					if (x > x1) x1 = x;
+					y1 = y;
+				}
+		if (x1 < 0) err = "no money there";
+		/* in the middle, its last row at 152 */
+		const int left = GBA_W / 2 - (x1 - x0 + 1);
+		for (int y = TMNT_ROW; !err && y <= y1; ++y)
+			for (int x = x0; x <= x1; ++x) {
+				const uint32_t c = fb[y * GBA_W + x];
+				const int ty = 152 - (y1 - y + 1) * 2, tx = left + (x - x0) * 2;
+				if (c == none[y * GBA_W + x] || ty < 0) continue;
+				for (int k = 0; k < 4; ++k) out[(ty + k / 2) * w + tx + k % 2] = c | 0xFF000000u;
+			}
+		emu_mark_backdrop(s, false);
+		emu_layers(s, 0x1F);
+	}
+	free(shown);
+	free(none);
+	return err;
+}
+
 /* ---------------------------------------------------------------- Goodboy Galaxy
  *
  * docs/games/goodboy-galaxy.md. In play, START's pause screen, its MAP and TASKS pages, as pages
@@ -26862,6 +26942,43 @@ static const MapProfile profiles[] = {
 		/* the title, the intro, between levels, the continue screen: the
 		 * logo (SMM-3) */
 		.menu = { { 0x03002170, 0xFFFF, 0x420C, 2 } },
+	},
+	{
+		/* TMNT (USA; Europe the same addresses and pictures). No status screen in play: the HUD (BG3, a layer of
+		 * its own at priority 0: the turtle's face, name, health and counts, the gauge, the money) moves.
+		 * docs/games/tmnt.md */
+		.codes = { "BEXE", "BEXP" },
+		.title = "TMNT",
+		/* the title's TMNT over its green globe, painted into the city's picture: cut out by a mask (TM-1) */
+		.logo = { .steps = { { 0, 110 }, { K_A, 4 }, { 0, 220 }, { K_A, 4 }, { 0, 150 }, { K_A, 4 }, { 0, 100 }, { K_A, 4 }, { 0, 200 } },
+		          .mask = &logoMaskTMNT },
+		/* the money, which the game shows only as it changes and after a pause (TMNT-2) */
+		.compose = tmnt_compose,
+		.virt = tmnt_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { TMNT_V_PLAY, 1, 1, 4 } },
+		.room = { { TMNT_V_MONEY, 0, 0, 4 } },
+		.hud = {
+			/* on the street: BG3's settings the HUD's (screen 28, 512 wide), in display mode 0 */
+			.on = { { 0x0400000E, 0xFFFF, 0x3C00, 2 }, { 0x04000000, 0x0807, 0x0800, 2 } },
+			/* paused, the game turns BG3 off and keeps its settings: the split stays on, so its HUD never shows on the
+			 * game screen as the pause comes and goes, and the last HUD picture is held (TMNT-4) */
+			.stay = { { 0x0400000E, 0xFFFF, 0x3C00, 2 }, { 0x04000000, 0x0007, 0x0000, 2 } },
+			.freeze = { { 0x0400000E, 0xFFFF, 0x3C00, 2 }, { 0x04000000, 0x0800, 0x0000, 2 } },
+			.freezeTail = 2, /* (the layer comes back part way down a frame) */
+			.bgMask = 0x8,
+			/* the points a combo won, once they are by the score, on their way into it (sprites: TMNT-3) */
+			.objs = { { 32, 16, 112, 36, 960, 1023, 0, 1u << 8, 0, 1u << 0 } },
+			/* the face, health and counts, the gauge; the money is the capture's. Whatever else the game writes on the layer
+			 * (HITS, GOOD!, the points, GO!, the !) is under them and stays with the action (TMNT-3) */
+			.moves = { { 0, 0, 157, 39, 'C', 120, 'T', 8, .q = 4, .most = 232 }, { 158, 0, 239, 39, 'C', 120, 'T', 86, .q = 4 },
+			           { 0, 138, 70, 159, 'X', 0, 'Y', 0, .q = 2, .with = &tmntNever },
+			           { 158, 40, 239, 137, .toGame = true }, { 0, 40, 157, 137, .toGame = true }, { 71, 138, 239, 159, .toGame = true } },
+			.mapPiece = { 0, 130, 239, 159, 0, 130 },
+			.mapWithHud = true,
+			.black = true,
+			.still = { .layers = 0x7, .dim = 50 },
+		},
 	},
 	{
 		/* Samurai Jack: The Amulet of Time (one release): the map SELECT opens, and beside it the

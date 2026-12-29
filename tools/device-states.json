@@ -1733,6 +1733,44 @@
     ]
    }
   },
+  "tmnt": {
+   "TMNT (USA) (En,Fr,Es)": {
+    "1": [
+     "us-act-1.ss",
+     "Act 1: Raph's face, health and gauge over the street (TMNT-2, TMNT-3). Then press START: the pause in Act 1: the HUD stays on the second screen."
+    ],
+    "2": [
+     "us-act-1-fight.ss",
+     "A fight in Act 1: lives and hits counted (TMNT-2, TMNT-3)."
+    ],
+    "3": [
+     "us-act-1-bonus.ss",
+     "A combo's points on their way into the score, on the second screen; the money there all along (TMNT-3, TMNT-2)."
+    ],
+    "4": [
+     "us-act-1-hits.ss",
+     "A combo: its count and HITS on the game screen, beside the fighters (TMNT-2, TMNT-3)."
+    ],
+    "5": [
+     "us-act-1-go.ss",
+     "The street is clear: GO! on the game screen, the money on the second (TMNT-2, TMNT-3)."
+    ],
+    "6": [
+     "us-act-7.ss",
+     "Act 7 (Leo, a longer health bar): the pieces at one and a half times their size (TMNT-2)."
+    ],
+    "7": [
+     "us-slots.ss",
+     "Select Slot: the logo (TMNT-5)."
+    ]
+   },
+   "TMNT - Teenage Mutant Ninja Turtles (Europe) (En,Fr,De,Es,It)": {
+    "1": [
+     "eu-act-1.ss",
+     "Europe, Act 1: as in the USA (TMNT-2, TMNT-3)."
+    ]
+   }
+  },
   "pokemon-pinball": {
    "Pokemon Pinball - Ruby & Sapphire (USA)": {
     "9": ["us-ruby-catch-ball-save.ss", "Ruby, catch mode with the ball saver on: the ball drains a few seconds in, then BALL SAVE on the bottom screen over the flippers with Latios holding the ball in front of the banner, not behind it (PP-10, new in v1.6.6); the catch timer stays whole on the top screen"]
