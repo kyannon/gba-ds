@@ -77,6 +77,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Konami Krazy Racers (Konami Wai Wai Racing Advance in Japan) | `AKWE` `AKWP` `AKWJ` | the race's HUD, with the course map twice as big | |
 | Kurukuru Kururin | `AKRP` `AKRJ` (no USA release) | in a level: the HUD and the logo over the level's scenery | |
 | Lady Sia | `ALDE` `ALDP` (no Japanese release) | the pause screen as a status screen: lives, gems, villagers, the time, the ring and heart, over the level in grey; the HUD off the game screen | |
+| Riviera: The Promised Land (Yakusoku no Chi Riviera in Japan) | `BREE` `BREJ` (two revisions; no European release) | exploring: the area's map; in a battle: the Battle Status of the fighter whose turn it is (toggle for the others) | |
 | The Legend of Zelda: A Link to the Past & Four Swords | `AZLE` `AZLP` `AZLJ` | world and dungeon maps; optional SNES layout | Voice removal (USA, Europe) |
 | The Legend of Zelda: The Minish Cap | `BZME` `BZMP` `BZMJ` | the map of Hyrule and dungeon maps (Quest Status before you have the map) | |
 | The Lord of the Rings: The Return of the King (Ou no Kikan in Japan) | `BLRE` (USA and Europe) `BLRJ` | in a level: the hero's stats page; with the START menu on the stats, the backpack | |
@@ -201,14 +202,6 @@ The European release (the game came out in Europe only).
 GBA DS keeps a list of the ROMs it's made for: [gba-ds-supported.dat](https://github.com/kyannon/gba-ds/blob/main/dat/gba-ds-supported.dat) ([download](https://raw.githubusercontent.com/kyannon/gba-ds/main/dat/gba-ds-supported.dat)). It's No-Intro's own entries for every official dump of the games above: each release's cartridge, its later revisions, and its Virtual Console and collection dumps. Load it into a ROM manager such as RomVault, clrmamepro or igir to check that your copies are clean, or to pick out the supported games from a collection. It's updated as games are added, so get it again after each update.
 
 Romhacks and patched ROMs aren't in it, so a ROM manager will call them unknown: GBA DS itself still knows the tested ones (below).
-
-## CIMA: The Enemy
-
-The USA release, and Japan's Frontier Stories.
-
-While you walk about, in towns and in the gates, the second screen shows the game's party screen: Ark's health and equipment, your items, and the health of everyone in your group. Ark's name and health bar are there instead of on the game screen. The party screen stays while people talk.
-
-On the title screen, and while you have the party screen open yourself, the second screen shows the logo. The game has no map of the gates to show.
 
 ## Romhacks and patched ROMs
 
@@ -339,6 +332,14 @@ Known issues: Two Player (link cable) hasn't been tried.
 
 - **Circle of the Moon**'s map screen has no completion rate, so GBA DS copies the percentage shown after "RATE" on the game's pause screen onto the map: in the top-right corner, which stays clear of rooms even on a fully explored castle (the bottom-right corner is the fallback).
 - The Japanese Aria of Sorrow and Harmony of Dissonance keep their data at different addresses; GBA DS knows both.
+
+## CIMA: The Enemy
+
+The USA release, and Japan's Frontier Stories.
+
+While you walk about, in towns and in the gates, the second screen shows the game's party screen: Ark's health and equipment, your items, and the health of everyone in your group. Ark's name and health bar are there instead of on the game screen. The party screen stays while people talk.
+
+On the title screen, and while you have the party screen open yourself, the second screen shows the logo. The game has no map of the gates to show.
 
 ## Custom Robo GX
 
@@ -889,6 +890,15 @@ The USA and European releases (one each, in English, French, German, Spanish, It
 - **The HUD leaves the game screen:** the lives, gems, villagers, ring and heart the game puts up during play (for a few seconds as a level starts, as Sia picks something up, the heart while she's hurt) aren't drawn on the game screen, since the second screen has them. Only while you play: the game's own pause screen, the menus, the scenes and the credits are drawn whole.
 - Pausing in the game, and conversations that don't let the pause screen open, keep the last picture on the second screen.
 - At the title, in the menus and story scenes, on the maps between levels, in the jail ("Continue?") and in the credits, the second screen shows the logo: the title's lettering.
+
+## Riviera: The Promised Land
+
+The USA release, and both revisions of Japan's Yakusoku no Chi Riviera.
+
+- **While you explore,** the second screen shows the game's map screen: the area, the place you're in and what's told of it. The little map in the corner of the game screen is gone, as it's the same one. The map stays while you have SELECT's menu open.
+- **In a battle,** it shows the Battle Status of the fighter whose turn it is. With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the other fighters' pages, the enemies' too.
+- The last picture stays while people talk and attacks play, so during an attack the health is from before it.
+- Before and after a battle, on the title, and while you have the map or a Battle Status open yourself, it shows the logo.
 
 ## The Legend of Zelda: A Link to the Past
 

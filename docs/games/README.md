@@ -185,6 +185,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Alien Hominid](alien-hominid.md) | AH | `BAHP` |
 | [Sabre Wulf](sabre-wulf.md) | SW | `AWUE` + 1 |
 | [CIMA: The Enemy (Frontier Stories in Japan)](cima-the-enemy.md) | CIMA | `BCME` `BCMJ` |
+| [Riviera: The Promised Land (Yakusoku no Chi Riviera in Japan)](riviera-the-promised-land.md) | RIV | `BREE` `BREJ` |
 
 ## General rules
 
