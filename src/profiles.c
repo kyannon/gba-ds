@@ -25211,6 +25211,14 @@ static bool ppg_armed_e(Emu* g) {
 static const SpriteRule nsuTotal = { 190, 2, 204, 6, 0, 1023, 0, 1u << 8, 0, 1u << 0, 0, 1 };
 static const SpriteRule nsuGauge = { 0, 36, 6, 44, 0, 1023, 0, 1u << 8, 0, 1u << 4, 0, 1 };
 
+/* ---- The first-person shooters (docs/games/doom.md and the others): what each needs in a file of its own */
+#include "doom.inc"
+#include "doom_ii.inc"
+#include "duke.inc"
+#include "ecks.inc"
+#include "ballistic.inc"
+#include "nightfire.inc"
+
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
 	/* Not a game's profile: Pokemon Emerald's title screen, where START
@@ -32369,6 +32377,234 @@ static const MapProfile profiles[] = {
 			.live = &ppgLive, /* (both halves live, the ball crossing with nothing stopped: PPG-2, PPG-3) */
 		},
 	},
+	/* ---- The first-person shooters: each game's code and addresses in its own file, src/<game>.inc */
+	{
+		/* Doom: the automap (doom_compose; DOOM-2) */
+		.codes = { "ADME" },
+		.title = "Doom",
+		.compose = doom_compose,
+		.virt = doom_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* taken in play, three times every two seconds: it follows the player */
+		.live = { { DOOM_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 40,
+		.room = { { DOOM_V_PLAY, 0, 0, 4 } },
+		.menu = { { DOOM_V_OUT, 0xFF, 1, 4 } },
+		/* the status bar: the bottom 32 rows of the picture the game draws (BG2), off the game screen and along the
+		 * second screen's top, the map under it; the logo there while the player's own automap is open */
+		.hud = {
+			.on = { { DOOM_V_IN, 0xFF, 1, 4 } },
+			.bgMask = 1u << 2,
+			.copyAbove = DOOM_BAR,
+			.moves = { { 0, DOOM_BAR, 239, 159, 'X', 0, 'T', 0 } },
+			.mapBelow = true,
+			.black = true,
+			.logoFor = { { DOOM_V_MAP, 0xFF, 1, 4 } },
+			.logoTop = DOOM_DOWN,
+		},
+		/* the DOOM on the main menu (the title before it has more painted over it), painted over a grey picture: cut
+		 * out by its colours (tools/make_logo_masks.py, adm) (DOOM-1) */
+		.logo = { .steps = { { 0, 1060 }, { K_START, 6 }, { 0, 60 } }, .mask = &logoMaskADM },
+		/* the view at the screen's bottom, 32 more rows of it over it (DOOM-8) */
+		.above = { .on = { { DOOM_V_IN, 0xFF, 1 } }, .map = { { DOOM_V_MAP, 0xFF, 1 } }, .menu = { { DOOM_V_MENU, 0xFF, 1 } }, .seam = 0, .patch = doomAbove },
+		.controls = { .fps = doom_fps },
+	},
+	{
+		/* Doom's PC conversion (GBADoom-PC 1.7), known by its CRC32: as the game (DOOM-7) */
+		.codes = { "GBDM" },
+		.title = "Doom (PC conversion)",
+		.compose = doom_compose,
+		.virt = doom_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		/* taken in play, three times every two seconds: it follows the player */
+		.live = { { DOOM_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 40,
+		.room = { { DOOM_V_PLAY, 0, 0, 4 } },
+		.menu = { { DOOM_V_OUT, 0xFF, 1, 4 } },
+		/* the status bar: the bottom 32 rows of the picture the game draws (BG2), off the game screen and along the
+		 * second screen's top, the map under it; the logo there while the player's own automap is open */
+		.hud = {
+			.on = { { DOOM_V_IN, 0xFF, 1, 4 } },
+			.bgMask = 1u << 2,
+			.copyAbove = DOOM_BAR,
+			.moves = { { 0, DOOM_BAR, 239, 159, 'X', 0, 'T', 0 } },
+			.mapBelow = true,
+			.black = true,
+			.logoFor = { { DOOM_V_MAP, 0xFF, 1, 4 } },
+			.logoTop = DOOM_DOWN,
+		},
+		/* the DOOM over its main menu, cut out of the title's picture behind it (make_logo_masks.py, dpc) */
+		.logo = { .steps = { { 0, 700 }, { K_START, 6 }, { 0, 60 } }, .mask = &logoMaskDPC },
+		/* the view at the screen's bottom, 32 more rows of it over it (DOOM-8) */
+		.above = { .on = { { DOOM_V_IN, 0xFF, 1 } }, .map = { { DOOM_V_MAP, 0xFF, 1 } }, .menu = { { DOOM_V_MENU, 0xFF, 1 } }, .seam = 12, .patch = dpcAbove },
+		.controls = { .fps = doom_fps },
+	},
+	{
+		/* Doom II: the automap (d2_compose; DOOM2-2) */
+		.codes = { "A9DE", "A9DP" },
+		.title = "Doom II",
+		.compose = d2_compose,
+		.virt = d2_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { D2_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 40,
+		.room = { { D2_V_PLAY, 0, 0, 4 } },
+		.menu = { { D2_V_OUT, 0xFF, 1, 4 } },
+		/* the status bar: the bottom 32 rows of the picture the game draws (BG2), off the game screen and along the
+		 * second screen's top, the map under it; the logo there while the player's own automap is open */
+		.hud = {
+			.on = { { D2_V_IN, 0xFF, 1, 4 } },
+			.bgMask = 1u << 2,
+			.copyAbove = DOOM_BAR,
+			.moves = { { 0, DOOM_BAR, 239, 159, 'X', 0, 'T', 0 } },
+			.mapBelow = true,
+			.black = true,
+			.logoFor = { { D2_V_MAP, 0xFF, 1, 4 } },
+			.logoTop = DOOM_DOWN,
+		},
+		/* the DOOM II over the main menu: sprites, down to row 58 (the menu's lines below them) (DOOM2-1) */
+		.logo = { .steps = { { 0, 1200 }, { K_START, 6 }, { 0, 120 } }, .layer = 4, .maxY = 58 },
+		/* the view at the screen's bottom, 32 more rows of it over it (DOOM2-8) */
+		.above = { .on = { { D2_V_IN, 0xFF, 1 } }, .map = { { D2_V_MAP, 0xFF, 1 } }, .menu = { { D2_V_MENU, 0xFF, 1 } }, .seam = 30, .patch = d2Above, .ready = D2_READY, .sprites = true },
+		.controls = { .fps = d2_fps },
+	},
+	{
+		/* Duke Nukem Advance: START's MAP page (duke_compose; DNA-2) */
+		.codes = { "AD9E" },
+		.title = "Duke Nukem Advance",
+		.compose = duke_compose,
+		.virt = duke_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { DUKE_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 120,
+		.room = { { DUKE_V_PLAY, 0, 0, 4 } },
+		.menu = { { DUKE_V_OUT, 0xFF, 1, 4 } },
+		.logoIf = { { DUKE_V_MAP, 0xFF, 1, 4 } },
+		.hud = {
+			.on = { { DUKE_V_PLAY, 0xFF, 1, 4 } },
+			.keep = { { DUKE_V_HELD, 0xFF, 1, 4 } },
+			.bgMask = 0,
+			/* the HUD: its two frames with their figures, and the bar under the first: palettes 11 and 15 along
+			 * the top (duke_eur: 5 and 9), priority 0; the crosshair and the weapon in others */
+			.objs = { { -8, 0, 239, 28, 0, 1023, 0, 1u << 11 | 1u << 15 } },
+			.mapBelow = true,
+			.black = true,
+		},
+		/* the title's lettering: sprites, above PRESS START (DNA-1) */
+		.logo = { .wait = 1190, .layer = 4, .maxY = 120 },
+		.gamePatch = dukeView, /* (DNA-8) */
+		.controls = { .fps = duke_fps },
+	},
+	{
+		/* Ecks vs. Sever: the HUD on the second screen, over the menus' picture (EVS-2, EVS-3) */
+		.codes = { "AESE" },
+		.title = "Ecks vs. Sever",
+		.virt = evs_virt,
+		/* the title's lettering, painted into its picture: cut out by its colours (tools/make_logo_masks.py, aes);
+		 * its near-black words get a thin light edge, or they'd not show on black (EVS-1) */
+		.logo = { .steps = { { 0, 2400 }, { K_A, 6 }, { 0, 330 } }, .mask = &logoMaskAES,
+		          .rim = { 1, { 0x9FB8BE } }, .back = { .under = 0x1, .menu = 120 } },
+		.logoOnly = true,
+		.hud = {
+			.on = { { EVS_V_PLAY, 0xFF, 1, 4 } },
+			.bgMask = 0,
+			/* the HUD's pieces: priority 0, palettes 13 and 14, their tops in rows 2 to 10 (the crosshair, the messages
+			 * and the pause menu are in other palettes, the weapon priority 1) */
+			.objs = { { 0, 2, 239, 10, 0, 1023, 0, 1u << 13 | 1u << 14 } },
+			.moves = {
+				/* twice as big, as one block: the ammunition and the clips over the health bar, all placed by the game's
+				 * own columns, so a figure that changes width moves nothing */
+				{ 0, 0, 119, 20, 'X', 38, 'B', 126, .q = 4 },
+				{ 176, 0, 212, 20, 'R', 104, 'B', 86, .q = 4 },
+				{ 213, 0, 239, 20, 'R', 184, 'B', 86, .q = 4 },
+			},
+			.black = true,
+			.still = { .title = true, .dim = 45 },
+			.fadeWhole = true, /* (every fade is the whole screen's, by BLDY: EVS-7, GEN-30) */
+			.goneAfter = 2, /* (the logo at once in the black, never the last picture coming up again) */
+		},
+		.controls = { .fps = evs_fps },
+	},
+	{
+		/* Ballistic: Ecks vs. Sever: the HUD over START's Objectives page (bes_compose; BES-2, BES-3) */
+		.codes = { "AEEE" },
+		.title = "Ballistic: Ecks vs. Sever",
+		.compose = bes_compose,
+		.virt = bes_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { BES_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 180,
+		.room = { { BES_V_PLAY, 0, 0, 4 } },
+		.menu = { { BES_V_OUT, 0xFF, 1, 4 } },
+		/* the title's plate of lettering, painted into BG0 (BES-1) */
+		.logo = { .steps = { { 0, 500 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 320 } }, .layer = 0,
+		          .minX = 16, .maxX = 225, .minY = 60, .maxY = 104 },
+		.hud = {
+			.on = { { BES_V_PLAY, 0xFF, 1, 4 } },
+			/* START's menu, the fade to black before it too: the HUD on, its last picture held (not `keep`, whose picture
+			 * stays dark after a fade like that one) */
+			.stay = { { BES_V_PAUSE, 0xFF, 1, 4 } },
+			.freezeOr = { { BES_V_HELD, 0xFF, 1, 4 } },
+			.bgMask = 0,
+			/* the dial (32x32 at 2,2), the ammunition's and the clips' pictures (16x16) and their numbers (16x8), all with
+			 * their tops in rows 2 to 4 (the crosshair: row 72; the weapon: priority 1) */
+			.objs = {
+				{ 0, 2, 239, 4, 0, 1023, 0 },
+				{ 36, 10, 36, 10, 0, 1023, 0 }, /* the exclamation point beside the dial, once the guards know */
+			},
+			.moves = {
+				{ 0, 0, 119, 40, 'L', 8, 'B', 156, .q = 3 },
+				{ 120, 0, 239, 40, 'R', 232, 'B', 156, .q = 4 },
+			},
+			.mapBelow = true,
+			.black = true,
+		},
+		.whiteBy = 0x05000208, /* (the HUD's black, which goes white with the rest of it as you're hit: BES-7) */
+		.controls = { .fps = bes_fps },
+	},
+	{
+		/* 007: NightFire: the HUD over START's Objectives page (nf_compose; NF-2, NF-3) */
+		.codes = { "A7OE" },
+		.title = "007: NightFire",
+		.compose = nf_compose,
+		.virt = nf_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { NF_V_PLAY, 0xFF, 1, 4 } },
+		.interval = 180,
+		.room = { { NF_V_PLAY, 0, 0, 4 } },
+		.menu = { { NF_V_OUT, 0xFF, 1, 4 } },
+		/* (at once as a mission is left, in the black: `menu` alone is asked twice a second, and the page came up again) */
+		.logoIf = { { NF_V_OUT, 0xFF, 1 } },
+		/* the menus' heading, painted into their picture: cut out by its shape (tools/make_logo_masks.py, a7o) (NF-1) */
+		.logo = { .steps = { { 0, 600 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 100 } }, .mask = &logoMaskA7O },
+		.hud = {
+			.on = { { NF_V_PLAY, 0xFF, 1, 4 } },
+			.keep = { { NF_V_PAUSE, 0xFF, 1, 4 } },
+			.bgMask = 0,
+			/* each piece by its place and size: the weapon in hand and the crosshair are priority 0 too */
+			.objs = {
+				{ 4, 124, 4, 124, 0, 1023, 0, 0, 0, 1u << 2 },     /* the health dial, 32x32 */
+				{ 140, 140, 204, 140, 0, 1023, 0, 0, 0, 1u << 0 }, /* the ammunition, 8x8 each */
+				{ 208, 128, 208, 128, 0, 1023, 0, 0, 0, 1u << 2 }, /* the weapon's picture, 32x32 */
+			},
+			.moves = {
+				/* one and a half times as big: twice would reach the third line of the objectives */
+				{ 0, 120, 60, 159, 'L', 14, 'B', 138, .q = 3 },
+				{ 120, 120, 239, 159, 'R', 226, 'B', 138, .q = 3 },
+			},
+			.mapBelow = true,
+			.black = true,
+			.fadeWhole = true, /* (every fade is the whole screen's, by BLDY: NF-7, GEN-30) */
+			.goneAfter = 2, /* (the logo at once in the black, never the last picture coming up again) */
+		},
+		.controls = { .fps = nf_fps },
+	},
 };
 
 /* ---------------------------------------------------------------- regions
@@ -33500,6 +33736,22 @@ static void rcr_jpn(MapProfile* p) {
 	p->logo.rev = 1; /* had the panel */
 }
 
+/* Duke Nukem Advance in Europe: a language to choose before its title (A: English) (DNA-1) */
+static void duke_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1400 }, { K_A, 6 }, { 0, 300 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.wait = 0;
+	p->hud.objs[0].palMask = 1u << 5 | 1u << 9;
+	p->gamePatch = dukeViewE;
+}
+
+/* Ballistic in Europe: a language first, and its title's plate a few rows higher (BES-1) */
+static void bes_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 1700 }, { K_A, 6 }, { 0, 100 }, { K_START, 6 }, { 0, 320 } };
+	SET_LOGO_STEPS(p, steps);
+	p->logo.minY = 57, p->logo.maxY = 103;
+}
+
 /* Kaze no Klonoa: Yumemiru Teikoku (Japan): its own lettering, taller, its (R) elsewhere (KEOD-1) */
 static void keod_jpn(MapProfile* p) {
 	p->logo.maxY = 126;
@@ -33837,6 +34089,9 @@ static const Variant variants[] = {
 	 * screens at their own addresses (cbp_region) */
 	{ "BD4P", "BD4E", 0, cbp_eur },
 	{ "BKDJ", "BD4E", 0, cbp_jpn },
+	/* (the first-person shooters: the same addresses in Europe; Duke's menu by region: DUKE_PAUSE_P) */
+	{ "AD9P", "AD9E", 0, duke_eur },
+	{ "AEEP", "AEEE", 0, bes_eur },
 };
 #define N_VARIANTS COUNT(variants)
 static MapProfile variantProfiles[N_VARIANTS];
@@ -34276,6 +34531,12 @@ bool profile_release_name(const char* gameCode, char* out, size_t size) {
 	}
 	snprintf(out, size, "%.*s", (int) keep, name);
 	return true;
+}
+
+void profile_game_patch(Emu* e) {
+	const MapProfile* p = profile_find(e->gameCode);
+	for (const GamePatch* q = p ? p->gamePatch : NULL; q && q->addr; ++q)
+		if (emu_read32(e, q->addr) == q->orig) emu_write32(e, q->addr, q->word);
 }
 
 int screen_fade_lit(Emu* live, int* white) {

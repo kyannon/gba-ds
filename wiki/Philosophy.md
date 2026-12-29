@@ -83,10 +83,13 @@ What this means in practice:
 - **An exception has to earn its place.** It should make the game clearly more fun or easier to play on the device, and be something the player would recognise (the four-button layouts mirror the console versions of those games). Being technically possible is not enough.
 - **Every exception is deliberate.** It's written down with the game's other rules and tested like everything else, so it isn't "fixed" later by mistake. Current exceptions include:
   - the four-button and SNES layouts;
+  - two-stick controls in first-person shooters (Doom, Doom II, Duke Nukem Advance, both Ecks vs. Sever games and 007: NightFire), off unless you pick them: the left stick moves, the right stick turns and R1 fires, as in a console shooter. The game still only gets a GBA's buttons, so it turns no faster than it always did;
   - Pokémon Pinball's, Sonic Pinball Party's and Muppet Pinball Mayhem's tables spread over both screens as one tall view;
   - Mario Power Tennis's court in a match spread over both screens as one tall view that stands still, with the last score the game showed over the court kept in the space under it;
   - Pac-Man Collection's scrolling mazes (Pac-Man's Scroll mode, Pac-Man Arrangement) shown whole over both screens, standing still, with the score bar above and the lives below, as on the arcade's tall screen; Pac-Mania's maze running on above the game onto the top screen, live, with the score moved to its top;
   - DK: King of Swing's levels over both screens as one tall view, the game on the bottom screen and the level above it on the top, with DK climbing across the gap between them;
+  - Doom and Doom II: with their status bar on the second screen, the view fills the whole game screen. A second copy of the game draws the extra rows at its top;
+  - Duke Nukem Advance: with its HUD on the second screen, the game is made to draw its view in the corners the HUD covered;
   - Sabre Wulf's parchment put together from two of its pages: the armor, camera and compass beside the coins, keys and treasure;
   - Klonoa: Empire of Dreams' wooden strip left on the game screen, since the levels are drawn only down to its top edge, with the vision's name from its pause and the lives on it, while the rest of it is on two planks of the same wood on the second screen;
   - Super Mario Advance 2's level name moved above its status bar;

@@ -206,7 +206,7 @@ Changes work straight away and are kept in `states/<game>.cfg` for this game, or
 
 In games with a layout under **Controls** in the quick bar (below), the four-button or SNES layout decides the face buttons wherever it's in use, and your Buttons choices everywhere else.
 
-The first time you play one of these games, GBA DS asks which layout you want: **Default (GBA)**, or the console the game came from, **Super Nintendo** or **PlayStation** (the **Auto** layout below). You can change it at any time in the quick bar.
+The first time you play one of these games, GBA DS asks which layout you want: **Default (GBA)**, or the console the game came from, **Super Nintendo** or **PlayStation** (the **Auto** layout below). A first-person shooter offers **FPS (two sticks)**, if your device or controller has two analog sticks. You can change it at any time in the quick bar.
 
 **Four-button layout (Tony Hawk's Pro Skater 2 and 3).** The GBA version uses L and R for two of the console games' four face buttons. Swipe up from the bottom of the touchscreen for the [quick bar](#the-quick-bar-and-bug-reports) and tap a layout under **Controls**, at its top:
 - **GBA**: the layout above.
@@ -231,6 +231,23 @@ START pauses and SELECT opens the status screen, as on the GBA. On the island ma
 - L1 and R1, which did nothing on the SNES, still open the map and act, as on the GBA.
 
 START, A or B closes the item screen; X or B closes a map. In conversations, the save menu and the title and file menus, the buttons are your usual ones, so A chooses. The game's own words still name the GBA's buttons: when it says to press A for an item, that's Y, and R is A. **GBA** keeps the GBA layout everywhere.
+
+**FPS layout (Doom, Doom II, Duke Nukem Advance, Ecks vs. Sever, Ballistic: Ecks vs. Sever and 007: NightFire).** For devices and controllers with two analog sticks. Under **Controls** in the quick bar, **FPS** gives these games a console shooter's controls while you play:
+- the **left stick** walks and sidesteps, the **right stick** turns. Push it a little to turn slowly, all the way to turn as fast as the game does;
+- **R1** fires (and R2, if you don't use it as a hotkey);
+- the **top** button takes the next weapon.
+
+| | Bottom | Left | Right | L1 | SELECT |
+|---|---|---|---|---|---|
+| Doom, Doom II | open, press | open, press | previous weapon | previous weapon | the game's map |
+| Duke Nukem Advance | jump | jump | next weapon | next weapon | next weapon |
+| Ecks vs. Sever | act | act | crouch | crouch | next weapon |
+| Ballistic | act | act | crouch | aim | aim |
+| 007: NightFire | jump | reload | duck | aim (hold) | reload |
+
+In Doom, push the left stick all the way to run. In Doom's PC conversion, a sidestep is at walking speed, as the game has no buttons for a running one; turn on **Always Run** in the game's Options to run in every direction. Holding the door button there stops a sidestep.
+
+These games have no looking up or down as you walk, so the right stick only does that while you aim. In the games' own menus, the buttons are your usual ones, so A chooses. The D-pad always works as on the GBA. With no second stick connected, the game goes back to the GBA layout by itself. **GBA** keeps the GBA layout everywhere.
 
 The choice is remembered per game.
 

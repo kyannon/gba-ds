@@ -2,11 +2,13 @@ The releases listed for each game are supported (for most games, the USA, Europe
 
 | Game | Codes (USA / Europe / Japan) | Second screen | Romhacks and patches tested |
 |---|---|---|---|
+| 007: NightFire | `A7OE` (USA and Europe) | in a mission: the objectives, with your health, ammunition and weapon | |
 | Advance Wars (Game Boy Wars Advance in Japan) | `AWRE` `AWRP` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars 2) | in battles: the intel of the unit under the cursor, or the battle intel | |
 | Advance Wars 2: Black Hole Rising (Game Boy Wars Advance 2 in Japan) | `AW2E` `AW2P` `BGWJ` (Japan: on Game Boy Wars Advance 1+2, with Advance Wars) | in battles: the intel of the unit under the cursor, or the battle intel | |
 | Alien Hominid | `BAHP` (Europe only) | in a level: START's gadget (score, lives, continues) with your two bars on it | |
 | Astro Boy: Omega Factor | `BTAE` `BTAP` `BTAJ` (Tetsuwan Atom: Atom Heart no Himitsu) | in a stage: your life, super moves, time and score over the grid of Astro's own page | |
 | Baldur's Gate: Dark Alliance | `BGDE` `BGDP` | the area's map (made from the game's own screens), a red X where you are | |
+| Ballistic: Ecks vs. Sever | `AEEE` `AEEP` (Ecks vs. Sever II: Ballistic in Europe; no Japanese release) | in a mission: the objectives, with your health, ammunition and clips | |
 | Banjo-Kazooie: Grunty's Revenge | `BKZE` (USA and Europe) `BKZX` `BKZI` `BKZS` (no Japanese release) | the pause screen and the world's Totals, in turn, Banjo's health and the area's name on both, over the area in grey | |
 | Banjo-Pilot | `BAJE` `BAJP` | while racing, the lap and the course map with every racer's head, twice as big, over the course's scenery | |
 | Boktai: The Sun Is in Your Hand (Bokura no Taiyou in Japan) | `U3IE` `U3IP` `U3IJ` | the game's Map, with its clock and the sunrise and sunset times | |
@@ -32,6 +34,8 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Densetsu no Stafy 3 | `B3DJ` (Japan only) | in a stage: the HUD, larger, over the stage's own background | The Legendary Starfy 3 English v1.0.5 |
 | Digimon Racing | `BDGE` `BDGP` `BDJJ` | the whole blue frame on the game screen, LAP and the course map (twice as big) on the second; the results | |
 | DK: King of Swing (Bura Bura Donkey in Japan) | `BBKE` `BBKP` `BBKJ` | in a level: the level above the game's screen | |
+| Doom | `ADME` (USA and Europe) | in a level: the status bar, with the automap under it | PC conversion, GBADoom-PC 1.7 |
+| Doom II | `A9DE` `A9DP` (no Japanese release) | in a level: the status bar, with the automap under it | DoomII-PC-Conv 1.3.1 (USA and Europe) |
 | Dragon Ball: Advanced Adventure (Dragon Ball: Advance Adventure in Japan and Korea) | `BDVE` `BDVP` `BDVJ` `BDVK` (Korea) | in a stage: the collectibles screen with the health bar, ki meter, lives and score; in one-on-one fights: the fight's HUD over the arena | |
 | Dragon Ball Z: Buu's Fury | `BG3E` (USA only) | the Scouter's area map; flying, the world map twice as big | |
 | Dragon Ball Z: The Legacy of Goku | `ALGE` `ALGP` (no Japanese release) | the pause menu, with the HP and Ki bars (or the counter SELECT and flying show) in place of its options | |
@@ -41,6 +45,8 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Duel Masters: Kaijudo Showdown | `BD6E` `BD6P` | Card Details of the card under the cursor | |
 | Duel Masters: Sempai Legends | `AA9E` `AA9P` | Card Detail of the card under the cursor; walking around, Map & Objective | |
 | Duel Masters: Shadow of the Code | `BDUE` `BDUP` | Card Details of the card under the cursor | |
+| Duke Nukem Advance | `AD9E` `AD9P` (no Japanese release) | in a level: the MAP page, with the objective, health and ammunition | |
+| Ecks vs. Sever | `AESE` (USA only) | in a mission: health, ammunition and clips, twice as big | |
 | Eragon | `BENE` `BENP` (no Japanese release) | the Party screen, every card lit; the map where L opens one; in battles, the party's HP bars | |
 | F-Zero Climax | `BFTJ` (Japan only) | the race HUD, with the course map twice as big, over the course's skyline | F-Zero Climax English Patch 1.1 |
 | F-Zero: GP Legend (F-Zero: Falcon Densetsu in Japan) | `BFZE` `BFZP` `BFZJ` | the race HUD, with the course map twice as big, over the course's skyline | |
@@ -222,6 +228,16 @@ GBA DS runs a second, silent copy of the game next to the one you're playing. Ab
 
 You see the game's own map, with everything it shows (explored rooms, save and warp rooms, completion, area names), at sharp 4× scale on the RG DS Plus.
 
+## 007: NightFire
+
+The one release for the USA and Europe.
+
+In a mission, the second screen shows the Objectives page from the game's pause menu, with your health, ammunition and weapon under it, one and a half times as big. They leave the game screen. The page is taken again as the objectives change, and the second screen fades with the game. In the menus and after a mission has failed, it shows the logo.
+
+With two analog sticks, **FPS** under Controls gives the game a console shooter's controls: see [[Playing]].
+
+Not tried yet: missions 2 to 6 (the driving ones among them) and a mission's end. More than four lines of objectives would run into the health dial.
+
 ## Advance Wars and Advance Wars 2: Black Hole Rising
 
 The USA and European releases of both, and in Japan Game Boy Wars Advance 1+2, which has both games on one cartridge. The two work the same way.
@@ -260,6 +276,16 @@ The USA and European releases.
 The game has no map, so GBA DS makes one. Each time you arrive in an area, a copy of the game, running silently beside yours, looks over the whole area a screen at a time; the second screen then shows the area's floors, walls and furniture at a quarter of their size, following you and stopping at the area's edges, with a red X where you are: the one the game puts on an unusable quick slot. Rooms you haven't reached yet are on it too. Enemies, barrels and pots aren't. The logo shows on the title, while the map is being made, and at GAME OVER.
 
 Known issues: making a big area's map takes up to about 2 seconds on the RG DS Plus, and the game pauses for that moment as you arrive; doors you open aren't shown open until you come back to the area. the sky around Eldrith's Watch, the last boss's arena, is a still picture.
+
+## Ballistic: Ecks vs. Sever
+
+The USA release, and Europe's Ecks vs. Sever II: Ballistic.
+
+In a mission, the second screen shows the Objectives page, with your health, ammunition and clips under it, one and a half to two times as big. They leave the game screen, and so does the exclamation point that shows once the guards know you're there. When you're hit, the whole second screen flashes white with the game. In the menus, it shows the logo.
+
+With two analog sticks, **FPS** under Controls gives the game a console shooter's controls: see [[Playing]].
+
+Not tried yet: the missions after the first, a mission's end and multiplayer.
 
 ## Banjo-Kazooie: Grunty's Revenge
 
@@ -476,6 +502,30 @@ All three releases: the USA, Europe (in each of its five languages) and Japan's 
 - While you hold rewind, the top screen holds still; after a second and a half the game goes back to the top screen and the logo to the other until you let go.
 - Not tried yet: the end of a level and its score screen, a death by damage, Time Attack and Jungle Jam played from their menus, and multiplayer.
 
+## Doom
+
+The one release for the USA and Europe, and the PC conversion romhack GBADoom-PC 1.7.
+
+- **In a level,** the second screen shows the status bar, and under it the game's automap with the level's name. The map follows you.
+- **The game screen** has no status bar, so the view fills all of it. A second copy of the game draws the extra rows at its top; `pinball_live = 0` turns that off, and the view sits in the middle instead. (On the New Nintendo 3DS the extra rows aren't drawn.) The rows stay black for a moment as a level starts.
+- **While you have the game's own automap open,** the logo takes the map's place under the status bar.
+- **With two analog sticks,** **FPS** under Controls gives the game a console shooter's controls: see [[Playing]].
+- **The PC conversion:** the same. As a level ends, the status bar shows on the game screen for less than a second. Other versions of GBADoom aren't known to GBA DS.
+
+Not tried yet: multiplayer.
+
+## Doom II
+
+The USA and European releases, and the PC conversion romhack DoomII-PC-Conv 1.3.1 for both.
+
+- **In a level,** the second screen shows the status bar, and under it the game's automap. The map follows you.
+- **The game screen** has no status bar, so the view fills all of it, as in Doom.
+- **While you have the game's own automap open,** the logo takes the map's place under the status bar.
+- **With two analog sticks,** **FPS** under Controls gives the game a console shooter's controls: see [[Playing]].
+- **The PC conversion:** start it with its own saves. A state saved in the game without the patch keeps that game's colours.
+
+Not tried yet: multiplayer.
+
 ## Dragon Ball: Advanced Adventure
 
 Dragon Ball: Advance Adventure in Japan and Korea. The USA, European, Japanese and Korean releases.
@@ -570,6 +620,26 @@ The USA release and the European one (English, French, German, Spanish, Italian)
 - Where there's nothing to look at on your turn (a hint box, choosing a shield or the opponent to attack), the last card stays. With the game's own Card Details open on the game screen, the second screen keeps the card it had instead of showing the page twice. The duel goes on after the last shield breaks, and so does the second screen.
 - **On the opponent's turn** the second screen shows the logo, and the card comes back once your cursor is on one again. From the winning attack on, and on the title screen, in the menus, the conversations, the coin toss and the overworld, the logo too: the title's DUEL MASTERS lettering with its SHADOW OF THE CODE line.
 - Known issues: link battles and trading haven't been tried; Europe's French, German and Italian weren't tried (the screens are the same).
+
+## Duke Nukem Advance
+
+The USA and European releases.
+
+In a level, the second screen shows the MAP page from START's menu, with your objective, and your health and ammunition in its top corners. The map is taken again every couple of seconds. The HUD leaves the game screen, and the view is drawn in the corners it covered. While you have the MAP page open yourself, and in the menus, the second screen shows the logo.
+
+With two analog sticks, **FPS** under Controls gives the game a console shooter's controls: see [[Playing]].
+
+Not tried yet: the later levels, a level's end and multiplayer.
+
+## Ecks vs. Sever
+
+The USA release. Europe's isn't supported yet.
+
+In a mission, the second screen shows your health, ammunition and clips, twice as big, over the picture behind the game's menus, dimmed. They leave the game screen. The second screen fades with the game. In the menus, it shows the logo.
+
+With two analog sticks, **FPS** under Controls gives the game a console shooter's controls: see [[Playing]].
+
+Not tried yet: Mission Failed and multiplayer.
 
 ## Eragon
 

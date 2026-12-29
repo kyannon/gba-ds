@@ -1213,4 +1213,46 @@ ROUNDS = {
 		("2026-12-28", "side build need-for-speed-underground-2 (b521e081)", 1),  # a drift event's total away from the screen's top
 		("2026-12-28", "side build need-for-speed-underground-2 (4d19398e)", 0),  # "all looks good now"
 	],
+	"doom": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the status bar moved at the owner's request
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # the view moved at his request
+		("2026-12-28", "side build fps-games 3 (e515b536)", 2),  # the message on both screens; the logo in the rows over the view
+		("2026-12-28", "Android build of fps-games (c434afc4)", 1),  # two sticks, the PC conversion: a sidestep changes weapon
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
+	"doom-ii": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # "DOOM II's romhack is working"; the status bar moved at his request
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # the view moved at his request
+		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
+		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
+	"duke-nukem-advance": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the HUD moved at his request
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 1),  # "frozen/glitchy tiles where the HUD used to be"
+		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
+		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
+	"ecks-vs-sever": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # the HUD on the game screen as QUIT GAME fades
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # "good"
+		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
+		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
+	"ballistic-ecks-vs-sever": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # the ! left on the game screen
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # the flash over the whole screen at his request
+		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
+		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
+	"007-nightfire": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # "the second screen doesn't fade properly on a game over"
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # "good"
+		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
+		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
 }

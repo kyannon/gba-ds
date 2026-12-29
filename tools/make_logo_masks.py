@@ -2306,6 +2306,55 @@ def ppg_jpn(a):
     return ppg_drawn(a, keep, b)
 
 
+def adm(a):
+    """Doom: the DOOM at the top of the main menu (frame 1066, after START), over a grey picture of bones. Kept: the
+    coloured pixels (the lettering is blue, red and gold; the bones and the shadow under it are greys), closed over the
+    dark specks inside the letters; in the D's and the O's middles the letters' own dark blue and brown (DOOM-1)."""
+    a = a.astype(int)
+    c = (a.max(2) - a.min(2) >= 24)
+    c[60:], c[:, :50], c[:, 186:] = False, False, False
+    m = ndimage.binary_closing(np.pad(c, 4), np.ones((3, 3), bool), iterations=2)[4:-4, 4:-4]
+    m |= ndimage.binary_fill_holes(m)
+    return _keep_big(m, 200)
+
+
+def dpc(a):
+    """Doom's PC conversion: the DOOM over its main menu (DOOM-7). The frame to give is made from several of its pause menu
+    over different places: the pixels that are the same in all of them, the rest magenta. Kept: those, but the menu's lines."""
+    m = (a != (255, 0, 255)).any(2)
+    m[50:] = False
+    return _keep_big(m, 200)
+
+
+def aes(a):
+    """Ecks vs. Sever: ECKS SEVER in near-black teal and maroon, and the torn red V behind it, over the grey-blue
+    picture of a gun and a tower (EVS-1), with PRESS START off. Kept: the red pixels, and the dark ones of the rows and
+    columns the words are in (the picture is never that dark there)."""
+    a = a.astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    red = (r > 120) & (g < 70) & (b < 70)
+    dark = a.max(2) < 82
+    words = np.zeros((H, W), bool)
+    words[48:88, 6:232] = True
+    m = red | (dark & words)
+    return _keep_big(m, 5)
+
+
+def a7o(a):
+    """007: NightFire: the 007 NIGHTFIRE of the bar on top of its menus (rows 0-21): 007 in pale gold, NIGHTFIRE in
+    white, over the bar's red and gold (NF-1). Kept: the pale pixels in the lettering's box; the two TM signs are left
+    out."""
+    a = a.astype(int)
+    lum = a.min(2)
+    box = np.zeros((H, W), bool)
+    box[1:23, 60:174] = True
+    pale = (lum > 138) & box
+    pale[:6, 105:124] = False   # the first TM
+    pale[:, 60:97] |= (a[:, 60:97, 1] > 128) & (a[:, 60:97, 2] > 70) & box[:, 60:97]
+    m = _keep_big(pale, 6)
+    return m
+
+
 def _polygon(points):
     """The pixels inside a hand-drawn outline."""
     im = Image.new("L", (W, H), 0)
@@ -2459,7 +2508,8 @@ MASKS = (("TMNT", tmnt), ("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("L
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("SSS", sss),
          ("RCRJ", rcr_jpn), ("UY", uy),
-         ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")))
+         ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")),
+         ("ADM", adm), ("DPC", dpc), ("AES", aes), ("A7O", a7o))
 # frames some masks read beside their own (FRAMES), not masks themselves
 INPUTS = ("SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL")
 

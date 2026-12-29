@@ -3411,6 +3411,43 @@ void emu_hud_mem_layers(const uint32_t addr[2], const uint32_t mask[2], const ui
 	split.memLayers = layers;
 }
 
+/* emu_page_hook */
+static struct {
+	struct GBAVideoRenderer* r;
+	struct GBA* gba;
+	uint16_t (*reg)(struct GBAVideoRenderer*, uint32_t, uint16_t);
+	void (*store8)(struct ARMCore*, uint32_t, int8_t, int*);
+	uint32_t flag;
+	void (*fn)(bool);
+} pageHook;
+
+static void page_store8(struct ARMCore* cpu, uint32_t a, int8_t v, int* cycles) {
+	pageHook.store8(cpu, a, v, cycles);
+	if (a == pageHook.flag && v) pageHook.fn(false);
+}
+
+static uint16_t page_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
+	const bool turn = a == 0 && ((v ^ pageHook.gba->memory.io[0]) & 0x10);
+	v = pageHook.reg(r, a, v);
+	if (turn) pageHook.fn(true);
+	return v;
+}
+
+bool emu_page_hook(Emu* e, uint32_t flag, void (*fn)(bool turned)) {
+	struct GBA* gba = gba_of(e);
+	if (!gba || !gba->video.renderer) return false;
+	if (pageHook.r) {
+		pageHook.r->writeVideoRegister = pageHook.reg;
+		if (pageHook.flag) pageHook.gba->cpu->memory.store8 = pageHook.store8;
+		pageHook.r = NULL;
+	}
+	if (!fn) return true;
+	pageHook.r = gba->video.renderer, pageHook.gba = gba, pageHook.reg = pageHook.r->writeVideoRegister, pageHook.fn = fn;
+	pageHook.r->writeVideoRegister = page_reg;
+	if ((pageHook.flag = flag)) pageHook.store8 = gba->cpu->memory.store8, gba->cpu->memory.store8 = page_store8;
+	return true;
+}
+
 uint16_t emu_io16(Emu* e, uint32_t offset) {
 	struct GBA* gba = gba_of(e);
 	return gba ? gba->memory.io[(offset & 0x3FE) >> 1] : 0;

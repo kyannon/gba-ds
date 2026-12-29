@@ -313,6 +313,7 @@ int main(int argc, char** argv) {
 		fprintf(stderr, "can't open %s\n", a[1]);
 		return 1;
 	}
+	if (!getenv("GAME_PATCH") || atoi(getenv("GAME_PATCH"))) profile_game_patch(&emu); /* (as the app with two screens; GAME_PATCH=0: with one) */
 	const char* crc = r.info ? strstr(r.info, "\nrom crc32: ") : NULL;
 	if (crc && strtoul(crc + 12, NULL, 16) != emu.romCrc)
 		fprintf(stderr, "not the ROM the session was played on (CRC32 %08x, %.8s then): a patch missing beside it?\n", emu.romCrc, crc + 12);

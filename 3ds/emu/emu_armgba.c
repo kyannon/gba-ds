@@ -1119,6 +1119,11 @@ bool emu_state_patch32(Emu* e, void* state, uint32_t addr, uint32_t orig, uint32
 	(void) e, (void) state, (void) addr, (void) orig, (void) word;
 	return false;
 }
+/* (the Doom games' view copy, src/above.c: not on the 3DS, whose view is centred) */
+bool emu_page_hook(Emu* e, uint32_t flag, void (*fn)(bool)) {
+	(void) e, (void) flag, (void) fn;
+	return false;
+}
 void emu_gb_colours(int colors, const uint32_t* rgb, bool mono) {
 	(void) colors, (void) rgb, (void) mono;
 }

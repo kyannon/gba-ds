@@ -10,6 +10,7 @@
 #include "hud.h"
 #include "twins.h"
 #include "rgba.h"
+#include "above.h"
 #include "climb.h"
 #include "gbtwin.h"
 #include <stdio.h>
@@ -922,6 +923,8 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	sec.climbProf = NULL;
 	sec.climbOn = false;
 	climb_close();
+	above_close();
+	sec.aboveProf = NULL, hud.gameTall = NULL;
 	climbMissing = climbBetween = 0, climbBlackTop = false;
 	/* (what the game before left: a toggle turn under way or its other view, the logo held by logoIf, a
 	 * profile's live view) */
@@ -959,6 +962,10 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 #ifndef __3DS__ /* (another copy of the game, as the tall view's: not on a New 3DS) */
 	sec.climbProf = sec.logoOnly && lp->climb.on[0].addr && sec.cfg->tallLive && screens > 1 && climb_open(rom, lp, sec.emu, !getenv("GBADS_CLIMB_INSTEP")) ? lp : NULL;
 #endif
+	/* (the view and the rows over it: hud.gameTall; with no copy, centred) */
+	sec.aboveProf = lp && lp->above.on[0].addr && screens > 1 ? lp : NULL, hud.gameTall = NULL;
+	if (sec.aboveProf && sec.cfg->tallLive) above_open(rom, lp, sec.emu); /* (pinball_live = 0: no copies) */
+	if (screens > 1) profile_game_patch(sec.emu);
 	/* (GB-18) a Game Boy game's other screen from a copy */
 	gbTwinProf = NULL;
 	if (sec.logoOnly && lp->gbTwin.on[0].addr && sec.cfg->tallLive && screens > 1 && emu_is_gb(sec.emu)) {
@@ -1024,9 +1031,11 @@ void second_run_frame(uint32_t keys) {
 	bool live = twins_before(keys);
 	twins_second_start(keys);
 	if (sec.climbProf) climb_begin(sec.emu, keys, sec.climbOn);
+	if (sec.aboveProf) above_begin(sec.emu, keys);
 	if (gbTwinProf) gbtwin_begin(sec.emu, keys);
 	emu_frame(sec.emu, keys & 0x3FF);
 	if (sec.climbProf) climb_end(sec.emu);
+	if (sec.aboveProf) above_end(sec.emu);
 	twins_after(live);
 	++hud.hudAge;
 }
@@ -1049,6 +1058,7 @@ void second_jump(void) {
 	twinSeq += 2;
 	twins_jump();
 	climb_reset();
+	above_reset();
 	gbtwin_reset();
 	sec.logoLongRun = sec.logoLongGap = 0;
 	jumped = true;
@@ -1173,6 +1183,8 @@ void second_close(void) {
 	profile_live_end();
 	twin_close();
 	climb_close();
+	above_close();
+	sec.aboveProf = NULL, hud.gameTall = NULL;
 	gbtwin_close();
 	gbTwinProf = NULL;
 	map_frames_free();
@@ -1769,6 +1781,10 @@ int second_stripes(void) {
 #define WIPE_WAIT 180 /* (nothing came of it) */
 static void wipe_white_step(void) {
 	const MapProfile* lp = sec.mc ? mapcap_profile(sec.mc) : hud.hudProf;
+	if (lp && lp->whiteBy) {
+		const unsigned c = hud.hudOn && memprobes_match(lp->hud.on, 3, sec.emu) ? emu_read16(sec.emu, lp->whiteBy) & 0x7FFF : 0, r = c & 31;
+		wipeWhite.level = c == r * 0x421 ? (int) r * 255 / 31 : 0; /* (a grey: on its way from black to white) */
+	}
 	if (!lp || !lp->whiteIf[0].addr) return;
 	if (memprobes_match(lp->whiteIf, 2, sec.emu)) {
 		if (!wipeWhite.up) wipeWhite.level = 0, hud_still_forget();
@@ -1846,6 +1862,7 @@ void second_step(int screens) {
 		update_tall(&env);
 	}
 	if (sec.climbProf) update_climb();
+	hud.gameTall = sec.aboveProf ? above_picture(sec.emu, sec.aboveProf) : NULL;
 	if (gbTwinProf) update_gbtwin();
 	if (hud.hudProf) {
 		const bool was = hud.hudShown;

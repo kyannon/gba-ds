@@ -41,6 +41,18 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"8f924e57": ("doom", "MAC", "INCOMPLETE"),  # device: the PC conversion's run button with a sidestep changes weapon
+	"8a930809": ("doom-ii", "MAC", "INCOMPLETE"),  # tests, after Doom's: the door button with a sidestep changes weapon
+	"f20bcead": ("doom", "MAC", "INCOMPLETE"),  # device: a pick-up's message on the map as well as the game screen
+	"f20bcead/2": ("doom", "TIM", "RACE"),  # device: the menu's logo in the rows over the view, opened as a view was begun
+	"7350e1bb": ("doom-ii", "TIM", "RACE"),  # tests: the rows a view behind right by a wall, and for a view after a menu
+	"cf84558b": ("duke-nukem-advance", "GEO", "INCOMPLETE"),  # device: old pieces of picture where the HUD was: the game draws no view under it
+	"d61d647d": ("ecks-vs-sever", "RAM", "INCOMPLETE"),  # device: QUIT GAME from the pause: the HUD back on the game screen through the fade; a mission's start and end too
+	"45f72b5b": ("ballistic-ecks-vs-sever", "OAM", "INCOMPLETE"),  # device: the ! beside the health dial left on the game screen
+	"651130c2": ("007-nightfire", "TIM", "INCOMPLETE"),  # device: the page stays lit as the game fades out on a death
+	"651130c2/2": ("007-nightfire", "RAM", "WRONGVAR"),  # device: found in the same recording: a mission's second area taken for a pause: old objectives
+	"3a3a9287": ("doom-ii", "RAM", "WRONGVAR"),  # tests: the level told by a word left on the stack: two of three ways in showed the logo
+	"40f29d81": ("007-nightfire", "RAM", "WRONGVAR"),  # tests: the pause's word is there now and then in play
 	"3bb27636": ("tmnt", "GEO", "OVERLOAD"),  # device: HITS, GOOD! and GO! are on the HUD's own layer
 	"3bb27636/2": ("tmnt", "REG", "RACE"),  # device: the pause turns the HUD's layer off: the split off and on, a frame late
 	"676322ba": ("tmnt", "GEO", "RANGE"),  # device: the gauge is a row taller than its box
@@ -1290,6 +1302,18 @@ FIX_DETAIL = {
 	"563c5bf0/10": dict(rule="GS-7", fix="sturdy"),
 	"563c5bf0/11": dict(rule="GS2-7", fix="sturdy"),
 	"f5b49866": dict(rule="SMBJ-1", fix="sturdy"),  # taken again from the loading, the button left out
+	"d61d647d": dict(rule="EVS-7", fix="sturdy"),  # every state the game draws its HUD in, from its own code
+	"45f72b5b": dict(rule="BES-3", fix="sturdy"),  # its place and priority
+	"651130c2": dict(rule="NF-7", fix="sturdy"),  # hud.fadeWhole, and logoIf at once in the black
+	"651130c2/2": dict(rule="NF-2", fix="sturdy"),  # the page that is up alone, checked on every frame of a session
+	"3a3a9287": dict(rule="DOOM2-2", fix="sturdy"),  # what draws the screen, by every way in
+	"40f29d81": dict(rule="NF-4", fix="patch"),  # replaced by 651130c2/2
+	"cf84558b": dict(rule="DNA-8", fix="sturdy"),  # the routine that marks those columns switched off
+	"f20bcead": dict(rule="DOOM-2", fix="sturdy"),  # the game's own message word cleared before the map is taken
+	"f20bcead/2": dict(rule="DOOM-8", fix="sturdy"),  # the copy's own flags as its view is finished
+	"7350e1bb": dict(rule="DOOM2-8", fix="sturdy"),  # turns counted from the lowered horizon on
+	"8f924e57": dict(rule="DOOM-7", fix="sturdy"),  # every weapon combination checked against what moving presses, for every game
+	"8a930809": dict(rule="DOOM2-6", fix="sturdy"),  # the same
 	"b9ded35d": dict(rule="SBD-1", fix="patch"),  # 1 taken as free too
 	"e1632c6b": dict(rule="SSC-1", fix="patch"),  # 1 taken as free too
 	"e1632c6b/2": dict(rule="SSC-10", fix="sturdy"),  # the menu's own flag for a Map page
