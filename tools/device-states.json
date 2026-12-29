@@ -4861,6 +4861,52 @@
     "2": ["eu-drive.ss", "Europe, Road Rage: the same as the USA, paused too (SRR-4, SRR-5)."]
    }
   },
+  "cima-the-enemy": {
+   "CIMA - The Enemy (USA)": {
+    "1": ["us-train.ss", "In the train. Press START, A, then B: as the party screen closes, Ark's name and health bar never show on the game screen, not for a moment. They stay off with START's or B's ring open too (CIMA-2, CIMA-7)."],
+    "2": ["us-gate.ss", "The first gate. The party screen with sixteen people at the bottom (CIMA-2)."],
+    "3": ["us-ring-party.ss", "START's ring of commands open: the party screen all the same. Then press B, START, A: your own party screen opens and the second screen shows the logo (CIMA-2, CIMA-4)."],
+    "4": ["us-talk.ss", "Load slot 1 first, then this one: people talk, and the party screen stays. Loaded on its own, it shows the logo until you can walk (CIMA-5)."],
+    "5": ["us-party.ss", "The party screen open on the game screen: the logo. Press SELECT for an item's description: still the logo. Close it and the party screen (B twice): the party screen comes up on the second screen (CIMA-4)."],
+    "6": ["us-title.ss", "The title: the logo (CIMA-6)."]
+   },
+   "Frontier Stories (Japan)": {
+    "1": ["jp-train.ss", "In the train: the party screen, without L, R or SELECT on it; no name or health bar on the game screen (CIMA-2, CIMA-3, CIMA-7)."],
+    "2": ["jp-party.ss", "The party screen open on the game screen: the logo, Frontier Stories with a thin white line round it. SELECT on an item: still the logo (CIMA-1, CIMA-4)."]
+   }
+  },
+  "riviera-the-promised-land": {
+   "Riviera - The Promised Land (USA)": {
+    "1": ["us-town.ss", "Exploring Elendia: the map, \"Lina and Fia's Place\", and no little map in the corner of the game screen. Press START again and again, and SELECT and B: the little map never shows, not for a moment. The map stays with SELECT's menu open (RIV-2, RIV-8)."],
+    "2": ["us-gate.ss", "Looking about in Heaven's Gate: its map, \"Angels' Memorial\" (RIV-2)."],
+    "3": ["us-turn.ss", "A battle, Ein choosing: his Battle Status. Press A: it stays through the attack, then Ledah's comes up at his turn. Close the game, start it again from the list and load this slot again: the same Battle Status, not black (RIV-3, RIV-5)."],
+    "4": ["us-late-turn.ss", "A late battle: Ein's Battle Status. With the toggle on, turn it: Cierra, the Minotaur, Quetzalcoatl, the Bomber Kid, Serene, and Ein again (RIV-4). The player's three were given 1200 health to get here."],
+    "5": ["us-triumph.ss", "TRIUMPH: the logo (RIV-6)."],
+    "6": ["us-item-select.ss", "Choosing items before a battle: the logo (RIV-6)."],
+    "7": ["us-town-map.ss", "Your own map open: the logo. B closes it, and the map comes up (RIV-6)."],
+    "8": ["us-title.ss", "The title: the new logo, Riviera and its feather in white (RIV-1)."]
+   },
+   "Riviera - Yakusoku no Chi Riviera (Japan)": {
+    "1": ["jp-gate.ss", "Exploring: the area's map, in Japanese; no little map in the corner; the map stays while SELECT's menu is open (RIV-2, RIV-8)."],
+    "2": ["jp-turn.ss", "A battle: Ledah's status, titled STATUS ... FOR BATTLE (RIV-3)."]
+   },
+   "Riviera - Yakusoku no Chi Riviera (Japan) (Rev 1)": {
+    "1": ["jp-rev1-gate.ss", "Exploring: the area's map (RIV-2)."],
+    "2": ["jp-rev1-turn.ss", "A battle: Ledah's status; with the toggle, Ein with 550 of 710 and the Hell Hound with 421 of 915 (RIV-3, RIV-4)."]
+   }
+  },
+  "urban-yeti": {
+   "Urban Yeti! (USA, Europe)": {
+    "1": ["us-city.ss", "The city: the clock and 60 health, twice as big, beside the framed picture. Neither is on the game screen. Press START: the second screen stays (UY-2, UY-4)."],
+    "2": ["us-suburbs.ss", "The suburbs: the clock and 100 health over the same picture (UY-2)."],
+    "3": ["us-kitchen.ss", "The soup kitchen: the money and the time over the darkened kitchen (UY-3)."],
+    "4": ["us-discus.ss", "The discus rink: three discs over the darkened rink (UY-3)."],
+    "5": ["us-sewer.ss", "The sewer: the rings over the darkened water (UY-3)."],
+    "6": ["us-ranch.ss", "The chicken ranch: 30 birds and the time over the darkened ranch. Press START: they stay (UY-3, UY-4)."],
+    "7": ["us-mission.ss", "After about two seconds the game says where to go next: the logo (UY-5)."],
+    "8": ["us-title.ss", "The title: the logo (UY-1)."]
+   }
+  },
   "yggdra-union": {
    "Yggdra Union - We'll Never Fight Alone (USA)": {
     "1": ["us-field.ss", "The cursor on Milanor: his Status page. Right: Flunky's. Right again, empty ground: the Conditions screen. Now close the game, start it again from the list and load this slot again, then do the same with Europe's and Japan's: the pages come up every time, never black (YU-2, YU-3)."],

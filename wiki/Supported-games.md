@@ -18,6 +18,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Castlevania: Aria of Sorrow | `A2CE` `A2CP` `A2CJ` | map | JonataGuitar's Recolor v1.02 and Symphony of the Colors (USA) |
 | Castlevania: Circle of the Moon | `AAME` `AAMP` `AAMJ` | map, with the completion rate | |
 | Castlevania: Harmony of Dissonance | `ACHE` `ACHP` `ACHJ` | map | Recolor by JonataGuitar and sorrow (USA) |
+| CIMA: The Enemy (Frontier Stories in Japan) | `BCME` `BCMJ` (no European release) | walking about: the party screen, with everyone's health | |
 | Custom Robo GX | `ARJJ` (Japan only) | in a battle: the arena from above (the game's Holosseum info), with YOU and ENEMY where the robos stand | English fan translations: Full English v1.0.1 and v0.3 |
 | Crash Bandicoot 2: N-Tranced (Crash Bandicoot Advance 2 in Japan) | `AC8E` `AC8P` `AC8J` | in a level: the pause screen without its choices, its crystals, powers, gems, gem shards and relics turning; the logo while paused | |
 | Crash Bandicoot: The Huge Adventure (Crash Bandicoot XS in Europe, Crash Bandicoot Advance in Japan) | `ACQE` `ACQP` `ACUJ` | in a level: the pause screen without its choices, its crystals, powers, gems, relics and time trial turning; the logo while paused | |
@@ -125,6 +126,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Rebelstar: Tactical Command | `BRLE` `BRLP` (no Japanese release) | in battles: the Status of the soldier under the cursor, or the mission's Objectives | |
 | Rhythm Tengoku | `BRIJ` (Japan only) | in a rhythm game: its title card, held still | Rhythm Heaven Silver beta 13a and beta 14 |
 | River City Ransom EX (Downtown Nekketsu Monogatari EX in Japan) | `BDTE` `BDTJ` (no European release) | the Status screen, with the top bar moved off the game screen | |
+| Riviera: The Promised Land (Yakusoku no Chi Riviera in Japan) | `BREE` `BREJ` (two revisions; no European release) | exploring: the area's map; in a battle: the Battle Status of the fighter whose turn it is (toggle for the others) | |
 | Road Trip: Shifting Gears | `A6RE` `AQ2P` `AQ2J` | in a race: the course map, twice as big, with the times, ranking and laps | |
 | Sabre Wulf | `AWUE` `AWUP` (no Japanese release) | in a level: your armor, camera and compass, coins, keys and treasure on one parchment; in a camp: where you are (toggle for the other) | |
 | Samurai Jack: The Amulet of Time | `AJTE` (USA and Europe; no Japanese release) | the game's map; while you have it open yourself, the START menu's figures | |
@@ -167,6 +169,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Tony Hawk's Pro Skater 2 (SK8 in Japan) | `ATHE` (USA and Europe) `ATHF` `ATHD` `ATHJ` | the goal sheet for the current run | |
 | Tony Hawk's Pro Skater 3 | `AT3E` (USA and Europe) `AT3F` `AT3D` | the goal list, over the level in grey; optional four-button layout | |
 | Top Gear Rally (TG Rally in one of its European releases) | `BTGE` `BTGX` `BTGP` (TG Rally) `AYEJ` | in a race: the HUD, with the map twice as big | |
+| Urban Yeti! | `AYIE` (USA and Europe; no Japanese release) | walking about: the clock and your health, twice as big, over the pause screen's painting; in the minigames: their own counters | |
 | V-Rally 3 | `AVRE` `AVRP` `AVRJ` | the stage's HUD, with the course map twice as big, over the stage's sky and hills | |
 | Wario Land 4 (Wario Land Advance in Japan) | `AWAE` (USA and Europe) `AWAJ` | in levels: the pause screen, with the hearts, money, coins and the treasures found; in boss fights: the HUD | Color palette enhancement 1.1 (USA and Europe) |
 | WarioWare, Inc.: Mega Microgame$! (Minigame Mania in Europe, Made in Wario in Japan) | `AZWE` `AZWP` `AZWJ` | the in-betweens' scenes | |
@@ -329,6 +332,14 @@ Known issues: Two Player (link cable) hasn't been tried.
 
 - **Circle of the Moon**'s map screen has no completion rate, so GBA DS copies the percentage shown after "RATE" on the game's pause screen onto the map: in the top-right corner, which stays clear of rooms even on a fully explored castle (the bottom-right corner is the fallback).
 - The Japanese Aria of Sorrow and Harmony of Dissonance keep their data at different addresses; GBA DS knows both.
+
+## CIMA: The Enemy
+
+The USA release, and Japan's Frontier Stories.
+
+While you walk about, in towns and in the gates, the second screen shows the game's party screen: Ark's health and equipment, your items, and the health of everyone in your group. Ark's name and health bar are there instead of on the game screen. The party screen stays while people talk.
+
+On the title screen, and while you have the party screen open yourself, the second screen shows the logo. The game has no map of the gates to show.
 
 ## Custom Robo GX
 
@@ -1394,6 +1405,15 @@ The USA release and the Japanese one (Downtown Nekketsu Monogatari EX).
 - When the game screen fades to black and back, as you walk into another street, the second screen does too.
 - Restaurants and two players haven't been tried yet.
 
+## Riviera: The Promised Land
+
+The USA release, and both revisions of Japan's Yakusoku no Chi Riviera.
+
+- **While you explore,** the second screen shows the game's map screen: the area, the place you're in and what's told of it. The little map in the corner of the game screen is gone, as it's the same one. The map stays while you have SELECT's menu open.
+- **In a battle,** it shows the Battle Status of the fighter whose turn it is. With Settings > Second screen > Turning second screen pages set to "Let me turn them", the button on the second screen or the hotkey (HOME + A) turns to the other fighters' pages, the enemies' too.
+- The last picture stays while people talk and attacks play, so during an attack the health is from before it.
+- Before and after a battle, on the title, and while you have the map or a Battle Status open yourself, it shows the logo.
+
 ## Road Trip: Shifting Gears
 
 In a race, the course map with every car's dot is on the second screen, twice as big, with the total time, the lap time, the ranking and the laps, over the course's own sky and buildings.
@@ -1733,6 +1753,14 @@ The USA, European, Japanese and TG Rally (Europe) releases.
 - **Everywhere else** (the title, the demo, the menus, the results): the game's logo.
 
 Known issues: link play hasn't been tried.
+
+## Urban Yeti!
+
+The one release, for the USA and Europe.
+
+While you walk about, the second screen shows the clock and your health, twice as big, over the picture from the pause screen. In the four minigames it shows that minigame's counters, over its own scenery. They are gone from the game screen.
+
+While the game is paused, the last picture stays. Everywhere else, the logo.
 
 ## V-Rally 3
 
