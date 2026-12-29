@@ -8,7 +8,7 @@
 | Profile | `src/profiles.c`: the `B6JJ` entry (srj_compose) |
 | Tests | `tests/regress/super-robot-taisen-j.json` (`tools/regress.py super-robot-taisen-j`) |
 | Toggle | `none`: one picture at a time (GEN-14) |
-| Status | in progress (branch `game/super-robot-taisen-j`) |
+| Status | supported |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list super-robot-taisen-j`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -59,9 +59,3 @@ A first version (Dec 27, 2026), written to match Super Robot Taisen: Original Ge
 - The map menu: A on an empty square (End Phase, Units, Mission, BGM, Search, System, Save); Mission is the third. START on the map asks "Save?"; it doesn't skip story scenes.
 - GameTranslate's 1.13 and 1.14 (a 21.9 MB ROM: 0x09000000 holds 0x0000012C, past a 16 MB ROM's end): the screen byte's values for B's window are 2 (the weapons too) and for the Mission screen 8 (a unit's commands too: those come only on a unit, the Mission screen only from an empty square); the map menu 12 and the forecast 9 as Japan's. Its bar: BG0 rows 14-19. Its window's unit name at x 2-160, y 104-118; the forecast's as Japan's. The Aerie's: everything as Japan's.
 - The title's lettering is on BG0 alone from frame 1400 (Japan), 2000 (the Aerie's) and 2100 (GameTranslate's, after its own credits screen), and stays.
-
-## For the merge
-
-- Changelog (New games): Super Robot Taisen J (Japan): the Mission screen in a battle, the window of the unit under the cursor, your picked unit's window through its turn and the window of the unit an enemy attacks; the unit bar along the bottom of the game screen is left off. Both English translations (the Romhacking Aerie's 1.0 and GameTranslate's 1.13 and 1.14) work the same.
-- Wiki (Supported games): Super Robot Taisen J (Japan; the Romhacking Aerie's and GameTranslate's English translations). In a battle, the second screen shows the Mission screen (the winning and losing conditions), and switches to the status window of the unit under the cursor; once you pick a unit, its window stays for its turn, and in the enemy's turn it shows the window of the unit being attacked. The unit bar along the bottom of the game screen is hidden, since the second screen shows the same unit. Outside battles and during conversations: the logo.
-- docs/games/README.md: Super Robot Taisen J, SRTJ, `B6JJ`.
