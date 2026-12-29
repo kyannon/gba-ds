@@ -1,0 +1,274 @@
+{
+ "game": "Astro Boy: Omega Factor",
+ "rules": "docs/games/astro-boy-omega-factor.md",
+ "cases": [
+  {
+   "id": "abof-logo-btae",
+   "kind": "logo",
+   "rom": "BTAE",
+   "desc": "BTAE logo extraction",
+   "rules": [
+    "GEN-1",
+    "ABOF-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "abof-logo-btap",
+   "kind": "logo",
+   "rom": "BTAP",
+   "desc": "BTAP logo extraction",
+   "rules": [
+    "GEN-1",
+    "ABOF-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "abof-logo-btaj",
+   "kind": "logo",
+   "rom": "BTAJ",
+   "desc": "BTAJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "ABOF-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "abof-us-stage-1",
+   "rom": "BTAE",
+   "state": "astro-boy-omega-factor/us-stage-1.ss",
+   "desc": "Stage 1: the readouts over the blue grid",
+   "rules": [
+    "ABOF-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "ABOF-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "abof-us-asteroids",
+   "rom": "BTAE",
+   "state": "astro-boy-omega-factor/us-asteroids.ss",
+   "desc": "a late flying stage",
+   "rules": [
+    "ABOF-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "ABOF-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "abof-us-asteroids-pause",
+   "rom": "BTAE",
+   "state": "astro-boy-omega-factor/us-asteroids.ss",
+   "desc": "the pause: the readouts stay as they were",
+   "rules": [
+    "ABOF-4"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "ABOF-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "abof-us-asteroids-pause-move",
+   "rom": "BTAE",
+   "state": "astro-boy-omega-factor/us-asteroids.ss",
+   "desc": "the pause, moving to RETRY and EXIT: as dark on each line",
+   "rules": [
+    "ABOF-4"
+   ],
+   "shots": {
+    "first": 260,
+    "second": 320,
+    "third": 380,
+    "back": 520
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     290,
+     "DOWN"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     350,
+     "DOWN"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     400,
+     "START"
+    ],
+    [
+     405,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "ABOF-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "abof-us-boss",
+   "rom": "BTAE",
+   "state": "astro-boy-omega-factor/us-boss.ss",
+   "desc": "a boss: its ten lights stay on the game screen",
+   "rules": [
+    "ABOF-2",
+    "ABOF-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "ABOF-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "abof-us-files",
+   "rom": "BTAE",
+   "state": "astro-boy-omega-factor/us-files.ss",
+   "desc": "the files: the logo",
+   "rules": [
+    "ABOF-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "ABOF-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "ABOF-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "abof-eu-stage-1",
+   "rom": "BTAP",
+   "state": "astro-boy-omega-factor/eu-stage-1.ss",
+   "desc": "Europe: the same",
+   "rules": [
+    "ABOF-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "ABOF-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "abof-jp-stage-1",
+   "rom": "BTAJ",
+   "state": "astro-boy-omega-factor/jp-stage-1.ss",
+   "desc": "Japan: the same",
+   "rules": [
+    "ABOF-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "ABOF-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  }
+ ]
+}

@@ -190,6 +190,8 @@ static uint32_t aheadFb[GBA_W * GBA_H]; /* the frame on screen, while the worker
 #define KX_PAN_R (1u << 21)
 static bool debug; /* GBADS_DEBUG (declared again below) */
 static const struct MapProfile* ctlProf; /* NULL: no alternate layout for this game */
+static bool ctl_picker(void); /* its picker is offered here */
+static bool fps_live(void); /* (GEN-38) */
 
 /* One frame of the game with these keys (on the worker too, while the main
  * thread leaves the core alone). */
@@ -736,6 +738,7 @@ static bool hkAlone[HK_COUNT]; /* the action's button does it alone, without the
  * left stick (as the D-pad) isn't what gave it: the stick has hotkeys of its own */
 static bool hk_pressed(int b) {
 	if (b < 0 || !btn_pressed(b)) return false;
+	if (b >= B_LS_UP && b <= B_RS_RIGHT && fps_live()) return false; /* (the sticks are the game's: GEN-38) */
 	return !(b >= B_UP && b <= B_RIGHT && btnNow[B_LS_UP + b - B_UP]);
 }
 static bool hk_alone_btn(int b) {
@@ -2081,12 +2084,12 @@ enum { BAR_M = 4, BAR_FOOT = 2, BAR_STATUS_H = 14, BAR_BUTTONS_H = 24, BAR_PICK_
 static bool sunHere; /* the cartridge has a sun sensor: the Sun row stands in the Controls row's place */
 static bool wwBarRow; /* WarioWare: Twisted!: its sensitivity slider stands in the same place (ww_twisted.inc) */
 static int bar_pick_h(void) {
-	return ctlProf || sunHere || wwBarRow ? BAR_PICK_H : 0;
+	return ctl_picker() || sunHere || wwBarRow ? BAR_PICK_H : 0;
 }
 /* the row of time, FPS and battery: without the Controls row above it, tall enough that the pin
  * (2 px down, 12 high, its edge a row more) has a clear pixel row before the buttons */
 static int bar_status_h(void) {
-	return ctlProf || sunHere || wwBarRow ? BAR_STATUS_H : SDL_max(BAR_STATUS_H, 2 + 12 + 1 + 1);
+	return ctl_picker() || sunHere || wwBarRow ? BAR_STATUS_H : SDL_max(BAR_STATUS_H, 2 + 12 + 1 + 1);
 }
 static int game_screen(void);
 
@@ -2657,7 +2660,7 @@ static void draw_bar(void) {
 		statusEnd = x + w;
 		x += w + 12;
 	}
-	if (ctlProf) ctl_draw();
+	if (ctl_picker()) ctl_draw();
 	else if (sunHere) sun_draw();
 	else if (wwBarRow) ww_bar_draw();
 	static const char* const* const art[BB_COUNT] = { icon_save, icon_load, icon_gear, icon_bug, icon_exit };
@@ -3168,7 +3171,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			ui_font_text(scr, TF_BOLD, pr.x + tw / 2, cy, tc, txt, (SDL_Color) { 20, 16, 36, 255 }, 0);
 		}
 		if (sel) {
-			const char* ctl = (!strncmp(key, "button_", 7) && ctlProf) ? (ctlProf->controls.snes.startSelect ? N_("With SNES picked under Controls in the quick bar, the SNES layout is used instead while you play.") : ctlProf->controls.snes.bottom ? N_("With SNES picked under Controls in the quick bar, the SNES layout is used instead in levels."): N_("With Four buttons picked under Controls in the quick bar, the four-button layout is used instead.")) : NULL;
+			const char* ctl = (!strncmp(key, "button_", 7) && ctl_picker()) ? (ctlProf->controls.fps ? N_("With FPS picked under Controls in the quick bar, the two-stick layout is used instead while you play.") : ctlProf->controls.snes.startSelect ? N_("With SNES picked under Controls in the quick bar, the SNES layout is used instead while you play.") : ctlProf->controls.snes.bottom ? N_("With SNES picked under Controls in the quick bar, the SNES layout is used instead in levels."): N_("With Four buttons picked under Controls in the quick bar, the four-button layout is used instead.")) : NULL;
 			note = off ? off : fNote ? fNote : has ? N_("This game has its own value. Press X, or go past the last choice, to use the all-games value"): ctl ? ctl : st->note;
 		}
 	}
@@ -3560,7 +3563,7 @@ static char ctlPath[1400];
 /* the profile with this code, if it has a layout besides the GBA's */
 static const MapProfile* ctl_profile(const char* code) {
 	const MapProfile* p = profile_find(code);
-	return p && (p->controls.fourFace || p->controls.snes.bottom) ? p : NULL;
+	return p && (p->controls.fourFace || p->controls.snes.bottom || p->controls.fps) ? p : NULL;
 }
 
 /* The game's own HUD is up (display mode and a sprite at each position). */
@@ -3588,6 +3591,7 @@ static int ctl_tiles(void) {
 }
 
 static bool ctl_four(void) {
+	if (ctlProf && ctlProf->controls.fps && !ui_two_sticks()) return false; /* (GEN-38: picked, but no controller with two sticks now: the GBA's) */
 	return ctlProf && (ctlMode == CTL_FOUR || (ctlMode == CTL_AUTO && ctlPlaying));
 }
 
@@ -3597,7 +3601,7 @@ static bool ctl_snes(void) {
 }
 
 static const char* ctl_name(int i) {
-	return i == CTL_FOUR && ctl_snes() ? "snes" : ctlNames[i];
+	return i == CTL_FOUR && ctlProf && ctlProf->controls.fps ? "fps" : i == CTL_FOUR && ctl_snes() ? "snes" : ctlNames[i];
 }
 
 static void ctl_load(void) {
@@ -3628,20 +3632,29 @@ static void ctl_save(void) {
  * buttons are Auto: the menus keep the GBA's A and B. */
 static void ctl_ask_first(void) {
 	if (!ctlProf || !library_controls_ask_built()) return;
+	if (ctlProf->controls.fps && !ui_two_sticks()) return; /* (GEN-38: only with two sticks; asked once there are) */
 	snprintf(ctlPath, sizeof(ctlPath), "%s/%s.controls", cfg->stateDir, gp.base);
 	if (file_exists(ctlPath)) return;
 	bool alt = false;
 	const bool hasAuto = ctl_tiles() > CTL_AUTO;
-	const ControlsAsk q = { romPath, emu.gameCode, emu.romCrc, game_title(), !ctl_snes(), hasAuto };
+	const bool fps = ctlProf->controls.fps != NULL;
+	const ControlsAsk q = { romPath, emu.gameCode, emu.romCrc, game_title(), !ctl_snes() && !fps, hasAuto || fps, fps };
 	if (!library_controls_ask(cfg, &q, &alt)) return;
 	ctlMode = !alt ? CTL_GBA : hasAuto ? CTL_AUTO : CTL_FOUR;
 	mkdirs(cfg->stateDir);
 	ctl_save();
 }
 
+#include "fps_controls.inc" /* (GEN-38: two sticks) */
+
+/* the game has a picker here: a first-person shooter's only with two sticks */
+static bool ctl_picker(void) {
+	return ctlProf && (!ctlProf->controls.fps || ui_two_sticks());
+}
+
 /* the picker is in the quick bar, while it's up */
 static bool ctl_shown(int s) {
-	return ctlProf && barOpen && s == ui_touch_screen();
+	return ctl_picker() && barOpen && s == ui_touch_screen();
 }
 
 typedef struct {
@@ -3706,7 +3719,7 @@ static void ctl_draw(void) {
 		bool inUse = !sel && ctlMode == CTL_AUTO && i == active;
 		cv_key(t, sel ? KEY_SEL : inUse ? KEY_LIT : KEY_PLAIN);
 		SDL_Color tink = inUse ? (SDL_Color) { 20, 16, 36, 255 } : sel ? G_TEXT : ui_key_ink();
-		if (ctl_snes()) cv_label(t.x + t.w / 2, t.y + t.h / 2, true, i == CTL_GBA ? "GBA" : "SNES", tink, t.w - 4);
+		if (ctl_snes() || ctlProf->controls.fps) cv_label(t.x + t.w / 2, t.y + t.h / 2, true, i == CTL_GBA ? "GBA" : ctl_snes() ? "SNES" : "FPS", tink, t.w - 4);
 		else if (i == CTL_GBA || i == CTL_FOUR) ctl_tile_art(i, t, tink);
 		else cv_label(t.x + t.w / 2, t.y + t.h / 2, true, "Auto", tink, t.w - 4);
 	}
@@ -5243,6 +5256,7 @@ static uint32_t snes_held_keys(const bool* now, bool asGame, int modBtn, int com
 static uint32_t build_keys(const bool* now, int modBtn, bool modIsGame, bool ffMod, int comboHold) {
 	uint32_t keys = 0;
 	const bool asGame = !now[modBtn] || modIsGame || ffMod;
+	if (ctlMode == CTL_FOUR && ctl_fps()) return fps_held_keys(now, asGame, modBtn, comboHold);
 	if (ctl_four() && ctl_snes() && ctlProf->controls.snes.startSelect) return snes_held_keys(now, asGame, modBtn, comboHold);
 	if (asGame) {
 		/* the SNES layout only where it applies (Super Mario Advance 2: in
@@ -7399,6 +7413,7 @@ static void ss_setup(const char* rom, const char* code) {
 		tallSupported = cp && cp->logoOnly && (cp->tall.on[0].addr || cp->climb.on[0].addr);
 		cpuBoostSupported = cp && cp->cpuSpeed > 0 && cp->cpuSpeed != 100 && emu_cpu_speed_supported();
 		snesHere = SNES_NOT;
+		fps_reset();
 		fb_load(); /* GEN-10 */
 		if (ctlProf) {
 			ctl_load();
@@ -8237,7 +8252,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 			lastLoop = SDL_GetTicks();
 		}
-		ui_stick_dpad((cfg->leftStickDpad && !tilt.on) || menuOpen || barShown > 0); /* (#57: off for the game only; GB-17: a Game Boy tilt game's stick tilts) */
+		ui_stick_dpad((cfg->leftStickDpad && !tilt.on && !fps_live()) || menuOpen || barShown > 0); /* (#57: off for the game only; GB-17: a Game Boy tilt game's stick tilts) */
 		menu_layout_sync();
 		if (!ui_events()) {
 			exitTo = GAME_QUIT_APP;
@@ -8975,6 +8990,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			const typeof(ctlProf->controls.snes)* sn = &ctlProf->controls.snes;
 			snesHere = memprobes_match(sn->when, 3, &emu) ? SNES_PLAY : sn->menus[0].addr && memprobes_match(sn->menus, 3, &emu) ? SNES_MENUS : SNES_NOT;
 		}
+		fps_look();
 		if (ctlProf) {
 			/* switch after a few frames in the new state, not on one odd frame */
 			static int ctlStreak;
@@ -9001,6 +9017,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (ahead_start(keys)) aheadInFlight = true, shownFb = aheadFb, shownPitch = GBA_W;
 		}
 		if (hud.mirrorOn && hud.mirrorHave) shownFb = hud.mirrorHeld, shownPitch = GBA_W; /* (hud.mirror: the picture from before) */
+		if (hud.gameTall) shownFb = hud.gameTall, shownPitch = GBA_W; /* (profile.above) */
 		if (tallLive) shownFb = cfg->swap ? tallBot : tallTop, shownPitch = GBA_W; /* (profile.tall: the table's upper half on the top screen) */
 		if (ghost_mode() != GH_OFF) shownFb = ghost_frame(shownFb && shownPitch == GBA_W ? shownFb : emu_fb(&emu), ghost_mode()), shownPitch = GBA_W;
 		if (dots_on()) shownFb = dots_filter(shownFb && shownPitch == GBA_W ? shownFb : emu_fb(&emu)), shownPitch = GBA_W;
