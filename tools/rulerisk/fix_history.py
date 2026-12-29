@@ -53,6 +53,9 @@ FIXES = {
 	"651130c2/2": ("007-nightfire", "RAM", "WRONGVAR"),  # device: found in the same recording: a mission's second area taken for a pause: old objectives
 	"3a3a9287": ("doom-ii", "RAM", "WRONGVAR"),  # tests: the level told by a word left on the stack: two of three ways in showed the logo
 	"40f29d81": ("007-nightfire", "RAM", "WRONGVAR"),  # tests: the pause's word is there now and then in play
+	"6e6a199e": ("jurassic-park-iii-island-attack", "OAM", "RANGE"),  # device: the item box slides in from the side: matched only at its place
+	"77c17949": ("jurassic-park-iii-island-attack", "TIM", "RACE"),  # device: the HUD known only once its sprites are drawn: one frame late
+	"4ddddaa3": ("jurassic-park-iii-island-attack", "GEO", "RANGE"),  # device: the box that takes the TM off the logo was too large
 	"3bb27636": ("tmnt", "GEO", "OVERLOAD"),  # device: HITS, GOOD! and GO! are on the HUD's own layer
 	"3bb27636/2": ("tmnt", "REG", "RACE"),  # device: the pause turns the HUD's layer off: the split off and on, a frame late
 	"676322ba": ("tmnt", "GEO", "RANGE"),  # device: the gauge is a row taller than its box
@@ -1363,4 +1366,7 @@ FIX_DETAIL = {
 	"676322ba/2": dict(rule="TMNT-3/points", fix="sturdy"),
 	"5a136019": dict(rule="NSU2-5", fix="sturdy"),  # the last clean race picture held till they are gone
 	"b2d9d61b": dict(rule="NSU2-4", fix="sturdy"),  # at the screen's top
+	"6e6a199e": dict(rule="JPIA-3", fix="patch"),
+	"77c17949": dict(rule="JPIA-3", fix="sturdy"),
+	"4ddddaa3": dict(rule="JPIA-1", fix="sturdy"),
 }

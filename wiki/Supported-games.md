@@ -79,6 +79,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Harvest Moon: More Friends of Mineral Town (Bokujou Monogatari: Mineral Town no Nakama-tachi for Girl in Japan) | `BFGE` `BFGJ` | the town map, with where you are | |
 | James Bond 007: Everything or Nothing | `BJBE` (USA and Europe) `BJBJ` | in missions: the HUD (on foot and driving) over the mission's objectives | |
 | Jet Grind Radio (Jet Set Radio in Europe) | `AJRE` `AJRP` (no Japanese release) | while skating: the area's map from the pause screen, the HUD in a row below it | |
+| Jurassic Park III: Island Attack | `AJQE` `AJQP` (Dino Attack) `AJQJ` (Advanced Action) | in a stage: your health, weapon, what you carry, and the stage, credits, hits and time over the place you're in | |
 | Kingdom Hearts: Chain of Memories | `B8CE` `B8CP` `B8CJ` | the World Map; in battles, the logo | |
 | Kirby & The Amazing Mirror (Hoshi no Kirby: Kagami no Daimeikyuu in Japan) | `B8KE` `B8KP` `B8KJ` | in an area: its Area map | |
 | Kirby Tilt 'n' Tumble (Korokoro Kirby in Japan; Game Boy Color) | `c8kl` (USA) `c49u` (no European release) | the logo, leaning as you tilt; Touch and Tilt buttons for tipping by touch | |
@@ -945,6 +946,16 @@ USA and Europe (one ROM: English, French and German) and Japan.
 ## Jet Grind Radio
 
 While you skate, the second screen shows the area's map from the pause screen, with the arrow where you are, and the health and spray meter, the can count and the countdown in a row below it, off the game screen. While you're paused, the second screen shows the moment you paused at, in greys. On the title and through the comic scenes it shows the logo. Jet Grind Radio in the USA and Jet Set Radio in Europe.
+
+## Jurassic Park III: Island Attack
+
+The USA, European (Dino Attack) and Japanese (Advanced Action) releases.
+
+- **In a stage,** on foot, on the motorbike and under the parachute, the second screen shows your health bar, the item in hand with its count, and what you carry. Beside them are STAGE, CREDIT, HIT and TIME, which the game itself shows only in the pause. Behind them is the place you're in, darkened.
+- Conversations and warnings stay on the game screen. TIME moves in quarters of a second.
+- In the pause, only PAUSE is on the game screen, and the second screen keeps the rest.
+- On the title, the map before a stage, in scenes and on a stage's results, the logo. It also shows for about a third of a second between rooms, until the game brings its counters back.
+- The continue screen hasn't been tried yet.
 
 ## Kingdom Hearts: Chain of Memories
 
