@@ -23845,7 +23845,7 @@ static void tsb_jpn(MapProfile* p) {
 #define MAD_PANELS 0x0201BB00  /* the panels, defence's (top) and offence's (bottom): a halfword each, 1 a person choosing, 2 the
                                 * computer, 3 chosen; the halfword after it has MAD_FORMATION while formations are shown */
 #define MAD_FORMATION 0x1000
-#define MAD_CARD_DEF 0x0201BB1A /* (halfword) the card chosen: 0 L, 1 A, 2 R */
+#define MAD_CARD_DEF 0x0201BB1A /* (halfword) the play in its formation, three to a row: 0 L, 1 A, 2 R, 3 the next row's L... */
 #define MAD_CARD_OFF 0x0201BB32
 #define MAD_CLOCK 0x02029E6C   /* (words) what the game writes on its field: the seconds left, the play clock's (over 99: none) */
 #define MAD_PLAY_CLOCK 0x02029E70
@@ -23876,7 +23876,7 @@ static struct {
 	uint16_t hud[GBA_W * MAD_HUD_H], card[MAD_CARD_W * MAD_CARD_H];
 } mad; /* (kept in states: composeKeep) */
 static bool madWasUp, madCardOk[3], madFresh, madOpen;
-static int madTick;
+static int madTick, madRow;
 
 static void mad_forget(void) {
 	memset(&mad, 0, sizeof(mad));
@@ -23959,10 +23959,12 @@ static bool mad_selection(Emu* e) {
 		if (!chosen) memset(madCardOk, 0, sizeof(madCardOk));
 		return changed;
 	}
+	int n = emu_read16(e, mad.side ? MAD_CARD_OFF : MAD_CARD_DEF);
+	if (!chosen && n / 3 != madRow) madRow = n / 3, memset(madCardOk, 0, sizeof(madCardOk)); /* (another three) */
+	n %= 3;
 	if (look || (chosen && !mad.picked))
 		for (int i = 0; i < 3; ++i) madCardOk[i] |= mad_take_card(e, mad.side, i, cards + i * MAD_CARD_W * MAD_CARD_H);
-	int n = emu_read16(e, mad.side ? MAD_CARD_OFF : MAD_CARD_DEF);
-	if (chosen && n < 3 && madCardOk[n]) {
+	if (chosen && madCardOk[n]) {
 		memcpy(mad.card, cards + n * MAD_CARD_W * MAD_CARD_H, sizeof(mad.card));
 		mad.picked = 1, mad.audible = mad.lined = 0, changed = true;
 		mad.play = emu_read16(e, mad.side ? MAD_PLAY_OFF : MAD_PLAY_DEF);
@@ -24025,19 +24027,32 @@ static void mad_draw_card(uint32_t* px, bool play) {
 		}
 	}
 	if (!play) return;
-	/* (the name, in the middle of the bar: lit, against a dark bar) */
-	int x0 = MAD_CARD_W, x1 = -1;
-	for (int pass = 0; pass < 2; ++pass)
-		for (int r = 2; r < 9; ++r)
-			for (int x = 18; x < MAD_CARD_W - 2; ++x) {
-				uint32_t c = mad.card[r * MAD_CARD_W + x];
-				if ((c & 31) < 18 || (c >> 5 & 31) < 18) continue;
-				if (!pass) x0 = x < x0 ? x : x0, x1 = x > x1 ? x : x1;
-				else {
-					uint32_t* o = &px[(top + r * 2) * GBA_W + (GBA_W - (x1 - x0 + 1) * 2) / 2 + (x - x0) * 2];
-					o[0] = o[1] = o[GBA_W] = o[GBA_W + 1] = mad_rgb(c);
-				}
+	/* (the name, in the middle of the bar: the game's white or yellow, and the soft pixels among them, at least halfway
+	 * there from the bar. The bar can be see-through, over the blue picture and its clouds: how light it is says nothing) */
+	#define MAD_LETTER(c) ((c) == 0x7FFF || (c) == 0x03FF)
+	int x0 = MAD_CARD_W, x1 = -1, y0 = MAD_CARD_H, y1 = -1;
+	for (int r = 2; r < 9; ++r)
+		for (int x = 18; x < MAD_CARD_W - 2; ++x)
+			if (MAD_LETTER(mad.card[r * MAD_CARD_W + x])) {
+				x0 = x < x0 ? x : x0, x1 = x > x1 ? x : x1;
+				y0 = r < y0 ? r : y0, y1 = r;
 			}
+	for (int r = y0; r <= y1; ++r)
+		for (int x = x0; x <= x1; ++x) {
+			uint32_t c = mad.card[r * MAD_CARD_W + x], bar = 31;
+			bool by = MAD_LETTER(c);
+			for (int k = 0; k < 25 && !MAD_LETTER(c); ++k) {
+				int u = x + k % 5 - 2, w = r + k / 5 - 2;
+				if (u < 18 || u > MAD_CARD_W - 3 || w < 1 || w > 9) continue;
+				uint32_t o = mad.card[w * MAD_CARD_W + u];
+				if (MAD_LETTER(o)) by |= abs(u - x) < 2 && abs(w - r) < 2;
+				else if ((o & 31) < bar) bar = o & 31;
+			}
+			if (!by || (!MAD_LETTER(c) && (c & 31) < (bar + 31) / 2)) continue;
+			uint32_t* o = &px[(top + r * 2) * GBA_W + (GBA_W - (x1 - x0 + 1) * 2) / 2 + (x - x0) * 2];
+			o[0] = o[1] = o[GBA_W] = o[GBA_W + 1] = mad_rgb(c);
+		}
+	#undef MAD_LETTER
 }
 
 /* The field's corner box has the time in it, not the score: its first sprite is up and empty (the time is centred, the

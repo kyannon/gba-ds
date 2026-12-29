@@ -490,6 +490,100 @@
    "driver": true
   },
   {
+   "id": "mad-lower-row",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-lower-row.state",
+   "desc": "the owner's own play (bug report, Dec 29, 2026): a play from the formation's second row chosen with L, its name whole on the light see-through bar",
+   "rules": [
+    "MAD-4"
+   ],
+   "input": [
+    [
+     35,
+     "L"
+    ],
+    [
+     43,
+     "-"
+    ]
+   ],
+   "shots": {
+    "chosen": 46,
+    "line": 150
+   },
+   "driver": true
+  },
+  {
+   "id": "mad-third-row",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-lower-row.state",
+   "desc": "a row further down and R right after: the new row's play",
+   "rules": [
+    "MAD-4"
+   ],
+   "input": [
+    [
+     35,
+     "DOWN"
+    ],
+    [
+     39,
+     "-"
+    ],
+    [
+     43,
+     "R"
+    ],
+    [
+     49,
+     "-"
+    ]
+   ],
+   "shots": {
+    "line": 180
+   }
+  },
+  {
+   "id": "mad-defence-row",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-select-defence.ss",
+   "desc": "in defence: a play from the second row, chosen with L",
+   "rules": [
+    "MAD-4"
+   ],
+   "input": [
+    [
+     12,
+     "A"
+    ],
+    [
+     20,
+     "-"
+    ],
+    [
+     60,
+     "DOWN"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     250,
+     "L"
+    ],
+    [
+     256,
+     "-"
+    ]
+   ],
+   "shots": {
+    "row": 240,
+    "chosen": 262,
+    "line": 600
+   }
+  },
+  {
    "id": "mad-kickoff",
    "rom": "BMFE",
    "state": "madden-nfl-2005/us-kickoff.ss",
