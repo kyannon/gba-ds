@@ -1064,6 +1064,13 @@ ROUNDS = {
 	"super-street-fighter-ii-turbo-revival": [
 		("2026-12-28", "side build fighting-games (d4ac94f7)", 0),  # "street fighter is good"
 	],
+	"yggdra-union": [
+		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 1),  # the intro's fades; Conditions is a request
+		("2026-12-28", "side build rpg-batch-dec27 2 (952ed3d5)", 1),  # only the logo or black on the USA and Europe ROMs: a second start
+		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"
+		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+	],
 	"urban-yeti": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 0),  # "urban yeti is good"
 		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"

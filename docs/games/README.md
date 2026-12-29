@@ -186,6 +186,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [CIMA: The Enemy (Frontier Stories in Japan)](cima-the-enemy.md) | CIMA | `BCME` `BCMJ` |
 | [Riviera: The Promised Land (Yakusoku no Chi Riviera in Japan)](riviera-the-promised-land.md) | RIV | `BREE` `BREJ` |
 | [Urban Yeti!](urban-yeti.md) | UY | `AYIE` |
+| [Yggdra Union: We'll Never Fight Alone (Yggdra Union in Japan)](yggdra-union.md) | YU | `BYUE` + 2 |
 
 ## General rules
 

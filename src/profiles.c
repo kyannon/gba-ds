@@ -5389,6 +5389,203 @@ static const char* riv_compose(Emu* s, const void* state, uint32_t* const* out, 
 	return NULL;
 }
 
+/* ------------------------------ Yggdra Union: We'll Never Fight Alone
+ *
+ * docs/games/yggdra-union.md, "Addresses", has where these come from. The turn's card (YU_TURN): +0 its skill's sort (0
+ * for the enemy's), +1 the moves left, +2 its power, +4 its number (0 from a battlefield's start until the first card is
+ * played). The units (YU_UNITS): 0x28 bytes each, +0xC morale, +0x10 its most. Japan's lie a little lower. */
+#define YU_TURN(e) ((e)->gameCode[3] == 'J' ? 0x03004874u : 0x03004908u)
+#define YU_AT(e) ((e)->gameCode[3] == 'J' ? 0x030048A8u : 0x0300493Cu) /* the unit under the cursor (its address, 0: none) */
+#define YU_UNITS(e) ((e)->gameCode[3] == 'J' ? 0x02017D04u : 0x02017D24u)
+#define YU_UNIT_SIZE 0x28u
+#define YU_LIST 0x030037B8   /* the Unit List's cursor: its column, then its row (0: the player's units, 1: the enemy's) */
+#define YU_CHOSEN 0x0300380F /* the unit it's on, by its place in the table */
+#define YU_V_OFF 0xF0000001  /* 1 anywhere but a battlefield and its fights: the logo */
+#define YU_V_FREE 0xF0000002 /* 1 while the player moves the cursor on the field, or a unit */
+#define YU_V_KEY 0xF0000003  /* what the pictures are about: the unit under it as it is, or nobody, and the turn's card */
+#define YU_V_HUD 0xF0000004  /* never: there's no HUD to move (`hud` is there for fadeLit) */
+static bool yu_sprite(Emu* e, int x, int y, int tile) {
+	for (uint32_t a = 0x07000000; a < 0x07000400; a += 8) {
+		uint16_t a0 = emu_read16(e, a);
+		if ((a0 & 0x3FF) == y && (emu_read16(e, a + 2) & 0x1FF) == x && (emu_read16(e, a + 4) & 0x3FF) == tile) return true;
+	}
+	return false;
+}
+static bool yu_field(Emu* e) {
+	return (emu_io16(e, 0x08) & ~0x80) == 0x1C45;
+}
+/* the player's turn, nothing open and nobody picked up: the CARD hand beside the turn's card */
+static bool yu_hand(Emu* e) {
+	return yu_field(e) && emu_io16(e, 0x00) == 0x1661 && emu_io16(e, 0x0A) == 0x1D46 && yu_sprite(e, 48, 146, 550);
+}
+/* a unit of the player's picked up, or on its way: the same without the hand, on the player's card (the enemy's has no
+ * skill's sort). It's still the one "under the cursor", wherever its path has got to */
+static bool yu_picked(Emu* e) {
+	return yu_field(e) && emu_io16(e, 0x00) == 0x1661 && emu_io16(e, 0x0A) == 0x1D46 && emu_read8(e, YU_TURN(e)) && !yu_hand(e);
+}
+/* the unit under the cursor by its place in the table, -1: none */
+static int yu_at(Emu* e) {
+	uint32_t p = emu_read32(e, YU_AT(e)), u = YU_UNITS(e);
+	return p >= u && p < u + 128 * YU_UNIT_SIZE && (p - u) % YU_UNIT_SIZE == 0 ? (int) ((p - u) / YU_UNIT_SIZE) : -1;
+}
+static uint32_t yu_unit_key(Emu* e, int at) {
+	uint32_t h = 2166136261u ^ (uint32_t) at, u = YU_UNITS(e) + (uint32_t) at * YU_UNIT_SIZE;
+	for (uint32_t i = 0; i < YU_UNIT_SIZE; i += 2) h = (h ^ emu_read16(e, u + i)) * 16777619u;
+	return h | 1;
+}
+static uint32_t yu_card_key(Emu* e) {
+	return (emu_read32(e, YU_TURN(e) + 4) << 16 | emu_read16(e, YU_TURN(e) + 2)) + 1;
+}
+static bool yu_off(Emu* e) {
+	uint16_t d = emu_io16(e, 0x00), b1 = emu_io16(e, 0x0A), b2 = emu_io16(e, 0x0C);
+	if (!emu_read32(e, YU_TURN(e) + 4)) return true; /* the talk before a battle, the title */
+	/* choosing the turn's card: TURN's label */
+	if (yu_field(e)) return b1 == 0x1D47 && yu_sprite(e, 104, 72, 580);
+	if (emu_io16(e, 0x08) != 0x1C40) return false; /* a screen being set up */
+	/* a full-screen list, a chapter's card; not a fight's own screens (BG2CNT 0x1EC1 or 0x1EC2: Union Formed, the fight,
+	 * what each side loses); Conditions is 0x1E41 */
+	if (d == 0x1F40) return (b2 & 0xFE) == 0x42 || (b1 == 0x1DC2 && b2 == 0x1E41);
+	return d == 0x1F60 || d == 0x1240 || d == 0x1C40 || d == 0x1940 || d == 0x1E40;
+}
+static uint32_t yu_virt(Emu* e, uint32_t addr) {
+	if (addr == YU_V_OFF) return yu_off(e);
+	if (addr == YU_V_FREE) return yu_hand(e) || (yu_picked(e) && yu_at(e) >= 0);
+	if (addr == YU_V_KEY) {
+		int at = yu_at(e);
+		return yu_hand(e) || (yu_picked(e) && at >= 0) ? ((at >= 0 ? yu_unit_key(e, at) : 0) ^ yu_card_key(e) * 2654435761u) | 1 : 0;
+	}
+	return 0;
+}
+/* How far the game's fade is off a battlefield (hud.fadeLit; YU-8). It fades by its colours, a few at a time, with no
+ * register or palette entry that says so for every screen: read off the picture, its brightest channel going down to black
+ * and its darkest up to white (but for its black rows: the opening's picture whitens while it still opens out over them).
+ * Held screens have 239 or more (a maker's name) and next to nothing. On a battlefield GEN-30's own reading; the LCD off,
+ * white, as at the start: no fade. */
+static int yu_lit(Emu* e, int* white) {
+	int high = 0, low = 255;
+	*white = 0;
+	if (!yu_off(e)) return -1;
+	if (emu_io16(e, 0x00) & 0x80) return 256;
+	for (int y = 0; y < GBA_H && (high < 232 || low > 16); y += 2) {
+		int top = 0, least = 255;
+		for (int x = y / 2 % 3; x < GBA_W; x += 3) {
+			const uint32_t c = emu_pixel_n(e, y * GBA_W + x);
+			for (int k = 0; k < 24; k += 8) {
+				const int v = c >> k & 0xFF;
+				if (v > top) top = v;
+				if (v < least) least = v;
+			}
+		}
+		if (top > high) high = top;
+		if (top && least < low) low = least;
+	}
+	if (high && low > 16) *white = low >= 247 ? 255 : (low - 16) * 255 / 231;
+	return high >= 232 ? 256 : high * 256 / 232;
+}
+static bool yu_menu(Emu* e) {
+	return emu_io16(e, 0x00) == 0x1761 && emu_io16(e, 0x0A) == 0x1D47 && emu_io16(e, 0x50) == 0x1442;
+}
+static bool yu_list(Emu* e) {
+	return emu_io16(e, 0x00) == 0x1F40 && emu_io16(e, 0x0A) == 0x1D41 && (emu_io16(e, 0x0C) & 0xFF) == 0x42 && !top_faded(e);
+}
+static bool yu_page(Emu* e) {
+	return emu_io16(e, 0x00) == 0x1F60 && emu_io16(e, 0x0A) == 0x1DC1 && emu_io16(e, 0x50) == 0;
+}
+static bool yu_conditions(Emu* e) {
+	return emu_io16(e, 0x00) == 0x1F40 && emu_io16(e, 0x0A) == 0x1DC2 && emu_io16(e, 0x0C) == 0x1E41 && !top_faded(e);
+}
+/* the state in the hidden copy, a unit picked up put down again: B, once for each step of its path */
+static bool yu_start(Emu* s, const void* state) {
+	if (!emu_state_load(s, state)) return false;
+	emu_frame(s, 0);
+	for (int i = 0; i < 16 && yu_picked(s) && !emu_cancelled(s); ++i) aw_run_blind(s, K_B, 3), aw_run(s, 0, 12);
+	return yu_hand(s);
+}
+/* the main menu's Conditions, the third from its end (it wraps), its lines slid in */
+static const char* yu_open_conditions(Emu* s, const void* state) {
+	if (!yu_start(s, state)) return "not on the field";
+	aw_run_blind(s, K_L, 3);
+	if (!up_held(s, yu_menu, 14, 60)) return "map button did nothing";
+	for (int i = 0; i < 3; ++i) aw_run_blind(s, K_UP, 3), aw_run_blind(s, 0, 7);
+	aw_run_blind(s, K_A, 3);
+	return up_held(s, yu_conditions, 60, 160) ? NULL : "map button did nothing (A)";
+}
+/* the main menu's list `down` rows below View Map, opened */
+static const char* yu_open(Emu* s, const void* state, int down) {
+	if (!yu_start(s, state)) return "not on the field";
+	aw_run_blind(s, K_L, 3);
+	if (!up_held(s, yu_menu, 14, 60)) return "map button did nothing";
+	for (int i = 0; i < down; ++i) aw_run_blind(s, K_DOWN, 3), aw_run_blind(s, 0, 7);
+	aw_run_blind(s, K_A, 3);
+	return up_held(s, yu_list, 50, 140) ? NULL : "map button did nothing (A)";
+}
+#define YU_KEPT 8
+BIG_FILE2(uint32_t, yuKept, YU_KEPT + 2, GBA_W * GBA_H) /* the units', the card, Conditions */
+#define yuKept (yuKeptGet())
+/* what each is of, and the next unit's place: forgotten with the pictures as a game ends (composers_forget) */
+static struct {
+	uint32_t unit[YU_KEPT], card, cond;
+	int next;
+} yuHave;
+/* The unit under the cursor: its Status page, from L's Unit List, SELECT on the unit (YU-2, YU-3); behind the toggle the
+ * turn's card, the first of L's Card List, SELECT (YU-4). The list's cursor is put on the unit here, in the hidden copy:
+ * it's the row and the column that say which. The last units' pages are kept, so going back to one shows it at once.
+ * Nobody under the cursor: L's Conditions in the Status page's place, taken once a card (YU-3). */
+static const char* yu_compose(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h) {
+	int max = *n;
+	*n = 0;
+	*step = 300;
+	if (w < GBA_W || h < GBA_H || max < 1) return "picture too small";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	int at = yu_at(s), slot = 0;
+	if (!yu_hand(s) && !(yu_picked(s) && at >= 0)) return "not on the field";
+	const uint32_t uk = at >= 0 ? yu_unit_key(s, at) : 0, ck = yu_card_key(s);
+	if (at < 0) {
+		slot = YU_KEPT + 1;
+		if (yuHave.cond != ck) {
+			const char* err = yu_open_conditions(s, state);
+			if (err) return err;
+			fb_out(s, yuKept[slot], GBA_W, GBA_H);
+			yuHave.cond = ck;
+		}
+	} else {
+		while (slot < YU_KEPT && yuHave.unit[slot] != uk) ++slot;
+	}
+	if (slot == YU_KEPT) {
+		const char* err = yu_open(s, state, 1);
+		if (err) return err;
+		bool on = false;
+		for (int i = 0; i < 2 * 16 && !on; ++i) {
+			emu_write8(s, YU_LIST, (uint8_t) (i % 16));
+			emu_write8(s, YU_LIST + 1, (uint8_t) (i / 16));
+			emu_frame_blind(s, 0);
+			on = emu_read8(s, YU_CHOSEN) == at;
+		}
+		if (!on) return "not in the list";
+		aw_run_blind(s, K_SELECT, 3);
+		if (!up_held(s, yu_page, 60, 160)) return "map button did nothing (SELECT)";
+		slot = yuHave.next;
+		yuHave.next = (yuHave.next + 1) % YU_KEPT;
+		fb_out(s, yuKept[slot], GBA_W, GBA_H);
+		yuHave.unit[slot] = uk;
+	}
+	if (max > 1 && ck != yuHave.card) {
+		const char* err = yu_open(s, state, 2);
+		if (err) return err;
+		aw_run_blind(s, K_SELECT, 3);
+		if (!up_held(s, yu_page, 60, 160)) return "map button did nothing (SELECT)";
+		fb_out(s, yuKept[YU_KEPT], GBA_W, GBA_H);
+		yuHave.card = ck;
+	}
+	for (int i = 0; i < 2 && i < max; ++i) {
+		const uint32_t* p = yuKept[i ? YU_KEPT : slot];
+		for (int y = 0; y < GBA_H; ++y) memcpy(&out[i][y * w], &p[y * GBA_W], GBA_W * 4);
+		*n = i + 1;
+	}
+	return NULL;
+}
+
 /* ------------------------------ Yu-Gi-Oh! The Sacred Cards and Reshef of Destruction
  *
  * The second screen (YSC-1 to YSC-3; Reshef's RSD-1 to RSD-3): the Details
@@ -26397,6 +26594,23 @@ static const MapProfile profiles[] = {
 		},
 	},
 	{
+		/* Yggdra Union (USA; Europe and Japan the same, Japan's memory a little lower): on the battlefield the Status page
+		 * of the unit under the cursor, the turn's card behind the toggle: yu_compose. */
+		.codes = { "BYUE", "BYUP", "BYUJ" },
+		.title = "Yggdra Union",
+		/* the lettering and the silhouette are BG2's alone; the A is for Europe's health and safety screen (YU-1) */
+		.logo = { .steps = { { 0, 200 }, { K_A, 4 }, { 0, 1300 } }, .layers = 0x4 },
+		.composePages = yu_compose,
+		.views = true,
+		.stillPick = STILL_FIRST,
+		.virt = yu_virt,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { YU_V_FREE, 1, 1, 4 } },
+		.menu = { { YU_V_OFF, 1, 1, 4 } },
+		.room = { { YU_V_KEY, 0, 0, 4 } },
+		.hud = { .on = { { YU_V_HUD, 1, 1, 4 } }, .fadeLit = yu_lit },
+	},
+	{
 		/* Riviera: The Promised Land (USA; Japan's Yakusoku no Chi Riviera): exploring, the map screen; in a battle, the
 		 * Battle Status of whoever is choosing, the other fighters' behind the toggle: riv_compose. */
 		.codes = { "BREE" },
@@ -32374,6 +32588,8 @@ static void composers_forget(void) {
 	memset(&crashKept, 0, sizeof(crashKept));
 	/* Riviera's Battle Status pages */
 	memset(&rivKept, 0, sizeof(rivKept));
+	/* Yggdra Union's units' pages, its card and its conditions */
+	memset(&yuHave, 0, sizeof(yuHave));
 	/* Tekken Advance's command lists */
 	memset(tkHave, 0, sizeof(tkHave));
 }
