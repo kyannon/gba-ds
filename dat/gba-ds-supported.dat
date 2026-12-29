@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 697 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 698 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3802,6 +3802,12 @@ game (
 	region "USA"
 	serial "B2RE"
 	rom ( name "Super Robot Taisen - Original Generation 2 (USA).gba" size 16777216 crc 2AEE0380 md5 F3D168D87D3E2AE25DBEC012471CD9B5 sha1 7610191AB48B27D368C5FBC1DCF2672EE49F408C serial "B2RE" )
+)
+game (
+	name "Super Robot Taisen J (Japan)"
+	region "Japan"
+	serial "B6JJ"
+	rom ( name "Super Robot Taisen J (Japan).gba" size 16777216 crc C956FD37 md5 EF32F93816B6DBCF788F08FAF1E71450 sha1 27445302AE9EB0AA09F9365C5BA6F45655FE4200 serial "B6JJ" )
 )
 game (
 	name "Super Street Fighter II Turbo - Revival (Europe)"

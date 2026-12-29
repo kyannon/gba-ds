@@ -1025,6 +1025,10 @@ ROUNDS = {
 		("2026-12-27", "side build super-robot-taisen-original-generation-2 3 (c708aa4d)", 2),  # the hover bar for a frame; not hidden on the battleship
 		("2026-12-27", "side build super-robot-taisen-original-generation-2 4 (2bbd2cb8)", 0),  # "works in testing": the merge
 	],
+	"super-robot-taisen-j": [
+		("2026-12-28", "side build super-robot-taisen-j 1 (baf713cc)", 0),  # "all slots seem to work as expected on japanese and romhack aerie version"
+		("2026-12-28", "side build super-robot-taisen-j 3 (7daaf368)", 0),  # "works on device. merge J into dev" (1.14 and the patches menu; side build 2 also worked with 1.14)
+	],
 	"game-boy-wars-advance-1-2": [
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 0),  # the stray pixels removed: not on the owner's list of faults
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"

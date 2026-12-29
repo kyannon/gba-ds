@@ -5232,6 +5232,34 @@
     "9": ["free.ss", "A free run: LAP at the left, TIME and BEST at the right, their red border open at the screen's right edge as LAP's is at the left (NSU2-4)."]
    }
   },
+  "super-robot-taisen-j": {
+   "Super Robot Taisen J (Japan)": {
+    "1": [
+     "jp-map.ss",
+     "A battle's suspend, the cursor on an empty square: the Mission screen (勝利条件 / 敗北条件) on the second screen (SRTJ-2)."
+    ],
+    "2": [
+     "jp-map.ss",
+     "Same as slot 1. Press RIGHT four times onto Ryoko: her status window on the second screen, and no unit bar along the bottom of the game screen (SRTJ-4, SRTJ-10). Press A: the window stays through her move (SRTJ-5)."
+    ],
+    "3": [
+     "jp-map.ss",
+     "Same as slot 1. Put the cursor on Masato (RIGHT six times, DOWN once), wait a moment, go back, then A, A, A to end the phase: when the enemy attacks Masato, his window shows from the forecast through the battle scene (SRTJ-6)."
+    ],
+    "4": [
+     "jp-intermission.ss",
+     "The intermission after scenario 30: the logo (SRTJ-1)."
+    ],
+    "5": [
+     "jp-talk.ss",
+     "The talk on the map before scenario 31: the logo (SRTJ-1)."
+    ],
+    "6": [
+     "jp-deploy.ss",
+     "The choice of units before scenario 31: the logo (SRTJ-1)."
+    ]
+   }
+  },
   "sigma-star-saga": {
    "Sigma Star Saga (USA, Europe)": {
     "1": ["us-battle.ss", "A shooting battle: HP, BOMB, the gun's emblem and NEXT, twice as big, over the pink sky. No black bar on the game screen: the sky goes up to the top, and enemies fly there (SSS-2, SSS-9)."],
