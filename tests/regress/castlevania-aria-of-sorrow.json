@@ -568,7 +568,7 @@
    "shots": {
     "list": 30,
     "back": 600,
-    "settings": 640,
+    "settings-display": 640,
     "back-settings": 690,
     "menu": 450
    },
