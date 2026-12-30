@@ -2,7 +2,7 @@ GBA DS is made for the **Anbernic RG DS Plus**, and every build is played on one
 
 What the columns mean:
 
-- **Status**: *Tested on every build* (the developer's own setup: the RG DS Plus with BananaOS); *Tested now and then* (the developer's RG DS Plus on another system, not every build); *Confirmed by a player* (someone ran it and reported back); *Should work* (GBA DS handles the device, but nobody has confirmed it yet); *Known problems* (an open issue, linked).
+- **Status**: *Tested on every build* (the developer's own setup: the RG DS Plus with BananaOS); *Tested now and then* (one of the developer's own devices, but not on every build); *Confirmed by a player* (someone ran it and reported back); *Should work* (GBA DS handles the device, but nobody has confirmed it yet); *Known problems* (an open issue, linked).
 - **Last tested**: the last version someone ran on that device and reported on. It only changes when someone tries a new version, so an older number doesn't mean the device stopped working.
 
 Your device isn't here, or a newer version works (or doesn't) on it? Please [open an issue](https://github.com/kyannon/gba-ds/issues) with the device, its system, the version, and the log (see [[Troubleshooting]]).
@@ -19,7 +19,7 @@ Your device isn't here, or a newer version works (or doesn't) on it? Please [ope
 | Anbernic RG DS | Android (stock, GammaOS Nano) | Known problems ([#70](https://github.com/kyannon/gba-ds/issues/70)) | | Pressing the sticks in works as L3 and R3. On GammaOS Nano the second screen can stay on GammaOS's Control Center. |
 | AYN Thor | Android | Confirmed by a player | v1.6.1.1 | The larger screen goes on top, so the game and Pokémon Pinball's table are the right way up. The pad's Back key opens GBA DS's menus while Select stays Select. The second screen goes dark when you leave the app. Logo background: Black suits its OLED screens. |
 | AYN Thor | Armada OS (experimental) | Confirmed by a player | v1.6.4 | In Game Mode, the second screen goes on the bottom panel, with its touchscreen, though Game Mode shows only the top one. See [[Install on Armada OS]]. |
-| Retroid Pocket Duo Lite | Android | Confirmed by a player | v1.4.1 | The second screen is drawn at the bottom screen's own size and shape (4:3 under a 16:9 top screen). Built to run on its older processor. |
+| Retroid Pocket Duo Lite | Android (GammaOS Lite 1.5.2) | Tested now and then | v1.9.6 and v2.0 dev builds | The second screen is drawn at the bottom screen's own size and shape (4:3 under a 16:9 top screen). Built to run on its older processor. Needs GammaOS's Dual-Stack Display switched on for GBA DS: see [[Install on GammaOS]]. |
 | Retroid Pocket Duo | Android | Should work | | As the Duo Lite: the same screens' resolutions. |
 | AYANEO Pocket DS, Anbernic RG DDS | Android | Should work | | GBA DS knows their screens' sizes, so Screen shapes can match the picture's real size on both. Nothing else is specific to them yet. |
 | New Nintendo 3DS, New 2DS XL | Custom firmware (Homebrew Launcher, or `.cia`) | Confirmed by a player | 3DS 0.0.7-alpha | A version of its own, on the armGBA emulator, with its own version number. The game on the top screen, its map or logo on the bottom one. Without Game Boy games, rewind, or the pinball games' two-screen tables. See [[Install on Nintendo 3DS]]. |

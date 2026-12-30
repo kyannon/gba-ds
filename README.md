@@ -108,7 +108,7 @@ I can't try every scenario on every device, so sometimes things are marked *prel
 Two key things that I'll note aren't made by AI:
 
 1. The emulation comes from [mGBA](https://mgba.io), which people have been building for years (the 3DS version uses armGBA).
-2. The game's logo on the second screen is not drawn by the app – it's derived from your copy of the game when you load it.
+2. The game's logo, shown on the second screen and in menus, is not in the codebase – it's derived and drawn from your copy of the game when you load it.
 
 Want to dig deeper? Read [what we will and won't put on a second screen](https://github.com/kyannon/gba-ds/wiki/Philosophy), [how the tests work](docs/TESTING.md), [how to add a game](https://github.com/kyannon/gba-ds/wiki/Adding-second-screen-compatibility-for-a-game), or [how to build it yourself](https://github.com/kyannon/gba-ds/wiki/Building).
 

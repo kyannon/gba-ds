@@ -1,4 +1,4 @@
-GammaOS is a version of Android made for handhelds. This guide is for **GammaOS on the Anbernic RG DS Plus**. For other Android devices, see [[Install on Android]].
+GammaOS is a version of Android made for handhelds. This guide is for **GammaOS on handhelds with two screens**, like the Anbernic RG DS Plus and Retroid Pocket Duo Lite. For other Android devices, see [[Install on Android]].
 
 ## Install
 
@@ -9,7 +9,7 @@ GammaOS is a version of Android made for handhelds. This guide is for **GammaOS 
    - Scroll down the menu that appears to **Dual-Stack Display**, and select it.
    - Select **Enabled**.
 
-   (That's how it works in GammaOS 1.5.2 on a Retroid Pocket Duo Lite. It may look a little different in other versions.)
+   (That's how it works in GammaOS Lite 1.5.2 on a Retroid Pocket Duo Lite. It may look a little different in other versions.)
 4. Open **GBA DS**. It asks for **All files access**, so it can read your games and keep its files somewhere you can get at them.
 5. Put your games in `ROMs/gba` on the internal storage. To use another folder, go to **Settings > System > More options > Saves and folders > Folders**.
 
