@@ -1506,6 +1506,11 @@ bool mapcap_in_menu(MapCapture* mc, Emu* live) {
 	return mc->prof->menu[0].addr && memprobes_match(mc->prof->menu, 2, live);
 }
 
+int64_t mapcap_place(MapCapture* mc, Emu* live) {
+	const MemProbe* p = &mc->prof->place;
+	return p->addr ? (int64_t) (memprobe_read(live, p) & p->mask) : -1;
+}
+
 bool mapcap_alt_here(MapCapture* mc, Emu* live) {
 	const MapProfile* p = mc ? mc->prof : NULL;
 	if (!p) return false;
