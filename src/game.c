@@ -11,7 +11,7 @@ extern void web_sleep(unsigned ms) __attribute__((import_module("env"), import_n
 #include "android.h"
 #include "brand.h"
 #include "emu.h"
-#include "widedl.h"
+#include "patchdl.h"
 #include "chtdl.h"
 #include "mapcap.h"
 #include "hotkeys.h"
@@ -965,6 +965,7 @@ static int qp_full_col(int row, int col) {
 }
 static int qpRow = QP_RESUME, qpCol;
 static int qpPressRow = -1, qpPressCol;
+static bool exitAsked; /* Close GBA DS was picked in that question */
 static bool qpAsk;     /* Close asked: Keep playing / Close game / Close GBA DS */
 static int qpAskSel;
 static bool qpArmed;   /* Restart chosen once: again to restart */
@@ -1085,9 +1086,11 @@ static void cheats_sync(void) {
 	record_note(n);
 }
 
+static char autoOwn[1024]; /* the auto state that is this run's own (gp.autoState), or "" (auto_keep_previous: GEN-40) */
 static void restart_game(void) {
 	fprintf(stderr, "game restarted\n");
 	record_note("game restarted");
+	autoOwn[0] = 0; /* (from the beginning: the auto save there is another place, GEN-40) */
 	emu_gbp = cfg->gbp; /* (issue #85: a change to Game Boy Player counts from here) */
 	emu_reset(&emu);
 	aheadReady = false;
@@ -1256,9 +1259,9 @@ static bool patchesOpen, patchMoving;
 static char patchNote[300];
 static int patchPressRow = -1, patchPressY, patchPressScroll;
 static bool patchDragging;
-static int wideGenSeen = -1;
+static int patchGenSeen = -1;
 static int game_screen(void);
-static void patch_rebuild(void) {
+static void patch_shapes(void) {
 	/* WS-6: GBA DS's widescreen patches offered at the screens' shapes (the game's first) */
 	int gs = game_screen(), sh[2][2], n = 0;
 	for (int k = 0; k < nScreens && k < 2; ++k) {
@@ -1267,6 +1270,9 @@ static void patch_rebuild(void) {
 		sh[n][0] = screens[s].rect.w, sh[n][1] = screens[s].rect.h, ++n;
 	}
 	patchlist_shapes(sh, n);
+}
+static void patch_rebuild(void) {
+	patch_shapes();
 	patchlist_rebuild();
 }
 
@@ -1279,7 +1285,7 @@ static void open_patches(void) {
 	patchPressRow = -1;
 	patchlist_set(romPath, emu.gameCode, emu.fileCrc);
 	patchlist_scan(cfg);
-	wideGenSeen = widedl_generation();
+	patchGenSeen = patchdl_generation();
 	patch_rebuild();
 	patchSel = 0;
 	patchesOpen = true;
@@ -1308,6 +1314,15 @@ static void patch_keep_visible(int scr) {
 	patchScroll = SDL_clamp(patchScroll, 0, patch_max_scroll(&g));
 }
 
+/* GEN-9: patches that only work in one order, put in it (and saved); the note says why */
+static bool patch_order_now(void) {
+	char why[600];
+	if (!patch_choice_order(patchDir, emu.gameCode, &patchChoice, why, sizeof(why))) return false;
+	patch_choice_save(gp.patches, &patchChoice);
+	snprintf(patchNote, sizeof(patchNote), "%s", why);
+	return true;
+}
+
 /* the one picked up (X) a place up or down among the ones on */
 static void patch_shift(int dir) {
 	if (patchSel < 0 || patchSel >= nPatchRows) return;
@@ -1319,6 +1334,7 @@ static void patch_shift(int dir) {
 	memcpy(patchChoice.on[j], t, sizeof(t));
 	patch_choice_save(gp.patches, &patchChoice);
 	fprintf(stderr, "patches: %s moved to %d\n", t, j + 1);
+	patch_order_now();
 	patch_rebuild();
 	patch_keep_visible(ui_touch_screen());
 }
@@ -1426,13 +1442,13 @@ static bool patch_choose(int row, bool later) {
 			return false;
 		}
 		patchArmed = -1;
-		const WideEntry* e = NULL;
+		const PatchEntry* e = NULL;
 		for (int i = 0; i < nWideOffer; ++i)
 			if (!strcmp(wideOffer[i].file, r->file)) e = &wideOffer[i];
 		if (!e) return false;
 		ui_notice(tr("Downloading the widescreen patch..."), e->file);
 		char err[300] = "";
-		if (!widedl_fetch(e, patchDir, err, sizeof(err))) {
+		if (!patchdl_fetch(e, patchDir, err, sizeof(err))) {
 			snprintf(patchNote, sizeof(patchNote), "%s", tr(err));
 			return false;
 		}
@@ -1502,10 +1518,12 @@ static bool patch_choose(int row, bool later) {
 	}
 	patch_choice_save(gp.patches, &patchChoice);
 	fprintf(stderr, "patches: %s %s%s\n", file, on ? "switched off" : "switched on", later ? ", for later" : "");
+	const bool reordered = patch_order_now();
 	if (later) {
 		patch_rebuild();
 		patch_keep_visible(ui_touch_screen());
-		snprintf(patchNote, sizeof(patchNote), "%s", patch_choice_same(&patchChoice, &patchStarted) ? tr("As the game started"): tr("Restart from the top row to play with it, or it's used from the next start"));
+		if (!reordered) /* (else the note says why the order changed) */
+			snprintf(patchNote, sizeof(patchNote), "%s", patch_choice_same(&patchChoice, &patchStarted) ? tr("As the game started"): tr("Restart from the top row to play with it, or it's used from the next start"));
 		return false;
 	}
 	return patch_restart();
@@ -1529,9 +1547,9 @@ static int patch_row_at(int scr, int x, int y) {
 }
 
 static void draw_patches(int scr) {
-	if (widedl_generation() != wideGenSeen) {
-		/* (WS-6: the list came: its offers in) */
-		wideGenSeen = widedl_generation();
+	if (patchdl_generation() != patchGenSeen) {
+		/* (GEN-39, WS-6: the list came: its offers in) */
+		patchGenSeen = patchdl_generation();
 		patch_rebuild();
 	}
 	CheatGeom g = cheat_geom(scr);
@@ -3875,7 +3893,7 @@ static void state_thumbnail(const char* path) {
 }
 /* A state the save-state grids show: a slot, the quick or the auto state */
 static bool state_in_grid(const char* path) {
-	return slot_path_is(path) || !strcmp(path, gp.quick) || !strcmp(path, gp.autoState);
+	return slot_path_is(path) || !strcmp(path, gp.quick) || !strcmp(path, gp.autoState) || !strcmp(path, gp.autoPrev);
 }
 /* One of those loaded with no picture beside it (copied here, or saved by a version that made none) gets it from the
  * first frame after the load (GEN-35) */
@@ -3980,6 +3998,7 @@ static bool state_load(const char* path) {
 		ra_state_loaded(side);
 	}
 	if (ok) bug_reset();
+	if (ok && !strcmp(path, gp.autoState)) snprintf(autoOwn, sizeof(autoOwn), "%s", path); /* (carrying on from it: GEN-40) */
 	if (ok) record_note("state loaded"), record_note(path);
 	if (ok) second_trace_state_file(path); /* (tests: the module's trace keeps the file, when it's on) */
 	if (ok) {
@@ -4355,6 +4374,14 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	text_add(t, "Device: %s", v);
 	__system_property_get("ro.product.model", v);
 	text_add(t, " %s\n", v);
+	/* (GammaOS gives its own name as the model: HW-19) */
+	text_add(t, "Known as: %s\n", ui_device_name() ? ui_device_name() : "?");
+	static const char* const hwProps[] = { "ro.product.vendor.model", "ro.product.odm.model", "ro.soc.model", "ro.board.platform" };
+	for (size_t i = 0; i < sizeof(hwProps) / sizeof(hwProps[0]); ++i) {
+		v[0] = 0;
+		__system_property_get(hwProps[i], v);
+		text_add(t, "%s: %s\n", hwProps[i], v[0] ? v : "(not set)");
+	}
 	__system_property_get("ro.build.version.release", v);
 	text_add(t, "Android %s", v);
 	__system_property_get("ro.build.version.sdk", v);
@@ -4991,13 +5018,43 @@ static bool gb_resume_matches(void) {
 	return !strcmp(want, have);
 }
 
+/* GEN-40: the auto state a run writes over is its own, or the one it carried on from. Another one (the
+ * run began at the beginning, or from a slot) is somebody's place in the game: it's kept as the previous
+ * auto save, unless it's less than a minute in, a title screen, which would push a real place out. */
+#define AUTO_KEEP_FRAMES 3600
+static bool auto_keep_previous(void) {
+	uint32_t frames = 0;
+	if (!strcmp(autoOwn, gp.autoState) || !file_exists(gp.autoState)) return false;
+	if (emu_state_file_frames(gp.autoState, &frames) && frames < AUTO_KEEP_FRAMES) {
+		fprintf(stderr, "auto save before this one: %u frames in, not kept\n", (unsigned) frames);
+		return false;
+	}
+	char from[1300], to[1300];
+	snprintf(from, sizeof(from), "%s.ra", state_ra_side(gp.autoState)); /* (first: state_ra_side's answer is a static) */
+	snprintf(to, sizeof(to), "%s.ra", gp.autoPrev);
+	if (!file_move(gp.autoState, gp.autoPrev)) {
+		fprintf(stderr, "auto save before this one: couldn't be kept\n");
+		return false;
+	}
+	remove(to);
+	if (file_exists(from)) file_move(from, to);
+	snprintf(from, sizeof(from), "%s.png", gp.autoState);
+	snprintf(to, sizeof(to), "%s.png", gp.autoPrev);
+	remove(to);
+	if (file_exists(from)) file_move(from, to);
+	fprintf(stderr, "auto save before this one kept: %s\n", gp.autoPrev);
+	return true;
+}
+
 static void auto_save(void) {
 #ifdef __ANDROID__
 	if (!cfg->autoSave && !android_relayout_save()) return; /* (issue #90: a restart for a display keeps the place) */
 #else
 	if (!cfg->autoSave) return;
 #endif
+	bool moved = auto_keep_previous();
 	if (state_save(gp.autoState)) {
+		snprintf(autoOwn, sizeof(autoOwn), "%s", gp.autoState);
 		if (emu_is_gb(&emu)) {
 			char key[40], path[1100];
 			gb_colours_key(key, sizeof(key));
@@ -5009,6 +5066,7 @@ static void auto_save(void) {
 		fprintf(stderr, "auto-saved %s\n", gp.autoState);
 	} else {
 		fprintf(stderr, "auto-save failed\n");
+		if (moved) file_move(gp.autoPrev, gp.autoState); /* (better the place it had than none) */
 	}
 }
 
@@ -6050,6 +6108,7 @@ static void open_menu(void) {
 	menuPressed = -1;
 	menuNote[0] = 0;
 	armedItem = -1;
+	patchlist_look(cfg); /* (GEN-39) */
 }
 
 /* ---- settings in layers (docs/MENUS.md): states/prefs.cfg for all games,
@@ -6070,6 +6129,24 @@ static void write_setting(const char* path, const char* header, const Config* c,
 	for (int i = 0; i < n; ++i) kv[i][0] = lines[i][0], kv[i][1] = lines[i][1];
 	config_kv_update(path, header, n, kv);
 }
+/* st's value is the same in a and b, as the files have it */
+static bool setting_same(const Config* a, const Config* b, const Setting* st) {
+	char x[2][2][24], y[2][2][24];
+	int n = config_setting_lines(a, st, x);
+	if (config_setting_lines(b, st, y) != n) return false;
+	for (int i = 0; i < n; ++i)
+		if (strcmp(x[i][0], y[i][0]) || strcmp(x[i][1], y[i][1])) return false;
+	return true;
+}
+static void layer_remove(const char* path, const Setting* st);
+/* this game's value after a step: kept in its own file, or, when it has come back to the one for all
+ * games, taken out of it, so that it isn't counted as a change and follows all games' again. (One chosen
+ * for this game in "Change ... for which games?" stays even when it's the same: sh_keep.) */
+static void write_game_setting(const Setting* st) {
+	if (setting_same(cfg, &uniCfg, st)) layer_remove(gp.settings, st);
+	else write_setting(gp.settings, gameHeader, cfg, st);
+	game_keys_reload();
+}
 static void prefs_file(char* out, size_t n) {
 	snprintf(out, n, "%s/prefs.cfg", cfg->stateDir);
 }
@@ -6080,7 +6157,7 @@ static void commit_current(const char* key) {
 	const Setting* st = config_setting(key);
 	if (!st) return;
 	if (game_has(st)) {
-		write_setting(gp.settings, gameHeader, cfg, st);
+		write_game_setting(st);
 	} else {
 		char path[1100];
 		prefs_file(path, sizeof(path));
@@ -6189,10 +6266,10 @@ static void row_change(const char* key, int dir, bool all) {
 			row_reset(key); /* (round the end of the list: back to the value for all games) */
 			return;
 		}
-		write_setting(gp.settings, gameHeader, cfg, st);
-		game_keys_reload();
+		write_game_setting(st);
 		setting_applied(st);
-		rows_note(key, false, false);
+		if (game_has(st)) rows_note(key, false, false);
+		else snprintf(menuNote, sizeof(menuNote), "%s", tr("Back to the all-games value"));
 	}
 	fprintf(stderr, "setting: %s = %s (%s)\n", key, st->choices ? st->choices[config_setting_index(cfg, st) < 0 ? 0 : config_setting_index(cfg, st)].value : "?", all ? "all games" : "this game");
 }
@@ -6629,7 +6706,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		*exitTo = GAME_TO_LIBRARY;
 		return true;
 	case M_EXIT:
-		if (!ui_confirm_quit(game_under, NULL)) return false; /* ("Quit GBA DS?" first: issue #112) */
+		if (!exitAsked && !ui_confirm_quit(game_under, NULL)) return false; /* ("Quit GBA DS?" first: issue #112) */
 		*exitTo = GAME_QUIT_APP;
 		return true;
 	}
@@ -6911,7 +6988,18 @@ static void qp_draw(int scr) {
 		ui_key(scr, r, rad, qpRow == QP_ACTIONS && qpCol == c ? KEY_SEL : KEY_PLAIN);
 		static const char* const* const art[5] = { qpi_key, qpi_patch, qpi_trophy, qpi_camera, icon_bug };
 		bool sel = qpRow == QP_ACTIONS && qpCol == c;
-		qp_stack(scr, r, u, sel && actEn[i], art[i], -1, acts[i], (int) ((ui_ctr_menus() ? 20 : 14) * u), NULL, qp_icon_col(sel, actEn[i]), actEn[i] ? C_TEXT : C_DIS);
+		/* GEN-39: a patch to download, in gold along the key's foot (the icon and the name above it) */
+		if (i == 1) patch_shapes();
+		bool available = i == 1 && patchlist_available(cfg, romPath, emu.gameCode, emu.fileCrc);
+		SDL_Rect in = r;
+		if (available) in.h -= (int) (26 * u);
+		qp_stack(scr, in, u, sel && actEn[i], art[i], -1, acts[i], (int) ((ui_ctr_menus() ? 20 : 14) * u), NULL, qp_icon_col(sel, actEn[i]), actEn[i] ? C_TEXT : C_DIS);
+		if (available) {
+			const char* at = N_("Patch available!");
+			SDL_Rect b = { r.x + (int) (6 * u), r.y + r.h - (int) (30 * u), r.w - (int) (12 * u), (int) (24 * u) };
+			ui_fill_round(scr, b, (SDL_Color) { 196, 150, 40, 255 }, (int) (7 * u));
+			ui_font_text(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2, fit_cap_px(TF_BOLD, (int) (14 * u), b.w - (int) (12 * u), at), at, (SDL_Color) { 30, 22, 6, 255 }, 0);
+		}
 	}
 	/* All settings, Restart, Close */
 	const char* foot[3] = { N_("All settings"), qpArmed ? N_("Restart? Are you sure?") : N_("Restart"), N_("Close") };
@@ -7227,8 +7315,7 @@ static void qp_step(const char* key) {
 		return;
 	}
 	if (!config_setting_step(cfg, st, 1)) return;
-	write_setting(gp.settings, gameHeader, cfg, st);
-	game_keys_reload();
+	write_game_setting(st);
 	setting_applied(st);
 	char v[64];
 	config_setting_text(cfg, st, v, sizeof(v));
@@ -7304,7 +7391,10 @@ static bool qp_answer(int i, enum GameExit* exitTo) {
 	if (i <= 0) return false;
 	int item = i == 1 && qp_ask_n() == 3 ? M_LIBRARY : M_EXIT;
 	armedItem = item; /* (asked already) */
-	return activate(item, exitTo);
+	exitAsked = true; /* (and "Close GBA DS" chosen there: not asked a second time) */
+	bool end = activate(item, exitTo);
+	exitAsked = false;
+	return end;
 }
 
 /* the D-pad: rows up and down (the column kept in proportion), left and right along one */
@@ -7510,6 +7600,8 @@ static void patches_setup(const char* rom) {
 	emu_rom_file_code(rom, code);
 	patch_folder(cfg, rom, code, patchDir, sizeof(patchDir), true);
 	patch_choice_load(gp.patches, &patchChoice);
+	char orderWhy[600];
+	if (patch_choice_order(patchDir, code, &patchChoice, orderWhy, sizeof(orderWhy))) patch_choice_save(gp.patches, &patchChoice); /* (GEN-9) */
 	patchStarted = patchChoice;
 	char files[PATCH_ON_MAX + 1][1024];
 	int n = patch_plan(cfg, rom, code, &patchChoice, files, PATCH_ON_MAX + 1);
@@ -8083,6 +8175,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	slot_pick_newest();
 
 	record_begin();
+	if (!patchHandoff[0]) autoOwn[0] = 0; /* (a new run; patches switched carry the same one on: GEN-40) */
 	bool autoLoadNow = cfg->autoLoad && !cfg->skipAutoLoad; /* (Game options' Restart: from the beginning, once) */
 	cfg->skipAutoLoad = false;
 #ifdef __ANDROID__

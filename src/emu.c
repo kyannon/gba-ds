@@ -1608,6 +1608,20 @@ bool emu_state_file_rom_crc(const char* path, uint32_t* crc) {
 	return ok;
 }
 
+bool emu_state_file_frames(const char* path, uint32_t* frames) {
+	size_t n;
+	StateFileKind kind;
+	uint8_t* h = state_file_read(path, &n, &kind);
+	bool ok = h && is_mgba_state(h, n);
+	if (ok) {
+		size_t at = is_gb_state(h, n) ? offsetof(struct GBSerializedState, video.frameCounter) : offsetof(struct GBASerializedState, video.frameCounter);
+		ok = n >= at + 4;
+		if (ok) *frames = le32(h + at);
+	}
+	free(h);
+	return ok;
+}
+
 void* emu_state_mem_get_extra(Emu* e, const void* b, size_t bn, size_t* n) {
 	*n = 0;
 	struct VFile* vf = b ? VFileFromConstMemory(b, bn) : NULL;
@@ -2412,6 +2426,7 @@ static uint16_t key_pal(uint32_t a, uint16_t v) {
 	int i = (int) (a >> 1);
 	return a < 0x200 && (i < split.keyLo || i > split.keyHi || !(i & 15)) ? HUD_CLEAR_555 : v;
 }
+static bool full_hud(void); /* (below: a full screen patch's HUD, which has registers of its own) */
 static uint16_t split_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 	uint16_t out, hv = v;
 	if (split.active && gameRegBits && a == gameRegAddr) {
@@ -2426,7 +2441,7 @@ static uint16_t split_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 		out = split.writeVideoRegister(r, a, v);
 	}
 	/* (emu_hud_grab_whole: no windows, an iris closing on the scene) */
-	split.hud.d.writeVideoRegister(&split.hud.d, a, a == 0 && split.grabbing && split.grabWhole ? hv & ~0xE000 : a == 0x50 && split.grabbing && split.grabPlain ? 0 : hud_reg(a, hv));
+	if (!full_hud()) split.hud.d.writeVideoRegister(&split.hud.d, a, a == 0 && split.grabbing && split.grabWhole ? hv & ~0xE000 : a == 0x50 && split.grabbing && split.grabPlain ? 0 : hud_reg(a, hv));
 	if (split.bgOn) split.bg.d.writeVideoRegister(&split.bg.d, a, bg_reg(a, hv));
 	if (split.keyOn) {
 		split.key.d.writeVideoRegister(&split.key.d, a, key_reg(a, hv));
@@ -2457,7 +2472,7 @@ static void split_palette(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 }
 static void split_oam(struct GBAVideoRenderer* r, uint32_t i) {
 	split.writeOAM(r, i);
-	split.hud.d.writeOAM(&split.hud.d, i);
+	if (!full_hud()) split.hud.d.writeOAM(&split.hud.d, i);
 	if (split.keyOn && split.keyToHud) split.under.d.writeOAM(&split.under.d, i);
 }
 static void split_layers(unsigned bgMask, bool obj) {
@@ -2716,6 +2731,33 @@ static uint32_t fillTile[64];
 static bool fillPicOn;
 static uint32_t fillPic[GBA_W * GBA_H];
 static bool splitCopying; /* emu_hud_copy: the HUD's layers left on the game too */
+static EmuFull splitFull; /* emu_hud_full: a full screen patch's HUD, from memory */
+static union GBAOAM fullOam; /* (its sprites, for the HUD's renderer) */
+#define FULL_HUD (splitFull.found && splitFull.cnt)
+/* the game screen's own layers and rows left as the game draws them */
+#define GAME_WHOLE (splitCopying || splitFull.found)
+
+/* the HUD's renderer set as the game sets the screen for its HUD: BG0 and sprites, nothing else, no scroll or blend */
+static void full_regs(void) {
+	struct GBAVideoRenderer* h = &split.hud.d;
+	h->writeVideoRegister(h, 0x00, 0x1140);
+	h->writeVideoRegister(h, 0x08, (uint16_t) split_read(splitFull.cnt, 2));
+	h->writeVideoRegister(h, 0x10, 0);
+	h->writeVideoRegister(h, 0x12, 0);
+	h->writeVideoRegister(h, 0x50, 0);
+}
+/* and its sprites, as a frame starts drawing (after the game's vblank code) */
+static void full_sprites(void) {
+	const uint32_t at = splitFull.oam + (split_read(splitFull.set, 2) & 1) * (uint32_t) splitFull.stride;
+	union GBAOAM now;
+	for (uint32_t i = 0; i < sizeof(now); i += 4) {
+		const uint32_t v = split_read(at + i, 4);
+		memcpy((uint8_t*) &now + i, &v, 4);
+	}
+	if (!memcmp(&now, &fullOam, sizeof(now))) return;
+	fullOam = now;
+	split.hud.d.writeOAM(&split.hud.d, 0);
+}
 
 /* the VOFS of BG bg as the game's last frame drew its first line, while the HUD split is on its renderer: a game
  * that writes its scroll after the frame's lines, for the next, has the register a step on from its picture */
@@ -2770,6 +2812,7 @@ static void key_apply(struct GBAVideoRenderer* r, int y) {
 		}
 	}
 }
+static bool full_hud(void) { return FULL_HUD; }
 static void split_draw(struct GBAVideoRenderer* r, int y) {
 	if (y == 0 && split.gba) {
 		for (int i = 0; i < 4; ++i) {
@@ -2786,7 +2829,7 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			if ((split.bgMask >> i) & 1) r->disableBG[i] = off;
 		}
 	}
-	if (split.active && splitRows && !splitCopying) {
+	if (split.active && splitRows && !GAME_WHOLE) {
 		/* the HUD's layers leave the game only on its rows; below, the
 		 * game draws them as it does, behind or in front of the rest */
 		const int block = ((split.gba->memory.io[0x4C >> 1] >> 4) & 15) + 1;
@@ -2803,6 +2846,7 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 		for (uint32_t a = 0; a <= 0x50; a += 0x50) split.hud.d.writeVideoRegister(&split.hud.d, a, hud_reg(a, io[a >> 1]));
 		memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
 	}
+	if (split.active && FULL_HUD && y == 0) full_regs(), full_sprites();
 	if (split.active) {
 		if (split.prioBelow) {
 			/* the game moves its map and menus between layers (between
@@ -2951,7 +2995,7 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 				row[x] = (row[x] & 0xFF000000u) | (t[(x + fillSx) & 7] & 0xFFFFFF);
 		}
 	}
-	if (split.active && splitRowsBlack && y < splitRowsBlack && !splitCopying) {
+	if (split.active && splitRowsBlack && y < splitRowsBlack && !GAME_WHOLE) {
 		/* emu_hud_rows_black: the HUD's rows on the game screen black, over everything the game draws there (the rows
 		 * the HUD covered on the GBA hold what the game fills as its camera goes: Gunstar Super Heroes' garbage) */
 		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
@@ -3025,6 +3069,8 @@ static void split_resync(Emu* e) {
 	h->reset(h);
 	for (uint32_t a = 0; a <= 0x56; a += 2) h->writeVideoRegister(h, a, hud_reg(a, gba->memory.io[a >> 1]));
 	for (uint32_t a = 0; a < 0x400; a += 2) h->writePalette(h, a, a == 0 ? HUD_CLEAR_555 : gba->video.palette[a >> 1]);
+	h->oam = FULL_HUD ? &fullOam : &gba->video.oam;
+	if (FULL_HUD) full_regs(), full_sprites();
 	for (uint32_t i = 0; i < 512; ++i) h->writeOAM(h, i);
 	split.hud.oamDirty = true;
 	bg_sync(gba);
@@ -3069,7 +3115,7 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 		struct GBAVideoRenderer* h = &split.hud.d;
 		h->palette = gba->video.palette;
 		h->vram = gba->video.vram;
-		h->oam = &gba->video.oam;
+		h->oam = FULL_HUD ? &fullOam : &gba->video.oam;
 		h->cache = NULL;
 		h->init(h);
 		split.main = r;
@@ -3115,14 +3161,15 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 	/* the game: without them (the rules can change while on: another scene) */
 	bool layers = false;
 	for (int i = 0; i < 4; ++i) {
-		bool off = on && ((bgMask >> i) & 1);
+		bool off = on && !splitFull.found && ((bgMask >> i) & 1);
 		layers |= r->disableBG[i] != off;
 		r->disableBG[i] = off;
 	}
 	if (layers && splitRedraw) sw_redraw(r); /* (hud.redraw: a paused game writes nothing, so its lines would keep the old layers) */
 	/* (its rows black on a still screen, a title from a state say, would stay so: drawn again) */
 	else if (!on && split.active && (splitRowsBlack || splitRowsUnder)) sw_redraw(r);
-	emu_hide_sprites(e, on ? split.objs : NULL, on ? split.nObjs : 0);
+	const bool hide = on && !splitFull.found; /* (a full screen patch has taken them off itself) */
+	emu_hide_sprites(e, hide ? split.objs : NULL, hide ? split.nObjs : 0);
 	split.active = on;
 	if (gameRegBits) {
 		/* the register as it is now, with or without those bits */
@@ -3140,12 +3187,12 @@ void emu_hud_copy(Emu* e, bool copy) {
 	splitCopying = copy;
 	bool layers = false;
 	for (int i = 0; i < 4; ++i) {
-		bool off = !copy && ((split.bgMask >> i) & 1);
+		bool off = !GAME_WHOLE && ((split.bgMask >> i) & 1);
 		layers |= r->disableBG[i] != off;
 		r->disableBG[i] = off;
 	}
 	if (layers && splitRedraw) sw_redraw(r);
-	emu_hide_sprites(e, copy ? NULL : split.objs, copy ? 0 : split.nObjs);
+	emu_hide_sprites(e, GAME_WHOLE ? NULL : split.objs, GAME_WHOLE ? 0 : split.nObjs);
 }
 
 void emu_hud_bg(Emu* e, unsigned layers, uint32_t* buf) {
@@ -3354,6 +3401,11 @@ void emu_hud_last_row(bool on) {
 
 void emu_hud_rows_black(int rows) {
 	splitRowsBlack = rows;
+}
+
+void emu_hud_full(const EmuFull* f) {
+	splitFull = f && f->found ? *f : (EmuFull) { .found = false };
+	memset(&fullOam, 0, sizeof(fullOam));
 }
 
 void emu_hud_rows_under(int rows) {
@@ -3769,6 +3821,26 @@ bool emu_wide_parse(const uint8_t* rom, size_t size, EmuWide* out) {
 		return true;
 	}
 	return false;
+}
+
+/* A full screen patch's marker (docs/FULLSCREEN.md), on a 16-byte boundary: "GBADS-FULLSCREEN", then as little-endian
+ * words the HUD's BG0CNT, its sprite list, which of its two lists is on; the lists' distance (2 bytes), a version (1), 0 */
+bool emu_full_parse(const uint8_t* rom, size_t size, EmuFull* out) {
+	memset(out, 0, sizeof(*out));
+	for (size_t at = 0; rom && at + 32 <= size; at += 16) {
+		const uint8_t* p = rom + at;
+		if (p[0] != 'G' || memcmp(p, "GBADS-FULLSCREEN", 16) || p[30] != 1) continue;
+		uint32_t w[3];
+		for (int i = 0; i < 3; ++i) w[i] = p[16 + i * 4] | p[17 + i * 4] << 8 | p[18 + i * 4] << 16 | (uint32_t) p[19 + i * 4] << 24;
+		*out = (EmuFull) { .found = true, .cnt = w[0], .oam = w[1], .set = w[2], .stride = p[28] | p[29] << 8 };
+		return true;
+	}
+	return false;
+}
+
+bool emu_full_find(const Emu* e, EmuFull* out) {
+	struct GBA* gba = gba_of(e);
+	return emu_full_parse(gba ? (const uint8_t*) gba->memory.rom : NULL, gba ? gba->memory.romSize : 0, out);
 }
 
 bool emu_wide_ratio(int num, int den, EmuWide* out) {

@@ -33,6 +33,10 @@ void config_defaults(Config* c) {
 	c->shaderLast = SH_GRID;
 	strcpy(c->menuCombo, "none");
 	strcpy(c->romDir, "/storage/roms/gba");
+#if defined(__wasi__) || defined(GBADS_SIDE_CODES)
+	/* (GEN-41: the web player's one folder has any game it's given; a side build lists only its own game) */
+	c->scanGb = c->scanGbc = true;
+#endif
 	strcpy(c->screenshotDir, "/storage/roms/screenshots");
 	strcpy(c->cheatDir, "/config/retroarch/cheats:/storage/.config/retroarch/cheats");
 	strcpy(c->esConfigDir, "/storage/.config/emulationstation");
@@ -244,6 +248,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("border_color", borderColor)
 	STR("language", language)
 	BOOL("language_asked", languageAsked)
+	BOOL("setup_done", setupDone)
 	INT("lcd_strength", lcdStrength)
 	BOOL("vsync", vsync)
 	BOOL("pin_cores", pinCores)
@@ -354,6 +359,11 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("retroarch_state_dir", raStateDir)
 	STR("retroarch_cfg", raCfg)
 	STR("rom_dir", romDir)
+	STR("gba_dir", gbaDir)
+	STR("gb_dir", gbDir)
+	STR("gbc_dir", gbcDir)
+	BOOL("scan_gb", scanGb)
+	BOOL("scan_gbc", scanGbc)
 	STR("cheat_dir", cheatDir)
 	STR("patch_dir", patchDir)
 	STR("screenshot_dir", screenshotDir)
@@ -621,7 +631,7 @@ void config_usage(const char* argv0) {
 #define ARR(a) a, (int) (sizeof(a) / sizeof(a[0]))
 static const SettingChoice chCombo[] = { { "none", "Off", 0 }, { "select+start", "On", 0 } };
 static const SettingChoice chPauseMenu[] = { { "tap", "Tap the screen or HOME", 0 }, { "home", "HOME only", 1 } };
-static const SettingChoice chLogoBg[] = { { "grey", "Dark grey", 0 }, { "black", "Black", 1 } };
+static const SettingChoice chLogoBg[] = { { "grey", "Dark gray", 0 }, { "black", "Black", 1 } };
 static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Light", 1 } };
 static const SettingChoice chAccent[] = {
 	{ "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "red", "Red", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
@@ -638,7 +648,7 @@ static const SettingChoice chGbPalette[] = {
 	{ "own", "The game's own", 0 }, { "dmg", "DMG", 0 }, { "pocket", "Pocket", 0 }, { "light", "Light", 0 }, { "gray", "Grayscale", 0 }, { "sgb", "Super Game Boy", 0 },
 };
 static const SettingChoice chGbBorder[] = { { "none", "None", 0 }, { "sgb", "Super Game Boy", 0 } };
-static const SettingChoice chGbDual[] = { { "colour", "In colour", 0 }, { "mono", "In black and white", 0 } };
+static const SettingChoice chGbDual[] = { { "colour", "In color", 0 }, { "mono", "In black and white", 0 } };
 static const SettingChoice chGbCorrection[] = { { "same", "As GBA", 0 }, { "off", "Off", 0 }, { "gbc", "Game Boy Color", 0 }, { "gba", "Game Boy Advance", 0 } };
 static const SettingChoice chGbGhosting[] = { { "same", "As GBA", 0 }, { "off", "Off", 0 }, { "light", "Light", 0 }, { "smart", "Smart", 0 }, { "strong", "Strong", 0 } };
 static const SettingChoice chGbShader[] = { { "same", "As GBA", 0 }, { "off", "Off", 0 }, { "grid", "LCD grid", 0 }, { "scanlines", "Scanlines", 0 }, { "soft", "Soft cells", 0 }, { "dots", "Dot matrix", 0 } };
@@ -679,6 +689,8 @@ static const SettingChoice chInterval[] = { { "30", "Every 0.5 s", 30 }, { "60",
 static const Setting settingsTable[] = {
 	{ "language", "Language", SF_STR, OFFB(language), ARR(chLanguage), 0, 0, 0, NULL, "Automatic follows your system's language. Anything not translated yet stays in English." },
 	{ "show_all", "Games shown", SF_BOOL, OFFB(showAll), ARR(chShown), 0, 0, 0, NULL, "Games without second-screen support play on one screen." },
+	{ "scan_gb", "Game Boy games", SF_BOOL, OFFB(scanGb), ARR(chOnOff), 0, 0, 0, NULL, "List the games in your Game Boy folder." },
+	{ "scan_gbc", "Game Boy Color games", SF_BOOL, OFFB(scanGbc), ARR(chOnOff), 0, 0, 0, NULL, "List the games in your Game Boy Color folder." },
 	{ "name_tags", "Game names", SF_BOOL, OFFB(nameTags), ARR(chTags), 0, 0, 0, NULL, "Tags in a ROM's file name, like (USA) or (En,Fr,De)." },
 	{ "show_all_options", "Always show all options", SF_BOOL, OFFB(showAllOptions), ARR(chOnOff), 0, 0, 0, NULL, "Every Settings tab opens with its advanced options showing." },
 	{ "save_on_quit", "Save on quit", SF_BOOL, OFFB(autoSave), ARR(chOnOff), 0, 0, 0, NULL, "Closing a game saves where you are." },
@@ -713,7 +725,7 @@ static const Setting settingsTable[] = {
 	{ "bezel_logo", "Bezel logo", SF_BOOL, OFFB(bezelLogo), ARR(chOnOff), 0, 0, 0, NULL, "The GBA DS logo on the bezel." },
 	{ "show_fps", "Show FPS", SF_BOOL, OFFB(showFps), ARR(chOnOff), 0, 0, 0, NULL, "Shows frames per second above the game." },
 
-	{ "theme", "Menu look", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "The menus' buttons, dark grey or light grey like the web player's." },
+	{ "theme", "Menu look", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "The menus' buttons, dark gray or light gray like the web player's." },
 	{ "accent", "Menu color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The color the menus use for what's selected." },
 	{ "brightness_match", "Match screen brightness", SF_BOOL, OFFB(brightMatch), ARR(chOnOff), 0, 0, 0, NULL, "The bottom screen uses the top screen's brightness." },
 	{ "brightness_top", "Top screen brightness", SF_INT, OFFB(brightTop), NULL, 0, 20, 100, 10, "%", "Darkens the top screen within GBA DS only. Your device's own brightness isn't changed." },

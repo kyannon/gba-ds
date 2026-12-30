@@ -1376,6 +1376,9 @@ typedef struct MapProfile {
 		 * the HUD covered on the GBA, often garbage the game fills as its camera goes: Gunstar Super Heroes, GSH-2); may
 		 * be more than `rows` (a HUD row left off the second screen). Not on the 3DS's armGBA */
 		int rowsBlack;
+		/* With a full screen patch (emu_full_find, GEN-42), instead of objs: the HUD's own sprites in the game's list of
+		 * them (objs[0]'s zeros: objs as they are). The game screen is whole then, rowsBlack off */
+		SpriteRule fullObjs[2];
 		/* Instead: those rows show what's behind the HUD, drawn again with the registers the game has just below them,
 		 * where it lends the HUD a layer of its scenery for those rows alone (Sigma Star Saga, SSS-9). Not on the 3DS's
 		 * armGBA */

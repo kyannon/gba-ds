@@ -339,6 +339,8 @@ BiosRefusal emu_state_file_bios_refusal(Emu* e, const char* path);
 /* The CRC32 of the ROM a state file was saved with (mGBA keeps it in the
  * state's header); false if it isn't a GBA state */
 bool emu_state_file_rom_crc(const char* path, uint32_t* crc);
+/* How many frames the game in a state file had run since it was switched on. */
+bool emu_state_file_frames(const char* path, uint32_t* frames);
 /* GBA DS's own data kept inside a state file, as a malloc'd copy (NULL: none) */
 void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n);
 /* The same in memory (a libretro core's retro_serialize / retro_unserialize):
@@ -587,6 +589,20 @@ void emu_hud_copy_above(int row);
 void emu_hud_rows(int rows);
 /* while the HUD split is on: the game screen's top `rows` rows black, over everything the game draws there (0: none) */
 void emu_hud_rows_black(int rows);
+/* Full screen patches (docs/FULLSCREEN.md): the 32-byte marker a patch that finishes the picture under the game's HUD
+ * puts in the ROM. cnt: where the game keeps the HUD's BG0CNT, 0 if the patch leaves the HUD on its rows; oam: its
+ * sprite list as it goes to OAM, the first of two `stride` bytes apart; set: a halfword, which of the two is on */
+typedef struct {
+	bool found;
+	uint32_t cnt, oam, set;
+	int stride;
+} EmuFull;
+bool emu_full_parse(const uint8_t* rom, size_t size, EmuFull* out);
+/* the game's ROM as loaded (patched) */
+bool emu_full_find(const Emu* e, EmuFull* out);
+/* while the HUD split is on (with emu_hud_rows): the game screen whole, no row black, and the HUD drawn from what the
+ * game keeps in memory, on BG0 at no scroll (f NULL or not found: off) */
+void emu_hud_full(const EmuFull* f);
 /* while the HUD split is on: the game screen's top `rows` rows as the game's layers are just below them, so what lies
  * behind the HUD shows in its place (0: off) */
 void emu_hud_rows_under(int rows);

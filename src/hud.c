@@ -4087,6 +4087,9 @@ void hud_setup(const MapProfile* lp, int screens) {
 	emu_hud_rows(hud.hudProf ? hud.hudProf->hud.rows : 0);
 	emu_hud_rows_black(hud.hudProf ? hud.hudProf->hud.rowsBlack : 0);
 	emu_hud_rows_under(hud.hudProf ? hud.hudProf->hud.rowsUnder : 0);
+	EmuFull full = { .found = false };
+	if (hud.hudProf && emu_full_find(sec.emu, &full)) fprintf(stderr, "HUD split: a full screen patch, the game screen whole\n");
+	emu_hud_full(&full);
 	emu_hud_last_row(hud.hudProf && hud.hudProf->hud.lastRow);
 	gh.have = 0;
 	emu_hud_copy_above(hud.hudProf ? hud.hudProf->hud.copyAbove : 0);
@@ -4098,6 +4101,10 @@ void hud_setup(const MapProfile* lp, int screens) {
 	if (hud.hudProf) {
 		/* the sprites that move; tagged ones only if the tags go in */
 		memcpy(hud.hudObjs, hud.hudProf->hud.objs, sizeof(hud.hudObjs));
+		if (full.found && hud.hudProf->hud.fullObjs[0].tileMax) {
+			memset(hud.hudObjs, 0, sizeof(hud.hudObjs));
+			memcpy(hud.hudObjs, hud.hudProf->hud.fullObjs, sizeof(hud.hudProf->hud.fullObjs));
+		}
 		bool patched = profile_patch_rom(hud.hudProf, sec.emu);
 		if (patched) fprintf(stderr, "HUD split: ROM patched\n");
 		for (int i = 0; !patched && i < 12; ++i) hud.hudObjs[i].tagged = 0;

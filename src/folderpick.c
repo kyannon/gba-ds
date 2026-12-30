@@ -315,7 +315,9 @@ FolderPick folder_pick(const char* title, const char* start, const char* count, 
 		} else if (act == -10 - BTN_AUTO) {
 			result = FOLDER_AUTO, finished = true;
 		} else if (act == -10 - BTN_USE) {
-			if (access(v->path, W_OK) != 0) {
+			if (!count && access(v->path, R_OK | X_OK) != 0) {
+				snprintf(v->note, sizeof(v->note), "%s", tr("GBA DS can't read this folder. Choose another"));
+			} else if (count && access(v->path, W_OK) != 0) {
 				snprintf(v->note, sizeof(v->note), "%s", tr("GBA DS can't save in this folder. Choose another"));
 			} else {
 				snprintf(out, n, "%s", v->path);
