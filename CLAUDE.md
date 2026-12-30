@@ -714,7 +714,7 @@ release zip, which replaces the main install.
   reads its `index.txt` from `main`, whatever branch the build is from (`GBADS_PATCHES_URL`
   overrides), `patchlist_available` says whether "Patch available!" shows, and the Patches page
   offers them first (`PR_GET`); a widescreen one has its screen shape in the list's last column
-  and gets no "Patch available!" (WS-6). A new patch goes there (its README says how; run its
+  and is offered, gold words included, only where it fits a screen (WS-6; patchlist.c `wide_offers`). A new patch goes there (its README says how; run its
   `tools/index.py`), and players see it with no new release.
   State files (issue #39): loading (and `emu_state_file_kind` /
   `_rom_crc` / `_get_extra`) takes mGBA's own files and RetroArch's /

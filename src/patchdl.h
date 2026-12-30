@@ -36,12 +36,14 @@ void patchdl_refresh(const char* stateDir, bool now);
 void patchdl_cached(const char* stateDir);
 /* goes up each time a list has been read */
 int patchdl_generation(void);
-/* has the list any patch but a widescreen one for this game code (is its ROM's checksum worth working out) */
+/* has the list any patch for this game code (is its ROM's checksum worth working out) */
 bool patchdl_known(const char* code);
 /* the list's patches for this ROM file (its code and CRC32), the widescreen ones
  * left out, that the player hasn't got: not in dir (the game's patches folder) under the same name, nor
  * there or beside the ROM as the same file under another name */
 int patchdl_offers(const char* code, uint32_t fileCrc, const char* dir, const char* rom, PatchEntry* out, int max);
+/* has the player got e already (as patchdl_offers says) */
+bool patchdl_have(const PatchEntry* e, const char* dir, const char* rom);
 /* the list's widescreen patches for this ROM file, every shape, had or not */
 int patchdl_wide(const char* code, uint32_t fileCrc, PatchEntry* out, int max);
 /* download e into dir (blocking), checked; false and err if not */

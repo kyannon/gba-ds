@@ -61,7 +61,7 @@ extern int nWideOffer;
 
 /* the game the list is for: its ROM, game code and the ROM file's CRC32 */
 void patchlist_set(const char* rom, const char* code, uint32_t fileCrc);
-/* the screens' shapes, for the widescreen patches to offer (the game's screen first) */
+/* the screens' shapes, for the widescreen patches to offer (the game's screen first): before patchlist_available too */
 void patchlist_shapes(int shape[][2], int n);
 /* every patch in patchDir (and the one beside the ROM) tried on the ROM */
 void patchlist_scan(const Config* cfg);

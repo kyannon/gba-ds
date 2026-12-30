@@ -1258,7 +1258,7 @@ static int patchPressRow = -1, patchPressY, patchPressScroll;
 static bool patchDragging;
 static int patchGenSeen = -1;
 static int game_screen(void);
-static void patch_rebuild(void) {
+static void patch_shapes(void) {
 	/* WS-6: GBA DS's widescreen patches offered at the screens' shapes (the game's first) */
 	int gs = game_screen(), sh[2][2], n = 0;
 	for (int k = 0; k < nScreens && k < 2; ++k) {
@@ -1267,6 +1267,9 @@ static void patch_rebuild(void) {
 		sh[n][0] = screens[s].rect.w, sh[n][1] = screens[s].rect.h, ++n;
 	}
 	patchlist_shapes(sh, n);
+}
+static void patch_rebuild(void) {
+	patch_shapes();
 	patchlist_rebuild();
 }
 
@@ -6913,6 +6916,7 @@ static void qp_draw(int scr) {
 		static const char* const* const art[5] = { qpi_key, qpi_patch, qpi_trophy, qpi_camera, icon_bug };
 		bool sel = qpRow == QP_ACTIONS && qpCol == c;
 		/* GEN-39: a patch to download, in gold along the key's foot (the icon and the name above it) */
+		if (i == 1) patch_shapes();
 		bool available = i == 1 && patchlist_available(cfg, romPath, emu.gameCode, emu.fileCrc);
 		SDL_Rect in = r;
 		if (available) in.h -= (int) (26 * u);

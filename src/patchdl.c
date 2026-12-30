@@ -17,6 +17,10 @@ bool patchdl_known(const char* code) {
 int patchdl_generation(void) {
 	return 0;
 }
+bool patchdl_have(const PatchEntry* e, const char* dir, const char* rom) {
+	(void) e, (void) dir, (void) rom;
+	return false;
+}
 int patchdl_wide(const char* code, uint32_t fileCrc, PatchEntry* out, int max) {
 	(void) code, (void) fileCrc, (void) out, (void) max;
 	return 0;
@@ -208,7 +212,7 @@ int patchdl_generation(void) {
 bool patchdl_known(const char* code) {
 	bool known = false;
 	pthread_mutex_lock(&lock);
-	for (int i = 0; i < nList && !known; ++i) known = !list[i].num && !strncmp(list[i].code, code, 4);
+	for (int i = 0; i < nList && !known; ++i) known = !strncmp(list[i].code, code, 4);
 	pthread_mutex_unlock(&lock);
 	return known;
 }
@@ -240,7 +244,7 @@ static bool same_file(const char* path, const PatchEntry* e) {
 	return e->size > 0 && !stat(path, &st) && (long) st.st_size == e->size && sha256_file_hex(path, hex) && !strcasecmp(hex, e->sha256);
 }
 
-static bool have(const PatchEntry* e, const char* dir, const char* rom) {
+bool patchdl_have(const PatchEntry* e, const char* dir, const char* rom) {
 	char path[1400];
 	snprintf(path, sizeof(path), "%s/%s", dir, e->file);
 	if (!access(path, F_OK)) return true;
@@ -260,7 +264,7 @@ int patchdl_offers(const char* code, uint32_t fileCrc, const char* dir, const ch
 	if (!fileCrc) return 0;
 	int n = find(code, fileCrc, false, out, max), kept = 0;
 	for (int i = 0; i < n; ++i) {
-		if (have(&out[i], dir, rom)) continue;
+		if (patchdl_have(&out[i], dir, rom)) continue;
 		if (kept != i) out[kept] = out[i];
 		++kept;
 	}

@@ -112,6 +112,10 @@ bool patchdl_known(const char* code) {
 	(void) code;
 	return false;
 }
+bool patchdl_have(const PatchEntry* e, const char* dir, const char* rom) {
+	(void) e, (void) dir, (void) rom;
+	return false;
+}
 int patchdl_wide(const char* code, uint32_t fileCrc, PatchEntry* out, int max) {
 	(void) code, (void) fileCrc, (void) out, (void) max;
 	return 0;
