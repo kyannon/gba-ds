@@ -1397,7 +1397,7 @@
    "id": "sm3-us-level-patch-colour",
    "rom": "A3AE",
    "state": "super-mario-advance-3/us-level-6-7.ss",
-   "desc": "sm3-us-level with \"Colour restoration\" switched on in its patches folder (docs/patches.md): known by GBA DS as that patch, tested; the second screen as without it, in the patch's colours. in 6-7: the status screen, without the item cursor; the game screen as it is",
+   "desc": "sm3-us-level with \"Color restoration\" switched on in its patches folder (docs/patches.md): known by GBA DS as that patch, tested; the second screen as without it, in the patch's colours. in 6-7: the status screen, without the item cursor; the game screen as it is",
    "rules": [
     "GEN-9",
     "SM3-1",
@@ -1490,7 +1490,7 @@
      "rule": "GEN-9",
      "what": "the patch applied and known, tested",
      "type": "log",
-     "match": "a mod GBA DS is tested on \\(Colour\\ restoration\\); patched as it started with SMA3\\ \\-\\ Yoshi's\\ Island\\ Colour\\ Restoration\\ \\(U\\)\\.ips"
+     "match": "a mod GBA DS is tested on \\(Color\\ restoration\\); patched as it started with SMA3\\ \\-\\ Yoshi's\\ Island\\ Colour\\ Restoration\\ \\(U\\)\\.ips"
     }
    ],
    "patch_on": "SMA3 - Yoshi's Island Colour Restoration (U).ips"
@@ -1601,7 +1601,7 @@
    "id": "sm3-eu-level-patch-colour",
    "rom": "A3AP",
    "state": "super-mario-advance-3/eu-level-6-7.ss",
-   "desc": "sm3-eu-level with \"Colour restoration\" switched on in its patches folder (docs/patches.md): known by GBA DS as that patch, tested; the second screen as without it, in the patch's colours. Europe, in 6-7: the status screen",
+   "desc": "sm3-eu-level with \"Color restoration\" switched on in its patches folder (docs/patches.md): known by GBA DS as that patch, tested; the second screen as without it, in the patch's colours. Europe, in 6-7: the status screen",
    "rules": [
     "GEN-9",
     "SM3-1",
@@ -1692,7 +1692,7 @@
      "rule": "GEN-9",
      "what": "the patch applied and known, tested",
      "type": "log",
-     "match": "a mod GBA DS is tested on \\(Colour\\ restoration\\); patched as it started with SMA3\\ \\-\\ Yoshi's\\ Island\\ Colour\\ Restoration\\ \\(E\\)\\.ips"
+     "match": "a mod GBA DS is tested on \\(Color\\ restoration\\); patched as it started with SMA3\\ \\-\\ Yoshi's\\ Island\\ Colour\\ Restoration\\ \\(E\\)\\.ips"
     }
    ],
    "patch_on": "SMA3 - Yoshi's Island Colour Restoration (E).ips"
