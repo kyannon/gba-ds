@@ -3449,12 +3449,20 @@ static bool device_screens_match(int i) {
 	       same_res(screens[1].rect.w, screens[1].rect.h, knownDevices[i].bw, knownDevices[i].bh);
 }
 
+/* word is in s, in any case (the 3DS's SDL has no SDL_strcasestr) */
+static bool has_word(const char* s, const char* word) {
+	size_t n = strlen(word);
+	for (; *s; ++s)
+		if (!strncasecmp(s, word, n)) return true;
+	return false;
+}
+
 /* one of the words is in the chip's names */
 static bool device_chip_match(const char* words, const char* chip) {
 	char w[32];
 	int n;
 	for (const char* p = words; sscanf(p, " %31s%n", w, &n) == 1; p += n)
-		if (SDL_strcasestr(chip, w)) return true;
+		if (has_word(chip, w)) return true;
 	return false;
 }
 
@@ -3492,7 +3500,7 @@ static const char* device_name_android(void) {
 	if (!model[0]) return NULL;
 	bool noMaker = !maker[0] || !SDL_strcasecmp(maker, "unknown");
 	const char* how = "Android's model";
-	if (noMaker || SDL_strcasestr(model, "GammaOS") || SDL_strcasestr(model, "GSI")) {
+	if (noMaker || has_word(model, "GammaOS") || has_word(model, "GSI")) {
 		device_prop("ro.product.vendor.model", vendor);
 		device_prop("ro.product.odm.model", odm);
 		device_prop("ro.soc.model", soc);
@@ -3506,7 +3514,7 @@ static const char* device_name_android(void) {
 		if (strcmp(name, logged))
 			fprintf(stderr, "device: %s (by %s); model \"%s\", maker \"%s\", vendor \"%s\", odm \"%s\", chip \"%s\"\n", name, how, model, maker, vendor,
 			        odm, chip);
-	} else if (SDL_strncasecmp(model, maker, strlen(maker))) {
+	} else if (strncasecmp(model, maker, strlen(maker))) {
 		snprintf(name, sizeof(name), "%s %s", maker, model);
 		name[0] = (char) toupper((unsigned char) name[0]);
 	} else {

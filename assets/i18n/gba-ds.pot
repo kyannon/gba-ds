@@ -2654,7 +2654,7 @@ msgstr ""
 msgid "Only shows the first time you play. B goes back."
 msgstr ""
 
-#: src/ui.c:4154
+#: src/ui.c:4162
 msgid "Only the first time for each game"
 msgstr ""
 
@@ -2950,11 +2950,11 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-#: src/ui.c:5038
+#: src/ui.c:5046
 msgid "Quit GBA DS"
 msgstr ""
 
-#: src/ui.c:5038
+#: src/ui.c:5046
 msgid "Quit GBA DS?"
 msgstr ""
 
@@ -3853,7 +3853,7 @@ msgstr ""
 msgid "Starting over, because the colors changed since the game was last played"
 msgstr ""
 
-#: src/ui.c:4154
+#: src/ui.c:4162
 msgid "Starting the game..."
 msgstr ""
 
