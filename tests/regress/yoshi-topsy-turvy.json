@@ -1235,6 +1235,125 @@
      "match": "Yoshi's HUD off the game screen"
     }
    ]
+  },
+  {
+   "id": "ytt-us-ball",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-ball.ss",
+   "desc": "4-8, part 4, which Yoshi starts as a ball: a level all the same (it was the logo, with the apples left on the game screen), the ball turned with the console",
+   "rules": [
+    "YTT-2",
+    "YTT-9"
+   ],
+   "input": [
+    [
+     40,
+     "R"
+    ]
+   ],
+   "shots": {
+    "ball": 30,
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-eu-ball",
+   "rom": "KYGP",
+   "state": "yoshi-topsy-turvy/eu-ball.ss",
+   "desc": "Europe, 4-8, part 4, which Yoshi starts as a ball: a level all the same (it was the logo, with the apples left on the game screen)",
+   "rules": [
+    "YTT-2",
+    "YTT-9"
+   ],
+   "shots": {
+    "ball": 30
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-jp-ball",
+   "rom": "KYGJ",
+   "state": "yoshi-topsy-turvy/jp-ball.ss",
+   "desc": "Japan, 4-8, part 4, which Yoshi starts as a ball: a level all the same (it was the logo, with the apples left on the game screen)",
+   "rules": [
+    "YTT-2",
+    "YTT-9"
+   ],
+   "shots": {
+    "ball": 30
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-balloon",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-balloon.ss",
+   "desc": "2-6, part 3, which Yoshi starts as a balloon: drawn smaller, clear of the bar",
+   "rules": [
+    "YTT-2",
+    "YTT-9"
+   ],
+   "input": [
+    [
+     40,
+     "R"
+    ]
+   ],
+   "shots": {
+    "balloon": 30,
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-off-screen",
+   "rom": "KYGE",
+   "state": "yoshi-topsy-turvy/us-off-screen.ss",
+   "desc": "6-3, part 2, a state saved with the wall over Yoshi, so he isn't on the screen: a level all the same, the sky and the bar on the second screen (it was the logo)",
+   "rules": [
+    "YTT-2",
+    "YTT-9"
+   ],
+   "shots": {
+    "off": 20
+   },
+   "checks": [
+    {
+     "rule": "YTT-9",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
   }
  ]
 }

@@ -450,7 +450,7 @@ static bool yt_level_regs(void) {
 	int w = emu_read16(&emu, 0x03003C80 + d), h = emu_read16(&emu, 0x03003C82 + d);
 	return w >= 30 && h >= 20 && w <= 1024 && h <= 1024;
 }
-/* with the full screen patch (YTT-10): a level by its HUD, whatever Yoshi is (a ball, on a pole, off the screen: 36 of the
+/* a level by its HUD (YTT-2), whatever Yoshi is (a ball, on a pole, off the screen: 36 of the
  * game's 204 pages start so, and a page of sky or poles has no BG1): BG3's settings the bar's, BG0, BG3 and sprites on,
  * and one of the two big apples in its place. oam: the sprites, read here */
 static bool yt_play(uint16_t* oam) {
@@ -467,7 +467,7 @@ static void yt_hud_off_step(void) {
 	static uint16_t oam[512];
 	static int miss;
 	/* (held over a frame or so between a level's screens, as the second screen's picture is: the HUD steady) */
-	bool lvl = yt_level(oam) >= 0 || yt_level_regs() || (ytFull && yt_play(oam));
+	bool lvl = yt_level(oam) >= 0 || yt_level_regs() || yt_play(oam);
 	/* (a screen faded all the way to black, the game's whole palette black: nothing to hide, and the screen after it may
 	 * come up at the next frame, a frame before the test can see it: the split dropped here, no hold) */
 	bool dark = true;
@@ -477,7 +477,7 @@ static void yt_hud_off_step(void) {
 	/* (held only while BG3 is still the bar's: the screen after a level, its BG3 its own, dropped them at once, else the
 	 * bar's rows and the fill stayed over it as it faded in: the owner's report of Dec 23) */
 	bool want = yt_gba() && (lvl || (ytHudOff && miss <= YT_HOLD && emu_io16(&emu, 0x0E) == 0x1E08 &&
-	                             (emu_io16(&emu, 0x00) & 0x1B00) == (ytFull ? emu_io16(&emu, 0x00) & 0x0200 : 0x0200) + 0x1900));
+	                             (emu_io16(&emu, 0x00) & 0x1B00) == (emu_io16(&emu, 0x00) & 0x0200) + 0x1900));
 	if (want != ytHudOff) {
 		ytHudOff = want;
 		emu_hud_split(&emu, want, 0x08, ytApples, want ? (int) (sizeof(ytApples) / sizeof(ytApples[0])) : 0, ytHudPx);
@@ -986,13 +986,13 @@ static struct {
 	uint32_t sky[GBA_W * GBA_H];
 	uint32_t spr[64 * 64];
 	int bx0, by0, bx1, by1;
-	bool noYoshi; /* (no sprite of his on the screen as it was taken: YTT-10) */
+	bool noYoshi; /* (no sprite of his on the screen as it was taken) */
 	uint32_t lum; /* (the palette's brightness as it was taken: YTT-2's fades) */
 } ytStill;
 static uint32_t ytLast[GBA_W * GBA_H];
 static bool ytLastHave;
 static int ytMiss;
-#define YT_TALL 92.0f /* (Yoshi's most rows on the second screen with the full screen patch: YTT-10) */
+#define YT_TALL 92.0f /* (Yoshi's most rows on the second screen: YTT-2) */
 #define YT_TEXT_ROW 5 /* (the line's top row on the second screen: YTT-10) */
 #define YT_HUD_ROW 128 /* (BG3 from this row down: the HUD's bar; its text boxes are above it) */
 
@@ -1001,7 +1001,7 @@ static bool yt_draw(uint32_t* out) {
 	static uint16_t oam[512];
 	int yi = yt_level(oam);
 	bool level = yi >= 0;
-	if (!level && ytFull && yt_play(oam)) {
+	if (!level && yt_play(oam)) {
 		/* (Yoshi as he is here: the 256-colour sprite, of any size; -1 while he's off the screen) */
 		level = true;
 		for (int i = 127; i >= 0; --i)
@@ -1039,7 +1039,7 @@ static bool yt_draw(uint32_t* out) {
 		/* the sky at half strength, and Yoshi's sprite (his pixels' box), taken once */
 		uint16_t disp = emu_io16(&emu, 0);
 		if (!(disp & 0x200)) {
-			/* (a page with no BG1, its sky on BG2, or on BG0 with none: only with the patch, YTT-10) */
+			/* (a page with no BG1, its sky on BG2, or on BG0 with none) */
 			int b = disp & 0x400 ? 2 : 0;
 			cnt1 = emu_io16(&emu, 8 + b * 2), h1 = emu_io16(&emu, 0x10 + b * 4) & 511, v1 = emu_io16(&emu, 0x12 + b * 4) & 511;
 		}
@@ -1100,9 +1100,9 @@ static bool yt_draw(uint32_t* out) {
 	if (bx1 >= 0) {
 		float cx = (bx0 + bx1 + 1) / 2.0f, cy = (by0 + by1 + 1) / 2.0f, ox = GBA_W / 2.0f, oy = 62.0f;
 		float rad = ww.angle * (float) (M_PI / 180.0), ca = cosf(rad), sa = sinf(rad);
-		/* (a taller Yoshi, the balloon he turns into, smaller, clear of the line above him and the bar: YTT-10) */
+		/* (a taller Yoshi, the balloon he turns into, smaller, clear of the bar and, with the full screen patch, of the line above him) */
 		float big = YT_SCALE, box = (float) SDL_max(bx1 + 1 - bx0, by1 + 1 - by0);
-		if (ytFull && box * big > YT_TALL) big = YT_TALL / box;
+		if (box * big > YT_TALL) big = YT_TALL / box;
 		int reach = (int) (YT_SCALE * 46);
 		for (int y = (int) oy - reach; y < (int) oy + reach; ++y)
 			for (int x = (int) ox - reach; x < (int) ox + reach; ++x) {
