@@ -12,7 +12,7 @@ GBA DS has a [patch collection](https://github.com/kyannon/gba-patches) of its o
 
 <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/ui/patch-available.png" width="480" alt="The Patches page for Madden NFL 2005, with a patch to download">
 
-There are two so far, and more can show up without an update to GBA DS:
+New ones can show up without an update to GBA DS. For example:
 
 - **Madden NFL 2005, 2027 Edition:** the teams, players, uniforms, and logos of the 2026 season.
 - **Taxi 3 in English.** The game only came out in French.
