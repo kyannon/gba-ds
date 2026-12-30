@@ -33,6 +33,10 @@ void config_defaults(Config* c) {
 	c->shaderLast = SH_GRID;
 	strcpy(c->menuCombo, "none");
 	strcpy(c->romDir, "/storage/roms/gba");
+#if defined(__wasi__) || defined(GBADS_SIDE_CODES)
+	/* (GEN-39: the web player's one folder has any game it's given; a side build lists only its own game) */
+	c->scanGb = c->scanGbc = true;
+#endif
 	strcpy(c->screenshotDir, "/storage/roms/screenshots");
 	strcpy(c->cheatDir, "/config/retroarch/cheats:/storage/.config/retroarch/cheats");
 	strcpy(c->esConfigDir, "/storage/.config/emulationstation");
@@ -354,6 +358,11 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("retroarch_state_dir", raStateDir)
 	STR("retroarch_cfg", raCfg)
 	STR("rom_dir", romDir)
+	STR("gba_dir", gbaDir)
+	STR("gb_dir", gbDir)
+	STR("gbc_dir", gbcDir)
+	BOOL("scan_gb", scanGb)
+	BOOL("scan_gbc", scanGbc)
 	STR("cheat_dir", cheatDir)
 	STR("patch_dir", patchDir)
 	STR("screenshot_dir", screenshotDir)
@@ -679,6 +688,8 @@ static const SettingChoice chInterval[] = { { "30", "Every 0.5 s", 30 }, { "60",
 static const Setting settingsTable[] = {
 	{ "language", "Language", SF_STR, OFFB(language), ARR(chLanguage), 0, 0, 0, NULL, "Automatic follows your system's language. Anything not translated yet stays in English." },
 	{ "show_all", "Games shown", SF_BOOL, OFFB(showAll), ARR(chShown), 0, 0, 0, NULL, "Games without second-screen support play on one screen." },
+	{ "scan_gb", "Game Boy games", SF_BOOL, OFFB(scanGb), ARR(chOnOff), 0, 0, 0, NULL, "List the games in your Game Boy folder." },
+	{ "scan_gbc", "Game Boy Color games", SF_BOOL, OFFB(scanGbc), ARR(chOnOff), 0, 0, 0, NULL, "List the games in your Game Boy Color folder." },
 	{ "name_tags", "Game names", SF_BOOL, OFFB(nameTags), ARR(chTags), 0, 0, 0, NULL, "Tags in a ROM's file name, like (USA) or (En,Fr,De)." },
 	{ "show_all_options", "Always show all options", SF_BOOL, OFFB(showAllOptions), ARR(chOnOff), 0, 0, 0, NULL, "Every Settings tab opens with its advanced options showing." },
 	{ "save_on_quit", "Save on quit", SF_BOOL, OFFB(autoSave), ARR(chOnOff), 0, 0, 0, NULL, "Closing a game saves where you are." },

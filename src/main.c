@@ -206,7 +206,18 @@ int main(int argc, char** argv) {
 	/* Settings > Hotkeys */
 	snprintf(path, sizeof(path), "%s/hotkeys.cfg", cfg.stateDir);
 	config_load_file(&cfg, path);
+	if (firstInstall && library_folders_picked_only()) {
+		/* GEN-39: no folder is read until one is picked. Kept as an empty rom_dir, so the next start doesn't
+		 * fall back on the usual folder either (an older install, with no such line, still does) */
+		cfg.romDir[0] = 0;
+		const char* kv[1][2] = { { "rom_dir", "" } };
+		snprintf(path, sizeof(path), "%s/library.cfg", cfg.stateDir);
+		config_kv_update(path, "# written by the game list", 1, kv);
+	}
 	config_parse_args(&cfg, argc, argv);
+	/* the GBA folder chosen in the app, over gba-ds.cfg's and the one launch.sh found (GEN-39) */
+	snprintf(cfg.romDefault, sizeof(cfg.romDefault), "%s", cfg.romDir);
+	if (cfg.gbaDir[0]) snprintf(cfg.romDir, sizeof(cfg.romDir), "%s", cfg.gbaDir);
 	/* Settings > Layout > Screens used: One screen (issue #159): one screen whatever
 	 * else asks for two, launch.sh's --layout=dual on BananaOS included (the
 	 * player's choice in the app, over a launcher's guess) */
