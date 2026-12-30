@@ -341,6 +341,23 @@ void android_perf_ui(bool on) {
 	if (on && !hintSession) android_perf_init(PERF_UI_TARGET_NS); /* (the game list comes first: the session starts there) */
 	perfUi = on;
 }
+bool android_menus_up(void) {
+	return perfUi;
+}
+bool android_still_watch(void) { /* HW-7 */
+	static int ayn = -1;
+	if (ayn < 0) {
+		static const char* const props[] = { "ro.product.manufacturer", "ro.product.brand", "ro.product.model" };
+		ayn = 0;
+		for (int i = 0; i < 3; ++i) {
+			char v[PROP_VALUE_MAX] = "";
+			__system_property_get(props[i], v);
+			if (!strncasecmp(v, "ayn", 3) || !strcasecmp(v, "thor") || !strncasecmp(v, "thor ", 5)) ayn = 1;
+		}
+		if (ayn) fprintf(stderr, "AYN device: menus in use are drawn every frame (its screen protection takes a still picture for an idle device)\n");
+	}
+	return ayn;
+}
 void android_perf_input(void) {
 	if (perfUi) boostLeft = 30;
 }

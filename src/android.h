@@ -64,6 +64,10 @@ void android_perf_report(int64_t workNs);
 void android_perf_ui(bool on);
 void android_perf_input(void); /* a button press or touch */
 void android_perf_tick(void);  /* once per read of the buttons */
+bool android_menus_up(void);   /* a menu or the game list is up (as android_perf_ui was told) */
+/* HW-7: an AYN device, whose OLED Screen Protection starts over a picture that
+ * has stayed still, even while the player is using the menus */
+bool android_still_watch(void);
 /* GammaOS's Dual-Stack Display for GBA DS: 1 on, 0 off, -1 not GammaOS */
 int android_gammaos_dualstack(void);
 

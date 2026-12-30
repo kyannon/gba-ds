@@ -23,6 +23,7 @@ Run it like the desktop app, with these on top:
   middle when the window's long side is 2784 (a Duo spanned, issue #48). Each frame drawn
   on the second display is saved as `SHOTDIR/second-NNNN.bmp`; the script's
   `SHOT:` captures the activity's window only.
+- `STUB_AYN=1`: an AYN device (HW-7: a menu in use drawn every frame).
 - `PICKED=PATH`: what Android's folder picker answers (Settings > Folders).
 - `RA_USER` / `RA_PASS`: what the RetroAchievements sign-in box answers.
   HTTP (RetroAchievements, updates) goes through the `curl` command.

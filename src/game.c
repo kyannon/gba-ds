@@ -8872,6 +8872,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			second_new_subject();
 			hl.quietUntil = sec.frame + 150; /* (the queue was cleared for the menu: refilling) */
 		}
+#ifdef __ANDROID__
+		android_perf_ui(menuOpen); /* (a press in the menu asks for full speed, issue #36; a menu in use is drawn every frame on a Thor, HW-7) */
+#endif
 		if (menuOpen && !wasMenu && !cfg->languageAsked) {
 			/* launched straight into a game on a first install: the first pause asks the language, then the menu opens (issue #92) */
 			if (audio) {
@@ -9279,7 +9282,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (next < now - 4 * frameSec) next = now;
 		if (noPace) next = now; /* benchmarking: run as fast as possible */
 #ifdef __ANDROID__
-		android_perf_ui(menuOpen); /* (a press in the menu asks for full speed: issue #36) */
 		android_perf_report((int64_t) ((SDL_GetPerformanceCounter() - workT0) * 1e9 / freq));
 #endif
 		double wait = next - now;

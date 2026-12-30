@@ -454,7 +454,7 @@ msgstr ""
 msgid "Android won't install v%s over this copy of GBA DS, because this copy is a newer test build and Android can't go back. Keep this one, or uninstall GBA DS and install v%s from github.com/kyannon/gba-ds/releases. Your files in the GBA DS folder are kept."
 msgstr ""
 
-#: src/android.c:492
+#: src/android.c:509
 msgid "Android's installer couldn't be reached"
 msgstr ""
 
@@ -1784,7 +1784,7 @@ msgstr ""
 msgid "Hardcore: On"
 msgstr ""
 
-#: src/ui.c:2081
+#: src/ui.c:2087
 msgid "Heavy. Not yet tried on this device's graphics chip, so it may not run at full speed."
 msgstr ""
 
@@ -2326,7 +2326,7 @@ msgstr ""
 msgid "Mute while fast forwarding"
 msgstr ""
 
-#: src/ui.c:2080
+#: src/ui.c:2086
 msgid "Needs OpenGL ES, which GBA DS isn't using here, so it's drawn as Sharp."
 msgstr ""
 
@@ -2654,7 +2654,7 @@ msgstr ""
 msgid "Only shows the first time you play. B goes back."
 msgstr ""
 
-#: src/ui.c:4162
+#: src/ui.c:4189
 msgid "Only the first time for each game"
 msgstr ""
 
@@ -2950,11 +2950,11 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-#: src/ui.c:5046
+#: src/ui.c:5073
 msgid "Quit GBA DS"
 msgstr ""
 
-#: src/ui.c:5046
+#: src/ui.c:5073
 msgid "Quit GBA DS?"
 msgstr ""
 
@@ -3853,7 +3853,7 @@ msgstr ""
 msgid "Starting over, because the colors changed since the game was last played"
 msgstr ""
 
-#: src/ui.c:4162
+#: src/ui.c:4189
 msgid "Starting the game..."
 msgstr ""
 
@@ -4250,7 +4250,7 @@ msgstr ""
 msgid "Together with %s"
 msgstr ""
 
-#: src/ui.c:2079
+#: src/ui.c:2085
 msgid "Too heavy for this device's graphics chip, so it's drawn as Sharp here. It's kept for a device that can run it."
 msgstr ""
 
@@ -4417,7 +4417,7 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: src/ui.c:1568
+#: src/ui.c:1572
 #, c-format
 msgid "Volume %d%%"
 msgstr ""

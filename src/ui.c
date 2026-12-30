@@ -1350,6 +1350,9 @@ static int view_of_window(Uint32 id) {
 	return -1;
 }
 
+#ifdef __ANDROID__
+static void menu_input(void); /* (below, by the retained views) */
+#endif
 static bool fenceUntilDown; /* ui_pointer_fence: lifts and moves dropped until a new touch */
 static void queue_pointer(int kind, int view, float px, float py, bool normalized) {
 	if (fenceUntilDown) {
@@ -1358,6 +1361,7 @@ static void queue_pointer(int kind, int view, float px, float py, bool normalize
 	}
 #ifdef __ANDROID__
 	if (kind == 1) android_perf_input();
+	menu_input(); /* (a finger still moving counts: a long drag) */
 #endif
 	Pointer p = { kind, 0, 0, 0 };
 	int ts = ui_touch_screen();
@@ -1944,8 +1948,10 @@ void ui_read_buttons(void) {
 	memcpy(btnPrev, btnNow, sizeof(btnNow));
 	read_buttons_into(btnNow, true);
 #ifdef __ANDROID__
-	for (int b = 0; b < B_COUNT; ++b)
+	for (int b = 0; b < B_COUNT; ++b) {
 		if (btnNow[b] && !btnPrev[b]) android_perf_input();
+		if (btnNow[b]) menu_input(); /* (held counts too) */
+	}
 	android_perf_tick();
 #endif
 }
@@ -2171,7 +2177,7 @@ static void font_text_raw(int screen, int font, int x, int cy, int capPx, const 
  * from that view's last frame (same calls, same texture contents), with a
  * full redraw at least once a second in case something slipped through.
  * Nothing changed: nothing is drawn or handed to the display, which keeps
- * showing the last picture. The second screen is drawn by the GPU into the
+ * showing the last picture (but see menu_in_use: AYN devices). The second screen is drawn by the GPU into the
  * second display's window (android_second_begin/_end) or, failing that, by
  * a software renderer into views[1].surf. */
 enum { OP_IMAGE, OP_PIXELS, OP_FILL, OP_ROUND, OP_TEXT, OP_LABEL, OP_CLIP, OP_NOCLIP, OP_ROUND_TOP };
@@ -2253,6 +2259,27 @@ static SDL_Rect swReadRect;
 static int swReadPitch;
 static bool swReadOk;
 
+/* HW-7: an AYN Thor's screen protection starts once little has been drawn for
+ * its time limit, and a menu draws only when a press changes it, so it came up
+ * over menus in use. There, for a while after each press or touch, both screens
+ * are drawn every frame, as in a game. Left alone, they go back to one a second,
+ * and the protection can start as it should. */
+#define MENU_IN_USE_MS 10000
+#ifdef __ANDROID__
+static Uint32 menuInputAt;
+static bool menuInput;
+static void menu_input(void) {
+	menuInputAt = SDL_GetTicks(), menuInput = true;
+}
+#endif
+static bool menu_in_use(void) {
+#ifdef __ANDROID__
+	return menuInput && android_menus_up() && SDL_GetTicks() - menuInputAt < MENU_IN_USE_MS && android_still_watch();
+#else
+	return false;
+#endif
+}
+
 /* Replays view v's recorded calls if they changed (or a screenshot needs
  * them). True if it now shows a new picture. Once per frame per view
  * (ui_present, or earlier for a screenshot). */
@@ -2260,7 +2287,7 @@ static bool sw_render(int v) {
 	Retained* rv = &ret[v];
 	if (rv->state) return rv->state == 1;
 	uint64_t sig = ops_sig(rv);
-	if (!swReadDst && sig == rv->lastSig && ++rv->sinceDraw < 60) {
+	if (!swReadDst && sig == rv->lastSig && ++rv->sinceDraw < 60 && !menu_in_use()) {
 		rv->state = 2;
 		return false;
 	}
