@@ -15,6 +15,7 @@ GBA DS has a [patch collection](https://github.com/kyannon/gba-patches) of its o
 New ones can show up without an update to GBA DS. For example:
 
 - **Madden NFL 2005, 2027 Edition:** the teams, players, uniforms, and logos of the 2026 season.
+- **Gunstar Super Heroes, full screen:** the picture fills the whole game screen, with no black strip along the top.
 - **Taxi 3 in English.** The game only came out in French.
 
 It only offers a patch if your game's file is an exact match, so you won't see one for a game that's already patched.
@@ -51,6 +52,6 @@ A few games have patches for wider screens. If there's one that fits the shape o
 - **Compressed `.xdelta` files** can't be read. Patch the game on a computer first.
 - **Two patches that change the same things** might clash, even without a warning you can trust. Try them and see.
 - **On Android,** games started from another app may not get their patches.
-- **On the New 3DS and in the web player,** there are no patches to download, but you can add your own. Widescreen patches don't work on the New 3DS.
+- **On the New 3DS and in the web player,** there are no patches to download, but you can add your own. Widescreen and full screen patches don't work on the New 3DS.
 
 See [[Romhacks and patched games]] for what's been tested.

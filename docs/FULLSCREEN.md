@@ -1,6 +1,6 @@
 # Full screen patches
 
-Status: on the branch `fullscreen-gunstar` (Dec 30, 2026), with one patch, Gunstar Super Heroes. Rule: GEN-42 ([games/README.md](games/README.md)).
+Status: merged into `dev` (v2.0), Dec 30, 2026, after the owner tried it on the device. One patch so far: Gunstar Super Heroes. Rule: GEN-42 ([games/README.md](games/README.md)).
 
 Some GBA games keep a bar on the screen and never finish the picture behind it, because no one could see it. GBA DS moves the bar to the second screen, so what's behind it has to be covered. A full screen patch changes the game so that it draws that part properly. GBA DS then has nothing to cover.
 

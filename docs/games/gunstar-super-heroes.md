@@ -48,15 +48,3 @@ With the full screen patch the HUD isn't on the game's picture any more, so it's
 ## How the states were made
 
 All from power-on in the harness, START every 100 frames (Europe: English first) into the first stage, RIGHT held a second: `stage1`, then START: `paused`. In the USA also `title` (the plaque settled), `stage-select` (EARTH's card) and `story` (the scene before the stage), and from `stage1`, LEFT and B held 40 frames at a time: `area2` (after 30 of them, the second area's orb room) and `area3` (after 50, the factory).
-
-## For the merge
-
-**Merge this before v2.0 is released.** The patch is already on `gba-patches`' `main`, so v2.0 offers it. Without this branch, v2.0 would still draw the black strip, and the weapon icons would be missing.
-
-CHANGELOG.md (What's new):
-
-- **Gunstar Super Heroes: a full screen patch** (Gunstar Future Heroes in Europe). The game never drew the picture behind its health bar, so the game screen had a black strip along its top. The patch draws the missing part. The health bar, score and weapons stay on the second screen. When you play an original copy of the game, Patches says "Patch available!" in the pause menu and downloads it for you. Not on the New Nintendo 3DS yet.
-
-wiki/Supported-games.md, at the end of the game's section:
-
-> **Full screen patch:** Patches in the pause menu offers a patch that fills the whole game screen, with no black bar along the top. The second screen stays the same. The patch doesn't work on the New Nintendo 3DS yet.
