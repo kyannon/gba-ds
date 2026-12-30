@@ -9,7 +9,7 @@ map (captured from a hidden second copy of the game) or the game's logo.
 User docs live in `wiki/` (published to the GitHub wiki by
 `.github/workflows/wiki.yml` when `main` moves, i.e. at release time; edit
 the pages there for user-visible changes, never the wiki directly); the
-README is the overview and build guide; CHANGELOG.md the history.
+README is the overview (building: `wiki/Building.md`); CHANGELOG.md the history.
 
 The owner (kyannon) tests every build on real hardware (the RG DS Plus on
 BananaOS) and reports back
@@ -179,7 +179,7 @@ it lives here:
   ref=BRANCH`); link the run.
 - **Widescreen and other aspect-ratio patches: send the IPS, not a test
   build** (the owner's rule, Nov 27, 2026). When the work is a game's patch
-  under `widescreen/` (docs/WIDESCREEN.md, "Adding a game's patches":
+  in kyannon/gba-patches' `widescreen/` (docs/WIDESCREEN.md, "Adding a game's patches":
   with its rule, case and fixtures) and changes nothing the app is built from (`src/`, the
   Makefile, `scripts/`, `dist/`, `web/`: check with `git diff --stat
   <last release> -- src Makefile scripts dist web`), the released app (v1.6.5
@@ -316,8 +316,11 @@ into `dev` once it's in good shape, so that `dev` stays releasable.
 - **The merge, when the owner says the game is good:** merge `dev` into the
   branch, run `tools/regress.py <slug>`, then merge the branch into `dev` in
   one step. In that same merge, the changelog line goes under the open
-  version, the game into `wiki/Supported-games.md` (table and section) and
-  `docs/games/README.md`'s table (title, prefix, releases), and the README's count, and the "For the merge" heading comes out of the rules
+  version, the game into the wiki (a row in its kind's page, such as
+  `wiki/Racing-games.md`, with its picture from `tools/make_game_picture.py`;
+  a line in `wiki/Compatible-games.md`'s list, and the counts on both pages;
+  tested romhacks in `wiki/Romhacks-and-patched-games.md`) and
+  `docs/games/README.md`'s table (title, prefix, releases), and the README's counts (all games, and its kind's "See all" link), and the "For the merge" heading comes out of the rules
   file. Then run only the cases the merge needs (the game's own, plus the
   cases of any shared code the branch changed: `tools/regress.py --changed`
   against the merge's first parent), never the full suite (that runs once,
@@ -444,7 +447,7 @@ release zip, which replaces the main install.
   including at a game branch's merge; a rules file's hand-written Mods row,
   romhacks known to work, goes into the table too; it also writes
   `dat/gba-ds-supported.dat`, No-Intro's entries for those official dumps, for
-  players' ROM managers: issue #129, the wiki's "Checking your ROMs"). At start the app logs
+  players' ROM managers: issue #129, the wiki's "Checking your games"). At start the app logs
   `ROM: CRC32 ...` (the tested dump, another official one, a known mod, or
   modified), and bug reports' info.txt has it as `ROM dump:`
   (`profile_dump`). Romhack support (issue #17; branch `patch-support`, merged into
@@ -706,13 +709,17 @@ release zip, which replaces the main install.
   on any game (for writing a patch); the web player's wide view (`pack.py --wide`,
   published at /wide; docs/WEB-PLAYER.md) does it from its bar while the game runs
   (`web_wide` -> game.c `wide_force_apply` -> `emu_wide_set`). `tools/widescreen.py` makes the marker and
-  patches; `tools/widetest/build.py` the test ROM (ZWSE) and its patches. GBA DS's
-  own patches live in `widescreen/` (never in a release; `index.txt` from
-  `tools/widescreen.py index`); `src/widedl.c` fetches that list once a run (raw
-  GitHub, branch `GBADS_WIDE_REF`: main, dev for -dev builds, a side build's own;
-  `GBADS_WIDE_URL` overrides) and downloads a patch, SHA-256 checked; the Patches
+  patches; `tools/widetest/build.py` the test ROM (ZWSE) and its patches. The Patches
   menu offers the one for each screen's shape (`PR_DOWNLOAD`), and one widescreen
   patch is on at a time (`patch_wide_alone`).
+  All of GBA DS's own patches, the widescreen ones included, are in the patch collection, the
+  repository kyannon/gba-patches (GEN-39; moved there Dec 29, 2026): `src/patchdl.c`
+  reads its `index.txt` from `main`, whatever branch the build is from (`GBADS_PATCHES_URL`
+  overrides), `patchlist_available` says whether "Patch available!" shows, and the Patches page
+  offers them first (`PR_GET`); a widescreen one has its screen shape in the list's last column
+  and is offered, gold words included, only where it fits a screen (WS-6; patchlist.c `wide_offers`). Full screen patches (GEN-42, docs/FULLSCREEN.md: a
+  `GBADS-FULLSCREEN` marker, `emu_full_find`; Gunstar first) leave the game screen whole and the HUD drawn from memory. A new patch goes there (its README says how; run its
+  `tools/index.py`), and players see it with no new release.
   State files (issue #39): loading (and `emu_state_file_kind` /
   `_rom_crc` / `_get_extra`) takes mGBA's own files and RetroArch's /
   BananaFront's (`RASTATE`, RZIP-compressed (zlib, or zstd since issue #78: the
@@ -977,7 +984,10 @@ release zip, which replaces the main install.
 - Shell safety checks block `rm` with a bare variable: use `"${VAR:?}"` or
   a literal path. `pkill -f PATTERN` can kill the shell running it (the
   pattern is in its own command line): keep a PID file instead.
-- **The owner's preferences:** player-facing text in plain sentence case;
+- **The owner's preferences:** README and wiki in casual, plain language (Dec 28,
+  2026): short sentences, what the player does first, technical detail only for
+  advanced settings and in "Under the hood" sections; menu names exactly as the
+  app shows them; American spelling and the Oxford comma throughout (Dec 29, 2026); player-facing text in plain sentence case;
   changelog lines and release notes written for players (What's new /
   Fixes / Known issues / Install / upgrade, checksums at the end); a test
   zip after every change (a widescreen patch alone: the `.ips` instead), with a short note of what changed and what to

@@ -12,6 +12,7 @@ typedef struct {
 	char quick[1024];     /* the quick bar's save state (and HOME + R1 / L1) */
 	char slot[10][1024];  /* the pause menu's save states, slots 0 to 9 */
 	char autoState[1024]; /* written on exit, loaded on launch */
+	char autoPrev[1024];  /* the auto state from before a run that didn't start from it (GEN-40); always GBA DS's own folder */
 	char thumb[1024];     /* last game frame, for the library */
 	char mapThumb[1024];  /* last map frame, for the library */
 	char cheats[1024];    /* which cheats are switched on */
@@ -27,6 +28,8 @@ typedef struct {
 } GamePaths;
 
 void game_paths(const Config* cfg, const char* rom, GamePaths* out);
+/* from moved over to, keeping its date (copied when they're on different file systems); false: from is still there */
+bool file_move(const char* from, const char* to);
 /* GamePaths.thumb alone: game_paths also makes folders and carries saves over, a wait on the 3DS's SD card
  * at every cursor move of the game list. */
 void game_thumb_path(const Config* cfg, const char* rom, char* out, size_t n);
@@ -52,6 +55,8 @@ int patch_choice_find(const PatchChoice* c, const char* file);
 bool patch_choice_same(const PatchChoice* a, const PatchChoice* b);
 void patch_choice_load(const char* path, PatchChoice* c);
 void patch_choice_save(const char* path, const PatchChoice* c);
+/* GEN-9: put patches that only work in one order in it (known patches made for another's result); true if moved, why: a note */
+bool patch_choice_order(const char* dir, const char* code, PatchChoice* c, char* why, size_t whySize);
 /* The game's patches folder: <patch_dir>/<the release's No-Intro name>, or
  * <patch_dir>/<header title> (<code>) for a game with no list of dumps;
  * made if it isn't there (make) */

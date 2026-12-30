@@ -2193,7 +2193,7 @@ msgstr "ロゴの背景"
 msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
 msgstr "2 画面目がロゴだけを表示しているときの背景。黒は OLED 画面になじみます。"
 
-msgid "Dark grey"
+msgid "Dark gray"
 msgstr "ダークグレー"
 
 msgid "Black"
@@ -2443,7 +2443,7 @@ msgstr "単独で、またはホットキーボタンと一緒に押したまま
 msgid "hq2x"
 msgstr "hq2x"
 
-msgid "In colour"
+msgid "In color"
 msgstr "カラー"
 
 msgid "In monochrome"

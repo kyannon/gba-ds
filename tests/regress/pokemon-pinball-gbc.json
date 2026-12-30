@@ -3782,7 +3782,9 @@
     "GEN-27"
    ],
    "config": {
-    "library_view": "grid"
+    "library_view": "grid",
+    "scan_gb": 1,
+    "scan_gbc": 1
    },
    "shots": {
     "grid": 36
@@ -3812,7 +3814,9 @@
     "GEN-27"
    ],
    "config": {
-    "library_view": "grid"
+    "library_view": "grid",
+    "scan_gb": 1,
+    "scan_gbc": 1
    },
    "shots": {
     "grid": 36

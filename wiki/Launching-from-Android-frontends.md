@@ -41,7 +41,7 @@ Daijisho uses the same template language as GammaOS, so the GammaOS template abo
 
 ## ES-DE
 
-In GBA DS's game list, open **Settings** > **System** and switch on **GBA DS in ES-DE**. Then quit ES-DE and open it again: Game Boy Advance games start in GBA DS.
+In GBA DS's game list, open **Settings > System > More options** and switch on **GBA DS in ES-DE**. Then quit ES-DE and open it again: Game Boy Advance games start in GBA DS.
 
 ES-DE keeps its other emulators in the list. For a game GBA DS doesn't support, choose another one in ES-DE: open the game's metadata editor, then **Alternative emulator**.
 
@@ -108,7 +108,7 @@ adb shell am start -n io.github.kyannon.gbads/.LauncherActivity -a android.inten
 
 ## When a launch doesn't work
 
-GBA DS writes every launch request to **`GBA DS/launch.log`**: the action, data, MIME type, flags, every extra and any ClipData it received, then the game it worked out from them (or that it found none), and any crash in the launch step. Open it after a failed launch:
+GBA DS writes every launch request to **`GBA DS/launch.log`**: the action, data, MIME type, flags, every extra, and any ClipData it received, then the game it worked out from them (or that it found none), and any crash in the launch step. Open it after a failed launch:
 
 - `action=null data=null` and no extras: the launcher didn't say which game. Set its template or arguments as above.
 - a `content://…` data URI followed by an error: the launcher's storage provider didn't let GBA DS read the file. Use a path extra (`-e rom {file.path}`) instead.

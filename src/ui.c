@@ -775,6 +775,7 @@ bool ui_init(Config* c, bool wantDual) {
 #ifdef __ANDROID__
 	SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft");
 	SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1"); /* BACK opens the menu instead of closing the app */
+	SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0"); /* (SDL lists the device's own as a joystick: setup showed it as an external controller, GEN-18) */
 #else
 	/* SDL drops controller events while the window isn't focused. Under sway
 	 * with both panels (stock ROCKNIX on the RG DS, issue #45) our window may
@@ -978,10 +979,12 @@ static const struct {
 	const char* name;
 	int tw, th; float tin;
 	int bw, bh; float bin;
+	const char* chip; /* words in Android's chip names (ro.soc.model, ro.board.platform), where the screens alone don't tell (HW-19) */
 } knownDevices[] = {
 	{ "AYN Thor", 1920, 1080, 6.0f, 1240, 1080, 3.92f },
-	{ "Retroid Pocket Duo", 1920, 1080, 5.5f, 1280, 960, 4.5f },
-	{ "Retroid Pocket Duo Lite", 1920, 1080, 5.5f, 1280, 960, 4.2f },
+	{ "Retroid Pocket Duo", 1920, 1080, 5.5f, 1280, 960, 4.5f, "7790 sun" },
+	{ "Retroid Pocket Duo Lite", 1920, 1080, 5.5f, 1280, 960, 4.2f, "6125 trinket" },
+	{ "Retroid Pocket Duo Lite Plus", 1920, 1080, 5.5f, 1280, 960, 4.2f, "7790 sun" },
 	{ "AYANEO Pocket DS", 1920, 1080, 7.0f, 1024, 768, 5.0f },
 	{ "Anbernic RG DDS", 1200, 720, 4.7f, 960, 720, 4.0f },
 	{ "Anbernic RG DS Plus", 1024, 768, 4.3f, 1024, 768, 4.3f },
@@ -3421,25 +3424,115 @@ SDL_Surface* ui_brand_surface(int id) {
 	return image_load_mem(brandImages[id].png, brandImages[id].size);
 }
 
-/* The device's name, for first-time setup (GEN-18): Android's maker and model; the Linux device tree's
- * model; else a dual-screen handheld known by its two screens (not on a desktop). NULL: not known. */
+/* An Android system property, "" when it isn't set. Off Android GBADS_PROPS stands in for them in tests:
+ * "ro.product.model=GammaOS Next Lite;ro.soc.model=QCS6125". */
+static void device_prop(const char* key, char out[128]) {
+	out[0] = 0;
+#ifdef __ANDROID__
+	__system_property_get(key, out); /* (at most PROP_VALUE_MAX, 92) */
+#else
+	const char* p = getenv("GBADS_PROPS");
+	size_t k = strlen(key);
+	while (p && *p) {
+		size_t n = strcspn(p, ";");
+		if (n > k && !strncmp(p, key, k) && p[k] == '=') {
+			snprintf(out, 128, "%.*s", (int) (n - k - 1), p + k + 1);
+			return;
+		}
+		p += n + (p[n] == ';');
+	}
+#endif
+}
+
+static bool device_screens_match(int i) {
+	return nScreens == 2 && same_res(screens[0].rect.w, screens[0].rect.h, knownDevices[i].tw, knownDevices[i].th) &&
+	       same_res(screens[1].rect.w, screens[1].rect.h, knownDevices[i].bw, knownDevices[i].bh);
+}
+
+/* word is in s, in any case (the 3DS's SDL has no SDL_strcasestr) */
+static bool has_word(const char* s, const char* word) {
+	size_t n = strlen(word);
+	for (; *s; ++s)
+		if (!strncasecmp(s, word, n)) return true;
+	return false;
+}
+
+/* one of the words is in the chip's names */
+static bool device_chip_match(const char* words, const char* chip) {
+	char w[32];
+	int n;
+	for (const char* p = words; sscanf(p, " %31s%n", w, &n) == 1; p += n)
+		if (has_word(chip, w)) return true;
+	return false;
+}
+
+/* The known device with these screens, and this chip where several share the screens; NULL when that
+ * leaves none or more than one (no guessing: the Duo and the Duo Lite Plus differ in neither). */
+static const char* device_by_hardware(const char* chip) {
+	int found = -1, n = 0;
+	for (int i = 0; i < (int) SDL_arraysize(knownDevices); ++i) {
+		if (!device_screens_match(i)) continue;
+		if (chip[0] && knownDevices[i].chip && !device_chip_match(knownDevices[i].chip, chip)) continue;
+		found = i;
+		++n;
+	}
+	return n == 1 ? knownDevices[found].name : NULL;
+}
+
+/* A known device's name for a model as its maker writes it, with or without the maker ("RG DS Plus") */
+static const char* device_by_model(const char* model) {
+	for (int i = 0; model[0] && i < (int) SDL_arraysize(knownDevices); ++i) {
+		const char* full = knownDevices[i].name;
+		const char* sp = strchr(full, ' ');
+		if (!SDL_strcasecmp(model, full) || (sp && !SDL_strcasecmp(model, sp + 1))) return full;
+	}
+	return NULL;
+}
+
+/* Android's name for the device (HW-19). A system made for many devices (GammaOS) puts its own name where
+ * the maker's model was: then the vendor partition's model, which it leaves alone, and then the screens and
+ * the chip say which known device it is; failing those, the system's name without "Unknown". */
+static const char* device_name_android(void) {
+	static char name[270], logged[270];
+	char maker[128], model[128], vendor[128], odm[128], soc[128], board[128], chip[260];
+	device_prop("ro.product.manufacturer", maker);
+	device_prop("ro.product.model", model);
+	if (!model[0]) return NULL;
+	bool noMaker = !maker[0] || !SDL_strcasecmp(maker, "unknown");
+	const char* how = "Android's model";
+	if (noMaker || has_word(model, "GammaOS") || has_word(model, "GSI")) {
+		device_prop("ro.product.vendor.model", vendor);
+		device_prop("ro.product.odm.model", odm);
+		device_prop("ro.soc.model", soc);
+		device_prop("ro.board.platform", board);
+		snprintf(chip, sizeof(chip), "%s%s%s", soc, soc[0] && board[0] ? " " : "", board);
+		const char* known;
+		if ((known = device_by_model(vendor)) || (known = device_by_model(odm))) how = "the vendor's model";
+		else if ((known = device_by_hardware(chip))) how = "its screens and chip";
+		else how = "the system's name: device not known";
+		snprintf(name, sizeof(name), "%s", known ? known : model);
+		if (strcmp(name, logged))
+			fprintf(stderr, "device: %s (by %s); model \"%s\", maker \"%s\", vendor \"%s\", odm \"%s\", chip \"%s\"\n", name, how, model, maker, vendor,
+			        odm, chip);
+	} else if (strncasecmp(model, maker, strlen(maker))) {
+		snprintf(name, sizeof(name), "%s %s", maker, model);
+		name[0] = (char) toupper((unsigned char) name[0]);
+	} else {
+		snprintf(name, sizeof(name), "%s", model);
+	}
+	snprintf(logged, sizeof(logged), "%s", name);
+	return name;
+}
+
+/* The device's name, for first-time setup (GEN-18), bug reports and Map Buttons' comment: Android's (above);
+ * the Linux device tree's model; else a dual-screen handheld known by its two screens (not on a desktop).
+ * NULL: not known. */
 const char* ui_device_name(void) {
+	const char* android = device_name_android();
+	if (android) return android;
+#if defined(__linux__) && !defined(__ANDROID__)
 	static char name[128];
 	name[0] = 0;
-#ifdef __ANDROID__
-	char maker[PROP_VALUE_MAX] = "", model[PROP_VALUE_MAX] = "";
-	__system_property_get("ro.product.manufacturer", maker);
-	__system_property_get("ro.product.model", model);
-	if (model[0]) {
-		if (maker[0] && SDL_strncasecmp(model, maker, strlen(maker))) {
-			snprintf(name, sizeof(name), "%s %s", maker, model);
-			name[0] = (char) toupper((unsigned char) name[0]);
-		} else {
-			snprintf(name, sizeof(name), "%s", model);
-		}
-		return name;
-	}
-#elif defined(__linux__)
 	FILE* f = fopen("/proc/device-tree/model", "r");
 	if (f) {
 		size_t k = fread(name, 1, sizeof(name) - 1, f);
@@ -3447,18 +3540,13 @@ const char* ui_device_name(void) {
 		name[strcspn(name, "\r\n")] = 0;
 		fclose(f);
 		if (name[0] && strchr(name, ' ')) return name;
-		name[0] = 0;
 	}
 #endif
 #if defined(__ANDROID__) || defined(__aarch64__) || defined(__arm__)
-	if (nScreens == 2) {
-		for (int i = 0; i < (int) SDL_arraysize(knownDevices); ++i)
-			if (same_res(screens[0].rect.w, screens[0].rect.h, knownDevices[i].tw, knownDevices[i].th) &&
-			    same_res(screens[1].rect.w, screens[1].rect.h, knownDevices[i].bw, knownDevices[i].bh))
-				return knownDevices[i].name;
-	}
-#endif
+	return device_by_hardware("");
+#else
 	return NULL;
+#endif
 }
 
 void ui_free_image(SDL_Texture* tex[2]) {
@@ -4520,7 +4608,7 @@ SDL_Color ui_key_ink(void) {
 /* The selected key is drawn as the other theme's plain key (issue #112: a light key on the
  * dark theme, a dark one on the light theme), with the accent's ring round it */
 static bool key_light(int state) {
-	return state == KEY_SEL ? !themeLight : state == KEY_PLAIN ? themeLight : false;
+	return state == KEY_SEL ? !themeLight : state == KEY_PLAIN || state == KEY_CHOSEN ? themeLight : false;
 }
 /* a button prompt's disc or pill: white on the dark theme; the selected key's colour on the light one
  * (its letter white: a white disc vanished on the light backgrounds) */
@@ -4586,7 +4674,13 @@ static SDL_Color key_text_color(int screen, int x, int y, SDL_Color c) {
  * body, the edge under it and (selected keys) the ring round it. */
 void ui_key_palette(int state, SDL_Color* border, SDL_Color* rim, SDL_Color* hi, SDL_Color* lo, SDL_Color* edge, SDL_Color* ring) {
 	*ring = ui_accent_color(AC_SEL_RING);
-	if (state == KEY_LIT) {
+	if (state == KEY_CHOSEN) {
+		/* the lit key halfway to the background: clearly the menu colour, clearly not the highlighted key */
+		SDL_Color bg = ui_accent_color(AC_BG);
+		SDL_Color from[4] = { ui_accent_color(AC_LIT_BORDER), ui_accent_color(AC_LIT_HI), ui_accent_color(AC_LIT_LO), ui_accent_color(AC_LIT_EDGE) };
+		for (int i = 0; i < 4; ++i) from[i] = (SDL_Color) { (Uint8) ((from[i].r + bg.r) / 2), (Uint8) ((from[i].g + bg.g) / 2), (Uint8) ((from[i].b + bg.b) / 2), 255 };
+		*border = from[0], *rim = ui_accent_color(AC_LIT_LO), *hi = from[1], *lo = from[2], *edge = from[3];
+	} else if (state == KEY_LIT) {
 		*border = *rim = ui_accent_color(AC_LIT_BORDER);
 		*hi = ui_accent_color(AC_LIT_HI), *lo = ui_accent_color(AC_LIT_LO), *edge = ui_accent_color(AC_LIT_EDGE);
 	} else if (state == KEY_SEL && themeLight) {

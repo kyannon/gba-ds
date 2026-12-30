@@ -93,18 +93,18 @@ if [ -n "$SIDE" ]; then
 fi
 
 # --- gba-ds ---------------------------------------------------------------
-# the widescreen patches the app offers (WS-6): a release's from main, a -dev
+# the cheat list the app reads (GEN-17, cheats-index/): a release's from main, a -dev
 # version's from dev, a side build's from its own branch
-WIDE_REF=main
-case "$(cat VERSION)" in *-dev*) WIDE_REF=dev ;; esac
+CHEATS_REF=main
+case "$(cat VERSION)" in *-dev*) CHEATS_REF=dev ;; esac
 if [ -n "$SIDE" ]; then
 	BR="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
-	[ -n "$BR" ] && [ "$BR" != HEAD ] && WIDE_REF="$BR"
+	[ -n "$BR" ] && [ "$BR" != HEAD ] && CHEATS_REF="$BR"
 fi
-echo "widescreen patches from: $WIDE_REF"
+echo "cheat list from: $CHEATS_REF"
 BUILD_OUT=build/aarch64${SIDE:+-$SIDE}${GBADS_LANG_ASK:+-ask$GBADS_LANG_ASK}
 make CROSS="$CROSS" MGBA_SRC="$DEPS/mgba" MGBA_BUILD="$DEPS/mgba/build-aarch64" \
-	SDL_PREFIX="$DEPS/sdl-aarch64" OUT="$BUILD_OUT" OPTFLAGS="-O2 -mcpu=cortex-a55" SIDE="$SIDE" SIDE_CODES="$SIDE_CODES" LANG_ASK="${GBADS_LANG_ASK:-}" WIDE_REF="$WIDE_REF"
+	SDL_PREFIX="$DEPS/sdl-aarch64" OUT="$BUILD_OUT" OPTFLAGS="-O2 -mcpu=cortex-a55" SIDE="$SIDE" SIDE_CODES="$SIDE_CODES" LANG_ASK="${GBADS_LANG_ASK:-}" CHEATS_REF="$CHEATS_REF"
 
 # --- package ---------------------------------------------------------------
 VERSION=$(cat VERSION)
@@ -145,7 +145,7 @@ cp assets/brand/gba-ds-icon.png "$ROOT/build/pkg/images/$ENTRY.png"
 # and inside the app's folder, for menus that install the folder alone (BananaOS's
 # Store: its catalog entry's "menu" > "media" > "image" names images/icon.png)
 mkdir -p "$PKG/images"
-cp assets/brand/gba-ds-icon-transparent.png "$PKG/images/icon.png"
+cp assets/brand/gba-ds-icon.png "$PKG/images/icon.png"
 # Dev builds carry the web build for State Saver's GBA DS tab (drop the zip
 # there to run this build in a browser). GBADS_WEB_WORK: build-web.sh's WORKDIR.
 if [[ $VERSION == *-dev ]]; then

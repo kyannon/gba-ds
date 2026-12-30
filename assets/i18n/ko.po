@@ -2193,7 +2193,7 @@ msgstr "로고 배경"
 msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
 msgstr "두 번째 화면에 로고만 표시될 때 로고 뒤의 배경. 검정은 OLED 화면에 자연스럽게 어우러집니다."
 
-msgid "Dark grey"
+msgid "Dark gray"
 msgstr "어두운 회색"
 
 msgid "Black"
@@ -2443,7 +2443,7 @@ msgstr "단독으로 또는 핫키 버튼과 함께 누른 채. 게임에는 이
 msgid "hq2x"
 msgstr "hq2x"
 
-msgid "In colour"
+msgid "In color"
 msgstr "컬러로"
 
 msgid "In monochrome"

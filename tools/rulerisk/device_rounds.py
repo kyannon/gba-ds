@@ -1007,11 +1007,13 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-30", "side build movie-finds-8 1 (4ad94241)", 1),  # its slots right; found: the map lit through the Game Over's fade
 		("2026-12-30", "side build movie-finds-8 2 (25cb0877)", 0),  # "buu's fury works" (its fades to white, missed too, found here after)
+		("2026-12-30", "side build movie-finds-8 3 (b0d0f2b4)", 0),  # "all tests pass"
 	],
 	"dragon-ball-z-legacy-of-goku-2": [
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-25", "side build logo-outlines-redrawn-4 1 (6e31dae4)", 0),  # the redrawn logo: "yes, merge into dev"
 		("2026-12-30", "side build movie-finds-8 2 (25cb0877)", 1),  # found: every fade to black and to white missed while the map or the Status page is up
+		("2026-12-30", "side build movie-finds-8 3 (b0d0f2b4)", 0),  # "all tests pass"
 	],
 	"final-fantasy-1-2-dawn-of-souls": [
 		("2026-12-26", "side build logo-outlines-redrawn-5 1 (c3517bc5)", 0),  # the redrawn logo: "otherwise these all look good"
@@ -1279,5 +1281,35 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 1),  # the HUD for a frame as a room comes up
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 1),  # the logo cut: the border's corner, part of the K
 		("2026-12-28", "side build jurassic-park-iii-island-attack (ec7afb20)", 0),  # "logos look good": merged
+	],
+	"super-robot-taisen-a": [
+		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 2),  # the Mission screen stopped after battle scenes (the map flag); a spirit list taken as the Mission screen
+		("2026-12-29", "side build batch-super-robot-taisen-adr 2 (de386f91)", 1),  # GAME OVER kept the unit's window (and the boxes' redraw asked to be cleaner)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 3 (86ef0a65)", 2),  # mission boxes untidy, enemy window broken
+		("2026-12-29", "side build batch-super-robot-taisen-adr 4 (4765fd49)", 0),  # no new fault (restart checked: already fine)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 5 (77d8cea3)", 0),  # restart fine
+		("2026-12-29", "side build batch-super-robot-taisen-adr 6 (3bc2cea0)", 1),  # the intermission's Next Map: the game faded, the logo didn't (translations otherwise clean)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 7 (c690978c)", 0),  # "all tests pass on device"
+		("2026-12-30", "side build batch-super-robot-taisen-adr 10 (272f5114)", 0),  # "works on device" (Easier, translations, patch order)
+	],
+	"super-robot-taisen-d": [
+		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 2),  # the logo instead of the attacking unit around its battle (the map flag, the mode 29); rough logo edges
+		("2026-12-29", "side build batch-super-robot-taisen-adr 2 (de386f91)", 1),  # the windows' grid caught mid-pulse
+		("2026-12-29", "side build batch-super-robot-taisen-adr 3 (86ef0a65)", 3),  # logo edges, fades not followed, enemy window bottom
+		("2026-12-29", "side build batch-super-robot-taisen-adr 4 (4765fd49)", 1),  # restart from a battle scene kept the unit window through boot
+		("2026-12-29", "side build batch-super-robot-taisen-adr 5 (77d8cea3)", 1),  # grid drawn over an enemy portrait's black (bug report)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 6 (3bc2cea0)", 1),  # the intermission's Next Map: the game faded, the logo didn't (translations otherwise clean)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 7 (c690978c)", 0),  # "all tests pass on device"
+		("2026-12-30", "side build batch-super-robot-taisen-adr 10 (272f5114)", 0),  # "works on device" (Easier, translations, patch order)
+	],
+	"super-robot-taisen-r": [
+		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 0),  # "no other issues or faults found so far" (asked for the bigger window)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 2 (de386f91)", 0),  # "R seems OK based on the current tests"
+		("2026-12-29", "side build batch-super-robot-taisen-adr 3 (86ef0a65)", 2),  # fades stutter, 分離 prompt taken for the Mission screen (logo after dialogue: not reproduced)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 4 (4765fd49)", 0),  # no fault of its own (the blue grid reported was D's, round 5)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 5 (77d8cea3)", 0),  # restart fixed, no new fault
+		("2026-12-29", "side build batch-super-robot-taisen-adr 6 (3bc2cea0)", 1),  # the intermission's Next Map: the game faded, the logo didn't (translations otherwise clean)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 7 (c690978c)", 0),  # "all tests pass on device"
+		("2026-12-30", "side build batch-super-robot-taisen-adr 10 (272f5114)", 0),  # "works on device" (Easier, translations, patch order)
 	],
 }

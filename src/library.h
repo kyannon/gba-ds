@@ -12,6 +12,8 @@
 void library_rom_path_band(const Config* cfg, int scr, const char* path); /* the pause menu's ROM path at the bottom of scr, as on the game list (GEN-21); nothing when off */
 void library_bios_apply(const Config* cfg); /* emu_bios_path from gba_bios (issue #78) */
 bool library_run(Config* cfg, char* outPath, size_t outSize);
+/* The game is being started now: its "Last played", and its place in Recently played (GEN-29). */
+void library_note_played(const Config* cfg, const char* rom);
 /* The first-run language question (issue #92): whether this build asks it, and the screen itself,
  * shown until the player keeps a language (cfg->languageAsked false: a first install). */
 /* The pause menu's All settings (issue #112): the game list's tabbed Settings for
@@ -40,6 +42,8 @@ void settings_in_game(Config* cfg, const SettingsHost* host, int tab); /* tab: 0
 bool library_game_page(Config* cfg, const SettingsHost* host, const char* romPath, const char* code, uint32_t fileCrc, int gameScreen,
                        bool patches); /* fileCrc: the ROM file's CRC32; gameScreen: the screen the game is on */
 bool library_language_ask_built(void);
+void library_folders_first(Config* cfg); /* (and forgets the ones from before that rule, once) */
+bool library_folders_picked_only(void); /* GEN-41: Android reads only the folders the player picked, and looks for none */
 void library_setup(Config* cfg); /* first-time setup (GEN-18) */
 /* The question a game with an alternate button layout asks the first time it's played (GEN-32): the GBA's
  * buttons or the Super Nintendo's / PlayStation's. *alt comes back true for the second. False: the app is

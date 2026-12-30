@@ -162,6 +162,20 @@ static void marks_save(const Config* cfg) {
 	}
 }
 
+void library_note_played(const Config* cfg, const char* rom) {
+	marks_load(cfg);
+	char full[1024];
+	snprintf(full, sizeof(full), "%s", rom);
+#if !defined(__3DS__) && !defined(__wasi__)
+	char* real = rom[0] == '/' ? NULL : realpath(rom, NULL); /* (the list's paths are whole ones) */
+	if (real) snprintf(full, sizeof(full), "%s", real);
+	free(real);
+#endif
+	mark_find(full, true)->played = (long long) time(NULL);
+	marks_save(cfg);
+	fprintf(stderr, "last played: noted for %s\n", full);
+}
+
 static int cmp_games(const void* a, const void* b) {
 	const GameEntry *x = a, *y = b;
 	if (x->fav != y->fav) return x->fav ? -1 : 1;
@@ -178,6 +192,19 @@ static void sort_games(const Config* cfg) {
 		const Mark* m = mark_find(games[i].path, false);
 		games[i].fav = m && m->fav;
 		games[i].played = m ? m->played : 0;
+	}
+	/* a game started from another launcher can have its path written another way (a link, /sdcard): the same file */
+	for (int k = 0; k < nMarks; ++k) {
+		const char* slash = strrchr(marks[k].path, '/');
+		const char* name = slash ? slash + 1 : marks[k].path;
+		bool listed = !marks[k].played;
+		for (int i = 0; i < nGames && !listed; ++i) listed = !strcmp(games[i].path, marks[k].path);
+		for (int i = 0; i < nGames && !listed; ++i) {
+			const char* g = strrchr(games[i].path, '/');
+			struct stat a, b;
+			if (strcmp(g ? g + 1 : games[i].path, name) || games[i].played >= marks[k].played) continue;
+			if (stat(games[i].path, &a) == 0 && stat(marks[k].path, &b) == 0 && a.st_dev == b.st_dev && a.st_ino == b.st_ino) games[i].played = marks[k].played;
+		}
 	}
 	titles_for_sort();
 	qsort(games, nGames, sizeof(*games), cmp_games);
@@ -390,8 +417,119 @@ static bool scanned;
 static char scannedRomDir[sizeof(((Config*) 0)->romDir)];
 static bool scannedShowAll, scannedNameTags;
 
+/* ---- the three systems' folders (GEN-41) ---- */
+enum { SYS_GBA, SYS_GB, SYS_GBC, SYS_COUNT };
+#define SYS_DIRS_MAX 2200 /* (a default for each of the GBA folders) */
+
+bool library_folders_picked_only(void) {
+#ifdef __ANDROID__
+	return true;
+#else
+	const char* v = getenv("GBADS_FOLDERS_PICKED"); /* (tests: as on Android) */
+	return v && v[0] == '1';
+#endif
+}
+
+static bool dir_there(const char* d) {
+	struct stat st;
+	return stat(d, &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+static void dirs_add(char* out, size_t n, const char* d) {
+	size_t l = strlen(out);
+	if (l + strlen(d) + 2 <= n) snprintf(out + l, n - l, "%s%s", l ? ":" : "", d);
+}
+
+/* Where a system's games are by default: beside each GBA folder named gba, a gb or a gbc folder in its
+ * letter case (GBA / Gba / gba), as EmulationStation, BananaOS and the Stock Linux OS lay them out. */
+static void dirs_beside(const char* gba, int sys, char* out, size_t n) {
+	char dirs[1024];
+	snprintf(dirs, sizeof(dirs), "%s", gba);
+	char* save;
+	for (char* d = strtok_r(dirs, ":", &save); d; d = strtok_r(NULL, ":", &save)) {
+		size_t l = strlen(d);
+		while (l > 1 && d[l - 1] == '/') d[--l] = 0;
+		char* slash = strrchr(d, '/');
+		char* name = slash ? slash + 1 : d;
+		if (strcasecmp(name, "gba")) continue;
+		bool upper = isupper((unsigned char) name[1]), first = isupper((unsigned char) name[0]);
+		char leaf[8], path[1100];
+		snprintf(leaf, sizeof(leaf), "%s", sys == SYS_GB ? "gb" : "gbc");
+		for (char* c = leaf; *c; ++c)
+			if (upper || (first && c == leaf)) *c = (char) toupper((unsigned char) *c);
+		snprintf(path, sizeof(path), "%.*s%s", (int) (name - d), d, leaf);
+		dirs_add(out, n, path);
+	}
+}
+
+static bool dirs_there(const char* list, char* shown, size_t n);
+/* A system's folders, ':' between them: the ones chosen, else the defaults ("" where there are none, always
+ * so on Android). gba: the GBA folders in use; usual: the ones used if none is chosen. */
+static void system_dirs(const char* chosen, const char* gba, const char* usual, int sys, char* out, size_t n) {
+	out[0] = 0;
+	if (sys == SYS_GBA) snprintf(out, n, "%s", gba);
+	else if (chosen[0]) snprintf(out, n, "%s", chosen);
+	else if (!library_folders_picked_only()) {
+		dirs_beside(gba, sys, out, n);
+		if (dirs_there(out, NULL, 0)) return;
+		/* (a GBA folder chosen somewhere else: the system's own place) */
+		char other[SYS_DIRS_MAX] = "";
+		dirs_beside(usual, sys, other, sizeof(other));
+		if (!out[0] || dirs_there(other, NULL, 0)) snprintf(out, n, "%s", other);
+	}
+}
+static void cfg_dirs(const Config* cfg, int sys, char* out, size_t n) {
+	system_dirs(sys == SYS_GB ? cfg->gbDir : cfg->gbcDir, cfg->romDir, cfg->romDefault, sys, out, n);
+}
+
+/* is any of them there? shown (when given): those that are, else the first */
+static bool dirs_there(const char* list, char* shown, size_t n) {
+	char dirs[SYS_DIRS_MAX];
+	snprintf(dirs, sizeof(dirs), "%s", list);
+	bool any = false;
+	if (shown) shown[0] = 0;
+	char *save, *d = strtok_r(dirs, ":", &save), *first = d;
+	for (; d; d = strtok_r(NULL, ":", &save)) {
+		if (!dir_there(d)) continue;
+		any = true;
+		if (shown) dirs_add(shown, n, d);
+	}
+	if (shown && !any && first) snprintf(shown, n, "%s", first);
+	return any;
+}
+
+/* The system a file is for by its ending; -1: an archive, whose game's own header says (its code) */
+static int name_system(const char* name) {
+	const char* ext = strrchr(name, '.');
+	if (!ext || emu_is_archive_name(name)) return -1;
+	if (!strcasecmp(ext, ".gb") || !strcasecmp(ext, ".sgb") || !strcasecmp(ext, ".dmg")) return SYS_GB;
+	if (!strcasecmp(ext, ".gbc") || !strcasecmp(ext, ".cgb")) return SYS_GBC;
+	return SYS_GBA;
+}
+
+/* The folder being read is this system's; while only counting (count_system), what's found in it */
+static int scanSys;
+static bool scanCounting;
+static int countSupported, countAll;
+
+/* Does a game of this system belong in the list, from the folder being read? In a Game Boy or Game Boy Color
+ * folder, both kinds do (a black-and-white cartridge with colours is in either); in the GBA one, a Game Boy
+ * game only while its own system is on. */
+static bool system_listed(const Config* cfg, int sys) {
+	if (scanSys != SYS_GBA) return sys != SYS_GBA;
+	return sys == SYS_GBA || (!scanCounting && (sys == SYS_GB ? cfg->scanGb : cfg->scanGbc));
+}
+
+static char scannedSystems[2100];
+static void systems_key(const Config* cfg, char* out, size_t n) {
+	snprintf(out, n, "%d%d|%s|%s", cfg->scanGb, cfg->scanGbc, cfg->gbDir, cfg->gbcDir);
+}
+
 /* Has anything the list was made from changed since the last scan? */
 static bool library_changed(const Config* cfg) {
+	char key[sizeof(scannedSystems)];
+	systems_key(cfg, key, sizeof(key));
+	if (strcmp(key, scannedSystems)) return true;
 	if (!scanned || seenOverflow || strcmp(scannedRomDir, cfg->romDir) || scannedShowAll != cfg->showAll ||
 	    scannedNameTags != cfg->nameTags)
 		return true;
@@ -599,16 +737,24 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 			continue;
 		}
 		if (!emu_is_rom_name(de->d_name)) continue;
+		int sys = name_system(de->d_name);
+		if (sys >= 0 && !system_listed(cfg, sys)) continue;
 		const char* ext = strrchr(de->d_name, '.');
 		GameEntry g;
 		memset(&g, 0, sizeof(g));
 		snprintf(g.path, sizeof(g.path), "%s", full);
 		if (!game_code(g.path, &st, g.code)) continue;
+		if (sys < 0 && !system_listed(cfg, !profile_code_is_gb(g.code) ? SYS_GBA : g.code[0] == 'c' ? SYS_GBC : SYS_GB)) continue;
 		g.supported = profile_find(g.code) != NULL;
 #ifdef GBADS_SIDE_CODES
 		/* a side build lists only its game's releases (the Makefile's SIDE_CODES) */
 		if (!strstr(GBADS_SIDE_CODES, g.code)) continue;
 #endif
+		if (scanCounting) {
+			++countAll;
+			countSupported += g.supported;
+			continue;
+		}
 		if (!g.supported && !cfg->showAll) continue; /* (before its patches are looked for: issue #49) */
 		entry_patches(cfg, &g, de->d_name, (long long) st.st_size, (long long) st.st_mtime);
 		int n = (int) (ext - de->d_name);
@@ -926,45 +1072,18 @@ static void scan_progress(void) {
 		ui_label(scr, r.w / 2, r.h / 2 - px * 6, px * 6, "Loading games...", C_TEXT);
 		char line[96], files[80], games[80]; /* (two counts, each with its own plural; the language's own joiner puts them together) */
 		snprintf(files, sizeof(files), trn("%d file checked", "%d files checked", scanFiles), scanFiles);
-		snprintf(games, sizeof(games), trn("%d game found", "%d games found", nGames), nGames);
+		snprintf(games, sizeof(games), trn("%d game found", "%d games found", scanCounting ? countAll : nGames), scanCounting ? countAll : nGames);
 		snprintf(line, sizeof(line), tr("%s, %s"), files, games);
 		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 8, px * 4, line, C_DIM, 0);
 	}
 	ui_present();
 }
 
-/* A library folder named gba has its Game Boy and Game Boy Color folders beside it (gb, gbc: the
- * way EmulationStation, Banana's list and Android's ROM folders lay them out), read the same way
- * (issue #77), in the folder's own letter case (GBA / Gba / gba). Not there: noted as missing, so
- * the list is made again if one turns up. */
-static void scan_siblings(Config* cfg, const char* d) {
-	char base[1024];
-	snprintf(base, sizeof(base), "%s", d);
-	size_t n = strlen(base);
-	while (n > 1 && base[n - 1] == '/') base[--n] = 0;
-	char* slash = strrchr(base, '/');
-	char* name = slash ? slash + 1 : base;
-	if (strcasecmp(name, "gba")) return;
-	bool upper = isupper((unsigned char) name[0]) && isupper((unsigned char) name[1]) && isupper((unsigned char) name[2]);
-	bool first = isupper((unsigned char) name[0]);
-	static const char* const sib[] = { "gb", "gbc" };
-	for (int i = 0; i < 2; ++i) {
-		char path[1024], leaf[8];
-		snprintf(leaf, sizeof(leaf), "%s", sib[i]);
-		for (char* c = leaf; *c; ++c) *c = (char) (upper || (first && c == leaf) ? toupper((unsigned char) *c) : *c);
-		snprintf(path, sizeof(path), "%.*s%s", (int) (name - base), base, leaf);
-		struct stat st;
-		if (stat(path, &st) == 0 && S_ISDIR(st.st_mode)) scan_dir(cfg, path, 0);
-		else dir_note(path, NULL);
-	}
-}
-
 static void scan(Config* cfg) {
 	free(games);
 	games = NULL;
 	nGames = capGames = 0;
-	char dirs[1024];
-	snprintf(dirs, sizeof(dirs), "%s", cfg->romDir);
+	char dirs[SYS_DIRS_MAX];
 	char* save;
 	nSeenDirs = 0;
 	seenOverflow = false;
@@ -981,9 +1100,11 @@ static void scan(Config* cfg) {
 	stateCount = host_read_dir(cfg->stateDir, &stateList);
 	if (stateCount < 0) stateCount = 0;
 #endif
-	for (char* d = strtok_r(dirs, ":", &save); d; d = strtok_r(NULL, ":", &save)) {
-		scan_dir(cfg, d, 0);
-		scan_siblings(cfg, d);
+	for (int sys = 0; sys < SYS_COUNT; ++sys) {
+		if ((sys == SYS_GB && !cfg->scanGb) || (sys == SYS_GBC && !cfg->scanGbc)) continue;
+		scanSys = sys;
+		cfg_dirs(cfg, sys, dirs, sizeof(dirs));
+		for (char* d = strtok_r(dirs, ":", &save); d; d = strtok_r(NULL, ":", &save)) scan_dir(cfg, d, 0);
 	}
 	code_cache_save(cfg);
 	sort_games(cfg);
@@ -1010,10 +1131,55 @@ static void scan(Config* cfg) {
 	}
 	scanned = true;
 	snprintf(scannedRomDir, sizeof(scannedRomDir), "%s", cfg->romDir);
+	systems_key(cfg, scannedSystems, sizeof(scannedSystems));
 	scannedShowAll = cfg->showAll;
 	scannedNameTags = cfg->nameTags;
 	fprintf(stderr, "library: %d game(s), %d file(s) in %d folder(s), %llu ms\n", nGames, scanFiles, nSeenDirs,
 	        (unsigned long long) (SDL_GetTicks() - scanStart));
+}
+
+/* How many games a system's folders hold: with second-screen support, and all of them (GEN-41). The codes read
+ * are kept (codes.cache), so the list made after it is quick. */
+static void count_system(Config* cfg, const char* list, int sys, int* supported, int* all) {
+	char dirs[SYS_DIRS_MAX];
+	snprintf(dirs, sizeof(dirs), "%s", list);
+	char* save;
+	scanned = false; /* (the folders noted are this count's now: the list is made again) */
+	nSeenDirs = 0;
+	seenOverflow = false;
+	scanStart = SDL_GetTicks();
+	scanDrawn = 0;
+	scanFiles = 0;
+	code_cache_load(cfg);
+	scanCfg = cfg;
+	scanSys = sys;
+	scanCounting = true;
+	countSupported = countAll = 0;
+	for (char* d = strtok_r(dirs, ":", &save); d; d = strtok_r(NULL, ":", &save)) scan_dir(cfg, d, 0);
+	scanCounting = false;
+	codeCacheAll = true; /* (the other folders' too) */
+	code_cache_save(cfg);
+	codeCacheAll = false;
+	*supported = countSupported, *all = countAll;
+	fprintf(stderr, "library: %s: %d supported, %d in all\n", list[0] ? list : "(no folder)", countSupported, countAll);
+}
+
+/* On Android, the folders are blank until the player picks them (GEN-41): on a first install, and once on an
+ * install from before that rule, whose folder was the usual one or picked in an older version. Such a
+ * library.cfg has no gb_dir line; every one written since has. Called at start, after the settings are read. */
+void library_folders_first(Config* cfg) {
+	if (!library_folders_picked_only()) return;
+	char path[1100], line[1200];
+	snprintf(path, sizeof(path), "%s/library.cfg", cfg->stateDir);
+	FILE* f = fopen(path, "r");
+	bool since = false, older = f != NULL;
+	while (f && !since && fgets(line, sizeof(line), f)) since = !strncmp(line, "gb_dir", 6);
+	if (f) fclose(f);
+	if (since) return;
+	if (older) fprintf(stderr, "library: folders from an older version forgotten, to be picked again (GBA: %s)\n", cfg->romDir);
+	cfg->romDir[0] = cfg->gbDir[0] = cfg->gbcDir[0] = 0;
+	const char* kv[3][2] = { { "rom_dir", "" }, { "gb_dir", "" }, { "gbc_dir", "" } };
+	config_kv_update(path, "# written by the game list", 3, kv);
 }
 
 /* -------------------------------------------------------------- preview */
@@ -1056,12 +1222,28 @@ static char optCheatNote[300]; /* the download's outcome */
 static GamePaths optGp;
 static bool optPatchesRead;    /* the Patches page was opened: patchChoice is the game's */
 static char optPatchesFile[1100]; /* <state_dir>/<game>.patches */
-static int optWideGen;
+static int optPatchGen;
 static Config* optLib;        /* the list's own settings (all games) */
 static int opt_own_count(void);
+/* GEN-39: is there a patch to download for the game Game options is for? Its ROM file's checksum
+ * is asked for only if the list has the game (worked out on a thread, and kept) */
+static uint32_t optPatchCrc, optPatchCrcGen;
+static bool optPatchCrcAsked;
+static void opt_patch_shapes(void);
+static bool opt_patch_available(void) {
+	if (!optG || !patchdl_known(optG->code)) return false;
+	uint32_t gen = ui_file_crc_generation();
+	if (!optPatchCrc && (!optPatchCrcAsked || gen != optPatchCrcGen)) {
+		optPatchCrcAsked = true, optPatchCrcGen = gen;
+		optPatchCrc = ui_file_crc(optLib, optG->path, true);
+	}
+	opt_patch_shapes(); /* (WS-6: a widescreen patch only where it fits) */
+	return optPatchCrc && patchlist_available(optLib, optG->path, optG->code, optPatchCrc);
+}
 static void opt_when(long long t, char* out, size_t n);
 static bool opt_choose(Config* cfg, const char* id);
 static void opt_patch_choose(int row, int d);
+static void opt_patches_order(void);
 static void opt_patch_shift(int row, int dir);
 static void opt_cheats_download(void);
 static void opt_patches_rebuild(int row);
@@ -1558,16 +1740,19 @@ static int draw_letter_btn(int scr, int x, int y, int d, const char* letter) {
 	ui_label(scr, x + d / 2, y + d / 2, d * 11 / 20, letter, ui_theme_light() ? ui_prompt_ink() : (SDL_Color) { 22, 28, 80, 255 });
 	return d;
 }
+static bool barFocus; /* the D-pad is on the sort bar (Up from the first game) */
 /* A Play, Y Game options, B Quit along the preview's bottom (from x, the buttons' top at gy) */
 static void draw_list_hints(int scr, int bx, int gy, float px, int n) {
 	int d = px * 10, cap = px * 5, cy = gy + d / 2, wordW = px * 18;
 	static const char* const words[3] = { N_("Play"), N_("Game options"), N_("Quit") };
 	for (int i = 0; i < n; ++i) {
+		if (barFocus && i == 1) continue; /* (on the sort buttons A sorts, and Y does nothing) */
+		const char* word = barFocus && i == 0 ? N_("Sort") : words[i];
 		if (i == 1) bx += draw_letter_btn(scr, bx, gy, d, "Y") + px * 2;
 		else bx += draw_brand(scr, i == 0 ? BRAND_BTN_A : BRAND_BTN_B, bx, gy, d) + px * 2;
 		/* (a word wider than its slot, as in German, makes the slot wider) */
-		int ww = SDL_max(wordW, ui_label_width(scr, cap, words[i]));
-		ui_label(scr, bx + ww / 2, cy, cap, words[i], C_TEXT);
+		int ww = SDL_max(wordW, ui_label_width(scr, cap, word));
+		ui_label(scr, bx + ww / 2, cy, cap, word, C_TEXT);
 		bx += ww + px * 8;
 	}
 }
@@ -1859,7 +2044,6 @@ static void retry_logos_of_mods(void) {
  * scrolls away with the games. Two buttons (A to Z, Recently played) and a
  * hint for the favorites' star. */
 static const char* const sortNames[2] = { N_("A to Z"), N_("Recently played") };
-static bool barFocus; /* the D-pad is on the bar (Up from the first game) */
 static int barSel;    /* and on this button */
 
 /* Recently played first, then A to Z (GEN-29): which is sortMode's number (0 A to Z, 1 Recently played) */
@@ -2099,8 +2283,11 @@ static void save_library_cfg(const Config* cfg) {
 	fprintf(f, "gba_bios = %d\n", cfg->gbaBios ? 1 : 0);
 	/* (Settings > System > Show ROM Path) */
 	fprintf(f, "show_rom_path = %d\n", SDL_clamp(cfg->romPath, 0, 4));
+	/* (System > GBA folder. gba_dir empty: gba-ds.cfg's rom_dir, or the one launch.sh found) */
+	if (library_folders_picked_only()) fprintf(f, "rom_dir = %s\n", cfg->romDir);
+	else fprintf(f, "gba_dir = %s\n", cfg->gbaDir);
+	fprintf(f, "gb_dir = %s\ngbc_dir = %s\n", cfg->gbDir, cfg->gbcDir);
 #ifdef __ANDROID__
-	fprintf(f, "rom_dir = %s\n", cfg->romDir);
 	/* (Settings > Folders; empty: next to the games) */
 	fprintf(f, "save_dir = %s\nsave_ext = %s\n", cfg->saveDir, cfg->saveExt[0] ? cfg->saveExt : "sav");
 #endif
@@ -2195,7 +2382,8 @@ static void draw_logo_in(int scr, int s, SDL_Rect box) {
 	ui_image(scr, tileLogo[s], tileLogoW[s], tileLogoH[s], "stretch", &a);
 }
 
-/* When a game was last played, for its row (GEN-29): "Today", "Yesterday", "3 days ago", "Nov 2" */
+/* When a game was last played, for its row (GEN-29): "Last played today", "... 3 days ago", "... Nov 2"
+ * (said in full: beside it, the other screen has the date of the save) */
 static void played_text(long long t, char* out, size_t n) {
 	if (!t) {
 		snprintf(out, n, "%s", tr("Not played yet"));
@@ -2208,11 +2396,14 @@ static void played_text(long long t, char* out, size_t n) {
 	struct tm da = a, db = b;
 	da.tm_hour = db.tm_hour = 12, da.tm_min = db.tm_min = da.tm_sec = db.tm_sec = 0;
 	long days = (long) ((mktime(&db) - mktime(&da)) / 86400);
-	if (days <= 0) snprintf(out, n, "%s", tr("Today"));
-	else if (days == 1) snprintf(out, n, "%s", tr("Yesterday"));
-	else if (days < 7) snprintf(out, n, tr("%ld days ago"), days);
-	else if (a.tm_year == b.tm_year) strftime(out, n, "%b %-d", &a);
-	else strftime(out, n, "%b %-d, %Y", &a);
+	if (days <= 0) snprintf(out, n, "%s", tr("Last played today"));
+	else if (days == 1) snprintf(out, n, "%s", tr("Last played yesterday"));
+	else if (days < 7) snprintf(out, n, tr("Last played %ld days ago"), days);
+	else {
+		char date[40];
+		strftime(date, sizeof(date), a.tm_year == b.tm_year ? "%b %-d" : "%b %-d, %Y", &a);
+		snprintf(out, n, tr("Last played %s"), date);
+	}
 }
 
 /* a name on up to two lines that fit maxW, the second cut with "..." (the grids' titles, GEN-29); true if it was cut */
@@ -2300,12 +2491,18 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	if (nGames == 0) {
 		int cy = g.headerH + g.listH / 2;
-		ui_label(scr, r.w / 2, cy - px * 14, px * 6, "No supported games in", C_TEXT);
-		char dir[300];
-		fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->romDir, r.w - px * 16);
-		ui_font_text(scr, TF_BODY, r.w / 2, cy, px * 5, dir, C_GOLD, 0);
-		ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Only games with second-screen support are listed.", C_DIM, 0);
-		ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 22, px * 4, "To list every game, go to Settings > System > Games shown.", C_DIM, 0);
+		if (!cfg->romDir[0] && !cfg->scanGb && !cfg->scanGbc) {
+			/* (GEN-41: Android, nothing picked yet) */
+			ui_label(scr, r.w / 2, cy - px * 8, px * 6, "No game folder chosen yet", C_TEXT);
+			ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 6, px * 4, "Choose your folders in Settings > System > GBA folder.", C_DIM, 0);
+		} else {
+			ui_label(scr, r.w / 2, cy - px * 14, px * 6, "No supported games in", C_TEXT);
+			char dir[300];
+			fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->romDir, r.w - px * 16);
+			ui_font_text(scr, TF_BODY, r.w / 2, cy, px * 5, dir, C_GOLD, 0);
+			ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Only games with second-screen support are listed.", C_DIM, 0);
+			ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 22, px * 4, "To list every game, go to Settings > System > Games shown.", C_DIM, 0);
+		}
 	}
 	int done, total;
 	logo_progress(&done, &total);
@@ -2686,7 +2883,7 @@ static void setting_changed(Config* cfg, const Setting* st) {
 	if (!strcmp(st->key, "accent")) ui_accent(cfg->accent), ui_theme(cfg->lightTheme);
 	if (!strncmp(st->key, "brightness_", 11)) ui_brightness(cfg->brightTop, config_bright_bottom(cfg));
 	if (!strcmp(st->key, "rumble_strength")) ui_rumble_pulse(cfg->rumbleStrength / 100.0f, 250); /* a buzz to feel it by */
-	if (!strcmp(st->key, "show_all") || !strcmp(st->key, "name_tags")) setRescan = true;
+	if (!strcmp(st->key, "show_all") || !strcmp(st->key, "name_tags") || !strncmp(st->key, "scan_gb", 7)) setRescan = true;
 	if (!strcmp(st->key, "screen_match") || !strcmp(st->key, "screen_placement")) ui_layout_pictures();
 	if (!strcmp(st->key, "single_layout") || !strcmp(st->key, "single_size") || !strcmp(st->key, "pad_cover")) ui_layout();
 	fprintf(stderr, "setting: %s = %s (all games)\n", lines[0][0], lines[0][1]);
@@ -2883,14 +3080,16 @@ static void states_switch(Config* cfg) {
 	         shared ? tr("Slots 0-9 and the auto save are GBA DS's again. States saved in RetroArch's folder stay there."): tr("Slots 0-9 and the auto save are now RetroArch's. GBA DS's states stay in its folder for when you switch back."));
 }
 
+/* settingsMsgRow for what's said about a system's folder row (GEN-41) */
+#define DIR_MSG(sys) (-2 - (sys))
 #ifdef __ANDROID__
 /* Android: the ROM and save folders (Folders, a panel of its own), chosen
  * with Android's folder picker (android.c), kept in <state_dir>/library.cfg;
  * the RetroAchievements account, signed in with a dialog (android.c,
  * GbaDsActivity) and kept as a token by ra.c. */
 static bool pickPending, raDialogPending;
-static int pickFor; /* PICK_ROMS, PICK_SAVES or PICK_DATA: what the picker's folder is for */
-enum { PICK_ROMS, PICK_SAVES, PICK_DATA };
+static int pickFor; /* PICK_*: what the picker's folder is for */
+enum { PICK_ROMS, PICK_GB, PICK_GBC, PICK_SAVES, PICK_DATA }; /* (the first three: SYS_*) */
 static int settingsMsgRow; /* the row settingsMsg is about: shown in place of its text */
 static bool foldersOpen;
 static int foldersSel;
@@ -2938,8 +3137,16 @@ static void proxy_switch(int row) {
 
 /* "Games are read from ... Saves are kept in ..." (the Folders panel's) */
 static void folders_text(const Config* cfg, char* line, size_t n) {
-	char dirs[sizeof(cfg->romDir)];
-	snprintf(dirs, sizeof(dirs), "%s", cfg->romDir);
+	char dirs[SYS_DIRS_MAX] = "", one[SYS_DIRS_MAX];
+	for (int sys = 0; sys < SYS_COUNT; ++sys) {
+		if ((sys == SYS_GB && !cfg->scanGb) || (sys == SYS_GBC && !cfg->scanGbc)) continue;
+		cfg_dirs(cfg, sys, one, sizeof(one));
+		if (one[0]) dirs_add(dirs, sizeof(dirs), one);
+	}
+	if (!dirs[0]) {
+		snprintf(line, n, "%s", tr("No game folder chosen yet"));
+		return;
+	}
 	for (char* p = dirs; *p; ++p) {
 		if (*p == ':') *p = ' ';
 	}
@@ -3002,6 +3209,9 @@ static void settings_activate(Config* cfg, int row) {
 		else snprintf(settingsMsg, sizeof(settingsMsg), tr("Couldn't open the sign-in box."));
 	}
 }
+
+static bool dir_keep(Config* cfg, int sys, const char* path);
+static void system_turn_on(Config* cfg, int sys);
 
 /* GBA DS can write in dir (made if it isn't there): All files access */
 static bool can_write_in(const char* dir) {
@@ -3080,7 +3290,8 @@ static bool settings_poll(Config* cfg) {
 	int st = android_take_picked_folder(path, sizeof(path));
 	if (!st) return false;
 	pickPending = false;
-	settingsMsgRow = row_of(ROW_FOLDERS);
+	bool forGames = pickFor <= PICK_GBC;
+	settingsMsgRow = forGames && !foldersOpen ? DIR_MSG(pickFor) : row_of(ROW_FOLDERS);
 	if (st < 0) {
 		snprintf(settingsMsg, sizeof(settingsMsg), tr("No folder chosen."));
 		return false;
@@ -3101,8 +3312,8 @@ static bool settings_poll(Config* cfg) {
 		fprintf(stderr, "library: saves in %s\n", path);
 		return false;
 	}
-	snprintf(cfg->romDir, sizeof(cfg->romDir), "%s", path);
-	save_library_cfg(cfg);
+	if (!dir_keep(cfg, pickFor, path)) return false;
+	system_turn_on(cfg, pickFor);
 	return true;
 }
 
@@ -3260,6 +3471,117 @@ static bool settings_poll(Config* cfg) {
 }
 #endif
 
+/* ---- System's ROM folders (GEN-41): a folder per system, and whether Game Boy games are listed */
+static const char* const sysName[SYS_COUNT] = { "Game Boy Advance", "Game Boy", "Game Boy Color" };
+static const char* const sysFolder[SYS_COUNT] = { N_("GBA folder"), N_("Game Boy folder"), N_("Game Boy Color folder") };
+static const char* const sysScanKey[SYS_COUNT] = { NULL, "scan_gb", "scan_gbc" };
+static const char* const sysDirRow[SYS_COUNT] = { "@dirgba", "@dirgb", "@dirgbc" };
+
+static int dir_row(const char* id) {
+	for (int i = 0; i < SYS_COUNT; ++i)
+		if (!strcmp(sysDirRow[i], id)) return i;
+	return -1;
+}
+
+/* why a folder can't be a system's, or NULL */
+static const char* dir_refused(const char* path) {
+	if (strlen(path) >= sizeof(((Config*) 0)->gbDir)) return N_("That folder's path is too long."); /* (a cut-off path would be another folder) */
+	if (strchr(path, ':')) return N_("That folder's path has a colon (:) in it. Choose another folder.");
+	DIR* d = opendir(path);
+	if (d) return closedir(d), NULL;
+#ifdef __ANDROID__
+	return N_("GBA DS can't read that folder. Allow it All files access in Android's settings, or choose another folder.");
+#else
+	return N_("GBA DS can't read this folder. Choose another");
+#endif
+}
+
+/* a system's folder kept (library.cfg); "": the default place again */
+static void dir_set(Config* cfg, int sys, const char* path) {
+	if (sys == SYS_GB) snprintf(cfg->gbDir, sizeof(cfg->gbDir), "%s", path);
+	else if (sys == SYS_GBC) snprintf(cfg->gbcDir, sizeof(cfg->gbcDir), "%s", path);
+	else if (library_folders_picked_only()) snprintf(cfg->romDir, sizeof(cfg->romDir), "%s", path);
+	else {
+		snprintf(cfg->gbaDir, sizeof(cfg->gbaDir), "%s", path);
+		snprintf(cfg->romDir, sizeof(cfg->romDir), "%s", path[0] ? path : cfg->romDefault);
+	}
+	save_library_cfg(cfg);
+	setRescan = true;
+	fprintf(stderr, "library: %s folder: %s\n", sysName[sys], path[0] ? path : "(automatic)");
+}
+static bool dir_keep(Config* cfg, int sys, const char* path) {
+	const char* no = dir_refused(path);
+	if (no) snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr(no));
+	else dir_set(cfg, sys, path);
+	return !no;
+}
+static bool system_on(const Config* cfg, int sys) {
+	return sys == SYS_GBA || (sys == SYS_GB ? cfg->scanGb : cfg->scanGbc);
+}
+static void system_turn_on(Config* cfg, int sys) {
+	if (!system_on(cfg, sys) && config_set(cfg, sysScanKey[sys], "1")) setting_changed(cfg, config_setting(sysScanKey[sys]));
+}
+
+#ifndef __ANDROID__
+/* the folder picker for a system, opened at its folder (else at the GBA one's parent) */
+static FolderPick dir_pick(int sys, const char* now, const char* gba, bool chosen, char* out, size_t n) {
+	char at[SYS_DIRS_MAX];
+	snprintf(at, sizeof(at), "%s", now[0] ? now : gba);
+	at[strcspn(at, ":")] = 0;
+	return folder_pick(tr(sysFolder[sys]), at, NULL, false, chosen ? N_("Automatic") : NULL, out, n);
+}
+#endif
+
+/* A system's folder row, or its switch turned on with no folder to read. Choosing one also turns the system on. */
+static void dir_choose(Config* cfg, int sys) {
+	settingsMsg[0] = 0;
+	settingsMsgRow = DIR_MSG(sys);
+#ifdef __ANDROID__
+	if (pickPending) return;
+	pickFor = sys;
+	if (android_pick_folder()) pickPending = true;
+	else snprintf(settingsMsg, sizeof(settingsMsg), tr("Couldn't open the file picker."));
+#else
+	char now[SYS_DIRS_MAX], path[1024];
+	cfg_dirs(cfg, sys, now, sizeof(now));
+	const char* hand = sys == SYS_GBA ? cfg->gbaDir : sys == SYS_GB ? cfg->gbDir : cfg->gbcDir;
+	ui_set_backdrop(set_backdrop, cfg);
+	FolderPick r = dir_pick(sys, now, cfg->romDir, hand[0] && !library_folders_picked_only(), path, sizeof(path));
+	ui_set_backdrop(NULL, NULL);
+	if (r == FOLDER_AUTO) dir_set(cfg, sys, "");
+	else if (r == FOLDER_CHOSEN && dir_keep(cfg, sys, path)) system_turn_on(cfg, sys);
+#endif
+}
+
+/* the folder row's value (its last parts) and its note (all of it) */
+static void dir_text(const Config* cfg, int sys, char* val, size_t nv, char* note, size_t nn) {
+	char dirs[SYS_DIRS_MAX], shown[SYS_DIRS_MAX];
+	cfg_dirs(cfg, sys, dirs, sizeof(dirs));
+	bool there = dirs_there(dirs, shown, sizeof(shown));
+	if (val) {
+		int more = 0;
+		for (const char* p = shown; *p; ++p) more += *p == ':';
+		char first[SYS_DIRS_MAX];
+		snprintf(first, sizeof(first), "%.*s", (int) strcspn(shown, ":"), shown);
+		if (!shown[0]) snprintf(val, nv, "%s", tr("None"));
+		else if (!there) snprintf(val, nv, "%s", tr("Not found"));
+		else if (more) snprintf(val, nv, "%s +%d", path_tail(first), more);
+		else snprintf(val, nv, "%s", path_tail(first));
+	}
+	if (note) {
+		if (!shown[0]) snprintf(note, nn, "%s", tr("No folder chosen yet."));
+		else if (!there) snprintf(note, nn, tr("%s isn't there. Choose where these games are."), shown);
+		else {
+			size_t l = 0;
+			for (const char* p = shown; *p && l + 3 < nn; ++p) {
+				if (*p == ':') note[l++] = ',', note[l++] = ' ';
+				else note[l++] = *p;
+			}
+			note[l] = 0;
+		}
+	}
+}
+
 
 /* ---- Settings (issue #112): six groups as tabs along the top (L / R, or a
  * touch), each a list of rows: the basic ones, then a "More options" row that
@@ -3293,7 +3615,8 @@ static const char* const grRows[GR_ALL][GR_MAX] = {
 	[GR_CONTROLS] = { "@buttons", "ab_swap", "left_stick_dpad", "pause_menu", "@hotkeys", "|", "turbo_rate", "@map", "menu_combo" },
 	[GR_PLAY] = { "fast_forward", "rewind", "save_on_quit", "auto_load", "@hardcore", "|", "game_boy_player", "rumble_strength", "rewind_seconds", "ff_mute", "ff_rewind_signs",
 	              "show_fps", "match_display", "frame_buffer", "audio_latency", "audio_auto", "performance", "#Only in this game", "cpu_boost" },
-	[GR_SYSTEM] = { "language", "theme", "accent", "show_all", "name_tags", "!updates", "|", "!bios", "!rompath", "@saves",
+	[GR_SYSTEM] = { "language", "theme", "accent", "show_all", "name_tags", "!updates",
+	                "#ROM folders", "@dirgba", "scan_gb", "@dirgb", "scan_gbc", "@dirgbc", "|", "!bios", "!rompath", "@saves",
 	                "show_all_options", "#This device", "!banana", "!es", "!esde", "!ra", "!raproxy", "!rotation", "#Start over",
 	                "@setup", "!reset", "!delcfg" },
 	[GR_BUTTONS] = { "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_dpad_up", "button_dpad_down",
@@ -3353,6 +3676,13 @@ static bool set_hidden(const char* id) {
 #ifdef __wasi__
 	if (!strcmp(id, "one_screen")) return true;
 #endif /* (only in a game, and only where the game's host shows it: GEN-16) */
+	if (!strncmp(id, "@dir", 4) || !strncmp(id, "scan_gb", 7)) {
+		/* (GEN-41) the game list's own; the web player and the 3DS (HW-18) have the one folder */
+#ifdef __wasi__
+		return true;
+#endif
+		if (setHost || ui_ctr_menus()) return true;
+	}
 	if (setHost) {
 		/* in a game: the screens of the game list's own, and rows this game can't use */
 		if (!strcmp(id, "@hotkeys") || !strcmp(id, "@map") || !strcmp(id, "show_all_options")) return true;
@@ -3538,6 +3868,7 @@ static const char* act_label(const char* id) {
 		{ "@resetall", N_("Use the all-games settings for everything") }, { "@resume", N_("Resume") }, { "@restart", N_("Restart") },
 		{ "@gamesettings", N_("Per-game settings") }, { "@favourite", N_("Favorite") }, { "@resetgame", N_("Reset per-game settings") },
 		{ "@loadstate", N_("Load from save state") },
+		{ "@dirgba", N_("GBA folder") }, { "@dirgb", N_("Game Boy folder") }, { "@dirgbc", N_("Game Boy Color folder") },
 	};
 	for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i)
 		if (!strcmp(names[i][0], id)) return names[i][1];
@@ -3827,6 +4158,14 @@ static const char* item_note(const Config* cfg, const SetItem* it, char* line, s
 			snprintf(line, n, "%s", cfg->logoFolder);
 			return line;
 		}
+		if (dir_row(it->id) >= 0) {
+			if (settingsMsg[0] && settingsMsgRow == DIR_MSG(dir_row(it->id))) {
+				*col = C_GOLD;
+				return settingsMsg;
+			}
+			dir_text(cfg, dir_row(it->id), NULL, 0, line, n);
+			return line;
+		}
 		if (!strcmp(it->id, "@resetall")) return N_("Every setting above goes back to the value for all games. Patches and cheats stay as they are.");
 		if (optSel >= 0 && !strcmp(it->id, "@patches")) return N_("Which patches are on, and in what order. Used the next time the game starts.");
 		if (optSel >= 0 && !strcmp(it->id, "@cheats")) return N_("Which cheats are on when the game starts.");
@@ -3840,7 +4179,7 @@ static const char* item_note(const Config* cfg, const SetItem* it, char* line, s
 		       : !strcmp(it->id, "@hotkeys")     ? N_("Shortcuts you use in a game by holding the hotkey button and pressing another.")
 		       : !strcmp(it->id, "@bezelcolors") ? N_("The inner and outer colors of GBA DS's bezel.")
 		       : !strcmp(it->id, "@saves")       ? N_("Where save states are kept (GBA DS only or shared with RetroArch), and GBA DS's folders.")
-		       : !strcmp(it->id, "@setup")       ? N_("Go through first-time setup again (language, controls, screens, look and pages).")
+		       : !strcmp(it->id, "@setup")       ? N_("Go through first-time setup again (language, controls, screens, look, pages and games).")
 		       : !strcmp(it->id, "@bezelreset")  ? N_("Back to GBA DS's own bezel colors.")
 		                                         : N_("What each button and D-pad direction does in games.");
 	}
@@ -3964,7 +4303,7 @@ static void set_draw_drawer(const Config* cfg, int scr, const SetGeom* g, const 
 	ui_fill_round(scr, p, C_EDGE, (int) (16 * u));
 	ui_fill_round(scr, (SDL_Rect) { p.x + 2, p.y + 2, p.w - 4, p.h - 4 }, C_HEADER, (int) (15 * u));
 	char t[160];
-	snprintf(t, sizeof(t), tr("Change for all games (%s)"), tr(it->st->label));
+	snprintf(t, sizeof(t), tr("Change %s for which games?"), tr(it->st->label));
 	ui_font_text(scr, TF_BOLD, p.x + (int) (20 * u), p.y + (int) (28 * u), fit_cap(TF_BOLD, (int) (19 * u), p.w - (int) (40 * u), t), t, C_TEXT, -1);
 	static const char* const names[3] = { N_("Default"), N_("All games"), N_("This game") };
 	int inUse = setHost->layer(it->st);
@@ -4212,7 +4551,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 		ui_fill_round(scr, c, (SDL_Color) { 196, 150, 40, 255 }, (int) (7 * u));
 		ui_font_text(scr, TF_BOLD, c.x + c.w / 2, sy, (int) (12 * u), chip, (SDL_Color) { 30, 22, 6, 255 }, 0);
 		char t[200];
-		snprintf(t, sizeof(t), tr("Changes here are for %s. Press A, or hold a row, to change it for all games instead."), setHost->game);
+		snprintf(t, sizeof(t), tr("Changes here are for %s. Press A, or hold a row, to change for this game or all games."), setHost->game);
 		ui_font_text(scr, TF_BODY, c.x + c.w + (int) (12 * u), sy, fit_cap(TF_BODY, (int) (13 * u), g.r.w - c.x - c.w - g.side * 2, t), t, C_DIM, -1);
 	} else {
 		const char* chip = "All games";
@@ -4307,6 +4646,8 @@ static void set_draw_page(const Config* cfg, int scr) {
 				chev = !dim;
 			} else if (!strcmp(it->id, "@logofolder")) {
 				snprintf(val, sizeof(val), "%s", cfg->logoFolder[0] ? path_tail(cfg->logoFolder) : tr("None"));
+			} else if (dir_row(it->id) >= 0) {
+				dir_text(cfg, dir_row(it->id), val, sizeof(val), NULL, 0);
 			} else if (setHost && (!strcmp(it->id, "@patches") || !strcmp(it->id, "@cheats") || !strcmp(it->id, "@hardcore"))) {
 				if (!setHost->extra(it->id, val, sizeof(val))) chev = true;
 			} else if (!strcmp(it->id, "@resetall") && resetArmed) {
@@ -4327,7 +4668,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 			sw = pr->kind == PR_SAVE || pr->kind == PR_STATES || pr->kind == PR_BESIDE || pr->kind == PR_PATCH;
 			swOn = pr->kind == PR_SAVE ? patchChoice.sepSave : pr->kind == PR_STATES ? patchChoice.sepStates : pr->kind == PR_BESIDE || pr->order >= 0;
 			dim = pr->kind == PR_SUMMARY || pr->kind == PR_EMPTY || pr->kind == PR_BESIDE || (pr->kind == PR_PATCH && !pr->usable && pr->order < 0) || pr->chain == 2;
-			chev = pr->kind == PR_DOWNLOAD;
+			chev = pr->kind == PR_DOWNLOAD || pr->kind == PR_GET;
 		} else {
 			sys_text(cfg, it->sys, lab, sizeof(lab), val, sizeof(val));
 			label = lab;
@@ -4372,6 +4713,17 @@ static void set_draw_page(const Config* cfg, int scr) {
 			if (v[0]) snprintf(line2, sizeof(line2), tr("All games use %s"), v);
 			else setHost->value_at(it->st, 0, v, sizeof(v)), snprintf(line2, sizeof(line2), tr("All games use %s (the default)"), v);
 			ui_font_text(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (16 * u), (int) (13 * u), line2, sel ? (dim ? C_DIM : C_TEXT) : C_DIM, -1);
+		}
+		if (setGroup == GR_OPTIONS && it->type == IT_ACT && !strcmp(it->id, "@patches") && opt_patch_available()) {
+			/* GEN-39: one to download, in gold beside the name */
+			const char* at = N_("Patch available!");
+			int lw = ui_font_width(TF_BOLD, lc, tr(label)), dc = ui_ctr_menus() ? 8 : (int) (14 * u);
+			int dw = ui_font_width(TF_BOLD, dc, tr(at)) + (int) (20 * u);
+			if (lw + dw + (int) (14 * u) < lroom) {
+				SDL_Rect c = { r.x + (int) (22 * u) + lw + (int) (14 * u), ly - (int) (14 * u), dw, (int) (28 * u) };
+				ui_fill_round(scr, c, (SDL_Color) { 196, 150, 40, 255 }, (int) (8 * u));
+				ui_font_text(scr, TF_BOLD, c.x + c.w / 2, ly, dc, at, (SDL_Color) { 30, 22, 6, 255 }, 0);
+			}
 		}
 		int layer = setHost && it->type == IT_SET ? setHost->layer(it->st) : 0;
 		if (layer > 0) {
@@ -4419,7 +4771,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 	int lh = ui_ctr_menus() ? SDL_min(14, hb.h - 4) : (int) (26 * u); /* (the 3DS: tall enough to read, HW-18) */
 	draw_brand(scr, BRAND_LOGO, (int) (20 * u), hb.y + hb.h / 2 - lh / 2, lh);
 	int d = (int) (30 * u), cap = (int) ((ui_ctr_menus() ? 17 : 15) * u), x = g.r.w - (int) (20 * u);
-	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost && !ui_ctr_menus() ? "Change setting for all games" : setHost ? "For all games" : "Change" };
+	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost && !ui_ctr_menus() ? "Change for this game or all games" : setHost ? "This game or all games" : "Change" };
 	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
 	for (int i = 0; i < 2; ++i) {
 		int ww = ui_font_width(TF_BOLD, cap, words[i]);
@@ -4435,7 +4787,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 }
 
 static void set_open(Config* cfg) {
-	setGroup = GR_SYSTEM, setSel = 0, setTop = 0;
+	setGroup = GR_DISPLAY, setSel = 0, setTop = 0; /* (the first tab: the owner, Dec 29, 2026) */
 	memset(grOpen, 0, sizeof(grOpen));
 	settings_rows(cfg);
 	diff_scan(cfg);
@@ -4539,6 +4891,16 @@ static void set_choose(Config* cfg, SetItem* it, int d) {
 	switch (it->type) {
 	case IT_SET:
 		if (set_row_off(cfg, it->st)) break;
+		if (!setHost && !strncmp(it->st->key, "scan_gb", 7)) {
+			/* (GEN-41: turned on with no folder to read: where is it?) */
+			int sys = !strcmp(it->st->key, sysScanKey[SYS_GB]) ? SYS_GB : SYS_GBC;
+			char dirs[SYS_DIRS_MAX];
+			cfg_dirs(cfg, sys, dirs, sizeof(dirs));
+			if (!system_on(cfg, sys) && !dirs_there(dirs, NULL, 0)) {
+				dir_choose(cfg, sys);
+				break;
+			}
+		}
 		if (setHost) setHost->change(it->st->key, d); /* (this game's layer: game.c) */
 		else if (config_setting_step(cfg, it->st, d)) setting_changed(cfg, it->st);
 		break;
@@ -4585,6 +4947,7 @@ static void set_choose(Config* cfg, SetItem* it, int d) {
 				if (all[i].type == IT_SET) setHost->drop(all[i].st->key);
 			setSel = 0, setTop = 0;
 		}
+		else if (dir_row(it->id) >= 0) dir_choose(cfg, dir_row(it->id));
 		else if (!strcmp(it->id, "@logofolder")) {
 			logo_folder_choose(cfg);
 			if (setHost) setHost->applied("logo_folder");
@@ -4652,9 +5015,9 @@ static bool set_input(Config* cfg, int ls) {
 		if (close) setDrawer = false;
 		return true;
 	}
-	if (setGroup == GR_PATCHES && widedl_generation() != optWideGen) {
-		/* (WS-6: the list of GBA DS's widescreen patches arrived: the ones to download) */
-		optWideGen = widedl_generation();
+	if (setGroup == GR_PATCHES && patchdl_generation() != optPatchGen) {
+		/* (WS-6, GEN-39: a list of patches arrived: the ones to download) */
+		optPatchGen = patchdl_generation();
 		opt_patches_rebuild(setSel);
 	}
 	if (btn_pressed(B_B) || btn_pressed(B_SELECT) || home_released()) return set_back(cfg);
@@ -4764,7 +5127,7 @@ static bool set_input(Config* cfg, int ls) {
 		}
 	}
 	if (pressRow >= 0 && !pressLong && SDL_GetTicks() - pressT0 >= 500) {
-		/* held: "Change setting for all games" for it */
+		/* held: "Change ... for which games?" for it */
 		pressLong = true;
 		if (setHost && pressRow < n && items[pressRow].type == IT_SET && !set_row_off(cfg, items[pressRow].st))
 			setDrawer = true, drawerRung = setHost->layer(items[pressRow].st);
@@ -4950,7 +5313,12 @@ static void lh_change(const char* key, int dir) {
 		lh_drop(key);
 		return;
 	}
-	opt_write(optFile, optGameHeader, &optCfg, st);
+	char mine[2][2][24], all[2][2][24];
+	int n = config_setting_lines(&optCfg, st, mine);
+	bool same = config_setting_lines(optLib, st, all) == n;
+	for (int i = 0; i < n && same; ++i) same = !strcmp(mine[i][0], all[i][0]) && !strcmp(mine[i][1], all[i][1]);
+	if (same) opt_remove(optFile, st); /* (back to all games' value: not a change any more, as in game.c write_game_setting) */
+	else opt_write(optFile, optGameHeader, &optCfg, st);
 	opt_reload();
 	fprintf(stderr, "setting: %s (%s, from the game list)\n", key, optName);
 }
@@ -5037,9 +5405,7 @@ static void opt_when(long long t, char* out, size_t n) {
 
 /* ---- Game options' Patches page (GEN-9): patchlist.c's rows for the game, switched here
  * without the game running (there's nothing to restart: the change is for its next start) */
-static void opt_patches_rebuild(int row) {
-	patchSel = row;
-	patchStarted = patchChoice; /* (no "restart" row: the game isn't running) */
+static void opt_patch_shapes(void) {
 	int sh[2][2], n = 0;
 	int first = optG == &optOne ? SDL_clamp(optGameScreen, 0, SDL_max(0, nScreens - 1)) : 0; /* (in a game: its screen's shape first) */
 	for (int k = 0; k < nScreens && k < 2; ++k) {
@@ -5047,6 +5413,11 @@ static void opt_patches_rebuild(int row) {
 		sh[n][0] = screens[s].rect.w, sh[n][1] = screens[s].rect.h, ++n;
 	}
 	patchlist_shapes(sh, n);
+}
+static void opt_patches_rebuild(int row) {
+	patchSel = row;
+	patchStarted = patchChoice; /* (no "restart" row: the game isn't running) */
+	opt_patch_shapes();
 	patchlist_rebuild();
 	setSel = SDL_max(0, patchSel);
 }
@@ -5069,7 +5440,7 @@ static void opt_patches_done(bool wait) {
 	if (!opt_patches_busy() || (!wait && SDL_AtomicGet(&optPatchState) != 2)) return;
 	if (optPatchThread) SDL_WaitThread(optPatchThread, NULL), optPatchThread = NULL;
 	SDL_AtomicSet(&optPatchState, 0);
-	optWideGen = widedl_generation();
+	optPatchGen = patchdl_generation();
 	if (setGroup == GR_PATCHES) opt_patches_rebuild(-1), opt_patches_first();
 	fprintf(stderr, "game options: patches read (%u ms)\n", SDL_GetTicks() - optPatchAt);
 }
@@ -5078,13 +5449,15 @@ static void opt_patches_open(Config* cfg) {
 	opt_patches_done(true);
 	patch_folder(optLib, g->path, g->code, patchDir, sizeof(patchDir), true);
 	patch_choice_load(optPatchesFile, &patchChoice);
+	opt_patches_order(); /* (GEN-9: a choice saved in an order that can't work, put right) */
 	optPatchesRead = true;
 	patchlist_set(g->path, g->code, g == &optOne ? optFileCrc : 0);
 	nPatchRows = 0;
 	optPatchAt = SDL_GetTicks();
 	SDL_AtomicSet(&optPatchState, 1);
 #ifndef __wasi__
-	optPatchThread = SDL_CreateThread(opt_patches_scan, "patches", NULL);
+	const char* sync = getenv("GBADS_SYNC"); /* (the regression tests: read now, or a key can come before the rows) */
+	if (!(sync && atoi(sync))) optPatchThread = SDL_CreateThread(opt_patches_scan, "patches", NULL);
 #endif
 	if (!optPatchThread) opt_patches_scan(NULL); /* (no threads: read now) */
 	set_group(cfg, GR_PATCHES);
@@ -5101,6 +5474,18 @@ static void opt_patches_first(void) {
 static void opt_patches_save(void) {
 	patch_choice_save(optPatchesFile, &patchChoice);
 	optG->patchOn = patchChoice;
+}
+/* GEN-9: patches that only work in one order, swapped into it at once (saved); the acted-on patch's note says why */
+static char optOrderWhy[600];
+static void opt_patches_order(void) {
+	optOrderWhy[0] = 0;
+	if (patch_choice_order(patchDir, optG ? optG->code : "", &patchChoice, optOrderWhy, sizeof(optOrderWhy))) opt_patches_save();
+}
+static void opt_patches_order_note(const char* file) {
+	if (!optOrderWhy[0]) return;
+	for (int i = 0; i < nPatchRows; ++i)
+		if (patchRows[i].kind == PR_PATCH && !strcmp(patchRows[i].file, file))
+			snprintf(patchRows[i].note, sizeof(patchRows[0].note), "%s", optOrderWhy);
 }
 static void opt_patch_choose(int row, int d) {
 	(void) d;
@@ -5130,31 +5515,37 @@ static void opt_patch_choose(int row, int d) {
 		}
 		opt_patches_save();
 		fprintf(stderr, "patches: %s %s%s\n", file, on ? "switched off" : "switched on", pageAlone ? "" : " (from the game list)");
-	} else if (r->kind == PR_DOWNLOAD) {
-		const WideEntry* e = NULL;
-		for (int i = 0; i < nWideOffer; ++i)
-			if (!strcmp(wideOffer[i].file, r->file)) e = &wideOffer[i];
-		if (!e) return;
-		ui_notice(tr("Downloading the widescreen patch..."), e->file);
+		opt_patches_order();
+		opt_patches_rebuild(row);
+		opt_patches_order_note(file);
+		return;
+	} else if (r->kind == PR_DOWNLOAD || r->kind == PR_GET) {
+		bool wide = r->kind == PR_DOWNLOAD;
+		ui_notice(wide ? tr("Downloading the widescreen patch...") : tr("Downloading the patch..."), r->file);
 		char err[300] = "", file[256];
-		snprintf(file, sizeof(file), "%s", e->file);
-		if (!widedl_fetch(e, patchDir, err, sizeof(err))) {
+		if (!patchlist_download(r, file, sizeof(file), err, sizeof(err))) {
 			snprintf(r->note, sizeof(r->note), "%s", tr(err));
 			return;
 		}
 		patchlist_scan(optLib); /* (the new file read like the others) */
 		PatchInfo* pi = patch_info(file);
-		if (!pi || !pi->usable || !pi->wide.found) {
+		if (!pi || !pi->usable || (wide && !pi->wide.found)) {
 			snprintf(note, sizeof(note), "%s", tr("Downloaded, but it doesn't fit this ROM, so it's left off"));
 		} else {
-			patch_wide_alone(file);
-			if (patchChoice.nOn < PATCH_ON_MAX) snprintf(patchChoice.on[patchChoice.nOn++], sizeof(patchChoice.on[0]), "%s", file);
-			opt_patches_save();
-			fprintf(stderr, "patches: %s downloaded and switched on\n", file);
+			if (pi->wide.found) patch_wide_alone(file);
+			if (patchChoice.nOn < PATCH_ON_MAX) {
+				snprintf(patchChoice.on[patchChoice.nOn++], sizeof(patchChoice.on[0]), "%s", file);
+				opt_patches_save();
+				fprintf(stderr, "patches: %s downloaded and switched on\n", file);
+			} else {
+				snprintf(note, sizeof(note), tr("Downloaded. Up to %d patches can be on at once, so switch one off first"), PATCH_ON_MAX);
+			}
 		}
+		opt_patches_order(); /* (GEN-9: as when one is switched on by hand) */
 		opt_patches_rebuild(row);
 		for (int i = 0; i < nPatchRows; ++i)
 			if (patchRows[i].kind == PR_PATCH && !strcmp(patchRows[i].file, file)) setSel = i;
+		opt_patches_order_note(file);
 		if (note[0] && setSel < nPatchRows) snprintf(patchRows[setSel].note, sizeof(patchRows[0].note), "%s", note);
 		return;
 	} else {
@@ -5174,7 +5565,11 @@ static void opt_patch_shift(int row, int dir) {
 	memcpy(patchChoice.on[j], t, sizeof(t));
 	opt_patches_save();
 	fprintf(stderr, "patches: %s moved to %d\n", patchChoice.on[j], j + 1);
+	char file[256];
+	snprintf(file, sizeof(file), "%s", patchChoice.on[j]);
+	opt_patches_order(); /* (GEN-9: a move into an order that can't work is undone, and the note says why) */
 	opt_patches_rebuild(row);
+	opt_patches_order_note(file);
 }
 
 /* ---- Game options' Cheats page: the game's cheats, on or off for its next start */
@@ -5200,9 +5595,9 @@ static void opt_cheats_download(void) {
 /* ---- Game options' Load from save state: the game's states as pictures (the pause menu's
  * grid, board 21: slots 0 to 9), with the auto save and the quick save where its buttons are.
  * A state picked: true, its path in optResumePath. */
-enum { LS_AUTO = 10, LS_QUICK = 11, LS_N = 12 };
+enum { LS_AUTO = 10, LS_QUICK = 11, LS_PREV = 12, LS_N = 13 };
 static const char* ls_path(int i) {
-	return i == LS_AUTO ? optGp.autoState : i == LS_QUICK ? optGp.quick : optGp.slot[i];
+	return i == LS_AUTO ? optGp.autoState : i == LS_QUICK ? optGp.quick : i == LS_PREV ? optGp.autoPrev : optGp.slot[i];
 }
 static bool ls_has(int i) {
 	struct stat st;
@@ -5211,6 +5606,7 @@ static bool ls_has(int i) {
 typedef struct {
 	float u;
 	SDL_Rect r, head, tile[LS_N], help;
+	bool tall; /* the bottom row's tiles have their words under the picture, not beside it */
 } LsGeom;
 static LsGeom ls_geom(int scr) {
 	LsGeom g;
@@ -5224,6 +5620,16 @@ static LsGeom ls_geom(int scr) {
 	int by = g.help.y - gap - bh, w = g.r.w - side * 2, hw = (w - gap) / 2;
 	g.tile[LS_AUTO] = (SDL_Rect) { side, by, hw, bh };
 	g.tile[LS_QUICK] = (SDL_Rect) { side + w - hw, by, hw, bh };
+	g.tile[LS_PREV] = (SDL_Rect) { 0, 0, 0, 0 };
+	g.tall = false;
+	if (ls_has(LS_PREV)) {
+		/* the auto save before this one (GEN-40), between the two: only when there is one */
+		int tw3 = (w - gap * 2) / 3;
+		g.tile[LS_AUTO].w = g.tile[LS_PREV].w = g.tile[LS_QUICK].w = tw3;
+		g.tile[LS_PREV] = (SDL_Rect) { side + tw3 + gap, by, tw3, bh };
+		g.tile[LS_QUICK].x = side + w - tw3;
+		g.tall = tw3 < (int) (400 * u); /* ("Previous auto save" has no room beside a picture) */
+	}
 	int top = g.head.y + g.head.h + gap, th = (by - gap - top - gap) / 2, tw = (w - gap * 4) / 5;
 	for (int i = 0; i < 10; ++i) g.tile[i] = (SDL_Rect) { side + (i % 5) * (tw + gap), top + (i / 5) * (th + gap), tw, th };
 	return g;
@@ -5250,9 +5656,13 @@ static void ls_draw(int scr, int sel, SDL_Texture* tex[LS_N][2], const int* tw, 
 	for (int i = 0; i < LS_N; ++i) {
 		SDL_Rect t = g.tile[i];
 		bool has = ls_has(i), wide = i >= 10;
+		if (!t.w) continue;
 		set_key(scr, t, rad, sel == i ? KEY_SEL : KEY_PLAIN);
 		SDL_Rect pic;
-		if (wide) {
+		if (wide && g.tall) {
+			int ph = t.h - (int) (60 * u), pw = ph * 3 / 2;
+			pic = (SDL_Rect) { t.x + (t.w - pw) / 2, t.y + (int) (8 * u), pw, ph };
+		} else if (wide) {
 			/* the auto save and the quick save: the picture on the left, the words beside it */
 			int ph = t.h - (int) (16 * u), pw = ph * 3 / 2;
 			pic = (SDL_Rect) { t.x + (int) (8 * u), t.y + (int) (8 * u), pw, ph };
@@ -5266,7 +5676,14 @@ static void ls_draw(int scr, int sel, SDL_Texture* tex[LS_N][2], const int* tw, 
 		ls_date(i, d, sizeof(d));
 		if (wide) {
 			int x = pic.x + pic.w + (int) (14 * u), room = t.x + t.w - x - (int) (10 * u);
-			const char* name = i == LS_AUTO ? tr("Auto save") : tr("Quick save");
+			const char* name = i == LS_AUTO ? tr("Auto save") : i == LS_PREV ? tr("Previous auto save") : tr("Quick save");
+			if (g.tall) {
+				int cx = t.x + t.w / 2, under = pic.y + pic.h;
+				room = t.w - (int) (12 * u);
+				ui_font_text(scr, TF_BOLD, cx, under + (int) (16 * u), fit_cap(TF_BOLD, (int) (16 * u), room, name), name, has ? C_TEXT : C_DIM, 0);
+				ui_font_text_as_is(scr, TF_BODY, cx, under + (int) (37 * u), fit_cap(TF_BODY, (int) (13 * u), room, d), d, has ? C_TEXT : C_DIM, 0);
+				continue;
+			}
 			ui_font_text(scr, TF_BOLD, x, t.y + t.h / 2 - (int) (13 * u), fit_cap(TF_BOLD, (int) (19 * u), room, name), name, has ? C_TEXT : C_DIM, -1);
 			ui_font_text_as_is(scr, TF_BODY, x, t.y + t.h / 2 + (int) (15 * u), fit_cap(TF_BODY, (int) (14 * u), room, d), d, has ? C_TEXT : C_DIM, -1);
 		} else {
@@ -5317,16 +5734,23 @@ static bool opt_states_run(Config* cfg) {
 		int ls = ui_touch_screen();
 		LsGeom g = ls_geom(ls);
 		bool go = false, back = btn_pressed(B_B) || home_released();
+		const bool prev = g.tile[LS_PREV].w > 0;
 		if (sel < 10) {
 			int r = sel / 5, c = sel % 5;
+			const int below = prev ? (c < 2 ? LS_AUTO : c == 2 ? LS_PREV : LS_QUICK) : c < 3 ? LS_AUTO : LS_QUICK;
 			if (btn_pressed(B_LEFT)) sel = r * 5 + (c + 4) % 5;
 			if (btn_pressed(B_RIGHT)) sel = r * 5 + (c + 1) % 5;
-			if (btn_pressed(B_UP)) sel = r ? sel - 5 : (c < 3 ? LS_AUTO : LS_QUICK);
-			if (btn_pressed(B_DOWN)) sel = r ? (c < 3 ? LS_AUTO : LS_QUICK) : sel + 5;
+			if (btn_pressed(B_UP)) sel = r ? sel - 5 : below;
+			if (btn_pressed(B_DOWN)) sel = r ? below : sel + 5;
 		} else {
-			if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) sel = sel == LS_AUTO ? LS_QUICK : LS_AUTO;
-			if (btn_pressed(B_UP)) sel = 5 + (sel == LS_AUTO ? 1 : 3);
-			if (btn_pressed(B_DOWN)) sel = sel == LS_AUTO ? 1 : 3;
+			/* along the bottom row: the auto save, the one before it when there is one, the quick save */
+			const int row[3] = { LS_AUTO, prev ? LS_PREV : LS_QUICK, LS_QUICK };
+			int n = prev ? 3 : 2, at = sel == LS_AUTO ? 0 : sel == LS_PREV ? 1 : n - 1;
+			int col = sel == LS_AUTO ? (prev ? 0 : 1) : sel == LS_PREV ? 2 : prev ? 4 : 3;
+			if (btn_pressed(B_LEFT)) sel = row[(at + n - 1) % n];
+			if (btn_pressed(B_RIGHT)) sel = row[(at + 1) % n];
+			if (btn_pressed(B_UP)) sel = 5 + col;
+			if (btn_pressed(B_DOWN)) sel = col;
 		}
 		if (btn_pressed(B_A) || btn_pressed(B_START)) go = true;
 		Pointer p;
@@ -5453,6 +5877,8 @@ static int game_options_run(Config* cfg, int* sel) {
 	GameEntry* g = &games[optSel];
 	snprintf(optName, sizeof(optName), "%s", entry_title(g, NULL));
 	optPatchesRead = false;
+	optPatchCrc = 0, optPatchCrcAsked = false;
+	patchlist_look(cfg);
 	optCol = 0;
 	opt_states_scan();
 	GamePaths gp = optGp;
@@ -5800,11 +6226,13 @@ bool library_language_ask_built(void) {
 
 #define LA_MAX 24
 
-/* First-time setup (GEN-18; issue #112's boards 01-08, and bug reports): six steps, every
+/* First-time setup (GEN-18; issue #112's boards 01-08, and bug reports): seven steps, every
  * choice an ordinary all-games setting, written as Next leaves its step; then, with setup
  * done, three pages of reminders (the quick bar, per-game settings, bug reports). */
-enum { SU_SETUP = 6, SU_STEPS = 9 };
-enum { SU_ITEM_CHOICE, SU_ITEM_BACK, SU_ITEM_NEXT };
+#define SU_SETTLE_MS 250
+#define SU_SETTLE_FRAMES 6
+enum { SU_GAMES = 6, SU_SETUP, SU_R_BAR = SU_SETUP, SU_R_LIST, SU_R_BUG, SU_STEPS };
+enum { SU_ITEM_CHOICE, SU_ITEM_BACK, SU_ITEM_NEXT, SU_ITEM_FOLDER, SU_ITEM_SYSTEM }; /* (the last two: step 7's, value a SYS_*) */
 enum { SU_PLAY_BUTTONS, SU_PLAY_PAD, SU_PLAY_TOUCH };
 #define SU_ITEMS (LA_MAX + 4)
 
@@ -5842,6 +6270,14 @@ typedef struct {
 	int artW, artH, pageW, pageH;
 	Uint32 artKey;
 	Uint32 openedAt;          /* when the step opened (step 5's pages turn from then) */
+	/* step 7 (GEN-41): each system's folder as chosen here ("": the default), kept with Next; what it holds */
+	char dir[SYS_COUNT][1024];
+	bool on[SYS_COUNT], dirChanged[SYS_COUNT], dirThere[SYS_COUNT];
+	char dirShown[SYS_COUNT][SYS_DIRS_MAX];
+	int nSup[SYS_COUNT], nAll[SYS_COUNT];
+	bool counted;
+	int picking;              /* Android: the system its folder picker is up for, or -1 */
+	char dirNote[320];        /* why a folder wasn't taken */
 	SDL_Rect onePic;          /* one display: where steps 2, 5 and 6 show that picture (no width: no room) */
 } Setup;
 
@@ -5971,7 +6407,7 @@ static const char* const su_report_words = N_("Make a report as soon as you see 
 
 static const char* su_title(const Setup* s) {
 	static const char* const t[SU_STEPS] = { N_("Choose your language"), N_("How do you play?"), N_("Your screens"),
-		                                     N_("How should games look?"), N_("Second screen pages"), N_("How do you want to pause?"),
+		                                     N_("How should games look?"), N_("Second screen pages"), N_("How do you want to pause?"), N_("What games do you want to play?"),
 		                                     N_("The quick bar"), N_("Per-game settings"), N_("Spotted a bug?") };
 	return t[s->step];
 }
@@ -5993,6 +6429,74 @@ static void su_read(Setup* s) {
 	else s->choice[3][0] = -1;
 	s->choice[4][0] = turning_preset(c);
 	s->choice[5][0] = c->menuHomeOnly ? 1 : 0;
+	s->choice[SU_GAMES][0] = c->showAll ? 1 : 0;
+	snprintf(s->dir[SYS_GBA], sizeof(s->dir[0]), "%s", library_folders_picked_only() ? c->romDir : c->gbaDir);
+	snprintf(s->dir[SYS_GB], sizeof(s->dir[0]), "%s", c->gbDir);
+	snprintf(s->dir[SYS_GBC], sizeof(s->dir[0]), "%s", c->gbcDir);
+	for (int i = 0; i < SYS_COUNT; ++i) s->on[i] = system_on(c, i);
+	s->picking = -1;
+}
+
+/* ---- step 7: the systems' folders (GEN-41) */
+static void su_system_dirs(const Setup* s, int sys, char* out, size_t n) {
+	const char* usual = s->cfg->romDefault;
+	const char* gba = s->dir[SYS_GBA][0] || library_folders_picked_only() ? s->dir[SYS_GBA] : usual;
+	system_dirs(s->dir[sys], gba, usual, sys, out, n);
+}
+/* a system's folder looked in: is it there, how many games it holds */
+static void su_count(Setup* s, int sys) {
+	char dirs[SYS_DIRS_MAX];
+	su_system_dirs(s, sys, dirs, sizeof(dirs));
+	s->dirThere[sys] = dirs_there(dirs, s->dirShown[sys], sizeof(s->dirShown[0]));
+	s->nSup[sys] = s->nAll[sys] = 0;
+	if (s->dirThere[sys]) count_system(s->cfg, dirs, sys, &s->nSup[sys], &s->nAll[sys]);
+}
+static void su_dir_taken(Setup* s, int sys, const char* path) {
+	const char* no = path[0] ? dir_refused(path) : NULL;
+	if (no) {
+		snprintf(s->dirNote, sizeof(s->dirNote), "%s", tr(no));
+		return;
+	}
+	snprintf(s->dir[sys], sizeof(s->dir[0]), "%s", path);
+	s->dirChanged[sys] = true;
+	if (path[0]) s->on[sys] = true;
+	su_count(s, sys);
+	/* (the Game Boy folders' default place is beside the GBA one) */
+	for (int i = SYS_GB; sys == SYS_GBA && i < SYS_COUNT; ++i)
+		if (!s->dir[i][0]) su_count(s, i);
+}
+static void su_draw_top(Setup* s, int scr);
+static void su_pick_backdrop(void* arg) {
+	if (nScreens > 1) su_draw_top(arg, ui_other_screen());
+}
+static void su_dir_pick(Setup* s, int sys) {
+	s->dirNote[0] = 0;
+#ifdef __ANDROID__
+	if (s->picking >= 0) return;
+	if (android_pick_folder()) s->picking = sys;
+	else snprintf(s->dirNote, sizeof(s->dirNote), "%s", tr("Couldn't open the file picker."));
+#else
+	char path[1024];
+	ui_set_backdrop(su_pick_backdrop, s);
+	FolderPick p = dir_pick(sys, s->dirShown[sys], s->dirShown[SYS_GBA], s->dir[sys][0] && !library_folders_picked_only(), path, sizeof(path));
+	ui_set_backdrop(NULL, NULL);
+	if (p != FOLDER_CANCEL) su_dir_taken(s, sys, p == FOLDER_CHOSEN ? path : "");
+#endif
+}
+/* Android's picker's answer, once it comes */
+static void su_dir_poll(Setup* s) {
+#ifdef __ANDROID__
+	if (s->picking < 0) return;
+	char path[1024];
+	int st = android_take_picked_folder(path, sizeof(path));
+	if (!st) return;
+	int sys = s->picking;
+	s->picking = -1;
+	if (st > 0) su_dir_taken(s, sys, path);
+	else snprintf(s->dirNote, sizeof(s->dirNote), "%s", tr("No folder chosen."));
+#else
+	(void) s;
+#endif
 }
 
 static void su_set(Config* cfg, const char* key, const char* val) {
@@ -6043,6 +6547,14 @@ static void su_write(Setup* s) {
 		break;
 	case 5:
 		if (s->offered[SU_PLAY_BUTTONS] || s->offered[SU_PLAY_PAD]) su_set(c, "pause_menu", v == 1 ? "home" : "tap");
+		break;
+	case SU_GAMES:
+		for (int i = 0; i < SYS_COUNT; ++i) {
+			if (s->dirChanged[i]) dir_set(c, i, s->dir[i]);
+			s->dirChanged[i] = false;
+			if (i != SYS_GBA) su_set(c, sysScanKey[i], s->on[i] ? "1" : "0");
+		}
+		su_set(c, "show_all", v == 1 ? "1" : "0");
 		break;
 	}
 }
@@ -6144,6 +6656,18 @@ static void su_layout(Setup* s, int scr, bool oneScreen) {
 		for (int i = 0; i < 3; ++i) s->items[s->nItems++] = (SuItem) { { m, top + i * (h + gap), w, h }, SU_ITEM_CHOICE, 0, i };
 		break;
 	}
+	case SU_GAMES: {
+		/* a folder key per system, the Game Boy ones with a switch beside it; then which games are listed */
+		bool slim = r.w < px * 170; /* (a phone held upright: three lines in a key, the pair one over the other) */
+		int h = SDL_min(px * (slim ? 34 : 25), (bottom - top - px * (slim ? 59 : 40)) / 3 - gap), y = top, sw = px * 30, half = slim ? w : (w - gap) / 2;
+		for (int i = 0; i < SYS_COUNT; ++i, y += h + gap) {
+			s->items[s->nItems++] = (SuItem) { { m, y, i == SYS_GBA ? w : w - sw - gap, h }, SU_ITEM_FOLDER, -1, i };
+			if (i != SYS_GBA) s->items[s->nItems++] = (SuItem) { { m + w - sw, y, sw, h }, SU_ITEM_SYSTEM, -1, i };
+		}
+		y += px * 9;
+		for (int i = 0; i < 2; ++i) s->items[s->nItems++] = (SuItem) { { slim ? m : m + i * (half + gap), slim ? y + i * (int) (px * 19) : y, half, (int) (px * 16) }, SU_ITEM_CHOICE, 0, i };
+		break;
+	}
 	}
 	su_buttons(s, scr);
 	if (s->sel >= s->nItems) s->sel = s->nItems - 1;
@@ -6164,6 +6688,7 @@ static void su_move(Setup* s, int dx, int dy) {
 		bool ahead = dx ? (dx > 0 ? b.x >= a.x + a.w - 1 : b.x + b.w <= a.x + 1) : (dy > 0 ? b.y >= a.y + a.h - 1 : b.y + b.h <= a.y + 1);
 		if (!ahead || along <= 0) continue;
 		long d = (long) along + (long) across * 3;
+		if (dy && s->step == SU_GAMES) d = (long) along * 1000 + across; /* (its rows' keys differ in width: the next row, never past it) */
 		if (best < 0 || d < bestD || (d == bestD && b.x < s->items[best].r.x)) best = i, bestD = d; /* (a tie: the left one) */
 	}
 	if (best >= 0) s->sel = best;
@@ -6171,7 +6696,9 @@ static void su_move(Setup* s, int dx, int dy) {
 
 /* the item that shows the step's choice (or Next), for the focus as a step opens */
 static int su_first(const Setup* s) {
-	for (int i = 0; i < s->nItems; ++i) {
+	if (s->step == SU_GAMES && !s->dirThere[SYS_GBA]) return 0; /* (the GBA folder, to be chosen) */
+	bool byChoice = s->step != SU_GAMES; /* (step 7: Next, everything already as found) */
+	for (int i = 0; byChoice && i < s->nItems; ++i) {
 		const SuItem* it = &s->items[i];
 		if (it->kind == SU_ITEM_CHOICE && it->group == 0 && it->value == s->choice[s->step][0]) return i;
 	}
@@ -6197,6 +6724,7 @@ static const char* su_choice_name(const Setup* s, int group, int value, const ch
 		return value == 0 ? N_("Crisp pixels") : value == 1 ? N_("Like a GBA screen") : N_("Smooth");
 	case 4: return value ? N_("Let me turn them") : N_("Turn on their own");
 	case 5: return value ? N_("HOME only") : N_("Tap or HOME");
+	case SU_GAMES: return value ? N_("All games") : N_("Supported games only");
 	}
 	return "";
 }
@@ -6828,7 +7356,7 @@ static void su_list_picture(Setup* s, int scr, SDL_Rect a) {
 	(void) s;
 	float px = su_px(scr), rh = SDL_min(px * 22, a.h / 3 - px * 2), gap = px * 3;
 	static const char* const names[3] = { N_("Game 1"), N_("Game 2"), N_("Game 3") };
-	static const char* const subs[3] = { N_("Played today"), N_("Played yesterday"), N_("Not played yet") };
+	static const char* const subs[3] = { N_("Last played today"), N_("Last played yesterday"), N_("Not played yet") };
 	for (int i = 0; i < 3; ++i) {
 		SDL_Rect r = { a.x, a.y + i * (rh + gap), a.w, rh };
 		ui_key(scr, r, px * 3, i == 0 ? KEY_SEL : KEY_PLAIN);
@@ -6927,9 +7455,9 @@ static void su_report_picture(Setup* s, int scr, SDL_Rect a) {
 }
 
 /* a card's picture (steps 2 and 6) in the box a */
-static void su_card_icon(Setup* s, int scr, SDL_Rect a, int value, bool onAccent) {
+static void su_card_icon(Setup* s, int scr, SDL_Rect a, int value, bool sel) {
 	float px = su_px(scr), cx = a.x + a.w / 2, cy = a.y + a.h / 2;
-	SDL_Color ink = onAccent ? C_TEXT : su_ink();
+	SDL_Color ink = sel ? ui_sel_ink() : su_ink(); /* (dark on the dark theme's light highlighted key, white on the light theme's) */
 	int cell = SDL_max(2, SDL_min(a.w / 22, a.h / 16));
 	if (s->step == 1) {
 		su_pix_icon(scr, value == SU_PLAY_BUTTONS ? suIconHandheld : value == SU_PLAY_PAD ? suIconPad : suIconFinger, cx, cy, cell, ink);
@@ -6949,6 +7477,87 @@ static void su_card_icon(Setup* s, int scr, SDL_Rect a, int value, bool onAccent
 	}
 }
 
+/* "Selected" on the key of a choice made (the owner, Dec 29, 2026: the highlighted key and the chosen one were
+ * hard to tell apart). Its size; drawn with its left edge at x, centred on cy. */
+static int su_tag_w(int scr) {
+	float px = su_px(scr);
+	return ui_font_width(TF_BOLD, SDL_max(7, (int) (px * 3.5f)), tr("Selected")) + px * 6;
+}
+static void su_tag(int scr, int x, int cy, bool sel) {
+	float px = su_px(scr);
+	int h = px * 8;
+	/* (opaque, and light on a light key: its words take the ink of what they're on) */
+	bool light = ui_theme_light();
+	SDL_Color c = sel ? (light ? ui_accent_color(AC_SEL_EDGE) : (SDL_Color) { 172, 174, 182, 255 }) : light ? (SDL_Color) { 242, 240, 250, 255 } : ui_accent_color(AC_HEADER);
+	ui_fill_round(scr, (SDL_Rect) { x, cy - h / 2, su_tag_w(scr), h }, c, h / 2);
+	ui_font_text(scr, TF_BOLD, x + su_tag_w(scr) / 2, cy, SDL_max(7, (int) (px * 3.5f)), tr("Selected"), C_TEXT, 0);
+}
+
+/* "12 supported, 85 all" */
+static void su_count_text(const Setup* s, int sys, char* out, size_t n) {
+	if (s->picking == sys) snprintf(out, n, "%s", tr("Choosing..."));
+	else if (!s->dirShown[sys][0]) out[0] = 0;
+	else if (!s->dirThere[sys]) snprintf(out, n, "%s", tr("Not found"));
+	else snprintf(out, n, tr("%d supported, %d all"), s->nSup[sys], s->nAll[sys]);
+}
+/* step 7's keys: a system's name and what its folder holds, the folder under them; and its switch */
+static void su_draw_system(Setup* s, int scr, const SuItem* it, bool sel) {
+	float px = su_px(scr);
+	SDL_Rect b = it->r;
+	int sys = it->value, x = b.x + px * 5, room = b.w - px * 10, cap = px * 4;
+	bool on = s->on[sys];
+	if (it->kind == SU_ITEM_SYSTEM) {
+		ui_key(scr, b, px * 3, sel ? KEY_SEL : on ? KEY_LIT : KEY_PLAIN);
+		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, on ? N_("On") : N_("Off"), C_TEXT);
+		return;
+	}
+	ui_key(scr, b, px * 3, sel ? KEY_SEL : KEY_PLAIN);
+	char count[120];
+	su_count_text(s, sys, count, sizeof(count));
+	SDL_Color dim = sel ? C_TEXT : C_DIM;
+	bool slim = screens[scr].rect.w < px * 170;
+	int y1 = b.y + b.h * (slim ? 24 : 33) / 100, y2 = b.y + b.h * (slim ? 51 : 70) / 100;
+	int nw = su_fit_text(scr, TF_BOLD, x, y1, px * 5, room, sysName[sys], C_TEXT, true);
+	int cw = ui_font_width_as_is(TF_BODY, cap, count), cc = cap;
+	while (!slim && cc > 8 && nw + px * 4 + cw > room) cw = ui_font_width_as_is(TF_BODY, --cc, count);
+	if (slim) su_fit_text(scr, TF_BODY, x, b.y + b.h * 79 / 100, cap, room, count, dim, true);
+	else ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 5, y1, cc, count, dim, 1);
+	char where[SYS_DIRS_MAX];
+	snprintf(where, sizeof(where), "%s", s->dirShown[sys][0] ? s->dirShown[sys] : tr("Choose a folder"));
+	for (char* p = where; *p; ++p)
+		if (*p == ':') *p = ' ';
+	su_fit_text(scr, TF_BODY, x, y2, cap, room, where, dim, true);
+}
+
+/* step 7's picture: a cartridge for each system, lit while its games are listed, with how many will be */
+static void su_games_picture(Setup* s, int scr, SDL_Rect box) {
+	static const char* const gba[] = { "XXXXXXXXXXXXXX", "X............X", "X.XXXXXXXXXX.X", "X.XXXXXXXXXX.X", "X.XXXXXXXXXX.X", "X............X", "XX.X.X.X.X.XXX", NULL };
+	static const char* const gb[] = { "XXXXXXXXXX.", "X.........X", "X.XXXXXXX.X", "X.XXXXXXX.X", "X.XXXXXXX.X", "X.XXXXXXX.X", "X.XXXXXXX.X", "X.........X", "X...XXX...X", "X....X....X", "XXXXXXXXXXX", NULL };
+	float px = su_px(scr);
+	int w = box.w / SYS_COUNT, cell = SDL_max(1, SDL_min(w / 20, (box.h - (int) (px * 24)) / 12)), cap = px * 5;
+	for (int i = 0; i < SYS_COUNT; ++i) {
+		bool on = s->on[i] && s->dirThere[i];
+		int cx = box.x + w * i + w / 2, cy = box.y + cell * 6;
+		SDL_Color c = on ? ui_accent_color(AC_LIT_MID) : C_DIM;
+		if (!on) c.a = 110;
+		su_pix_icon(scr, i == SYS_GBA ? gba : gb, cx, cy, cell, c);
+		int nw = ui_font_width_as_is(TF_BOLD, cap, sysName[i]), nc = cap;
+		while (nc > 8 && nw > w - px * 4) nw = ui_font_width_as_is(TF_BOLD, --nc, sysName[i]);
+		ui_font_text_as_is(scr, TF_BOLD, cx, cy + cell * 6 + px * 7, nc, sysName[i], on ? C_TEXT : C_DIM, 0);
+		char line[80];
+		int n = s->choice[SU_GAMES][0] == 1 ? s->nAll[i] : s->nSup[i];
+		if (on) snprintf(line, sizeof(line), trn("%d game", "%d games", n), n);
+		else snprintf(line, sizeof(line), "%s", s->on[i] ? tr("No folder") : tr("Off"));
+		ui_font_text_as_is(scr, TF_BODY, cx, cy + cell * 6 + px * 16, px * 4, line, on ? C_TEXT : C_DIM, 0);
+	}
+}
+
+/* is this the last step of setup here (some are skipped on some devices)? */
+static int su_next(int step, int dir);
+static bool su_last(int step) {
+	return step < SU_SETUP && su_next(step, 1) >= SU_SETUP;
+}
+
 static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 	SDL_Rect r = screens[scr].rect;
 	float px = su_px(scr), m = px * 6;
@@ -6958,16 +7567,20 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		SuItem* it = &s->items[i];
 		SDL_Rect b = it->r;
 		bool sel = i == s->sel;
+		if (it->kind == SU_ITEM_FOLDER || it->kind == SU_ITEM_SYSTEM) {
+			su_draw_system(s, scr, it, sel);
+			continue;
+		}
 		if (it->kind != SU_ITEM_CHOICE) {
 			bool next = it->kind == SU_ITEM_NEXT;
 			ui_key(scr, b, px * 3, sel ? KEY_SEL : next ? KEY_LIT : KEY_PLAIN);
-			const char* word = next ? (s->step == SU_SETUP - 1 || s->step == SU_STEPS - 1 ? N_("Done") : N_("Next")) : (s->step == 0 ? N_("Skip setup") : N_("Back"));
+			const char* word = next ? (s->step == SU_STEPS - 1 ? N_("Done") : N_("Next")) : (s->step == 0 ? N_("Skip setup") : N_("Back"));
 			ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, word, C_TEXT);
 			continue;
 		}
 		bool lit = it->value == s->choice[s->step][it->group];
-		ui_key(scr, b, px * 3, sel ? KEY_SEL : lit ? KEY_LIT : KEY_PLAIN);
-		int cy = b.y + b.h / 2;
+		ui_key(scr, b, px * 3, sel ? KEY_SEL : lit ? KEY_CHOSEN : KEY_PLAIN);
+		int cy = b.y + b.h / 2, tagW = su_tag_w(scr);
 		if (s->step == 0) {
 			int i2 = it->value;
 			if (i2 == 0) {
@@ -6975,6 +7588,7 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 				char sys[120];
 				snprintf(sys, sizeof(sys), tr("System language %s"), sy >= 0 ? i18nLangs[sy].autonym : "English");
 				ui_font_text(scr, TF_BOLD, b.x + px * 6, cy, px * 5, "Automatic", C_TEXT, -1);
+				if (lit) su_tag(scr, b.x + px * 6 + ui_font_width(TF_BOLD, px * 5, "Automatic") + px * 5, cy, sel);
 				ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 6, cy, px * 4, sys, sel || lit ? C_TEXT : C_DIM, 1);
 			} else {
 				const I18nLang* L = s->lang[i2] >= 0 ? &i18nLangs[s->lang[i2]] : NULL;
@@ -6986,7 +7600,8 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 					int room = b.x + b.w - px * 5 - nx, nc = px * 4;
 					while (nc > 6 && ui_font_width_as_is(TF_BODY, nc, note) > room) --nc;
 					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, cy, px * 5, name, C_TEXT, -1);
-					if (ui_font_width_as_is(TF_BODY, nc, note) <= room)
+					if (lit) su_tag(scr, b.x + b.w - px * 5 - tagW, cy, sel);
+					else if (ui_font_width_as_is(TF_BODY, nc, note) <= room)
 						ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 5, cy, nc, note, sel || lit ? C_TEXT : C_DIM, 1);
 				} else if (L && L->status == I18N_MACHINE) {
 					const char* note = i18n_tr_in(L->code, "machine translated");
@@ -6994,8 +7609,10 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 					if (nw > room) nc = nc * room / nw;
 					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 35 / 100, px * 5, name, C_TEXT, -1);
 					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 72 / 100, nc, note, sel || lit ? C_TEXT : C_DIM, -1);
+					if (lit) su_tag(scr, b.x + b.w - px * 5 - tagW, b.y + b.h * 35 / 100, sel);
 				} else {
 					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, cy, px * 5, name, C_TEXT, -1);
+					if (lit) su_tag(scr, b.x + b.w - px * 5 - tagW, cy, sel);
 				}
 			}
 			continue;
@@ -7004,10 +7621,9 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		const char* name = su_choice_name(s, it->group, it->value, &note);
 		bool card = (s->step == 1 || s->step == 5) && !s->onePic.w;
 		if (card) {
-			/* a tall card: a mark top right when chosen, the picture, the name and its note at the bottom */
-			int d = px * 6;
-			ui_fill_round(scr, (SDL_Rect) { b.x + b.w - px * 4 - d, b.y + px * 4, d, d }, lit ? C_TEXT : (SDL_Color) { 0, 0, 0, 60 }, d / 2);
-			su_card_icon(s, scr, (SDL_Rect) { b.x + px * 6, b.y + px * 12, b.w - px * 12, b.h - px * (note ? 36 : 30) }, it->value, lit && !(sel && !ui_theme_light()));
+			/* a tall card: "Selected" top right when chosen, the picture, the name and its note at the bottom */
+			if (lit) su_tag(scr, b.x + b.w - px * 4 - tagW, b.y + px * 8, sel);
+			su_card_icon(s, scr, (SDL_Rect) { b.x + px * 6, b.y + px * 12, b.w - px * 12, b.h - px * (note ? 36 : 30) }, it->value, sel);
 			int ny = b.y + b.h - px * (note ? 18 : 12);
 			ui_font_wrap(scr, TF_BOLD, b.x + px * 6, ny - px * 3, b.w - px * 12, px * 5, tr(name), C_TEXT);
 			if (note) {
@@ -7021,6 +7637,7 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 			int hk = it->value == 1 ? su_hotkey(scr, 0, 0, px * 7, cfg, HK_TOGGLE, false) : 0;
 			bool under = it->value == 0 || hk;
 			ui_label(scr, b.x + b.w / 2, under ? b.y + b.h * 32 / 100 : cy, px * 6, name, C_TEXT);
+			if (lit) su_tag(scr, b.x + b.w - px * 4 - tagW, b.y + px * 8, sel);
 			int uy = b.y + b.h * 72 / 100;
 			if (hk) su_hotkey(scr, b.x + b.w / 2 - hk / 2, uy, px * 7, cfg, HK_TOGGLE, true);
 			else if (under) {
@@ -7032,8 +7649,18 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		} else if (note) {
 			ui_label(scr, b.x + b.w / 2, b.y + b.h * 2 / 5, px * 5, name, C_TEXT);
 			ui_font_text(scr, TF_BODY, b.x + b.w / 2, b.y + b.h * 3 / 4, px * 4, note, sel || lit ? C_TEXT : C_DIM, 0);
+			if (lit) su_tag(scr, b.x + b.w - px * 4 - tagW, cy, sel);
+		} else if (lit && ui_label_width(scr, px * 5, name) / 2 + tagW + px * 7 > b.w / 2 && ui_label_width(scr, px * 5, name) + tagW + px * 13 <= b.w) {
+			/* (too long a name to have it beside it in the middle: the name on the left) */
+			ui_font_text(scr, TF_BOLD, b.x + px * 5, cy, px * 5, name, C_TEXT, -1);
+			su_tag(scr, b.x + b.w - px * 4 - tagW, cy, sel);
+		} else if (lit && ui_label_width(scr, px * 5, name) / 2 + tagW + px * 7 > b.w / 2) {
+			/* (no room beside it at all: under it) */
+			ui_label(scr, b.x + b.w / 2, b.y + b.h * 32 / 100, px * 5, name, C_TEXT);
+			su_tag(scr, b.x + (b.w - tagW) / 2, b.y + b.h * 73 / 100, sel);
 		} else {
 			ui_label(scr, b.x + b.w / 2, cy, px * 5, name, C_TEXT);
+			if (lit) su_tag(scr, b.x + b.w - px * 4 - tagW, cy, sel);
 		}
 	}
 	/* what goes round them */
@@ -7069,7 +7696,13 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 	} else if (s->step == 5) {
 		su_pix_icon(scr, suIconFinger, r.w / 2, px * 60, px * 3, su_ink());
 		su_wrap_centred(scr, TF_BOLD, r.w / 2, px * 84, r.w - m * 4, px * 5, tr("Tap the screen during a game to pause it."), C_TEXT, true);
-	} else if (s->step == 6) {
+	} else if (s->step == SU_GAMES) {
+		SDL_Rect a = s->items[s->nItems - 4].r; /* (the pair before Back and Next) */
+		ui_font_text(scr, TF_BOLD, m, a.y - px * 5, cap, tr("Games shown"), C_TEXT, -1);
+		int y = s->items[s->nItems - 3].r.y + a.h + px * 7;
+		if (s->dirNote[0]) ui_font_wrap(scr, TF_BODY, m, y - cap, r.w - m * 2, cap, s->dirNote, C_GOLD);
+		else later = N_("You can change your folders and these choices later in the System menu."), laterY = y;
+	} else if (s->step == SU_R_BAR) {
 		/* the quick bar as a game draws it, over a picture, at whole pixels; the swipe's arrow beside it */
 		/* (the 3DS: the picture at its own size, just under the step line; "Or press" beside Back and Next) */
 		bool ctr = ui_ctr_menus() && !oneScreen;
@@ -7092,11 +7725,11 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 			ui_font_text(scr, TF_BODY, x, y, cap, tr("Or press"), C_DIM, -1);
 			su_hotkey(scr, x + ow, y, px * 7, cfg, HK_BAR, true);
 		}
-	} else if (s->step == 7) {
+	} else if (s->step == SU_R_LIST) {
 		/* the game list: two games and a third, Y on the first */
 		int top = oneScreen ? px * 34 : SDL_max(px * 16, (r.h - px * 20 - px * 72) / 2), w = SDL_min(r.w - m * 2, px * 150);
 		su_list_picture(s, scr, (SDL_Rect) { r.w / 2 - w / 2, top, w, r.h - top - px * 34 });
-	} else if (s->step == 8) {
+	} else if (s->step == SU_R_BUG) {
 		int w = SDL_min(r.w - m * 2, (int) (px * 260));
 		int top = oneScreen ? su_wrap_centred(scr, TF_BODY, r.w / 2, px * 20, r.w - m * 4, cap, tr(su_report_words), C_DIM, true) + px * 4 : (int) m;
 		su_report_picture(s, scr, (SDL_Rect) { r.w / 2 - w / 2, top, w, s->items[0].r.y - px * 5 - top });
@@ -7112,17 +7745,21 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 	if (s->onePic.w) su_step_picture(s, scr, s->onePic);
 	if (oneScreen) {
 		/* (no other screen: the title over the choices) */
-		if (!s->onePic.w || s->step == 4) ui_font_text(scr, TF_BOLD, m, s->step >= SU_SETUP ? px * 11 : px * 23, px * 7, tr(su_title(s)), C_TEXT, -1);
+		if (s->step == SU_GAMES) su_fit_text(scr, TF_BOLD, m, px * 23, px * 7, r.w - m * 2, tr(su_title(s)), C_TEXT, true);
+		else if (!s->onePic.w || s->step == 4) ui_font_text(scr, TF_BOLD, m, s->step >= SU_SETUP ? px * 11 : px * 23, px * 7, tr(su_title(s)), C_TEXT, -1);
 		if (s->step == 4) su_pages_words(scr, px * 30, su_pages_what, true);
-		if (s->step == 6 || s->step == 7)
-			su_wrap_centred(scr, TF_BODY, r.w / 2, px * 22, r.w - m * 4, cap, s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar.") : tr("Press Y on a game, or hold it, for its per-game settings."), C_DIM, true);
+		if (s->step == SU_R_BAR || s->step == SU_R_LIST)
+			su_wrap_centred(scr, TF_BODY, r.w / 2, px * 22, r.w - m * 4, cap, s->step == SU_R_BAR ? tr("Swipe up from the bottom edge for the quick bar.") : tr("Press Y on a game, or hold it, for its per-game settings."), C_DIM, true);
 	}
 }
 
 /* HW-18: the New 3DS skips How do you play (its own buttons, always: their settings keep their defaults), and
  * Your screens asks only for the frame (its two screens are fixed: no placement) */
 static bool su_skipped(int step) {
-	return ui_ctr_menus() && step == 1;
+#ifdef __wasi__
+	if (step == SU_GAMES) return true; /* (the web player's games are the ones it's given: no folders) */
+#endif
+	return ui_ctr_menus() && (step == 1 || step == SU_GAMES); /* (GBA games only, in the one folder) */
 }
 static int su_next(int step, int dir) {
 	do step += dir;
@@ -7136,7 +7773,7 @@ static void su_draw_bottom(Setup* s, int scr, bool oneScreen) {
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	s->topHit[0] = s->topHit[1] = (SDL_Rect) { 0, 0, 0, 0 };
 	if (s->step < SU_SETUP) {
-		/* a dot per step, then "First-time setup, step N of 6" (the reminders after it have neither) */
+		/* a dot per step, then "First-time setup, step N of 7" (the reminders after it have neither) */
 		int cy = px * 9, d = px * 2, x = m;
 		int shown = 0, at = 0;
 		for (int i = 0; i < SU_SETUP; ++i) {
@@ -7243,7 +7880,7 @@ static void su_draw_top_text(Setup* s, int scr) {
 	int logoH = px * (pic ? 26 : 40);
 	int lw = brandW[BRAND_LOGO] && brandH[BRAND_LOGO] ? brandW[BRAND_LOGO] * logoH / brandH[BRAND_LOGO] : logoH * 3;
 	int cx = pic ? m + lw / 2 + px * 4 : r.w / 2;
-	int ly = s->step == 0 ? px * 16 : s->step == 8 ? px * 24 : px * 40;
+	int ly = s->step == 0 ? px * 16 : s->step == SU_R_BUG ? px * 24 : s->step == SU_GAMES ? px * 20 : px * 40;
 	if (pic) ly = px * 48;
 	draw_brand(scr, BRAND_LOGO, cx - lw / 2, ly, logoH);
 	int ty = ly + logoH + px * 4;
@@ -7253,10 +7890,12 @@ static void su_draw_top_text(Setup* s, int scr) {
 		su_screens_picture(s, scr, box);
 	} else {
 		int maxW = r.w - m * 4;
-		const char* t = s->step == 6 ? tr("Swipe up from the bottom edge for the quick bar")
-		              : s->step == 7 ? tr("Press Y on a game for its per-game settings") : tr(su_title(s));
+		const char* t = s->step == SU_R_BAR ? tr("Swipe up from the bottom edge for the quick bar")
+		              : s->step == SU_R_LIST ? tr("Press Y on a game for its per-game settings") : tr(su_title(s));
 		int y = su_wrap_centred(scr, TF_BOLD, r.w / 2, ty, maxW, px * 8, t, C_TEXT, true);
-		if (s->step == 8) {
+		if (s->step == SU_GAMES) {
+			su_games_picture(s, scr, (SDL_Rect) { m * 3, y + (int) (px * 8), r.w - m * 6, r.h - y - (int) (px * 30) });
+		} else if (s->step == SU_R_BUG) {
 			su_wrap_centred(scr, TF_BODY, r.w / 2, y + px * 4, maxW, ui_ctr_menus() ? 9 : px * 4, tr(su_report_words), C_DIM, true);
 		} else if (s->step == 0) {
 			la_words(scr, y + px * 6, px * 6, r.w - px * 24, true);
@@ -7303,6 +7942,10 @@ static void su_draw_top(Setup* s, int scr) {
 
 static void su_open_step(Setup* s, int step, int scr, bool oneScreen) {
 	s->step = step;
+	if (step == SU_GAMES && !s->counted) {
+		for (int i = 0; i < SYS_COUNT; ++i) su_count(s, i); /* (every system's: what there is to turn on) */
+		s->counted = true;
+	}
 	su_layout(s, scr, oneScreen);
 	s->sel = su_first(s);
 	s->openedAt = SDL_GetTicks();
@@ -7313,17 +7956,17 @@ static void su_open_step(Setup* s, int step, int scr, bool oneScreen) {
 static void su_finish(Setup* s, bool skipped) {
 	Config* cfg = s->cfg;
 	snprintf(cfg->language, sizeof(cfg->language), "%s", s->code[s->choice[0][0]]);
-	cfg->languageAsked = true;
+	cfg->languageAsked = cfg->setupDone = true;
 	char path[1100];
 	mkdirs(cfg->stateDir);
 	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg->stateDir);
-	const char* kv[2][2] = { { "language", cfg->language }, { "language_asked", "1" } };
-	config_kv_update(path, "# written by gba-ds's menus; overrides gba-ds.cfg", 2, kv);
+	const char* kv[3][2] = { { "language", cfg->language }, { "language_asked", "1" }, { "setup_done", "1" } };
+	config_kv_update(path, "# written by gba-ds's menus; overrides gba-ds.cfg", 3, kv);
 	fprintf(stderr, "language: kept %s (%s)\n", cfg->language, la_code_in_use(s, s->choice[0][0]));
 	fprintf(stderr, "setup: %s\n", skipped ? "skipped" : "done");
 }
 
-/* First-time setup (GEN-18): a first install, before the game list or the first pause,
+/* First-time setup (GEN-18): a first install or one that never had it, before the game list or the first pause,
  * and System > Run setup again. Until it ends, language_asked = 0 stays in prefs.cfg. */
 void library_setup(Config* cfg) {
 	static Setup st;
@@ -7365,6 +8008,9 @@ void library_setup(Config* cfg) {
 
 	bool done = false, skipped = false, waitRelease = true;
 	Uint32 releasedAt = 0;
+	int shownStep = -1; /* the step on screen, and since when */
+	int shownFrames = 0;
+	Uint32 shownAt = 0;
 	enum UiFace faceWas = ui_face_now();
 	ui_face(UI_FACE_MENU); /* (GEN-19: a menu, over the whole of one display) */
 	int scr = ui_touch_screen(), top = ui_other_screen();
@@ -7377,7 +8023,11 @@ void library_setup(Config* cfg) {
 		scr = ui_touch_screen(), top = ui_other_screen();
 		bool oneScreen = top == scr;
 		su_layout(s, scr, oneScreen);
+		su_dir_poll(s);
 		int act = -1, go = 0; /* act: an item pressed; go: +1 Next, -1 Back */
+		/* A step takes no choice, Next or Back until it has been up for a moment: a second press, or a tap
+		 * waiting from while its pictures were made, went through a step nobody saw (a Thor, Dec 29, 2026) */
+		const bool settled = s->step == shownStep && shownFrames >= SU_SETTLE_FRAMES && now - shownAt >= SU_SETTLE_MS;
 		bool themeTap = false, colorTap = false;
 		Pointer pt;
 		while (ui_next_pointer(&pt)) {
@@ -7387,7 +8037,7 @@ void library_setup(Config* cfg) {
 			else if (pt.screen == top && SDL_PointInRect(&q, &s->topHit[1])) colorTap = true;
 			else if (pt.screen == scr) {
 				for (int i = 0; i < s->nItems; ++i)
-					if (SDL_PointInRect(&q, &s->items[i].r)) s->sel = i, act = i;
+					if (settled && SDL_PointInRect(&q, &s->items[i].r)) s->sel = i, act = i;
 			}
 		}
 		if (waitRelease) {
@@ -7401,9 +8051,9 @@ void library_setup(Config* cfg) {
 			if (btn_pressed(B_DOWN)) su_move(s, 0, 1);
 			if (btn_pressed(B_LEFT)) su_move(s, -1, 0);
 			if (btn_pressed(B_RIGHT)) su_move(s, 1, 0);
-			if (btn_pressed(B_A)) act = s->sel;
-			if (btn_pressed(B_START)) go = 1;
-			if (btn_pressed(B_B) && s->step > 0 && s->step != SU_SETUP) go = -1;
+			if (settled && btn_pressed(B_A)) act = s->sel;
+			if (settled && btn_pressed(B_START)) go = 1;
+			if (settled && btn_pressed(B_B) && s->step > 0 && s->step != SU_SETUP) go = -1;
 			if (btn_pressed(B_Y) && s->step < SU_SETUP) themeTap = true;
 			if (btn_pressed(B_X) && s->step < SU_SETUP) colorTap = true;
 		}
@@ -7420,7 +8070,13 @@ void library_setup(Config* cfg) {
 			SuItem* it = &s->items[act];
 			if (it->kind == SU_ITEM_NEXT) go = 1;
 			else if (it->kind == SU_ITEM_BACK) go = s->step == 0 ? 2 : -1;
-			else if (s->step == 0) {
+			else if (it->kind == SU_ITEM_FOLDER) su_dir_pick(s, it->value), waitRelease = true;
+			else if (it->kind == SU_ITEM_SYSTEM) {
+				s->dirNote[0] = 0;
+				if (s->on[it->value]) s->on[it->value] = false;
+				else if (s->dirThere[it->value]) s->on[it->value] = true;
+				else su_dir_pick(s, it->value), waitRelease = true;
+			} else if (s->step == 0) {
 				if (it->value == s->choice[0][0]) go = 1; /* (A on the language picked keeps it) */
 				else {
 					s->choice[0][0] = it->value;
@@ -7435,8 +8091,8 @@ void library_setup(Config* cfg) {
 			done = skipped = true;
 		} else if (go == 1) {
 			su_write(s);
-			/* (setup ends with step 6: closing the app on a reminder doesn't bring it back) */
-			if (s->step == SU_SETUP - 1) su_finish(s, false);
+			/* (setup ends with step 7: closing the app on a reminder doesn't bring it back) */
+			if (su_last(s->step)) su_finish(s, false);
 			if (s->step == SU_STEPS - 1) done = true;
 			else su_open_step(s, su_next(s->step, 1), scr, oneScreen);
 		} else if (go == -1 && s->step > 0) {
@@ -7447,6 +8103,8 @@ void library_setup(Config* cfg) {
 		if (!oneScreen) su_draw_top(s, top);
 		su_draw_bottom(s, scr, oneScreen);
 		ui_present();
+		if (shownStep != s->step) shownStep = s->step, shownFrames = 0, shownAt = SDL_GetTicks();
+		++shownFrames;
 		SDL_Delay(15);
 	}
 	ui_face(faceWas);
@@ -8366,9 +9024,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 #ifndef __3DS__ /* (its list doesn't look for slots: prev_info) */
 	start_from_newest(cfg, &games[chosen]);
 #endif
-	/* (Recently played) */
-	mark_find(outPath, true)->played = (long long) time(NULL);
-	marks_save(cfg);
+	library_note_played(cfg, outPath); /* (Recently played) */
 	f = fopen(lastFile, "w");
 	if (f) {
 		fprintf(f, "%s\n", outPath);
