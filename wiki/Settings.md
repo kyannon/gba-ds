@@ -5,7 +5,7 @@ Most of these can also be changed in the app: **Settings** in the game list (all
 Four files are read in order, later ones winning:
 1. `gba-ds.cfg` (on Linux, then `~/.config/gba-ds/gba-ds.cfg` if there is one);
 2. `states/prefs.cfg`: what you changed in the app for all games: the game list's Settings pages, and the pause menu's rows changed for **All games** (plus the quick bar's pin and the shader hotkey's last choice). It holds only the settings you changed, so a line in `gba-ds.cfg` still counts until you change that setting in the app. GBA DS rewrites this file; to go back to `gba-ds.cfg`'s value, delete the line from `prefs.cfg` (or use Reset settings to defaults, below).
-3. `states/library.cfg`: the game list's view (list or grid) and order (A to Z or recently played), Settings > System's Save States, RetroArch's State Folder, GBA BIOS and Show ROM Path, and, on Android, the ROM folder, the save folder and the saves' type (Settings > System > Folders);
+3. `states/library.cfg`: the game list's view (list or grid) and order (A to Z or recently played), Settings > System's Save States, RetroArch's State Folder, GBA BIOS and Show ROM Path, the folders you chose for GBA, Game Boy and Game Boy Color games, and, on Android, the save folder and the saves' type (Settings > System > Folders);
 4. `states/hotkeys.cfg`: what you chose in Settings > Controls > Hotkeys.
 
 Updating from the game list (Settings > System > Updates) keeps your `gba-ds.cfg`. Unzipping a new release by hand replaces it, so keep a copy of your changes first.
@@ -16,7 +16,12 @@ In the game list's Settings > System, **Reset settings to defaults** puts every 
 
 | Option | Default | |
 |---|---|---|
-| `rom_dir` | `/storage/roms/gba` (Android: `ROMs/gba`) | Folders to list, subfolders included. Several: separate with `:`. |
+| `rom_dir` | `/storage/roms/gba` (Android: the folder you choose) | Your GBA folders, subfolders included. Several: separate with `:`. |
+| `gba_dir` | empty | The GBA folder chosen in the app (Settings > System > GBA folder). When set, it's used instead of `rom_dir`. Not used on Android. |
+| `scan_gb` | `0` | `1` lists Game Boy games. In Settings > System > Game Boy games. |
+| `gb_dir` | empty | Your Game Boy folder. Empty: the `gb` folder beside the GBA one (Android: none until you choose one). |
+| `scan_gbc` | `0` | `1` lists Game Boy Color games. In Settings > System > Game Boy Color games. |
+| `gbc_dir` | empty | Your Game Boy Color folder. Empty: the `gbc` folder beside the GBA one (Android: none until you choose one). |
 | `show_all` | `0` | `1` lists every GBA ROM, not just games with second-screen support. The others play on one screen. The **Supported** / **All** button in the game list switches it. |
 | `language` | `auto` | The interface's language: `auto` (the system's), or `en`, `es`, `de`, `fr`, `it`, `pt`, `ja`, `ko`, `zh_CN`, `zh_TW`. In Settings > System > Language (its top row), for all games. Text that isn't translated stays in English. The first step of first-time setup, the first time GBA DS starts after it's installed (`language_asked = 1` in `states/prefs.cfg` once setup ends). See [[Languages]]. |
 | `name_tags` | `0` | `1` keeps tags like `(USA)` and `(En,Fr,De)` in game names. |
