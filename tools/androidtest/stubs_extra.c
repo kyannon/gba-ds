@@ -45,3 +45,12 @@ void android_rotation_set(int mode) { stubRotation = mode; }
 /* the relayout after a display change (no displays come and go here) */
 bool android_relayout_save(void) { return false; }
 bool android_relayout_resume(void) { return false; }
+
+/* the performance hints and GammaOS's Dual-Stack Display: nothing to do here */
+static bool stubMenus;
+void android_perf_ui(bool on) { stubMenus = on; }
+void android_perf_input(void) {}
+void android_perf_tick(void) {}
+bool android_menus_up(void) { return stubMenus; }
+bool android_still_watch(void) { return getenv("STUB_AYN") != NULL; } /* HW-7 */
+int android_gammaos_dualstack(void) { return -1; }

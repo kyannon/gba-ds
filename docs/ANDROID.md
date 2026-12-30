@@ -840,6 +840,8 @@ one session"). Empty after each release.
 
 - Fixed (every system, not only Android): the game list could stay on "Loading games..." for a very long time when the ROM folder also held other systems' games in `.zip` or `.7z` files (disc images, arcade sets), as when a frontend's whole ROMs folder is picked. (Issue #171, GEN-31.)
 
+- Fixed: on the AYN Thor, the system's Screen Protection could start while you were using GBA DS's menus. It now starts there only when you leave the device alone. (HW-7.)
+
 (Before that: the v1.9.5 line for issue #168's cheats hint moved into CHANGELOG.md on Dec 20, 2026, as did v1.7.1's for issues #87, #124 and #36 on Dec 2. The session notes below stay.)
 
 Branch `android-files-hint` (notes for sessions): GbaDsActivity sets `GBADS_FILES_ACCESS` (1 / 0, from `Environment.isExternalStorageManager()`, 1 before Android 11) beside GBADS_HOME; game.c `files_access_missing` reads it and, while the Cheats screen finds no cheats, its footer shows the hint with `cheats_own_dir`'s folder, the storage's `/storage/emulated/0/` taken off. A player who tapped "Not now" at the first start isn't asked again (`filesNotNow`), so this is where they find out (issue #168: a Thor player's cheats in `GBA DS/cheats` weren't seen; App info's Permissions page says "No permissions requested", as All files access is listed under Special app access). Cases `fz-us-cheats-no-files-access` and `-small` set the variable on the host.

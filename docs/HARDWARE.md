@@ -203,6 +203,16 @@ Two 640x480 screens.
   (not tried on a Thor).
 - The second display hidden while the app is in the background (issue #28,
   Thor report).
+- Its OLED Screen Protection (the pixel refresher, firmware 1.0.0.360 on) must
+  not start while the player is using the menus, and may start once they stop.
+  It goes by how still the picture is, and never starts in a game. A menu is
+  drawn only when something changes, about once a second, so it passed for an
+  idle device after about 30 seconds of button presses (a 2.0-dev tester's
+  recordings, Dec 29, 2026). On an AYN device both screens are drawn every
+  frame for 10 seconds after each press or touch in a menu or the game list
+  (`ui.c` `menu_in_use`, `android.c` `android_still_watch`). How the firmware
+  measures stillness isn't published: this is from what it did.
+  *Not confirmed on a Thor yet.*
 - Trade-off to keep in mind: with a TV plugged in as well, the display chooser
   (HW-13) picks the TV (a plugged-in display comes first since issue #124);
   `second_display` in gba-ds.cfg sets it back.
