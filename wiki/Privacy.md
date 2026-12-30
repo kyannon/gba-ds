@@ -1,10 +1,10 @@
 # Privacy
 
-*Last updated November 22, 2026. This page covers the apps for ROCKNIX, BananaOS, the Stock Linux OS and Android. It is part of GBA DS's wiki; the wiki's history on GitHub keeps every earlier version.*
+*Last updated December 29, 2026. This page covers the apps for ROCKNIX, BananaOS, the Stock Linux OS and Android. It is part of GBA DS's wiki; the wiki's history on GitHub keeps every earlier version.*
 
 GBA DS runs on your device. It has no accounts of its own, no ads and no analytics or crash reporting, and **nobody who works on GBA DS runs a server that it talks to**. Your ROMs, saves, save states and screenshots stay on your device unless you copy them somewhere yourself.
 
-The app uses the network in two cases only, both of which you can switch off.
+The app uses the network by itself in three cases only, all of which you can switch off. It also downloads cheats and patches when you ask for them.
 
 ## RetroAchievements (off unless you sign in)
 
@@ -35,6 +35,14 @@ Once a day, when the game list opens, GBA DS asks GitHub (`api.github.com`) whic
 
 Switch the check off with **Settings > System > Updates > Automatic checks**, or `update_check = 0` in `gba-ds.cfg`.
 
+## Patches (on by default; Linux and Android)
+
+When you first open a game's options, the pause menu or the Patches page, GBA DS downloads the list of patches in [its patch collection](https://github.com/kyannon/gba-patches) from GitHub (`raw.githubusercontent.com`). It does this once each time the app runs. It downloads the whole list and compares it with your game on your device, so GitHub isn't told which games you have. GitHub sees your IP address and the app's name and version, as it does for updates.
+
+If you choose to download a patch, GitHub sees which patch it was.
+
+With **Settings > System > Updates > Automatic checks** switched off, GBA DS gets the list only when you open a game's Patches page.
+
 ## Logs and bug reports
 
 The log (`gba-ds.log`) and **Submit a Bug Report** stay on your device. A bug report is a `.zip` in the `bug-reports` folder, and nothing sends it: you attach it to a GitHub issue if you choose to. It holds your note, the device and system, the settings, a save state of the moment and one from about ten seconds before, the buttons you pressed in between, a picture of both screens, and copies of the log, GBA DS's settings files, and the game's cheats, patch choices and battery save. Passwords and sign-in tokens are taken out. File and folder names, and your RetroAchievements user name, can be in it. The game itself (the ROM) never is. Anything you attach to a public issue is public.
@@ -50,7 +58,7 @@ The [browser version](https://kyannon.github.io/gba-ds/) runs the game inside yo
 | Everything GBA DS makes (saves, states, settings, logs, bug reports, the RetroAchievements token and badges) | your device | until you delete it |
 | Unlocks waiting to be sent | `states/ra/pending.txt` on your device | until sent, at most 60 days |
 | Your RetroAchievements data | RetroAchievements' servers | their policy |
-| Update requests | GitHub's servers | their policy |
+| Update and patch requests | GitHub's servers | their policy |
 | Anything else | nowhere: GBA DS doesn't collect it | |
 
 Since GBA DS collects no personal data of its own and has no servers, it has no server locations, retention periods or data requests to report; the two services above are the only places your data goes, and each has its own policy.

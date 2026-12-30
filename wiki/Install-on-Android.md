@@ -5,7 +5,7 @@ The Android version is made for the **Anbernic RG DS Plus on GammaOS** (Android 
 1. Download the latest `gba-ds-v…-android.apk` from the [Releases page](https://github.com/kyannon/gba-ds/releases).
 2. Open it on the device and install it. Android asks once to allow installing from your file manager or browser; allow it.
 3. Open **GBA DS**. The first time, it explains why it needs **All files access**; tap **Continue**, switch it on for GBA DS on Android's settings page, and go back. It needs this to read ROMs from any folder, and to keep its files in a folder you can reach. (**Not now** goes on without it and doesn't ask again; you can switch it on later in Android's settings.)
-4. Put your ROMs in **`ROMs/gba`** on the internal storage (subfolders are fine; `.gba`, `.zip` or `.7z`), or pick another folder in the game list's **Settings** (tap it, top right, or press **SELECT**) → **Folders** → **Choose ROM folder**.
+4. Choose where your games are. First-time setup asks for your GBA folder, and for Game Boy and Game Boy Color folders if you want those games too. GBA DS reads only the folders you choose, with their subfolders. You can change them in **Settings** (tap it, top right, or press **SELECT**) → **System** → **ROM folders**. Games can be `.gba`, `.zip` or `.7z` files.
 
 **Updating:** in the game list, **Settings** > **System** > **Updates** > **Check now**, then **Update now**: GBA DS downloads the new APK and Android asks you to confirm installing it (GBA DS also offers new versions by itself once a day; see [[Playing#updates]]). Or install the new APK over the old one by hand. Everything is kept either way: release APKs are all signed with the same key.
 
@@ -46,7 +46,7 @@ To keep this folder somewhere else (in a folder for all your emulators, say), us
 
 **Settings** in the game list (tap it, or **SELECT**) has the same pages as everywhere (see [[Settings]]); its **System** page has, on Android, **Language** and **Updates**, **GBA DS in ES-DE** (when ES-DE is installed: see [[Launching from Android frontends]]), and:
 - **Folders**:
-  - **Choose ROM folder**: pick the folder GBA DS lists (Android's folder picker).
+  - **Choose a ROM folder**: pick your GBA folder (Android's folder picker). It's the same setting as **System** → **GBA folder**.
   - **Choose save folder**: keep battery saves in a folder of their own instead of next to the ROMs (**Keep saves next to the games** goes back). The first time you play a game, its save from next to the ROM is copied there (and left where it was). Saves already in the save folder aren't moved back if you switch back: copy them yourself.
   - **Save files: .sav / .srm (RetroArch's)**: `.srm` is the type RetroArch uses. To share each game's save with RetroArch, choose `.srm` and RetroArch's saves folder (`RetroArch/saves`, or the core's folder in it if RetroArch sorts saves by core). A save in the other type is copied over the first time you play a game.
   

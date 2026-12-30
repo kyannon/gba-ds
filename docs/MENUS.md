@@ -209,7 +209,7 @@ opens a grid like the pause menu's (`ls_*`): slots 0 to 9 with their pictures
 and dates, and the Auto save and Quick save where the pause grid has its
 buttons (their pictures: `<state>.png`, now written for the quick and auto
 states too), with the previous auto save between them when there is one
-(GEN-39, game.c `auto_keep_previous`). A (or a second tap) on a state starts the game from it.
+(GEN-40, game.c `auto_keep_previous`). A (or a second tap) on a state starts the game from it.
 Restart starts from the beginning without the automatic state
 (`cfg->skipAutoLoad`, once). A on the list itself starts from the same newest
 state when Auto-load is on (library.c `newest_state`, `start_from_newest`: a slot
@@ -260,8 +260,8 @@ menu. Game options' **Patches** are read on a thread while the page slides in
 if that outlasts the slide by 250 ms.
 
 **First-time setup** (GEN-18; boards 01-08, and Spotted a bug?: `su_report_picture`): library.c `library_setup`, run by
-`library_run` and game.c's first pause while `language_asked` is 0, and by
-System > Run setup again (`@setup`). Six steps, then three reminders (`SU_SETUP`, `SU_STEPS`; `Setup`, `su_*`): the other
+`library_run` and game.c's first pause while `language_asked` is 0 (main.c: a first install, or any without `setup_done = 1`), and by
+System > Run setup again (`@setup`). Seven steps, then three reminders (`SU_SETUP`, `SU_STEPS`; `Setup`, `su_*`): the other
 screen draws the logo, the step's title, the GitHub address and Dark / Light (Y)
 and the menu colour (X) (`su_draw_top`; step 3 also this device's two screens
 with `bezel_surface`, `su_screens_picture`; steps 2 and 6 a device drawn once per choice into a surface,
@@ -272,7 +272,9 @@ counter, the choices as keys and Back / Next (`su_draw_bottom`, laid out by
 each step's choices where the settings are; `su_write` writes a step's choices
 as Next leaves it, through `su_set`, which skips a value that is already so
 (a default stays a default in prefs.cfg). `su_finish` writes `language` and
-`language_asked = 1` as step 6 is left (or setup skipped), before the reminders.
+`language_asked = 1` and `setup_done = 1` as step 7 is left (or setup skipped), before the reminders. Step 7 (GEN-41, `SU_GAMES`)
+keeps the folders chosen in `Setup` until Next (`su_dir_taken`, `su_count`: `count_system` counts with the list's own
+`scan_dir`). `GBADS_FOLDERS_PICKED=1` makes any build treat folders as Android does, for tests.
 
 ## What each issue becomes
 

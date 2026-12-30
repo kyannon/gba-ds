@@ -206,7 +206,11 @@ int main(int argc, char** argv) {
 	/* Settings > Hotkeys */
 	snprintf(path, sizeof(path), "%s/hotkeys.cfg", cfg.stateDir);
 	config_load_file(&cfg, path);
+	library_folders_first(&cfg);
 	config_parse_args(&cfg, argc, argv);
+	/* the GBA folder chosen in the app, over gba-ds.cfg's and the one launch.sh found (GEN-41) */
+	snprintf(cfg.romDefault, sizeof(cfg.romDefault), "%s", cfg.romDir);
+	if (cfg.gbaDir[0]) snprintf(cfg.romDir, sizeof(cfg.romDir), "%s", cfg.gbaDir);
 	/* Settings > Layout > Screens used: One screen (issue #159): one screen whatever
 	 * else asks for two, launch.sh's --layout=dual on BananaOS included (the
 	 * player's choice in the app, over a launcher's guess) */
@@ -214,13 +218,14 @@ int main(int argc, char** argv) {
 		fprintf(stderr, "screens: one screen (Settings > Layout > Screens used), not layout %s\n", cfg.layout);
 		strcpy(cfg.layout, "single");
 	}
-	if (firstInstall && library_language_ask_built()) {
+	if ((firstInstall || !cfg.setupDone) && library_language_ask_built()) {
+		/* (GEN-18: an install that never finished setup too: v2.0 is the first release that has it) */
 		/* kept as pending in prefs.cfg, so a first run that never reaches the game list or the pause menu asks next time */
 		cfg.languageAsked = false;
 		snprintf(path, sizeof(path), "%s/prefs.cfg", cfg.stateDir);
 		const char* kv[1][2] = { { "language_asked", "0" } };
 		config_kv_update(path, "# written by gba-ds's menus; overrides gba-ds.cfg", 1, kv);
-		fprintf(stderr, "first install: the language will be asked\n");
+		fprintf(stderr, "%s: first-time setup will run\n", firstInstall ? "first install" : "no setup yet");
 	} else if (!cfg.languageAsked && !library_language_ask_built()) {
 		cfg.languageAsked = true; /* (pending from a build that asks, now run by one that doesn't) */
 	}

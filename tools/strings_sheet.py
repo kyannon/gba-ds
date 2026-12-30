@@ -96,7 +96,7 @@ AREAS = [  # (file, function regex, area)
 FILES = {"ra.c": "RetroAchievements", "mapper.c": "Settings > Controls > Map buttons", "hotkeys.c": "Settings > Controls > Hotkeys",
          "colorpick.c": "Color picker", "folderpick.c": "Folder picker", "update.c": "Updates", "patchlist.c": "Patches",
          "patch.c": "Patches", "cheats.c": "Cheats", "chtdl.c": "Cheats: download from libretro", "esinteg.c": "Settings > System (EmulationStation / BananaOS)", "esde.c": "Settings > System (ES-DE)",
-         "android.c": "Android", "ui.c": "Menus (shared)", "main.c": "Start-up", "paths.c": "Folders", "widedl.c": "Patches: widescreen download",
+         "android.c": "Android", "ui.c": "Menus (shared)", "main.c": "Start-up", "paths.c": "Folders", "patchdl.c": "Patches: download",
          "emu.c": "Game", "second.c": "Second screen", "profiles.c": "Games", "http.c": "Downloads", "config.c": "Settings", "library.c": "Game list / Settings", "game.c": "In a game"}
 
 def kind_guess(s):

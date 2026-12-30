@@ -2233,7 +2233,9 @@
     ]
    ],
    "config": {
-    "show_all": 1
+    "show_all": 1,
+    "scan_gb": 1,
+    "scan_gbc": 1
    }
   },
   {
@@ -2262,8 +2264,34 @@
     ]
    ],
    "config": {
-    "show_all": 1
+    "show_all": 1,
+    "scan_gb": 1,
+    "scan_gbc": 1
    }
+  },
+  {
+   "id": "gb-library-off",
+   "kind": "library",
+   "rom": "g14u",
+   "desc": "A Game Boy game in the GBA folder with Game Boy games off, the default: not listed, though Games shown is All (GEN-41)",
+   "rules": [
+    "GEN-41"
+   ],
+   "config": {
+    "show_all": 1
+   },
+   "shots": {
+    "end": 40
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "nothing listed",
+     "match": "^library: 0 game\\(s\\)"
+    }
+   ]
   },
   {
    "id": "gb-profile-map-captured",
@@ -2516,7 +2544,9 @@
     ]
    ],
    "config": {
-    "show_all": 0
+    "show_all": 0,
+    "scan_gb": 1,
+    "scan_gbc": 1
    }
   },
   {

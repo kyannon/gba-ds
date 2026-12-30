@@ -115,5 +115,6 @@ extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinbal
 extern const LogoMask logoMaskUY; /* Urban Yeti! */
 extern const LogoMask logoMaskACA; /* Ace Combat Advance */
 extern const LogoMask logoMaskMAD; /* Madden NFL 2005: the main menu's disc, MAD-1 */
+extern const LogoMask logoMaskMAD27; /* ... and the 2027 Edition's, with its red band, MAD-9 */
 
 #endif

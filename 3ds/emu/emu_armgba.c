@@ -2032,7 +2032,7 @@ typedef struct {
 	uint32_t stateSize;
 	uint32_t extraSize;
 } StateFileHeader;
-/* and at the file's very end, since v2.0 (GEN-39; older ones have none, and older versions don't look): the
+/* and at the file's very end, since v2.0 (GEN-40; older ones have none, and older versions don't look): the
  * frames the game had run */
 #define STATE_FRAMES_MAGIC 0x4D524647u /* "GFRM" */
 
