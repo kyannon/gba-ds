@@ -5456,7 +5456,8 @@ static void opt_patches_open(Config* cfg) {
 	optPatchAt = SDL_GetTicks();
 	SDL_AtomicSet(&optPatchState, 1);
 #ifndef __wasi__
-	optPatchThread = SDL_CreateThread(opt_patches_scan, "patches", NULL);
+	const char* sync = getenv("GBADS_SYNC"); /* (the regression tests: read now, or a key can come before the rows) */
+	if (!(sync && atoi(sync))) optPatchThread = SDL_CreateThread(opt_patches_scan, "patches", NULL);
 #endif
 	if (!optPatchThread) opt_patches_scan(NULL); /* (no threads: read now) */
 	set_group(cfg, GR_PATCHES);
