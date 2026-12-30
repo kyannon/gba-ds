@@ -57,7 +57,7 @@ Menus, story scenes and the pause screen are unchanged. So are the controls and 
 
 ## Known issues
 
-- **Last boss:** the see-through effects are one frame later than in the original.
+- **Last boss, and one moment in a stage 4 board room:** see-through effects are one frame later than in the original.
 - **Hot spring (stage 4 board):** when the camera is at its highest, the slanted pipes have a small step near the top.
 - **Last stage:** the blue frame around the picture, which the game draws itself, now also shows along the top edge.
 
