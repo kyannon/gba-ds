@@ -77,7 +77,7 @@ the repo. Fixtures for the tested ones are in the fixtures repo's
 | Super Robot Taisen R | `AJ9J` | English translation 1.2.12 (GameTranslate) | translation | SRWR_English_v1.2.12.bps | 1497370 | `9fa42a92` | `df7f91bc` | `38462a17` | yes (every rule, SRTR-3) |
 | Super Robot Taisen R | `AJ9J` | Easier (Gigan) | difficulty | SRW-R_Easier.ips | 7016 | `2920688c` | `df7f91bc` | `0791d25e` | yes (every rule, SRTR-3) |
 | Super Robot Taisen R | `AJ9J` | Easier (Gigan), on GameTranslate's English translation 1.2.12 | difficulty | SRW-R_Easier.ips | 7016 | `2920688c` | `38462a17` | `e12f59b9` | yes (every rule, SRTR-3) |
-| Taxi 3 | `AXQF` | English v1.0 (GBA DS's own: `translations/taxi-3`) | translation | Taxi 3 (English) v1.0.ips | 40039 | `07bd72f9` | `2d2b0c11` | `39f2e6fd` | yes: the French game's screens in English, the same logo (TX3-8) |
+| Taxi 3 | `AXQF` | English v1.0 (kyannon/gba-patches) | translation | Taxi 3 (English) v1.0.ips | 40039 | `07bd72f9` | `2d2b0c11` | `39f2e6fd` | yes: the French game's screens in English, the same logo (TX3-8) |
 | Madden NFL 2005 | `BMFE` | 2027 Edition v1.0 (GBA DS's own: kyannon/gba-patches) | romhack | Madden NFL 2005 - 2027 Edition v1.0.ips | 534265 | `d625b252` | `0b79a67b` | `07b30f94` | yes: every rule, with its own logo (MAD-9) |
 | The Lost Vikings | `ALVP` | Palette restoration v1.0 | color | Lost Vikings, The (Europe) (En,Fr,De,Es) Palette Restoration v1_0.ips | 3485 | `c4356eb6` | `1c008d32` |  |  |
 | Mother 1+2 | `A2UJ` | English v1.01 (fan translation by Jeffman and Tomato) | translation | mother12.ips | 165587 | `4e04ba9e` | `0a44569c` | `7b1ff152` | yes |
