@@ -4027,7 +4027,7 @@
     ]
    ],
    "shots": {
-    "fails": 204
+    "fails-key": 204
    },
    "checks": [
     {
@@ -4050,7 +4050,8 @@
      260,
      70
     ]
-   ]
+   ],
+   "golden": []
   },
   {
    "id": "ml-patches-stack-library",

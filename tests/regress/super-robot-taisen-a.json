@@ -2360,6 +2360,98 @@
     }
    ],
    "desc": "a ROM file with the Easier patch already in it, and the English translation switched on (GEN-9): its BPS is for the unchanged game, so it can't apply; the Patches page says the file already has Easier and to use the unchanged ROM with both switched on"
+  },
+  {
+   "id": "sra-easier-gt-page",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/map.ss",
+   "patch_folder": [
+    "SRWA_English_v1.1.6.bps",
+    "SRW-A_Easier.ips"
+   ],
+   "patch_on": "SRW-A_Easier.ips",
+   "env": {
+    "GBADS_NOPACE": "0"
+   },
+   "desc": "the owner's report (Dec 30): Easier on, then the English translation switched on in the Patches page: GBA DS swaps them at once, the translation first, and the note says why",
+   "rules": [
+    "GEN-9",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     420,
+     "HOME"
+    ],
+    [
+     422,
+     "-"
+    ],
+    [
+     435,
+     "DOWN"
+    ],
+    [
+     437,
+     "-"
+    ],
+    [
+     440,
+     "DOWN"
+    ],
+    [
+     442,
+     "-"
+    ],
+    [
+     445,
+     "DOWN"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     455,
+     "A"
+    ],
+    [
+     457,
+     "-"
+    ],
+    [
+     600,
+     "TAP:0.3,0.819"
+    ],
+    [
+     640,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 700
+   },
+   "golden": [
+    "list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "switched on in the page",
+     "match": "patches:\\ SRWA_English_v1\\.1\\.6\\.bps\\ switched\\ on"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "swapped at once",
+     "match": "patches:\\ put\\ in\\ the\\ order\\ they\\ work\\ in:\\ SRW\\-A_Easier\\ is\\ applied\\ after\\ SRWA_English_v1\\.1\\.6"
+    }
+   ]
   }
  ]
 }

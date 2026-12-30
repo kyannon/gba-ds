@@ -361,7 +361,7 @@ void patchlist_rebuild(void) {
 					row->chain = 2;
 					snprintf(row->note, sizeof(row->note),
 					         tr("Left out here. It's made for the unchanged ROM, so it has to be first (only one such patch "
-					         "can be on). Move it up with X"));
+					         "can be on). Move it up with LEFT"));
 				} else if (row) {
 					row->chain = 2;
 				}
