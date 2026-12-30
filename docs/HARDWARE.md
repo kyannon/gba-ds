@@ -238,7 +238,8 @@ Two 640x480 screens.
 - Trade-off to keep in mind: with a TV plugged in as well, the display chooser
   (HW-13) picks the TV (issue #124); `second_display` sets it back.
 - Untried: both screens take touch on these.
-- *Tested:* a player, Duo Lite, v1.4.1 (issues #4 and #8, Oct 29, 2026). Duo:
+- *Tested:* a player, Duo Lite, v1.4.1 (issues #4 and #8, Oct 29, 2026).
+  The owner, Duo Lite on GammaOS, 2.0-dev (HW-19), Dec 30, 2026. Duo:
   nobody has confirmed.
 
 ### HW-16: AYANEO Pocket DS, Anbernic RG DDS
@@ -304,8 +305,10 @@ reports ("Known as") and Map Buttons' comment name the device by, in order
 - Only the name depends on this: nothing else is switched by it.
 - Desktop check: `GBADS_PROPS="ro.product.model=...;ro.soc.model=..."` stands in
   for Android's properties (cases `aw-device-*`).
-- *Tested:* not on a device yet. The chip names for the Duo Lite (6125, trinket)
-  come from its published specifications, not from a device.
+- *Tested:* the owner, a Duo Lite on GammaOS Next Lite, test APK bdbbac1d
+  (2.0-dev), Dec 30, 2026: named "Retroid Pocket Duo Lite". Whether the vendor's
+  model or the chip did it isn't known (the `device:` line wasn't seen); the chip
+  names (6125, trinket) come from the published specifications.
 
 ### HW-13: External and USB-C second displays (AYN Odin 2 + Retroid Dual Screen Add-on)
 
