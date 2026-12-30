@@ -52,6 +52,8 @@ int patch_choice_find(const PatchChoice* c, const char* file);
 bool patch_choice_same(const PatchChoice* a, const PatchChoice* b);
 void patch_choice_load(const char* path, PatchChoice* c);
 void patch_choice_save(const char* path, const PatchChoice* c);
+/* GEN-9: put patches that only work in one order in it (known patches made for another's result); true if moved, why: a note */
+bool patch_choice_order(const char* dir, const char* code, PatchChoice* c, char* why, size_t whySize);
 /* The game's patches folder: <patch_dir>/<the release's No-Intro name>, or
  * <patch_dir>/<header title> (<code>) for a game with no list of dumps;
  * made if it isn't there (make) */

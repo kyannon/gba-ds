@@ -60,7 +60,7 @@ A first version (Dec 28, 2026), written to match Super Robot Taisen J's rules (S
 
 Changelog (New games; one line for the three):
 
-- **Super Robot Taisen A, R and D** (Japan, and GameTranslate's English translations: A 1.1.6, R 1.2.12, D 1.3.6): in battle, the Mission screen; the window of the unit under the cursor; your unit's window through its whole turn; and the unit an enemy attacks. The unit windows (and A's Mission screen) are made as big as the whole screen. Outside battle and in conversations, the logo. Known issues: a unit that moved after the cursor last rested is known for the enemy's attacks only from the next rest; combined attacks and map weapons haven't been tried yet.
+- **Super Robot Taisen A, R and D** (Japan, GameTranslate's English translations: A 1.1.6, R 1.2.12, D 1.3.6, and Gigan's Easier patches, alone or with a translation): in battle, the Mission screen; the window of the unit under the cursor; your unit's window through its whole turn; and the unit an enemy attacks. The unit windows (and A's Mission screen) are made as big as the whole screen. Outside battle and in conversations, the logo. Known issues: a unit that moved after the cursor last rested is known for the enemy's attacks only from the next rest; combined attacks and map weapons haven't been tried yet.
 
 Wiki (Supported games, one section for the three):
 

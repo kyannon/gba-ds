@@ -1498,16 +1498,90 @@
     [
      0,
      "-"
+    ],
+    [
+     420,
+     "HOME"
+    ],
+    [
+     422,
+     "-"
+    ],
+    [
+     435,
+     "DOWN"
+    ],
+    [
+     437,
+     "-"
+    ],
+    [
+     440,
+     "DOWN"
+    ],
+    [
+     442,
+     "-"
+    ],
+    [
+     445,
+     "DOWN"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     455,
+     "A"
+    ],
+    [
+     457,
+     "-"
+    ],
+    [
+     480,
+     "DOWN"
+    ],
+    [
+     482,
+     "-"
+    ],
+    [
+     486,
+     "DOWN"
+    ],
+    [
+     488,
+     "-"
+    ],
+    [
+     492,
+     "DOWN"
+    ],
+    [
+     494,
+     "-"
+    ],
+    [
+     498,
+     "DOWN"
+    ],
+    [
+     500,
+     "-"
     ]
    ],
    "shots": {
-    "shot": 400
+    "shot": 400,
+    "list": 504
    },
    "golden": [
-    "shot"
+    "shot",
+    "list"
    ],
    "id": "srd-easier-gt-other-order",
-   "desc": "the Easier patch, then the English translation (the other order), both switched on: both applied, the same game",
+   "desc": "the Easier patch switched on before the English translation: both work either way round (both IPS, different bytes), so the player's order is kept and both apply; the Patches page lists them in that order",
    "rules": [
     "SRTD-3",
     "SRTD-4"
@@ -1537,11 +1611,100 @@
     },
     {
      "type": "log",
-     "rule": "SRTD-3",
-     "what": "both applied, the same result",
-     "match": "CRC32\\ fa21afe6"
+     "rule": "GEN-9",
+     "what": "the player's order kept, both applied",
+     "match": "patched\\ as\\ it\\ started\\ with\\ SRW\\-D_Easier\\.ips\\ \\+\\ SRWD_English_v1\\.3\\.6\\.ips"
     }
    ]
+  },
+  {
+   "id": "srd-easier-file-gt",
+   "rom": "A6SJ+easier",
+   "state": "super-robot-taisen-d/map.ss",
+   "patch_folder": [
+    "SRWD_English_v1.3.6.ips"
+   ],
+   "patch_on": "SRWD_English_v1.3.6.ips",
+   "rules": [
+    "GEN-9",
+    "SRTD-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     420,
+     "HOME"
+    ],
+    [
+     422,
+     "-"
+    ],
+    [
+     435,
+     "DOWN"
+    ],
+    [
+     437,
+     "-"
+    ],
+    [
+     440,
+     "DOWN"
+    ],
+    [
+     442,
+     "-"
+    ],
+    [
+     445,
+     "DOWN"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     455,
+     "A"
+    ],
+    [
+     457,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400,
+    "list": 560
+   },
+   "golden": [
+    "shot"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-4",
+     "what": "the cursor on a unit: its window",
+     "shot": "shot"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "applied, known",
+     "match": "patched\\ as\\ it\\ started\\ with\\ SRWD_English_v1\\.3\\.6\\.ips"
+    }
+   ],
+   "desc": "a ROM file with the Easier patch already in it, and the English translation switched on (GEN-9): D's translation is known to work on it, so it applies: English with Easier"
   }
  ]
 }

@@ -153,7 +153,15 @@ static void patch_describe(const uint8_t* rom, size_t romN, uint32_t romCrc, con
 	free(p);
 	pi->usable = r == PATCH_APPLIED;
 	if (pi->known && r == PATCH_APPLIED) patch_known_text(pi->known, out, outN, pi->okNote, sizeof(pi->okNote));
-	if (r == PATCH_WRONG_ROM && pi->known) {
+	const char* has = NULL; /* (GEN-9: what a known patched ROM file already has in it) */
+	const DumpKind hasKind = r == PATCH_WRONG_ROM && pi->known ? profile_dump(plCode, romCrc, &has) : DUMP_UNLISTED;
+	if (r == PATCH_WRONG_ROM && pi->known && has && (hasKind == DUMP_MOD || hasKind == DUMP_MOD_TESTED)) {
+		snprintf(pi->note, sizeof(pi->note),
+		         tr("Known %s patch (%s), made for %s, and this ROM file already has %s in it. To have both, use the unchanged ROM and switch "
+		            "both on here"),
+		         pi->known->kind, pi->known->name, pi->known->baseName, has);
+		fprintf(stderr, "patches: %s: made for %s, and this ROM file already has %s in it\n", pi->file, pi->known->baseName, has);
+	} else if (r == PATCH_WRONG_ROM && pi->known) {
 		snprintf(pi->note, sizeof(pi->note), tr("Known %s patch (%s), made for %s, so it can't be switched on for this ROM"), pi->known->kind,
 		         pi->known->name, pi->known->baseName);
 	} else if (r == PATCH_WRONG_ROM) {
@@ -324,16 +332,18 @@ void patchlist_rebuild(void) {
 			size_t outN = 0;
 			int r = pn ? patch_apply(p, pn, rom, romN, &out, &outN) : PATCH_UNREADABLE;
 			free(p);
-			/* a known patch made for another patch's result (an optional one, after its main patch): fine here */
-			if (r == PATCH_APPLIED && row && pi && pi->known && !pi->baseOk) {
+			/* a known patch made for another patch's result (an optional one, after its main patch): fine here, and the two
+			 * are listed and tested together, so no note that they change the same bytes (their areas can still meet) */
+			bool madeForHere = false;
+			if (r == PATCH_APPLIED && row && pi && pi->known && pi->nBases) {
 				uint32_t here = doCrc32(rom, romN);
 				for (int b = 0; b < pi->nBases; ++b)
-					if (pi->bases[b] == here) snprintf(row->note, sizeof(row->note), "%s", pi->okNote);
+					if (pi->bases[b] == here) snprintf(row->note, sizeof(row->note), "%s", pi->okNote), madeForHere = true;
 			}
 			if (r == PATCH_APPLIED) {
 				free(rom);
 				rom = out, romN = outN;
-				for (int a = 0; pi && row && a < nApplied; ++a) {
+				for (int a = 0; pi && row && !madeForHere && a < nApplied; ++a) {
 					if (!appliedInfo[a] || !patch_overlap(pi, appliedInfo[a])) continue;
 					row->chain = 1;
 					char other[280];
