@@ -47,6 +47,7 @@ static void second_reset(void);
 static void second_map_setup(const char* code, bool logoOnly);
 /* the frame is mostly dark (a fade) */
 static bool frame_is_dark(Emu* e);
+static bool second_map_faded(void);
 /* a loaded state's block, not yet put back, dropped (second_open) */
 static void second_restore_drop(void);
 static const MapProfile* gbTwinProf; /* (GB-18) a Game Boy game's copy for its other screen (gbtwin.c) */
@@ -399,7 +400,7 @@ static void map_refresh_step(void) {
 			sec.refresh.refreshAt = -1;
 			if (sec.debug) fprintf(stderr, "frame %llu: room transition\n", (unsigned long long) sec.frame);
 		}
-		if (sec.mapShownIdx >= 0 && sec.frame % 30 == 0 && mapcap_in_menu(sec.mc, sec.emu)) {
+		if (sec.mapShownIdx >= 0 && (sec.frame % 30 == 0 || second_map_faded()) && mapcap_in_menu(sec.mc, sec.emu)) {
 			/* quit to the title: the map belongs to the old session */
 			mapcap_forget_play(sec.mc);
 			sec.mapShownIdx = -1;
@@ -413,7 +414,7 @@ static void map_refresh_step(void) {
 		if (pp && pp->placeAway && sec.mapShownIdx >= 0 && sec.mapPlace >= 0) {
 			int64_t at = mapcap_place(sec.mc, sec.emu);
 			sec.placeAway = at && at != sec.mapPlace ? sec.placeAway + 1 : 0;
-			if (sec.placeAway >= pp->placeAway) {
+			if (sec.placeAway >= (second_map_faded() ? 1 : pp->placeAway)) {
 				sec.mapShownIdx = -1;
 				sec.mapInactive = false;
 				sec.placeAway = 0;
@@ -1443,6 +1444,7 @@ static struct {
 	int hold; /* second_fade_dark's */
 	int stripes; /* second_stripes */
 	bool map; /* a map comes up in the HUD's place as it lights up again, so it fades in too */
+	bool mapToo; /* MapProfile.fadeMapIf: this fade is the map's too */
 	bool gameBlack; /* MapProfile.cutBlack: the game screen was black last frame */
 	int waited; /* hud.comeUp.wait: frames the game screen has been lit while this one waits for the HUD */
 	int frozen; /* gameFade as the HUD's split went off, its picture held from then */
@@ -1758,11 +1760,17 @@ static void second_fade_step(void) {
 	if (fade.phase >= 2 && (fade.frozen > 64 || (hud.hudProf && hud.hudProf->hud.keep[0].addr)) && hud_faded_out()) fade.map = true;
 	if (cut && fade.phase >= 2) fade.map = true;
 	if (fade.phase < 2) fade.map = false;
+	if (cp && cp->fadeMapIf[0].addr) {
+		if (!fade.phase) fade.mapToo = false;
+		else if (fade.phase == 1 && memprobes_match(cp->fadeMapIf, 2, sec.emu)) fade.mapToo = true;
+	}
 	fade.last = now;
 	if (sec.debug && fade.phase != was && (fade.phase == 2 || was == 2 || (was == 3 && fade.phase == 0)))
 		fprintf(stderr, "frame %llu: the game screen %s\n", (unsigned long long) sec.frame, fade.phase == 2 ? "faded to black" : was == 2 ? "comes back from black" : "back");
 	if (hud.hudOn) fade.frozen = hud.hudProf && hud.hudProf->hud.fadeBy ? 256 : sec.gameFade; /* (fadeBy's is held lit) */
 }
+/* the map went black with the game screen (fadeMapIf), and hasn't come all the way back */
+static bool second_map_faded(void) { return fade.mapToo && fade.phase >= 2; }
 /* the game screen darkening, or black */
 bool second_fading_out(void) { return fade.phase == 1 || fade.phase == 2; }
 /* how lit the game is by the palette entry at addr, which is `full` when it's all there, 0 to 256 */
@@ -1848,6 +1856,7 @@ int second_fade_black(int shown) {
 	if (shown == SHOWN_HUD && hud_fades_itself()) return 0;
 	const int all = second_fade_all();
 	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP || (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeLitHud))) lit = all;
+	else if (shown == SHOWN_MAP && fade.mapToo) lit = sec.gameLit;
 	else if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;
 	/* (hud.fadeBanks: with the place; the last one's picture never again after the black) */
 	else if (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeBanks)

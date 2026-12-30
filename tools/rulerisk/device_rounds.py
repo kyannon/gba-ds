@@ -1005,6 +1005,7 @@ ROUNDS = {
 	],
 	"dragon-ball-z-buus-fury": [
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
+		("2026-12-30", "side build movie-finds-8 1 (4ad94241)", 1),  # its slots right; found: the map lit through the Game Over's fade
 	],
 	"dragon-ball-z-legacy-of-goku-2": [
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"

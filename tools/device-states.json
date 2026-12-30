@@ -73,7 +73,8 @@
     "4": ["us-gravity-soon.ss", "Load slot 3 first, wait for its map, then load this and press nothing: the logo about 3 seconds into the Gravity Chamber's scene (BF-4)"],
     "5": ["us-ship-door.ss", "Babidi's ship: wait for the map, then hold LEFT into the next room: the map stays, the logo never pops up (BF-5)"],
     "6": ["us-lookout-talk.ss", "Keep pressing A through the talk: the logo; the map as soon as you can walk (BF-4)"],
-    "7": ["us-credits.ss", "Load slot 1 first, wait for its map, then load this: the credits with the logo, not the map (BF-1)"]
+    "7": ["us-credits.ss", "Load slot 1 first, wait for its map, then load this: the credits with the logo, not the map (BF-1)"],
+    "8": ["us-beaten.ss", "Babidi's ship: press nothing. In about 5 seconds you're beaten: the map fades to black with the game; the logo fades in with You have died! (BF-4)"]
    }
   },
   "castlevania-aria-of-sorrow": {

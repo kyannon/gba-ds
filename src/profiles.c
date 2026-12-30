@@ -29830,6 +29830,8 @@ static const MapProfile profiles[] = {
 		.menu = { { BF_V_NOMAP, 0xFF, 1, 4 } }, .virt = bf_virt,
 		/* a scene in another place than the map's: the logo (BF-4) */
 		.place = { BF_PLACE, 0xFF, 0, 1 }, .placeAway = 180,
+		/* beaten, or in a scene (a script runs, as none does at a door) (BF-4) */
+		.fadeMapIf = { { BF_SCRIPTS, 0xFF, 1, 1, true, 0xFF, true } },
 		/* the area: a new area's map at once (GEN-6) */
 		.room = { { BF_AREA, 0xFFFFFFFF, 0, 4 } },
 		/* flying over the world (DISPCNT 0x1741, zone 0x32): the inset map

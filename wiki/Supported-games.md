@@ -562,7 +562,8 @@ The USA release (the only one; the double pack with Dragon Ball GT: Transformati
 - The map's button prompts (the scroll arrows and the L and R letters) are left out.
 - The HUD stays on the game screen.
 - In conversations, at save circles, and in the game's own pause menu and Scouter, the second screen keeps its picture. On the title, the menus, the chapters' title cards, the credits and in scenes set somewhere else it shows the logo, each letter with its black outline; the map comes back as soon as you can walk.
-- Not tried yet: a Game Over and Instant Transmission.
+- When you're beaten, the map fades to black with the game, and the logo comes up with "You have died!".
+- Not tried yet: Instant Transmission.
 
 ## Dragon Ball Z: The Legacy of Goku
 

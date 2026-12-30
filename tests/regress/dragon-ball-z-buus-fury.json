@@ -1344,6 +1344,23 @@
     "credits": 280
    },
    "checks": []
+  },
+  {
+   "id": "bf-us-beaten",
+   "rom": "BG3E",
+   "state": "dragon-ball-z-buus-fury/us-beaten.ss",
+   "desc": "Beaten in Babidi's ship: the map, fading to black with the game screen, black, then the logo fading in with \"You have died!\", never the map again",
+   "rules": [
+    "BF-4",
+    "GEN-30"
+   ],
+   "shots": {
+    "map": 90,
+    "fading": 500,
+    "black": 560,
+    "box": 576,
+    "died": 700
+   }
   }
  ]
 }
