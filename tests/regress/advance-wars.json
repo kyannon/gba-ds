@@ -1468,7 +1468,122 @@
     ]
    ]
   },
-  {"id": "aw-us-state-picture", "rom": "AWRE", "state": "advance-wars/us-co-screen.ss", "desc": "a slot's state with no picture beside it: dark in the pause menu's Save states; loaded, it has its picture there from then on (the clock's corner masked)", "rules": ["GEN-35"], "retroarch": {"states": {"mGBA/AWRE.state3": "advance-wars/us-retroarch-mgba.state"}}, "input": [[30, "HOME"], [36, "-"], [96, "DOWN"], [102, "-"], [108, "RIGHT"], [114, "-"], [120, "A"], [126, "-"], [176, "A"], [182, "-"], [260, "HOME"], [266, "-"], [326, "DOWN"], [332, "-"], [338, "RIGHT"], [344, "-"], [350, "A"], [356, "-"]], "shots": {"dark-keys": 170, "picture-keys": 410}, "checks": [{"type": "log", "match": "load state: .*AWRE\\.state3: loaded", "rule": "GEN-35", "what": "slot 3 loaded"}, {"type": "file", "path": "mGBA/AWRE.state3.png", "starts": "PNG", "rule": "GEN-35", "what": "its picture made"}], "golden_frac": 0.001, "golden_mask": [[0, 0, 200, 60]]},
+  {
+   "id": "aw-us-state-picture",
+   "rom": "AWRE",
+   "state": "advance-wars/us-co-screen.ss",
+   "desc": "a slot's state with no picture beside it: dark in the pause menu's Save states; loaded, it has its picture there from then on (the clock's corner masked)",
+   "rules": [
+    "GEN-35"
+   ],
+   "retroarch": {
+    "states": {
+     "mGBA/AWRE.state3": "advance-wars/us-retroarch-mgba.state"
+    }
+   },
+   "input": [
+    [
+     30,
+     "HOME"
+    ],
+    [
+     36,
+     "-"
+    ],
+    [
+     96,
+     "DOWN"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     108,
+     "RIGHT"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     126,
+     "-"
+    ],
+    [
+     176,
+     "A"
+    ],
+    [
+     182,
+     "-"
+    ],
+    [
+     260,
+     "HOME"
+    ],
+    [
+     266,
+     "-"
+    ],
+    [
+     326,
+     "DOWN"
+    ],
+    [
+     332,
+     "-"
+    ],
+    [
+     338,
+     "RIGHT"
+    ],
+    [
+     344,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     356,
+     "-"
+    ]
+   ],
+   "shots": {
+    "dark-keys": 170,
+    "picture-keys": 410
+   },
+   "checks": [
+    {
+     "type": "log",
+     "match": "load state: .*AWRE\\.state3: loaded",
+     "rule": "GEN-35",
+     "what": "slot 3 loaded"
+    },
+    {
+     "type": "file",
+     "path": "mGBA/AWRE.state3.png",
+     "starts": "\u0089PNG",
+     "rule": "GEN-35",
+     "what": "its picture made"
+    }
+   ],
+   "golden_frac": 0.001,
+   "golden_mask": [
+    [
+     0,
+     0,
+     200,
+     60
+    ]
+   ]
+  },
   {
    "id": "aw-us-retroarch-bios",
    "rom": "AWRE",
@@ -1613,8 +1728,8 @@
     ]
    ],
    "shots": {
-    "system-language": 96,
-    "system-folder-language": 130
+    "system-language-rows": 96,
+    "system-folder-language-rows": 130
    },
    "golden_mask": [
     [
@@ -1628,7 +1743,7 @@
      1440,
      800,
      1474,
-     "system-language"
+     "system-language-rows"
     ]
    ]
   },
@@ -1675,8 +1790,8 @@
     ]
    ],
    "shots": {
-    "system-bios": 120,
-    "system-bios-missing": 150
+    "system-bios-rows": 120,
+    "system-bios-missing-rows": 150
    },
    "golden_mask": [
     [
@@ -1730,7 +1845,7 @@
     ]
    ],
    "shots": {
-    "system-bios-on": 150
+    "system-bios-on-rows": 150
    },
    "golden_mask": [
     [
@@ -1810,11 +1925,16 @@
     ]
    ],
    "shots": {
-    "system-rom-path-1x": 150,
+    "system-rom-path-1x-rows": 150,
     "list-rom-path": 200
    },
    "golden_mask": [
-    [300, 1490, 420, 1520],
+    [
+     300,
+     1490,
+     420,
+     1520
+    ],
     [
      870,
      600,
@@ -2197,14 +2317,22 @@
     [
      274,
      "-"
+    ],
+    [
+     290,
+     "START"
+    ],
+    [
+     294,
+     "-"
     ]
    ],
    "shots": {
-    "lang-ask-of6": 30,
-    "lang-ask-english-of6": 70,
-    "setup-step2-of6": 95,
-    "setup-step4-gba-help": 145,
-    "lang-kept": 310
+    "lang-ask-of7": 30,
+    "lang-ask-english-of7": 70,
+    "setup-step2-of7": 95,
+    "setup-step4-of7": 145,
+    "lang-kept": 330
    },
    "checks": [
     {
@@ -2233,7 +2361,12 @@
     }
    ],
    "golden_mask": [
-    [300, 1490, 420, 1520],
+    [
+     300,
+     1490,
+     420,
+     1520
+    ],
     [
      870,
      725,
@@ -2336,12 +2469,20 @@
     [
      396,
      "-"
+    ],
+    [
+     408,
+     "START"
+    ],
+    [
+     412,
+     "-"
     ]
    ],
    "shots": {
     "lang-game": 190,
-    "lang-pause-ask-of6": 250,
-    "lang-pause-menu": 438
+    "lang-pause-ask-of7": 250,
+    "lang-pause-menu": 454
    },
    "checks": [
     {
@@ -2677,16 +2818,24 @@
     [
      304,
      "-"
+    ],
+    [
+     320,
+     "START"
+    ],
+    [
+     324,
+     "-"
     ]
    ],
    "shots": {
-    "setup-pad": 100,
-    "setup-screens": 122,
-    "setup-look": 138,
-    "setup-turn-help": 200,
-    "setup-home-help": 240,
-    "setup-tap-help": 290,
-    "setup-reminder": 340
+    "setup-pad-of7": 100,
+    "setup-screens-of7": 122,
+    "setup-look-of7": 138,
+    "setup-turn-help-of7": 200,
+    "setup-home-help-of7": 240,
+    "setup-tap-help-of7": 290,
+    "setup-reminder": 360
    },
    "checks": [
     {
@@ -2698,7 +2847,7 @@
     {
      "type": "log",
      "rule": "GEN-18",
-     "what": "setup done at step 6",
+     "what": "setup done at step 7",
      "match": "^setup: done"
     },
     {
@@ -2791,6 +2940,14 @@
      "-"
     ],
     [
+     172,
+     "START"
+    ],
+    [
+     176,
+     "-"
+    ],
+    [
      210,
      "START"
     ],
@@ -2800,11 +2957,11 @@
     ]
    ],
    "shots": {
-    "setup-report-of6": 195,
+    "setup-report": 195,
     "end": 250
    },
    "golden": [
-    "setup-report-of6"
+    "setup-report"
    ],
    "checks": [
     {
@@ -2827,6 +2984,709 @@
      990,
      1124
     ]
+   ]
+  },
+  {
+   "id": "aw-setup-games",
+   "kind": "library",
+   "rom": "AWRE",
+   "fixed_dir": true,
+   "system_folders": {
+    "gb": [
+     "g14u",
+     "g6cn"
+    ],
+    "gbc": [
+     "cjng",
+     "c1wu"
+    ]
+   },
+   "desc": "first-time setup's step 7 on Linux: each default folder with its counts, the Game Boy ones off; Game Boy Color switched on and All games picked, the other screen following; the list has the GBA game and both Game Boy Color ones, no Game Boy ones",
+   "rules": [
+    "GEN-18",
+    "GEN-41"
+   ],
+   "env": {
+    "GBADS_LANG_ASK": "1",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "",
+    "LC_MESSAGES": "",
+    "LANGUAGE": ""
+   },
+   "input": [
+    [
+     40,
+     "START"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     56,
+     "START"
+    ],
+    [
+     60,
+     "-"
+    ],
+    [
+     72,
+     "START"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     88,
+     "START"
+    ],
+    [
+     92,
+     "-"
+    ],
+    [
+     104,
+     "START"
+    ],
+    [
+     108,
+     "-"
+    ],
+    [
+     120,
+     "START"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     170,
+     "UP"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     178,
+     "A"
+    ],
+    [
+     182,
+     "-"
+    ],
+    [
+     188,
+     "UP"
+    ],
+    [
+     192,
+     "-"
+    ],
+    [
+     198,
+     "A"
+    ],
+    [
+     202,
+     "-"
+    ],
+    [
+     250,
+     "START"
+    ],
+    [
+     254,
+     "-"
+    ],
+    [
+     266,
+     "START"
+    ],
+    [
+     270,
+     "-"
+    ],
+    [
+     282,
+     "START"
+    ],
+    [
+     286,
+     "-"
+    ],
+    [
+     298,
+     "START"
+    ],
+    [
+     302,
+     "-"
+    ]
+   ],
+   "shots": {
+    "setup-games": 160,
+    "setup-games-gbc-all": 240,
+    "list-gba-gbc": 350
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ],
+    [
+     300,
+     1490,
+     420,
+     1520
+    ]
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "the GBA folder counted",
+     "match": "^library: .*/gba: 1 supported, 1 in all"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "the Game Boy folder counted, though off",
+     "match": "^library: .*/gb: 0 supported, 2 in all"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "the Game Boy Color folder counted",
+     "match": "^library: .*/gbc: 1 supported, 2 in all"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "Game Boy Color on",
+     "match": "^setup: scan_gbc = 1"
+    },
+    {
+     "type": "no_log",
+     "rule": "GEN-41",
+     "what": "Game Boy left off",
+     "match": "^setup: scan_gb = 1"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "All games",
+     "match": "^setup: show_all = 1"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "three games listed",
+     "match": "^library: 3 game\\(s\\)"
+    }
+   ]
+  },
+  {
+   "id": "aw-setup-games-picked",
+   "kind": "library",
+   "rom": "AWRE",
+   "no_rom_dir": true,
+   "desc": "step 7 as on Android: no folder filled in or looked for, the GBA one waiting to be chosen; left like that, the list reads nothing and says where to choose one",
+   "rules": [
+    "GEN-18",
+    "GEN-41"
+   ],
+   "env": {
+    "GBADS_LANG_ASK": "1",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "",
+    "LC_MESSAGES": "",
+    "LANGUAGE": "",
+    "GBADS_FOLDERS_PICKED": "1"
+   },
+   "input": [
+    [
+     40,
+     "START"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     56,
+     "START"
+    ],
+    [
+     60,
+     "-"
+    ],
+    [
+     72,
+     "START"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     88,
+     "START"
+    ],
+    [
+     92,
+     "-"
+    ],
+    [
+     104,
+     "START"
+    ],
+    [
+     108,
+     "-"
+    ],
+    [
+     120,
+     "START"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     216,
+     "START"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     232,
+     "START"
+    ],
+    [
+     236,
+     "-"
+    ],
+    [
+     248,
+     "START"
+    ],
+    [
+     252,
+     "-"
+    ]
+   ],
+   "shots": {
+    "setup-games-none": 180,
+    "list-no-folder": 300
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ],
+    [
+     300,
+     1490,
+     420,
+     1520
+    ]
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "no folder read",
+     "match": "^library: 0 game\\(s\\), 0 file\\(s\\) in 0 folder\\(s\\)"
+    },
+    {
+     "type": "no_log",
+     "rule": "GEN-41",
+     "what": "none looked for",
+     "match": "library: cannot open"
+    }
+   ]
+  },
+  {
+   "id": "aw-setup-older-install",
+   "kind": "library",
+   "rom": "AWRE",
+   "no_rom_dir": true,
+   "desc": "an update from a version before v2.0, as on Android: setup runs though the language was asked before, and the GBA folder that version had is forgotten, not read",
+   "rules": [
+    "GEN-18",
+    "GEN-41"
+   ],
+   "env": {
+    "GBADS_LANG_ASK": "1",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "",
+    "LC_MESSAGES": "",
+    "LANGUAGE": "",
+    "GBADS_FOLDERS_PICKED": "1"
+   },
+   "state_files": {
+    "prefs.cfg": "text:language = auto\nlanguage_asked = 1\nshow_all = 1\n",
+    "library.cfg": "text:library_view = list\nlibrary_sort = alpha\nrom_dir = /old/ROMs/gba\n"
+   },
+   "input": [
+    [
+     40,
+     "START"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     56,
+     "START"
+    ],
+    [
+     60,
+     "-"
+    ],
+    [
+     72,
+     "START"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     88,
+     "START"
+    ],
+    [
+     92,
+     "-"
+    ],
+    [
+     104,
+     "START"
+    ],
+    [
+     108,
+     "-"
+    ],
+    [
+     120,
+     "START"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     200,
+     "START"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     216,
+     "START"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     232,
+     "START"
+    ],
+    [
+     236,
+     "-"
+    ],
+    [
+     248,
+     "START"
+    ],
+    [
+     252,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 300
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "setup runs on an install that never had it",
+     "match": "^setup: started \\(first run\\)"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "setup done",
+     "match": "^setup: done"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "the older folder forgotten",
+     "match": "^library: folders from an older version forgotten"
+    },
+    {
+     "type": "no_log",
+     "rule": "GEN-41",
+     "what": "the older folder not read",
+     "match": "cannot open /old"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "no folder read",
+     "match": "^library: 0 game\\(s\\), 0 file\\(s\\) in 0 folder\\(s\\)"
+    }
+   ]
+  },
+  {
+   "id": "aw-setup-done-kept",
+   "kind": "library",
+   "rom": "AWRE",
+   "no_rom_dir": true,
+   "desc": "the next start, setup done and a folder picked, as on Android: no setup, and the folder is kept",
+   "rules": [
+    "GEN-18",
+    "GEN-41"
+   ],
+   "env": {
+    "GBADS_LANG_ASK": "1",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "",
+    "LC_MESSAGES": "",
+    "LANGUAGE": "",
+    "GBADS_FOLDERS_PICKED": "1"
+   },
+   "state_files": {
+    "prefs.cfg": "text:language_asked = 1\nsetup_done = 1\n",
+    "library.cfg": "text:library_view = list\nlibrary_sort = alpha\nrom_dir = /old/ROMs/gba\ngb_dir = \ngbc_dir = \n"
+   },
+   "input": [],
+   "shots": {
+    "end": 40
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "no_log",
+     "rule": "GEN-18",
+     "what": "setup not run again",
+     "match": "^setup: started"
+    },
+    {
+     "type": "no_log",
+     "rule": "GEN-41",
+     "what": "nothing forgotten",
+     "match": "forgotten"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "the folder picked is read",
+     "match": "cannot open.*/old/ROMs/gba"
+    }
+   ]
+  },
+  {
+   "id": "aw-system-folders",
+   "kind": "library",
+   "rom": "AWRE",
+   "fixed_dir": true,
+   "system_folders": {
+    "gbc": [
+     "cjng"
+    ]
+   },
+   "desc": "Settings > System > ROM folders: the default folders, the Game Boy one not found; Game Boy Color switched on; Game Boy switched on asks for its folder, and cancelled stays off",
+   "rules": [
+    "GEN-41"
+   ],
+   "input": [
+    [
+     30,
+     "SELECT"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     52,
+     "UP"
+    ],
+    [
+     56,
+     "-"
+    ],
+    [
+     62,
+     "UP"
+    ],
+    [
+     66,
+     "-"
+    ],
+    [
+     72,
+     "UP"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     82,
+     "A"
+    ],
+    [
+     86,
+     "-"
+    ],
+    [
+     100,
+     "UP"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     110,
+     "UP"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     158,
+     "DOWN"
+    ],
+    [
+     162,
+     "-"
+    ],
+    [
+     166,
+     "DOWN"
+    ],
+    [
+     170,
+     "-"
+    ],
+    [
+     174,
+     "LEFT"
+    ],
+    [
+     178,
+     "-"
+    ],
+    [
+     182,
+     "A"
+    ],
+    [
+     186,
+     "-"
+    ],
+    [
+     220,
+     "B"
+    ],
+    [
+     224,
+     "-"
+    ]
+   ],
+   "shots": {
+    "system-folders": 70,
+    "system-folders-gbc-on": 96,
+    "system-folder-asked": 140,
+    "system-folders-cancelled": 210,
+    "list-with-gbc": 270
+   },
+   "golden": [
+    "system-folders",
+    "system-folders-gbc-on",
+    "system-folders-cancelled",
+    "list-with-gbc"
+   ],
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ],
+    [
+     300,
+     1490,
+     420,
+     1520
+    ]
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "Game Boy Color on",
+     "match": "^setting: scan_gbc = 1"
+    },
+    {
+     "type": "no_log",
+     "rule": "GEN-41",
+     "what": "Game Boy still off",
+     "match": "^setting: scan_gb = 1"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-41",
+     "what": "both listed",
+     "match": "^library: 2 game\\(s\\)"
+    }
    ]
   },
   {
