@@ -702,6 +702,539 @@
     "snowball": 2,
     "later": 200
    }
+  },
+  {
+   "id": "ytt-us-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-full-1-1.ss",
+   "desc": "1-1 with the full screen patch, R held: the level down to the bottom of the game screen, no bar; the line to tilt at the top of the second screen, the HUD along its bottom",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "input": [
+    [
+     40,
+     "R"
+    ]
+   ],
+   "shots": {
+    "level": 30,
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-eu-patch-fullscreen",
+   "rom": "KYGP",
+   "patch": "Yoshis Universal Gravitation (Europe) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/eu-full-1-1.ss",
+   "desc": "1-1 with the full screen patch, R held: the level down to the bottom of the game screen, no bar; the line to tilt at the top of the second screen, the HUD along its bottom",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "input": [
+    [
+     40,
+     "R"
+    ]
+   ],
+   "shots": {
+    "level": 30,
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-jp-patch-fullscreen",
+   "rom": "KYGJ",
+   "patch": "Yoshi no Banyuuinryoku (Japan) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/jp-full-1-1.ss",
+   "desc": "1-1 with the full screen patch, R held: the level down to the bottom of the game screen, no bar; the line to tilt at the top of the second screen, the HUD along its bottom",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "input": [
+    [
+     40,
+     "R"
+    ]
+   ],
+   "shots": {
+    "level": 30,
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-wall-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-full-wall.ss",
+   "desc": "6-3, part 2 with the patch: the moving wall of spikes down to the last row (the game's ends at row 144), as it slides in and after",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "shots": {
+    "in": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-lava-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-full-lava.ss",
+   "desc": "6-12, part 3 with the patch: the lava sky goes on to the last row (the game's has a plain band from row 144)",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "shots": {
+    "level": 30
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-snow-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-full-snow.ss",
+   "desc": "3-7, part 4 with the patch: the snowball, a turning layer, not cut off from row 136, where the game changes its screen mode for the bar",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "shots": {
+    "small": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-snowball-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-snowball.state",
+   "desc": "1-3's snowball grown past row 136, whole with the patch (a state saved without it: the bottom rows of the level are the old ones)",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "shots": {
+    "snowball": 30
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-wheel-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-full-wheel.ss",
+   "desc": "2-4, part 4 with the patch: the big wheel, a turning layer, down to the last row",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "shots": {
+    "wheel": 30,
+    "later": 200
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-ball-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-full-ball.ss",
+   "desc": "4-8, part 4, which Yoshi starts as a ball, with the patch: a level all the same (no bar on the game screen, the second screen the level's), the ball turned with the console",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "input": [
+    [
+     40,
+     "R"
+    ]
+   ],
+   "shots": {
+    "ball": 30,
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-balloon-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-full-balloon.ss",
+   "desc": "2-6, part 3, which Yoshi starts as a balloon, with the patch: on the second screen he's smaller, clear of the line above him and of the bar",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "input": [
+    [
+     40,
+     "R"
+    ]
+   ],
+   "shots": {
+    "balloon": 30,
+    "right": 100
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-page-turn-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-stage-turn.state",
+   "desc": "The page turn with the patch: nothing left over the curl or the black, the new page down to the last row",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     3,
+     "DOWN"
+    ],
+    [
+     17,
+     "DOWN+R"
+    ],
+    [
+     106,
+     "R"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     290,
+     "RIGHT"
+    ],
+    [
+     343,
+     "-"
+    ],
+    [
+     353,
+     "A"
+    ],
+    [
+     360,
+     "-"
+    ],
+    [
+     365,
+     "A"
+    ],
+    [
+     374,
+     "-"
+    ],
+    [
+     384,
+     "RIGHT"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     421,
+     "RIGHT"
+    ],
+    [
+     471,
+     "-"
+    ],
+    [
+     478,
+     "LEFT"
+    ],
+    [
+     498,
+     "-"
+    ]
+   ],
+   "shots": {
+    "turning": 165,
+    "curl": 192,
+    "black": 222,
+    "new": 258,
+    "after": 450
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-level-end-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-level-end.state",
+   "desc": "A level's end with the patch: the whole second screen, its line too, fades with the game; nothing of the bar on the screen after it",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "shots": {
+    "fading": 230,
+    "balloon": 253,
+    "medal": 290,
+    "dimming": 238
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-level-start-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-chapter-select.state",
+   "desc": "A level started with the patch: no bar or apples as it fades in",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "input": [
+    [
+     10,
+     "A"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 122,
+    "fading_in": 126,
+    "up": 180
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
+  },
+  {
+   "id": "ytt-us-text-box-patch-fullscreen",
+   "rom": "KYGE",
+   "patch": "Yoshi Topsy-Turvy (USA) (Full screen) v1.0.ips",
+   "state": "yoshi-topsy-turvy/us-level.ss",
+   "desc": "The game's \"Give It a Try\" box with the patch: on the game screen, where it is without it",
+   "rules": [
+    "YTT-10",
+    "GEN-42"
+   ],
+   "input": [
+    [
+     10,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "box": 300
+   },
+   "checks": [
+    {
+     "rule": "YTT-10",
+     "what": "the bar off the game screen",
+     "type": "log",
+     "match": "yoshi: the full screen patch, the bar off the game screen"
+    },
+    {
+     "rule": "YTT-10",
+     "what": "known as a level: the HUD taken off the game screen",
+     "type": "log",
+     "match": "Yoshi's HUD off the game screen"
+    }
+   ]
   }
  ]
 }

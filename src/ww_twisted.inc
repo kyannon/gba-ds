@@ -419,6 +419,7 @@ static void yt_step(uint32_t keys) {
  * the owner's ask, Dec 22. Switched as a level starts and ends, on the frame's own path */
 static uint32_t ytHudPx[GBA_W * GBA_H];
 static bool ytHudOff;
+static bool ytFull; /* (the full screen patch is on: the level is drawn behind the bar too, so the bar goes; YTT-10, GEN-42) */
 /* (the apples: at row 104 in every level seen, 32x32 and 16x32 in palette 3; their tiles move from level to level:
  * 162 in 1-1, 154 in the owner's report of Dec 22, where the left one stayed) */
 /* (the two apples at the bar's ends, in their places, at priority 0, in any palette: a stage's palette is its own, 3
@@ -449,11 +450,24 @@ static bool yt_level_regs(void) {
 	int w = emu_read16(&emu, 0x03003C80 + d), h = emu_read16(&emu, 0x03003C82 + d);
 	return w >= 30 && h >= 20 && w <= 1024 && h <= 1024;
 }
+/* with the full screen patch (YTT-10): a level by its HUD, whatever Yoshi is (a ball, on a pole, off the screen: 36 of the
+ * game's 204 pages start so, and a page of sky or poles has no BG1): BG3's settings the bar's, BG0, BG3 and sprites on,
+ * and one of the two big apples in its place. oam: the sprites, read here */
+static bool yt_play(uint16_t* oam) {
+	if ((emu_io16(&emu, 0) & 0x1900) != 0x1900 || emu_io16(&emu, 0x0E) != 0x1E08) return false;
+	emu_oam_read(&emu, oam);
+	for (int i = 0; i < 128; ++i) {
+		const uint16_t* a = &oam[i * 4];
+		if ((a[0] & 0x300) == 0x200 || (a[0] & 255) != 104 || (a[0] >> 14) || (a[1] >> 14) != 2 || (a[2] & 0xC00)) continue;
+		if ((a[1] & 511) == 5 || (a[1] & 511) == 203) return true;
+	}
+	return false;
+}
 static void yt_hud_off_step(void) {
 	static uint16_t oam[512];
 	static int miss;
 	/* (held over a frame or so between a level's screens, as the second screen's picture is: the HUD steady) */
-	bool lvl = yt_level(oam) >= 0 || yt_level_regs();
+	bool lvl = yt_level(oam) >= 0 || yt_level_regs() || (ytFull && yt_play(oam));
 	/* (a screen faded all the way to black, the game's whole palette black: nothing to hide, and the screen after it may
 	 * come up at the next frame, a frame before the test can see it: the split dropped here, no hold) */
 	bool dark = true;
@@ -463,15 +477,16 @@ static void yt_hud_off_step(void) {
 	/* (held only while BG3 is still the bar's: the screen after a level, its BG3 its own, dropped them at once, else the
 	 * bar's rows and the fill stayed over it as it faded in: the owner's report of Dec 23) */
 	bool want = yt_gba() && (lvl || (ytHudOff && miss <= YT_HOLD && emu_io16(&emu, 0x0E) == 0x1E08 &&
-	                             (emu_io16(&emu, 0x00) & 0x1B00) == 0x1B00));
+	                             (emu_io16(&emu, 0x00) & 0x1B00) == (ytFull ? emu_io16(&emu, 0x00) & 0x0200 : 0x0200) + 0x1900));
 	if (want != ytHudOff) {
 		ytHudOff = want;
 		emu_hud_split(&emu, want, 0x08, ytApples, want ? (int) (sizeof(ytApples) / sizeof(ytApples[0])) : 0, ytHudPx);
-		if (want) emu_hud_copy_above(GBA_H); /* (BG3 stays on the game: the bar, its covered columns pasted over; the apples go) */
+		if (want) emu_hud_copy_above(ytFull ? YT_BAR_ROW : GBA_H); /* (BG3 stays on the game: the bar, its covered columns pasted over; the apples go; with the
+		                                                              * full screen patch only its boxes above the bar) */
 		else emu_hud_rows_fill(&emu, 0, 0, NULL, 0, 0);
 		if (debug) fprintf(stderr, "frame %llu: Yoshi's HUD %s the game screen\n", (unsigned long long) sec.frame, want ? "off" : "back on");
 	}
-	if (!want) return;
+	if (!want || ytFull) return;
 	/* the bar on the game screen, the game's own, with the apples (sprites, on the second screen) gone and redrawn where
 	 * they and the egg counter were (the owner's design, Dec 24, in place of the fill under the level, which painted over
 	 * a growing snowball): its dark top line drawn across the whole width (the big half-apples rose through it); the big
@@ -971,19 +986,29 @@ static struct {
 	uint32_t sky[GBA_W * GBA_H];
 	uint32_t spr[64 * 64];
 	int bx0, by0, bx1, by1;
+	bool noYoshi; /* (no sprite of his on the screen as it was taken: YTT-10) */
 	uint32_t lum; /* (the palette's brightness as it was taken: YTT-2's fades) */
 } ytStill;
 static uint32_t ytLast[GBA_W * GBA_H];
 static bool ytLastHave;
 static int ytMiss;
+#define YT_TALL 92.0f /* (Yoshi's most rows on the second screen with the full screen patch: YTT-10) */
+#define YT_TEXT_ROW 5 /* (the line's top row on the second screen: YTT-10) */
 #define YT_HUD_ROW 128 /* (BG3 from this row down: the HUD's bar; its text boxes are above it) */
 
 /* the picture; false when it isn't a level (the logo instead) */
 static bool yt_draw(uint32_t* out) {
 	static uint16_t oam[512];
 	int yi = yt_level(oam);
+	bool level = yi >= 0;
+	if (!level && ytFull && yt_play(oam)) {
+		/* (Yoshi as he is here: the 256-colour sprite, of any size; -1 while he's off the screen) */
+		level = true;
+		for (int i = 127; i >= 0; --i)
+			if ((oam[i * 4] & 0x300) != 0x200 && (oam[i * 4] & 0x2000) && (oam[i * 4] >> 14) < 3) yi = i;
+	}
 	if (ytStillDrop) ytStill.have = false, ytStillDrop = false, ytLastHave = false;
-	if (yi < 0) {
+	if (!level) {
 		/* (a moment between a level's screens fails the test for a frame or so: the last picture held, YT_HOLD frames,
 		 * not the logo: the owner's note, Dec 23) */
 		if (ytLastHave && ++ytMiss <= YT_HOLD) {
@@ -1009,20 +1034,29 @@ static bool yt_draw(uint32_t* out) {
 	 * report of Dec 24), and the whole picture dimmed with them as they fade (only the bar faded with the game) */
 	uint32_t lum = 0;
 	for (int i = 0; i < 512; ++i) lum += (pal[i] & 255) + ((pal[i] >> 8) & 255) + ((pal[i] >> 16) & 255);
-	if (ytStill.have && lum > ytStill.lum + ytStill.lum / 10) ytStill.have = false;
+	if (ytStill.have && (lum > ytStill.lum + ytStill.lum / 10 || (ytStill.noYoshi && yi >= 0))) ytStill.have = false;
 	if (!ytStill.have) {
 		/* the sky at half strength, and Yoshi's sprite (his pixels' box), taken once */
+		uint16_t disp = emu_io16(&emu, 0);
+		if (!(disp & 0x200)) {
+			/* (a page with no BG1, its sky on BG2, or on BG0 with none: only with the patch, YTT-10) */
+			int b = disp & 0x400 ? 2 : 0;
+			cnt1 = emu_io16(&emu, 8 + b * 2), h1 = emu_io16(&emu, 0x10 + b * 4) & 511, v1 = emu_io16(&emu, 0x12 + b * 4) & 511;
+		}
 		for (int y = 0; y < GBA_H; ++y)
 			for (int x = 0; x < GBA_W; ++x) {
 				int p;
 				uint32_t c = yt_bg_px(vram, cnt1, h1, v1, x, y, &p) ? pal[p] : pal[0];
 				ytStill.sky[y * GBA_W + x] = 0xFF000000u | ((c >> 1) & 0x7F7F7Fu);
 			}
-		const uint16_t* ya = &oam[yi * 4];
+		const uint16_t* ya = &oam[(yi < 0 ? 0 : yi) * 4];
+		int yw = yi < 0 ? 0 : ytObjW[ya[0] >> 14][ya[1] >> 14], yh = yi < 0 ? 0 : ytObjH[ya[0] >> 14][ya[1] >> 14];
+		ytStill.noYoshi = yi < 0;
+		uint16_t yf[3] = { ya[0], ya[0] & 0x100 ? ya[1] & 0xC1FF : ya[1], ya[2] }; /* (turned by the hardware: no flips, his picture as it is) */
 		ytStill.bx0 = ytStill.by0 = 64, ytStill.bx1 = ytStill.by1 = -1;
 		for (int v = 0; v < 64; ++v)
 			for (int u = 0; u < 64; ++u) {
-				int pe = yt_obj_px(vram, ya, oneD, u, v);
+				int pe = u < yw && v < yh ? yt_obj_px(vram, yf, oneD, u, v) : -1;
 				ytStill.spr[v * 64 + u] = pe >= 0 ? pal[256 + pe] : 0;
 				if (pe >= 0)
 					ytStill.bx0 = SDL_min(ytStill.bx0, u), ytStill.by0 = SDL_min(ytStill.by0, v),
@@ -1066,16 +1100,21 @@ static bool yt_draw(uint32_t* out) {
 	if (bx1 >= 0) {
 		float cx = (bx0 + bx1 + 1) / 2.0f, cy = (by0 + by1 + 1) / 2.0f, ox = GBA_W / 2.0f, oy = 62.0f;
 		float rad = ww.angle * (float) (M_PI / 180.0), ca = cosf(rad), sa = sinf(rad);
+		/* (a taller Yoshi, the balloon he turns into, smaller, clear of the line above him and the bar: YTT-10) */
+		float big = YT_SCALE, box = (float) SDL_max(bx1 + 1 - bx0, by1 + 1 - by0);
+		if (ytFull && box * big > YT_TALL) big = YT_TALL / box;
 		int reach = (int) (YT_SCALE * 46);
 		for (int y = (int) oy - reach; y < (int) oy + reach; ++y)
 			for (int x = (int) ox - reach; x < (int) ox + reach; ++x) {
 				if (x < 0 || y < 0 || x >= GBA_W || y >= GBA_H) continue;
 				float dx = x + 0.5f - ox, dy = y + 0.5f - oy;
-				int u = (int) floorf((dx * ca + dy * sa) / YT_SCALE + cx), v = (int) floorf((-dx * sa + dy * ca) / YT_SCALE + cy);
+				int u = (int) floorf((dx * ca + dy * sa) / big + cx), v = (int) floorf((-dx * sa + dy * ca) / big + cy);
 				if (u < 0 || v < 0 || u >= 64 || v >= 64 || !spr[v * 64 + u]) continue;
 				out[y * GBA_W + x] = spr[v * 64 + u];
 			}
 	}
+	/* (no bar on the game screen for GBA DS's line: at the top here, as it was before Dec 24, and it fades with the rest) */
+	if (ytFull) yt_text_at(out, GBA_H, YT_TEXT_ROW, "Press L and R to tilt!", 256);
 	if (lum < ytStill.lum - ytStill.lum / 32) {
 		/* (fading: everything as dim as the game's colours; the bar, live, goes a little faster) */
 		uint32_t f = ytStill.lum ? (uint32_t) ((uint64_t) lum * 256 / ytStill.lum) : 0;
@@ -1139,6 +1178,9 @@ static void ww_setup(const MapProfile* lp, const char* rom) {
 	ww.gbTilt = ww.tiltCart && emu_is_gb(&emu);
 	if (ytHudOff) emu_hud_split(&emu, false, 0, NULL, 0, ytHudPx); /* (YTT-9: switched again on the next frame if wanted) */
 	ytHudOff = false;
+	EmuFull full;
+	ytFull = ww.tiltCart && !ww.gbTilt && emu_full_find(&emu, &full);
+	if (ytFull) fprintf(stderr, "yoshi: the full screen patch, the bar off the game screen (YTT-10)\n");
 	ww.flick = 0, ww.rWas = false, ww.shoulder = 0;
 	wwBarRow = false; /* (WWT-7, the slider, retired) */
 	ww.touch = false, ww.down = false, ww.target = 0, ww.gameAngle = 0, ww.dirKnown = false, ww.angle = 0, ww.tilt = 0, ww.resid = 0, ww.press = WWP_NONE, ww.dirty = true, ww.shownAngle = ww.shownTilt = 1000, ww.lift = 0;
