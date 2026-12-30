@@ -710,7 +710,7 @@ msgstr ""
 
 #: src/library.c:4000
 #, c-format
-msgid "Change for all games (%s)"
+msgid "Change %s for which games?"
 msgstr ""
 
 #: src/library.c:7151
@@ -731,7 +731,7 @@ msgstr ""
 
 #: src/library.c:4248
 #, c-format
-msgid "Changes here are for %s. Press A, or hold a row, to change it for all games instead."
+msgid "Changes here are for %s. Press A, or hold a row, to change for this game or all games."
 msgstr ""
 
 #: src/library.c:4256

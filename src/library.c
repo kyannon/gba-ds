@@ -3997,7 +3997,7 @@ static void set_draw_drawer(const Config* cfg, int scr, const SetGeom* g, const 
 	ui_fill_round(scr, p, C_EDGE, (int) (16 * u));
 	ui_fill_round(scr, (SDL_Rect) { p.x + 2, p.y + 2, p.w - 4, p.h - 4 }, C_HEADER, (int) (15 * u));
 	char t[160];
-	snprintf(t, sizeof(t), tr("Change for all games (%s)"), tr(it->st->label));
+	snprintf(t, sizeof(t), tr("Change %s for which games?"), tr(it->st->label));
 	ui_font_text(scr, TF_BOLD, p.x + (int) (20 * u), p.y + (int) (28 * u), fit_cap(TF_BOLD, (int) (19 * u), p.w - (int) (40 * u), t), t, C_TEXT, -1);
 	static const char* const names[3] = { N_("Default"), N_("All games"), N_("This game") };
 	int inUse = setHost->layer(it->st);
@@ -4245,7 +4245,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 		ui_fill_round(scr, c, (SDL_Color) { 196, 150, 40, 255 }, (int) (7 * u));
 		ui_font_text(scr, TF_BOLD, c.x + c.w / 2, sy, (int) (12 * u), chip, (SDL_Color) { 30, 22, 6, 255 }, 0);
 		char t[200];
-		snprintf(t, sizeof(t), tr("Changes here are for %s. Press A, or hold a row, to change it for all games instead."), setHost->game);
+		snprintf(t, sizeof(t), tr("Changes here are for %s. Press A, or hold a row, to change for this game or all games."), setHost->game);
 		ui_font_text(scr, TF_BODY, c.x + c.w + (int) (12 * u), sy, fit_cap(TF_BODY, (int) (13 * u), g.r.w - c.x - c.w - g.side * 2, t), t, C_DIM, -1);
 	} else {
 		const char* chip = "All games";
@@ -4452,7 +4452,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 	int lh = ui_ctr_menus() ? SDL_min(14, hb.h - 4) : (int) (26 * u); /* (the 3DS: tall enough to read, HW-18) */
 	draw_brand(scr, BRAND_LOGO, (int) (20 * u), hb.y + hb.h / 2 - lh / 2, lh);
 	int d = (int) (30 * u), cap = (int) ((ui_ctr_menus() ? 17 : 15) * u), x = g.r.w - (int) (20 * u);
-	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost && !ui_ctr_menus() ? "Choose who it's for" : setHost ? "Who it's for" : "Change" };
+	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost && !ui_ctr_menus() ? "Change for this game or all games" : setHost ? "This game or all games" : "Change" };
 	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
 	for (int i = 0; i < 2; ++i) {
 		int ww = ui_font_width(TF_BOLD, cap, words[i]);
@@ -4797,7 +4797,7 @@ static bool set_input(Config* cfg, int ls) {
 		}
 	}
 	if (pressRow >= 0 && !pressLong && SDL_GetTicks() - pressT0 >= 500) {
-		/* held: "Change setting for all games" for it */
+		/* held: "Change ... for which games?" for it */
 		pressLong = true;
 		if (setHost && pressRow < n && items[pressRow].type == IT_SET && !set_row_off(cfg, items[pressRow].st))
 			setDrawer = true, drawerRung = setHost->layer(items[pressRow].st);

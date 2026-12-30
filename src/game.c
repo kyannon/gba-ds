@@ -6117,7 +6117,7 @@ static bool setting_same(const Config* a, const Config* b, const Setting* st) {
 static void layer_remove(const char* path, const Setting* st);
 /* this game's value after a step: kept in its own file, or, when it has come back to the one for all
  * games, taken out of it, so that it isn't counted as a change and follows all games' again. (One chosen
- * for this game in "Change setting for all games" stays even when it's the same: sh_keep.) */
+ * for this game in "Change ... for which games?" stays even when it's the same: sh_keep.) */
 static void write_game_setting(const Setting* st) {
 	if (setting_same(cfg, &uniCfg, st)) layer_remove(gp.settings, st);
 	else write_setting(gp.settings, gameHeader, cfg, st);
