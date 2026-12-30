@@ -108,6 +108,7 @@
 - **Starting a game over no longer loses your place:** if you start a game from the beginning (Restart, or with Auto-load off) and then close it, GBA DS keeps the auto save you had before as the **previous auto save**. It's in **Game options** > **Load from save state**. An auto save from the first minute of a game isn't kept this way.
 - **Recently played counts every start:** a game you start from another launcher or your system's own list now moves up in Recently played too. The list says when you **last played** each game.
 - **No more hints as a game starts:** "Tap the screen or press HOME for the menu" and "Swipe up for the quick menu" are gone, as first-time setup shows you both. The **Quick bar hint** setting is gone too.
+- **A new app icon:** the GBA DS logo. On Android there's nothing behind it; on Linux it's on a dark navy square, in Ports and on BananaOS's tile.
 
 ### RetroArch core
 - **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy, Kirby Tilt 'n' Tumble and other Game Boy tilt cartridges are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on. It's off by default; leave it off on the RG DS Plus, which it can freeze.
@@ -136,6 +137,9 @@
 - In games played over both screens, changing a Display setting or swapping the screens in the pause menu no longer shows the wrong half until you go back to the game.
 - Super Mario Advance 2: with the SNES layout, X (top) now runs and carries, as on the Super Nintendo. It did a spin jump, which is still on A (right).
 - **Top Gear Rally:** the position, time, map and speed are on the second screen on Paradise City and Great Heights too, where it showed only the logo, and in 2nd place the "nd" no longer stays on the game screen ([#173](https://github.com/kyannon/gba-ds/issues/173)).
+
+### Documentation
+- **A new README and a new guide.** The [wiki](https://github.com/kyannon/gba-ds/wiki) now has a page for each kind of game, with a picture of every game on both screens; a guide to every menu and setting, with pictures; and install guides for GammaOS and the web player. All of it is in plainer words.
 
 ### Known issues
 - The new second screens: a save state made in the middle of a race or stage takes its picture from that moment, so it can differ from the one you get from the start.

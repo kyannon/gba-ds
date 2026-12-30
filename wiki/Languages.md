@@ -1,6 +1,6 @@
-GBA DS's menus, game list, messages and (on Android) its permission screen can be shown in your language. Choose it in **Settings > System > Language**, or set `language` in `gba-ds.cfg` ([[Settings]]). **Automatic** follows the system's language and falls back to English.
+GBA DS's menus, game list, messages, and (on Android) its permission screen can be shown in your language. Choose it in **Settings > System > Language**, or set `language` in `gba-ds.cfg` ([[Settings file]]). **Automatic** follows the system's language and falls back to English.
 
-The first time GBA DS starts after it's installed, it asks: every language is listed by its own name, so you can find yours whatever language the screen opens in. Pick one with A (the screens change to it straight away), then press A again, START or Continue to keep it. If you start a game straight from your frontend, the game starts as usual and the question comes up the first time you open the pause menu. Updating GBA DS doesn't ask again.
+The first time GBA DS starts after it's installed, it asks: every language is listed by its own name, so you can find yours whatever language the screen opens in. Pick one with A (the screens change to it straight away), then press A again, START, or Continue to keep it. If you start a game straight from your frontend, the game starts as usual and the question comes up the first time you open the pause menu. Updating GBA DS doesn't ask again.
 
 ## Languages
 
@@ -12,7 +12,7 @@ The first time GBA DS starts after it's installed, it asks: every language is li
 
 A machine-translated language says so in the Language list ("(machine translated)", in that language). It stays that way until a native speaker has gone through it. Wording that sounds odd, or is simply wrong, is likely: please report or fix it.
 
-What isn't translated: game names, file names and paths, RetroAchievements' own text, the log and bug reports. Text that doesn't have a translation yet shows in English, so a half-finished language still works. Game and folder names in Chinese, Japanese or Korean draw in every language, paths included: the bold fonts hold the common Simplified and Traditional characters, Japan's extra kanji and the everyday Hangul syllables (paths draw the characters the translations don't use in the bold weight). A very rare kanji, hanja or Hangul syllable can still show as a box.
+What isn't translated: game names, file names and paths, RetroAchievements' own text, the log, and bug reports. Text that doesn't have a translation yet shows in English, so a half-finished language still works. Game and folder names in Chinese, Japanese, or Korean draw in every language, paths included: the bold fonts hold the common Simplified and Traditional characters, Japan's extra kanji, and the everyday Hangul syllables (paths draw the characters the translations don't use in the bold weight). A very rare kanji, hanja, or Hangul syllable can still show as a box.
 
 ## Fixing or adding a language
 

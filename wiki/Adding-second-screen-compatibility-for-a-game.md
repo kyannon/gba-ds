@@ -29,9 +29,9 @@ Every profile also gets a **logo** for the game list and the second screen.
 A Game Boy or Game Boy Color game gets a profile the same way, with a few differences ([`docs/GAME-BOY.md`](https://github.com/kyannon/gba-ds/blob/main/docs/GAME-BOY.md), rules GB-15 and GB-16):
 
 - **Codes:** these games have no four-letter code, so GBA DS makes one from the header (`c` or `g` and three characters). `tools/gb_code.py ROM` prints it with the header's **id**; a profile gives both, `.codes = { "c8kl" }, .gbId = { 0xdcd04825 }`, so no other game that happens to come to the same code picks the profile up. Every revision and region has its own code.
-- **Addresses** are the Game Boy's own (`0xC000`...). `GB_BANK(2, 0xD000)` reads work RAM bank 2 whatever bank the game has switched in (also VRAM, cartridge RAM and ROM banks).
+- **Addresses** are the Game Boy's own (`0xC000`...). `GB_BANK(2, 0xD000)` reads work RAM bank 2 whatever bank the game has switched in (also VRAM, cartridge RAM, and ROM banks).
 - **The picture** is the 240x160 GBA frame with the game's 160x144 in the middle at (40, 8): probes and crops are in that frame, and a crop of the whole frame keeps the game's picture at its own size.
-- **Only map capture** for now: sprite rules, layer switches, the HUD split, screen snapshots, the tall and climb views and the logo work on the GBA's renderer and aren't there yet. A profile that asks for one gets no second screen on a Game Boy game, and the log says which.
+- **Only map capture** for now: sprite rules, layer switches, the HUD split, screen snapshots, the tall and climb views, and the logo work on the GBA's renderer and aren't there yet. A profile that asks for one gets no second screen on a Game Boy game, and the log says which.
 
 ## The logo
 
@@ -51,13 +51,13 @@ The hidden copy is given the live game's state, the map button is pressed, and t
 - `settleMax`, `openWithin`, `stableFrames`, `maxDiff`: how long to wait for the map, and when it counts as settled (consecutive frames with at most `maxDiff` changed pixels, so blinking markers are allowed).
 - **Checks** (all must pass, so a title screen or cutscene is never shown):
   - `mem`: memory values that hold only while the map screen is open, read on the hidden copy. Find them with `ramdiff.py` (below).
-  - `probes` / `minProbes` / `tolerance`: screen pixels with a fixed colour while the map is up (the frame or background). `bgColor` / `minForeground`: the map isn't empty.
+  - `probes` / `minProbes` / `tolerance`: screen pixels with a fixed color while the map is up (the frame or background). `bgColor` / `minForeground`: the map isn't empty.
   - `live`: values that must hold on the game you're playing before a capture is tried at all (in gameplay, not in a menu).
   - `menu`: values that mean "back at the title or file menu": the map is forgotten and the logo comes back.
   - `room`: values that change on a room change, which triggers a capture straight away.
-- **Crop and clean-up:** `crop_*` (what's shown), and always: `tight_*`, `glyphs` (lettering to erase), `recolor`, `masks` with `gridX`/`gridY`/`gridCell` (rebuild the map grid), `captureHide` (sprites drawn over the map), `underRect`/`underLayers`/`underHide` (pieces of bezel that give way to the map under them) and `tab`. `captureLayers` keeps only some BG layers in the capture, over black, with `captureHide` always applied (Tony Hawk's Pro Skater 3's goal list without the level behind it).
+- **Crop and clean-up:** `crop_*` (what's shown), and always: `tight_*`, `glyphs` (lettering to erase), `recolor`, `masks` with `gridX`/`gridY`/`gridCell` (rebuild the map grid), `captureHide` (sprites drawn over the map), `underRect`/`underLayers`/`underHide` (pieces of bezel that give way to the map under them), and `tab`. `captureLayers` keeps only some BG layers in the capture, over black, with `captureHide` always applied (Tony Hawk's Pro Skater 3's goal list without the level behind it).
 - **Animation:** `animFrames` × `animStep` frames are recorded so markers blink; `animCycle` and `stillPick` choose the frame for each blinking spot when the map is still (`mapStill`, for a game whose map is always still: A Link to the Past, Super Mario Advance 2's level list).
-- `hideSprites`: sprites hidden on the game screen while a map is shown (the Metroids' mini-map). Sprite rules give a screen box, a tile range and a priority (`-1`: any).
+- `hideSprites`: sprites hidden on the game screen while a map is shown (the Metroids' mini-map). Sprite rules give a screen box, a tile range, and a priority (`-1`: any).
 - `rate` copies text from another screen onto the map (Circle of the Moon's completion rate).
 - `dimWhenUnavailable`: dim the last map while it can't be opened.
 
@@ -72,10 +72,10 @@ For games whose HUD is better on the second screen, logo-only or alongside a map
 - `hud.on`: while all match (I/O registers like DISPCNT at `0x04000000`, or RAM), the split is on. `hud.keep`: while these match (the pause menu), the last HUD picture stays.
 - `hud.bgMask` (bit 0 = BG0) and `hud.objs`: what moves.
 - `hud.layout`: while these also match (racing, not results; no probes: always), `sign` (a box left on the game screen when nothing else of the HUD is beside it), `map` (scaled up 2× or 1.5×), the `backdrop` (BG layers grabbed above row `backdropRows`, dimmed) and `moves` apply.
-- `hud.moves`: `HudMove` boxes measured each frame and placed by an edge or centre (`'L' 'C' 'R'` at `x`, `'T' 'M' 'B'` at `y`), on the second screen or with `toGame` back on the game screen (Mario Kart's item box and place). With `toGame` and no `how` / `vhow`, the box goes back where it was (Super Mario Advance 2's item box, and BG3 below the status bar: message and pause boxes).
+- `hud.moves`: `HudMove` boxes measured each frame and placed by an edge or center (`'L' 'C' 'R'` at `x`, `'T' 'M' 'B'` at `y`), on the second screen or with `toGame` back on the game screen (Mario Kart's item box and place). With `toGame` and no `how` / `vhow`, the box goes back where it was (Super Mario Advance 2's item box, and BG3 below the status bar: message and pause boxes).
 - `hud.bgPrioBelow`: instead of `bgMask`, the BG layers below this priority, picked line by line (written for Final Fantasy Tactics Advance's first second screen, which moved its menus between layers; GT Advance 3 uses it for its bottom bar). `hud.effects`: while these match, layers whose tiles mostly use palettes below `hud.effectsPal` stay on the game screen (its spells are drawn on the menu layers, in other palettes than the text boxes).
 - `SpriteRule.tagged` and `romPatch`: when the game draws world and HUD sprites from the same tiles and palettes, a ROM patch can tag the HUD ones (attr1 bits 9-11, unused on sprites that aren't rotated) and the rules take only tagged sprites. Final Fantasy Tactics Advance's first second screen (v1.2 to v1.3.1) hooked the routine all its sprite lists go through and tagged what it adds, except for its world-drawing systems (animations, weapon swings, damage numbers), found by tracing which code drew each sprite; units and thrown objects are written by other code and are never tagged. Each patch is checked against the ROM's bytes first; if it doesn't go in, the rules apply without the tags.
-- `hud.mapCnt`: the HUD is on only while a BG layer has this BGxCNT (written for Final Fantasy Tactics Advance's first second screen: its battle maps); the backdrop is then a still of the game screen without the HUD, in grey with `backdropGrey`. `hud.world`: another such layer (its world map) with its own sprite rules (there: priority 0, by tile), the backdrop being the layers below the HUD's alone.
+- `hud.mapCnt`: the HUD is on only while a BG layer has this BGxCNT (written for Final Fantasy Tactics Advance's first second screen: its battle maps); the backdrop is then a still of the game screen without the HUD, in gray with `backdropGrey`. `hud.world`: another such layer (its world map) with its own sprite rules (there: priority 0, by tile), the backdrop being the layers below the HUD's alone.
 - `hud.logoBelow`: the second screen is the HUD on black with the logo at its own size below it, instead of a backdrop.
 - `hud.scene`: another scene with its own sprites and moves, on black (Mario Kart's podium).
 
