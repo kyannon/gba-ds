@@ -108,6 +108,7 @@
 - **Starting a game over no longer loses your place:** if you start a game from the beginning (Restart, or with Auto-load off) and then close it, GBA DS keeps the auto save you had before as the **previous auto save**. It's in **Game options** > **Load from save state**. An auto save from the first minute of a game isn't kept this way.
 - **Recently played counts every start:** a game you start from another launcher or your system's own list now moves up in Recently played too. The list says when you **last played** each game.
 - **No more hints as a game starts:** "Tap the screen or press HOME for the menu" and "Swipe up for the quick menu" are gone, as first-time setup shows you both. The **Quick bar hint** setting is gone too.
+- **A new app icon:** the GBA DS logo. On Android there's nothing behind it; on Linux it's on a dark navy square, in Ports and on BananaOS's tile.
 
 ### RetroArch core
 - **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy, Kirby Tilt 'n' Tumble and other Game Boy tilt cartridges are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on. It's off by default; leave it off on the RG DS Plus, which it can freeze.
