@@ -24,7 +24,7 @@ The usual choice is in **bold**.
 
 <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/ui/button-layout.png" width="480" alt="Button layout">
 
-Pick a button, then what it should do. The choices are A, B, L, R, the four directions, Start, Select, **Turbo A**, **Turbo B** (press it over and over while you hold it) and Nothing. Two buttons can do the same thing.
+Pick a button, then what it should do. The choices are A, B, L, R, the four directions, Start, Select, **Turbo A**, **Turbo B** (press it over and over while you hold it), and Nothing. Two buttons can do the same thing.
 
 GBA DS's own menus don't change: A still chooses, and B still goes back.
 
@@ -78,7 +78,7 @@ A hotkey is two buttons pressed together: the hotkey button, usually HOME, and a
 
 | Hotkey | Usually |
 |---|---|
-| Hotkey button | HOME (or SELECT, START, L3 or R3) |
+| Hotkey button | HOME (or SELECT, START, L3, or R3) |
 | Close GBA DS | HOME + START |
 | Close game | HOME + B |
 | Save quick state | HOME + R1 |

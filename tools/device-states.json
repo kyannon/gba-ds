@@ -68,7 +68,9 @@
   "castlevania-aria-of-sorrow": {
    "Castlevania - Aria of Sorrow (USA)": {
     "1": ["us-play.ss", "Playing: the map"],
-    "2": ["us-menu.ss", "Load slot 1 first, wait for its map, then load this: the title: the logo, not the map (CVA-4)"]
+    "2": ["us-menu.ss", "Load slot 1 first, wait for its map, then load this: the title: the logo, not the map (CVA-4)"],
+    "3": ["us-late.ss", "Playing, late in the castle: the map"],
+    "4": ["us-ending.ss", "Load slot 3 first, wait for its map, then load this: the map in the last room; the logo as the castle falls, not the map. Keep pressing A through the talk: the logo at the shrine too (CVA-4)"]
    },
    "Castlevania - Aria of Sorrow (Europe) (En,Fr,De)": {
     "1": ["eu-play.ss", "Playing: the map"],
@@ -86,6 +88,10 @@
    "Castlevania (Europe)": {
     "1": ["eu-play.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo from then on, not the map (CVC-5)"]
    },
+   "Akumajou Dracula - Circle of the Moon (Japan)": {
+    "1": ["jp-late.ss", "Playing, late in the castle: the map"],
+    "2": ["jp-ending.ss", "Load slot 1 first, wait for its map, then load this and press nothing: the map through the scene in the hall; the logo from the castle's fall on, not the map (CVC-5)"]
+   },
    "Akumajou Dracula - Circle of the Moon (Japan) (Castlevania Advance Collection)": {
     "1": ["jp-play.ss", "Playing: the map"],
     "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVC-5)"]
@@ -94,15 +100,29 @@
   "castlevania-harmony-of-dissonance": {
    "Castlevania - Harmony of Dissonance (USA)": {
     "1": ["us-reset.ss", "Playing: the map. Hold A, B and SELECT, then press START: the logo from then on, not the map (CVH-4)"],
-    "2": ["us-credits.ss", "Load slot 1 first, then this: the closing scene, the map from before. Press A: in the credits, the logo (CVH-4)"]
+    "2": ["us-ending.ss", "Load slot 1 first, wait for its map, then load this and keep pressing A until the talk is over: the map in the last room, then the logo outside as the castle falls, not the map (CVH-4)"],
+    "3": ["us-credits.ss", "The end of that scene. Press A: the logo in it and in the credits (CVH-4)"]
    },
    "Castlevania - Harmony of Dissonance (Europe)": {
     "1": ["eu-play.ss", "Playing: the map"],
-    "2": ["eu-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVH-4)"]
+    "2": ["eu-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVH-4)"],
+    "3": ["eu-ending.ss", "Load slot 1 first, wait for its map, then load this and keep pressing A until the talk is over: the map in the last room, then the logo outside as the castle falls (CVH-4)"]
    },
    "Castlevania - Byakuya no Concerto (Japan)": {
     "1": ["jp-play.ss", "Playing: the map"],
     "2": ["jp-menu.ss", "Load slot 1 first, wait for its map, then load this: the file menu: the logo, not the map (CVH-4)"]
+   }
+  },
+  "madden-nfl-2005": {
+   "Madden NFL 2005 (USA)": {
+    "1": ["us-select.ss", "Your ball. Choose a formation, then a play: it fills the second screen under the scoreboard, and stays until the next play selection. No scoreboard on the game screen as you choose (MAD-2, MAD-4, MAD-8)."],
+    "2": ["us-lower-row.state", "Lower rows: go down a row or two and choose with L, A or R. The play shows every time, its name clean (MAD-4)."],
+    "3": ["us-select-defence.ss", "In defence: your own play shows, never the computer's (MAD-4)."],
+    "4": ["us-kickoff.ss", "A kickoff: the play clock is a dash, and there is no box in the field's corner (MAD-3, MAD-5)."],
+    "5": ["us-third-down.ss", "Punt: the hang time stays on the game screen (MAD-5)."],
+    "6": ["us-second-quarter.ss", "The end of the half: the last play stays through half time (MAD-6)."],
+    "7": ["us-gbads-line.state", "The line-up: the scoreboard and the play are there at once. Pause: they stay (MAD-6, MAD-7)."],
+    "8": ["us-menu.ss", "The main menu: the logo, with its soft shadow (MAD-1, MAD-7)."]
    }
   },
   "mother-3": {

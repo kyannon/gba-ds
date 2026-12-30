@@ -205,6 +205,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [007: NightFire](007-nightfire.md) | NF | `A7OE` |
 | [Jurassic Park III: Island Attack](jurassic-park-iii-island-attack.md) | JPIA | `AJQE` + 2 |
 | [Ace Combat Advance](ace-combat-advance.md) | ACA | `BAEE` |
+| [Madden NFL 2005](madden-nfl-2005.md) | MAD | `BMFE` |
 
 ## General rules
 

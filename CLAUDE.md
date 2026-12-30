@@ -320,7 +320,7 @@ into `dev` once it's in good shape, so that `dev` stays releasable.
   `wiki/Racing-games.md`, with its picture from `tools/make_game_picture.py`;
   a line in `wiki/Compatible-games.md`'s list, and the counts on both pages;
   tested romhacks in `wiki/Romhacks-and-patched-games.md`) and
-  `docs/games/README.md`'s table (title, prefix, releases), and the README's count, and the "For the merge" heading comes out of the rules
+  `docs/games/README.md`'s table (title, prefix, releases), and the README's counts (all games, and its kind's "See all" link), and the "For the merge" heading comes out of the rules
   file. Then run only the cases the merge needs (the game's own, plus the
   cases of any shared code the branch changed: `tools/regress.py --changed`
   against the merge's first parent), never the full suite (that runs once,
@@ -983,7 +983,7 @@ release zip, which replaces the main install.
 - **The owner's preferences:** README and wiki in casual, plain language (Dec 28,
   2026): short sentences, what the player does first, technical detail only for
   advanced settings and in "Under the hood" sections; menu names exactly as the
-  app shows them; player-facing text in plain sentence case;
+  app shows them; American spelling and the Oxford comma throughout (Dec 29, 2026); player-facing text in plain sentence case;
   changelog lines and release notes written for players (What's new /
   Fixes / Known issues / Install / upgrade, checksums at the end); a test
   zip after every change (a widescreen patch alone: the `.ips` instead), with a short note of what changed and what to

@@ -28,7 +28,7 @@ Games GBA DS has a second screen for now start in GBA DS. Your other games start
 |---|---|
 | Games | `roms/gba`, on either card |
 | In-game saves | `/data/saves/gba`. BananaOS uses the same files, so you can carry on in either. |
-| Save states, settings and logos | `roms/ports/gba-ds/states` |
+| Save states, settings, and logos | `roms/ports/gba-ds/states` |
 | Cheats | `roms/ports/gba-ds/cheats` |
 | Patches | `roms/ports/gba-ds/patches`, in a folder for each game |
 | Bug reports | `roms/ports/gba-ds/bug-reports` |

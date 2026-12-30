@@ -7,7 +7,7 @@ The first time you open GBA DS, it asks six quick questions. Every one of them i
 | **1. Choose your language** | The language for GBA DS's menus. | **Automatic** uses your device's language. |
 | **2. How do you play?** | What you play with. | The buttons on your device, an external controller, or on some devices a touchscreen. |
 | **3. Your screens** | How the pictures sit on your screens. | A frame (**No frame** or **GBA DS bezel**), where the pictures sit (**Centered** or **Close to the hinge**), and the game's size (**Pixel perfect** or **Fit to screen**). |
-| **4. How should games look?** | The look of the picture. | **Crisp pixels**, **Like a GBA screen** (a pixel grid, GBA colors and a little blur) or **Smooth**. |
+| **4. How should games look?** | The look of the picture. | **Crisp pixels**, **Like a GBA screen** (a pixel grid, GBA colors, and a little blur) or **Smooth**. |
 | **5. Second screen pages** | Some games have several pages for the second screen. | **Turn on their own**, or **Let me turn them** with HOME + A or a button on the screen. |
 | **6. How do you want to pause?** | What opens the pause menu. | **Tap or HOME**, or **HOME only** if you keep touching the screen by accident. |
 

@@ -5,7 +5,7 @@ GBA DS runs on Android handhelds with two screens, like the AYN Thor and Retroid
 1. Download `gba-ds-v…-android.apk` from the [latest release](https://github.com/kyannon/gba-ds/releases/latest).
 2. Open it on your device to install it. Android may ask you to allow installs from your browser or file manager.
 3. Open **GBA DS**. It asks for **All files access**, so it can read your games and keep its files somewhere you can get at them. If you choose **Not now**, you can turn it on later in Android's settings.
-4. Put your games in `ROMs/gba` on the internal storage. They can be `.gba`, `.zip` or `.7z` files.
+4. Put your games in `ROMs/gba` on the internal storage. They can be `.gba`, `.zip`, or `.7z` files.
 
 The first time, GBA DS asks you a few questions: see [[First-time setup]].
 
@@ -29,7 +29,7 @@ Android keeps the HOME button for itself, so open the pause menu with **BACK**, 
 
 ## Your files
 
-Almost everything is in a folder called **`GBA DS`** on your internal storage: `states`, `cheats`, `patches`, `overlays`, `logos`, `screenshots` and `bug-reports`. In-game saves are next to your games.
+Almost everything is in a folder called **`GBA DS`** on your internal storage: `states`, `cheats`, `patches`, `overlays`, `logos`, `screenshots`, and `bug-reports`. In-game saves are next to your games.
 
 You can change all of this in **Settings > System > More options > Saves and folders > Folders**:
 
@@ -44,7 +44,7 @@ Go to **Settings > System > More options > RetroAchievements** and sign in. See 
 
 ## Start games from another app
 
-GBA DS works with Daijisho, ES-DE and other launchers: see [[Launching from Android frontends]]. For ES-DE, there's a switch for it in **Settings > System > More options**.
+GBA DS works with Daijisho, ES-DE, and other launchers: see [[Launching from Android frontends]]. For ES-DE, there's a switch for it in **Settings > System > More options**.
 
 ## Good to know
 

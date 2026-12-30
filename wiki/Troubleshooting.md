@@ -6,7 +6,7 @@ Find your problem below. If it isn't here, or the fix doesn't help, [send a bug 
 
 **There's a `gba-ds-error.log` next to `GBA DS.sh`.** The `gba-ds` folder isn't where it should be. Unzip everything into the Ports folder again.
 
-**It crashed or froze.** Start it again, open any game and [make a bug report](Bug-reports#if-gba-ds-crashed-or-froze).
+**It crashed or froze.** Start it again, open any game, and [make a bug report](Bug-reports#if-gba-ds-crashed-or-froze).
 
 ## My games aren't there
 
@@ -18,11 +18,11 @@ Find your problem below. If it isn't here, or the fix doesn't help, [send a bug 
 
 **It's empty or dark.**
 
-- On **GammaOS**, turn on **Dual-Stack Display** for GBA DS.
+- On **GammaOS**, turn on **Dual-Stack Display** for GBA DS: see [Install on GammaOS](Install-on-GammaOS#install).
 - On **Rocknix**, start GBA DS from Ports, not some other way.
 - On other **Android** devices, Android has to see your second screen as a second display.
 
-**It shows the game's logo.** That's normal on title screens, in menus and in some scenes. If it never changes, your game may be a modified copy: the game list says so under its name.
+**It shows the game's logo.** That's normal on title screens, in menus, and in some scenes. If it never changes, your game may be a modified copy: the game list says so under its name.
 
 **It's a little behind.** It updates about once a second. To speed that up, change **Map refresh** in **Settings > Layout > More options**.
 
@@ -48,7 +48,7 @@ Find your problem below. If it isn't here, or the fix doesn't help, [send a bug 
 
 - **A tiny hitch every three or four seconds:** turn on **Match display rate**.
 - **Hitches now and then:** turn on **Frame buffer**.
-- **It's slow all the time:** set **Performance** to **Max**, if you have it. In a pinball game, Doom or Doom II, turn off **Use both screens as one** and restart GBA DS.
+- **It's slow all the time:** set **Performance** to **Max**, if you have it. In a pinball game, Doom, or Doom II, turn off **Use both screens as one** and restart GBA DS.
 
 The first three are in **Settings > Play > More options**. The last one is in **Settings > Layout**.
 

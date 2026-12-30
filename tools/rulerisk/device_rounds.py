@@ -961,6 +961,7 @@ ROUNDS = {
 	"castlevania-circle-of-the-moon": [
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
 		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
+		("2026-12-29", "side build movie-finds-7 1 (53165eae)", 0),  # the closing scenes: "tests pass on device"
 	],
 	"tony-hawks-pro-skater-2": [
 		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 1),  # SK8's logo fine; the title's picture still showing inside the 2 of the others'
@@ -1050,6 +1051,7 @@ ROUNDS = {
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 1),  # the logo cut by hand: the band behind the subtitle cut into
 		("2026-12-27", "side build logo-stray-pixels-2 3 (33663582)", 0),  # "merge into dev"
 		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
+		("2026-12-29", "side build movie-finds-7 2 (b02df306)", 0),  # the closing scene: "looks right on device"
 	],
 	"harry-potter-and-the-prisoner-of-azkaban": [
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
@@ -1160,6 +1162,7 @@ ROUNDS = {
 	],
 	"castlevania-harmony-of-dissonance": [
 		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
+		("2026-12-29", "side build movie-finds-7 1 (53165eae)", 0),  # the closing scenes: "tests pass on device"
 	],
 	"sabre-wulf": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the armor and coins at the bottom of the game screen; no fade with the pause
@@ -1214,6 +1217,11 @@ ROUNDS = {
 		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 1),  # the times' border the wrong way round where they come from the left
 		("2026-12-28", "side build need-for-speed-underground-2 (b521e081)", 1),  # a drift event's total away from the screen's top
 		("2026-12-28", "side build need-for-speed-underground-2 (4d19398e)", 0),  # "all looks good now"
+	],
+	"madden-nfl-2005": [
+		("2026-12-29", "side build madden-nfl-2005 2 (254903a4)", 0),  # "all tests pass on device"; the logo's shadow and no scoreboard on the play selection are requests
+		("2026-12-29", "side build madden-nfl-2005 3 (634897e8)", 1),  # plays from a formation's lower rows left the field empty
+		("2026-12-29", "side build madden-nfl-2005 4 (00942e45)", 0),  # "this is good"
 	],
 	"ace-combat-advance": [
 		("2026-12-28", "side build ace-combat-advance 1 (0c96f0d0)", 0),  # radio messages wanted on the game screen: a change of layout

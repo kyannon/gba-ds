@@ -97,9 +97,9 @@ On the New 3DS, `map_interval` starts at `180`, and `overlays` at `off`. On Andr
 
 **Turning second screen pages** sets two at once. "Turn on their own" is `toggle = 0` and `auto_rotate = 1`. "Let me turn them" is `toggle = 1` and `auto_rotate = 0`.
 
-**Buttons** are `button_right`, `button_bottom`, `button_top`, `button_left`, `button_l`, `button_r`, `button_dpad_up`, `button_dpad_down`, `button_dpad_left`, `button_dpad_right`, `button_start` and `button_select`. Each can be `a`, `b`, `l`, `r`, `up`, `down`, `left`, `right`, `start`, `select`, `turbo_a`, `turbo_b` or `none`. They can all be set for one game.
+**Buttons** are `button_right`, `button_bottom`, `button_top`, `button_left`, `button_l`, `button_r`, `button_dpad_up`, `button_dpad_down`, `button_dpad_left`, `button_dpad_right`, `button_start`, and `button_select`. Each can be `a`, `b`, `l`, `r`, `up`, `down`, `left`, `right`, `start`, `select`, `turbo_a`, `turbo_b`, or `none`. They can all be set for one game.
 
-**Hotkeys** are `hotkey_quit`, `hotkey_close_game`, `hotkey_save_state`, `hotkey_load_state`, `hotkey_quick_menu`, `hotkey_swap_screens`, `hotkey_shader`, `hotkey_toggle`, `hotkey_rewind_toggle` and `hotkey_fast_forward_toggle`. Each is a button's name or `none`.
+**Hotkeys** are `hotkey_quit`, `hotkey_close_game`, `hotkey_save_state`, `hotkey_load_state`, `hotkey_quick_menu`, `hotkey_swap_screens`, `hotkey_shader`, `hotkey_toggle`, `hotkey_rewind_toggle`, and `hotkey_fast_forward_toggle`. Each is a button's name or `none`.
 
 ## Settings that are only in the file, or have a page of their own
 
@@ -110,12 +110,12 @@ On the New 3DS, `map_interval` starts at `180`, and `overlays` at `off`. On Andr
 | `touch_screen` | `second` | Which screen is the touchscreen: `first` or `second`. |
 | `pad_cover_mm` | `64` | How much of the screen a clip-on controller covers, in millimeters. |
 | `screen_ppi` | (unset) | How many pixels per inch your screens have, top then bottom, like `367,419`. For **Match sizes and shapes**, if the size comes out wrong. |
-| `top_screen` | `auto` | Which display is the top one: `auto`, `app` (the one GBA DS opens on) or `second`. Try it if your screens are the wrong way round. |
+| `top_screen` | `auto` | Which display is the top one: `auto`, `app` (the one GBA DS opens on), or `second`. Try it if your screens are the wrong way round. |
 | `second_display` | `auto` | Android: which display gets the second screen, by number or part of its name. They're listed in `GBA DS/launch.log`. |
 | `sway` | `1` | Older versions of Rocknix: asks for a window over both screens. |
 | `touch_map` | `window` | Try `screen` if your taps land in the wrong place. |
 | `touch_device` | empty | Linux: reads the touchscreen straight from its device file. GBA DS sets this itself where it's needed. |
-| `touch_rotate` | `-1` | Turns what `touch_device` reads: `0`, `90`, `180` or `270`. `-1` works it out. |
+| `touch_rotate` | `-1` | Turns what `touch_device` reads: `0`, `90`, `180`, or `270`. `-1` works it out. |
 | `vsync` | `0` | Waits for the screen before showing each frame. Off is smoother on most devices. |
 | `border_color` | `000000` | **Second screen background**, as a hex color. |
 | `bezel_inner` | `1A1A1A` | **Inner bezel color**, as a hex color. |
@@ -125,9 +125,9 @@ On the New 3DS, `map_interval` starts at `180`, and `overlays` at `off`. On Andr
 | `gba_bios` | `0` | **GBA BIOS**: `1` uses your own. |
 | `show_rom_path` | `0` | **Show ROM path**: `0` is off, and `1` to `4` are text sizes. |
 | `update_check` | `1` | Looks for a new version once a day. |
-| `library_view` | `list` | `list`, `grid` (two columns) or `grid3` (three). |
+| `library_view` | `list` | `list`, `grid` (two columns), or `grid3` (three). |
 | `library_sort` | `alpha` | `alpha` (A to Z) or `recent`. |
-| `hotkey` | `home` | The hotkey button: `home`, `select`, `start`, `l3` or `r3`. |
+| `hotkey` | `home` | The hotkey button: `home`, `select`, `start`, `l3`, or `r3`. |
 | `home_button` | `-1` | If HOME does nothing, the number of the button that should. A [detailed log](Troubleshooting#for-a-detailed-log) shows it as "raw joystick … button". |
 | `rewind_button` | `l2` | The button you hold to rewind. |
 | `fast_forward_button` | `r2` | The button you hold to fast forward. |
@@ -142,7 +142,7 @@ On the New 3DS, `map_interval` starts at `180`, and `overlays` at `off`. On Andr
 | `retroarch_cfg` | empty | Where RetroArch's settings file is, if GBA DS can't find it. |
 | `screenshot_dir` | `/storage/roms/screenshots` | A folder for screenshots. |
 | `cheat_dir` | RetroArch's cheat folders | RetroArch's cheat folders. Separate several with `:`. |
-| `asset_dir` | empty | The folder that holds `logos`, `overlays` and `patches`. |
+| `asset_dir` | empty | The folder that holds `logos`, `overlays`, and `patches`. |
 | `patch_dir` | empty | A folder for patches. |
 | `es_config_dir` | `/storage/.config/emulationstation` | Rocknix: where EmulationStation keeps its settings. |
 | `retroachievements` | `auto` | `1` is on and `0` is off. `auto` follows your system. |

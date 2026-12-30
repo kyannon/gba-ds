@@ -1,4 +1,4 @@
-GBA DS is a Game Boy Advance emulator that provides like-native dual-screen support for GBA games. You play on one screen, and the map, your stats or the score sits on the other.
+GBA DS is a Game Boy Advance emulator that provides like-native dual-screen support for GBA games. You play on one screen, and the map, your stats, or the score sits on the other.
 
 <p>
 <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/games/metroid-zero-mission.png" width="24%" alt="Metroid: Zero Mission on two screens">
@@ -9,7 +9,7 @@ GBA DS is a Game Boy Advance emulator that provides like-native dual-screen supp
 
 ## Get it
 
-Download the [latest release](https://github.com/kyannon/gba-ds/releases/latest), then follow your guide: [Rocknix](Install-on-ROCKNIX), [BananaOS](Install-on-BananaOS), [GammaOS](Install-on-GammaOS), [Android](Install-on-Android), [RetroArch](RetroArch-core) or [New 3DS](Install-on-Nintendo-3DS). On an iPhone, an iPad or a computer, use the [web player](Web-player).
+Download the [latest release](https://github.com/kyannon/gba-ds/releases/latest), then follow your guide: [Rocknix](Install-on-ROCKNIX), [BananaOS](Install-on-BananaOS), [GammaOS](Install-on-GammaOS), [Android](Install-on-Android), [RetroArch](RetroArch-core), or [New 3DS](Install-on-Nintendo-3DS). On an iPhone, an iPad, or a computer, use the [web player](Web-player).
 
 Two more are experimental: [Armada OS](Install-on-Armada-OS) on the AYN Thor, and the RG DS Plus's [Stock Linux OS](Install-on-Stock-Linux-OS).
 

@@ -4,7 +4,7 @@ This guide is for [Rocknix](https://rocknix.org) on the Anbernic RG DS Plus and 
 
 1. Download `gba-ds-v…-linux-aarch64.zip` from the [latest release](https://github.com/kyannon/gba-ds/releases/latest).
 2. Unzip it into `/storage/roms/ports/`. You can do that over your network share or with a file manager.
-3. Put your games in `/storage/roms/gba/`. They can be `.gba`, `.zip` or `.7z` files, and folders inside are fine.
+3. Put your games in `/storage/roms/gba/`. They can be `.gba`, `.zip`, or `.7z` files, and folders inside are fine.
 4. In EmulationStation, go to **Start > Game settings > Update gamelists**.
 5. Open **Ports** and start **GBA DS**.
 
@@ -14,7 +14,7 @@ The first time, GBA DS asks you a few questions: see [[First-time setup]]. Then 
 
 In GBA DS's game list, go to **Settings > System > Updates > Check now**. GBA DS also looks once a day and asks before it downloads anything.
 
-You can also unzip a new release over the old one. Your saves, states, cheats and patches stay. The one file that gets replaced is `gba-ds.cfg`, so keep a copy of it first if you've edited it by hand.
+You can also unzip a new release over the old one. Your saves, states, cheats, and patches stay. The one file that gets replaced is `gba-ds.cfg`, so keep a copy of it first if you've edited it by hand.
 
 ## Start games from EmulationStation's own list
 
@@ -33,7 +33,7 @@ The icon comes in the ZIP, but EmulationStation needs to be told about it. Selec
 ## Uninstall
 
 1. Switch off **GBA DS in EmulationStation**, if you turned it on.
-2. Delete `gba-ds/`, `GBA DS.sh` and `images/GBA DS.png` from `/storage/roms/ports/`.
+2. Delete `gba-ds/`, `GBA DS.sh`, and `images/GBA DS.png` from `/storage/roms/ports/`.
 
 Your in-game saves are next to your games, so they stay.
 
@@ -43,7 +43,7 @@ Your in-game saves are next to your games, so they stay.
 
 **The EmulationStation switch** writes two files into `/storage/.config/emulationstation/`: `es_systems_gbads.cfg`, a copy of the Game Boy Advance system's emulator list with GBA DS added, and `gbads-launch.sh`, which starts it. Turning the switch off deletes both.
 
-**Keeping GBA DS's files somewhere else.** Save states, cheats, patches and so on live in the `gba-ds` folder. To move them, make a file called `data-folder.cfg` in that folder with one line in it, like this:
+**Keeping GBA DS's files somewhere else.** Save states, cheats, patches, and so on live in the `gba-ds` folder. To move them, make a file called `data-folder.cfg` in that folder with one line in it, like this:
 
 ```
 data_dir = /storage/roms/ports-data/gba-ds

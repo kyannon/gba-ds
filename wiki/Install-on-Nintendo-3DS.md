@@ -1,4 +1,4 @@
-GBA DS runs on the **New Nintendo 3DS**, **New 3DS XL** and **New 2DS XL**. The game is on the top screen, and its map or stats are on the bottom one.
+GBA DS runs on the **New Nintendo 3DS**, **New 3DS XL**, and **New 2DS XL**. The game is on the top screen, and its map or stats are on the bottom one.
 
 *This version is experimental. Players have run it on a real console, but the newest changes are often only tried in an emulator first.*
 
@@ -53,5 +53,5 @@ The 3DS has less memory and power than the other devices, so it goes without a f
 
 - **Save states from other devices don't work here,** or the other way round. In-game saves do, so use those to move between devices.
 - **The first start is slow** if you have a lot of games. After that, the list opens right away.
-- **Very big games** (Kingdom Hearts, MOTHER 3 and Yu-Gi-Oh! Ultimate Masters) need the New 3DS's extra memory. Both versions ask for it. If something stops them getting it, MOTHER 3 starts without its map, and its save states may not load.
+- **Very big games** (Kingdom Hearts, MOTHER 3, and Yu-Gi-Oh! Ultimate Masters) need the New 3DS's extra memory. Both versions ask for it. If something stops them getting it, MOTHER 3 starts without its map, and its save states may not load.
 - **Your files:** in-game saves are next to your games. Everything else is in `sdmc:/3ds/gba-ds/`.

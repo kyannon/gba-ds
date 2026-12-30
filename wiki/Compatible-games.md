@@ -1,4 +1,4 @@
-GBA DS gives a second screen to **201 games**. Find yours below, and choose its name to see what it does, with a screenshot.
+GBA DS gives a second screen to **202 games**. Find yours below, and choose its name to see what it does, with a screenshot.
 
 **My game isn't here!** Every other GBA game still runs, on one screen. To see them all in the game list, set **Games shown** to **All games** (Settings > System). Game Boy and Game Boy Color games work the same way: see [[Game Boy games]]. Want a game added? Ask on [Discord](https://discord.gg/TCVHSkK9wp) or in the [discussions](https://github.com/kyannon/gba-ds/discussions).
 
@@ -9,16 +9,16 @@ GBA DS gives a second screen to **201 games**. Find yours below, and choose its 
 | Kind | What the second screen does | Games |
 |---|---|---|
 | [[Metroidvanias]] | The map follows you from room to room. | 9 |
-| [[Racing games]] | The course map, lap and times move over. | 28 |
-| [[Moved-HUD games]] | Health, score, lives and timers move over. | 35 |
-| [[Pinball and extended-view games]] | One tall table, maze, court or climb over both screens. | 14 |
+| [[Racing games]] | The course map, lap, and times move over. | 28 |
+| [[Moved-HUD games]] | Health, score, lives, and timers move over. | 35 |
+| [[Pinball and extended-view games]] | One tall table, maze, court, or climb over both screens. | 14 |
 | [[First-person shooters]] | Your health and ammo, with the map or your objectives. | 6 |
 | [[Adventure games]] | A map of where you are. | 22 |
 | [[Role-playing games]] | Your party's stats, and the world map. | 34 |
 | [[Strategy games]] | The unit under your cursor. | 12 |
 | [[Card games]] | The card under your cursor. | 11 |
 | [[Status-screen games]] | A useful page from the pause menu. | 21 |
-| [[More games]] | Everything else. | 9 |
+| [[More games]] | Everything else. | 10 |
 
 ## All games, A to Z
 
@@ -118,6 +118,7 @@ GBA DS gives a second screen to **201 games**. Find yours below, and choose its 
 | [The Lord of the Rings: The Return of the King](Status-screen-games#the-lord-of-the-rings-the-return-of-the-king) | Status screen | USA, Europe, Japan |
 | [The Lord of the Rings: The Two Towers](Status-screen-games#the-lord-of-the-rings-the-two-towers) | Status screen | USA, Europe, Japan |
 | [Madagascar](Moved-HUD-games#madagascar) | Moved HUD | USA, Europe, Japan, Italy, Spain, Netherlands |
+| [Madden NFL 2005](More-games#madden-nfl-2005) | More | USA |
 | [Mario & Luigi: Superstar Saga](Role-playing-games#mario-and-luigi-superstar-saga) | Role-playing | USA, Europe, Japan |
 | [Mario Golf: Advance Tour](Moved-HUD-games#mario-golf-advance-tour) | Moved HUD | USA, Europe, Japan, Australia, Germany, France, Italy, Spain |
 | [Mario Kart: Super Circuit](Racing-games#mario-kart-super-circuit) | Racing | USA, Europe, Japan |
@@ -158,7 +159,7 @@ GBA DS gives a second screen to **201 games**. Find yours below, and choose its 
 | [Pokémon Mystery Dungeon: Red Rescue Team](Role-playing-games#pokemon-mystery-dungeon-red-rescue-team) | Role-playing | USA, Europe, Japan, Australia |
 | [Pokémon Pinball (Game Boy Color)](Pinball-and-extended-view-games#pokemon-pinball-game-boy-color) | Pinball and extended view | USA, Europe, Japan |
 | [Pokémon Pinball: Ruby & Sapphire](Pinball-and-extended-view-games#pokemon-pinball-ruby-and-sapphire) | Pinball and extended view | USA, Europe, Japan |
-| [Pokémon Ruby, Sapphire and Emerald](Role-playing-games#pokemon-ruby-sapphire-and-emerald) | Role-playing | All |
+| [Pokémon Ruby, Sapphire, and Emerald](Role-playing-games#pokemon-ruby-sapphire-and-emerald) | Role-playing | All |
 | [Racing Gears Advance](Racing-games#racing-gears-advance) | Racing | USA, Europe |
 | [Rebelstar: Tactical Command](Strategy-games#rebelstar-tactical-command) | Strategy | USA, Europe |
 | [Rhythm Tengoku](More-games#rhythm-tengoku) | More | Japan |
@@ -230,4 +231,4 @@ GBA DS gives a second screen to **201 games**. Find yours below, and choose its 
 
 GBA DS works best with clean copies of the original cartridges. If a ROM has been changed, the game list says **Modified ROM** under its name, and the second screen may not work.
 
-You can check a whole collection with a ROM manager such as RomVault, clrmamepro or igir. Load [GBA DS's list](https://raw.githubusercontent.com/kyannon/gba-ds/main/dat/gba-ds-supported.dat) into it. It has every official release of the games above, taken from No-Intro, and it grows as games are added.
+You can check a whole collection with a ROM manager such as RomVault, clrmamepro, or igir. Load [GBA DS's list](https://raw.githubusercontent.com/kyannon/gba-ds/main/dat/gba-ds-supported.dat) into it. It has every official release of the games above, taken from No-Intro, and it grows as games are added.

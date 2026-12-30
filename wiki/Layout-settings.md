@@ -37,7 +37,7 @@ These show up instead of **Gameplay screen**:
 | **Bezel on** | Which screens have a bezel. | **Both screens**, Top screen, Bottom screen |
 | **Second screen background** | The color around the map or logo. | **Black**, or any color |
 | **Logo background** | What's behind the logo when that's all there is to show. Black blends in on OLED screens. | **Dark gray**, Black |
-| **Map refresh** | How often the second screen updates. If the sound crackles, choose a longer time. | Every 0.5 s, **1 s**, 1.5 s or 3 s (the New 3DS uses 3 s) |
+| **Map refresh** | How often the second screen updates. If the sound crackles, choose a longer time. | Every 0.5 s, **1 s**, 1.5 s, or 3 s (the New 3DS uses 3 s) |
 | **Custom logos** | How your own logos are drawn. | **Pixelated**, Full detail, Not used |
 | **Scraped logos folder** | A folder of logos you've downloaded. See [The game list](The-game-list#your-own-logos). | None, or a folder |
 
@@ -64,4 +64,4 @@ If a game has just one page, this setting isn't there.
 - **Custom** uses your own pictures: see [[Overlays]].
 - **Off** leaves it black. This is how the New 3DS starts out.
 
-With Zoom, Stretch or Edge stretch, there may be no room for a bezel.
+With Zoom, Stretch, or Edge stretch, there may be no room for a bezel.

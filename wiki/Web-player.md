@@ -1,4 +1,4 @@
-You can play GBA DS in a web browser, with both screens, on an iPhone, an iPad, a computer or an Android phone. There's nothing to download: **[open the web player](https://kyannon.github.io/gba-ds/)**.
+You can play GBA DS in a web browser, with both screens, on an iPhone, an iPad, a computer, or an Android phone. There's nothing to download: **[open the web player](https://kyannon.github.io/gba-ds/)**.
 
 It's in beta, so some things may change or not work yet.
 
@@ -28,9 +28,9 @@ Your games stay on your device. They're never uploaded.
 
 ## Your saves
 
-Saves, states and settings are kept in the browser between visits. To be safe, use **Download this game's save** in the settings now and then.
+Saves, states, and settings are kept in the browser between visits. To be safe, use **Download this game's save** in the settings now and then.
 
-In Chrome and Edge you can also choose a **folder** on your device, and GBA DS will keep everything in there: games, saves, states, cheats and patches.
+In Chrome and Edge you can also choose a **folder** on your device, and GBA DS will keep everything in there: games, saves, states, cheats, and patches.
 
 ## What's different
 

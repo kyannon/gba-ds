@@ -20,7 +20,7 @@ You can also tap the buttons at the top: **View**, **Dark** or **Light**, and **
 
 Press **X** to go from a list, to two columns of logos, to three. The New 3DS has the first two.
 
-<img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/ui/game-list-views.png" width="570" alt="The list, two columns and three columns">
+<img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/ui/game-list-views.png" width="570" alt="The list, two columns, and three columns">
 
 ## Sorting and favorites
 
@@ -57,4 +57,4 @@ GBA DS takes each game's logo from the game itself. To use your own, there are t
 - **One game at a time:** name a picture after the game's four-letter code, like `AMTE.png`, and put it in the `logos` folder. The codes are on each game's page: see [[Compatible games]].
 - **A folder from a scraper:** choose it in **Settings > Layout > More options > Scraped logos folder**. GBA DS matches the pictures to your games by name.
 
-PNG, JPG and WebP all work. PNG looks best, as it can be see-through.
+PNG, JPG, and WebP all work. PNG looks best, as it can be see-through.

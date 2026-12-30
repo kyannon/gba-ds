@@ -41,6 +41,8 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"104b742f": ("madden-nfl-2005", "RAM", "INCOMPLETE"),  # device: a play from a formation's lower rows, an empty field
+	"104b742f/2": ("madden-nfl-2005", "PIX", "OVERLOAD"),  # tests: light parts of the see-through bar taken for the name
 	"8f924e57": ("doom", "MAC", "INCOMPLETE"),  # device: the PC conversion's run button with a sidestep changes weapon
 	"8a930809": ("doom-ii", "MAC", "INCOMPLETE"),  # tests, after Doom's: the door button with a sidestep changes weapon
 	"f20bcead": ("doom", "MAC", "INCOMPLETE"),  # device: a pick-up's message on the map as well as the game screen
@@ -104,6 +106,9 @@ FIXES = {
 	"b0e64b70/5": ("castlevania-harmony-of-dissonance", "RAM", "STICKY"),  # tests: a whole TAS played here: the last map over the title, the menus and the credits
 	"b0e64b70/6": ("castlevania-circle-of-the-moon", "RAM", "STICKY"),  # tests: found beside it: the last map after a reset or GAME OVER
 	"b0e64b70/7": ("castlevania-aria-of-sorrow", "RAM", "STICKY"),  # tests: found beside it: the last map back at the title
+	"ba68f2de": ("castlevania-circle-of-the-moon", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last map through the closing scene, the castle fallen
+	"ba68f2de/2": ("castlevania-harmony-of-dissonance", "RAM", "INCOMPLETE"),  # tests: found beside it: the same through its closing scene
+	"7a8a64e3": ("castlevania-aria-of-sorrow", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last map through the closing scene
 	"78109018": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
 	"6e6b8f5f": ("boktai-2-solar-boy-django", "MAC", "INCOMPLETE"),  # tests: the ITEM page keeps the line it was left on (SELECT + A): the clock would have been the sunrise or sunset time
 	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
@@ -726,6 +731,8 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"104b742f": dict(rule="MAD-4", fix="sturdy"),  # the play's place in its row, whatever the row
+	"104b742f/2": dict(rule="MAD-4", fix="sturdy"),  # the letters' own two colours
 	"a9dcf0cc": dict(rule="MMBN3-7", fix="sturdy"),  # forgotten as a state loads, not told by the cursor alone
 	"fa51831e": dict(rule="MMBN3-6", fix="patch"),  # two settling frames, not four
 	"fa51831e/2": dict(rule="MMBN-6", fix="sturdy"),  # the map's memory kept while the game's played
@@ -1296,6 +1303,9 @@ FIX_DETAIL = {
 	"b0e64b70/5": dict(rule="CVH-4", fix="sturdy"),
 	"b0e64b70/6": dict(rule="CVC-5", fix="sturdy"),
 	"b0e64b70/7": dict(rule="CVA-4", fix="sturdy"),
+	"ba68f2de": dict(rule="CVC-5", fix="sturdy"),
+	"ba68f2de/2": dict(rule="CVH-4", fix="sturdy"),
+	"7a8a64e3": dict(rule="CVA-4", fix="sturdy"),
 	"78109018": dict(rule="GS2-1", fix="sturdy"),
 	"563c5bf0": dict(rule="SM3-1", fix="sturdy"),
 	"563c5bf0/2": dict(rule="SM3-3", fix="sturdy"),

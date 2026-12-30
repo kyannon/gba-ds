@@ -568,7 +568,7 @@
    "id": "cvh-us-credits",
    "rom": "ACHE",
    "state": "castlevania-harmony-of-dissonance/us-play.ss",
-   "desc": "Playing, then the closing scene into the credits (from a recorded run): the last map stays in the scene; in the credits, the logo",
+   "desc": "Playing, then the closing scene into the credits (from a recorded run): the logo in both",
    "rules": [
     "CVH-4"
    ],
@@ -659,7 +659,7 @@
     ]
    ],
    "shots": {
-    "scene": 190,
+    "scene_logo": 190,
     "credits": 790
    },
    "checks": [
@@ -715,6 +715,238 @@
    "shots": {
     "map": 190,
     "menu": 400
+   },
+   "checks": [
+    {
+     "rule": "CVH-4",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "cvh-us-ending",
+   "rom": "ACHE",
+   "state": "castlevania-harmony-of-dissonance/us-reset.ss",
+   "desc": "The last fight won (from a recorded run): the map in the room, the logo outside as the castle falls",
+   "rules": [
+    "CVH-4"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:castlevania-harmony-of-dissonance/us-ending.ss"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     234,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     264,
+     "-"
+    ],
+    [
+     290,
+     "A"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     320,
+     "A"
+    ],
+    [
+     324,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     380,
+     "A"
+    ],
+    [
+     384,
+     "-"
+    ],
+    [
+     410,
+     "A"
+    ],
+    [
+     414,
+     "-"
+    ],
+    [
+     440,
+     "A"
+    ],
+    [
+     444,
+     "-"
+    ],
+    [
+     470,
+     "A"
+    ],
+    [
+     474,
+     "-"
+    ],
+    [
+     500,
+     "A"
+    ],
+    [
+     504,
+     "-"
+    ],
+    [
+     530,
+     "A"
+    ],
+    [
+     534,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "room": 300,
+    "castle": 890
+   },
+   "checks": [
+    {
+     "rule": "CVH-4",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "cvh-eu-ending",
+   "rom": "ACHP",
+   "state": "castlevania-harmony-of-dissonance/eu-play.ss",
+   "desc": "The same in Europe",
+   "rules": [
+    "CVH-4"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:castlevania-harmony-of-dissonance/eu-ending.ss"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     234,
+     "-"
+    ],
+    [
+     260,
+     "A"
+    ],
+    [
+     264,
+     "-"
+    ],
+    [
+     290,
+     "A"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     320,
+     "A"
+    ],
+    [
+     324,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     380,
+     "A"
+    ],
+    [
+     384,
+     "-"
+    ],
+    [
+     410,
+     "A"
+    ],
+    [
+     414,
+     "-"
+    ],
+    [
+     440,
+     "A"
+    ],
+    [
+     444,
+     "-"
+    ],
+    [
+     470,
+     "A"
+    ],
+    [
+     474,
+     "-"
+    ],
+    [
+     500,
+     "A"
+    ],
+    [
+     504,
+     "-"
+    ],
+    [
+     530,
+     "A"
+    ],
+    [
+     534,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "eu_room": 300,
+    "eu_castle": 890
    },
    "checks": [
     {

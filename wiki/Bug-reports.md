@@ -18,7 +18,7 @@ It stays on your device until you do that.
 
 ## If GBA DS crashed or froze
 
-Start it again, open any game and make a report. It will include the log from the time it crashed.
+Start it again, open any game, and make a report. It will include the log from the time it crashed.
 
 If GBA DS won't start at all, send us `gba-ds.log` from its folder instead.
 
@@ -28,8 +28,8 @@ If GBA DS won't start at all, send us `gba-ds.log` from its folder instead.
 - The buttons you pressed in between
 - A picture of both screens
 - Your note
-- Your device, your settings and GBA DS's log
-- The game's cheats, patch choices and in-game save
+- Your device, your settings, and GBA DS's log
+- The game's cheats, patch choices, and in-game save
 
 **Your game is never in it.** Passwords and sign-in tokens are taken out. Your RetroAchievements name and the names of your files can be in there, and anyone can see what you attach on GitHub. Have a look through the ZIP first if that matters to you.
 

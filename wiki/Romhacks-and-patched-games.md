@@ -1,6 +1,6 @@
-Romhacks, translations and color patches of a [compatible game](Compatible-games) usually get its second screen too.
+Romhacks, translations, and color patches of a [compatible game](Compatible-games) usually get its second screen too.
 
-- **New text, items, stats and colors** are normally fine.
+- **New text, items, stats, and colors** are normally fine.
 - **Redrawn menus and maps** can confuse GBA DS, since those are the screens it's looking for. The second screen may be blank or wrong.
 
 The ones below have been tested. Any other will start, and the game list will say **Modified ROM** or name it as untested. If its second screen goes wrong, [send a bug report](Bug-reports). To ask for one to be supported, open an [issue](https://github.com/kyannon/gba-ds/issues) with a link to it.
@@ -16,7 +16,7 @@ To use a patch file, see [[Patches]]. A ROM you've already patched works too.
 | [Castlevania: Harmony of Dissonance](Metroidvanias#castlevania-harmony-of-dissonance) | Recolor by JonataGuitar and sorrow (USA) |
 | [Crash Bandicoot Purple: Ripto's Rampage](Moved-HUD-games#crash-bandicoot-purple-riptos-rampage) | Fusion's Polish and Brazilian Portuguese translations |
 | [Custom Robo GX](More-games#custom-robo-gx) | English fan translations: Full English v1.0.1 and v0.3 |
-| [Densetsu no Stafy](Moved-HUD-games#densetsu-no-stafy) | The Starfy Translation Team's The Legendary Starfy v1.1, Starfy Origins v1.1 and Densetsu no Starfy v1.1 |
+| [Densetsu no Stafy](Moved-HUD-games#densetsu-no-stafy) | The Starfy Translation Team's The Legendary Starfy v1.1, Starfy Origins v1.1, and Densetsu no Starfy v1.1 |
 | [Densetsu no Stafy 2](Moved-HUD-games#densetsu-no-stafy-2) | The Legendary Starfy 2 English v0.9.9 |
 | [Densetsu no Stafy 3](Moved-HUD-games#densetsu-no-stafy-3) | The Legendary Starfy 3 English v1.0.5 |
 | [Doom](First-person-shooters#doom) | PC conversion, GBADoom-PC 1.7 |
@@ -33,7 +33,7 @@ To use a patch file, see [[Patches]]. A ROM you've already patched works too.
 | [Pinball Tycoon](Pinball-and-extended-view-games#pinball-tycoon) | No Confederate Flag (USA, Europe) |
 | [Pokémon FireRed and LeafGreen](Role-playing-games#pokemon-firered-and-leafgreen) | Radical Red 4.1, Unbound 2.1.1.1, Gaia, Saiph, Fuligin, FRLG+ 1.5.1 |
 | [Pokémon Pinball: Ruby & Sapphire](Pinball-and-extended-view-games#pokemon-pinball-ruby-and-sapphire) | Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 |
-| [Pokémon Ruby, Sapphire and Emerald](Role-playing-games#pokemon-ruby-sapphire-and-emerald) | Light Platinum, Flora Sky, Glazed 9.1.0, Theta Emerald EX 1; Super MarioMon 1.5.1 and Emerald Rogue EX 2.1.1 (their own ROMs, not patches) |
+| [Pokémon Ruby, Sapphire, and Emerald](Role-playing-games#pokemon-ruby-sapphire-and-emerald) | Light Platinum, Flora Sky, Glazed 9.1.0, Theta Emerald EX 1; Super MarioMon 1.5.1 and Emerald Rogue EX 2.1.1 (their own ROMs, not patches) |
 | [Rhythm Tengoku](More-games#rhythm-tengoku) | Rhythm Heaven Silver beta 13a and beta 14 |
 | [Shin Megami Tensei](Role-playing-games#shin-megami-tensei) | Gymzatan's English v1.3b iOS Localized translation, with and without the font hack |
 | [Shin Megami Tensei II](Role-playing-games#shin-megami-tensei-ii) | the English translation (port of the Super Famicom translation), as a patched ROM or its `.xdelta` |

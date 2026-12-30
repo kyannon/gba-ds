@@ -28,6 +28,6 @@ To see the whole list, pause and choose **Achievements**.
 - **Casual mode only.** Hardcore mode is built, but RetroAchievements has to approve GBA DS first. Until then, you won't see it in the menus.
 - **You have to be online when the game starts.** If you lose your connection after that, what you earn is sent later.
 - **Not for patched games or romhacks,** and not for Game Boy games.
-- **Not on the New 3DS, in the web player or in the RetroArch core.** RetroArch's own GBA cores have achievements of their own.
+- **Not on the New 3DS, in the web player, or in the RetroArch core.** RetroArch's own GBA cores have achievements of their own.
 
 What GBA DS sends and keeps is on the [[Privacy]] page.

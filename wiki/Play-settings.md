@@ -1,4 +1,4 @@
-Speed, saving and feel. Open **Settings** and choose **Play**.
+Speed, saving, and feel. Open **Settings** and choose **Play**.
 
 <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/ui/settings-play.png" width="480" alt="The Play tab">
 
@@ -17,13 +17,13 @@ The usual choice is in **bold**.
 |---|---|---|
 | **Game Boy Player** | Runs games as if on a GameCube's Game Boy Player. [See below](#game-boy-player). | On, **Off** |
 | **Rumble strength** | How hard your device shakes in games that rumble. 0% turns it off. | 0 to 100%, **50%** |
-| **Rewind length** | How far back you can go. | 10 s, 15 s, **30 s**, 1, 2 or 5 minutes |
+| **Rewind length** | How far back you can go. | 10 s, 15 s, **30 s**, 1, 2, or 5 minutes |
 | **Mute while fast forwarding** | No sound while the game is sped up. | **On**, Off |
 | **Rewind and fast forward signs** | Shows a small sign while you do either. | **On**, Off |
 | **Show FPS** | Shows the frame rate. A GBA runs at about 60. | On, **Off** |
 | **Match display rate** | Gets rid of a tiny stutter every few seconds by running the game very slightly faster, in step with your screen. | On, **Off** |
 | **Frame buffer** | Smooths out uneven frames. Your button presses take one frame longer to show (about 17 ms). | On, **Off** |
-| **Sound delay** | If the sound crackles, raise this. | 32, **64**, 96, 128 or 192 ms |
+| **Sound delay** | If the sound crackles, raise this. | 32, **64**, 96, 128, or 192 ms |
 | **Raise sound delay on dropouts** | Does that for you if the sound keeps cutting out. | **On**, Off |
 | **Performance** | Keeps your device running at full speed. It gets warmer, and the battery drains faster. | **Let the system decide**, Max |
 | **Faster CPU** | For games that ran slowly on a real GBA. | On, **Off** |

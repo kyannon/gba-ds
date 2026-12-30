@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 711 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 712 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1844,6 +1844,12 @@ game (
 	region "USA"
 	serial "BGZE"
 	rom ( name "Madagascar (USA).gba" size 8388608 crc 7503F71B md5 97AF9C00A5718832B7E5E46F9E434820 sha1 3F1E8C5ECEA68CF812ACFFA4670F0F30266C5952 serial "BGZE" )
+)
+game (
+	name "Madden NFL 2005 (USA)"
+	region "USA"
+	serial "BMFE"
+	rom ( name "Madden NFL 2005 (USA).gba" size 4194304 crc 0B79A67B md5 32490CD20B8E808DA9C45AA82FA4800A sha1 8D549EACD9C6F182743FE9CE442AB3C2F9048939 serial "BMFE" )
 )
 game (
 	name "Made in Wario (Japan)"

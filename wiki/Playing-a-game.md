@@ -31,7 +31,7 @@ Swipe up from the bottom of the touchscreen, or press **L3** (push in the left s
 
 <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/ui/quick-bar.png" width="360" alt="The quick bar, over the map">
 
-From left to right, the buttons save a quick state, load it, open the pause menu, make a bug report and close the game. Above them are the time, the frame rate and your battery.
+From left to right, the buttons save a quick state, load it, open the pause menu, make a bug report, and close the game. Above them are the time, the frame rate, and your battery.
 
 The bar goes away after five seconds. To keep it up, tap the **pin** in its corner.
 

@@ -35,7 +35,7 @@ If a screen has no picture of its own, it gets GBA DS's bezel.
 
 ## Under the hood: names for special cases
 
-You can have different art for one game, one size or one arrangement by adding to the name. The parts go in this order, with dashes between them. Only the screen is required:
+You can have different art for one game, one size, or one arrangement by adding to the name. The parts go in this order, with dashes between them. Only the screen is required:
 
 `<game code>-<screen>-<scale>-<shapes>-no_gap.png`
 
@@ -43,7 +43,7 @@ You can have different art for one game, one size or one arrangement by adding t
 |---|---|
 | Game code | The game's four letters, like `A2CE`. They're in the tables for each [compatible game](Compatible-games). |
 | Screen | `top` or `bottom` |
-| Scale | `integer` (Pixel perfect), `fit`, `zoom`, `stretch` or `edges` |
+| Scale | `integer` (Pixel perfect), `fit`, `zoom`, `stretch`, or `edges` |
 | Shapes | `aspect` or `size`, if **Screen shapes** is set to match them |
 | `no_gap` | Add this if **Screen placement** is **Close to the hinge** |
 

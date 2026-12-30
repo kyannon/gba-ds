@@ -1,4 +1,4 @@
-GBA DS itself: its language, its look and its files. From the game list, open **Settings** and choose **System**. These count for every game.
+GBA DS itself: its language, its look, and its files. From the game list, open **Settings** and choose **System**. These count for every game.
 
 <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/ui/settings-system.png" width="480" alt="The System tab">
 
@@ -40,7 +40,7 @@ The usual choice is in **bold**.
 
 ## Updates
 
-GBA DS looks for a new version once a day and asks before it downloads anything. You can choose **Update now**, **Later** or **Skip this version**. Your settings, saves and states are kept.
+GBA DS looks for a new version once a day and asks before it downloads anything. You can choose **Update now**, **Later**, or **Skip this version**. Your settings, saves, and states are kept.
 
 To check yourself, choose **Updates > Check now**. You can turn off the daily check there too.
 

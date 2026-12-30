@@ -5,7 +5,7 @@ A patch is a small file that changes a game: a romhack, a translation, or better
 ## Add a patch
 
 1. Start the game once. GBA DS makes a folder for it inside `patches`, like `patches/Metroid - Zero Mission (USA, Australia)`.
-2. Copy the patch into that folder. `.ips`, `.ups`, `.bps` and `.xdelta` files all work.
+2. Copy the patch into that folder. `.ips`, `.ups`, `.bps`, and `.xdelta` files all work.
 3. Pause and choose **Patches**. Or, in the game list, press **Y** on the game and choose **Patches**.
 4. Switch it on. If you're in the game, choose **Restart now**.
 

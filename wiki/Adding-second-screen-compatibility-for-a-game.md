@@ -29,9 +29,9 @@ Every profile also gets a **logo** for the game list and the second screen.
 A Game Boy or Game Boy Color game gets a profile the same way, with a few differences ([`docs/GAME-BOY.md`](https://github.com/kyannon/gba-ds/blob/main/docs/GAME-BOY.md), rules GB-15 and GB-16):
 
 - **Codes:** these games have no four-letter code, so GBA DS makes one from the header (`c` or `g` and three characters). `tools/gb_code.py ROM` prints it with the header's **id**; a profile gives both, `.codes = { "c8kl" }, .gbId = { 0xdcd04825 }`, so no other game that happens to come to the same code picks the profile up. Every revision and region has its own code.
-- **Addresses** are the Game Boy's own (`0xC000`...). `GB_BANK(2, 0xD000)` reads work RAM bank 2 whatever bank the game has switched in (also VRAM, cartridge RAM and ROM banks).
+- **Addresses** are the Game Boy's own (`0xC000`...). `GB_BANK(2, 0xD000)` reads work RAM bank 2 whatever bank the game has switched in (also VRAM, cartridge RAM, and ROM banks).
 - **The picture** is the 240x160 GBA frame with the game's 160x144 in the middle at (40, 8): probes and crops are in that frame, and a crop of the whole frame keeps the game's picture at its own size.
-- **Only map capture** for now: sprite rules, layer switches, the HUD split, screen snapshots, the tall and climb views and the logo work on the GBA's renderer and aren't there yet. A profile that asks for one gets no second screen on a Game Boy game, and the log says which.
+- **Only map capture** for now: sprite rules, layer switches, the HUD split, screen snapshots, the tall and climb views, and the logo work on the GBA's renderer and aren't there yet. A profile that asks for one gets no second screen on a Game Boy game, and the log says which.
 
 ## The logo
 
@@ -55,9 +55,9 @@ The hidden copy is given the live game's state, the map button is pressed, and t
   - `live`: values that must hold on the game you're playing before a capture is tried at all (in gameplay, not in a menu).
   - `menu`: values that mean "back at the title or file menu": the map is forgotten and the logo comes back.
   - `room`: values that change on a room change, which triggers a capture straight away.
-- **Crop and clean-up:** `crop_*` (what's shown), and always: `tight_*`, `glyphs` (lettering to erase), `recolor`, `masks` with `gridX`/`gridY`/`gridCell` (rebuild the map grid), `captureHide` (sprites drawn over the map), `underRect`/`underLayers`/`underHide` (pieces of bezel that give way to the map under them) and `tab`. `captureLayers` keeps only some BG layers in the capture, over black, with `captureHide` always applied (Tony Hawk's Pro Skater 3's goal list without the level behind it).
+- **Crop and clean-up:** `crop_*` (what's shown), and always: `tight_*`, `glyphs` (lettering to erase), `recolor`, `masks` with `gridX`/`gridY`/`gridCell` (rebuild the map grid), `captureHide` (sprites drawn over the map), `underRect`/`underLayers`/`underHide` (pieces of bezel that give way to the map under them), and `tab`. `captureLayers` keeps only some BG layers in the capture, over black, with `captureHide` always applied (Tony Hawk's Pro Skater 3's goal list without the level behind it).
 - **Animation:** `animFrames` × `animStep` frames are recorded so markers blink; `animCycle` and `stillPick` choose the frame for each blinking spot when the map is still (`mapStill`, for a game whose map is always still: A Link to the Past, Super Mario Advance 2's level list).
-- `hideSprites`: sprites hidden on the game screen while a map is shown (the Metroids' mini-map). Sprite rules give a screen box, a tile range and a priority (`-1`: any).
+- `hideSprites`: sprites hidden on the game screen while a map is shown (the Metroids' mini-map). Sprite rules give a screen box, a tile range, and a priority (`-1`: any).
 - `rate` copies text from another screen onto the map (Circle of the Moon's completion rate).
 - `dimWhenUnavailable`: dim the last map while it can't be opened.
 

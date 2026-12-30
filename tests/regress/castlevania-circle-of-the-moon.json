@@ -330,6 +330,36 @@
      "match": "back to the logo"
     }
    ]
+  },
+  {
+   "id": "cvc-jp-ending",
+   "rom": "AAMJ+cartridge",
+   "state": "castlevania-circle-of-the-moon/jp-late.ss",
+   "desc": "The last fight won (from a recorded run): the map through the scene in the hall, the logo from the white on, outside as the castle falls",
+   "rules": [
+    "CVC-4",
+    "CVC-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:castlevania-circle-of-the-moon/jp-ending.ss"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "hall": 500,
+    "castle": 1000,
+    "outside": 1190
+   },
+   "checks": [
+    {
+     "rule": "CVC-5",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
   }
  ]
 }

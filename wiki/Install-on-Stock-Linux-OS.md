@@ -3,7 +3,7 @@ The RG DS Plus ships with Anbernic's **Stock Linux OS**. GBA DS runs on it from 
 ## Install
 
 1. Download the latest `gba-ds-v…-linux-aarch64.zip` from the [Releases page](https://github.com/kyannon/gba-ds/releases).
-2. Unzip it into the `Ports` folder on the games card (on the device: `/mnt/mmc/Ports`). You get a `gba-ds/` folder, a `GBA DS.sh` entry and `images/`.
+2. Unzip it into the `Ports` folder on the games card (on the device: `/mnt/mmc/Ports`). You get a `gba-ds/` folder, a `GBA DS.sh` entry, and `images/`.
 3. Keep your Game Boy Advance games in `Roms/GBA` on the same card, where the Stock Linux OS's own GBA list finds them too.
 4. Open **Ports** in the Stock Linux OS's menu and start **GBA DS**.
 5. The built-in buttons are mapped already. If you use another controller, or a button does the wrong thing, use **Map buttons** in **Settings > Controls > More options** (see [Controls settings](Controls-settings#map-buttons)).
@@ -28,4 +28,4 @@ In GBA DS's game list, **Settings** > **System** > **Updates** > **Check now**, 
 
 ## If something's wrong
 
-Send `Ports/gba-ds/gba-ds.log` from the card. Its first lines say which system GBA DS found, the ROM folder, the volume and whether the touchscreen was switched on. If the buttons are wrong, run **Map Buttons** and send the log too: the mapping it made is in it, ready to build into GBA DS for everyone with the device.
+Send `Ports/gba-ds/gba-ds.log` from the card. Its first lines say which system GBA DS found, the ROM folder, the volume, and whether the touchscreen was switched on. If the buttons are wrong, run **Map Buttons** and send the log too: the mapping it made is in it, ready to build into GBA DS for everyone with the device.

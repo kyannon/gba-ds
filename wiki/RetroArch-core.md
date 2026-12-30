@@ -1,6 +1,6 @@
-If you'd rather play in RetroArch, you can add GBA DS to it as a **core**. You get the same second screens, along with RetroArch's own shaders, netplay and everything else.
+If you'd rather play in RetroArch, you can add GBA DS to it as a **core**. You get the same second screens, along with RetroArch's own shaders, netplay, and everything else.
 
-For most people, the GBA DS app is the better choice. It has two-screen pinball, more settings and achievements, and the core doesn't.
+For most people, the GBA DS app is the better choice. It has two-screen pinball, more settings, and achievements, and the core doesn't.
 
 ## Install
 
@@ -9,7 +9,7 @@ For most people, the GBA DS app is the better choice. It has two-screen pinball,
 | Download | For |
 |---|---|
 | `gba_ds_libretro-v…-linux-aarch64.zip` | Rocknix and other handhelds that run Linux |
-| `gba_ds_libretro-v…-linux-x86_64.zip` | A PC that runs Linux (Ubuntu 24.04, Fedora 39, Debian 13 or newer) |
+| `gba_ds_libretro-v…-linux-x86_64.zip` | A PC that runs Linux (Ubuntu 24.04, Fedora 39, Debian 13, or newer) |
 | `gba_ds_libretro-v…-android-arm64.zip` | Android, including GammaOS |
 
 2. Unzip it, and copy the core to your device. It's the file that ends in `.so`.
@@ -28,7 +28,7 @@ With **Dual-Stack Display** on, RetroArch stretches one tall picture over both s
 
 ## How the two screens are shown
 
-The newest versions of RetroArch can show each screen by itself: side by side, stacked, in its own window or on another display. Look in **Settings > Video > Game Screens** (older versions call it **Stereo 3D & Screens**). In other versions, both screens come as one picture, with the game on top.
+The newest versions of RetroArch can show each screen by itself: side by side, stacked, in its own window, or on another display. Look in **Settings > Video > Game Screens** (older versions call it **Stereo 3D & Screens**). In other versions, both screens come as one picture, with the game on top.
 
 ## Core options
 
@@ -47,14 +47,14 @@ Open **Quick Menu > Core Options** while a game is running.
 
 ## What works
 
-In-game saves, save states, run-ahead, rewind and netplay all work. Save states go back and forth between this core and RetroArch's mGBA core.
+In-game saves, save states, run-ahead, rewind, and netplay all work. Save states go back and forth between this core and RetroArch's mGBA core.
 
 Games you tilt, like WarioWare: Twisted! and Yoshi Topsy-Turvy, use your device's own motion sensors. The app's other ways to tilt aren't in the core.
 
 ## What's missing
 
-- Games that stretch over both screens. Pokémon Pinball, Sonic Pinball Party and DK: King of Swing show their logo on the second one.
+- Games that stretch over both screens. Pokémon Pinball, Sonic Pinball Party, and DK: King of Swing show their logo on the second one.
 - Turning the second screen's pages yourself.
 - Achievements.
 - Your own logos.
-- GBA DS's bezels, Game Boy palettes and Super Game Boy borders.
+- GBA DS's bezels, Game Boy palettes, and Super Game Boy borders.

@@ -17,7 +17,7 @@ The usual choice is in **bold**.
 |---|---|---|
 | **Second screen scale** | How the second screen's picture fills its screen. | **Same as game screen**, or any of the sizes above |
 | **LCD ghosting** | Moving things leave a short trail, like on a GBA. It also makes flickering things look see-through, as they were meant to. | On, **Off** |
-| **Shader pattern strength** | How dark the LCD grid, Scanlines and Soft cells are. | 0 to 100%, **25%** |
+| **Shader pattern strength** | How dark the LCD grid, Scanlines, and Soft cells are. | 0 to 100%, **25%** |
 | **Match screen brightness** | Keeps both screens at the same brightness. | **On**, Off |
 | **Top screen brightness** | Darkens the top screen. | 20% to **100%** |
 | **Bottom screen brightness** | Darkens the bottom screen. Turn off Match screen brightness first. | 20% to **100%** |
@@ -48,7 +48,7 @@ A shader draws a fine pattern over every pixel, so the picture looks more like i
 | **LCD grid** | Thin lines between the pixels, like a GBA screen. |
 | **Scanlines** | A dark line under each row, like an old TV. |
 | **Soft cells** | Each pixel gets a little darker toward its edges. It's gentler than the grid. |
-| **Subpixels (Light)** | The tiny red, green and blue stripes of a GBA screen. This is the one for dim screens. |
+| **Subpixels (Light)** | The tiny red, green, and blue stripes of a GBA screen. This is the one for dim screens. |
 | **Subpixels** | The same stripes, a bit stronger. |
 | **Subpixels (Strong)** | The strongest stripes, for very bright screens. |
 
@@ -106,6 +106,6 @@ These are under **More options** in the game list's Settings, and in the pause m
 
 **Limits**
 
-- GB palette, Dual-mode games and GB border change when the game starts again.
+- GB palette, Dual-mode games, and GB border change when the game starts again.
 - A setting that doesn't fit the game is grayed out, with the reason under it.
 - The New 3DS doesn't play Game Boy games.

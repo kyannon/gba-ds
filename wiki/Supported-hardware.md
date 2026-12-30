@@ -13,7 +13,7 @@ Your device isn't here, or a newer version works (or doesn't) on it? Please [ope
 |---|---|---|---|---|
 | Anbernic RG DS Plus | BananaOS | Tested on every build | v1.9.6 | The setup GBA DS is tested on. Each panel driven directly, at full speed. Ships the controls BananaOS lacks, uses BananaOS's own GBA saves (`.srm`), lists games on the second SD card, and can take over BananaOS's GBA list. Rumble uses the built-in motor. See [[Install on BananaOS]]. |
 | Anbernic RG DS Plus | Android (GammaOS) | Tested now and then | v1.7.1 | The game on the top screen and the menus on the bottom touchscreen. Reads the face buttons by position although GammaOS reports them by their printed labels. Starts from GammaOS's own launcher with the template on [[Launching from Android frontends]]. Needs GammaOS's Dual-Stack Display switched on for GBA DS, or the second screen shows GammaOS's Control Center. Short spells of slowdown can still happen when GammaOS runs low on memory. |
-| Anbernic RG DS Plus | ROCKNIX, ROCKNIXDS | Tested now and then | v1.9.4-dev (a player, ROCKNIX on KWin) | The system GBA DS was first made for. Since ROCKNIX's December 2026 change to KWin, ROCKNIX keeps both panels on and GBA DS puts its second-screen window on the bottom one; on older ROCKNIX it turns on the bottom panel, places the two screens and maps the touchscreen to both, then puts it all back on exit. Performance can hold the processor at full speed while you play. If you play on ROCKNIX, reports on current versions are welcome. |
+| Anbernic RG DS Plus | ROCKNIX, ROCKNIXDS | Tested now and then | v1.9.4-dev (a player, ROCKNIX on KWin) | The system GBA DS was first made for. Since ROCKNIX's December 2026 change to KWin, ROCKNIX keeps both panels on and GBA DS puts its second-screen window on the bottom one; on older ROCKNIX it turns on the bottom panel, places the two screens, and maps the touchscreen to both, then puts it all back on exit. Performance can hold the processor at full speed while you play. If you play on ROCKNIX, reports on current versions are welcome. |
 | Anbernic RG DS Plus | Stock Linux OS (experimental) | Confirmed by a player | v1.6.4 | Turns the touchscreen on while playing, gives the volume buttons GBA DS's own volume, and ships the controls for this system (the left stick's directions fixed in v1.6.4). Sound is silent on some runs, cause unknown. See [[Install on Stock Linux OS]]. |
 | Anbernic RG DS | ROCKNIX, ROCKNIXDS | Confirmed by a player | v1.5.3 | The same screen and touch setup as the RG DS Plus (on KWin too, not yet tried). Buttons keep working when the window doesn't have focus. Menus are laid out for its 640x480 screens. The LCD grid shader looks uneven at Fit to screen there: a 640x480 screen can't show it evenly. |
 | Anbernic RG DS | Android (stock, GammaOS Nano) | Known problems ([#70](https://github.com/kyannon/gba-ds/issues/70)) | | Pressing the sticks in works as L3 and R3. On GammaOS Nano the second screen can stay on GammaOS's Control Center. |
@@ -22,15 +22,15 @@ Your device isn't here, or a newer version works (or doesn't) on it? Please [ope
 | Retroid Pocket Duo Lite | Android | Confirmed by a player | v1.4.1 | The second screen is drawn at the bottom screen's own size and shape (4:3 under a 16:9 top screen). Built to run on its older processor. |
 | Retroid Pocket Duo | Android | Should work | | As the Duo Lite: the same screens' resolutions. |
 | AYANEO Pocket DS, Anbernic RG DDS | Android | Should work | | GBA DS knows their screens' sizes, so Screen shapes can match the picture's real size on both. Nothing else is specific to them yet. |
-| New Nintendo 3DS, New 2DS XL | Custom firmware (Homebrew Launcher, or `.cia`) | Confirmed by a player | 3DS 0.0.7-alpha | A version of its own, on the armGBA emulator, with its own version number. The game on the top screen, its map or logo on the bottom one. Without Game Boy games, rewind or the pinball games' two-screen tables. See [[Install on Nintendo 3DS]]. |
+| New Nintendo 3DS, New 2DS XL | Custom firmware (Homebrew Launcher, or `.cia`) | Confirmed by a player | 3DS 0.0.7-alpha | A version of its own, on the armGBA emulator, with its own version number. The game on the top screen, its map or logo on the bottom one. Without Game Boy games, rewind, or the pinball games' two-screen tables. See [[Install on Nintendo 3DS]]. |
 
-## Phones, tablets and one-screen devices
+## Phones, tablets, and one-screen devices
 
 | Device | System | Status | Last tested | What GBA DS does for it |
 |---|---|---|---|---|
 | Phones and tablets (tried on a Lenovo Legion Y700 Gen 5) | Android | Confirmed by a player | v1.6.5 | One display can show both screens, side by side or stacked; the game list keeps both screens; Rotation holds the app upright or on its side; the FPS counter is sized for large screens. Every scaling filter runs at full speed on the Y700 Gen 5. |
 | Microsoft Surface Duo and Duo 2 | Android | Should work | v1.5.3 | Spanned over both screens, the game and the menus go either side of the hinge, with nothing hidden under it. Turns with the device, both ways round, and opens spanned when set to span. |
-| 8BitDo FlipPad | Android phones | Should work | | While the FlipPad is plugged in, both screens move up above it (the Controller over the screen setting: Automatic, On or Off). |
+| 8BitDo FlipPad | Android phones | Should work | | While the FlipPad is plugged in, both screens move up above it (the Controller over the screen setting: Automatic, On, or Off). |
 
 ## Second screens plugged into Android devices
 
@@ -42,4 +42,4 @@ Your device isn't here, or a newer version works (or doesn't) on it? Please [ope
 
 ## Graphics chips
 
-The heavy scaling filters (MMPX, xBR and OmniScale) are grayed out on the Mali-G52, the RG DS Plus's graphics chip, where they can't keep full speed. They have been run at full speed on the Adreno 840 (Snapdragon 8 Elite Gen 5, in a Lenovo Legion Y700 Gen 5). There they run without a warning; on other chips they're allowed, with a note that they haven't been tried there. See [Display settings](Display-settings#scaling-filter).
+The heavy scaling filters (MMPX, xBR, and OmniScale) are grayed out on the Mali-G52, the RG DS Plus's graphics chip, where they can't keep full speed. They have been run at full speed on the Adreno 840 (Snapdragon 8 Elite Gen 5, in a Lenovo Legion Y700 Gen 5). There they run without a warning; on other chips they're allowed, with a note that they haven't been tried there. See [Display settings](Display-settings#scaling-filter).

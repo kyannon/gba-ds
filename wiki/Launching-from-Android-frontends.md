@@ -108,7 +108,7 @@ adb shell am start -n io.github.kyannon.gbads/.LauncherActivity -a android.inten
 
 ## When a launch doesn't work
 
-GBA DS writes every launch request to **`GBA DS/launch.log`**: the action, data, MIME type, flags, every extra and any ClipData it received, then the game it worked out from them (or that it found none), and any crash in the launch step. Open it after a failed launch:
+GBA DS writes every launch request to **`GBA DS/launch.log`**: the action, data, MIME type, flags, every extra, and any ClipData it received, then the game it worked out from them (or that it found none), and any crash in the launch step. Open it after a failed launch:
 
 - `action=null data=null` and no extras: the launcher didn't say which game. Set its template or arguments as above.
 - a `content://…` data URI followed by an error: the launcher's storage provider didn't let GBA DS read the file. Use a path extra (`-e rom {file.path}`) instead.
