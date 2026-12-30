@@ -26,6 +26,12 @@ To start from an older state, press **Y** on the game and choose **Load from sav
 
 You can turn either half off: **Save on quit** and **Auto-load** are in [[Play settings]].
 
+### If you started over
+
+Say you're halfway through a game, and you start it from the beginning just to have a look. When you close it, GBA DS saves your new place, but it keeps the old one too. It's called **Previous auto save**, and it's under **Load from save state**.
+
+GBA DS keeps one of these for each game. A quick look doesn't count: a place less than a minute into the game never replaces the one it kept.
+
 ## Sharing with RetroArch
 
 You can save in RetroArch and carry on in GBA DS, or the other way round.

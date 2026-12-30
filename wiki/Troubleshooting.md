@@ -11,7 +11,8 @@ Find your problem below. If it isn't here, or the fix doesn't help, [send a bug 
 ## My games aren't there
 
 - **Only compatible games show at first.** Set **Games shown** to **All games** in **Settings > System**.
-- **On Android,** check that GBA DS has **All files access** in Android's settings.
+- **On Android,** choose the folder with your games in **Settings > System > ROM folders**. You need to do this again after you update from a version before 2.0. If GBA DS says it can't read the folder, turn on **All files access** for it in Android's settings.
+- **Game Boy games** are off until you turn them on, in the same place. Before 2.0, some showed up by themselves.
 - **A romhack isn't recognized?** Keep the original game, and use the romhack as a [patch](Patches) instead.
 
 ## The second screen

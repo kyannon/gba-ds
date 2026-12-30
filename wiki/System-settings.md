@@ -13,6 +13,27 @@ The usual choice is in **bold**.
 | **Game names** | Hides or shows extras in file names, like (USA). | **Plain**, With tags |
 | **Updates** | Checks for a new version. [See below](#updates). | |
 
+## ROM folders
+
+These are further down the same tab. They tell GBA DS where your games are.
+
+<img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/ui/settings-rom-folders.png" width="480" alt="ROM folders in the System tab">
+
+| Setting | What it does | Choices |
+|---|---|---|
+| **GBA folder** | Where your GBA games are. | Any folder |
+| **Game Boy games** | Lists your Game Boy games. | On, **Off** |
+| **Game Boy folder** | Where they are. | Any folder |
+| **Game Boy Color games** | Lists your Game Boy Color games. | On, **Off** |
+| **Game Boy Color folder** | Where they are. | Any folder |
+
+- Folders inside these are read too.
+- **On Linux systems** like Rocknix and BananaOS, GBA DS already knows your system's GBA folder. It uses the `gb` and `gbc` folders next to it for the other two. If you've chosen another folder, **Automatic** in the folder picker goes back.
+- **On Android,** GBA DS reads nothing until you choose a folder.
+- The New 3DS and the web player don't have these.
+
+## Light menus
+
 <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/ui/game-list-light.png" width="300" alt="The game list with light menus">
 
 ## More options

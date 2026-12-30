@@ -1608,6 +1608,20 @@ bool emu_state_file_rom_crc(const char* path, uint32_t* crc) {
 	return ok;
 }
 
+bool emu_state_file_frames(const char* path, uint32_t* frames) {
+	size_t n;
+	StateFileKind kind;
+	uint8_t* h = state_file_read(path, &n, &kind);
+	bool ok = h && is_mgba_state(h, n);
+	if (ok) {
+		size_t at = is_gb_state(h, n) ? offsetof(struct GBSerializedState, video.frameCounter) : offsetof(struct GBASerializedState, video.frameCounter);
+		ok = n >= at + 4;
+		if (ok) *frames = le32(h + at);
+	}
+	free(h);
+	return ok;
+}
+
 void* emu_state_mem_get_extra(Emu* e, const void* b, size_t bn, size_t* n) {
 	*n = 0;
 	struct VFile* vf = b ? VFileFromConstMemory(b, bn) : NULL;

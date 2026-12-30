@@ -6,8 +6,14 @@ The New 3DS version doesn't play Game Boy games.
 
 ## Add your games
 
-1. Put your `.gb` and `.gbc` files in your GBA folder, or in folders called `gb` and `gbc` next to it. ZIP files are fine.
-2. In GBA DS, set **Games shown** to **All games** (**Settings > System**).
+Game Boy games aren't in the list until you turn them on. You can do that in [first-time setup](First-time-setup#choosing-your-games), or any time later:
+
+1. Go to **Settings > System**, and scroll down to **ROM folders**.
+2. Turn on **Game Boy games**, **Game Boy Color games**, or both.
+3. If GBA DS asks where they are, choose the folder. On Linux systems, it finds folders called `gb` and `gbc` next to your GBA folder by itself.
+4. Set **Games shown** to **All games**. Otherwise you'll only see the ones with something for the second screen.
+
+Your games can be `.gb`, `.gbc`, `.zip`, or `.7z` files. Once a system is on, its games in your GBA folder show up too.
 
 For now, start them from GBA DS's own list. EmulationStation, BananaOS's list, and Android launchers can't start them in GBA DS yet.
 

@@ -15,7 +15,7 @@ Press **HOME** or tap the touchscreen. On Android, press **BACK**, or **SELECT**
 | **Shader** | Steps through the [shaders](Display-settings#shaders). |
 | **Screen scale** | Steps through the [sizes](Display-settings#game-screen-scale). |
 | **Cheats** | See [[Cheats]]. |
-| **Patches** | See [[Patches]]. |
+| **Patches** | See [[Patches]]. **Patch available!** means there's one you can download. |
 | **Achievements** | See [[Achievements]]. Gray until you're signed in. |
 | **Screenshot** | Saves a picture of both screens. |
 | **Bug report** | See [[Bug reports]]. |

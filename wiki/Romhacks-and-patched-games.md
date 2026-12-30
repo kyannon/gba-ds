@@ -24,6 +24,7 @@ To use a patch file, see [[Patches]]. A ROM you've already patched works too.
 | [F-Zero Climax](Racing-games#f-zero-climax) | F-Zero Climax English Patch 1.1 |
 | [Fire Emblem: The Binding Blade](Strategy-games#fire-emblem-the-binding-blade) | FE6 Localization v1.2.1 (English) |
 | [The Legend of Zelda: A Link to the Past](Adventure-games#the-legend-of-zelda-a-link-to-the-past) | Voice removal (USA, Europe) |
+| [Madden NFL 2005](More-games#madden-nfl-2005) | 2027 Edition v1.0 ([download it in GBA DS](Patches#download-a-patch)) |
 | [Mario & Luigi: Superstar Saga](Role-playing-games#mario-and-luigi-superstar-saga) | Superstar Saga+ v1.5 (100%; its 80% and 60% versions untested) |
 | [Mario Kart: Super Circuit](Racing-games#mario-kart-super-circuit) | Better colors (USA, Europe) |
 | [Metroid Fusion](Metroidvanias#metroid-fusion) | Color improvement (USA) |
@@ -42,8 +43,11 @@ To use a patch file, see [[Patches]]. A ROM you've already patched works too.
 | [Super Mario Advance 2: Super Mario World](Moved-HUD-games#super-mario-advance-2-super-mario-world) | Super Mario World Color Restoration v0.91 (USA, Europe), voice removal (USA, Europe) |
 | [Super Mario Advance 3: Yoshi's Island](Status-screen-games#super-mario-advance-3-yoshis-island) | Color restoration (USA, Europe), voice removal (USA, Europe) |
 | [Super Mario Advance 4: Super Mario Bros. 3](Moved-HUD-games#super-mario-advance-4-super-mario-bros-3) | GBP palette (USA and its Rev 1, Europe and its Rev 1 and Rev 1 Virtual Console, Japan), voice removal (USA Rev 1, Europe Rev 1 and its Virtual Console) |
+| [Super Robot Taisen A](Strategy-games#super-robot-taisen-a) | English translation 1.1.6 (GameTranslate), Easier (Gigan), alone or together |
+| [Super Robot Taisen D](Strategy-games#super-robot-taisen-d) | English translation 1.3.6 (GameTranslate), Easier (Gigan), alone or together |
 | [Super Robot Taisen J](Strategy-games#super-robot-taisen-j) | English translations: Romhacking Aerie 1.0, GameTranslate 1.13 and 1.14 |
-| [Taxi 3](Racing-games#taxi-3) | Taxi 3 English Translation v1.0 |
+| [Super Robot Taisen R](Strategy-games#super-robot-taisen-r) | English translation 1.2.12 (GameTranslate), Easier (Gigan), alone or together |
+| [Taxi 3](Racing-games#taxi-3) | English translation v1.0 ([download it in GBA DS](Patches#download-a-patch)) |
 | [Wario Land 4](Status-screen-games#wario-land-4) | Color palette enhancement 1.1 (USA and Europe) |
 | [Yu-Gi-Oh! Ultimate Masters: World Championship Tournament 2006](Card-games#yu-gi-oh-ultimate-masters-world-championship-tournament-2006) | WCT 2006 - Battle City v1.0.3 (USA) |
 

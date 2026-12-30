@@ -11,9 +11,9 @@ GammaOS is a version of Android made for handhelds. This guide is for **GammaOS 
 
    (That's how it works in GammaOS Lite 1.5.2 on a Retroid Pocket Duo Lite. It may look a little different in other versions.)
 4. Open **GBA DS**. It asks for **All files access**, so it can read your games and keep its files somewhere you can get at them.
-5. Put your games in `ROMs/gba` on the internal storage. To use another folder, go to **Settings > System > More options > Saves and folders > Folders**.
+5. Answer a few questions: see [[First-time setup]]. The last one asks where your games are. **Choose the folder with your GBA games**, as GBA DS doesn't look for them by itself. You can change it later in **Settings > System > ROM folders**.
 
-The first time, GBA DS asks you a few questions: see [[First-time setup]].
+If you update from a version before 2.0, you'll need to choose your folders again.
 
 ## Start games from GammaOS's launcher
 

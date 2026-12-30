@@ -1,16 +1,16 @@
 # Widescreen patches
 
-Status: merged into `dev` (v1.6.5), Nov 27, 2026, after both steps were checked on the device. Step 1, tried on the device (BananaOS, RG DS Plus; all three test patches at full speed): the wider picture, the marker, the scaling it overrides, a test ROM and its patches. Step 2: GBA DS's own patches kept in the repository and offered for download in a game's Patches menu, for the shape of the player's screens (WS-6), and one widescreen patch on at a time (WS-1).
+Status: merged into `dev` (v1.6.5), Nov 27, 2026, after both steps were checked on the device. Step 1, tried on the device (BananaOS, RG DS Plus; all three test patches at full speed): the wider picture, the marker, the scaling it overrides, a test ROM and its patches. Step 2: GBA DS's own patches offered for download in a game's Patches menu, for the shape of the player's screens (WS-6), and one widescreen patch on at a time (WS-1). On Dec 29, 2026 the patches moved from this repository to the patch collection, [kyannon/gba-patches](https://github.com/kyannon/gba-patches).
 
 This is an exception to the first principle (wiki/Philosophy.md: a GBA with two 240×160 screens), asked for by the owner: for a game that has one, a GBA DS widescreen patch shows more of the game to its sides (or above and below), at the shape of the player's screen instead of the GBA's 3:2. It's the player's choice, game by game: nothing changes without a patch, and the patch is switched on like any other (GEN-9). The second screen is unchanged. It's also not covered by "display options are the player's choice" (principle 2): that line is about how the GBA's 240×160 picture is scaled and filtered, and this shows more than a GBA screen would.
 
 | | |
 |---|---|
 | Games | the ones a GBA DS widescreen patch is made for (none yet); the test ROM |
-| Code | `src/emu.c` (`emu_wide_*`: the marker, the margins' renderers), `src/game.c` (`game_tex_*`, `game_scale`, at the game's start; the Patches menu's offers, `PR_DOWNLOAD`, `patch_wide_alone`), `src/widedl.c` (the list and the downloads) |
-| Patches | `widescreen/CODE/*.ips` and `widescreen/index.txt` in the repository, never in a release (README there) |
-| Tools | `tools/widescreen.py` (the marker, a patch's IPS, `index` for the list); `tools/widetest/build.py` (the test ROM and its 16:9, 16:10 and 4:3 patches) |
-| Tests | `tests/regress/widescreen.json` (the test ROM, fixture `roms/ZWSE.zip`, patches in `patches/`; the download cases `"widescreen_list": true`, served by regress.py from the repo's `widescreen/`) |
+| Code | `src/emu.c` (`emu_wide_*`: the marker, the margins' renderers), `src/game.c` (`game_tex_*`, `game_scale`, at the game's start; the Patches menu's offers, `PR_DOWNLOAD`, `patch_wide_alone`), `src/patchlist.c` (which ones to offer), `src/patchdl.c` (the list and the downloads, shared with every other patch: GEN-39) |
+| Patches | the `widescreen/` folder of the patch collection, [kyannon/gba-patches](https://github.com/kyannon/gba-patches), one folder per game; never in a release |
+| Tools | `tools/widescreen.py` (the marker, a patch's IPS); the collection's own `tools/index.py` makes the list; `tools/widetest/build.py` (the test ROM and its 16:9, 16:10 and 4:3 patches) |
+| Tests | `tests/regress/widescreen.json` (the test ROM, fixture `roms/ZWSE.zip`, patches in `patches/`; the download cases have a `"patch_list"`, a stand-in for the collection, docs/TESTING.md) |
 
 ## How it works
 
@@ -55,7 +55,7 @@ One patch per ratio: a game can have a 16:9, a 16:10 and a 4:3 patch, each with 
 
 **WS-5. The game is unchanged by GBA DS.** GBA DS doesn't change the game for the wider picture: the patch does, as the player chose. The margins are drawn only; they don't change what the game does or how it runs.
 
-**WS-6. Download.** GBA DS's widescreen patches are kept in its repository (`widescreen/`), not in the app or its zip. When a game's Patches menu opens, GBA DS reads the list of them (fetched once a run in the background, and kept for the next time it can't be reached) and offers, below the patches already in the folder, the one made for this game's ROM at the shape of the screen the game is on: "Widescreen 4:3: download" on the RG DS Plus. If the other screen is another shape, its patch is offered too, after it. A shape is matched within 2% (a 1920x1080 screen is 16:9); a screen no patch fits gets no offer, and a patch already in the folder isn't offered again. A on the offer asks first ("Sure?"), then downloads it into the game's patches folder, checks it against the list's SHA-256, switches it on (WS-1) and restarts the game with it. If it can't be downloaded or doesn't match, it says so and nothing changes. Once downloaded it's a patch file like any other. A release offers the patches on `main`, a test build (a `-dev` version) the ones on `dev`, a side build the ones on its own branch.
+**WS-6. Download.** GBA DS's widescreen patches are in its patch collection ([kyannon/gba-patches](https://github.com/kyannon/gba-patches), `widescreen/`), not in the app or its zip. They are in the same list as the collection's other patches, fetched and kept as GEN-39 says (docs/games/README.md); the list gives each one's screen shape. When the collection has one made for this game's ROM at the shape of one of the player's screens, **Patch available!** shows on **Patches** as for any other patch (GEN-39), in Game options and in the pause menu, and the Patches page starts with the same words and the download. The page offers the patch for the shape of the screen the game is on: "Download widescreen 4:3" on the RG DS Plus. If the other screen is another shape, its patch is offered too, after it. A shape is matched within 2% (a 1920x1080 screen is 16:9); a screen no patch fits gets no offer and no gold words, and a patch the player already has isn't offered again. A on the offer asks first ("Sure?"), then downloads it into the game's patches folder, checks it against the list's SHA-256, switches it on (WS-1) and restarts the game with it. If it can't be downloaded or doesn't match, it says so and nothing changes. Once downloaded it's a patch file like any other. Every build reads the collection's `main` branch.
 
 ## Known limitations
 
@@ -65,13 +65,14 @@ One patch per ratio: a game can have a 16:9, a 16:10 and a 4:3 patch, each with 
 - A sprite a game's profile hides from the game screen (a cursor, a HUD sprite moved to the second screen) isn't hidden from the margins.
 - A rotating background whose rotation changes partway down the screen without its position being written again is a pixel or two off in the margins; a window that wraps round the screen's edge isn't moved. Mosaic isn't moved.
 - Android builds it but hasn't been tried (its downloads go through the app's own HTTP, as its updates do). The web player has no downloads: its Patches menu offers nothing.
-- The list is read once a run: a patch added to the repository while GBA DS is running is offered from its next start.
+- The list is read once a run: a patch added to the collection while GBA DS is running is offered from its next start.
 - The new menu text isn't translated yet.
 
 ## Adding a game's patches
 
-1. Make the patch: the game's fixes and the marker, `tools/widescreen.py ips OFFSET 16:9 --with FIXES.ips -o "widescreen/CODE/Game (16-9).ips"` (IPS or BPS: a UPS hides the marker from the list). Name it for the game and the ratio: that's the file name players get.
-2. `widescreen/CODE/dumps.txt`: the CRC32 of each ROM file it fits, one a line (the tested dump from the game's rules file; without the file, any ROM with the code is offered it).
-3. `tools/widescreen.py index`, and commit the patch, `dumps.txt` and `index.txt` together. `tools/widescreen.py index --check` says whether the list is up to date.
-4. A rule for it in the game's rules file, and a case with the patch on.
-5. For the owner's device check, send the `.ips` file itself, not a test build, when nothing the app is built from changed (CLAUDE.md, Conventions): the released app applies it from the game's patches folder.
+1. Clone [kyannon/gba-patches](https://github.com/kyannon/gba-patches) beside this repository, and make a folder for the game there: `widescreen/<game>/`.
+2. Make the patch: the game's fixes and the marker, `tools/widescreen.py ips OFFSET 16:9 --with FIXES.ips -o "../gba-patches/widescreen/<game>/Game (16-9).ips"` (IPS or BPS: a UPS hides the marker from the list). Name it for the game and the ratio: that's the file name players get. A changed patch needs a new file name.
+3. Add a `README.md` and a `patch.json`, as the collection's README says. `"ratio"` is the screen shape, and `"crc32"` lists each ROM file it fits (the tested dump from the game's rules file). A patch with no checksum is never offered.
+4. Run the collection's `tools/index.py`, and commit the folder and `index.txt` together. `tools/index.py --check` says whether the list is up to date. Players get the patch when it's on the collection's `main`, with no new release.
+5. In this repository: a rule for it in the game's rules file, and a case with the patch on.
+6. For the owner's device check, send the `.ips` file itself, not a test build, when nothing the app is built from changed (CLAUDE.md, Conventions): the released app applies it from the game's patches folder.

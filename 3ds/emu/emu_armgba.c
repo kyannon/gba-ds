@@ -2032,6 +2032,9 @@ typedef struct {
 	uint32_t stateSize;
 	uint32_t extraSize;
 } StateFileHeader;
+/* and at the file's very end, since v2.0 (GEN-40; older ones have none, and older versions don't look): the
+ * frames the game had run */
+#define STATE_FRAMES_MAGIC 0x4D524647u /* "GFRM" */
 
 void emu_code_drop(Emu* e) {
 	if (e->core && AC(e)->gba->jit) jitFlush(AC(e)->gba);
@@ -2063,6 +2066,8 @@ bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t 
 	StateFileHeader h = { STATE_FILE_MAGIC, e->romCrc, (uint32_t) n, extra ? (uint32_t) extraN : 0 };
 	FILE* f = fopen(path, "wb");
 	bool ok = f && fwrite(&h, sizeof(h), 1, f) == 1 && fwrite(buf, 1, n, f) == n && (!extra || !extraN || fwrite(extra, 1, extraN, f) == extraN);
+	uint32_t end[2] = { STATE_FRAMES_MAGIC, AC(e)->gba->video.frameCounter };
+	ok = ok && fwrite(end, sizeof(end), 1, f) == 1;
 	if (f) ok = fclose(f) == 0 && ok;
 	free(buf);
 	return ok;
@@ -2130,6 +2135,18 @@ bool emu_state_file_rom_crc(const char* path, uint32_t* crc) {
 	bool ok = fread(&h, sizeof(h), 1, f) == 1 && h.magic == STATE_FILE_MAGIC;
 	fclose(f);
 	if (ok) *crc = h.romCrc;
+	return ok;
+}
+
+bool emu_state_file_frames(const char* path, uint32_t* frames) {
+	StateFileHeader h;
+	uint32_t end[2];
+	FILE* f = fopen(path, "rb");
+	if (!f) return false;
+	bool ok = fread(&h, sizeof(h), 1, f) == 1 && h.magic == STATE_FILE_MAGIC && fseek(f, -(long) sizeof(end), SEEK_END) == 0 &&
+	          fread(end, sizeof(end), 1, f) == 1 && end[0] == STATE_FRAMES_MAGIC;
+	fclose(f);
+	if (ok) *frames = end[1];
 	return ok;
 }
 

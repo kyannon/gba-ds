@@ -1,6 +1,6 @@
-GBA DS gives a second screen to **202 games**. Find yours below, and choose its name to see what it does, with a screenshot.
+GBA DS gives a second screen to **205 games**. Find yours below, and choose its name to see what it does, with a screenshot.
 
-**My game isn't here!** Every other GBA game still runs, on one screen. To see them all in the game list, set **Games shown** to **All games** (Settings > System). Game Boy and Game Boy Color games work the same way: see [[Game Boy games]]. Want a game added? Ask on [Discord](https://discord.gg/TCVHSkK9wp) or in the [discussions](https://github.com/kyannon/gba-ds/discussions).
+**My game isn't here!** Every other GBA game still runs, on one screen. To see them all in the game list, set **Games shown** to **All games** (Settings > System). Game Boy and Game Boy Color games run too, once you turn them on: see [[Game Boy games]]. Want a game added? Ask on [Discord](https://discord.gg/TCVHSkK9wp) or in the [discussions](https://github.com/kyannon/gba-ds/discussions).
 
 **Playing a romhack or a translation?** See [[Romhacks and patched games]].
 
@@ -15,7 +15,7 @@ GBA DS gives a second screen to **202 games**. Find yours below, and choose its 
 | [[First-person shooters]] | Your health and ammo, with the map or your objectives. | 6 |
 | [[Adventure games]] | A map of where you are. | 22 |
 | [[Role-playing games]] | Your party's stats, and the world map. | 34 |
-| [[Strategy games]] | The unit under your cursor. | 12 |
+| [[Strategy games]] | The unit under your cursor. | 15 |
 | [[Card games]] | The card under your cursor. | 11 |
 | [[Status-screen games]] | A useful page from the pause menu. | 21 |
 | [[More games]] | Everything else. | 10 |
@@ -194,7 +194,10 @@ GBA DS gives a second screen to **202 games**. Find yours below, and choose its 
 | [Super Mario Advance 3: Yoshi's Island](Status-screen-games#super-mario-advance-3-yoshis-island) | Status screen | USA, Europe, Japan |
 | [Super Mario Advance 4: Super Mario Bros. 3](Moved-HUD-games#super-mario-advance-4-super-mario-bros-3) | Moved HUD | USA, Europe, Japan |
 | [Super Monkey Ball Jr.](Moved-HUD-games#super-monkey-ball-jr) | Moved HUD | USA, Europe |
+| [Super Robot Taisen A](Strategy-games#super-robot-taisen-a) | Strategy | Japan |
+| [Super Robot Taisen D](Strategy-games#super-robot-taisen-d) | Strategy | Japan |
 | [Super Robot Taisen J](Strategy-games#super-robot-taisen-j) | Strategy | Japan |
+| [Super Robot Taisen R](Strategy-games#super-robot-taisen-r) | Strategy | Japan |
 | [Super Robot Taisen: Original Generation](Strategy-games#super-robot-taisen-original-generation) | Strategy | USA, Europe, Japan |
 | [Super Robot Taisen: Original Generation 2](Strategy-games#super-robot-taisen-original-generation-2) | Strategy | USA, Japan |
 | [Super Street Fighter II Turbo: Revival](Moved-HUD-games#super-street-fighter-ii-turbo-revival) | Moved HUD | USA, Europe, Japan |

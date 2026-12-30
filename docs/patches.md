@@ -67,7 +67,18 @@ the repo. Fixtures for the tested ones are in the fixtures repo's
 | Super Robot Taisen J | `B6JJ` | English translation 1.0 (Romhacking Aerie) | translation | srwjpat.xdelta | 1804520 | `29db45e4` | `c956fd37` | `3b3cd715` | yes (every rule, SRTJ-3) |
 | Super Robot Taisen J | `B6JJ` | English translation 1.13 (GameTranslate) | translation | SRWJ_English_v1.13.bps | 6528821 | `359b5206` | `c956fd37` | `7bbf87c3` | yes (every rule; its own window values, SRTJ-3) |
 | Super Robot Taisen J | `B6JJ` | English translation 1.14 (GameTranslate) | translation | SRWJ_English_v1.14.bps | 6529244 | `5c45c004` | `c956fd37` | `0f0eec5c` | yes (as 1.13) |
-| Taxi 3 | `AXQF` | English v1.0 (GBA DS's own: `translations/taxi-3`) | translation | Taxi 3 (English) v1.0.ips | 40039 | `07bd72f9` | `2d2b0c11` | `39f2e6fd` | yes: the French game's screens in English, the same logo (TX3-8) |
+| Super Robot Taisen A | `ASRJ` | English translation 1.1.6 (GameTranslate) | translation | SRWA_English_v1.1.6.bps | 26601268 | `6ae4013e` | `2f6e9788` | `817a0834` | yes (every rule, SRTA-3) |
+| Super Robot Taisen A | `ASRJ` | Easier (Gigan) | difficulty | SRW-A_Easier.ips | 7698 | `8acf1f71` | `2f6e9788` | `713c6641` | yes (every rule, SRTA-3) |
+| Super Robot Taisen A | `ASRJ` | Easier (Gigan), on GameTranslate's English translation 1.1.6 | difficulty | SRW-A_Easier.ips | 7698 | `8acf1f71` | `817a0834` | `9dcb688b` | yes (every rule, SRTA-3) |
+| Super Robot Taisen D | `A6SJ` | English translation 1.3.6 (GameTranslate) | translation | SRWD_English_v1.3.6.ips | 2343206 | `8e581e5a` | `efb45117` | `89f98f8f` | yes (every rule, SRTD-3) |
+| Super Robot Taisen D | `A6SJ` | Easier (Gigan) | difficulty | SRW-D_Easier.ips | 11586 | `7a102447` | `efb45117` | `7b02c47d` | yes (every rule, SRTD-3) |
+| Super Robot Taisen D | `A6SJ` | Easier (Gigan), on GameTranslate's English translation 1.3.6 | difficulty | SRW-D_Easier.ips | 11586 | `7a102447` | `89f98f8f` | `fa21afe6` | yes (every rule, SRTD-3) |
+| Super Robot Taisen D | `A6SJ` | English translation 1.3.6 (GameTranslate), on Easier | translation | SRWD_English_v1.3.6.ips | 2343206 | `8e581e5a` | `7b02c47d` | `fa21afe6` | yes (every rule, SRTD-3) |
+| Super Robot Taisen R | `AJ9J` | English translation 1.2.12 (GameTranslate) | translation | SRWR_English_v1.2.12.bps | 1497370 | `9fa42a92` | `df7f91bc` | `38462a17` | yes (every rule, SRTR-3) |
+| Super Robot Taisen R | `AJ9J` | Easier (Gigan) | difficulty | SRW-R_Easier.ips | 7016 | `2920688c` | `df7f91bc` | `0791d25e` | yes (every rule, SRTR-3) |
+| Super Robot Taisen R | `AJ9J` | Easier (Gigan), on GameTranslate's English translation 1.2.12 | difficulty | SRW-R_Easier.ips | 7016 | `2920688c` | `38462a17` | `e12f59b9` | yes (every rule, SRTR-3) |
+| Taxi 3 | `AXQF` | English v1.0 (kyannon/gba-patches) | translation | Taxi 3 (English) v1.0.ips | 40039 | `07bd72f9` | `2d2b0c11` | `39f2e6fd` | yes: the French game's screens in English, the same logo (TX3-8) |
+| Madden NFL 2005 | `BMFE` | 2027 Edition v1.0 (GBA DS's own: kyannon/gba-patches) | romhack | Madden NFL 2005 - 2027 Edition v1.0.ips | 534265 | `d625b252` | `0b79a67b` | `07b30f94` | yes: every rule, with its own logo (MAD-9) |
 | The Lost Vikings | `ALVP` | Palette restoration v1.0 | color | Lost Vikings, The (Europe) (En,Fr,De,Es) Palette Restoration v1_0.ips | 3485 | `c4356eb6` | `1c008d32` |  |  |
 | Mother 1+2 | `A2UJ` | English v1.01 (fan translation by Jeffman and Tomato) | translation | mother12.ips | 165587 | `4e04ba9e` | `0a44569c` | `7b1ff152` | yes |
 | Mother 3 | `A3UJ` | English v1.3a (fan translation) | translation | mother3_1.3a.ups | 1547180 | `d849ce95` | `42ac9cb9` | `e73b0f7d` | yes |

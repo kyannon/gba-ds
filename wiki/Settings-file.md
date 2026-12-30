@@ -17,7 +17,7 @@ GBA DS reads these in order, and later ones win:
 
 1. `gba-ds.cfg`: yours to edit
 2. `states/prefs.cfg`: what you've changed in the app, for all games
-3. `states/library.cfg` and `states/hotkeys.cfg`: the game list's settings and your hotkeys
+3. `states/library.cfg` and `states/hotkeys.cfg`: the game list's settings, your game folders, and your hotkeys
 4. `states/<game>.cfg`: what you've changed for one game, named after its file
 5. Options on the command line, like `--swap`
 
@@ -105,7 +105,12 @@ On the New 3DS, `map_interval` starts at `180`, and `overlays` at `off`. On Andr
 
 | Name | Usually | What it does |
 |---|---|---|
-| `rom_dir` | `/storage/roms/gba` (Android: `ROMs/gba`) | The folders with your games. Separate several with `:`. |
+| `rom_dir` | `/storage/roms/gba` (not used on Android) | Your GBA folders. Separate several with `:`. |
+| `gba_dir` | empty | The GBA folder you chose in the app. It's used instead of `rom_dir`. |
+| `scan_gb` | `0` | `1` lists your Game Boy games. |
+| `gb_dir` | empty | Your Game Boy folder. Empty means the `gb` folder next to your GBA one, or none on Android. |
+| `scan_gbc` | `0` | `1` lists your Game Boy Color games. |
+| `gbc_dir` | empty | Your Game Boy Color folder. Empty means the `gbc` folder next to your GBA one, or none on Android. |
 | `layout` | `auto` | How GBA DS uses your screens. `auto` works it out. `dual`: a window on each. `span-h` or `span-v`: one window over both, side by side or stacked. `single`: one screen. |
 | `touch_screen` | `second` | Which screen is the touchscreen: `first` or `second`. |
 | `pad_cover_mm` | `64` | How much of the screen a clip-on controller covers, in millimeters. |
@@ -124,7 +129,7 @@ On the New 3DS, `map_interval` starts at `180`, and `overlays` at `off`. On Andr
 | `quick_bar_pinned` | `0` | Keeps the quick bar up, like its pin. |
 | `gba_bios` | `0` | **GBA BIOS**: `1` uses your own. |
 | `show_rom_path` | `0` | **Show ROM path**: `0` is off, and `1` to `4` are text sizes. |
-| `update_check` | `1` | Looks for a new version once a day. |
+| `update_check` | `1` | Looks for a new version once a day, and for [patches to download](Patches#download-a-patch). |
 | `library_view` | `list` | `list`, `grid` (two columns), or `grid3` (three). |
 | `library_sort` | `alpha` | `alpha` (A to Z) or `recent`. |
 | `hotkey` | `home` | The hotkey button: `home`, `select`, `start`, `l3`, or `r3`. |

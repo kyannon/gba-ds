@@ -339,6 +339,8 @@ BiosRefusal emu_state_file_bios_refusal(Emu* e, const char* path);
 /* The CRC32 of the ROM a state file was saved with (mGBA keeps it in the
  * state's header); false if it isn't a GBA state */
 bool emu_state_file_rom_crc(const char* path, uint32_t* crc);
+/* How many frames the game in a state file had run since it was switched on. */
+bool emu_state_file_frames(const char* path, uint32_t* frames);
 /* GBA DS's own data kept inside a state file, as a malloc'd copy (NULL: none) */
 void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n);
 /* The same in memory (a libretro core's retro_serialize / retro_unserialize):

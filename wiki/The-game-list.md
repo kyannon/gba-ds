@@ -24,12 +24,16 @@ Press **X** to go from a list, to two columns of logos, to three. The New 3DS ha
 
 ## Sorting and favorites
 
-- Choose **Recently played** or **A to Z** at the top of the list. With buttons, press **Up** from the first game to get there.
+- Choose **Recently played** or **A to Z** at the top of the list. With buttons, press **Up** from the first game to get there. **Recently played** goes by the "Last played" date under each name, wherever you started the game from.
 - Tap the **star** on a game to make it a favorite. Favorites always come first.
 
 ## Which games show up
 
-At first you only see [compatible games](Compatible-games). To see all of your GBA and Game Boy games, set **Games shown** to **All games** in **Settings > System**. If you have the same game from two regions, a flag tells them apart.
+At first you only see [compatible games](Compatible-games). To see the rest of your GBA games, set **Games shown** to **All games** in **Settings > System**. Games without a second screen are marked **One screen only**.
+
+Game Boy and Game Boy Color games are off until you turn them on. That's in **Settings > System** too, along with your folders: see [ROM folders](System-settings#rom-folders).
+
+If you have the same game from two regions, a flag tells them apart.
 
 If a ROM isn't the original game, its name has a note under it: the name of the romhack, or **Modified ROM**.
 
@@ -45,7 +49,7 @@ Press **Y** on a game, or hold your finger on it.
 | **Load from save state** | Shows all of your save states, with pictures, so you can pick one. |
 | **Restart** | Starts the game from the beginning. |
 | **Per-game settings** | Changes settings for this game only. See [[Settings]]. |
-| **Patches** | Switches [patches](Patches) on and off. |
+| **Patches** | Switches [patches](Patches) on and off. If it says **Patch available!**, there's one you can download. |
 | **Cheats** | Switches [cheats](Cheats) on and off. |
 | **Favorite** | Puts the game at the top of your list. |
 | **Reset per-game settings** | Puts this game back to your usual settings. |

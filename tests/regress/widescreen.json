@@ -408,8 +408,147 @@
   {
    "id": "ws-offer",
    "rom": "ZWSE",
-   "widescreen_list": true,
-   "desc": "no patch yet; the Patches menu with GBA DS's list of widescreen patches: the test ROM's 4:3 offered to download, the RG DS Plus's screens being 4:3; nothing else in the folder",
+   "patch_list": [
+    {
+     "code": "ZWSE",
+     "name": "widescreen 16:9",
+     "ratio": "16:9",
+     "file": "GBA DS Widescreen Test (16-9).ips",
+     "crc32": [
+      "84079440"
+     ]
+    },
+    {
+     "code": "ZWSE",
+     "name": "widescreen 16:10",
+     "ratio": "16:10",
+     "file": "GBA DS Widescreen Test (16-10).ips",
+     "crc32": [
+      "84079440"
+     ]
+    },
+    {
+     "code": "ZWSE",
+     "name": "widescreen 4:3",
+     "ratio": "4:3",
+     "file": "GBA DS Widescreen Test (4-3).ips",
+     "crc32": [
+      "84079440"
+     ]
+    }
+   ],
+   "desc": "no patch yet, and the patch collection has the test ROM's widescreen patches: the pause menu's Patches says \"Patch available!\", and the page starts with the 4:3 one, the RG DS Plus's screens being 4:3",
+   "rules": [
+    "WS-6",
+    "GEN-39"
+   ],
+   "config": {},
+   "input": [
+    [
+     120,
+     "HOME"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     135,
+     "DOWN"
+    ],
+    [
+     137,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
+    ],
+    [
+     147,
+     "-"
+    ],
+    [
+     155,
+     "A"
+    ],
+    [
+     157,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 152,
+    "offer-top": 200
+   },
+   "golden": [
+    "menu",
+    "offer-top"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     260,
+     70
+    ]
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "match": "patches: list fetched",
+     "rule": "WS-6",
+     "what": "the list read"
+    },
+    {
+     "type": "log",
+     "match": "widescreen: 3 in the list for this game, offered: 4:3$",
+     "rule": "WS-6",
+     "what": "the one for the screens' shape offered"
+    }
+   ]
+  },
+  {
+   "id": "ws-offer-no-fit",
+   "rom": "ZWSE",
+   "patch_list": [
+    {
+     "code": "ZWSE",
+     "name": "widescreen 16:9",
+     "ratio": "16:9",
+     "file": "GBA DS Widescreen Test (16-9).ips",
+     "crc32": [
+      "84079440"
+     ]
+    },
+    {
+     "code": "ZWSE",
+     "name": "widescreen 16:10",
+     "ratio": "16:10",
+     "file": "GBA DS Widescreen Test (16-10).ips",
+     "crc32": [
+      "84079440"
+     ]
+    },
+    {
+     "code": "ZWSE",
+     "name": "widescreen 4:3",
+     "ratio": "4:3",
+     "file": "GBA DS Widescreen Test (4-3).ips",
+     "crc32": [
+      "84079440"
+     ]
+    }
+   ],
+   "desc": "two screens that none of the patches fit (31:27): no \"Patch available!\" in the pause menu, nothing offered on the page",
    "rules": [
     "WS-6"
    ],
@@ -457,9 +596,119 @@
     ]
    ],
    "shots": {
+    "menu": 152,
     "offer": 200
    },
    "golden": [
+    "menu",
+    "offer"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     320,
+     90
+    ]
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "match": "widescreen: 3 in the list for this game, offered: none$",
+     "rule": "WS-6",
+     "what": "none offered"
+    }
+   ],
+   "env": {
+    "GBADS_SCREENS": "1240x1080,1240x1080",
+    "GBADS_WINDOW": "1240x2160"
+   }
+  },
+  {
+   "id": "ws-offer-had",
+   "rom": "ZWSE",
+   "patch_list": [
+    {
+     "code": "ZWSE",
+     "name": "widescreen 16:9",
+     "ratio": "16:9",
+     "file": "GBA DS Widescreen Test (16-9).ips",
+     "crc32": [
+      "84079440"
+     ]
+    },
+    {
+     "code": "ZWSE",
+     "name": "widescreen 16:10",
+     "ratio": "16:10",
+     "file": "GBA DS Widescreen Test (16-10).ips",
+     "crc32": [
+      "84079440"
+     ]
+    },
+    {
+     "code": "ZWSE",
+     "name": "widescreen 4:3",
+     "ratio": "4:3",
+     "file": "GBA DS Widescreen Test (4-3).ips",
+     "crc32": [
+      "84079440"
+     ]
+    }
+   ],
+   "desc": "the player has the 4:3 patch already: no \"Patch available!\", nothing offered",
+   "rules": [
+    "WS-6"
+   ],
+   "config": {},
+   "input": [
+    [
+     120,
+     "HOME"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     135,
+     "DOWN"
+    ],
+    [
+     137,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
+    ],
+    [
+     147,
+     "-"
+    ],
+    [
+     155,
+     "A"
+    ],
+    [
+     157,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 152,
+    "offer": 200
+   },
+   "golden": [
+    "menu",
     "offer"
    ],
    "golden_mask": [
@@ -473,22 +722,175 @@
    "checks": [
     {
      "type": "log",
-     "match": "widescreen: list fetched",
+     "match": "widescreen: 3 in the list for this game, offered: none$",
      "rule": "WS-6",
-     "what": "the list read"
+     "what": "none offered"
+    }
+   ],
+   "patch_folder": [
+    "GBA DS Widescreen Test (4-3).ips"
+   ]
+  },
+  {
+   "id": "ws-offer-list",
+   "kind": "library",
+   "rom": "ZWSE",
+   "patch_list": [
+    {
+     "code": "ZWSE",
+     "name": "widescreen 16:9",
+     "ratio": "16:9",
+     "file": "GBA DS Widescreen Test (16-9).ips",
+     "crc32": [
+      "84079440"
+     ]
     },
     {
+     "code": "ZWSE",
+     "name": "widescreen 16:10",
+     "ratio": "16:10",
+     "file": "GBA DS Widescreen Test (16-10).ips",
+     "crc32": [
+      "84079440"
+     ]
+    },
+    {
+     "code": "ZWSE",
+     "name": "widescreen 4:3",
+     "ratio": "4:3",
+     "file": "GBA DS Widescreen Test (4-3).ips",
+     "crc32": [
+      "84079440"
+     ]
+    }
+   ],
+   "desc": "the same from the game list: Game options' Patches says so, and the page downloads it and switches it on",
+   "rules": [
+    "WS-6",
+    "GEN-39"
+   ],
+   "config": {
+    "show_all": 1
+   },
+   "input": [
+    [
+     60,
+     "Y"
+    ],
+    [
+     63,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     103,
+     "-"
+    ],
+    [
+     108,
+     "DOWN"
+    ],
+    [
+     111,
+     "-"
+    ],
+    [
+     116,
+     "DOWN"
+    ],
+    [
+     119,
+     "-"
+    ],
+    [
+     170,
+     "A"
+    ],
+    [
+     173,
+     "-"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     233,
+     "-"
+    ],
+    [
+     280,
+     "B"
+    ],
+    [
+     283,
+     "-"
+    ]
+   ],
+   "shots": {
+    "options": 160,
+    "page": 220,
+    "got": 270,
+    "back": 320
+   },
+   "golden": [
+    "options",
+    "page",
+    "got",
+    "back"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     260,
+     70
+    ]
+   ],
+   "checks": [
+    {
      "type": "log",
-     "match": "widescreen: 3 in the list for this game, offered: 4:3$",
+     "match": "patches: GBA DS Widescreen Test \\(4-3\\)\\.ips downloaded and switched on",
      "rule": "WS-6",
-     "what": "the one for the screens' shape offered"
+     "what": "switched on"
     }
    ]
   },
   {
    "id": "ws-download",
    "rom": "ZWSE",
-   "widescreen_list": true,
+   "patch_list": [
+    {
+     "code": "ZWSE",
+     "name": "widescreen 16:9",
+     "ratio": "16:9",
+     "file": "GBA DS Widescreen Test (16-9).ips",
+     "crc32": [
+      "84079440"
+     ]
+    },
+    {
+     "code": "ZWSE",
+     "name": "widescreen 16:10",
+     "ratio": "16:10",
+     "file": "GBA DS Widescreen Test (16-10).ips",
+     "crc32": [
+      "84079440"
+     ]
+    },
+    {
+     "code": "ZWSE",
+     "name": "widescreen 4:3",
+     "ratio": "4:3",
+     "file": "GBA DS Widescreen Test (4-3).ips",
+     "crc32": [
+      "84079440"
+     ]
+    }
+   ],
    "desc": "ws-offer, then the offer chosen (A, then B and Restart now): downloaded into the game's patches folder, checked, switched on, the game restarted with it at 240x180",
    "rules": [
     "WS-6",
@@ -534,22 +936,6 @@
     ],
     [
      157,
-     "-"
-    ],
-    [
-     180,
-     "DOWN"
-    ],
-    [
-     183,
-     "-"
-    ],
-    [
-     186,
-     "DOWN"
-    ],
-    [
-     189,
      "-"
     ],
     [
@@ -603,7 +989,7 @@
    "checks": [
     {
      "type": "log",
-     "match": "widescreen: downloaded .*GBA%20DS%20Widescreen%20Test%20\\(4-3\\)\\.ips",
+     "match": "patches: downloaded .*GBA%20DS%20Widescreen%20Test%20\\(4-3\\)\\.ips",
      "rule": "WS-6",
      "what": "downloaded"
     },
@@ -624,7 +1010,35 @@
   {
    "id": "ws-offer-two-shapes",
    "rom": "ZWSE",
-   "widescreen_list": true,
+   "patch_list": [
+    {
+     "code": "ZWSE",
+     "name": "widescreen 16:9",
+     "ratio": "16:9",
+     "file": "GBA DS Widescreen Test (16-9).ips",
+     "crc32": [
+      "84079440"
+     ]
+    },
+    {
+     "code": "ZWSE",
+     "name": "widescreen 16:10",
+     "ratio": "16:10",
+     "file": "GBA DS Widescreen Test (16-10).ips",
+     "crc32": [
+      "84079440"
+     ]
+    },
+    {
+     "code": "ZWSE",
+     "name": "widescreen 4:3",
+     "ratio": "4:3",
+     "file": "GBA DS Widescreen Test (4-3).ips",
+     "crc32": [
+      "84079440"
+     ]
+    }
+   ],
    "desc": "two screens of different shapes (a 16:9 one with the game, a 4:3 one): both patches offered, the game's screen's first",
    "rules": [
     "WS-6"
@@ -685,7 +1099,7 @@
     }
    ],
    "shots": {
-    "menu": 200
+    "offers": 200
    }
   },
   {

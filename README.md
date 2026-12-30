@@ -12,7 +12,7 @@ It gives GBA games a second screen, which was originally inspired by the DS Cast
 
 GBA DS pulls this off not by porting the games to the Nintendo DS, but by running an extra copy (or more) of the game at once. You play the "real" one while a hidden copy follows along. GBA DS can then use that copy to open the map or the status page, take a picture of it, and display it on the second screen. Your own game never pauses, and nothing gets pressed for you. When the pause menu isn't useful, GBA DS can split up the picture instead, giving the action a full-screen view with health bars, timers, or minimaps on the second screen. (GBA DS can even run games live on both screens – check out the pinball games!)
 
-Everything on the second screen is the game's own art, not something we drew on top. **202 games** are supported so far, plus some official support for translation patches and romhacks. It can run your other GBA or GB/GBC games, too, keeping the other screen blank.
+Everything on the second screen is the game's own art, not something we drew on top. **205 games** are supported so far, plus some official support for translation patches and romhacks. It can run your other GBA or GB/GBC games, too, keeping the other screen blank.
 
 ## Why is this different from PokeDaisy or [insert other dual-screen companion app here]?
 
@@ -75,7 +75,7 @@ True dual-screen play: pinball tables, tennis courts, and Pac-Man arenas stretch
 
 ### And more!
 
-There's more: first-person shooters, role-playing games, strategy games, card games, and others. **[See all 202 compatible games](https://github.com/kyannon/gba-ds/wiki/Compatible-games)**, or read the **[guide to all the features](https://github.com/kyannon/gba-ds/wiki/Features)**.
+There's more: first-person shooters, role-playing games, strategy games, card games, and others. **[See all 205 compatible games](https://github.com/kyannon/gba-ds/wiki/Compatible-games)**, or read the **[guide to all the features](https://github.com/kyannon/gba-ds/wiki/Features)**.
 
 ## How do I get it?
 
@@ -100,7 +100,7 @@ Here's how a change gets made:
 1. **I ask for something.** It might be a new game, a fix, or a different look. I usually send save states and screenshots to show what I mean.
 2. **I write down how it should work.** Every game has a list of rules in plain words, like "the map stays up while you're in a conversation". These are derived from the initial prompt and instructions, and are formalized in [`docs/games`](docs/games).
 3. **Claude takes an initial coding pass, then checks its own work.** It runs GBA DS from a save state, presses the buttons, and looks at pictures of both screens. The initial states come from as much of the game as I can reasonably cover ahead of time – battery saves or save states from my own play are most common – plus GBA DS's own work testing scenarios and manipulating memory in-game to cover more ground. (Think of it like a very clumsy TASbot.)
-4. **Regression tests check that nothing else broke.** There are more than 5,300 of them at this point. Each one plays a moment from a game and checks both screens by comparing them against already-approved "golden" pictures. If a single pixel is off where it shouldn't be, the test fails. Each change runs the tests it could affect, and every release runs all of them.
+4. **Regression tests check that nothing else broke.** There are more than 5,400 of them at this point. Each one plays a moment from a game and checks both screens by comparing them against already-approved "golden" pictures. If a single pixel is off where it shouldn't be, the test fails. Each change runs the tests it could affect, and every release runs all of them.
 5. **I play it on a real device.** At a minimum, that's an Anbernic RG DS Plus running BananaOS. I'll also frequently test on the web player and on the Android version with a Retroid Pocket Duo Lite. The tests can't tell if a game *feels* right, so I get the last word. If something's off, we go back to step 3.
 
 I can't try every scenario on every device, so sometimes things are marked *preliminary* or *experimental* if my confidence isn't high. I definitely can't promise there are no bugs! If you find one, see the next section.
