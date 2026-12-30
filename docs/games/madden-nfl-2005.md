@@ -4,6 +4,8 @@
 |---|---|
 | Releases | `BMFE` USA |
 | Dumps | `BMFE` cartridge `0b79a67b` (tested) |
+| Mods | `BMFE` Madden NFL 2005 - 2027 Edition v1.0 `07b30f94` (tested) |
+| Titles | `07b30f94` Madden NFL 2005: 2027 Edition |
 | Profile | `src/profiles.c`: the `BMFE` entry |
 | Tests | `tests/regress/madden-nfl-2005.json` (`tools/regress.py madden-nfl-2005`) |
 | Toggle | `none`: one picture (GEN-14) |
@@ -34,6 +36,8 @@ The play is on a small card on the play selection, and gone when the teams line 
 **MAD-7. The logo elsewhere.** Before the first play selection, on the title and the menus, and after a match, the second screen shows the logo. The last match's play never stays there. A state with no scoreboard in it (from another emulator) shows the logo, with both boxes on the field and the scoreboard on the play selection, until the next play selection.
 
 **MAD-8. No scoreboard on the play selection.** While the second screen has it, the play selection doesn't show it on the game screen: the game's own blue picture is there between the two teams' plays (the owner, Dec 29, 2026). It fades with the rest.
+
+**MAD-9. The 2027 Edition.** GBA DS knows the 2027 Edition, the owner's patch with the rosters, uniforms and logos of the 2026 season ([kyannon/gba-patches](https://github.com/kyannon/gba-patches)). Everything above is the same in it, with its own teams, plays' names and colors. Its logo is its own main menu's disc, with the whole red band that says 2027 EDITION across its lower edge, the band's light border and both shadows (GEN-20). As a ROM of its own it's called "Madden NFL 2005: 2027 Edition" (GEN-33). A new version of the patch is another ROM: its checksum goes in the Mods row, the profile's `madLogos` and `docs/patches.md`.
 
 ## Addresses
 
