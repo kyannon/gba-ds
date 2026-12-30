@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `BHGE` Gunstar Super Heroes (USA) · `BGXJ` Gunstar Super Heroes (Japan) · `BHGP` Gunstar Future Heroes (Europe): the same screens and registers; Japan has its own code |
 | Dumps | `BHGE` cartridge `7cd86b02` (tested) · `BGXJ` cartridge `6d4307f7` (tested) · `BHGP` cartridge `8c541d13` (tested) |
-| Mods | `BHGE` Gunstar Super Heroes (Full screen) v1.0 `cf7fb159` (tested) · `BHGP` Gunstar Future Heroes (Full screen) v1.0 `2032f71e` (tested) · `BGXJ` Gunstar Super Heroes (Full screen) v1.0 `74ef2ad3` (tested) |
+| Mods | `BHGE` Gunstar Super Heroes (Full screen) v1.1 `c7e294e9` (tested) · `BHGP` Gunstar Future Heroes (Full screen) v1.1 `40756768` (tested) · `BGXJ` Gunstar Super Heroes (Full screen) v1.1 `7eebdafb` (tested) |
 | Profile | `src/profiles.c`: the `GSH_PROFILE` entries, one per release for its title's timing (`gsh_compose`) |
 | Tests | `tests/regress/gunstar-super-heroes.json` (`tools/regress.py gunstar-super-heroes`) |
 | Toggle | `none`: one picture |
