@@ -840,6 +840,7 @@ one session"). Empty after each release.
 
 - Fixed (every system, not only Android): the game list could stay on "Loading games..." for a very long time when the ROM folder also held other systems' games in `.zip` or `.7z` files (disc images, arcade sets), as when a frontend's whole ROMs folder is picked. (Issue #171, GEN-31.)
 - Fixed: on GammaOS, first-time setup called the handheld "Unknown GammaOS Next Lite". GBA DS now names the handheld itself where it can tell (a Retroid Pocket Duo Lite, for example), and bug reports say it too. (HW-19.)
+- New app icon: the GBA DS logo on its own, see-through round it. (On Linux, the same logo on a dark navy square, for the Ports entry and BananaOS's tile.)
 
 (Before that: the v1.9.5 line for issue #168's cheats hint moved into CHANGELOG.md on Dec 20, 2026, as did v1.7.1's for issues #87, #124 and #36 on Dec 2. The session notes below stay.)
 
