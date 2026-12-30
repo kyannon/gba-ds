@@ -17,7 +17,7 @@ typedef enum {
 /* title: the screen's heading; start: where it opens (the nearest folder
  * of it that exists, else home); count: a file name ending counted in the
  * folder shown, to say how many there are ("<n> RetroArch states here"; the
- * game list's one use), or none; autoLabel: a third button's text (the setting's automatic value),
+ * game list's one use), or NULL: a folder only read from, which needn't take files; autoLabel: a third button's text (the setting's automatic value),
  * or NULL for none. */
 FolderPick folder_pick(const char* title, const char* start, const char* count, bool showCount, const char* autoLabel,
                        char* out, size_t n);

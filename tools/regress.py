@@ -214,8 +214,19 @@ def run_app(case, args, workdir):
             shutil.copy(src, dst)  # (a copy: GBA DS saves over it on leaving)
     # the ROM in a folder of the case's own: the game writes its battery save
     # beside it, so nothing lands in the fixtures and every run starts clean
-    romdir = os.path.join(workdir, "rom")
+    # (GEN-41: "system_folders" {"gb": [ROM fixtures], "gbc": [...]}: those folders beside it, and it named gba)
+    systems = case.get("system_folders")
+    romdir = os.path.join(workdir, "rom") if systems is None else os.path.join(workdir, "roms", "gba")
     os.makedirs(romdir)
+    for folder, codes in (systems or {}).items():
+        d = os.path.join(workdir, "roms", folder)
+        os.makedirs(d, exist_ok=True)
+        for code in codes:
+            src = os.path.join(args.fixtures, "roms", code + ".zip")
+            if not os.path.exists(src):
+                r.error = "missing ROM fixture roms/%s.zip" % code
+                return r
+            os.symlink(src, os.path.join(d, code + ".zip"))
     os.symlink(rom, os.path.join(romdir, case["rom"] + ".zip"))
     # "archives" {a .zip's name in the game list's folder: {a file name in it: MB of padding}}: zips made
     # here of the case's own ROM under other names (issue #171: an archive the scan mustn't unpack)
@@ -390,7 +401,8 @@ def run_app(case, args, workdir):
             return r
         cmd.append("--load-state=" + st)
     if case.get("kind") == "library":  # the game list, with the case's ROM in it
-        cmd.append("--rom_dir=" + romdir)
+        if not case.get("no_rom_dir"):  # (GEN-41: a first install that knows of no folder)
+            cmd.append("--rom_dir=" + romdir)
     else:
         cmd.append(rom)
     # SDL's own software renderer, the same arithmetic on any machine: through
@@ -1059,7 +1071,7 @@ def main():
         need = set()
         for c in cases:
             need.add("roms/%s.zip" % c["rom"])
-            for other in c.get("rom_files", {}).values():
+            for other in list(c.get("rom_files", {}).values()) + sum(c.get("system_folders", {}).values(), []):
                 need.add("roms/%s.zip" % other)
             need.add("golden/%s/%s/" % (c["slug"], c["id"]))
             if c.get("state"):
