@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `AJ9J` Japan (Japan only) |
 | Dumps | `AJ9J` cartridge `df7f91bc` (tested) |
-| Mods | `AJ9J` English translation 1.2.12 by GameTranslate `38462a17` (tested) |
+| Mods | `AJ9J` English translation 1.2.12 by GameTranslate `38462a17` (tested), Easier by Gigan `0791d25e` (tested), English translation 1.2.12 by GameTranslate with Easier `e12f59b9` (tested) |
 | Profile | `src/profiles.c`: the `AJ9J` entry (srx_compose, shared with the other two of Super Robot Taisen A, R and D) |
 | Tests | `tests/regress/super-robot-taisen-r.json` (`tools/regress.py super-robot-taisen-r`) |
 | Toggle | `none`: one picture at a time (GEN-14) |
@@ -22,7 +22,7 @@ A first version (Dec 28, 2026), written to match Super Robot Taisen J's rules (S
 
 **SRTR-2. In a battle, by default: the Mission screen.** When none of SRTR-4 to SRTR-6 applies, the map menu's Mission screen (作戦目的: the winning and losing conditions), as the game draws it: it fills the whole screen. With the cursor on an empty square, with the map menu open, and in the enemy's turn. It's taken in the player's turn and kept for that battle (a state loaded from another scenario has it taken again); a state loaded in the enemy's turn shows the logo until the player's next turn. The hidden copy opens it from a square with no unit on it, and keeps it only if it covers the screen in its dark colours (R, Dec 29: A on a unit brought up its commands instead, and their third item, 分離, asked "separate?", which was taken for it).
 
-**SRTR-3. Every version.** Japan's is the only release. GameTranslate's English translation (1.2.12, Dec 29) follows every rule here: it keeps the same memory and the same screens, with its own text. Its Objective screen leaves more of the menu's black in place, so less of the picture changes when it opens.
+**SRTR-3. Every version.** Japan's is the only release. GameTranslate's English translation (1.2.12, Dec 29) follows every rule here: it keeps the same memory and the same screens, with its own text. Its Objective screen leaves more of the menu's black in place, so less of the picture changes when it opens. Gigan's Easier patch (Oct 2023, for Japan's game) follows every rule too: it changes only costs, funds and units' numbers. It changes none of the bytes the translation changes, and its changes work in the translated game (SP costs checked, Dec 29). Both patches can be on together, the translation first, then Easier. The other way round, GBA DS doesn't apply the translation (its BPS is made for the unchanged game only) and says so in the Patches menu.
 
 **SRTR-4. A unit under the cursor: its window.** With the cursor resting on a unit (the player's, an enemy's or another side's), the window B brings up for it, made as big as the whole second screen (SRTR-7). It stays while the game screen shows that window itself.
 

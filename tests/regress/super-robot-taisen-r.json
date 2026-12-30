@@ -816,6 +816,152 @@
      "shot": "black"
     }
    ]
+  },
+  {
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "id": "srr-easier-patch",
+   "desc": "the Japanese game with the Easier patch switched on (GEN-9): the cursor on a unit, its window",
+   "rules": [
+    "SRTR-3",
+    "SRTR-4"
+   ],
+   "patch_folder": [
+    "SRW-R_Easier.ips"
+   ],
+   "patch_on": "SRW-R_Easier.ips",
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-4",
+     "what": "its window",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "id": "srr-easier-gt",
+   "desc": "the English translation, then the Easier patch, both switched on: the cursor on a unit, its window",
+   "rules": [
+    "SRTR-3",
+    "SRTR-4"
+   ],
+   "patch_folder": [
+    "SRWR_English_v1.2.12.bps",
+    "SRW-R_Easier.ips"
+   ],
+   "patch_on": [
+    "SRWR_English_v1.2.12.bps",
+    "SRW-R_Easier.ips"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-4",
+     "what": "its window",
+     "shot": "shot"
+    },
+    {
+     "type": "log",
+     "rule": "SRTR-3",
+     "what": "both applied",
+     "match": "patched\\ as\\ it\\ started\\ with\\ SRWR_English_v1\\.2\\.12\\.bps\\ \\+\\ SRW\\-R_Easier\\.ips"
+    }
+   ]
+  },
+  {
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "id": "srr-easier-gt-other-order",
+   "desc": "the Easier patch, then the English translation (the other order): the translation isn't applied (its BPS is for the unchanged game), the Japanese game with Easier",
+   "rules": [
+    "SRTR-3",
+    "SRTR-4"
+   ],
+   "patch_folder": [
+    "SRW-R_Easier.ips",
+    "SRWR_English_v1.2.12.bps"
+   ],
+   "patch_on": [
+    "SRW-R_Easier.ips",
+    "SRWR_English_v1.2.12.bps"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-4",
+     "what": "its window",
+     "shot": "shot"
+    },
+    {
+     "type": "log",
+     "rule": "SRTR-3",
+     "what": "the translation not applied, and said",
+     "match": "patch\\ SRWR_English_v1\\.2\\.12\\.bps:\\ made\\ for\\ another\\ ROM,\\ not\\ applied"
+    }
+   ]
   }
  ]
 }

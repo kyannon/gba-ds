@@ -1178,6 +1178,7 @@ ROUNDS = {
 		("2026-12-29", "side build batch-super-robot-taisen-adr 4 (4765fd49)", 0),  # no new fault (restart checked: already fine)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 5 (77d8cea3)", 0),  # restart fine
 		("2026-12-29", "side build batch-super-robot-taisen-adr 6 (3bc2cea0)", 1),  # the intermission's Next Map: the game faded, the logo didn't (translations otherwise clean)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 7 (c690978c)", 0),  # "all tests pass on device"
 	],
 	"super-robot-taisen-d": [
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 2),  # the logo instead of the attacking unit around its battle (the map flag, the mode 29); rough logo edges
@@ -1186,6 +1187,7 @@ ROUNDS = {
 		("2026-12-29", "side build batch-super-robot-taisen-adr 4 (4765fd49)", 1),  # restart from a battle scene kept the unit window through boot
 		("2026-12-29", "side build batch-super-robot-taisen-adr 5 (77d8cea3)", 1),  # grid drawn over an enemy portrait's black (bug report)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 6 (3bc2cea0)", 1),  # the intermission's Next Map: the game faded, the logo didn't (translations otherwise clean)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 7 (c690978c)", 0),  # "all tests pass on device"
 	],
 	"super-robot-taisen-r": [
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 0),  # "no other issues or faults found so far" (asked for the bigger window)
@@ -1194,5 +1196,6 @@ ROUNDS = {
 		("2026-12-29", "side build batch-super-robot-taisen-adr 4 (4765fd49)", 1),  # blue grid over an enemy (not reproduced in the replay)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 5 (77d8cea3)", 0),  # restart fixed, no new fault
 		("2026-12-29", "side build batch-super-robot-taisen-adr 6 (3bc2cea0)", 1),  # the intermission's Next Map: the game faded, the logo didn't (translations otherwise clean)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 7 (c690978c)", 0),  # "all tests pass on device"
 	],
 }

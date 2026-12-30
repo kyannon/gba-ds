@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `ASRJ` Japan (Japan only) |
 | Dumps | `ASRJ` cartridge `2f6e9788` (tested) |
-| Mods | `ASRJ` English translation 1.1.6 by GameTranslate `817a0834` (tested) |
+| Mods | `ASRJ` English translation 1.1.6 by GameTranslate `817a0834` (tested), Easier by Gigan `713c6641` (tested), English translation 1.1.6 by GameTranslate with Easier `9dcb688b` (tested) |
 | Profile | `src/profiles.c`: the `ASRJ` entry (srx_compose, shared with the other two of Super Robot Taisen A, R and D) |
 | Tests | `tests/regress/super-robot-taisen-a.json` (`tools/regress.py super-robot-taisen-a`) |
 | Toggle | `none`: one picture at a time (GEN-14) |
@@ -22,7 +22,7 @@ A first version (Dec 28, 2026), written to match Super Robot Taisen J's rules (S
 
 **SRTA-2. In a battle, by default: the Mission screen.** When none of SRTA-4 to SRTA-6 applies, the map menu's Mission screen (作戦目的: the winning and losing conditions), as the game draws it: it fills the whole screen. With the cursor on an empty square, with the map menu open, and in the enemy's turn. It's taken in the player's turn and kept for that battle (a state loaded from another scenario has it taken again); a state loaded in the enemy's turn shows the logo until the player's next turn. The hidden copy opens it from a square with no unit on it, and keeps it only if it covers the screen in its dark colours (R, Dec 29: A on a unit brought up its commands instead, and their third item, 分離, asked "separate?", which was taken for it).
 
-**SRTA-3. Every version.** Japan's is the only release. GameTranslate's English translation (1.1.6, Dec 29) follows every rule here: it keeps the same memory and the same screens, with its own text. It makes a 32 MB game and saves to a 128 KB flash chip; its windows keep the Japanese ones' boxes, with English text.
+**SRTA-3. Every version.** Japan's is the only release. GameTranslate's English translation (1.1.6, Dec 29) follows every rule here: it keeps the same memory and the same screens, with its own text. It makes a 32 MB game and saves to a 128 KB flash chip; its windows keep the Japanese ones' boxes, with English text. Gigan's Easier patch (Oct 2023, for Japan's game) follows every rule too: it changes only costs, funds and units' numbers, and darkens the space map. It changes none of the bytes the translation changes, and its changes work in the translated game (SP costs checked, Dec 29). Both patches can be on together, the translation first, then Easier. The other way round, GBA DS doesn't apply the translation (its BPS is made for the unchanged game only) and says so in the Patches menu.
 
 **SRTA-4. A unit under the cursor: its window.** With the cursor resting on a unit (the player's, an enemy's or another side's), the window B brings up for it, made as big as the whole second screen (SRTA-7). It stays while the game screen shows that window itself.
 

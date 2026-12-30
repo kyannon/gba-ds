@@ -1396,6 +1396,152 @@
      "shot": "black"
     }
    ]
+  },
+  {
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "id": "srd-easier-patch",
+   "desc": "the Japanese game with the Easier patch switched on (GEN-9): the cursor on a unit, its window",
+   "rules": [
+    "SRTD-3",
+    "SRTD-4"
+   ],
+   "patch_folder": [
+    "SRW-D_Easier.ips"
+   ],
+   "patch_on": "SRW-D_Easier.ips",
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-4",
+     "what": "its window",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "id": "srd-easier-gt",
+   "desc": "the English translation, then the Easier patch, both switched on: the cursor on a unit, its window",
+   "rules": [
+    "SRTD-3",
+    "SRTD-4"
+   ],
+   "patch_folder": [
+    "SRWD_English_v1.3.6.ips",
+    "SRW-D_Easier.ips"
+   ],
+   "patch_on": [
+    "SRWD_English_v1.3.6.ips",
+    "SRW-D_Easier.ips"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-4",
+     "what": "its window",
+     "shot": "shot"
+    },
+    {
+     "type": "log",
+     "rule": "SRTD-3",
+     "what": "both applied",
+     "match": "patched\\ as\\ it\\ started\\ with\\ SRWD_English_v1\\.3\\.6\\.ips\\ \\+\\ SRW\\-D_Easier\\.ips"
+    }
+   ]
+  },
+  {
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "id": "srd-easier-gt-other-order",
+   "desc": "the Easier patch, then the English translation (the other order), both switched on: both applied, the same game",
+   "rules": [
+    "SRTD-3",
+    "SRTD-4"
+   ],
+   "patch_folder": [
+    "SRW-D_Easier.ips",
+    "SRWD_English_v1.3.6.ips"
+   ],
+   "patch_on": [
+    "SRW-D_Easier.ips",
+    "SRWD_English_v1.3.6.ips"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-4",
+     "what": "its window",
+     "shot": "shot"
+    },
+    {
+     "type": "log",
+     "rule": "SRTD-3",
+     "what": "both applied, the same result",
+     "match": "CRC32\\ fa21afe6"
+    }
+   ]
   }
  ]
 }

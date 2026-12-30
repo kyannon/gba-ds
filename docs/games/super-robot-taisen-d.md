@@ -4,7 +4,7 @@
 |---|---|
 | Releases | `A6SJ` Japan (Japan only) |
 | Dumps | `A6SJ` cartridge `efb45117` (tested) |
-| Mods | `A6SJ` English translation 1.3.6 by GameTranslate `89f98f8f` (tested) |
+| Mods | `A6SJ` English translation 1.3.6 by GameTranslate `89f98f8f` (tested), Easier by Gigan `7b02c47d` (tested), English translation 1.3.6 by GameTranslate with Easier `fa21afe6` (tested) |
 | Profile | `src/profiles.c`: the `A6SJ` entry (srx_compose, shared with the other two of Super Robot Taisen A, R and D) |
 | Tests | `tests/regress/super-robot-taisen-d.json` (`tools/regress.py super-robot-taisen-d`) |
 | Toggle | `none`: one picture at a time (GEN-14) |
@@ -22,7 +22,7 @@ A first version (Dec 28, 2026), written to match Super Robot Taisen J's rules (S
 
 **SRTD-2. In a battle, by default: the Mission screen.** When none of SRTD-4 to SRTD-6 applies, the map menu's Mission screen (作戦目的: the winning and losing conditions), as the game draws it: it fills the whole screen. With the cursor on an empty square, with the map menu open, and in the enemy's turn. It's taken in the player's turn and kept for that battle (a state loaded from another scenario has it taken again); a state loaded in the enemy's turn shows the logo until the player's next turn. The hidden copy opens it from a square with no unit on it, and keeps it only if it covers the screen in its dark colours (R, Dec 29: A on a unit brought up its commands instead, and their third item, 分離, asked "separate?", which was taken for it).
 
-**SRTD-3. Every version.** Japan's is the only release. GameTranslate's English translation (1.3.6, Dec 29) follows every rule here: it keeps the same memory and the same screens, with its own text. An enemy's window shows no question marks for its unknown HP and EN, as in the game itself.
+**SRTD-3. Every version.** Japan's is the only release. GameTranslate's English translation (1.3.6, Dec 29) follows every rule here: it keeps the same memory and the same screens, with its own text. An enemy's window shows no question marks for its unknown HP and EN, as in the game itself. Gigan's Easier patch (Oct 2023, for Japan's game) follows every rule too: it changes only costs, funds and units' numbers. It changes none of the bytes the translation changes, and its changes work in the translated game (SP costs checked, Dec 29). Both patches can be on together, in either order (both are IPS files, and they change different bytes).
 
 **SRTD-4. A unit under the cursor: its window.** With the cursor resting on a unit (the player's, an enemy's or another side's), the window B brings up for it, made as big as the whole second screen (SRTD-7). It stays while the game screen shows that window itself.
 
