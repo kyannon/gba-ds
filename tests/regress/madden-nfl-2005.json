@@ -16,6 +16,20 @@
    ]
   },
   {
+   "id": "mad-logo-bmfe-2027",
+   "kind": "logo",
+   "rom": "BMFE+2027-edition",
+   "desc": "the 2027 Edition's disc with its whole red band",
+   "rules": [
+    "MAD-9",
+    "GEN-1",
+    "GEN-20"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
    "id": "mad-menu",
    "rom": "BMFE",
    "state": "madden-nfl-2005/us-menu.ss",
@@ -1110,6 +1124,211 @@
        "303030"
       ]
      ]
+    }
+   ]
+  },
+  {
+   "id": "mad-2027-menu",
+   "rom": "BMFE+2027-edition",
+   "state": "madden-nfl-2005/us-2027-menu.ss",
+   "desc": "the 2027 Edition's main menu: its own logo, the release's elsewhere",
+   "rules": [
+    "MAD-9",
+    "MAD-7",
+    "GEN-20"
+   ],
+   "shots": {
+    "menu": 60
+   },
+   "checks": [
+    {
+     "rule": "MAD-9",
+     "what": "the ROM known",
+     "type": "log",
+     "match": "ROM: CRC32 07b30f94, a mod GBA DS is tested on \\(Madden NFL 2005 - 2027 Edition v1\\.0\\)"
+    },
+    {
+     "rule": "MAD-7",
+     "what": "the logo",
+     "type": "pixels",
+     "shot": "menu",
+     "probes": [
+      [
+       40,
+       72,
+       "303030"
+      ],
+      [
+       980,
+       72,
+       "303030"
+      ],
+      [
+       40,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mad-2027-pass",
+   "rom": "BMFE+2027-edition",
+   "state": "madden-nfl-2005/us-2027-select.ss",
+   "desc": "the 2027 Edition: a pass chosen (L), the line-up and the pass, with its own teams",
+   "rules": [
+    "MAD-9",
+    "MAD-2",
+    "MAD-3",
+    "MAD-4",
+    "MAD-5",
+    "MAD-8"
+   ],
+   "input": [
+    [
+     12,
+     "A"
+    ],
+    [
+     20,
+     "-"
+    ],
+    [
+     60,
+     "L"
+    ],
+    [
+     66,
+     "-"
+    ],
+    [
+     480,
+     "A"
+    ],
+    [
+     486,
+     "-"
+    ]
+   ],
+   "shots": {
+    "choose": 50,
+    "chosen": 64,
+    "line": 470,
+    "pass": 540
+   },
+   "checks": [
+    {
+     "rule": "MAD-4",
+     "what": "the field to both edges",
+     "type": "pixels",
+     "shot": "choose",
+     "probes": [
+      [
+       60,
+       300,
+       "00ad00"
+      ],
+      [
+       960,
+       300,
+       "00ad00"
+      ],
+      [
+       60,
+       680,
+       "00ad00"
+      ],
+      [
+       960,
+       680,
+       "00ad00"
+      ]
+     ]
+    },
+    {
+     "rule": "MAD-4",
+     "what": "the field to both edges",
+     "type": "pixels",
+     "shot": "chosen",
+     "probes": [
+      [
+       60,
+       300,
+       "00ad00"
+      ],
+      [
+       960,
+       300,
+       "00ad00"
+      ],
+      [
+       60,
+       680,
+       "00ad00"
+      ],
+      [
+       960,
+       680,
+       "00ad00"
+      ]
+     ]
+    },
+    {
+     "rule": "MAD-4",
+     "what": "the field to both edges",
+     "type": "pixels",
+     "shot": "line",
+     "probes": [
+      [
+       60,
+       300,
+       "00ad00"
+      ],
+      [
+       960,
+       300,
+       "00ad00"
+      ],
+      [
+       60,
+       680,
+       "00ad00"
+      ],
+      [
+       960,
+       680,
+       "00ad00"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mad-2027-patch",
+   "rom": "BMFE",
+   "state": "madden-nfl-2005/us-2027-menu.ss",
+   "desc": "the patch in the game's patches folder, switched on: applied as the game starts, the mod known and its own logo",
+   "rules": [
+    "MAD-9",
+    "GEN-9",
+    "GEN-20"
+   ],
+   "patch_on": "Madden NFL 2005 - 2027 Edition v1.0.ips",
+   "shots": {
+    "menu": 60
+   },
+   "checks": [
+    {
+     "rule": "GEN-9",
+     "what": "the patch from the folder applied, the mod known",
+     "type": "log",
+     "match": "ROM: CRC32 07b30f94, a mod GBA DS is tested on \\(Madden NFL 2005 - 2027 Edition v1\\.0\\); patched as it started with Madden NFL 2005 - 2027 Edition v1\\.0\\.ips"
     }
    ]
   }

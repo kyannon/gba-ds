@@ -25764,6 +25764,12 @@ static void tsb_jpn(MapProfile* p) {
 	p->logo.mask = &logoMaskSIMSJ;
 }
 
+/* Madden NFL 2005's roster update for the 2026 season, a patch of the owner's: its own disc, with a red band (MAD-9) */
+static const LogoFor madLogos[] = {
+	{ 0x07B30F94, "Madden NFL 2005 - 2027 Edition v1.0",
+	  { .steps = { { 0, 1100 }, { K_START, 3 }, { 0, 160 } }, .mask = &logoMaskMAD27 } },
+};
+
 /* Madden NFL 2005 (docs/games/madden-nfl-2005.md): the play selection's scoreboard at the top of the second screen, with
  * the game's clocks running on it, and under it the play chosen, its card twice its size on a field as wide as the
  * screen (MAD-2 to MAD-6). The play selection is a mode 3 bitmap, so both are read from VRAM as it's up, and kept. */
@@ -33954,6 +33960,7 @@ static const MapProfile profiles[] = {
 		.hud = { .fadeLit = screen_fade_lit },
 		/* the main menu's disc: the title's has a player's arm over it. A mask (tools/make_logo_masks.py, mad) (MAD-1) */
 		.logo = { .steps = { { 0, 1100 }, { K_START, 3 }, { 0, 160 } }, .mask = &logoMaskMAD, .rev = 4 },
+		.logoFor = madLogos, .nLogoFor = (int) COUNT(madLogos),
 	},
 	{
 		/* Tom and Jerry in Infurnal Escape (USA; Europe: tj_eur). In a level, the level's map (tj_live_view, TJ-3);
