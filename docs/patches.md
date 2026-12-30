@@ -67,6 +67,9 @@ the repo. Fixtures for the tested ones are in the fixtures repo's
 | Super Robot Taisen J | `B6JJ` | English translation 1.0 (Romhacking Aerie) | translation | srwjpat.xdelta | 1804520 | `29db45e4` | `c956fd37` | `3b3cd715` | yes (every rule, SRTJ-3) |
 | Super Robot Taisen J | `B6JJ` | English translation 1.13 (GameTranslate) | translation | SRWJ_English_v1.13.bps | 6528821 | `359b5206` | `c956fd37` | `7bbf87c3` | yes (every rule; its own window values, SRTJ-3) |
 | Super Robot Taisen J | `B6JJ` | English translation 1.14 (GameTranslate) | translation | SRWJ_English_v1.14.bps | 6529244 | `5c45c004` | `c956fd37` | `0f0eec5c` | yes (as 1.13) |
+| Super Robot Taisen A | `ASRJ` | English translation 1.1.6 (GameTranslate) | translation | SRWA_English_v1.1.6.bps | 26601268 | `6ae4013e` | `2f6e9788` | `817a0834` | yes (every rule, SRTA-3) |
+| Super Robot Taisen D | `A6SJ` | English translation 1.3.6 (GameTranslate) | translation | SRWD_English_v1.3.6.ips | 2343206 | `8e581e5a` | `efb45117` | `89f98f8f` | yes (every rule, SRTD-3) |
+| Super Robot Taisen R | `AJ9J` | English translation 1.2.12 (GameTranslate) | translation | SRWR_English_v1.2.12.bps | 1497370 | `9fa42a92` | `df7f91bc` | `38462a17` | yes (every rule, SRTR-3) |
 | Taxi 3 | `AXQF` | English v1.0 (GBA DS's own: `translations/taxi-3`) | translation | Taxi 3 (English) v1.0.ips | 40039 | `07bd72f9` | `2d2b0c11` | `39f2e6fd` | yes: the French game's screens in English, the same logo (TX3-8) |
 | The Lost Vikings | `ALVP` | Palette restoration v1.0 | colour | Lost Vikings, The (Europe) (En,Fr,De,Es) Palette Restoration v1_0.ips | 3485 | `c4356eb6` | `1c008d32` |  |  |
 | Mother 1+2 | `A2UJ` | English v1.01 (fan translation by Jeffman and Tomato) | translation | mother12.ips | 165587 | `4e04ba9e` | `0a44569c` | `7b1ff152` | yes |

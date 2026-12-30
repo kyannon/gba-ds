@@ -1176,17 +1176,20 @@ ROUNDS = {
 		("2026-12-29", "side build batch-super-robot-taisen-adr 2 (de386f91)", 1),  # GAME OVER kept the unit's window (and the boxes' redraw asked to be cleaner)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 3 (86ef0a65)", 2),  # mission boxes untidy, enemy window broken
 		("2026-12-29", "side build batch-super-robot-taisen-adr 4 (4765fd49)", 0),  # no new fault (restart checked: already fine)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 5 (77d8cea3)", 0),  # restart fine
 	],
 	"super-robot-taisen-d": [
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 2),  # the logo instead of the attacking unit around its battle (the map flag, the mode 29); rough logo edges
 		("2026-12-29", "side build batch-super-robot-taisen-adr 2 (de386f91)", 1),  # the windows' grid caught mid-pulse
 		("2026-12-29", "side build batch-super-robot-taisen-adr 3 (86ef0a65)", 3),  # logo edges, fades not followed, enemy window bottom
 		("2026-12-29", "side build batch-super-robot-taisen-adr 4 (4765fd49)", 1),  # restart from a battle scene kept the unit window through boot
+		("2026-12-29", "side build batch-super-robot-taisen-adr 5 (77d8cea3)", 1),  # grid drawn over an enemy portrait's black (bug report)
 	],
 	"super-robot-taisen-r": [
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 0),  # "no other issues or faults found so far" (asked for the bigger window)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 2 (de386f91)", 0),  # "R seems OK based on the current tests"
 		("2026-12-29", "side build batch-super-robot-taisen-adr 3 (86ef0a65)", 2),  # fades stutter, 分離 prompt taken for the Mission screen (logo after dialogue: not reproduced)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 4 (4765fd49)", 1),  # blue grid over an enemy (not reproduced in the replay)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 5 (77d8cea3)", 0),  # restart fixed, no new fault
 	],
 }

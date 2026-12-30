@@ -1692,6 +1692,272 @@
      "shot": "after"
     }
    ]
+  },
+  {
+   "id": "sra-gt-mission",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot1.ss",
+   "desc": "GameTranslate's English translation 1.1.6: an empty square in a battle: the Mission screen",
+   "rules": [
+    "SRTA-2",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-2",
+     "what": "an empty square in a battle: the Mission screen",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "sra-gt-hover",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot2.ss",
+   "desc": "GameTranslate's English translation 1.1.6: the cursor on a unit: its window",
+   "rules": [
+    "SRTA-4",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "the cursor on a unit: its window",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "sra-gt-talk",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot4.ss",
+   "desc": "GameTranslate's English translation 1.1.6: a conversation: the logo",
+   "rules": [
+    "SRTA-1",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-1",
+     "what": "a conversation: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "sra-gt-intermission",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot5.ss",
+   "desc": "GameTranslate's English translation 1.1.6: the intermission: the logo",
+   "rules": [
+    "SRTA-1",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-1",
+     "what": "the intermission: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "sra-gt-scene",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot6.ss",
+   "desc": "GameTranslate's English translation 1.1.6: a battle scene in the enemy's turn, the state loaded there: the logo",
+   "rules": [
+    "SRTA-2",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-2",
+     "what": "a battle scene in the enemy's turn, the state loaded there: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "sra-gt-enemy",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot7.ss",
+   "desc": "GameTranslate's English translation 1.1.6: the cursor on an enemy: its window",
+   "rules": [
+    "SRTA-4",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     30,
+     "B"
+    ],
+    [
+     38,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "the cursor on an enemy: its window",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "sra-gt-patch",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/gt-slot2.ss",
+   "desc": "GameTranslate's English translation 1.1.6: the Japanese game with the patch beside it (GEN-9): the cursor on a unit, its window",
+   "rules": [
+    "SRTA-4",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "the Japanese game with the patch beside it (GEN-9): the cursor on a unit, its window",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ],
+   "patch": "SRWA_English_v1.1.6.bps"
   }
  ]
 }

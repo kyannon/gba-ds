@@ -3972,7 +3972,7 @@ static const SrxGame srxA = { 0x02005408, 1, 2, 27, 0, 18, 0x0200574C, 0, 1, 0x0
 #define SRX_ON { SRX_V_ON, 0xFF, 1, 4 }
 #define SRX_KNOWN 48
 #define SRX_BIG 12000  /* pixels changed: B's window (a small panel, the terrain's, changes far fewer) */
-#define SRX_WHOLE 30000 /* ... the Mission screen (of 38400) */
+#define SRX_WHOLE 25000 /* ... the Mission screen (of 38400; R's English translation 1.2.12: 29840, more of it black where the menu was) */
 
 static uint32_t srx_at(const SrxGame* g, Emu* e) {
 	return (emu_read32(e, g->cursor) >> 8 & 0xFFFF) | (emu_read32(e, g->cursor + 4) >> 8 & 0xFFFF) << 16;
@@ -4595,7 +4595,11 @@ static bool srx_mission(const SrxGame* g, Emu* s, const void* state, uint32_t* o
 		emu_fb_copy(s, out);
 		/* (on a unit, A opened its commands, and their third item, 精神, a list with its own highlight: not it) */
 		/* (and the Mission screen is dark all over, the map with a question on it isn't) */
-		if (emu_read8(s, g->mode) != g->over || srx_changed(srxPrev, out) < SRX_WHOLE || srx_hl(g, out) >= 50 || !srx_dark(out)) continue;
+		if (emu_read8(s, g->mode) != g->over || srx_changed(srxPrev, out) < SRX_WHOLE || srx_hl(g, out) >= 50 || !srx_dark(out)) {
+			if (getenv("GBADS_DEBUG"))
+				fprintf(stderr, "srx: mission try %d: not it (mode %d changed %d hl %d dark %d)\n", d, emu_read8(s, g->mode), srx_changed(srxPrev, out), srx_hl(g, out), srx_dark(out));
+			continue;
+		}
 		srx_bluest(g, s, out);
 		if (g == &srxA) srxa_mission(out);
 		else srx_full(g, out, g->misY0, g->misY1);

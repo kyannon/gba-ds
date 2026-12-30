@@ -1009,6 +1009,264 @@
      "shot": "shot"
     }
    ]
+  },
+  {
+   "id": "srd-gt-mission",
+   "rom": "A6SJ+gametranslate",
+   "state": "super-robot-taisen-d/gt-slot1.ss",
+   "desc": "GameTranslate's English translation 1.3.6: an empty square in a battle: the Mission screen",
+   "rules": [
+    "SRTD-2",
+    "SRTD-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-2",
+     "what": "an empty square in a battle: the Mission screen",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "srd-gt-hover",
+   "rom": "A6SJ+gametranslate",
+   "state": "super-robot-taisen-d/gt-slot2.ss",
+   "desc": "GameTranslate's English translation 1.3.6: the cursor on a unit: its window",
+   "rules": [
+    "SRTD-4",
+    "SRTD-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-4",
+     "what": "the cursor on a unit: its window",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "srd-gt-talk",
+   "rom": "A6SJ+gametranslate",
+   "state": "super-robot-taisen-d/gt-slot4.ss",
+   "desc": "GameTranslate's English translation 1.3.6: a conversation: the logo",
+   "rules": [
+    "SRTD-1",
+    "SRTD-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-1",
+     "what": "a conversation: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srd-gt-intermission",
+   "rom": "A6SJ+gametranslate",
+   "state": "super-robot-taisen-d/gt-slot5.ss",
+   "desc": "GameTranslate's English translation 1.3.6: the intermission: the logo",
+   "rules": [
+    "SRTD-1",
+    "SRTD-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-1",
+     "what": "the intermission: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srd-gt-scene",
+   "rom": "A6SJ+gametranslate",
+   "state": "super-robot-taisen-d/gt-slot6.ss",
+   "desc": "GameTranslate's English translation 1.3.6: a battle scene in the enemy's turn, the state loaded there: the logo",
+   "rules": [
+    "SRTD-2",
+    "SRTD-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-2",
+     "what": "a battle scene in the enemy's turn, the state loaded there: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srd-gt-enemy",
+   "rom": "A6SJ+gametranslate",
+   "state": "super-robot-taisen-d/gt-slot7.ss",
+   "desc": "GameTranslate's English translation 1.3.6: the cursor on an enemy: its window",
+   "rules": [
+    "SRTD-4",
+    "SRTD-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-4",
+     "what": "the cursor on an enemy: its window",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "srd-gt-patch",
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/gt-slot2.ss",
+   "desc": "GameTranslate's English translation 1.3.6: the Japanese game with the patch beside it (GEN-9): the cursor on a unit, its window",
+   "rules": [
+    "SRTD-4",
+    "SRTD-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-4",
+     "what": "the Japanese game with the patch beside it (GEN-9): the cursor on a unit, its window",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ],
+   "patch": "SRWD_English_v1.3.6.ips"
   }
  ]
 }

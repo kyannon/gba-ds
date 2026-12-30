@@ -4,6 +4,7 @@
 |---|---|
 | Releases | `AJ9J` Japan (Japan only) |
 | Dumps | `AJ9J` cartridge `df7f91bc` (tested) |
+| Mods | `AJ9J` English translation 1.2.12 by GameTranslate `38462a17` (tested) |
 | Profile | `src/profiles.c`: the `AJ9J` entry (srx_compose, shared with the other two of Super Robot Taisen A, R and D) |
 | Tests | `tests/regress/super-robot-taisen-r.json` (`tools/regress.py super-robot-taisen-r`) |
 | Toggle | `none`: one picture at a time (GEN-14) |
@@ -21,7 +22,7 @@ A first version (Dec 28, 2026), written to match Super Robot Taisen J's rules (S
 
 **SRTR-2. In a battle, by default: the Mission screen.** When none of SRTR-4 to SRTR-6 applies, the map menu's Mission screen (作戦目的: the winning and losing conditions), as the game draws it: it fills the whole screen. With the cursor on an empty square, with the map menu open, and in the enemy's turn. It's taken in the player's turn and kept for that battle (a state loaded from another scenario has it taken again); a state loaded in the enemy's turn shows the logo until the player's next turn. The hidden copy opens it from a square with no unit on it, and keeps it only if it covers the screen in its dark colours (R, Dec 29: A on a unit brought up its commands instead, and their third item, 分離, asked "separate?", which was taken for it).
 
-**SRTR-3. Every version.** Japan's is the only release.
+**SRTR-3. Every version.** Japan's is the only release. GameTranslate's English translation (1.2.12, Dec 29) follows every rule here: it keeps the same memory and the same screens, with its own text. Its Objective screen leaves more of the menu's black in place, so less of the picture changes when it opens.
 
 **SRTR-4. A unit under the cursor: its window.** With the cursor resting on a unit (the player's, an enemy's or another side's), the window B brings up for it, made as big as the whole second screen (SRTR-7). It stays while the game screen shows that window itself.
 
@@ -59,13 +60,13 @@ A first version (Dec 28, 2026), written to match Super Robot Taisen J's rules (S
 
 Changelog (New games; one line for the three):
 
-- **Super Robot Taisen A, R and D** (Japan): in battle, the Mission screen; the window of the unit under the cursor; your unit's window through its whole turn; and the unit an enemy attacks. The unit windows (and A's Mission screen) are made as big as the whole screen. Outside battle and in conversations, the logo. Known issues: a unit that moved after the cursor last rested is known for the enemy's attacks only from the next rest; combined attacks and map weapons haven't been tried yet.
+- **Super Robot Taisen A, R and D** (Japan, and GameTranslate's English translations: A 1.1.6, R 1.2.12, D 1.3.6): in battle, the Mission screen; the window of the unit under the cursor; your unit's window through its whole turn; and the unit an enemy attacks. The unit windows (and A's Mission screen) are made as big as the whole screen. Outside battle and in conversations, the logo. Known issues: a unit that moved after the cursor last rested is known for the enemy's attacks only from the next rest; combined attacks and map weapons haven't been tried yet.
 
 Wiki (Supported games, one section for the three):
 
 ## Super Robot Taisen A, R and D
 
-The Japanese releases.
+The Japanese releases, and GameTranslate's English translations (A 1.1.6, R 1.2.12 and D 1.3.6), patched beforehand or through Extras > Patches.
 
 - **In battle,** the second screen shows the Mission screen (the winning and losing conditions) while the cursor is on an empty square, in the map menu and in the enemy's turn.
 - **With the cursor on a unit,** its status window (pilot, robot, HP and EN), made as big as the whole screen. Once you pick one of your units, its window stays up through its whole turn: moving, choosing a weapon and the battle.
