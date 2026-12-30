@@ -1660,7 +1660,8 @@
    ],
    "shots": {
     "before": 400,
-    "after": 900
+    "dark": 930,
+    "after": 1200
    },
    "checks": [
     {
@@ -1690,6 +1691,20 @@
      "rule": "SRTA-1",
      "what": "the logo once the game boots",
      "shot": "after"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "000000",
+     "frac": 0.9,
+     "rule": "SRTA-8",
+     "what": "black while the boot screens are black between two of them (the logo follows the game's fades)",
+     "shot": "dark"
     }
    ]
   },
@@ -1958,6 +1973,72 @@
     "shot"
    ],
    "patch": "SRWA_English_v1.1.6.bps"
+  },
+  {
+   "id": "sra-gt-nextmap",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot5.ss",
+   "desc": "the owner's report (Dec 29): the intermission's Next Map, A: the game fades to black and the logo with it, then the next scenario",
+   "rules": [
+    "SRTA-8",
+    "SRTA-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     86,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lit": 70,
+    "black": 160
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-1",
+     "what": "the logo at the intermission",
+     "shot": "lit"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "000000",
+     "frac": 0.9,
+     "rule": "SRTA-8",
+     "what": "black with the game after Next Map",
+     "shot": "black"
+    }
+   ]
   }
  ]
 }

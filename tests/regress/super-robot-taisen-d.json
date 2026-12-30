@@ -940,7 +940,8 @@
    ],
    "shots": {
     "before": 400,
-    "after": 900
+    "dark": 930,
+    "after": 1200
    },
    "checks": [
     {
@@ -970,6 +971,20 @@
      "rule": "SRTD-1",
      "what": "the logo once the game boots",
      "shot": "after"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "000000",
+     "frac": 0.9,
+     "rule": "SRTD-8",
+     "what": "black while the boot screens are black between two of them (the logo follows the game's fades)",
+     "shot": "dark"
     }
    ]
   },
@@ -1267,6 +1282,120 @@
     "shot"
    ],
    "patch": "SRWD_English_v1.3.6.ips"
+  },
+  {
+   "id": "srd-gt-nextmap",
+   "rom": "A6SJ+gametranslate",
+   "state": "super-robot-taisen-d/gt-slot5.ss",
+   "desc": "the owner's report (Dec 29): the intermission's Next Map, A: the game fades to black and the logo with it, then the next scenario",
+   "rules": [
+    "SRTD-8",
+    "SRTD-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     40,
+     "DOWN"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     80,
+     "DOWN"
+    ],
+    [
+     86,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     126,
+     "-"
+    ],
+    [
+     160,
+     "DOWN"
+    ],
+    [
+     166,
+     "-"
+    ],
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     240,
+     "DOWN"
+    ],
+    [
+     246,
+     "-"
+    ],
+    [
+     280,
+     "DOWN"
+    ],
+    [
+     286,
+     "-"
+    ],
+    [
+     320,
+     "A"
+    ],
+    [
+     326,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lit": 310,
+    "black": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTD-1",
+     "what": "the logo at the intermission",
+     "shot": "lit"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "000000",
+     "frac": 0.9,
+     "rule": "SRTD-8",
+     "what": "black with the game after Next Map",
+     "shot": "black"
+    }
+   ]
   }
  ]
 }

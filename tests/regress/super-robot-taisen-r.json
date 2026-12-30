@@ -413,7 +413,8 @@
    ],
    "shots": {
     "before": 400,
-    "after": 900
+    "dark": 930,
+    "after": 1200
    },
    "checks": [
     {
@@ -443,6 +444,20 @@
      "rule": "SRTR-1",
      "what": "the logo once the game boots",
      "shot": "after"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "000000",
+     "frac": 0.9,
+     "rule": "SRTR-8",
+     "what": "black while the boot screens are black between two of them (the logo follows the game's fades)",
+     "shot": "dark"
     }
    ]
   },
@@ -703,6 +718,104 @@
     "shot"
    ],
    "patch": "SRWR_English_v1.2.12.bps"
+  },
+  {
+   "id": "srr-gt-nextmap",
+   "rom": "AJ9J+gametranslate",
+   "state": "super-robot-taisen-r/gt-slot5.ss",
+   "desc": "the owner's report (Dec 29): the intermission's Next Map, A: the game fades to black and the logo with it, then the next scenario",
+   "rules": [
+    "SRTR-8",
+    "SRTR-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     40,
+     "DOWN"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     80,
+     "DOWN"
+    ],
+    [
+     86,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     126,
+     "-"
+    ],
+    [
+     160,
+     "RIGHT"
+    ],
+    [
+     166,
+     "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     240,
+     "A"
+    ],
+    [
+     246,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lit": 230,
+    "black": 320
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-1",
+     "what": "the logo at the intermission",
+     "shot": "lit"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "000000",
+     "frac": 0.9,
+     "rule": "SRTR-8",
+     "what": "black with the game after Next Map",
+     "shot": "black"
+    }
+   ]
   }
  ]
 }

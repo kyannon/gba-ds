@@ -4536,6 +4536,18 @@ static void srx_bluest(const SrxGame* g, Emu* s, uint32_t* out) {
 	free(f);
 }
 
+/* The game's fades (SRTA-8, SRTR-8, SRTD-8): the palette rows in use go dark while others stay bright (the intermission's
+ * Next Map, the owner's report, Dec 29), so the whole palette doesn't tell; the picture's brightest pixel does. A scene has
+ * something bright in it, so nothing dims till the game fades or cuts to black */
+static int srx_fade_lit(Emu* live, int* white) {
+	const int pal = screen_fade_lit(live, white);
+	if (*white) return pal;
+	int most;
+	screen_uncovered(live, &most);
+	const int px = most >= 0xC0 ? 256 : most * 256 / 0xC0;
+	return px < pal ? px : pal;
+}
+
 static bool srx_bwin(const SrxGame* g, Emu* s, uint32_t at, const uint32_t* before, uint32_t* out) {
 	aw_tap(s, K_B, 1);
 	aw_run(s, 0, 30);
@@ -29634,7 +29646,7 @@ static const MapProfile profiles[] = {
 			.logoUnder = true,
 			.logoAlways = true,
 			/* the game's fades, by BLDY or its whole palette, followed by the logo and the pictures alike (GEN-30) */
-			.fadeLit = screen_fade_lit,
+			.fadeLit = srx_fade_lit,
 		},
 		.cutBlack = true, /* (and its cuts to black, GEN-30: the owner's, Dec 29) */
 		.combat = { { SRX_V_NEVER, 0xFF, 1, 4 } },
@@ -29661,7 +29673,7 @@ static const MapProfile profiles[] = {
 			.logoUnder = true,
 			.logoAlways = true,
 			/* the game's fades, by BLDY or its whole palette, followed by the logo and the pictures alike (GEN-30) */
-			.fadeLit = screen_fade_lit,
+			.fadeLit = srx_fade_lit,
 		},
 		.cutBlack = true, /* (and its cuts to black, GEN-30: the owner's, Dec 29) */
 		.combat = { { SRX_V_NEVER, 0xFF, 1, 4 } },
@@ -29688,7 +29700,7 @@ static const MapProfile profiles[] = {
 			.logoUnder = true,
 			.logoAlways = true,
 			/* the game's fades, by BLDY or its whole palette, followed by the logo and the pictures alike (GEN-30) */
-			.fadeLit = screen_fade_lit,
+			.fadeLit = srx_fade_lit,
 		},
 		.cutBlack = true, /* (and its cuts to black, GEN-30: the owner's, Dec 29) */
 		.combat = { { SRX_V_NEVER, 0xFF, 1, 4 } },
