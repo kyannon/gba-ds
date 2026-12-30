@@ -179,7 +179,7 @@ it lives here:
   ref=BRANCH`); link the run.
 - **Widescreen and other aspect-ratio patches: send the IPS, not a test
   build** (the owner's rule, Nov 27, 2026). When the work is a game's patch
-  under `widescreen/` (docs/WIDESCREEN.md, "Adding a game's patches":
+  in kyannon/gba-patches' `widescreen/` (docs/WIDESCREEN.md, "Adding a game's patches":
   with its rule, case and fixtures) and changes nothing the app is built from (`src/`, the
   Makefile, `scripts/`, `dist/`, `web/`: check with `git diff --stat
   <last release> -- src Makefile scripts dist web`), the released app (v1.6.5
@@ -706,18 +706,15 @@ release zip, which replaces the main install.
   on any game (for writing a patch); the web player's wide view (`pack.py --wide`,
   published at /wide; docs/WEB-PLAYER.md) does it from its bar while the game runs
   (`web_wide` -> game.c `wide_force_apply` -> `emu_wide_set`). `tools/widescreen.py` makes the marker and
-  patches; `tools/widetest/build.py` the test ROM (ZWSE) and its patches. GBA DS's
-  own patches live in `widescreen/` (never in a release; `index.txt` from
-  `tools/widescreen.py index`); `src/widedl.c` fetches that list once a run (raw
-  GitHub, branch `GBADS_WIDE_REF`: main, dev for -dev builds, a side build's own;
-  `GBADS_WIDE_URL` overrides) and downloads a patch, SHA-256 checked; the Patches
+  patches; `tools/widetest/build.py` the test ROM (ZWSE) and its patches. The Patches
   menu offers the one for each screen's shape (`PR_DOWNLOAD`), and one widescreen
   patch is on at a time (`patch_wide_alone`).
-  Every other patch of GBA DS's own is in the patch collection, the repository
-  kyannon/gba-patches (GEN-39; Taxi 3's translation moved there Dec 29, 2026): `src/patchdl.c`
+  All of GBA DS's own patches, the widescreen ones included, are in the patch collection, the
+  repository kyannon/gba-patches (GEN-39; moved there Dec 29, 2026): `src/patchdl.c`
   reads its `index.txt` from `main`, whatever branch the build is from (`GBADS_PATCHES_URL`
   overrides), `patchlist_available` says whether "Patch available!" shows, and the Patches page
-  offers them first (`PR_GET`). A new patch goes there (its README says how; run its
+  offers them first (`PR_GET`); a widescreen one has its screen shape in the list's last column
+  and is offered, gold words included, only where it fits a screen (WS-6; patchlist.c `wide_offers`). A new patch goes there (its README says how; run its
   `tools/index.py`), and players see it with no new release.
   State files (issue #39): loading (and `emu_state_file_kind` /
   `_rom_crc` / `_get_extra`) takes mGBA's own files and RetroArch's /

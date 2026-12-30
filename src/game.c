@@ -11,7 +11,7 @@ extern void web_sleep(unsigned ms) __attribute__((import_module("env"), import_n
 #include "android.h"
 #include "brand.h"
 #include "emu.h"
-#include "widedl.h"
+#include "patchdl.h"
 #include "chtdl.h"
 #include "mapcap.h"
 #include "hotkeys.h"
@@ -1256,9 +1256,9 @@ static bool patchesOpen, patchMoving;
 static char patchNote[300];
 static int patchPressRow = -1, patchPressY, patchPressScroll;
 static bool patchDragging;
-static int wideGenSeen = -1;
+static int patchGenSeen = -1;
 static int game_screen(void);
-static void patch_rebuild(void) {
+static void patch_shapes(void) {
 	/* WS-6: GBA DS's widescreen patches offered at the screens' shapes (the game's first) */
 	int gs = game_screen(), sh[2][2], n = 0;
 	for (int k = 0; k < nScreens && k < 2; ++k) {
@@ -1267,6 +1267,9 @@ static void patch_rebuild(void) {
 		sh[n][0] = screens[s].rect.w, sh[n][1] = screens[s].rect.h, ++n;
 	}
 	patchlist_shapes(sh, n);
+}
+static void patch_rebuild(void) {
+	patch_shapes();
 	patchlist_rebuild();
 }
 
@@ -1279,7 +1282,7 @@ static void open_patches(void) {
 	patchPressRow = -1;
 	patchlist_set(romPath, emu.gameCode, emu.fileCrc);
 	patchlist_scan(cfg);
-	wideGenSeen = widedl_generation();
+	patchGenSeen = patchdl_generation();
 	patch_rebuild();
 	patchSel = 0;
 	patchesOpen = true;
@@ -1436,13 +1439,13 @@ static bool patch_choose(int row, bool later) {
 			return false;
 		}
 		patchArmed = -1;
-		const WideEntry* e = NULL;
+		const PatchEntry* e = NULL;
 		for (int i = 0; i < nWideOffer; ++i)
 			if (!strcmp(wideOffer[i].file, r->file)) e = &wideOffer[i];
 		if (!e) return false;
 		ui_notice(tr("Downloading the widescreen patch..."), e->file);
 		char err[300] = "";
-		if (!widedl_fetch(e, patchDir, err, sizeof(err))) {
+		if (!patchdl_fetch(e, patchDir, err, sizeof(err))) {
 			snprintf(patchNote, sizeof(patchNote), "%s", tr(err));
 			return false;
 		}
@@ -1541,9 +1544,9 @@ static int patch_row_at(int scr, int x, int y) {
 }
 
 static void draw_patches(int scr) {
-	if (widedl_generation() != wideGenSeen) {
-		/* (WS-6: the list came: its offers in) */
-		wideGenSeen = widedl_generation();
+	if (patchdl_generation() != patchGenSeen) {
+		/* (GEN-39, WS-6: the list came: its offers in) */
+		patchGenSeen = patchdl_generation();
 		patch_rebuild();
 	}
 	CheatGeom g = cheat_geom(scr);
@@ -6933,6 +6936,7 @@ static void qp_draw(int scr) {
 		static const char* const* const art[5] = { qpi_key, qpi_patch, qpi_trophy, qpi_camera, icon_bug };
 		bool sel = qpRow == QP_ACTIONS && qpCol == c;
 		/* GEN-39: a patch to download, in gold along the key's foot (the icon and the name above it) */
+		if (i == 1) patch_shapes();
 		bool available = i == 1 && patchlist_available(cfg, romPath, emu.gameCode, emu.fileCrc);
 		SDL_Rect in = r;
 		if (available) in.h -= (int) (26 * u);

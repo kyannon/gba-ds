@@ -1195,16 +1195,14 @@ static char optCheatNote[300]; /* the download's outcome */
 static GamePaths optGp;
 static bool optPatchesRead;    /* the Patches page was opened: patchChoice is the game's */
 static char optPatchesFile[1100]; /* <state_dir>/<game>.patches */
-static int optWideGen;
-static int opt_lists_generation(void) {
-	return widedl_generation() + patchdl_generation(); /* (both only go up) */
-}
+static int optPatchGen;
 static Config* optLib;        /* the list's own settings (all games) */
 static int opt_own_count(void);
 /* GEN-39: is there a patch to download for the game Game options is for? Its ROM file's checksum
  * is asked for only if the list has the game (worked out on a thread, and kept) */
 static uint32_t optPatchCrc, optPatchCrcGen;
 static bool optPatchCrcAsked;
+static void opt_patch_shapes(void);
 static bool opt_patch_available(void) {
 	if (!optG || !patchdl_known(optG->code)) return false;
 	uint32_t gen = ui_file_crc_generation();
@@ -1212,6 +1210,7 @@ static bool opt_patch_available(void) {
 		optPatchCrcAsked = true, optPatchCrcGen = gen;
 		optPatchCrc = ui_file_crc(optLib, optG->path, true);
 	}
+	opt_patch_shapes(); /* (WS-6: a widescreen patch only where it fits) */
 	return optPatchCrc && patchlist_available(optLib, optG->path, optG->code, optPatchCrc);
 }
 static void opt_when(long long t, char* out, size_t n);
@@ -4983,9 +4982,9 @@ static bool set_input(Config* cfg, int ls) {
 		if (close) setDrawer = false;
 		return true;
 	}
-	if (setGroup == GR_PATCHES && opt_lists_generation() != optWideGen) {
+	if (setGroup == GR_PATCHES && patchdl_generation() != optPatchGen) {
 		/* (WS-6, GEN-39: a list of patches arrived: the ones to download) */
-		optWideGen = opt_lists_generation();
+		optPatchGen = patchdl_generation();
 		opt_patches_rebuild(setSel);
 	}
 	if (btn_pressed(B_B) || btn_pressed(B_SELECT) || home_released()) return set_back(cfg);
@@ -5368,9 +5367,7 @@ static void opt_when(long long t, char* out, size_t n) {
 
 /* ---- Game options' Patches page (GEN-9): patchlist.c's rows for the game, switched here
  * without the game running (there's nothing to restart: the change is for its next start) */
-static void opt_patches_rebuild(int row) {
-	patchSel = row;
-	patchStarted = patchChoice; /* (no "restart" row: the game isn't running) */
+static void opt_patch_shapes(void) {
 	int sh[2][2], n = 0;
 	int first = optG == &optOne ? SDL_clamp(optGameScreen, 0, SDL_max(0, nScreens - 1)) : 0; /* (in a game: its screen's shape first) */
 	for (int k = 0; k < nScreens && k < 2; ++k) {
@@ -5378,6 +5375,11 @@ static void opt_patches_rebuild(int row) {
 		sh[n][0] = screens[s].rect.w, sh[n][1] = screens[s].rect.h, ++n;
 	}
 	patchlist_shapes(sh, n);
+}
+static void opt_patches_rebuild(int row) {
+	patchSel = row;
+	patchStarted = patchChoice; /* (no "restart" row: the game isn't running) */
+	opt_patch_shapes();
 	patchlist_rebuild();
 	setSel = SDL_max(0, patchSel);
 }
@@ -5400,7 +5402,7 @@ static void opt_patches_done(bool wait) {
 	if (!opt_patches_busy() || (!wait && SDL_AtomicGet(&optPatchState) != 2)) return;
 	if (optPatchThread) SDL_WaitThread(optPatchThread, NULL), optPatchThread = NULL;
 	SDL_AtomicSet(&optPatchState, 0);
-	optWideGen = opt_lists_generation();
+	optPatchGen = patchdl_generation();
 	if (setGroup == GR_PATCHES) opt_patches_rebuild(-1), opt_patches_first();
 	fprintf(stderr, "game options: patches read (%u ms)\n", SDL_GetTicks() - optPatchAt);
 }
@@ -5501,11 +5503,11 @@ static void opt_patch_choose(int row, int d) {
 				snprintf(note, sizeof(note), tr("Downloaded. Up to %d patches can be on at once, so switch one off first"), PATCH_ON_MAX);
 			}
 		}
-		opt_patches_order();
+		opt_patches_order(); /* (GEN-9: as when one is switched on by hand) */
 		opt_patches_rebuild(row);
-		opt_patches_order_note(file);
 		for (int i = 0; i < nPatchRows; ++i)
 			if (patchRows[i].kind == PR_PATCH && !strcmp(patchRows[i].file, file)) setSel = i;
+		opt_patches_order_note(file);
 		if (note[0] && setSel < nPatchRows) snprintf(patchRows[setSel].note, sizeof(patchRows[0].note), "%s", note);
 		return;
 	} else {

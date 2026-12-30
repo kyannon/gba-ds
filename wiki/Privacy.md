@@ -41,7 +41,7 @@ When you first open a game's options, the pause menu or the Patches page, GBA DS
 
 If you choose to download a patch, GitHub sees which patch it was.
 
-With **Settings > System > Updates > Automatic checks** switched off, GBA DS gets the list only when you open a game's Patches page. That page also gets the list of GBA DS's widescreen patches, from the same place.
+With **Settings > System > Updates > Automatic checks** switched off, GBA DS gets the list only when you open a game's Patches page.
 
 ## Logs and bug reports
 

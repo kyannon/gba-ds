@@ -19,6 +19,7 @@ static const char* plRom = "";
 static char plCode[5];
 static uint32_t plFileCrc;
 static int plShape[2][2], nPlShapes;
+static bool lookAgain = true; /* patchlist_available's answer is to be worked out again */
 
 void patchlist_set(const char* rom, const char* code, uint32_t fileCrc) {
 	plRom = rom;
@@ -26,8 +27,11 @@ void patchlist_set(const char* rom, const char* code, uint32_t fileCrc) {
 	plFileCrc = fileCrc;
 }
 void patchlist_shapes(int shape[][2], int n) {
-	nPlShapes = n < 2 ? n : 2;
-	for (int i = 0; i < nPlShapes; ++i) plShape[i][0] = shape[i][0], plShape[i][1] = shape[i][1];
+	n = n < 2 ? n : 2;
+	if (n == nPlShapes && !memcmp(plShape, shape, sizeof(plShape[0]) * (size_t) n)) return;
+	nPlShapes = n;
+	memcpy(plShape, shape, sizeof(plShape[0]) * (size_t) n);
+	lookAgain = true; /* (WS-6: another widescreen patch may fit) */
 }
 
 PatchInfo patchInfo[PATCH_ROWS];
@@ -215,13 +219,39 @@ void patch_label(const char* file, const PatchInfo* pi, char* out, size_t size) 
 }
 
 /* WS-6: GBA DS's widescreen patches for this game, at the screens' shapes, not here yet */
-WideEntry wideOffer[2];
+PatchEntry wideOffer[2];
 int nWideOffer;
+
+/* the one nearest the screen's shape (w x h), within 2%; NULL if none */
+static const PatchEntry* wide_nearest(const PatchEntry* e, int n, int w, int h) {
+	const PatchEntry* best = NULL;
+	double bestD = 0.02;
+	if (w <= 0 || h <= 0) return NULL;
+	double screen = (double) w / h;
+	for (int i = 0; i < n; ++i) {
+		double r = (double) e[i].num / e[i].den, d = r > screen ? r / screen - 1 : screen / r - 1;
+		if (d <= bestD) best = &e[i], bestD = d;
+	}
+	return best;
+}
+
+/* the widescreen patches to offer for this ROM file into out: the one for each screen's shape, unless the player
+ * has it (what "Patch available!" and the Patches page both go by); *listed: how many the list has, any shape */
+static int wide_offers(const char* code, uint32_t fileCrc, const char* dir, const char* rom, PatchEntry out[2], int* listed) {
+	PatchEntry all[16];
+	int n = patchdl_wide(code, fileCrc, all, 16), k = 0;
+	for (int i = 0; i < nPlShapes && n; ++i) {
+		const PatchEntry* e = wide_nearest(all, n, plShape[i][0], plShape[i][1]);
+		if (!e || (k == 1 && !strcmp(out[0].file, e->file)) || patchdl_have(e, dir, rom)) continue;
+		out[k++] = *e;
+	}
+	if (listed) *listed = n;
+	return k;
+}
 
 /* GEN-39: the patch collection's for this ROM file, not here yet */
 static PatchEntry getOffer[PATCH_OFFERS];
 static int nGetOffer;
-static bool lookAgain = true;
 
 void patchlist_look(const Config* cfg) {
 	lookAgain = true;
@@ -247,9 +277,9 @@ bool patchlist_available(const Config* cfg, const char* rom, const char* code, u
 	forCrc = fileCrc;
 	snprintf(forCode, sizeof(forCode), "%.4s", code);
 	char dir[1100];
-	PatchEntry one;
+	PatchEntry one, wide[2];
 	patch_folder(cfg, rom, code, dir, sizeof(dir), false);
-	available = patchdl_offers(code, fileCrc, dir, rom, &one, 1) > 0;
+	available = patchdl_offers(code, fileCrc, dir, rom, &one, 1) > 0 || wide_offers(code, fileCrc, dir, rom, wide, NULL) > 0;
 	return available;
 }
 
@@ -257,7 +287,7 @@ bool patchlist_download(const PatchRow* r, char* file, size_t fileSize, char* er
 	snprintf(file, fileSize, "%s", r->file);
 	snprintf(err, errSize, "Couldn't download it");
 	for (int i = 0; r->kind == PR_DOWNLOAD && i < nWideOffer; ++i)
-		if (!strcmp(wideOffer[i].file, file)) return widedl_fetch(&wideOffer[i], patchDir, err, errSize);
+		if (!strcmp(wideOffer[i].file, file)) return patchdl_fetch(&wideOffer[i], patchDir, err, errSize);
 	for (int i = 0; r->kind == PR_GET && i < nGetOffer; ++i)
 		if (!strcmp(getOffer[i].file, file)) return patchdl_fetch(&getOffer[i], patchDir, err, errSize);
 	return false;
@@ -286,14 +316,35 @@ void patchlist_rebuild(void) {
 	if (!patch_choice_same(&patchChoice, &patchStarted))
 		patch_row_add(PR_RESTART, NULL, "Patches changed since the game started",
 		              "The patches have changed since the game started. Restart to play with them, or they're used from the next start", true);
-	/* GEN-39: what the patch collection has for this ROM, first */
+	/* GEN-39: what the patch collection has for this ROM, first; its widescreen ones for the screens' shapes (WS-6) after the others */
 	lookAgain = true;
 	nGetOffer = patchdl_offers(plCode, plFileCrc, patchDir, plRom, getOffer, PATCH_OFFERS);
-	if (nGetOffer) patch_row_add(PR_HEADER, NULL, tr("Patch available!"), NULL, false);
+	int listed = 0;
+	nWideOffer = wide_offers(plCode, plFileCrc, patchDir, plRom, wideOffer, &listed);
+	if (nGetOffer || nWideOffer) patch_row_add(PR_HEADER, NULL, tr("Patch available!"), NULL, false);
 	for (int i = 0; i < nGetOffer; ++i) {
 		char label[300];
 		snprintf(label, sizeof(label), tr("Download %s"), getOffer[i].name);
 		patch_row_add(PR_GET, getOffer[i].file, label, tr("Made for this copy of the game. Press A to download it and switch it on"), true);
+	}
+	for (int i = 0; i < nWideOffer; ++i) {
+		const PatchEntry* e = &wideOffer[i];
+		char label[300], note[600];
+		bool here = nPlShapes && wide_nearest(e, 1, plShape[0][0], plShape[0][1]); /* (the game's screen, or the other) */
+		snprintf(label, sizeof(label), tr("Download widescreen %d:%d"), e->num, e->den);
+		snprintf(note, sizeof(note),
+		         here ? tr("GBA DS's widescreen patch for this game, at the game screen's shape (%d:%d). Press A to download it, enable it and restart if needed")
+		              : tr("GBA DS's widescreen patch for this game, at the other screen's shape (%d:%d). Press A to download it, enable it and restart if needed"),
+		         e->num, e->den);
+		patch_row_add(PR_DOWNLOAD, e->file, label, note, true);
+	}
+	static char lastOffers[200] = "-";
+	char offers[200] = "";
+	for (int i = 0; i < nWideOffer; ++i)
+		snprintf(offers + strlen(offers), sizeof(offers) - strlen(offers), "%s%d:%d", i ? ", " : "", wideOffer[i].num, wideOffer[i].den);
+	if (strcmp(offers, lastOffers)) {
+		fprintf(stderr, "widescreen: %d in the list for this game, offered: %s\n", listed, offers[0] ? offers : "none");
+		snprintf(lastOffers, sizeof(lastOffers), "%s", offers);
 	}
 	patch_row_add(PR_SAVE, NULL, "Separate battery save",
 	              "With a patch on, the game keeps a separate battery save (\"<game> + <patch>\"). Off, it shares the original's", true);
@@ -332,34 +383,7 @@ void patchlist_rebuild(void) {
 		patch_label(patchInfo[i].file, &patchInfo[i], t, sizeof(t));
 		patch_row_add(PR_PATCH, patchInfo[i].file, t, patchInfo[i].note, patchInfo[i].usable);
 	}
-	/* WS-6: GBA DS's widescreen patches for the screens' shapes, to download */
-	{
-		WideEntry all[16];
-		int n = widedl_for(plCode, plFileCrc, all, 16);
-		nWideOffer = 0;
-		for (int k = 0; k < nPlShapes && n; ++k) {
-			const WideEntry* e = widedl_nearest(all, n, plShape[k][0], plShape[k][1]);
-			if (!e || patch_info(e->file)) continue; /* (none for its shape, or already in the folder) */
-			if (nWideOffer == 1 && !strcmp(wideOffer[0].file, e->file)) continue;
-			wideOffer[nWideOffer++] = *e;
-			char label[300], note[600];
-			snprintf(label, sizeof(label), tr("Download widescreen %d:%d"), e->num, e->den);
-			snprintf(note, sizeof(note),
-			         k == 0 ? tr("GBA DS's widescreen patch for this game, at the game screen's shape (%d:%d). Press A to download it, switch it on and restart")
-			                : tr("GBA DS's widescreen patch for this game, at the other screen's shape (%d:%d). Press A to download it, switch it on and restart."),
-			         e->num, e->den);
-			patch_row_add(PR_DOWNLOAD, e->file, label, note, true);
-		}
-		static char lastOffers[200] = "-";
-		char offers[200] = "";
-		for (int i = 0; i < nWideOffer; ++i)
-			snprintf(offers + strlen(offers), sizeof(offers) - strlen(offers), "%s%d:%d", i ? ", " : "", wideOffer[i].num, wideOffer[i].den);
-		if (strcmp(offers, lastOffers)) {
-			fprintf(stderr, "widescreen: %d in the list for this game, offered: %s\n", n, offers[0] ? offers : "none");
-			snprintf(lastOffers, sizeof(lastOffers), "%s", offers);
-		}
-	}
-	if (nPatchInfo == first && !nWideOffer) {
+	if (nPatchInfo == first) {
 		char note[1300];
 		snprintf(note, sizeof(note), tr("Put .ips, .ups, .bps or .xdelta files in %s"), patchDir);
 		patch_row_add(PR_EMPTY, NULL, "No patches here yet", note, false);
@@ -475,6 +499,5 @@ void patchlist_scan(const Config* cfg) {
 		patch_describe(rom, romN, romCrc, path, pi);
 	}
 	free(rom);
-	widedl_refresh(cfg->stateDir); /* (WS-6: the list of GBA DS's widescreen patches, fetched once a run) */
-	patchdl_refresh(cfg->stateDir, true); /* (GEN-39) */
+	patchdl_refresh(cfg->stateDir, true); /* (GEN-39, WS-6) */
 }

@@ -345,7 +345,7 @@ GBA DS knows a romhack by its file's checksum. The first time the list opens, it
 - **A download is checked** against the list's SHA-256. If it can't be downloaded or doesn't match, the row says so and nothing changes.
 - **Not on the 3DS or in the web player,** which have no downloads.
 
-GBA DS's widescreen patches aren't in the collection: they're offered by the screen's shape (WS-6, docs/WIDESCREEN.md), without the gold words.
+The collection's widescreen patches are offered the same way, gold words included (the owner, Dec 30, 2026), but only when one also fits the shape of one of the player's screens (WS-6, docs/WIDESCREEN.md).
 
 **GEN-41. Which folders the game list reads (the owner, Dec 29, 2026).** GBA DS reads the GBA folder. It reads a Game Boy or a Game Boy Color folder only once the player turns that system on, in first-time setup (GEN-18, step 7) or in Settings > System > **ROM folders**: **GBA folder**, **Game Boy games** (`scan_gb`, off), **Game Boy folder**, **Game Boy Color games** (`scan_gbc`, off), **Game Boy Color folder**. Subfolders are read too.
 - **Where the folders are, on Linux.** The GBA folder is the system's (`rom_dir`, or the one launch.sh finds). The other two are the `gb` and `gbc` folders beside it, in its letter case. The player can choose another for each (`gba_dir`, `gb_dir`, `gbc_dir` in `library.cfg`), and **Automatic** in the picker goes back. A folder chosen for GBA wins over `rom_dir`, launch.sh's included.
