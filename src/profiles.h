@@ -1850,5 +1850,8 @@ extern uint32_t (*memprobe_virtual)(Emu* e, uint32_t addr);
 /* The last map picture taken of the place being played (a GBA screen's), or NULL: for hud.place and virt, which run
  * beside the game (Klonoa: Empire of Dreams: a vision's name on the game screen's strip, KEOD-3). Set by hud.c */
 extern const uint32_t* profilesMapPic;
+/* the full screen patch's marker in the game being played, if it has one (GEN-42), for a profile that moves its HUD itself.
+ * Set by hud.c as the game starts */
+extern EmuFull profilesFull;
 
 #endif
