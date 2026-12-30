@@ -1,126 +1,135 @@
+<p align="center"><img src="docs/images/banner.png" width="100%" alt="GBA DS"></p>
+
 # GBA DS
 
 [![Join the GBA DS Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/TCVHSkK9wp)
 
-<p align="center"><img src="docs/lineup.png" width="100%" alt="GBA DS on three dual-screen handhelds: Metroid: Zero Mission with its map on a DS-style handheld, Pokémon Pinball's table across both screens of one with a wide top screen, and Golden Sun with its menu on another"></p>
+A Game Boy Advance emulator that provides like-native dual-screen support for **over 200** GBA games (and a few Game Boy Color games, too!).
 
-A Game Boy Advance emulator for dual-screen handhelds (built for the Anbernic RG DS Plus and tested on it with BananaOS; it also runs on ROCKNIX, Android and other systems). The game runs on one screen, and the game's own map stays up on the other screen and keeps itself current as you explore, the way the DS Castlevanias work.
+## What does GBA DS do?
 
-The idea here is "what if the Game Boy Advance had a second screen" -- part of what this means is that, at least for now, neither screen is treated like a touchscreen. Instead the secondary screen is used similarly to how the DS Castlevania games use it -- displaying maps or other secondary information to make the gameplay experience a little more pleasant on a device with the space to accommodate it. (This whole project was inspired by playing through all the DS Castlevania games and then feeling a little sad about the prospect of going back in time to the GBA games...)
+It gives GBA games a second screen, which was originally inspired by the DS Castlevania games where you play on one screen, and can see the map or your stats on the other.
+
+GBA DS pulls this off not by porting the games to the Nintendo DS, but by running an extra copy (or more) of the game at once. You play the "real" one while a hidden copy follows along. GBA DS can then use that copy to open the map or the status page, take a picture of it, and display it on the second screen. Your own game never pauses, and nothing gets pressed for you. When the pause menu isn't useful, GBA DS can split up the picture instead, giving the action a full-screen view with health bars, timers, or minimaps on the second screen. (GBA DS can even run games live on both screens – check out the pinball games!)
+
+Everything on the second screen is the game's own art, not something we drew on top. **205 games** are supported so far, plus some official support for translation patches and romhacks. It can run your other GBA or GB/GBC games, too, keeping the other screen blank.
+
+## Why is this different from PokeDaisy or [insert other dual-screen companion app here]?
+
+GBA DS is both better and worse than companion apps: it's more faithful, but less deep. Companion apps like PokeDaisy usually draw their own graphics at a handheld's native high resolution; hook directly into memory addresses to produce detailed guides, maps, and other information; and create custom interactivity with touch buttons or other features. GBA DS sticks to drawing what the GBA game might have drawn if it had a second screen, using only assets already in the game, at a GBA's native resolution.
+
+This has two advantages for development:
+
+1. much less decompilation-level knowledge of a game to make it work
+2. the second screen looks like it "belongs" to the GBA game – the fonts, the pixelation, and the art
+
+The trade-off is simple: you get a little less detail in your info screens, but they feel like the game's info screens, not a secondary app.
+
+## OK, so what do games in GBA DS actually look like?
+
+It depends on what kind of game you're playing!
+
+### Metroidvanias
+
+The map you'd normally pause to see is always visible and follows you from room to room as you explore.
 
 <p>
-<img src="docs/fusion.png" width="19%" alt="Metroid Fusion with its map">
-<img src="docs/cotm.png" width="19%" alt="Castlevania: Circle of the Moon with its 99.8% map">
-<img src="docs/mario-kart-race.png" width="19%" alt="Mario Kart: Super Circuit with its race HUD on the second screen">
-<img src="docs/sma2.png" width="19%" alt="Super Mario Advance 2: Super Mario World with the island's level list on the second screen">
-<img src="docs/thps2.png" width="19%" alt="Tony Hawk's Pro Skater 2 with the goal sheet on the second screen">
+<img src="docs/images/games/metroid-zero-mission.png" width="45%" alt="Metroid: Zero Mission, with the area map on the second screen">
+<img src="docs/images/games/castlevania-circle-of-the-moon.png" width="45%" alt="Castlevania: Circle of the Moon, with the castle map on the second screen">
 </p>
 
-<sub>Stacked screens, pixel-perfect scaling, LCD grid on.</sub>
+**[See all 9 Metroidvanias](https://github.com/kyannon/gba-ds/wiki/Metroidvanias)**
 
-GBA DS supports 205 games, with their regional releases and some romhacks of them: see [Supported games](https://github.com/kyannon/gba-ds/wiki/Supported-games) in the wiki for the list and what each one shows on the second screen. Any other GBA game also runs; it just plays on one screen. So do Game Boy and Game Boy Color games (see [Game Boy games](https://github.com/kyannon/gba-ds/wiki/Game-Boy-games)). Romhacks and other patches (`.ips`, `.ups`, `.bps`, `.xdelta`) can be switched on for each game in the pause menu (Game → Patches).
+### Racing games
 
-**Documentation is in the [wiki](https://github.com/kyannon/gba-ds/wiki):** [Playing](https://github.com/kyannon/gba-ds/wiki/Playing) · [Supported games](https://github.com/kyannon/gba-ds/wiki/Supported-games) · [Game Boy games](https://github.com/kyannon/gba-ds/wiki/Game-Boy-games) · [Overlays](https://github.com/kyannon/gba-ds/wiki/Overlays) · [Settings](https://github.com/kyannon/gba-ds/wiki/Settings) · [Troubleshooting](https://github.com/kyannon/gba-ds/wiki/Troubleshooting) · [Adding second-screen compatibility for a game](https://github.com/kyannon/gba-ds/wiki/Adding-second-screen-compatibility-for-a-game) · [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy)
+The course map, lap, and times move to the second screen, usually with the map at twice its size. Critical info only on the game screen, so you can focus on the open road.
 
-## How it works
+<p>
+<img src="docs/images/games/mario-kart-super-circuit.png" width="45%" alt="Mario Kart: Super Circuit, with the course map and top four on the second screen">
+<img src="docs/images/games/need-for-speed-most-wanted.png" width="45%" alt="Need for Speed: Most Wanted, with the course map and rev dial on the second screen">
+</p>
 
-Emulation is [libmgba](https://mgba.io). GBA DS runs a second, silent copy of the emulator next to the real one. About every second (`map_interval` in `gba-ds.cfg`), and right after each room transition (detected as a fade to black), it does the following:
+**[See all 28 racing games](https://github.com/kyannon/gba-ds/wiki/Racing-games)**
 
-1. It copies the live game's state into the silent copy. The game you're playing is never paused or touched.
-2. It presses the map button there, waits for the map screen to appear and settle, then records a short loop of frames so the blinking or pulsing player marker still animates.
-3. It checks the result two ways before showing it: a memory flag that is set only while the map screen is open, and fixed pixels of the map screen's frame or background. Title screens, cutscenes, menus, and fades are rejected, and the previous map stays up.
+### Moved-HUD games
 
-You see the real in-game map with every detail the game draws (explored rooms, save and warp rooms, completion %, area names) at 4× integer scale. Circle of the Moon's map screen has no completion rate, so GBA DS copies the percentage shown after "RATE" on the game's pause screen onto the map, in the top-right corner, which stays clear of rooms even on a fully explored castle (the bottom-right corner is the fallback).
+Health bars, scores, lives, and timers leave the game screen and get laid out on the second one. No more enemies hidden behind the score counter.
 
-Games without a map use the second screen in other ways:
+<p>
+<img src="docs/images/games/street-fighter-alpha-3.png" width="45%" alt="Street Fighter Alpha 3, with the health bars, timer, and portraits on the second screen">
+<img src="docs/images/games/super-mario-advance-2-super-mario-world.png" width="45%" alt="Super Mario Advance 2: Super Mario World, with the status bar and item box on the second screen">
+</p>
 
-- **Mario Kart: Super Circuit** draws each frame twice: once without the HUD for the game screen, and once with only the HUD (coins, laps, time, the top four, the course map) for the second screen, so nothing behind the HUD is lost. The item box and your place are put back in the game screen's corners, and the course map is drawn twice as big over a dimmed picture of the course's scenery.
-- **Tony Hawk's Pro Skater 2** copies the goal sheet for the current run to the second screen when the game shows it, and keeps it there while you skate.
+**[See all 35 moved-HUD games](https://github.com/kyannon/gba-ds/wiki/Moved-HUD-games)**
 
-Until there's something to show, the second screen shows the game's logo, extracted from the ROM in the background the first time a game appears in the list.
+### Pinball and extended-view games
 
-## Install
+True dual-screen play: pinball tables, tennis courts, and Pac-Man arenas stretched across both screens. Both halves are live.
 
-Download the latest release from the [Releases page](https://github.com/kyannon/gba-ds/releases), then follow the guide for your system:
+<p>
+<img src="docs/images/games/pokemon-pinball-ruby-and-sapphire.png" width="45%" alt="Pokémon Pinball: Ruby & Sapphire, with one table over both screens">
+<img src="docs/images/games/muppet-pinball-mayhem.png" width="45%" alt="Muppet Pinball Mayhem, with one table over both screens">
+</p>
 
-- **[ROCKNIX](https://github.com/kyannon/gba-ds/wiki/Install-on-ROCKNIX)** (stock ROCKNIX or ROCKNIXDS): unzip `gba-ds-v…-linux-aarch64.zip` into `/storage/roms/ports/` and start **GBA DS** from Ports. The guide also covers the Ports icon, starting games from EmulationStation's Game Boy Advance list, and upgrading.
-- **[BananaOS](https://github.com/kyannon/gba-ds/wiki/Install-on-BananaOS)**: the same zip, unzipped into the card's `roms/ports`; games in `roms/gba`.
-- **[Armada OS](https://github.com/kyannon/gba-ds/wiki/Install-on-Armada-OS)** (the AYN Thor's own system, experimental): in Game Mode the second screen goes on the bottom panel, with its touchscreen.
-- **[Stock Linux OS](https://github.com/kyannon/gba-ds/wiki/Install-on-Stock-Linux-OS)** (the RG DS Plus's own system, experimental): the same zip, unzipped into the card's `Ports` folder; games in `Roms/GBA`.
-- **[Android](https://github.com/kyannon/gba-ds/wiki/Install-on-Android)** (GammaOS): install `gba-ds-v…-android.apk`, allow All files access, and put your ROMs in `ROMs/gba`. To start games from GammaOS, Daijisho, ES-DE or another frontend, see [Launching from Android frontends](https://github.com/kyannon/gba-ds/wiki/Launching-from-Android-frontends).
-- **[New Nintendo 3DS](https://github.com/kyannon/gba-ds/wiki/Install-on-Nintendo-3DS)** (and New 2DS XL, experimental): `gba-ds-3ds-v….3dsx` for the Homebrew Launcher or `gba-ds-3ds-v….cia` for the HOME Menu; the game on the top screen, its map or logo on the bottom one.
-- **[RetroArch](https://github.com/kyannon/gba-ds/wiki/RetroArch-core)**: the `gba_ds_libretro-v…` zip for your platform (Linux aarch64 or x86_64, Android arm64) adds GBA DS as a core, its second screen in RetroArch's own views.
-- **[In your web browser](https://kyannon.github.io/gba-ds/)** (beta): choose a GBA game and play it with its second screen on a computer, a tablet or a phone, with nothing to install. Your games and saves stay on your device.
+**[See all 14 pinball and extended-view games](https://github.com/kyannon/gba-ds/wiki/Pinball-and-extended-view-games)**
 
-## Building
+### And more!
 
-On an x86_64 Linux host with git, cmake, make, and zip, run:
+There's more: first-person shooters, role-playing games, strategy games, card games, and others. **[See all 205 compatible games](https://github.com/kyannon/gba-ds/wiki/Compatible-games)**, or read the **[guide to all the features](https://github.com/kyannon/gba-ds/wiki/Features)**.
 
-```sh
-scripts/build-rocknix.sh            # -> dist/gba-ds-v<VERSION>-linux-aarch64.zip
-```
+## How do I get it?
 
-The script fetches a GCC aarch64 toolchain, mGBA (pinned commit), and SDL2 into `deps/`.
+Download the **[latest release](https://github.com/kyannon/gba-ds/releases/latest)**, then follow the guide for what you play on:
 
-Dev builds (a `-dev` VERSION) also carry `gba-ds/web/gba-ds.wasm`, GBA DS compiled to WebAssembly by `scripts/build-web.sh` (needs clang, wasm-ld, llvm-ar, cmake and git, and the mGBA and SDL2 sources in `deps/` from `scripts/setup-host.sh` or `scripts/build-rocknix.sh`; it builds binaryen's `wasm-opt` the first time). Dropping such a zip on the GBA DS tab of the State Saver tool (`tools/statesaver/`) runs that build in a browser, both screens at default settings, for testing before it goes on a device.
+- **[Rocknix](https://github.com/kyannon/gba-ds/wiki/Install-on-ROCKNIX)**
+- **[BananaOS](https://github.com/kyannon/gba-ds/wiki/Install-on-BananaOS)** (what GBA DS is tested on)
+- **[GammaOS](https://github.com/kyannon/gba-ds/wiki/Install-on-GammaOS)**
+- **[Android](https://github.com/kyannon/gba-ds/wiki/Install-on-Android)**
+- **[RetroArch](https://github.com/kyannon/gba-ds/wiki/RetroArch-core)**
+- **[New 3DS](https://github.com/kyannon/gba-ds/wiki/Install-on-Nintendo-3DS)**
+- **[Web player](https://github.com/kyannon/gba-ds/wiki/Web-player)**, for iPhone, iPad, and anything else with a browser. There's nothing to download.
 
-To build for the host so you can develop and test (needs libpng-dev too):
+You'll need your own games. GBA DS doesn't come with any ROMs or assets of any kind. (Even the logos are pulled from the game at runtime.)
 
-```sh
-scripts/setup-host.sh   # first time: mGBA and SDL2 into deps/, then builds
-make && make tools      # afterwards: build/host/gba-ds, build/host/harness
-```
+## How did you make it?
 
-The Android app, `scripts/build-android.sh` (-> `dist/gba-ds-v<VERSION>-android.apk`), needs the Android SDK and NDK, so it runs on GitHub Actions (`.github/workflows/android.yml`; the APK is in the run's artifacts). The web player, `scripts/build-web-player.sh` (-> `build/web-player/`), puts the web build in a page you can open in a browser; GitHub Pages publishes it from `main`.
+Mostly with AI, with many safeguards and a lot of manual review. Claude, Anthropic's AI model, writes nearly all of the code and the nitty-gritty documentation. I review, decide what gets made and how it should work, and I play it until it feels right.
 
-Run it headless and drive it from a script (button combos, `HOME`, `TAP:x,y`, `SHOT:file.bmp`, `QUIT`; see `--help`):
+Here's how a change gets made:
 
-```sh
-SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy GBADS_WINDOW=640x960 \
-  build/host/gba-ds --rom-dir=roms --state-dir=/tmp/st --input-script=test.txt
-```
+1. **I ask for something.** It might be a new game, a fix, or a different look. I usually send save states and screenshots to show what I mean.
+2. **I write down how it should work.** Every game has a list of rules in plain words, like "the map stays up while you're in a conversation". These are derived from the initial prompt and instructions, and are formalized in [`docs/games`](docs/games).
+3. **Claude takes an initial coding pass, then checks its own work.** It runs GBA DS from a save state, presses the buttons, and looks at pictures of both screens. The initial states come from as much of the game as I can reasonably cover ahead of time – battery saves or save states from my own play are most common – plus GBA DS's own work testing scenarios and manipulating memory in-game to cover more ground. (Think of it like a very clumsy TASbot.)
+4. **Regression tests check that nothing else broke.** There are more than 5,400 of them at this point. Each one plays a moment from a game and checks both screens by comparing them against already-approved "golden" pictures. If a single pixel is off where it shouldn't be, the test fails. Each change runs the tests it could affect, and every release runs all of them.
+5. **I play it on a real device.** At a minimum, that's an Anbernic RG DS Plus running BananaOS. I'll also frequently test on the web player and on the Android version with a Retroid Pocket Duo Lite. The tests can't tell if a game *feels* right, so I get the last word. If something's off, we go back to step 3.
 
-The libretro core, `gba_ds_libretro.so` (discussion #75), plays a game with its second screen in RetroArch: in RetroArch's views where it has them (stacked, side by side, a window or a display each), else under the game in one frame. It builds with an mGBA of its own (on Android, the APK's), for the desktop (`build/host/`, with its test host; `make core-check` tests it), ROCKNIX (`build/aarch64-linux-gnu/`, with the toolchain `scripts/build-rocknix.sh` fetches) or Android (`build/android-arm64-v8a/`, with an NDK in `ANDROID_NDK_HOME`); [docs/LIBRETRO.md](docs/LIBRETRO.md#building-the-core) has the rest. Releases carry it ready-built for each platform (`scripts/package-libretro.sh`; players' guide: [RetroArch core](https://github.com/kyannon/gba-ds/wiki/RetroArch-core)).
+I can't try every scenario on every device, so sometimes things are marked *preliminary* or *experimental* if my confidence isn't high. I definitely can't promise there are no bugs! If you find one, see the next section.
 
-```sh
-scripts/build-libretro.sh host|aarch64|android
-```
+Two key things that I'll note aren't made by AI:
 
-To add second-screen support for another game, see [Adding second-screen compatibility for a game](https://github.com/kyannon/gba-ds/wiki/Adding-second-screen-compatibility-for-a-game), and [Philosophy](https://github.com/kyannon/gba-ds/wiki/Philosophy) for what should go on the second screen.
+1. The emulation comes from [mGBA](https://mgba.io), which people have been building for years (the 3DS version uses armGBA).
+2. The game's logo, shown on the second screen and in menus, is not in the codebase – it's derived and drawn from your copy of the game when you load it.
 
-## AI Disclosure
+Want to dig deeper? Read [what we will and won't put on a second screen](https://github.com/kyannon/gba-ds/wiki/Philosophy), [how the tests work](docs/TESTING.md), [how to add a game](https://github.com/kyannon/gba-ds/wiki/Adding-second-screen-compatibility-for-a-game), or [how to build it yourself](https://github.com/kyannon/gba-ds/wiki/Building).
 
-GBA DS is written almost entirely by AI. The code is written by Claude, Anthropic's AI model, working in Claude Code sessions, and so are the documentation, the changelog and the commit messages. I decide what gets built and how it should behave, and I test it.
+## I have a problem!
 
-**How a change gets made**
+The best thing you can do is make a **bug report** right after it happens:
 
-1. **I ask for something,** like a new game, a bug fix or a change to how something looks or feels. I usually include save states, screenshots or photos of the device showing what I mean.
-2. **Claude writes the change** and checks it on a desktop build before I see it. GBA DS can run without a screen and play scripted button presses from a save state, so Claude takes screenshots of both screens and looks at them before sending me anything. For new games it also uses a test harness that steps the emulator frame by frame and reads the game's memory.
-3. **I test every build on real hardware.** That's an Anbernic RG DS Plus on BananaOS, my main test setup; ROCKNIX and Android (GammaOS) on the same device get tried now and then. Nothing goes into a release until I've played it on the device and confirmed it works and that what already worked still does. When something's wrong, I send photos or screenshots back and we go around again. Some changes take several rounds before they're right.
-4. **Releases are my call.** I decide when a version is ready and create each GitHub release myself. The ROCKNIX zip is built from a fresh copy of the release code. The Android APK is built and signed by GitHub Actions, not on anyone's computer.
+1. Swipe up from the bottom of the touchscreen and tap the bug. You can also pause and choose **Bug report**.
+2. Type what went wrong, if you like, and choose **Done**.
+3. Find the ZIP file in GBA DS's `bug-reports` folder and attach it to a **[new issue](https://github.com/kyannon/gba-ds/issues/new)**.
 
-**What you can see in the history:** since October 16, 2026, each commit shows "kyannon authored and Claude committed", with a Verified badge. "Authored" means I asked for and approved the change; "committed" means Claude wrote it. Earlier commits show me alone, but they were made the same way.
+The ZIP has the last ten seconds of your game in it, so we can play back exactly what you saw. Your game itself is never in it. [Here's what is, *if* you're curious](https://github.com/kyannon/gba-ds/wiki/Bug-reports).
 
-**What isn't AI-generated:** the game logos and second-screen art are extracted from your own ROMs while the app runs, not drawn by AI or shipped with the app. Emulation itself is [mGBA](https://mgba.io)'s, a long-established, human-written emulator, which GBA DS builds on.
+If you can't make a report, [open an issue](https://github.com/kyannon/gba-ds/issues) anyway and tell us your device, your GBA DS version, and the game. It's also worth a look at [Troubleshooting](https://github.com/kyannon/gba-ds/wiki/Troubleshooting).
 
-**What this means for you:** I can't promise there are no bugs, but every feature in a release has been used on the device it was made for. A feature that can't be tested on my hardware is labeled *experimental* (for example, starting games from some Android frontends). If something doesn't work for you, please [open an issue](https://github.com/kyannon/gba-ds/issues); it gets tested on hardware the same way.
+## I have a question!
 
-## Not affiliated with Nintendo
+Ask on **[Discord](https://discord.gg/TCVHSkK9wp)** or in the **[discussions](https://github.com/kyannon/gba-ds/discussions)**. Game requests and ideas are welcome there too.
 
-GBA DS is an independent project. It is not affiliated with, endorsed by or sponsored by Nintendo, or by Anbernic, AYN, Retroid or any other device maker. Game Boy Advance, Nintendo DS and the names of the games are trademarks of their owners, used here only to say what GBA DS runs. The pictures show games running in GBA DS; the handhelds in them are generic drawings, not real products.
+---
 
-GBA DS includes no games, BIOS files or other copyrighted game data. Use your own legally obtained copies of your games.
+<sub>**The small print.** GBA DS is an independent project. It isn't affiliated with, endorsed by, or sponsored by Nintendo, or by Anbernic, AYN, Retroid, or any other device maker. Game Boy Advance, Nintendo DS, and the names of the games are trademarks of their owners, used here only to say what GBA DS runs. GBA DS includes no games, BIOS files, or other copyrighted game data. Use your own legally obtained copies of your games.</sub>
 
-## Licence
-
-GBA DS is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License](LICENSE), version 3, as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public License](LICENSE) for more details.
-
-What GBA DS sends over the network and keeps, and everything it is built from: the wiki's [Privacy](https://github.com/kyannon/gba-ds/wiki/Privacy) and [Licenses](https://github.com/kyannon/gba-ds/wiki/Licenses) pages (`wiki/Privacy.md`, `wiki/Licenses.md`).
-
-The parts of GBA DS made by others keep their own licences, all compatible with the GPL; the main ones:
-
-GBA DS statically links libmgba, which is © Jeffrey Pfau and licensed under MPL-2.0. The mGBA source is at <https://github.com/mgba-emu/mgba> (pinned commit in `scripts/mgba-options.sh`).
-
-The interface text is set in [Jost](https://github.com/indestructible-type/Jost) (© The Jost Project Authors), bundled under the SIL Open Font License 1.1 (`assets/fonts/Jost-OFL.txt`), and drawn with [stb_truetype](https://github.com/nothings/stb) (public domain).
-
-RetroAchievements support uses [rcheevos](https://github.com/RetroAchievements/rcheevos) (© RetroAchievements, MIT licence), vendored in `third_party/rcheevos`. WebP logos are read with [libwebp](https://github.com/webmproject/libwebp)'s decoder (© Google Inc., BSD licence), vendored in `third_party/libwebp`.
+<sub>GBA DS is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License](LICENSE), version 3, as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The parts made by others, including [libmgba](https://github.com/mgba-emu/mgba) (© Jeffrey Pfau, MPL-2.0), keep their own licenses: see [Licenses](https://github.com/kyannon/gba-ds/wiki/Licenses). What GBA DS sends over the network and keeps is on the [Privacy](https://github.com/kyannon/gba-ds/wiki/Privacy) page.</sub>

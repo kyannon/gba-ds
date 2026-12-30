@@ -238,9 +238,10 @@ Two 640x480 screens.
 - Trade-off to keep in mind: with a TV plugged in as well, the display chooser
   (HW-13) picks the TV (issue #124); `second_display` sets it back.
 - Untried: both screens take touch on these.
-- *Tested:* a player, Duo Lite, v1.4.1 (issues #4 and #8, Oct 29, 2026).
-  The owner, Duo Lite on GammaOS, 2.0-dev (HW-19), Dec 30, 2026. Duo:
-  nobody has confirmed.
+- *Tested:* a player, Duo Lite, v1.4.1 (issues #4 and #8, Oct 29, 2026). The
+  owner, Duo Lite on GammaOS Next Lite 1.5.2, v1.9.6 and v2.0 dev builds (Dec
+  29 and 30, 2026; HW-19), with Dual-Stack Display switched on (HW-5's note).
+  Duo: nobody has confirmed.
 
 ### HW-16: AYANEO Pocket DS, Anbernic RG DDS
 
