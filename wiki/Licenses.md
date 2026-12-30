@@ -46,7 +46,7 @@ The SHA-256 code (`src/sha256.c`) is GBA DS's own.
 
 The list of official dumps on the Supported games page (`dat/gba-ds-supported.dat`), and the one GBA DS checks a ROM against, are No-Intro's data ([datomatic.no-intro.org](https://datomatic.no-intro.org)), taken from [libretro-database](https://github.com/libretro/libretro-database)'s copy (`metadat/no-intro`).
 
-GBA DS's widescreen patches, also downloaded on request, are GBA DS's own. The patches in [its patch collection](https://github.com/kyannon/gba-patches), downloaded on request too, are credited on each patch's page there.
+The patches in [GBA DS's patch collection](https://github.com/kyannon/gba-patches), also downloaded on request, are credited on each patch's page there. Its widescreen patches are GBA DS's own.
 
 ## Linux on the AYN Thor (Armada)
 

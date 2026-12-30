@@ -17,6 +17,10 @@ bool patchdl_known(const char* code) {
 int patchdl_generation(void) {
 	return 0;
 }
+int patchdl_wide(const char* code, uint32_t fileCrc, PatchEntry* out, int max) {
+	(void) code, (void) fileCrc, (void) out, (void) max;
+	return 0;
+}
 int patchdl_offers(const char* code, uint32_t fileCrc, const char* dir, const char* rom, PatchEntry* out, int max) {
 	(void) code, (void) fileCrc, (void) dir, (void) rom, (void) out, (void) max;
 	return 0;
@@ -38,7 +42,6 @@ bool patchdl_fetch(const PatchEntry* e, const char* dir, char* err, size_t errSi
 #include "http.h"
 #include "patch.h"
 #include "sha256.h"
-#include "widedl.h"
 
 #define PATCH_REPO "https://raw.githubusercontent.com/kyannon/gba-patches/main/"
 #define LIST_MAX 1024
@@ -56,6 +59,25 @@ static const char* base_url(void) {
 	return u && u[0] ? u : PATCH_REPO;
 }
 
+static const char* user_agent(void) {
+#ifdef GBADS_VERSION
+	return "GBADS/" GBADS_VERSION;
+#else
+	return "GBADS";
+#endif
+}
+
+/* a path under base as a URL: spaces and the like escaped */
+static void make_url(const char* base, const char* path, char* out, size_t size) {
+	size_t n = (size_t) snprintf(out, size, "%s", base);
+	for (const char* p = path; *p && n + 4 < size; ++p) {
+		unsigned char c = (unsigned char) *p;
+		if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || strchr("-_.~/()", c)) out[n++] = (char) c;
+		else n += (size_t) snprintf(out + n, size - n, "%%%02X", c);
+	}
+	out[n < size ? n : size - 1] = 0;
+}
+
 static bool is_patch_name(const char* file) {
 	static const char* const exts[] = { ".ips", ".ups", ".bps", ".xdelta", ".vcdiff" };
 	const char* ext = strrchr(file, '.');
@@ -65,11 +87,12 @@ static bool is_patch_name(const char* file) {
 }
 
 /* a line of index.txt, tab-separated: code, name, path, size, SHA-256, CRC32s
- * (comma-separated); columns after those are for later versions */
+ * (comma-separated), and for a widescreen patch (WS-6) its screen shape, "16:9";
+ * columns after those are for later versions */
 static bool parse_line(char* line, PatchEntry* e) {
-	char* f[6];
+	char* f[7];
 	int k = 0;
-	for (char* s = line; k < 6 && s; ++k) {
+	for (char* s = line; k < 7 && s; ++k) {
 		f[k] = s;
 		s = strchr(s, '\t');
 		if (s) *s++ = 0;
@@ -95,6 +118,7 @@ static bool parse_line(char* line, PatchEntry* e) {
 		if (*end != ',') break;
 		c = end + 1;
 	}
+	if (k > 6 && f[6][0] && (sscanf(f[6], "%d:%d", &e->num, &e->den) != 2 || e->num <= 0 || e->den <= 0)) return false;
 	return e->nCrcs > 0; /* (an IPS can't say which ROM it's for: the list has to) */
 }
 
@@ -128,9 +152,9 @@ static bool load(const char* path) {
 static void* fetch_list(void* arg) {
 	(void) arg;
 	char url[1400], tmp[1200], err[200] = "";
-	widedl_url(base_url(), "index.txt", url, sizeof(url));
+	make_url(base_url(), "index.txt", url, sizeof(url));
 	snprintf(tmp, sizeof(tmp), "%s.dl", cachePath);
-	int code = http_get(url, widedl_user_agent(), 15, tmp, NULL, NULL, err, sizeof(err), NULL);
+	int code = http_get(url, user_agent(), 15, tmp, NULL, NULL, err, sizeof(err), NULL);
 	bool ok = code == 200 && load(tmp);
 	if (ok) {
 		rename(tmp, cachePath);
@@ -184,9 +208,29 @@ int patchdl_generation(void) {
 bool patchdl_known(const char* code) {
 	bool known = false;
 	pthread_mutex_lock(&lock);
-	for (int i = 0; i < nList && !known; ++i) known = !strncmp(list[i].code, code, 4);
+	for (int i = 0; i < nList && !known; ++i) known = !list[i].num && !strncmp(list[i].code, code, 4);
 	pthread_mutex_unlock(&lock);
 	return known;
+}
+
+/* the list's patches for this ROM file into out: the widescreen ones, or the others */
+static int find(const char* code, uint32_t fileCrc, bool wide, PatchEntry* out, int max) {
+	int n = 0;
+	pthread_mutex_lock(&lock);
+	for (int i = 0; i < nList && n < max; ++i) {
+		if ((list[i].num > 0) != wide || strncmp(list[i].code, code, 4)) continue;
+		for (int k = 0; k < list[i].nCrcs; ++k) {
+			if (list[i].crcs[k] != fileCrc) continue;
+			out[n++] = list[i];
+			break;
+		}
+	}
+	pthread_mutex_unlock(&lock);
+	return n;
+}
+
+int patchdl_wide(const char* code, uint32_t fileCrc, PatchEntry* out, int max) {
+	return fileCrc ? find(code, fileCrc, true, out, max) : 0;
 }
 
 /* is path e's file (whatever it's called)? Its size first, so hardly any is read */
@@ -214,17 +258,7 @@ static bool have(const PatchEntry* e, const char* dir, const char* rom) {
 
 int patchdl_offers(const char* code, uint32_t fileCrc, const char* dir, const char* rom, PatchEntry* out, int max) {
 	if (!fileCrc) return 0;
-	int n = 0, kept = 0;
-	pthread_mutex_lock(&lock);
-	for (int i = 0; i < nList && n < max; ++i) {
-		if (strncmp(list[i].code, code, 4)) continue;
-		for (int k = 0; k < list[i].nCrcs; ++k) {
-			if (list[i].crcs[k] != fileCrc) continue;
-			out[n++] = list[i];
-			break;
-		}
-	}
-	pthread_mutex_unlock(&lock);
+	int n = find(code, fileCrc, false, out, max), kept = 0;
 	for (int i = 0; i < n; ++i) {
 		if (have(&out[i], dir, rom)) continue;
 		if (kept != i) out[kept] = out[i];
@@ -234,6 +268,31 @@ int patchdl_offers(const char* code, uint32_t fileCrc, const char* dir, const ch
 }
 
 bool patchdl_fetch(const PatchEntry* e, const char* dir, char* err, size_t errSize) {
-	return widedl_download("patches", base_url(), e->path, e->sha256, dir, e->file, err, errSize);
+	char url[1400], dest[1400], tmp[1500], why[200] = "";
+	make_url(base_url(), e->path, url, sizeof(url));
+	snprintf(dest, sizeof(dest), "%s/%s", dir, e->file);
+	snprintf(tmp, sizeof(tmp), "%s.dl", dest);
+	int code = http_get(url, user_agent(), 30, tmp, NULL, NULL, why, sizeof(why), NULL);
+	if (code != 200) {
+		unlink(tmp);
+		if (code < 0) snprintf(err, errSize, "Couldn't download it: %s", why);
+		else snprintf(err, errSize, "Couldn't download it (the server said %d)", code);
+		fprintf(stderr, "patches: %s: %d %s\n", url, code, why);
+		return false;
+	}
+	char hex[65] = "";
+	if (!sha256_file_hex(tmp, hex) || strcasecmp(hex, e->sha256)) {
+		unlink(tmp);
+		snprintf(err, errSize, "The download didn't match GBA DS's list: try again later");
+		fprintf(stderr, "patches: %s: SHA-256 %s, the list says %s\n", url, hex, e->sha256);
+		return false;
+	}
+	if (rename(tmp, dest)) {
+		unlink(tmp);
+		snprintf(err, errSize, "Couldn't save it in the patches folder");
+		return false;
+	}
+	fprintf(stderr, "patches: downloaded %s to %s\n", url, dest);
+	return true;
 }
 #endif

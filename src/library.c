@@ -1056,10 +1056,7 @@ static char optCheatNote[300]; /* the download's outcome */
 static GamePaths optGp;
 static bool optPatchesRead;    /* the Patches page was opened: patchChoice is the game's */
 static char optPatchesFile[1100]; /* <state_dir>/<game>.patches */
-static int optWideGen;
-static int opt_lists_generation(void) {
-	return widedl_generation() + patchdl_generation(); /* (both only go up) */
-}
+static int optPatchGen;
 static Config* optLib;        /* the list's own settings (all games) */
 static int opt_own_count(void);
 /* GEN-39: is there a patch to download for the game Game options is for? Its ROM file's checksum
@@ -4679,9 +4676,9 @@ static bool set_input(Config* cfg, int ls) {
 		if (close) setDrawer = false;
 		return true;
 	}
-	if (setGroup == GR_PATCHES && opt_lists_generation() != optWideGen) {
+	if (setGroup == GR_PATCHES && patchdl_generation() != optPatchGen) {
 		/* (WS-6, GEN-39: a list of patches arrived: the ones to download) */
-		optWideGen = opt_lists_generation();
+		optPatchGen = patchdl_generation();
 		opt_patches_rebuild(setSel);
 	}
 	if (btn_pressed(B_B) || btn_pressed(B_SELECT) || home_released()) return set_back(cfg);
@@ -5096,7 +5093,7 @@ static void opt_patches_done(bool wait) {
 	if (!opt_patches_busy() || (!wait && SDL_AtomicGet(&optPatchState) != 2)) return;
 	if (optPatchThread) SDL_WaitThread(optPatchThread, NULL), optPatchThread = NULL;
 	SDL_AtomicSet(&optPatchState, 0);
-	optWideGen = opt_lists_generation();
+	optPatchGen = patchdl_generation();
 	if (setGroup == GR_PATCHES) opt_patches_rebuild(-1), opt_patches_first();
 	fprintf(stderr, "game options: patches read (%u ms)\n", SDL_GetTicks() - optPatchAt);
 }

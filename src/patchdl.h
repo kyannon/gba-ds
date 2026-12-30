@@ -1,4 +1,5 @@
-/* The patches in GBA DS's patch collection (GEN-39), offered for download.
+/* The patches in GBA DS's patch collection (GEN-39; its widescreen ones, WS-6),
+ * offered for download.
  *
  * They live in a repository of their own, github.com/kyannon/gba-patches,
  * listed in its index.txt (made there by tools/index.py). The app reads that
@@ -24,6 +25,7 @@ typedef struct {
 	char sha256[65];
 	uint32_t crcs[8]; /* the ROM files it's made for (one at least) */
 	int nCrcs;
+	int num, den;     /* a widescreen patch: the screen shape it's for (0: any other patch) */
 } PatchEntry;
 
 /* fetch the list, unless it's been fetched this run or is being fetched; one
@@ -34,12 +36,14 @@ void patchdl_refresh(const char* stateDir, bool now);
 void patchdl_cached(const char* stateDir);
 /* goes up each time a list has been read */
 int patchdl_generation(void);
-/* has the list any patch for this game code (is its ROM's checksum worth working out) */
+/* has the list any patch but a widescreen one for this game code (is its ROM's checksum worth working out) */
 bool patchdl_known(const char* code);
-/* the list's patches for this ROM file (its code and CRC32) that the player
- * hasn't got: not in dir (the game's patches folder) under the same name, nor
+/* the list's patches for this ROM file (its code and CRC32), the widescreen ones
+ * left out, that the player hasn't got: not in dir (the game's patches folder) under the same name, nor
  * there or beside the ROM as the same file under another name */
 int patchdl_offers(const char* code, uint32_t fileCrc, const char* dir, const char* rom, PatchEntry* out, int max);
+/* the list's widescreen patches for this ROM file, every shape, had or not */
+int patchdl_wide(const char* code, uint32_t fileCrc, PatchEntry* out, int max);
 /* download e into dir (blocking), checked; false and err if not */
 bool patchdl_fetch(const PatchEntry* e, const char* dir, char* err, size_t errSize);
 

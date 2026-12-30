@@ -419,13 +419,11 @@ def run_app(case, args, workdir):
         # (as fast as it goes, drawing only the frames a screenshot or a
         # touch needs: the same pictures, in under half the time)
         env.update(GBADS_NOPACE="1", GBADS_DRAW_SHOTS_ONLY="1")
-    # WS-6: the widescreen patches' list and files from the repo's own widescreen/ folder, served
-    # here, for a case with "widescreen_list": true; for every other case an address nothing
-    # answers, so no case reaches GitHub (its list would change what a Patches menu shows)
-    env["GBADS_WIDE_URL"] = widescreen_server() if case.get("widescreen_list") else "http://127.0.0.1:9/"
     # GEN-39: the patch collection's list and files (src/patchdl.c): "patch_list" [{"code", "name",
     # "file": a fixture under patches/, "crc32": [...], "as": the name it's served by (default: its
-    # own), "sha256": a wrong one for the list}] is made into a stand-in for the repository; for every other case an address nothing answers
+    # own), "sha256": a wrong one for the list, "ratio": a widescreen patch's screen shape (WS-6)}] is
+    # made into a stand-in for the repository; for every other case an address nothing answers, so
+    # no case reaches GitHub (its list would change what a Patches menu shows)
     if "patch_list" in case:
         env["GBADS_PATCHES_URL"], r.error = patches_server(args.fixtures, os.path.join(workdir, "collection"), case["patch_list"])
         if r.error:
@@ -597,29 +595,7 @@ def run_logo(case, args, workdir):
     return r
 
 
-_wideServer = None
-_wideLock = __import__("threading").Lock()
-
-
-def widescreen_server():
-    """http://127.0.0.1:PORT/ serving the repo's widescreen/ folder (started once)."""
-    global _wideServer
-    with _wideLock:
-        return _widescreen_server()
-
-
-def _widescreen_server():
-    global _wideServer
-    if _wideServer is None:
-        import functools, http.server, threading
-        class Quiet(http.server.SimpleHTTPRequestHandler):
-            def log_message(self, *a):
-                pass
-        handler = functools.partial(Quiet, directory=os.path.join(ROOT, "widescreen"))
-        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
-        _wideServer = "http://127.0.0.1:%d/" % srv.server_address[1]
-    return _wideServer
+_serverLock = __import__("threading").Lock()
 
 
 def patches_server(fixtures, folder, entries):
@@ -638,7 +614,7 @@ def patches_server(fixtures, folder, entries):
             body = f.read()
         with open(os.path.join(folder, name), "wb") as f:
             f.write(body)
-        text += "\t".join([e["code"], e["name"], name, str(len(body)), e.get("sha256") or hashlib.sha256(body).hexdigest(), ",".join(e["crc32"])]) + "\n"
+        text += "\t".join([e["code"], e["name"], name, str(len(body)), e.get("sha256") or hashlib.sha256(body).hexdigest(), ",".join(e["crc32"])] + ([e["ratio"]] if e.get("ratio") else [])) + "\n"
     with open(os.path.join(folder, "index.txt"), "w") as f:
         f.write(text)
 
@@ -658,7 +634,7 @@ def cheats_server(fixtures):
     files/<path in the list> (the fixture cheats/libretro/<its file name>, else 404),
     started once."""
     global _cheatsServer
-    with _wideLock:
+    with _serverLock:
         if _cheatsServer is None:
             import http.server, threading, urllib.parse
             class Handler(http.server.BaseHTTPRequestHandler):

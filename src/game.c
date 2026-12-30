@@ -11,7 +11,7 @@ extern void web_sleep(unsigned ms) __attribute__((import_module("env"), import_n
 #include "android.h"
 #include "brand.h"
 #include "emu.h"
-#include "widedl.h"
+#include "patchdl.h"
 #include "chtdl.h"
 #include "mapcap.h"
 #include "hotkeys.h"
@@ -1256,7 +1256,7 @@ static bool patchesOpen, patchMoving;
 static char patchNote[300];
 static int patchPressRow = -1, patchPressY, patchPressScroll;
 static bool patchDragging;
-static int wideGenSeen = -1;
+static int patchGenSeen = -1;
 static int game_screen(void);
 static void patch_rebuild(void) {
 	/* WS-6: GBA DS's widescreen patches offered at the screens' shapes (the game's first) */
@@ -1279,7 +1279,7 @@ static void open_patches(void) {
 	patchPressRow = -1;
 	patchlist_set(romPath, emu.gameCode, emu.fileCrc);
 	patchlist_scan(cfg);
-	wideGenSeen = widedl_generation();
+	patchGenSeen = patchdl_generation();
 	patch_rebuild();
 	patchSel = 0;
 	patchesOpen = true;
@@ -1426,13 +1426,13 @@ static bool patch_choose(int row, bool later) {
 			return false;
 		}
 		patchArmed = -1;
-		const WideEntry* e = NULL;
+		const PatchEntry* e = NULL;
 		for (int i = 0; i < nWideOffer; ++i)
 			if (!strcmp(wideOffer[i].file, r->file)) e = &wideOffer[i];
 		if (!e) return false;
 		ui_notice(tr("Downloading the widescreen patch..."), e->file);
 		char err[300] = "";
-		if (!widedl_fetch(e, patchDir, err, sizeof(err))) {
+		if (!patchdl_fetch(e, patchDir, err, sizeof(err))) {
 			snprintf(patchNote, sizeof(patchNote), "%s", tr(err));
 			return false;
 		}
@@ -1529,9 +1529,9 @@ static int patch_row_at(int scr, int x, int y) {
 }
 
 static void draw_patches(int scr) {
-	if (widedl_generation() != wideGenSeen) {
-		/* (WS-6: the list came: its offers in) */
-		wideGenSeen = widedl_generation();
+	if (patchdl_generation() != patchGenSeen) {
+		/* (GEN-39, WS-6: the list came: its offers in) */
+		patchGenSeen = patchdl_generation();
 		patch_rebuild();
 	}
 	CheatGeom g = cheat_geom(scr);

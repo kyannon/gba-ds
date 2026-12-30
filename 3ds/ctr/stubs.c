@@ -80,7 +80,6 @@ int pclose(FILE* f) {
  * that kind, so each filter draws as Sharp). */
 #include "chtdl.h"
 #include "upscale.h"
-#include "widedl.h"
 #include "patchdl.h"
 #include <unistd.h>
 
@@ -100,26 +99,6 @@ int chtdl_fetch(const char* cheatsDir, const char* romPath, const char* gameCode
 	return -1;
 }
 
-void widedl_refresh(const char* stateDir) {
-	(void) stateDir;
-}
-int widedl_generation(void) {
-	return 0;
-}
-int widedl_for(const char* code, uint32_t fileCrc, WideEntry* out, int max) {
-	(void) code, (void) fileCrc, (void) out, (void) max;
-	return 0;
-}
-const WideEntry* widedl_nearest(const WideEntry* e, int n, int w, int h) {
-	(void) e, (void) n, (void) w, (void) h;
-	return NULL;
-}
-bool widedl_fetch(const WideEntry* e, const char* dir, char* err, size_t errSize) {
-	(void) e, (void) dir;
-	if (errSize) snprintf(err, errSize, "not on a 3DS");
-	return false;
-}
-
 void patchdl_refresh(const char* stateDir, bool now) {
 	(void) stateDir, (void) now;
 }
@@ -132,6 +111,10 @@ int patchdl_generation(void) {
 bool patchdl_known(const char* code) {
 	(void) code;
 	return false;
+}
+int patchdl_wide(const char* code, uint32_t fileCrc, PatchEntry* out, int max) {
+	(void) code, (void) fileCrc, (void) out, (void) max;
+	return 0;
 }
 int patchdl_offers(const char* code, uint32_t fileCrc, const char* dir, const char* rom, PatchEntry* out, int max) {
 	(void) code, (void) fileCrc, (void) dir, (void) rom, (void) out, (void) max;

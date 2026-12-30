@@ -341,7 +341,7 @@ GBA DS knows a romhack by its file's checksum. The first time the list opens, it
 - **A download is checked** against the list's SHA-256. If it can't be downloaded or doesn't match, the row says so and nothing changes.
 - **Not on the 3DS or in the web player,** which have no downloads.
 
-GBA DS's widescreen patches aren't in the collection: they're offered by the screen's shape (WS-6, docs/WIDESCREEN.md), without the gold words.
+The collection's widescreen patches are offered on the Patches page only, by the screen's shape as well as the checksum, and without the gold words (WS-6, docs/WIDESCREEN.md).
 
 ## Releases and dumps
 

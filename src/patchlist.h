@@ -1,14 +1,13 @@
 /* The Patches list's logic (GEN-9), shared by the pause menu's Patches (game.c) and the
  * game list's Game options (library.c): each file in the game's patches folder tried on
- * the ROM, the rows in the order they're applied, and GBA DS's widescreen patches to
- * download (WS-6), and the ones in its patch collection (GEN-39). No drawing here. */
+ * the ROM, the rows in the order they're applied, and the patches to download
+ * from GBA DS's patch collection (GEN-39), its widescreen ones at the screens' shapes (WS-6). No drawing here. */
 #pragma once
 
 #include "config.h"
 #include "paths.h"
 #include "profiles.h"
 #include "emu.h"
-#include "widedl.h"
 #include "patchdl.h"
 
 #include <stdbool.h>
@@ -57,7 +56,7 @@ extern int nPatchInfo;
 extern bool patchBesideAt0;      /* patchInfo[0] is the file beside the ROM */
 extern PatchRow patchRows[PATCH_ROWS_ALL];
 extern int nPatchRows, patchSel; /* the rows, and the one selected (kept on the same row by a rebuild) */
-extern WideEntry wideOffer[2];
+extern PatchEntry wideOffer[2];
 extern int nWideOffer;
 
 /* the game the list is for: its ROM, game code and the ROM file's CRC32 */

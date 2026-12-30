@@ -27,12 +27,12 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 #define UNLOCK() pthread_mutex_unlock(&lock)
 #endif
 
-#ifndef GBADS_WIDE_REF
-#define GBADS_WIDE_REF "main"
+#ifndef GBADS_CHEATS_REF
+#define GBADS_CHEATS_REF "main"
 #endif
-/* GBA DS's list, from the same branch as the widescreen list (main for a
+/* GBA DS's list, from the branch the build was made from (main for a
  * release, dev for -dev builds, a side build's own branch) */
-#define INDEX_URL "https://raw.githubusercontent.com/kyannon/gba-ds/" GBADS_WIDE_REF "/cheats-index/gba.txt"
+#define INDEX_URL "https://raw.githubusercontent.com/kyannon/gba-ds/" GBADS_CHEATS_REF "/cheats-index/gba.txt"
 /* the files themselves, from libretro-database's own newest commit */
 #define FILES_URL "https://raw.githubusercontent.com/libretro/libretro-database/master/cht/Nintendo%20-%20Game%20Boy%20Advance/"
 #define INDEX_HEADER "# GBA DS: libretro-database's Game Boy Advance cheats"
