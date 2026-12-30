@@ -87,11 +87,23 @@ static bool same_file_data(const char* a, const char* b) {
 	return same;
 }
 
-/* GBA DS's own state files for a game: the quick state, slots 0-9, the auto state */
+bool file_move(const char* from, const char* to) {
+	remove(to); /* (the 3DS's rename doesn't replace a file) */
+	if (rename(from, to) == 0) return true;
+	struct stat st;
+	if (stat(from, &st) != 0 || !copy_file(from, to)) return false;
+	struct utimbuf t = { st.st_atime, st.st_mtime };
+	utime(to, &t);
+	remove(from);
+	return true;
+}
+
+/* GBA DS's own state files for a game: the quick state, slots 0-9, the auto state and the one before it */
 static void own_state_paths(GamePaths* o, const char* dir, const char* base) {
 	snprintf(o->quick, sizeof(o->quick), "%s/%s.quick.state", dir, base);
 	for (int i = 0; i < 10; ++i) snprintf(o->slot[i], sizeof(o->slot[i]), "%s/%s.slot%d.state", dir, base, i);
 	snprintf(o->autoState, sizeof(o->autoState), "%s/%s.auto.state", dir, base);
+	snprintf(o->autoPrev, sizeof(o->autoPrev), "%s/%s.auto-previous.state", dir, base);
 }
 
 void game_thumb_path(const Config* cfg, const char* rom, char* out, size_t n) {

@@ -12,6 +12,7 @@ typedef struct {
 	char quick[1024];     /* the quick bar's save state (and HOME + R1 / L1) */
 	char slot[10][1024];  /* the pause menu's save states, slots 0 to 9 */
 	char autoState[1024]; /* written on exit, loaded on launch */
+	char autoPrev[1024];  /* the auto state from before a run that didn't start from it (GEN-40); always GBA DS's own folder */
 	char thumb[1024];     /* last game frame, for the library */
 	char mapThumb[1024];  /* last map frame, for the library */
 	char cheats[1024];    /* which cheats are switched on */
@@ -27,6 +28,8 @@ typedef struct {
 } GamePaths;
 
 void game_paths(const Config* cfg, const char* rom, GamePaths* out);
+/* from moved over to, keeping its date (copied when they're on different file systems); false: from is still there */
+bool file_move(const char* from, const char* to);
 /* GamePaths.thumb alone: game_paths also makes folders and carries saves over, a wait on the 3DS's SD card
  * at every cursor move of the game list. */
 void game_thumb_path(const Config* cfg, const char* rom, char* out, size_t n);

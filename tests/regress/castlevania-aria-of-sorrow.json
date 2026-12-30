@@ -567,9 +567,9 @@
    ],
    "shots": {
     "list": 30,
-    "back": 600,
-    "settings-rows": 640,
-    "back-settings": 690,
+    "back-played": 600,
+    "settings-display": 640,
+    "back-settings-played": 690,
     "menu": 450
    },
    "golden_mask": [

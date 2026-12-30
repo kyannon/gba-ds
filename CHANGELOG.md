@@ -105,6 +105,8 @@
 - **Game Boy and Game Boy Color games are off until you turn them on,** in setup or in Settings > System. Before, GBA DS listed the ones in the `gb` and `gbc` folders beside your GBA folder without asking.
 - **Android: choose your game folders again after this update.** GBA DS now reads only the folders you pick, so the folder from an older version is no longer used. Your saves and save states stay where they are.
 - **The game list resumes from your newest save state,** a slot or the auto save, and says which one and when it was saved. Before, starting a game only ever loaded the auto save. With Auto-load off, games still start from the beginning, and the list only names your newest save state.
+- **Starting a game over no longer loses your place:** if you start a game from the beginning (Restart, or with Auto-load off) and then close it, GBA DS keeps the auto save you had before as the **previous auto save**. It's in **Game options** > **Load from save state**. An auto save from the first minute of a game isn't kept this way.
+- **Recently played counts every start:** a game you start from another launcher or your system's own list now moves up in Recently played too. The list says when you **last played** each game.
 - **No more hints as a game starts:** "Tap the screen or press HOME for the menu" and "Swipe up for the quick menu" are gone, as first-time setup shows you both. The **Quick bar hint** setting is gone too.
 
 ### RetroArch core
@@ -113,6 +115,7 @@
 ### Fixes
 - Game list: the button that starts a game no longer counts as a press in the game as well, so resuming doesn't open a menu or make a move, however long you hold it.
 - Pause menu: with RetroAchievements on, a slot's date under Save state and Load state could go blank or turn into a squashed achievement badge, and a challenge's badge could go blank. It happened after two challenges had been under way at once.
+- Per-game settings: a setting you change for a game and then put back no longer stays as that game's own, so it follows the setting for all games again.
 - Save states: a state with no picture (copied from another device, or saved by an older version) now gets one the first time you load it.
 - Final Fantasy V Advance: opening the menu on the world map no longer shows the party on the second screen for a moment.
 - Final Fantasy VI Advance: the world map on the second screen no longer comes up dark after you open or close the menu.

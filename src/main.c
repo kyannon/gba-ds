@@ -294,6 +294,9 @@ int main(int argc, char** argv) {
 		bench_run(&cfg);
 	} else if (cfg.rom[0]) {
 		trace_phase("game-prepare");
+#ifndef __wasi__
+		library_note_played(&cfg, cfg.rom); /* (from another launcher: it counts in the game list too, GEN-29) */
+#endif
 		ui_game_prepare(&cfg, cfg.rom);
 		while (game_run(&cfg, cfg.rom, false) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", cfg.rom);
 	} else {
