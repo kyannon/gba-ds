@@ -2198,7 +2198,7 @@ msgstr "Sfondo del logo"
 msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
 msgstr "Dietro il logo quando è tutto ciò che mostra il secondo schermo. Il nero si fonde con gli schermi OLED."
 
-msgid "Dark grey"
+msgid "Dark gray"
 msgstr "Grigio scuro"
 
 msgid "Black"
@@ -2448,7 +2448,7 @@ msgstr "Tenuto premuto da solo o con il tasto scorciatoia. Il gioco non riceve q
 msgid "hq2x"
 msgstr "hq2x"
 
-msgid "In colour"
+msgid "In color"
 msgstr "A colori"
 
 msgid "In monochrome"
