@@ -18,3 +18,5 @@
 #define A_LINE14  0x080019F9 /* the game's handler at line 14: the switch to the scene */
 #define A_HUDCNT  0x03005F3C /* the HUD's BG0CNT */
 #define A_AT      0x02025F60 /* which line handler is next */
+#define A_STRIPS  0x0802A2C1 /* the line handler for scenes in strips (the jungle), which this patch runs over line 14 too */
+#define A_AREA    0x02024B70 /* the area the player is in */

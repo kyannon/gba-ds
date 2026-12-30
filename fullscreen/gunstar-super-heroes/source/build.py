@@ -11,11 +11,12 @@ import os, struct, subprocess, sys, tempfile, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = 0x087C0000  # free space near the end of the ROM, in all three releases
 
-# CRC32: addresses, then the three places where the game refreshes a layer's map
+# CRC32: addresses; the three places where the game refreshes a layer's map; the first of the places where it leaves
+# out sprites; the two where it leaves out strips
 RELEASES = {
-    0x7CD86B02: ("usa.h", 0x08008680, 0x080087EE, 0x08008928),    # Gunstar Super Heroes (USA)
-    0x8C541D13: ("usa.h", 0x08008680, 0x080087EE, 0x08008928),    # Gunstar Future Heroes (Europe)
-    0x6D4307F7: ("japan.h", 0x0800858C, 0x080086FA, 0x08008834),  # Gunstar Super Heroes (Japan)
+    0x7CD86B02: ("usa.h", (0x08008680, 0x080087EE, 0x08008928), 0, (0x0802A64A, 0x0802A722)),     # Gunstar Super Heroes (USA)
+    0x8C541D13: ("europe.h", (0x08008680, 0x080087EE, 0x08008928), 0, (0x0802AE22, 0x0802AEFA)),  # Gunstar Future Heroes (Europe)
+    0x6D4307F7: ("japan.h", (0x0800858C, 0x080086FA, 0x08008834), 8, (0x0802A4D6, 0x0802A5AE)),   # Gunstar Super Heroes (Japan)
 }
 
 
@@ -26,15 +27,15 @@ def halves(*a):
 def compile_code(addresses):
     with tempfile.TemporaryDirectory() as tmp:
         o, elf, out = (os.path.join(tmp, n) for n in ("f.o", "f.elf", "f.bin"))
-        subprocess.check_call(["clang", "-target", "armv4t-none-eabi", "-mcpu=arm7tdmi", "-mthumb", "-Os",
+        subprocess.check_call(["clang", "-target", "armv4t-none-eabi", "-mcpu=arm7tdmi", "-mthumb", "-O2",
                                "-ffreestanding", "-fno-jump-tables", "-mno-unaligned-access", "-Wall",
                                '-DADDRESSES="%s"' % addresses, "-I", HERE,
                                "-c", os.path.join(HERE, "fullscreen.c"), "-o", o])
         subprocess.check_call(["ld.lld", "-Ttext=0x%X" % BASE, "-e", "vblank", o, "-o", elf])
         subprocess.check_call(["llvm-objcopy", "-O", "binary", "-j", ".text", "-j", ".rodata", elf, out])
         names = subprocess.check_output(["llvm-nm", elf], text=True).split("\n")
-        vblank = next(int(n.split()[0], 16) for n in names if n.endswith(" vblank"))
-        return open(out, "rb").read(), vblank
+        vblank, none = (next(int(n.split()[0], 16) for n in names if n.endswith(" " + k)) for k in ("vblank", "none"))
+        return open(out, "rb").read(), vblank, none
 
 
 def ips(old, new):
@@ -56,8 +57,8 @@ def main():
     release = RELEASES.get(zlib.crc32(old))
     if not release:
         sys.exit("not an unpatched copy of a release this patch is for")
-    addresses, refresh, first, second = release
-    code, vblank = compile_code(addresses)
+    addresses, (refresh, first, second), sprites, strips = release
+    code, vblank, none = compile_code(addresses)
     new = bytearray(old)
 
     def put(address, data, was=None):
@@ -73,6 +74,17 @@ def main():
     put(refresh, halves(0x3802, 0x46C0), halves(0x0400, 0x0C00))
     put(first, halves(0x2816), halves(0x2814))
     put(second, halves(0x2916), halves(0x2914))
+    # Sprites wholly above line 14 were left out: compare with 0 (the word at "none") in place of the HUD's last line
+    for literal in (0x08002ED4, 0x08003564, 0x08003810, 0x08003D7C):
+        put(literal + sprites, struct.pack("<I", none), struct.pack("<I", 0x0300002C))
+    # The same for the ones that go into the HUD's list too
+    put(0x08002F94 + sprites, halves(0x2000), halves(0x6810))
+    put(0x08003E72 + sprites, halves(0x2000), halves(0x6818))
+    if not sprites:  # (the Japan release doesn't have this routine)
+        put(0x08004692, halves(0x2000), halves(0x6818))
+    # Strips with a speed of their own that end above line 16 were left out
+    put(strips[0], halves(0x2100), halves(0x3102))
+    put(strips[1], halves(0x2000), halves(0x3002))
     open(sys.argv[2], "wb").write(ips(old, bytes(new)))
     print("%s: %d bytes of code, patched CRC32 %08X" % (sys.argv[2], len(code), zlib.crc32(new)))
 
