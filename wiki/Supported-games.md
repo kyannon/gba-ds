@@ -1114,6 +1114,8 @@ In a match, the second screen shows the play you chose, twice its size, with the
 - **Known issues:** after an audible, the second screen shows an empty field until the next play selection. A hot route isn't drawn on the play.
 - Not tried yet: season, tournament and practice games, and link play.
 
+The [2027 Edition](https://github.com/kyannon/gba-patches/tree/main/updates/madden-nfl-2005), a patch with the teams, players, uniforms and logos of the 2026 season, works too, and shows its own logo.
+
 ## Max Payne
 
 The USA and Europe (Max Payne Advance).

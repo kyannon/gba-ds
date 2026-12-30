@@ -56,8 +56,3 @@ The play is on a small card on the play selection, and gone when the teams line 
 - **Audibles and hot routes:** after an audible the field is empty, as the new play's card was never on the screen. A hot route changes one receiver's route; the card keeps the first.
 - **Link play** wasn't tried. If both sides count as people choosing, no play is shown, only the scoreboard.
 - **Season, tournament and practice games** weren't tried.
-
-## For the merge
-
-- **Changelog:** "**Madden NFL 2005: 2027 Edition**, a patch with the teams, players, uniforms and logos of the 2026 season (from [gba-patches](https://github.com/kyannon/gba-patches)), is known: it has its own logo on the second screen and in the game list."
-- **Wiki** (Supported games, Madden NFL 2005): "Works with the 2027 Edition patch too. It shows that edition's logo."
