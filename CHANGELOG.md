@@ -137,6 +137,9 @@
 - Super Mario Advance 2: with the SNES layout, X (top) now runs and carries, as on the Super Nintendo. It did a spin jump, which is still on A (right).
 - **Top Gear Rally:** the position, time, map and speed are on the second screen on Paradise City and Great Heights too, where it showed only the logo, and in 2nd place the "nd" no longer stays on the game screen ([#173](https://github.com/kyannon/gba-ds/issues/173)).
 
+### Documentation
+- **A new README and a new guide.** The [wiki](https://github.com/kyannon/gba-ds/wiki) now has a page for each kind of game, with a picture of every game on both screens; a guide to every menu and setting, with pictures; and install guides for GammaOS and the web player. All of it is in plainer words.
+
 ### Known issues
 - The new second screens: a save state made in the middle of a race or stage takes its picture from that moment, so it can differ from the one you get from the start.
 - Pokémon Mystery Dungeon: Red Rescue Team: the new floor picture has been tried in Tiny Woods only. Tony Hawk's Pro Skater 3: the picture behind the goal list has been tried in the Foundry only.
