@@ -775,6 +775,7 @@ bool ui_init(Config* c, bool wantDual) {
 #ifdef __ANDROID__
 	SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft");
 	SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1"); /* BACK opens the menu instead of closing the app */
+	SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0"); /* (SDL lists the device's own as a joystick: setup showed it as an external controller, GEN-18) */
 #else
 	/* SDL drops controller events while the window isn't focused. Under sway
 	 * with both panels (stock ROCKNIX on the RG DS, issue #45) our window may
@@ -4520,7 +4521,7 @@ SDL_Color ui_key_ink(void) {
 /* The selected key is drawn as the other theme's plain key (issue #112: a light key on the
  * dark theme, a dark one on the light theme), with the accent's ring round it */
 static bool key_light(int state) {
-	return state == KEY_SEL ? !themeLight : state == KEY_PLAIN ? themeLight : false;
+	return state == KEY_SEL ? !themeLight : state == KEY_PLAIN || state == KEY_CHOSEN ? themeLight : false;
 }
 /* a button prompt's disc or pill: white on the dark theme; the selected key's colour on the light one
  * (its letter white: a white disc vanished on the light backgrounds) */
@@ -4586,7 +4587,13 @@ static SDL_Color key_text_color(int screen, int x, int y, SDL_Color c) {
  * body, the edge under it and (selected keys) the ring round it. */
 void ui_key_palette(int state, SDL_Color* border, SDL_Color* rim, SDL_Color* hi, SDL_Color* lo, SDL_Color* edge, SDL_Color* ring) {
 	*ring = ui_accent_color(AC_SEL_RING);
-	if (state == KEY_LIT) {
+	if (state == KEY_CHOSEN) {
+		/* the lit key halfway to the background: clearly the menu colour, clearly not the highlighted key */
+		SDL_Color bg = ui_accent_color(AC_BG);
+		SDL_Color from[4] = { ui_accent_color(AC_LIT_BORDER), ui_accent_color(AC_LIT_HI), ui_accent_color(AC_LIT_LO), ui_accent_color(AC_LIT_EDGE) };
+		for (int i = 0; i < 4; ++i) from[i] = (SDL_Color) { (Uint8) ((from[i].r + bg.r) / 2), (Uint8) ((from[i].g + bg.g) / 2), (Uint8) ((from[i].b + bg.b) / 2), 255 };
+		*border = from[0], *rim = ui_accent_color(AC_LIT_LO), *hi = from[1], *lo = from[2], *edge = from[3];
+	} else if (state == KEY_LIT) {
 		*border = *rim = ui_accent_color(AC_LIT_BORDER);
 		*hi = ui_accent_color(AC_LIT_HI), *lo = ui_accent_color(AC_LIT_LO), *edge = ui_accent_color(AC_LIT_EDGE);
 	} else if (state == KEY_SEL && themeLight) {

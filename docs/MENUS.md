@@ -163,12 +163,14 @@ front page: the game's name with "n changes" (its own settings, plus its
 patches and cheats when any are on; it opens "Per-game settings"), Resume,
 Save state / Load state (the slot and when it was saved under them; L1 / R1,
 or a tap on a state's left edge, change the slot), five switches, each a tap
-to the next value and kept for this game (Fast forward: off, 2x to 5x, Max;
+to the next value and kept for this game, until it comes back to the value for all
+games, when it stops being the game's own (`write_game_setting`) (Fast forward: off, 2x to 5x, Max;
 Rewind; Swap screens; Shader, through every pattern; Screen scale, through
 the game screen's scales),
 Cheats, Patches, Achievements, Screenshot, Bug report, then All settings,
 Restart (chosen twice) and Close, which asks Keep playing / Close GBA DS /
-Close game (the last only when the game list started it). Hardcore has no
+Close game (the last only when the game list started it); Close GBA DS there
+closes it without asking again. Hardcore has no
 place yet (it is hidden until RetroAchievements approves: GEN-16).
 
 Each button has a pixel-art icon like the quick bar's (game.c `qpi_*`).
@@ -206,7 +208,8 @@ and says which and when (`cfg->loadState`); **Load from save state** beside it
 opens a grid like the pause menu's (`ls_*`): slots 0 to 9 with their pictures
 and dates, and the Auto save and Quick save where the pause grid has its
 buttons (their pictures: `<state>.png`, now written for the quick and auto
-states too). A (or a second tap) on a state starts the game from it.
+states too), with the previous auto save between them when there is one
+(GEN-39, game.c `auto_keep_previous`). A (or a second tap) on a state starts the game from it.
 Restart starts from the beginning without the automatic state
 (`cfg->skipAutoLoad`, once). A on the list itself starts from the same newest
 state when Auto-load is on (library.c `newest_state`, `start_from_newest`: a slot
@@ -241,10 +244,12 @@ views (a leased panel) don't slide; `GBADS_NO_SLIDE=1` turns them off
 options doesn't slide over the list (its face isn't up there).
 
 **Quitting** asks first (`ui_confirm_quit`: "Quit GBA DS?", Cancel / Quit GBA
-DS, Cancel chosen): B or HOME on the game list, Close GBA DS in the pause menu,
-the quit hotkey, and HOME + B when the game wasn't started from the list. The
+DS, Cancel chosen): B or HOME on the game list, the quit hotkey, and HOME + B when the game wasn't started from the list. The
 quick bar's Close opens the pause menu with "Close <game>?" up; it reads Keep
-playing, Close game, Close GBA DS.
+playing, Close game, Close GBA DS, and nothing is asked after it.
+
+**Settings opens on Display**, its first tab (the owner, Dec 29, 2026; until then
+on System).
 
 **Taps made while a game loads** are dropped (`ui_pointer_fence` as the game's
 loop starts and again at its first frame shown: the touchscreen's and SDL's

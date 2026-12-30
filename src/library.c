@@ -1558,16 +1558,19 @@ static int draw_letter_btn(int scr, int x, int y, int d, const char* letter) {
 	ui_label(scr, x + d / 2, y + d / 2, d * 11 / 20, letter, ui_theme_light() ? ui_prompt_ink() : (SDL_Color) { 22, 28, 80, 255 });
 	return d;
 }
+static bool barFocus; /* the D-pad is on the sort bar (Up from the first game) */
 /* A Play, Y Game options, B Quit along the preview's bottom (from x, the buttons' top at gy) */
 static void draw_list_hints(int scr, int bx, int gy, float px, int n) {
 	int d = px * 10, cap = px * 5, cy = gy + d / 2, wordW = px * 18;
 	static const char* const words[3] = { N_("Play"), N_("Game options"), N_("Quit") };
 	for (int i = 0; i < n; ++i) {
+		if (barFocus && i == 1) continue; /* (on the sort buttons A sorts, and Y does nothing) */
+		const char* word = barFocus && i == 0 ? N_("Sort") : words[i];
 		if (i == 1) bx += draw_letter_btn(scr, bx, gy, d, "Y") + px * 2;
 		else bx += draw_brand(scr, i == 0 ? BRAND_BTN_A : BRAND_BTN_B, bx, gy, d) + px * 2;
 		/* (a word wider than its slot, as in German, makes the slot wider) */
-		int ww = SDL_max(wordW, ui_label_width(scr, cap, words[i]));
-		ui_label(scr, bx + ww / 2, cy, cap, words[i], C_TEXT);
+		int ww = SDL_max(wordW, ui_label_width(scr, cap, word));
+		ui_label(scr, bx + ww / 2, cy, cap, word, C_TEXT);
 		bx += ww + px * 8;
 	}
 }
@@ -1859,7 +1862,6 @@ static void retry_logos_of_mods(void) {
  * scrolls away with the games. Two buttons (A to Z, Recently played) and a
  * hint for the favorites' star. */
 static const char* const sortNames[2] = { N_("A to Z"), N_("Recently played") };
-static bool barFocus; /* the D-pad is on the bar (Up from the first game) */
 static int barSel;    /* and on this button */
 
 /* Recently played first, then A to Z (GEN-29): which is sortMode's number (0 A to Z, 1 Recently played) */
@@ -4435,7 +4437,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 }
 
 static void set_open(Config* cfg) {
-	setGroup = GR_SYSTEM, setSel = 0, setTop = 0;
+	setGroup = GR_DISPLAY, setSel = 0, setTop = 0; /* (the first tab: the owner, Dec 29, 2026) */
 	memset(grOpen, 0, sizeof(grOpen));
 	settings_rows(cfg);
 	diff_scan(cfg);
@@ -4950,7 +4952,12 @@ static void lh_change(const char* key, int dir) {
 		lh_drop(key);
 		return;
 	}
-	opt_write(optFile, optGameHeader, &optCfg, st);
+	char mine[2][2][24], all[2][2][24];
+	int n = config_setting_lines(&optCfg, st, mine);
+	bool same = config_setting_lines(optLib, st, all) == n;
+	for (int i = 0; i < n && same; ++i) same = !strcmp(mine[i][0], all[i][0]) && !strcmp(mine[i][1], all[i][1]);
+	if (same) opt_remove(optFile, st); /* (back to all games' value: not a change any more, as in game.c write_game_setting) */
+	else opt_write(optFile, optGameHeader, &optCfg, st);
 	opt_reload();
 	fprintf(stderr, "setting: %s (%s, from the game list)\n", key, optName);
 }
@@ -5200,9 +5207,9 @@ static void opt_cheats_download(void) {
 /* ---- Game options' Load from save state: the game's states as pictures (the pause menu's
  * grid, board 21: slots 0 to 9), with the auto save and the quick save where its buttons are.
  * A state picked: true, its path in optResumePath. */
-enum { LS_AUTO = 10, LS_QUICK = 11, LS_N = 12 };
+enum { LS_AUTO = 10, LS_QUICK = 11, LS_PREV = 12, LS_N = 13 };
 static const char* ls_path(int i) {
-	return i == LS_AUTO ? optGp.autoState : i == LS_QUICK ? optGp.quick : optGp.slot[i];
+	return i == LS_AUTO ? optGp.autoState : i == LS_QUICK ? optGp.quick : i == LS_PREV ? optGp.autoPrev : optGp.slot[i];
 }
 static bool ls_has(int i) {
 	struct stat st;
@@ -5211,6 +5218,7 @@ static bool ls_has(int i) {
 typedef struct {
 	float u;
 	SDL_Rect r, head, tile[LS_N], help;
+	bool tall; /* the bottom row's tiles have their words under the picture, not beside it */
 } LsGeom;
 static LsGeom ls_geom(int scr) {
 	LsGeom g;
@@ -5224,6 +5232,16 @@ static LsGeom ls_geom(int scr) {
 	int by = g.help.y - gap - bh, w = g.r.w - side * 2, hw = (w - gap) / 2;
 	g.tile[LS_AUTO] = (SDL_Rect) { side, by, hw, bh };
 	g.tile[LS_QUICK] = (SDL_Rect) { side + w - hw, by, hw, bh };
+	g.tile[LS_PREV] = (SDL_Rect) { 0, 0, 0, 0 };
+	g.tall = false;
+	if (ls_has(LS_PREV)) {
+		/* the auto save before this one (GEN-39), between the two: only when there is one */
+		int tw3 = (w - gap * 2) / 3;
+		g.tile[LS_AUTO].w = g.tile[LS_PREV].w = g.tile[LS_QUICK].w = tw3;
+		g.tile[LS_PREV] = (SDL_Rect) { side + tw3 + gap, by, tw3, bh };
+		g.tile[LS_QUICK].x = side + w - tw3;
+		g.tall = tw3 < (int) (400 * u); /* ("Previous auto save" has no room beside a picture) */
+	}
 	int top = g.head.y + g.head.h + gap, th = (by - gap - top - gap) / 2, tw = (w - gap * 4) / 5;
 	for (int i = 0; i < 10; ++i) g.tile[i] = (SDL_Rect) { side + (i % 5) * (tw + gap), top + (i / 5) * (th + gap), tw, th };
 	return g;
@@ -5250,9 +5268,13 @@ static void ls_draw(int scr, int sel, SDL_Texture* tex[LS_N][2], const int* tw, 
 	for (int i = 0; i < LS_N; ++i) {
 		SDL_Rect t = g.tile[i];
 		bool has = ls_has(i), wide = i >= 10;
+		if (!t.w) continue;
 		set_key(scr, t, rad, sel == i ? KEY_SEL : KEY_PLAIN);
 		SDL_Rect pic;
-		if (wide) {
+		if (wide && g.tall) {
+			int ph = t.h - (int) (60 * u), pw = ph * 3 / 2;
+			pic = (SDL_Rect) { t.x + (t.w - pw) / 2, t.y + (int) (8 * u), pw, ph };
+		} else if (wide) {
 			/* the auto save and the quick save: the picture on the left, the words beside it */
 			int ph = t.h - (int) (16 * u), pw = ph * 3 / 2;
 			pic = (SDL_Rect) { t.x + (int) (8 * u), t.y + (int) (8 * u), pw, ph };
@@ -5266,7 +5288,14 @@ static void ls_draw(int scr, int sel, SDL_Texture* tex[LS_N][2], const int* tw, 
 		ls_date(i, d, sizeof(d));
 		if (wide) {
 			int x = pic.x + pic.w + (int) (14 * u), room = t.x + t.w - x - (int) (10 * u);
-			const char* name = i == LS_AUTO ? tr("Auto save") : tr("Quick save");
+			const char* name = i == LS_AUTO ? tr("Auto save") : i == LS_PREV ? tr("Previous auto save") : tr("Quick save");
+			if (g.tall) {
+				int cx = t.x + t.w / 2, under = pic.y + pic.h;
+				room = t.w - (int) (12 * u);
+				ui_font_text(scr, TF_BOLD, cx, under + (int) (16 * u), fit_cap(TF_BOLD, (int) (16 * u), room, name), name, has ? C_TEXT : C_DIM, 0);
+				ui_font_text_as_is(scr, TF_BODY, cx, under + (int) (37 * u), fit_cap(TF_BODY, (int) (13 * u), room, d), d, has ? C_TEXT : C_DIM, 0);
+				continue;
+			}
 			ui_font_text(scr, TF_BOLD, x, t.y + t.h / 2 - (int) (13 * u), fit_cap(TF_BOLD, (int) (19 * u), room, name), name, has ? C_TEXT : C_DIM, -1);
 			ui_font_text_as_is(scr, TF_BODY, x, t.y + t.h / 2 + (int) (15 * u), fit_cap(TF_BODY, (int) (14 * u), room, d), d, has ? C_TEXT : C_DIM, -1);
 		} else {
@@ -5317,16 +5346,23 @@ static bool opt_states_run(Config* cfg) {
 		int ls = ui_touch_screen();
 		LsGeom g = ls_geom(ls);
 		bool go = false, back = btn_pressed(B_B) || home_released();
+		const bool prev = g.tile[LS_PREV].w > 0;
 		if (sel < 10) {
 			int r = sel / 5, c = sel % 5;
+			const int below = prev ? (c < 2 ? LS_AUTO : c == 2 ? LS_PREV : LS_QUICK) : c < 3 ? LS_AUTO : LS_QUICK;
 			if (btn_pressed(B_LEFT)) sel = r * 5 + (c + 4) % 5;
 			if (btn_pressed(B_RIGHT)) sel = r * 5 + (c + 1) % 5;
-			if (btn_pressed(B_UP)) sel = r ? sel - 5 : (c < 3 ? LS_AUTO : LS_QUICK);
-			if (btn_pressed(B_DOWN)) sel = r ? (c < 3 ? LS_AUTO : LS_QUICK) : sel + 5;
+			if (btn_pressed(B_UP)) sel = r ? sel - 5 : below;
+			if (btn_pressed(B_DOWN)) sel = r ? below : sel + 5;
 		} else {
-			if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) sel = sel == LS_AUTO ? LS_QUICK : LS_AUTO;
-			if (btn_pressed(B_UP)) sel = 5 + (sel == LS_AUTO ? 1 : 3);
-			if (btn_pressed(B_DOWN)) sel = sel == LS_AUTO ? 1 : 3;
+			/* along the bottom row: the auto save, the one before it when there is one, the quick save */
+			const int row[3] = { LS_AUTO, prev ? LS_PREV : LS_QUICK, LS_QUICK };
+			int n = prev ? 3 : 2, at = sel == LS_AUTO ? 0 : sel == LS_PREV ? 1 : n - 1;
+			int col = sel == LS_AUTO ? (prev ? 0 : 1) : sel == LS_PREV ? 2 : prev ? 4 : 3;
+			if (btn_pressed(B_LEFT)) sel = row[(at + n - 1) % n];
+			if (btn_pressed(B_RIGHT)) sel = row[(at + 1) % n];
+			if (btn_pressed(B_UP)) sel = 5 + col;
+			if (btn_pressed(B_DOWN)) sel = col;
 		}
 		if (btn_pressed(B_A) || btn_pressed(B_START)) go = true;
 		Pointer p;
@@ -5804,6 +5840,8 @@ bool library_language_ask_built(void) {
  * choice an ordinary all-games setting, written as Next leaves its step; then, with setup
  * done, three pages of reminders (the quick bar, per-game settings, bug reports). */
 enum { SU_SETUP = 6, SU_STEPS = 9 };
+#define SU_SETTLE_MS 250
+#define SU_SETTLE_FRAMES 6
 enum { SU_ITEM_CHOICE, SU_ITEM_BACK, SU_ITEM_NEXT };
 enum { SU_PLAY_BUTTONS, SU_PLAY_PAD, SU_PLAY_TOUCH };
 #define SU_ITEMS (LA_MAX + 4)
@@ -6927,9 +6965,9 @@ static void su_report_picture(Setup* s, int scr, SDL_Rect a) {
 }
 
 /* a card's picture (steps 2 and 6) in the box a */
-static void su_card_icon(Setup* s, int scr, SDL_Rect a, int value, bool onAccent) {
+static void su_card_icon(Setup* s, int scr, SDL_Rect a, int value, bool sel) {
 	float px = su_px(scr), cx = a.x + a.w / 2, cy = a.y + a.h / 2;
-	SDL_Color ink = onAccent ? C_TEXT : su_ink();
+	SDL_Color ink = sel ? ui_sel_ink() : su_ink(); /* (dark on the dark theme's light highlighted key, white on the light theme's) */
 	int cell = SDL_max(2, SDL_min(a.w / 22, a.h / 16));
 	if (s->step == 1) {
 		su_pix_icon(scr, value == SU_PLAY_BUTTONS ? suIconHandheld : value == SU_PLAY_PAD ? suIconPad : suIconFinger, cx, cy, cell, ink);
@@ -6949,6 +6987,22 @@ static void su_card_icon(Setup* s, int scr, SDL_Rect a, int value, bool onAccent
 	}
 }
 
+/* "Selected" on the key of a choice made (the owner, Dec 29, 2026: the highlighted key and the chosen one were
+ * hard to tell apart). Its size; drawn with its left edge at x, centred on cy. */
+static int su_tag_w(int scr) {
+	float px = su_px(scr);
+	return ui_font_width(TF_BOLD, SDL_max(7, (int) (px * 3.5f)), tr("Selected")) + px * 6;
+}
+static void su_tag(int scr, int x, int cy, bool sel) {
+	float px = su_px(scr);
+	int h = px * 8;
+	/* (opaque, and light on a light key: its words take the ink of what they're on) */
+	bool light = ui_theme_light();
+	SDL_Color c = sel ? (light ? ui_accent_color(AC_SEL_EDGE) : (SDL_Color) { 172, 174, 182, 255 }) : light ? (SDL_Color) { 242, 240, 250, 255 } : ui_accent_color(AC_HEADER);
+	ui_fill_round(scr, (SDL_Rect) { x, cy - h / 2, su_tag_w(scr), h }, c, h / 2);
+	ui_font_text(scr, TF_BOLD, x + su_tag_w(scr) / 2, cy, SDL_max(7, (int) (px * 3.5f)), tr("Selected"), C_TEXT, 0);
+}
+
 static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 	SDL_Rect r = screens[scr].rect;
 	float px = su_px(scr), m = px * 6;
@@ -6961,13 +7015,13 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		if (it->kind != SU_ITEM_CHOICE) {
 			bool next = it->kind == SU_ITEM_NEXT;
 			ui_key(scr, b, px * 3, sel ? KEY_SEL : next ? KEY_LIT : KEY_PLAIN);
-			const char* word = next ? (s->step == SU_SETUP - 1 || s->step == SU_STEPS - 1 ? N_("Done") : N_("Next")) : (s->step == 0 ? N_("Skip setup") : N_("Back"));
+			const char* word = next ? (s->step == SU_STEPS - 1 ? N_("Done") : N_("Next")) : (s->step == 0 ? N_("Skip setup") : N_("Back"));
 			ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, word, C_TEXT);
 			continue;
 		}
 		bool lit = it->value == s->choice[s->step][it->group];
-		ui_key(scr, b, px * 3, sel ? KEY_SEL : lit ? KEY_LIT : KEY_PLAIN);
-		int cy = b.y + b.h / 2;
+		ui_key(scr, b, px * 3, sel ? KEY_SEL : lit ? KEY_CHOSEN : KEY_PLAIN);
+		int cy = b.y + b.h / 2, tagW = su_tag_w(scr);
 		if (s->step == 0) {
 			int i2 = it->value;
 			if (i2 == 0) {
@@ -6975,6 +7029,7 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 				char sys[120];
 				snprintf(sys, sizeof(sys), tr("System language %s"), sy >= 0 ? i18nLangs[sy].autonym : "English");
 				ui_font_text(scr, TF_BOLD, b.x + px * 6, cy, px * 5, "Automatic", C_TEXT, -1);
+				if (lit) su_tag(scr, b.x + px * 6 + ui_font_width(TF_BOLD, px * 5, "Automatic") + px * 5, cy, sel);
 				ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 6, cy, px * 4, sys, sel || lit ? C_TEXT : C_DIM, 1);
 			} else {
 				const I18nLang* L = s->lang[i2] >= 0 ? &i18nLangs[s->lang[i2]] : NULL;
@@ -6986,7 +7041,8 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 					int room = b.x + b.w - px * 5 - nx, nc = px * 4;
 					while (nc > 6 && ui_font_width_as_is(TF_BODY, nc, note) > room) --nc;
 					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, cy, px * 5, name, C_TEXT, -1);
-					if (ui_font_width_as_is(TF_BODY, nc, note) <= room)
+					if (lit) su_tag(scr, b.x + b.w - px * 5 - tagW, cy, sel);
+					else if (ui_font_width_as_is(TF_BODY, nc, note) <= room)
 						ui_font_text_as_is(scr, TF_BODY, b.x + b.w - px * 5, cy, nc, note, sel || lit ? C_TEXT : C_DIM, 1);
 				} else if (L && L->status == I18N_MACHINE) {
 					const char* note = i18n_tr_in(L->code, "machine translated");
@@ -6994,8 +7050,10 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 					if (nw > room) nc = nc * room / nw;
 					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 35 / 100, px * 5, name, C_TEXT, -1);
 					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, b.y + b.h * 72 / 100, nc, note, sel || lit ? C_TEXT : C_DIM, -1);
+					if (lit) su_tag(scr, b.x + b.w - px * 5 - tagW, b.y + b.h * 35 / 100, sel);
 				} else {
 					ui_font_text_as_is(scr, TF_BOLD, b.x + px * 6, cy, px * 5, name, C_TEXT, -1);
+					if (lit) su_tag(scr, b.x + b.w - px * 5 - tagW, cy, sel);
 				}
 			}
 			continue;
@@ -7004,10 +7062,9 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		const char* name = su_choice_name(s, it->group, it->value, &note);
 		bool card = (s->step == 1 || s->step == 5) && !s->onePic.w;
 		if (card) {
-			/* a tall card: a mark top right when chosen, the picture, the name and its note at the bottom */
-			int d = px * 6;
-			ui_fill_round(scr, (SDL_Rect) { b.x + b.w - px * 4 - d, b.y + px * 4, d, d }, lit ? C_TEXT : (SDL_Color) { 0, 0, 0, 60 }, d / 2);
-			su_card_icon(s, scr, (SDL_Rect) { b.x + px * 6, b.y + px * 12, b.w - px * 12, b.h - px * (note ? 36 : 30) }, it->value, lit && !(sel && !ui_theme_light()));
+			/* a tall card: "Selected" top right when chosen, the picture, the name and its note at the bottom */
+			if (lit) su_tag(scr, b.x + b.w - px * 4 - tagW, b.y + px * 8, sel);
+			su_card_icon(s, scr, (SDL_Rect) { b.x + px * 6, b.y + px * 12, b.w - px * 12, b.h - px * (note ? 36 : 30) }, it->value, sel);
 			int ny = b.y + b.h - px * (note ? 18 : 12);
 			ui_font_wrap(scr, TF_BOLD, b.x + px * 6, ny - px * 3, b.w - px * 12, px * 5, tr(name), C_TEXT);
 			if (note) {
@@ -7021,6 +7078,7 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 			int hk = it->value == 1 ? su_hotkey(scr, 0, 0, px * 7, cfg, HK_TOGGLE, false) : 0;
 			bool under = it->value == 0 || hk;
 			ui_label(scr, b.x + b.w / 2, under ? b.y + b.h * 32 / 100 : cy, px * 6, name, C_TEXT);
+			if (lit) su_tag(scr, b.x + b.w - px * 4 - tagW, b.y + px * 8, sel);
 			int uy = b.y + b.h * 72 / 100;
 			if (hk) su_hotkey(scr, b.x + b.w / 2 - hk / 2, uy, px * 7, cfg, HK_TOGGLE, true);
 			else if (under) {
@@ -7032,8 +7090,14 @@ static void su_draw_keys(Setup* s, int scr, bool oneScreen) {
 		} else if (note) {
 			ui_label(scr, b.x + b.w / 2, b.y + b.h * 2 / 5, px * 5, name, C_TEXT);
 			ui_font_text(scr, TF_BODY, b.x + b.w / 2, b.y + b.h * 3 / 4, px * 4, note, sel || lit ? C_TEXT : C_DIM, 0);
+			if (lit) su_tag(scr, b.x + b.w - px * 4 - tagW, cy, sel);
+		} else if (lit && ui_label_width(scr, px * 5, name) / 2 + tagW + px * 7 > b.w / 2) {
+			/* (no room beside the name: under it) */
+			ui_label(scr, b.x + b.w / 2, b.y + b.h * 32 / 100, px * 5, name, C_TEXT);
+			su_tag(scr, b.x + (b.w - tagW) / 2, b.y + b.h * 73 / 100, sel);
 		} else {
 			ui_label(scr, b.x + b.w / 2, cy, px * 5, name, C_TEXT);
+			if (lit) su_tag(scr, b.x + b.w - px * 4 - tagW, cy, sel);
 		}
 	}
 	/* what goes round them */
@@ -7365,6 +7429,9 @@ void library_setup(Config* cfg) {
 
 	bool done = false, skipped = false, waitRelease = true;
 	Uint32 releasedAt = 0;
+	int shownStep = -1; /* the step on screen, and since when */
+	int shownFrames = 0;
+	Uint32 shownAt = 0;
 	enum UiFace faceWas = ui_face_now();
 	ui_face(UI_FACE_MENU); /* (GEN-19: a menu, over the whole of one display) */
 	int scr = ui_touch_screen(), top = ui_other_screen();
@@ -7378,6 +7445,9 @@ void library_setup(Config* cfg) {
 		bool oneScreen = top == scr;
 		su_layout(s, scr, oneScreen);
 		int act = -1, go = 0; /* act: an item pressed; go: +1 Next, -1 Back */
+		/* A step takes no choice, Next or Back until it has been up for a moment: a second press, or a tap
+		 * waiting from while its pictures were made, went through a step nobody saw (a Thor, Dec 29, 2026) */
+		const bool settled = s->step == shownStep && shownFrames >= SU_SETTLE_FRAMES && now - shownAt >= SU_SETTLE_MS;
 		bool themeTap = false, colorTap = false;
 		Pointer pt;
 		while (ui_next_pointer(&pt)) {
@@ -7387,7 +7457,7 @@ void library_setup(Config* cfg) {
 			else if (pt.screen == top && SDL_PointInRect(&q, &s->topHit[1])) colorTap = true;
 			else if (pt.screen == scr) {
 				for (int i = 0; i < s->nItems; ++i)
-					if (SDL_PointInRect(&q, &s->items[i].r)) s->sel = i, act = i;
+					if (settled && SDL_PointInRect(&q, &s->items[i].r)) s->sel = i, act = i;
 			}
 		}
 		if (waitRelease) {
@@ -7401,9 +7471,9 @@ void library_setup(Config* cfg) {
 			if (btn_pressed(B_DOWN)) su_move(s, 0, 1);
 			if (btn_pressed(B_LEFT)) su_move(s, -1, 0);
 			if (btn_pressed(B_RIGHT)) su_move(s, 1, 0);
-			if (btn_pressed(B_A)) act = s->sel;
-			if (btn_pressed(B_START)) go = 1;
-			if (btn_pressed(B_B) && s->step > 0 && s->step != SU_SETUP) go = -1;
+			if (settled && btn_pressed(B_A)) act = s->sel;
+			if (settled && btn_pressed(B_START)) go = 1;
+			if (settled && btn_pressed(B_B) && s->step > 0 && s->step != SU_SETUP) go = -1;
 			if (btn_pressed(B_Y) && s->step < SU_SETUP) themeTap = true;
 			if (btn_pressed(B_X) && s->step < SU_SETUP) colorTap = true;
 		}
@@ -7447,6 +7517,8 @@ void library_setup(Config* cfg) {
 		if (!oneScreen) su_draw_top(s, top);
 		su_draw_bottom(s, scr, oneScreen);
 		ui_present();
+		if (shownStep != s->step) shownStep = s->step, shownFrames = 0, shownAt = SDL_GetTicks();
+		++shownFrames;
 		SDL_Delay(15);
 	}
 	ui_face(faceWas);
