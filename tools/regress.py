@@ -214,7 +214,7 @@ def run_app(case, args, workdir):
             shutil.copy(src, dst)  # (a copy: GBA DS saves over it on leaving)
     # the ROM in a folder of the case's own: the game writes its battery save
     # beside it, so nothing lands in the fixtures and every run starts clean
-    # (GEN-39: "system_folders" {"gb": [ROM fixtures], "gbc": [...]}: those folders beside it, and it named gba)
+    # (GEN-41: "system_folders" {"gb": [ROM fixtures], "gbc": [...]}: those folders beside it, and it named gba)
     systems = case.get("system_folders")
     romdir = os.path.join(workdir, "rom") if systems is None else os.path.join(workdir, "roms", "gba")
     os.makedirs(romdir)
@@ -401,7 +401,7 @@ def run_app(case, args, workdir):
             return r
         cmd.append("--load-state=" + st)
     if case.get("kind") == "library":  # the game list, with the case's ROM in it
-        if not case.get("no_rom_dir"):  # (GEN-39: a first install that knows of no folder)
+        if not case.get("no_rom_dir"):  # (GEN-41: a first install that knows of no folder)
             cmd.append("--rom_dir=" + romdir)
     else:
         cmd.append(rom)

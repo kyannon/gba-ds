@@ -131,7 +131,7 @@ typedef struct Config {
 	char stateFolder[12]; /* slots 0-9 and the automatic state: "gbads" (stateDir) or "retroarch" (RetroArch's own, shared: issue #39) */
 	char raStateDir[512]; /* RetroArch's state folder when it isn't found from its settings (retroarch_state_dir) */
 	char raCfg[512];      /* RetroArch's retroarch.cfg (retroarch_cfg; default: looked for) */
-	char romDir[1024]; /* library folders, ':'-separated: the GBA games' (GEN-39) */
+	char romDir[1024]; /* library folders, ':'-separated: the GBA games' (GEN-41) */
 	char gbaDir[1024]; /* the GBA folder chosen in the app (gba_dir; "": romDir as gba-ds.cfg and the launcher have it) */
 	char romDefault[1024]; /* romDir before gbaDir took its place (main.c): Automatic in the folder picker */
 	char gbDir[1024], gbcDir[1024]; /* the Game Boy and Game Boy Color folders; "": beside the GBA one (never on Android) */
@@ -192,6 +192,9 @@ typedef struct Config {
 	char language[16];    /* the interface's language (i18n.h): auto (the system's), en or a catalogue's code */
 	bool languageAsked;   /* language_asked (prefs.cfg): 0 on a first install until the player has confirmed the
 	                       * language: first-time setup ended (library_setup, GEN-18; issue #92); absent (every older install) is 1 */
+
+	bool setupDone;       /* setup_done (prefs.cfg): first-time setup has been through once; absent on a first install and on every
+	                       * install from before v2.0, the first release with setup, so those get it too (main.c, GEN-18) */
 
 	/* testing / automation */
 	char loadState[512];

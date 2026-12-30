@@ -390,7 +390,7 @@ static bool scanned;
 static char scannedRomDir[sizeof(((Config*) 0)->romDir)];
 static bool scannedShowAll, scannedNameTags;
 
-/* ---- the three systems' folders (GEN-39) ---- */
+/* ---- the three systems' folders (GEN-41) ---- */
 enum { SYS_GBA, SYS_GB, SYS_GBC, SYS_COUNT };
 #define SYS_DIRS_MAX 2200 /* (a default for each of the GBA folders) */
 
@@ -1111,7 +1111,7 @@ static void scan(Config* cfg) {
 	        (unsigned long long) (SDL_GetTicks() - scanStart));
 }
 
-/* How many games a system's folders hold: with second-screen support, and all of them (GEN-39). The codes read
+/* How many games a system's folders hold: with second-screen support, and all of them (GEN-41). The codes read
  * are kept (codes.cache), so the list made after it is quick. */
 static void count_system(Config* cfg, const char* list, int sys, int* supported, int* all) {
 	char dirs[SYS_DIRS_MAX];
@@ -1135,6 +1135,24 @@ static void count_system(Config* cfg, const char* list, int sys, int* supported,
 	codeCacheAll = false;
 	*supported = countSupported, *all = countAll;
 	fprintf(stderr, "library: %s: %d supported, %d in all\n", list[0] ? list : "(no folder)", countSupported, countAll);
+}
+
+/* On Android, the folders are blank until the player picks them (GEN-41): on a first install, and once on an
+ * install from before that rule, whose folder was the usual one or picked in an older version. Such a
+ * library.cfg has no gb_dir line; every one written since has. Called at start, after the settings are read. */
+void library_folders_first(Config* cfg) {
+	if (!library_folders_picked_only()) return;
+	char path[1100], line[1200];
+	snprintf(path, sizeof(path), "%s/library.cfg", cfg->stateDir);
+	FILE* f = fopen(path, "r");
+	bool since = false, older = f != NULL;
+	while (f && !since && fgets(line, sizeof(line), f)) since = !strncmp(line, "gb_dir", 6);
+	if (f) fclose(f);
+	if (since) return;
+	if (older) fprintf(stderr, "library: folders from an older version forgotten, to be picked again (GBA: %s)\n", cfg->romDir);
+	cfg->romDir[0] = cfg->gbDir[0] = cfg->gbcDir[0] = 0;
+	const char* kv[3][2] = { { "rom_dir", "" }, { "gb_dir", "" }, { "gbc_dir", "" } };
+	config_kv_update(path, "# written by the game list", 3, kv);
 }
 
 /* -------------------------------------------------------------- preview */
@@ -2425,7 +2443,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	if (nGames == 0) {
 		int cy = g.headerH + g.listH / 2;
 		if (!cfg->romDir[0] && !cfg->scanGb && !cfg->scanGbc) {
-			/* (GEN-39: Android, nothing picked yet) */
+			/* (GEN-41: Android, nothing picked yet) */
 			ui_label(scr, r.w / 2, cy - px * 8, px * 6, "No game folder chosen yet", C_TEXT);
 			ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 6, px * 4, "Choose your folders in Settings > System > GBA folder.", C_DIM, 0);
 		} else {
@@ -3013,7 +3031,7 @@ static void states_switch(Config* cfg) {
 	         shared ? tr("Slots 0-9 and the auto save are GBA DS's again. States saved in RetroArch's folder stay there."): tr("Slots 0-9 and the auto save are now RetroArch's. GBA DS's states stay in its folder for when you switch back."));
 }
 
-/* settingsMsgRow for what's said about a system's folder row (GEN-39) */
+/* settingsMsgRow for what's said about a system's folder row (GEN-41) */
 #define DIR_MSG(sys) (-2 - (sys))
 #ifdef __ANDROID__
 /* Android: the ROM and save folders (Folders, a panel of its own), chosen
@@ -3404,7 +3422,7 @@ static bool settings_poll(Config* cfg) {
 }
 #endif
 
-/* ---- System's ROM folders (GEN-39): a folder per system, and whether Game Boy games are listed */
+/* ---- System's ROM folders (GEN-41): a folder per system, and whether Game Boy games are listed */
 static const char* const sysName[SYS_COUNT] = { "Game Boy Advance", "Game Boy", "Game Boy Color" };
 static const char* const sysFolder[SYS_COUNT] = { N_("GBA folder"), N_("Game Boy folder"), N_("Game Boy Color folder") };
 static const char* const sysScanKey[SYS_COUNT] = { NULL, "scan_gb", "scan_gbc" };
@@ -3610,7 +3628,7 @@ static bool set_hidden(const char* id) {
 	if (!strcmp(id, "one_screen")) return true;
 #endif /* (only in a game, and only where the game's host shows it: GEN-16) */
 	if (!strncmp(id, "@dir", 4) || !strncmp(id, "scan_gb", 7)) {
-		/* (GEN-39) the game list's own; the web player and the 3DS (HW-18) have the one folder */
+		/* (GEN-41) the game list's own; the web player and the 3DS (HW-18) have the one folder */
 #ifdef __wasi__
 		return true;
 #endif
@@ -4814,7 +4832,7 @@ static void set_choose(Config* cfg, SetItem* it, int d) {
 	case IT_SET:
 		if (set_row_off(cfg, it->st)) break;
 		if (!setHost && !strncmp(it->st->key, "scan_gb", 7)) {
-			/* (GEN-39: turned on with no folder to read: where is it?) */
+			/* (GEN-41: turned on with no folder to read: where is it?) */
 			int sys = !strcmp(it->st->key, sysScanKey[SYS_GB]) ? SYS_GB : SYS_GBC;
 			char dirs[SYS_DIRS_MAX];
 			cfg_dirs(cfg, sys, dirs, sizeof(dirs));
@@ -6127,7 +6145,7 @@ typedef struct {
 	int artW, artH, pageW, pageH;
 	Uint32 artKey;
 	Uint32 openedAt;          /* when the step opened (step 5's pages turn from then) */
-	/* step 7 (GEN-39): each system's folder as chosen here ("": the default), kept with Next; what it holds */
+	/* step 7 (GEN-41): each system's folder as chosen here ("": the default), kept with Next; what it holds */
 	char dir[SYS_COUNT][1024];
 	bool on[SYS_COUNT], dirChanged[SYS_COUNT], dirThere[SYS_COUNT];
 	char dirShown[SYS_COUNT][SYS_DIRS_MAX];
@@ -6294,7 +6312,7 @@ static void su_read(Setup* s) {
 	s->picking = -1;
 }
 
-/* ---- step 7: the systems' folders (GEN-39) */
+/* ---- step 7: the systems' folders (GEN-41) */
 static void su_system_dirs(const Setup* s, int sys, char* out, size_t n) {
 	const char* usual = s->cfg->romDefault;
 	const char* gba = s->dir[SYS_GBA][0] || library_folders_picked_only() ? s->dir[SYS_GBA] : usual;
@@ -7783,17 +7801,17 @@ static void su_open_step(Setup* s, int step, int scr, bool oneScreen) {
 static void su_finish(Setup* s, bool skipped) {
 	Config* cfg = s->cfg;
 	snprintf(cfg->language, sizeof(cfg->language), "%s", s->code[s->choice[0][0]]);
-	cfg->languageAsked = true;
+	cfg->languageAsked = cfg->setupDone = true;
 	char path[1100];
 	mkdirs(cfg->stateDir);
 	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg->stateDir);
-	const char* kv[2][2] = { { "language", cfg->language }, { "language_asked", "1" } };
-	config_kv_update(path, "# written by gba-ds's menus; overrides gba-ds.cfg", 2, kv);
+	const char* kv[3][2] = { { "language", cfg->language }, { "language_asked", "1" }, { "setup_done", "1" } };
+	config_kv_update(path, "# written by gba-ds's menus; overrides gba-ds.cfg", 3, kv);
 	fprintf(stderr, "language: kept %s (%s)\n", cfg->language, la_code_in_use(s, s->choice[0][0]));
 	fprintf(stderr, "setup: %s\n", skipped ? "skipped" : "done");
 }
 
-/* First-time setup (GEN-18): a first install, before the game list or the first pause,
+/* First-time setup (GEN-18): a first install or one that never had it, before the game list or the first pause,
  * and System > Run setup again. Until it ends, language_asked = 0 stays in prefs.cfg. */
 void library_setup(Config* cfg) {
 	static Setup st;

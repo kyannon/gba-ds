@@ -34,7 +34,7 @@ void config_defaults(Config* c) {
 	strcpy(c->menuCombo, "none");
 	strcpy(c->romDir, "/storage/roms/gba");
 #if defined(__wasi__) || defined(GBADS_SIDE_CODES)
-	/* (GEN-39: the web player's one folder has any game it's given; a side build lists only its own game) */
+	/* (GEN-41: the web player's one folder has any game it's given; a side build lists only its own game) */
 	c->scanGb = c->scanGbc = true;
 #endif
 	strcpy(c->screenshotDir, "/storage/roms/screenshots");
@@ -248,6 +248,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("border_color", borderColor)
 	STR("language", language)
 	BOOL("language_asked", languageAsked)
+	BOOL("setup_done", setupDone)
 	INT("lcd_strength", lcdStrength)
 	BOOL("vsync", vsync)
 	BOOL("pin_cores", pinCores)
