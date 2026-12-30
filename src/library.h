@@ -12,6 +12,8 @@
 void library_rom_path_band(const Config* cfg, int scr, const char* path); /* the pause menu's ROM path at the bottom of scr, as on the game list (GEN-21); nothing when off */
 void library_bios_apply(const Config* cfg); /* emu_bios_path from gba_bios (issue #78) */
 bool library_run(Config* cfg, char* outPath, size_t outSize);
+/* The game is being started now: its "Last played", and its place in Recently played (GEN-29). */
+void library_note_played(const Config* cfg, const char* rom);
 /* The first-run language question (issue #92): whether this build asks it, and the screen itself,
  * shown until the player keeps a language (cfg->languageAsked false: a first install). */
 /* The pause menu's All settings (issue #112): the game list's tabbed Settings for

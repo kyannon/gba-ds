@@ -162,6 +162,20 @@ static void marks_save(const Config* cfg) {
 	}
 }
 
+void library_note_played(const Config* cfg, const char* rom) {
+	marks_load(cfg);
+	char full[1024];
+	snprintf(full, sizeof(full), "%s", rom);
+#if !defined(__3DS__) && !defined(__wasi__)
+	char* real = rom[0] == '/' ? NULL : realpath(rom, NULL); /* (the list's paths are whole ones) */
+	if (real) snprintf(full, sizeof(full), "%s", real);
+	free(real);
+#endif
+	mark_find(full, true)->played = (long long) time(NULL);
+	marks_save(cfg);
+	fprintf(stderr, "last played: noted for %s\n", full);
+}
+
 static int cmp_games(const void* a, const void* b) {
 	const GameEntry *x = a, *y = b;
 	if (x->fav != y->fav) return x->fav ? -1 : 1;
@@ -178,6 +192,19 @@ static void sort_games(const Config* cfg) {
 		const Mark* m = mark_find(games[i].path, false);
 		games[i].fav = m && m->fav;
 		games[i].played = m ? m->played : 0;
+	}
+	/* a game started from another launcher can have its path written another way (a link, /sdcard): the same file */
+	for (int k = 0; k < nMarks; ++k) {
+		const char* slash = strrchr(marks[k].path, '/');
+		const char* name = slash ? slash + 1 : marks[k].path;
+		bool listed = !marks[k].played;
+		for (int i = 0; i < nGames && !listed; ++i) listed = !strcmp(games[i].path, marks[k].path);
+		for (int i = 0; i < nGames && !listed; ++i) {
+			const char* g = strrchr(games[i].path, '/');
+			struct stat a, b;
+			if (strcmp(g ? g + 1 : games[i].path, name) || games[i].played >= marks[k].played) continue;
+			if (stat(games[i].path, &a) == 0 && stat(marks[k].path, &b) == 0 && a.st_dev == b.st_dev && a.st_ino == b.st_ino) games[i].played = marks[k].played;
+		}
 	}
 	titles_for_sort();
 	qsort(games, nGames, sizeof(*games), cmp_games);
@@ -2197,7 +2224,8 @@ static void draw_logo_in(int scr, int s, SDL_Rect box) {
 	ui_image(scr, tileLogo[s], tileLogoW[s], tileLogoH[s], "stretch", &a);
 }
 
-/* When a game was last played, for its row (GEN-29): "Today", "Yesterday", "3 days ago", "Nov 2" */
+/* When a game was last played, for its row (GEN-29): "Last played today", "... 3 days ago", "... Nov 2"
+ * (said in full: beside it, the other screen has the date of the save) */
 static void played_text(long long t, char* out, size_t n) {
 	if (!t) {
 		snprintf(out, n, "%s", tr("Not played yet"));
@@ -2210,11 +2238,14 @@ static void played_text(long long t, char* out, size_t n) {
 	struct tm da = a, db = b;
 	da.tm_hour = db.tm_hour = 12, da.tm_min = db.tm_min = da.tm_sec = db.tm_sec = 0;
 	long days = (long) ((mktime(&db) - mktime(&da)) / 86400);
-	if (days <= 0) snprintf(out, n, "%s", tr("Today"));
-	else if (days == 1) snprintf(out, n, "%s", tr("Yesterday"));
-	else if (days < 7) snprintf(out, n, tr("%ld days ago"), days);
-	else if (a.tm_year == b.tm_year) strftime(out, n, "%b %-d", &a);
-	else strftime(out, n, "%b %-d, %Y", &a);
+	if (days <= 0) snprintf(out, n, "%s", tr("Last played today"));
+	else if (days == 1) snprintf(out, n, "%s", tr("Last played yesterday"));
+	else if (days < 7) snprintf(out, n, tr("Last played %ld days ago"), days);
+	else {
+		char date[40];
+		strftime(date, sizeof(date), a.tm_year == b.tm_year ? "%b %-d" : "%b %-d, %Y", &a);
+		snprintf(out, n, tr("Last played %s"), date);
+	}
 }
 
 /* a name on up to two lines that fit maxW, the second cut with "..." (the grids' titles, GEN-29); true if it was cut */
@@ -4421,7 +4452,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 	int lh = ui_ctr_menus() ? SDL_min(14, hb.h - 4) : (int) (26 * u); /* (the 3DS: tall enough to read, HW-18) */
 	draw_brand(scr, BRAND_LOGO, (int) (20 * u), hb.y + hb.h / 2 - lh / 2, lh);
 	int d = (int) (30 * u), cap = (int) ((ui_ctr_menus() ? 17 : 15) * u), x = g.r.w - (int) (20 * u);
-	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost && !ui_ctr_menus() ? "Change setting for all games" : setHost ? "For all games" : "Change" };
+	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost && !ui_ctr_menus() ? "Choose who it's for" : setHost ? "Who it's for" : "Change" };
 	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
 	for (int i = 0; i < 2; ++i) {
 		int ww = ui_font_width(TF_BOLD, cap, words[i]);
@@ -6866,7 +6897,7 @@ static void su_list_picture(Setup* s, int scr, SDL_Rect a) {
 	(void) s;
 	float px = su_px(scr), rh = SDL_min(px * 22, a.h / 3 - px * 2), gap = px * 3;
 	static const char* const names[3] = { N_("Game 1"), N_("Game 2"), N_("Game 3") };
-	static const char* const subs[3] = { N_("Played today"), N_("Played yesterday"), N_("Not played yet") };
+	static const char* const subs[3] = { N_("Last played today"), N_("Last played yesterday"), N_("Not played yet") };
 	for (int i = 0; i < 3; ++i) {
 		SDL_Rect r = { a.x, a.y + i * (rh + gap), a.w, rh };
 		ui_key(scr, r, px * 3, i == 0 ? KEY_SEL : KEY_PLAIN);
@@ -8438,9 +8469,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 #ifndef __3DS__ /* (its list doesn't look for slots: prev_info) */
 	start_from_newest(cfg, &games[chosen]);
 #endif
-	/* (Recently played) */
-	mark_find(outPath, true)->played = (long long) time(NULL);
-	marks_save(cfg);
+	library_note_played(cfg, outPath); /* (Recently played) */
 	f = fopen(lastFile, "w");
 	if (f) {
 		fprintf(f, "%s\n", outPath);

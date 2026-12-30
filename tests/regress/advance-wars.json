@@ -2219,7 +2219,7 @@
     ]
    ],
    "shots": {
-    "menu": 220
+    "menu-who": 220
    },
    "golden_mask": [
     [
@@ -3115,7 +3115,7 @@
    ],
    "shots": {
     "game": 70,
-    "controls-gbp-nohint": 240
+    "controls-gbp-who": 240
    },
    "golden_mask": [
     [
@@ -3554,6 +3554,27 @@
      1010,
      750
     ]
+   ]
+  },
+  {
+   "id": "aw-direct-start-played",
+   "rom": "AWRE",
+   "desc": "the game started straight away, as another launcher does: its last-played date is noted for the game list",
+   "rules": [
+    "GEN-29"
+   ],
+   "input": [],
+   "shots": {
+    "end": 30
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "log",
+     "match": "^last played: noted for .*AWRE",
+     "rule": "GEN-29",
+     "what": "the start noted"
+    }
    ]
   },
   {
