@@ -568,7 +568,7 @@
    "shots": {
     "list": 30,
     "back": 600,
-    "settings": 640,
+    "settings-rows": 640,
     "back-settings": 690,
     "menu": 450
    },
@@ -605,7 +605,8 @@
      "type": "log",
      "match": "^library: 1 game\\(s\\), 2 file\\(s\\).*\\nscreens: both on one display, 1200x1920 stacked 50% swap 0 \\(game list\\)"
     }
-   ]
+   ],
+   "fixed_dir": true
   },
   {
    "id": "cva-us-single-library-small",

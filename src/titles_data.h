@@ -75,6 +75,7 @@ static const struct { char code[5]; uint32_t crc; const char* title; } modTitles
 	{ "AVFJ", 0xec61d726, "The Legendary Starfy 2" },
 	{ "AXVE", 0x41d07817, "Pokemon Light Platinum" },
 	{ "B3DJ", 0x7d5ec993, "The Legendary Starfy 3" },
+	{ "BMFE", 0x07b30f94, "Madden NFL 2005: 2027 Edition" },
 	{ "BPEE", 0x0aa91114, "Super MarioMon" },
 	{ "BPEE", 0x4cc15b8d, "Pokemon Emerald Rogue EX" },
 	{ "BPEE", 0x6ce0ea9f, "Pokemon Theta Emerald EX" },

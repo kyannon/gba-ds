@@ -4370,6 +4370,14 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	text_add(t, "Device: %s", v);
 	__system_property_get("ro.product.model", v);
 	text_add(t, " %s\n", v);
+	/* (GammaOS gives its own name as the model: HW-19) */
+	text_add(t, "Known as: %s\n", ui_device_name() ? ui_device_name() : "?");
+	static const char* const hwProps[] = { "ro.product.vendor.model", "ro.product.odm.model", "ro.soc.model", "ro.board.platform" };
+	for (size_t i = 0; i < sizeof(hwProps) / sizeof(hwProps[0]); ++i) {
+		v[0] = 0;
+		__system_property_get(hwProps[i], v);
+		text_add(t, "%s: %s\n", hwProps[i], v[0] ? v : "(not set)");
+	}
 	__system_property_get("ro.build.version.release", v);
 	text_add(t, "Android %s", v);
 	__system_property_get("ro.build.version.sdk", v);
