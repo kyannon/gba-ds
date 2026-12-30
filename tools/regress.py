@@ -1042,7 +1042,7 @@ def main():
                 need.add("states/" + c["state"])
             if c.get("save"):
                 need.add("saves/" + c["save"])
-            for f in ([c["patch"]] if c.get("patch") else []) + c.get("patch_folder", []) + patches_on(c):
+            for f in ([c["patch"]] if c.get("patch") else []) + c.get("patch_folder", []) + patches_on(c) + [e["file"] for e in c.get("patch_list", [])]:
                 need.add("patches/" + f)
             for f in list(c.get("logo_folder", {}).values()) + ([c["own_logo"]] if c.get("own_logo") else []):
                 need.add("logos/" + f)
