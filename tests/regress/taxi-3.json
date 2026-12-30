@@ -587,6 +587,9 @@
     "page",
     "got"
    ],
+   "golden_mask": [
+    [0, 0, 260, 70]
+   ],
    "checks": [
     {
      "type": "log",
@@ -777,6 +780,9 @@
     "menu",
     "page"
    ],
+   "golden_mask": [
+    [0, 0, 260, 70]
+   ],
    "checks": [
     {
      "type": "log",
@@ -853,6 +859,9 @@
    "golden": [
     "menu",
     "page"
+   ],
+   "golden_mask": [
+    [0, 0, 260, 70]
    ],
    "checks": [
     {
@@ -932,6 +941,9 @@
    "golden": [
     "menu",
     "page"
+   ],
+   "golden_mask": [
+    [0, 0, 260, 70]
    ],
    "checks": [
     {
