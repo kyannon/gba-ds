@@ -431,10 +431,17 @@ def run_app(case, args, workdir):
         # (as fast as it goes, drawing only the frames a screenshot or a
         # touch needs: the same pictures, in under half the time)
         env.update(GBADS_NOPACE="1", GBADS_DRAW_SHOTS_ONLY="1")
-    # WS-6: the widescreen patches' list and files from the repo's own widescreen/ folder, served
-    # here, for a case with "widescreen_list": true; for every other case an address nothing
-    # answers, so no case reaches GitHub (its list would change what a Patches menu shows)
-    env["GBADS_WIDE_URL"] = widescreen_server() if case.get("widescreen_list") else "http://127.0.0.1:9/"
+    # GEN-39: the patch collection's list and files (src/patchdl.c): "patch_list" [{"code", "name",
+    # "file": a fixture under patches/, "crc32": [...], "as": the name it's served by (default: its
+    # own), "sha256": a wrong one for the list, "ratio": a widescreen patch's screen shape (WS-6)}] is
+    # made into a stand-in for the repository; for every other case an address nothing answers, so
+    # no case reaches GitHub (its list would change what a Patches menu shows)
+    if "patch_list" in case:
+        env["GBADS_PATCHES_URL"], r.error = patches_server(args.fixtures, os.path.join(workdir, "collection"), case["patch_list"])
+        if r.error:
+            return r
+    else:
+        env["GBADS_PATCHES_URL"] = "http://127.0.0.1:9/"
     # GEN-17: cheats from libretro (src/chtdl.c): the list is the repo's own cheats-index/gba.txt and
     # the files the fixtures' cheats/libretro/ ones (a case's "libretro_cheats" names the ones it
     # needs), served here; for every other case an address nothing answers (no case reaches GitHub)
@@ -600,29 +607,35 @@ def run_logo(case, args, workdir):
     return r
 
 
-_wideServer = None
-_wideLock = __import__("threading").Lock()
+_serverLock = __import__("threading").Lock()
 
 
-def widescreen_server():
-    """http://127.0.0.1:PORT/ serving the repo's widescreen/ folder (started once)."""
-    global _wideServer
-    with _wideLock:
-        return _widescreen_server()
+def patches_server(fixtures, folder, entries):
+    """(http://127.0.0.1:PORT/, None) serving `folder`, filled with a patch collection of
+    these entries (index.txt as github.com/kyannon/gba-patches' tools/index.py writes it),
+    or (None, what's missing). One per case: its thread ends with the program."""
+    import functools, hashlib, http.server, threading
+    os.makedirs(os.path.join(folder, "test"))
+    text = "# GBA DS patches: a stand-in\n"
+    for e in entries:
+        src = os.path.join(fixtures, "patches", e["file"])
+        if not os.path.exists(src):
+            return None, "missing patch fixture patches/%s" % e["file"]
+        name = "test/" + e.get("as", e["file"])
+        with open(src, "rb") as f:
+            body = f.read()
+        with open(os.path.join(folder, name), "wb") as f:
+            f.write(body)
+        text += "\t".join([e["code"], e["name"], name, str(len(body)), e.get("sha256") or hashlib.sha256(body).hexdigest(), ",".join(e["crc32"])] + ([e["ratio"]] if e.get("ratio") else [])) + "\n"
+    with open(os.path.join(folder, "index.txt"), "w") as f:
+        f.write(text)
 
-
-def _widescreen_server():
-    global _wideServer
-    if _wideServer is None:
-        import functools, http.server, threading
-        class Quiet(http.server.SimpleHTTPRequestHandler):
-            def log_message(self, *a):
-                pass
-        handler = functools.partial(Quiet, directory=os.path.join(ROOT, "widescreen"))
-        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
-        _wideServer = "http://127.0.0.1:%d/" % srv.server_address[1]
-    return _wideServer
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return "http://127.0.0.1:%d/" % srv.server_address[1], None
 
 
 _cheatsServer = None
@@ -633,7 +646,7 @@ def cheats_server(fixtures):
     files/<path in the list> (the fixture cheats/libretro/<its file name>, else 404),
     started once."""
     global _cheatsServer
-    with _wideLock:
+    with _serverLock:
         if _cheatsServer is None:
             import http.server, threading, urllib.parse
             class Handler(http.server.BaseHTTPRequestHandler):
@@ -1041,7 +1054,7 @@ def main():
                 need.add("states/" + c["state"])
             if c.get("save"):
                 need.add("saves/" + c["save"])
-            for f in ([c["patch"]] if c.get("patch") else []) + c.get("patch_folder", []) + patches_on(c):
+            for f in ([c["patch"]] if c.get("patch") else []) + c.get("patch_folder", []) + patches_on(c) + [e["file"] for e in c.get("patch_list", [])]:
                 need.add("patches/" + f)
             for f in list(c.get("logo_folder", {}).values()) + ([c["own_logo"]] if c.get("own_logo") else []):
                 need.add("logos/" + f)

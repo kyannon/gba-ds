@@ -1195,9 +1195,24 @@ static char optCheatNote[300]; /* the download's outcome */
 static GamePaths optGp;
 static bool optPatchesRead;    /* the Patches page was opened: patchChoice is the game's */
 static char optPatchesFile[1100]; /* <state_dir>/<game>.patches */
-static int optWideGen;
+static int optPatchGen;
 static Config* optLib;        /* the list's own settings (all games) */
 static int opt_own_count(void);
+/* GEN-39: is there a patch to download for the game Game options is for? Its ROM file's checksum
+ * is asked for only if the list has the game (worked out on a thread, and kept) */
+static uint32_t optPatchCrc, optPatchCrcGen;
+static bool optPatchCrcAsked;
+static void opt_patch_shapes(void);
+static bool opt_patch_available(void) {
+	if (!optG || !patchdl_known(optG->code)) return false;
+	uint32_t gen = ui_file_crc_generation();
+	if (!optPatchCrc && (!optPatchCrcAsked || gen != optPatchCrcGen)) {
+		optPatchCrcAsked = true, optPatchCrcGen = gen;
+		optPatchCrc = ui_file_crc(optLib, optG->path, true);
+	}
+	opt_patch_shapes(); /* (WS-6: a widescreen patch only where it fits) */
+	return optPatchCrc && patchlist_available(optLib, optG->path, optG->code, optPatchCrc);
+}
 static void opt_when(long long t, char* out, size_t n);
 static bool opt_choose(Config* cfg, const char* id);
 static void opt_patch_choose(int row, int d);
@@ -4620,7 +4635,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 			sw = pr->kind == PR_SAVE || pr->kind == PR_STATES || pr->kind == PR_BESIDE || pr->kind == PR_PATCH;
 			swOn = pr->kind == PR_SAVE ? patchChoice.sepSave : pr->kind == PR_STATES ? patchChoice.sepStates : pr->kind == PR_BESIDE || pr->order >= 0;
 			dim = pr->kind == PR_SUMMARY || pr->kind == PR_EMPTY || pr->kind == PR_BESIDE || (pr->kind == PR_PATCH && !pr->usable && pr->order < 0) || pr->chain == 2;
-			chev = pr->kind == PR_DOWNLOAD;
+			chev = pr->kind == PR_DOWNLOAD || pr->kind == PR_GET;
 		} else {
 			sys_text(cfg, it->sys, lab, sizeof(lab), val, sizeof(val));
 			label = lab;
@@ -4665,6 +4680,17 @@ static void set_draw_page(const Config* cfg, int scr) {
 			if (v[0]) snprintf(line2, sizeof(line2), tr("All games use %s"), v);
 			else setHost->value_at(it->st, 0, v, sizeof(v)), snprintf(line2, sizeof(line2), tr("All games use %s (the default)"), v);
 			ui_font_text(scr, TF_BODY, r.x + (int) (22 * u), r.y + item_h(&g, it) - (int) (16 * u), (int) (13 * u), line2, sel ? (dim ? C_DIM : C_TEXT) : C_DIM, -1);
+		}
+		if (setGroup == GR_OPTIONS && it->type == IT_ACT && !strcmp(it->id, "@patches") && opt_patch_available()) {
+			/* GEN-39: one to download, in gold beside the name */
+			const char* at = N_("Patch available!");
+			int lw = ui_font_width(TF_BOLD, lc, tr(label)), dc = ui_ctr_menus() ? 8 : (int) (14 * u);
+			int dw = ui_font_width(TF_BOLD, dc, tr(at)) + (int) (20 * u);
+			if (lw + dw + (int) (14 * u) < lroom) {
+				SDL_Rect c = { r.x + (int) (22 * u) + lw + (int) (14 * u), ly - (int) (14 * u), dw, (int) (28 * u) };
+				ui_fill_round(scr, c, (SDL_Color) { 196, 150, 40, 255 }, (int) (8 * u));
+				ui_font_text(scr, TF_BOLD, c.x + c.w / 2, ly, dc, at, (SDL_Color) { 30, 22, 6, 255 }, 0);
+			}
 		}
 		int layer = setHost && it->type == IT_SET ? setHost->layer(it->st) : 0;
 		if (layer > 0) {
@@ -4956,9 +4982,9 @@ static bool set_input(Config* cfg, int ls) {
 		if (close) setDrawer = false;
 		return true;
 	}
-	if (setGroup == GR_PATCHES && widedl_generation() != optWideGen) {
-		/* (WS-6: the list of GBA DS's widescreen patches arrived: the ones to download) */
-		optWideGen = widedl_generation();
+	if (setGroup == GR_PATCHES && patchdl_generation() != optPatchGen) {
+		/* (WS-6, GEN-39: a list of patches arrived: the ones to download) */
+		optPatchGen = patchdl_generation();
 		opt_patches_rebuild(setSel);
 	}
 	if (btn_pressed(B_B) || btn_pressed(B_SELECT) || home_released()) return set_back(cfg);
@@ -5341,9 +5367,7 @@ static void opt_when(long long t, char* out, size_t n) {
 
 /* ---- Game options' Patches page (GEN-9): patchlist.c's rows for the game, switched here
  * without the game running (there's nothing to restart: the change is for its next start) */
-static void opt_patches_rebuild(int row) {
-	patchSel = row;
-	patchStarted = patchChoice; /* (no "restart" row: the game isn't running) */
+static void opt_patch_shapes(void) {
 	int sh[2][2], n = 0;
 	int first = optG == &optOne ? SDL_clamp(optGameScreen, 0, SDL_max(0, nScreens - 1)) : 0; /* (in a game: its screen's shape first) */
 	for (int k = 0; k < nScreens && k < 2; ++k) {
@@ -5351,6 +5375,11 @@ static void opt_patches_rebuild(int row) {
 		sh[n][0] = screens[s].rect.w, sh[n][1] = screens[s].rect.h, ++n;
 	}
 	patchlist_shapes(sh, n);
+}
+static void opt_patches_rebuild(int row) {
+	patchSel = row;
+	patchStarted = patchChoice; /* (no "restart" row: the game isn't running) */
+	opt_patch_shapes();
 	patchlist_rebuild();
 	setSel = SDL_max(0, patchSel);
 }
@@ -5373,7 +5402,7 @@ static void opt_patches_done(bool wait) {
 	if (!opt_patches_busy() || (!wait && SDL_AtomicGet(&optPatchState) != 2)) return;
 	if (optPatchThread) SDL_WaitThread(optPatchThread, NULL), optPatchThread = NULL;
 	SDL_AtomicSet(&optPatchState, 0);
-	optWideGen = widedl_generation();
+	optPatchGen = patchdl_generation();
 	if (setGroup == GR_PATCHES) opt_patches_rebuild(-1), opt_patches_first();
 	fprintf(stderr, "game options: patches read (%u ms)\n", SDL_GetTicks() - optPatchAt);
 }
@@ -5451,31 +5480,33 @@ static void opt_patch_choose(int row, int d) {
 		opt_patches_rebuild(row);
 		opt_patches_order_note(file);
 		return;
-	} else if (r->kind == PR_DOWNLOAD) {
-		const WideEntry* e = NULL;
-		for (int i = 0; i < nWideOffer; ++i)
-			if (!strcmp(wideOffer[i].file, r->file)) e = &wideOffer[i];
-		if (!e) return;
-		ui_notice(tr("Downloading the widescreen patch..."), e->file);
+	} else if (r->kind == PR_DOWNLOAD || r->kind == PR_GET) {
+		bool wide = r->kind == PR_DOWNLOAD;
+		ui_notice(wide ? tr("Downloading the widescreen patch...") : tr("Downloading the patch..."), r->file);
 		char err[300] = "", file[256];
-		snprintf(file, sizeof(file), "%s", e->file);
-		if (!widedl_fetch(e, patchDir, err, sizeof(err))) {
+		if (!patchlist_download(r, file, sizeof(file), err, sizeof(err))) {
 			snprintf(r->note, sizeof(r->note), "%s", tr(err));
 			return;
 		}
 		patchlist_scan(optLib); /* (the new file read like the others) */
 		PatchInfo* pi = patch_info(file);
-		if (!pi || !pi->usable || !pi->wide.found) {
+		if (!pi || !pi->usable || (wide && !pi->wide.found)) {
 			snprintf(note, sizeof(note), "%s", tr("Downloaded, but it doesn't fit this ROM, so it's left off"));
 		} else {
-			patch_wide_alone(file);
-			if (patchChoice.nOn < PATCH_ON_MAX) snprintf(patchChoice.on[patchChoice.nOn++], sizeof(patchChoice.on[0]), "%s", file);
-			opt_patches_save();
-			fprintf(stderr, "patches: %s downloaded and switched on\n", file);
+			if (pi->wide.found) patch_wide_alone(file);
+			if (patchChoice.nOn < PATCH_ON_MAX) {
+				snprintf(patchChoice.on[patchChoice.nOn++], sizeof(patchChoice.on[0]), "%s", file);
+				opt_patches_save();
+				fprintf(stderr, "patches: %s downloaded and switched on\n", file);
+			} else {
+				snprintf(note, sizeof(note), tr("Downloaded. Up to %d patches can be on at once, so switch one off first"), PATCH_ON_MAX);
+			}
 		}
+		opt_patches_order(); /* (GEN-9: as when one is switched on by hand) */
 		opt_patches_rebuild(row);
 		for (int i = 0; i < nPatchRows; ++i)
 			if (patchRows[i].kind == PR_PATCH && !strcmp(patchRows[i].file, file)) setSel = i;
+		opt_patches_order_note(file);
 		if (note[0] && setSel < nPatchRows) snprintf(patchRows[setSel].note, sizeof(patchRows[0].note), "%s", note);
 		return;
 	} else {
@@ -5778,6 +5809,8 @@ static int game_options_run(Config* cfg, int* sel) {
 	GameEntry* g = &games[optSel];
 	snprintf(optName, sizeof(optName), "%s", entry_title(g, NULL));
 	optPatchesRead = false;
+	optPatchCrc = 0, optPatchCrcAsked = false;
+	patchlist_look(cfg);
 	optCol = 0;
 	opt_states_scan();
 	GamePaths gp = optGp;
