@@ -47,7 +47,8 @@ full-screen title picture rather than drawn on a layer of their own.
     tools/make_logo_masks.py UY=AYIE.png  (Urban Yeti!: the title frame at the logo's frame, see uy)
     tools/make_logo_masks.py MAD=BMFE.png MADB=BMFE-back.png  (Madden NFL 2005: the main menu's frame, at the logo's
         frame, and its picture without the disc: 240x160 at 0x0830A9F0, a byte a pixel, colours at 0x0830A7F0, the
-        screen's (0, 0) its (1, 1); see mad. MAD27: the same frame of the 2027 Edition, the patched ROM, with MADB)
+        screen's (0, 0) its (1, 1); see mad. MAD27: the same frame of the 2027 Edition, the patched ROM, with MADB and
+        MAD27B, its picture with the disc: at 0x0831D9F0, colours at 0x0831D7F0, one pixel up and left too)
     tools/make_logo_masks.py ACA=BAEE.png ACAP=BAEE-start.png  (Ace Combat Advance: the title's frame with the
         lettering, 1090, and with PRESS START, 1490, see aca)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
@@ -2150,7 +2151,7 @@ def uy(a):
     return ndimage.binary_fill_holes(ndimage.binary_dilation(ink, ball))
 
 
-def mad(a, back=None, band=False):
+def mad(a, back=None, band=None):
     """Madden NFL 2005: the main menu's disc (MAD-1). The menu is blue, the disc and its lettering aren't: kept are the
     disc's middle, the ring round it and MADDEN's own box, each where it isn't blue. The menu's thin lines cross the
     first M: its black pixels there are drawn black.
@@ -2161,9 +2162,10 @@ def mad(a, back=None, band=False):
     colour of the disc beside it over that shadow, by as much as fits the menu; where the menu's lines cross it, by how
     much of the disc is round it.
 
-    `band` is for the 2027 Edition's menu (MAD-9), whose disc has a red band across its lower edge: the band whole, its
-    light edge, a fraction of a pixel wide, by as much as fits the menu, and its own shadow, a pixel and a half right
-    and down, over the disc's."""
+    `band` is for the 2027 Edition's menu (MAD-9), whose disc has a red band across its lower edge: the menu's picture
+    with the disc, before the menu's lines and see-through bars go over it (MAD27B, from the ROM). The band is whole and
+    in that picture's colours, its light edge, a fraction of a pixel wide, by as much as fits the menu, and its own
+    shadow, a pixel and a half right and down, over the disc's."""
     yy, xx = np.mgrid[0:H, 0:W]
     top, low = a.max(axis=2), a.min(axis=2)
     blue = a[..., 2] - a[..., 0] > 16
@@ -2171,8 +2173,11 @@ def mad(a, back=None, band=False):
     word = (yy >= 64) & (yy <= 83) & (xx >= 134 - (yy - 64) * 0.35) & (xx <= 227) & (top - low < 40) & ~blue
     m = _keep_big(ndimage.binary_fill_holes((r < 38) | ((r < 46) & ~blue) | word), 500)
     ribbon, edge = np.zeros((H, W), bool), np.zeros((H, W), bool)
-    if band:
-        red = (a[..., 0] - a[..., 1] > 34) & (a[..., 0] - a[..., 2] > 26) & (yy >= 97) & (yy <= 113) & (xx >= 139) & (xx <= 221)
+    disc = m
+    if band is not None:
+        m = m & (yy < 98) # (the band covers the rest of the disc)
+        a = np.where(((yy >= 96) & (xx >= 138))[..., None], band, a)
+        red = (a[..., 0] - a[..., 1] > 60) & (a[..., 0] - a[..., 2] > 50) & (yy >= 97) & (yy <= 113) & (xx >= 139) & (xx <= 221)
         ribbon = _keep_big(ndimage.binary_fill_holes(red), 200)
         edge = ndimage.binary_dilation(ribbon, np.ones((3, 3), bool)) & ~ribbon & ~m
     dark = (top < 100) & (top > 0) & (top - low < 30)
@@ -2184,10 +2189,12 @@ def mad(a, back=None, band=False):
                 patch[y, x] = 0
     if back is None:
         return m, patch
-    solid = m.astype(float)
+    solid = disc.astype(float)
     shade = 0.508 * ndimage.shift(ndimage.gaussian_filter(solid, 1.48), (3.91, 4.53), order=1)
     near = ndimage.gaussian_filter(solid, 0.7)
-    if band:
+    if band is not None:
+        for y, x in np.argwhere(ribbon):
+            patch[y, x] = int(a[y, x, 0]) << 16 | int(a[y, x, 1]) << 8 | int(a[y, x, 2])
         whole = ndimage.binary_dilation(ribbon).astype(float)
         under = 0.5 * ndimage.shift(ndimage.gaussian_filter(whole, 1), (1.5, 1.5), order=1)
         shade = 1 - (1 - shade) * (1 - under)
@@ -2196,8 +2203,8 @@ def mad(a, back=None, band=False):
     # (the ring's own last pixels are part menu too; MADDEN's box has a grey line there, left as it is)
     rim = m & ~ndimage.binary_erosion(m) & ((yy < 62) | (yy > 86)) & ~ribbon
     deep = m & ~rim
-    ink = np.stack([ndimage.uniform_filter(art[..., k] * deep, 5) for k in range(3)], 2)
-    ink /= np.maximum(ndimage.uniform_filter(deep.astype(float), 5), 1e-6)[..., None]
+    ink = np.stack([ndimage.uniform_filter(art[..., k] * (deep & ~ribbon), 5) for k in range(3)], 2)
+    ink /= np.maximum(ndimage.uniform_filter((deep & ~ribbon).astype(float), 5), 1e-6)[..., None]
     ink[edge] = (235, 235, 240)
     for y, x in np.argwhere(rim | edge | (~m & ((shade > 0.02) | (near > 0.05)))):
         s, cover = min(max(shade[y, x], 0), 1), 0.0
@@ -2612,12 +2619,12 @@ MASKS = (("TMNT", tmnt), ("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("L
          ("PPG", ppg), ("PPGP", ppg_eur), ("PPGJ", ppg_jpn),
          ("SSS", sss),
          ("RCRJ", rcr_jpn), ("UY", uy), ("MAD", lambda a: mad(a, FRAMES["MADB"])),
-         ("MAD27", lambda a: mad(a, FRAMES["MADB"], True)),
+         ("MAD27", lambda a: mad(a, FRAMES["MADB"], FRAMES["MAD27B"])),
          ("ACA", lambda a: aca(a, FRAMES["ACAP"])),
          ("SSF2", ssf2), ("SSF2X", lambda a: ssf2(a, "ssf2x")),
          ("ADM", adm), ("DPC", dpc), ("AES", aes), ("A7O", a7o))
 # frames some masks read beside their own (FRAMES), not masks themselves
-INPUTS = ("MADB", "SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL", "ACAP")
+INPUTS = ("MADB", "MAD27B", "SRRE", "FF12W", "FF12B", "FF12JW", "FF12JB", "FF12JS", "RSDI", "RSDP", "MPTEH", "MPTPH", "MPTJH", "MGAEH", "MGAJH", "MPLL", "MPLPL", "MBKJL", "MBQJL", "WL4L", "GZDJL", "M3L", "PMDJL", "ACAP")
 
 
 def runs(mask):
