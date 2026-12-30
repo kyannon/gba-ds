@@ -69,6 +69,7 @@ the repo. Fixtures for the tested ones are in the fixtures repo's
 | Super Robot Taisen J | `B6JJ` | English translation 1.14 (GameTranslate) | translation | SRWJ_English_v1.14.bps | 6529244 | `5c45c004` | `c956fd37` | `0f0eec5c` | yes (as 1.13) |
 | Taxi 3 | `AXQF` | English v1.0 (GBA DS's own: `translations/taxi-3`) | translation | Taxi 3 (English) v1.0.ips | 40039 | `07bd72f9` | `2d2b0c11` | `39f2e6fd` | yes: the French game's screens in English, the same logo (TX3-8) |
 | The Lost Vikings | `ALVP` | Palette restoration v1.0 | colour | Lost Vikings, The (Europe) (En,Fr,De,Es) Palette Restoration v1_0.ips | 3485 | `c4356eb6` | `1c008d32` |  |  |
+| Madden NFL 2005 | `BMFE` | 2027 Edition v1.0 (GBA DS's own: kyannon/gba-patches) | romhack | Madden NFL 2005 - 2027 Edition v1.0.ips | 534265 | `d625b252` | `0b79a67b` | `07b30f94` | yes: every rule, with its own logo (MAD-9) |
 | Mother 1+2 | `A2UJ` | English v1.01 (fan translation by Jeffman and Tomato) | translation | mother12.ips | 165587 | `4e04ba9e` | `0a44569c` | `7b1ff152` | yes |
 | Mother 3 | `A3UJ` | English v1.3a (fan translation) | translation | mother3_1.3a.ups | 1547180 | `d849ce95` | `42ac9cb9` | `e73b0f7d` | yes |
 | Mother 3 | `A3UJ` | English v1.3 (fan translation) | translation | mother3_1.3.ups | 1546281 | `89f254f4` | `42ac9cb9` | `8a3bc5a8` | yes |
