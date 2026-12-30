@@ -7502,7 +7502,7 @@ bool library_controls_ask_built(void) {
 }
 
 enum { CA_GBA, CA_ALT, CA_PLAY, CA_COUNT };
-enum { CA_ART_GBA, CA_ART_SNES, CA_ART_PS };
+enum { CA_ART_GBA, CA_ART_SNES, CA_ART_PS, CA_ART_STICKS };
 #define CA_ART_W 300 /* the pictures' own units: a quarter of the layout's */
 #define CA_ART_H 224
 
@@ -7549,6 +7549,16 @@ static int ca_art_at(int art, float x, float y) {
 		}
 		float bx = x - 104, by = y - 164, ax = x - 202, ay = y - 132;
 		return bx * bx + by * by <= 1600 || ax * ax + ay * ay <= 1600;
+	}
+	if (art == CA_ART_STICKS) {
+		/* two sticks from above: a ring, the cap in it with an arrow's marks: four ways on the left, two on the right */
+		const float m = x < CA_ART_W / 2 ? 74 : CA_ART_W - 74, dx = x - m, dy = y - 112, d2 = dx * dx + dy * dy;
+		if (d2 > 66 * 66) return 0;
+		if (d2 > 58 * 58) return 1;
+		if (d2 > 46 * 46) return 0;
+		const float ax = fabsf(dx), ay = fabsf(dy);
+		const bool side = ax >= 18 && ax <= 34 && ay <= (34 - ax) * 0.9f, up = ay >= 18 && ay <= 34 && ax <= (34 - ay) * 0.9f;
+		return side || (up && x < CA_ART_W / 2) ? 2 : 1;
 	}
 	static const float at[4][2] = { { 150, 38 }, { 76, 112 }, { 224, 112 }, { 150, 186 } }; /* top, left, right, bottom */
 	for (int i = 0; i < 4; ++i) {
@@ -7699,6 +7709,8 @@ static void ca_draw_top(int scr, const CtlAsk* a) {
 		la_line(scr, TF_BOLD, r.w / 2, second ? cy - (int) (u * 6) : cy, (int) (u * 9), maxW, name, C_TEXT, true);
 		if (second) la_line(scr, TF_BOLD, r.w / 2, cy + (int) (u * 9), (int) (u * 6), maxW, second, C_DIM, true);
 	}
+	/* the two-stick layout in a line, while it's picked (GEN-38) */
+	if (a->q->fps && a->pick == CA_ALT) la_line(scr, TF_BODY, r.w / 2, r.h - m - d * 2, cap, maxW, N_("Left stick: move. Right stick: turn. R1: fire."), C_TEXT, false);
 	/* the buttons */
 	int by = r.h - m - d / 2, x = m;
 	x += draw_brand(scr, BRAND_BTN_A, x, by - d / 2, d) + (int) (u * 2);
@@ -7724,7 +7736,7 @@ static void ca_draw(int scr, CtlAsk* a) {
 		ca_free(a);
 		for (int i = 0; i < 2; ++i)
 			for (int k = 0; k < 2; ++k)
-				ca_art_make(i == CA_GBA ? CA_ART_GBA : a->q->playstation ? CA_ART_PS : CA_ART_SNES, artW, artH, k == 1, a->art[i][k]);
+				ca_art_make(i == CA_GBA ? CA_ART_GBA : a->q->fps ? CA_ART_STICKS : a->q->playstation ? CA_ART_PS : CA_ART_SNES, artW, artH, k == 1, a->art[i][k]);
 		a->artW = artW, a->artH = artH;
 	}
 	static const struct { const char* s; int x, y, cap; } letters[2][4] = {
@@ -7738,13 +7750,13 @@ static void ca_draw(int scr, CtlAsk* a) {
 		SDL_Rect art = { b.x + (b.w - artW) / 2, b.y + (int) (u * 7), artW, artH };
 		SDL_Texture** pic = a->art[i][ui_theme_light() ? !picked : a->sel == i];
 		if (pic[0] || pic[1]) ui_image(scr, pic, artW, artH, "stretch", &art);
-		if (i == CA_GBA || !a->q->playstation) {
+		if (i == CA_GBA || (!a->q->playstation && !a->q->fps)) {
 			for (int k = 0; k < 4; ++k)
 				ui_font_text_as_is(scr, TF_BOLD, art.x + letters[i][k].x * artW / CA_ART_W, art.y + letters[i][k].y * artH / CA_ART_H,
 				                   letters[i][k].cap * artH / CA_ART_H, letters[i][k].s, CA_MARK, 0);
 		}
 		la_line(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h - (int) (u * 13), (int) (u * 7), b.w - (int) (u * 8),
-		        i == CA_GBA ? N_("Default (GBA)") : a->q->playstation ? N_("PlayStation") : N_("Super Nintendo"), picked && a->sel != i ? (SDL_Color) { 20, 16, 36, 255 } : C_TEXT, false);
+		        i == CA_GBA ? N_("Default (GBA)") : a->q->fps ? N_("FPS (two sticks)") : a->q->playstation ? N_("PlayStation") : N_("Super Nintendo"), picked && a->sel != i ? (SDL_Color) { 20, 16, 36, 255 } : C_TEXT, false);
 	}
 	/* (its room is always there, so nothing moves when it comes up) */
 	if (a->pick == CA_ALT)
@@ -7759,7 +7771,7 @@ static void ca_draw(int scr, CtlAsk* a) {
 bool library_controls_ask(const Config* cfg, const ControlsAsk* q, bool* alt) {
 	CtlAsk a = { .q = q, .pick = CA_GBA, .sel = CA_GBA, .since = SDL_GetTicks() };
 	ca_logo_load(cfg, &a);
-	const char* other = q->playstation ? "PlayStation" : "Super Nintendo";
+	const char* other = q->fps ? "FPS" : q->playstation ? "PlayStation" : "Super Nintendo";
 	fprintf(stderr, "controls: asking (first time played), GBA or %s\n", other);
 	bool play = false, done = false, waitRelease = true;
 	int pressed = -1; /* the key a finger went down on */

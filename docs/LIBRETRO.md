@@ -21,7 +21,7 @@ Compile, with the same flags:
 - **The module:** the Makefile's `MODULE_SRC`: `src/workers.c`, `twins.c`,
   `toggle.c`, `second.c`, `hud.c`, `rgba.c`.
 - **The core it runs on:** `CORE_SRC`: `src/emu.c`, `patch.c`, `mapcap.c`,
-  `profiles.c`, `logo_masks.c`, `climb.c`; and `src/logo.c`.
+  `profiles.c`, `logo_masks.c`, `climb.c`, `above.c`; and `src/logo.c`.
 - **Libraries:** the vendored zstd decoder `third_party/rzstd/src/*.c` (RetroArch's
   compressed states), `libmgba.a` built with `scripts/mgba-options.sh` (its
   `MGBA_OPTS` at `MGBA_COMMIT`), its zlib, `-lpthread -lm`.
@@ -395,6 +395,7 @@ By default the module and the core it runs on use threads of their own:
 - three profiles' own workers (`profiles.c`: Mega Man Battle Network's map,
   Baldur's Gate's, Mario Pinball Land's counters);
 - the climb copy (`climb.c`, DK: King of Swing);
+- the view copy (`above.c`, Doom and Doom II);
 - the Pinball copies' workers (`workers.c`), waited for every frame;
 - the battery save's writer, with a save file (`emu.c`; none with
   `emu_save_memory`).

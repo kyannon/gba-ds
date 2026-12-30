@@ -41,6 +41,39 @@ FIX_DETAIL (from Dec 7, 2026, optional per fix): the rule it fixed and how it fi
 """
 
 FIXES = {
+	"104b742f": ("madden-nfl-2005", "RAM", "INCOMPLETE"),  # device: a play from a formation's lower rows, an empty field
+	"104b742f/2": ("madden-nfl-2005", "PIX", "OVERLOAD"),  # tests: light parts of the see-through bar taken for the name
+	"8f924e57": ("doom", "MAC", "INCOMPLETE"),  # device: the PC conversion's run button with a sidestep changes weapon
+	"8a930809": ("doom-ii", "MAC", "INCOMPLETE"),  # tests, after Doom's: the door button with a sidestep changes weapon
+	"f20bcead": ("doom", "MAC", "INCOMPLETE"),  # device: a pick-up's message on the map as well as the game screen
+	"f20bcead/2": ("doom", "TIM", "RACE"),  # device: the menu's logo in the rows over the view, opened as a view was begun
+	"7350e1bb": ("doom-ii", "TIM", "RACE"),  # tests: the rows a view behind right by a wall, and for a view after a menu
+	"cf84558b": ("duke-nukem-advance", "GEO", "INCOMPLETE"),  # device: old pieces of picture where the HUD was: the game draws no view under it
+	"d61d647d": ("ecks-vs-sever", "RAM", "INCOMPLETE"),  # device: QUIT GAME from the pause: the HUD back on the game screen through the fade; a mission's start and end too
+	"45f72b5b": ("ballistic-ecks-vs-sever", "OAM", "INCOMPLETE"),  # device: the ! beside the health dial left on the game screen
+	"651130c2": ("007-nightfire", "TIM", "INCOMPLETE"),  # device: the page stays lit as the game fades out on a death
+	"651130c2/2": ("007-nightfire", "RAM", "WRONGVAR"),  # device: found in the same recording: a mission's second area taken for a pause: old objectives
+	"3a3a9287": ("doom-ii", "RAM", "WRONGVAR"),  # tests: the level told by a word left on the stack: two of three ways in showed the logo
+	"40f29d81": ("007-nightfire", "RAM", "WRONGVAR"),  # tests: the pause's word is there now and then in play
+	"6e6a199e": ("jurassic-park-iii-island-attack", "OAM", "RANGE"),  # device: the item box slides in from the side: matched only at its place
+	"77c17949": ("jurassic-park-iii-island-attack", "TIM", "RACE"),  # device: the HUD known only once its sprites are drawn: one frame late
+	"4ddddaa3": ("jurassic-park-iii-island-attack", "GEO", "RANGE"),  # device: the box that takes the TM off the logo was too large
+	"3bb27636": ("tmnt", "GEO", "OVERLOAD"),  # device: HITS, GOOD! and GO! are on the HUD's own layer
+	"3bb27636/2": ("tmnt", "REG", "RACE"),  # device: the pause turns the HUD's layer off: the split off and on, a frame late
+	"676322ba": ("tmnt", "GEO", "RANGE"),  # device: the gauge is a row taller than its box
+	"676322ba/2": ("tmnt", "OAM", "INCOMPLETE"),  # device: the points by the score are sprites with no rule
+	"fdb65322": ("lilo-and-stitch-2", "GEO", "OVERLOAD"),  # device: a conversation is on the HUD's own layer
+	"acfe49f4": ("lilo-and-stitch-2", "GEO", "INCOMPLETE"),  # device: their counts and pictures at the top right had no place: cut, over the health bar
+	"476918a9": ("lilo-and-stitch", "TIM", "RACE"),  # device: the sprites go before the fade does: the HUD off, the logo up
+	"e54fa647": ("lilo-and-stitch", "TIM", "RACE"),  # device: the HUD known only once its sprites are drawn: one frame late
+	"0a8ab1e4": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the split went off as the pause's menu moved
+	"3f76afcc": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the strip's window has its blending off round a sign
+	"bad38de0": ("go-go-beckham", "REG", "INCOMPLETE"),  # device: the fades are the whole palette's, to white: not read
+	"d649fb9b": ("drill-dozer", "GEO", "RANGE"),  # device: the Help prompt's paint box reached into the Chips label
+	"d649fb9b/2": ("drill-dozer", "TIM", "INCOMPLETE"),  # device: the motor switched up to 60 times a second: the device froze
+	"e17b0fff": ("astro-boy-omega-factor", "GEO", "RANGE"),  # device: the HUD a few rows down: the portrait looked cut off
+	"e17b0fff/2": ("astro-boy-omega-factor", "OAM", "INCOMPLETE"),  # device: the pause told by CONTINUE's last letter: RETRY chosen, the HUD dimmed
+	"0da947ad": ("astro-boy-omega-factor", "TIM", "RACE"),  # tests: the HUD slides in: three frames of it on the game screen, now one
 	"c9b28e6b": ("sigma-star-saga", "REG", "INCOMPLETE"),  # device: the map opening and closing fades by the palette, the logo by its own time
 	"c9b28e6b/2": ("sigma-star-saga", "TIM", "RACE"),  # tests: the strip on the game screen for a frame after a save
 	"611f3a35": ("sigma-star-saga", "REG", "INCOMPLETE"),  # device: a battle lost goes to white by the palette, the second screen stayed
@@ -73,6 +106,9 @@ FIXES = {
 	"b0e64b70/5": ("castlevania-harmony-of-dissonance", "RAM", "STICKY"),  # tests: a whole TAS played here: the last map over the title, the menus and the credits
 	"b0e64b70/6": ("castlevania-circle-of-the-moon", "RAM", "STICKY"),  # tests: found beside it: the last map after a reset or GAME OVER
 	"b0e64b70/7": ("castlevania-aria-of-sorrow", "RAM", "STICKY"),  # tests: found beside it: the last map back at the title
+	"ba68f2de": ("castlevania-circle-of-the-moon", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last map through the closing scene, the castle fallen
+	"ba68f2de/2": ("castlevania-harmony-of-dissonance", "RAM", "INCOMPLETE"),  # tests: found beside it: the same through its closing scene
+	"7a8a64e3": ("castlevania-aria-of-sorrow", "RAM", "INCOMPLETE"),  # tests: a whole TAS played here: the last map through the closing scene
 	"78109018": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
 	"6e6b8f5f": ("boktai-2-solar-boy-django", "MAC", "INCOMPLETE"),  # tests: the ITEM page keeps the line it was left on (SELECT + A): the clock would have been the sunrise or sunset time
 	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
@@ -202,6 +238,9 @@ FIXES = {
 	"a5843f8a": ("super-monkey-ball-jr", "OAM", "EXACT"),  # device (the owner's bug report, round 4): the SCORE label's tile is 617 on a Bonus floor, not 648: no HUD split, no preview
 	"485846a5": ("super-monkey-ball-jr", "RAM", "INCOMPLETE"),  # device (the owner, round 3): 0x02011FCD is 2 in Floor 3's preview, not 4: no preview taken from Floor 3 on
 	"236dbb6d": ("super-monkey-ball-jr", "TIM", "RACE"),  # device (the owner's bug report, round 2): Floor 3 kept Floor 2's preview: the take only in the 33-frame wipe
+	"b61b9f6e": ("top-gear-rally", "REG", "EXACT"),  # issue #173 (a player): Paradise City's and Great Heights' BG3CNT is 0xDC82, not 0xFC82: the logo through the race
+	"b61b9f6e/2": ("top-gear-rally", "OAM", "INCOMPLETE"),  # issue #173 (a player): 2nd's "nd" is 32x16, the other endings 16x16: it stayed on the game screen
+	"b61b9f6e/3": ("top-gear-rally", "GEO", "INCOMPLETE"),  # tests (issue #173's work): Great Heights' sky is the backdrop colour: black behind the HUD
 	"c173433a/3": ("top-gear-rally", "TIM", "RACE"),  # device (the owner's bug report): Arcade fades in with the HUD up: the scenery taken black
 	"c173433a/2": ("top-gear-rally", "OAM", "INCOMPLETE"),  # device (the owner's bug report): Arcade's "timer" label (32x16) and checkpoint flag with 0/8 stayed on the game screen
 	"c173433a": ("top-gear-rally", "LOGO", "CONTENT"),  # device (the racing batch's side build): the logo's clear pixels magenta, a purple fringe when smoothly scaled
@@ -658,6 +697,7 @@ FIXES = {
 	"d5c030f1/36": ("harry-potter-and-the-prisoner-of-azkaban", "LOGO", "CONTENT"),  # the owner's list: a rough or broken outline
 	"33663582": ("castlevania-aria-of-sorrow", "LOGO", "CONTENT"),  # device (the owner, Dec 27): the subtitle's band cut into
 	"33663582/2": ("pokemon-pinball", "LOGO", "CONTENT"),  # device: a notch at the top of the P, Europe only
+	"aa23ec89": ("ace-combat-advance", "LOGO", "RANGE"),  # device (the owner, Dec 29): the E's middle bar, painted in grey, lost
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -691,6 +731,8 @@ REVIEWED_NOT_FIXES = {
 
 
 FIX_DETAIL = {
+	"104b742f": dict(rule="MAD-4", fix="sturdy"),  # the play's place in its row, whatever the row
+	"104b742f/2": dict(rule="MAD-4", fix="sturdy"),  # the letters' own two colours
 	"a9dcf0cc": dict(rule="MMBN3-7", fix="sturdy"),  # forgotten as a state loads, not told by the cursor alone
 	"fa51831e": dict(rule="MMBN3-6", fix="patch"),  # two settling frames, not four
 	"fa51831e/2": dict(rule="MMBN-6", fix="sturdy"),  # the map's memory kept while the game's played
@@ -1261,6 +1303,9 @@ FIX_DETAIL = {
 	"b0e64b70/5": dict(rule="CVH-4", fix="sturdy"),
 	"b0e64b70/6": dict(rule="CVC-5", fix="sturdy"),
 	"b0e64b70/7": dict(rule="CVA-4", fix="sturdy"),
+	"ba68f2de": dict(rule="CVC-5", fix="sturdy"),
+	"ba68f2de/2": dict(rule="CVH-4", fix="sturdy"),
+	"7a8a64e3": dict(rule="CVA-4", fix="sturdy"),
 	"78109018": dict(rule="GS2-1", fix="sturdy"),
 	"563c5bf0": dict(rule="SM3-1", fix="sturdy"),
 	"563c5bf0/2": dict(rule="SM3-3", fix="sturdy"),
@@ -1274,6 +1319,18 @@ FIX_DETAIL = {
 	"563c5bf0/10": dict(rule="GS-7", fix="sturdy"),
 	"563c5bf0/11": dict(rule="GS2-7", fix="sturdy"),
 	"f5b49866": dict(rule="SMBJ-1", fix="sturdy"),  # taken again from the loading, the button left out
+	"d61d647d": dict(rule="EVS-7", fix="sturdy"),  # every state the game draws its HUD in, from its own code
+	"45f72b5b": dict(rule="BES-3", fix="sturdy"),  # its place and priority
+	"651130c2": dict(rule="NF-7", fix="sturdy"),  # hud.fadeWhole, and logoIf at once in the black
+	"651130c2/2": dict(rule="NF-2", fix="sturdy"),  # the page that is up alone, checked on every frame of a session
+	"3a3a9287": dict(rule="DOOM2-2", fix="sturdy"),  # what draws the screen, by every way in
+	"40f29d81": dict(rule="NF-4", fix="patch"),  # replaced by 651130c2/2
+	"cf84558b": dict(rule="DNA-8", fix="sturdy"),  # the routine that marks those columns switched off
+	"f20bcead": dict(rule="DOOM-2", fix="sturdy"),  # the game's own message word cleared before the map is taken
+	"f20bcead/2": dict(rule="DOOM-8", fix="sturdy"),  # the copy's own flags as its view is finished
+	"7350e1bb": dict(rule="DOOM2-8", fix="sturdy"),  # turns counted from the lowered horizon on
+	"8f924e57": dict(rule="DOOM-7", fix="sturdy"),  # every weapon combination checked against what moving presses, for every game
+	"8a930809": dict(rule="DOOM2-6", fix="sturdy"),  # the same
 	"b9ded35d": dict(rule="SBD-1", fix="patch"),  # 1 taken as free too
 	"e1632c6b": dict(rule="SSC-1", fix="patch"),  # 1 taken as free too
 	"e1632c6b/2": dict(rule="SSC-10", fix="sturdy"),  # the menu's own flag for a Map page
@@ -1305,6 +1362,29 @@ FIX_DETAIL = {
 	"b3211995": dict(rule="SW-7", fix="sturdy"),
 	"b3211995/2": dict(rule="SW-5", fix="sturdy"),
 	"b3211995/3": dict(rule="SW-2", fix="sturdy"),
+	"e17b0fff": dict(rule="ABOF-2", fix="patch"),
+	"e17b0fff/2": dict(rule="ABOF-4", fix="sturdy"),
+	"0da947ad": dict(rule="ABOF-2", fix="patch"),
+	"d649fb9b": dict(rule="DDZ-2", fix="patch"),
+	"d649fb9b/2": dict(rule="DDZ-6", fix="sturdy"),
+	"bad38de0": dict(rule="GGB-6", fix="sturdy"),
+	"0a8ab1e4": dict(rule="KEOD-4", fix="sturdy"),
+	"3f76afcc": dict(rule="KEOD-7", fix="sturdy"),
+	"476918a9": dict(rule="LAS-4", fix="sturdy"),
+	"e54fa647": dict(rule="LAS-2", fix="sturdy"),
+	"fdb65322": dict(rule="LAS2-3", fix="sturdy"),
+	"acfe49f4": dict(rule="LAS2-2", fix="sturdy"),
+	"3bb27636": dict(rule="TMNT-3", fix="sturdy"),
+	"3bb27636/2": dict(rule="TMNT-4", fix="sturdy"),
+	"676322ba": dict(rule="TMNT-3", fix="sturdy"),
+	"676322ba/2": dict(rule="TMNT-3/points", fix="sturdy"),
 	"5a136019": dict(rule="NSU2-5", fix="sturdy"),  # the last clean race picture held till they are gone
 	"b2d9d61b": dict(rule="NSU2-4", fix="sturdy"),  # at the screen's top
+	"6e6a199e": dict(rule="JPIA-3", fix="patch"),
+	"77c17949": dict(rule="JPIA-3", fix="sturdy"),
+	"4ddddaa3": dict(rule="JPIA-1", fix="sturdy"),
+	"b61b9f6e": dict(rule="TGR-2", fix="patch"),  # the wraparound bit left out: every stage of the ten tracks checked
+	"b61b9f6e/2": dict(rule="TGR-4", fix="patch"),  # 1st to 8th's sprites checked
+	"b61b9f6e/3": dict(rule="TGR-4", fix="patch"),
+	"aa23ec89": dict(rule="ACA-1", fix="patch"),  # the greys beside the white kept, the border drawn
 }

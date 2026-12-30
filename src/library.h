@@ -50,7 +50,8 @@ typedef struct {
 	const char* title;      /* the game's name, if there's no logo */
 	bool playstation;       /* the second layout is the PlayStation's, else the Super Nintendo's */
 	bool autoLayout;        /* it gives way to the GBA's in the game's menus (Auto) */
-} ControlsAsk;
+	bool fps;               /* ... or the two-stick one of a first-person shooter (GEN-38) */
+} ControlsAsk; /* (in this order: game.c fills it) */
 bool library_controls_ask_built(void);
 bool library_controls_ask(const Config* cfg, const ControlsAsk* q, bool* alt);
 

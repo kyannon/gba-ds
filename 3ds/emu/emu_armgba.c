@@ -20,6 +20,7 @@
 #include "bench.h"
 #include "clamp.h"
 #include "emu.h"
+#include "cheatcode.h"
 #ifdef __3DS__
 #include "host.h"
 #endif
@@ -1117,6 +1118,11 @@ void emu_hud_shift(HudShiftFn fn) { /* (hud.shift: Wario Land 4's countdown, whi
 /* A word of a saved state's RAM changed (the climbing copy, src/climb.c, which the 3DS never opens: second.c). */
 bool emu_state_patch32(Emu* e, void* state, uint32_t addr, uint32_t orig, uint32_t word) {
 	(void) e, (void) state, (void) addr, (void) orig, (void) word;
+	return false;
+}
+/* (the Doom games' view copy, src/above.c: not on the 3DS, whose view is centred) */
+bool emu_page_hook(Emu* e, uint32_t flag, void (*fn)(bool)) {
+	(void) e, (void) flag, (void) fn;
 	return false;
 }
 void emu_gb_colours(int colors, const uint32_t* rgb, bool mono) {
@@ -2498,6 +2504,11 @@ void emu_layers(Emu* e, unsigned mask) {
 	layers_apply(AC(e));
 }
 
+/* (not on armGBA yet: Super Robot Taisen J's bar keeps its window there, SRTJ-10) */
+void emu_windows(Emu* e, bool on) {
+	(void) e, (void) on;
+}
+
 void emu_hide_sprites(Emu* e, const SpriteRule* rules, int n) {
 	ArmCore* c = AC(e);
 	c->nRules = n > 12 ? 12 : n;
@@ -3057,6 +3068,10 @@ void emu_hud_rows_black(int rows) {
 	(void) rows; /* (not on armGBA: its renderer draws whole frames) */
 }
 
+void emu_hud_rows_under(int rows) {
+	(void) rows; /* (nor this: the rows Sigma Star Saga's figures leave stay as the game has them there, without the HUD) */
+}
+
 void emu_hud_last_row(bool on) {
 	(void) on; /* (nor this: a game that draws its road a row short keeps the row it leaves) */
 }
@@ -3226,16 +3241,22 @@ void emu_cheats_clear(Emu* e) {
 }
 
 /* armGBA tells the formats apart by the lines' shape (eight and four hex
- * digits: Code Breaker; eight and eight: GameShark / Action Replay). */
+ * digits: Code Breaker; eight and eight: GameShark / Action Replay; a colon
+ * between them: the address and value as they are, issue #175). */
 int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, int type) {
-	(void) name;
 	(void) type;
 	ArmCore* c = AC(e);
 	int taken = 0;
 	for (int i = 0; i < n; ++i) {
+		if (!cheat_raw_fit(codes[i])) {
+			fprintf(stderr, "cheat %s: left out whole, a code in it can't be read: \"%.60s\"\n", name ? name : "", codes[i]);
+			continue;
+		}
 		if (cheatsAdd(&c->cheats, codes[i])) ++taken;
 	}
 	if (taken) c->cheatsOn = true;
+	/* (the ones that change the ROM now, not a frame later: src/emu.c's says why) */
+	if (taken && c->cheats.patchCount && c->gba) cheatsApply(&c->cheats, c->gba);
 	return taken;
 }
 

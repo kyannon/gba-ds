@@ -604,6 +604,8 @@ ROUNDS = {
 		("2026-12-16", "side build racing-batch-dec16 2 (3901ec07)", 0),  # "pass all checks on device"
 		("2026-12-18", "final dev build v1.9.4 (45522094)", 0),  # "all tests pass on device"
 		("2026-12-25", "side build logo-outlines (c57c5acb)", 0),  # the outlined logo: "merge them"
+		("2026-12-29", "side build issue-173 1 (cb553fab)", 0),  # "looks good otherwise": stray pixels in slot 7 were a rival's car stuck by the test state itself, not the build
+		("2026-12-29", "side build issue-173 2 (51e9684d)", 0),  # the 2nd-place states made again: "all looks good now"
 	],
 	"mario-and-luigi-superstar-saga": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
@@ -959,6 +961,7 @@ ROUNDS = {
 	"castlevania-circle-of-the-moon": [
 		("2026-12-25", "side build logo-inner-black (95dec8b4)", 0),  # the logo's own black solid: "merge these"
 		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
+		("2026-12-29", "side build movie-finds-7 1 (53165eae)", 0),  # the closing scenes: "tests pass on device"
 	],
 	"tony-hawks-pro-skater-2": [
 		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 1),  # SK8's logo fine; the title's picture still showing inside the 2 of the others'
@@ -1048,6 +1051,7 @@ ROUNDS = {
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 1),  # the logo cut by hand: the band behind the subtitle cut into
 		("2026-12-27", "side build logo-stray-pixels-2 3 (33663582)", 0),  # "merge into dev"
 		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
+		("2026-12-29", "side build movie-finds-7 2 (b02df306)", 0),  # the closing scene: "looks right on device"
 	],
 	"harry-potter-and-the-prisoner-of-azkaban": [
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
@@ -1158,11 +1162,54 @@ ROUNDS = {
 	],
 	"castlevania-harmony-of-dissonance": [
 		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
+		("2026-12-29", "side build movie-finds-7 1 (53165eae)", 0),  # the closing scenes: "tests pass on device"
 	],
 	"sabre-wulf": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the armor and coins at the bottom of the game screen; no fade with the pause
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
+	],
+	"astro-boy-omega-factor": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the portrait cut off at the top; the pause dimmed on one line only
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # the boss's bar in the middle: a request
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"drill-dozer": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the Chips label cut; the device froze on the rumble
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # "no new crash ... as of yet"
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"go-go-beckham": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 0),  # the camera and coins moved: an answer, not a fault
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 1),  # the fades to white not followed
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"klonoa-empire-of-dreams": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the HUD back on the game screen in the pause's menu, and for a moment by Select Vision
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # the gems off the name: a request
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 1),  # a sign's instructions: the strip as the game has it, the logo on the second screen
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"lilo-and-stitch": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # the logo and the HUD for a moment as the pause comes and goes
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 1),  # the HUD for a frame after the scene before a level
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"lilo-and-stitch-2": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # dialogue on the second screen, its portrait on the first
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 1),  # the HUD broken once other weapons are found
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+	],
+	"tmnt": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # HITS and GO! on the wrong screen; the HUD flickers as the pause comes and goes
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 2),  # a row of the gauge left on the game screen; the combo's points by the score there
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
 	],
 	"need-for-speed-underground-2": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # the same, seen in the recording; the rest a change of layout
@@ -1170,6 +1217,65 @@ ROUNDS = {
 		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 1),  # the times' border the wrong way round where they come from the left
 		("2026-12-28", "side build need-for-speed-underground-2 (b521e081)", 1),  # a drift event's total away from the screen's top
 		("2026-12-28", "side build need-for-speed-underground-2 (4d19398e)", 0),  # "all looks good now"
+	],
+	"madden-nfl-2005": [
+		("2026-12-29", "side build madden-nfl-2005 2 (254903a4)", 0),  # "all tests pass on device"; the logo's shadow and no scoreboard on the play selection are requests
+		("2026-12-29", "side build madden-nfl-2005 3 (634897e8)", 1),  # plays from a formation's lower rows left the field empty
+		("2026-12-29", "side build madden-nfl-2005 4 (00942e45)", 0),  # "this is good"
+	],
+	"ace-combat-advance": [
+		("2026-12-28", "side build ace-combat-advance 1 (0c96f0d0)", 0),  # radio messages wanted on the game screen: a change of layout
+		("2026-12-29", "side build ace-combat-advance 2 (5e16f157)", 1),  # the logo's E; "otherwise all rules are working properly"
+		("2026-12-29", "side build ace-combat-advance 3 (a build of aa23ec89)", 0),  # "looks good": merged
+	],
+	"doom": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the status bar moved at the owner's request
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # the view moved at his request
+		("2026-12-28", "side build fps-games 3 (e515b536)", 2),  # the message on both screens; the logo in the rows over the view
+		("2026-12-28", "Android build of fps-games (c434afc4)", 1),  # two sticks, the PC conversion: a sidestep changes weapon
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
+	"doom-ii": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # "DOOM II's romhack is working"; the status bar moved at his request
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # the view moved at his request
+		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
+		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
+	"duke-nukem-advance": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the HUD moved at his request
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 1),  # "frozen/glitchy tiles where the HUD used to be"
+		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
+		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
+	"ecks-vs-sever": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # the HUD on the game screen as QUIT GAME fades
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # "good"
+		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
+		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
+	"ballistic-ecks-vs-sever": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # the ! left on the game screen
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # the flash over the whole screen at his request
+		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
+		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
+	"007-nightfire": [
+		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # "the second screen doesn't fade properly on a game over"
+		("2026-12-28", "side build fps-games 2 (475ca29f)", 0),  # "good"
+		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
+		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
+		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+	],
+	"jurassic-park-iii-island-attack": [
+		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # the item box on the game screen as another is chosen
+		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # only PAUSE on the game screen: a request
+		("2026-12-28", "side build side-scrollers 3 (33b461db)", 1),  # the HUD for a frame as a room comes up
+		("2026-12-28", "side build side-scrollers 4 (8f927304)", 1),  # the logo cut: the border's corner, part of the K
+		("2026-12-28", "side build jurassic-park-iii-island-attack (ec7afb20)", 0),  # "logos look good": merged
 	],
 	"super-robot-taisen-a": [
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 2),  # the Mission screen stopped after battle scenes (the map flag); a spirit list taken as the Mission screen
@@ -1195,7 +1301,7 @@ ROUNDS = {
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 0),  # "no other issues or faults found so far" (asked for the bigger window)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 2 (de386f91)", 0),  # "R seems OK based on the current tests"
 		("2026-12-29", "side build batch-super-robot-taisen-adr 3 (86ef0a65)", 2),  # fades stutter, 分離 prompt taken for the Mission screen (logo after dialogue: not reproduced)
-		("2026-12-29", "side build batch-super-robot-taisen-adr 4 (4765fd49)", 1),  # blue grid over an enemy (not reproduced in the replay)
+		("2026-12-29", "side build batch-super-robot-taisen-adr 4 (4765fd49)", 0),  # no fault of its own (the blue grid reported was D's, round 5)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 5 (77d8cea3)", 0),  # restart fixed, no new fault
 		("2026-12-29", "side build batch-super-robot-taisen-adr 6 (3bc2cea0)", 1),  # the intermission's Next Map: the game faded, the logo didn't (translations otherwise clean)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 7 (c690978c)", 0),  # "all tests pass on device"

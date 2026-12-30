@@ -1522,6 +1522,447 @@
    "config": {
     "layout": "single"
    }
+  },
+  {
+   "id": "tgr-us-city",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-city.ss",
+   "desc": "the USA: Paradise City, whose road layer doesn't wrap round (issue #173): the start lights, then racing, the HUD on the second screen",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lights": 10,
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "tgr-us-second",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-city-2nd.ss",
+   "desc": "the USA: racing in 2nd place (issue #173): the whole \"2nd\" on the second screen, none of it on the game screen",
+   "rules": [
+    "TGR-2",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "second": 30
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-eu-city",
+   "rom": "BTGX",
+   "state": "top-gear-rally/eu-city.ss",
+   "desc": "Europe (Top Gear Rally): Paradise City, whose road layer doesn't wrap round (issue #173): the start lights, then racing, the HUD on the second screen",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lights": 10,
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "tgr-eu-second",
+   "rom": "BTGX",
+   "state": "top-gear-rally/eu-city-2nd.ss",
+   "desc": "Europe (Top Gear Rally): racing in 2nd place (issue #173): the whole \"2nd\" on the second screen, none of it on the game screen",
+   "rules": [
+    "TGR-2",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "second": 30
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-tg-city",
+   "rom": "BTGP",
+   "state": "top-gear-rally/tg-city.ss",
+   "desc": "Europe (TG Rally): Paradise City, whose road layer doesn't wrap round (issue #173): the start lights, then racing, the HUD on the second screen",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lights": 10,
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "tgr-tg-second",
+   "rom": "BTGP",
+   "state": "top-gear-rally/tg-city-2nd.ss",
+   "desc": "Europe (TG Rally): racing in 2nd place (issue #173): the whole \"2nd\" on the second screen, none of it on the game screen",
+   "rules": [
+    "TGR-2",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "second": 30
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-jp-city",
+   "rom": "AYEJ",
+   "state": "top-gear-rally/jp-city.ss",
+   "desc": "Japan: Paradise City, whose road layer doesn't wrap round (issue #173): the start lights, then racing, the HUD on the second screen",
+   "rules": [
+    "TGR-2",
+    "TGR-3",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lights": 10,
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
+  },
+  {
+   "id": "tgr-jp-second",
+   "rom": "AYEJ",
+   "state": "top-gear-rally/jp-city-2nd.ss",
+   "desc": "Japan: racing in 2nd place (issue #173): the whole \"2nd\" on the second screen, none of it on the game screen",
+   "rules": [
+    "TGR-2",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     60,
+     "-"
+    ]
+   ],
+   "shots": {
+    "second": 30
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    }
+   ]
+  },
+  {
+   "id": "tgr-us-heights",
+   "rom": "BTGE",
+   "state": "top-gear-rally/us-heights.ss",
+   "desc": "the USA: Great Heights, whose road layer doesn't wrap round either (issue #173) and whose sky is a plain colour with no layer: the HUD over the scenery with its blue sky",
+   "rules": [
+    "TGR-2",
+    "TGR-4"
+   ],
+   "input": [
+    [
+     20,
+     "A"
+    ],
+    [
+     300,
+     "-"
+    ]
+   ],
+   "shots": {
+    "race": 250
+   },
+   "checks": [
+    {
+     "rule": "TGR-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "TGR-4",
+     "what": "the scenery behind the HUD taken",
+     "type": "log",
+     "match": "backdrop from"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the HUD stays up",
+     "type": "no_log",
+     "match": "HUD gone"
+    },
+    {
+     "rule": "TGR-2",
+     "what": "the second screen live (not the idle logo)",
+     "type": "not_pixels",
+     "shot": "race",
+     "probes": [
+      [
+       40,
+       80,
+       "303030"
+      ]
+     ],
+     "tol": 2
+    }
+   ]
   }
  ]
 }

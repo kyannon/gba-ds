@@ -1,5 +1,5 @@
 # GBA DS: libretro-database's Game Boy Advance cheats (tools/make_cheat_index.py)
-# libretro-database 493bd57d76085920649f3e2e07fb14c766fc638b 2026-12-07
+# libretro-database ebd053693daaf0b355afad39ef9a0d4d0c892f2f 2026-12-28
 # file (under cht/Nintendo - Game Boy Advance/)<TAB>game codes (comma-separated, or -)
 007 - Everything or Nothing (World) (Code Breaker).cht	BJBE,BJBJ
 007 - NightFire (USA, Europe) (Code Breaker).cht	A7OE
@@ -341,6 +341,7 @@ Planet of the Apes (USA, Europe) (Code Breaker).cht	AYNE,AYNP
 Pocky _ Rocky with Becky (USA) (Code Breaker).cht	APKE
 Pocky _ Rocky with Becky (USA).cht	APKE
 Pokemon - Emerald Version (USA, Europe) (Code Breaker).cht	BPEE
+Pokemon - Emerald Version (USA, Europe) (Quality of Life).cht	BPEE
 Pokemon - Feuerrote Edition (G).cht	BPRD
 Pokemon - FireRed Version (USA, Europe) (Rev 1).cht	BPRE
 Pokemon - Leaf Green Version (V1.1)(USA)(Code Breaker).cht	BPGE
