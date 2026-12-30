@@ -33316,6 +33316,10 @@ static const MapProfile profiles[] = {
 			 * scaled, all from tile 896; the explosions and shots of a fight, from tile 600, stay the game's \
 			 * (the owner's bug report, Dec 19, 2026: they showed in the HUD in a boss fight) */ \
 			.objs = { { 48, -4, 104, 12, 896, 1023, 0, 0 } }, \
+			/* with the full screen patch, from the HUD's own list: the weapon in use (and its flash as it's taken), \
+			 * 16x16 at x 56, 72 or 88, and the others, 8x8 in the rings' middles (GSH-6) */ \
+			.fullObjs = { { 56, 0, 88, 0, 0, 1023, 0, 0, .shapes = 1 << 1, .plain = 1 }, \
+			              { 60, 4, 92, 4, 0, 1023, 0, 0, .shapes = 1 << 0, .plain = 1 } }, \
 			.mapBelow = true, \
 			.logoOverMap = true, \
 			.logoTop = GSH_HUD_ROWS + 4, \

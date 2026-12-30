@@ -3085,6 +3085,15 @@ void emu_hud_rows_black(int rows) {
 	(void) rows; /* (not on armGBA: its renderer draws whole frames) */
 }
 
+bool emu_full_find(const Emu* e, EmuFull* out) {
+	(void) e; /* (full screen patches not on armGBA yet: GEN-42) */
+	memset(out, 0, sizeof(*out));
+	return false;
+}
+void emu_hud_full(const EmuFull* f) {
+	(void) f;
+}
+
 void emu_hud_rows_under(int rows) {
 	(void) rows; /* (nor this: the rows Sigma Star Saga's figures leave stay as the game has them there, without the HUD) */
 }
