@@ -1361,6 +1361,77 @@
     "box": 576,
     "died": 700
    }
+  },
+  {
+   "id": "bf-us-white-fades",
+   "rom": "BG3E",
+   "state": "dragon-ball-z-buus-fury/us-yemma-pad.ss",
+   "desc": "King Yemma's office to HFIL by the pad (from a recorded run): the map to white and back with the game screen, twice; the logo, not the office's map, in HFIL, then its map",
+   "rules": [
+    "BF-9",
+    "BF-4"
+   ],
+   "input": [
+    [
+     90,
+     "A"
+    ],
+    [
+     95,
+     "-"
+    ],
+    [
+     160,
+     "A"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     200,
+     "UP"
+    ],
+    [
+     225,
+     "-"
+    ],
+    [
+     240,
+     "A"
+    ],
+    [
+     245,
+     "-"
+    ],
+    [
+     330,
+     "LEFT"
+    ],
+    [
+     335,
+     "-"
+    ],
+    [
+     350,
+     "A"
+    ],
+    [
+     355,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 80,
+    "whiter": 256,
+    "white": 268,
+    "back": 280,
+    "planet": 320,
+    "white2": 382,
+    "next": 400,
+    "hfil": 500
+   },
+   "checks": []
   }
  ]
 }

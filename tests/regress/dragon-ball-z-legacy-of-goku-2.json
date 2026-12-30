@@ -181,12 +181,6 @@
    "checks": [
     {
      "rule": "DBZ2-5",
-     "what": "neither opens anything there",
-     "type": "log",
-     "match": "map capture failed"
-    },
-    {
-     "rule": "DBZ2-5",
      "what": "the map kept at the save menu",
      "type": "same",
      "a": {
@@ -264,7 +258,7 @@
    "id": "dbz2-us-conversation",
    "rom": "ALFE",
    "state": "dragon-ball-z-legacy-of-goku-2/us-scouter.ss",
-   "desc": "the map, then a conversation loaded (Trunks and Piccolo, zone 1): the map stays",
+   "desc": "the map, then a conversation loaded (Trunks and Piccolo, zone 1): the map stays; another place than the map's, so the logo 3 seconds on",
    "rules": [
     "DBZ2-5"
    ],
@@ -276,13 +270,14 @@
    ],
    "shots": {
     "start": 60,
-    "conversation": 300
+    "talk": 250,
+    "elsewhere": 400
    },
    "checks": [
     {
      "rule": "DBZ2-5",
-     "what": "nothing opens in the conversation",
-     "type": "log",
+     "what": "nothing tried there on the hidden copy",
+     "type": "no_log",
      "match": "map capture failed"
     },
     {
@@ -300,7 +295,7 @@
       ]
      },
      "b": {
-      "shot": "conversation",
+      "shot": "talk",
       "screen": "second",
       "rect": [
        120,
@@ -403,6 +398,59 @@
    ]
   },
   {
+   "id": "dbz2-us-landing",
+   "rom": "ALFE",
+   "state": "dragon-ball-z-legacy-of-goku-2/us-wastelands.ss",
+   "desc": "taking off and landing (A) again: the small world map and the sky behind it to black and back with the game screen, then the area's map",
+   "rules": [
+    "DBZ2-9",
+    "DBZ2-6"
+   ],
+   "input": [
+    [
+     100,
+     "UP"
+    ],
+    [
+     125,
+     "-"
+    ],
+    [
+     131,
+     "A"
+    ],
+    [
+     135,
+     "-"
+    ],
+    [
+     210,
+     "A"
+    ],
+    [
+     215,
+     "-"
+    ],
+    [
+     345,
+     "A"
+    ],
+    [
+     350,
+     "-"
+    ]
+   ],
+   "shots": {
+    "takeoff": 240,
+    "flying": 330,
+    "landing": 380,
+    "black": 420,
+    "coming": 460,
+    "landed": 620
+   },
+   "checks": []
+  },
+  {
    "id": "dbz2-us-one-screen",
    "rom": "ALFE",
    "state": "dragon-ball-z-legacy-of-goku-2/us-scouter.ss",
@@ -497,6 +545,354 @@
    "golden": [
     "logo"
    ]
+  },
+  {
+   "id": "dbz2-us-pause-fades",
+   "rom": "ALFE",
+   "state": "dragon-ball-z-legacy-of-goku-2/us-new-game.ss",
+   "desc": "into the pause menu (START) and out (B): the Status page to black and back with the game screen, both times",
+   "rules": [
+    "DBZ2-9"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     240,
+     "B"
+    ],
+    [
+     246,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lit": 90,
+    "fading": 110,
+    "black": 118,
+    "coming": 126,
+    "menu": 200
+   },
+   "checks": []
+  },
+  {
+   "id": "dbz2-eu-pause-fades",
+   "rom": "ALFP",
+   "state": "dragon-ball-z-legacy-of-goku-2/eu-new-game.ss",
+   "desc": "Europe: into the pause menu (START) and out (B): the Status page to black and back with the game screen, both times",
+   "rules": [
+    "DBZ2-9"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     240,
+     "B"
+    ],
+    [
+     246,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lit": 90,
+    "fading": 110,
+    "black": 118,
+    "coming": 126,
+    "menu": 200
+   },
+   "checks": []
+  },
+  {
+   "id": "dbz2-jp-pause-fades",
+   "rom": "ALFJ",
+   "state": "dragon-ball-z-legacy-of-goku-2/jp-new-game.ss",
+   "desc": "Japan: into the pause menu (START) and out (B): the Status page to black and back with the game screen, both times",
+   "rules": [
+    "DBZ2-9"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     240,
+     "B"
+    ],
+    [
+     246,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lit": 90,
+    "fading": 110,
+    "black": 118,
+    "coming": 126,
+    "menu": 200
+   },
+   "checks": []
+  },
+  {
+   "id": "dbz2-us-white-to-home",
+   "rom": "ALFE",
+   "state": "dragon-ball-z-legacy-of-goku-2/us-pepper-town.ss",
+   "desc": "Trunks in Pepper Town (from a session on the device): an explosion, then all white, \"Present day Earth...\" and from white to black: the Status page with it, step for step; at Goku's home the logo, not Trunks' Status page",
+   "rules": [
+    "DBZ2-9",
+    "DBZ2-5"
+   ],
+   "input": [
+    [
+     1,
+     "LEFT"
+    ],
+    [
+     151,
+     "-"
+    ],
+    [
+     213,
+     "A"
+    ],
+    [
+     237,
+     "-"
+    ],
+    [
+     309,
+     "A"
+    ],
+    [
+     333,
+     "-"
+    ],
+    [
+     1100,
+     "A"
+    ],
+    [
+     1108,
+     "-"
+    ],
+    [
+     1278,
+     "A"
+    ],
+    [
+     1296,
+     "-"
+    ],
+    [
+     1353,
+     "A"
+    ],
+    [
+     1371,
+     "-"
+    ],
+    [
+     1422,
+     "A"
+    ],
+    [
+     1440,
+     "-"
+    ],
+    [
+     1488,
+     "A"
+    ],
+    [
+     1506,
+     "-"
+    ],
+    [
+     1686,
+     "A"
+    ],
+    [
+     1704,
+     "-"
+    ],
+    [
+     2133,
+     "A"
+    ],
+    [
+     2139,
+     "-"
+    ],
+    [
+     2272,
+     "A"
+    ],
+    [
+     2290,
+     "-"
+    ],
+    [
+     2450,
+     "A"
+    ],
+    [
+     2471,
+     "-"
+    ],
+    [
+     2510,
+     "A"
+    ],
+    [
+     2531,
+     "-"
+    ],
+    [
+     2579,
+     "A"
+    ],
+    [
+     2600,
+     "-"
+    ]
+   ],
+   "shots": {
+    "status": 100,
+    "flash": 664,
+    "flashed": 671,
+    "whiter": 1880,
+    "white": 2000,
+    "box": 2250,
+    "grey": 2300,
+    "black": 2352,
+    "home": 2600
+   },
+   "checks": []
+  },
+  {
+   "id": "dbz2-us-after-talk",
+   "rom": "ALFE",
+   "state": "dragon-ball-z-legacy-of-goku-2/us-goku-home.ss",
+   "desc": "A text box at Goku's home closes (from a session on the device): Gohan's Status page as soon as he can walk, then a door: black and back with the game screen",
+   "rules": [
+    "DBZ2-5",
+    "DBZ2-9"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     32,
+     "A"
+    ],
+    [
+     53,
+     "-"
+    ],
+    [
+     134,
+     "A"
+    ],
+    [
+     155,
+     "-"
+    ],
+    [
+     188,
+     "RIGHT"
+    ],
+    [
+     326,
+     "-"
+    ]
+   ],
+   "shots": {
+    "box": 100,
+    "walk": 240,
+    "door": 302,
+    "black": 320,
+    "next": 332
+   },
+   "checks": []
+  },
+  {
+   "id": "dbz2-us-beaten",
+   "rom": "ALFE",
+   "state": "dragon-ball-z-legacy-of-goku-2/us-frieza.ss",
+   "desc": "Beaten by Frieza (from a session on the device): the Status page to black, the logo over the dream you fall into, fading with it, over GOHAN's card and the title, never the Status page again",
+   "rules": [
+    "DBZ2-9",
+    "DBZ2-1",
+    "DBZ2-5"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     698,
+     "A"
+    ],
+    [
+     705,
+     "-"
+    ],
+    [
+     827,
+     "RIGHT"
+    ],
+    [
+     840,
+     "-"
+    ],
+    [
+     921,
+     "A"
+    ],
+    [
+     933,
+     "-"
+    ],
+    [
+     1213,
+     "A"
+    ],
+    [
+     1220,
+     "-"
+    ]
+   ],
+   "shots": {
+    "fight": 290,
+    "fading": 462,
+    "black": 480,
+    "dream": 740,
+    "fade": 1090,
+    "card": 1190,
+    "title": 1250
+   },
+   "checks": []
   }
  ]
 }

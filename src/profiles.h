@@ -933,12 +933,10 @@ typedef struct MapProfile {
 	/* when they stop, the last picture at once (a pause screen closing), not the logo till a new one */
 	bool logoIfLast;
 	/* The place the player is in (addr, mask, size; 0: none told). Once it has been another than the map's for `placeAway`
-	 * frames with no new map, the map goes and the logo comes: Buu's Fury's scenes set elsewhere (BF-4) */
+	 * frames with no new map, the map goes and the logo comes: Buu's Fury's scenes set elsewhere (BF-4). At once where the map
+	 * has gone black or white with the game screen (hud.fadeLit), and then the `menu` is looked at every frame too */
 	MemProbe place;
 	int placeAway;
-	/* While these match as the game screen fades to black, the map fades with it, step for step; else it stays lit (a door).
-	 * After the black, never the map of another `place`, or over a `menu` (Buu's Fury: beaten, and its scenes, BF-4) */
-	MemProbe fadeMapIf[2];
 	/* While these match (a pause), the whole second screen fades to black over a quarter of a second,
 	 * whatever it shows, and back as they stop: Jet Grind Radio's and Gunstar Super Heroes' pause screens
 	 * (second.c's sec.blackLevel, drawn by game.c and the libretro core) */

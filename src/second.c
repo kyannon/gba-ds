@@ -1444,7 +1444,6 @@ static struct {
 	int hold; /* second_fade_dark's */
 	int stripes; /* second_stripes */
 	bool map; /* a map comes up in the HUD's place as it lights up again, so it fades in too */
-	bool mapToo; /* MapProfile.fadeMapIf: this fade is the map's too */
 	bool gameBlack; /* MapProfile.cutBlack: the game screen was black last frame */
 	int waited; /* hud.comeUp.wait: frames the game screen has been lit while this one waits for the HUD */
 	int frozen; /* gameFade as the HUD's split went off, its picture held from then */
@@ -1760,17 +1759,11 @@ static void second_fade_step(void) {
 	if (fade.phase >= 2 && (fade.frozen > 64 || (hud.hudProf && hud.hudProf->hud.keep[0].addr)) && hud_faded_out()) fade.map = true;
 	if (cut && fade.phase >= 2) fade.map = true;
 	if (fade.phase < 2) fade.map = false;
-	if (cp && cp->fadeMapIf[0].addr) {
-		if (!fade.phase) fade.mapToo = false;
-		else if (fade.phase == 1 && memprobes_match(cp->fadeMapIf, 2, sec.emu)) fade.mapToo = true;
-	}
 	fade.last = now;
 	if (sec.debug && fade.phase != was && (fade.phase == 2 || was == 2 || (was == 3 && fade.phase == 0)))
 		fprintf(stderr, "frame %llu: the game screen %s\n", (unsigned long long) sec.frame, fade.phase == 2 ? "faded to black" : was == 2 ? "comes back from black" : "back");
 	if (hud.hudOn) fade.frozen = hud.hudProf && hud.hudProf->hud.fadeBy ? 256 : sec.gameFade; /* (fadeBy's is held lit) */
 }
-/* the map went black with the game screen (fadeMapIf), and hasn't come all the way back */
-static bool second_map_faded(void) { return fade.mapToo && fade.phase >= 2; }
 /* the game screen darkening, or black */
 bool second_fading_out(void) { return fade.phase == 1 || fade.phase == 2; }
 /* how lit the game is by the palette entry at addr, which is `full` when it's all there, 0 to 256 */
@@ -1788,6 +1781,15 @@ int second_fade_step_at(void) {
 static const MapProfile* fade_lit_prof(void) {
 	const MapProfile* p = hud.hudProf ? hud.hudProf : sec.mc ? mapcap_profile(sec.mc) : NULL;
 	return p && p->hud.fadeLit ? p : NULL;
+}
+/* the map is gone in black or white with the game screen (hud.fadeLit), for a profile that tells the `place`: the moment to
+ * drop another place's, or one a `menu` doesn't have */
+static bool second_map_faded(void) {
+	const MapProfile* p = fade_lit_prof();
+	if (!p || !p->place.addr) return false;
+	int toWhite = 0;
+	const int lit = p->hud.fadeLit(sec.emu, &toWhite);
+	return toWhite == 255 || !lit || (lit < 0 && fade.phase >= 2); /* (< 0: as GEN-30's own reading has it) */
 }
 int second_fade_all(void) {
 	int toWhite;
@@ -1856,8 +1858,8 @@ int second_fade_black(int shown) {
 	if (shown == SHOWN_HUD && hud_fades_itself()) return 0;
 	const int all = second_fade_all();
 	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP || (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeLitHud))) lit = all;
-	else if (shown == SHOWN_MAP && fade.mapToo) lit = sec.gameLit;
 	else if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;
+	else if (shown == SHOWN_MAP && second_map_faded()) lit = sec.gameLit;
 	/* (hud.fadeBanks: with the place; the last one's picture never again after the black) */
 	else if (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeBanks)
 		lit = place.phase == 1 ? (int) S_MIN(256, place.last * 256 / S_MAX(place.ref, 1)) : place.phase == 2 || place.gone ? 0 : 256;

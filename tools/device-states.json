@@ -71,10 +71,27 @@
     "2": ["us-card-soon.ss", "Load slot 1 first, wait for its map, then load this and press nothing: Chapter 10's card with the logo, not the map. Keep pressing A through the scene: the map comes as you can walk (BF-1, BF-4)"],
     "3": ["us-gravity-chamber.ss", "Playing: the map (Goten talks: press A)"],
     "4": ["us-gravity-soon.ss", "Load slot 3 first, wait for its map, then load this and press nothing: the logo about 3 seconds into the Gravity Chamber's scene (BF-4)"],
-    "5": ["us-ship-door.ss", "Babidi's ship: wait for the map, then hold LEFT into the next room: the map stays, the logo never pops up (BF-5)"],
+    "5": ["us-ship-door.ss", "Babidi's ship: wait for the map, then hold LEFT into the next room: the map goes dark and comes back with the game screen, the logo never pops up (BF-5, BF-9)"],
     "6": ["us-lookout-talk.ss", "Keep pressing A through the talk: the logo; the map as soon as you can walk (BF-4)"],
     "7": ["us-credits.ss", "Load slot 1 first, wait for its map, then load this: the credits with the logo, not the map (BF-1)"],
-    "8": ["us-beaten.ss", "Babidi's ship: press nothing. In about 5 seconds you're beaten: the map fades to black with the game; the logo fades in with You have died! (BF-4)"]
+    "8": ["us-beaten.ss", "Babidi's ship: press nothing. In about 5 seconds you're beaten: the map fades to black with the game; the logo fades in with You have died! (BF-4)"],
+    "9": ["us-yemma-pad.ss", "King Yemma's office: press A twice (the talk ends), walk UP onto the pad, press A, then LEFT and A: the map goes white and comes back with the game screen, twice; then HFIL's map (BF-9)"]
+   }
+  },
+  "dragon-ball-z-legacy-of-goku-2": {
+   "Dragon Ball Z - The Legacy of Goku II (USA)": {
+    "1": ["us-new-game.ss", "Playing: the Status page. Press START, then B: the second screen goes black and comes back with the game screen, both times (DBZ2-9)"],
+    "2": ["us-white-soon.ss", "Load slot 1 first, wait for its page, then load this: the Status page goes white with the game screen. Keep pressing A at Present day Earth...: from white to black together, then Goku's home with the logo, not Trunks' page (DBZ2-9, DBZ2-5)"],
+    "3": ["us-goku-home.ss", "Press A until the box closes, then walk: Gohan's Status page within a second. Go through the door on the right: black and back together (DBZ2-5, DBZ2-9)"],
+    "4": ["us-frieza.ss", "Press nothing: in about 7 seconds Frieza beats you: the Status page to black with the game screen, then the logo over the clouds. Press A through the talk: the logo fades with it, stays over GOHAN and the title, never the Status page (DBZ2-9, DBZ2-1)"],
+    "5": ["us-wastelands.ss", "The area map. Walk UP to the sign, press A, then A again: flying: black and back together; press A to land: the same, then the area's map (DBZ2-9, DBZ2-6)"],
+    "6": ["us-scouter.ss", "Playing: the area map. Press START, then B: black and back together (DBZ2-9)"]
+   },
+   "Dragon Ball Z - The Legacy of Goku II (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-new-game.ss", "Playing: the Status page. Press START, then B: the second screen goes black and comes back with the game screen, both times (DBZ2-9)"]
+   },
+   "Dragon Ball Z - The Legacy of Goku II International (Japan)": {
+    "1": ["jp-new-game.ss", "Playing: the Status page. Press START, then B: the second screen goes black and comes back with the game screen, both times (DBZ2-9)"]
    }
   },
   "castlevania-aria-of-sorrow": {

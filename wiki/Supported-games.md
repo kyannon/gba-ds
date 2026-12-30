@@ -562,7 +562,7 @@ The USA release (the only one; the double pack with Dragon Ball GT: Transformati
 - The map's button prompts (the scroll arrows and the L and R letters) are left out.
 - The HUD stays on the game screen.
 - In conversations, at save circles, and in the game's own pause menu and Scouter, the second screen keeps its picture. On the title, the menus, the chapters' title cards, the credits and in scenes set somewhere else it shows the logo, each letter with its black outline; the map comes back as soon as you can walk.
-- When you're beaten, the map fades to black with the game, and the logo comes up with "You have died!".
+- Whenever the game fades, to black or to white, the second screen fades with it. When you're beaten, the logo comes up with "You have died!".
 - Not tried yet: Instant Transmission.
 
 ## Dragon Ball Z: The Legacy of Goku
@@ -584,7 +584,8 @@ The USA, European and Japanese (International) releases.
 - **Flying over the world,** the small world map at the top right of the game screen moves to the second screen, twice as big, with your arrow on it, over the game's own sky, dimmed.
 - The map's and the Status page's button prompts (L, R and the arrows for scrolling and turning pages) are left out.
 - The HP and EP bars stay on the game screen.
-- In conversations, at save points, and in the game's own pause menu, map and Dragon Radar, the second screen keeps its picture. On the title and menus it shows the logo.
+- In conversations, at save points, and in the game's own pause menu, map and Dragon Radar, the second screen keeps its picture. On the title and menus, and in scenes set somewhere else, it shows the logo.
+- Whenever the game fades, to black or to white, the second screen fades with it.
 - Not tried yet: boss fights, the Hyperbolic Time Chamber, the Cell Games and the ending.
 
 ## Drill Dozer
