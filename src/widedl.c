@@ -57,7 +57,7 @@ static int nList, generation;
 static bool started;
 static char cachePath[1100];
 
-static const char* user_agent(void) {
+const char* widedl_user_agent(void) {
 #ifdef GBADS_VERSION
 	return "GBADS/" GBADS_VERSION;
 #else
@@ -65,9 +65,9 @@ static const char* user_agent(void) {
 #endif
 }
 
-/* a path under widescreen/ as a URL: spaces and the like escaped */
-static void url_of(const char* path, char* out, size_t size) {
-	size_t n = (size_t) snprintf(out, size, "%s", widedl_base());
+/* a path under base as a URL: spaces and the like escaped */
+void widedl_url(const char* base, const char* path, char* out, size_t size) {
+	size_t n = (size_t) snprintf(out, size, "%s", base);
 	for (const char* p = path; *p && n + 4 < size; ++p) {
 		unsigned char c = (unsigned char) *p;
 		if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || strchr("-_.~/()", c)) out[n++] = (char) c;
@@ -145,9 +145,9 @@ static bool load(const char* path) {
 static void* fetch_list(void* arg) {
 	(void) arg;
 	char url[1400], tmp[1200], err[200] = "";
-	url_of("index.txt", url, sizeof(url));
+	widedl_url(widedl_base(), "index.txt", url, sizeof(url));
 	snprintf(tmp, sizeof(tmp), "%s.dl", cachePath);
-	int code = http_get(url, user_agent(), 15, tmp, NULL, NULL, err, sizeof(err), NULL);
+	int code = http_get(url, widedl_user_agent(), 15, tmp, NULL, NULL, err, sizeof(err), NULL);
 	if (code == 200 && load(tmp)) {
 		rename(tmp, cachePath);
 		fprintf(stderr, "widescreen: list fetched (%s)\n", url);
@@ -187,24 +187,25 @@ int widedl_for(const char* code, uint32_t fileCrc, WideEntry* out, int max) {
 	return n;
 }
 
-bool widedl_fetch(const WideEntry* e, const char* dir, char* err, size_t errSize) {
+bool widedl_download(const char* what, const char* base, const char* path, const char* sha256, const char* dir, const char* file, char* err,
+                     size_t errSize) {
 	char url[1400], dest[1400], tmp[1500], why[200] = "";
-	url_of(e->path, url, sizeof(url));
-	snprintf(dest, sizeof(dest), "%s/%s", dir, e->file);
+	widedl_url(base, path, url, sizeof(url));
+	snprintf(dest, sizeof(dest), "%s/%s", dir, file);
 	snprintf(tmp, sizeof(tmp), "%s.dl", dest);
-	int code = http_get(url, user_agent(), 30, tmp, NULL, NULL, why, sizeof(why), NULL);
+	int code = http_get(url, widedl_user_agent(), 30, tmp, NULL, NULL, why, sizeof(why), NULL);
 	if (code != 200) {
 		unlink(tmp);
 		if (code < 0) snprintf(err, errSize, "Couldn't download it: %s", why);
 		else snprintf(err, errSize, "Couldn't download it (the server said %d)", code);
-		fprintf(stderr, "widescreen: %s: %d %s\n", url, code, why);
+		fprintf(stderr, "%s: %s: %d %s\n", what, url, code, why);
 		return false;
 	}
 	char hex[65] = "";
-	if (!sha256_file_hex(tmp, hex) || strcasecmp(hex, e->sha256)) {
+	if (!sha256_file_hex(tmp, hex) || strcasecmp(hex, sha256)) {
 		unlink(tmp);
 		snprintf(err, errSize, "The download didn't match GBA DS's list: try again later");
-		fprintf(stderr, "widescreen: %s: SHA-256 %s, the list says %s\n", url, hex, e->sha256);
+		fprintf(stderr, "%s: %s: SHA-256 %s, the list says %s\n", what, url, hex, sha256);
 		return false;
 	}
 	if (rename(tmp, dest)) {
@@ -212,7 +213,11 @@ bool widedl_fetch(const WideEntry* e, const char* dir, char* err, size_t errSize
 		snprintf(err, errSize, "Couldn't save it in the patches folder");
 		return false;
 	}
-	fprintf(stderr, "widescreen: downloaded %s to %s\n", url, dest);
+	fprintf(stderr, "%s: downloaded %s to %s\n", what, url, dest);
 	return true;
+}
+
+bool widedl_fetch(const WideEntry* e, const char* dir, char* err, size_t errSize) {
+	return widedl_download("widescreen", widedl_base(), e->path, e->sha256, dir, e->file, err, errSize);
 }
 #endif

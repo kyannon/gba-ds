@@ -423,6 +423,15 @@ def run_app(case, args, workdir):
     # here, for a case with "widescreen_list": true; for every other case an address nothing
     # answers, so no case reaches GitHub (its list would change what a Patches menu shows)
     env["GBADS_WIDE_URL"] = widescreen_server() if case.get("widescreen_list") else "http://127.0.0.1:9/"
+    # GEN-39: the patch collection's list and files (src/patchdl.c): "patch_list" [{"code", "name",
+    # "file": a fixture under patches/, "crc32": [...], "as": the name it's served by (default: its
+    # own), "sha256": a wrong one for the list}] is made into a stand-in for the repository; for every other case an address nothing answers
+    if "patch_list" in case:
+        env["GBADS_PATCHES_URL"], r.error = patches_server(args.fixtures, os.path.join(workdir, "collection"), case["patch_list"])
+        if r.error:
+            return r
+    else:
+        env["GBADS_PATCHES_URL"] = "http://127.0.0.1:9/"
     # GEN-17: cheats from libretro (src/chtdl.c): the list is the repo's own cheats-index/gba.txt and
     # the files the fixtures' cheats/libretro/ ones (a case's "libretro_cheats" names the ones it
     # needs), served here; for every other case an address nothing answers (no case reaches GitHub)
@@ -611,6 +620,34 @@ def _widescreen_server():
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         _wideServer = "http://127.0.0.1:%d/" % srv.server_address[1]
     return _wideServer
+
+
+def patches_server(fixtures, folder, entries):
+    """(http://127.0.0.1:PORT/, None) serving `folder`, filled with a patch collection of
+    these entries (index.txt as github.com/kyannon/gba-patches' tools/index.py writes it),
+    or (None, what's missing). One per case: its thread ends with the program."""
+    import functools, hashlib, http.server, threading
+    os.makedirs(os.path.join(folder, "test"))
+    text = "# GBA DS patches: a stand-in\n"
+    for e in entries:
+        src = os.path.join(fixtures, "patches", e["file"])
+        if not os.path.exists(src):
+            return None, "missing patch fixture patches/%s" % e["file"]
+        name = "test/" + e.get("as", e["file"])
+        with open(src, "rb") as f:
+            body = f.read()
+        with open(os.path.join(folder, name), "wb") as f:
+            f.write(body)
+        text += "\t".join([e["code"], e["name"], name, str(len(body)), e.get("sha256") or hashlib.sha256(body).hexdigest(), ",".join(e["crc32"])]) + "\n"
+    with open(os.path.join(folder, "index.txt"), "w") as f:
+        f.write(text)
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return "http://127.0.0.1:%d/" % srv.server_address[1], None
 
 
 _cheatsServer = None

@@ -483,6 +483,548 @@
    "shots": {
     "drive": 60
    }
+  },
+  {
+   "id": "tx3-patch-offer",
+   "rom": "AXQF",
+   "patch_list": [
+    {
+     "code": "AXQF",
+     "name": "English translation v1.0",
+     "file": "Taxi 3 (English) v1.0.ips",
+     "crc32": [
+      "2d2b0c11"
+     ]
+    }
+   ],
+   "rules": [
+    "GEN-39"
+   ],
+   "config": {},
+   "desc": "the patch collection has the English translation: the pause menu's Patches says so; the page offers it first; A downloads it and switches it on, and the game restarts in English",
+   "input": [
+    [
+     120,
+     "HOME"
+    ],
+    [
+     123,
+     "-"
+    ],
+    [
+     135,
+     "DOWN"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     143,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
+    ],
+    [
+     148,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     183,
+     "-"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     233,
+     "-"
+    ],
+    [
+     280,
+     "B"
+    ],
+    [
+     283,
+     "-"
+    ],
+    [
+     310,
+     "RIGHT"
+    ],
+    [
+     313,
+     "-"
+    ],
+    [
+     318,
+     "A"
+    ],
+    [
+     321,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 170,
+    "page": 220,
+    "got": 270,
+    "after": 900
+   },
+   "golden": [
+    "menu",
+    "page",
+    "got"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "match": "patches: downloaded .*Taxi%203%20\\(English\\)%20v1\\.0\\.ips",
+     "rule": "GEN-39",
+     "what": "downloaded"
+    },
+    {
+     "type": "log",
+     "match": "patches: Taxi 3 \\(English\\) v1\\.0\\.ips downloaded and switched on",
+     "rule": "GEN-39",
+     "what": "switched on"
+    },
+    {
+     "type": "log",
+     "match": "ROM: CRC32 39f2e6fd",
+     "rule": "GEN-39",
+     "what": "the game restarted with it"
+    }
+   ]
+  },
+  {
+   "id": "tx3-patch-offer-list",
+   "kind": "library",
+   "rom": "AXQF",
+   "patch_list": [
+    {
+     "code": "AXQF",
+     "name": "English translation v1.0",
+     "file": "Taxi 3 (English) v1.0.ips",
+     "crc32": [
+      "2d2b0c11"
+     ]
+    }
+   ],
+   "rules": [
+    "GEN-39"
+   ],
+   "desc": "the same from the game list: Game options' Patches says so, and the page downloads it",
+   "input": [
+    [
+     60,
+     "Y"
+    ],
+    [
+     63,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     103,
+     "-"
+    ],
+    [
+     108,
+     "DOWN"
+    ],
+    [
+     111,
+     "-"
+    ],
+    [
+     116,
+     "DOWN"
+    ],
+    [
+     119,
+     "-"
+    ],
+    [
+     170,
+     "A"
+    ],
+    [
+     173,
+     "-"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     233,
+     "-"
+    ],
+    [
+     280,
+     "B"
+    ],
+    [
+     283,
+     "-"
+    ]
+   ],
+   "shots": {
+    "options": 160,
+    "page": 220,
+    "got": 270,
+    "back": 320
+   },
+   "golden": [
+    "options",
+    "page",
+    "got",
+    "back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "match": "patches: Taxi 3 \\(English\\) v1\\.0\\.ips downloaded and switched on",
+     "rule": "GEN-39",
+     "what": "switched on"
+    }
+   ]
+  },
+  {
+   "id": "tx3-patch-had",
+   "rom": "AXQF",
+   "patch_list": [
+    {
+     "code": "AXQF",
+     "name": "English translation v1.0",
+     "file": "Taxi 3 (English) v1.0.ips",
+     "crc32": [
+      "2d2b0c11"
+     ],
+     "as": "Another name.ips"
+    }
+   ],
+   "patch_folder": [
+    "Taxi 3 (English) v1.0.ips"
+   ],
+   "rules": [
+    "GEN-39"
+   ],
+   "config": {},
+   "desc": "the player has the patch already, under another name: nothing is offered",
+   "input": [
+    [
+     120,
+     "HOME"
+    ],
+    [
+     123,
+     "-"
+    ],
+    [
+     135,
+     "DOWN"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     143,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
+    ],
+    [
+     148,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     183,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 170,
+    "page": 220
+   },
+   "golden": [
+    "menu",
+    "page"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "match": "patches: list fetched",
+     "rule": "GEN-39",
+     "what": "the list read"
+    }
+   ]
+  },
+  {
+   "id": "tx3-patch-other-rom",
+   "rom": "AXQF",
+   "patch_list": [
+    {
+     "code": "AXQF",
+     "name": "English translation v1.0",
+     "file": "Taxi 3 (English) v1.0.ips",
+     "crc32": [
+      "11111111"
+     ]
+    }
+   ],
+   "rules": [
+    "GEN-39"
+   ],
+   "config": {},
+   "desc": "the collection's patch is for another copy of the game: nothing is offered",
+   "input": [
+    [
+     120,
+     "HOME"
+    ],
+    [
+     123,
+     "-"
+    ],
+    [
+     135,
+     "DOWN"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     143,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
+    ],
+    [
+     148,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     183,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 170,
+    "page": 220
+   },
+   "golden": [
+    "menu",
+    "page"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "match": "patches: list fetched",
+     "rule": "GEN-39",
+     "what": "the list read"
+    }
+   ]
+  },
+  {
+   "id": "tx3-patch-auto-off",
+   "rom": "AXQF",
+   "patch_list": [
+    {
+     "code": "AXQF",
+     "name": "English translation v1.0",
+     "file": "Taxi 3 (English) v1.0.ips",
+     "crc32": [
+      "2d2b0c11"
+     ]
+    }
+   ],
+   "rules": [
+    "GEN-39"
+   ],
+   "config": {
+    "update_check": 0
+   },
+   "desc": "Automatic checks off: the pause menu doesn't look, so says nothing; opening Patches does",
+   "input": [
+    [
+     120,
+     "HOME"
+    ],
+    [
+     123,
+     "-"
+    ],
+    [
+     135,
+     "DOWN"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     143,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
+    ],
+    [
+     148,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     183,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 170,
+    "page": 220
+   },
+   "golden": [
+    "menu",
+    "page"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "match": "patches: list fetched",
+     "rule": "GEN-39",
+     "what": "the list read by the page"
+    }
+   ]
+  },
+  {
+   "id": "tx3-patch-damaged",
+   "rom": "AXQF",
+   "patch_list": [
+    {
+     "code": "AXQF",
+     "name": "English translation v1.0",
+     "file": "Taxi 3 (English) v1.0.ips",
+     "crc32": [
+      "2d2b0c11"
+     ],
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "rules": [
+    "GEN-39"
+   ],
+   "config": {},
+   "desc": "the file downloaded isn't the one the list says: the row says so, nothing is kept or switched on",
+   "input": [
+    [
+     120,
+     "HOME"
+    ],
+    [
+     123,
+     "-"
+    ],
+    [
+     135,
+     "DOWN"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     143,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
+    ],
+    [
+     148,
+     "-"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     183,
+     "-"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     233,
+     "-"
+    ]
+   ],
+   "shots": {
+    "page": 270
+   },
+   "golden": [
+    "page"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "match": "SHA-256 a03aeb10.*, the list says 0000",
+     "rule": "GEN-39",
+     "what": "refused"
+    }
+   ]
   }
  ]
 }

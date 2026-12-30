@@ -6050,6 +6050,7 @@ static void open_menu(void) {
 	menuPressed = -1;
 	menuNote[0] = 0;
 	armedItem = -1;
+	patchlist_look(cfg); /* (GEN-39) */
 }
 
 /* ---- settings in layers (docs/MENUS.md): states/prefs.cfg for all games,
@@ -6911,7 +6912,17 @@ static void qp_draw(int scr) {
 		ui_key(scr, r, rad, qpRow == QP_ACTIONS && qpCol == c ? KEY_SEL : KEY_PLAIN);
 		static const char* const* const art[5] = { qpi_key, qpi_patch, qpi_trophy, qpi_camera, icon_bug };
 		bool sel = qpRow == QP_ACTIONS && qpCol == c;
-		qp_stack(scr, r, u, sel && actEn[i], art[i], -1, acts[i], (int) ((ui_ctr_menus() ? 20 : 14) * u), NULL, qp_icon_col(sel, actEn[i]), actEn[i] ? C_TEXT : C_DIS);
+		/* GEN-39: a patch to download, in gold along the key's foot (the icon and the name above it) */
+		bool available = i == 1 && patchlist_available(cfg, romPath, emu.gameCode, emu.fileCrc);
+		SDL_Rect in = r;
+		if (available) in.h -= (int) (26 * u);
+		qp_stack(scr, in, u, sel && actEn[i], art[i], -1, acts[i], (int) ((ui_ctr_menus() ? 20 : 14) * u), NULL, qp_icon_col(sel, actEn[i]), actEn[i] ? C_TEXT : C_DIS);
+		if (available) {
+			const char* at = N_("Patch available!");
+			SDL_Rect b = { r.x + (int) (6 * u), r.y + r.h - (int) (30 * u), r.w - (int) (12 * u), (int) (24 * u) };
+			ui_fill_round(scr, b, (SDL_Color) { 196, 150, 40, 255 }, (int) (7 * u));
+			ui_font_text(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2, fit_cap_px(TF_BOLD, (int) (14 * u), b.w - (int) (12 * u), at), at, (SDL_Color) { 30, 22, 6, 255 }, 0);
+		}
 	}
 	/* All settings, Restart, Close */
 	const char* foot[3] = { N_("All settings"), qpArmed ? N_("Restart? Are you sure?") : N_("Restart"), N_("Close") };

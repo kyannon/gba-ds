@@ -1902,7 +1902,7 @@ The USA, European and Japanese releases have all been tried.
 
 While you drive, the second screen shows the mission's current goal on the taxi's blue meter, as the game's own menu does. The time, the speed and the distance to the next stop (or your place in a race) are above it, and the gas gauge is beside it.
 
-The game came out only in French. With the English translation patch on, the goal is in English too. While the game is paused, the second screen keeps everything as it was. The logo shows everywhere else.
+The game came out only in French. GBA DS offers [the English translation](https://github.com/kyannon/gba-patches/tree/main/translations/taxi-3) in the game's [Patches](Playing#patches), and with it on, the goal is in English too. While the game is paused, the second screen keeps everything as it was. The logo shows everywhere else.
 
 ## Tekken Advance
 

@@ -29,7 +29,7 @@ In the game list's Settings > System, **Reset settings to defaults** puts every 
 | `auto_load` | `1` | Pick up from the resume point when you start a game. In Settings > Games and the pause menu's Speed tab. (`auto_resume`, from older versions, sets both.) |
 | `gba_bios` | `0` | `1` runs games with your own GBA BIOS (`bios/gba_bios.bin` in the data folder) instead of the built-in one; if the file isn't a usable BIOS, the built-in one is used. Set by Settings > System > GBA BIOS in the game list (kept in `library.cfg`, which only switches it on when the file is there). See [[Playing#a-state-saved-with-a-gba-bios]]. |
 | `show_rom_path` | `0` | `1` to `4` show the selected game's full path and file name under the Play / Quit hints on the game list's other screen, and the game's at the bottom of the other screen in the pause menu, its letters at 1x (small) to 4x their size; `0` is off. Set by Settings > System > Show ROM Path in the game list (kept in `library.cfg`). |
-| `update_check` | `1` | Look for a new release once a day when the game list opens, and ask before downloading it. The **Automatic checks** switch in Settings > System > Updates overrides this (kept in `states/update.cfg`). See [[Playing#updates]]. |
+| `update_check` | `1` | Look for a new release once a day when the game list opens, and ask before downloading it. The **Automatic checks** switch in Settings > System > Updates overrides this (kept in `states/update.cfg`). It also decides whether GBA DS looks for [patches to download](Playing#patches) before you open the Patches page. See [[Playing#updates]]. |
 
 ## Screens
 

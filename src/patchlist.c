@@ -1,6 +1,7 @@
 #include "patchlist.h"
 #include "i18n.h"
 #include "patch.h"
+#include "update.h"
 
 #include <ctype.h>
 #include <dirent.h>
@@ -32,10 +33,10 @@ void patchlist_shapes(int shape[][2], int n) {
 PatchInfo patchInfo[PATCH_ROWS];
 int nPatchInfo;
 bool patchBesideAt0; /* patchInfo[0] is the file beside the ROM */
-PatchRow patchRows[PATCH_ROWS + 8];
+PatchRow patchRows[PATCH_ROWS_ALL];
 
 static PatchRow* patch_row_add(int kind, const char* file, const char* label, const char* note, bool usable) {
-	if (nPatchRows >= PATCH_ROWS + 8) return NULL;
+	if (nPatchRows >= PATCH_ROWS_ALL) return NULL;
 	PatchRow* r = &patchRows[nPatchRows++];
 	memset(r, 0, sizeof(*r));
 	r->kind = kind;
@@ -209,6 +210,51 @@ void patch_label(const char* file, const PatchInfo* pi, char* out, size_t size) 
 WideEntry wideOffer[2];
 int nWideOffer;
 
+/* GEN-39: the patch collection's for this ROM file, not here yet */
+static PatchEntry getOffer[PATCH_OFFERS];
+static int nGetOffer;
+static bool lookAgain = true;
+
+void patchlist_look(const Config* cfg) {
+	lookAgain = true;
+	bool automatic = cfg->updateCheck;
+#ifdef GBADS_UPDATES
+	UpdateInfo u;
+	update_info(&u);
+	automatic = u.autoOn; /* (Settings > System > Updates > Automatic checks) */
+#endif
+	if (automatic) patchdl_refresh(cfg->stateDir, false);
+	else patchdl_cached(cfg->stateDir); /* (as it was when Patches was last opened) */
+}
+
+bool patchlist_available(const Config* cfg, const char* rom, const char* code, uint32_t fileCrc) {
+	static char forCode[5];
+	static uint32_t forCrc;
+	static int gen = -1;
+	static bool available;
+	int g = patchdl_generation();
+	if (!lookAgain && g == gen && forCrc == fileCrc && !strncmp(forCode, code, 4)) return available;
+	lookAgain = false;
+	gen = g;
+	forCrc = fileCrc;
+	snprintf(forCode, sizeof(forCode), "%.4s", code);
+	char dir[1100];
+	PatchEntry one;
+	patch_folder(cfg, rom, code, dir, sizeof(dir), false);
+	available = patchdl_offers(code, fileCrc, dir, rom, &one, 1) > 0;
+	return available;
+}
+
+bool patchlist_download(const PatchRow* r, char* file, size_t fileSize, char* err, size_t errSize) {
+	snprintf(file, fileSize, "%s", r->file);
+	snprintf(err, errSize, "Couldn't download it");
+	for (int i = 0; r->kind == PR_DOWNLOAD && i < nWideOffer; ++i)
+		if (!strcmp(wideOffer[i].file, file)) return widedl_fetch(&wideOffer[i], patchDir, err, errSize);
+	for (int i = 0; r->kind == PR_GET && i < nGetOffer; ++i)
+		if (!strcmp(getOffer[i].file, file)) return patchdl_fetch(&getOffer[i], patchDir, err, errSize);
+	return false;
+}
+
 /* WS-1: switching a widescreen patch on switches the others off */
 void patch_wide_alone(const char* file) {
 	for (int i = 0; i < patchChoice.nOn;) {
@@ -232,6 +278,15 @@ void patchlist_rebuild(void) {
 	if (!patch_choice_same(&patchChoice, &patchStarted))
 		patch_row_add(PR_RESTART, NULL, "Patches changed since the game started",
 		              "The patches have changed since the game started. Restart to play with them, or they're used from the next start", true);
+	/* GEN-39: what the patch collection has for this ROM, first */
+	lookAgain = true;
+	nGetOffer = patchdl_offers(plCode, plFileCrc, patchDir, plRom, getOffer, PATCH_OFFERS);
+	if (nGetOffer) patch_row_add(PR_HEADER, NULL, tr("Patch available!"), NULL, false);
+	for (int i = 0; i < nGetOffer; ++i) {
+		char label[300];
+		snprintf(label, sizeof(label), tr("Download %s"), getOffer[i].name);
+		patch_row_add(PR_GET, getOffer[i].file, label, tr("Made for this copy of the game. Press A to download it and switch it on"), true);
+	}
 	patch_row_add(PR_SAVE, NULL, "Separate battery save",
 	              "With a patch on, the game keeps a separate battery save (\"<game> + <patch>\"). Off, it shares the original's", true);
 	patch_row_add(PR_STATES, NULL, "Separate save states",
@@ -381,6 +436,7 @@ void patchlist_scan(const Config* cfg) {
 	size_t romN = 0;
 	uint8_t* rom = emu_rom_read_all(plRom, &romN);
 	uint32_t romCrc = rom ? doCrc32(rom, romN) : 0;
+	if (!plFileCrc) plFileCrc = romCrc; /* (from the game list: not known until now) */
 	char beside[1024];
 	patchBesideAt0 = patch_find(plRom, beside, sizeof(beside));
 	if (patchBesideAt0) {
@@ -410,4 +466,5 @@ void patchlist_scan(const Config* cfg) {
 	}
 	free(rom);
 	widedl_refresh(cfg->stateDir); /* (WS-6: the list of GBA DS's widescreen patches, fetched once a run) */
+	patchdl_refresh(cfg->stateDir, true); /* (GEN-39) */
 }

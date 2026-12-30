@@ -38,4 +38,12 @@ const WideEntry* widedl_nearest(const WideEntry* e, int n, int w, int h);
 /* download e into dir (blocking; a few KB), checked; false and err if not */
 bool widedl_fetch(const WideEntry* e, const char* dir, char* err, size_t errSize);
 
+/* the parts patchdl.c shares: the app's name for a server, a path under base as
+ * a URL, and a file downloaded into dir as `file`, kept only if its SHA-256 is
+ * right (blocking; `what` starts its log lines). Not in the web build. */
+const char* widedl_user_agent(void);
+void widedl_url(const char* base, const char* path, char* out, size_t size);
+bool widedl_download(const char* what, const char* base, const char* path, const char* sha256, const char* dir, const char* file, char* err,
+                     size_t errSize);
+
 #endif

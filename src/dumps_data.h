@@ -833,7 +833,7 @@ static const KnownPatch knownPatches[] = {
 	{ "BMXE", 0x02f9f58b, 23869, 0x5c61a844, 0x4c0e3216, "colour", "Color improvement v2", "Metroid - Zero Mission (USA, Australia)", true },
 	{ "AMTE", 0x04198374, 25355, 0x6c75479c, 0x9ea6ec8e, "colour", "Color improvement v1.0", "Metroid Fusion (USA)", true },
 	{ "A3UJ", 0x074595ff, 1381012, 0x42ac9cb9, 0xb439dc34, "translation", "Polish (fan translation)", "Mother 3 (Japan)", true },
-	{ "AXQF", 0x07bd72f9, 40039, 0x2d2b0c11, 0x39f2e6fd, "translation", "English v1.0 (GBA DS's own: `translations/taxi-3`)", "Taxi 3 (France)", true },
+	{ "AXQF", 0x07bd72f9, 40039, 0x2d2b0c11, 0x39f2e6fd, "translation", "English v1.0 (kyannon/gba-patches)", "Taxi 3 (France)", true },
 	{ "B3DJ", 0x0cad4576, 443600, 0x2d6e4c3b, 0x7d5ec993, "translation", "The Legendary Starfy 3 English v1.0.5 (Starfy translation patches)", "Densetsu no Stafy 3 (Japan) (Rev 1)", true },
 	{ "AZLE", 0x18ef1718, 3850, 0x8e91cd13, 0xabd1a38b, "voice removal", "Voice removal v0.1", "Legend of Zelda, The - A Link to the Past & Four Swords (USA)", true },
 	{ "BZ6P", 0x1ae6602b, 43, 0x00000000, 0x00000000, "colour", "Color restoration: lightning (optional)", "", false },

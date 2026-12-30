@@ -713,6 +713,12 @@ release zip, which replaces the main install.
   `GBADS_WIDE_URL` overrides) and downloads a patch, SHA-256 checked; the Patches
   menu offers the one for each screen's shape (`PR_DOWNLOAD`), and one widescreen
   patch is on at a time (`patch_wide_alone`).
+  Every other patch of GBA DS's own is in the patch collection, the repository
+  kyannon/gba-patches (GEN-39; Taxi 3's translation moved there Dec 29, 2026): `src/patchdl.c`
+  reads its `index.txt` from `main`, whatever branch the build is from (`GBADS_PATCHES_URL`
+  overrides), `patchlist_available` says whether "Patch available!" shows, and the Patches page
+  offers them first (`PR_GET`). A new patch goes there (its README says how; run its
+  `tools/index.py`), and players see it with no new release.
   State files (issue #39): loading (and `emu_state_file_kind` /
   `_rom_crc` / `_get_extra`) takes mGBA's own files and RetroArch's /
   BananaFront's (`RASTATE`, RZIP-compressed (zlib, or zstd since issue #78: the

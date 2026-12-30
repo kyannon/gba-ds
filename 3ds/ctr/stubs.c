@@ -81,6 +81,7 @@ int pclose(FILE* f) {
 #include "chtdl.h"
 #include "upscale.h"
 #include "widedl.h"
+#include "patchdl.h"
 #include <unistd.h>
 
 bool chtdl_built(void) {
@@ -114,6 +115,29 @@ const WideEntry* widedl_nearest(const WideEntry* e, int n, int w, int h) {
 	return NULL;
 }
 bool widedl_fetch(const WideEntry* e, const char* dir, char* err, size_t errSize) {
+	(void) e, (void) dir;
+	if (errSize) snprintf(err, errSize, "not on a 3DS");
+	return false;
+}
+
+void patchdl_refresh(const char* stateDir, bool now) {
+	(void) stateDir, (void) now;
+}
+void patchdl_cached(const char* stateDir) {
+	(void) stateDir;
+}
+int patchdl_generation(void) {
+	return 0;
+}
+bool patchdl_known(const char* code) {
+	(void) code;
+	return false;
+}
+int patchdl_offers(const char* code, uint32_t fileCrc, const char* dir, const char* rom, PatchEntry* out, int max) {
+	(void) code, (void) fileCrc, (void) dir, (void) rom, (void) out, (void) max;
+	return 0;
+}
+bool patchdl_fetch(const PatchEntry* e, const char* dir, char* err, size_t errSize) {
 	(void) e, (void) dir;
 	if (errSize) snprintf(err, errSize, "not on a 3DS");
 	return false;
