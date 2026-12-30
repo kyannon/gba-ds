@@ -2193,7 +2193,7 @@ msgstr "標誌背景"
 msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
 msgstr "副屏只顯示標誌時，標誌後面的背景。黑色與 OLED 螢幕融為一體。"
 
-msgid "Dark grey"
+msgid "Dark gray"
 msgstr "深灰"
 
 msgid "Black"
@@ -2443,7 +2443,7 @@ msgstr "單獨按住或與熱鍵鍵一起按住。遊戲收不到這個鍵"
 msgid "hq2x"
 msgstr "hq2x"
 
-msgid "In colour"
+msgid "In color"
 msgstr "彩色"
 
 msgid "In monochrome"
