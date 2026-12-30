@@ -4124,13 +4124,40 @@ static void srx_full(const SrxGame* g, uint32_t* pic, int y0, int y1) {
 	const bool grid = p == 8;
 	uint32_t* norm = g->shade ? malloc(GBA_W * GBA_H * 4) : src;
 	if (!norm) norm = src;
+	/* D's background: black or a shade of the grid's blue, joined to one of the grid's lines (some blue). A portrait's
+	 * black, closed in by its frame, is no background, so no grid is drawn over it (owner's bug report, Dec 29). With
+	 * (almost) no blue (the grid at its darkest) every black pixel is background, as before */
+	uint8_t* bg = NULL;
+	if (grid && norm != src && (bg = calloc(GBA_W * GBA_H, 1))) {
+		int* stack = malloc(GBA_W * GBA_H * sizeof(int));
+		int sp = 0, seeds = 0;
+#define SRX_DARK(c) ((c) <= 0xA50000u && !((c) & 0xFFFF))
+		for (int i = 0; stack && i < GBA_W * GBA_H; ++i) {
+			const uint32_t c = src[i] & 0xFFFFFF;
+			if (c && SRX_DARK(c)) bg[i] = 1, stack[sp++] = i, ++seeds;
+		}
+		while (sp) {
+			const int i = stack[--sp], x = i % GBA_W;
+			const int nb[4] = { x > 0 ? i - 1 : -1, x < GBA_W - 1 ? i + 1 : -1, i - GBA_W, i + GBA_W };
+			for (int k = 0; k < 4; ++k) {
+				const int j = nb[k];
+				if (j < 0 || j >= GBA_W * GBA_H || bg[j]) continue;
+				const uint32_t c = src[j] & 0xFFFFFF;
+				if (SRX_DARK(c)) bg[j] = 1, stack[sp++] = j;
+			}
+		}
+		free(stack);
+		if (seeds < 500) free(bg), bg = NULL; /* (a few blue pixels, not the grid's lines: the grid at its darkest) */
+	}
 	if (norm != src) {
 		for (int i = 0; i < GBA_W * GBA_H; ++i) {
 			const uint32_t c = src[i] & 0xFFFFFF;
-			/* (D's grid pulses from black to 0xA50000 and back: any shade of it is background) */
-			norm[i] = c == g->shade || (grid && c <= 0xA50000u && !(c & 0xFFFF)) ? g->shadeAs : c;
+			/* (D's grid pulses from black to 0xA50000 and back: any shade of it is background; 0x010101 marks a black
+			 * that isn't, made black again at the end) */
+			norm[i] = c == g->shade ? g->shadeAs : grid && SRX_DARK(c) ? (!bg || bg[i] ? g->shadeAs : 0x010101) : c;
 		}
 	}
+	free(bg);
 	int cand[GBA_H], nc = 0;
 	for (int r = y0 + 1; r < y1; ++r) {
 		if (!memcmp(norm + r * GBA_W, norm + (r - 1) * GBA_W, GBA_W * 4) && !memcmp(norm + (r + 1) * GBA_W, norm + r * GBA_W, GBA_W * 4))
@@ -4190,7 +4217,8 @@ static void srx_full(const SrxGame* g, uint32_t* pic, int y0, int y1) {
 			}
 		}
 	}
-	for (int i = 0; i < GBA_W * GBA_H; ++i) pic[i] |= 0xFF000000u;
+	for (int i = 0; i < GBA_W * GBA_H; ++i) pic[i] = (grid && (pic[i] & 0xFFFFFF) == 0x010101 ? 0 : pic[i]) | 0xFF000000u;
+#undef SRX_DARK
 	if (norm != src) free(norm);
 	free(src), free(out);
 }
@@ -4491,6 +4519,23 @@ static void srx_settle(const SrxGame* g, Emu* s) {
 
 /* B on the copy: its window, if the cursor is on a unit (it changes most of the screen; on an empty square, nothing
  * or the terrain's small panel). `before` is the frame before B */
+/* D's grid pulses from black to blue: its window or Mission screen taken at the frame with the most blue in the next
+ * 40, so the grid's lines show where the background is (SRTD-7; a portrait's black isn't, owner's report, Dec 29) */
+static void srx_bluest(const SrxGame* g, Emu* s, uint32_t* out) {
+	if (g->period != 8) return;
+	uint32_t* f = malloc(GBA_W * GBA_H * 4);
+	if (!f) return;
+	int best = -1;
+	for (int k = 0; k < 40 && !emu_cancelled(s); ++k) {
+		if (k) aw_run(s, 0, 1);
+		emu_fb_copy(s, f);
+		int n = 0;
+		for (int i = 0; i < GBA_W * GBA_H; ++i) n += (f[i] & 0xFFFF) == 0 && (f[i] >> 16 & 0xFF) >= 0x40;
+		if (n > best) best = n, memcpy(out, f, GBA_W * GBA_H * 4);
+	}
+	free(f);
+}
+
 static bool srx_bwin(const SrxGame* g, Emu* s, uint32_t at, const uint32_t* before, uint32_t* out) {
 	aw_tap(s, K_B, 1);
 	aw_run(s, 0, 30);
@@ -4503,6 +4548,7 @@ static bool srx_bwin(const SrxGame* g, Emu* s, uint32_t at, const uint32_t* befo
 		for (int x = 0; x < GBA_W; ++x) keep++, kept += ((before[y * GBA_W + x] ^ out[y * GBA_W + x]) & 0xFFFFFF) == 0;
 	}
 	if (kept * 4 < keep * 3) return false;
+	srx_bluest(g, s, out);
 	if (g == &srxA) srxa_window(out);
 	else srx_full(g, out, g->winY0, g->winY1);
 	return true;
@@ -4550,6 +4596,7 @@ static bool srx_mission(const SrxGame* g, Emu* s, const void* state, uint32_t* o
 		/* (on a unit, A opened its commands, and their third item, 精神, a list with its own highlight: not it) */
 		/* (and the Mission screen is dark all over, the map with a question on it isn't) */
 		if (emu_read8(s, g->mode) != g->over || srx_changed(srxPrev, out) < SRX_WHOLE || srx_hl(g, out) >= 50 || !srx_dark(out)) continue;
+		srx_bluest(g, s, out);
 		if (g == &srxA) srxa_mission(out);
 		else srx_full(g, out, g->misY0, g->misY1);
 		srxHaveMis = true, srxMisStale = false;

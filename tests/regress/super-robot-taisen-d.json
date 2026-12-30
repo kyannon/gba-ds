@@ -972,6 +972,43 @@
      "shot": "after"
     }
    ]
+  },
+  {
+   "id": "srd-bug-portrait",
+   "rom": "A6SJ",
+   "state": "super-robot-taisen-d/bug-portrait.ss",
+   "desc": "the owner's bug report (Dec 29): an enemy's window, the grid behind its boxes but not over the portrait's black",
+   "rules": [
+    "SRTD-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "checks": [
+    {
+     "rule": "SRTD-7",
+     "what": "the portrait with no grid line through it",
+     "type": "uniform",
+     "rect": [
+      44,
+      876,
+      52,
+      884
+     ],
+     "color": "000000",
+     "frac": 0.5,
+     "shot": "shot"
+    }
+   ]
   }
  ]
 }
