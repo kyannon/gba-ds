@@ -388,6 +388,63 @@
      "shot": "shot"
     }
    ]
+  },
+  {
+   "id": "srr-restart",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/bug-separate.ss",
+   "desc": "the owner's bug report (D, Dec 29): restarted in a battle, the game boots: the logo, not the last unit's window",
+   "rules": [
+    "SRTR-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     420,
+     "LOAD:super-robot-taisen-r/boot.ss"
+    ],
+    [
+     421,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 400,
+    "after": 900
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-2",
+     "what": "a picture in the battle",
+     "shot": "before"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-1",
+     "what": "the logo once the game boots",
+     "shot": "after"
+    }
+   ]
   }
  ]
 }

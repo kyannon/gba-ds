@@ -4622,7 +4622,11 @@ static const char* srx_compose(const SrxGame* g, Emu* s, const void* state, uint
 		const int scen = emu_read8(s, g->scen);
 		/* (the map flag isn't kept through a battle: A's is 0 in its battle scenes, D's from a battle scene to the next
 		 * time the cursor is free; so a battle known is forgotten when the scenario changes, at the intermission too) */
-		if (scen != srxScen || (!loaded && !scene && !srxBattle)) srx_forget(), srxFreeLast = false;
+		/* the map flag, the mode and the turn all 0: the game booting (GBA DS's restart, or the game's own soft reset)
+		 * or A's intermission; the battle forgotten (owner's bug report, Dec 29: D restarted from a battle scene kept
+		 * the unit's window through the boot screens; D's first scenario is number 0, as at boot) */
+		const bool booting = !loaded && !scene && mode == 0 && ph == 0;
+		if (scen != srxScen || (!loaded && !scene && !srxBattle) || booting) srx_forget(), srxFreeLast = false;
 		srxScen = scen;
 	}
 	const bool freeWas = srxFreeLast;
