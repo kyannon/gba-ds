@@ -621,7 +621,7 @@ void config_usage(const char* argv0) {
 #define ARR(a) a, (int) (sizeof(a) / sizeof(a[0]))
 static const SettingChoice chCombo[] = { { "none", "Off", 0 }, { "select+start", "On", 0 } };
 static const SettingChoice chPauseMenu[] = { { "tap", "Tap the screen or HOME", 0 }, { "home", "HOME only", 1 } };
-static const SettingChoice chLogoBg[] = { { "grey", "Dark grey", 0 }, { "black", "Black", 1 } };
+static const SettingChoice chLogoBg[] = { { "grey", "Dark gray", 0 }, { "black", "Black", 1 } };
 static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Light", 1 } };
 static const SettingChoice chAccent[] = {
 	{ "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "red", "Red", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
@@ -638,7 +638,7 @@ static const SettingChoice chGbPalette[] = {
 	{ "own", "The game's own", 0 }, { "dmg", "DMG", 0 }, { "pocket", "Pocket", 0 }, { "light", "Light", 0 }, { "gray", "Grayscale", 0 }, { "sgb", "Super Game Boy", 0 },
 };
 static const SettingChoice chGbBorder[] = { { "none", "None", 0 }, { "sgb", "Super Game Boy", 0 } };
-static const SettingChoice chGbDual[] = { { "colour", "In colour", 0 }, { "mono", "In black and white", 0 } };
+static const SettingChoice chGbDual[] = { { "colour", "In color", 0 }, { "mono", "In black and white", 0 } };
 static const SettingChoice chGbCorrection[] = { { "same", "As GBA", 0 }, { "off", "Off", 0 }, { "gbc", "Game Boy Color", 0 }, { "gba", "Game Boy Advance", 0 } };
 static const SettingChoice chGbGhosting[] = { { "same", "As GBA", 0 }, { "off", "Off", 0 }, { "light", "Light", 0 }, { "smart", "Smart", 0 }, { "strong", "Strong", 0 } };
 static const SettingChoice chGbShader[] = { { "same", "As GBA", 0 }, { "off", "Off", 0 }, { "grid", "LCD grid", 0 }, { "scanlines", "Scanlines", 0 }, { "soft", "Soft cells", 0 }, { "dots", "Dot matrix", 0 } };
@@ -713,7 +713,7 @@ static const Setting settingsTable[] = {
 	{ "bezel_logo", "Bezel logo", SF_BOOL, OFFB(bezelLogo), ARR(chOnOff), 0, 0, 0, NULL, "The GBA DS logo on the bezel." },
 	{ "show_fps", "Show FPS", SF_BOOL, OFFB(showFps), ARR(chOnOff), 0, 0, 0, NULL, "Shows frames per second above the game." },
 
-	{ "theme", "Menu look", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "The menus' buttons, dark grey or light grey like the web player's." },
+	{ "theme", "Menu look", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "The menus' buttons, dark gray or light gray like the web player's." },
 	{ "accent", "Menu color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The color the menus use for what's selected." },
 	{ "brightness_match", "Match screen brightness", SF_BOOL, OFFB(brightMatch), ARR(chOnOff), 0, 0, 0, NULL, "The bottom screen uses the top screen's brightness." },
 	{ "brightness_top", "Top screen brightness", SF_INT, OFFB(brightTop), NULL, 0, 20, 100, 10, "%", "Darkens the top screen within GBA DS only. Your device's own brightness isn't changed." },
