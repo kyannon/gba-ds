@@ -1,0 +1,2457 @@
+{
+ "game": "Super Robot Taisen A",
+ "rules": "docs/games/super-robot-taisen-a.md",
+ "cases": [
+  {
+   "id": "sra-logo-asrj",
+   "kind": "logo",
+   "rom": "ASRJ",
+   "desc": "ASRJ logo extraction",
+   "rules": [
+    "GEN-1",
+    "SRTA-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "sra-intermission",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/intermission.ss",
+   "desc": "the intermission: the logo",
+   "rules": [
+    "SRTA-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTA-1",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "sra-talk",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/talk.ss",
+   "desc": "a conversation in the middle of a battle: the logo",
+   "rules": [
+    "SRTA-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTA-1",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "sra-scene",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/scene.ss",
+   "desc": "a state loaded in a battle scene in the enemy's turn: the logo",
+   "rules": [
+    "SRTA-1",
+    "SRTA-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTA-2",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "sra-mission",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/empty.ss",
+   "desc": "the cursor on an empty square: the Mission screen; the map menu keeps it",
+   "rules": [
+    "SRTA-2",
+    "SRTA-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     460,
+     "-"
+    ]
+   ],
+   "shots": {
+    "free": 400,
+    "menu": 620
+   },
+   "golden": [
+    "free"
+   ],
+   "checks": [
+    {
+     "rule": "SRTA-2",
+     "what": "the Mission screen, not the logo",
+     "type": "not_uniform",
+     "shot": "free",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTA-2",
+     "what": "kept with the map menu open",
+     "type": "same",
+     "a": {
+      "shot": "free",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sra-hover",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/map.ss",
+   "desc": "the cursor on one of the player's units: its window; A picks it: held",
+   "rules": [
+    "SRTA-4",
+    "SRTA-5",
+    "SRTA-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     460,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hover": 400,
+    "picked": 620
+   },
+   "golden": [
+    "hover"
+   ],
+   "checks": [
+    {
+     "rule": "SRTA-4",
+     "what": "its window, not the logo",
+     "type": "not_uniform",
+     "shot": "hover",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTA-5",
+     "what": "held as it's picked",
+     "type": "same",
+     "a": {
+      "shot": "hover",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "picked",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sra-enemy-attack",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/empty.ss",
+   "desc": "the cursor resting (the player's units' windows taken), the phase ended from the map menu: the enemy's attack shows the window of the unit attacked",
+   "rules": [
+    "SRTA-6"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     700,
+     "A"
+    ],
+    [
+     710,
+     "-"
+    ],
+    [
+     760,
+     "A"
+    ],
+    [
+     770,
+     "-"
+    ],
+    [
+     820,
+     "A"
+    ],
+    [
+     830,
+     "-"
+    ],
+    [
+     880,
+     "A"
+    ],
+    [
+     890,
+     "-"
+    ]
+   ],
+   "shots": {
+    "free": 400,
+    "forecast": 1800
+   },
+   "golden": [
+    "forecast"
+   ],
+   "checks": [
+    {
+     "rule": "SRTA-6",
+     "what": "a window, not the logo",
+     "type": "not_uniform",
+     "shot": "forecast",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTA-6",
+     "what": "not the Mission screen",
+     "type": "differs",
+     "a": {
+      "shot": "free",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "forecast",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sra-rec-turn",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/rec-turn.ss",
+   "desc": "the owner's recording (Dec 29): Light picked and his attack; his window through the battle scenes (the map flag is 0 in them)",
+   "rules": [
+    "SRTA-5",
+    "SRTA-7"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     85,
+     "UP"
+    ],
+    [
+     93,
+     "-"
+    ],
+    [
+     163,
+     "DOWN"
+    ],
+    [
+     170,
+     "-"
+    ],
+    [
+     230,
+     "UP"
+    ],
+    [
+     236,
+     "-"
+    ],
+    [
+     322,
+     "LEFT"
+    ],
+    [
+     327,
+     "-"
+    ],
+    [
+     376,
+     "B"
+    ],
+    [
+     382,
+     "-"
+    ],
+    [
+     434,
+     "B"
+    ],
+    [
+     440,
+     "-"
+    ],
+    [
+     465,
+     "LEFT"
+    ],
+    [
+     470,
+     "-"
+    ],
+    [
+     555,
+     "DOWN"
+    ],
+    [
+     563,
+     "-"
+    ],
+    [
+     615,
+     "LEFT"
+    ],
+    [
+     621,
+     "-"
+    ],
+    [
+     1717,
+     "RIGHT"
+    ],
+    [
+     1723,
+     "-"
+    ],
+    [
+     1800,
+     "UP"
+    ],
+    [
+     1805,
+     "-"
+    ],
+    [
+     2120,
+     "RIGHT"
+    ],
+    [
+     2125,
+     "-"
+    ],
+    [
+     2143,
+     "RIGHT"
+    ],
+    [
+     2150,
+     "-"
+    ],
+    [
+     2224,
+     "A"
+    ],
+    [
+     2230,
+     "-"
+    ],
+    [
+     2248,
+     "A"
+    ],
+    [
+     2256,
+     "-"
+    ],
+    [
+     2268,
+     "UP"
+    ],
+    [
+     2273,
+     "-"
+    ],
+    [
+     2277,
+     "UP"
+    ],
+    [
+     2283,
+     "-"
+    ],
+    [
+     2292,
+     "A"
+    ],
+    [
+     2300,
+     "-"
+    ],
+    [
+     2331,
+     "A"
+    ],
+    [
+     2338,
+     "-"
+    ],
+    [
+     2367,
+     "A"
+    ],
+    [
+     2374,
+     "-"
+    ],
+    [
+     2420,
+     "UP"
+    ],
+    [
+     2425,
+     "-"
+    ],
+    [
+     2433,
+     "LEFT"
+    ],
+    [
+     2440,
+     "-"
+    ],
+    [
+     2447,
+     "A"
+    ],
+    [
+     2454,
+     "-"
+    ],
+    [
+     2491,
+     "A"
+    ],
+    [
+     2498,
+     "-"
+    ],
+    [
+     2644,
+     "A"
+    ],
+    [
+     2655,
+     "-"
+    ],
+    [
+     2826,
+     "A"
+    ],
+    [
+     2840,
+     "-"
+    ],
+    [
+     3717,
+     "A"
+    ],
+    [
+     3727,
+     "-"
+    ]
+   ],
+   "shots": {
+    "picked": 2401,
+    "scene": 3301,
+    "scene2": 3901
+   },
+   "golden": [
+    "picked"
+   ],
+   "checks": [
+    {
+     "rule": "SRTA-5",
+     "what": "his window, not the logo",
+     "type": "not_uniform",
+     "shot": "picked",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTA-5",
+     "what": "held in the battle scene",
+     "type": "same",
+     "a": {
+      "shot": "picked",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "scene",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    },
+    {
+     "rule": "SRTA-5",
+     "what": "and to its end",
+     "type": "same",
+     "a": {
+      "shot": "picked",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "scene2",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sra-rec-spirit",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/rec-spirit.ss",
+   "desc": "the owner's recording (Dec 29): Jun's spirit list opened from her commands, then the cursor on an empty square: the Mission screen, not the spirit list",
+   "rules": [
+    "SRTA-2"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     62,
+     "A"
+    ],
+    [
+     67,
+     "-"
+    ],
+    [
+     97,
+     "A"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     282,
+     "A"
+    ],
+    [
+     288,
+     "-"
+    ],
+    [
+     303,
+     "A"
+    ],
+    [
+     308,
+     "-"
+    ],
+    [
+     313,
+     "A"
+    ],
+    [
+     319,
+     "-"
+    ],
+    [
+     324,
+     "A"
+    ],
+    [
+     330,
+     "-"
+    ],
+    [
+     334,
+     "A"
+    ],
+    [
+     340,
+     "-"
+    ],
+    [
+     345,
+     "A"
+    ],
+    [
+     350,
+     "-"
+    ],
+    [
+     374,
+     "RIGHT"
+    ],
+    [
+     381,
+     "-"
+    ],
+    [
+     610,
+     "RIGHT"
+    ],
+    [
+     619,
+     "-"
+    ],
+    [
+     633,
+     "A"
+    ],
+    [
+     640,
+     "-"
+    ],
+    [
+     648,
+     "A"
+    ],
+    [
+     654,
+     "-"
+    ],
+    [
+     674,
+     "A"
+    ],
+    [
+     681,
+     "-"
+    ],
+    [
+     698,
+     "A"
+    ],
+    [
+     704,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ],
+    [
+     727,
+     "-"
+    ],
+    [
+     740,
+     "A"
+    ],
+    [
+     746,
+     "-"
+    ],
+    [
+     760,
+     "A"
+    ],
+    [
+     766,
+     "-"
+    ],
+    [
+     780,
+     "A"
+    ],
+    [
+     786,
+     "-"
+    ],
+    [
+     802,
+     "A"
+    ],
+    [
+     810,
+     "-"
+    ],
+    [
+     822,
+     "A"
+    ],
+    [
+     828,
+     "-"
+    ],
+    [
+     837,
+     "A"
+    ],
+    [
+     843,
+     "-"
+    ],
+    [
+     853,
+     "A"
+    ],
+    [
+     859,
+     "-"
+    ],
+    [
+     869,
+     "A"
+    ],
+    [
+     875,
+     "-"
+    ],
+    [
+     887,
+     "A"
+    ],
+    [
+     893,
+     "-"
+    ],
+    [
+     906,
+     "A"
+    ],
+    [
+     912,
+     "-"
+    ],
+    [
+     922,
+     "A"
+    ],
+    [
+     928,
+     "-"
+    ],
+    [
+     936,
+     "A"
+    ],
+    [
+     943,
+     "-"
+    ],
+    [
+     953,
+     "A"
+    ],
+    [
+     959,
+     "-"
+    ],
+    [
+     1372,
+     "A"
+    ],
+    [
+     1378,
+     "-"
+    ],
+    [
+     1384,
+     "A"
+    ],
+    [
+     1389,
+     "-"
+    ],
+    [
+     1394,
+     "A"
+    ],
+    [
+     1399,
+     "-"
+    ],
+    [
+     1416,
+     "A"
+    ],
+    [
+     1422,
+     "-"
+    ],
+    [
+     1427,
+     "A"
+    ],
+    [
+     1433,
+     "-"
+    ],
+    [
+     1449,
+     "A"
+    ],
+    [
+     1453,
+     "-"
+    ],
+    [
+     1458,
+     "A"
+    ],
+    [
+     1464,
+     "-"
+    ],
+    [
+     1481,
+     "A"
+    ],
+    [
+     1486,
+     "-"
+    ],
+    [
+     1491,
+     "A"
+    ],
+    [
+     1497,
+     "-"
+    ],
+    [
+     1513,
+     "A"
+    ],
+    [
+     1518,
+     "-"
+    ],
+    [
+     1524,
+     "A"
+    ],
+    [
+     1529,
+     "-"
+    ],
+    [
+     1683,
+     "A"
+    ],
+    [
+     1689,
+     "-"
+    ],
+    [
+     1694,
+     "A"
+    ],
+    [
+     1700,
+     "-"
+    ],
+    [
+     1706,
+     "A"
+    ],
+    [
+     1713,
+     "-"
+    ],
+    [
+     2022,
+     "A"
+    ],
+    [
+     2029,
+     "-"
+    ],
+    [
+     2035,
+     "A"
+    ],
+    [
+     2040,
+     "-"
+    ],
+    [
+     2045,
+     "A"
+    ],
+    [
+     2052,
+     "-"
+    ],
+    [
+     2058,
+     "A"
+    ],
+    [
+     2065,
+     "-"
+    ],
+    [
+     2070,
+     "A"
+    ],
+    [
+     2077,
+     "-"
+    ],
+    [
+     2083,
+     "A"
+    ],
+    [
+     2090,
+     "-"
+    ],
+    [
+     2097,
+     "A"
+    ],
+    [
+     2104,
+     "-"
+    ],
+    [
+     2109,
+     "A"
+    ],
+    [
+     2116,
+     "-"
+    ],
+    [
+     2124,
+     "A"
+    ],
+    [
+     2132,
+     "-"
+    ],
+    [
+     2141,
+     "A"
+    ],
+    [
+     2148,
+     "-"
+    ],
+    [
+     2158,
+     "A"
+    ],
+    [
+     2165,
+     "-"
+    ],
+    [
+     2174,
+     "A"
+    ],
+    [
+     2182,
+     "-"
+    ],
+    [
+     2188,
+     "A"
+    ],
+    [
+     2196,
+     "-"
+    ],
+    [
+     2199,
+     "A"
+    ],
+    [
+     2207,
+     "-"
+    ],
+    [
+     2211,
+     "A"
+    ],
+    [
+     2219,
+     "-"
+    ],
+    [
+     2223,
+     "A"
+    ],
+    [
+     2230,
+     "-"
+    ],
+    [
+     2234,
+     "A"
+    ],
+    [
+     2241,
+     "-"
+    ],
+    [
+     2246,
+     "A"
+    ],
+    [
+     2251,
+     "-"
+    ],
+    [
+     2257,
+     "A"
+    ],
+    [
+     2262,
+     "-"
+    ],
+    [
+     2267,
+     "A"
+    ],
+    [
+     2273,
+     "-"
+    ],
+    [
+     2280,
+     "A"
+    ],
+    [
+     2287,
+     "-"
+    ],
+    [
+     2442,
+     "A"
+    ],
+    [
+     2450,
+     "-"
+    ],
+    [
+     2849,
+     "A"
+    ],
+    [
+     2855,
+     "-"
+    ],
+    [
+     2868,
+     "A"
+    ],
+    [
+     2874,
+     "-"
+    ],
+    [
+     2894,
+     "A"
+    ],
+    [
+     2900,
+     "-"
+    ],
+    [
+     2906,
+     "A"
+    ],
+    [
+     2911,
+     "-"
+    ],
+    [
+     2917,
+     "A"
+    ],
+    [
+     2923,
+     "-"
+    ],
+    [
+     2929,
+     "A"
+    ],
+    [
+     2936,
+     "-"
+    ],
+    [
+     2944,
+     "A"
+    ],
+    [
+     2950,
+     "-"
+    ],
+    [
+     2955,
+     "A"
+    ],
+    [
+     2961,
+     "-"
+    ],
+    [
+     2966,
+     "A"
+    ],
+    [
+     2971,
+     "-"
+    ],
+    [
+     2976,
+     "A"
+    ],
+    [
+     2981,
+     "-"
+    ],
+    [
+     2986,
+     "A"
+    ],
+    [
+     2991,
+     "-"
+    ],
+    [
+     2996,
+     "A"
+    ],
+    [
+     3001,
+     "-"
+    ],
+    [
+     3006,
+     "A"
+    ],
+    [
+     3011,
+     "-"
+    ],
+    [
+     3016,
+     "A"
+    ],
+    [
+     3022,
+     "-"
+    ],
+    [
+     3027,
+     "A"
+    ],
+    [
+     3032,
+     "-"
+    ],
+    [
+     3037,
+     "A"
+    ],
+    [
+     3042,
+     "-"
+    ],
+    [
+     3047,
+     "A"
+    ],
+    [
+     3053,
+     "-"
+    ],
+    [
+     3057,
+     "A"
+    ],
+    [
+     3063,
+     "-"
+    ],
+    [
+     3068,
+     "A"
+    ],
+    [
+     3074,
+     "-"
+    ],
+    [
+     3079,
+     "A"
+    ],
+    [
+     3085,
+     "-"
+    ],
+    [
+     3091,
+     "A"
+    ],
+    [
+     3097,
+     "-"
+    ],
+    [
+     3102,
+     "A"
+    ],
+    [
+     3107,
+     "-"
+    ],
+    [
+     3113,
+     "A"
+    ],
+    [
+     3118,
+     "-"
+    ],
+    [
+     3123,
+     "A"
+    ],
+    [
+     3129,
+     "-"
+    ],
+    [
+     3134,
+     "A"
+    ],
+    [
+     3140,
+     "-"
+    ],
+    [
+     3144,
+     "A"
+    ],
+    [
+     3150,
+     "-"
+    ],
+    [
+     3155,
+     "A"
+    ],
+    [
+     3160,
+     "-"
+    ],
+    [
+     3165,
+     "A"
+    ],
+    [
+     3171,
+     "-"
+    ],
+    [
+     3176,
+     "A"
+    ],
+    [
+     3181,
+     "-"
+    ],
+    [
+     3187,
+     "A"
+    ],
+    [
+     3192,
+     "-"
+    ],
+    [
+     3198,
+     "A"
+    ],
+    [
+     3202,
+     "-"
+    ],
+    [
+     3260,
+     "B"
+    ],
+    [
+     3268,
+     "-"
+    ],
+    [
+     3321,
+     "RIGHT"
+    ],
+    [
+     3328,
+     "-"
+    ],
+    [
+     3334,
+     "RIGHT"
+    ],
+    [
+     3339,
+     "-"
+    ],
+    [
+     3364,
+     "LEFT"
+    ],
+    [
+     3369,
+     "-"
+    ],
+    [
+     3467,
+     "LEFT"
+    ],
+    [
+     3470,
+     "-"
+    ],
+    [
+     3530,
+     "RIGHT"
+    ],
+    [
+     3534,
+     "-"
+    ]
+   ],
+   "shots": {
+    "empty": 3556,
+    "later": 3656
+   },
+   "golden": [
+    "empty"
+   ],
+   "checks": [
+    {
+     "rule": "SRTA-2",
+     "what": "the Mission screen kept",
+     "type": "same",
+     "a": {
+      "shot": "empty",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "later",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sra-rec-gameover",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/rec-gameover.ss",
+   "desc": "the owner's recording (Dec 29): Lamia shot down, GAME OVER, then the title: the logo",
+   "rules": [
+    "SRTA-1"
+   ],
+   "input": [
+    [
+     0,
+     "A"
+    ],
+    [
+     3,
+     "-"
+    ],
+    [
+     311,
+     "A"
+    ],
+    [
+     322,
+     "-"
+    ],
+    [
+     790,
+     "A"
+    ],
+    [
+     803,
+     "-"
+    ]
+   ],
+   "shots": {
+    "over": 800,
+    "title": 1100
+   },
+   "checks": [
+    {
+     "rule": "SRTA-1",
+     "what": "the logo at GAME OVER, dimmed with the game's fade",
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "232323",
+     "frac": 0.9,
+     "shot": "over"
+    },
+    {
+     "rule": "SRTA-1",
+     "what": "and at the title after it",
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "title"
+    }
+   ],
+   "golden": [
+    "over",
+    "title"
+   ]
+  },
+  {
+   "id": "sra-enemy-window",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/enemy-window.ss",
+   "desc": "the owner's recording (Dec 29): the cursor on an enemy, B: its window rebuilt as big as the screen",
+   "rules": [
+    "SRTA-4",
+    "SRTA-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     30,
+     "B"
+    ],
+    [
+     38,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "its window",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "sra-restart",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/enemy-window.ss",
+   "desc": "the owner's bug report (D, Dec 29): restarted in a battle, the game boots: the logo, not the last unit's window",
+   "rules": [
+    "SRTA-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     30,
+     "B"
+    ],
+    [
+     38,
+     "-"
+    ],
+    [
+     420,
+     "LOAD:super-robot-taisen-a/boot.ss"
+    ],
+    [
+     421,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 400,
+    "dark": 930,
+    "after": 1200
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-2",
+     "what": "a picture in the battle",
+     "shot": "before"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-1",
+     "what": "the logo once the game boots",
+     "shot": "after"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "000000",
+     "frac": 0.9,
+     "rule": "SRTA-8",
+     "what": "black while the boot screens are black between two of them (the logo follows the game's fades)",
+     "shot": "dark"
+    }
+   ]
+  },
+  {
+   "id": "sra-gt-mission",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot1.ss",
+   "desc": "GameTranslate's English translation 1.1.6: an empty square in a battle: the Mission screen",
+   "rules": [
+    "SRTA-2",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-2",
+     "what": "an empty square in a battle: the Mission screen",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "sra-gt-hover",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot2.ss",
+   "desc": "GameTranslate's English translation 1.1.6: the cursor on a unit: its window",
+   "rules": [
+    "SRTA-4",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "the cursor on a unit: its window",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "sra-gt-talk",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot4.ss",
+   "desc": "GameTranslate's English translation 1.1.6: a conversation: the logo",
+   "rules": [
+    "SRTA-1",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-1",
+     "what": "a conversation: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "sra-gt-intermission",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot5.ss",
+   "desc": "GameTranslate's English translation 1.1.6: the intermission: the logo",
+   "rules": [
+    "SRTA-1",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-1",
+     "what": "the intermission: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "sra-gt-scene",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot6.ss",
+   "desc": "GameTranslate's English translation 1.1.6: a battle scene in the enemy's turn, the state loaded there: the logo",
+   "rules": [
+    "SRTA-2",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-2",
+     "what": "a battle scene in the enemy's turn, the state loaded there: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "sra-gt-enemy",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot7.ss",
+   "desc": "GameTranslate's English translation 1.1.6: the cursor on an enemy: its window",
+   "rules": [
+    "SRTA-4",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     30,
+     "B"
+    ],
+    [
+     38,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "the cursor on an enemy: its window",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "sra-gt-patch",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/gt-slot2.ss",
+   "desc": "GameTranslate's English translation 1.1.6: the Japanese game with the patch beside it (GEN-9): the cursor on a unit, its window",
+   "rules": [
+    "SRTA-4",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "the Japanese game with the patch beside it (GEN-9): the cursor on a unit, its window",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ],
+   "patch": "SRWA_English_v1.1.6.bps"
+  },
+  {
+   "id": "sra-gt-nextmap",
+   "rom": "ASRJ+gametranslate",
+   "state": "super-robot-taisen-a/gt-slot5.ss",
+   "desc": "the owner's report (Dec 29): the intermission's Next Map, A: the game fades to black and the logo with it, then the next scenario",
+   "rules": [
+    "SRTA-8",
+    "SRTA-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     40,
+     "RIGHT"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     80,
+     "A"
+    ],
+    [
+     86,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lit": 70,
+    "black": 160
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-1",
+     "what": "the logo at the intermission",
+     "shot": "lit"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "000000",
+     "frac": 0.9,
+     "rule": "SRTA-8",
+     "what": "black with the game after Next Map",
+     "shot": "black"
+    }
+   ]
+  },
+  {
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "id": "sra-easier-patch",
+   "desc": "the Japanese game with the Easier patch switched on (GEN-9): the cursor on a unit, its window",
+   "rules": [
+    "SRTA-3",
+    "SRTA-4"
+   ],
+   "patch_folder": [
+    "SRW-A_Easier.ips"
+   ],
+   "patch_on": "SRW-A_Easier.ips",
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "its window",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "id": "sra-easier-gt",
+   "desc": "the English translation, then the Easier patch, both switched on: the cursor on a unit, its window",
+   "rules": [
+    "SRTA-3",
+    "SRTA-4"
+   ],
+   "patch_folder": [
+    "SRWA_English_v1.1.6.bps",
+    "SRW-A_Easier.ips"
+   ],
+   "patch_on": [
+    "SRWA_English_v1.1.6.bps",
+    "SRW-A_Easier.ips"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "its window",
+     "shot": "shot"
+    },
+    {
+     "type": "log",
+     "rule": "SRTA-3",
+     "what": "both applied",
+     "match": "patched\\ as\\ it\\ started\\ with\\ SRWA_English_v1\\.1\\.6\\.bps\\ \\+\\ SRW\\-A_Easier\\.ips"
+    }
+   ]
+  },
+  {
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     420,
+     "HOME"
+    ],
+    [
+     422,
+     "-"
+    ],
+    [
+     435,
+     "DOWN"
+    ],
+    [
+     437,
+     "-"
+    ],
+    [
+     440,
+     "DOWN"
+    ],
+    [
+     442,
+     "-"
+    ],
+    [
+     445,
+     "DOWN"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     455,
+     "A"
+    ],
+    [
+     457,
+     "-"
+    ],
+    [
+     480,
+     "DOWN"
+    ],
+    [
+     482,
+     "-"
+    ],
+    [
+     486,
+     "DOWN"
+    ],
+    [
+     488,
+     "-"
+    ],
+    [
+     492,
+     "DOWN"
+    ],
+    [
+     494,
+     "-"
+    ],
+    [
+     498,
+     "DOWN"
+    ],
+    [
+     500,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400,
+    "list": 504
+   },
+   "golden": [
+    "shot",
+    "list"
+   ],
+   "id": "sra-easier-gt-other-order",
+   "desc": "the Easier patch switched on before the English translation (GEN-9): Easier is made for the translated game and the translation's BPS for the unchanged one, so GBA DS applies the translation first; the Patches page lists them in that order",
+   "rules": [
+    "SRTA-3",
+    "SRTA-4"
+   ],
+   "patch_folder": [
+    "SRW-A_Easier.ips",
+    "SRWA_English_v1.1.6.bps"
+   ],
+   "patch_on": [
+    "SRW-A_Easier.ips",
+    "SRWA_English_v1.1.6.bps"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "its window",
+     "shot": "shot"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "put in the order they work in",
+     "match": "patches: put in the order they work in"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "both applied, the translation first",
+     "match": "patched\\ as\\ it\\ started\\ with\\ SRWA_English_v1\\.1\\.6\\.bps\\ \\+\\ SRW\\-A_Easier\\.ips"
+    }
+   ]
+  },
+  {
+   "id": "sra-easier-file-gt",
+   "rom": "ASRJ+easier",
+   "state": "super-robot-taisen-a/map.ss",
+   "patch_folder": [
+    "SRWA_English_v1.1.6.bps"
+   ],
+   "patch_on": "SRWA_English_v1.1.6.bps",
+   "rules": [
+    "GEN-9",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     420,
+     "HOME"
+    ],
+    [
+     422,
+     "-"
+    ],
+    [
+     435,
+     "DOWN"
+    ],
+    [
+     437,
+     "-"
+    ],
+    [
+     440,
+     "DOWN"
+    ],
+    [
+     442,
+     "-"
+    ],
+    [
+     445,
+     "DOWN"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     455,
+     "A"
+    ],
+    [
+     457,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400,
+    "list": 560
+   },
+   "golden": [
+    "shot"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTA-4",
+     "what": "the cursor on a unit: its window",
+     "shot": "shot"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "not applied",
+     "match": "patch\\ SRWA_English_v1\\.1\\.6\\.bps:\\ made\\ for\\ another\\ ROM,\\ not\\ applied"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "the Patches page: the file already has Easier",
+     "match": "patches:\\ SRWA_English_v1\\.1\\.6\\.bps:\\ made\\ for\\ Super\\ Robot\\ Taisen\\ A\\ \\(Japan\\),\\ and\\ this\\ ROM\\ file\\ already\\ has\\ Easier\\ by\\ Gigan\\ in\\ it"
+    }
+   ],
+   "desc": "a ROM file with the Easier patch already in it, and the English translation switched on (GEN-9): its BPS is for the unchanged game, so it can't apply; the Patches page says the file already has Easier and to use the unchanged ROM with both switched on"
+  },
+  {
+   "id": "sra-easier-gt-page",
+   "rom": "ASRJ",
+   "state": "super-robot-taisen-a/map.ss",
+   "patch_folder": [
+    "SRWA_English_v1.1.6.bps",
+    "SRW-A_Easier.ips"
+   ],
+   "patch_on": "SRW-A_Easier.ips",
+   "env": {
+    "GBADS_NOPACE": "0"
+   },
+   "desc": "the owner's report (Dec 30): Easier on, then the English translation switched on in the Patches page: GBA DS swaps them at once, the translation first, and the note says why",
+   "rules": [
+    "GEN-9",
+    "SRTA-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     420,
+     "HOME"
+    ],
+    [
+     422,
+     "-"
+    ],
+    [
+     435,
+     "DOWN"
+    ],
+    [
+     437,
+     "-"
+    ],
+    [
+     440,
+     "DOWN"
+    ],
+    [
+     442,
+     "-"
+    ],
+    [
+     445,
+     "DOWN"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     455,
+     "A"
+    ],
+    [
+     457,
+     "-"
+    ],
+    [
+     600,
+     "TAP:0.3,0.819"
+    ],
+    [
+     640,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 700
+   },
+   "golden": [
+    "list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "switched on in the page",
+     "match": "patches:\\ SRWA_English_v1\\.1\\.6\\.bps\\ switched\\ on"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "swapped at once",
+     "match": "patches:\\ put\\ in\\ the\\ order\\ they\\ work\\ in:\\ SRW\\-A_Easier\\ is\\ applied\\ after\\ SRWA_English_v1\\.1\\.6"
+    }
+   ]
+  }
+ ]
+}

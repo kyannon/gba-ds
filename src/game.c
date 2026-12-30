@@ -1308,6 +1308,15 @@ static void patch_keep_visible(int scr) {
 	patchScroll = SDL_clamp(patchScroll, 0, patch_max_scroll(&g));
 }
 
+/* GEN-9: patches that only work in one order, put in it (and saved); the note says why */
+static bool patch_order_now(void) {
+	char why[600];
+	if (!patch_choice_order(patchDir, emu.gameCode, &patchChoice, why, sizeof(why))) return false;
+	patch_choice_save(gp.patches, &patchChoice);
+	snprintf(patchNote, sizeof(patchNote), "%s", why);
+	return true;
+}
+
 /* the one picked up (X) a place up or down among the ones on */
 static void patch_shift(int dir) {
 	if (patchSel < 0 || patchSel >= nPatchRows) return;
@@ -1319,6 +1328,7 @@ static void patch_shift(int dir) {
 	memcpy(patchChoice.on[j], t, sizeof(t));
 	patch_choice_save(gp.patches, &patchChoice);
 	fprintf(stderr, "patches: %s moved to %d\n", t, j + 1);
+	patch_order_now();
 	patch_rebuild();
 	patch_keep_visible(ui_touch_screen());
 }
@@ -1502,10 +1512,12 @@ static bool patch_choose(int row, bool later) {
 	}
 	patch_choice_save(gp.patches, &patchChoice);
 	fprintf(stderr, "patches: %s %s%s\n", file, on ? "switched off" : "switched on", later ? ", for later" : "");
+	const bool reordered = patch_order_now();
 	if (later) {
 		patch_rebuild();
 		patch_keep_visible(ui_touch_screen());
-		snprintf(patchNote, sizeof(patchNote), "%s", patch_choice_same(&patchChoice, &patchStarted) ? tr("As the game started"): tr("Restart from the top row to play with it, or it's used from the next start"));
+		if (!reordered) /* (else the note says why the order changed) */
+			snprintf(patchNote, sizeof(patchNote), "%s", patch_choice_same(&patchChoice, &patchStarted) ? tr("As the game started"): tr("Restart from the top row to play with it, or it's used from the next start"));
 		return false;
 	}
 	return patch_restart();
@@ -7518,6 +7530,8 @@ static void patches_setup(const char* rom) {
 	emu_rom_file_code(rom, code);
 	patch_folder(cfg, rom, code, patchDir, sizeof(patchDir), true);
 	patch_choice_load(gp.patches, &patchChoice);
+	char orderWhy[600];
+	if (patch_choice_order(patchDir, code, &patchChoice, orderWhy, sizeof(orderWhy))) patch_choice_save(gp.patches, &patchChoice); /* (GEN-9) */
 	patchStarted = patchChoice;
 	char files[PATCH_ON_MAX + 1][1024];
 	int n = patch_plan(cfg, rom, code, &patchChoice, files, PATCH_ON_MAX + 1);

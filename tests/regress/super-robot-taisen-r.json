@@ -1,0 +1,1139 @@
+{
+ "game": "Super Robot Taisen R",
+ "rules": "docs/games/super-robot-taisen-r.md",
+ "cases": [
+  {
+   "id": "srr-logo-aj9j",
+   "kind": "logo",
+   "rom": "AJ9J",
+   "desc": "AJ9J logo extraction",
+   "rules": [
+    "GEN-1",
+    "SRTR-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "srr-intermission",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/intermission.ss",
+   "desc": "the intermission: the logo",
+   "rules": [
+    "SRTR-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTR-1",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "srr-talk",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/talk.ss",
+   "desc": "a conversation in the middle of a battle: the logo",
+   "rules": [
+    "SRTR-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTR-1",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "srr-scene",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/scene.ss",
+   "desc": "a state loaded in a battle scene in the enemy's turn: the logo",
+   "rules": [
+    "SRTR-1",
+    "SRTR-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 300
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "shot": "shot",
+     "rule": "SRTR-2",
+     "what": "the logo"
+    }
+   ]
+  },
+  {
+   "id": "srr-mission",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/empty.ss",
+   "desc": "the cursor on an empty square: the Mission screen; the map menu keeps it",
+   "rules": [
+    "SRTR-2",
+    "SRTR-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     460,
+     "-"
+    ]
+   ],
+   "shots": {
+    "free": 400,
+    "menu": 620
+   },
+   "golden": [
+    "free"
+   ],
+   "checks": [
+    {
+     "rule": "SRTR-2",
+     "what": "the Mission screen, not the logo",
+     "type": "not_uniform",
+     "shot": "free",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTR-2",
+     "what": "kept with the map menu open",
+     "type": "same",
+     "a": {
+      "shot": "free",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "menu",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "srr-hover",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/map.ss",
+   "desc": "the cursor on one of the player's units: its window; A picks it: held",
+   "rules": [
+    "SRTR-4",
+    "SRTR-5",
+    "SRTR-7"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     450,
+     "A"
+    ],
+    [
+     460,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hover": 400,
+    "picked": 620
+   },
+   "golden": [
+    "hover"
+   ],
+   "checks": [
+    {
+     "rule": "SRTR-4",
+     "what": "its window, not the logo",
+     "type": "not_uniform",
+     "shot": "hover",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTR-5",
+     "what": "held as it's picked",
+     "type": "same",
+     "a": {
+      "shot": "hover",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "picked",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "srr-enemy-attack",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/empty.ss",
+   "desc": "the cursor resting (the player's units' windows taken), the phase ended from the map menu: the enemy's attack shows the window of the unit attacked",
+   "rules": [
+    "SRTR-6"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     700,
+     "A"
+    ],
+    [
+     710,
+     "-"
+    ],
+    [
+     760,
+     "A"
+    ],
+    [
+     770,
+     "-"
+    ],
+    [
+     820,
+     "A"
+    ],
+    [
+     830,
+     "-"
+    ],
+    [
+     880,
+     "A"
+    ],
+    [
+     890,
+     "-"
+    ]
+   ],
+   "shots": {
+    "free": 400,
+    "forecast": 1800
+   },
+   "golden": [
+    "forecast"
+   ],
+   "checks": [
+    {
+     "rule": "SRTR-6",
+     "what": "a window, not the logo",
+     "type": "not_uniform",
+     "shot": "forecast",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9
+    },
+    {
+     "rule": "SRTR-6",
+     "what": "not the Mission screen",
+     "type": "differs",
+     "a": {
+      "shot": "free",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "forecast",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "srr-bug-separate",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/bug-separate.ss",
+   "desc": "the owner's bug report (Dec 29): the cursor beside a unit that can separate: the Mission screen, not its 分離 question",
+   "rules": [
+    "SRTR-2"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-2",
+     "what": "a picture, not the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srr-restart",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/bug-separate.ss",
+   "desc": "the owner's bug report (D, Dec 29): restarted in a battle, the game boots: the logo, not the last unit's window",
+   "rules": [
+    "SRTR-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     420,
+     "LOAD:super-robot-taisen-r/boot.ss"
+    ],
+    [
+     421,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 400,
+    "dark": 930,
+    "after": 1200
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-2",
+     "what": "a picture in the battle",
+     "shot": "before"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-1",
+     "what": "the logo once the game boots",
+     "shot": "after"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "000000",
+     "frac": 0.9,
+     "rule": "SRTR-8",
+     "what": "black while the boot screens are black between two of them (the logo follows the game's fades)",
+     "shot": "dark"
+    }
+   ]
+  },
+  {
+   "id": "srr-gt-mission",
+   "rom": "AJ9J+gametranslate",
+   "state": "super-robot-taisen-r/gt-slot1.ss",
+   "desc": "GameTranslate's English translation 1.2.12: an empty square in a battle: the Mission screen",
+   "rules": [
+    "SRTR-2",
+    "SRTR-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-2",
+     "what": "an empty square in a battle: the Mission screen",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "srr-gt-hover",
+   "rom": "AJ9J+gametranslate",
+   "state": "super-robot-taisen-r/gt-slot2.ss",
+   "desc": "GameTranslate's English translation 1.2.12: the cursor on a unit: its window",
+   "rules": [
+    "SRTR-4",
+    "SRTR-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-4",
+     "what": "the cursor on a unit: its window",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "srr-gt-talk",
+   "rom": "AJ9J+gametranslate",
+   "state": "super-robot-taisen-r/gt-slot4.ss",
+   "desc": "GameTranslate's English translation 1.2.12: a conversation: the logo",
+   "rules": [
+    "SRTR-1",
+    "SRTR-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-1",
+     "what": "a conversation: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srr-gt-intermission",
+   "rom": "AJ9J+gametranslate",
+   "state": "super-robot-taisen-r/gt-slot5.ss",
+   "desc": "GameTranslate's English translation 1.2.12: the intermission: the logo",
+   "rules": [
+    "SRTR-1",
+    "SRTR-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-1",
+     "what": "the intermission: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srr-gt-scene",
+   "rom": "AJ9J+gametranslate",
+   "state": "super-robot-taisen-r/gt-slot6.ss",
+   "desc": "GameTranslate's English translation 1.2.12: a battle scene in the enemy's turn, the state loaded there: the logo",
+   "rules": [
+    "SRTR-2",
+    "SRTR-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-2",
+     "what": "a battle scene in the enemy's turn, the state loaded there: the logo",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "id": "srr-gt-enemy",
+   "rom": "AJ9J+gametranslate",
+   "state": "super-robot-taisen-r/gt-slot7.ss",
+   "desc": "GameTranslate's English translation 1.2.12: an enemy's window, or a new battle's first unit",
+   "rules": [
+    "SRTR-4",
+    "SRTR-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-4",
+     "what": "an enemy's window, or a new battle's first unit",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ]
+  },
+  {
+   "id": "srr-gt-patch",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/gt-slot2.ss",
+   "desc": "GameTranslate's English translation 1.2.12: the Japanese game with the patch beside it (GEN-9): the cursor on a unit, its window",
+   "rules": [
+    "SRTR-4",
+    "SRTR-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-4",
+     "what": "the Japanese game with the patch beside it (GEN-9): the cursor on a unit, its window",
+     "shot": "shot"
+    }
+   ],
+   "golden": [
+    "shot"
+   ],
+   "patch": "SRWR_English_v1.2.12.bps"
+  },
+  {
+   "id": "srr-gt-nextmap",
+   "rom": "AJ9J+gametranslate",
+   "state": "super-robot-taisen-r/gt-slot5.ss",
+   "desc": "the owner's report (Dec 29): the intermission's Next Map, A: the game fades to black and the logo with it, then the next scenario",
+   "rules": [
+    "SRTR-8",
+    "SRTR-1"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     40,
+     "DOWN"
+    ],
+    [
+     46,
+     "-"
+    ],
+    [
+     80,
+     "DOWN"
+    ],
+    [
+     86,
+     "-"
+    ],
+    [
+     120,
+     "DOWN"
+    ],
+    [
+     126,
+     "-"
+    ],
+    [
+     160,
+     "RIGHT"
+    ],
+    [
+     166,
+     "-"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     206,
+     "-"
+    ],
+    [
+     240,
+     "A"
+    ],
+    [
+     246,
+     "-"
+    ]
+   ],
+   "shots": {
+    "lit": 230,
+    "black": 320
+   },
+   "checks": [
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-1",
+     "what": "the logo at the intermission",
+     "shot": "lit"
+    },
+    {
+     "type": "uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "000000",
+     "frac": 0.9,
+     "rule": "SRTR-8",
+     "what": "black with the game after Next Map",
+     "shot": "black"
+    }
+   ]
+  },
+  {
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "id": "srr-easier-patch",
+   "desc": "the Japanese game with the Easier patch switched on (GEN-9): the cursor on a unit, its window",
+   "rules": [
+    "SRTR-3",
+    "SRTR-4"
+   ],
+   "patch_folder": [
+    "SRW-R_Easier.ips"
+   ],
+   "patch_on": "SRW-R_Easier.ips",
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-4",
+     "what": "its window",
+     "shot": "shot"
+    }
+   ]
+  },
+  {
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400
+   },
+   "golden": [
+    "shot"
+   ],
+   "id": "srr-easier-gt",
+   "desc": "the English translation, then the Easier patch, both switched on: the cursor on a unit, its window",
+   "rules": [
+    "SRTR-3",
+    "SRTR-4"
+   ],
+   "patch_folder": [
+    "SRWR_English_v1.2.12.bps",
+    "SRW-R_Easier.ips"
+   ],
+   "patch_on": [
+    "SRWR_English_v1.2.12.bps",
+    "SRW-R_Easier.ips"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-4",
+     "what": "its window",
+     "shot": "shot"
+    },
+    {
+     "type": "log",
+     "rule": "SRTR-3",
+     "what": "both applied",
+     "match": "patched\\ as\\ it\\ started\\ with\\ SRWR_English_v1\\.2\\.12\\.bps\\ \\+\\ SRW\\-R_Easier\\.ips"
+    }
+   ]
+  },
+  {
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/map.ss",
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     420,
+     "HOME"
+    ],
+    [
+     422,
+     "-"
+    ],
+    [
+     435,
+     "DOWN"
+    ],
+    [
+     437,
+     "-"
+    ],
+    [
+     440,
+     "DOWN"
+    ],
+    [
+     442,
+     "-"
+    ],
+    [
+     445,
+     "DOWN"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     455,
+     "A"
+    ],
+    [
+     457,
+     "-"
+    ],
+    [
+     480,
+     "DOWN"
+    ],
+    [
+     482,
+     "-"
+    ],
+    [
+     486,
+     "DOWN"
+    ],
+    [
+     488,
+     "-"
+    ],
+    [
+     492,
+     "DOWN"
+    ],
+    [
+     494,
+     "-"
+    ],
+    [
+     498,
+     "DOWN"
+    ],
+    [
+     500,
+     "-"
+    ]
+   ],
+   "shots": {
+    "shot": 400,
+    "list": 504
+   },
+   "golden": [
+    "shot",
+    "list"
+   ],
+   "id": "srr-easier-gt-other-order",
+   "desc": "the Easier patch switched on before the English translation (GEN-9): Easier is made for the translated game and the translation's BPS for the unchanged one, so GBA DS applies the translation first; the Patches page lists them in that order",
+   "rules": [
+    "SRTR-3",
+    "SRTR-4"
+   ],
+   "patch_folder": [
+    "SRW-R_Easier.ips",
+    "SRWR_English_v1.2.12.bps"
+   ],
+   "patch_on": [
+    "SRW-R_Easier.ips",
+    "SRWR_English_v1.2.12.bps"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "rect": [
+      80,
+      64,
+      940,
+      100
+     ],
+     "color": "303030",
+     "frac": 0.9,
+     "rule": "SRTR-4",
+     "what": "its window",
+     "shot": "shot"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "put in the order they work in",
+     "match": "patches: put in the order they work in"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "both applied, the translation first",
+     "match": "patched\\ as\\ it\\ started\\ with\\ SRWR_English_v1\\.2\\.12\\.bps\\ \\+\\ SRW\\-R_Easier\\.ips"
+    }
+   ]
+  },
+  {
+   "id": "srr-easier-gt-page",
+   "rom": "AJ9J",
+   "state": "super-robot-taisen-r/map.ss",
+   "patch_folder": [
+    "SRWR_English_v1.2.12.bps",
+    "SRW-R_Easier.ips"
+   ],
+   "patch_on": "SRW-R_Easier.ips",
+   "env": {
+    "GBADS_NOPACE": "0"
+   },
+   "desc": "the owner's report (Dec 30): Easier on, then the English translation switched on in the Patches page: GBA DS swaps them at once, the translation first, and the note says why",
+   "rules": [
+    "GEN-9",
+    "SRTR-3"
+   ],
+   "input": [
+    [
+     0,
+     "-"
+    ],
+    [
+     420,
+     "HOME"
+    ],
+    [
+     422,
+     "-"
+    ],
+    [
+     435,
+     "DOWN"
+    ],
+    [
+     437,
+     "-"
+    ],
+    [
+     440,
+     "DOWN"
+    ],
+    [
+     442,
+     "-"
+    ],
+    [
+     445,
+     "DOWN"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     455,
+     "A"
+    ],
+    [
+     457,
+     "-"
+    ],
+    [
+     600,
+     "TAP:0.3,0.819"
+    ],
+    [
+     640,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 700
+   },
+   "golden": [
+    "list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "switched on in the page",
+     "match": "patches:\\ SRWR_English_v1\\.2\\.12\\.bps\\ switched\\ on"
+    },
+    {
+     "type": "log",
+     "rule": "GEN-9",
+     "what": "swapped at once",
+     "match": "patches:\\ put\\ in\\ the\\ order\\ they\\ work\\ in:\\ SRW\\-R_Easier\\ is\\ applied\\ after\\ SRWR_English_v1\\.2\\.12"
+    }
+   ]
+  }
+ ]
+}
