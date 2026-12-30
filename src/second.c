@@ -47,6 +47,7 @@ static void second_reset(void);
 static void second_map_setup(const char* code, bool logoOnly);
 /* the frame is mostly dark (a fade) */
 static bool frame_is_dark(Emu* e);
+static bool second_map_faded(void);
 /* a loaded state's block, not yet put back, dropped (second_open) */
 static void second_restore_drop(void);
 static const MapProfile* gbTwinProf; /* (GB-18) a Game Boy game's copy for its other screen (gbtwin.c) */
@@ -323,6 +324,7 @@ static bool update_still(void) {
  * kept on its own) */
 static void map_show_new(bool fresh) {
 	sec.mapInactive = false;
+	sec.mapPlace = fresh ? sec.capPlace : -1, sec.placeAway = 0;
 	if (!fresh) sec.capRoom = false; /* (a state's own picture: a loaded state) */
 	if (!fresh || sec.capSubject) sec.capSubject = false, toggle_new_subject();
 	hud_new_map(fresh); /* (what the HUD split keeps of it: hud.c) */
@@ -398,7 +400,7 @@ static void map_refresh_step(void) {
 			sec.refresh.refreshAt = -1;
 			if (sec.debug) fprintf(stderr, "frame %llu: room transition\n", (unsigned long long) sec.frame);
 		}
-		if (sec.mapShownIdx >= 0 && sec.frame % 30 == 0 && mapcap_in_menu(sec.mc, sec.emu)) {
+		if (sec.mapShownIdx >= 0 && (sec.frame % 30 == 0 || second_map_faded()) && mapcap_in_menu(sec.mc, sec.emu)) {
 			/* quit to the title: the map belongs to the old session */
 			mapcap_forget_play(sec.mc);
 			sec.mapShownIdx = -1;
@@ -406,6 +408,19 @@ static void map_refresh_step(void) {
 			sec.refresh.forceMap = true, sec.refresh.forceRoom = false;
 			/* (always logged: what sends the second screen back to the logo) */
 			fprintf(stderr, "frame %llu: second screen back to the logo (the profile's menu probes matched)\n", (unsigned long long) sec.frame);
+		}
+		/* (place: a scene in another place than the map's, BF-4) */
+		const MapProfile* pp = mapcap_profile(sec.mc);
+		if (pp && pp->placeAway && sec.mapShownIdx >= 0 && sec.mapPlace >= 0) {
+			int64_t at = mapcap_place(sec.mc, sec.emu);
+			sec.placeAway = at && at != sec.mapPlace ? sec.placeAway + 1 : 0;
+			if (sec.placeAway >= (second_map_faded() ? 1 : pp->placeAway)) {
+				sec.mapShownIdx = -1;
+				sec.mapInactive = false;
+				sec.placeAway = 0;
+				sec.refresh.forceMap = true, sec.refresh.forceRoom = false;
+				fprintf(stderr, "frame %llu: second screen back to the logo (another place than the map's)\n", (unsigned long long) sec.frame);
+			}
 		}
 		uint32_t rk = mapcap_room_key(sec.mc, sec.emu);
 		if (rk != sec.refresh.seenRoomKey) sec.refresh.seenRoomKey = rk, sec.refresh.seenRoomFor = 0;
@@ -461,6 +476,7 @@ static void map_refresh_step(void) {
 			if (mapcap_request(sec.mc, sec.emu)) {
 				sec.refresh.sinceMapRequest = 0;
 				sec.refresh.lastRoomKey = rk;
+				sec.capPlace = mapcap_place(sec.mc, sec.emu);
 				sec.capSubject = roomChanged || sec.refresh.forceMap; /* (not a refresh of the same subject) */
 				sec.capRoom = sec.refresh.forceMap ? sec.refresh.forceRoom : roomChanged;
 				sec.refresh.forceMap = false, sec.refresh.forceRoom = false;
@@ -933,6 +949,7 @@ static void second_open_profile(const char* rom, const char* code, int screens, 
 	sec.logoForced = false, sec.logoHolding = 0, sec.logoLongRun = sec.logoLongGap = 0, sec.blackLevel = 0;
 	hud_shot_loaded(NULL), shotFailed = false;
 	sec.liveOn = false, sec.livePx = NULL, sec.capSubject = false, sec.capRoom = false;
+	sec.mapPlace = sec.capPlace = -1, sec.placeAway = 0;
 	/* A quick-load can be queued just before the core detects the new subgame. */
 	if (!switching || !restorePending || !second_state_matches(restoreBlock, restoreN, sec.subCode)) second_restore_drop();
 	if (!sec.cfg->map) return;
@@ -1765,6 +1782,15 @@ static const MapProfile* fade_lit_prof(void) {
 	const MapProfile* p = hud.hudProf ? hud.hudProf : sec.mc ? mapcap_profile(sec.mc) : NULL;
 	return p && p->hud.fadeLit ? p : NULL;
 }
+/* the map is gone in black or white with the game screen (hud.fadeLit), for a profile that tells the `place`: the moment to
+ * drop another place's, or one a `menu` doesn't have */
+static bool second_map_faded(void) {
+	const MapProfile* p = fade_lit_prof();
+	if (!p || !p->place.addr) return false;
+	int toWhite = 0;
+	const int lit = p->hud.fadeLit(sec.emu, &toWhite);
+	return toWhite == 255 || !lit || (lit < 0 && fade.phase >= 2); /* (< 0: as GEN-30's own reading has it) */
+}
 int second_fade_all(void) {
 	int toWhite;
 	const MapProfile* lit = fade_lit_prof();
@@ -1836,6 +1862,7 @@ int second_fade_black(int shown) {
 	const bool combatLit = shown == SHOWN_COMBAT && hud.combatProf && hud.combatProf->hud.fadeLit;
 	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP || combatLit || (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeLitHud))) lit = all;
 	else if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;
+	else if (shown == SHOWN_MAP && second_map_faded()) lit = sec.gameLit;
 	/* (hud.fadeBanks: with the place; the last one's picture never again after the black) */
 	else if (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeBanks)
 		lit = place.phase == 1 ? (int) S_MIN(256, place.last * 256 / S_MAX(place.ref, 1)) : place.phase == 2 || place.gone ? 0 : 256;

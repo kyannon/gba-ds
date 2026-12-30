@@ -347,6 +347,9 @@ static struct {
 	int blank; /* frames the game screen has been blank */
 	uint32_t sig; /* what src's place is known by */
 	bool others; /* ... and it's of hud.still.orLayers, its own being off there */
+	int taken; /* hud.fadeLitHud: how lit the game was at src's take, 1 to 256 (0: all of it), for the fade isn't on it twice */
+	bool dawn; /* ... for the HUD came on in the dark, its place fading in */
+	int drawn, coming; /* ... how lit the picture just drawn is, and the next (its colours are set by now); 0: whitened */
 	int riseAt; /* ... how far the fade was at src's take, of 31 */
 	bool rise; /* the place is fading in, its takes shown as they get brighter (hud.fadeAll) */
 	bool cut; /* the game opened a wipe on another place: the first take shows at once, not over the last place's (GEN-30) */
@@ -714,6 +717,9 @@ static void still_look(const HudStill* st) {
 	}
 	uint32_t* t = still.src;
 	still.src = still.cand, still.cand = t;
+	if (hud.hudProf->hud.fadeLitHud) {
+		still.taken = still.dawn && still.drawn > 0 && still.drawn < 256 ? still.drawn : 0;
+	}
 	still.others = others;
 	still.sig = still_sig(st) ^ (others ? STILL_OTHER : 0);
 	if ((other || (!had && hud.hudBackValid)) && still.prev) memcpy(still.prev, hud.hudBack, sizeof(hud.hudBack)), still.mix = 16; /* (over the last place's) */
@@ -2098,9 +2104,13 @@ static void hud_compose(int band) {
 		/* (hud.fadeLitHud: by as much as the game fades, to black or to white; the pieces, drawn over it, have it already) */
 		int w = 0, k = h->fadeLit(sec.emu, &w);
 		if (k < 0 || k > 256) k = 256;
-		if (k < 256 || w > 0) {
+		const int from = still.taken && still.src ? still.taken : 256; /* (a backdrop taken on the way up has that much of it already) */
+		if (k != from || w > 0) {
 			uint8_t lut[256];
-			for (int v = 0; v < 256; ++v) lut[v] = (uint8_t) ((v * k >> 8) + (255 - (v * k >> 8)) * w / 255);
+			for (int v = 0; v < 256; ++v) {
+				const int c = S_MIN(255, v * k / from);
+				lut[v] = (uint8_t) (c + (255 - c) * w / 255);
+			}
 			for (size_t i = c0; i < c0 + cn; ++i) {
 				const uint32_t c = hud.hudCanvas[i];
 				hud.hudCanvas[i] = 0xFF000000u | lut[c & 0xFF] | (uint32_t) lut[c >> 8 & 0xFF] << 8 | (uint32_t) lut[c >> 16 & 0xFF] << 16;
@@ -3319,6 +3329,14 @@ void update_hud(void) {
 		const bool frozenNow = (h->freeze[0].addr && memprobes_match(h->freeze, 2, sec.emu)) || (h->freezeOr[0].addr && memprobes_match(h->freezeOr, 2, sec.emu));
 		if (h->still.dim && still.src) {
 			const HudStill* st = still_now();
+			if (h->fadeLitHud) {
+				int w = 0;
+				still.drawn = still.coming, still.coming = h->fadeLit(sec.emu, &w);
+				if (w) still.coming = 0;
+				if (hud.hudFrames <= 1) still.dawn = still.coming < 256;
+				else if (still.drawn == 256 || still.coming < still.drawn) still.dawn = false;
+				if (still.coming < still.drawn && still.coming < still.taken) still.taken = 0; /* (going dark, not coming up: a state loaded there) */
+			}
 			/* (hud.alt.still: only where it's for) */
 			if (st == &h->alt.still && st->when[0].addr && still.have && !memprobes_match(st->when, 2, sec.emu)) still_forget();
 			if (still.phase && emu_hud_grabbed()) still_grabbed(st);
