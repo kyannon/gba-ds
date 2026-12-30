@@ -1733,11 +1733,11 @@
     ]
    ],
    "shots": {
-    "changed": 230,
+    "changed-who": 230,
     "prompt": 320
    },
    "golden": [
-    "changed",
+    "changed-who",
     "prompt"
    ],
    "golden_mask": [
