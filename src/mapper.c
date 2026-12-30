@@ -158,12 +158,10 @@ static void describe_device(char* out, size_t n) {
 	}
 	read_line("/etc/os-release", "PRETTY_NAME=", os, sizeof(os));
 #elif defined(__ANDROID__)
-	char maker[PROP_VALUE_MAX] = "", name[PROP_VALUE_MAX] = "", rel[PROP_VALUE_MAX] = "", build[PROP_VALUE_MAX] = "";
-	__system_property_get("ro.product.manufacturer", maker);
-	__system_property_get("ro.product.model", name);
+	char rel[PROP_VALUE_MAX] = "", build[PROP_VALUE_MAX] = "";
 	__system_property_get("ro.build.version.release", rel);
 	__system_property_get("ro.build.display.id", build);
-	snprintf(model, sizeof(model), "%s%s%s", maker, maker[0] ? " " : "", name);
+	if (ui_device_name()) snprintf(model, sizeof(model), "%s", ui_device_name()); /* HW-19 */
 	snprintf(os, sizeof(os), "Android %s (%s)", rel, build);
 #endif
 	snprintf(out, n, "%s, %s", model[0] ? model : "unknown device", os[0] ? os : SDL_GetPlatform());

@@ -2,7 +2,15 @@ GBA DS also plays Game Boy and Game Boy Color games, the way a Game Boy Advance 
 
 ## Getting the games in
 
-Put `.gb` and `.gbc` files (or a `.zip` / `.7z` of one) in your GBA folder, or in a `gb` and a `gbc` folder beside it (`/storage/roms/gb`, `/storage/roms/gbc`). They show in the game list with **Games shown** set to **All**, marked "Single screen only", and start from there. Starting them from EmulationStation, BananaOS's list or an Android frontend isn't set up yet: use GBA DS's own list. Saves, save states, rewind, cheats and the pause menu work as for a GBA game.
+Game Boy and Game Boy Color games aren't listed until you turn them on. You can do that in first-time setup, or later in **Settings** > **System** > **ROM folders**:
+
+1. Turn on **Game Boy games**, **Game Boy Color games**, or both.
+2. If GBA DS asks where the games are, choose the folder. On Linux it looks for a `gb` and a `gbc` folder beside your GBA folder first (`/storage/roms/gb`, `/storage/roms/gbc`). On Android you always choose the folders yourself.
+3. To see games without second-screen support, set **Games shown** to **All games**. They're marked "One screen only".
+
+Games can be `.gb` or `.gbc` files, or a `.zip` or `.7z` with one inside. Game Boy games in your GBA folder are listed too once their system is on.
+
+Start the games from GBA DS's list. Starting them from EmulationStation, BananaOS's list or an Android frontend isn't set up yet: use GBA DS's own list. Saves, save states, rewind, cheats and the pause menu work as for a GBA game.
 
 ## How they look
 

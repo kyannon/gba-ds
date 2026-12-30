@@ -174,6 +174,7 @@ The releases listed for each game are supported (for most games, the USA, Europe
 | Super Monkey Ball Jr. | `ALUE` `ALUP` (no Japanese release) | each floor's preview, dimmed; in play the HUD over it | |
 | Super Robot Taisen: Original Generation 2 | `B2RE` `B2RJ` | in battle: the window of the unit under the cursor, as big as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission and Btl Mastery screens | |
 | Super Robot Taisen: Original Generation | `AOGE` `AOGP` `AOGJ` | in battle: the window of the unit under the cursor, made as wide as the screen; your unit's through its turn; the unit an enemy attacks; otherwise the Mission screen | |
+| Super Robot Taisen A, R and D | `ASRJ` `AJ9J` `A6SJ` (Japan only; English translations by GameTranslate) | in battle: the Mission screen; the window of the unit under the cursor, as big as the screen; your unit's through its turn; the unit an enemy attacks | Easier by Gigan (each, alone or with the translation) |
 | Super Robot Taisen J | `B6JJ` (Japan only; English translations by the Romhacking Aerie and GameTranslate) | in battle: the Mission screen; the window of the unit under the cursor; your unit's through its turn; the unit an enemy attacks | |
 | Super Street Fighter II Turbo: Revival | `AXRE` `AXRP` `AXRJ` (Japan: Super Street Fighter II X: Revival) | in a fight: the health bars, time and super gauges, over the two portraits and the stage | |
 | Sword of Mana (Shinyaku Seiken Densetsu in Japan) | `AVSE` `AVSY` (Spanish, Italian) `AVSJ` | the Status screen | |
@@ -1114,6 +1115,8 @@ In a match, the second screen shows the play you chose, twice its size, with the
 - **Known issues:** after an audible, the second screen shows an empty field until the next play selection. A hot route isn't drawn on the play.
 - Not tried yet: season, tournament and practice games, and link play.
 
+The [2027 Edition](https://github.com/kyannon/gba-patches/tree/main/updates/madden-nfl-2005), a patch with the teams, players, uniforms and logos of the 2026 season, works too, and shows its own logo.
+
 ## Max Payne
 
 The USA and Europe (Max Payne Advance).
@@ -1847,6 +1850,16 @@ The USA, European and Japanese releases.
 - **On the game screen,** the small HP and EN bar the cursor brings up over a unit is left off, as the second screen shows the same. The bars when you aim at an enemy stay.
 - Known issues: the window of a unit that's attacked can show its HP from before the attack. A unit that joins in the middle of a turn shows once the next turn starts. Conversations in the middle of battles were checked in the USA release only. Combined attacks, map weapons and the ending haven't been tried.
 
+## Super Robot Taisen A, R and D
+
+The Japanese releases, and GameTranslate's English translations (A 1.1.6, R 1.2.12 and D 1.3.6), patched beforehand or switched on in Patches. Gigan's Easier patches work too, alone or with the translation (in A and R the translation has to come first: GBA DS puts it there).
+
+- **In battle,** the second screen shows the Mission screen (the winning and losing conditions) while the cursor is on an empty square, in the map menu and in the enemy's turn.
+- **With the cursor on a unit,** its status window (pilot, robot, HP and EN), made as big as the whole screen. Once you pick one of your units, its window stays up through its whole turn: moving, choosing a weapon and the battle.
+- **When an enemy attacks,** the window of the unit it attacks.
+- **Outside battle** (the title, the intermission, story scenes, the choice of units) and **in conversations,** the logo. The second screen fades to black or white with the game.
+- Known issues: a unit that moved after the cursor last rested is known for the enemy's attacks only from the next rest. In D's English translation, an enemy's window shows no question marks for unknown HP and EN, as the game itself draws it. Combined attacks, map weapons and the endings haven't been tried.
+
 ## Super Robot Taisen J
 
 The Japanese release, and the English translations by the Romhacking Aerie (1.0) and GameTranslate (1.13 and 1.14), as a patched ROM or switched on in Patches.
@@ -1902,7 +1915,7 @@ The USA, European and Japanese releases have all been tried.
 
 While you drive, the second screen shows the mission's current goal on the taxi's blue meter, as the game's own menu does. The time, the speed and the distance to the next stop (or your place in a race) are above it, and the gas gauge is beside it.
 
-The game came out only in French. With the English translation patch on, the goal is in English too. While the game is paused, the second screen keeps everything as it was. The logo shows everywhere else.
+The game came out only in French. GBA DS offers [the English translation](https://github.com/kyannon/gba-patches/tree/main/translations/taxi-3) in the game's [Patches](Playing#patches), and with it on, the goal is in English too. While the game is paused, the second screen keeps everything as it was. The logo shows everywhere else.
 
 ## Tekken Advance
 

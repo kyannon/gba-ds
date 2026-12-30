@@ -87,11 +87,23 @@ static bool same_file_data(const char* a, const char* b) {
 	return same;
 }
 
-/* GBA DS's own state files for a game: the quick state, slots 0-9, the auto state */
+bool file_move(const char* from, const char* to) {
+	remove(to); /* (the 3DS's rename doesn't replace a file) */
+	if (rename(from, to) == 0) return true;
+	struct stat st;
+	if (stat(from, &st) != 0 || !copy_file(from, to)) return false;
+	struct utimbuf t = { st.st_atime, st.st_mtime };
+	utime(to, &t);
+	remove(from);
+	return true;
+}
+
+/* GBA DS's own state files for a game: the quick state, slots 0-9, the auto state and the one before it */
 static void own_state_paths(GamePaths* o, const char* dir, const char* base) {
 	snprintf(o->quick, sizeof(o->quick), "%s/%s.quick.state", dir, base);
 	for (int i = 0; i < 10; ++i) snprintf(o->slot[i], sizeof(o->slot[i]), "%s/%s.slot%d.state", dir, base, i);
 	snprintf(o->autoState, sizeof(o->autoState), "%s/%s.auto.state", dir, base);
+	snprintf(o->autoPrev, sizeof(o->autoPrev), "%s/%s.auto-previous.state", dir, base);
 }
 
 void game_thumb_path(const Config* cfg, const char* rom, char* out, size_t n) {
@@ -445,11 +457,95 @@ void patch_title(const char* file, char* out, size_t size) {
 	if (dot && dot != out) *dot = 0;
 }
 
+
+/* GEN-9: patches that only work in one order. A patch goes after another where one of its rows in the list of known
+ * patches is made for the other's result, and none of the other's for its own (both ways round: the player's order).
+ * Each file's rows (made for, makes) are read once and kept by path, size and date: a translation can be 25 MB. */
+typedef struct {
+	char path[1100];
+	long long size, mtime;
+	int n;
+	uint32_t base[8], result[8];
+} PatchRows;
+static PatchRows patchRowsSeen[16];
+static int patchRowsNext;
+static const PatchRows* patch_rows_of(const char* path, const char* code) {
+	struct stat st;
+	if (stat(path, &st) != 0) return NULL;
+	for (int i = 0; i < 16; ++i) {
+		PatchRows* r = &patchRowsSeen[i];
+		if (!strcmp(r->path, path) && r->size == (long long) st.st_size && r->mtime == (long long) st.st_mtime) return r;
+	}
+	PatchRows* r = &patchRowsSeen[patchRowsNext];
+	patchRowsNext = (patchRowsNext + 1) % 16;
+	memset(r, 0, sizeof(*r));
+	snprintf(r->path, sizeof(r->path), "%s", path);
+	r->size = (long long) st.st_size, r->mtime = (long long) st.st_mtime;
+	FILE* f = fopen(path, "rb");
+	uint8_t* buf = f && st.st_size > 4 ? malloc((size_t) st.st_size) : NULL;
+	if (buf && fread(buf, 1, (size_t) st.st_size, f) == (size_t) st.st_size) {
+		const KnownPatch* k;
+		for (int i = 0; r->n < 8 && (k = profile_patch(buf, (size_t) st.st_size, i)); ++i) {
+			if (k->code[0] && code && strncmp(k->code, code, 4)) continue; /* (another game's, the same file) */
+			r->base[r->n] = k->base, r->result[r->n++] = k->result;
+		}
+	}
+	free(buf);
+	if (f) fclose(f);
+	return r;
+}
+/* b is made for a's result */
+static bool patch_made_after(const PatchRows* a, const PatchRows* b) {
+	for (int i = 0; a && b && i < a->n; ++i)
+		for (int j = 0; a->result[i] && j < b->n; ++j)
+			if (b->base[j] == a->result[i]) return true;
+	return false;
+}
+bool patch_choice_order(const char* dir, const char* code, PatchChoice* c, char* why, size_t whySize) {
+	if (why && whySize) why[0] = 0;
+	if (!c || c->nOn < 2 || !dir || !dir[0]) return false;
+	bool changed = false;
+	for (int pass = 0; pass < PATCH_ON_MAX * PATCH_ON_MAX; ++pass) {
+		bool moved = false;
+		for (int i = 0; i < c->nOn && !moved; ++i) {
+			for (int j = i + 1; j < c->nOn && !moved; ++j) {
+				char pi[1400], pj[1400];
+				snprintf(pi, sizeof(pi), "%s/%s", dir, c->on[i]);
+				snprintf(pj, sizeof(pj), "%s/%s", dir, c->on[j]);
+				const PatchRows* ri = patch_rows_of(pi, code);
+				const PatchRows* rj = patch_rows_of(pj, code);
+				/* (on[i] is made for on[j]'s result, and not the other way round: on[j] goes first) */
+				if (!patch_made_after(rj, ri) || patch_made_after(ri, rj)) continue;
+				char t[256];
+				memcpy(t, c->on[j], sizeof(t));
+				for (int k = j; k > i; --k) memcpy(c->on[k], c->on[k - 1], sizeof(t));
+				memcpy(c->on[i], t, sizeof(t));
+				if (why && whySize) {
+					char a[256], b[256];
+					patch_title(c->on[i + 1], a, sizeof(a));
+					patch_title(c->on[i], b, sizeof(b));
+					snprintf(why, whySize, tr("%s is applied after %s: it's made for the game with that patch"), a, b);
+				}
+				moved = changed = true;
+			}
+		}
+		if (!moved) break;
+	}
+	if (changed) fprintf(stderr, "patches: put in the order they work in%s%s\n", why && why[0] ? ": " : "", why ? why : "");
+	return changed;
+}
+
 int patch_plan(const Config* cfg, const char* rom, const char* code, const PatchChoice* c, char files[][1024], int max) {
 	int n = 0;
 	if (n < max && patch_find(rom, files[n], 1024)) ++n; /* beside the ROM: always on, first */
 	char dir[1024] = "";
 	if (c && c->nOn) patch_folder(cfg, rom, code, dir, sizeof(dir), false);
+	PatchChoice ordered;
+	if (c) {
+		ordered = *c;
+		patch_choice_order(dir, code, &ordered, NULL, 0); /* (GEN-9: in the order they work in) */
+		c = &ordered;
+	}
 	for (int i = 0; c && i < c->nOn && n < max; ++i) {
 		snprintf(files[n], 1024, "%s/%s", dir, c->on[i]);
 		if (file_exists(files[n])) ++n;

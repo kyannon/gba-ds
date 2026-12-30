@@ -208,7 +208,7 @@ bool ui_color_correct_on(void);
 /* Filled box with rounded corners (radius in pixels). */
 void ui_fill_round(int screen, SDL_Rect local, SDL_Color c, int radius);
 /* the menus' buttons: a raised key (see ui.c), in the dark or light theme */
-enum { KEY_PLAIN, KEY_SEL, KEY_LIT };
+enum { KEY_PLAIN, KEY_SEL, KEY_LIT, KEY_CHOSEN }; /* (KEY_CHOSEN: KEY_LIT dimmed, for a choice made that sits beside the highlighted key) */
 void ui_key(int screen, SDL_Rect local, int radius, int state);
 void ui_theme(int light);
 /* The menus' accent colour (Settings > Display > Color): what's selected, the
