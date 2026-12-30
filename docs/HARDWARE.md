@@ -231,7 +231,9 @@ Two 640x480 screens.
 - ARMv8.0 CPUs (Duo Lite: QCS6125): native code built with
   `-march=armv8-a -mtune=cortex-a55` (`scripts/build-android.sh`; issue #4: an
   illegal instruction before any log).
-- `knownDevices[]`: Duo and Duo Lite share resolutions; the nearer reported
+- The device's name on GammaOS: HW-19. The Duo Lite is told from the Duo and the
+  Duo Lite Plus by its chip (QCS6125; the other two have the Q-7790).
+- `knownDevices[]`: the three share resolutions; the nearer reported
   density wins.
 - Trade-off to keep in mind: with a TV plugged in as well, the display chooser
   (HW-13) picks the TV (issue #124); `second_display` sets it back.
@@ -277,6 +279,33 @@ One Android display spanned over two screens with a hinge.
 - *Tested:* nobody has confirmed (shipped in v1.6.4).
 
 ## Second displays and input on Android
+
+### HW-19: The device's name on a system made for many devices (GammaOS)
+
+GammaOS gives "Unknown" as the maker and its own name as the model
+("GammaOS Next Lite"), whatever the handheld is. Setup's step 2 (GEN-18), bug
+reports ("Known as") and Map Buttons' comment name the device by, in order
+(`ui.c` `device_name_android`):
+
+1. Android's maker and model, unless the maker is unknown or the model is
+   GammaOS's or a generic system image's.
+2. The vendor's model (`ro.product.vendor.model`, then `ro.product.odm.model`),
+   when it is a known device's name (`knownDevices[]`). It is on a partition a
+   generic system image normally leaves alone.
+3. The two screens' resolutions, with the chip (`ro.soc.model`,
+   `ro.board.platform`) where several devices share them, when exactly one known
+   device fits.
+4. The system's name without "Unknown" ("GammaOS Next Lite"). A Duo and a Duo
+   Lite Plus with no vendor model end here: they share screens and chip, and GBA
+   DS doesn't guess.
+
+- gba-ds.log has a `device:` line with the name, how it was found and every
+  value read; bug reports have the values too.
+- Only the name depends on this: nothing else is switched by it.
+- Desktop check: `GBADS_PROPS="ro.product.model=...;ro.soc.model=..."` stands in
+  for Android's properties (cases `aw-device-*`).
+- *Tested:* not on a device yet. The chip names for the Duo Lite (6125, trinket)
+  come from its published specifications, not from a device.
 
 ### HW-13: External and USB-C second displays (AYN Odin 2 + Retroid Dual Screen Add-on)
 

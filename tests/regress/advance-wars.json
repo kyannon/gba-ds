@@ -2379,6 +2379,194 @@
    ]
   },
   {
+   "id": "aw-device-duo-lite-chip",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "HW-19: a Retroid Pocket Duo Lite on GammaOS, known by its screens and chip",
+   "rules": [
+    "GEN-18"
+   ],
+   "env": {
+    "GBADS_LANG_ASK": "1",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "",
+    "LC_MESSAGES": "",
+    "LANGUAGE": "",
+    "GBADS_WINDOW": "1920x2160",
+    "GBADS_SCREENS": "1920x1080,1280x960",
+    "GBADS_PROPS": "ro.product.manufacturer=Unknown;ro.product.model=GammaOS Next Lite;ro.product.vendor.model=trinket for arm64;ro.soc.model=QCS6125;ro.board.platform=trinket"
+   },
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     44,
+     "-"
+    ]
+   ],
+   "shots": {},
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "the device's name",
+     "match": "^device: Retroid Pocket Duo Lite \\(by its screens"
+    }
+   ]
+  },
+  {
+   "id": "aw-device-duo-lite-vendor",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "HW-19: the same by the vendor's model, with no chip name",
+   "rules": [
+    "GEN-18"
+   ],
+   "env": {
+    "GBADS_LANG_ASK": "1",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "",
+    "LC_MESSAGES": "",
+    "LANGUAGE": "",
+    "GBADS_WINDOW": "1920x2160",
+    "GBADS_SCREENS": "1920x1080,1280x960",
+    "GBADS_PROPS": "ro.product.manufacturer=Unknown;ro.product.model=GammaOS Next Lite;ro.product.vendor.model=Retroid Pocket Duo Lite"
+   },
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     44,
+     "-"
+    ]
+   ],
+   "shots": {},
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "the device's name",
+     "match": "^device: Retroid Pocket Duo Lite \\(by the vendor"
+    }
+   ]
+  },
+  {
+   "id": "aw-device-duo-lite-plus-vendor",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "HW-19: a Duo Lite Plus by the vendor's model, not taken for a Duo or Duo Lite",
+   "rules": [
+    "GEN-18"
+   ],
+   "env": {
+    "GBADS_LANG_ASK": "1",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "",
+    "LC_MESSAGES": "",
+    "LANGUAGE": "",
+    "GBADS_WINDOW": "1920x2160",
+    "GBADS_SCREENS": "1920x1080,1280x960",
+    "GBADS_PROPS": "ro.product.manufacturer=Unknown;ro.product.model=GammaOS Next Lite;ro.product.vendor.model=Retroid Pocket Duo Lite Plus;ro.soc.model=CQ7790S;ro.board.platform=sun"
+   },
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     44,
+     "-"
+    ]
+   ],
+   "shots": {},
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "the device's name",
+     "match": "^device: Retroid Pocket Duo Lite Plus \\(by the vendor"
+    }
+   ]
+  },
+  {
+   "id": "aw-device-duo-unsure",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "HW-19: a Duo or Duo Lite Plus with no vendor model isn't guessed: GammaOS's name without Unknown",
+   "rules": [
+    "GEN-18"
+   ],
+   "env": {
+    "GBADS_LANG_ASK": "1",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "",
+    "LC_MESSAGES": "",
+    "LANGUAGE": "",
+    "GBADS_WINDOW": "1920x2160",
+    "GBADS_SCREENS": "1920x1080,1280x960",
+    "GBADS_PROPS": "ro.product.manufacturer=Unknown;ro.product.model=GammaOS Next Lite;ro.soc.model=CQ7790S;ro.board.platform=sun"
+   },
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     44,
+     "-"
+    ]
+   ],
+   "shots": {},
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "the device's name",
+     "match": "^device: GammaOS Next Lite \\(by the system"
+    }
+   ]
+  },
+  {
+   "id": "aw-device-rgds-plus",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "HW-19: an RG DS Plus on GammaOS, known by its two screens",
+   "rules": [
+    "GEN-18"
+   ],
+   "env": {
+    "GBADS_LANG_ASK": "1",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "",
+    "LC_MESSAGES": "",
+    "LANGUAGE": "",
+    "GBADS_PROPS": "ro.product.manufacturer=Unknown;ro.product.model=GammaOS Next Lite;"
+   },
+   "input": [
+    [
+     40,
+     "A"
+    ],
+    [
+     44,
+     "-"
+    ]
+   ],
+   "shots": {},
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-18",
+     "what": "the device's name",
+     "match": "^device: Anbernic RG DS Plus \\(by its screens"
+    }
+   ]
+  },
+  {
    "id": "aw-setup-pictures",
    "kind": "library",
    "rom": "AWRE",
