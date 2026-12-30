@@ -1646,12 +1646,12 @@ msgstr ""
 
 #: src/patchlist.c:328
 #, c-format
-msgid "GBA DS's widescreen patch for this game, at the game screen's shape (%d:%d). Press A to download it, switch it on and restart"
+msgid "GBA DS's widescreen patch for this game, at the game screen's shape (%d:%d). Press A to download it, enable it and restart if needed"
 msgstr ""
 
 #: src/patchlist.c:329
 #, c-format
-msgid "GBA DS's widescreen patch for this game, at the other screen's shape (%d:%d). Press A to download it, switch it on and restart."
+msgid "GBA DS's widescreen patch for this game, at the other screen's shape (%d:%d). Press A to download it, enable it and restart if needed"
 msgstr ""
 
 #: src/config.c:635

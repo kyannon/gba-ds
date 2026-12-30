@@ -325,8 +325,8 @@ void patchlist_rebuild(void) {
 		bool here = nPlShapes && wide_nearest(e, 1, plShape[0][0], plShape[0][1]); /* (the game's screen, or the other) */
 		snprintf(label, sizeof(label), tr("Download widescreen %d:%d"), e->num, e->den);
 		snprintf(note, sizeof(note),
-		         here ? tr("GBA DS's widescreen patch for this game, at the game screen's shape (%d:%d). Press A to download it, switch it on and restart")
-		              : tr("GBA DS's widescreen patch for this game, at the other screen's shape (%d:%d). Press A to download it, switch it on and restart."),
+		         here ? tr("GBA DS's widescreen patch for this game, at the game screen's shape (%d:%d). Press A to download it, enable it and restart if needed")
+		              : tr("GBA DS's widescreen patch for this game, at the other screen's shape (%d:%d). Press A to download it, enable it and restart if needed"),
 		         e->num, e->den);
 		patch_row_add(PR_DOWNLOAD, e->file, label, note, true);
 	}
