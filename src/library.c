@@ -1201,6 +1201,7 @@ static int opt_own_count(void);
 static void opt_when(long long t, char* out, size_t n);
 static bool opt_choose(Config* cfg, const char* id);
 static void opt_patch_choose(int row, int d);
+static void opt_patches_order(void);
 static void opt_patch_shift(int row, int dir);
 static void opt_cheats_download(void);
 static void opt_patches_rebuild(int row);
@@ -5381,6 +5382,7 @@ static void opt_patches_open(Config* cfg) {
 	opt_patches_done(true);
 	patch_folder(optLib, g->path, g->code, patchDir, sizeof(patchDir), true);
 	patch_choice_load(optPatchesFile, &patchChoice);
+	opt_patches_order(); /* (GEN-9: a choice saved in an order that can't work, put right) */
 	optPatchesRead = true;
 	patchlist_set(g->path, g->code, g == &optOne ? optFileCrc : 0);
 	nPatchRows = 0;
@@ -5404,6 +5406,18 @@ static void opt_patches_first(void) {
 static void opt_patches_save(void) {
 	patch_choice_save(optPatchesFile, &patchChoice);
 	optG->patchOn = patchChoice;
+}
+/* GEN-9: patches that only work in one order, swapped into it at once (saved); the acted-on patch's note says why */
+static char optOrderWhy[600];
+static void opt_patches_order(void) {
+	optOrderWhy[0] = 0;
+	if (patch_choice_order(patchDir, optG ? optG->code : "", &patchChoice, optOrderWhy, sizeof(optOrderWhy))) opt_patches_save();
+}
+static void opt_patches_order_note(const char* file) {
+	if (!optOrderWhy[0]) return;
+	for (int i = 0; i < nPatchRows; ++i)
+		if (patchRows[i].kind == PR_PATCH && !strcmp(patchRows[i].file, file))
+			snprintf(patchRows[i].note, sizeof(patchRows[0].note), "%s", optOrderWhy);
 }
 static void opt_patch_choose(int row, int d) {
 	(void) d;
@@ -5433,6 +5447,10 @@ static void opt_patch_choose(int row, int d) {
 		}
 		opt_patches_save();
 		fprintf(stderr, "patches: %s %s%s\n", file, on ? "switched off" : "switched on", pageAlone ? "" : " (from the game list)");
+		opt_patches_order();
+		opt_patches_rebuild(row);
+		opt_patches_order_note(file);
+		return;
 	} else if (r->kind == PR_DOWNLOAD) {
 		const WideEntry* e = NULL;
 		for (int i = 0; i < nWideOffer; ++i)
@@ -5477,7 +5495,11 @@ static void opt_patch_shift(int row, int dir) {
 	memcpy(patchChoice.on[j], t, sizeof(t));
 	opt_patches_save();
 	fprintf(stderr, "patches: %s moved to %d\n", patchChoice.on[j], j + 1);
+	char file[256];
+	snprintf(file, sizeof(file), "%s", patchChoice.on[j]);
+	opt_patches_order(); /* (GEN-9: a move into an order that can't work is undone, and the note says why) */
 	opt_patches_rebuild(row);
+	opt_patches_order_note(file);
 }
 
 /* ---- Game options' Cheats page: the game's cheats, on or off for its next start */

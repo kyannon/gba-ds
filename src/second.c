@@ -1831,7 +1831,10 @@ int second_fade_black(int shown) {
 		return !white.dark ? 0 : white.up ? (WHITE_UP - white.up) * 255 / WHITE_UP : S_MIN(white.since, WHITE_OUT) * 255 / WHITE_OUT;
 	if (shown == SHOWN_HUD && hud_fades_itself()) return 0;
 	const int all = second_fade_all();
-	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP || (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeLitHud))) lit = all;
+	/* (the fights' picture too where its profile has hud.fadeLit: Super Robot Taisen A, R and D draw their windows and the
+	 * logo between them there, GEN-30, SRTA-8...) */
+	const bool combatLit = shown == SHOWN_COMBAT && hud.combatProf && hud.combatProf->hud.fadeLit;
+	if (all >= 0 && (shown == SHOWN_LOGO || shown == SHOWN_MAP || combatLit || (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeLitHud))) lit = all;
 	else if (shown == SHOWN_LOGO || (shown == SHOWN_MAP && fade.map)) lit = sec.gameFade;
 	/* (hud.fadeBanks: with the place; the last one's picture never again after the black) */
 	else if (shown == SHOWN_HUD && hud.hudProf && hud.hudProf->hud.fadeBanks)
