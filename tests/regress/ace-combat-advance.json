@@ -1,0 +1,1403 @@
+{
+ "game": "Ace Combat Advance",
+ "rules": "docs/games/ace-combat-advance.md",
+ "cases": [
+  {
+   "id": "aca-logo-baee",
+   "kind": "logo",
+   "rom": "BAEE",
+   "desc": "the title's lettering, without the planes, the TM or the lines below",
+   "rules": [
+    "ACA-1",
+    "GEN-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "aca-title",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-title.ss",
+   "desc": "the title, PRESS START: the logo",
+   "rules": [
+    "ACA-8"
+   ],
+   "shots": {
+    "title": 60
+   },
+   "checks": [
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "title",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "aca-select-mission",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-select-mission.ss",
+   "desc": "the choice of a mission: the logo",
+   "rules": [
+    "ACA-8"
+   ],
+   "shots": {
+    "menu": 60
+   },
+   "checks": [
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "aca-briefing",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-briefing.ss",
+   "desc": "the briefing: the logo",
+   "rules": [
+    "ACA-8"
+   ],
+   "shots": {
+    "menu": 60
+   },
+   "checks": [
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "menu",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "aca-take-off",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-mission-name.ss",
+   "desc": "from the mission's name to the take-off: the logo, fading with the game",
+   "rules": [
+    "ACA-8"
+   ],
+   "input": [
+    [
+     2,
+     "A"
+    ],
+    [
+     5,
+     "-"
+    ]
+   ],
+   "shots": {
+    "name": 1,
+    "black": 100,
+    "scramble": 300,
+    "flying": 480
+   },
+   "checks": [
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "name",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "name",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "black with the game",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "scramble",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "scramble",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "flying",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "flying",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    }
+   ]
+  },
+  {
+   "id": "aca-start",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-mission-start.ss",
+   "desc": "MISSION START, then the instruments on the second screen over the ground, never on the game screen",
+   "rules": [
+    "ACA-2",
+    "ACA-3",
+    "ACA-5",
+    "ACA-8",
+    "ACA-9"
+   ],
+   "shots": {
+    "banner": 60,
+    "first": 94,
+    "up": 95,
+    "later": 97,
+    "flying": 300
+   },
+   "checks": [
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "banner",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "banner",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-5",
+     "what": "the ground is held still",
+     "type": "same",
+     "a": {
+      "shot": "later",
+      "screen": "second",
+      "rect": [
+       192,
+       608,
+       952,
+       696
+      ]
+     },
+     "b": {
+      "shot": "flying",
+      "screen": "second",
+      "rect": [
+       192,
+       608,
+       952,
+       696
+      ]
+     }
+    },
+    {
+     "rule": "ACA-2",
+     "what": "nothing on black: the ground is there with the first of them",
+     "type": "not_uniform",
+     "shot": "up",
+     "screen": "second",
+     "rect": [
+      432,
+      624,
+      952,
+      696
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "ACA-3",
+     "what": "the radar as they come up",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "screen": "second",
+      "rect": [
+       328,
+       224,
+       696,
+       544
+      ]
+     },
+     "b": {
+      "shot": "up",
+      "screen": "second",
+      "rect": [
+       328,
+       224,
+       696,
+       544
+      ]
+     },
+     "frac": 0.7
+    }
+   ],
+   "golden": [
+    "banner",
+    "first",
+    "up",
+    "flying"
+   ],
+   "driver": true
+  },
+  {
+   "id": "aca-turning",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-forest.ss",
+   "desc": "turning: the radar's marks go round, the ground stays",
+   "rules": [
+    "ACA-2",
+    "ACA-3",
+    "ACA-5"
+   ],
+   "input": [
+    [
+     31,
+     "LEFT"
+    ],
+    [
+     110,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 30,
+    "after": 130
+   },
+   "checks": [
+    {
+     "rule": "ACA-3",
+     "what": "the marks move",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       304,
+       176,
+       720,
+       592
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       304,
+       176,
+       720,
+       592
+      ]
+     },
+     "frac": 0.005
+    },
+    {
+     "rule": "ACA-5",
+     "what": "the ground is held still",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       192,
+       624,
+       952,
+       696
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       192,
+       624,
+       952,
+       696
+      ]
+     }
+    }
+   ],
+   "golden": [
+    "before",
+    "after"
+   ],
+   "driver": true
+  },
+  {
+   "id": "aca-radio",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-before-radio.ss",
+   "desc": "a call by radio: the message on the game screen alone; the weapon stays on the second screen, the same to the pixel, from before the message to after it",
+   "rules": [
+    "ACA-2",
+    "ACA-4"
+   ],
+   "input": [
+    [
+     10,
+     "SELECT"
+    ],
+    [
+     14,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 8,
+    "calling": 20,
+    "mother": 80,
+    "answered": 300,
+    "after": 420
+   },
+   "checks": [
+    {
+     "rule": "ACA-2",
+     "what": "the weapon as the game draws it, under the message",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "b": {
+      "shot": "calling",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     }
+    },
+    {
+     "rule": "ACA-2",
+     "what": "the weapon as the game draws it, under the message",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "b": {
+      "shot": "mother",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     }
+    },
+    {
+     "rule": "ACA-2",
+     "what": "the weapon as the game draws it, under the message",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "b": {
+      "shot": "answered",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     }
+    },
+    {
+     "rule": "ACA-2",
+     "what": "the weapon as the game draws it, under the message",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     }
+    },
+    {
+     "rule": "ACA-4",
+     "what": "the message on the game screen",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "screen": "game",
+      "rect": [
+       32,
+       576,
+       392,
+       704
+      ]
+     },
+     "b": {
+      "shot": "mother",
+      "screen": "game",
+      "rect": [
+       32,
+       576,
+       392,
+       704
+      ]
+     },
+     "frac": 0.5
+    }
+   ],
+   "golden": [
+    "calling",
+    "mother",
+    "after"
+   ],
+   "driver": true
+  },
+  {
+   "id": "aca-radio-fire",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-radio.ss",
+   "desc": "firing under a message: the count goes down on the second screen",
+   "rules": [
+    "ACA-2",
+    "ACA-4"
+   ],
+   "input": [
+    [
+     20,
+     "B"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     60,
+     "B"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 10,
+    "fired": 100
+   },
+   "checks": [
+    {
+     "rule": "ACA-2",
+     "what": "the count goes down",
+     "type": "differs",
+     "a": {
+      "shot": "first",
+      "screen": "second",
+      "rect": [
+       144,
+       624,
+       176,
+       672
+      ]
+     },
+     "b": {
+      "shot": "fired",
+      "screen": "second",
+      "rect": [
+       144,
+       624,
+       176,
+       672
+      ]
+     },
+     "frac": 0.05
+    }
+   ],
+   "golden": [
+    "fired"
+   ]
+  },
+  {
+   "id": "aca-radio-hit",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-hit.ss",
+   "desc": "hit under a message: the weapon red with the others",
+   "rules": [
+    "ACA-2",
+    "ACA-4"
+   ],
+   "input": [
+    [
+     2,
+     "SELECT"
+    ],
+    [
+     6,
+     "-"
+    ]
+   ],
+   "shots": {
+    "red": 42,
+    "green": 60
+   },
+   "checks": [
+    {
+     "rule": "ACA-2",
+     "what": "the weapon changes color",
+     "type": "differs",
+     "a": {
+      "shot": "red",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "b": {
+      "shot": "green",
+      "screen": "second",
+      "rect": [
+       48,
+       600,
+       176,
+       688
+      ]
+     },
+     "frac": 0.2
+    }
+   ],
+   "golden": [
+    "red",
+    "green"
+   ]
+  },
+  {
+   "id": "aca-hit",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-hit.ss",
+   "desc": "hit in a fight over the enemy's base: the instruments red, the radar's dots",
+   "rules": [
+    "ACA-2",
+    "ACA-3",
+    "ACA-9"
+   ],
+   "shots": {
+    "hit": 40
+   },
+   "checks": [],
+   "golden": [
+    "hit"
+   ]
+  },
+  {
+   "id": "aca-port",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-port.ss",
+   "desc": "over the port: buildings and ships on the game screen alone",
+   "rules": [
+    "ACA-3",
+    "ACA-5",
+    "ACA-9"
+   ],
+   "shots": {
+    "port": 40
+   },
+   "checks": [],
+   "golden": [
+    "port"
+   ]
+  },
+  {
+   "id": "aca-mark-at-edge",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-oil-rigs.ss",
+   "desc": "the mark for north past the game screen's right edge: whole on the second screen",
+   "rules": [
+    "ACA-3"
+   ],
+   "shots": {
+    "sea": 40
+   },
+   "checks": [],
+   "golden": [
+    "sea"
+   ]
+  },
+  {
+   "id": "aca-ice",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-ice.ss",
+   "desc": "the last mission, over the ice",
+   "rules": [
+    "ACA-2",
+    "ACA-5"
+   ],
+   "shots": {
+    "ice": 40
+   },
+   "checks": [],
+   "golden": [
+    "ice"
+   ]
+  },
+  {
+   "id": "aca-pause",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-forest.ss",
+   "desc": "paused and continued: the instruments stay on the second screen",
+   "rules": [
+    "ACA-6"
+   ],
+   "input": [
+    [
+     40,
+     "START"
+    ],
+    [
+     43,
+     "-"
+    ],
+    [
+     150,
+     "START"
+    ],
+    [
+     153,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 20,
+    "paused": 70,
+    "paused2": 120,
+    "resumed": 200
+   },
+   "checks": [
+    {
+     "rule": "ACA-6",
+     "what": "the second screen as it was, all through the pause",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "screen": "second",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "paused2",
+      "screen": "second",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "ACA-6",
+     "what": "the instruments, not the logo",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      432,
+      304,
+      592,
+      464
+     ],
+     "color": "303030"
+    }
+   ],
+   "golden": [
+    "paused",
+    "resumed"
+   ],
+   "driver": true
+  },
+  {
+   "id": "aca-pause-radio",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-radio.ss",
+   "desc": "paused under a radio message: it stays on the game screen, the weapon on the second screen",
+   "rules": [
+    "ACA-4",
+    "ACA-6"
+   ],
+   "input": [
+    [
+     70,
+     "START"
+    ],
+    [
+     73,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 110
+   },
+   "checks": [],
+   "golden": [
+    "paused"
+   ]
+  },
+  {
+   "id": "aca-paused-load",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-paused.ss",
+   "desc": "a state saved on the pause menu: the instruments at once, as bright as they were",
+   "rules": [
+    "ACA-6"
+   ],
+   "input": [
+    [
+     70,
+     "START"
+    ],
+    [
+     73,
+     "-"
+    ]
+   ],
+   "shots": {
+    "loaded": 5,
+    "paused": 60,
+    "resumed": 120
+   },
+   "checks": [
+    {
+     "rule": "ACA-6",
+     "what": "the same picture all through the pause",
+     "type": "same",
+     "a": {
+      "shot": "loaded",
+      "screen": "second",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "screen": "second",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     }
+    },
+    {
+     "rule": "ACA-6",
+     "what": "the ground as bright as in play",
+     "type": "same",
+     "a": {
+      "shot": "paused",
+      "screen": "second",
+      "rect": [
+       192,
+       624,
+       952,
+       696
+      ]
+     },
+     "b": {
+      "shot": "resumed",
+      "screen": "second",
+      "rect": [
+       192,
+       624,
+       952,
+       696
+      ]
+     }
+    }
+   ],
+   "golden": [
+    "loaded",
+    "resumed"
+   ]
+  },
+  {
+   "id": "aca-take-off-paused",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-take-off-paused.ss",
+   "desc": "paused during the take-off: the logo; continued, the game brings the instruments up at once; paused again: the logo, never the menu's pieces",
+   "rules": [
+    "ACA-2",
+    "ACA-6",
+    "ACA-8"
+   ],
+   "input": [
+    [
+     10,
+     "START"
+    ],
+    [
+     13,
+     "-"
+    ],
+    [
+     35,
+     "START"
+    ],
+    [
+     38,
+     "-"
+    ]
+   ],
+   "shots": {
+    "paused": 5,
+    "flying": 30,
+    "again": 60
+   },
+   "checks": [
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "paused",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "again",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "again",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    }
+   ],
+   "golden": [
+    "flying"
+   ]
+  },
+  {
+   "id": "aca-restart",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-forest.ss",
+   "desc": "Restart from the pause menu: the logo through the take-off, then the new try's own ground",
+   "rules": [
+    "ACA-5",
+    "ACA-8"
+   ],
+   "input": [
+    [
+     20,
+     "START"
+    ],
+    [
+     23,
+     "-"
+    ],
+    [
+     40,
+     "DOWN"
+    ],
+    [
+     43,
+     "-"
+    ],
+    [
+     55,
+     "A"
+    ],
+    [
+     58,
+     "-"
+    ],
+    [
+     74,
+     "LEFT"
+    ],
+    [
+     77,
+     "-"
+    ],
+    [
+     95,
+     "A"
+    ],
+    [
+     98,
+     "-"
+    ]
+   ],
+   "shots": {
+    "asked": 90,
+    "scramble": 300,
+    "start": 760,
+    "flying": 830
+   },
+   "checks": [
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "scramble",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "scramble",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "start",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    }
+   ],
+   "golden": [
+    "asked",
+    "flying"
+   ]
+  },
+  {
+   "id": "aca-failed",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-failed.ss",
+   "desc": "MISSION FAILED (the damage was poked to nothing) under a radio message: no weapon left, the ground stays, and fades with the game; then the logo",
+   "rules": [
+    "ACA-7",
+    "ACA-8"
+   ],
+   "shots": {
+    "failed": 5,
+    "fading": 84,
+    "black": 120,
+    "results": 600
+   },
+   "checks": [
+    {
+     "rule": "ACA-7",
+     "what": "black with the game",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "results",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "results",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    }
+   ],
+   "golden": [
+    "failed",
+    "fading"
+   ]
+  },
+  {
+   "id": "aca-won",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-won.ss",
+   "desc": "the mission won (its result was poked): the instruments and the ground fade with the game; then the logo",
+   "rules": [
+    "ACA-7",
+    "ACA-8"
+   ],
+   "shots": {
+    "won": 50,
+    "fading": 75,
+    "black": 90,
+    "results": 480
+   },
+   "checks": [
+    {
+     "rule": "ACA-7",
+     "what": "black with the game",
+     "type": "uniform",
+     "shot": "black",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "000000"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo, idle",
+     "type": "uniform",
+     "shot": "results",
+     "screen": "second",
+     "rect": [
+      48,
+      80,
+      976,
+      224
+     ],
+     "color": "303030"
+    },
+    {
+     "rule": "ACA-8",
+     "what": "the logo's lettering",
+     "type": "not_uniform",
+     "shot": "results",
+     "screen": "second",
+     "rect": [
+      112,
+      304,
+      912,
+      464
+     ],
+     "color": "303030"
+    }
+   ],
+   "golden": [
+    "won",
+    "fading"
+   ]
+  },
+  {
+   "id": "aca-load-other",
+   "rom": "BAEE",
+   "state": "ace-combat-advance/us-forest.ss",
+   "desc": "another mission's state loaded in this one: its own ground, never this one's",
+   "rules": [
+    "ACA-5"
+   ],
+   "input": [
+    [
+     50,
+     "LOAD:ace-combat-advance/us-desert.ss"
+    ]
+   ],
+   "shots": {
+    "forest": 40,
+    "desert": 90
+   },
+   "checks": [
+    {
+     "rule": "ACA-5",
+     "what": "another ground",
+     "type": "differs",
+     "a": {
+      "shot": "forest",
+      "screen": "second",
+      "rect": [
+       192,
+       608,
+       952,
+       696
+      ]
+     },
+     "b": {
+      "shot": "desert",
+      "screen": "second",
+      "rect": [
+       192,
+       608,
+       952,
+       696
+      ]
+     },
+     "frac": 0.9
+    }
+   ],
+   "golden": [
+    "desert"
+   ]
+  }
+ ]
+}

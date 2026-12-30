@@ -221,6 +221,145 @@
     "logo"
    ],
    "checks": []
+  },
+  {
+   "id": "cvc-us-reset",
+   "rom": "AAME",
+   "state": "castlevania-circle-of-the-moon/us-play-100.ss",
+   "desc": "playing, then a reset (A+B+START+SELECT): the logo on the start-up screens, the title and the file menu, not the last map",
+   "rules": [
+    "CVC-5"
+   ],
+   "input": [
+    [
+     100,
+     "A+B+START+SELECT"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     900,
+     "START"
+    ],
+    [
+     906,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 90,
+    "konami": 200,
+    "title": 700,
+    "files": 1050
+   },
+   "checks": [
+    {
+     "rule": "CVC-5",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "cvc-eu-reset",
+   "rom": "AAMP",
+   "state": "castlevania-circle-of-the-moon/eu-play.ss",
+   "desc": "playing, then a reset (A+B+START+SELECT): the logo on the start-up screens, the title and the file menu, not the last map",
+   "rules": [
+    "CVC-5"
+   ],
+   "input": [
+    [
+     100,
+     "A+B+START+SELECT"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     900,
+     "START"
+    ],
+    [
+     906,
+     "-"
+    ]
+   ],
+   "shots": {
+    "map": 90,
+    "konami": 200,
+    "title": 700,
+    "files": 1050
+   },
+   "checks": [
+    {
+     "rule": "CVC-5",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "cvc-jp-menu-after-play",
+   "rom": "AAMJ",
+   "state": "castlevania-circle-of-the-moon/jp-play.ss",
+   "desc": "playing, then the title or file menu: the logo, not the last map",
+   "rules": [
+    "CVC-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:castlevania-circle-of-the-moon/jp-menu.ss"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "menu": 400
+   },
+   "checks": [
+    {
+     "rule": "CVC-5",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
+  },
+  {
+   "id": "cvc-jp-ending",
+   "rom": "AAMJ+cartridge",
+   "state": "castlevania-circle-of-the-moon/jp-late.ss",
+   "desc": "The last fight won (from a recorded run): the map through the scene in the hall, the logo from the white on, outside as the castle falls",
+   "rules": [
+    "CVC-4",
+    "CVC-5"
+   ],
+   "input": [
+    [
+     200,
+     "LOAD:castlevania-circle-of-the-moon/jp-ending.ss"
+    ]
+   ],
+   "shots": {
+    "map": 190,
+    "hall": 500,
+    "castle": 1000,
+    "outside": 1190
+   },
+   "checks": [
+    {
+     "rule": "CVC-5",
+     "what": "the map dropped",
+     "type": "log",
+     "match": "back to the logo"
+    }
+   ]
   }
  ]
 }

@@ -48,6 +48,12 @@ void ui_left_stick(float* x, float* y) {
 	*x = stickX, *y = stickY;
 }
 
+/* the right stick, the same (GEN-38) */
+static float stickRX, stickRY;
+void ui_right_stick(float* x, float* y) {
+	*x = stickRX, *y = stickRY;
+}
+
 /* Retained views (below): Android's, and a leased panel's on Linux */
 #if defined(__ANDROID__) || defined(GBADS_DRM_LEASE)
 #define UI_RETAINED 1
@@ -73,6 +79,15 @@ volatile int uiQuit;
 static Config* cfg;
 static uint64_t ticks;
 static SDL_GameController* pads[8];
+/* a controller with two sticks is there (GEN-38) */
+bool ui_two_sticks(void) {
+	for (int p = 0; p < 8; ++p) {
+		if (pads[p] && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_LEFTX) && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_LEFTY)
+		    && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_RIGHTX) && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_RIGHTY)) return true;
+	}
+	return false;
+}
+
 #ifdef __ANDROID__
 /* The GPU second screen shares the game activity's renderer, so its size
  * can't come from SDL: the second display's own (it can differ from the
@@ -1782,7 +1797,7 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 	bool phys[SDL_CONTROLLER_BUTTON_MAX] = { 0 };
 	bool l2 = false, r2 = false;
 	bool stick[8] = { 0 }; /* B_LS_UP.. B_RS_RIGHT */
-	float sx = 0, sy = 0;
+	float sx = 0, sy = 0, rx = 0, ry = 0;
 	for (int p = 0; p < 8; ++p) {
 		SDL_GameController* gc = pads[p];
 		if (!gc) continue;
@@ -1843,6 +1858,8 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 			if (ax > 16000) stick[sI * 4 + 3] = true;
 		}
 		if (fabsf(lx / 32767.0f) + fabsf(ly / 32767.0f) > fabsf(sx) + fabsf(sy)) sx = SDL_clamp(lx / 32767.0f, -1.0f, 1.0f), sy = SDL_clamp(ly / 32767.0f, -1.0f, 1.0f);
+		const float gx = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_RIGHTX) / 32767.0f, gy = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_RIGHTY) / 32767.0f;
+		if (fabsf(gx) + fabsf(gy) > fabsf(rx) + fabsf(ry)) rx = SDL_clamp(gx, -1.0f, 1.0f), ry = SDL_clamp(gy, -1.0f, 1.0f);
 		if (stickDpad) { /* (left_stick_dpad: off in a game, the stick does nothing there) */
 			if (lx < -16000) phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT] = true;
 			if (lx > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT] = true;
@@ -1850,7 +1867,7 @@ static void read_buttons_into(bool* btnNow, bool consume) {
 			if (ly > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_DOWN] = true;
 		}
 	}
-	if (consume) stickX = sx, stickY = sy;
+	if (consume) stickX = sx, stickY = sy, stickRX = rx, stickRY = ry;
 	/* keys set with the button mapper count as those controller buttons */
 	const Uint8* k = SDL_GetKeyboardState(NULL);
 	for (int i = 0; i < nKeyMap; ++i) {

@@ -468,7 +468,16 @@ tools/movie.py harness fitted.keys script.txt
 - **A `.bk2` that doesn't say which BizHawk** (Golden Sun's: a build of its own): play its first 10,000 frames on each
   reference with a few hundred bytes of IWRAM listed, group the ones that come out the same, then a longer stretch on
   one of each group with `--shots`. One goes on with the story; the others stand still.
-- Not played: a `.vbm` that starts from a save or has a reset, and the gyro and tilt (buttons only).
+- **A `.vbm` that starts from a battery save** (Harmony of Dissonance's Boss Rush) has it inside: `movie-ref-vba` starts
+  with it, and `--save-out=FILE` writes it out (32 KB, or `--save-size=N`) for movie-sync, the app and `harvest.py`.
+- **A run whose first buttons are lost** (Sonic Advance's Knuckles: a soft reset that only the game's second reader
+  sees): leave `--reader` out on both sides, so a frame counts whoever reads. GBAHawk's list names a reader two bytes
+  on; `--reader` takes the address as its own list has it.
+- **A run that goes wrong on its own core** may want another dump of the game (Circle of the Moon in Japan: the
+  Advance Collection's dump has its sound driver taken out).
+- **Every read the same doesn't mean the run is right**: the keys always line up with the reads. Circle of the Moon had
+  89,624 of 89,624 and the hero stuck in the second room. Look at the pictures; with states every 100 frames it plays.
+- Not played: a `.vbm` that starts from a state or has a reset, and the gyro and tilt (buttons only).
 
 **What to do with a matched movie** is in the fixtures repository's `movies/README.md`, with where it's
 kept: look through it, then harvest a few cases from it with `tools/harvest.py` (a state a few seconds
@@ -493,6 +502,13 @@ Done so far:
 | Super Mario Advance 3 (Japan) | tegron and walgrey's warp glitch run, BizHawk 2.11.1 | 118,929 of 118,929 | to THE END with states on the real BIOS (121 loads of 443) |
 | Mario & Luigi: Superstar Saga (Europe) | Potato's glitchless run, in Spanish, 3 hours, BizHawk 2.9.1 | 649,278 of 649,278 | 1,018 of 1,018, to FIN, with states on the real BIOS (33 loads of 528) |
 | Golden Sun (Japan) | fx and ruadath's, 2 h 50 min, in three parts, on BizHawk 2.4.2's core | 627,126 of 627,126 | to the credits with states on the real BIOS (180 loads of 509) |
+| Castlevania: Harmony of Dissonance (USA) | hellagels's all furniture, best ending, a `.vbm` | 53,731 of 53,731 | 97 of 97, to THE END (A pressed through the closing scene; 8 loads of 92) |
+| Castlevania: Aria of Sorrow (USA) | Kriole's 100% souls, a `.vbm` with its save | 93,095 of 93,095 | to The End with states (`--states=100 --bios-states`, 25 loads of 957; A pressed through the closing scene) |
+| Castlevania: Circle of the Moon (Japan, the cartridge's dump) | klmz's all cards, a `.vbm` | 71,624 of 71,624 | to the credits and the password with states (`--states=100 --bios-states`, 184 loads of 718; A pressed through the closing scene) |
+| Castlevania: Harmony of Dissonance (Europe) | Boss Rush with Juste, TASVideos 7264, a `.vbm` with its save | 20,570 of 20,570 | to Congratulations (1 load of 34) |
+| Sonic Advance (USA) | mukki's Sonic, a `.vbm` (`--reader=0x0800123E`) | 62,629 of 62,629 passes | to the credits with states (`--bios-states`, 14 loads of 104) |
+| Sonic Advance (USA) | GoddessMaria, Grincevent and VanillaCoke's Amy, a `.vbm` | 57,129 of 57,129 passes | to the last boss with states (15 loads of 95) |
+| Sonic Advance (USA) | GoddessMaria's Tails (`.vbm`) and Knuckles (`.gbmv`, no `--reader`) | every read | each to Casino Paradise act 2 (their states don't load, or there are none); on their own cores to the last boss and the credits |
 | Mother 3 (Japan) | xxezrabxxx and RadixSmash's, BizHawk 2.8 | 1,002,135 of 1,002,135 | to the credits with states (608 loads) |
 | The Minish Cap (Japan) | BizHawk 2.9.1 | 296,492 of 296,492 | 621 of 621 |
 | WarioWare, Inc. (USA) | every microgame, BizHawk 2.2.2 | every read | 34 of 34, with states (31 loads of 2,024) |

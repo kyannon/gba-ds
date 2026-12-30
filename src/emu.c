@@ -16,6 +16,7 @@
 #include <mgba/internal/gba/io.h>
 #undef GBA_H
 #include "emu.h"
+#include "cheatcode.h"
 
 #include <mgba/core/core.h>
 #include <mgba/core/cheats.h>
@@ -2210,6 +2211,12 @@ void emu_layers(Emu* e, unsigned mask) {
 	for (int i = 0; i < 5; ++i) e->core->enableVideoLayer(e->core, i, (mask >> i) & 1);
 }
 
+/* The game's windows (WIN0, WIN1, the sprite window) drawn or not: off, every layer shows everywhere (Super Robot
+ * Taisen J's bar, SRTJ-10: its rows only BG0, through WIN0) */
+void emu_windows(Emu* e, bool on) {
+	for (int i = GBA_LAYER_WIN0; i <= GBA_LAYER_OBJWIN; ++i) e->core->enableVideoLayer(e->core, i, on);
+}
+
 static void hide_release(Emu* e) {
 	struct GBA* gba = gba_of(e);
 	if (!gba) return;
@@ -2698,6 +2705,7 @@ static int copyAbove; /* emu_hud_copy_above */
 static int splitRows; /* emu_hud_rows */
 static bool splitLastRow; /* emu_hud_last_row */
 static int splitRowsBlack; /* emu_hud_rows_black: how many rows */
+static int splitRowsUnder; /* emu_hud_rows_under: how many rows */
 /* emu_hud_rows_fill: from row fillFrom down, the layers fillOff off on the game and the line covered by an 8x8 tile */
 static int fillFrom, fillSx, fillSy;
 static unsigned fillOff;
@@ -2895,6 +2903,20 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 	if (split.active && fillFrom) {
 		for (int i = 0; i < 4; ++i)
 			if ((fillOff >> i) & 1) r->disableBG[i] = y >= fillFrom;
+	}
+	if (split.active && splitRowsUnder && y == splitRowsUnder && !splitCopying) {
+		/* emu_hud_rows_under: the HUD's rows drawn again as the game has its layers from here on: what it draws behind the
+		 * HUD, and a layer it lends the HUD for those rows alone as it is below them. Line by line, on this frame's own
+		 * registers, so they scroll with the rest (Sigma Star Saga: SSS-9) */
+		struct GBAVideoSoftwareRenderer* g = (struct GBAVideoSoftwareRenderer*) r;
+		for (int i = 0; i < 4; ++i)
+			if ((split.bgMask >> i) & 1) r->disableBG[i] = false;
+		for (int row = 0; row < splitRowsUnder; ++row) {
+			g->scanlineDirty[row >> 5] |= 1u << (row & 31);
+			split.drawScanline(r, row);
+			/* (and next frame again: its registers differ on that line) */
+			g->scanlineDirty[row >> 5] |= 1u << (row & 31);
+		}
 	}
 	{
 		/* (a line nothing has changed on isn't drawn again: its wipe is as it was) */
@@ -3098,6 +3120,8 @@ bool emu_hud_split(Emu* e, bool on, unsigned bgMask, const SpriteRule* objs, int
 		r->disableBG[i] = off;
 	}
 	if (layers && splitRedraw) sw_redraw(r); /* (hud.redraw: a paused game writes nothing, so its lines would keep the old layers) */
+	/* (its rows black on a still screen, a title from a state say, would stay so: drawn again) */
+	else if (!on && split.active && (splitRowsBlack || splitRowsUnder)) sw_redraw(r);
 	emu_hide_sprites(e, on ? split.objs : NULL, on ? split.nObjs : 0);
 	split.active = on;
 	if (gameRegBits) {
@@ -3332,6 +3356,10 @@ void emu_hud_rows_black(int rows) {
 	splitRowsBlack = rows;
 }
 
+void emu_hud_rows_under(int rows) {
+	splitRowsUnder = rows;
+}
+
 void emu_hud_band(bool on, bool copy, bool watch) {
 	if (on != bandOn) memset(bandNormal, 0, sizeof(bandNormal)), lastBandY0 = 0, lastBandY1 = -1;
 	bandOn = on;
@@ -3382,6 +3410,43 @@ void emu_hud_mem_layers(const uint32_t addr[2], const uint32_t mask[2], const ui
 	split.memAny = any;
 	for (int i = 0; i < split.memN; ++i) split.memAddr[i] = addr[i], split.memMask[i] = mask[i], split.memVal[i] = value[i], split.memSize[i] = size[i];
 	split.memLayers = layers;
+}
+
+/* emu_page_hook */
+static struct {
+	struct GBAVideoRenderer* r;
+	struct GBA* gba;
+	uint16_t (*reg)(struct GBAVideoRenderer*, uint32_t, uint16_t);
+	void (*store8)(struct ARMCore*, uint32_t, int8_t, int*);
+	uint32_t flag;
+	void (*fn)(bool);
+} pageHook;
+
+static void page_store8(struct ARMCore* cpu, uint32_t a, int8_t v, int* cycles) {
+	pageHook.store8(cpu, a, v, cycles);
+	if (a == pageHook.flag && v) pageHook.fn(false);
+}
+
+static uint16_t page_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
+	const bool turn = a == 0 && ((v ^ pageHook.gba->memory.io[0]) & 0x10);
+	v = pageHook.reg(r, a, v);
+	if (turn) pageHook.fn(true);
+	return v;
+}
+
+bool emu_page_hook(Emu* e, uint32_t flag, void (*fn)(bool turned)) {
+	struct GBA* gba = gba_of(e);
+	if (!gba || !gba->video.renderer) return false;
+	if (pageHook.r) {
+		pageHook.r->writeVideoRegister = pageHook.reg;
+		if (pageHook.flag) pageHook.gba->cpu->memory.store8 = pageHook.store8;
+		pageHook.r = NULL;
+	}
+	if (!fn) return true;
+	pageHook.r = gba->video.renderer, pageHook.gba = gba, pageHook.reg = pageHook.r->writeVideoRegister, pageHook.fn = fn;
+	pageHook.r->writeVideoRegister = page_reg;
+	if ((pageHook.flag = flag)) pageHook.store8 = gba->cpu->memory.store8, gba->cpu->memory.store8 = page_store8;
+	return true;
 }
 
 uint16_t emu_io16(Emu* e, uint32_t offset) {
@@ -3572,11 +3637,23 @@ void emu_cheats_clear(Emu* e) {
 	}
 }
 
-static bool is_hex(const char* s, size_t n) {
-	for (size_t i = 0; i < n; ++i) {
-		if (!isxdigit((unsigned char) s[i])) return false;
+/* The next word of a cheat's code (between '+' and spaces) in word, and where
+ * to go on from; NULL when there are no more. One too long to be a code is
+ * left out. */
+static const char* cheat_word(const char* p, char word[20]) {
+	for (;;) {
+		while (*p == '+' || isspace((unsigned char) *p)) ++p;
+		if (!*p) return NULL;
+		const char* q = p;
+		while (*q && *q != '+' && !isspace((unsigned char) *q)) ++q;
+		size_t len = (size_t) (q - p);
+		if (len < 20) {
+			memcpy(word, p, len);
+			word[len] = 0;
+			return q;
+		}
+		p = q;
 	}
-	return true;
 }
 
 int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, int type) {
@@ -3588,30 +3665,40 @@ int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, in
 	struct mCheatSet* set = device->createSet(device, name);
 	int added = 0;
 	for (int c = 0; c < n; ++c) {
-		/* split into hex words on '+' and spaces, then pair them up:
-		 * 8 + 4 digits is a Code Breaker line, 8 + 8 a GameShark / AR one */
-		char words[64][20];
-		int nw = 0;
-		const char* p = codes[c];
-		while (*p && nw < 64) {
-			while (*p == '+' || isspace((unsigned char) *p)) ++p;
-			const char* q = p;
-			while (*q && *q != '+' && !isspace((unsigned char) *q)) ++q;
-			size_t len = (size_t) (q - p);
-			if (len && len < sizeof(words[0])) {
-				memcpy(words[nw], p, len);
-				words[nw++][len] = 0;
-			}
-			p = q;
+		/* hex words between '+' and spaces: "ADDRESS:VALUE" is a line of its
+		 * own (mGBA's and VisualBoyAdvance's format: issue #175), the others
+		 * go in pairs: 8 + 4 digits is a Code Breaker line, 8 + 8 a
+		 * GameShark / AR one */
+		if (!cheat_raw_fit(codes[c])) {
+			fprintf(stderr, "cheat %s: left out whole, a code in it can't be read: \"%.60s\"\n", name ? name : "", codes[c]);
+			continue;
 		}
-		for (int w = 0; w + 1 < nw; w += 2) {
-			size_t l1 = strlen(words[w]), l2 = strlen(words[w + 1]);
-			if (l1 != 8 || (l2 != 4 && l2 != 8) || !is_hex(words[w], l1) || !is_hex(words[w + 1], l2)) {
-				fprintf(stderr, "cheat %s: skipping \"%s %s\"\n", name ? name : "", words[w], words[w + 1]);
+		char first[20] = "", word[20];
+		for (const char* p = codes[c]; (p = cheat_word(p, word));) {
+			if (strchr(word, ':')) {
+				/* (an address outside the GBA's memory is a Code Breaker code
+				 * written with a colon, as armGBA takes it: Summon Night -
+				 * Swordcraft Story 2's "820001A8:FFFF") */
+				unsigned long area = strtoul(word, NULL, 16) >> 24;
+				bool cb = (area < 0x2 || area > 0xD) && strlen(word) == 13;
+				if (cb) word[8] = ' ';
+				if (mCheatAddLine(set, word, cb ? GBA_CHEAT_CODEBREAKER : GBA_CHEAT_VBA)) ++added;
+				else fprintf(stderr, "cheat %s: mGBA rejected \"%s\"\n", name ? name : "", word);
+				continue;
+			}
+			if (!first[0]) {
+				memcpy(first, word, sizeof(first));
+				continue;
+			}
+			size_t l1 = strlen(first), l2 = strlen(word);
+			if (l1 != 8 || (l2 != 4 && l2 != 8) || !cheat_is_hex(first, l1) || !cheat_is_hex(word, l2)) {
+				fprintf(stderr, "cheat %s: skipping \"%s %s\"\n", name ? name : "", first, word);
+				first[0] = 0;
 				continue;
 			}
 			char line[20];
-			snprintf(line, sizeof(line), "%s %s", words[w], words[w + 1]);
+			snprintf(line, sizeof(line), "%.8s %.8s", first, word);
+			first[0] = 0;
 			int t = l2 == 4 ? GBA_CHEAT_CODEBREAKER : mtype == GBA_CHEAT_CODEBREAKER ? GBA_CHEAT_AUTODETECT : mtype;
 			if (mCheatAddLine(set, line, t)) ++added;
 			else fprintf(stderr, "cheat %s: mGBA rejected \"%s\"\n", name ? name : "", line);
@@ -3638,6 +3725,10 @@ int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n, in
 	}
 	set->enabled = true;
 	mCheatAddSet(device, set);
+	/* Codes that change the ROM go in now, not at the end of the next frame:
+	 * switching any cheat takes them all out and puts them back, and a game
+	 * in the middle of code a cheat added would run that frame without it. */
+	if (mCheatPatchListSize(&set->romPatches)) mCheatRefresh(device, set);
 	return added;
 }
 
