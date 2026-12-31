@@ -17,7 +17,8 @@ Strings reach the template three ways (all in src/*.c):
     trnc("context", "one", "other", n), and the marker N_("...") / NC_("ctx", "...")
     for strings in tables that are translated later, where they are drawn;
   - a literal passed straight to a text-drawing call (DRAW_CALLS below);
-  - the rows of config.c's settings tables, read by their shape.
+  - the rows of config.c's settings tables, read by their shape, and library.c's
+    "#Heading" rows (grRows).
 """
 import argparse, glob, os, re, sys
 
@@ -283,6 +284,9 @@ def extract_source(name, text, msgs):
                     for v in literals_of(args[idx]):
                         if v:
                             add("", v, None, m.start())
+    if name == "library.c":  # the Settings lists' headings ("#ROM folders" in grRows)
+        for m in re.finditer(r'"#([A-Z][^"\\]*)"', s):
+            add("", m.group(1), None, m.start())
     if name == "config.c":
         extract_config_tables(s, ref, msgs, text)
 

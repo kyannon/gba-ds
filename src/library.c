@@ -2118,7 +2118,14 @@ static const char* hdr_word(int i) {
 	return i == 0 ? tr("Settings") : i == 1 ? (ui_theme_light() ? tr("Light") : tr("Dark")) : tr("View");
 }
 /* the header words' size: the 3DS's 8-pixel font where the others' 5 units would be pixfont's 6 (owner, Dec 24) */
-static int hdr_cap(int scr) { return ui_ctr_menus() ? 8 : (int) (ui_px(scr) * 5); }
+static int hdr_cap(int scr) {
+	if (ui_ctr_menus()) return 8;
+	/* (smaller where a language's words are too long for the row, on one narrow screen) */
+	float px = ui_px(scr);
+	int cap = (int) (px * 5), room = screens[scr].rect.w - (int) (px * (4 * 2 + 17 * 3 + 3 * 2));
+	while (cap > (int) (px * 3) && ui_label_width(scr, cap, hdr_word(0)) + ui_label_width(scr, cap, hdr_word(1)) + ui_label_width(scr, cap, hdr_word(2)) > room) --cap;
+	return cap;
+}
 static SDL_Rect hdr_button(int scr, int i) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
@@ -2401,7 +2408,7 @@ static void played_text(long long t, char* out, size_t n) {
 	else if (days < 7) snprintf(out, n, tr("Last played %ld days ago"), days);
 	else {
 		char date[40];
-		strftime(date, sizeof(date), a.tm_year == b.tm_year ? "%b %-d" : "%b %-d, %Y", &a);
+		ui_date(&a, a.tm_year != b.tm_year, date, sizeof(date));
 		snprintf(out, n, tr("Last played %s"), date);
 	}
 }
@@ -2449,6 +2456,11 @@ static void draw_help_bar(int scr, const ListGeom* g) {
 	/* right to left: B Quit, SELECT Settings, X Change view */
 	static const char* const words[3] = { N_("Quit"), N_("Settings"), N_("Change view") };
 	int x = r.w - m;
+	/* (smaller words where a language's are too long for one narrow screen) */
+	if (!ui_ctr_menus()) {
+		int fixed = m * 2 + d * 2 + ui_label_width(scr, d * 2 / 5, "SELECT") + d * 3 / 4 + (int) (px * (2 * 3 + 6 * 2)), least = cap * 3 / 5;
+		while (cap > least && fixed + ui_font_width(TF_BOLD, cap, words[0]) + ui_font_width(TF_BOLD, cap, words[1]) + ui_font_width(TF_BOLD, cap, words[2]) > r.w) --cap;
+	}
 	for (int i = 0; i < 3; ++i) {
 		int ww = ui_font_width(TF_BOLD, cap, tr(words[i]));
 		int right = x;
@@ -3974,7 +3986,7 @@ static void sys_text(const Config* cfg, int row, char* lab, size_t nl, char* val
 	case ROW_BIOS: s = bios_label(cfg); break;
 	case ROW_ROMPATH: s = rompath_label(cfg); break;
 	case ROW_STATES: s = shared ? N_("Save states: Shared with RetroArch") : N_("Save states: GBA DS only"); break;
-	case ROW_STATES_DIR: s = "RetroArch's State Folder"; break;
+	case ROW_STATES_DIR: s = N_("RetroArch's state folder"); break;
 	case ROW_RESET: s = confirmRow == row ? N_("Are you sure? Reset settings") : N_("Reset settings to defaults"); break;
 	case ROW_DELCFG: s = confirmRow == row ? N_("Are you sure? Delete them") : N_("Delete per-game settings"); break;
 #ifdef __ANDROID__
@@ -4583,10 +4595,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 		}
 		if (it->type == IT_HEAD) {
 			char up[96];
-			const char* t = tr(it->id);
-			size_t m = 0;
-			for (; t[m] && m < sizeof(up) - 1; ++m) up[m] = (char) toupper((unsigned char) t[m]);
-			up[m] = 0;
+			ui_upper(tr(it->id), up, sizeof(up));
 			ui_font_text(scr, TF_BOLD, r.x + (int) (8 * u), r.y + r.h - (int) (12 * u), (int) (14 * u), up, C_DIM, -1);
 			y += r.h + g.gap;
 			continue;
@@ -4687,6 +4696,9 @@ static void set_draw_page(const Config* cfg, int scr) {
 			vcap = fit_cap(TF_BOLD, vcap, r.w * 50 / 100, val);
 			int w = ui_font_width(TF_BOLD, vcap, val);
 			bool stepper = it->type == IT_SET || it->type == IT_TURN;
+			/* (a long name and a long value on a narrow screen: the value gives way too, so they don't meet) */
+			int lw = ui_font_width(TF_BOLD, lcap * 3 / 5, label), vleast = vcap * 3 / 5;
+			while (vcap > vleast && lw + w + (int) ((44 + 16 + (stepper ? 28 : 0)) * u) > r.w) w = ui_font_width(TF_BOLD, --vcap, val);
 			int vx = stepper ? ax - (int) (20 * u) : ax;
 			if (stepper) {
 				ui_font_text(scr, TF_BOLD, ax, ly, (int) (20 * u), "›", sel ? C_TEXT : C_DIM, 1);
@@ -4771,7 +4783,7 @@ static void set_draw_page(const Config* cfg, int scr) {
 	int lh = ui_ctr_menus() ? SDL_min(14, hb.h - 4) : (int) (26 * u); /* (the 3DS: tall enough to read, HW-18) */
 	draw_brand(scr, BRAND_LOGO, (int) (20 * u), hb.y + hb.h / 2 - lh / 2, lh);
 	int d = (int) (30 * u), cap = (int) ((ui_ctr_menus() ? 17 : 15) * u), x = g.r.w - (int) (20 * u);
-	const char* words[] = { "Back", opt_page(setGroup) ? "Choose" : setHost && !ui_ctr_menus() ? "Change for this game or all games" : setHost ? "This game or all games" : "Change" };
+	const char* words[] = { N_("Back"), opt_page(setGroup) ? N_("Choose") : setHost && !ui_ctr_menus() ? N_("Change for this game or all games") : setHost ? N_("This game or all games") : N_("Change") };
 	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
 	for (int i = 0; i < 2; ++i) {
 		int ww = ui_font_width(TF_BOLD, cap, words[i]);
@@ -5394,13 +5406,13 @@ static void opt_when(long long t, char* out, size_t n) {
 	localtime_r(&tt, &a);
 	localtime_r(&now, &b);
 	char hm[32];
-	strftime(hm, sizeof(hm), "%-I:%M %p", &a);
+	ui_clock(&a, hm, sizeof(hm));
 	time_t y = now - 86400;
 	struct tm c;
 	localtime_r(&y, &c);
 	if (a.tm_year == b.tm_year && a.tm_yday == b.tm_yday) snprintf(out, n, tr("today %s"), hm);
 	else if (a.tm_year == c.tm_year && a.tm_yday == c.tm_yday) snprintf(out, n, tr("yesterday %s"), hm);
-	else strftime(out, n, "%b %-d", &a);
+	else ui_date(&a, false, out, n);
 }
 
 /* ---- Game options' Patches page (GEN-9): patchlist.c's rows for the game, switched here
@@ -5702,7 +5714,7 @@ static void ls_draw(int scr, int sel, SDL_Texture* tex[LS_N][2], const int* tw, 
 	int lh = ui_ctr_menus() ? SDL_min(14, g.help.h - 4) : (int) (26 * u); /* (the 3DS: tall enough to read, HW-18) */
 	draw_brand(scr, BRAND_LOGO, (int) (20 * u), g.help.y + g.help.h / 2 - lh / 2, lh);
 	int d = (int) (30 * u), cap = (int) (15 * u), x = g.r.w - (int) (20 * u);
-	const char* words[] = { "Back", "Load" };
+	const char* words[] = { N_("Back"), N_("Load") };
 	int ids[] = { BRAND_BTN_B, BRAND_BTN_A };
 	for (int i = 0; i < 2; ++i) {
 		int ww = ui_font_width(TF_BOLD, cap, words[i]);
@@ -6096,9 +6108,12 @@ static void draw_updates(int scr, int sel) {
 		if (u.state == UPD_ERROR) y = draw_wrapped(scr, tx, y + px * 3, tw, px, u.error, C_GOLD);
 		if (u.lastCheck > 0) {
 			time_t t = (time_t) u.lastCheck;
-			char when[64];
-			strftime(when, sizeof(when), "%e %B %Y, %H:%M", localtime(&t));
-			snprintf(line, sizeof(line), tr("Last checked %s."), when[0] == ' ' ? when + 1 : when);
+			struct tm lt;
+			char date[40], clock[24];
+			localtime_r(&t, &lt);
+			ui_date(&lt, true, date, sizeof(date));
+			ui_clock(&lt, clock, sizeof(clock));
+			snprintf(line, sizeof(line), tr("Last checked %s, %s."), date, clock);
 			y = draw_wrapped(scr, tx, y + px * 3, tw, px, line, C_DIM);
 		}
 		draw_wrapped(scr, tx, y + px * 3, tw, px,
@@ -6343,13 +6358,15 @@ static int su_wrap_centred(int scr, int font, int cx, int y, int maxW, int cap, 
 	int lineH = cap * 9 / 5;
 	line[0] = 0;
 	while (*p) {
-		int n = 0;
+		bool space = *p == ' ';
 		while (*p == ' ') ++p;
-		while (*p && *p != ' ' && n < (int) sizeof(word) - 1) word[n++] = *p++;
-		word[n] = 0;
-		if (!n) break;
+		if (!*p) break;
+		/* (a word, or one character where the language has no spaces) */
+		int n = SDL_min(ui_text_piece(p), (int) sizeof(word) - 1);
+		snprintf(word, sizeof(word), "%.*s", n, p);
+		p += n;
 		char tryLine[600];
-		snprintf(tryLine, sizeof(tryLine), "%s%s%s", line, line[0] ? " " : "", word);
+		snprintf(tryLine, sizeof(tryLine), "%s%s%s", line, line[0] && space ? " " : "", word);
 		if (line[0] && ui_font_width_as_is(font, cap, tryLine) > maxW) {
 			if (draw) ui_font_text_as_is(scr, font, cx, y + lineH / 2, cap, line, c, 0);
 			y += lineH;
@@ -6370,14 +6387,17 @@ static int su_hotkey(int scr, int x, int cy, int h, const Config* cfg, int actio
 	int mod, btn[HK_COUNT];
 	hotkeys_resolve(cfg, &mod, btn, false);
 	if (mod < 0 || btn[action] < 0) return 0;
-	char a[16], b[16];
-	snprintf(a, sizeof(a), "%s", hotkeyBtnNames[mod]);
-	snprintf(b, sizeof(b), "%s", hotkeyBtnNames[btn[action]]);
+	const char *an = hotkeyBtnNames[mod], *bn = hotkeyBtnNames[btn[action]];
 #ifdef __ANDROID__
-	if (mod == B_HOME) snprintf(a, sizeof(a), "back");
+	if (mod == B_HOME) an = "back";
 #endif
-	for (char* q = a; *q; ++q) *q = (char) toupper((unsigned char) *q);
-	for (char* q = b; *q; ++q) *q = (char) toupper((unsigned char) *q);
+	/* (the D-pad's directions in the interface's language; the other names are what's printed on the buttons) */
+	static const char* const dirs[4][2] = { { "up", N_("Up") }, { "down", N_("Down") }, { "left", N_("Left") }, { "right", N_("Right") } };
+	for (int i = 0; i < 4; ++i)
+		if (!strcmp(bn, dirs[i][0])) bn = tr(dirs[i][1]);
+	char a[32], b[32];
+	ui_upper(an, a, sizeof(a));
+	ui_upper(bn, b, sizeof(b));
 	int x0 = x, cap = h * 2 / 5, plus = ui_font_width_as_is(TF_BOLD, cap, "+") + h / 2;
 	if (draw) x += draw_pill_btn(scr, x, cy - h / 2, h, a);
 	else x += ui_label_width(scr, cap, a) + h * 3 / 4;
@@ -7426,7 +7446,13 @@ static void su_report_picture(Setup* s, int scr, SDL_Rect a) {
 				w1 = ui_font_width_as_is(TF_BODY, cap, bar) + sp + kw;
 				wo = ui_font_width_as_is(TF_BODY, cap, orW) + sp * 3;
 				w2 = ui_font_width_as_is(TF_BODY, cap, menu) + sp + bw;
-				if ((two ? SDL_max(w1 + wo, w2) : w1 + wo + w2) <= room || cap <= 8) break;
+				if ((two ? SDL_max(w1 + wo, w2) : w1 + wo + w2) <= room) break;
+				if (cap <= 8) {
+					/* (no size left to give: without the quick bar's name, as its picture says it) */
+					if (!bar[0]) break;
+					bar = "";
+					continue;
+				}
 				if (!two && rh >= px * 30) two = true, kh = SDL_min(kh, rh * 26 / 100);
 				else --cap;
 			}

@@ -79,12 +79,22 @@ volatile int uiQuit;
 static Config* cfg;
 static uint64_t ticks;
 static SDL_GameController* pads[8];
-/* a controller with two sticks is there (GEN-38) */
+#ifndef __3DS__
+static bool device_one_stick(int p);
+/* the stick is really there: an axis the mapping names, and one the controller has */
+static bool pad_axis(SDL_GameController* c, SDL_GameControllerAxis a) {
+	SDL_GameControllerButtonBind b = SDL_GameControllerGetBindForAxis(c, a);
+	return b.bindType == SDL_CONTROLLER_BINDTYPE_AXIS && b.value.axis < SDL_JoystickNumAxes(SDL_GameControllerGetJoystick(c));
+}
+#endif
+/* a controller with two sticks is there (GEN-38): not the RG DS Plus's own (HW-1) */
 bool ui_two_sticks(void) {
+#ifndef __3DS__ /* (the New 3DS: one, HW-18) */
 	for (int p = 0; p < 8; ++p) {
-		if (pads[p] && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_LEFTX) && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_LEFTY)
-		    && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_RIGHTX) && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_RIGHTY)) return true;
+		if (pads[p] && pad_axis(pads[p], SDL_CONTROLLER_AXIS_LEFTX) && pad_axis(pads[p], SDL_CONTROLLER_AXIS_LEFTY) &&
+		    pad_axis(pads[p], SDL_CONTROLLER_AXIS_RIGHTX) && pad_axis(pads[p], SDL_CONTROLLER_AXIS_RIGHTY) && !device_one_stick(p)) return true;
 	}
+#endif
 	return false;
 }
 
@@ -143,7 +153,7 @@ static uint64_t pipeClock;
 static Pointer pq[PQ];
 static int pqHead, pqTail;
 
-static char osdText[96];
+static char osdText[600]; /* (Japanese takes three bytes a character) */
 static uint64_t osdUntil;
 
 /* ------------------------------------------------------------- script */
@@ -3718,6 +3728,33 @@ const char* ui_device_name(void) {
 #endif
 }
 
+#ifndef __3DS__
+/* HW-1: pads[p] is the RG DS Plus's own controls, which have a left stick only. The RG DS, with two, has the same
+ * driver and mapping, with a right stick in it, so what the controller says doesn't tell them apart: the device's
+ * name does, or its 1024x768 screens. A controller plugged into it counts as any other. */
+static bool device_one_stick(int p) {
+	static const char* const own[] = { "retrogame_joypad", "ANBERNIC-rk3568-keys" };
+	const char* test = getenv("GBADS_PAD_NAME"); /* (tests: the virtual controller's name) */
+	bool named = false, anyNamed = false;
+	for (int i = 0; i < 8; ++i) {
+		if (!pads[i]) continue;
+		const char* nm = test ? test : SDL_JoystickName(SDL_GameControllerGetJoystick(pads[i]));
+		for (size_t k = 0; nm && k < SDL_arraysize(own); ++k)
+			if (strstr(nm, own[k])) anyNamed = true, named |= i == p;
+	}
+	static int plus = -1; /* (the device doesn't change) */
+	if (plus < 0 && nScreens > 0) {
+		const char* dev = ui_device_name();
+		plus = dev && strstr(dev, "RG DS Plus");
+		if (anyNamed)
+			for (int i = 0; i < nScreens; ++i) plus |= same_res(screens[i].rect.w, screens[i].rect.h, 1024, 768);
+		if (plus) fprintf(stderr, "controller: this device's own has one stick (RG DS Plus)\n");
+	}
+	/* (its own under another name, as a system can give it: the first one) */
+	return plus > 0 && (anyNamed ? named : p == 0);
+}
+#endif
+
 void ui_free_image(SDL_Texture* tex[2]) {
 	for (int v = 0; v < 2; ++v) {
 		if (tex[v]) SDL_DestroyTexture(tex[v]);
@@ -4526,6 +4563,42 @@ void ui_osd(const char* fmt, ...) {
 	osdUntil = ticks + 120;
 }
 
+int ui_fit_cap(int font, float cap, int maxW, const char* text) {
+	int c = (int) cap, least = (int) (cap * 3 / 5);
+	while (c > least && ui_font_width(font, c, text) > maxW) --c;
+	return c;
+}
+
+void ui_upper(const char* s, char* out, size_t n) {
+	size_t o = 0;
+	while (*s && o + 1 < n) {
+		unsigned char c = (unsigned char) s[0], d = (unsigned char) s[1];
+		if (c == 0xC3 && d >= 0xA0 && d <= 0xBE && d != 0xB7) { /* U+00E0-U+00FE: the capital is 32 below */
+			if (o + 2 >= n) break;
+			out[o++] = (char) c, out[o++] = (char) (d - 0x20), s += 2;
+		} else {
+			out[o++] = (char) toupper(c), ++s;
+		}
+	}
+	if (((unsigned char) *s & 0xC0) == 0x80) { /* (cut short inside a character: without it) */
+		while (o > 0 && ((unsigned char) out[o - 1] & 0xC0) == 0x80) --o;
+		if (o > 0) --o;
+	}
+	out[o] = 0;
+}
+
+void ui_date(const struct tm* t, bool year, char* out, size_t n) {
+	static const char* const mon[12] = { N_("Jan"), N_("Feb"), N_("Mar"), N_("Apr"), N_("May"), N_("Jun"),
+	                                     N_("Jul"), N_("Aug"), N_("Sep"), N_("Oct"), N_("Nov"), N_("Dec") };
+	if (year) snprintf(out, n, trc("date", "%s %d, %d"), tr(mon[t->tm_mon]), t->tm_mday, t->tm_year + 1900);
+	else snprintf(out, n, trc("date", "%s %d"), tr(mon[t->tm_mon]), t->tm_mday);
+}
+
+void ui_clock(const struct tm* t, char* out, size_t n) {
+	if (!strcmp(trc("clock", "12-hour"), "24-hour")) snprintf(out, n, "%d:%02d", t->tm_hour, t->tm_min);
+	else snprintf(out, n, trc("clock", "%d:%02d %s"), (t->tm_hour + 11) % 12 + 1, t->tm_min, t->tm_hour < 12 ? tr("AM") : tr("PM"));
+}
+
 void ui_osd_long(const char* fmt, ...) {
 	va_list ap;
 	va_start(ap, fmt);
@@ -5173,6 +5246,8 @@ static int piece_end(const char* p, int n) {
 	}
 	return e;
 }
+
+int ui_text_piece(const char* p) { return piece_end(p, 0); }
 
 static int wrap_impl(int screen, int font, int x, int y, int width, int capPx, const char* text, SDL_Color c, int narrowY, int narrowW, bool draw) {
 	int lineH = capPx * 2, fullW = width;

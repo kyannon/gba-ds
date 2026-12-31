@@ -194,7 +194,7 @@ static void draw(int scr, const View_* v, const char* title, bool showCount, con
 	} else {
 		foot[0] = 0;
 	}
-	if (foot[0]) ui_font_text(scr, TF_BODY, r.w / 2, px * 153, px * 4, foot, fc, 0);
+	if (foot[0]) ui_font_text(scr, TF_BODY, r.w / 2, px * 153, ui_fit_cap(TF_BODY, px * 4, r.w - (int) (px * 8), foot), foot, fc, 0);
 
 	for (int b = 0; b < N_BTNS; ++b) {
 		if (b == BTN_AUTO && !v->hasAuto) continue;

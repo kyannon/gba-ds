@@ -23486,7 +23486,9 @@ static const uint32_t* keod_live_view(Emu* live, const char* rom) {
 	keod_strip_look(live, &now);
 	if (memcmp(&was, &now, sizeof(now))) { /* (they change a few times a minute, and take as long as a tenth of the frame) */
 		was = now;
-		memset(out, 0, GBA_W * GBA_H * 4);
+		/* (emptied first: the picture outlives the game, and the patch switched on or off in the Patches menu moves the
+		 * planks a few rows: the old ones' edges stayed under the new) */
+		memset(out, 0, PICTURE_BYTES);
 		keod_plank(live, out, full ? 27 : 32, 1, 12);  /* the hearts and the keys */
 		keod_plank(live, out, full ? 85 : 88, 13, 23); /* the stars and the gems */
 	}

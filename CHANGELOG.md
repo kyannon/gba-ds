@@ -82,6 +82,7 @@
 - **After a crash or a freeze,** start GBA DS again, open any game and make a bug report: it now has the log of the run that crashed.
 - **A new app icon:** the GBA DS logo. On Android there's nothing behind it; on Linux it's on a dark navy square, in Ports and on BananaOS's tile.
 - **American spelling in the menus:** "Dark gray" (Logo background) and "In color" (Dual-mode games) were spelled the British way. So were the notes about color patches in the Patches menu.
+- **The new menus are in every language:** German, Spanish, French, Italian, Brazilian Portuguese, Japanese, Korean, and Simplified and Traditional Chinese. Dates and times are written the way your language writes them, and long words are made smaller instead of running off the screen or into each other.
 
 ### Patches and cheats
 - **Patches to download:** when GBA DS's patch collection has a patch for your copy of a game, **Patch available!** shows on **Patches**, in Game options and in the pause menu. Open it to download the patch and switch it on. Taxi 3's English translation, Madden NFL 2005's 2027 Edition, and full screen patches for Gunstar Super Heroes, Klonoa: Empire of Dreams, and Yoshi Topsy-Turvy are there now. A widescreen patch is offered only when it fits the shape of one of your screens.
@@ -136,6 +137,7 @@
 - **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy, Kirby Tilt 'n' Tumble and other Game Boy tilt cartridges are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on. It's off by default; leave it off on the RG DS Plus, which it can freeze.
 
 ### Fixes
+- A long message over a game, such as the one that says a save state was made with another version of the game, no longer runs off the edge of the screen: it's made smaller, or put on two lines.
 - Game list: the button that starts a game no longer counts as a press in the game as well, so resuming doesn't open a menu or make a move, however long you hold it.
 - Pause menu: with RetroAchievements on, a slot's date under Save state and Load state could go blank or turn into a squashed achievement badge, and a challenge's badge could go blank. It happened after two challenges had been under way at once.
 - Per-game settings: a setting you change for a game and then put back no longer stays as that game's own, so it follows the setting for all games again.
@@ -231,7 +233,7 @@
 - Mega Man Zero: beside the pause menu, the Cyber-elf list always shows its first kind, Nurse. On the New Nintendo 3DS, the health bar stays on the game screen, and the game hasn't been tried there.
 - Mega Man Zero 2, 3 and 4: on the New Nintendo 3DS, the health bar stays on the game screen, and the games haven't been tried there. Beside the pause menu, Zero 2's Cyber-elf list always shows its first kind, Nurse, and Zero 3's EX Skills page always describes the first skill. In Zero 3, one brown story picture in the first mission keeps the status page instead of the logo.
 - AYN Thor: the fix for Screen Protection starting over GBA DS's menus hasn't been confirmed on a Thor yet.
-- The menus' new text is in English only for now, whichever language you choose.
+- The translations were made by a machine, and no native speaker has checked them yet. If something reads oddly, please report it.
 
 ## v1.9.6 (2026-12-23)
 

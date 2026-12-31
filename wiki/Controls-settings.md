@@ -43,7 +43,7 @@ In A Link to the Past, the game's own messages still name the GBA's buttons.
 
 ## Two sticks for shooters
 
-If your device or controller has two analog sticks, you can play the [first-person shooters](First-person-shooters) like a console shooter. GBA DS asks the first time you start one, and you can change it any time in the [quick bar](Playing-a-game#the-quick-bar): choose **FPS** under **Controls**.
+If your device or controller has two analog sticks, you can play the [first-person shooters](First-person-shooters) like a console shooter. GBA DS asks the first time you start one, and you can change it any time in the [quick bar](Playing-a-game#the-quick-bar): choose **FPS** under **Controls**. The Anbernic RG DS Plus has one stick, so you'll only see it there with a two-stick controller connected.
 
 <img src="https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/images/ui/two-sticks.png" width="480" alt="Choosing between the GBA's buttons and two sticks">
 

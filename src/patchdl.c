@@ -44,6 +44,7 @@ bool patchdl_fetch(const PatchEntry* e, const char* dir, char* err, size_t errSi
 #include <time.h>
 #include <unistd.h>
 #include "http.h"
+#include "i18n.h"
 #include "patch.h"
 #include "sha256.h"
 
@@ -279,21 +280,21 @@ bool patchdl_fetch(const PatchEntry* e, const char* dir, char* err, size_t errSi
 	int code = http_get(url, user_agent(), 30, tmp, NULL, NULL, why, sizeof(why), NULL);
 	if (code != 200) {
 		unlink(tmp);
-		if (code < 0) snprintf(err, errSize, "Couldn't download it: %s", why);
-		else snprintf(err, errSize, "Couldn't download it (the server said %d)", code);
+		if (code < 0) snprintf(err, errSize, tr("Couldn't download it (%s)"), tr(why));
+		else snprintf(err, errSize, tr("Couldn't download it (the server said %d)"), code);
 		fprintf(stderr, "patches: %s: %d %s\n", url, code, why);
 		return false;
 	}
 	char hex[65] = "";
 	if (!sha256_file_hex(tmp, hex) || strcasecmp(hex, e->sha256)) {
 		unlink(tmp);
-		snprintf(err, errSize, "The download didn't match GBA DS's list: try again later");
+		snprintf(err, errSize, "%s", N_("The download didn't match GBA DS's list. Try again later"));
 		fprintf(stderr, "patches: %s: SHA-256 %s, the list says %s\n", url, hex, e->sha256);
 		return false;
 	}
 	if (rename(tmp, dest)) {
 		unlink(tmp);
-		snprintf(err, errSize, "Couldn't save it in the patches folder");
+		snprintf(err, errSize, "%s", N_("Couldn't save it in the patches folder"));
 		return false;
 	}
 	fprintf(stderr, "patches: downloaded %s to %s\n", url, dest);

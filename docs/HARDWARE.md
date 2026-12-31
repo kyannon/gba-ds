@@ -61,6 +61,10 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   mapping).
 - `esinteg.c` `banana_*` and `dist/banana-play.sh`: Banana's GBA list; `ra.c`
   libcurl fallback (no curl program); second SD card's `roms/gba` (v1.5.1).
+- **One stick, the left** (the RG DS has two). Both have the `retrogame_joypad` driver and
+  the same mapping, with a right stick in it, so `ui.c` `device_one_stick` knows the Plus
+  by its name or its 1024x768 screens, on every system: the shooters' FPS layout isn't
+  offered (GEN-38). A controller with two sticks plugged in has it.
 - Performance: Banana sets its own clocks (`clocks.c`; the setting is hidden
   there).
   In play the second screen is drawn and handed to its panel only when its
