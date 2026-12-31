@@ -91,7 +91,7 @@ What this means in practice:
   - Doom and Doom II: with their status bar on the second screen, the view fills the whole game screen. A second copy of the game draws the extra rows at its top;
   - Duke Nukem Advance: with its HUD on the second screen, the game is made to draw its view in the corners the HUD covered;
   - Sabre Wulf's parchment put together from two of its pages: the armor, camera, and compass beside the coins, keys, and treasure;
-  - Klonoa: Empire of Dreams' wooden strip left on the game screen, since the levels are drawn only down to its top edge, with the vision's name from its pause and the lives on it, while the rest of it is on two planks of the same wood on the second screen;
+  - Klonoa: Empire of Dreams' wooden strip left on the game screen, since the levels are drawn only down to its top edge, with the vision's name from its pause and the lives on it, while the rest of it is on two planks of the same wood on the second screen (not with the full screen patch, which draws the rest of the levels);
   - Super Mario Advance 2's level name moved above its status bar;
   - Sigma Star Saga's figures on foot moved above its map screen, which sits lower for them, without the empty box at its bottom;
   - Super Mario Advance's course board, shown before each level, kept under the status bar through the level: trimmed at the top and bottom to fit, with its Ace Coin percentage taken from the pause screen;

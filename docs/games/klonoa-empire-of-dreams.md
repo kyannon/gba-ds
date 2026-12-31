@@ -4,6 +4,7 @@
 |---|---|
 | Releases | `AKLE` USA · `AKLP` Europe · `AKLJ` Japan (Kaze no Klonoa: Yumemiru Teikoku) |
 | Dumps | `AKLE` cartridge `f74e1036` (tested) · `AKLP` cartridge `69492530` (tested) · `AKLJ` cartridge `b51d97de` (tested) |
+| Mods | `AKLE` Klonoa - Empire of Dreams (Full screen) v1.0 `06fd3982` (tested) · `AKLP` Klonoa - Empire of Dreams (Full screen) v1.0 `98fa0c84` (tested) · `AKLJ` Kaze no Klonoa - Yumemiru Teikoku (Full screen) v1.0 `5c096b5a` (tested) |
 | Profile | `src/profiles.c`: the `AKLE` entry |
 | Tests | `tests/regress/klonoa-empire-of-dreams.json` (`tools/regress.py klonoa-empire-of-dreams`) |
 | Toggle | `none`: one picture · GEN-14 |
@@ -41,15 +42,13 @@ GBA DS looks for the marker (docs/FULLSCREEN.md) and nothing else, so it doesn't
 
 1. Carry the marker with 0 for the BG0CNT, and in its second word the address of the strip's map as the game writes it: two rows of 32 cells, a halfword each. The game's own buffer is at `0x03000D80` in all three releases, and is copied to video memory from there. The patch changes only what reaches video memory. 0 there means the strip is still in video memory, at `0x0600E480`.
 2. Keep the strip's tiles in video memory, and palettes 12 to 14.
-3. Keep window 0 over rows 144-159 (`WIN0V` 0x90A0) wherever the game has it. What that window shows (`WININ`) is the patch's to change.
+3. Keep window 0 over rows 144-159 (`WIN0V` 0x90A0) wherever the game has it. How wide it is (`WIN0H`: version 1.0 makes it empty) and what it shows (`WININ`) are the patch's to change.
 
 ## Addresses and how it was checked
 
 The strip is BG0's rows 18-19 (map 0x0600E000), window 0 over rows 144-159 (WIN0V 0x90A0, WININ's low byte 0x21); its wood is palette 14, what is on it palettes 12 and 13. A vision has BG0CNT 0x1C43, the pause 0x1C40. A vision's own picture before it starts has its name where the first heart is, whose second tile is wood. A whole recorded run on Japan's release (dogindagrass, inconsistent and Tompa's 100%, 1:16:42, matched read for read: 273,066 of 273,066) was played in the app to the end and looked through every 25 seconds. Select Vision (the pause's third line, not in a timed vision) writes the vision's name on the same strip; it was checked against the vision played through the whole recorded run. A sign: BG0CNT 0x1C40 as in the pause, WININ's low byte 0x01 (no blending in the strip's window), window 1 the opening paper; as it closes, BLDY lights the scene again.
 
-How KEOD-8 was checked: every probe of the profile read both ways, from video memory and as with the patch, at every frame of the recorded run (275,107 frames, Japan). They agree but for 77 frames, all in a fade's full black or white, where the game's own buffer is a frame ahead of the screen, and the pause, which counts as a sign there (both are held). The cases use a stand-in for the patch (the fixtures' `patches/klonoa-stand-in/`), which takes the strip off the game screen and fills in none of the levels: when the patch is made, it takes the stand-in's place in the cases, and their goldens are approved again.
-
-For whoever makes the patch: the strip reaches video memory in two routines, a vision's (ROM `0x9DE`) and a boss's (`0xCE6`), the same in all three releases, and once more for a single frame as the pause or a sign comes up (USA `0x39F7E`, `0x3A3A4`). The picture of a vision before it starts goes through the first routine too, and keeps its strip.
+How KEOD-8 was checked: every probe of the profile read both ways, from video memory and as with the patch, at every frame of the recorded run (275,107 frames, Japan). They agree but for 77 frames, all in a fade's full black or white, where the game's own buffer is a frame ahead of the screen, and the pause, which counts as a sign there (both are held). The cases use the patch itself, version 1.0. How the patch was checked is in its README in kyannon/gba-patches (`fullscreen/klonoa-empire-of-dreams/`), and its code there says how it works. It never changes the game's own maps in memory, only what is copied to the screen.
 
 ## Not covered yet
 
