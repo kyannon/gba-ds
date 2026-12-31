@@ -1994,6 +1994,12 @@ int SDL_SetTextureAlphaMod(SDL_Texture* t, Uint8 a) {
 	return 0;
 }
 
+int SDL_GetTextureAlphaMod(SDL_Texture* t, Uint8* a) {
+	if (!t) return -1;
+	if (a) *a = t->a;
+	return 0;
+}
+
 /* ------------------------------------------------------------ sound
  *
  * A queue, as SDL_QueueAudio's: the app puts in what the game made, and the
