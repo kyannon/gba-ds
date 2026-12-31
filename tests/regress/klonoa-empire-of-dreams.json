@@ -474,6 +474,557 @@
      "match": "HUD on the second screen"
     }
    ]
+  },
+  {
+   "id": "keod-us-vision-1-1-patch-fullscreen",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-vision-1-1.ss",
+   "desc": "with the (stand-in) full screen patch: Vision 1-1",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Klonoa - Empire of Dreams (USA) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-us-vision-1-1-pause-patch-fullscreen",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-vision-1-1.ss",
+   "desc": "with the (stand-in) full screen patch: the pause in Vision 1-1",
+   "rules": [
+    "KEOD-8",
+    "KEOD-4"
+   ],
+   "shots": {
+    "play": 150,
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KEOD-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Klonoa - Empire of Dreams (USA) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-us-world-map-patch-fullscreen",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-world-map.ss",
+   "desc": "with the (stand-in) full screen patch: the world map",
+   "rules": [
+    "KEOD-8",
+    "KEOD-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "KEOD-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Klonoa - Empire of Dreams (USA) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-us-vision-name-patch-fullscreen",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-vision-name.ss",
+   "desc": "with the (stand-in) full screen patch: VISION 1-1 written over the start of the vision",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Klonoa - Empire of Dreams (USA) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-eu-vision-1-1-patch-fullscreen",
+   "rom": "AKLP",
+   "state": "klonoa-empire-of-dreams/eu-vision-1-1.ss",
+   "desc": "with the (stand-in) full screen patch: Europe, Vision 1-1",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Klonoa - Empire of Dreams (Europe) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-jp-hoverboard-patch-fullscreen",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-hoverboard.ss",
+   "desc": "with the (stand-in) full screen patch: Japan, a hoverboard vision",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Kaze no Klonoa - Yumemiru Teikoku (Japan) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-jp-keys-patch-fullscreen",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-keys.ss",
+   "desc": "with the (stand-in) full screen patch: Japan, a late vision with a key held",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Kaze no Klonoa - Yumemiru Teikoku (Japan) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-jp-three-keys-patch-fullscreen",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-three-keys.ss",
+   "desc": "with the (stand-in) full screen patch: Japan, through a door in a later world",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2",
+    "KEOD-6"
+   ],
+   "shots": {
+    "white": 20,
+    "play": 120
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Kaze no Klonoa - Yumemiru Teikoku (Japan) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-jp-timed-patch-fullscreen",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-timed.ss",
+   "desc": "with the (stand-in) full screen patch: Japan, a vision against the clock",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Kaze no Klonoa - Yumemiru Teikoku (Japan) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-jp-boss-reversed-patch-fullscreen",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-boss-reversed.ss",
+   "desc": "with the (stand-in) full screen patch: Japan, a boss's upside-down world",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Kaze no Klonoa - Yumemiru Teikoku (Japan) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-jp-map-bare-patch-fullscreen",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-map-bare.ss",
+   "desc": "with the (stand-in) full screen patch: Japan, the way to a vision, its strip still bare",
+   "rules": [
+    "KEOD-8",
+    "KEOD-5"
+   ],
+   "shots": {
+    "logo": 8
+   },
+   "checks": [
+    {
+     "rule": "KEOD-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Kaze no Klonoa - Yumemiru Teikoku (Japan) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-jp-no-hearts-patch-fullscreen",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-no-hearts.ss",
+   "desc": "with the (stand-in) full screen patch: Japan, all hearts lost as he falls",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Kaze no Klonoa - Yumemiru Teikoku (Japan) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-jp-last-boss-patch-fullscreen",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-last-boss.ss",
+   "desc": "with the (stand-in) full screen patch: Japan, the last boss",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Kaze no Klonoa - Yumemiru Teikoku (Japan) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-jp-boss-patch-fullscreen",
+   "rom": "AKLJ",
+   "state": "klonoa-empire-of-dreams/jp-boss.ss",
+   "desc": "with the (stand-in) full screen patch: Japan, a boss just beaten",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KEOD-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Kaze no Klonoa - Yumemiru Teikoku (Japan) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-us-vision-1-1-pause-move-patch-fullscreen",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-vision-1-1.ss",
+   "desc": "with the (stand-in) full screen patch: the pause, moving to Retry and on",
+   "rules": [
+    "KEOD-8",
+    "KEOD-4"
+   ],
+   "shots": {
+    "first": 260,
+    "second": 320,
+    "third": 380,
+    "back": 520
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     290,
+     "DOWN"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     350,
+     "DOWN"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     400,
+     "START"
+    ],
+    [
+     405,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KEOD-3",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Klonoa - Empire of Dreams (USA) (Full screen) stand-in.ips"
+  },
+  {
+   "id": "keod-us-sign-patch-fullscreen",
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-sign.ss",
+   "desc": "with the (stand-in) full screen patch: UP at a sign",
+   "rules": [
+    "KEOD-8",
+    "KEOD-7"
+   ],
+   "shots": {
+    "before": 15,
+    "opening": 40,
+    "open": 100,
+    "closing": 176,
+    "after": 215
+   },
+   "input": [
+    [
+     23,
+     "UP"
+    ],
+    [
+     32,
+     "-"
+    ],
+    [
+     151,
+     "A"
+    ],
+    [
+     161,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KEOD-7",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ],
+   "patch": "Klonoa - Empire of Dreams (USA) (Full screen) stand-in.ips"
   }
  ]
 }
