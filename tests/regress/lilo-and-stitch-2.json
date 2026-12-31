@@ -155,6 +155,426 @@
    ]
   },
   {
+   "id": "las2-us-ally",
+   "rom": "BLSE",
+   "state": "lilo-and-stitch-2/us-ally.ss",
+   "desc": "an ally and a weapon: the ally's face and health bar whole under the score, none of it on the game screen",
+   "rules": [
+    "LAS2-6",
+    "LAS2-2"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 130
+   },
+   "checks": [
+    {
+     "rule": "LAS2-6",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las2-us-ally-pause",
+   "rom": "BLSE",
+   "state": "lilo-and-stitch-2/us-ally.ss",
+   "desc": "the pause with an ally: the HUD held whole",
+   "rules": [
+    "LAS2-6",
+    "LAS2-4"
+   ],
+   "shots": {
+    "paused": 260,
+    "back": 400
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     280,
+     "START"
+    ],
+    [
+     285,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "LAS2-6",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "las2-us-second-level",
+   "rom": "BLSE",
+   "state": "lilo-and-stitch-2/us-second-level.ss",
+   "desc": "the end of the first level, the story, the map and the second level: its own map behind the HUD, the beach under the glass, not the first level's docks",
+   "rules": [
+    "LAS2-2",
+    "LAS2-5",
+    "LAS2-6"
+   ],
+   "shots": {
+    "first": 60,
+    "map": 1125,
+    "second": 1262
+   },
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     5,
+     "LEFT"
+    ],
+    [
+     9,
+     "A+LEFT"
+    ],
+    [
+     13,
+     "A"
+    ],
+    [
+     19,
+     "A+RIGHT"
+    ],
+    [
+     29,
+     "RIGHT"
+    ],
+    [
+     48,
+     "A+RIGHT"
+    ],
+    [
+     58,
+     "RIGHT"
+    ],
+    [
+     68,
+     "A+RIGHT"
+    ],
+    [
+     79,
+     "RIGHT"
+    ],
+    [
+     126,
+     "-"
+    ],
+    [
+     178,
+     "A"
+    ],
+    [
+     186,
+     "-"
+    ],
+    [
+     204,
+     "A"
+    ],
+    [
+     216,
+     "-"
+    ],
+    [
+     229,
+     "A"
+    ],
+    [
+     239,
+     "-"
+    ],
+    [
+     249,
+     "A"
+    ],
+    [
+     256,
+     "-"
+    ],
+    [
+     261,
+     "A"
+    ],
+    [
+     269,
+     "-"
+    ],
+    [
+     341,
+     "A"
+    ],
+    [
+     349,
+     "-"
+    ],
+    [
+     457,
+     "A"
+    ],
+    [
+     466,
+     "-"
+    ],
+    [
+     583,
+     "A"
+    ],
+    [
+     591,
+     "-"
+    ],
+    [
+     665,
+     "A"
+    ],
+    [
+     674,
+     "-"
+    ],
+    [
+     705,
+     "A"
+    ],
+    [
+     714,
+     "-"
+    ],
+    [
+     724,
+     "A"
+    ],
+    [
+     731,
+     "-"
+    ],
+    [
+     758,
+     "A"
+    ],
+    [
+     765,
+     "-"
+    ],
+    [
+     781,
+     "A"
+    ],
+    [
+     787,
+     "-"
+    ],
+    [
+     804,
+     "A"
+    ],
+    [
+     812,
+     "-"
+    ],
+    [
+     816,
+     "A"
+    ],
+    [
+     822,
+     "-"
+    ],
+    [
+     826,
+     "A"
+    ],
+    [
+     833,
+     "-"
+    ],
+    [
+     837,
+     "A"
+    ],
+    [
+     843,
+     "-"
+    ],
+    [
+     848,
+     "A"
+    ],
+    [
+     854,
+     "-"
+    ],
+    [
+     857,
+     "A"
+    ],
+    [
+     863,
+     "-"
+    ],
+    [
+     868,
+     "A"
+    ],
+    [
+     874,
+     "-"
+    ],
+    [
+     879,
+     "A"
+    ],
+    [
+     884,
+     "-"
+    ],
+    [
+     889,
+     "A"
+    ],
+    [
+     895,
+     "-"
+    ],
+    [
+     900,
+     "A"
+    ],
+    [
+     906,
+     "-"
+    ],
+    [
+     910,
+     "A"
+    ],
+    [
+     916,
+     "-"
+    ],
+    [
+     921,
+     "A"
+    ],
+    [
+     927,
+     "-"
+    ],
+    [
+     933,
+     "A"
+    ],
+    [
+     938,
+     "-"
+    ],
+    [
+     943,
+     "A"
+    ],
+    [
+     949,
+     "-"
+    ],
+    [
+     954,
+     "A"
+    ],
+    [
+     960,
+     "-"
+    ],
+    [
+     964,
+     "A"
+    ],
+    [
+     970,
+     "-"
+    ],
+    [
+     975,
+     "A"
+    ],
+    [
+     981,
+     "-"
+    ],
+    [
+     986,
+     "A"
+    ],
+    [
+     992,
+     "-"
+    ],
+    [
+     996,
+     "A"
+    ],
+    [
+     1002,
+     "-"
+    ],
+    [
+     1008,
+     "A"
+    ],
+    [
+     1014,
+     "-"
+    ],
+    [
+     1019,
+     "A"
+    ],
+    [
+     1025,
+     "-"
+    ],
+    [
+     1030,
+     "A"
+    ],
+    [
+     1036,
+     "-"
+    ],
+    [
+     1138,
+     "A"
+    ],
+    [
+     1146,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "LAS2-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
    "id": "las2-us-map",
    "rom": "BLSE",
    "state": "lilo-and-stitch-2/us-map.ss",

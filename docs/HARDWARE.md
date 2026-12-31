@@ -71,7 +71,8 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   picture changes (`ui.c` `ui_still_view`, KMSDRM only; `GBADS_STILL=2` checks
   each frame left out against the one shown), and its pictures are sent to
   their textures by the rows that changed (`game.c` `send_picture`, every
-  system but the 3DS).
+  system but the 3DS). On the device (Dec 31, 2026): every game at full speed with
+  Frame buffer off.
 - `ui.c` `knownDevices[]`: its screens' sizes and diagonals
   (`docs/devices.csv`), for `screen_match = size`.
 - Rumble: the built-in motor is a force-feedback input device SDL lists as

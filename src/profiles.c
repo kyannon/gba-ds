@@ -10288,7 +10288,8 @@ static uint32_t ls_virt(Emu* e, uint32_t addr) {
 static bool ls2_fading(Emu* e) { return (emu_io16(e, 0x50) & 0x80) && (emu_io16(e, 0x54) & 0x1F); }
 static bool ls2_level(Emu* e) { return emu_read16(e, 0x0400000E) == 0x0604 && (emu_read16(e, 0x04000000) & 0x1807) == 0x1800; }
 static bool ls2_pause(Emu* e) { return emu_read16(e, 0x04000008) == 0x0007 && (emu_read16(e, 0x04000000) & 0x1F07) == 0x0F00 && !ls2_fading(e); }
-static bool ls2_map(Emu* e) { return emu_read16(e, 0x04000008) == 0x400B && emu_read16(e, 0x0400000E) == 0x4409 && (emu_read16(e, 0x04000000) & 0x1F07) == 0x1500; }
+/* (BG0 and BG2, the layers it shows: BG3's register is whatever the screen before left there, the pause or a story scene) */
+static bool ls2_map(Emu* e) { return emu_read16(e, 0x04000008) == 0x400B && emu_read16(e, 0x0400000C) == 0x170C && (emu_read16(e, 0x04000000) & 0x1F07) == 0x1500; }
 static uint32_t ls2_virt(Emu* e, uint32_t addr) {
 	const bool talking = (emu_io16(e, 0x1E) & 0x1FF) != LS2_REST;
 	if (addr == LS2_V_HELD) return ls2_fading(e) || talking;
@@ -32764,10 +32765,15 @@ static const MapProfile profiles[] = {
 			.fadeWhole = true,
 			.bgMask = 0x8,
 			/* the face beside the health bar, and at the top right a picture for each other weapon in hand, its count (LAS2-2) */
-			.objs = { { -4, -40, 12, 10, 976, 991, 0, 0, 0, 1u << 2 }, { 192, -30, 200, 26, 0, 1023, 0, 0, 0, 1u << 1 } },
+			.objs = { { -4, -40, 12, 10, 976, 991, 0, 0, 0, 1u << 2 }, { 192, -30, 200, 26, 0, 1023, 0, 0, 0, 1u << 1 },
+			          /* an ally's face (LAS2-6): in front, as the HUD is; the level's own things share its tiles, further back */
+			          { 144, -40, 156, 10, 960, 975, 0, 0, 0, 1u << 2 } },
 			/* one over the other at the top right of the map; a conversation's words stay with the action (LAS2-3) */
-			.moves = { { 0, 0, 95, 29, 'R', 234, 'T', 6, .q = 3 }, { 96, 0, 170, 29, 'R', 234, 'T', 46, .q = 3 },
-			           { 176, 0, 239, 21, 'R', 234, 'T', 70, .q = 3 }, { 176, 22, 239, 41, 'R', 234, 'T', 97, .q = 3 } },
+			.moves = { { 0, 0, 95, 29, 'R', 234, 'T', 6, .q = 3 }, { 96, 0, 159, 29, 'R', 234, 'T', 46, .q = 3 },
+			           /* (an item, or an ally's face and health bar, LAS2-6; the bar lies in the same place for either. The face
+			            * reaches down beside the weapon under it: that corner is a piece of its own, placed to join on) */
+			           { 160, 0, 239, 23, 'R', 234, 'Y', 59, .q = 3, .oy = 1 }, { 160, 24, 191, 32, 'X', 115, 'Y', 95, .q = 3, .oy = 1 },
+			           { 192, 24, 239, 41, 'R', 234, 'T', 97, .q = 3 } },
 			.rows = 42, /* (the words are on the same layer, further down: the game's) */
 			.black = true,
 			.mapBelow = true,
