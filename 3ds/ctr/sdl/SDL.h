@@ -190,6 +190,7 @@ int SDL_SetTextureBlendMode(SDL_Texture* t, SDL_BlendMode mode);
 int SDL_SetTextureScaleMode(SDL_Texture* t, SDL_ScaleMode mode);
 int SDL_SetTextureColorMod(SDL_Texture* t, Uint8 r, Uint8 g, Uint8 b);
 int SDL_SetTextureAlphaMod(SDL_Texture* t, Uint8 a);
+int SDL_GetTextureAlphaMod(SDL_Texture* t, Uint8* a);
 
 /* ------------------------------------------------------------ sound */
 typedef Uint32 SDL_AudioDeviceID;
