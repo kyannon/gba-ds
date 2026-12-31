@@ -1197,6 +1197,7 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # the gems off the name: a request
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 1),  # a sign's instructions: the strip as the game has it, the logo on the second screen
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+		("2026-12-31", "side build klonoa-full-screen (be23d1a8), the full screen patch v1.0", 0),  # "patch and new build work on device"
 	],
 	"lilo-and-stitch": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # the logo and the HUD for a moment as the pause comes and goes

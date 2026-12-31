@@ -16,6 +16,7 @@ New ones can show up without an update to GBA DS. For example:
 
 - **Madden NFL 2005, 2027 Edition:** the teams, players, uniforms, and logos of the 2026 season.
 - **Gunstar Super Heroes, full screen:** the picture fills the whole game screen, with no black strip along the top.
+- **Klonoa: Empire of Dreams, full screen:** every level fills the whole game screen, with no wooden strip along the bottom.
 - **Taxi 3 in English.** The game only came out in French.
 
 It only offers a patch if your game's file is an exact match, so you won't see one for a game that's already patched.
