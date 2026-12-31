@@ -2604,6 +2604,14 @@
     "3": [
      "us-map.ss",
      "The map between levels: the logo (LAS2-5)."
+    ],
+    "4": [
+     "us-ally.ss",
+     "With an ally and a weapon: the ally's face and health bar whole under the score, none of it on the game screen (LAS2-6). Then press START: the HUD stays whole."
+    ],
+    "5": [
+     "us-second-level.ss",
+     "The end of the first level: go to the ally at the right, then on through the story into the second level: the map behind the HUD changes to the beach (LAS2-2)."
     ]
    },
    "Lilo & Stitch 2 (Europe) (En,Fr,De,Es)": {
