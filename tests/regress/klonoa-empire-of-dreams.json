@@ -1025,6 +1025,255 @@
     }
    ],
    "patch": "Klonoa - Empire of Dreams (USA) (Full screen) v1.0.ips"
+  },
+  {
+   "id": "keod-us-full-screen-switched-on",
+   "desc": "Vision 1-1 played without the full screen patch, then the patch switched on in the Patches menu and the game carried on: the planks where the patch has them, nothing of the old ones under them (the owner's report, Dec 31, 2026)",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-vision-1-1.ss",
+   "patch_folder": [
+    "Klonoa - Empire of Dreams (USA) (Full screen) v1.0.ips"
+   ],
+   "patch_separate": false,
+   "input": [
+    [
+     120,
+     "HOME"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     135,
+     "DOWN"
+    ],
+    [
+     137,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
+    ],
+    [
+     147,
+     "-"
+    ],
+    [
+     155,
+     "A"
+    ],
+    [
+     157,
+     "-"
+    ],
+    [
+     180,
+     "DOWN"
+    ],
+    [
+     182,
+     "-"
+    ],
+    [
+     186,
+     "DOWN"
+    ],
+    [
+     188,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     202,
+     "-"
+    ],
+    [
+     220,
+     "B"
+    ],
+    [
+     222,
+     "-"
+    ],
+    [
+     250,
+     "RIGHT"
+    ],
+    [
+     252,
+     "-"
+    ],
+    [
+     258,
+     "A"
+    ],
+    [
+     260,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 100,
+    "armed": 215,
+    "after": 420
+   },
+   "golden": [
+    "before",
+    "after"
+   ],
+   "checks": [
+    {
+     "rule": "KEOD-8",
+     "what": "carried on, not restarted",
+     "type": "log",
+     "match": "patches: carrying on with the change"
+    },
+    {
+     "rule": "KEOD-8",
+     "what": "the patch found by its marker",
+     "type": "log",
+     "match": "a full screen patch"
+    }
+   ]
+  },
+  {
+   "id": "keod-us-full-screen-switched-off",
+   "desc": "the same the other way: the full screen patch switched off in the Patches menu: the planks where they are without it, no strip left on the second screen",
+   "rules": [
+    "KEOD-8",
+    "KEOD-2"
+   ],
+   "rom": "AKLE",
+   "state": "klonoa-empire-of-dreams/us-vision-1-1.ss",
+   "patch_folder": [
+    "Klonoa - Empire of Dreams (USA) (Full screen) v1.0.ips"
+   ],
+   "patch_separate": false,
+   "input": [
+    [
+     120,
+     "HOME"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     135,
+     "DOWN"
+    ],
+    [
+     137,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     145,
+     "DOWN"
+    ],
+    [
+     147,
+     "-"
+    ],
+    [
+     155,
+     "A"
+    ],
+    [
+     157,
+     "-"
+    ],
+    [
+     180,
+     "DOWN"
+    ],
+    [
+     182,
+     "-"
+    ],
+    [
+     186,
+     "DOWN"
+    ],
+    [
+     188,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     202,
+     "-"
+    ],
+    [
+     220,
+     "B"
+    ],
+    [
+     222,
+     "-"
+    ],
+    [
+     250,
+     "RIGHT"
+    ],
+    [
+     252,
+     "-"
+    ],
+    [
+     258,
+     "A"
+    ],
+    [
+     260,
+     "-"
+    ]
+   ],
+   "patch_on": "Klonoa - Empire of Dreams (USA) (Full screen) v1.0.ips",
+   "shots": {
+    "before": 100,
+    "armed": 215,
+    "after": 420
+   },
+   "golden": [
+    "before",
+    "after"
+   ],
+   "checks": [
+    {
+     "rule": "KEOD-8",
+     "what": "carried on, not restarted",
+     "type": "log",
+     "match": "patches: carrying on with the change"
+    }
+   ]
   }
  ]
 }

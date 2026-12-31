@@ -70,6 +70,7 @@ FIXES = {
 	"e54fa647": ("lilo-and-stitch", "TIM", "RACE"),  # device: the HUD known only once its sprites are drawn: one frame late
 	"0a8ab1e4": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the split went off as the pause's menu moved
 	"3f76afcc": ("klonoa-empire-of-dreams", "REG", "INCOMPLETE"),  # device: the strip's window has its blending off round a sign
+	"1e0bab3c": ("klonoa-empire-of-dreams", "GEO", "INCOMPLETE"),  # device: the planks' picture never emptied, the old ones under the new once the patch is switched on
 	"bad38de0": ("go-go-beckham", "REG", "INCOMPLETE"),  # device: the fades are the whole palette's, to white: not read
 	"d649fb9b": ("drill-dozer", "GEO", "RANGE"),  # device: the Help prompt's paint box reached into the Chips label
 	"d649fb9b/2": ("drill-dozer", "TIM", "INCOMPLETE"),  # device: the motor switched up to 60 times a second: the device froze
@@ -1392,6 +1393,7 @@ FIX_DETAIL = {
 	"bad38de0": dict(rule="GGB-6", fix="sturdy"),
 	"0a8ab1e4": dict(rule="KEOD-4", fix="sturdy"),
 	"3f76afcc": dict(rule="KEOD-7", fix="sturdy"),
+	"1e0bab3c": dict(rule="KEOD-8", fix="sturdy"),  # emptied before each drawing
 	"476918a9": dict(rule="LAS-4", fix="sturdy"),
 	"e54fa647": dict(rule="LAS-2", fix="sturdy"),
 	"fdb65322": dict(rule="LAS2-3", fix="sturdy"),

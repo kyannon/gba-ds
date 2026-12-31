@@ -34,7 +34,7 @@ The game has no status screen: START only pauses. What the player needs while pl
 
 **KEOD-7. Reading a sign.** While a sign's instructions are on the game screen, both screens stay as they are in play: the vision's name and the lives on the strip, the two planks on the second screen, neither darkened with the scene round the sign. *A state loaded while a sign is open shows the logo till it's closed.*
 
-**KEOD-8. With the full screen patch: nothing on the game screen but the level.** With the patch from the patch collection on (GEN-42), the levels are drawn down to the last line of the game screen, and no strip is on it. The strip as KEOD-3 has it, the vision's name and the lives, is along the bottom of the second screen instead, at the game's own size, and the two planks of KEOD-2 are above it. Fades, the pause and signs are as KEOD-4, 6 and 7 say. Without the patch nothing changes. *A newer version of the patch needs no change in GBA DS, as long as it keeps to "What the patch promises" below.*
+**KEOD-8. With the full screen patch: nothing on the game screen but the level.** With the patch from the patch collection on (GEN-42), the levels are drawn down to the last line of the game screen, and no strip is on it. The strip as KEOD-3 has it, the vision's name and the lives, is along the bottom of the second screen instead, at the game's own size, and the two planks of KEOD-2 are above it. Fades, the pause and signs are as KEOD-4, 6 and 7 say. Without the patch nothing changes. Switching the patch on or off in the Patches menu leaves nothing of the other layout on the second screen. *A newer version of the patch needs no change in GBA DS, as long as it keeps to "What the patch promises" below.*
 
 ## What the patch promises
 
