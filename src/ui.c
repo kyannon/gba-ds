@@ -2468,7 +2468,7 @@ static void key_layer(int screen, SDL_Rect r, SDL_Color c);
 #if UI_RETAINED && !defined(__ANDROID__)
 /* HW-1: a panel with a window of its own (BananaOS, SDL's KMSDRM) keeps its last picture, so in play the second
  * screen, whose map, logo or HUD seldom changes, is drawn and handed to its panel only when it does: some 3 ms of
- * the RG DS Plus's frame. For one frame at a time (ui_still_view before ui_clear, over at ui_present): the menus
+ * the RG DS Plus's frame. With the quick bar up too: it's sent only when it changes. For one frame at a time (ui_still_view before ui_clear, over at ui_present): the menus
  * and their slides draw as ever. GBADS_STILL=0: never; =1: under any driver; =2: and each frame left out is drawn
  * all the same and compared with the one on the screen (tests). */
 static int stillView = -1, stillMode = -1; /* (declared above) */

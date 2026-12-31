@@ -1122,6 +1122,7 @@ ROUNDS = {
 	"road-trip-shifting-gears": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 3),  # fades to white, the third lap time, the results
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+		("2026-12-31", "side build quick-bar-speed (d7f924f0)", 0),  # "works" (shared drawing work: full speed with the quick bar up)
 	],
 	"shrek-swamp-kart-speedway": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # not on the owner's list of faults
@@ -1150,6 +1151,7 @@ ROUNDS = {
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # figures on the game screen as it pauses; the rest a change of layout
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
 		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+		("2026-12-31", "side build quick-bar-speed (d7f924f0)", 0),  # "works" (shared drawing work: full speed with the quick bar up)
 	],
 	"need-for-speed-most-wanted": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # figures on the game screen as it pauses; the stray line is the game's own
@@ -1201,6 +1203,7 @@ ROUNDS = {
 		("2026-12-31", "side build klonoa-full-screen (be23d1a8), the full screen patch v1.0", 0),  # "patch and new build work on device"
 		("2026-12-31", "the full screen patch switched on after playing without it", 1),  # the old planks' last rows under the new ones (KEOD-8)
 		("2026-12-31", "side build color-correction-speed (b8d1bbb8)", 0),  # "all games are now playing full speed with frame buffer off" (shared drawing work; Klonoa was the first reported)
+		("2026-12-31", "side build quick-bar-speed (d7f924f0)", 0),  # "works" (shared drawing work: full speed with the quick bar up)
 	],
 	"lilo-and-stitch": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # the logo and the HUD for a moment as the pause comes and goes
