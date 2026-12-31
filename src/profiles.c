@@ -23468,6 +23468,9 @@ static const uint32_t* keod_live_view(Emu* live, const char* rom) {
 	if (!keod_virt(live, KEOD_V_STAY)) return NULL;
 	if (!out && !(out = calloc(GBA_W * GBA_H, 4))) return NULL;
 	const bool full = profilesFull.found;
+	/* (emptied each time: the picture outlives the game, and the patch switched on or off in the Patches menu moves the
+	 * planks a few rows: the old ones' edges stayed under the new) */
+	memset(out, 0, PICTURE_BYTES);
 	keod_plank(live, out, full ? 27 : 32, 1, 12);  /* the hearts and the keys */
 	keod_plank(live, out, full ? 85 : 88, 13, 23); /* the stars and the gems */
 	if (full) { /* the strip with the vision's name and the lives, which the game screen no longer has (KEOD-8) */
