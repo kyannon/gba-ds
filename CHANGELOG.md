@@ -137,6 +137,7 @@
 - **Motion sensors and rumble in the RetroArch core:** WarioWare: Twisted!, Yoshi Topsy-Turvy, Kirby Tilt 'n' Tumble and other Game Boy tilt cartridges are played by moving the device, and the games with a motor in the cartridge rumble with the new **Rumble** core option on. It's off by default; leave it off on the RG DS Plus, which it can freeze.
 
 ### Fixes
+- A long message over a game, such as the one that says a save state was made with another version of the game, no longer runs off the edge of the screen: it's made smaller, or put on two lines.
 - Game list: the button that starts a game no longer counts as a press in the game as well, so resuming doesn't open a menu or make a move, however long you hold it.
 - Pause menu: with RetroAchievements on, a slot's date under Save state and Load state could go blank or turn into a squashed achievement badge, and a challenge's badge could go blank. It happened after two challenges had been under way at once.
 - Per-game settings: a setting you change for a game and then put back no longer stays as that game's own, so it follows the setting for all games again.
