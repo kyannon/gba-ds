@@ -1212,6 +1212,8 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 1),  # the HUD broken once other weapons are found
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+		("2026-12-31", "the owner's play of 2.0-dev (bug report)", 2),  # an ally's HUD cut up, its face left on the game screen; the last level's map behind the HUD
+		("2026-12-31", "test build lilo-2-ally-hud (2533ea77)", 0),  # the owner: "works" (Linux zip and Android run, both sent): merged
 	],
 	"tmnt": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # HITS and GO! on the wrong screen; the HUD flickers as the pause comes and goes
