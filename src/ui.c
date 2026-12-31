@@ -2305,7 +2305,9 @@ static void rec_tex(DrawOp* o, SDL_Texture* const* tex) {
 	o->texv = tex[screens[o->screen].view];
 	o->texVer = tex_version(o->texv);
 	Uint8 alpha = 255;
+#if UI_RETAINED /* (elsewhere rec() gives no op, and the 3DS's SDL has no such call: HW-18) */
 	if (o->texv) SDL_GetTextureAlphaMod(o->texv, &alpha);
+#endif
 	o->texAlpha = alpha;
 }
 
