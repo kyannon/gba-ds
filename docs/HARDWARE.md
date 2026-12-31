@@ -63,6 +63,11 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   libcurl fallback (no curl program); second SD card's `roms/gba` (v1.5.1).
 - Performance: Banana sets its own clocks (`clocks.c`; the setting is hidden
   there).
+  In play the second screen is drawn and handed to its panel only when its
+  picture changes (`ui.c` `ui_still_view`, KMSDRM only; `GBADS_STILL=2` checks
+  each frame left out against the one shown), and its pictures are sent to
+  their textures by the rows that changed (`game.c` `send_picture`, every
+  system but the 3DS).
 - `ui.c` `knownDevices[]`: its screens' sizes and diagonals
   (`docs/devices.csv`), for `screen_match = size`.
 - Rumble: the built-in motor is a force-feedback input device SDL lists as
