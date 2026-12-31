@@ -1,6 +1,6 @@
 # Full screen patches
 
-Status: merged into `dev` (v2.0), Dec 30, 2026, after the owner tried it on the device. Two patches so far: Gunstar Super Heroes (GSH-6) and Klonoa: Empire of Dreams (KEOD-8, tried by the owner on the device Dec 31, 2026). Rule: GEN-42 ([games/README.md](games/README.md)).
+Status: merged into `dev` (v2.0), Dec 30, 2026, after the owner tried it on the device. Three patches so far: Gunstar Super Heroes (GSH-6), Klonoa: Empire of Dreams (KEOD-8, tried by the owner on the device Dec 31, 2026) and Yoshi Topsy-Turvy (YTT-10, tried by the owner on the device Dec 31, 2026; its own code handles its bar, so its marker's HUD fields are zero). Rule: GEN-42 ([games/README.md](games/README.md)).
 
 Some GBA games keep a bar on the screen and never finish the picture behind it, because no one could see it. GBA DS moves the bar to the second screen, so what's behind it has to be covered. A full screen patch changes the game so that it draws that part properly. GBA DS then has nothing to cover.
 
