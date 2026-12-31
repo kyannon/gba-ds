@@ -1,6 +1,6 @@
 # Full screen patches
 
-Status: merged into `dev` (v2.0), Dec 30, 2026, after the owner tried it on the device. One patch so far: Gunstar Super Heroes. Rule: GEN-42 ([games/README.md](games/README.md)).
+Status: merged into `dev` (v2.0), Dec 30, 2026, after the owner tried it on the device. One patch so far: Gunstar Super Heroes. GBA DS is also ready for Klonoa: Empire of Dreams' (KEOD-8), which isn't made yet. Rule: GEN-42 ([games/README.md](games/README.md)).
 
 Some GBA games keep a bar on the screen and never finish the picture behind it, because no one could see it. GBA DS moves the bar to the second screen, so what's behind it has to be covered. A full screen patch changes the game so that it draws that part properly. GBA DS then has nothing to cover.
 
@@ -40,7 +40,7 @@ As a game with a moved HUD starts, GBA DS looks for the marker in the ROM as it 
 
 The rest of the profile works as before: when the HUD shows, when it's held, and what's behind it.
 
-With 0 for the BG0CNT, only the first step applies. That is for a patch that leaves the HUD where it is, for the profile to move in another way.
+With 0 for the BG0CNT, only the first step applies. That is for a patch whose game's profile moves the HUD in another way. The next two words are then the game's own, for its profile to read (`profilesFull`), and its rules file says what they are. Klonoa: Empire of Dreams: the second word is where the game keeps its strip's map.
 
 ## Adding one
 

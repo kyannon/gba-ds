@@ -4108,6 +4108,7 @@ void hud_setup(const MapProfile* lp, int screens) {
 	EmuFull full = { .found = false };
 	if (hud.hudProf && emu_full_find(sec.emu, &full)) fprintf(stderr, "HUD split: a full screen patch, the game screen whole\n");
 	emu_hud_full(&full);
+	profilesFull = full;
 	emu_hud_last_row(hud.hudProf && hud.hudProf->hud.lastRow);
 	gh.have = 0;
 	emu_hud_copy_above(hud.hudProf ? hud.hudProf->hud.copyAbove : 0);
