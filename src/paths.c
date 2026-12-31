@@ -799,7 +799,7 @@ void data_dir_setup(const char* defDir, const char* record, const char* want, bo
 	snprintf(out, n, "%s", now);
 
 	if (to[0] != '/') {
-		snprintf(dataNote, sizeof(dataNote), "data_dir must be a full path (/...): not used");
+		snprintf(dataNote, sizeof(dataNote), "%s", tr("data_dir must be a full path (/...), so it isn't used"));
 		fprintf(stderr, "data folder: data_dir = %s isn't a full path: ignored\n", to);
 		snprintf(to, sizeof(to), "%s", now);
 	}

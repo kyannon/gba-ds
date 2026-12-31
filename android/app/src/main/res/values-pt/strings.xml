@@ -6,4 +6,8 @@
     <string name="files_open">Continuar</string>
     <string name="files_not_now">Agora não</string>
     <string name="need_files">O GBA DS precisa de \"Acesso a todos os arquivos\" para ler sua pasta de ROMs. Ative-o e depois volte.</string>
+    <string name="ra_why">Entre com sua conta do retroachievements.org. O GBA DS guarda um token de login, não a sua senha.</string>
+    <string name="ra_sign_in">Entrar</string>
+    <string name="ra_username">Nome de usuário</string>
+    <string name="ra_password">Senha</string>
 </resources>

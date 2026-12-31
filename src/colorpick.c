@@ -146,7 +146,7 @@ static void draw(int scr, const Pick* p) {
 	float u = g.u;
 	int cap = (int) (20 * u), small = (int) (14 * u), rad = (int) (12 * u);
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
-	ui_font_text(scr, TF_BOLD, r.w / 2, g.title.y + g.title.h / 2, (int) (24 * u), p->title, C_TEXT, 0);
+	ui_font_text(scr, TF_BOLD, r.w / 2, g.title.y + g.title.h / 2, ui_fit_cap(TF_BOLD, 24 * u, r.w - (int) (40 * u), p->title), p->title, C_TEXT, 0);
 	uint32_t now = hsv_rgb(p->h, p->s, p->v);
 	if (p->keypad) {
 		SDL_Rect f = { g.title.x, g.title.y + g.title.h + (int) (10 * u), g.title.w, (int) (90 * u) };
@@ -187,7 +187,8 @@ static void draw(int scr, const Pick* p) {
 	snprintf(hv, sizeof(hv), "#%06X", (unsigned) now);
 	ui_fill_round(scr, g.hex, C_WELL, rad);
 	ui_font_text(scr, TF_BOLD, g.hex.x + g.hex.w / 2, g.hex.y + g.hex.h / 2, SDL_min(cap, g.hex.h * 2 / 5), hv, C_TEXT, 0);
-	ui_font_text(scr, TF_BODY, r.w / 2, g.hintY, small, N_("D-pad picks a color   L1 / R1 hue   X presets   Y hex"), C_DIM, 0);
+	const char* keys = N_("D-pad picks a color   L1 / R1 hue   X presets   Y hex");
+	ui_font_text(scr, TF_BODY, r.w / 2, g.hintY, ui_fit_cap(TF_BODY, small, r.w - (int) (20 * u), keys), keys, C_DIM, 0);
 	ui_key(scr, g.cancel, rad, p->sel == 1 ? KEY_SEL : KEY_PLAIN);
 	ui_font_text(scr, TF_BOLD, g.cancel.x + g.cancel.w / 2, g.cancel.y + g.cancel.h / 2, cap, N_("Cancel"), C_TEXT, 0);
 	ui_key(scr, g.ok, rad, p->sel != 1 ? KEY_SEL : KEY_PLAIN);

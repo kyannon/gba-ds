@@ -26,10 +26,10 @@ typedef struct {
 } Step;
 
 static const Step steps[] = {
-	{ "dpup", N_("Up"), "on the D-pad", false },
-	{ "dpdown", N_("Down"), "on the D-pad", false },
-	{ "dpleft", N_("Left"), "on the D-pad", false },
-	{ "dpright", N_("Right"), "on the D-pad", false },
+	{ "dpup", N_("Up"), N_("on the D-pad"), false },
+	{ "dpdown", N_("Down"), N_("on the D-pad"), false },
+	{ "dpleft", N_("Left"), N_("on the D-pad"), false },
+	{ "dpright", N_("Right"), N_("on the D-pad"), false },
 	{ "b", "A", N_("the right face button"), false },
 	{ "a", "B", N_("the bottom face button"), false },
 	{ "x", "X", N_("the top face button"), false },
@@ -267,14 +267,14 @@ static void draw(int scr, const View_* v, bool touch) {
 	}
 	char line[96];
 	snprintf(line, sizeof(line), tr("%d of %d"), v->step + 1, N_STEPS);
-	ui_font_text(scr, TF_BODY, r.w / 2, px * 26, px * 4, line, C_DIM, 0);
+	ui_font_text(scr, TF_BODY, r.w / 2, px * 26, ui_fit_cap(TF_BODY, px * 4, r.w - (int) (px * 8), line), line, C_DIM, 0);
 	const Step* st = &steps[v->step];
-	snprintf(line, sizeof(line), st->stick ? "%s" : tr("Press %s"), st->title);
-	ui_label(scr, r.w / 2, r.h / 2 - px * 14, px * 14, line, C_TEXT);
-	if (st->hint[0]) ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 8, px * 5, st->hint, C_DIM, 0);
+	snprintf(line, sizeof(line), st->stick ? "%s" : tr("Press %s"), tr(st->title));
+	ui_label(scr, r.w / 2, r.h / 2 - px * 14, ui_fit_cap(TF_BOLD, px * 14, r.w - (int) (px * 8), line), line, C_TEXT);
+	if (st->hint[0]) ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 8, ui_fit_cap(TF_BODY, px * 5, r.w - (int) (px * 8), st->hint), st->hint, C_DIM, 0);
 	if (v->note) {
 		int w = ui_font_width(TF_BODY, px * 4, v->note);
-		if (w <= tw) ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 24, px * 4, v->note, C_GOLD, 0);
+		if (w <= tw) ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 24, ui_fit_cap(TF_BODY, px * 4, r.w - (int) (px * 8), v->note), v->note, C_GOLD, 0);
 		else ui_font_wrap(scr, TF_BODY, px * 12, r.h / 2 + px * 20, tw, px * 4, v->note, C_GOLD);
 	}
 	if (touch) {
@@ -292,7 +292,7 @@ static void draw(int scr, const View_* v, bool touch) {
 	}
 	if (v->secondsLeft >= 0) {
 		snprintf(line, sizeof(line), tr("Skipped in %d s if nothing is pressed"), v->secondsLeft);
-		ui_font_text(scr, TF_BODY, r.w / 2, r.h - px * 16, px * 4, line, C_DIM, 0);
+		ui_font_text(scr, TF_BODY, r.w / 2, r.h - px * 16, ui_fit_cap(TF_BODY, px * 4, r.w - (int) (px * 8), line), line, C_DIM, 0);
 	}
 }
 
@@ -394,7 +394,7 @@ void mapper_run(const Config* cfg) {
 						if (!strcmp(bind[i], b)) dup = i;
 					}
 					if (dup >= 0) {
-						snprintf(v.noteBuf, sizeof(v.noteBuf), tr("That one is already %s. Press another, or tap to skip."), steps[dup].title);
+						snprintf(v.noteBuf, sizeof(v.noteBuf), tr("That one is already %s. Press another, or tap to skip."), tr(steps[dup].title));
 						v.note = v.noteBuf;
 						continue;
 					}

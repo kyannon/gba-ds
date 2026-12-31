@@ -6,4 +6,8 @@
     <string name="files_open">続ける</string>
     <string name="files_not_now">今はしない</string>
     <string name="need_files">GBA DS がROMフォルダを読み込むには「すべてのファイルへのアクセス」が必要です。オンにして、戻ってきてください。</string>
+    <string name="ra_why">retroachievements.org のアカウントでサインインしてください。GBA DS が保持するのはサインイン用トークンで、パスワードではありません。</string>
+    <string name="ra_sign_in">サインイン</string>
+    <string name="ra_username">ユーザー名</string>
+    <string name="ra_password">パスワード</string>
 </resources>

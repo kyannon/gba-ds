@@ -24,111 +24,211 @@ msgstr " ms"
 msgid " s"
 msgstr " s"
 
-msgid "%d key set, kept in keys.txt beside GBA DS's save states. It's in gba-ds.log too: send it in to have it built into GBA DS for this device."
-msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
-msgstr[0] "%d tecla definida, guardada em keys.txt ao lado dos estados salvos do GBA DS. Ela também está no gba-ds.log: envie-a para incluí-la no GBA DS para este aparelho."
-msgstr[1] "%d teclas definidas, guardadas em keys.txt ao lado dos estados salvos do GBA DS. Elas também estão no gba-ds.log: envie-as para incluí-las no GBA DS para este aparelho."
-
-msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
-msgstr "O GBA DS não consegue usar essa pasta. No RetroArch, defina Settings > Directory > Save States como uma pasta do seu armazenamento (fora de Android/data) e depois escolha-a aqui."
-
-msgid "Hold ZR to play faster."
-msgstr "Segure ZR para jogar mais rápido."
-
-msgid "Not on the 3DS: there's no memory for it."
-msgstr "Não no 3DS: não há memória para isso."
-
-msgid "Press Back to finish, keeping the keys set so far"
-msgstr "Pressione Voltar para terminar, mantendo as teclas definidas até agora"
-
-msgid "Push the stick: keys don't count for this one."
-msgstr "Mova o analógico: teclas não valem para este."
-
-msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
-msgstr "Os estados do RetroArch não foram encontrados. No RetroArch, defina Settings > Directory > Save States como uma pasta do seu armazenamento (fora de Android/data) e depois escolha-a aqui."
-
-msgid "Same as game screen"
-msgstr "Como a tela do jogo"
-
-msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
-msgstr "Essa é uma tecla do teclado, e aqui estão sendo definidos os botões de um controle. Toque para pular."
-
-msgid "\"Swipe up for quick menu\" at a game's start."
-msgstr "\"Deslize para cima para o menu rápido\" ao iniciar um jogo."
-
+#, c-format
 msgid "%ca%d"
 msgstr "%ca%d"
 
+#, c-format
+msgid "%d changed"
+msgstr "%d alteradas"
+
+#, c-format
+msgid "%d changes"
+msgstr "%d alterações"
+
+#, c-format
+msgid "%d cheat on"
+msgid_plural "%d cheats on"
+msgstr[0] "%d cheat ativado"
+msgstr[1] "%d cheats ativados"
+
+#, c-format
+msgid "%d custom setting"
+msgid_plural "%d custom settings"
+msgstr[0] "%d configuração própria"
+msgstr[1] "%d configurações próprias"
+
+#, c-format
 msgid "%d file checked"
 msgid_plural "%d files checked"
 msgstr[0] "%d arquivo verificado"
 msgstr[1] "%d arquivos verificados"
 
+#, c-format
+msgid "%d game"
+msgid_plural "%d games"
+msgstr[0] "%d jogo"
+msgstr[1] "%d jogos"
+
+#, c-format
 msgid "%d game found"
 msgid_plural "%d games found"
 msgstr[0] "%d jogo encontrado"
 msgstr[1] "%d jogos encontrados"
 
+#, c-format
 msgid "%d game found."
 msgid_plural "%d games found."
 msgstr[0] "%d jogo encontrado."
 msgstr[1] "%d jogos encontrados."
 
+#, c-format
+msgid "%d games differ"
+msgstr "%d jogos diferentes"
+
+#, c-format
+msgid "%d key set and saved in keys.txt next to GBA DS's save states. It's also in gba-ds.log, so you can send it in to have it built into GBA DS for this device."
+msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
+msgstr[0] "%d tecla mapeada e salva em keys.txt, ao lado dos estados salvos do GBA DS. Ela também está em gba-ds.log: envie esse arquivo para que ela seja incluída no GBA DS para este dispositivo."
+msgstr[1] "%d teclas mapeadas e salvas em keys.txt, ao lado dos estados salvos do GBA DS. Elas também estão em gba-ds.log: envie esse arquivo para que elas sejam incluídas no GBA DS para este dispositivo."
+
+#, c-format
 msgid "%d of %d"
 msgstr "%d de %d"
 
-msgid "%d of %d set for %s, kept in controllers.txt beside GBA DS's save states. The line for it is in gba-ds.log too: send it in to have it built into GBA DS for this device."
-msgstr "%d de %d definidos para %s, guardados em controllers.txt ao lado dos estados do GBA DS. A linha também está em gba-ds.log: envie-a para que seja incluída no GBA DS para este dispositivo."
+#, c-format
+msgid "%d of %d set for %s and saved in controllers.txt next to GBA DS's save states. It's also in gba-ds.log, so you can send it in to have it built into GBA DS for this device."
+msgstr "%d de %d mapeados para %s e salvos em controllers.txt, ao lado dos estados salvos do GBA DS. Eles também estão em gba-ds.log: envie esse arquivo para que sejam incluídos no GBA DS para este dispositivo."
 
+#, c-format
 msgid "%d on"
 msgstr "%d ativados"
 
+#, c-format
+msgid "%d patch applied"
+msgid_plural "%d patches applied"
+msgstr[0] "%d patch aplicado"
+msgstr[1] "%d patches aplicados"
+
+#, c-format
 msgid "%d RetroArch state here"
 msgid_plural "%d RetroArch states here"
 msgstr[0] "%d estado do RetroArch aqui"
 msgstr[1] "%d estados do RetroArch aqui"
 
+#, c-format
+msgid "%d supported, %d all"
+msgstr "%d suportados, %d no total"
+
+#, c-format
+msgctxt "clock"
+msgid "%d:%02d %s"
+msgstr "%d:%02d %s"
+
+#, c-format
 msgid "%s"
 msgstr "%s"
 
-msgid "%s %s. Choose another if RetroArch keeps its states somewhere else."
-msgstr "%s %s. Escolha outra se o RetroArch guarda seus estados em outro lugar."
+#, c-format
+msgctxt "date"
+msgid "%s %d"
+msgstr "%2$d %1$s"
 
+#, c-format
+msgctxt "date"
+msgid "%s %d, %d"
+msgstr "%2$d %1$s %3$d"
+
+#, c-format
+msgid "%s %s. Choose another folder if RetroArch keeps its states somewhere else."
+msgstr "%s: %s. Escolha outra pasta se o RetroArch guarda os estados em outro lugar."
+
+#, c-format
 msgid "%s (beside the ROM)"
 msgstr "%s (ao lado da ROM)"
 
+#, c-format
+msgid "%s alone"
+msgstr "Só %s"
+
+#, c-format
+msgid "%s doesn't reach the game. Use it for %s"
+msgstr "%s não chega ao jogo. Usar para: %s"
+
+#, c-format
 msgid "%s has no button now"
 msgstr "%s ficou sem botão"
 
+#, c-format
+msgid "%s is applied after %s: it's made for the game with that patch"
+msgstr "%s é aplicado depois de %s, porque foi feito para o jogo com esse patch"
+
+#, c-format
 msgid "%s is now Start + Select"
 msgstr "%s agora é Start + Select"
 
-msgid "%s opens the menu: press another button"
-msgstr "%s abre o menu: pressione outro botão"
+#, c-format
+msgid "%s is the hotkey button, with Start, B, R1, L1, X, Up, Down and A. L2 and R2 are held"
+msgstr "%s é o botão de atalho, com Start, B, R1, L1, X, Cima, Baixo e A. L2 e R2 ficam pressionados"
 
+#, c-format
+msgid "%s isn't there. Choose where these games are."
+msgstr "%s não está lá. Escolha onde estão esses jogos."
+
+#, c-format
+msgid "%s on"
+msgstr "%s ativado"
+
+#, c-format
+msgid "%s opens the menu. Press another button"
+msgstr "%s abre o menu. Pressione outro botão"
+
+#, c-format
 msgid "%s v%s. Restarting..."
 msgstr "%s v%s. Reiniciando..."
 
-msgid "%s was %s's: that has no button now"
-msgstr "%s era de %s: agora não tem botão"
+#, c-format
+msgid "%s was used by %s, which now has no button"
+msgstr "%s era usado para \"%s\", que agora está sem botão"
 
+#, c-format
 msgid "%s, %s"
 msgstr "%s, %s"
 
+#, c-format
 msgid "%s, Select, Start, L3 or R3. Tap to keep it as it is"
 msgstr "%s, Select, Start, L3 ou R3. Toque para deixar como está"
 
+#, c-format
 msgid "%u of %u achievements unlocked"
 msgstr "%u de %u conquistas desbloqueadas"
 
+#, c-format
+msgid "%u of %u unlocked · %u of %u points · casual"
+msgstr "%u de %u desbloqueadas · %u de %u pontos · casual"
+
+#, c-format
+msgid "%u of %u unlocked · %u of %u points · hardcore"
+msgstr "%u de %u desbloqueadas · %u de %u pontos · hardcore"
+
+msgid "+"
+msgstr "+"
+
 msgid ", RetroArch"
 msgstr ", RetroArch"
+
+#, c-format
+msgid ", widescreen %d:%d)"
+msgstr ", widescreen %d:%d)"
+
+msgid "1 change"
+msgstr "1 alteração"
+
+msgid "1 changed"
+msgstr "1 alterada"
+
+msgid "1 game differs"
+msgstr "1 jogo diferente"
 
 msgid "1 minute"
 msgstr "1 minuto"
 
 msgid "10 s"
 msgstr "10 s"
+
+msgctxt "clock"
+msgid "12-hour"
+msgstr "24-hour"
 
 msgid "128 ms"
 msgstr "128 ms"
@@ -175,14 +275,32 @@ msgstr "Botão A (direita)"
 msgid "A and B buttons"
 msgstr "Botões A e B"
 
-msgid "A game's save already next to it, or in the other type, is copied over the first time you play it. .srm is the type RetroArch uses: choose its saves folder too to share each game's save with it."
-msgstr "Um save do jogo que já esteja ao lado, ou do outro tipo, é copiado na primeira vez que você joga. .srm é o tipo usado pelo RetroArch: escolha também a pasta de saves dele para compartilhar o de cada jogo."
+msgid "a button set in Hotkeys (none yet)"
+msgstr "um botão definido em Atalhos (nenhum ainda)"
+
+msgid "A few seconds"
+msgstr "Alguns segundos"
+
+msgid "A folder of logos named like your ROM files, as scrapers save them. None chosen yet."
+msgstr "Uma pasta de logos com o mesmo nome dos seus arquivos de ROM, como os scrapers salvam. Nenhuma escolhida ainda."
+
+msgid "A frame around the picture, GBA DS's own or your own images."
+msgstr "Uma moldura em volta da imagem, a do GBA DS ou suas próprias imagens."
+
+msgid "a hotkey (none set yet)"
+msgstr "um atalho (nenhum definido ainda)"
 
 msgid "A new version of GBA DS"
 msgstr "Uma nova versão do GBA DS"
 
 msgid "A pattern over every pixel, on both screens."
 msgstr "Um padrão sobre cada pixel, nas duas telas."
+
+msgid "A save already next to a game, or in the other type, is copied over the first time you play it. .srm is RetroArch's type. Choose its saves folder too to share saves with it."
+msgstr "Um save que já esteja ao lado de um jogo, ou no outro formato, é copiado na primeira vez que você joga. .srm é o formato do RetroArch. Escolha também a pasta de saves dele para compartilhar."
+
+msgid "A to Z"
+msgstr "De A a Z"
 
 msgid "A: the one lit above. Y: all games. X: undo this game's value"
 msgstr "A: o destacado acima. Y: todos os jogos. X: desfazer o valor deste jogo"
@@ -193,41 +311,78 @@ msgstr "CONQUISTA DESBLOQUEADA"
 msgid "Achievements"
 msgstr "Conquistas"
 
-msgid "Add a note (optional): what happened, and what you expected to happen."
-msgstr "Adicione uma nota (opcional): o que aconteceu e o que você esperava que acontecesse."
+msgid "Achievements aren't available for Game Boy games yet"
+msgstr "As conquistas ainda não estão disponíveis para jogos de Game Boy"
 
-msgid "Adds GBA DS to the emulators for Game Boy Advance games in EmulationStation. Pick it for one game (its Advanced Game Options > Emulator) or for all of them (the system's advanced settings). The other emulators keep working as before."
-msgstr "Adiciona o GBA DS aos emuladores de jogos de Game Boy Advance no EmulationStation. Escolha-o para um jogo (Opções avançadas do jogo > Emulador) ou para todos (configurações avançadas do sistema). Os outros emuladores continuam funcionando como antes."
+msgid "Add a note if you like. What happened, and what did you expect?"
+msgstr "Adicione uma nota, se quiser. O que aconteceu e o que você esperava?"
 
-msgid "All"
-msgstr "Todos"
+msgid "Adds GBA DS to EmulationStation's emulators for Game Boy Advance games. Pick it for one game (Advanced Game Options > Emulator) or for all of them (the system's advanced settings). Your other emulators keep working."
+msgstr "Adiciona o GBA DS aos emuladores de jogos de Game Boy Advance no EmulationStation. Escolha-o para um jogo (Opções avançadas do jogo > Emulador) ou para todos (configurações avançadas do sistema). Seus outros emuladores continuam funcionando."
 
+msgid "Advanced options"
+msgstr "Opções avançadas"
+
+#, c-format
 msgid "All %u achievements unlocked"
 msgstr "Todas as %u conquistas desbloqueadas"
 
 msgid "All games"
 msgstr "Todos os jogos"
 
-msgid "Already the value for all games"
-msgstr "Já é o valor de todos os jogos"
+#, c-format
+msgid "All games use %s"
+msgstr "Todos os jogos usam: %s"
+
+#, c-format
+msgid "All games use %s (the default)"
+msgstr "Todos os jogos usam: %s (padrão)"
+
+msgid "All settings"
+msgstr "Todas as configurações"
+
+msgid "Allowed. RAOfflineProxy can now set the server. You can turn it off here at any time."
+msgstr "Permitido. O RAOfflineProxy agora pode definir o servidor. Você pode desativar isso aqui quando quiser."
+
+msgid "Already the all-games value"
+msgstr "Já está com o valor de todos os jogos"
+
+msgid "Also per-game"
+msgstr "Também por jogo"
 
 msgid "Always"
 msgstr "Sempre"
 
+#, c-format
+msgid "Always on and applied first, RetroArch's way (a patch with the ROM's name). %s"
+msgstr "Sempre ativado e aplicado primeiro, como no RetroArch (um patch com o nome da ROM). %s"
+
 msgid "Always on here"
 msgstr "Sempre ativado aqui"
 
-msgid "Always on in this game: it needs it for full speed"
-msgstr "Sempre ativado neste jogo: ele precisa disso para rodar a toda velocidade"
+msgid "Always on in this game, which needs it for full speed"
+msgstr "Sempre ativado neste jogo, que precisa disso para rodar em velocidade total"
 
-msgid "Always on, applied first (RetroArch's way: a patch named as the ROM). %s"
-msgstr "Sempre ativado, aplicado primeiro (do jeito do RetroArch: um patch com o nome da ROM). %s"
+msgid "Always show all options"
+msgstr "Sempre mostrar todas as opções"
 
 msgid "AM"
 msgstr "AM"
 
-msgid "An xdelta made with compression, which GBA DS can't read: patch the ROM with it beforehand, or make it again without (xdelta3 -S none)"
-msgstr "Um xdelta feito com compressão, que o GBA DS não consegue ler: aplique-o antes à ROM, ou refaça-o sem compressão (xdelta3 -S none)"
+#, c-format
+msgid "Android couldn't install the update (%s)."
+msgstr "O Android não conseguiu instalar a atualização (%s)."
+
+msgid "Android couldn't install the update."
+msgstr "O Android não conseguiu instalar a atualização."
+
+#, c-format
+msgid "Android won't install v%s over this copy of GBA DS, because it was signed with a different key (a test build?). Uninstall GBA DS, then install the new version from github.com/kyannon/gba-ds/releases. Your files in the GBA DS folder are kept."
+msgstr "O Android não vai instalar a v%s sobre esta cópia do GBA DS, porque ela foi assinada com outra chave (uma versão de teste?). Desinstale o GBA DS e depois instale a nova versão de github.com/kyannon/gba-ds/releases. Seus arquivos na pasta do GBA DS são mantidos."
+
+#, c-format
+msgid "Android won't install v%s over this copy of GBA DS, because this copy is a newer test build and Android can't go back. Keep this one, or uninstall GBA DS and install v%s from github.com/kyannon/gba-ds/releases. Your files in the GBA DS folder are kept."
+msgstr "O Android não vai instalar a v%s sobre esta cópia do GBA DS, porque ela é uma versão de teste mais nova e o Android não pode voltar atrás. Fique com esta, ou desinstale o GBA DS e instale a v%s de github.com/kyannon/gba-ds/releases. Seus arquivos na pasta do GBA DS são mantidos."
 
 msgid "Android's installer couldn't be reached"
 msgstr "Não foi possível acessar o instalador do Android"
@@ -238,49 +393,76 @@ msgstr "De outro emulador"
 msgid "Apr"
 msgstr "abr"
 
-msgid "Are You Sure?"
+msgid "Are you sure?"
 msgstr "Tem certeza?"
 
-msgid "Are you sure? A: switch it %s now and carry on from here. Y: not yet (more changes first). B: call it off"
-msgstr "Tem certeza? A: colocar em \"%s\" agora e continuar daqui. Y: ainda não (mais mudanças primeiro). B: cancelar"
+msgid "Are you sure? Allow RAOfflineProxy"
+msgstr "Tem certeza? Permitir RAOfflineProxy"
 
-msgid "Are you sure? A: use them now and carry on from here. B: call it off"
-msgstr "Tem certeza? A: usá-los agora e continuar daqui. B: cancelar"
+msgid "Are you sure? Choose it again"
+msgstr "Tem certeza? Escolha de novo"
 
 msgid "Are you sure? Delete them"
 msgstr "Tem certeza? Apagá-los"
 
+#, c-format
+msgid "Are you sure? Press A to switch it %s now and carry on from here, Y to make more changes first, or B to cancel"
+msgstr "Tem certeza? Pressione A para deixá-lo %s agora e continuar daqui, Y para fazer mais alterações antes ou B para cancelar"
+
+msgid "Are you sure? Press A to use them now and carry on from here, or B to cancel"
+msgstr "Tem certeza? Pressione A para usá-los agora e continuar daqui, ou B para cancelar"
+
 msgid "Are you sure? Reset settings"
 msgstr "Tem certeza? Redefinir as configurações"
 
-msgid "Are you sure? Save your game first. A: restart %s it now. Y: not yet (more changes first). B: call it off"
-msgstr "Tem certeza? Salve seu jogo antes. A: reiniciar agora, %s. Y: ainda não (mais mudanças primeiro). B: cancelar"
+msgid "Are you sure? Save your game first. Press A to download it, switch it on and restart, or B to cancel"
+msgstr "Tem certeza? Salve seu jogo antes. Pressione A para baixá-lo, ativá-lo e reiniciar, ou B para cancelar"
 
-msgid "Are you sure? Save your game first. A: restart now. B: call it off"
-msgstr "Tem certeza? Salve seu jogo antes. A: reiniciar agora. B: cancelar"
+#, c-format
+msgid "Are you sure? Save your game first. Press A to restart %s it now, Y to make more changes first, or B to cancel"
+msgstr "Tem certeza? Salve seu jogo antes. Pressione A para reiniciar %s agora, Y para fazer mais alterações antes ou B para cancelar"
 
-msgid "Are you sure? Touch it again to delete every game's own settings. Anything else cancels."
-msgstr "Tem certeza? Toque novamente para apagar as configurações próprias de cada jogo. Qualquer outra ação cancela."
+msgid "Are you sure? Save your game first. Press A to restart now, or B to cancel"
+msgstr "Tem certeza? Salve seu jogo antes. Pressione A para reiniciar agora, ou B para cancelar"
 
-msgid "Are you sure? Touch it again to put every setting back to its default. Anything else cancels."
-msgstr "Tem certeza? Toque novamente para voltar todas as configurações ao padrão. Qualquer outra ação cancela."
+msgid "Are you sure? Tap it again to delete every game's per-game settings. Anything else cancels."
+msgstr "Tem certeza? Toque de novo para apagar as configurações por jogo de todos os jogos. Qualquer outra coisa cancela."
+
+msgid "Are you sure? Tap it again to put every setting back to its default. Anything else cancels."
+msgstr "Tem certeza? Toque de novo para voltar todas as configurações ao padrão. Qualquer outra coisa cancela."
 
 msgid "As fast as it goes"
 msgstr "O mais rápido possível"
 
+msgid "As GBA"
+msgstr "Como GBA"
+
 msgid "As the game started"
 msgstr "Como quando o jogo iniciou"
+
+msgid "Attach it to a new issue on GitHub"
+msgstr "Anexe-o a uma nova issue no GitHub"
+
+msgctxt "patch kind"
+msgid "audio"
+msgstr "áudio"
 
 msgid "Aug"
 msgstr "ago"
 
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Auto save"
+msgstr "Salvamento automático"
+
 msgid "Auto-load"
 msgstr "Carregamento automático"
 
-msgid "Auto-Load: Off"
+msgid "Auto-load: Off"
 msgstr "Carregamento automático: Não"
 
-msgid "Auto-Load: On"
+msgid "Auto-load: On"
 msgstr "Carregamento automático: Sim"
 
 msgid "Automatic"
@@ -292,8 +474,8 @@ msgstr "Verificação automática: Não"
 msgid "Automatic checks: On"
 msgstr "Verificação automática: Sim"
 
-msgid "Automatic follows the system. Text that isn't translated yet stays in English."
-msgstr "Automático segue o idioma do sistema. O texto ainda não traduzido continua em inglês."
+msgid "Automatic follows your system's language. Anything not translated yet stays in English."
+msgstr "Automático segue o idioma do seu sistema. O que ainda não foi traduzido fica em inglês."
 
 msgid "B (bottom) button"
 msgstr "Botão B (embaixo)"
@@ -301,17 +483,45 @@ msgstr "Botão B (embaixo)"
 msgid "Back"
 msgstr "Voltar"
 
+msgid "back"
+msgstr "voltar"
+
 msgid "Back online"
 msgstr "De volta online"
 
+#, c-format
 msgid "Back to %s and the buttons it started with"
 msgstr "Voltar a %s e aos botões com que ele começou"
+
+msgid "Back to GBA DS's own bezel colors."
+msgstr "Volta às cores de moldura do GBA DS."
+
+msgid "Back to the all-games value"
+msgstr "De volta ao valor de todos os jogos"
 
 msgid "BananaOS's systems list has no Game Boy Advance entry."
 msgstr "A lista de sistemas do BananaOS não tem uma entrada de Game Boy Advance."
 
+msgid "Behind the logo when it's all the second screen shows. Black blends in on OLED screens."
+msgstr "Atrás do logo, quando a segunda tela só mostra ele. O preto se mistura às telas OLED."
+
+msgid "Bezel"
+msgstr "Moldura"
+
+msgid "Bezel colors"
+msgstr "Cores da moldura"
+
+msgid "Bezel colors and logo"
+msgstr "Cores e logo da moldura"
+
 msgid "Bezel logo"
 msgstr "Logo da moldura"
+
+msgid "Bezel on"
+msgstr "Moldura em"
+
+msgid "Black"
+msgstr "Preto"
 
 msgid "Blue"
 msgstr "Azul"
@@ -319,13 +529,16 @@ msgstr "Azul"
 msgid "Both screens"
 msgstr "Ambas as telas"
 
+msgid "Both, automatic"
+msgstr "Ambas, automático"
+
 msgid "Bottom screen"
 msgstr "Tela de baixo"
 
 msgid "Bottom screen brightness"
 msgstr "Brilho da tela de baixo"
 
-msgid "Bug Report"
+msgid "Bug report"
 msgstr "Relatório de bug"
 
 msgid "Bug report saved in bug-reports"
@@ -334,41 +547,85 @@ msgstr "Relatório de bug salvo em bug-reports"
 msgid "Bug report saved in bug-reports."
 msgstr "Relatório de bug salvo em bug-reports."
 
+msgid "Bug reports aren't available in hardcore mode."
+msgstr "Relatórios de erro não estão disponíveis no modo hardcore."
+
+msgid "Button layout"
+msgstr "Layout dos botões"
+
 msgid "Buttons"
 msgstr "Botões"
 
 msgid "Buttons mapped"
 msgstr "Botões mapeados"
 
+msgid "Buttons on this device"
+msgstr "Botões deste dispositivo"
+
 msgid "Can't be read"
 msgstr "Não pode ser lido"
 
-msgid "Can't be read: not a patch, or damaged"
-msgstr "Não pode ser lido: não é um patch ou está danificado"
+msgid "Can't be read. It's not a patch, or it's damaged"
+msgstr "Não pode ser lido. Não é um patch, ou está danificado"
 
 msgid "Can't find the GBA DS folder."
 msgstr "Não foi possível encontrar a pasta do GBA DS."
 
-msgid "Can't reach GBA DS's folder, using %s for now: %s"
-msgstr "Não foi possível acessar a pasta do GBA DS, usando %s por enquanto: %s"
+#, c-format
+msgid "Can't reach GBA DS's folder, so using %s for now (%s)"
+msgstr "Não foi possível acessar a pasta do GBA DS, então %s está em uso por enquanto (%s)"
 
 msgid "Can't rewind further"
 msgstr "Não é possível retroceder mais"
 
-msgid "Can't save files here: no states, logos or screenshots"
-msgstr "Não é possível salvar arquivos aqui: sem estados, logos ou capturas de tela"
+msgid "Can't save files here, so no states, logos or screenshots"
+msgstr "Não é possível salvar arquivos aqui, então não haverá estados, logos nem capturas de tela"
 
-msgid "Can't save in the chosen folder, files not moved: %s"
-msgstr "Não é possível salvar na pasta escolhida, arquivos não movidos: %s"
+#, c-format
+msgid "Can't save in the chosen folder, so no files were moved (%s)"
+msgstr "Não é possível salvar na pasta escolhida, então nenhum arquivo foi movido (%s)"
 
 msgid "Cancel"
 msgstr "Cancelar"
 
+msgid "Center"
+msgstr "Centro"
+
 msgid "Centered"
 msgstr "Centralizado"
 
-msgid "Changes some of the same bytes as %s, and goes over it there: they may not work together"
-msgstr "Altera alguns dos mesmos bytes de %s e os sobrescreve: podem não funcionar juntos"
+msgid "Change"
+msgstr "Alterar"
+
+#, c-format
+msgid "Change %s for which games?"
+msgstr "Alterar \"%s\" para quais jogos?"
+
+msgid "Change for this game or all games"
+msgstr "Alterar neste jogo ou em todos"
+
+msgid "Change the look in a game with"
+msgstr "Mude o visual no jogo com"
+
+msgid "Change this and hotkeys later in the Controls menu."
+msgstr "Mude isto e os atalhos depois no menu Controles."
+
+msgid "Change this later in the Layout menu."
+msgstr "Mude isto depois no menu Layout."
+
+msgid "Change view"
+msgstr "Mudar a visualização"
+
+#, c-format
+msgid "Changes here are for %s. Press A, or hold a row, to change for this game or all games."
+msgstr "Para %s. A, ou segure uma linha: este jogo ou todos."
+
+msgid "Changes here are for every game. Per-game settings are in each game's pause menu."
+msgstr "Para todos os jogos. As configurações por jogo ficam no menu de pausa dele."
+
+#, c-format
+msgid "Changes some of the same bytes as %s and overwrites it there, so they may not work together"
+msgstr "Altera alguns dos mesmos bytes que %s e os substitui, então podem não funcionar juntos"
 
 msgid "Cheats"
 msgstr "Cheats"
@@ -382,80 +639,163 @@ msgstr "Verifique ra_username e ra_password em gba-ds.cfg"
 msgid "Check the account in EmulationStation's RetroAchievements settings"
 msgstr "Verifique a conta nas configurações do RetroAchievements do EmulationStation"
 
+msgid "Choose"
+msgstr "Escolher"
+
+msgid "choose"
+msgstr "escolher"
+
+msgid "Choose a folder"
+msgstr "Escolher uma pasta"
+
 msgid "Choose a folder in Android's file picker..."
 msgstr "Escolha uma pasta no seletor de arquivos do Android..."
 
-msgid "Choose GBA DS folder"
+msgid "Choose a ROM folder"
+msgstr "Escolher uma pasta de ROMs"
+
+msgid "Choose a save folder"
+msgstr "Escolher uma pasta de saves"
+
+msgid "Choose GBA DS's folder"
 msgstr "Escolher a pasta do GBA DS"
 
-msgid "Choose it again to close %s: %s"
-msgstr "Escolha de novo para fechar %s: %s"
+msgid "Choose how to show both screens first"
+msgstr "Escolha primeiro como mostrar as duas telas"
+
+msgid "Choose it again for hardcore. The game restarts, without cheats, loading or fast forward."
+msgstr "Escolha de novo para o hardcore. O jogo reinicia, sem cheats, carregamento nem avanço rápido."
+
+#, c-format
+msgid "Choose it again to close %s (%s)"
+msgstr "Escolha de novo para fechar %s (%s)"
 
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr "Escolha de novo para reiniciar: o progresso não salvo será perdido"
 
-msgid "Choose ROM folder"
-msgstr "Escolher a pasta das ROMs"
+msgid "Choose it again to switch to casual. The game restarts."
+msgstr "Escolha de novo para mudar para casual. O jogo reinicia."
 
-msgid "Choose save folder"
-msgstr "Escolher a pasta de saves"
+msgid "Choose what each of this device's buttons does."
+msgstr "Escolha o que cada botão deste dispositivo faz."
 
-msgid "Chosen folder is inside GBA DS's own, files not moved: %s"
-msgstr "A pasta escolhida está dentro da própria pasta do GBA DS, arquivos não movidos: %s"
+msgid "Choose your control scheme"
+msgstr "Escolha seus controles"
 
-msgid "Chosen folder not found, files not moved: %s"
-msgstr "Pasta escolhida não encontrada, arquivos não movidos: %s"
+msgid "Choose your folders in Settings > System > GBA folder."
+msgstr "Escolha suas pastas em Configurações > Sistema > Pasta de GBA."
 
-msgid "Chosen here:"
-msgstr "Escolhida aqui:"
+msgid "Choose your language"
+msgstr "Escolha seu idioma"
 
-msgid "Close Game"
+msgid "Choosing..."
+msgstr "Escolhendo..."
+
+#, c-format
+msgid "Chosen folder not found, so no files were moved (%s)"
+msgstr "A pasta escolhida não foi encontrada, então nenhum arquivo foi movido (%s)"
+
+msgid "Chosen here"
+msgstr "Escolhida aqui"
+
+msgid "Close"
+msgstr "Fechar"
+
+#, c-format
+msgid "Close %s?"
+msgstr "Fechar %s?"
+
+msgid "Close game"
 msgstr "Fechar jogo"
 
 msgid "Close GBA DS"
 msgstr "Fechar o GBA DS"
 
-msgid "Closest to gap"
-msgstr "Mais perto do vão"
+msgid "Close to the hinge"
+msgstr "Perto da dobradiça"
 
 msgid "Closing a game saves where you are."
 msgstr "Fechar um jogo salva onde você está."
 
-msgid "Color"
-msgstr "Cor"
-
+msgctxt "patch kind"
 msgid "color"
-msgstr "cor"
+msgstr "cores"
 
 msgid "Color correction"
 msgstr "Correção de cor"
 
-msgid "Color Correction: Off"
+msgid "Color correction: Off"
 msgstr "Correção de cor: Não"
 
-msgid "Color Correction: On"
+msgid "Color correction: On"
 msgstr "Correção de cor: Sim"
 
-msgid "Colors as a Game Boy Advance's screen showed them."
-msgstr "Cores como a tela de um Game Boy Advance as mostrava."
+msgid "Colors as they looked on a real GBA screen."
+msgstr "As cores como apareciam numa tela de GBA de verdade."
 
-msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
-msgstr "Confirme a atualização para a v%s no instalador do Android. O Android fecha o GBA DS durante a instalação; abra-o de novo depois. Se o Android pedir permissão antes, permita que o GBA DS instale aplicativos."
+msgid "Colors for Game Boy games. The same as GBA games, none, or as a Game Boy Color or a GBA screen showed them."
+msgstr "Cores dos jogos de Game Boy. As mesmas dos jogos de GBA, nenhuma, ou como numa tela de Game Boy Color ou de GBA."
+
+#, c-format
+msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs, so open it again afterwards. If Android asks, allow GBA DS to install apps."
+msgstr "Confirme a atualização para a v%s no instalador do Android. O Android fecha o GBA DS durante a instalação, então abra-o de novo depois. Se o Android pedir, permita que o GBA DS instale apps."
+
+msgid "Controller over the screen"
+msgstr "Controle que cobre a tela"
 
 msgid "Controls"
 msgstr "Controles"
 
+#, c-format
 msgid "Couldn't change %s."
 msgstr "Não foi possível alterar %s."
 
-msgid "Couldn't change the files in %s/custom_systems: allow GBA DS All files access in Android's settings."
-msgstr "Não foi possível alterar os arquivos em %s/custom_systems: permita ao GBA DS o acesso a todos os arquivos nas configurações do Android."
+#, c-format
+msgid "Couldn't change the files in %s/custom_systems. Allow GBA DS All files access in Android's settings."
+msgstr "Não foi possível alterar os arquivos em %s/custom_systems. Permita ao GBA DS o acesso a todos os arquivos nas configurações do Android."
+
+#, c-format
+msgid "Couldn't check for updates (%s)."
+msgstr "Não foi possível procurar atualizações (%s)."
+
+msgid "Couldn't check for updates."
+msgstr "Não foi possível procurar atualizações."
 
 msgid "Couldn't connect"
 msgstr "Não foi possível conectar"
 
+msgid "Couldn't download it"
+msgstr "Não foi possível baixá-lo"
+
+#, c-format
+msgid "Couldn't download it (%s)"
+msgstr "Não foi possível baixá-lo (%s)"
+
+#, c-format
+msgid "Couldn't download it (the server said %d)"
+msgstr "Não foi possível baixá-lo (o servidor respondeu %d)"
+
+#, c-format
+msgid "Couldn't download the update (%s)."
+msgstr "Não foi possível baixar a atualização (%s)."
+
+#, c-format
+msgid "Couldn't download them (%s)"
+msgstr "Não foi possível baixá-los (%s)"
+
+#, c-format
+msgid "Couldn't download them (the server said %d)"
+msgstr "Não foi possível baixá-los (o servidor respondeu %d)"
+
 msgid "Couldn't find GBA DS's folder."
 msgstr "Não foi possível encontrar a pasta do GBA DS."
+
+msgid "Couldn't get libretro's list of cheats. Is Wi-Fi on?"
+msgstr "Não foi possível obter a lista de cheats do libretro. O Wi-Fi está ligado?"
+
+#, c-format
+msgid "Couldn't install the update (%s)."
+msgstr "Não foi possível instalar a atualização (%s)."
 
 msgid "Couldn't keep that choice."
 msgstr "Não foi possível manter essa escolha."
@@ -466,8 +806,9 @@ msgstr "Não foi possível carregar as conquistas"
 msgid "Couldn't load the game"
 msgstr "Não foi possível carregar o jogo"
 
-msgid "Couldn't move GBA DS's files, they stay in %s"
-msgstr "Não foi possível mover os arquivos do GBA DS, eles continuam em %s"
+#, c-format
+msgid "Couldn't move GBA DS's files, so they stay in %s"
+msgstr "Não foi possível mover os arquivos do GBA DS, então eles ficam em %s"
 
 msgid "Couldn't open the file picker."
 msgstr "Não foi possível abrir o seletor de arquivos."
@@ -481,17 +822,36 @@ msgstr "Não foi possível remover o arquivo de configurações."
 msgid "Couldn't save"
 msgstr "Não foi possível salvar"
 
+msgid "Couldn't save it in the patches folder"
+msgstr "Não foi possível salvá-lo na pasta de patches"
+
 msgid "Couldn't save the bug report."
 msgstr "Não foi possível salvar o relatório de bug."
 
+msgid "Couldn't save them in the cheats folder"
+msgstr "Não foi possível salvá-los na pasta de cheats"
+
+#, c-format
 msgid "Couldn't sign in as %s%s%s. Sign in to try again."
 msgstr "Não foi possível entrar como %s%s%s. Entre para tentar de novo."
 
+#, c-format
+msgid "Couldn't start installing the update (%s)."
+msgstr "Não foi possível começar a instalar a atualização (%s)."
+
+msgid "Couldn't start the download."
+msgstr "Não foi possível iniciar o download."
+
+#, c-format
 msgid "Couldn't write %s."
 msgstr "Não foi possível gravar %s."
 
+#, c-format
 msgid "Couldn't write to %s."
 msgstr "Não foi possível gravar em %s."
+
+msgid "Crisp pixels"
+msgstr "Pixels nítidos"
 
 msgid "Custom"
 msgstr "Personalizado"
@@ -499,23 +859,23 @@ msgstr "Personalizado"
 msgid "Custom logos"
 msgstr "Logos personalizados"
 
-msgid "Custom Logos: Do Not Use"
-msgstr "Logos personalizados: não usar"
+msgid "Custom logos: Full detail"
+msgstr "Logos personalizados: Detalhe completo"
 
-msgid "Custom Logos: Full Detail"
-msgstr "Logos personalizados: detalhe completo"
+msgid "Custom logos: Not used"
+msgstr "Logos personalizados: Não usados"
 
-msgid "Custom Logos: Pixelated"
-msgstr "Logos personalizados: pixelados"
-
-msgid "D-pad"
-msgstr "Direcional"
+msgid "Custom logos: Pixelated"
+msgstr "Logos personalizados: Pixelados"
 
 msgid "D-pad down"
 msgstr "Direcional para baixo"
 
 msgid "D-pad left"
 msgstr "Direcional para a esquerda"
+
+msgid "D-pad picks a color   L1 / R1 hue   X presets   Y hex"
+msgstr "Direcional: escolher a cor   L1 / R1 matiz   X predefinidas   Y hex"
 
 msgid "D-pad right"
 msgstr "Direcional para a direita"
@@ -526,47 +886,126 @@ msgstr "Direcional para cima"
 msgid "Dark"
 msgstr "Escuro"
 
-msgid "Darkens the bottom screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "Escurece a tela de baixo, só neste aplicativo: o brilho do próprio dispositivo não é alterado (e este valor não pode ultrapassá-lo)."
+msgctxt "sun"
+msgid "Dark"
+msgstr "Escuro"
 
-msgid "Darkens the top screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "Escurece a tela de cima, só neste aplicativo: o brilho do próprio dispositivo não é alterado (e este valor não pode ultrapassá-lo)."
+msgid "Dark gray"
+msgstr "Cinza-escuro"
+
+msgid "Darkens the bottom screen within GBA DS only. Your device's own brightness isn't changed."
+msgstr "Escurece a tela de baixo só no GBA DS. O brilho do seu dispositivo não muda."
+
+msgid "Darkens the top screen within GBA DS only. Your device's own brightness isn't changed."
+msgstr "Escurece a tela de cima só no GBA DS. O brilho do seu dispositivo não muda."
+
+msgid "data_dir must be a full path (/...), so it isn't used"
+msgstr "data_dir precisa ser um caminho completo (/...), então não é usado"
 
 msgid "Dec"
 msgstr "dez"
 
+msgid "Default"
+msgstr "Padrão"
+
+msgid "Default (GBA)"
+msgstr "Padrão (GBA)"
+
 msgid "Del"
 msgstr "Del"
+
+msgid "Delete"
+msgstr "Apagar"
+
+msgid "delete"
+msgstr "apagar"
 
 msgid "Delete per-game settings"
 msgstr "Apagar configurações por jogo"
 
+#, c-format
 msgid "Deleted the settings of %d games."
 msgstr "As configurações de %d jogos foram apagadas."
 
 msgid "Deleted the settings of 1 game."
 msgstr "As configurações de 1 jogo foram apagadas."
 
+msgctxt "patch kind"
+msgid "difficulty"
+msgstr "dificuldade"
+
+msgid "Discard changes"
+msgstr "Descartar alterações"
+
 msgid "Display"
 msgstr "Tela"
+
+msgid "DMG"
+msgstr "DMG"
 
 msgid "Done"
 msgstr "Pronto"
 
-msgid "Done (No Note)"
+msgid "done"
+msgstr "pronto"
+
+msgid "Done (no note)"
 msgstr "Pronto (sem nota)"
+
+#, c-format
+msgid "Done. %d cheats for this game"
+msgstr "Pronto. %d cheats para este jogo"
+
+msgid "Dot matrix"
+msgstr "Matriz de pontos"
 
 msgid "Down"
 msgstr "Baixo"
 
+#, c-format
+msgid "Download %s"
+msgstr "Baixar %s"
+
+msgid "Download cheats from libretro"
+msgstr "Baixar cheats do libretro"
+
+#, c-format
+msgid "Download widescreen %d:%d"
+msgstr "Baixar widescreen %d:%d"
+
+msgid "Downloaded, but it doesn't fit this ROM, so it's left off"
+msgstr "Baixado, mas não serve para esta ROM, então fica desativado"
+
+#, c-format
+msgid "Downloaded. Up to %d patches can be on at once, so switch one off first"
+msgstr "Baixado. Até %d patches podem ficar ativados ao mesmo tempo, então desative um antes"
+
 msgid "Downloading"
 msgstr "Baixando"
+
+msgid "Downloading cheats from libretro..."
+msgstr "Baixando cheats do libretro..."
+
+msgid "Downloading the patch..."
+msgstr "Baixando o patch..."
+
+msgid "Downloading the widescreen patch..."
+msgstr "Baixando o patch widescreen..."
+
+msgid "Dual-mode games"
+msgstr "Jogos de modo duplo"
 
 msgid "Earn achievements in casual mode with your retroachievements.org account. GBA DS keeps a sign-in token, not your password."
 msgstr "Ganhe conquistas no modo casual com sua conta do retroachievements.org. O GBA DS guarda um token de login, não a sua senha."
 
 msgid "Edge stretch"
 msgstr "Esticar bordas"
+
+msgid "Empty"
+msgstr "Vazio"
+
+msgid "Enabled"
+msgstr "Ativado"
 
 msgid "English"
 msgstr "English"
@@ -576,6 +1015,9 @@ msgstr "Digite seu nome de usuário e sua senha."
 
 msgid "Enter your account in the sign-in box..."
 msgstr "Digite sua conta na caixa de login..."
+
+msgid "Equal"
+msgstr "Igual"
 
 msgid "ES-DE's folder wasn't found."
 msgstr "A pasta do ES-DE não foi encontrada."
@@ -595,6 +1037,15 @@ msgstr "Todos os botões foram ignorados, então nada mudou."
 msgid "Every second"
 msgstr "A cada segundo"
 
+msgid "Every setting above goes back to the value for all games. Patches and cheats stay as they are."
+msgstr "Todas as configurações acima voltam ao valor de todos os jogos. Patches e cheats ficam como estão."
+
+msgid "Every Settings tab opens with its advanced options showing."
+msgstr "Cada aba das Configurações abre com as opções avançadas à mostra."
+
+msgid "External controller"
+msgstr "Controle externo"
+
 msgid "Fails"
 msgstr "Falham"
 
@@ -604,62 +1055,154 @@ msgstr "Rápido (20 por segundo)"
 msgid "Fast forward"
 msgstr "Avanço rápido"
 
-msgid "Fast Forward: %dx"
+msgid "Fast forward (hold)"
+msgstr "Avanço rápido (segurar)"
+
+msgid "Fast forward is off in the settings."
+msgstr "O avanço rápido está desativado nas configurações."
+
+msgid "Fast forward isn't available in hardcore mode."
+msgstr "O avanço rápido não está disponível no modo hardcore."
+
+msgid "Fast forward on/off"
+msgstr "Avanço rápido sim/não"
+
+#, c-format
+msgid "Fast forward: %dx"
 msgstr "Avanço rápido: %dx"
 
-msgid "Fast Forward: Max"
+msgid "Fast forward: Max"
 msgstr "Avanço rápido: Máx."
 
-msgid "Fast Forward: Off"
+msgid "Fast forward: Off"
 msgstr "Avanço rápido: Não"
+
+msgid "Fast forward: Off in hardcore"
+msgstr "Avanço rápido: Não no hardcore"
 
 msgid "Fast forwarding..."
 msgstr "Avançando rápido..."
 
+msgid "Faster CPU"
+msgstr "CPU mais rápida"
+
+msgid "Favorite"
+msgstr "Favorito"
+
+msgid "Favorites are listed first."
+msgstr "Os favoritos aparecem primeiro na lista."
+
 msgid "Feb"
 msgstr "fev"
 
-msgid "First run only. B: back"
-msgstr "Só na primeira vez. B: voltar"
+msgid "Find the ZIP file on your device"
+msgstr "Encontre o arquivo ZIP no seu dispositivo"
+
+#, c-format
+msgid "First-time setup, step %d of %d"
+msgstr "Configuração inicial, passo %d de %d"
+
+msgid "Fit"
+msgstr "Ajustar"
+
+msgid "Fit to screen"
+msgstr "Ajustar à tela"
 
 msgid "Folders"
 msgstr "Pastas"
 
-msgid "Folders, accounts, updates"
-msgstr "Pastas, contas, atualizações"
+msgid "Follows how you hold the phone, and Android's rotation lock."
+msgstr "Segue a posição do celular e o bloqueio de rotação do Android."
 
-msgid "Follows how you hold the phone, and Android's own rotation lock."
-msgstr "Segue a forma como você segura o celular e o bloqueio de rotação do Android."
+msgctxt "patch kind"
+msgid "font"
+msgstr "fonte"
+
+msgid "For a controller that covers the bottom of a phone held upright, like the 8BitDo FlipPad. The screens move up above it."
+msgstr "Para um controle que cobre a parte de baixo de um celular na vertical, como o 8BitDo FlipPad. As telas sobem para cima dele."
+
+msgid "For games that ran slowly on a GBA. A faster CPU makes them run as smoothly as intended."
+msgstr "Para jogos que rodavam devagar num GBA. Com uma CPU mais rápida, eles ficam fluidos como deveriam ser."
+
+msgid "Found on this device"
+msgstr "Encontrados neste dispositivo"
+
+msgid "FPS (two sticks)"
+msgstr "FPS (dois analógicos)"
+
+msgid "Frame"
+msgstr "Moldura"
 
 msgid "Frame buffer"
 msgstr "Frame buffer"
 
-msgid "Frame Buffer: Always on here"
-msgstr "Frame buffer: sempre ativado aqui"
+msgid "Frame buffer: Always on here"
+msgstr "Frame buffer: Sempre ativado aqui"
 
-msgid "Frame Buffer: Off"
+msgid "Frame buffer: Off"
 msgstr "Frame buffer: Não"
 
-msgid "Frame Buffer: On"
+msgid "Frame buffer: On"
 msgstr "Frame buffer: Sim"
 
-msgid "Frames a second above the game, all the time."
-msgstr "Os quadros por segundo sobre o jogo, o tempo todo."
+msgid "From RetroArch's settings"
+msgstr "Das configurações do RetroArch"
 
-msgid "From RetroArch's settings:"
-msgstr "Das configurações do RetroArch:"
+msgctxt "sun"
+msgid "Full"
+msgstr "Pleno"
 
 msgid "Full detail"
 msgstr "Detalhe completo"
 
-msgid "Full Width"
-msgstr "Largura total"
+msgctxt "patch kind"
+msgid "full screen"
+msgstr "tela cheia"
 
 msgid "Game"
 msgstr "Jogo"
 
+msgid "Game 1"
+msgstr "Jogo 1"
+
+msgid "Game 2"
+msgstr "Jogo 2"
+
+msgid "Game 3"
+msgstr "Jogo 3"
+
 msgid "Game below"
 msgstr "Jogo embaixo"
+
+msgid "Game Boy Advance"
+msgstr "Game Boy Advance"
+
+msgid "Game Boy Color"
+msgstr "Game Boy Color"
+
+msgid "Game Boy Color folder"
+msgstr "Pasta de Game Boy Color"
+
+msgid "Game Boy Color games"
+msgstr "Jogos de Game Boy Color"
+
+msgid "Game Boy folder"
+msgstr "Pasta de Game Boy"
+
+msgid "Game Boy games"
+msgstr "Jogos de Game Boy"
+
+msgid "Game Boy Player"
+msgstr "Game Boy Player"
+
+msgid "Game Boy Player counts when the game starts again."
+msgstr "O Game Boy Player vale quando o jogo iniciar de novo."
+
+msgid "Game Boy screen"
+msgstr "Tela do Game Boy"
+
+msgid "GAME COMPLETED"
+msgstr "JOGO CONCLUÍDO"
 
 msgid "Game names"
 msgstr "Nomes dos jogos"
@@ -667,29 +1210,70 @@ msgstr "Nomes dos jogos"
 msgid "Game on top"
 msgstr "Jogo em cima"
 
+msgid "Game only"
+msgstr "Só o jogo"
+
+msgid "Game options"
+msgstr "Opções do jogo"
+
 msgid "Game restarted"
 msgstr "Jogo reiniciado"
 
 msgid "Game screen scale"
 msgstr "Escala da tela do jogo"
 
-msgid "Games"
-msgstr "Jogos"
+msgid "Game screen size"
+msgstr "Tamanho da tela do jogo"
 
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept in %s."
-msgstr "Os jogos são lidos de %s (subpastas também). Os saves (%s) ficam em %s."
+msgid "Gameplay screen"
+msgstr "Tela do jogo"
 
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept next to the games."
-msgstr "Os jogos são lidos de %s (subpastas também). Os saves (%s) ficam ao lado dos jogos."
+#, c-format
+msgid "Games are read from %s and its subfolders. Saves (%s) are kept in %s."
+msgstr "Os jogos são lidos de %s e das subpastas. Os saves (%s) ficam em %s."
 
-msgid "Games picked in BananaOS's own Game Boy Advance list start in GBA DS when it has second-screen support for them. Restart BananaOS after switching this."
-msgstr "Os jogos escolhidos na lista de Game Boy Advance do próprio BananaOS iniciam no GBA DS quando ele tem suporte à segunda tela para eles. Reinicie o BananaOS depois de mudar isto."
+#, c-format
+msgid "Games are read from %s and its subfolders. Saves (%s) are kept next to the games."
+msgstr "Os jogos são lidos de %s e das subpastas. Os saves (%s) ficam ao lado dos jogos."
+
+msgid "Games made for both Game Boy and Game Boy Color, in color or as on a Game Boy. Takes effect when the game starts again."
+msgstr "Jogos feitos para Game Boy e Game Boy Color, em cores ou como num Game Boy. Vale quando o jogo iniciar de novo."
+
+msgid "Games picked in BananaOS's Game Boy Advance list start in GBA DS when it supports them. Restart BananaOS after switching this. Other games play in RetroArch, without BananaOS's second screen."
+msgstr "Os jogos escolhidos na lista de Game Boy Advance do BananaOS abrem no GBA DS quando ele os suporta. Reinicie o BananaOS depois de mudar isto. Os outros jogos rodam no RetroArch, sem a segunda tela do BananaOS."
 
 msgid "Games shown"
 msgstr "Jogos mostrados"
 
+msgid "Games start with your GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder)."
+msgstr "Os jogos iniciam com a sua BIOS de GBA (gba_bios.bin, na pasta bios da pasta de dados do GBA DS)."
+
 msgid "Games without second-screen support play on one screen."
 msgstr "Os jogos sem suporte à segunda tela rodam em uma tela só."
+
+msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
+msgstr "O GammaOS mostra o Control Center na segunda tela, a menos que o Dual-Stack Display esteja ativado para o GBA DS. Ative-o para o GBA DS no GammaOS e depois inicie o GBA DS de novo para usar as duas telas."
+
+msgid "GB border"
+msgstr "Borda do GB"
+
+msgid "GB color correction"
+msgstr "Correção de cor do GB"
+
+msgid "GB ghosting"
+msgstr "Ghosting do GB"
+
+msgid "GB palette"
+msgstr "Paleta do GB"
+
+msgid "GB scale"
+msgstr "Escala do GB"
+
+msgid "GB shader"
+msgstr "Shader do GB"
+
+msgid "GB size"
+msgstr "Tamanho do GB"
 
 msgid "GBA"
 msgstr "GBA"
@@ -697,17 +1281,42 @@ msgstr "GBA"
 msgid "GBA A"
 msgstr "GBA A"
 
-msgid "GBA A on the right button, or on the bottom one."
-msgstr "GBA A no botão da direita, ou no de baixo."
-
 msgid "GBA B"
 msgstr "GBA B"
+
+msgid "GBA BIOS: Built-in"
+msgstr "BIOS de GBA: Embutida"
+
+msgid "GBA BIOS: Your own"
+msgstr "BIOS de GBA: A sua"
+
+msgid "GBA colors and a little blur"
+msgstr "Cores de GBA e um leve desfoque"
 
 msgid "GBA Down"
 msgstr "GBA Baixo"
 
-msgid "GBA DS can't save files there: allow it All files access in Android's settings, or choose another folder."
-msgstr "O GBA DS não consegue salvar arquivos ali: permita a ele o acesso a todos os arquivos nas configurações do Android, ou escolha outra pasta."
+msgid "GBA DS bezel"
+msgstr "Moldura do GBA DS"
+
+msgid "GBA DS can't read that folder. Allow it All files access in Android's settings, or choose another folder."
+msgstr "O GBA DS não consegue ler essa pasta. Permita o acesso a todos os arquivos nas configurações do Android, ou escolha outra pasta."
+
+msgid "GBA DS can't read this folder. Choose another"
+msgstr "O GBA DS não consegue ler esta pasta. Escolha outra"
+
+msgid "GBA DS can't save files there. Allow it All files access in Android's settings, or choose another folder."
+msgstr "O GBA DS não consegue salvar arquivos lá. Permita o acesso a todos os arquivos nas configurações do Android, ou escolha outra pasta."
+
+msgid "GBA DS can't save in this folder. Choose another"
+msgstr "O GBA DS não consegue salvar nesta pasta. Escolha outra"
+
+#, c-format
+msgid "GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"
+msgstr "O GBA DS não consegue ver a sua pasta \"GBA DS\": permita a ele o acesso a todos os arquivos nas configurações do Android, ou coloque os arquivos de cheats em %s"
+
+msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
+msgstr "O GBA DS não consegue usar essa pasta. No RetroArch, defina Settings > Directory > Save States como uma pasta do seu armazenamento (fora de Android/data) e depois escolha-a aqui."
 
 msgid "GBA DS in BananaOS's GBA list: Off"
 msgstr "GBA DS na lista de GBA do BananaOS: Não"
@@ -733,35 +1342,52 @@ msgstr "O GBA DS agora é o emulador do ES-DE para jogos de Game Boy Advance. Sa
 msgid "GBA DS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it."
 msgstr "O GBA DS saiu da lista de emuladores do ES-DE. Saia do ES-DE e abra-o de novo para ver."
 
-msgid "GBA DS Logo: Hide"
-msgstr "Logo do GBA DS: Ocultar"
+#, c-format
+msgid "GBA DS v%s is out (you have v%s). Update now to download it (%.1f MB) and install it. Android asks you to confirm. Your games, saves, states and settings are kept."
+msgstr "O GBA DS v%s saiu (você tem a v%s). Atualizar agora baixa (%.1f MB) e instala. O Android pede sua confirmação. Seus jogos, saves, estados e configurações são mantidos."
 
-msgid "GBA DS Logo: Show"
-msgstr "Logo do GBA DS: Mostrar"
+#, c-format
+msgid "GBA DS v%s is out (you have v%s). Update now to download it (%.1f MB) and restart into it. Your games, saves, states and settings are kept."
+msgstr "O GBA DS v%s saiu (você tem a v%s). Atualizar agora baixa (%.1f MB) e reinicia nele. Seus jogos, saves, estados e configurações são mantidos."
 
-msgid "GBA DS Settings"
-msgstr "Configurações do GBA DS"
+#, c-format
+msgid "GBA DS widescreen patch, the game at %d:%d (%d x %d). Only one widescreen patch can be on at a time"
+msgstr "Patch widescreen do GBA DS, o jogo em %d:%d (%d x %d). Só um patch widescreen pode ficar ativado por vez"
 
-msgid "GBA DS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept."
-msgstr "O GBA DS v%s foi lançado (esta é a v%s). Escolha Atualizar agora para baixá-lo (%.1f MB) e instalá-lo: o Android pede confirmação. Seus jogos, saves, estados e configurações são mantidos."
+#, c-format
+msgid "GBA DS's files (states, settings, cheats, overlays) are in %s and move to %s at the next start."
+msgstr "Os arquivos do GBA DS (estados, configurações, cheats, overlays) estão em %s e vão para %s na próxima vez que ele iniciar."
 
-msgid "GBA DS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept."
-msgstr "O GBA DS v%s foi lançado (esta é a v%s). Escolha Atualizar agora para baixá-lo (%.1f MB) e reiniciar nele; seus jogos, saves, estados e configurações são mantidos."
-
-msgid "GBA DS's bezel, or your own PNGs, round the picture."
-msgstr "A moldura do GBA DS, ou seus próprios PNGs, em volta da imagem."
+#, c-format
+msgid "GBA DS's files (states, settings, cheats, overlays) are in %s."
+msgstr "Os arquivos do GBA DS (estados, configurações, cheats, overlays) estão em %s."
 
 msgid "GBA DS's files are kept there already."
 msgstr "Os arquivos do GBA DS já estão lá."
 
-msgid "GBA DS's files go to %s the next time it starts: close GBA DS and open it again."
-msgstr "Os arquivos do GBA DS irão para %s na próxima vez que ele iniciar: feche o GBA DS e abra-o de novo."
+#, c-format
+msgid "GBA DS's files move to %s the next time it starts. Close GBA DS and open it again."
+msgstr "Os arquivos do GBA DS vão para %s na próxima vez que ele iniciar. Feche o GBA DS e abra de novo."
 
-msgid "GBA DS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start."
-msgstr "Os arquivos próprios do GBA DS (estados, configurações, cheats, overlays) estão em %s e vão para %s na próxima inicialização."
+msgid "GBA DS's folder"
+msgstr "Pasta do GBA DS"
 
-msgid "GBA DS's own files (states, settings, cheats, overlays) are in %s."
-msgstr "Os arquivos próprios do GBA DS (estados, configurações, cheats, overlays) estão em %s."
+msgid "GBA DS's own bezel around the picture."
+msgstr "A moldura própria do GBA DS em volta da imagem."
+
+#, c-format
+msgid "GBA DS's widescreen patch for this game, at the game screen's shape (%d:%d). Press A to download it, enable it and restart if needed"
+msgstr "Patch widescreen do GBA DS para este jogo, no formato da tela do jogo (%d:%d). Pressione A para baixá-lo, ativá-lo e reiniciar se for preciso"
+
+#, c-format
+msgid "GBA DS's widescreen patch for this game, at the other screen's shape (%d:%d). Press A to download it, enable it and restart if needed"
+msgstr "Patch widescreen do GBA DS para este jogo, no formato da outra tela (%d:%d). Pressione A para baixá-lo, ativá-lo e reiniciar se for preciso"
+
+msgid "GBA folder"
+msgstr "Pasta de GBA"
+
+msgid "GBA frame"
+msgstr "Moldura de GBA"
 
 msgid "GBA L"
 msgstr "GBA L"
@@ -778,32 +1404,77 @@ msgstr "GBA Direita"
 msgid "GBA Up"
 msgstr "GBA Cima"
 
+msgid "gba_bios.bin can't be used right now, so games run with the built-in BIOS. Put it back in the bios folder."
+msgstr "gba_bios.bin não pode ser usado agora, então os jogos rodam com a BIOS embutida. Coloque-o de volta na pasta bios."
+
 msgid "Generated"
 msgstr "Gerada"
+
+msgid "Get"
+msgstr "Obter"
+
+msgid "Gets this game's cheats from libretro-database (CC BY-SA 4.0). The ones you have on stay on."
+msgstr "Obtém os cheats deste jogo do libretro-database (CC BY-SA 4.0). Os que estão ativados continuam ativados."
+
+msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
+msgstr "Baixa de novo os cheats deste jogo do libretro-database, substituindo os baixados antes (CC BY-SA 4.0)"
+
+msgid "Gets this game's cheats from libretro-database, the same ones RetroArch uses (CC BY-SA 4.0)"
+msgstr "Obtém os cheats deste jogo do libretro-database, os mesmos do RetroArch (CC BY-SA 4.0)"
+
+msgid "Go through first-time setup again (language, controls, screens, look, pages and games)."
+msgstr "Refaça a configuração inicial (idioma, controles, telas, visual, páginas e jogos)."
+
+msgid "Grayscale"
+msgstr "Tons de cinza"
 
 msgid "Green"
 msgstr "Verde"
 
-msgid "Held on its side: the two screens side by side. Either way round."
-msgstr "Segurado de lado: as duas telas lado a lado. De qualquer lado."
+msgid "Hardcore achievements"
+msgstr "Conquistas hardcore"
 
-msgid "Held upright: the two screens one above the other. Either way up."
-msgstr "Segurado em pé: as duas telas uma sobre a outra. De qualquer lado."
+msgid "Hardcore is off while a RetroAchievements proxy app is used"
+msgstr "O Hardcore fica desativado enquanto um app proxy do RetroAchievements é usado"
 
-msgid "hex"
-msgstr "hex"
+msgid "Hardcore needs this game's achievements"
+msgstr "O hardcore precisa de conquistas para este jogo"
 
-msgid "Hex Color"
-msgstr "Cor hexadecimal"
+msgid "Hardcore: Off"
+msgstr "Hardcore: Não"
 
-msgid "Hold L2 to go back in time."
-msgstr "Segure L2 para voltar no tempo."
+msgid "Hardcore: On"
+msgstr "Hardcore: Sim"
 
-msgid "Hold R2 to play faster."
-msgstr "Segure R2 para jogar mais rápido."
+msgid "Heavy. Not yet tried on this device's graphics chip, so it may not run at full speed."
+msgstr "Pesado. Ainda não testado no chip gráfico deste dispositivo, então pode não rodar em velocidade total."
+
+msgid "Held sideways, the two screens sit side by side. Either way round."
+msgstr "Na horizontal, as duas telas ficam lado a lado. Vale para qualquer um dos lados."
+
+msgid "Held upright, the two screens sit one above the other. Either way up."
+msgstr "Na vertical, as duas telas ficam uma em cima da outra. Vale para qualquer um dos lados."
+
+msgid "Held with the hotkey button, as the others are"
+msgstr "Junto com o botão de atalho, como os outros"
+
+msgid "Hold SELECT and START together to open this menu, for controllers without a HOME button."
+msgstr "Segure SELECT e START juntos para abrir este menu, para controles sem botão HOME."
+
+msgid "Hold {ff} to play faster."
+msgstr "Segure {ff} para jogar mais rápido."
+
+msgid "Hold {rewind} to go back in time."
+msgstr "Segure {rewind} para voltar no tempo."
+
+msgid "HOME"
+msgstr "HOME"
 
 msgid "Home"
-msgstr "Início"
+msgstr "HOME"
+
+msgid "HOME only"
+msgstr "Só HOME"
 
 msgid "Hotkey button"
 msgstr "Botão de atalho"
@@ -811,32 +1482,60 @@ msgstr "Botão de atalho"
 msgid "Hotkeys"
 msgstr "Atalhos"
 
-msgid "How dark the grid, scanlines and soft cells are."
-msgstr "O quanto escuros são a grade, as linhas de varredura e as células suaves."
+msgid "How do you play?"
+msgstr "Como você joga?"
 
-msgid "How far back it goes."
-msgstr "Até onde dá para voltar."
+msgid "How do you want to pause?"
+msgstr "Como você quer pausar?"
 
-msgid "How fast Turbo A and Turbo B press."
-msgstr "A velocidade com que Turbo A e Turbo B pressionam."
+msgid "How far back you can rewind."
+msgstr "Até onde você pode retroceder."
+
+msgid "How fast the turbo buttons press."
+msgstr "A velocidade com que os botões turbo apertam."
+
+msgid "How should games look?"
+msgstr "Como os jogos devem aparecer?"
+
+msgid "How strong the grid, scanlines and soft cells are."
+msgstr "A intensidade da grade, das linhas de varredura e das células suaves."
+
+msgid "How strongly the device vibrates in games that rumble. Set it to 0 to turn it off."
+msgstr "A força com que o dispositivo vibra em jogos com vibração. Coloque 0 para desativar."
+
+msgid "How the Game Boy picture fills the screen."
+msgstr "Como a imagem do Game Boy preenche a tela."
 
 msgid "How the game's picture fills its screen."
 msgstr "Como a imagem do jogo preenche a tela."
 
+msgid "How the game's pixels are enlarged. Sharp, blurry, or redrawn with smoother edges. Smoothing filters turn the shader off."
+msgstr "Como os pixels do jogo são ampliados. Nítidos, borrados ou redesenhados com bordas mais suaves. Os filtros de suavização desativam o shader."
+
 msgid "How the map or logo fills its screen."
 msgstr "Como o mapa ou o logo preenche a tela."
 
-msgid "hue"
-msgstr "matiz"
+msgid "hq2x"
+msgstr "hq2x"
+
+msgid "If the sound keeps cutting out, the delay goes up a step for the rest of the game."
+msgstr "Se o som continuar falhando, o atraso sobe um nível pelo resto do jogo."
 
 msgid "In a game, hold the hotkey button and press another"
 msgstr "Em um jogo, segure o botão de atalho e pressione outro"
 
+msgid "In black and white"
+msgstr "Em preto e branco"
+
+msgid "In color"
+msgstr "Em cores"
+
+#, c-format
 msgid "In patches/%s"
 msgstr "Em patches/%s"
 
-msgid "Inner Bezel Color"
-msgstr "Cor da moldura interna"
+msgid "Inner bezel color"
+msgstr "Cor interna da moldura"
 
 msgid "Installed"
 msgstr "Instalada"
@@ -853,35 +1552,45 @@ msgstr "jul"
 msgid "Jun"
 msgstr "jun"
 
-msgid "Keep device aspect ratios"
-msgstr "Manter as proporções do dispositivo"
-
 msgid "Keep device shapes"
 msgstr "Manter os formatos do dispositivo"
+
+msgid "Keep playing"
+msgstr "Continuar jogando"
 
 msgid "Keep saves next to the games"
 msgstr "Manter os saves ao lado dos jogos"
 
+#, c-format
 msgid "Kept as it was in %d s if nothing is pressed"
 msgstr "Mantido como estava em %d s se nada for pressionado"
 
 msgid "Kept for every game"
 msgstr "Mantido para todos os jogos"
 
-msgid "Known %s patch, tested: %s"
-msgstr "Patch %s conhecido, testado: %s"
+#, c-format
+msgid "Known %s patch (%s), made for %s, and this ROM file already has %s in it. To have both, use the unchanged ROM and switch both on here"
+msgstr "Patch conhecido (%s): %s. Foi feito para %s, e este arquivo de ROM já tem %s. Para ter os dois, use a ROM sem alterações e ative ambos aqui"
 
-msgid "Known %s patch, untested: %s. The second screen may not work with it"
-msgstr "Patch %s conhecido, não testado: %s. A segunda tela pode não funcionar com ele"
+#, c-format
+msgid "Known %s patch (%s), made for %s, so it can't be switched on for this ROM"
+msgstr "Patch conhecido (%s): %s. Foi feito para %s, então não pode ser ativado para esta ROM"
 
-msgid "Known %s patch: %s, made for %s. This ROM is another version: it may break the game"
-msgstr "Patch %s conhecido: %s, feito para %s. Esta ROM é outra versão: ele pode quebrar o jogo"
+#, c-format
+msgid "Known %s patch (%s), made for %s. This ROM is another version, so it may break the game"
+msgstr "Patch conhecido (%s): %s. Foi feito para %s. Esta ROM é outra versão, então ele pode quebrar o jogo"
 
-msgid "Known %s patch: %s, made for %s: it can't be switched on for this ROM"
-msgstr "Patch %s conhecido: %s, feito para %s: não pode ser ativado para esta ROM"
+#, c-format
+msgid "Known %s patch, tested (%s)"
+msgstr "Patch conhecido (%s), testado (%s)"
 
-msgid "Known romhack: %s, untested"
-msgstr "Romhack conhecido: %s, não testado"
+#, c-format
+msgid "Known %s patch, untested (%s). The second screen may not work with it"
+msgstr "Patch conhecido (%s), não testado (%s). A segunda tela pode não funcionar com ele"
+
+#, c-format
+msgid "Known romhack (%s), untested"
+msgstr "Romhack conhecida (%s), não testada"
 
 msgid "L button"
 msgstr "Botão L"
@@ -889,59 +1598,151 @@ msgstr "Botão L"
 msgid "Language"
 msgstr "Idioma"
 
-msgid "Last checked %s."
-msgstr "Última verificação: %s."
+#, c-format
+msgid "Last checked %s, %s."
+msgstr "Última verificação: %s, %s."
+
+#, c-format
+msgid "Last played %ld days ago"
+msgstr "Jogado há %ld dias"
+
+#, c-format
+msgid "Last played %s"
+msgstr "Jogado pela última vez: %s"
+
+msgid "Last played today"
+msgstr "Jogado hoje"
+
+msgid "Last played yesterday"
+msgstr "Jogado ontem"
 
 msgid "Later"
 msgstr "Mais tarde"
 
+msgid "Layout"
+msgstr "Layout"
+
 msgid "LCD ghosting"
 msgstr "Ghosting do LCD"
 
-msgid "LCD Ghosting: Off"
+msgid "LCD ghosting: Off"
 msgstr "Ghosting do LCD: Não"
 
-msgid "LCD Ghosting: On"
+msgid "LCD ghosting: On"
 msgstr "Ghosting do LCD: Sim"
 
-msgid "LCD Grid"
+msgid "LCD grid"
 msgstr "Grade do LCD"
+
+msgid "LCD grid, GBA colors and a little blur"
+msgstr "Grade do LCD, cores de GBA e um leve desfoque"
+
+msgid "LEADERBOARD ATTEMPT FAILED"
+msgstr "TENTATIVA NO PLACAR FALHOU"
+
+msgid "LEADERBOARD ATTEMPT STARTED"
+msgstr "TENTATIVA NO PLACAR INICIADA"
+
+msgid "LEADERBOARD RANK"
+msgstr "POSIÇÃO NO PLACAR"
+
+msgid "LEADERBOARD SUBMITTED"
+msgstr "ENVIADO AO PLACAR"
 
 msgid "Left"
 msgstr "Esquerda"
 
-msgid "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X"
-msgstr "Deixado de fora onde está: foi feito para a ROM sem alterações, então precisa ser o primeiro (só um patch assim pode estar ativado). Suba-o com X"
+msgid "Left out here. It's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with LEFT"
+msgstr "Deixado de fora aqui. Foi feito para a ROM sem alterações, então precisa ser o primeiro (só um desses pode ficar ativado). Suba-o com ESQUERDA"
 
 msgid "Left stick as D-pad"
 msgstr "Analógico esquerdo como direcional"
 
-msgid "Left stick: left"
-msgstr "Analógico esquerdo: esquerda"
+msgid "Left stick down"
+msgstr "Analógico esquerdo para baixo"
 
-msgid "Left stick: up"
-msgstr "Analógico esquerdo: cima"
+msgid "left stick down"
+msgstr "analógico esquerdo para baixo"
 
-msgid "Let the System Decide"
+msgid "Left stick left"
+msgstr "Analógico esquerdo para a esquerda"
+
+msgid "left stick left"
+msgstr "analógico esquerdo para a esquerda"
+
+msgid "Left stick right"
+msgstr "Analógico esquerdo para a direita"
+
+msgid "left stick right"
+msgstr "analógico esquerdo para a direita"
+
+msgid "Left stick up"
+msgstr "Analógico esquerdo para cima"
+
+msgid "left stick up"
+msgstr "analógico esquerdo para cima"
+
+msgid "Left stick: move. Right stick: turn. R1: fire."
+msgstr "Analógico esquerdo: mover. Analógico direito: virar. R1: atirar."
+
+msgid "Let me turn them"
+msgstr "Eu viro as páginas"
+
+msgid "Let the system decide"
 msgstr "Deixar o sistema decidir"
+
+msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while it's allowed another app could too, so only allow it if you trust your apps."
+msgstr "Deixa o RAOfflineProxy cuidar do RetroAchievements offline. Ele recebe seu login e, enquanto estiver permitido, outro app também poderia, então só permita se confiar nos seus apps."
+
+msgid "libretro has no cheats for this game"
+msgstr "O libretro não tem cheats para este jogo"
+
+msgid "libretro's files have changed since GBA DS's list was made. Try again in a few days"
+msgstr "Os arquivos do libretro mudaram desde que a lista do GBA DS foi feita. Tente de novo em alguns dias"
 
 msgid "Light"
 msgstr "Claro"
 
-msgid "Light/dark mode"
-msgstr "Modo claro/escuro"
-
 msgid "Like a GBA"
 msgstr "Como um GBA"
+
+msgid "Like a GBA screen"
+msgstr "Como uma tela de GBA"
+
+msgid "List the games in your Game Boy Color folder."
+msgstr "Mostra na lista os jogos da sua pasta de Game Boy Color."
+
+msgid "List the games in your Game Boy folder."
+msgstr "Mostra na lista os jogos da sua pasta de Game Boy."
+
+msgid "Load"
+msgstr "Carregar"
 
 msgid "Load failed"
 msgstr "Falha ao carregar"
 
-msgid "Load State"
+msgid "Load failed."
+msgstr "Falha ao carregar."
+
+msgid "Load from save state"
+msgstr "Carregar um estado"
+
+msgid "Load quick state"
+msgstr "Carregar estado rápido"
+
+#, c-format
+msgid "Load slot %d"
+msgstr "Carregar slot %d"
+
+msgid "Load state"
 msgstr "Carregar estado"
 
-msgid "Load State %d"
+#, c-format
+msgid "Load state %d"
 msgstr "Carregar estado %d"
+
+msgid "Loading achievements..."
+msgstr "Carregando conquistas..."
 
 msgid "Loading games..."
 msgstr "Carregando jogos..."
@@ -952,20 +1753,26 @@ msgstr "Carregando as conquistas..."
 msgid "Loading thumbnail..."
 msgstr "Carregando miniatura..."
 
+msgid "Logo background"
+msgstr "Fundo do logo"
+
 msgid "machine translated"
 msgstr "tradução automática"
 
-msgid "Made for another version of the game: it can't be switched on for this ROM"
-msgstr "Feito para outra versão do jogo: não pode ser ativado para esta ROM"
+msgid "Made for another version of the game, so it can't be switched on for this ROM"
+msgstr "Feito para outra versão do jogo, então não pode ser ativado para esta ROM"
 
-msgid "Makes GBA DS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator)."
-msgstr "Faz do GBA DS o emulador de jogos de Game Boy Advance no ES-DE. Para um jogo que ele não suporta, escolha outro no ES-DE (metadados do jogo > Emulador alternativo)."
+msgid "Made for this copy of the game. Press A to download it and switch it on"
+msgstr "Feito para esta cópia do jogo. Pressione A para baixá-lo e ativá-lo"
+
+msgid "Make a report as soon as you see the problem. It stays on your device until you send it."
+msgstr "Faça um relatório assim que vir o problema. Ele fica no seu dispositivo até você enviar."
+
+msgid "Makes GBA DS ES-DE's emulator for Game Boy Advance games. For a game it doesn't support, pick another in ES-DE (the game's metadata > Alternative emulator)."
+msgstr "Faz do GBA DS o emulador do ES-DE para jogos de Game Boy Advance. Para um jogo que ele não suporta, escolha outro no ES-DE (metadados do jogo > Emulador alternativo)."
 
 msgid "Map"
 msgstr "Mapa"
-
-msgid "Map Buttons"
-msgstr "Mapear botões"
 
 msgid "Map buttons"
 msgstr "Mapear botões"
@@ -982,56 +1789,117 @@ msgstr "Igualar proporções"
 msgid "Match display rate"
 msgstr "Igualar taxa de atualização"
 
-msgid "Match Display Rate: Off"
+msgid "Match display rate: Off"
 msgstr "Igualar taxa de atualização: Não"
 
-msgid "Match Display Rate: Off for now"
-msgstr "Igualar taxa de atualização: Não por ora"
+msgid "Match display rate: Off for now"
+msgstr "Igualar taxa de atualização: Não por enquanto"
 
-msgid "Match Display Rate: On"
+msgid "Match display rate: On"
 msgstr "Igualar taxa de atualização: Sim"
 
-msgid "Match screen aspect ratios"
-msgstr "Igualar proporções das telas"
-
-msgid "Match screen sizes and aspect ratios"
-msgstr "Igualar tamanhos e proporções das telas"
+msgid "Match screen brightness"
+msgstr "Igualar o brilho das telas"
 
 msgid "Match sizes and shapes"
 msgstr "Igualar tamanhos e formatos"
 
-msgid "Max: full speed, a warmer device and a shorter battery."
-msgstr "Máx.: velocidade total, um dispositivo mais quente e bateria mais curta."
+msgid "Max"
+msgstr "Máx."
+
+msgid "Max enabled"
+msgstr "Máx. ativado"
+
+msgid "Max runs at full speed, but the device gets warmer and the battery runs down faster."
+msgstr "Máx. roda em velocidade total, mas o dispositivo esquenta mais e a bateria acaba mais rápido."
 
 msgid "May"
 msgstr "mai"
 
+msgid "Medium"
+msgstr "Médio"
+
 msgid "Medium (15 a second)"
 msgstr "Média (15 por segundo)"
 
-msgid "Modified ROM: the second screen may not work"
-msgstr "ROM modificada: a segunda tela pode não funcionar"
+msgid "Menu color"
+msgstr "Cor do menu"
+
+msgid "Menu look"
+msgstr "Visual do menu"
+
+msgid "MMPX"
+msgstr "MMPX"
+
+msgid "Modified ROM, not a known copy"
+msgstr "ROM modificada, não é uma cópia conhecida"
+
+msgid "Modified ROM, so the second screen may not work"
+msgstr "ROM modificada, a segunda tela pode não funcionar"
+
+msgid "More options"
+msgstr "Mais opções"
+
+#, c-format
+msgid "More options (%d)"
+msgstr "Mais opções (%d)"
+
+msgid "Motion blur for Game Boy games. The same as GBA games, none, light, flicker only, or long."
+msgstr "Desfoque de movimento nos jogos de Game Boy. Igual aos jogos de GBA, nenhum, leve, só tremulação ou longo."
 
 msgid "Move"
 msgstr "Mover"
 
-msgid "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later"
-msgstr "Movendo: Cima / Baixo ou toque onde ele vai, depois A (ou toque nele de novo). O que está mais abaixo na lista é aplicado depois"
+msgid "Moving it. Press Up or Down, or tap where it goes, then A (or tap it again). Patches lower in the list are applied later"
+msgstr "Movendo. Pressione Cima ou Baixo, ou toque no destino, e depois A (ou toque de novo). Os patches mais abaixo na lista são aplicados depois"
 
-msgid "Moving things leave a short trail, as on a GBA."
+msgid "Moving things leave a short trail, like on a GBA."
 msgstr "O que se move deixa um rastro curto, como num GBA."
+
+msgid "Mute while fast forwarding"
+msgstr "Silenciar ao avançar rápido"
+
+msgid "Needs OpenGL ES, which GBA DS isn't using here, so it's drawn as Sharp."
+msgstr "Precisa do OpenGL ES, que o GBA DS não usa aqui, então é desenhado como Nítido."
 
 msgid "New"
 msgstr "Novo"
 
+#, c-format
+msgid "Newest save state: auto save, %s"
+msgstr "Estado mais recente: salvamento automático, %s"
+
+#, c-format
+msgid "Newest save state: slot %d, %s"
+msgstr "Estado mais recente: slot %d, %s"
+
+msgid "Next"
+msgstr "Avançar"
+
+#, c-format
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr "Nenhuma conquista para esta ROM (MD5 %s)"
 
-msgid "No cheats found (see Cheats in the wiki)"
-msgstr "Nenhum cheat encontrado (veja Cheats na wiki)"
+msgid "no answer from the server (is the device online?)"
+msgstr "sem resposta do servidor; você está online?"
+
+msgid "No changes. This game uses the settings for all games."
+msgstr "Nenhuma alteração. Este jogo usa as configurações de todos os jogos."
+
+msgid "No cheats found. See Cheats in the wiki"
+msgstr "Nenhum cheat encontrado. Veja Cheats na wiki"
+
+msgid "no curl program and no libcurl"
+msgstr "sem curl nem libcurl"
 
 msgid "No es_systems.cfg found."
 msgstr "es_systems.cfg não encontrado."
+
+msgid "No folder"
+msgstr "Sem pasta"
+
+msgid "No folder chosen yet."
+msgstr "Nenhuma pasta escolhida ainda."
 
 msgid "No folder chosen."
 msgstr "Nenhuma pasta escolhida."
@@ -1039,11 +1907,20 @@ msgstr "Nenhuma pasta escolhida."
 msgid "No folders in this one"
 msgstr "Nenhuma pasta nesta"
 
-msgid "No game has settings of its own."
-msgstr "Nenhum jogo tem configurações próprias."
+msgid "No frame"
+msgstr "Sem moldura"
+
+msgid "No game folder chosen yet"
+msgstr "Nenhuma pasta de jogos escolhida ainda"
+
+msgid "No game has per-game settings."
+msgstr "Nenhum jogo tem configurações por jogo."
 
 msgid "No games found"
 msgstr "Nenhum jogo encontrado"
+
+msgid "No longer in the folder, so it's left out"
+msgstr "Não está mais na pasta, então fica de fora"
 
 msgid "No patches here yet"
 msgstr "Ainda não há patches aqui"
@@ -1054,8 +1931,17 @@ msgstr "Nenhum estado rápido salvo ainda."
 msgid "No RetroArch states here"
 msgstr "Nenhum estado do RetroArch aqui"
 
-msgid "no save state yet!"
-msgstr "nenhum estado salvo ainda!"
+msgid "No save state yet"
+msgstr "Nenhum estado salvo ainda"
+
+msgid "No save states, rewind, cheats or fast forward. Switching it starts the game over."
+msgstr "Sem estados salvos, retrocesso, cheats ou avanço rápido. Ao mudar, o jogo começa de novo."
+
+msgid "No sound while fast forwarding."
+msgstr "Sem som durante o avanço rápido."
+
+msgid "No states available"
+msgstr "Nenhum estado"
 
 msgid "No supported games in"
 msgstr "Nenhum jogo suportado em"
@@ -1063,17 +1949,59 @@ msgstr "Nenhum jogo suportado em"
 msgid "None"
 msgstr "Nenhum"
 
-msgid "Not in the folder any more: it's left out"
-msgstr "Não está mais na pasta: fica de fora"
+msgid "None yet"
+msgstr "Nenhum ainda"
 
-msgid "Not resumed: RetroArch's automatic state is from another of its GBA cores. To share states, set RetroArch's GBA core to mGBA."
-msgstr "Não retomado: o estado automático do RetroArch é de outro dos seus núcleos GBA. Para compartilhar estados, defina o núcleo GBA do RetroArch como mGBA."
+msgid "Not available"
+msgstr "Não disponível"
+
+msgid "Not available in this game, which doesn't support the Super Game Boy"
+msgstr "Não disponível neste jogo, que não suporta o Super Game Boy"
+
+msgid "Not available in this game, which has no pages on its second screen"
+msgstr "Não disponível neste jogo, que não tem páginas na segunda tela"
+
+msgid "Not available in this game, which is made for Game Boy Color with its own colors"
+msgstr "Não disponível neste jogo, feito para Game Boy Color com cores próprias"
+
+msgid "Not available in this game, which is made for Game Boy or Game Boy Color, not both"
+msgstr "Não disponível neste jogo, feito para Game Boy ou para Game Boy Color, não para os dois"
+
+msgid "Not available in this game. Only games tested with a faster CPU have it"
+msgstr "Não disponível neste jogo. Só os jogos testados com uma CPU mais rápida têm"
+
+msgid "Not available in this game. Only the pinball games can use both screens as one"
+msgstr "Não disponível neste jogo. Só os jogos de pinball podem usar as duas telas como uma"
+
+msgid "Not available while this game plays in color. Choose In black and white under Dual-mode games"
+msgstr "Não disponível enquanto este jogo roda em cores. Escolha Em preto e branco em Jogos de modo duplo"
+
+msgid "Not available with the Super Game Boy border, which brings its own colors"
+msgstr "Não disponível com a borda do Super Game Boy, que tem cores próprias"
+
+msgid "Not found"
+msgstr "Não encontrada"
+
+msgid "Not in hardcore mode (achievements)"
+msgstr "Não no modo hardcore (conquistas)"
+
+msgid "Not on the 3DS, which doesn't have the memory for it."
+msgstr "Não no 3DS, que não tem memória para isso."
+
+msgid "Not played yet"
+msgstr "Ainda não jogado"
+
+msgid "Not resumed. RetroArch's auto save is from another of its GBA cores. To share states, set RetroArch's GBA core to mGBA."
+msgstr "Não retomado. O salvamento automático do RetroArch é de outro núcleo de GBA dele. Para compartilhar estados, defina o núcleo de GBA do RetroArch como mGBA."
+
+msgid "Not resumed. The auto save was made with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS."
+msgstr "Não retomado. O salvamento automático foi feito com uma BIOS de GBA (o núcleo do RetroArch tinha uma). Para usar a sua, veja Configurações > Sistema > BIOS de GBA."
+
+msgid "Not resumed. The auto save was made without a GBA BIOS, and GBA DS is set to use yours. Turn it off in Settings > System > GBA BIOS."
+msgstr "Não retomado. O salvamento automático foi feito sem BIOS de GBA, e o GBA DS está configurado para usar a sua. Desative em Configurações > Sistema > BIOS de GBA."
 
 msgid "Not used"
 msgstr "Não usado"
-
-msgid "NOTE: Unsupported games will play in RetroArch, but without BananaOS's own second screen (its game panel and companions)."
-msgstr "NOTA: os jogos sem suporte rodarão no RetroArch, mas sem a segunda tela própria do BananaOS (seu painel de jogo e acompanhantes)."
 
 msgid "Nothing"
 msgstr "Nada"
@@ -1081,6 +2009,7 @@ msgstr "Nada"
 msgid "Nothing mapped"
 msgstr "Nada mapeado"
 
+#, c-format
 msgid "Nothing saved in slot %d yet"
 msgstr "Nada salvo no slot %d ainda"
 
@@ -1102,14 +2031,29 @@ msgstr "Não"
 msgid "off"
 msgstr "desativado"
 
-msgid "Off for slower devices: the table on one screen. Close and restart GBA DS to apply."
-msgstr "Desativado para dispositivos lentos: a mesa em uma tela só. Feche e reinicie o GBA DS para aplicar."
+msgid "Off for Game Boy games"
+msgstr "Desativado para jogos de Game Boy"
+
+msgid "Off means every game plays like an ordinary GBA game."
+msgstr "Não significa que todo jogo roda como um jogo de GBA comum."
+
+msgid "Off means the left stick does nothing in games."
+msgstr "Não significa que o analógico esquerdo não faz nada nos jogos."
 
 msgid "Off while a patch is on"
 msgstr "Desativado enquanto um patch está ativado"
 
+msgid "Off while a smoothing filter is on"
+msgstr "Desativado enquanto um filtro de suavização está ativado"
+
 msgid "Off."
 msgstr "Não."
+
+msgid "Off. Games start with GBA DS's built-in BIOS again."
+msgstr "Desativada. Os jogos voltam a iniciar com a BIOS embutida do GBA DS."
+
+msgid "Off. RAOfflineProxy can't set the server."
+msgstr "Desativado. O RAOfflineProxy não pode definir o servidor."
 
 msgid "Off. Restart BananaOS (Settings > System) for its menu to use it."
 msgstr "Não. Reinicie o BananaOS (Configurações > Sistema) para que o menu dele use isto."
@@ -1117,17 +2061,14 @@ msgstr "Não. Reinicie o BananaOS (Configurações > Sistema) para que o menu de
 msgid "Off. Restart EmulationStation to apply."
 msgstr "Não. Reinicie o EmulationStation para aplicar."
 
-msgid "Off: every game plays like an ordinary GBA game."
-msgstr "Não: todo jogo roda como um jogo de GBA comum."
-
-msgid "Off: the left stick does nothing in games."
-msgstr "Não: o analógico esquerdo não faz nada nos jogos."
-
 msgid "Offline"
 msgstr "Offline"
 
 msgid "OK"
 msgstr "OK"
+
+msgid "OmniScale"
+msgstr "OmniScale"
 
 msgid "On"
 msgstr "Sim"
@@ -1135,8 +2076,17 @@ msgstr "Sim"
 msgid "on"
 msgstr "ativado"
 
+msgid "on the D-pad"
+msgstr "no direcional"
+
+msgid "On-screen controls"
+msgstr "Controles na tela"
+
 msgid "On."
 msgstr "Sim."
+
+msgid "On. Games start with your BIOS from now on. A state saved with the other BIOS may not load."
+msgstr "Ativada. De agora em diante, os jogos iniciam com a sua BIOS. Um estado salvo com a outra BIOS pode não carregar."
 
 msgid "On. Restart BananaOS (Settings > System) for its menu to use it."
 msgstr "Sim. Reinicie o BananaOS (Configurações > Sistema) para que o menu dele use isto."
@@ -1144,67 +2094,100 @@ msgstr "Sim. Reinicie o BananaOS (Configurações > Sistema) para que o menu del
 msgid "On. Restart EmulationStation to see it."
 msgstr "Sim. Reinicie o EmulationStation para ver."
 
-#: src/library.c:1513
-msgid "Only games with a map screen are listed."
-msgstr "Só os jogos com tela de mapa são listados."
+msgid "One screen"
+msgstr "Uma tela"
 
-#: src/library.c:1514
-msgid "Tap \"Supported\" to see every game."
-msgstr "Toque em “Suportado” para ver todos os jogos."
+msgid "One screen makes GBA DS use only one screen, as on a one-screen device. Takes effect the next time GBA DS starts."
+msgstr "Uma tela faz o GBA DS usar só uma, como num dispositivo de tela única. Vale na próxima vez que o GBA DS iniciar."
 
-msgid "Only one screen: nothing to move"
-msgstr "Só uma tela: nada para mover"
+msgid "One screen only"
+msgstr "Só uma tela"
+
+msgid "Only games with second-screen support are listed."
+msgstr "Só aparecem jogos com suporte à segunda tela."
+
+msgid "Only in this game"
+msgstr "Só neste jogo"
+
+msgid "Only one screen, so nothing to move"
+msgstr "Só uma tela, então não há nada para mover"
 
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr "Só os patches ativados têm ordem, e este é o único"
 
-msgid "Only when your two screens differ in shape. Experimental."
+msgid "Only shows the first time you play. B goes back."
+msgstr "Só aparece na primeira vez que você joga. B volta."
+
+msgid "Only the first time for each game"
+msgstr "Só na primeira vez de cada jogo"
+
+msgid "Only when you turn the pages yourself. Set Turning second screen pages to Let me turn them."
+msgstr "Só quando você mesmo vira as páginas. Coloque Virar as páginas da segunda tela em Eu viro as páginas."
+
+msgid "Only when your two screens are different shapes. Experimental."
 msgstr "Só quando suas duas telas têm formatos diferentes. Experimental."
 
-msgid "Open quick menu"
+msgid "Only with a single display. This device has two"
+msgstr "Só com uma única tela. Este dispositivo tem duas"
+
+msgid "Open the quick menu"
 msgstr "Abrir o menu rápido"
 
-msgid "Opens the bezel's own page, for whichever the game or all games have"
-msgstr "Abre a página própria da moldura, para a que o jogo ou todos os jogos têm"
+msgid "Opens it in the pause menu."
+msgstr "Abre no menu de pausa."
+
+msgid "Opens the bezel's colors, for the game or for all games"
+msgstr "Abre as cores da moldura, para o jogo ou para todos"
+
+msgid "or"
+msgstr "ou"
+
+msgid "Or press"
+msgstr "Ou pressione"
 
 msgid "Orange"
 msgstr "Laranja"
 
-msgid "Outer Bezel Color"
-msgstr "Cor da moldura externa"
-
-msgid "Overlay colors and logo"
-msgstr "Cores e logo dos overlays"
-
-msgid "Overlays"
-msgstr "Overlays"
-
-msgid "Overlays on"
-msgstr "Overlays ativados"
+msgid "Outer bezel color"
+msgstr "Cor externa da moldura"
 
 msgid "Overlays: Custom"
-msgstr "Overlays: personalizados"
-
-msgid "Overlays: Custom (in /overlays)"
-msgstr "Overlays: personalizados (em /overlays)"
+msgstr "Overlays: Personalizados"
 
 msgid "Overlays: Generated"
-msgstr "Overlays: gerados"
+msgstr "Overlays: Gerados"
 
 msgid "Overlays: Off"
 msgstr "Overlays: Não"
 
-msgid "Patch not applied: %s can't be read"
-msgstr "Patch não aplicado: %s não pode ser lido"
+msgid "page"
+msgstr "página"
 
-msgid "Patch not applied: %s is for another ROM"
-msgstr "Patch não aplicado: %s é para outra ROM"
+msgid "Pages turn on their own"
+msgstr "As páginas viram sozinhas"
 
-msgid "Patched, but a patch was left out: see Patches in the game's menu"
-msgstr "Patch aplicado, mas um patch ficou de fora: veja Patches no menu do jogo"
+msgid "Pages usually turn themselves every five seconds."
+msgstr "Normalmente as páginas viram sozinhas a cada cinco segundos."
 
-msgid "Patched: the second screen may not work"
-msgstr "Com patch: a segunda tela pode não funcionar"
+msgid "Patch available!"
+msgstr "Patch disponível!"
+
+#, c-format
+msgid "Patch not applied because %s can't be read"
+msgstr "Patch não aplicado porque não é possível ler %s"
+
+#, c-format
+msgid "Patch not applied because %s is for another ROM"
+msgstr "Patch não aplicado porque %s é para outra ROM"
+
+msgid "Patched ROM, not a known copy"
+msgstr "ROM com patch, não é uma cópia conhecida"
+
+msgid "Patched, but one patch was left out. Check Patches in the game's menu."
+msgstr "Com patch, mas um patch ficou de fora. Veja Patches no menu do jogo."
+
+msgid "Patched, so the second screen may not work"
+msgstr "Com patch, a segunda tela pode não funcionar"
 
 msgid "Patches"
 msgstr "Patches"
@@ -1215,38 +2198,41 @@ msgstr "Patches alterados"
 msgid "Patches changed since the game started"
 msgstr "Patches alterados desde que o jogo iniciou"
 
-msgid "Patches changed: carrying on from where you were"
-msgstr "Patches alterados: continuando de onde você estava"
+msgid "Patches changed. Carrying on from where you were"
+msgstr "Patches alterados. Continuando de onde você estava"
 
-msgid "Pattern strength"
-msgstr "Intensidade do padrão"
+msgid "Pause menu"
+msgstr "Menu de pausa"
 
 msgid "Paused"
 msgstr "Pausado"
 
+msgid "Per-game settings"
+msgstr "Configurações por jogo"
+
+msgid "Per-game settings are in each game's pause menu."
+msgstr "As configurações por jogo ficam no menu de pausa de cada jogo."
+
 msgid "Performance"
 msgstr "Desempenho"
+
+msgid "Picks up where you left off"
+msgstr "Continua de onde você parou"
 
 msgid "Pictures in the middle of their screens, or close together."
 msgstr "Imagens no meio das telas, ou juntas."
 
-msgid "Pinball two-screen view"
-msgstr "Visão de duas telas do pinball"
-
 msgid "Pink"
 msgstr "Rosa"
 
-msgid "Pinned: the bar stays up."
-msgstr "Fixada: a barra fica visível."
+msgid "Pinned. The bar stays up."
+msgstr "Fixada. A barra continua visível."
 
-msgid "Pixel Perfect"
+msgid "Pixel perfect"
 msgstr "Pixel perfeito"
 
 msgid "Pixelated"
 msgstr "Pixelado"
-
-msgid "Placement, overlays"
-msgstr "Posicionamento, overlays"
 
 msgid "Plain"
 msgstr "Simples"
@@ -1254,11 +2240,20 @@ msgstr "Simples"
 msgid "Play"
 msgstr "Jogar"
 
+msgid "Play game"
+msgstr "Jogar"
+
 msgid "Playing without achievements this time"
 msgstr "Jogando sem conquistas desta vez"
 
+msgid "PlayStation"
+msgstr "PlayStation"
+
 msgid "PM"
 msgstr "PM"
+
+msgid "Pocket"
+msgstr "Pocket"
 
 msgid "point"
 msgstr "ponto"
@@ -1269,14 +2264,15 @@ msgstr "pontos"
 msgid "Preparing the game..."
 msgstr "Preparando o jogo..."
 
-msgid "presets"
-msgstr "predefinições"
-
+#, c-format
 msgid "Press %s"
 msgstr "Pressione %s"
 
 msgid "Press a button"
 msgstr "Pressione um botão"
+
+msgid "Press A for OK"
+msgstr "Pressione A para confirmar"
 
 msgid "Press A or tap to close"
 msgstr "Pressione A ou toque para fechar"
@@ -1284,11 +2280,35 @@ msgstr "Pressione A ou toque para fechar"
 msgid "Press A to close"
 msgstr "Pressione A para fechar"
 
+msgid "Press Back to finish, keeping the keys set so far"
+msgstr "Pressione Voltar para terminar, mantendo as teclas definidas até agora"
+
+msgid "Press once to start and again to stop"
+msgstr "Pressione uma vez para começar e outra para parar"
+
+msgid "Press the bug button"
+msgstr "Pressione o botão de bug"
+
 msgid "press the left stick in"
 msgstr "pressione o analógico esquerdo"
 
 msgid "press the right stick in"
 msgstr "pressione o analógico direito"
+
+msgid "Press X again to delete"
+msgstr "Pressione X de novo para apagar"
+
+msgid "Press Y on a game for its per-game settings"
+msgstr "Pressione Y num jogo para ver as configurações dele"
+
+msgid "Press Y on a game, or hold it, for its per-game settings."
+msgstr "Pressione Y num jogo, ou segure nele, para ver as configurações dele."
+
+msgid "Pressed on its own, without the hotkey button"
+msgstr "Pressionado sozinho, sem o botão de atalho"
+
+msgid "Previous auto save"
+msgstr "Salvamento automático anterior"
 
 msgid "Purple"
 msgstr "Roxo"
@@ -1299,23 +2319,33 @@ msgstr "empurre o analógico esquerdo para a esquerda"
 msgid "push the left stick up"
 msgstr "empurre o analógico esquerdo para cima"
 
-msgid "Push the stick: buttons don't count for this one."
-msgstr "Empurre o analógico: botões não valem para este."
+msgid "Push the stick. Buttons don't count for this one."
+msgstr "Mova o analógico. Botões não contam aqui."
 
+msgid "Push the stick. Keys don't count for this one."
+msgstr "Mova o analógico. Teclas não contam aqui."
+
+#, c-format
 msgid "Put .ips, .ups, .bps or .xdelta files in %s"
 msgstr "Coloque arquivos .ips, .ups, .bps ou .xdelta em %s"
 
-msgid "Quick bar hint"
-msgstr "Dica da barra rápida"
+msgid "Put GBA A on the right button, or on the bottom one."
+msgstr "Coloca o A do GBA no botão da direita ou no de baixo."
 
-msgid "Quick load state"
-msgstr "Carregamento rápido de estado"
+msgid "Quick bar"
+msgstr "Barra rápida"
 
-msgid "Quick save state"
-msgstr "Salvamento rápido de estado"
+msgid "Quick save"
+msgstr "Salvamento rápido"
 
 msgid "Quit"
 msgstr "Sair"
+
+msgid "Quit GBA DS"
+msgstr "Sair do GBA DS"
+
+msgid "Quit GBA DS?"
+msgstr "Sair do GBA DS?"
 
 msgid "R button"
 msgstr "Botão R"
@@ -1323,14 +2353,49 @@ msgstr "Botão R"
 msgid "Raise it if the sound crackles."
 msgstr "Aumente se o som estiver estalando."
 
+msgid "Raise sound delay on dropouts"
+msgstr "Aumentar o atraso do som se falhar"
+
+#, c-format
+msgid "Rank %u of %u · your score %s · best %s"
+msgstr "Posição %u de %u · sua pontuação %s · melhor %s"
+
+msgid "RAOfflineProxy can now ask GBA DS to use it, but hasn't yet. Choose this to turn it off."
+msgstr "O RAOfflineProxy agora pode pedir ao GBA DS para usá-lo, mas ainda não pediu. Escolha isto para desativar."
+
+#, c-format
+msgid "RAOfflineProxy is handling GBA DS's RetroAchievements requests (%s). Choose this to stop using it."
+msgstr "O RAOfflineProxy está cuidando das requisições de RetroAchievements do GBA DS (%s). Escolha isto para parar de usá-lo."
+
+msgid "RAOfflineProxy: Allowed"
+msgstr "RAOfflineProxy: Permitido"
+
+msgid "RAOfflineProxy: In use"
+msgstr "RAOfflineProxy: Em uso"
+
+msgid "RAOfflineProxy: Off"
+msgstr "RAOfflineProxy: Não"
+
+msgid "Reading the patches..."
+msgstr "Lendo os patches..."
+
+msgid "Recently played"
+msgstr "Jogados recentemente"
+
 msgid "Red"
 msgstr "Vermelho"
+
+msgid "Refresh cheats from libretro"
+msgstr "Atualizar cheats do libretro"
 
 msgid "Reset"
 msgstr "Redefinir"
 
-msgid "Reset Bezels"
-msgstr "Redefinir molduras"
+msgid "Reset bezel colors"
+msgstr "Redefinir as cores da moldura"
+
+msgid "Reset per-game settings"
+msgstr "Redefinir as configurações por jogo"
 
 msgid "Reset settings to defaults"
 msgstr "Redefinir as configurações para o padrão"
@@ -1338,23 +2403,50 @@ msgstr "Redefinir as configurações para o padrão"
 msgid "Restart"
 msgstr "Reiniciar"
 
-msgid "Restart from the top row to play with it (or it's used from the next start)"
-msgstr "Reinicie a partir da linha de cima para jogar com ele (ou ele é usado a partir da próxima inicialização)"
+msgid "Restart from the top row to play with it, or it's used from the next start"
+msgstr "Reinicie pela linha de cima para jogar com ele, ou ele será usado no próximo início"
 
 msgid "Restart from the top row to play with this order"
 msgstr "Reinicie a partir da linha de cima para jogar com esta ordem"
 
-msgid "Restart Game"
+msgid "Restart game"
 msgstr "Reiniciar o jogo"
+
+msgid "Restart now"
+msgstr "Reiniciar agora"
 
 msgid "Restart required"
 msgstr "Reinício necessário"
 
+msgid "Restart with these patches?"
+msgstr "Reiniciar com estes patches?"
+
+msgid "Restart? Are you sure?"
+msgstr "Reiniciar? Tem certeza?"
+
+msgid "Restarting starts it from the top."
+msgstr "Reiniciar começa do início."
+
 msgid "Resume"
 msgstr "Continuar"
 
-msgid "Resumed. Tap or HOME for the menu"
-msgstr "Retomado. Toque ou HOME para o menu"
+msgid "resume"
+msgstr "continuar"
+
+#, c-format
+msgid "Resume %s"
+msgstr "Continuar %s"
+
+#, c-format
+msgid "Resume from slot %d, %s"
+msgstr "Continuar do slot %d, %s"
+
+#, c-format
+msgid "Resume where you left off, %s"
+msgstr "Continuar de onde você parou, %s"
+
+msgid "Resumed in casual mode (hardcore resumes from the menu)"
+msgstr "Retomado no modo casual (o hardcore é retomado pelo menu)"
 
 msgid "RetroAchievements couldn't start"
 msgstr "O RetroAchievements não conseguiu iniciar"
@@ -1368,41 +2460,66 @@ msgstr "O RetroAchievements está desativado"
 msgid "RETROACHIEVEMENTS · CASUAL"
 msgstr "RETROACHIEVEMENTS · CASUAL"
 
+msgid "RETROACHIEVEMENTS · HARDCORE"
+msgstr "RETROACHIEVEMENTS · HARDCORE"
+
 msgid "RetroAchievements: Off"
 msgstr "RetroAchievements: Não"
 
-msgid "RetroAchievements: Sign In"
-msgstr "RetroAchievements: entrar"
+msgid "RetroAchievements: Sign in"
+msgstr "RetroAchievements: Entrar"
 
-msgid "RetroAchievements: Sign Out"
-msgstr "RetroAchievements: sair"
+msgid "RetroAchievements: Sign out"
+msgstr "RetroAchievements: Sair"
 
-msgid "RetroAchievements: Signing In..."
+msgid "RetroAchievements: Signing in..."
 msgstr "RetroAchievements: entrando..."
 
-msgid "RetroArch's settings weren't found here: choose the folder where it keeps its save states."
-msgstr "As configurações do RetroArch não foram encontradas aqui: escolha a pasta onde ele guarda seus estados."
+msgid "RetroArch's folder"
+msgstr "Pasta do RetroArch"
 
-msgid "RetroArch's settings weren't found, so slots 0-9 and the automatic state are GBA DS's own again."
-msgstr "As configurações do RetroArch não foram encontradas, então os slots 0-9 e o estado automático voltam a ser do próprio GBA DS."
+msgid "RetroArch's settings weren't found here. Choose the folder where it keeps its save states."
+msgstr "As configurações do RetroArch não foram encontradas aqui. Escolha a pasta onde ele guarda os estados."
 
-msgid "RetroArch's State Folder"
+msgid "RetroArch's settings weren't found, so slots 0-9 and the auto save are GBA DS's again."
+msgstr "As configurações do RetroArch não foram encontradas, então os slots 0-9 e o salvamento automático voltam a ser do GBA DS."
+
+msgid "RetroArch's state folder"
 msgstr "Pasta de estados do RetroArch"
 
-msgid "RetroArch's state folder is found from its settings again: %s."
-msgstr "A pasta de estados do RetroArch voltou a ser encontrada pelas configurações dele: %s."
+#, c-format
+msgid "RetroArch's state folder is found from its settings again (%s)."
+msgstr "A pasta de estados do RetroArch volta a ser lida das configurações dele (%s)."
+
+msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
+msgstr "Os estados do RetroArch não foram encontrados. No RetroArch, defina Settings > Directory > Save States como uma pasta do seu armazenamento (fora de Android/data) e depois escolha-a aqui."
 
 msgid "Rewind"
 msgstr "Retroceder"
 
+msgid "Rewind (hold)"
+msgstr "Retroceder (segurar)"
+
+msgid "Rewind and fast forward signs"
+msgstr "Sinais de retrocesso e avanço rápido"
+
+msgid "Rewind is off in the settings."
+msgstr "Retroceder está desativado nas configurações."
+
+msgid "Rewind isn't available in hardcore mode."
+msgstr "Retroceder não está disponível no modo hardcore."
+
 msgid "Rewind length"
 msgstr "Duração do retrocesso"
 
-msgid "Rewind, fast forward"
-msgstr "Retroceder, avanço rápido"
+msgid "Rewind on/off"
+msgstr "Retroceder sim/não"
 
 msgid "Rewind: Off"
 msgstr "Retroceder: Não"
+
+msgid "Rewind: Off in hardcore"
+msgstr "Retroceder: Não no hardcore"
 
 msgid "Rewind: On"
 msgstr "Retroceder: Sim"
@@ -1413,26 +2530,72 @@ msgstr "Retrocedendo..."
 msgid "Right"
 msgstr "Direita"
 
-msgid "Romhack: %s%s"
-msgstr "Romhack: %s%s"
+msgid "Right stick down"
+msgstr "Analógico direito para baixo"
 
-msgid "Romhack: %s%s, untested"
-msgstr "Romhack: %s%s, não testado"
+msgid "right stick down"
+msgstr "analógico direito para baixo"
+
+msgid "Right stick left"
+msgstr "Analógico direito para a esquerda"
+
+msgid "right stick left"
+msgstr "analógico direito para a esquerda"
+
+msgid "Right stick right"
+msgstr "Analógico direito para a direita"
+
+msgid "right stick right"
+msgstr "analógico direito para a direita"
+
+msgid "Right stick up"
+msgstr "Analógico direito para cima"
+
+msgid "right stick up"
+msgstr "analógico direito para cima"
+
+msgid "ROM folders"
+msgstr "Pastas de ROMs"
+
+msgctxt "patch kind"
+msgid "romhack"
+msgstr "romhack"
+
+#, c-format
+msgid "Romhack %s%s"
+msgstr "Romhack %s%s"
+
+#, c-format
+msgid "Romhack %s%s, untested"
+msgstr "Romhack %s%s, não testada"
+
+#, c-format
+msgid "Romhack of %s"
+msgstr "Romhack de %s"
 
 msgid "Rotation: Auto"
-msgstr "Rotação: automática"
+msgstr "Rotação: Automática"
 
 msgid "Rotation: Landscape"
-msgstr "Rotação: paisagem"
+msgstr "Rotação: Paisagem"
 
 msgid "Rotation: Portrait"
-msgstr "Rotação: retrato"
+msgstr "Rotação: Retrato"
 
-msgid "Run at the display's rate: no small regular stutter."
-msgstr "Roda na taxa da tela: sem pequenos engasgos regulares."
+msgid "Rumble strength"
+msgstr "Força da vibração"
 
-msgid "Same as all games again"
-msgstr "De volta igual a todos os jogos"
+msgid "Run setup again"
+msgstr "Refazer a configuração"
+
+msgid "Runs at your display's rate, so there's no small regular stutter."
+msgstr "Roda na taxa da sua tela, sem pequenas travadas regulares."
+
+msgid "Runs games as on a Game Boy Player, so games made for it can rumble (Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4). Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Takes effect when the game starts again."
+msgstr "Os jogos rodam como num Game Boy Player, então os feitos para ele podem vibrar (Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4). Mario & Luigi e Super Mario Advance 4 também usam suas cores mais escuras. Vale quando o jogo iniciar de novo."
+
+msgid "Same as game screen"
+msgstr "Como a tela do jogo"
 
 msgid "Save failed"
 msgstr "Falha ao salvar"
@@ -1449,35 +2612,61 @@ msgstr "Arquivos de save: .srm (do RetroArch)"
 msgid "Save on quit"
 msgstr "Salvar ao sair"
 
-msgid "Save on Quit: Off"
+msgid "Save on quit: Off"
 msgstr "Salvar ao sair: Não"
 
-msgid "Save on Quit: On"
+msgid "Save on quit: On"
 msgstr "Salvar ao sair: Sim"
 
-msgid "Save State"
+msgid "Save quick state"
+msgstr "Salvar estado rápido"
+
+msgid "Save state"
 msgstr "Salvar estado"
 
-msgid "Save State %d"
+#, c-format
+msgid "Save state %d"
 msgstr "Salvar estado %d"
 
-msgid "Save States: GBA DS's Own"
-msgstr "Estados: próprios do GBA DS"
+msgid "Save states: GBA DS only"
+msgstr "Estados: Só GBA DS"
 
-msgid "Save States: Shared with RetroArch"
-msgstr "Estados: compartilhados com o RetroArch"
+msgid "Save states: Shared with RetroArch"
+msgstr "Estados: Compartilhados com o RetroArch"
 
-msgid "Saved by another emulator: can't load it"
-msgstr "Salvo por outro emulador: não pode ser carregado"
+#, c-format
+msgid "Save to slot %d"
+msgstr "Salvar no slot %d"
+
+msgid "Saved as a per-game setting"
+msgstr "Salvo como configuração deste jogo"
+
+msgid "Saved by another emulator, so it can't be loaded"
+msgstr "Salvo por outro emulador, então não pode ser carregado"
 
 msgid "Saved for all games"
 msgstr "Salvo para todos os jogos"
 
-msgid "Saved for this game"
-msgstr "Salvo para este jogo"
+msgid "Saved for all games. This game keeps its own value"
+msgstr "Salvo para todos os jogos. Este jogo mantém o próprio valor"
 
 msgid "Saved for when a patch is on"
 msgstr "Salvo para quando um patch está ativado"
+
+msgid "Saved with a GBA BIOS. See Settings > System"
+msgstr "Salvo com uma BIOS de GBA. Veja Configurações > Sistema"
+
+msgid "Saved with a GBA BIOS. See Settings > System > GBA BIOS."
+msgstr "Salvo com uma BIOS de GBA. Veja Configurações > Sistema > BIOS de GBA."
+
+msgid "Saved without a GBA BIOS. See Settings > System"
+msgstr "Salvo sem BIOS de GBA. Veja Configurações > Sistema"
+
+msgid "Saved without a GBA BIOS. Turn yours off in Settings > System."
+msgstr "Salvo sem BIOS de GBA. Desative a sua em Configurações > Sistema."
+
+msgid "Saves and folders"
+msgstr "Saves e pastas"
 
 msgid "Saves will be kept next to the games."
 msgstr "Os saves ficarão ao lado dos jogos."
@@ -1485,41 +2674,66 @@ msgstr "Os saves ficarão ao lado dos jogos."
 msgid "Saves will be kept there."
 msgstr "Os saves ficarão lá."
 
-msgid "Scale, shader, theme, color"
-msgstr "Escala, shader, tema, cor"
+msgid "Scale2x"
+msgstr "Scale2x"
+
+msgid "Scale4x"
+msgstr "Scale4x"
 
 msgid "Scale: Edge stretch"
-msgstr "Escala: esticar bordas"
+msgstr "Escala: Esticar bordas"
 
-msgid "Scale: Full Width"
-msgstr "Escala: largura total"
+msgid "Scale: Full width"
+msgstr "Escala: Largura total"
 
-msgid "Scale: Pixel Perfect"
-msgstr "Escala: pixel perfeito"
+msgid "Scale: Pixel perfect"
+msgstr "Escala: Pixel perfeito"
 
 msgid "Scale: Stretch"
-msgstr "Escala: esticar"
+msgstr "Escala: Esticar"
 
 msgid "Scale: Zoom"
-msgstr "Escala: zoom"
+msgstr "Escala: Zoom"
+
+msgid "Scaling filter"
+msgstr "Filtro de escala"
 
 msgid "Scanlines"
 msgstr "Linhas de varredura"
 
+#, c-format
+msgid "Score %s"
+msgstr "Pontuação: %s"
+
+msgid "Scraped logos folder"
+msgstr "Pasta de logos do scraper"
+
+msgid "Screen brightness"
+msgstr "Brilho da tela"
+
 msgid "Screen placement"
 msgstr "Posicionamento das telas"
 
-msgid "Screen Placement: Centered"
-msgstr "Posicionamento das telas: centralizado"
+msgid "Screen placement: Centered"
+msgstr "Posicionamento das telas: Centralizado"
 
-msgid "Screen Placement: Closest to Gap"
-msgstr "Posicionamento das telas: mais perto do vão"
+msgid "Screen placement: Close to the hinge"
+msgstr "Posicionamento das telas: Perto da dobradiça"
+
+msgid "Screen scale"
+msgstr "Escala"
 
 msgid "Screen shapes"
 msgstr "Formatos das telas"
 
 msgid "Screens"
 msgstr "Telas"
+
+msgid "Screens used"
+msgstr "Telas usadas"
+
+msgid "Screenshot"
+msgstr "Captura de tela"
 
 msgid "Screenshot failed"
 msgstr "Falha na captura de tela"
@@ -1530,14 +2744,35 @@ msgstr "Captura de tela salva"
 msgid "Second screen"
 msgstr "Segunda tela"
 
+msgid "Second screen background"
+msgstr "Fundo da segunda tela"
+
+msgid "Second screen pages"
+msgstr "Páginas da segunda tela"
+
 msgid "Second screen scale"
 msgstr "Escala da segunda tela"
+
+msgid "Second screen size"
+msgstr "Tamanho da segunda tela"
+
+msgid "SELECT"
+msgstr "SELECT"
 
 msgid "Select"
 msgstr "Select"
 
-msgid "Select or Start still reach the game when tapped on their own, L3 still opens the quick menu"
-msgstr "Select ou Start ainda chegam ao jogo quando tocados sozinhos, e L3 ainda abre o menu rápido"
+msgid "SELECT + START opens the menu"
+msgstr "SELECT + START abre o menu"
+
+msgid "Select and Start still reach the game when tapped alone, and L3 still opens the quick menu"
+msgstr "Select e Start ainda chegam ao jogo quando tocados sozinhos, e L3 ainda abre o menu rápido"
+
+msgid "Select button"
+msgstr "Botão Select"
+
+msgid "Selected"
+msgstr "Escolhido"
 
 msgid "Sep"
 msgstr "set"
@@ -1548,17 +2783,9 @@ msgstr "Save de bateria separado"
 msgid "Separate save states"
 msgstr "Estados separados"
 
+#, c-format
 msgid "Set for now, but %s couldn't be written."
 msgstr "Definido por ora, mas não foi possível gravar %s."
-
-msgid "Set to Max"
-msgstr "Definir no máximo"
-
-msgid "Sets the shortcuts: the hotkey button held with another."
-msgstr "Define os atalhos: o botão de atalho segurado com outro."
-
-msgid "Sets which of this device's buttons does what."
-msgstr "Define o que cada botão deste dispositivo faz."
 
 msgid "Settings"
 msgstr "Configurações"
@@ -1566,29 +2793,47 @@ msgstr "Configurações"
 msgid "Settings are back to their defaults."
 msgstr "As configurações voltaram ao padrão."
 
+msgid "Settings for just this game, used the next time it starts."
+msgstr "Configurações só para este jogo, usadas na próxima vez que ele iniciar."
+
 msgid "Shader"
 msgstr "Shader"
 
-msgid "Shader: LCD Grid"
-msgstr "Shader: grade LCD"
+msgid "Shader off (a smoothing filter is on)"
+msgstr "Shader desativado (um filtro de suavização está ativado)"
+
+msgid "Shader on"
+msgstr "Shader ativado"
+
+msgid "Shader pattern strength"
+msgstr "Intensidade do padrão do shader"
+
+msgid "Shader: LCD grid"
+msgstr "Shader: Grade do LCD"
 
 msgid "Shader: Off"
 msgstr "Shader: Não"
 
 msgid "Shader: Scanlines"
-msgstr "Shader: linhas de varredura"
+msgstr "Shader: Linhas de varredura"
 
-msgid "Shader: Soft Cells"
-msgstr "Shader: células suaves"
+msgid "Shader: Soft cells"
+msgstr "Shader: Células suaves"
 
 msgid "Shader: Subpixels"
-msgstr "Shader: subpixels"
+msgstr "Shader: Subpixels"
 
-msgid "Shader: Subpixels (Light)"
-msgstr "Shader: subpixels (leve)"
+msgid "Shader: Subpixels (light)"
+msgstr "Shader: Subpixels (leve)"
 
-msgid "Shader: Subpixels (Strong)"
-msgstr "Shader: subpixels (forte)"
+msgid "Shader: Subpixels (strong)"
+msgstr "Shader: Subpixels (forte)"
+
+msgid "Sharp"
+msgstr "Nítido"
+
+msgid "Shortcuts you use in a game by holding the hotkey button and pressing another."
+msgstr "Atalhos para usar no jogo segurando o botão de atalho e pressionando outro."
 
 msgid "Shorter can make the sound crackle on a slow device."
 msgstr "Menos pode fazer o som estalar em um dispositivo lento."
@@ -1602,115 +2847,240 @@ msgstr "Mostrar FPS: Não"
 msgid "Show FPS: On"
 msgstr "Mostrar FPS: Sim"
 
+msgid "Show Game Boy games inside a GBA frame, or on their own screen."
+msgstr "Mostra os jogos de Game Boy dentro de uma moldura de GBA ou na tela deles."
+
+msgid "Show ROM path: Off"
+msgstr "Mostrar caminho da ROM: Não"
+
+msgid "Show ROM path: On (font size 1x)"
+msgstr "Mostrar caminho da ROM: Sim (fonte 1x)"
+
+msgid "Show ROM path: On (font size 2x)"
+msgstr "Mostrar caminho da ROM: Sim (fonte 2x)"
+
+msgid "Show ROM path: On (font size 3x)"
+msgstr "Mostrar caminho da ROM: Sim (fonte 3x)"
+
+msgid "Show ROM path: On (font size 4x)"
+msgstr "Mostrar caminho da ROM: Sim (fonte 4x)"
+
+msgid "Shows frames per second above the game."
+msgstr "Mostra os quadros por segundo sobre o jogo."
+
+msgid "Shows the game's folder and file name at the bottom of the other screen, on the game list and in the pause menu."
+msgstr "Mostra a pasta e o nome do arquivo do jogo na parte de baixo da outra tela, na lista de jogos e no menu de pausa."
+
+msgid "Shows when you're rewinding or fast forwarding. With two screens it's a box in the middle of the second screen, and with one it's a small sign in a top corner."
+msgstr "Mostra quando você está retrocedendo ou avançando rápido. Com duas telas, é uma caixa no meio da segunda. Com uma, é um pequeno sinal num canto de cima."
+
+msgid "Side by side"
+msgstr "Lado a lado"
+
 msgid "Sign in again in the game list's Settings"
 msgstr "Entre de novo nas Configurações da lista de jogos"
+
+msgid "Sign in to RetroAchievements in Settings > System"
+msgstr "Entre no RetroAchievements em Configurações > Sistema"
 
 msgid "Sign-in failed"
 msgstr "Falha ao entrar"
 
+#, c-format
 msgid "Signed in as %s. Achievements are earned in casual mode."
 msgstr "Conectado como %s. As conquistas são ganhas no modo casual."
 
 msgid "Signed out of RetroAchievements."
 msgstr "Saiu do RetroAchievements."
 
+#, c-format
 msgid "Signing in as %s..."
 msgstr "Entrando como %s..."
 
-msgid "Single screen only"
-msgstr "Só uma tela"
-
-msgid "Single screen only: plays normally"
-msgstr "Só uma tela: joga normalmente"
-
-msgid "Skip"
-msgstr "Pular"
+msgid "Skip setup"
+msgstr "Pular configuração"
 
 msgid "Skip this version"
 msgstr "Pular esta versão"
 
+#, c-format
 msgid "Skipped in %d s if nothing is pressed"
 msgstr "Pulado em %d s se nada for pressionado"
 
+msgid "slot"
+msgstr "slot"
+
+#, c-format
+msgid "Slot %d deleted"
+msgstr "Slot %d apagado"
+
+#, c-format
+msgid "Slot %d is empty"
+msgstr "O slot %d está vazio"
+
+#, c-format
 msgid "Slot %d loaded"
 msgstr "Slot %d carregado"
 
-msgid "Slot %d: %s"
-msgstr "Slot %d: %s"
+#, c-format
+msgid "Slot %d, %s"
+msgstr "Slot %d, %s"
 
-msgid "Slot %d: %s %d, %d%s"
-msgstr "Slot %1$d: %3$d %2$s %4$d%5$s"
+#, c-format
+msgid "Slot %d, %s%s"
+msgstr "Slot %d, %s%s"
 
-msgid "Slot %d: %s %d, %d:%02d %s%s"
-msgstr "Slot %1$d: %3$d %2$s, %4$d:%5$02d %6$s%7$s"
+#, c-format
+msgid "Slot %d, %s, %s%s"
+msgstr "Slot %d, %s, %s%s"
 
-msgid "Slot %d: Empty"
-msgstr "Slot %d: vazio"
+msgid "Slots 0-9 and the auto save are GBA DS's again. States saved in RetroArch's folder stay there."
+msgstr "Os slots 0-9 e o salvamento automático voltam a ser do GBA DS. Os estados salvos na pasta do RetroArch continuam lá."
 
-msgid "Slots 0-9 and the automatic state are GBA DS's own again. The states saved in RetroArch's folder stay there."
-msgstr "Os slots 0-9 e o estado automático voltam a ser do próprio GBA DS. Os estados salvos na pasta do RetroArch ficam lá."
+msgid "Slots 0-9 and the auto save are GBA DS's. To share them, choose RetroArch's state folder."
+msgstr "Os slots 0-9 e o salvamento automático são do GBA DS. Para compartilhá-los, escolha a pasta de estados do RetroArch."
 
-msgid "Slots 0-9 and the automatic state are now RetroArch's. GBA DS's own states stay in its folder, for when this is switched back."
-msgstr "Os slots 0-9 e o estado automático agora são do RetroArch. Os estados próprios do GBA DS ficam na pasta dele, para quando isto for revertido."
+#, c-format
+msgid "Slots 0-9 and the auto save are GBA DS's. When shared, they're RetroArch's (%s)."
+msgstr "Os slots 0-9 e o salvamento automático são do GBA DS. Quando compartilhados, são os do RetroArch (%s)."
 
-msgid "Slots 0-9 and the automatic state are now shared with RetroArch, in %s."
-msgstr "Os slots 0-9 e o estado automático agora são compartilhados com o RetroArch, em %s."
+msgid "Slots 0-9 and the auto save are now RetroArch's. GBA DS's states stay in its folder for when you switch back."
+msgstr "Os slots 0-9 e o salvamento automático agora são os do RetroArch. Os estados do GBA DS ficam na pasta dele para quando você voltar."
 
-msgid "Slots 0-9 and the resume point are GBA DS's own. Shared, they're RetroArch's: %s."
-msgstr "Os slots 0-9 e o ponto de retomada são do próprio GBA DS. Compartilhados, são do RetroArch: %s."
+#, c-format
+msgid "Slots 0-9 and the auto save are now shared with RetroArch, in %s."
+msgstr "Os slots 0-9 e o salvamento automático agora são compartilhados com o RetroArch, em %s."
 
-msgid "Slots 0-9 and the resume point are GBA DS's own. To share them, choose RetroArch's state folder."
-msgstr "Os slots 0-9 e o ponto de retomada são do próprio GBA DS. Para compartilhá-los, escolha a pasta de estados do RetroArch."
-
-msgid "Slots 0-9 and the resume point are RetroArch's (its GBA core set to mGBA): %s."
-msgstr "Os slots 0-9 e o ponto de retomada são do RetroArch (o núcleo GBA dele definido como mGBA): %s."
+#, c-format
+msgid "Slots 0-9 and the auto save are RetroArch's, with its GBA core set to mGBA (%s)."
+msgstr "Os slots 0-9 e o salvamento automático são os do RetroArch, com o núcleo de GBA dele definido como mGBA (%s)."
 
 msgid "Slow (10 a second)"
 msgstr "Lenta (10 por segundo)"
 
-msgid "Smoother, one frame more input delay."
-msgstr "Mais suave, um quadro a mais de atraso de entrada."
+msgid "Small"
+msgstr "Pequeno"
 
-msgid "Soft Cells"
+msgid "Smart"
+msgstr "Inteligente"
+
+msgid "Smooth"
+msgstr "Suave"
+
+msgid "Smoother, with one frame more input delay."
+msgstr "Mais suave, com um quadro a mais de atraso nos comandos."
+
+msgid "Soft cells"
 msgstr "Células suaves"
 
-msgid "Some files couldn't be moved, they're still in %s"
-msgstr "Alguns arquivos não puderam ser movidos, continuam em %s"
+#, c-format
+msgid "Some files couldn't be moved and are still in %s"
+msgstr "Alguns arquivos não puderam ser movidos e continuam em %s"
+
+msgid "Some games show pages on the second screen, like a map and your party, or each party member in turn."
+msgstr "Alguns jogos mostram páginas na segunda tela, como um mapa e seu grupo, ou cada membro por vez."
+
+msgid "Some games show pages on the second screen, like a map and your party. GBA DS can turn them for you, or you can turn them with {toggle} or the turn button."
+msgstr "Alguns jogos mostram páginas na segunda tela, como um mapa e seu grupo. O GBA DS pode virá-las para você, ou você pode virar com {toggle} ou o botão de virar."
+
+msgid "Sort"
+msgstr "Ordenar"
 
 msgid "Sound delay"
 msgstr "Atraso do som"
 
+#, c-format
+msgid "Sound delay raised to %d ms because the sound kept cutting out"
+msgstr "Atraso do som aumentado para %d ms porque o som falhava sempre"
+
 msgid "Space"
 msgstr "Espaço"
+
+msgid "space"
+msgstr "espaço"
 
 msgid "Speed"
 msgstr "Velocidade"
 
-msgid "Speed and sound"
-msgstr "Velocidade e som"
+msgid "Spotted a bug?"
+msgstr "Encontrou um bug?"
+
+msgid "Spreads some games over both screens as one view (Pokémon Pinball, Sonic Pinball Party, DK: King of Swing, Mario Power Tennis). Turn it off on slower devices. Takes effect after you restart GBA DS."
+msgstr "Espalha alguns jogos pelas duas telas como uma visão só (Pokémon Pinball, Sonic Pinball Party, DK: King of Swing, Mario Power Tennis). Desative em dispositivos mais lentos. Vale depois de reiniciar o GBA DS."
+
+msgid "Stacked"
+msgstr "Empilhadas"
 
 msgid "Start"
 msgstr "Start"
 
+msgid "Start button"
+msgstr "Botão Start"
+
+msgid "Start game"
+msgstr "Iniciar jogo"
+
+msgid "Start over"
+msgstr "Começar de novo"
+
+msgid "Start over in casual?"
+msgstr "Começar de novo no modo casual?"
+
+msgid "Start over in hardcore?"
+msgstr "Começar de novo no modo hardcore?"
+
 msgid "Starting a game picks up where you closed it."
 msgstr "Iniciar um jogo continua de onde você o fechou."
+
+msgid "Starting over, because the colors changed since the game was last played"
+msgstr "Começando de novo, porque as cores mudaram desde a última vez que você jogou"
+
+msgid "Starting the game..."
+msgstr "Iniciando o jogo..."
+
+#, c-format
+msgid "Starts the game from slot %d, saved %s."
+msgstr "Inicia o jogo pelo slot %d, salvo: %s."
+
+#, c-format
+msgid "Starts the game from the auto save, saved %s."
+msgstr "Inicia o jogo pelo salvamento automático, salvo: %s."
+
+msgid "Starts the game from the beginning, without a save state."
+msgstr "Inicia o jogo do começo, sem um estado salvo."
 
 msgid "State loaded."
 msgstr "Estado carregado."
 
+#, c-format
 msgid "State saved to slot %d"
 msgstr "Estado salvo no slot %d"
 
 msgid "State saved."
 msgstr "Estado salvo."
 
-msgid "Stick, buttons, hotkeys"
-msgstr "Analógico, botões, atalhos"
+msgid "Still off, because gba_bios.bin isn't a GBA BIOS (it should be 16 KB)."
+msgstr "Continua desativada, porque gba_bios.bin não é uma BIOS de GBA (deveria ter 16 KB)."
+
+msgid "Still off, because gba_bios.bin isn't a GBA BIOS."
+msgstr "Continua desativada, porque gba_bios.bin não é uma BIOS de GBA."
+
+msgid "Still off, because that's a known bad BIOS dump."
+msgstr "Continua desativada, porque é uma cópia defeituosa conhecida da BIOS."
+
+msgid "Still off. Put your GBA BIOS in the bios folder of GBA DS's data folder, named gba_bios.bin."
+msgstr "Continua desativada. Coloque sua BIOS de GBA na pasta bios da pasta de dados do GBA DS, com o nome gba_bios.bin."
+
+msgid "Stopped. RetroAchievements goes to retroachievements.org from the next game."
+msgstr "Parado. O RetroAchievements vai para retroachievements.org a partir do próximo jogo."
 
 msgid "Stretch"
 msgstr "Esticar"
 
-msgid "Submit a Bug Report"
+msgid "Strong"
+msgstr "Forte"
+
+msgid "Submit a bug report"
 msgstr "Enviar um relatório de bug"
 
 msgid "Subpixels"
@@ -1722,8 +3092,14 @@ msgstr "Subpixels (leve)"
 msgid "Subpixels (Strong)"
 msgstr "Subpixels (forte)"
 
-msgid "Supported"
-msgstr "Suportado"
+msgid "Sun"
+msgstr "Sol"
+
+msgid "Super Game Boy"
+msgstr "Super Game Boy"
+
+msgid "Super Nintendo"
+msgstr "Super Nintendo"
 
 msgid "Supported games only"
 msgstr "Só jogos suportados"
@@ -1731,38 +3107,48 @@ msgstr "Só jogos suportados"
 msgid "Sure?"
 msgstr "Certeza?"
 
-msgid "Swap Screens"
-msgstr "Trocar as telas"
-
 msgid "Swap screens"
 msgstr "Trocar as telas"
+
+msgid "Swap the screens in a game with"
+msgstr "Troque as telas no jogo com"
 
 msgid "Swapped"
 msgstr "Trocadas"
 
-msgid "Swipe up for quick menu"
-msgstr "Deslize para cima para o menu rápido"
+msgid "Swipe up from the bottom edge for the quick bar"
+msgstr "Deslize de baixo para cima a partir da borda para abrir a barra rápida"
 
-msgid "Switched off in gba-ds.cfg (retroachievements = 0)."
-msgstr "Desativado em gba-ds.cfg (retroachievements = 0)."
+msgid "Swipe up from the bottom edge for the quick bar."
+msgstr "Deslize para cima a partir da borda de baixo para abrir a barra rápida."
+
+msgid "Switch the shader on or off"
+msgstr "Ativar ou desativar o shader"
 
 msgid "System"
 msgstr "Sistema"
 
+#, c-format
+msgid "System language %s"
+msgstr "Idioma do sistema %s"
+
 msgid "Tags in a ROM's file name, like (USA) or (En,Fr,De)."
 msgstr "As tags no nome do arquivo de uma ROM, como (USA) ou (En,Fr,De)."
 
-msgid "Take Screenshot"
-msgstr "Tirar captura de tela"
+msgid "Take screenshot"
+msgstr "Capturar a tela"
 
-msgid "Takes effect after you close and restart GBA DS"
-msgstr "Tem efeito depois de fechar e reiniciar o GBA DS"
+msgid "Takes effect after you restart GBA DS"
+msgstr "Vale depois de reiniciar o GBA DS"
 
-msgid "Tap again to close GBA DS."
-msgstr "Toque de novo para fechar o GBA DS."
+msgid "Tap or HOME"
+msgstr "Toque ou HOME"
 
-msgid "Tap the screen or press HOME for the menu"
-msgstr "Toque na tela ou pressione HOME para o menu"
+msgid "Tap the screen during a game to pause it."
+msgstr "Toque na tela durante um jogo para pausar."
+
+msgid "Tap the screen or HOME"
+msgstr "Tocar na tela ou HOME"
 
 msgid "Tap the touchscreen to skip a button this device doesn't have"
 msgstr "Toque na tela sensível ao toque para pular um botão que este dispositivo não tem"
@@ -1776,32 +3162,75 @@ msgstr "Toque para pular um botão que este dispositivo não tem"
 msgid "Teal"
 msgstr "Azul-petróleo"
 
-msgid "Tested romhack: %s"
-msgstr "Romhack testado: %s"
+#, c-format
+msgid "Tested romhack (%s)"
+msgstr "Romhack testada (%s)"
 
+msgid "That folder's path has a colon (:) in it. Choose another folder."
+msgstr "O caminho dessa pasta tem dois-pontos (:). Escolha outra pasta."
+
+msgid "That folder's path is too long."
+msgstr "O caminho dessa pasta é longo demais."
+
+#, c-format
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr "Este já é %s. Pressione outro, ou toque para pular."
 
-msgid "That's inside GBA DS's own folder: choose one outside it."
-msgstr "Isso está dentro da pasta do GBA DS: escolha uma fora dela."
+msgid "That's a keyboard key, but this sets a controller's buttons. Tap to skip."
+msgstr "Essa é uma tecla do teclado, mas aqui se definem os botões de um controle. Toque para pular."
 
-msgid "That's the hotkey button: press another"
-msgstr "Esse é o botão de atalho: pressione outro"
+msgid "That's inside GBA DS's folder. Choose one outside it."
+msgstr "Isso fica dentro da pasta do GBA DS. Escolha uma fora dela."
+
+msgid "That's the hotkey button. Press another"
+msgstr "Esse é o botão de atalho. Pressione outro"
 
 msgid "the bottom face button"
 msgstr "o botão de baixo"
 
+msgid "The bottom screen uses the top screen's brightness."
+msgstr "A tela de baixo usa o brilho da tela de cima."
+
 msgid "the button that opens GBA DS's menu (Home, Menu or Function)"
 msgstr "o botão que abre o menu do GBA DS (Home, Menu ou Function)"
+
+#, c-format
+msgid "The chosen folder is inside GBA DS's folder, so no files were moved (%s)"
+msgstr "A pasta escolhida fica dentro da pasta do GBA DS, então nenhum arquivo foi movido (%s)"
+
+msgid "The color around the map or logo on the second screen."
+msgstr "A cor em volta do mapa ou do logo na segunda tela."
+
+msgid "The color the menus use for what's selected."
+msgstr "A cor que os menus usam para o que está selecionado."
+
+msgid "The colors of black-and-white Game Boy games. Takes effect when the game starts again."
+msgstr "As cores dos jogos em preto e branco de Game Boy. Vale quando o jogo iniciar de novo."
+
+msgid "The download didn't match GBA DS's list. Try again later"
+msgstr "O download não corresponde à lista do GBA DS. Tente de novo mais tarde"
+
+msgid "The download didn't match its checksum. Try again."
+msgstr "O download não corresponde à sua soma de verificação. Tente de novo."
+
+msgid "The download was incomplete. Try again."
+msgstr "O download ficou incompleto. Tente de novo."
 
 msgid "the game"
 msgstr "o jogo"
 
-msgid "The GBA DS logo in the generated bezel."
-msgstr "O logo do GBA DS na moldura gerada."
+msgid "The game's own"
+msgstr "Do jogo"
 
+msgid "The GBA DS logo on the bezel."
+msgstr "O logo do GBA DS na moldura."
+
+#, c-format
 msgid "The hotkey button can be %s, Select, Start, L3 or R3"
 msgstr "O botão de atalho pode ser %s, Select, Start, L3 ou R3"
+
+msgid "The inner and outer colors of GBA DS's bezel."
+msgstr "As cores interna e externa da moldura do GBA DS."
 
 msgid "the left face button"
 msgstr "o botão da esquerda"
@@ -1809,20 +3238,26 @@ msgstr "o botão da esquerda"
 msgid "the left shoulder button"
 msgstr "o botão de ombro esquerdo"
 
-msgid "The map and the logo"
-msgstr "O mapa e o logo"
+msgid "The menus' buttons, dark gray or light gray like the web player's."
+msgstr "Os botões dos menus, em cinza-escuro ou em cinza-claro como os do player web."
 
-msgid "The menus' buttons: dark grey, or light grey like the web player's."
-msgstr "Os botões dos menus: cinza-escuro, ou cinza-claro como o player web."
-
-msgid "The menus' color for what's selected, with a dark and a light version of each."
-msgstr "A cor dos menus para o que está selecionado, com uma versão escura e uma clara de cada."
+msgid "The new colors count when the game starts again."
+msgstr "As novas cores valem quando o jogo iniciar de novo."
 
 msgid "the patch beside the ROM"
 msgstr "o patch ao lado da ROM"
 
-msgid "The patches aren't as the game started: restart it to play with them (or they're used from the next start)"
-msgstr "Os patches não são os de quando o jogo iniciou: reinicie-o para jogar com eles (ou eles são usados a partir da próxima inicialização)"
+msgid "The patches change the next time the game starts"
+msgstr "Os patches mudam na próxima vez que o jogo iniciar"
+
+msgid "The patches have changed since the game started. Restart to play with them, or they're used from the next start"
+msgstr "Os patches mudaram desde que o jogo começou. Reinicie para jogar com eles, ou eles serão usados no próximo início"
+
+msgid "The pattern over Game Boy games. The same as GBA games, none, a grid, scanlines, soft cells, or a Game Boy dot matrix."
+msgstr "O padrão sobre os jogos de Game Boy. Igual aos jogos de GBA, nenhum, grade, linhas de varredura, células suaves ou a matriz de pontos de um Game Boy."
+
+msgid "The quick bar"
+msgstr "A barra rápida"
 
 msgid "the right face button"
 msgstr "o botão da direita"
@@ -1836,41 +3271,82 @@ msgstr "o segundo botão de ombro esquerdo"
 msgid "the second right shoulder button"
 msgstr "o segundo botão de ombro direito"
 
+msgid "The Super Game Boy border around games that have one. Takes effect when the game starts again."
+msgstr "A borda do Super Game Boy em volta dos jogos que têm uma. Vale quando o jogo iniciar de novo."
+
 msgid "the top face button"
 msgstr "o botão de cima"
+
+msgid "There isn't enough storage free to install the update."
+msgstr "Não há espaço livre suficiente para instalar a atualização."
+
+msgid "This device"
+msgstr "Este dispositivo"
 
 msgid "This folder can't be opened"
 msgstr "Esta pasta não pode ser aberta"
 
-msgid "GBA DS can't save in this folder: choose another"
-msgstr "O GBA DS não consegue salvar nesta pasta: escolha outra"
-
 msgid "This game"
 msgstr "Este jogo"
 
-msgid "This game has its own value. X, or going on past the last choice: same as all games"
-msgstr "Este jogo tem um valor próprio. X, ou ir além da última opção: igual a todos os jogos"
+msgid "This game goes back to the settings for all games. Patches and cheats stay as they are."
+msgstr "Este jogo volta às configurações de todos os jogos. Patches e cheats ficam como estão."
+
+msgid "This game has its own value. Press X, or go past the last choice, to use the all-games value"
+msgstr "Este jogo tem um valor próprio. Pressione X, ou passe da última opção, para usar o valor de todos os jogos"
 
 msgid "This game has no achievements yet"
 msgstr "Este jogo ainda não tem conquistas"
 
+msgid "This game has no per-game settings."
+msgstr "Este jogo não tem configurações por jogo."
+
+msgid "This game or all games"
+msgstr "Este jogo ou todos"
+
+msgid "This game uses one screen"
+msgstr "Este jogo usa uma tela"
+
+#, c-format
 msgid "This is GBA DS v%s."
 msgstr "Este é o GBA DS v%s."
 
-msgid "This is v%s. Look for a new version, and download and install it."
-msgstr "Esta é a v%s. Procura uma nova versão, e a baixa e instala."
+msgid "This selection overrides your own button mapping, but switches back to your default buttons in menus with button prompts."
+msgstr "Esta seleção substitui seu próprio mapeamento de botões, mas volta aos botões padrão nos menus que mostram botões."
+
+msgid "This selection overrides your own button mapping."
+msgstr "Esta seleção substitui seu próprio mapeamento de botões."
 
 msgid "This state can't be read"
 msgstr "Este estado não pode ser lido"
 
-msgid "This state was saved %s: it may not work"
-msgstr "Este estado foi salvo %s: pode não funcionar"
+#, c-format
+msgid "This state was saved %s, so it may not work"
+msgstr "Este estado foi salvo %s, então pode não funcionar"
 
-msgid "Together: %s"
-msgstr "Juntos: %s"
+msgid "This xdelta is compressed, which GBA DS can't read. Patch the ROM with it first, or make it again without compression (xdelta3 -S none)"
+msgstr "Este xdelta é comprimido, e o GBA DS não consegue ler. Aplique-o à ROM antes, ou refaça-o sem compressão (xdelta3 -S none)"
 
-msgid "Toggle selected shader"
-msgstr "Alternar o shader selecionado"
+msgid "Timed pages keep turning on their own. Off means a page stays until you turn it."
+msgstr "As páginas com tempo continuam virando sozinhas. Não significa que a página fica até você virar."
+
+msgid "To list every game, go to Settings > System > Games shown."
+msgstr "Para ver todos os jogos, vá em Configurações > Sistema > Jogos mostrados."
+
+#, c-format
+msgid "Today %s"
+msgstr "Hoje %s"
+
+#, c-format
+msgid "today %s"
+msgstr "hoje %s"
+
+#, c-format
+msgid "Together with %s"
+msgstr "Junto com %s"
+
+msgid "Too heavy for this device's graphics chip, so it's drawn as Sharp here. It's kept for a device that can run it."
+msgstr "Pesado demais para o chip gráfico deste dispositivo, então aqui é desenhado como Nítido. A opção fica guardada para um dispositivo que consiga rodar."
 
 msgid "Top screen"
 msgstr "Tela de cima"
@@ -1878,8 +3354,9 @@ msgstr "Tela de cima"
 msgid "Top screen brightness"
 msgstr "Brilho da tela de cima"
 
-msgid "Touch or use the D-Pad"
-msgstr "Toque ou use o direcional"
+msgctxt "patch kind"
+msgid "translation"
+msgstr "tradução"
 
 msgid "Turbo A"
 msgstr "Turbo A"
@@ -1890,8 +3367,42 @@ msgstr "Turbo B"
 msgid "Turbo speed"
 msgstr "Velocidade do turbo"
 
-msgid "Turns this ROM into another official release: %s"
-msgstr "Transforma esta ROM em outra versão oficial: %s"
+msgid "Turn button location"
+msgstr "Posição do botão de virar"
+
+msgid "Turn on Dual-Stack Display"
+msgstr "Ative o Dual-Stack Display"
+
+msgid "Turn on fast forward first"
+msgstr "Ative primeiro o avanço rápido"
+
+msgid "Turn on their own"
+msgstr "Viram sozinhas"
+
+msgid "Turn on Turn pages by hand first"
+msgstr "Ative antes Virar páginas manualmente"
+
+msgid "Turn pages by hand"
+msgstr "Virar páginas manualmente"
+
+msgid "Turn the second screen's pages"
+msgstr "Virar as páginas da segunda tela"
+
+msgid "Turn the second screen's pages yourself, with {toggle} or the turn button."
+msgstr "Vire você mesmo as páginas da segunda tela, com {toggle} ou o botão de virar."
+
+msgid "Turned off in gba-ds.cfg (retroachievements = 0)."
+msgstr "Desativado em gba-ds.cfg (retroachievements = 0)."
+
+msgid "Turning second screen pages"
+msgstr "Virar as páginas da segunda tela"
+
+#, c-format
+msgid "Turns this ROM into another official release (%s)"
+msgstr "Transforma esta ROM em outra edição oficial (%s)"
+
+msgid "type"
+msgstr "digitar"
 
 msgid "Unexpected es_systems.cfg (see the log)."
 msgstr "es_systems.cfg inesperado (veja o log)."
@@ -1908,23 +3419,31 @@ msgstr "Desbloqueios enviados"
 msgid "Unlocks will be sent when the connection is back"
 msgstr "Os desbloqueios serão enviados quando a conexão voltar"
 
-msgid "Unpinned: the bar hides after 5 seconds."
-msgstr "Solta: a barra se esconde após 5 segundos."
+msgid "Unpinned. The bar hides after 5 seconds."
+msgstr "Desafixada. A barra some depois de 5 segundos."
 
 msgid "unsaved progress is lost"
 msgstr "o progresso não salvo será perdido"
 
-msgid "Untested: the second screen may not work with it"
-msgstr "Não testado: a segunda tela pode não funcionar com ele"
+msgid "Unsaved progress is lost."
+msgstr "O progresso não salvo será perdido."
+
+msgid "untested"
+msgstr "não testado"
+
+msgid "Untested, so the second screen may not work with it"
+msgstr "Não testado, então a segunda tela pode não funcionar com ele"
 
 msgid "Up"
 msgstr "Cima"
 
+#, c-format
 msgid "Up to %d patches can be on at once"
 msgstr "Até %d patches podem estar ativados ao mesmo tempo"
 
+#, c-format
 msgid "Up to %s"
-msgstr "Até %s"
+msgstr "Subir para %s"
 
 msgid "Update now"
 msgstr "Atualizar agora"
@@ -1932,47 +3451,85 @@ msgstr "Atualizar agora"
 msgid "Updates"
 msgstr "Atualizações"
 
-msgid "Updates, integrations"
-msgstr "Atualizações, integrações"
+msgid "Use both screens as one"
+msgstr "Usar as duas telas como uma"
 
-msgid "Use This Folder"
+msgid "Use the all-games settings for everything"
+msgstr "Usar em tudo as configurações de todos os jogos"
+
+msgid "Use this folder"
 msgstr "Usar esta pasta"
+
+msgid "Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one."
+msgstr "Usar sua própria BIOS de GBA (gba_bios.bin, na pasta bios da pasta de dados do GBA DS) em vez da embutida. Só é preciso para estados salvos com uma."
 
 msgid "Used from the next time the game starts"
 msgstr "Usado a partir da próxima vez que o jogo iniciar"
 
+msgid "Uses the top screen's brightness. Turn off Match screen brightness to set it separately"
+msgstr "Usa o brilho da tela de cima. Desative Igualar o brilho das telas para ajustar separadamente"
+
+msgid "via USB or Bluetooth"
+msgstr "por USB ou Bluetooth"
+
+msgid "View"
+msgstr "Visualização"
+
+msgctxt "patch kind"
+msgid "voice removal"
+msgstr "sem vozes"
+
+#, c-format
 msgid "Volume %d%%"
 msgstr "Volume %d%%"
 
 msgid "What D-pad down gives the game."
-msgstr "O que o direcional para baixo dá ao jogo."
+msgstr "O que o direcional para baixo envia ao jogo."
 
 msgid "What D-pad left gives the game."
-msgstr "O que o direcional para a esquerda dá ao jogo."
+msgstr "O que o direcional para a esquerda envia ao jogo."
 
 msgid "What D-pad right gives the game."
-msgstr "O que o direcional para a direita dá ao jogo."
+msgstr "O que o direcional para a direita envia ao jogo."
 
 msgid "What D-pad up gives the game."
-msgstr "O que o direcional para cima dá ao jogo."
+msgstr "O que o direcional para cima envia ao jogo."
+
+msgid "What each button and D-pad direction does in games."
+msgstr "O que cada botão e cada direção do direcional faz nos jogos."
+
+msgid "What games do you want to play?"
+msgstr "Quais jogos você quer jogar?"
+
+msgid "What opens the menu"
+msgstr "O que abre o menu"
+
+msgid "What opens this menu during a game. With HOME key only, touching the screen doesn't pause."
+msgstr "O que abre este menu durante um jogo. Com Só a tecla HOME, tocar na tela não pausa."
+
+msgid "What Select gives the game."
+msgstr "O que Select envia ao jogo."
+
+msgid "What Start gives the game."
+msgstr "O que Start envia ao jogo."
 
 msgid "What the bottom face button gives the game."
-msgstr "O que o botão de baixo dá ao jogo."
+msgstr "O que o botão de baixo envia ao jogo."
 
 msgid "What the L shoulder button gives the game."
-msgstr "O que o botão de ombro L dá ao jogo."
+msgstr "O que o botão de ombro L envia ao jogo."
 
 msgid "What the left face button gives the game."
-msgstr "O que o botão da esquerda dá ao jogo."
+msgstr "O que o botão da esquerda envia ao jogo."
 
 msgid "What the R shoulder button gives the game."
-msgstr "O que o botão de ombro R dá ao jogo."
+msgstr "O que o botão de ombro R envia ao jogo."
 
 msgid "What the right face button gives the game."
-msgstr "O que o botão da direita dá ao jogo."
+msgstr "O que o botão da direita envia ao jogo."
 
 msgid "What the top face button gives the game."
-msgstr "O que o botão de cima dá ao jogo."
+msgstr "O que o botão de cima envia ao jogo."
 
 msgid "Where games are read from, and the folder their saves are kept in."
 msgstr "De onde os jogos são lidos, e a pasta onde seus saves ficam."
@@ -1980,54 +3537,72 @@ msgstr "De onde os jogos são lidos, e a pasta onde seus saves ficam."
 msgid "Where games are read from. Their saves are kept next to them."
 msgstr "De onde os jogos são lidos. Os saves ficam ao lado deles."
 
-msgid "Which games, names, saving"
-msgstr "Quais jogos, nomes, salvamento"
+msgid "Where save states are kept (GBA DS only or shared with RetroArch), and GBA DS's folders."
+msgstr "Onde ficam os estados salvos (só GBA DS ou compartilhados com o RetroArch) e as pastas do GBA DS."
+
+msgid "Where the pictures sit"
+msgstr "Onde ficam as imagens"
+
+msgid "Where the turn button sits on the second screen, in games that have pages."
+msgstr "Onde fica o botão de virar na segunda tela, em jogos com páginas."
+
+msgid "Which cheats are on when the game starts."
+msgstr "Quais cheats ficam ativados quando o jogo inicia."
+
+msgid "Which patches are on, and in what order. Used the next time the game starts."
+msgstr "Quais patches estão ativados e em que ordem. Usados na próxima vez que o jogo iniciar."
 
 msgid "Which screen the game is on."
 msgstr "Em qual tela o jogo fica."
 
-msgid "Which Screen: Both"
-msgstr "Qual tela: ambas"
-
-msgid "Which Screen: Bottom Only"
-msgstr "Qual tela: só a de baixo"
-
-msgid "Which Screen: Top Only"
-msgstr "Qual tela: só a de cima"
-
-msgid "Which screens have them."
-msgstr "Quais telas os têm."
+msgid "Which screens have a bezel."
+msgstr "Quais telas têm moldura."
 
 msgid "with"
 msgstr "com o patch"
 
+#, c-format
 msgid "with %s"
 msgstr "com %s"
 
-msgid "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's"
-msgstr "Com um patch ativado, o jogo guarda seu próprio save de bateria (\"<jogo> + <patch>\"): desativado, usa o do original"
+msgid "With a patch on, the game keeps a separate battery save (\"<game> + <patch>\"). Off, it shares the original's"
+msgstr "Com um patch ativado, o jogo tem um save separado (\"<jogo> + <patch>\"). Se não, usa o do original"
 
-msgid "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)"
-msgstr "Com um patch ativado, o jogo guarda seus próprios estados: desativado, usa os do original (um estado pode sair corrompido no outro)"
+msgid "With a patch on, the game keeps separate save states. Off, it shares the original's (a state can come out garbled in the other)"
+msgstr "Com um patch ativado, o jogo tem estados separados. Se não, usa os do original (um estado pode ficar corrompido no outro)"
 
-msgid "with another dump of the game (%s)"
-msgstr "com outro dump do jogo (%s)"
+#, c-format
+msgid "with another copy of the game (%s)"
+msgstr "com outra cópia do jogo (%s)"
 
 msgid "with another version of the game (other patches, or another ROM)"
 msgstr "com outra versão do jogo (outros patches, ou outra ROM)"
 
-msgid "With automatic checks on, GBA DS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/kyannon/gba-ds."
-msgstr "Com a verificação automática ativada, o GBA DS procura uma nova versão uma vez por dia ao abrir a lista de jogos e pergunta antes de baixar qualquer coisa. As atualizações vêm das versões publicadas em github.com/kyannon/gba-ds."
+msgid "With automatic checks on, GBA DS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from github.com/kyannon/gba-ds."
+msgstr "Com a verificação automática, o GBA DS procura uma versão nova uma vez por dia ao abrir a lista de jogos, e pergunta antes de baixar. As atualizações vêm de github.com/kyannon/gba-ds."
 
-msgid "With Four buttons picked under Controls in the quick bar, the four-button layout replaces these."
-msgstr "Com Quatro botões escolhido em Controles na barra rápida, o layout de quatro botões substitui estes."
+msgid "With both screens on one display, how much space the second screen gets."
+msgstr "Com as duas telas num só display, quanto espaço a segunda recebe."
 
-msgid "With SNES picked under Controls in the quick bar, the SNES layout replaces these in levels."
-msgstr "Com SNES escolhido em Controles na barra rápida, o layout de SNES substitui estes nas fases."
+msgid "With Four buttons picked under Controls in the quick bar, the four-button layout is used instead."
+msgstr "Com Quatro botões escolhido em Controles na barra rápida, vale o layout de quatro botões."
+
+msgid "With FPS picked under Controls in the quick bar, the two-stick layout is used instead while you play."
+msgstr "Com FPS escolhido em Controles na barra rápida, vale o layout de dois analógicos enquanto você joga."
+
+msgid "With one display, show the game alone (flip to the second screen) or both screens on it."
+msgstr "Com um só display, mostra só o jogo (alternando para a segunda tela) ou as duas telas nele."
+
+msgid "With SNES picked under Controls in the quick bar, the SNES layout is used instead in levels."
+msgstr "Com SNES escolhido em Controles na barra rápida, vale o layout de SNES nas fases."
+
+msgid "With SNES picked under Controls in the quick bar, the SNES layout is used instead while you play."
+msgstr "Com SNES escolhido em Controles na barra rápida, vale o layout de SNES enquanto você joga."
 
 msgid "With tags, like (USA)"
 msgstr "Com tags, como (USA)"
 
+#, c-format
 msgid "with the unchanged game (%s)"
 msgstr "com o jogo sem alterações (%s)"
 
@@ -2037,668 +3612,15 @@ msgstr "sem o patch"
 msgid "without the patches on"
 msgstr "sem os patches ativados"
 
+msgid "Works alone or with the hotkey button. The game doesn't get this button"
+msgstr "Funciona sozinho ou com o botão de atalho. O jogo não recebe este botão"
+
 msgid "X (top) button"
 msgstr "Botão X (cima)"
 
-msgid "Y (left) button"
-msgstr "Botão Y (esquerda)"
-
-msgid "Your own and scraped logos on the second screen."
-msgstr "Seus próprios logos e os obtidos na segunda tela."
-
-msgid "Your own PNGs in gba-ds/overlays/. A screen without one gets the generated bezel in its default colors."
-msgstr "Seus próprios PNGs em gba-ds/overlays/. Uma tela sem um recebe a moldura gerada em suas cores padrão."
-
-msgid "your place is saved"
-msgstr "sua posição está salva"
-
-msgid "Your screens are the same shape: nothing to match"
-msgstr "Suas telas têm o mesmo formato: nada para igualar"
-
-msgid "Zoom"
-msgstr "Zoom"
-
-msgid "‹"
-msgstr "‹"
-
-msgid "›"
-msgstr "›"
-
 #, c-format
-msgid "Sound delay raised to %d ms: the sound kept breaking up"
-msgstr "Atraso do som aumentado para %d ms: o som continuava falhando"
-
-msgid "Android couldn't install the update."
-msgstr "O Android não conseguiu instalar a atualização."
-
-msgid "Android couldn't install the update: %s."
-msgstr "O Android não conseguiu instalar a atualização: %s."
-
-msgid "Android won't install v%s over this copy of GBA DS: it was signed with another key (a test build?). Uninstall GBA DS, then install the new version from github.com/kyannon/gba-ds/releases. Your files in the GBA DS folder are kept."
-msgstr "O Android não instala a v%s por cima desta cópia do GBA DS: ela foi assinada com outra chave (uma versão de teste?). Desinstale o GBA DS e depois instale a nova versão em github.com/kyannon/gba-ds/releases. Seus arquivos na pasta do GBA DS são mantidos."
-
-msgid "Android won't install v%s over this copy of GBA DS: this copy is a test build made after it, and Android doesn't go back to an earlier build. Keep this one, or uninstall GBA DS and install v%s from github.com/kyannon/gba-ds/releases (your files in the GBA DS folder are kept)."
-msgstr "O Android não instala a v%s por cima desta cópia do GBA DS: esta cópia é uma versão de teste posterior, e o Android não volta para uma versão anterior. Fique com esta, ou desinstale o GBA DS e instale a v%s em github.com/kyannon/gba-ds/releases (seus arquivos na pasta do GBA DS são mantidos)."
-
-msgid "Couldn't check for updates."
-msgstr "Não foi possível procurar atualizações."
-
-msgid "Couldn't check for updates: %s."
-msgstr "Não foi possível procurar atualizações: %s."
-
-msgid "Couldn't download the update: %s."
-msgstr "Não foi possível baixar a atualização: %s."
-
-msgid "Couldn't install the update: %s."
-msgstr "Não foi possível instalar a atualização: %s."
-
-msgid "Couldn't start installing the update: %s."
-msgstr "Não foi possível começar a instalar a atualização: %s."
-
-msgid "Couldn't start the download."
-msgstr "Não foi possível iniciar o download."
-
-msgid "The download didn't match its checksum. Try again."
-msgstr "O download não corresponde à sua soma de verificação. Tente de novo."
-
-msgid "The download was incomplete. Try again."
-msgstr "O download ficou incompleto. Tente de novo."
-
-msgid "There isn't enough storage free to install the update."
-msgstr "Não há espaço livre suficiente para instalar a atualização."
-
-# issue 92: the first-run language screen
-msgid "Choose the language for GBA DS's menus."
-msgstr "Escolha o idioma dos menus do GBA DS."
-
-# issue 92: the first-run language screen
-msgid "You can change it later in Settings > System."
-msgstr "Você pode mudar depois em Configurações > Sistema."
-
-# issue 92: the first-run language screen
-msgid "Choose"
-msgstr "Escolher"
-
-# issue 92: the first-run language screen
-msgid "Continue"
-msgstr "Continuar"
-
-# issue 92: the first-run language screen
-#, c-format
-msgid "System: %s"
-msgstr "Sistema: %s"
-
-msgid "Scaling filter"
-msgstr "Filtro de escala"
-
-msgid "Sharp"
-msgstr "Nítido"
-
-msgid "Smooth"
-msgstr "Suave"
-
-msgid "How the game's pixels are enlarged: sharp, blurry, or redrawn with rounded edges by an upscaling filter. An upscaling filter turns every shader off."
-msgstr "Como os píxeis do jogo são ampliados: nítidos, desfocados ou redesenhados com contornos arredondados por um filtro de ampliação. Um filtro de ampliação desativa qualquer shader."
-
-msgid "Heavy: not yet tried on this device's graphics chip, so it may not run at full speed."
-msgstr "Pesado: ainda não experimentado no chip gráfico deste dispositivo, por isso pode não correr à velocidade máxima."
-
-msgid "Too heavy for this device's graphics chip: drawn as Sharp here. Kept for a device that can run it."
-msgstr "Demasiado pesado para o chip gráfico deste dispositivo: aqui é mostrado como Nítido. Fica guardado para um dispositivo que o consiga correr."
-
-msgid "Needs OpenGL ES, which GBA DS isn't drawing with here: drawn as Sharp."
-msgstr "Precisa de OpenGL ES, que o GBA DS não usa aqui para desenhar: é mostrado como Nítido."
-
-msgid "Off while an upscaling filter is on"
-msgstr "Desativado enquanto um filtro de ampliação estiver ligado"
-
-msgid "Shader: Off (scaling filter)"
-msgstr "Shader: Não (filtro de escala)"
-
-# issue 109: mute while fast forwarding
-msgid "Mute while fast forwarding"
-msgstr "Silenciar ao avançar rápido"
-
-msgid "No sound while the game is fast-forwarded."
-msgstr "Sem som enquanto o jogo avança rápido."
-
-msgid "Turn on fast forward first"
-msgstr "Ative primeiro o avanço rápido"
-
-msgid "GAME COMPLETED"
-msgstr "JOGO CONCLUÍDO"
-
-msgid "%u of %u unlocked · %u of %u points · casual"
-msgstr "%u de %u desbloqueadas · %u de %u pontos · casual"
-
-msgid "%u of %u unlocked · %u of %u points · hardcore"
-msgstr "%u de %u desbloqueadas · %u de %u pontos · hardcore"
-
-msgid "Off for Game Boy games"
-msgstr "Desativado para jogos de Game Boy"
-
-msgid "Achievements aren't available for Game Boy games yet"
-msgstr "As conquistas ainda não estão disponíveis para jogos de Game Boy"
-
-msgid "Load failed."
-msgstr "Falha ao carregar."
-
-msgid "Shader: On"
-msgstr "Shader: Sim"
-
-msgid "Saved with a GBA BIOS: see Settings > System > GBA BIOS."
-msgstr "Salvo com uma BIOS de GBA: veja Configurações > Sistema > GBA BIOS."
-
-msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
-msgstr "Salvo sem BIOS de GBA: desative a sua em Configurações > Sistema."
-
-msgid "Logo background"
-msgstr "Fundo do logo"
-
-msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
-msgstr "Atrás do logo quando ele é tudo o que a segunda tela mostra. O preto se mistura às telas OLED."
-
-msgid "Dark gray"
-msgstr "Cinza-escuro"
-
-msgid "Black"
-msgstr "Preto"
-
-msgid "In-game pause menu"
-msgstr "Menu de pausa no jogo"
-
-msgid "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game."
-msgstr "O que abre este menu durante um jogo. Só a tecla HOME: tocar na tela não pausa o jogo."
-
-msgid "Tap screen or HOME key"
-msgstr "Tocar na tela ou tecla HOME"
-
-msgid "HOME key only"
-msgstr "Só a tecla HOME"
-
-msgid "Download cheats from libretro"
-msgstr "Baixar cheats do libretro"
-
-msgid "Refresh cheats from libretro"
-msgstr "Atualizar cheats do libretro"
-
-msgid "Downloading cheats from libretro..."
-msgstr "Baixando cheats do libretro..."
-
-msgid "A few seconds"
-msgstr "Alguns segundos"
-
-msgid "Done: %d cheats for this game"
-msgstr "Pronto: %d cheats para este jogo"
-
-msgid "libretro has no cheats for this game"
-msgstr "O libretro não tem cheats para este jogo"
-
-msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
-msgstr "Não foi possível obter a lista de cheats do libretro: o Wi-Fi está ligado?"
-
-msgid "Couldn't save them in the cheats folder"
-msgstr "Não foi possível salvá-los na pasta de cheats"
-
-msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
-msgstr "Os arquivos do libretro mudaram desde que a lista do GBA DS foi feita: tente de novo em alguns dias"
-
-msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
-msgstr "Baixa os cheats deste jogo do libretro-database, os cheats que o RetroArch usa (CC BY-SA 4.0)"
-
-msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
-msgstr "Baixa de novo os cheats deste jogo do libretro-database, substituindo os baixados antes (CC BY-SA 4.0)"
-
-msgid "Couldn't download them: %s"
-msgstr "Não foi possível baixá-los: %s"
-
-msgid "Couldn't download them (the server said %d)"
-msgstr "Não foi possível baixá-los (o servidor respondeu %d)"
-
-#, c-format
-msgid "%s as the hotkey button, with Start, B, R1, L1, X, Up, Down and A; L2 and R2 held"
-msgstr "%s como botão de atalho, com Start, B, R1, L1, X, Cima, Baixo e A; L2 e R2 segurados"
-
-#, c-format
-msgid ", widescreen %d:%d)"
-msgstr ", widescreen %d:%d)"
-
-msgid "A controller that folds over the bottom of a phone held upright, such as the 8BitDo FlipPad: the screens move up above it. Automatic: while one is plugged in."
-msgstr "Um controle que se dobra sobre a parte de baixo de um celular na vertical, como o 8BitDo FlipPad: as telas sobem acima dele. Automático: enquanto um estiver conectado."
-
-msgid "A to Z"
-msgstr "De A a Z"
-
-msgid "Again for casual: the game restarts"
-msgstr "De novo para casual: o jogo reinicia"
-
-msgid "Again for hardcore: restarts, no cheats, loads or fast forward"
-msgstr "De novo para hardcore: reinicia, sem cheats, carregamentos ou avanço rápido"
-
-msgid "Are you sure? Save your game first. A: download it, switch it on and restart. B: call it off"
-msgstr "Tem certeza? Salve seu jogo primeiro. A: baixar, ativar e reiniciar. B: cancelar"
-
-msgid "As GBA"
-msgstr "Como GBA"
-
-msgid "Auto-rotate"
-msgstr "Girar sozinho"
-
-msgid "Both, automatic"
-msgstr "Ambas, automático"
-
-msgid "Bug reports aren't available in hardcore mode."
-msgstr "Relatórios de erro não estão disponíveis no modo hardcore."
-
-msgid "Center"
-msgstr "Centro"
-
-msgid "Choose how to show both screens first"
-msgstr "Escolha primeiro como mostrar as duas telas"
-
-msgid "Close emulator"
-msgstr "Fechar emulador"
-
-msgid "Close game"
-msgstr "Fechar jogo"
-
-msgid "Colors of a Game Boy game: as set for GBA games, none, or as a Game Boy Color or a Game Boy Advance screen showed them."
-msgstr "Cores de um jogo de Game Boy: como definido para jogos de GBA, nenhuma, ou como a tela de um Game Boy Color ou de um Game Boy Advance as mostrava."
-
-msgid "Contextual toggle"
-msgstr "Alternância contextual"
-
-msgid "Controller over the screen"
-msgstr "Controle sobre a tela"
-
-msgid "Discard changes"
-msgstr "Descartar alterações"
-
-msgid "DMG"
-msgstr "DMG"
-
-msgid "Dot matrix"
-msgstr "Matriz de pontos"
-
-msgid "Downloaded, but it doesn't fit this ROM: it's left off"
-msgstr "Baixado, mas não serve para esta ROM: fica desativado"
-
-#, c-format
-msgid "Downloaded. Up to %d patches can be on at once: switch one off first"
-msgstr "Baixado. Até %d patches podem estar ativos ao mesmo tempo: desative um primeiro"
-
-msgid "Downloading the widescreen patch..."
-msgstr "Baixando o patch widescreen..."
-
-msgid "Dual-mode games"
-msgstr "Jogos de modo duplo"
-
-msgid "Equal"
-msgstr "Igual"
-
-msgid "Fast forward (hold)"
-msgstr "Avanço rápido (segurar)"
-
-msgid "Fast forward is off in the settings."
-msgstr "O avanço rápido está desativado nas configurações."
-
-msgid "Fast forward isn't available in hardcore mode."
-msgstr "O avanço rápido não está disponível no modo hardcore."
-
-msgid "Fast forward on/off"
-msgstr "Avanço rápido sim/não"
-
-msgid "Fast Forward: Off in hardcore"
-msgstr "Avanço rápido: Não no hardcore"
-
-msgid "Fit"
-msgstr "Ajustar"
-
-msgid "For the Game Boy screen: how its picture fills the screen."
-msgstr "Para a tela de Game Boy: como a imagem preenche a tela."
-
-msgid "Game Boy Advance"
-msgstr "Game Boy Advance"
-
-msgid "Game Boy border"
-msgstr "Borda de Game Boy"
-
-msgid "Game Boy Color"
-msgstr "Game Boy Color"
-
-msgid "Game Boy color correction"
-msgstr "Correção de cor do Game Boy"
-
-msgid "Game Boy games: in a GBA's frame, or the Game Boy's own screen."
-msgstr "Jogos de Game Boy: na moldura de um GBA, ou na própria tela do Game Boy."
-
-msgid "Game Boy ghosting"
-msgstr "Ghosting do Game Boy"
-
-msgid "Game Boy palette"
-msgstr "Paleta do Game Boy"
-
-msgid "Game Boy scale"
-msgstr "Escala do Game Boy"
-
-msgid "Game Boy screen"
-msgstr "Tela do Game Boy"
-
-msgid "Game Boy shader"
-msgstr "Shader do Game Boy"
-
-msgid "Game Boy size"
-msgstr "Tamanho do Game Boy"
-
-msgid "Game only"
-msgstr "Só o jogo"
-
-msgid "Game's own"
-msgstr "As do jogo"
-
-msgid "Games made for both a Game Boy and a Game Boy Color: in colour, or as on a Game Boy. Counts from the next start."
-msgstr "Jogos feitos tanto para Game Boy quanto para Game Boy Color: em cores, ou como num Game Boy. Vale a partir da próxima vez que o jogo iniciar."
-
-msgid "Games start with the GBA BIOS in gba_bios.bin, in the bios folder of GBA DS's data folder."
-msgstr "Os jogos iniciam com a BIOS de GBA em gba_bios.bin, na pasta bios da pasta de dados do GBA DS."
-
-msgid "GBA BIOS: Built-in"
-msgstr "BIOS de GBA: embutida"
-
-msgid "GBA BIOS: Your Own"
-msgstr "BIOS de GBA: a sua"
-
-#, c-format
-msgid "GBA DS widescreen patch: the game at %d:%d (%d x %d). One widescreen patch is on at a time"
-msgstr "Patch widescreen do GBA DS: o jogo em %d:%d (%d x %d). Só um patch widescreen fica ativo por vez"
-
-#, c-format
-msgid "GBA DS's widescreen patch for this game, at the shape of the game's screen (%d:%d). A: download it, switch it on and restart"
-msgstr "O patch widescreen do GBA DS para este jogo, no formato da tela do jogo (%d:%d). A: baixar, ativar e reiniciar"
-
-#, c-format
-msgid "GBA DS's widescreen patch for this game, at the shape of the other screen (%d:%d). A: download it, switch it on and restart"
-msgstr "O patch widescreen do GBA DS para este jogo, no formato da outra tela (%d:%d). A: baixar, ativar e reiniciar"
-
-msgid "GBA frame"
-msgstr "Moldura de GBA"
-
-msgid "gba_bios.bin can't be used now, so games run with the built-in BIOS. Put it back in the bios folder."
-msgstr "gba_bios.bin não pode ser usado agora, então os jogos rodam com a BIOS embutida. Coloque-o de volta na pasta bios."
-
-msgid "Get"
-msgstr "Obter"
-
-msgid "Grayscale"
-msgstr "Tons de cinza"
-
-msgid "Hardcore needs this game's achievements"
-msgstr "O hardcore precisa de conquistas para este jogo"
-
-msgid "Hardcore: Off"
-msgstr "Hardcore: Não"
-
-msgid "Hardcore: On"
-msgstr "Hardcore: Sim"
-
-msgid "Held on its own or with the hotkey button. The game doesn't get this button"
-msgstr "Segurado sozinho ou com o botão de atalho. O jogo não recebe este botão"
-
-
-msgid "hq2x"
-msgstr "hq2x"
-
-msgid "In color"
-msgstr "Em cores"
-
-msgid "In monochrome"
-msgstr "Em monocromático"
-
-msgid "LEADERBOARD ATTEMPT FAILED"
-msgstr "TENTATIVA NO PLACAR FALHOU"
-
-msgid "LEADERBOARD ATTEMPT STARTED"
-msgstr "TENTATIVA NO PLACAR INICIADA"
-
-msgid "LEADERBOARD RANK"
-msgstr "POSIÇÃO NO PLACAR"
-
-msgid "LEADERBOARD SUBMITTED"
-msgstr "ENVIADO AO PLACAR"
-
-msgid "Medium"
-msgstr "Médio"
-
-msgid "MMPX"
-msgstr "MMPX"
-
-msgid "Modified ROM: not a known dump"
-msgstr "ROM modificada: não é um dump conhecido"
-
-msgid "Moving things leave a trail on a Game Boy game: as set for GBA games, none, a light one, only for flicker, or a long one."
-msgstr "O que se move deixa um rastro num jogo de Game Boy: como definido para jogos de GBA, nenhum, um leve, só contra o tremor, ou um longo."
-
-msgid "No save state yet"
-msgstr "Nenhum estado salvo ainda"
-
-msgid "Not available"
-msgstr "Não disponível"
-
-msgid "Not available in this game: it does not support the Super Game Boy"
-msgstr "Não disponível neste jogo: ele não é compatível com o Super Game Boy"
-
-msgid "Not available in this game: it is made for a Game Boy or for a Game Boy Color, not both"
-msgstr "Não disponível neste jogo: ele foi feito para Game Boy ou para Game Boy Color, não para ambos"
-
-msgid "Not available in this game: it is made for the Game Boy Color, with colors of its own"
-msgstr "Não disponível neste jogo: ele foi feito para o Game Boy Color, com cores próprias"
-
-msgid "Not available in this game: its second screen has nothing to turn"
-msgstr "Não disponível neste jogo: sua segunda tela não tem nada para alternar"
-
-msgid "Not available in this game: only the pinball games have a table to show on both screens"
-msgstr "Não disponível neste jogo: só os jogos de pinball têm uma mesa para mostrar nas duas telas"
-
-msgid "Not available while this game plays in color: choose In monochrome under Dual-mode games"
-msgstr "Não disponível enquanto este jogo roda em cores: escolha Em monocromático em Jogos de modo duplo"
-
-msgid "Not available with the Super Game Boy border: the colors are the Super Game Boy's"
-msgstr "Não disponível com a borda do Super Game Boy: as cores são as do Super Game Boy"
-
-msgid "Not in hardcore mode (Achievements)"
-msgstr "Não no modo hardcore (Conquistas)"
-
-msgid "Not resumed: the automatic state was saved with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS."
-msgstr "Não retomado: o estado automático foi salvo com uma BIOS de GBA (o core do RetroArch tinha uma). Para usar a sua, veja Configurações > Sistema > BIOS de GBA."
-
-msgid "Not resumed: the automatic state was saved without a GBA BIOS, and GBA DS is set to use yours. Switch it off in Settings > System > GBA BIOS."
-msgstr "Não retomado: o estado automático foi salvo sem BIOS de GBA, e o GBA DS está configurado para usar a sua. Desative-a em Configurações > Sistema > BIOS de GBA."
-
-msgid "Off: games start with GBA DS's built-in BIOS again."
-msgstr "Não: os jogos voltam a iniciar com a BIOS embutida do GBA DS."
-
-msgid "OmniScale"
-msgstr "OmniScale"
-
-msgid "On: games start with your BIOS from now on. A state saved with the other BIOS may not load."
-msgstr "Sim: os jogos iniciam com a sua BIOS a partir de agora. Um estado salvo com a outra BIOS pode não carregar."
-
-msgid "One display"
-msgstr "Uma tela"
-
-msgid "Only for a single display: this device has two"
-msgstr "Só para uma única tela: este aparelho tem duas"
-
-msgid "Only the first time for each game"
-msgstr "Só na primeira vez de cada jogo"
-
-msgid "Patched ROM: not a known dump"
-msgstr "ROM com patch: não é um dump conhecido"
-
-msgid "Pocket"
-msgstr "Pocket"
-
-msgid "Press once to start, again to stop"
-msgstr "Pressione uma vez para começar, de novo para parar"
-
-#, c-format
-msgid "Rank %u of %u · your score %s · best %s"
-msgstr "Posição %u de %u · sua pontuação %s · melhor %s"
-
-msgid "Recently played"
-msgstr "Jogados recentemente"
-
-msgid "Restart now"
-msgstr "Reiniciar agora"
-
-msgid "Restarting starts it from the top."
-msgstr "Reiniciar começa do início."
-
-msgid "Resumed in casual mode (hardcore resumes from the menu). Tap or HOME for the menu"
-msgstr "Retomado no modo casual (o hardcore retoma pelo menu). Toque ou HOME para o menu"
-
-msgid "RETROACHIEVEMENTS · HARDCORE"
-msgstr "RETROACHIEVEMENTS · HARDCORE"
-
-msgid "Rewind (hold)"
-msgstr "Retroceder (segurar)"
-
-msgid "Rewind is off in the settings."
-msgstr "Retroceder está desativado nas configurações."
-
-msgid "Rewind isn't available in hardcore mode."
-msgstr "Retroceder não está disponível no modo hardcore."
-
-msgid "Rewind on/off"
-msgstr "Retroceder sim/não"
-
-msgid "Rewind: Off in hardcore"
-msgstr "Retroceder: Não no hardcore"
-
-msgid "Rumble strength"
-msgstr "Força da vibração"
-
-msgid "Save state: picks up where you left off"
-msgstr "Estado salvo: continua de onde você parou"
-
-msgid "Saved with a GBA BIOS: see Settings > System"
-msgstr "Salvo com uma BIOS de GBA: veja Configurações > Sistema"
-
-msgid "Saved without a GBA BIOS: see Settings > System"
-msgstr "Salvo sem BIOS de GBA: veja Configurações > Sistema"
-
-msgid "Scale2x"
-msgstr "Scale2x"
-
-msgid "Scale4x"
-msgstr "Scale4x"
-
-#, c-format
-msgid "Score: %s"
-msgstr "Pontuação: %s"
-
-msgid "Second screen size"
-msgstr "Tamanho da segunda tela"
-
-msgid "Show ROM Path: Off"
-msgstr "Mostrar caminho da ROM: Não"
-
-msgid "Show ROM Path: On (Font size: 1x)"
-msgstr "Mostrar caminho da ROM: Sim (tamanho da fonte: 1x)"
-
-msgid "Show ROM Path: On (Font size: 2x)"
-msgstr "Mostrar caminho da ROM: Sim (tamanho da fonte: 2x)"
-
-msgid "Show ROM Path: On (Font size: 3x)"
-msgstr "Mostrar caminho da ROM: Sim (tamanho da fonte: 3x)"
-
-msgid "Show ROM Path: On (Font size: 4x)"
-msgstr "Mostrar caminho da ROM: Sim (tamanho da fonte: 4x)"
-
-msgid "Shows the game's folder and file name at the bottom of the other screen, on the game list (under Play and Quit) and in the pause menu."
-msgstr "Mostra a pasta e o nome do arquivo do jogo embaixo da outra tela, na lista de jogos (abaixo de Jogar e Sair) e no menu de pausa."
-
-msgid "Side by side"
-msgstr "Lado a lado"
-
-msgid "Small"
-msgstr "Pequeno"
-
-msgid "Smart"
-msgstr "Inteligente"
-
-msgid "Stacked"
-msgstr "Empilhadas"
-
-msgid "Starting over: the colors were changed since the game was last played"
-msgstr "Começando de novo: as cores mudaram desde a última vez que o jogo foi jogado"
-
-msgid "Still off: gba_bios.bin isn't a GBA BIOS (it should be 16 KB)."
-msgstr "Ainda desativado: gba_bios.bin não é uma BIOS de GBA (deveria ter 16 KB)."
-
-msgid "Still off: gba_bios.bin isn't a GBA BIOS."
-msgstr "Ainda desativado: gba_bios.bin não é uma BIOS de GBA."
-
-msgid "Still off: put your GBA BIOS in the bios folder of GBA DS's data folder, named gba_bios.bin."
-msgstr "Ainda desativado: coloque sua BIOS de GBA na pasta bios da pasta de dados do GBA DS, com o nome gba_bios.bin."
-
-msgid "Still off: that is a known broken BIOS dump."
-msgstr "Ainda desativado: esse é um dump de BIOS conhecido por estar com defeito."
-
-msgid "Strong"
-msgstr "Forte"
-
-msgid "Sun"
-msgstr "Sol"
-
-msgid "Super Game Boy"
-msgstr "Super Game Boy"
-
-msgid "That folder's path is too long."
-msgstr "O caminho dessa pasta é longo demais."
-
-msgid "The border a Super Game Boy showed around a game that supports it: none, or the game's own. Counts from the next start of the game."
-msgstr "A borda que um Super Game Boy mostrava em volta de um jogo compatível: nenhuma, ou a do jogo. Vale a partir da próxima vez que o jogo iniciar."
-
-msgid "The new colors count when the game starts again."
-msgstr "As novas cores valem quando o jogo iniciar de novo."
-
-msgid "The pattern over a Game Boy game: as set for GBA games, none, a grid, scanlines, soft cells, or a Game Boy's dot matrix with its shadows."
-msgstr "O padrão sobre um jogo de Game Boy: como definido para jogos de GBA, nenhum, uma grade, linhas de varredura, células suaves, ou a matriz de pontos de um Game Boy com suas sombras."
-
-msgid "The shades of a monochrome Game Boy game. Counts from the next start of the game."
-msgstr "Os tons de um jogo de Game Boy monocromático. Vale a partir da próxima vez que o jogo iniciar."
-
-msgid "Timed pages keep turning by themselves. Off: a page stays until you press."
-msgstr "Páginas com tempo viram sozinhas. Não: uma página fica até você apertar."
-
-msgid "Toggle button"
-msgstr "Botão de alternar"
-
-msgid "Turn on the contextual toggle first"
-msgstr "Ative primeiro a alternância contextual"
-
-msgid "Turn second screen"
-msgstr "Alternar a segunda tela"
-
-msgid "Turn the second screen's pages or view by hand: HOME + A, or its button."
-msgstr "Vire à mão as páginas ou a vista da segunda tela: HOME + A, ou o botão dela."
-
-msgid "Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one."
-msgstr "Usar sua própria BIOS de GBA (gba_bios.bin, na pasta bios da pasta de dados do GBA DS) em vez da embutida. Só é preciso para estados salvos com uma."
-
-msgid "Where it sits on the second screen, in games with something to turn."
-msgstr "Onde ele fica na segunda tela, em jogos com algo para alternar."
-
-#, c-format
-msgid "Widescreen %d:%d: download"
-msgstr "Widescreen %d:%d: baixar"
-
-msgid "With both screens on one display: how much of it the second screen gets."
-msgstr "Com as duas telas numa só tela: quanto dela a segunda tela recebe."
-
-msgid "With one display: the game alone (flip to the second screen), or both screens on it."
-msgstr "Com uma tela: só o jogo (alterne para a segunda tela), ou as duas telas nela."
+msgid "x%d enabled"
+msgstr "x%d ativado"
 
 msgid "xBR-lv2"
 msgstr "xBR-lv2"
@@ -2706,87 +3628,67 @@ msgstr "xBR-lv2"
 msgid "xBR-lv3"
 msgstr "xBR-lv3"
 
-msgid "Y: favorite"
-msgstr "Y: favorito"
+msgid "Y (left) button"
+msgstr "Botão Y (esquerda)"
 
-msgid "How hard the device's motor runs in games that rumble. Off at 0%."
-msgstr "Com que força o motor do aparelho vibra em jogos com vibração. Desligado em 0%."
-
-msgid "Initializing game..."
-msgstr "Preparando o jogo..."
-
-msgid "Loading achievements..."
-msgstr "Carregando conquistas..."
-
-msgid "RAOfflineProxy: Off"
-msgstr "RAOfflineProxy: Não"
-
-msgid "RAOfflineProxy: Allowed"
-msgstr "RAOfflineProxy: permitido"
-
-msgid "RAOfflineProxy: In Use"
-msgstr "RAOfflineProxy: em uso"
-
-msgid "Are you sure? Allow RAOfflineProxy"
-msgstr "Tem certeza? Permitir RAOfflineProxy"
+msgid "Yesterday"
+msgstr "Ontem"
 
 #, c-format
-msgid "RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."
-msgstr "O RAOfflineProxy recebe as solicitações do RetroAchievements do GBA DS (%s). Escolha para parar de usá-lo."
+msgid "yesterday %s"
+msgstr "ontem %s"
 
-msgid "RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."
-msgstr "O RAOfflineProxy já pode pedir ao GBA DS para usá-lo. Ainda não pediu. Escolha para desativá-lo."
+msgid "You can change hotkeys and other settings like this later in the Controls menu."
+msgstr "Você pode mudar os atalhos e outras configurações assim depois, no menu Controles."
 
-msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."
-msgstr "Deixa o RAOfflineProxy cuidar do RetroAchievements offline. Ele recebe seu login e, enquanto estiver permitido, outro app também poderia: só se você confia nos seus apps."
+msgid "You can change scaler settings later in the Display menu."
+msgstr "Você pode mudar as configurações de escala depois, no menu Tela."
 
-msgid "Stopped: RetroAchievements goes to retroachievements.org from the next game."
-msgstr "Parado: o RetroAchievements vai para retroachievements.org a partir do próximo jogo."
+msgid "You can change shader and scaler settings later in the Display menu."
+msgstr "Você pode mudar as configurações de shader e escala depois, no menu Tela."
 
-msgid "Off: RAOfflineProxy can't set the server."
-msgstr "Desativado: o RAOfflineProxy não pode definir o servidor."
+msgid "You can change this at any time in the quick bar."
+msgstr "Você pode mudar isso a qualquer momento na barra rápida."
 
-msgid "Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."
-msgstr "Permitido: o RAOfflineProxy já pode definir o servidor. Desative aqui quando quiser."
+msgid "You can change your folders and these choices later in the System menu."
+msgstr "Você pode mudar suas pastas e estas escolhas depois, no menu Sistema."
 
-msgid "Hardcore is off while a RetroAchievements proxy app is used"
-msgstr "O Hardcore fica desativado enquanto um app proxy do RetroAchievements é usado"
+msgid "You can change your screen layout later in the Layout menu."
+msgstr "Você pode mudar a disposição das telas depois, no menu Layout."
 
-msgid "Game Boy Player"
-msgstr "Game Boy Player"
+msgid "You can turn pages yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."
+msgstr "Você pode virar as páginas, com um botão na tela ou um atalho, ou deixar o GBA DS virar para você."
 
-msgid "Games run as on a Game Boy Player, so the ones made for it rumble: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Counts from the next start of the game."
-msgstr "Os jogos rodam como num Game Boy Player, então os feitos para ele vibram: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi e Super Mario Advance 4 também usam suas cores mais escuras de Game Boy Player. Vale a partir do próximo início do jogo."
-
-msgid "Game Boy Player counts when the game starts again."
-msgstr "O Game Boy Player vale quando o jogo iniciar de novo."
-
-msgid "Turn on Dual-Stack Display"
-msgstr "Ative o Dual-Stack Display"
-
-msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
-msgstr "O GammaOS mostra o Control Center na segunda tela, a menos que o Dual-Stack Display esteja ativado para o GBA DS. Ative-o para o GBA DS no GammaOS e depois inicie o GBA DS de novo para usar as duas telas."
-
-msgid "A: OK"
-msgstr "A: OK"
-
-msgid "Faster CPU"
-msgstr "CPU mais rápida"
-
-msgid "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to."
-msgstr "Para um jogo que rodava lento num GBA: a CPU dele roda mais rápido, então ele roda tão suave quanto foi feito para rodar."
-
-msgid "Not available in this game: only games tested with a faster CPU have it"
-msgstr "Não disponível neste jogo: só os jogos testados com uma CPU mais rápida têm"
-
-# ff_rewind_signs: the rewind / fast-forward sign (one screen: a corner)
-msgid "Rewind/Fast Forward on-screen indicators"
-msgstr "Indicadores na tela de retrocesso/avanço rápido"
-
-msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
-msgstr "O que aparece ao retroceder ou avançar rápido. Com duas telas, uma caixa no meio da segunda tela. Com uma, um pequeno símbolo num canto superior."
-
-#: src/game.c:998
 #, c-format
-msgid "GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"
-msgstr "O GBA DS não consegue ver a sua pasta \"GBA DS\": permita a ele o acesso a todos os arquivos nas configurações do Android, ou coloque os arquivos de cheats em %s"
+msgid "You have v%s. Check for a new version, then download and install it."
+msgstr "Você tem a v%s. Procure uma versão nova e depois baixe e instale."
+
+msgid "Your browser downloads it"
+msgstr "Seu navegador o baixa"
+
+msgid "Your own and scraped logos on the second screen."
+msgstr "Seus próprios logos e os de um scraper na segunda tela."
+
+msgid "your place is saved"
+msgstr "sua posição está salva"
+
+msgid "Your place is saved first, because Save on quit is on."
+msgstr "Seu progresso é salvo antes, porque Salvar ao sair está ativado."
+
+msgid "Your screens"
+msgstr "Suas telas"
+
+msgid "Your screens are the same shape, so there's nothing to match"
+msgstr "Suas telas têm o mesmo formato, então não há nada para igualar"
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "‹"
+msgstr "‹"
+
+msgid "‹  Save states"
+msgstr "‹  Estados"
+
+msgid "›"
+msgstr "›"
