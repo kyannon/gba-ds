@@ -547,13 +547,13 @@ public class GbaDsActivity extends SDLActivity {
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(pad, pad / 2, pad, 0);
             EditText name = new EditText(this);
-            name.setHint("Username");
+            name.setHint(R.string.ra_username);
             name.setSingleLine(true);
             name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             name.setImeOptions(EditorInfo.IME_ACTION_NEXT);
             if (user != null) name.setText(user);
             EditText pass = new EditText(this);
-            pass.setHint("Password");
+            pass.setHint(R.string.ra_password);
             pass.setSingleLine(true);
             pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
             pass.setImeOptions(EditorInfo.IME_ACTION_DONE);
@@ -562,13 +562,13 @@ public class GbaDsActivity extends SDLActivity {
             final boolean[] answered = { false };
             AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle("RetroAchievements")
-                    .setMessage("Sign in with your retroachievements.org account. GBA DS keeps a sign-in token, not your password.")
+                    .setMessage(R.string.ra_why)
                     .setView(box)
-                    .setPositiveButton("Sign in", (dialog, which) -> {
+                    .setPositiveButton(R.string.ra_sign_in, (dialog, which) -> {
                         answered[0] = true;
                         nativeRaCredentials(name.getText().toString().trim(), pass.getText().toString());
                     })
-                    .setNegativeButton("Cancel", (dialog, which) -> {
+                    .setNegativeButton(android.R.string.cancel, (dialog, which) -> {
                         answered[0] = true;
                         nativeRaCredentials(null, null);
                     })

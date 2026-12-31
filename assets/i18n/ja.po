@@ -24,106 +24,202 @@ msgstr " ms"
 msgid " s"
 msgstr " s"
 
-msgid "%d key set, kept in keys.txt beside GBA DS's save states. It's in gba-ds.log too: send it in to have it built into GBA DS for this device."
-msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
-msgstr[0] "%d 個のキーを設定しました。GBA DS のステートセーブと同じ場所の keys.txt に保存されています。gba-ds.log にも記録されているので、送ってもらえればこの端末用に GBA DS に組み込めます。"
-
-msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
-msgstr "GBA DS はそのフォルダを使えません。RetroArch の Settings > Directory > Save States をストレージ上のフォルダ（Android/data 以外）に設定してから、ここで選んでください。"
-
-msgid "Hold ZR to play faster."
-msgstr "ZR を押し続けるとゲームが速くなります。"
-
-msgid "Not on the 3DS: there's no memory for it."
-msgstr "3DS では使えません: メモリが足りません。"
-
-msgid "Press Back to finish, keeping the keys set so far"
-msgstr "戻るを押すと、ここまで設定したキーを保存して終了します"
-
-msgid "Push the stick: keys don't count for this one."
-msgstr "スティックを倒してください。この項目にはキーを使えません。"
-
-msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
-msgstr "RetroArch のステートが見つかりません。RetroArch の Settings > Directory > Save States をストレージ上のフォルダ（Android/data 以外）に設定してから、ここで選んでください。"
-
-msgid "Same as game screen"
-msgstr "ゲーム画面と同じ"
-
-msgid "That's a keyboard key, and this is setting a controller's buttons. Tap to skip."
-msgstr "これはキーボードのキーです。ここではコントローラーのボタンを設定しています。タップでスキップ。"
-
-msgid "\"Swipe up for quick menu\" at a game's start."
-msgstr "ゲーム開始時の「上にスワイプでクイックメニュー」。"
-
+#, c-format
 msgid "%ca%d"
 msgstr "%ca%d"
 
+#, c-format
+msgid "%d changed"
+msgstr "%d 件変更"
+
+#, c-format
+msgid "%d changes"
+msgstr "変更 %d 件"
+
+#, c-format
+msgid "%d cheat on"
+msgid_plural "%d cheats on"
+msgstr[0] "チート %d 個オン"
+
+#, c-format
+msgid "%d custom setting"
+msgid_plural "%d custom settings"
+msgstr[0] "個別設定 %d 件"
+
+#, c-format
 msgid "%d file checked"
 msgid_plural "%d files checked"
 msgstr[0] "%d 個のファイルを確認"
 
+#, c-format
+msgid "%d game"
+msgid_plural "%d games"
+msgstr[0] "ゲーム %d 本"
+
+#, c-format
 msgid "%d game found"
 msgid_plural "%d games found"
 msgstr[0] "%d 個のゲームを検出"
 
+#, c-format
 msgid "%d game found."
 msgid_plural "%d games found."
 msgstr[0] "%d 個のゲームを検出。"
 
+#, c-format
+msgid "%d games differ"
+msgstr "%d 本は個別設定"
+
+#, c-format
+msgid "%d key set and saved in keys.txt next to GBA DS's save states. It's also in gba-ds.log, so you can send it in to have it built into GBA DS for this device."
+msgid_plural "%d keys set, kept in keys.txt beside GBA DS's save states. They're in gba-ds.log too: send them in to have them built into GBA DS for this device."
+msgstr[0] "%d 個のキーを割り当て、GBA DS のステートの隣の keys.txt に保存しました。gba-ds.log にも記録されています。送っていただくと、この端末用に GBA DS へ組み込めます。"
+
+#, c-format
 msgid "%d of %d"
 msgstr "%d / %d"
 
-msgid "%d of %d set for %s, kept in controllers.txt beside GBA DS's save states. The line for it is in gba-ds.log too: send it in to have it built into GBA DS for this device."
-msgstr "%2$d 個中 %1$d 個を %3$s に設定しました。GBA DS のステートの隣にある controllers.txt に保存されています。その行は gba-ds.log にもあります。この端末用に GBA DS へ組み込むため、送ってください。"
+#, c-format
+msgid "%d of %d set for %s and saved in controllers.txt next to GBA DS's save states. It's also in gba-ds.log, so you can send it in to have it built into GBA DS for this device."
+msgstr "%3$s のボタンを %2$d 個中 %1$d 個割り当て、GBA DS のステートの隣の controllers.txt に保存しました。gba-ds.log にも記録されています。送っていただくと、この端末用に GBA DS へ組み込めます。"
 
+#, c-format
 msgid "%d on"
 msgstr "%d 個オン"
 
+#, c-format
+msgid "%d patch applied"
+msgid_plural "%d patches applied"
+msgstr[0] "パッチ %d 個を適用"
+
+#, c-format
 msgid "%d RetroArch state here"
 msgid_plural "%d RetroArch states here"
 msgstr[0] "ここに RetroArch のステートが %d 個"
 
+#, c-format
+msgid "%d supported, %d all"
+msgstr "対応 %d 本、全部で %d 本"
+
+#, c-format
+msgctxt "clock"
+msgid "%d:%02d %s"
+msgstr "%3$s%1$d:%2$02d"
+
+#, c-format
 msgid "%s"
 msgstr "%s"
 
-msgid "%s %s. Choose another if RetroArch keeps its states somewhere else."
-msgstr "%s %s。RetroArch がステートを別の場所に保存している場合は、別のフォルダを選んでください。"
+#, c-format
+msgctxt "date"
+msgid "%s %d"
+msgstr "%s%d日"
 
+#, c-format
+msgctxt "date"
+msgid "%s %d, %d"
+msgstr "%3$d年%1$s%2$d日"
+
+#, c-format
+msgid "%s %s. Choose another folder if RetroArch keeps its states somewhere else."
+msgstr "%s: %s。RetroArch のステートが別の場所にある場合は、ほかのフォルダを選んでください。"
+
+#, c-format
 msgid "%s (beside the ROM)"
 msgstr "%s (ROM の隣)"
 
+#, c-format
+msgid "%s alone"
+msgstr "%s だけ"
+
+#, c-format
+msgid "%s doesn't reach the game. Use it for %s"
+msgstr "%s はゲームでは使われません。割り当て先: %s"
+
+#, c-format
 msgid "%s has no button now"
 msgstr "%s にボタンが割り当てられていません"
 
+#, c-format
+msgid "%s is applied after %s: it's made for the game with that patch"
+msgstr "%s は %s の後に適用されます。そのパッチを当てたゲーム用だからです"
+
+#, c-format
 msgid "%s is now Start + Select"
 msgstr "%s は Start + Select になりました"
 
-msgid "%s opens the menu: press another button"
-msgstr "%s でメニューを開きます。別のボタンを押してください"
+#, c-format
+msgid "%s is the hotkey button, with Start, B, R1, L1, X, Up, Down and A. L2 and R2 are held"
+msgstr "%s がホットキーボタンで、Start、B、R1、L1、X、上、下、A と組み合わせます。L2 と R2 は押している間だけ働きます"
 
+#, c-format
+msgid "%s isn't there. Choose where these games are."
+msgstr "%s が見つかりません。ゲームのある場所を選んでください。"
+
+#, c-format
+msgid "%s on"
+msgstr "%s オン"
+
+#, c-format
+msgid "%s opens the menu. Press another button"
+msgstr "%s はメニューを開くボタンです。別のボタンを押してください"
+
+#, c-format
 msgid "%s v%s. Restarting..."
 msgstr "%s v%s。再起動中..."
 
-msgid "%s was %s's: that has no button now"
-msgstr "%s は %s のものでした。ボタンが割り当てられていません"
+#, c-format
+msgid "%s was used by %s, which now has no button"
+msgstr "%s は「%s」に使われていました。その機能には今ボタンがありません"
 
+#, c-format
 msgid "%s, %s"
 msgstr "%s、%s"
 
+#, c-format
 msgid "%s, Select, Start, L3 or R3. Tap to keep it as it is"
 msgstr "%s、Select、Start、L3、R3。タップするとそのままにします"
 
+#, c-format
 msgid "%u of %u achievements unlocked"
 msgstr "実績 %u / %u 解除済み"
 
+#, c-format
+msgid "%u of %u unlocked · %u of %u points · casual"
+msgstr "%u / %u 解除済み · %u / %u ポイント · カジュアル"
+
+#, c-format
+msgid "%u of %u unlocked · %u of %u points · hardcore"
+msgstr "%u / %u 解除済み · %u / %u ポイント · ハードコア"
+
+msgid "+"
+msgstr "+"
+
 msgid ", RetroArch"
 msgstr "、RetroArch"
+
+#, c-format
+msgid ", widescreen %d:%d)"
+msgstr ", ワイド %d:%d)"
+
+msgid "1 change"
+msgstr "変更 1 件"
+
+msgid "1 changed"
+msgstr "1 件変更"
+
+msgid "1 game differs"
+msgstr "1 本は個別設定"
 
 msgid "1 minute"
 msgstr "1 分"
 
 msgid "10 s"
 msgstr "10 s"
+
+msgctxt "clock"
+msgid "12-hour"
+msgstr "12-hour"
 
 msgid "128 ms"
 msgstr "128 ms"
@@ -170,14 +266,32 @@ msgstr "A ボタン (右)"
 msgid "A and B buttons"
 msgstr "A ボタンと B ボタン"
 
-msgid "A game's save already next to it, or in the other type, is copied over the first time you play it. .srm is the type RetroArch uses: choose its saves folder too to share each game's save with it."
-msgstr "ゲームのセーブがすでに隣にある場合や別の形式の場合は、初回プレイ時にコピーされます。.srm は RetroArch の形式です。RetroArch のセーブフォルダも選ぶと、各ゲームのセーブを共有できます。"
+msgid "a button set in Hotkeys (none yet)"
+msgstr "「ホットキー」で決めたボタン (まだありません)"
+
+msgid "A few seconds"
+msgstr "数秒かかります"
+
+msgid "A folder of logos named like your ROM files, as scrapers save them. None chosen yet."
+msgstr "ROM ファイルと同じ名前のロゴが入ったフォルダ (スクレイパーが保存する形式)。まだ選ばれていません。"
+
+msgid "A frame around the picture, GBA DS's own or your own images."
+msgstr "映像のまわりの枠。GBA DS のものか、自分の画像を使えます。"
+
+msgid "a hotkey (none set yet)"
+msgstr "ホットキー (まだ未設定)"
 
 msgid "A new version of GBA DS"
 msgstr "GBA DS の新バージョン"
 
 msgid "A pattern over every pixel, on both screens."
 msgstr "すべてのピクセルに模様を重ねます (両方の画面)。"
+
+msgid "A save already next to a game, or in the other type, is copied over the first time you play it. .srm is RetroArch's type. Choose its saves folder too to share saves with it."
+msgstr "ゲームの隣にあるセーブや、もう一方の形式のセーブは、最初に遊ぶときにコピーされます。.srm は RetroArch の形式です。セーブを共有するには、RetroArch のセーブフォルダも選んでください。"
+
+msgid "A to Z"
+msgstr "A〜Z"
 
 msgid "A: the one lit above. Y: all games. X: undo this game's value"
 msgstr "A: 上で選択中の値。Y: すべてのゲーム。X: このゲームの値を元に戻す"
@@ -188,41 +302,78 @@ msgstr "実績を解除しました"
 msgid "Achievements"
 msgstr "実績"
 
-msgid "Add a note (optional): what happened, and what you expected to happen."
-msgstr "メモを追加 (任意): 何が起きたか、どうなるはずだったか。"
+msgid "Achievements aren't available for Game Boy games yet"
+msgstr "ゲームボーイのゲームではまだ実績を利用できません"
 
-msgid "Adds GBA DS to the emulators for Game Boy Advance games in EmulationStation. Pick it for one game (its Advanced Game Options > Emulator) or for all of them (the system's advanced settings). The other emulators keep working as before."
-msgstr "EmulationStation のゲームボーイアドバンス用エミュレータに GBA DS を追加します。1 本のゲーム (詳細ゲームオプション > エミュレータ) またはすべてのゲーム (システムの詳細設定) で選べます。ほかのエミュレータはこれまでどおり使えます。"
+msgid "Add a note if you like. What happened, and what did you expect?"
+msgstr "よければメモを書いてください。何が起きましたか？どうなると思っていましたか？"
 
-msgid "All"
-msgstr "すべて"
+msgid "Adds GBA DS to EmulationStation's emulators for Game Boy Advance games. Pick it for one game (Advanced Game Options > Emulator) or for all of them (the system's advanced settings). Your other emulators keep working."
+msgstr "EmulationStation のゲームボーイアドバンス用エミュレータに GBA DS を追加します。1 本だけ (ゲームの詳細設定 > エミュレータ) でも、全部 (システムの詳細設定) でも選べます。ほかのエミュレータもそのまま使えます。"
 
+msgid "Advanced options"
+msgstr "詳細オプション"
+
+#, c-format
 msgid "All %u achievements unlocked"
 msgstr "%u 個の実績をすべて解除"
 
 msgid "All games"
 msgstr "すべてのゲーム"
 
-msgid "Already the value for all games"
-msgstr "すべてのゲームの値と同じです"
+#, c-format
+msgid "All games use %s"
+msgstr "すべてのゲームでは: %s"
+
+#, c-format
+msgid "All games use %s (the default)"
+msgstr "すべてのゲームでは: %s (初期値)"
+
+msgid "All settings"
+msgstr "すべての設定"
+
+msgid "Allowed. RAOfflineProxy can now set the server. You can turn it off here at any time."
+msgstr "許可しました。RAOfflineProxy がサーバーを設定できます。ここでいつでもオフにできます。"
+
+msgid "Already the all-games value"
+msgstr "すでにすべてのゲームの値です"
+
+msgid "Also per-game"
+msgstr "ほかにゲームごと"
 
 msgid "Always"
 msgstr "常にオン"
 
+#, c-format
+msgid "Always on and applied first, RetroArch's way (a patch with the ROM's name). %s"
+msgstr "RetroArch と同じく、常にオンで最初に適用されます (ROM と同じ名前のパッチ)。%s"
+
 msgid "Always on here"
 msgstr "ここでは常にオン"
 
-msgid "Always on in this game: it needs it for full speed"
-msgstr "このゲームでは常にオン: フルスピードに必要です"
+msgid "Always on in this game, which needs it for full speed"
+msgstr "このゲームでは常にオンです。本来の速さに必要なためです"
 
-msgid "Always on, applied first (RetroArch's way: a patch named as the ROM). %s"
-msgstr "常にオンで、最初に適用されます (RetroArch 方式: ROM と同名のパッチ)。%s"
+msgid "Always show all options"
+msgstr "常にすべてのオプションを表示"
 
 msgid "AM"
 msgstr "午前"
 
-msgid "An xdelta made with compression, which GBA DS can't read: patch the ROM with it beforehand, or make it again without (xdelta3 -S none)"
-msgstr "圧縮付きの xdelta は GBA DS では読み込めません。先に ROM へパッチを当てるか、圧縮なしで作り直してください (xdelta3 -S none)"
+#, c-format
+msgid "Android couldn't install the update (%s)."
+msgstr "Android がアップデートをインストールできませんでした (%s)。"
+
+msgid "Android couldn't install the update."
+msgstr "Androidはアップデートをインストールできませんでした。"
+
+#, c-format
+msgid "Android won't install v%s over this copy of GBA DS, because it was signed with a different key (a test build?). Uninstall GBA DS, then install the new version from github.com/kyannon/gba-ds/releases. Your files in the GBA DS folder are kept."
+msgstr "この GBA DS は別の鍵で署名されているため (テスト版かもしれません)、Android は v%s を上書きインストールできません。GBA DS をアンインストールしてから、github.com/kyannon/gba-ds/releases の新しいバージョンをインストールしてください。GBA DS フォルダのファイルは残ります。"
+
+#, c-format
+msgid "Android won't install v%s over this copy of GBA DS, because this copy is a newer test build and Android can't go back. Keep this one, or uninstall GBA DS and install v%s from github.com/kyannon/gba-ds/releases. Your files in the GBA DS folder are kept."
+msgstr "この GBA DS は v%s より新しいテスト版で、Android は前のバージョンに戻せないため、上書きインストールできません。このまま使うか、GBA DS をアンインストールして github.com/kyannon/gba-ds/releases から v%s をインストールしてください。GBA DS フォルダのファイルは残ります。"
 
 msgid "Android's installer couldn't be reached"
 msgstr "Android のインストーラーに接続できませんでした"
@@ -233,49 +384,76 @@ msgstr "別のエミュレータの"
 msgid "Apr"
 msgstr "4月"
 
-msgid "Are You Sure?"
+msgid "Are you sure?"
 msgstr "よろしいですか？"
 
-msgid "Are you sure? A: switch it %s now and carry on from here. Y: not yet (more changes first). B: call it off"
-msgstr "よろしいですか？ A: 今すぐ %s にしてここから続ける。Y: まだしない (ほかにも変更する)。B: 取り消す"
+msgid "Are you sure? Allow RAOfflineProxy"
+msgstr "よろしいですか？ RAOfflineProxy を許可する"
 
-msgid "Are you sure? A: use them now and carry on from here. B: call it off"
-msgstr "よろしいですか？ A: 今すぐ使ってここから続ける。B: 取り消す"
+msgid "Are you sure? Choose it again"
+msgstr "よろしいですか？もう一度選んでください"
 
 msgid "Are you sure? Delete them"
 msgstr "よろしいですか？ 削除する"
 
+#, c-format
+msgid "Are you sure? Press A to switch it %s now and carry on from here, Y to make more changes first, or B to cancel"
+msgstr "よろしいですか？A で今すぐ%sにしてここから続けます。先にほかも変更するなら Y、やめるなら B を押してください"
+
+msgid "Are you sure? Press A to use them now and carry on from here, or B to cancel"
+msgstr "よろしいですか？A で今すぐ適用してここから続けます。やめるなら B を押してください"
+
 msgid "Are you sure? Reset settings"
 msgstr "よろしいですか？ 設定をリセット"
 
-msgid "Are you sure? Save your game first. A: restart %s it now. Y: not yet (more changes first). B: call it off"
-msgstr "よろしいですか？ 先にゲームをセーブしてください。A: 今すぐ%sで再起動。Y: まだしない (ほかにも変更する)。B: 取り消す"
+msgid "Are you sure? Save your game first. Press A to download it, switch it on and restart, or B to cancel"
+msgstr "よろしいですか？先にゲームをセーブしてください。A でダウンロードしてオンにし、再起動します。やめるなら B を押してください"
 
-msgid "Are you sure? Save your game first. A: restart now. B: call it off"
-msgstr "よろしいですか？ 先にゲームをセーブしてください。A: 今すぐ再起動。B: 取り消す"
+#, c-format
+msgid "Are you sure? Save your game first. Press A to restart %s it now, Y to make more changes first, or B to cancel"
+msgstr "よろしいですか？先にゲームをセーブしてください。A で今すぐ再起動します (%s)。先にほかも変更するなら Y、やめるなら B を押してください"
 
-msgid "Are you sure? Touch it again to delete every game's own settings. Anything else cancels."
-msgstr "よろしいですか？ もう一度タッチすると、ゲームごとの設定をすべて削除します。それ以外は取り消します。"
+msgid "Are you sure? Save your game first. Press A to restart now, or B to cancel"
+msgstr "よろしいですか？先にゲームをセーブしてください。A で今すぐ再起動、やめるなら B を押してください"
 
-msgid "Are you sure? Touch it again to put every setting back to its default. Anything else cancels."
-msgstr "よろしいですか？ もう一度タッチすると、すべての設定を初期値に戻します。それ以外は取り消します。"
+msgid "Are you sure? Tap it again to delete every game's per-game settings. Anything else cancels."
+msgstr "よろしいですか？もう一度タップすると、全ゲームのゲームごとの設定を削除します。それ以外の操作でキャンセルします。"
+
+msgid "Are you sure? Tap it again to put every setting back to its default. Anything else cancels."
+msgstr "よろしいですか？もう一度タップすると、すべての設定を初期値に戻します。それ以外の操作でキャンセルします。"
 
 msgid "As fast as it goes"
 msgstr "可能な限り速く"
 
+msgid "As GBA"
+msgstr "GBA と同じ"
+
 msgid "As the game started"
 msgstr "ゲーム開始時のまま"
+
+msgid "Attach it to a new issue on GitHub"
+msgstr "GitHub の新しい Issue に添付します"
+
+msgctxt "patch kind"
+msgid "audio"
+msgstr "サウンド"
 
 msgid "Aug"
 msgstr "8月"
 
+msgid "Auto"
+msgstr "自動"
+
+msgid "Auto save"
+msgstr "オートセーブ"
+
 msgid "Auto-load"
 msgstr "自動ロード"
 
-msgid "Auto-Load: Off"
+msgid "Auto-load: Off"
 msgstr "自動ロード: オフ"
 
-msgid "Auto-Load: On"
+msgid "Auto-load: On"
 msgstr "自動ロード: オン"
 
 msgid "Automatic"
@@ -287,8 +465,8 @@ msgstr "自動チェック: オフ"
 msgid "Automatic checks: On"
 msgstr "自動チェック: オン"
 
-msgid "Automatic follows the system. Text that isn't translated yet stays in English."
-msgstr "「自動」はシステムの言語に従います。まだ翻訳されていない文章は英語のままです。"
+msgid "Automatic follows your system's language. Anything not translated yet stays in English."
+msgstr "「自動」はシステムの言語に合わせます。まだ翻訳されていないものは英語で表示されます。"
 
 msgid "B (bottom) button"
 msgstr "B ボタン (下)"
@@ -296,17 +474,45 @@ msgstr "B ボタン (下)"
 msgid "Back"
 msgstr "戻る"
 
+msgid "back"
+msgstr "戻る"
+
 msgid "Back online"
 msgstr "オンラインに復帰"
 
+#, c-format
 msgid "Back to %s and the buttons it started with"
 msgstr "%s と、開始時のボタンに戻す"
+
+msgid "Back to GBA DS's own bezel colors."
+msgstr "GBA DS 本来のベゼルの色に戻します。"
+
+msgid "Back to the all-games value"
+msgstr "すべてのゲームの値に戻しました"
 
 msgid "BananaOS's systems list has no Game Boy Advance entry."
 msgstr "BananaOS のシステム一覧にゲームボーイアドバンスの項目がありません。"
 
+msgid "Behind the logo when it's all the second screen shows. Black blends in on OLED screens."
+msgstr "2 画面目がロゴだけのときの背景。黒は OLED 画面になじみます。"
+
+msgid "Bezel"
+msgstr "ベゼル"
+
+msgid "Bezel colors"
+msgstr "ベゼルの色"
+
+msgid "Bezel colors and logo"
+msgstr "ベゼルの色とロゴ"
+
 msgid "Bezel logo"
 msgstr "ベゼルのロゴ"
+
+msgid "Bezel on"
+msgstr "ベゼルを付ける画面"
+
+msgid "Black"
+msgstr "黒"
 
 msgid "Blue"
 msgstr "青"
@@ -314,13 +520,16 @@ msgstr "青"
 msgid "Both screens"
 msgstr "両方の画面"
 
+msgid "Both, automatic"
+msgstr "両方、自動"
+
 msgid "Bottom screen"
 msgstr "下画面"
 
 msgid "Bottom screen brightness"
 msgstr "下画面の明るさ"
 
-msgid "Bug Report"
+msgid "Bug report"
 msgstr "バグ報告"
 
 msgid "Bug report saved in bug-reports"
@@ -329,41 +538,85 @@ msgstr "バグ報告を bug-reports に保存しました"
 msgid "Bug report saved in bug-reports."
 msgstr "バグ報告を bug-reports に保存しました。"
 
+msgid "Bug reports aren't available in hardcore mode."
+msgstr "ハードコアモードではバグ報告は使えません。"
+
+msgid "Button layout"
+msgstr "ボタン配置"
+
 msgid "Buttons"
 msgstr "ボタン"
 
 msgid "Buttons mapped"
 msgstr "ボタンを割り当てました"
 
+msgid "Buttons on this device"
+msgstr "この端末のボタン"
+
 msgid "Can't be read"
 msgstr "読み込めません"
 
-msgid "Can't be read: not a patch, or damaged"
-msgstr "読み込めません: パッチではないか、破損しています"
+msgid "Can't be read. It's not a patch, or it's damaged"
+msgstr "読み込めません。パッチではないか、壊れています"
 
 msgid "Can't find the GBA DS folder."
 msgstr "GBA DS のフォルダが見つかりません。"
 
-msgid "Can't reach GBA DS's folder, using %s for now: %s"
-msgstr "GBA DS のフォルダにアクセスできないため、当面 %s を使います: %s"
+#, c-format
+msgid "Can't reach GBA DS's folder, so using %s for now (%s)"
+msgstr "GBA DS のフォルダにアクセスできないため、今は %s を使います (%s)"
 
 msgid "Can't rewind further"
 msgstr "これ以上巻き戻せません"
 
-msgid "Can't save files here: no states, logos or screenshots"
-msgstr "ここにはファイルを保存できません: ステート、ロゴ、スクリーンショットなし"
+msgid "Can't save files here, so no states, logos or screenshots"
+msgstr "ここにはファイルを保存できないため、ステート、ロゴ、スクリーンショットは使えません"
 
-msgid "Can't save in the chosen folder, files not moved: %s"
-msgstr "選択したフォルダに保存できないため、ファイルは移動していません: %s"
+#, c-format
+msgid "Can't save in the chosen folder, so no files were moved (%s)"
+msgstr "選んだフォルダに保存できないため、ファイルは移動していません (%s)"
 
 msgid "Cancel"
 msgstr "キャンセル"
 
+msgid "Center"
+msgstr "中央"
+
 msgid "Centered"
 msgstr "中央"
 
-msgid "Changes some of the same bytes as %s, and goes over it there: they may not work together"
-msgstr "%s と同じバイトを一部変更し、その部分を上書きします。一緒に使えない可能性があります"
+msgid "Change"
+msgstr "変更"
+
+#, c-format
+msgid "Change %s for which games?"
+msgstr "「%s」をどのゲームで変更しますか？"
+
+msgid "Change for this game or all games"
+msgstr "このゲームか全ゲームで変更"
+
+msgid "Change the look in a game with"
+msgstr "ゲーム中に見た目を変えるには"
+
+msgid "Change this and hotkeys later in the Controls menu."
+msgstr "ホットキーと一緒に、あとで「操作」メニューで変えられます。"
+
+msgid "Change this later in the Layout menu."
+msgstr "あとで「レイアウト」メニューで変えられます。"
+
+msgid "Change view"
+msgstr "表示を変更"
+
+#, c-format
+msgid "Changes here are for %s. Press A, or hold a row, to change for this game or all games."
+msgstr "ここでの変更は %s に適用されます。A を押すか行を長押しすると、このゲームかすべてのゲームかを選べます。"
+
+msgid "Changes here are for every game. Per-game settings are in each game's pause menu."
+msgstr "ここでの変更はすべてのゲームに適用されます。ゲームごとの設定は、各ゲームのポーズメニューにあります。"
+
+#, c-format
+msgid "Changes some of the same bytes as %s and overwrites it there, so they may not work together"
+msgstr "%s と同じバイトの一部を上書きするため、一緒には動かない場合があります"
 
 msgid "Cheats"
 msgstr "チート"
@@ -377,80 +630,163 @@ msgstr "gba-ds.cfg の ra_username と ra_password を確認してください"
 msgid "Check the account in EmulationStation's RetroAchievements settings"
 msgstr "EmulationStation の RetroAchievements 設定でアカウントを確認してください"
 
+msgid "Choose"
+msgstr "選ぶ"
+
+msgid "choose"
+msgstr "決定"
+
+msgid "Choose a folder"
+msgstr "フォルダを選択"
+
 msgid "Choose a folder in Android's file picker..."
 msgstr "Android のファイルピッカーでフォルダを選択..."
 
-msgid "Choose GBA DS folder"
+msgid "Choose a ROM folder"
+msgstr "ROM フォルダを選択"
+
+msgid "Choose a save folder"
+msgstr "セーブフォルダを選択"
+
+msgid "Choose GBA DS's folder"
 msgstr "GBA DS のフォルダを選択"
 
-msgid "Choose it again to close %s: %s"
-msgstr "もう一度選ぶと %s を閉じます: %s"
+msgid "Choose how to show both screens first"
+msgstr "先に両画面の表示方法を選んでください"
+
+msgid "Choose it again for hardcore. The game restarts, without cheats, loading or fast forward."
+msgstr "もう一度選ぶとハードコアになります。ゲームは再起動し、チート、ロード、早送りは使えません。"
+
+#, c-format
+msgid "Choose it again to close %s (%s)"
+msgstr "もう一度選ぶと %s を閉じます (%s)"
 
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr "もう一度選ぶと再起動します。未セーブの進行は失われます"
 
-msgid "Choose ROM folder"
-msgstr "ROM フォルダを選択"
+msgid "Choose it again to switch to casual. The game restarts."
+msgstr "もう一度選ぶとカジュアルに切り替わります。ゲームは再起動します。"
 
-msgid "Choose save folder"
-msgstr "セーブフォルダを選択"
+msgid "Choose what each of this device's buttons does."
+msgstr "この端末の各ボタンの働きを選びます。"
 
-msgid "Chosen folder is inside GBA DS's own, files not moved: %s"
-msgstr "選択したフォルダは GBA DS 自身のフォルダ内にあるため、ファイルは移動していません: %s"
+msgid "Choose your control scheme"
+msgstr "操作方法を選んでください"
 
-msgid "Chosen folder not found, files not moved: %s"
-msgstr "選択したフォルダが見つからないため、ファイルは移動していません: %s"
+msgid "Choose your folders in Settings > System > GBA folder."
+msgstr "設定 > システム > GBA フォルダ でフォルダを選んでください。"
 
-msgid "Chosen here:"
-msgstr "ここで選択:"
+msgid "Choose your language"
+msgstr "言語を選んでください"
 
-msgid "Close Game"
-msgstr "ゲームを終了"
+msgid "Choosing..."
+msgstr "選択中..."
+
+#, c-format
+msgid "Chosen folder not found, so no files were moved (%s)"
+msgstr "選んだフォルダが見つからないため、ファイルは移動していません (%s)"
+
+msgid "Chosen here"
+msgstr "ここで選択"
+
+msgid "Close"
+msgstr "閉じる"
+
+#, c-format
+msgid "Close %s?"
+msgstr "%s を閉じますか？"
+
+msgid "Close game"
+msgstr "ゲームを閉じる"
 
 msgid "Close GBA DS"
 msgstr "GBA DS を終了"
 
-msgid "Closest to gap"
-msgstr "隙間に寄せる"
+msgid "Close to the hinge"
+msgstr "ヒンジ寄り"
 
 msgid "Closing a game saves where you are."
 msgstr "ゲームを閉じると現在位置がセーブされます。"
 
-msgid "Color"
-msgstr "色"
-
+msgctxt "patch kind"
 msgid "color"
 msgstr "色"
 
 msgid "Color correction"
 msgstr "色補正"
 
-msgid "Color Correction: Off"
+msgid "Color correction: Off"
 msgstr "色補正: オフ"
 
-msgid "Color Correction: On"
+msgid "Color correction: On"
 msgstr "色補正: オン"
 
-msgid "Colors as a Game Boy Advance's screen showed them."
-msgstr "ゲームボーイアドバンスの画面に近い色合い。"
+msgid "Colors as they looked on a real GBA screen."
+msgstr "実際の GBA の画面で見えた色にします。"
 
-msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs; open it again afterwards. If Android asks first, allow GBA DS to install apps."
-msgstr "Android のインストーラーで v%s への更新を確認してください。インストール中は Android が GBA DS を終了します。完了後にもう一度開いてください。Android が先に確認してきた場合は、GBA DS にアプリのインストールを許可してください。"
+msgid "Colors for Game Boy games. The same as GBA games, none, or as a Game Boy Color or a GBA screen showed them."
+msgstr "ゲームボーイのゲームの色。GBA のゲームと同じ、なし、またはゲームボーイカラーや GBA の画面風から選べます。"
+
+#, c-format
+msgid "Confirm the update to v%s in Android's installer. Android closes GBA DS while it installs, so open it again afterwards. If Android asks, allow GBA DS to install apps."
+msgstr "Android のインストーラーで v%s への更新を確認してください。インストール中は GBA DS が閉じるので、終わったら開き直してください。Android に聞かれたら、GBA DS にアプリのインストールを許可してください。"
+
+msgid "Controller over the screen"
+msgstr "画面を覆うコントローラー"
 
 msgid "Controls"
 msgstr "操作"
 
+#, c-format
 msgid "Couldn't change %s."
 msgstr "%s を変更できませんでした。"
 
-msgid "Couldn't change the files in %s/custom_systems: allow GBA DS All files access in Android's settings."
-msgstr "%s/custom_systems のファイルを変更できませんでした。Android の設定で GBA DS にすべてのファイルへのアクセスを許可してください。"
+#, c-format
+msgid "Couldn't change the files in %s/custom_systems. Allow GBA DS All files access in Android's settings."
+msgstr "%s/custom_systems のファイルを変更できませんでした。Android の設定で GBA DS に「すべてのファイルへのアクセス」を許可してください。"
+
+#, c-format
+msgid "Couldn't check for updates (%s)."
+msgstr "アップデートを確認できませんでした (%s)。"
+
+msgid "Couldn't check for updates."
+msgstr "アップデートを確認できませんでした。"
 
 msgid "Couldn't connect"
 msgstr "接続できませんでした"
 
+msgid "Couldn't download it"
+msgstr "ダウンロードできませんでした"
+
+#, c-format
+msgid "Couldn't download it (%s)"
+msgstr "ダウンロードできませんでした (%s)"
+
+#, c-format
+msgid "Couldn't download it (the server said %d)"
+msgstr "ダウンロードできませんでした (サーバーの応答: %d)"
+
+#, c-format
+msgid "Couldn't download the update (%s)."
+msgstr "アップデートをダウンロードできませんでした (%s)。"
+
+#, c-format
+msgid "Couldn't download them (%s)"
+msgstr "ダウンロードできませんでした (%s)"
+
+#, c-format
+msgid "Couldn't download them (the server said %d)"
+msgstr "ダウンロードできませんでした (サーバーの応答: %d)"
+
 msgid "Couldn't find GBA DS's folder."
 msgstr "GBA DS のフォルダが見つかりませんでした。"
+
+msgid "Couldn't get libretro's list of cheats. Is Wi-Fi on?"
+msgstr "libretro のチート一覧を取得できませんでした。Wi-Fi はオンですか？"
+
+#, c-format
+msgid "Couldn't install the update (%s)."
+msgstr "アップデートをインストールできませんでした (%s)。"
 
 msgid "Couldn't keep that choice."
 msgstr "その選択を保持できませんでした。"
@@ -461,8 +797,9 @@ msgstr "実績を読み込めませんでした"
 msgid "Couldn't load the game"
 msgstr "ゲームを読み込めませんでした"
 
-msgid "Couldn't move GBA DS's files, they stay in %s"
-msgstr "GBA DS のファイルを移動できませんでした。%s に残っています"
+#, c-format
+msgid "Couldn't move GBA DS's files, so they stay in %s"
+msgstr "GBA DS のファイルを移動できなかったため、%s に残っています"
 
 msgid "Couldn't open the file picker."
 msgstr "ファイルピッカーを開けませんでした。"
@@ -476,17 +813,36 @@ msgstr "設定ファイルを削除できませんでした。"
 msgid "Couldn't save"
 msgstr "セーブできませんでした"
 
+msgid "Couldn't save it in the patches folder"
+msgstr "パッチフォルダに保存できませんでした"
+
 msgid "Couldn't save the bug report."
 msgstr "バグ報告を保存できませんでした。"
 
+msgid "Couldn't save them in the cheats folder"
+msgstr "チートフォルダに保存できませんでした"
+
+#, c-format
 msgid "Couldn't sign in as %s%s%s. Sign in to try again."
 msgstr "%s%s%s としてサインインできませんでした。もう一度サインインしてください。"
 
+#, c-format
+msgid "Couldn't start installing the update (%s)."
+msgstr "アップデートのインストールを開始できませんでした (%s)。"
+
+msgid "Couldn't start the download."
+msgstr "ダウンロードを開始できませんでした。"
+
+#, c-format
 msgid "Couldn't write %s."
 msgstr "%s に書き込めませんでした。"
 
+#, c-format
 msgid "Couldn't write to %s."
 msgstr "%s に書き込めませんでした。"
+
+msgid "Crisp pixels"
+msgstr "くっきりドット"
 
 msgid "Custom"
 msgstr "カスタム"
@@ -494,23 +850,23 @@ msgstr "カスタム"
 msgid "Custom logos"
 msgstr "カスタムロゴ"
 
-msgid "Custom Logos: Do Not Use"
-msgstr "カスタムロゴ: 使わない"
-
-msgid "Custom Logos: Full Detail"
+msgid "Custom logos: Full detail"
 msgstr "カスタムロゴ: 高精細"
 
-msgid "Custom Logos: Pixelated"
-msgstr "カスタムロゴ: ドット"
+msgid "Custom logos: Not used"
+msgstr "カスタムロゴ: 未使用"
 
-msgid "D-pad"
-msgstr "十字キー"
+msgid "Custom logos: Pixelated"
+msgstr "カスタムロゴ: ドット"
 
 msgid "D-pad down"
 msgstr "十字キー 下"
 
 msgid "D-pad left"
 msgstr "十字キー 左"
+
+msgid "D-pad picks a color   L1 / R1 hue   X presets   Y hex"
+msgstr "十字キー 色を選ぶ   L1 / R1 色相   X プリセット   Y 16 進数"
 
 msgid "D-pad right"
 msgstr "十字キー 右"
@@ -521,47 +877,126 @@ msgstr "十字キー 上"
 msgid "Dark"
 msgstr "ダーク"
 
-msgid "Darkens the bottom screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "下画面を暗くします (このアプリ内のみ)。端末本体の明るさはそのままで、それを超えることはできません。"
+msgctxt "sun"
+msgid "Dark"
+msgstr "暗い"
 
-msgid "Darkens the top screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "上画面を暗くします (このアプリ内のみ)。端末本体の明るさはそのままで、それを超えることはできません。"
+msgid "Dark gray"
+msgstr "ダークグレー"
+
+msgid "Darkens the bottom screen within GBA DS only. Your device's own brightness isn't changed."
+msgstr "GBA DS の中だけで下画面を暗くします。端末自体の明るさは変わりません。"
+
+msgid "Darkens the top screen within GBA DS only. Your device's own brightness isn't changed."
+msgstr "GBA DS の中だけで上画面を暗くします。端末自体の明るさは変わりません。"
+
+msgid "data_dir must be a full path (/...), so it isn't used"
+msgstr "data_dir はフルパス (/...) で指定する必要があるため、使われません"
 
 msgid "Dec"
 msgstr "12月"
 
+msgid "Default"
+msgstr "初期値"
+
+msgid "Default (GBA)"
+msgstr "標準 (GBA)"
+
 msgid "Del"
+msgstr "削除"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "delete"
 msgstr "削除"
 
 msgid "Delete per-game settings"
 msgstr "ゲームごとの設定を削除"
 
+#, c-format
 msgid "Deleted the settings of %d games."
 msgstr "%d 本のゲームの設定を削除しました。"
 
 msgid "Deleted the settings of 1 game."
 msgstr "1 本のゲームの設定を削除しました。"
 
+msgctxt "patch kind"
+msgid "difficulty"
+msgstr "難易度"
+
+msgid "Discard changes"
+msgstr "変更を破棄"
+
 msgid "Display"
 msgstr "表示"
+
+msgid "DMG"
+msgstr "DMG"
 
 msgid "Done"
 msgstr "完了"
 
-msgid "Done (No Note)"
+msgid "done"
+msgstr "完了"
+
+msgid "Done (no note)"
 msgstr "完了 (メモなし)"
+
+#, c-format
+msgid "Done. %d cheats for this game"
+msgstr "完了。このゲームのチートは %d 個です"
+
+msgid "Dot matrix"
+msgstr "ドットマトリクス"
 
 msgid "Down"
 msgstr "下"
 
+#, c-format
+msgid "Download %s"
+msgstr "%s をダウンロード"
+
+msgid "Download cheats from libretro"
+msgstr "libretro からチートをダウンロード"
+
+#, c-format
+msgid "Download widescreen %d:%d"
+msgstr "ワイド %d:%d をダウンロード"
+
+msgid "Downloaded, but it doesn't fit this ROM, so it's left off"
+msgstr "ダウンロードしましたが、この ROM に合わないためオフのままです"
+
+#, c-format
+msgid "Downloaded. Up to %d patches can be on at once, so switch one off first"
+msgstr "ダウンロードしました。同時にオンにできるパッチは %d 個までなので、先に 1 個オフにしてください"
+
 msgid "Downloading"
 msgstr "ダウンロード中"
+
+msgid "Downloading cheats from libretro..."
+msgstr "libretro からチートをダウンロード中..."
+
+msgid "Downloading the patch..."
+msgstr "パッチをダウンロード中..."
+
+msgid "Downloading the widescreen patch..."
+msgstr "ワイドパッチをダウンロード中..."
+
+msgid "Dual-mode games"
+msgstr "両対応ソフト"
 
 msgid "Earn achievements in casual mode with your retroachievements.org account. GBA DS keeps a sign-in token, not your password."
 msgstr "retroachievements.org のアカウントでカジュアルモードの実績を獲得できます。GBA DS が保持するのはサインイン用トークンで、パスワードではありません。"
 
 msgid "Edge stretch"
 msgstr "端を引き伸ばし"
+
+msgid "Empty"
+msgstr "空"
+
+msgid "Enabled"
+msgstr "有効"
 
 msgid "English"
 msgstr "English"
@@ -571,6 +1006,9 @@ msgstr "ユーザー名とパスワードの両方を入力してください。
 
 msgid "Enter your account in the sign-in box..."
 msgstr "サインインのボックスでアカウントを入力..."
+
+msgid "Equal"
+msgstr "均等"
 
 msgid "ES-DE's folder wasn't found."
 msgstr "ES-DE のフォルダが見つかりませんでした。"
@@ -590,6 +1028,15 @@ msgstr "すべてのボタンをスキップしたため、何も変わりませ
 msgid "Every second"
 msgstr "1 秒ごと"
 
+msgid "Every setting above goes back to the value for all games. Patches and cheats stay as they are."
+msgstr "上の設定はすべて「すべてのゲーム」の値に戻ります。パッチとチートはそのままです。"
+
+msgid "Every Settings tab opens with its advanced options showing."
+msgstr "設定の各タブを、詳細オプションも表示した状態で開きます。"
+
+msgid "External controller"
+msgstr "外付けコントローラー"
+
 msgid "Fails"
 msgstr "失敗"
 
@@ -599,62 +1046,154 @@ msgstr "速い (毎秒 20 回)"
 msgid "Fast forward"
 msgstr "早送り"
 
-msgid "Fast Forward: %dx"
+msgid "Fast forward (hold)"
+msgstr "早送り (押している間)"
+
+msgid "Fast forward is off in the settings."
+msgstr "早送りは設定でオフになっています。"
+
+msgid "Fast forward isn't available in hardcore mode."
+msgstr "ハードコアモードでは早送りは使えません。"
+
+msgid "Fast forward on/off"
+msgstr "早送りのオン/オフ"
+
+#, c-format
+msgid "Fast forward: %dx"
 msgstr "早送り: %dx"
 
-msgid "Fast Forward: Max"
+msgid "Fast forward: Max"
 msgstr "早送り: 最大"
 
-msgid "Fast Forward: Off"
+msgid "Fast forward: Off"
 msgstr "早送り: オフ"
+
+msgid "Fast forward: Off in hardcore"
+msgstr "早送り: ハードコアではオフ"
 
 msgid "Fast forwarding..."
 msgstr "早送り中..."
 
+msgid "Faster CPU"
+msgstr "CPU 高速化"
+
+msgid "Favorite"
+msgstr "お気に入り"
+
+msgid "Favorites are listed first."
+msgstr "お気に入りはリストの先頭に表示されます。"
+
 msgid "Feb"
 msgstr "2月"
 
-msgid "First run only. B: back"
-msgstr "初回のみ。B: 戻る"
+msgid "Find the ZIP file on your device"
+msgstr "端末にある ZIP ファイルを探します"
+
+#, c-format
+msgid "First-time setup, step %d of %d"
+msgstr "初回設定 ステップ %d / %d"
+
+msgid "Fit"
+msgstr "フィット"
+
+msgid "Fit to screen"
+msgstr "画面に合わせる"
 
 msgid "Folders"
 msgstr "フォルダ"
 
-msgid "Folders, accounts, updates"
-msgstr "フォルダ、アカウント、更新"
+msgid "Follows how you hold the phone, and Android's rotation lock."
+msgstr "スマホの向きと Android の画面回転ロックに従います。"
 
-msgid "Follows how you hold the phone, and Android's own rotation lock."
-msgstr "端末の持ち方と Android の回転ロックに従います。"
+msgctxt "patch kind"
+msgid "font"
+msgstr "フォント"
+
+msgid "For a controller that covers the bottom of a phone held upright, like the 8BitDo FlipPad. The screens move up above it."
+msgstr "縦持ちのスマホの下側を覆う 8BitDo FlipPad のようなコントローラー用です。画面がその上に移ります。"
+
+msgid "For games that ran slowly on a GBA. A faster CPU makes them run as smoothly as intended."
+msgstr "GBA で動きが遅かったゲーム用です。CPU を速くすると、本来のなめらかさで動きます。"
+
+msgid "Found on this device"
+msgstr "この端末で検出"
+
+msgid "FPS (two sticks)"
+msgstr "FPS (スティック 2 本)"
+
+msgid "Frame"
+msgstr "枠"
 
 msgid "Frame buffer"
 msgstr "フレームバッファ"
 
-msgid "Frame Buffer: Always on here"
+msgid "Frame buffer: Always on here"
 msgstr "フレームバッファ: ここでは常にオン"
 
-msgid "Frame Buffer: Off"
+msgid "Frame buffer: Off"
 msgstr "フレームバッファ: オフ"
 
-msgid "Frame Buffer: On"
+msgid "Frame buffer: On"
 msgstr "フレームバッファ: オン"
 
-msgid "Frames a second above the game, all the time."
-msgstr "ゲームの上に常にフレームレートを表示します。"
+msgid "From RetroArch's settings"
+msgstr "RetroArch の設定から"
 
-msgid "From RetroArch's settings:"
-msgstr "RetroArch の設定から:"
+msgctxt "sun"
+msgid "Full"
+msgstr "最大"
 
 msgid "Full detail"
 msgstr "高精細"
 
-msgid "Full Width"
-msgstr "幅いっぱい"
+msgctxt "patch kind"
+msgid "full screen"
+msgstr "フルスクリーン"
 
 msgid "Game"
 msgstr "ゲーム"
 
+msgid "Game 1"
+msgstr "ゲーム 1"
+
+msgid "Game 2"
+msgstr "ゲーム 2"
+
+msgid "Game 3"
+msgstr "ゲーム 3"
+
 msgid "Game below"
 msgstr "ゲームを下に"
+
+msgid "Game Boy Advance"
+msgstr "ゲームボーイアドバンス"
+
+msgid "Game Boy Color"
+msgstr "ゲームボーイカラー"
+
+msgid "Game Boy Color folder"
+msgstr "ゲームボーイカラーのフォルダ"
+
+msgid "Game Boy Color games"
+msgstr "ゲームボーイカラーのゲーム"
+
+msgid "Game Boy folder"
+msgstr "ゲームボーイのフォルダ"
+
+msgid "Game Boy games"
+msgstr "ゲームボーイのゲーム"
+
+msgid "Game Boy Player"
+msgstr "ゲームボーイプレーヤー"
+
+msgid "Game Boy Player counts when the game starts again."
+msgstr "ゲームボーイプレーヤーはゲームを再起動したときに有効になります。"
+
+msgid "Game Boy screen"
+msgstr "ゲームボーイの画面"
+
+msgid "GAME COMPLETED"
+msgstr "ゲームクリア"
 
 msgid "Game names"
 msgstr "ゲーム名"
@@ -662,29 +1201,70 @@ msgstr "ゲーム名"
 msgid "Game on top"
 msgstr "ゲームを上に"
 
+msgid "Game only"
+msgstr "ゲームのみ"
+
+msgid "Game options"
+msgstr "ゲームオプション"
+
 msgid "Game restarted"
 msgstr "ゲームを再起動しました"
 
 msgid "Game screen scale"
 msgstr "ゲーム画面の拡大率"
 
-msgid "Games"
-msgstr "ゲーム"
+msgid "Game screen size"
+msgstr "ゲーム画面のサイズ"
 
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept in %s."
-msgstr "ゲームは %s から読み込みます (サブフォルダも対象)。セーブ (%s) は %s に保存されます。"
+msgid "Gameplay screen"
+msgstr "ゲームの画面"
 
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept next to the games."
-msgstr "ゲームは %s から読み込みます (サブフォルダも対象)。セーブ (%s) はゲームの隣に保存されます。"
+#, c-format
+msgid "Games are read from %s and its subfolders. Saves (%s) are kept in %s."
+msgstr "ゲームは %s とその中のフォルダから読み込みます。セーブ (%s) は %s に保存します。"
 
-msgid "Games picked in BananaOS's own Game Boy Advance list start in GBA DS when it has second-screen support for them. Restart BananaOS after switching this."
-msgstr "BananaOS のゲームボーイアドバンス一覧で選んだゲームは、GBA DS が 2 画面に対応していれば GBA DS で起動します。切り替えたら BananaOS を再起動してください。"
+#, c-format
+msgid "Games are read from %s and its subfolders. Saves (%s) are kept next to the games."
+msgstr "ゲームは %s とその中のフォルダから読み込みます。セーブ (%s) はゲームの隣に保存します。"
+
+msgid "Games made for both Game Boy and Game Boy Color, in color or as on a Game Boy. Takes effect when the game starts again."
+msgstr "ゲームボーイとカラーの両方に対応したゲームを、カラーで表示するか、ゲームボーイと同じように表示するか。次にゲームを始めたときから有効です。"
+
+msgid "Games picked in BananaOS's Game Boy Advance list start in GBA DS when it supports them. Restart BananaOS after switching this. Other games play in RetroArch, without BananaOS's second screen."
+msgstr "BananaOS のゲームボーイアドバンスの一覧で選んだゲームのうち、対応しているものは GBA DS で起動します。切り替えたら BananaOS を再起動してください。ほかのゲームは RetroArch で動き、BananaOS の 2 画面目は使えません。"
 
 msgid "Games shown"
 msgstr "表示するゲーム"
 
+msgid "Games start with your GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder)."
+msgstr "ゲームは自分の GBA BIOS で起動します (GBA DS のデータフォルダ内の bios フォルダにある gba_bios.bin)。"
+
 msgid "Games without second-screen support play on one screen."
 msgstr "2 画面に対応していないゲームは 1 画面で動作します。"
+
+msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
+msgstr "GBA DS で Dual-Stack Display がオンになっていないと、GammaOS は 2 つ目の画面に Control Center を表示します。GammaOS で GBA DS の Dual-Stack Display をオンにしてから GBA DS を起動し直すと、両方の画面を使えます。"
+
+msgid "GB border"
+msgstr "GB の枠"
+
+msgid "GB color correction"
+msgstr "GB の色補正"
+
+msgid "GB ghosting"
+msgstr "GB の残像"
+
+msgid "GB palette"
+msgstr "GB のパレット"
+
+msgid "GB scale"
+msgstr "GB の拡大"
+
+msgid "GB shader"
+msgstr "GB のシェーダー"
+
+msgid "GB size"
+msgstr "GB のサイズ"
 
 msgid "GBA"
 msgstr "GBA"
@@ -692,17 +1272,42 @@ msgstr "GBA"
 msgid "GBA A"
 msgstr "GBA A"
 
-msgid "GBA A on the right button, or on the bottom one."
-msgstr "GBA の A を右ボタンに、または下ボタンに。"
-
 msgid "GBA B"
 msgstr "GBA B"
+
+msgid "GBA BIOS: Built-in"
+msgstr "GBA BIOS: 内蔵"
+
+msgid "GBA BIOS: Your own"
+msgstr "GBA BIOS: 自分のもの"
+
+msgid "GBA colors and a little blur"
+msgstr "GBA の色と軽いぼかし"
 
 msgid "GBA Down"
 msgstr "GBA 下"
 
-msgid "GBA DS can't save files there: allow it All files access in Android's settings, or choose another folder."
-msgstr "GBA DS はそこにファイルを保存できません。Android の設定ですべてのファイルへのアクセスを許可するか、別のフォルダを選んでください。"
+msgid "GBA DS bezel"
+msgstr "GBA DS のベゼル"
+
+msgid "GBA DS can't read that folder. Allow it All files access in Android's settings, or choose another folder."
+msgstr "GBA DS はそのフォルダを読み込めません。Android の設定で「すべてのファイルへのアクセス」を許可するか、別のフォルダを選んでください。"
+
+msgid "GBA DS can't read this folder. Choose another"
+msgstr "GBA DS はこのフォルダを読み込めません。別のフォルダを選んでください"
+
+msgid "GBA DS can't save files there. Allow it All files access in Android's settings, or choose another folder."
+msgstr "GBA DS はそこにファイルを保存できません。Android の設定で「すべてのファイルへのアクセス」を許可するか、別のフォルダを選んでください。"
+
+msgid "GBA DS can't save in this folder. Choose another"
+msgstr "GBA DS はこのフォルダに保存できません。別のフォルダを選んでください"
+
+#, c-format
+msgid "GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"
+msgstr "GBA DS から「GBA DS」フォルダが見えません。Android の設定ですべてのファイルへのアクセスを許可するか、チートファイルを %s に置いてください。"
+
+msgid "GBA DS can't use that folder. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
+msgstr "GBA DS はそのフォルダを使えません。RetroArch の Settings > Directory > Save States をストレージ上のフォルダ（Android/data 以外）に設定してから、ここで選んでください。"
 
 msgid "GBA DS in BananaOS's GBA list: Off"
 msgstr "BananaOS の GBA 一覧で GBA DS: オフ"
@@ -728,35 +1333,52 @@ msgstr "GBA DS が ES-DE のゲームボーイアドバンス用エミュレー�
 msgid "GBA DS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it."
 msgstr "GBA DS が ES-DE のエミュレータ一覧から外れました。反映するには ES-DE を終了してもう一度開いてください。"
 
-msgid "GBA DS Logo: Hide"
-msgstr "GBA DS ロゴ: 非表示"
+#, c-format
+msgid "GBA DS v%s is out (you have v%s). Update now to download it (%.1f MB) and install it. Android asks you to confirm. Your games, saves, states and settings are kept."
+msgstr "GBA DS v%s が公開されています (今は v%s)。「今すぐ更新」でダウンロード (%.1f MB) してインストールします。Android が確認を求めます。ゲーム、セーブ、ステート、設定はそのまま残ります。"
 
-msgid "GBA DS Logo: Show"
-msgstr "GBA DS ロゴ: 表示"
+#, c-format
+msgid "GBA DS v%s is out (you have v%s). Update now to download it (%.1f MB) and restart into it. Your games, saves, states and settings are kept."
+msgstr "GBA DS v%s が公開されています (今は v%s)。「今すぐ更新」でダウンロード (%.1f MB) し、新しいバージョンで再起動します。ゲーム、セーブ、ステート、設定はそのまま残ります。"
 
-msgid "GBA DS Settings"
-msgstr "GBA DS 設定"
+#, c-format
+msgid "GBA DS widescreen patch, the game at %d:%d (%d x %d). Only one widescreen patch can be on at a time"
+msgstr "GBA DS のワイドパッチ。ゲームを %d:%d (%d x %d) で表示します。オンにできるワイドパッチは 1 個だけです"
 
-msgid "GBA DS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept."
-msgstr "GBA DS v%s が公開されています (現在は v%s)。「今すぐ更新」でダウンロード (%.1f MB) してインストールします。Android が確認を求めます。ゲーム、セーブ、ステート、設定は保持されます。"
+#, c-format
+msgid "GBA DS's files (states, settings, cheats, overlays) are in %s and move to %s at the next start."
+msgstr "GBA DS のファイル (ステート、設定、チート、オーバーレイ) は %s にあり、次の起動時に %s へ移動します。"
 
-msgid "GBA DS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept."
-msgstr "GBA DS v%s が公開されています (現在は v%s)。「今すぐ更新」でダウンロード (%.1f MB) して再起動します。ゲーム、セーブ、ステート、設定は保持されます。"
-
-msgid "GBA DS's bezel, or your own PNGs, round the picture."
-msgstr "GBA DS のベゼル、または独自の PNG を画面の周りに表示します。"
+#, c-format
+msgid "GBA DS's files (states, settings, cheats, overlays) are in %s."
+msgstr "GBA DS のファイル (ステート、設定、チート、オーバーレイ) は %s にあります。"
 
 msgid "GBA DS's files are kept there already."
 msgstr "GBA DS のファイルはすでにそこにあります。"
 
-msgid "GBA DS's files go to %s the next time it starts: close GBA DS and open it again."
-msgstr "GBA DS のファイルは次回起動時に %s へ移動します。GBA DS を終了してもう一度開いてください。"
+#, c-format
+msgid "GBA DS's files move to %s the next time it starts. Close GBA DS and open it again."
+msgstr "GBA DS のファイルは、次の起動時に %s へ移動します。GBA DS を閉じて開き直してください。"
 
-msgid "GBA DS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start."
-msgstr "GBA DS 自身のファイル (ステート、設定、チート、オーバーレイ) は %s にあり、次回起動時に %s へ移動します。"
+msgid "GBA DS's folder"
+msgstr "GBA DS のフォルダ"
 
-msgid "GBA DS's own files (states, settings, cheats, overlays) are in %s."
-msgstr "GBA DS 自身のファイル (ステート、設定、チート、オーバーレイ) は %s にあります。"
+msgid "GBA DS's own bezel around the picture."
+msgstr "映像のまわりに GBA DS のベゼルを表示します。"
+
+#, c-format
+msgid "GBA DS's widescreen patch for this game, at the game screen's shape (%d:%d). Press A to download it, enable it and restart if needed"
+msgstr "このゲーム用の GBA DS のワイドパッチ。ゲーム画面の形 (%d:%d) に合います。A でダウンロードしてオンにし、必要なら再起動します"
+
+#, c-format
+msgid "GBA DS's widescreen patch for this game, at the other screen's shape (%d:%d). Press A to download it, enable it and restart if needed"
+msgstr "このゲーム用の GBA DS のワイドパッチ。もう一方の画面の形 (%d:%d) に合います。A でダウンロードしてオンにし、必要なら再起動します"
+
+msgid "GBA folder"
+msgstr "GBA フォルダ"
+
+msgid "GBA frame"
+msgstr "GBA の枠"
 
 msgid "GBA L"
 msgstr "GBA L"
@@ -773,32 +1395,77 @@ msgstr "GBA 右"
 msgid "GBA Up"
 msgstr "GBA 上"
 
+msgid "gba_bios.bin can't be used right now, so games run with the built-in BIOS. Put it back in the bios folder."
+msgstr "今は gba_bios.bin を使えないため、ゲームは内蔵 BIOS で動きます。bios フォルダに戻してください。"
+
 msgid "Generated"
 msgstr "自動生成"
+
+msgid "Get"
+msgstr "入手"
+
+msgid "Gets this game's cheats from libretro-database (CC BY-SA 4.0). The ones you have on stay on."
+msgstr "このゲームのチートを libretro-database から取得します (CC BY-SA 4.0)。オンのチートはオンのままです。"
+
+msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
+msgstr "このゲームのチートを libretro-database からもう一度取得し、前にダウンロードしたものを置き換えます (CC BY-SA 4.0)"
+
+msgid "Gets this game's cheats from libretro-database, the same ones RetroArch uses (CC BY-SA 4.0)"
+msgstr "このゲームのチートを libretro-database から取得します。RetroArch と同じものです (CC BY-SA 4.0)"
+
+msgid "Go through first-time setup again (language, controls, screens, look, pages and games)."
+msgstr "初回設定をもう一度行います (言語、操作、画面、見た目、ページ、ゲーム)。"
+
+msgid "Grayscale"
+msgstr "グレースケール"
 
 msgid "Green"
 msgstr "緑"
 
-msgid "Held on its side: the two screens side by side. Either way round."
-msgstr "横向きに持つ: 2 つの画面が左右に並びます。上下どちら向きでも可。"
+msgid "Hardcore achievements"
+msgstr "ハードコア実績"
 
-msgid "Held upright: the two screens one above the other. Either way up."
-msgstr "縦向きに持つ: 2 つの画面が上下に並びます。上下どちら向きでも可。"
+msgid "Hardcore is off while a RetroAchievements proxy app is used"
+msgstr "RetroAchievements のプロキシアプリを使っている間はハードコアはオフです"
 
-msgid "hex"
-msgstr "hex"
+msgid "Hardcore needs this game's achievements"
+msgstr "ハードコアにはこのゲームの実績が必要です"
 
-msgid "Hex Color"
-msgstr "16 進カラー"
+msgid "Hardcore: Off"
+msgstr "ハードコア: オフ"
 
-msgid "Hold L2 to go back in time."
-msgstr "L2 を押し続けると時間を巻き戻します。"
+msgid "Hardcore: On"
+msgstr "ハードコア: オン"
 
-msgid "Hold R2 to play faster."
-msgstr "R2 を押し続けるとゲームが速くなります。"
+msgid "Heavy. Not yet tried on this device's graphics chip, so it may not run at full speed."
+msgstr "重い処理です。この端末のグラフィックチップではまだ試していないため、速度が落ちる場合があります。"
+
+msgid "Held sideways, the two screens sit side by side. Either way round."
+msgstr "横に持つと 2 つの画面が左右に並びます。どちら向きでもかまいません。"
+
+msgid "Held upright, the two screens sit one above the other. Either way up."
+msgstr "縦に持つと 2 つの画面が上下に並びます。どちら向きでもかまいません。"
+
+msgid "Held with the hotkey button, as the others are"
+msgstr "ほかと同じく、ホットキーボタンと一緒に押します"
+
+msgid "Hold SELECT and START together to open this menu, for controllers without a HOME button."
+msgstr "SELECT と START を同時に長押ししてこのメニューを開きます。HOME ボタンのないコントローラー用です。"
+
+msgid "Hold {ff} to play faster."
+msgstr "{ff} を押している間、速く進みます。"
+
+msgid "Hold {rewind} to go back in time."
+msgstr "{rewind} を押している間、時間を巻き戻します。"
+
+msgid "HOME"
+msgstr "HOME"
 
 msgid "Home"
-msgstr "ホーム"
+msgstr "HOME"
+
+msgid "HOME only"
+msgstr "HOME のみ"
 
 msgid "Hotkey button"
 msgstr "ホットキーボタン"
@@ -806,31 +1473,59 @@ msgstr "ホットキーボタン"
 msgid "Hotkeys"
 msgstr "ホットキー"
 
-msgid "How dark the grid, scanlines and soft cells are."
+msgid "How do you play?"
+msgstr "どうやって遊びますか？"
+
+msgid "How do you want to pause?"
+msgstr "どうやって一時停止しますか？"
+
+msgid "How far back you can rewind."
+msgstr "どこまで巻き戻せるか。"
+
+msgid "How fast the turbo buttons press."
+msgstr "ターボボタンの連打の速さ。"
+
+msgid "How should games look?"
+msgstr "ゲームの見た目を選んでください"
+
+msgid "How strong the grid, scanlines and soft cells are."
 msgstr "グリッド、走査線、ソフトセルの濃さ。"
 
-msgid "How far back it goes."
-msgstr "どこまで戻れるか。"
+msgid "How strongly the device vibrates in games that rumble. Set it to 0 to turn it off."
+msgstr "振動に対応したゲームでの端末の振動の強さ。0 にするとオフになります。"
 
-msgid "How fast Turbo A and Turbo B press."
-msgstr "ターボ A とターボ B の連打の速さ。"
+msgid "How the Game Boy picture fills the screen."
+msgstr "ゲームボーイの映像を画面にどう広げるか。"
 
 msgid "How the game's picture fills its screen."
 msgstr "ゲーム画面を画面いっぱいに表示する方法。"
 
+msgid "How the game's pixels are enlarged. Sharp, blurry, or redrawn with smoother edges. Smoothing filters turn the shader off."
+msgstr "ゲームのドットの拡大方法。くっきり、ぼかし、なめらかな輪郭で描き直しから選べます。なめらかにするフィルターを使うとシェーダーはオフになります。"
+
 msgid "How the map or logo fills its screen."
 msgstr "マップまたはロゴを画面いっぱいに表示する方法。"
 
-msgid "hue"
-msgstr "色相"
+msgid "hq2x"
+msgstr "hq2x"
+
+msgid "If the sound keeps cutting out, the delay goes up a step for the rest of the game."
+msgstr "音が何度も途切れるときは、そのゲームの間だけ遅延を 1 段階上げます。"
 
 msgid "In a game, hold the hotkey button and press another"
 msgstr "ゲーム中にホットキーボタンを押したまま別のボタンを押す"
 
+msgid "In black and white"
+msgstr "白黒"
+
+msgid "In color"
+msgstr "カラー"
+
+#, c-format
 msgid "In patches/%s"
 msgstr "patches/%s 内"
 
-msgid "Inner Bezel Color"
+msgid "Inner bezel color"
 msgstr "ベゼル内側の色"
 
 msgid "Installed"
@@ -848,35 +1543,45 @@ msgstr "7月"
 msgid "Jun"
 msgstr "6月"
 
-msgid "Keep device aspect ratios"
-msgstr "端末の縦横比を維持"
-
 msgid "Keep device shapes"
 msgstr "端末の形を維持"
+
+msgid "Keep playing"
+msgstr "ゲームを続ける"
 
 msgid "Keep saves next to the games"
 msgstr "セーブをゲームの隣に保存"
 
+#, c-format
 msgid "Kept as it was in %d s if nothing is pressed"
 msgstr "何も押さなければ %d 秒後に元に戻ります"
 
 msgid "Kept for every game"
 msgstr "すべてのゲームで保持"
 
-msgid "Known %s patch, tested: %s"
-msgstr "既知の %s パッチ、動作確認済み: %s"
+#, c-format
+msgid "Known %s patch (%s), made for %s, and this ROM file already has %s in it. To have both, use the unchanged ROM and switch both on here"
+msgstr "既知のパッチ (%s): %s。%s 用ですが、この ROM ファイルには %s がすでに入っています。両方使うには、変更なしの ROM を使い、ここで両方をオンにしてください"
 
-msgid "Known %s patch, untested: %s. The second screen may not work with it"
-msgstr "既知の %s パッチ、未確認: %s。2 画面目が動かない場合があります"
+#, c-format
+msgid "Known %s patch (%s), made for %s, so it can't be switched on for this ROM"
+msgstr "既知のパッチ (%s): %s。%s 用のため、この ROM ではオンにできません"
 
-msgid "Known %s patch: %s, made for %s. This ROM is another version: it may break the game"
-msgstr "既知の %s パッチ: %s (%s 用)。この ROM は別のバージョンです。ゲームが壊れる可能性があります"
+#, c-format
+msgid "Known %s patch (%s), made for %s. This ROM is another version, so it may break the game"
+msgstr "既知のパッチ (%s): %s。%s 用です。この ROM は別のバージョンなので、ゲームが壊れる場合があります"
 
-msgid "Known %s patch: %s, made for %s: it can't be switched on for this ROM"
-msgstr "既知の %s パッチ: %s (%s 用)。この ROM では有効にできません"
+#, c-format
+msgid "Known %s patch, tested (%s)"
+msgstr "既知のパッチ (%s)、動作確認済み (%s)"
 
-msgid "Known romhack: %s, untested"
-msgstr "既知の ROM ハック: %s、未確認"
+#, c-format
+msgid "Known %s patch, untested (%s). The second screen may not work with it"
+msgstr "既知のパッチ (%s)、未確認 (%s)。2 画面目が動かない場合があります"
+
+#, c-format
+msgid "Known romhack (%s), untested"
+msgstr "既知の改造 ROM (%s)、未確認"
 
 msgid "L button"
 msgstr "L ボタン"
@@ -884,59 +1589,151 @@ msgstr "L ボタン"
 msgid "Language"
 msgstr "言語"
 
-msgid "Last checked %s."
-msgstr "最終確認: %s。"
+#, c-format
+msgid "Last checked %s, %s."
+msgstr "最終確認: %s %s。"
+
+#, c-format
+msgid "Last played %ld days ago"
+msgstr "%ld 日前にプレイ"
+
+#, c-format
+msgid "Last played %s"
+msgstr "最後のプレイ: %s"
+
+msgid "Last played today"
+msgstr "今日プレイ"
+
+msgid "Last played yesterday"
+msgstr "昨日プレイ"
 
 msgid "Later"
 msgstr "あとで"
 
+msgid "Layout"
+msgstr "レイアウト"
+
 msgid "LCD ghosting"
 msgstr "LCD ゴースト"
 
-msgid "LCD Ghosting: Off"
+msgid "LCD ghosting: Off"
 msgstr "LCD ゴースト: オフ"
 
-msgid "LCD Ghosting: On"
+msgid "LCD ghosting: On"
 msgstr "LCD ゴースト: オン"
 
-msgid "LCD Grid"
+msgid "LCD grid"
 msgstr "LCD グリッド"
+
+msgid "LCD grid, GBA colors and a little blur"
+msgstr "LCD グリッド、GBA の色、軽いぼかし"
+
+msgid "LEADERBOARD ATTEMPT FAILED"
+msgstr "リーダーボード挑戦失敗"
+
+msgid "LEADERBOARD ATTEMPT STARTED"
+msgstr "リーダーボード挑戦開始"
+
+msgid "LEADERBOARD RANK"
+msgstr "リーダーボード順位"
+
+msgid "LEADERBOARD SUBMITTED"
+msgstr "リーダーボードに送信しました"
 
 msgid "Left"
 msgstr "左"
 
-msgid "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X"
-msgstr "現状のまま外しています。元の ROM 用に作られているため最初に適用する必要があります (そのようなパッチは 1 つだけオンにできます)。X で上へ移動してください"
+msgid "Left out here. It's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with LEFT"
+msgstr "ここでは適用されません。変更なしの ROM 用なので先頭に置く必要があります (この種類は 1 個だけオンにできます)。左で上に移動してください"
 
 msgid "Left stick as D-pad"
 msgstr "左スティックを十字キーに"
 
-msgid "Left stick: left"
-msgstr "左スティック: 左"
+msgid "Left stick down"
+msgstr "左スティック 下"
 
-msgid "Left stick: up"
-msgstr "左スティック: 上"
+msgid "left stick down"
+msgstr "左スティック 下"
 
-msgid "Let the System Decide"
+msgid "Left stick left"
+msgstr "左スティック 左"
+
+msgid "left stick left"
+msgstr "左スティック 左"
+
+msgid "Left stick right"
+msgstr "左スティック 右"
+
+msgid "left stick right"
+msgstr "左スティック 右"
+
+msgid "Left stick up"
+msgstr "左スティック 上"
+
+msgid "left stick up"
+msgstr "左スティック 上"
+
+msgid "Left stick: move. Right stick: turn. R1: fire."
+msgstr "左スティック: 移動。右スティック: 向き。R1: 撃つ。"
+
+msgid "Let me turn them"
+msgstr "自分で切り替える"
+
+msgid "Let the system decide"
 msgstr "システムに任せる"
+
+msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while it's allowed another app could too, so only allow it if you trust your apps."
+msgstr "RetroAchievements のオフライン処理を RAOfflineProxy に任せます。サインイン情報が渡され、許可中はほかのアプリも受け取れる可能性があります。入れているアプリを信頼できる場合だけ許可してください。"
+
+msgid "libretro has no cheats for this game"
+msgstr "libretro にはこのゲームのチートがありません"
+
+msgid "libretro's files have changed since GBA DS's list was made. Try again in a few days"
+msgstr "GBA DS の一覧を作ったあとで libretro のファイルが変わりました。数日後にもう一度お試しください"
 
 msgid "Light"
 msgstr "ライト"
 
-msgid "Light/dark mode"
-msgstr "ライト / ダークモード"
-
 msgid "Like a GBA"
 msgstr "GBA 風"
+
+msgid "Like a GBA screen"
+msgstr "GBA の画面風"
+
+msgid "List the games in your Game Boy Color folder."
+msgstr "ゲームボーイカラーのフォルダにあるゲームをリストに表示します。"
+
+msgid "List the games in your Game Boy folder."
+msgstr "ゲームボーイのフォルダにあるゲームをリストに表示します。"
+
+msgid "Load"
+msgstr "ロード"
 
 msgid "Load failed"
 msgstr "ロード失敗"
 
-msgid "Load State"
+msgid "Load failed."
+msgstr "ロード失敗。"
+
+msgid "Load from save state"
+msgstr "ステートからロード"
+
+msgid "Load quick state"
+msgstr "クイックステートをロード"
+
+#, c-format
+msgid "Load slot %d"
+msgstr "スロット %d をロード"
+
+msgid "Load state"
 msgstr "ステートをロード"
 
-msgid "Load State %d"
+#, c-format
+msgid "Load state %d"
 msgstr "ステート %d をロード"
+
+msgid "Loading achievements..."
+msgstr "実績を読み込み中..."
 
 msgid "Loading games..."
 msgstr "ゲームを読み込み中..."
@@ -947,20 +1744,26 @@ msgstr "実績を読み込み中..."
 msgid "Loading thumbnail..."
 msgstr "サムネイルを読み込み中..."
 
+msgid "Logo background"
+msgstr "ロゴの背景"
+
 msgid "machine translated"
 msgstr "機械翻訳"
 
-msgid "Made for another version of the game: it can't be switched on for this ROM"
-msgstr "ゲームの別バージョン用に作られており、この ROM では有効にできません"
+msgid "Made for another version of the game, so it can't be switched on for this ROM"
+msgstr "別のバージョンのゲーム用のため、この ROM ではオンにできません"
 
-msgid "Makes GBA DS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator)."
-msgstr "GBA DS を ES-DE のゲームボーイアドバンス用エミュレータにします。非対応のゲームは ES-DE (ゲームのメタデータ > 代替エミュレータ) で別のものを選んでください。"
+msgid "Made for this copy of the game. Press A to download it and switch it on"
+msgstr "このゲームの ROM に合うパッチです。A でダウンロードしてオンにします"
+
+msgid "Make a report as soon as you see the problem. It stays on your device until you send it."
+msgstr "問題に気づいたらすぐに報告を作ってください。送るまでは端末の中に残ります。"
+
+msgid "Makes GBA DS ES-DE's emulator for Game Boy Advance games. For a game it doesn't support, pick another in ES-DE (the game's metadata > Alternative emulator)."
+msgstr "ES-DE でゲームボーイアドバンスのゲームを GBA DS で起動するようにします。非対応のゲームは、ES-DE で別のエミュレータを選んでください (ゲームのメタデータ > 代替エミュレータ)。"
 
 msgid "Map"
 msgstr "マップ"
-
-msgid "Map Buttons"
-msgstr "ボタン割り当て"
 
 msgid "Map buttons"
 msgstr "ボタン割り当て"
@@ -977,56 +1780,117 @@ msgstr "縦横比を合わせる"
 msgid "Match display rate"
 msgstr "表示レートに合わせる"
 
-msgid "Match Display Rate: Off"
+msgid "Match display rate: Off"
 msgstr "表示レートに合わせる: オフ"
 
-msgid "Match Display Rate: Off for now"
+msgid "Match display rate: Off for now"
 msgstr "表示レートに合わせる: 今はオフ"
 
-msgid "Match Display Rate: On"
+msgid "Match display rate: On"
 msgstr "表示レートに合わせる: オン"
 
-msgid "Match screen aspect ratios"
-msgstr "画面の縦横比を合わせる"
-
-msgid "Match screen sizes and aspect ratios"
-msgstr "画面のサイズと縦横比を合わせる"
+msgid "Match screen brightness"
+msgstr "画面の明るさを合わせる"
 
 msgid "Match sizes and shapes"
 msgstr "サイズと形を合わせる"
 
-msgid "Max: full speed, a warmer device and a shorter battery."
-msgstr "最大: フルスピード。端末は熱くなり、バッテリーの持ちは短くなります。"
+msgid "Max"
+msgstr "最大"
+
+msgid "Max enabled"
+msgstr "最大で有効"
+
+msgid "Max runs at full speed, but the device gets warmer and the battery runs down faster."
+msgstr "「最大」は全力で動きますが、端末が熱くなりやすく、電池の減りも速くなります。"
 
 msgid "May"
 msgstr "5月"
 
+msgid "Medium"
+msgstr "中"
+
 msgid "Medium (15 a second)"
 msgstr "普通 (毎秒 15 回)"
 
-msgid "Modified ROM: the second screen may not work"
-msgstr "改造 ROM: 2 画面目が動かない場合があります"
+msgid "Menu color"
+msgstr "メニューの色"
+
+msgid "Menu look"
+msgstr "メニューの見た目"
+
+msgid "MMPX"
+msgstr "MMPX"
+
+msgid "Modified ROM, not a known copy"
+msgstr "改造 ROM。既知のものではありません"
+
+msgid "Modified ROM, so the second screen may not work"
+msgstr "改造 ROM。2 画面目が動かない場合があります"
+
+msgid "More options"
+msgstr "その他のオプション"
+
+#, c-format
+msgid "More options (%d)"
+msgstr "その他のオプション (%d)"
+
+msgid "Motion blur for Game Boy games. The same as GBA games, none, light, flicker only, or long."
+msgstr "ゲームボーイのゲームの残像。GBA のゲームと同じ、なし、弱、ちらつきのみ、長めから選べます。"
 
 msgid "Move"
 msgstr "移動"
 
-msgid "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later"
-msgstr "移動中: 上 / 下 または移動先をタップし、A (もう一度タップでも可)。リストで下にあるものが後から適用されます"
+msgid "Moving it. Press Up or Down, or tap where it goes, then A (or tap it again). Patches lower in the list are applied later"
+msgstr "移動中です。上か下を押すか、移動先をタップしてから、A を押すかもう一度タップしてください。リストの下にあるパッチほど後に適用されます"
 
-msgid "Moving things leave a short trail, as on a GBA."
+msgid "Moving things leave a short trail, like on a GBA."
 msgstr "動くものが GBA のように短い残像を残します。"
+
+msgid "Mute while fast forwarding"
+msgstr "早送り中はミュート"
+
+msgid "Needs OpenGL ES, which GBA DS isn't using here, so it's drawn as Sharp."
+msgstr "必要な OpenGL ES をここでは使っていないため、「シャープ」で表示します。"
 
 msgid "New"
 msgstr "新規"
 
+#, c-format
+msgid "Newest save state: auto save, %s"
+msgstr "最新のステート: オートセーブ、%s"
+
+#, c-format
+msgid "Newest save state: slot %d, %s"
+msgstr "最新のステート: スロット %d、%s"
+
+msgid "Next"
+msgstr "次へ"
+
+#, c-format
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr "この ROM には実績がありません (MD5 %s)"
 
-msgid "No cheats found (see Cheats in the wiki)"
-msgstr "チートが見つかりません (Wiki の「チート」を参照)"
+msgid "no answer from the server (is the device online?)"
+msgstr "サーバーから応答がありません。オンラインですか？"
+
+msgid "No changes. This game uses the settings for all games."
+msgstr "変更はありません。このゲームはすべてのゲームの設定を使います。"
+
+msgid "No cheats found. See Cheats in the wiki"
+msgstr "チートが見つかりません。wiki の Cheats をご覧ください"
+
+msgid "no curl program and no libcurl"
+msgstr "curl も libcurl もありません"
 
 msgid "No es_systems.cfg found."
 msgstr "es_systems.cfg が見つかりません。"
+
+msgid "No folder"
+msgstr "フォルダなし"
+
+msgid "No folder chosen yet."
+msgstr "フォルダはまだ選ばれていません。"
 
 msgid "No folder chosen."
 msgstr "フォルダが選択されていません。"
@@ -1034,11 +1898,20 @@ msgstr "フォルダが選択されていません。"
 msgid "No folders in this one"
 msgstr "この中にフォルダはありません"
 
-msgid "No game has settings of its own."
-msgstr "独自の設定を持つゲームはありません。"
+msgid "No frame"
+msgstr "枠なし"
+
+msgid "No game folder chosen yet"
+msgstr "ゲームのフォルダはまだ選ばれていません"
+
+msgid "No game has per-game settings."
+msgstr "ゲームごとの設定があるゲームはありません。"
 
 msgid "No games found"
 msgstr "ゲームが見つかりません"
+
+msgid "No longer in the folder, so it's left out"
+msgstr "フォルダにもうないため、適用されません"
 
 msgid "No patches here yet"
 msgstr "パッチはまだありません"
@@ -1049,8 +1922,17 @@ msgstr "クイックステートはまだセーブされていません。"
 msgid "No RetroArch states here"
 msgstr "ここに RetroArch のステートはありません"
 
-msgid "no save state yet!"
-msgstr "セーブしたステートがありません！"
+msgid "No save state yet"
+msgstr "ステートはまだありません"
+
+msgid "No save states, rewind, cheats or fast forward. Switching it starts the game over."
+msgstr "ステート、巻き戻し、チート、早送りは使えません。切り替えるとゲームは最初からになります。"
+
+msgid "No sound while fast forwarding."
+msgstr "早送り中は音を出しません。"
+
+msgid "No states available"
+msgstr "ステートなし"
 
 msgid "No supported games in"
 msgstr "対応ゲームがありません:"
@@ -1058,17 +1940,59 @@ msgstr "対応ゲームがありません:"
 msgid "None"
 msgstr "なし"
 
-msgid "Not in the folder any more: it's left out"
-msgstr "フォルダ内にもうありません。外しています"
+msgid "None yet"
+msgstr "まだなし"
 
-msgid "Not resumed: RetroArch's automatic state is from another of its GBA cores. To share states, set RetroArch's GBA core to mGBA."
-msgstr "再開しませんでした。RetroArch のオートステートは別の GBA コアのものです。ステートを共有するには、RetroArch の GBA コアを mGBA にしてください。"
+msgid "Not available"
+msgstr "利用できません"
+
+msgid "Not available in this game, which doesn't support the Super Game Boy"
+msgstr "このゲームはスーパーゲームボーイに非対応のため使えません"
+
+msgid "Not available in this game, which has no pages on its second screen"
+msgstr "このゲームの 2 画面目にはページがないため使えません"
+
+msgid "Not available in this game, which is made for Game Boy Color with its own colors"
+msgstr "このゲームはゲームボーイカラー用で、独自の色を持つため使えません"
+
+msgid "Not available in this game, which is made for Game Boy or Game Boy Color, not both"
+msgstr "このゲームはゲームボーイかカラーの一方だけに対応しているため使えません"
+
+msgid "Not available in this game. Only games tested with a faster CPU have it"
+msgstr "このゲームでは使えません。CPU の高速化を確認済みのゲームだけで使えます"
+
+msgid "Not available in this game. Only the pinball games can use both screens as one"
+msgstr "このゲームでは使えません。両画面を 1 つとして使えるのはピンボールのゲームだけです"
+
+msgid "Not available while this game plays in color. Choose In black and white under Dual-mode games"
+msgstr "このゲームをカラーで表示している間は使えません。「両対応ソフト」で「白黒」を選んでください"
+
+msgid "Not available with the Super Game Boy border, which brings its own colors"
+msgstr "スーパーゲームボーイの枠は独自の色を使うため、一緒には使えません"
+
+msgid "Not found"
+msgstr "見つかりません"
+
+msgid "Not in hardcore mode (achievements)"
+msgstr "ハードコアモードでは使えません (実績)"
+
+msgid "Not on the 3DS, which doesn't have the memory for it."
+msgstr "3DS ではメモリが足りないため使えません。"
+
+msgid "Not played yet"
+msgstr "まだ遊んでいません"
+
+msgid "Not resumed. RetroArch's auto save is from another of its GBA cores. To share states, set RetroArch's GBA core to mGBA."
+msgstr "再開しませんでした。RetroArch のオートセーブは別の GBA コアのものです。ステートを共有するには、RetroArch の GBA コアを mGBA にしてください。"
+
+msgid "Not resumed. The auto save was made with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS."
+msgstr "再開しませんでした。オートセーブは GBA BIOS ありで作られています (RetroArch のコアが使っていました)。自分の BIOS を使うには、設定 > システム > GBA BIOS をご覧ください。"
+
+msgid "Not resumed. The auto save was made without a GBA BIOS, and GBA DS is set to use yours. Turn it off in Settings > System > GBA BIOS."
+msgstr "再開しませんでした。オートセーブは GBA BIOS なしで作られていますが、GBA DS は自分の BIOS を使う設定です。設定 > システム > GBA BIOS でオフにしてください。"
 
 msgid "Not used"
 msgstr "未使用"
-
-msgid "NOTE: Unsupported games will play in RetroArch, but without BananaOS's own second screen (its game panel and companions)."
-msgstr "注意: 非対応ゲームは RetroArch で動作しますが、BananaOS 独自の 2 画面目 (ゲームパネルとコンパニオン) は使えません。"
 
 msgid "Nothing"
 msgstr "なし"
@@ -1076,6 +2000,7 @@ msgstr "なし"
 msgid "Nothing mapped"
 msgstr "未割り当て"
 
+#, c-format
 msgid "Nothing saved in slot %d yet"
 msgstr "スロット %d にはまだ何もセーブされていません"
 
@@ -1097,14 +2022,29 @@ msgstr "オフ"
 msgid "off"
 msgstr "オフ"
 
-msgid "Off for slower devices: the table on one screen. Close and restart GBA DS to apply."
-msgstr "低速な端末向けにオフ: テーブルを 1 画面に表示します。反映するには GBA DS を終了して再起動してください。"
+msgid "Off for Game Boy games"
+msgstr "ゲームボーイのゲームではオフ"
+
+msgid "Off means every game plays like an ordinary GBA game."
+msgstr "オフにすると、どのゲームも普通の GBA のゲームとして動きます。"
+
+msgid "Off means the left stick does nothing in games."
+msgstr "オフにすると、ゲーム中は左スティックを使いません。"
 
 msgid "Off while a patch is on"
 msgstr "パッチがオンの間はオフ"
 
+msgid "Off while a smoothing filter is on"
+msgstr "なめらかにするフィルターがオンの間はオフ"
+
 msgid "Off."
 msgstr "オフ。"
+
+msgid "Off. Games start with GBA DS's built-in BIOS again."
+msgstr "オフにしました。ゲームは GBA DS の内蔵 BIOS で起動します。"
+
+msgid "Off. RAOfflineProxy can't set the server."
+msgstr "オフにしました。RAOfflineProxy はサーバーを設定できません。"
 
 msgid "Off. Restart BananaOS (Settings > System) for its menu to use it."
 msgstr "オフ。BananaOS のメニューに反映するには再起動してください (設定 > システム)。"
@@ -1112,17 +2052,14 @@ msgstr "オフ。BananaOS のメニューに反映するには再起動してく
 msgid "Off. Restart EmulationStation to apply."
 msgstr "オフ。反映するには EmulationStation を再起動してください。"
 
-msgid "Off: every game plays like an ordinary GBA game."
-msgstr "オフ: すべてのゲームが通常の GBA ゲームとして動作します。"
-
-msgid "Off: the left stick does nothing in games."
-msgstr "オフ: ゲーム中、左スティックは何もしません。"
-
 msgid "Offline"
 msgstr "オフライン"
 
 msgid "OK"
 msgstr "OK"
+
+msgid "OmniScale"
+msgstr "OmniScale"
 
 msgid "On"
 msgstr "オン"
@@ -1130,8 +2067,17 @@ msgstr "オン"
 msgid "on"
 msgstr "オン"
 
+msgid "on the D-pad"
+msgstr "十字キー"
+
+msgid "On-screen controls"
+msgstr "画面上のボタン"
+
 msgid "On."
 msgstr "オン。"
+
+msgid "On. Games start with your BIOS from now on. A state saved with the other BIOS may not load."
+msgstr "オンにしました。これからゲームは自分の BIOS で起動します。もう一方の BIOS で保存したステートはロードできない場合があります。"
 
 msgid "On. Restart BananaOS (Settings > System) for its menu to use it."
 msgstr "オン。BananaOS のメニューに反映するには再起動してください (設定 > システム)。"
@@ -1139,49 +2085,65 @@ msgstr "オン。BananaOS のメニューに反映するには再起動してく
 msgid "On. Restart EmulationStation to see it."
 msgstr "オン。表示するには EmulationStation を再起動してください。"
 
-#: src/library.c:1513
-msgid "Only games with a map screen are listed."
-msgstr "マップ画面のあるゲームのみ表示しています。"
+msgid "One screen"
+msgstr "1 画面"
 
-#: src/library.c:1514
-msgid "Tap \"Supported\" to see every game."
-msgstr "「対応」をタップするとすべてのゲームを表示します。"
+msgid "One screen makes GBA DS use only one screen, as on a one-screen device. Takes effect the next time GBA DS starts."
+msgstr "「1 画面」にすると、GBA DS は 1 画面の端末のように画面を 1 つだけ使います。次に GBA DS を起動したときから有効です。"
 
-msgid "Only one screen: nothing to move"
-msgstr "画面が 1 つだけなので移動するものはありません"
+msgid "One screen only"
+msgstr "1 画面のみ"
+
+msgid "Only games with second-screen support are listed."
+msgstr "2 画面目に対応したゲームだけを表示しています。"
+
+msgid "Only in this game"
+msgstr "このゲームのみ"
+
+msgid "Only one screen, so nothing to move"
+msgstr "画面が 1 つなので、動かすものがありません"
 
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr "オンのパッチだけが順序を持ちます。これが唯一のパッチです"
 
-msgid "Only when your two screens differ in shape. Experimental."
-msgstr "2 つの画面の形が異なる場合のみ。実験的機能。"
+msgid "Only shows the first time you play. B goes back."
+msgstr "最初に遊ぶときだけ表示されます。B で戻ります。"
 
-msgid "Open quick menu"
+msgid "Only the first time for each game"
+msgstr "各ゲームの初回のみ"
+
+msgid "Only when you turn the pages yourself. Set Turning second screen pages to Let me turn them."
+msgstr "自分でページを切り替えるときだけ使えます。「2 画面目のページ切り替え」を「自分で切り替える」にしてください。"
+
+msgid "Only when your two screens are different shapes. Experimental."
+msgstr "2 つの画面の形が違うときだけ使えます。試験的な機能です。"
+
+msgid "Only with a single display. This device has two"
+msgstr "画面が 1 つのときだけ使えます。この端末には 2 つあります"
+
+msgid "Open the quick menu"
 msgstr "クイックメニューを開く"
 
-msgid "Opens the bezel's own page, for whichever the game or all games have"
-msgstr "ゲームまたはすべてのゲームが使うベゼル自身のページを開きます"
+msgid "Opens it in the pause menu."
+msgstr "ポーズメニューで開きます。"
+
+msgid "Opens the bezel's colors, for the game or for all games"
+msgstr "ベゼルの色を開きます (このゲーム用、またはすべてのゲーム用)"
+
+msgid "or"
+msgstr "または"
+
+msgid "Or press"
+msgstr "または次を押す"
 
 msgid "Orange"
 msgstr "オレンジ"
 
-msgid "Outer Bezel Color"
+msgid "Outer bezel color"
 msgstr "ベゼル外側の色"
-
-msgid "Overlay colors and logo"
-msgstr "オーバーレイの色とロゴ"
-
-msgid "Overlays"
-msgstr "オーバーレイ"
-
-msgid "Overlays on"
-msgstr "オーバーレイ: オン"
 
 msgid "Overlays: Custom"
 msgstr "オーバーレイ: カスタム"
-
-msgid "Overlays: Custom (in /overlays)"
-msgstr "オーバーレイ: カスタム (/overlays 内)"
 
 msgid "Overlays: Generated"
 msgstr "オーバーレイ: 自動生成"
@@ -1189,17 +2151,34 @@ msgstr "オーバーレイ: 自動生成"
 msgid "Overlays: Off"
 msgstr "オーバーレイ: オフ"
 
-msgid "Patch not applied: %s can't be read"
-msgstr "パッチを適用しませんでした: %s を読み込めません"
+msgid "page"
+msgstr "ページ"
 
-msgid "Patch not applied: %s is for another ROM"
-msgstr "パッチを適用しませんでした: %s は別の ROM 用です"
+msgid "Pages turn on their own"
+msgstr "ページを自動で切り替える"
 
-msgid "Patched, but a patch was left out: see Patches in the game's menu"
-msgstr "パッチを適用しましたが、一部のパッチは外されています。ゲームメニューの「パッチ」を参照"
+msgid "Pages usually turn themselves every five seconds."
+msgstr "通常、ページは 5 秒ごとに自動で切り替わります。"
 
-msgid "Patched: the second screen may not work"
-msgstr "パッチ適用済み: 2 画面目が動かない場合があります"
+msgid "Patch available!"
+msgstr "パッチあり！"
+
+#, c-format
+msgid "Patch not applied because %s can't be read"
+msgstr "%s を読み込めないため、パッチは適用されていません"
+
+#, c-format
+msgid "Patch not applied because %s is for another ROM"
+msgstr "%s は別の ROM 用のため、パッチは適用されていません"
+
+msgid "Patched ROM, not a known copy"
+msgstr "パッチ適用 ROM。既知のものではありません"
+
+msgid "Patched, but one patch was left out. Check Patches in the game's menu."
+msgstr "パッチ適用済みですが、1 個は適用されていません。ゲームのメニューの「パッチ」をご確認ください。"
+
+msgid "Patched, so the second screen may not work"
+msgstr "パッチ適用済み。2 画面目が動かない場合があります"
 
 msgid "Patches"
 msgstr "パッチ"
@@ -1210,38 +2189,41 @@ msgstr "パッチが変更されました"
 msgid "Patches changed since the game started"
 msgstr "ゲーム開始後にパッチが変更されました"
 
-msgid "Patches changed: carrying on from where you were"
-msgstr "パッチが変更されました: 現在位置から続けます"
+msgid "Patches changed. Carrying on from where you were"
+msgstr "パッチを変更しました。元の場所から続けます"
 
-msgid "Pattern strength"
-msgstr "パターンの強さ"
+msgid "Pause menu"
+msgstr "ポーズメニュー"
 
 msgid "Paused"
 msgstr "一時停止中"
 
+msgid "Per-game settings"
+msgstr "ゲームごとの設定"
+
+msgid "Per-game settings are in each game's pause menu."
+msgstr "ゲームごとの設定は、各ゲームのポーズメニューにあります。"
+
 msgid "Performance"
 msgstr "パフォーマンス"
 
-msgid "Pictures in the middle of their screens, or close together."
-msgstr "画面の中央に、または寄せて表示します。"
+msgid "Picks up where you left off"
+msgstr "前回の続きから再開します"
 
-msgid "Pinball two-screen view"
-msgstr "ピンボール 2 画面表示"
+msgid "Pictures in the middle of their screens, or close together."
+msgstr "映像を画面の中央に置くか、互いに寄せて表示します。"
 
 msgid "Pink"
 msgstr "ピンク"
 
-msgid "Pinned: the bar stays up."
-msgstr "固定: バーを表示したままにします。"
+msgid "Pinned. The bar stays up."
+msgstr "固定しました。バーは表示されたままです。"
 
-msgid "Pixel Perfect"
+msgid "Pixel perfect"
 msgstr "ピクセル等倍"
 
 msgid "Pixelated"
 msgstr "ドット"
-
-msgid "Placement, overlays"
-msgstr "配置、オーバーレイ"
 
 msgid "Plain"
 msgstr "シンプル"
@@ -1249,11 +2231,20 @@ msgstr "シンプル"
 msgid "Play"
 msgstr "プレイ"
 
+msgid "Play game"
+msgstr "ゲームを始める"
+
 msgid "Playing without achievements this time"
 msgstr "今回は実績なしでプレイします"
 
+msgid "PlayStation"
+msgstr "PlayStation"
+
 msgid "PM"
 msgstr "午後"
+
+msgid "Pocket"
+msgstr "ポケット"
 
 msgid "point"
 msgstr "ポイント"
@@ -1264,14 +2255,15 @@ msgstr "ポイント"
 msgid "Preparing the game..."
 msgstr "ゲームを準備中..."
 
-msgid "presets"
-msgstr "プリセット"
-
+#, c-format
 msgid "Press %s"
 msgstr "%s を押してください"
 
 msgid "Press a button"
 msgstr "ボタンを押してください"
+
+msgid "Press A for OK"
+msgstr "A で OK"
 
 msgid "Press A or tap to close"
 msgstr "A を押すかタップして閉じる"
@@ -1279,11 +2271,35 @@ msgstr "A を押すかタップして閉じる"
 msgid "Press A to close"
 msgstr "A で閉じる"
 
+msgid "Press Back to finish, keeping the keys set so far"
+msgstr "戻るを押すと、ここまで設定したキーを保存して終了します"
+
+msgid "Press once to start and again to stop"
+msgstr "1 回押すと開始、もう一度押すと停止"
+
+msgid "Press the bug button"
+msgstr "バグのボタンを押します"
+
 msgid "press the left stick in"
 msgstr "左スティックを押し込む"
 
 msgid "press the right stick in"
 msgstr "右スティックを押し込む"
+
+msgid "Press X again to delete"
+msgstr "もう一度 X を押すと削除します"
+
+msgid "Press Y on a game for its per-game settings"
+msgstr "ゲームを選んで Y を押すと、ゲームごとの設定が開きます"
+
+msgid "Press Y on a game, or hold it, for its per-game settings."
+msgstr "ゲームを選んで Y を押すか長押しすると、ゲームごとの設定が開きます。"
+
+msgid "Pressed on its own, without the hotkey button"
+msgstr "ホットキーボタンなしで、単独で押します"
+
+msgid "Previous auto save"
+msgstr "前回のオートセーブ"
 
 msgid "Purple"
 msgstr "パープル"
@@ -1294,23 +2310,33 @@ msgstr "左スティックを左に倒す"
 msgid "push the left stick up"
 msgstr "左スティックを上に倒す"
 
-msgid "Push the stick: buttons don't count for this one."
-msgstr "スティックを倒してください: この項目ではボタンは使えません。"
+msgid "Push the stick. Buttons don't count for this one."
+msgstr "スティックを倒してください。ここではボタンは使えません。"
 
+msgid "Push the stick. Keys don't count for this one."
+msgstr "スティックを倒してください。ここではキーは使えません。"
+
+#, c-format
 msgid "Put .ips, .ups, .bps or .xdelta files in %s"
 msgstr ".ips、.ups、.bps、.xdelta ファイルを %s に置いてください"
 
-msgid "Quick bar hint"
-msgstr "クイックバーのヒント"
+msgid "Put GBA A on the right button, or on the bottom one."
+msgstr "GBA の A を右のボタンにするか、下のボタンにするか。"
 
-msgid "Quick load state"
-msgstr "クイックロード"
+msgid "Quick bar"
+msgstr "クイックバー"
 
-msgid "Quick save state"
+msgid "Quick save"
 msgstr "クイックセーブ"
 
 msgid "Quit"
 msgstr "終了"
+
+msgid "Quit GBA DS"
+msgstr "GBA DS を終了"
+
+msgid "Quit GBA DS?"
+msgstr "GBA DS を終了しますか？"
 
 msgid "R button"
 msgstr "R ボタン"
@@ -1318,14 +2344,49 @@ msgstr "R ボタン"
 msgid "Raise it if the sound crackles."
 msgstr "音が途切れる場合は上げてください。"
 
+msgid "Raise sound delay on dropouts"
+msgstr "音が途切れたら遅延を増やす"
+
+#, c-format
+msgid "Rank %u of %u · your score %s · best %s"
+msgstr "%2$u 人中 %1$u 位 · あなたのスコア %3$s · ベスト %4$s"
+
+msgid "RAOfflineProxy can now ask GBA DS to use it, but hasn't yet. Choose this to turn it off."
+msgstr "RAOfflineProxy は GBA DS に利用を求められますが、まだ求めていません。これを選ぶとオフになります。"
+
+#, c-format
+msgid "RAOfflineProxy is handling GBA DS's RetroAchievements requests (%s). Choose this to stop using it."
+msgstr "RAOfflineProxy が GBA DS の RetroAchievements の通信を処理しています (%s)。これを選ぶと使用をやめます。"
+
+msgid "RAOfflineProxy: Allowed"
+msgstr "RAOfflineProxy: 許可済み"
+
+msgid "RAOfflineProxy: In use"
+msgstr "RAOfflineProxy: 使用中"
+
+msgid "RAOfflineProxy: Off"
+msgstr "RAOfflineProxy: オフ"
+
+msgid "Reading the patches..."
+msgstr "パッチを読み込み中..."
+
+msgid "Recently played"
+msgstr "最近遊んだ順"
+
 msgid "Red"
 msgstr "赤"
+
+msgid "Refresh cheats from libretro"
+msgstr "libretro のチートを更新"
 
 msgid "Reset"
 msgstr "リセット"
 
-msgid "Reset Bezels"
-msgstr "ベゼルをリセット"
+msgid "Reset bezel colors"
+msgstr "ベゼルの色をリセット"
+
+msgid "Reset per-game settings"
+msgstr "ゲームごとの設定をリセット"
 
 msgid "Reset settings to defaults"
 msgstr "設定を初期値に戻す"
@@ -1333,23 +2394,50 @@ msgstr "設定を初期値に戻す"
 msgid "Restart"
 msgstr "再起動"
 
-msgid "Restart from the top row to play with it (or it's used from the next start)"
-msgstr "一番上の行から再起動して使います (または次回起動時から使われます)"
+msgid "Restart from the top row to play with it, or it's used from the next start"
+msgstr "一番上の行から再起動するとすぐに使えます。しない場合は次の起動から使われます"
 
 msgid "Restart from the top row to play with this order"
 msgstr "この順序で遊ぶには一番上の行から再起動してください"
 
-msgid "Restart Game"
+msgid "Restart game"
 msgstr "ゲームを再起動"
+
+msgid "Restart now"
+msgstr "今すぐ再起動"
 
 msgid "Restart required"
 msgstr "再起動が必要です"
 
+msgid "Restart with these patches?"
+msgstr "このパッチで再起動しますか？"
+
+msgid "Restart? Are you sure?"
+msgstr "再起動しますか？"
+
+msgid "Restarting starts it from the top."
+msgstr "再起動すると最初から始まります。"
+
 msgid "Resume"
 msgstr "再開"
 
-msgid "Resumed. Tap or HOME for the menu"
-msgstr "再開しました。メニューはタップまたは HOME"
+msgid "resume"
+msgstr "再開"
+
+#, c-format
+msgid "Resume %s"
+msgstr "%s を再開"
+
+#, c-format
+msgid "Resume from slot %d, %s"
+msgstr "スロット %d から再開、%s"
+
+#, c-format
+msgid "Resume where you left off, %s"
+msgstr "前回の続きから再開、%s"
+
+msgid "Resumed in casual mode (hardcore resumes from the menu)"
+msgstr "カジュアルモードで再開しました (ハードコアはメニューから再開)"
 
 msgid "RetroAchievements couldn't start"
 msgstr "RetroAchievements を開始できませんでした"
@@ -1363,41 +2451,66 @@ msgstr "RetroAchievements はオフです"
 msgid "RETROACHIEVEMENTS · CASUAL"
 msgstr "RETROACHIEVEMENTS · カジュアル"
 
+msgid "RETROACHIEVEMENTS · HARDCORE"
+msgstr "RETROACHIEVEMENTS · ハードコア"
+
 msgid "RetroAchievements: Off"
 msgstr "RetroAchievements: オフ"
 
-msgid "RetroAchievements: Sign In"
+msgid "RetroAchievements: Sign in"
 msgstr "RetroAchievements: サインイン"
 
-msgid "RetroAchievements: Sign Out"
+msgid "RetroAchievements: Sign out"
 msgstr "RetroAchievements: サインアウト"
 
-msgid "RetroAchievements: Signing In..."
+msgid "RetroAchievements: Signing in..."
 msgstr "RetroAchievements: サインイン中..."
 
-msgid "RetroArch's settings weren't found here: choose the folder where it keeps its save states."
-msgstr "RetroArch の設定がここにありません。ステートの保存先フォルダを選んでください。"
+msgid "RetroArch's folder"
+msgstr "RetroArch のフォルダ"
 
-msgid "RetroArch's settings weren't found, so slots 0-9 and the automatic state are GBA DS's own again."
-msgstr "RetroArch の設定が見つからないため、スロット 0〜9 とオートステートは GBA DS 独自のものに戻ります。"
+msgid "RetroArch's settings weren't found here. Choose the folder where it keeps its save states."
+msgstr "RetroArch の設定が見つかりません。ステートが保存されているフォルダを選んでください。"
 
-msgid "RetroArch's State Folder"
+msgid "RetroArch's settings weren't found, so slots 0-9 and the auto save are GBA DS's again."
+msgstr "RetroArch の設定が見つからないため、スロット 0～9 とオートセーブは GBA DS のものに戻りました。"
+
+msgid "RetroArch's state folder"
 msgstr "RetroArch のステートフォルダ"
 
-msgid "RetroArch's state folder is found from its settings again: %s."
-msgstr "RetroArch のステートフォルダを設定から再び検出しました: %s。"
+#, c-format
+msgid "RetroArch's state folder is found from its settings again (%s)."
+msgstr "RetroArch のステートフォルダを、また RetroArch の設定から見つけるようにしました (%s)。"
+
+msgid "RetroArch's states weren't found. In RetroArch, set Settings > Directory > Save States to a folder on your storage (not in Android/data), then choose it here."
+msgstr "RetroArch のステートが見つかりません。RetroArch の Settings > Directory > Save States をストレージ上のフォルダ（Android/data 以外）に設定してから、ここで選んでください。"
 
 msgid "Rewind"
 msgstr "巻き戻し"
 
+msgid "Rewind (hold)"
+msgstr "巻き戻し (押している間)"
+
+msgid "Rewind and fast forward signs"
+msgstr "巻き戻しと早送りの表示"
+
+msgid "Rewind is off in the settings."
+msgstr "巻き戻しは設定でオフになっています。"
+
+msgid "Rewind isn't available in hardcore mode."
+msgstr "ハードコアモードでは巻き戻しは使えません。"
+
 msgid "Rewind length"
 msgstr "巻き戻しの長さ"
 
-msgid "Rewind, fast forward"
-msgstr "巻き戻し、早送り"
+msgid "Rewind on/off"
+msgstr "巻き戻しのオン/オフ"
 
 msgid "Rewind: Off"
 msgstr "巻き戻し: オフ"
+
+msgid "Rewind: Off in hardcore"
+msgstr "巻き戻し: ハードコアではオフ"
 
 msgid "Rewind: On"
 msgstr "巻き戻し: オン"
@@ -1408,11 +2521,48 @@ msgstr "巻き戻し中..."
 msgid "Right"
 msgstr "右"
 
-msgid "Romhack: %s%s"
-msgstr "ROM ハック: %s%s"
+msgid "Right stick down"
+msgstr "右スティック 下"
 
-msgid "Romhack: %s%s, untested"
-msgstr "ROM ハック: %s%s、未確認"
+msgid "right stick down"
+msgstr "右スティック 下"
+
+msgid "Right stick left"
+msgstr "右スティック 左"
+
+msgid "right stick left"
+msgstr "右スティック 左"
+
+msgid "Right stick right"
+msgstr "右スティック 右"
+
+msgid "right stick right"
+msgstr "右スティック 右"
+
+msgid "Right stick up"
+msgstr "右スティック 上"
+
+msgid "right stick up"
+msgstr "右スティック 上"
+
+msgid "ROM folders"
+msgstr "ROM フォルダ"
+
+msgctxt "patch kind"
+msgid "romhack"
+msgstr "改造"
+
+#, c-format
+msgid "Romhack %s%s"
+msgstr "改造 ROM %s%s"
+
+#, c-format
+msgid "Romhack %s%s, untested"
+msgstr "改造 ROM %s%s、未確認"
+
+#, c-format
+msgid "Romhack of %s"
+msgstr "%s の改造 ROM"
 
 msgid "Rotation: Auto"
 msgstr "画面の向き: 自動"
@@ -1423,11 +2573,20 @@ msgstr "画面の向き: 横"
 msgid "Rotation: Portrait"
 msgstr "画面の向き: 縦"
 
-msgid "Run at the display's rate: no small regular stutter."
-msgstr "表示レートで動作します。定期的な小さなカクつきがなくなります。"
+msgid "Rumble strength"
+msgstr "振動の強さ"
 
-msgid "Same as all games again"
-msgstr "すべてのゲームと同じに戻しました"
+msgid "Run setup again"
+msgstr "初回設定をやり直す"
+
+msgid "Runs at your display's rate, so there's no small regular stutter."
+msgstr "画面の表示レートに合わせて動かし、一定間隔の小さなカクつきをなくします。"
+
+msgid "Runs games as on a Game Boy Player, so games made for it can rumble (Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4). Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Takes effect when the game starts again."
+msgstr "ゲームボーイプレーヤーと同じように動かし、対応ゲームで振動が使えます (マリオ&ルイージ、ポケモンピンボール ルビー&サファイア、スーパーマリオアドバンス4)。マリオ&ルイージとスーパーマリオアドバンス4 は、専用の暗めの色にもなります。次にゲームを始めたときから有効です。"
+
+msgid "Same as game screen"
+msgstr "ゲーム画面と同じ"
 
 msgid "Save failed"
 msgstr "セーブ失敗"
@@ -1444,35 +2603,61 @@ msgstr "セーブファイル: .srm (RetroArch 形式)"
 msgid "Save on quit"
 msgstr "終了時にセーブ"
 
-msgid "Save on Quit: Off"
+msgid "Save on quit: Off"
 msgstr "終了時にセーブ: オフ"
 
-msgid "Save on Quit: On"
+msgid "Save on quit: On"
 msgstr "終了時にセーブ: オン"
 
-msgid "Save State"
+msgid "Save quick state"
+msgstr "クイックステートをセーブ"
+
+msgid "Save state"
 msgstr "ステートをセーブ"
 
-msgid "Save State %d"
+#, c-format
+msgid "Save state %d"
 msgstr "ステート %d をセーブ"
 
-msgid "Save States: GBA DS's Own"
-msgstr "ステート: GBA DS 独自"
+msgid "Save states: GBA DS only"
+msgstr "ステート: GBA DS のみ"
 
-msgid "Save States: Shared with RetroArch"
+msgid "Save states: Shared with RetroArch"
 msgstr "ステート: RetroArch と共有"
 
-msgid "Saved by another emulator: can't load it"
-msgstr "別のエミュレータでセーブされたためロードできません"
+#, c-format
+msgid "Save to slot %d"
+msgstr "スロット %d にセーブ"
+
+msgid "Saved as a per-game setting"
+msgstr "このゲームの設定として保存しました"
+
+msgid "Saved by another emulator, so it can't be loaded"
+msgstr "別のエミュレータで保存されたため、ロードできません"
 
 msgid "Saved for all games"
 msgstr "すべてのゲーム用に保存しました"
 
-msgid "Saved for this game"
-msgstr "このゲーム用に保存しました"
+msgid "Saved for all games. This game keeps its own value"
+msgstr "すべてのゲーム用に保存しました。このゲームは個別の値のままです"
 
 msgid "Saved for when a patch is on"
 msgstr "パッチがオンのとき用に保存しました"
+
+msgid "Saved with a GBA BIOS. See Settings > System"
+msgstr "GBA BIOS ありで保存されています。設定 > システム をご覧ください"
+
+msgid "Saved with a GBA BIOS. See Settings > System > GBA BIOS."
+msgstr "GBA BIOS ありで保存されています。設定 > システム > GBA BIOS をご覧ください。"
+
+msgid "Saved without a GBA BIOS. See Settings > System"
+msgstr "GBA BIOS なしで保存されています。設定 > システム をご覧ください"
+
+msgid "Saved without a GBA BIOS. Turn yours off in Settings > System."
+msgstr "GBA BIOS なしで保存されています。設定 > システム で自分の BIOS をオフにしてください。"
+
+msgid "Saves and folders"
+msgstr "セーブとフォルダ"
 
 msgid "Saves will be kept next to the games."
 msgstr "セーブはゲームの隣に保存されます。"
@@ -1480,16 +2665,19 @@ msgstr "セーブはゲームの隣に保存されます。"
 msgid "Saves will be kept there."
 msgstr "セーブはそこに保存されます。"
 
-msgid "Scale, shader, theme, color"
-msgstr "拡大率、シェーダー、テーマ、色"
+msgid "Scale2x"
+msgstr "Scale2x"
+
+msgid "Scale4x"
+msgstr "Scale4x"
 
 msgid "Scale: Edge stretch"
 msgstr "拡大: 端を引き伸ばし"
 
-msgid "Scale: Full Width"
+msgid "Scale: Full width"
 msgstr "拡大: 幅いっぱい"
 
-msgid "Scale: Pixel Perfect"
+msgid "Scale: Pixel perfect"
 msgstr "拡大: ピクセル等倍"
 
 msgid "Scale: Stretch"
@@ -1498,23 +2686,45 @@ msgstr "拡大: 引き伸ばし"
 msgid "Scale: Zoom"
 msgstr "拡大: ズーム"
 
+msgid "Scaling filter"
+msgstr "拡大フィルター"
+
 msgid "Scanlines"
 msgstr "走査線"
+
+#, c-format
+msgid "Score %s"
+msgstr "スコア: %s"
+
+msgid "Scraped logos folder"
+msgstr "スクレイプしたロゴのフォルダ"
+
+msgid "Screen brightness"
+msgstr "画面の明るさ"
 
 msgid "Screen placement"
 msgstr "画面の配置"
 
-msgid "Screen Placement: Centered"
+msgid "Screen placement: Centered"
 msgstr "画面の配置: 中央"
 
-msgid "Screen Placement: Closest to Gap"
-msgstr "画面の配置: 隙間に寄せる"
+msgid "Screen placement: Close to the hinge"
+msgstr "画面の配置: ヒンジ寄り"
+
+msgid "Screen scale"
+msgstr "画面の拡大"
 
 msgid "Screen shapes"
 msgstr "画面の形"
 
 msgid "Screens"
 msgstr "画面"
+
+msgid "Screens used"
+msgstr "使う画面"
+
+msgid "Screenshot"
+msgstr "スクリーンショット"
 
 msgid "Screenshot failed"
 msgstr "スクリーンショットに失敗しました"
@@ -1525,14 +2735,35 @@ msgstr "スクリーンショットを保存しました"
 msgid "Second screen"
 msgstr "2 画面目"
 
+msgid "Second screen background"
+msgstr "2 画面目の背景"
+
+msgid "Second screen pages"
+msgstr "2 画面目のページ"
+
 msgid "Second screen scale"
 msgstr "2 画面目の拡大率"
+
+msgid "Second screen size"
+msgstr "2 画面目のサイズ"
+
+msgid "SELECT"
+msgstr "SELECT"
 
 msgid "Select"
 msgstr "Select"
 
-msgid "Select or Start still reach the game when tapped on their own, L3 still opens the quick menu"
-msgstr "Select や Start は単独でタップするとゲームに届き、L3 はクイックメニューを開きます"
+msgid "SELECT + START opens the menu"
+msgstr "SELECT + START でメニューを開く"
+
+msgid "Select and Start still reach the game when tapped alone, and L3 still opens the quick menu"
+msgstr "Select と Start は単独で押せばゲームで使えます。L3 はこれまで通りクイックメニューを開きます"
+
+msgid "Select button"
+msgstr "Select ボタン"
+
+msgid "Selected"
+msgstr "選択中"
 
 msgid "Sep"
 msgstr "9月"
@@ -1543,17 +2774,9 @@ msgstr "セーブデータを別にする"
 msgid "Separate save states"
 msgstr "ステートを別にする"
 
+#, c-format
 msgid "Set for now, but %s couldn't be written."
 msgstr "一時的に設定しましたが、%s に書き込めませんでした。"
-
-msgid "Set to Max"
-msgstr "最大にする"
-
-msgid "Sets the shortcuts: the hotkey button held with another."
-msgstr "ショートカットを設定します: ホットキーボタンを押しながら別のボタン。"
-
-msgid "Sets which of this device's buttons does what."
-msgstr "この端末のどのボタンが何をするかを設定します。"
 
 msgid "Settings"
 msgstr "設定"
@@ -1561,10 +2784,22 @@ msgstr "設定"
 msgid "Settings are back to their defaults."
 msgstr "設定を初期値に戻しました。"
 
+msgid "Settings for just this game, used the next time it starts."
+msgstr "このゲームだけの設定です。次にゲームを始めたときから使われます。"
+
 msgid "Shader"
 msgstr "シェーダー"
 
-msgid "Shader: LCD Grid"
+msgid "Shader off (a smoothing filter is on)"
+msgstr "シェーダーはオフ (なめらかにするフィルターがオン)"
+
+msgid "Shader on"
+msgstr "シェーダーをオンにしました"
+
+msgid "Shader pattern strength"
+msgstr "シェーダーの模様の濃さ"
+
+msgid "Shader: LCD grid"
 msgstr "シェーダー: LCD グリッド"
 
 msgid "Shader: Off"
@@ -1573,17 +2808,23 @@ msgstr "シェーダー: オフ"
 msgid "Shader: Scanlines"
 msgstr "シェーダー: 走査線"
 
-msgid "Shader: Soft Cells"
+msgid "Shader: Soft cells"
 msgstr "シェーダー: ソフトセル"
 
 msgid "Shader: Subpixels"
 msgstr "シェーダー: サブピクセル"
 
-msgid "Shader: Subpixels (Light)"
+msgid "Shader: Subpixels (light)"
 msgstr "シェーダー: サブピクセル (弱)"
 
-msgid "Shader: Subpixels (Strong)"
+msgid "Shader: Subpixels (strong)"
 msgstr "シェーダー: サブピクセル (強)"
+
+msgid "Sharp"
+msgstr "シャープ"
+
+msgid "Shortcuts you use in a game by holding the hotkey button and pressing another."
+msgstr "ゲーム中に、ホットキーボタンを押しながら別のボタンを押して使う操作です。"
 
 msgid "Shorter can make the sound crackle on a slow device."
 msgstr "短くすると、低速な端末で音が途切れることがあります。"
@@ -1597,116 +2838,241 @@ msgstr "FPS を表示: オフ"
 msgid "Show FPS: On"
 msgstr "FPS を表示: オン"
 
+msgid "Show Game Boy games inside a GBA frame, or on their own screen."
+msgstr "ゲームボーイのゲームを GBA の枠の中に表示するか、本来の画面で表示するか。"
+
+msgid "Show ROM path: Off"
+msgstr "ROM のパスを表示: オフ"
+
+msgid "Show ROM path: On (font size 1x)"
+msgstr "ROM のパスを表示: オン (文字サイズ 1x)"
+
+msgid "Show ROM path: On (font size 2x)"
+msgstr "ROM のパスを表示: オン (文字サイズ 2x)"
+
+msgid "Show ROM path: On (font size 3x)"
+msgstr "ROM のパスを表示: オン (文字サイズ 3x)"
+
+msgid "Show ROM path: On (font size 4x)"
+msgstr "ROM のパスを表示: オン (文字サイズ 4x)"
+
+msgid "Shows frames per second above the game."
+msgstr "ゲームの上に 1 秒あたりのフレーム数を表示します。"
+
+msgid "Shows the game's folder and file name at the bottom of the other screen, on the game list and in the pause menu."
+msgstr "ゲームリストとポーズメニューで、もう一方の画面の下にゲームのフォルダとファイル名を表示します。"
+
+msgid "Shows when you're rewinding or fast forwarding. With two screens it's a box in the middle of the second screen, and with one it's a small sign in a top corner."
+msgstr "巻き戻しや早送りの最中であることを示します。2 画面では 2 画面目の中央の枠、1 画面では上の隅の小さなマークです。"
+
+msgid "Side by side"
+msgstr "横並び"
+
 msgid "Sign in again in the game list's Settings"
 msgstr "ゲームリストの設定でもう一度サインインしてください"
+
+msgid "Sign in to RetroAchievements in Settings > System"
+msgstr "設定 > システム で RetroAchievements にサインインしてください"
 
 msgid "Sign-in failed"
 msgstr "サインインに失敗しました"
 
+#, c-format
 msgid "Signed in as %s. Achievements are earned in casual mode."
 msgstr "%s としてサインインしました。実績はカジュアルモードで獲得されます。"
 
 msgid "Signed out of RetroAchievements."
 msgstr "RetroAchievements からサインアウトしました。"
 
+#, c-format
 msgid "Signing in as %s..."
 msgstr "%s としてサインイン中..."
 
-msgid "Single screen only"
-msgstr "1 画面のみ"
-
-msgid "Single screen only: plays normally"
-msgstr "1 画面のみ: 通常どおりプレイできます"
-
-msgid "Skip"
-msgstr "スキップ"
+msgid "Skip setup"
+msgstr "設定をスキップ"
 
 msgid "Skip this version"
 msgstr "このバージョンをスキップ"
 
+#, c-format
 msgid "Skipped in %d s if nothing is pressed"
 msgstr "何も押さなければ %d 秒後にスキップします"
 
+msgid "slot"
+msgstr "スロット"
+
+#, c-format
+msgid "Slot %d deleted"
+msgstr "スロット %d を削除しました"
+
+#, c-format
+msgid "Slot %d is empty"
+msgstr "スロット %d は空です"
+
+#, c-format
 msgid "Slot %d loaded"
 msgstr "スロット %d をロードしました"
 
-msgid "Slot %d: %s"
-msgstr "スロット %d: %s"
+#, c-format
+msgid "Slot %d, %s"
+msgstr "スロット %d、%s"
 
-msgid "Slot %d: %s %d, %d%s"
-msgstr "スロット %1$d: %4$d年%2$s%3$d日%5$s"
+#, c-format
+msgid "Slot %d, %s%s"
+msgstr "スロット %d、%s%s"
 
-msgid "Slot %d: %s %d, %d:%02d %s%s"
-msgstr "スロット %1$d: %2$s%3$d日 %6$s%4$d:%5$02d%7$s"
+#, c-format
+msgid "Slot %d, %s, %s%s"
+msgstr "スロット %d、%s %s%s"
 
-msgid "Slot %d: Empty"
-msgstr "スロット %d: 空"
+msgid "Slots 0-9 and the auto save are GBA DS's again. States saved in RetroArch's folder stay there."
+msgstr "スロット 0～9 とオートセーブは GBA DS のものに戻りました。RetroArch のフォルダに保存したステートはそのまま残ります。"
 
-msgid "Slots 0-9 and the automatic state are GBA DS's own again. The states saved in RetroArch's folder stay there."
-msgstr "スロット 0〜9 とオートステートは GBA DS 独自のものに戻りました。RetroArch のフォルダにセーブしたステートはそのまま残ります。"
+msgid "Slots 0-9 and the auto save are GBA DS's. To share them, choose RetroArch's state folder."
+msgstr "スロット 0～9 とオートセーブは GBA DS のものです。共有するには RetroArch のステートフォルダを選んでください。"
 
-msgid "Slots 0-9 and the automatic state are now RetroArch's. GBA DS's own states stay in its folder, for when this is switched back."
-msgstr "スロット 0〜9 とオートステートは RetroArch のものになりました。GBA DS 独自のステートはフォルダに残り、元に戻したときに使われます。"
+#, c-format
+msgid "Slots 0-9 and the auto save are GBA DS's. When shared, they're RetroArch's (%s)."
+msgstr "スロット 0～9 とオートセーブは GBA DS のものです。共有すると RetroArch のものになります (%s)。"
 
-msgid "Slots 0-9 and the automatic state are now shared with RetroArch, in %s."
-msgstr "スロット 0〜9 とオートステートを %s で RetroArch と共有しました。"
+msgid "Slots 0-9 and the auto save are now RetroArch's. GBA DS's states stay in its folder for when you switch back."
+msgstr "スロット 0～9 とオートセーブは RetroArch のものになりました。GBA DS のステートは、元に戻すときのためにフォルダに残ります。"
 
-msgid "Slots 0-9 and the resume point are GBA DS's own. Shared, they're RetroArch's: %s."
-msgstr "スロット 0〜9 と再開ポイントは GBA DS 独自のものです。共有すると RetroArch のものになります: %s。"
+#, c-format
+msgid "Slots 0-9 and the auto save are now shared with RetroArch, in %s."
+msgstr "スロット 0～9 とオートセーブを RetroArch と共有するようになりました。場所は %s です。"
 
-msgid "Slots 0-9 and the resume point are GBA DS's own. To share them, choose RetroArch's state folder."
-msgstr "スロット 0〜9 と再開ポイントは GBA DS 独自のものです。共有するには RetroArch のステートフォルダを選んでください。"
-
-msgid "Slots 0-9 and the resume point are RetroArch's (its GBA core set to mGBA): %s."
-msgstr "スロット 0〜9 と再開ポイントは RetroArch のもの (GBA コアは mGBA) です: %s。"
+#, c-format
+msgid "Slots 0-9 and the auto save are RetroArch's, with its GBA core set to mGBA (%s)."
+msgstr "スロット 0～9 とオートセーブは RetroArch のものです。RetroArch の GBA コアは mGBA にしてください (%s)。"
 
 msgid "Slow (10 a second)"
 msgstr "遅い (毎秒 10 回)"
 
-msgid "Smoother, one frame more input delay."
-msgstr "よりなめらかになりますが、入力遅延が 1 フレーム増えます。"
+msgid "Small"
+msgstr "小"
 
-msgid "Soft Cells"
+msgid "Smart"
+msgstr "スマート"
+
+msgid "Smooth"
+msgstr "スムーズ"
+
+msgid "Smoother, with one frame more input delay."
+msgstr "なめらかになりますが、入力遅延が 1 フレーム増えます。"
+
+msgid "Soft cells"
 msgstr "ソフトセル"
 
-msgid "Some files couldn't be moved, they're still in %s"
-msgstr "一部のファイルを移動できませんでした。%s に残っています"
+#, c-format
+msgid "Some files couldn't be moved and are still in %s"
+msgstr "一部のファイルは移動できず、まだ %s にあります"
+
+msgid "Some games show pages on the second screen, like a map and your party, or each party member in turn."
+msgstr "ゲームによっては、2 画面目に地図やパーティ、メンバー 1 人ずつなど、複数のページが出ます。"
+
+msgid "Some games show pages on the second screen, like a map and your party. GBA DS can turn them for you, or you can turn them with {toggle} or the turn button."
+msgstr "ゲームによっては、2 画面目に地図やパーティなど複数のページが出ます。GBA DS に自動で切り替えさせるか、{toggle} または切り替えボタンで自分で切り替えられます。"
+
+msgid "Sort"
+msgstr "並べ替え"
 
 msgid "Sound delay"
 msgstr "サウンド遅延"
 
+#, c-format
+msgid "Sound delay raised to %d ms because the sound kept cutting out"
+msgstr "音が何度も途切れたため、音の遅延を %d ms に増やしました"
+
 msgid "Space"
+msgstr "スペース"
+
+msgid "space"
 msgstr "スペース"
 
 msgid "Speed"
 msgstr "速度"
 
-msgid "Speed and sound"
-msgstr "速度とサウンド"
+msgid "Spotted a bug?"
+msgstr "バグを見つけましたか？"
+
+msgid "Spreads some games over both screens as one view (Pokémon Pinball, Sonic Pinball Party, DK: King of Swing, Mario Power Tennis). Turn it off on slower devices. Takes effect after you restart GBA DS."
+msgstr "一部のゲームを 2 画面にまたがる 1 つの映像で表示します (ポケモンピンボール、ソニックピンボールパーティー、ぶらぶらドンキー、マリオパワーテニス)。遅い端末ではオフにしてください。GBA DS を再起動すると有効になります。"
+
+msgid "Stacked"
+msgstr "縦並び"
 
 msgid "Start"
 msgstr "Start"
 
+msgid "Start button"
+msgstr "Start ボタン"
+
+msgid "Start game"
+msgstr "ゲームを始める"
+
+msgid "Start over"
+msgstr "最初から始める"
+
+msgid "Start over in casual?"
+msgstr "カジュアルで最初から始めますか？"
+
+msgid "Start over in hardcore?"
+msgstr "ハードコアで最初から始めますか？"
+
 msgid "Starting a game picks up where you closed it."
 msgstr "ゲームを起動すると、前回閉じた場所から再開します。"
+
+msgid "Starting over, because the colors changed since the game was last played"
+msgstr "前回遊んだときから色の設定が変わったため、最初から始めます"
+
+msgid "Starting the game..."
+msgstr "ゲームを起動中..."
+
+#, c-format
+msgid "Starts the game from slot %d, saved %s."
+msgstr "スロット %d からゲームを始めます。保存: %s。"
+
+#, c-format
+msgid "Starts the game from the auto save, saved %s."
+msgstr "オートセーブからゲームを始めます。保存: %s。"
+
+msgid "Starts the game from the beginning, without a save state."
+msgstr "ステートを使わずに、最初からゲームを始めます。"
 
 msgid "State loaded."
 msgstr "ステートをロードしました。"
 
+#, c-format
 msgid "State saved to slot %d"
 msgstr "ステートをスロット %d にセーブしました"
 
 msgid "State saved."
 msgstr "ステートをセーブしました。"
 
-msgid "Stick, buttons, hotkeys"
-msgstr "スティック、ボタン、ホットキー"
+msgid "Still off, because gba_bios.bin isn't a GBA BIOS (it should be 16 KB)."
+msgstr "gba_bios.bin が GBA BIOS ではないため、オフのままです (16 KB のはずです)。"
+
+msgid "Still off, because gba_bios.bin isn't a GBA BIOS."
+msgstr "gba_bios.bin が GBA BIOS ではないため、オフのままです。"
+
+msgid "Still off, because that's a known bad BIOS dump."
+msgstr "不良ダンプとして知られている BIOS のため、オフのままです。"
+
+msgid "Still off. Put your GBA BIOS in the bios folder of GBA DS's data folder, named gba_bios.bin."
+msgstr "オフのままです。GBA DS のデータフォルダ内の bios フォルダに、GBA BIOS を gba_bios.bin という名前で入れてください。"
+
+msgid "Stopped. RetroAchievements goes to retroachievements.org from the next game."
+msgstr "使用をやめました。次のゲームから RetroAchievements は retroachievements.org につながります。"
 
 msgid "Stretch"
 msgstr "引き伸ばし"
 
-msgid "Submit a Bug Report"
-msgstr "バグ報告を送信"
+msgid "Strong"
+msgstr "強"
+
+msgid "Submit a bug report"
+msgstr "バグを報告"
 
 msgid "Subpixels"
 msgstr "サブピクセル"
@@ -1717,8 +3083,14 @@ msgstr "サブピクセル (弱)"
 msgid "Subpixels (Strong)"
 msgstr "サブピクセル (強)"
 
-msgid "Supported"
-msgstr "対応"
+msgid "Sun"
+msgstr "太陽"
+
+msgid "Super Game Boy"
+msgstr "スーパーゲームボーイ"
+
+msgid "Super Nintendo"
+msgstr "スーパーファミコン"
 
 msgid "Supported games only"
 msgstr "対応ゲームのみ"
@@ -1726,38 +3098,48 @@ msgstr "対応ゲームのみ"
 msgid "Sure?"
 msgstr "よろしいですか？"
 
-msgid "Swap Screens"
-msgstr "画面を入れ替え"
-
 msgid "Swap screens"
 msgstr "画面を入れ替え"
+
+msgid "Swap the screens in a game with"
+msgstr "ゲーム中に画面を入れ替えるには"
 
 msgid "Swapped"
 msgstr "入れ替えました"
 
-msgid "Swipe up for quick menu"
-msgstr "上にスワイプでクイックメニュー"
+msgid "Swipe up from the bottom edge for the quick bar"
+msgstr "下端から上にスワイプするとクイックバーが出ます"
 
-msgid "Switched off in gba-ds.cfg (retroachievements = 0)."
-msgstr "gba-ds.cfg でオフになっています (retroachievements = 0)。"
+msgid "Swipe up from the bottom edge for the quick bar."
+msgstr "下端から上にスワイプするとクイックバーが出ます。"
+
+msgid "Switch the shader on or off"
+msgstr "シェーダーのオン/オフ"
 
 msgid "System"
 msgstr "システム"
 
+#, c-format
+msgid "System language %s"
+msgstr "システムの言語 %s"
+
 msgid "Tags in a ROM's file name, like (USA) or (En,Fr,De)."
 msgstr "ROM のファイル名にあるタグ。(USA) や (En,Fr,De) など。"
 
-msgid "Take Screenshot"
+msgid "Take screenshot"
 msgstr "スクリーンショットを撮る"
 
-msgid "Takes effect after you close and restart GBA DS"
-msgstr "GBA DS を終了して再起動すると反映されます"
+msgid "Takes effect after you restart GBA DS"
+msgstr "GBA DS を再起動すると有効になります"
 
-msgid "Tap again to close GBA DS."
-msgstr "もう一度タップすると GBA DS を終了します。"
+msgid "Tap or HOME"
+msgstr "タップか HOME"
 
-msgid "Tap the screen or press HOME for the menu"
-msgstr "画面をタップするか HOME でメニュー"
+msgid "Tap the screen during a game to pause it."
+msgstr "ゲーム中に画面をタップすると一時停止します。"
+
+msgid "Tap the screen or HOME"
+msgstr "画面をタップか HOME"
 
 msgid "Tap the touchscreen to skip a button this device doesn't have"
 msgstr "タッチスクリーンをタップすると、この端末にないボタンをスキップします"
@@ -1771,32 +3153,75 @@ msgstr "タップして、この端末にないボタンをスキップ"
 msgid "Teal"
 msgstr "ティール"
 
-msgid "Tested romhack: %s"
-msgstr "動作確認済みの ROM ハック: %s"
+#, c-format
+msgid "Tested romhack (%s)"
+msgstr "動作確認済みの改造 ROM (%s)"
 
+msgid "That folder's path has a colon (:) in it. Choose another folder."
+msgstr "そのフォルダのパスにはコロン (:) が入っています。別のフォルダを選んでください。"
+
+msgid "That folder's path is too long."
+msgstr "そのフォルダのパスは長すぎます。"
+
+#, c-format
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr "それはすでに %s です。別のボタンを押すか、タップでスキップ。"
 
-msgid "That's inside GBA DS's own folder: choose one outside it."
-msgstr "それは GBA DS 自身のフォルダ内です。外のフォルダを選んでください。"
+msgid "That's a keyboard key, but this sets a controller's buttons. Tap to skip."
+msgstr "それはキーボードのキーです。ここではコントローラーのボタンを設定します。タップするとスキップします。"
 
-msgid "That's the hotkey button: press another"
+msgid "That's inside GBA DS's folder. Choose one outside it."
+msgstr "GBA DS のフォルダの中です。その外のフォルダを選んでください。"
+
+msgid "That's the hotkey button. Press another"
 msgstr "それはホットキーボタンです。別のボタンを押してください"
 
 msgid "the bottom face button"
 msgstr "下のフェイスボタン"
 
+msgid "The bottom screen uses the top screen's brightness."
+msgstr "下画面の明るさを上画面に合わせます。"
+
 msgid "the button that opens GBA DS's menu (Home, Menu or Function)"
 msgstr "GBA DS のメニューを開くボタン (Home、Menu、Function)"
+
+#, c-format
+msgid "The chosen folder is inside GBA DS's folder, so no files were moved (%s)"
+msgstr "選んだフォルダは GBA DS のフォルダの中にあるため、ファイルは移動していません (%s)"
+
+msgid "The color around the map or logo on the second screen."
+msgstr "2 画面目の地図やロゴのまわりの色です。"
+
+msgid "The color the menus use for what's selected."
+msgstr "メニューで選択中のものに使う色です。"
+
+msgid "The colors of black-and-white Game Boy games. Takes effect when the game starts again."
+msgstr "白黒のゲームボーイ用ゲームの色です。次にゲームを始めたときから有効です。"
+
+msgid "The download didn't match GBA DS's list. Try again later"
+msgstr "ダウンロードしたファイルが GBA DS の一覧と一致しません。あとでもう一度お試しください"
+
+msgid "The download didn't match its checksum. Try again."
+msgstr "ダウンロードがチェックサムと一致しません。もう一度お試しください。"
+
+msgid "The download was incomplete. Try again."
+msgstr "ダウンロードが不完全でした。もう一度お試しください。"
 
 msgid "the game"
 msgstr "ゲーム"
 
-msgid "The GBA DS logo in the generated bezel."
-msgstr "生成されたベゼルに GBA DS ロゴを入れます。"
+msgid "The game's own"
+msgstr "ゲーム独自"
 
+msgid "The GBA DS logo on the bezel."
+msgstr "ベゼルに付ける GBA DS のロゴです。"
+
+#, c-format
 msgid "The hotkey button can be %s, Select, Start, L3 or R3"
 msgstr "ホットキーボタンは %s、Select、Start、L3、R3 にできます"
+
+msgid "The inner and outer colors of GBA DS's bezel."
+msgstr "GBA DS のベゼルの内側と外側の色です。"
 
 msgid "the left face button"
 msgstr "左のフェイスボタン"
@@ -1804,20 +3229,26 @@ msgstr "左のフェイスボタン"
 msgid "the left shoulder button"
 msgstr "左のショルダーボタン"
 
-msgid "The map and the logo"
-msgstr "マップとロゴ"
+msgid "The menus' buttons, dark gray or light gray like the web player's."
+msgstr "メニューのボタンの色。濃いグレーか、ウェブプレーヤーと同じ明るいグレーです。"
 
-msgid "The menus' buttons: dark grey, or light grey like the web player's."
-msgstr "メニューのボタン: ダークグレー、またはウェブプレイヤーのようなライトグレー。"
-
-msgid "The menus' color for what's selected, with a dark and a light version of each."
-msgstr "選択中の項目のメニュー色。それぞれ濃い版と薄い版があります。"
+msgid "The new colors count when the game starts again."
+msgstr "新しい色はゲームを再起動したときに有効になります。"
 
 msgid "the patch beside the ROM"
 msgstr "ROM の隣にあるパッチ"
 
-msgid "The patches aren't as the game started: restart it to play with them (or they're used from the next start)"
-msgstr "パッチがゲーム開始時と異なります。再起動して使ってください (または次回起動時から使われます)"
+msgid "The patches change the next time the game starts"
+msgstr "パッチは次にゲームを始めたときに変わります"
+
+msgid "The patches have changed since the game started. Restart to play with them, or they're used from the next start"
+msgstr "ゲームを始めたあとでパッチが変わりました。再起動するとすぐに使えます。しない場合は次の起動から使われます"
+
+msgid "The pattern over Game Boy games. The same as GBA games, none, a grid, scanlines, soft cells, or a Game Boy dot matrix."
+msgstr "ゲームボーイのゲームに重ねる模様。GBA のゲームと同じ、なし、グリッド、走査線、ソフトセル、ゲームボーイのドットマトリクスから選べます。"
+
+msgid "The quick bar"
+msgstr "クイックバー"
 
 msgid "the right face button"
 msgstr "右のフェイスボタン"
@@ -1831,41 +3262,82 @@ msgstr "2 つ目の左ショルダーボタン"
 msgid "the second right shoulder button"
 msgstr "2 つ目の右ショルダーボタン"
 
+msgid "The Super Game Boy border around games that have one. Takes effect when the game starts again."
+msgstr "対応ゲームのまわりにスーパーゲームボーイの枠を表示します。次にゲームを始めたときから有効です。"
+
 msgid "the top face button"
 msgstr "上のフェイスボタン"
+
+msgid "There isn't enough storage free to install the update."
+msgstr "アップデートをインストールするための空き容量が足りません。"
+
+msgid "This device"
+msgstr "この端末"
 
 msgid "This folder can't be opened"
 msgstr "このフォルダは開けません"
 
-msgid "GBA DS can't save in this folder: choose another"
-msgstr "GBA DSはこのフォルダに保存できません: 別のフォルダを選んでください"
-
 msgid "This game"
 msgstr "このゲーム"
 
-msgid "This game has its own value. X, or going on past the last choice: same as all games"
-msgstr "このゲームには独自の値があります。X、または最後の選択肢の先へ進むと、すべてのゲームと同じになります"
+msgid "This game goes back to the settings for all games. Patches and cheats stay as they are."
+msgstr "このゲームはすべてのゲームの設定に戻ります。パッチとチートはそのままです。"
+
+msgid "This game has its own value. Press X, or go past the last choice, to use the all-games value"
+msgstr "このゲームには個別の値があります。X を押すか、最後の選択肢の先に進むと、すべてのゲームの値を使います"
 
 msgid "This game has no achievements yet"
 msgstr "このゲームにはまだ実績がありません"
 
+msgid "This game has no per-game settings."
+msgstr "このゲームに個別の設定はありません。"
+
+msgid "This game or all games"
+msgstr "このゲームか全ゲーム"
+
+msgid "This game uses one screen"
+msgstr "このゲームは 1 画面です"
+
+#, c-format
 msgid "This is GBA DS v%s."
 msgstr "GBA DS v%s です。"
 
-msgid "This is v%s. Look for a new version, and download and install it."
-msgstr "v%s です。新しいバージョンを確認し、ダウンロードしてインストールします。"
+msgid "This selection overrides your own button mapping, but switches back to your default buttons in menus with button prompts."
+msgstr "この選択は自分のボタン設定より優先されます。ただし、ボタン表示のあるメニューでは標準のボタンに戻ります。"
+
+msgid "This selection overrides your own button mapping."
+msgstr "この選択は自分のボタン設定より優先されます。"
 
 msgid "This state can't be read"
 msgstr "このステートは読み込めません"
 
-msgid "This state was saved %s: it may not work"
-msgstr "このステートは %s にセーブされました。動作しない可能性があります"
+#, c-format
+msgid "This state was saved %s, so it may not work"
+msgstr "このステートの保存時の状態: %s。動かない場合があります"
 
-msgid "Together: %s"
-msgstr "同時: %s"
+msgid "This xdelta is compressed, which GBA DS can't read. Patch the ROM with it first, or make it again without compression (xdelta3 -S none)"
+msgstr "この xdelta は圧縮されていて、GBA DS では読み込めません。先に ROM に適用するか、圧縮なしで作り直してください (xdelta3 -S none)"
 
-msgid "Toggle selected shader"
-msgstr "選択中のシェーダーを切り替え"
+msgid "Timed pages keep turning on their own. Off means a page stays until you turn it."
+msgstr "時間で変わるページは自動で切り替わり続けます。オフにすると、自分で切り替えるまで同じページのままです。"
+
+msgid "To list every game, go to Settings > System > Games shown."
+msgstr "すべてのゲームを表示するには、設定 > システム > 表示するゲーム に進んでください。"
+
+#, c-format
+msgid "Today %s"
+msgstr "今日 %s"
+
+#, c-format
+msgid "today %s"
+msgstr "今日 %s"
+
+#, c-format
+msgid "Together with %s"
+msgstr "%s と一緒に"
+
+msgid "Too heavy for this device's graphics chip, so it's drawn as Sharp here. It's kept for a device that can run it."
+msgstr "この端末のグラフィックチップには重すぎるため、ここでは「シャープ」で表示します。設定は、動かせる端末のために残しておきます。"
 
 msgid "Top screen"
 msgstr "上画面"
@@ -1873,8 +3345,9 @@ msgstr "上画面"
 msgid "Top screen brightness"
 msgstr "上画面の明るさ"
 
-msgid "Touch or use the D-Pad"
-msgstr "タッチまたは十字キーを使用"
+msgctxt "patch kind"
+msgid "translation"
+msgstr "翻訳"
 
 msgid "Turbo A"
 msgstr "Turbo A"
@@ -1885,8 +3358,42 @@ msgstr "Turbo B"
 msgid "Turbo speed"
 msgstr "ターボ速度"
 
-msgid "Turns this ROM into another official release: %s"
-msgstr "この ROM を別の公式リリースにします: %s"
+msgid "Turn button location"
+msgstr "切り替えボタンの位置"
+
+msgid "Turn on Dual-Stack Display"
+msgstr "Dual-Stack Display をオンに"
+
+msgid "Turn on fast forward first"
+msgstr "先に早送りをオンにしてください"
+
+msgid "Turn on their own"
+msgstr "自動で切り替える"
+
+msgid "Turn on Turn pages by hand first"
+msgstr "先に「手動でページを切り替える」をオンにしてください"
+
+msgid "Turn pages by hand"
+msgstr "手動でページを切り替える"
+
+msgid "Turn the second screen's pages"
+msgstr "2 画面目のページを切り替える"
+
+msgid "Turn the second screen's pages yourself, with {toggle} or the turn button."
+msgstr "{toggle} または切り替えボタンで、2 画面目のページを自分で切り替えます。"
+
+msgid "Turned off in gba-ds.cfg (retroachievements = 0)."
+msgstr "gba-ds.cfg でオフになっています (retroachievements = 0)。"
+
+msgid "Turning second screen pages"
+msgstr "2 画面目のページ切り替え"
+
+#, c-format
+msgid "Turns this ROM into another official release (%s)"
+msgstr "この ROM を別の公式版にします (%s)"
+
+msgid "type"
+msgstr "入力"
 
 msgid "Unexpected es_systems.cfg (see the log)."
 msgstr "想定外の es_systems.cfg (ログを参照)。"
@@ -1903,23 +3410,31 @@ msgstr "解除を送信しました"
 msgid "Unlocks will be sent when the connection is back"
 msgstr "接続が戻ったら解除を送信します"
 
-msgid "Unpinned: the bar hides after 5 seconds."
-msgstr "固定解除: バーは 5 秒後に隠れます。"
+msgid "Unpinned. The bar hides after 5 seconds."
+msgstr "固定を解除しました。バーは 5 秒後に隠れます。"
 
 msgid "unsaved progress is lost"
 msgstr "未セーブの進行は失われます"
 
-msgid "Untested: the second screen may not work with it"
-msgstr "未確認: 2 画面目が動かない場合があります"
+msgid "Unsaved progress is lost."
+msgstr "セーブしていない進行状況は失われます。"
+
+msgid "untested"
+msgstr "未確認"
+
+msgid "Untested, so the second screen may not work with it"
+msgstr "未確認のため、2 画面目が動かない場合があります"
 
 msgid "Up"
 msgstr "上"
 
+#, c-format
 msgid "Up to %d patches can be on at once"
 msgstr "同時にオンにできるパッチは最大 %d 個です"
 
+#, c-format
 msgid "Up to %s"
-msgstr "最大 %s"
+msgstr "上のフォルダへ: %s"
 
 msgid "Update now"
 msgstr "今すぐ更新"
@@ -1927,47 +3442,85 @@ msgstr "今すぐ更新"
 msgid "Updates"
 msgstr "更新"
 
-msgid "Updates, integrations"
-msgstr "更新、連携"
+msgid "Use both screens as one"
+msgstr "2 画面を 1 つとして使う"
 
-msgid "Use This Folder"
+msgid "Use the all-games settings for everything"
+msgstr "全項目ですべてのゲームの設定を使う"
+
+msgid "Use this folder"
 msgstr "このフォルダを使う"
+
+msgid "Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one."
+msgstr "内蔵 BIOS の代わりに自分の GBA BIOS (GBA DS のデータフォルダ内の bios フォルダにある gba_bios.bin) を使います。BIOS ありで作ったステートにだけ必要です。"
 
 msgid "Used from the next time the game starts"
 msgstr "次にゲームを起動したときから使われます"
 
+msgid "Uses the top screen's brightness. Turn off Match screen brightness to set it separately"
+msgstr "上画面の明るさを使っています。別々に設定するには「画面の明るさを合わせる」をオフにしてください"
+
+msgid "via USB or Bluetooth"
+msgstr "USB または Bluetooth"
+
+msgid "View"
+msgstr "表示"
+
+msgctxt "patch kind"
+msgid "voice removal"
+msgstr "ボイスなし"
+
+#, c-format
 msgid "Volume %d%%"
 msgstr "音量 %d%%"
 
 msgid "What D-pad down gives the game."
-msgstr "十字キー下がゲームに渡す内容。"
+msgstr "十字キー下がゲームに送る入力です。"
 
 msgid "What D-pad left gives the game."
-msgstr "十字キー左がゲームに渡す内容。"
+msgstr "十字キー左がゲームに送る入力です。"
 
 msgid "What D-pad right gives the game."
-msgstr "十字キー右がゲームに渡す内容。"
+msgstr "十字キー右がゲームに送る入力です。"
 
 msgid "What D-pad up gives the game."
-msgstr "十字キー上がゲームに渡す内容。"
+msgstr "十字キー上がゲームに送る入力です。"
+
+msgid "What each button and D-pad direction does in games."
+msgstr "ゲーム中の各ボタンと十字キーの各方向の働きです。"
+
+msgid "What games do you want to play?"
+msgstr "どのゲームで遊びますか？"
+
+msgid "What opens the menu"
+msgstr "メニューの開き方"
+
+msgid "What opens this menu during a game. With HOME key only, touching the screen doesn't pause."
+msgstr "ゲーム中にこのメニューを開く方法。「HOME キーのみ」では、画面に触れても一時停止しません。"
+
+msgid "What Select gives the game."
+msgstr "Select がゲームに送る入力です。"
+
+msgid "What Start gives the game."
+msgstr "Start がゲームに送る入力です。"
 
 msgid "What the bottom face button gives the game."
-msgstr "下のフェイスボタンがゲームに渡す内容。"
+msgstr "下のフェイスボタンがゲームに送る入力です。"
 
 msgid "What the L shoulder button gives the game."
-msgstr "L ショルダーボタンがゲームに渡す内容。"
+msgstr "L ショルダーボタンがゲームに送る入力です。"
 
 msgid "What the left face button gives the game."
-msgstr "左のフェイスボタンがゲームに渡す内容。"
+msgstr "左のフェイスボタンがゲームに送る入力です。"
 
 msgid "What the R shoulder button gives the game."
-msgstr "R ショルダーボタンがゲームに渡す内容。"
+msgstr "R ショルダーボタンがゲームに送る入力です。"
 
 msgid "What the right face button gives the game."
-msgstr "右のフェイスボタンがゲームに渡す内容。"
+msgstr "右のフェイスボタンがゲームに送る入力です。"
 
 msgid "What the top face button gives the game."
-msgstr "上のフェイスボタンがゲームに渡す内容。"
+msgstr "上のフェイスボタンがゲームに送る入力です。"
 
 msgid "Where games are read from, and the folder their saves are kept in."
 msgstr "ゲームの読み込み元と、セーブの保存先フォルダ。"
@@ -1975,54 +3528,72 @@ msgstr "ゲームの読み込み元と、セーブの保存先フォルダ。"
 msgid "Where games are read from. Their saves are kept next to them."
 msgstr "ゲームの読み込み元。セーブはゲームの隣に保存されます。"
 
-msgid "Which games, names, saving"
-msgstr "表示するゲーム、名前、セーブ"
+msgid "Where save states are kept (GBA DS only or shared with RetroArch), and GBA DS's folders."
+msgstr "ステートの保存先 (GBA DS のみ、または RetroArch と共有) と、GBA DS のフォルダです。"
+
+msgid "Where the pictures sit"
+msgstr "映像の位置"
+
+msgid "Where the turn button sits on the second screen, in games that have pages."
+msgstr "ページのあるゲームで、2 画面目のどこに切り替えボタンを置くか。"
+
+msgid "Which cheats are on when the game starts."
+msgstr "ゲーム開始時にオンにするチートです。"
+
+msgid "Which patches are on, and in what order. Used the next time the game starts."
+msgstr "オンにするパッチとその順番。次にゲームを始めたときから使われます。"
 
 msgid "Which screen the game is on."
 msgstr "ゲームを表示する画面。"
 
-msgid "Which Screen: Both"
-msgstr "表示画面: 両方"
-
-msgid "Which Screen: Bottom Only"
-msgstr "表示画面: 下のみ"
-
-msgid "Which Screen: Top Only"
-msgstr "表示画面: 上のみ"
-
-msgid "Which screens have them."
-msgstr "それらを持つ画面。"
+msgid "Which screens have a bezel."
+msgstr "どの画面にベゼルを付けるか。"
 
 msgid "with"
 msgstr "パッチあり"
 
+#, c-format
 msgid "with %s"
 msgstr "%s あり"
 
-msgid "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's"
-msgstr "パッチがオンのとき、ゲームは独自のバッテリーセーブ (「<ゲーム> + <パッチ>」) を使います。オフでは元のものを使います"
+msgid "With a patch on, the game keeps a separate battery save (\"<game> + <patch>\"). Off, it shares the original's"
+msgstr "パッチがオンの間、ゲームは別のセーブを使います (「<ゲーム> + <パッチ>」)。オフにすると元のゲームと共有します"
 
-msgid "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)"
-msgstr "パッチがオンのとき、ゲームは独自のステートを使います。オフでは元のものを使います (もう一方でステートが文字化けすることがあります)"
+msgid "With a patch on, the game keeps separate save states. Off, it shares the original's (a state can come out garbled in the other)"
+msgstr "パッチがオンの間、ゲームは別のステートを使います。オフにすると元のゲームと共有します (もう一方では表示が乱れる場合があります)"
 
-msgid "with another dump of the game (%s)"
-msgstr "ゲームの別のダンプ (%s) あり"
+#, c-format
+msgid "with another copy of the game (%s)"
+msgstr "別のゲームファイル (%s) あり"
 
 msgid "with another version of the game (other patches, or another ROM)"
 msgstr "ゲームの別のバージョン (別のパッチや別の ROM) あり"
 
-msgid "With automatic checks on, GBA DS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/kyannon/gba-ds."
-msgstr "自動チェックがオンの場合、GBA DS はゲームリストを開くときに 1 日 1 回新しいバージョンを確認し、ダウンロードする前に確認を求めます。更新は github.com/kyannon/gba-ds のリリースから取得します。"
+msgid "With automatic checks on, GBA DS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from github.com/kyannon/gba-ds."
+msgstr "自動確認がオンの間、GBA DS は 1 日 1 回、ゲームリストを開いたときに新しいバージョンを探し、ダウンロードの前に確認します。アップデートは github.com/kyannon/gba-ds から届きます。"
 
-msgid "With Four buttons picked under Controls in the quick bar, the four-button layout replaces these."
-msgstr "クイックバーの「操作」で 4 ボタンを選ぶと、4 ボタン配置がこれらに置き換わります。"
+msgid "With both screens on one display, how much space the second screen gets."
+msgstr "1 つのディスプレイに 2 画面を表示するとき、2 画面目に使う広さです。"
 
-msgid "With SNES picked under Controls in the quick bar, the SNES layout replaces these in levels."
-msgstr "クイックバーの「操作」で SNES を選ぶと、ステージ中は SNES 配置がこれらに置き換わります。"
+msgid "With Four buttons picked under Controls in the quick bar, the four-button layout is used instead."
+msgstr "クイックバーの「操作」で「4 ボタン」を選んでいる間は、4 ボタン配置が使われます。"
+
+msgid "With FPS picked under Controls in the quick bar, the two-stick layout is used instead while you play."
+msgstr "クイックバーの「操作」で「FPS」を選んでいる間は、プレイ中にスティック 2 本の配置が使われます。"
+
+msgid "With one display, show the game alone (flip to the second screen) or both screens on it."
+msgstr "ディスプレイが 1 つのとき、ゲームだけを表示する (2 画面目に切り替え可能) か、両方の画面を表示するか。"
+
+msgid "With SNES picked under Controls in the quick bar, the SNES layout is used instead in levels."
+msgstr "クイックバーの「操作」で「SNES」を選んでいる間は、コース内で SNES の配置が使われます。"
+
+msgid "With SNES picked under Controls in the quick bar, the SNES layout is used instead while you play."
+msgstr "クイックバーの「操作」で「SNES」を選んでいる間は、プレイ中に SNES の配置が使われます。"
 
 msgid "With tags, like (USA)"
 msgstr "タグあり (例: (USA))"
 
+#, c-format
 msgid "with the unchanged game (%s)"
 msgstr "変更なしのゲーム (%s) あり"
 
@@ -2032,668 +3603,15 @@ msgstr "パッチなし"
 msgid "without the patches on"
 msgstr "オンのパッチなし"
 
+msgid "Works alone or with the hotkey button. The game doesn't get this button"
+msgstr "単独でも、ホットキーボタンと一緒でも使えます。このボタンはゲームには送られません"
+
 msgid "X (top) button"
 msgstr "X ボタン (上)"
 
-msgid "Y (left) button"
-msgstr "Y ボタン (左)"
-
-msgid "Your own and scraped logos on the second screen."
-msgstr "独自のロゴと取得したロゴを 2 画面目に表示します。"
-
-msgid "Your own PNGs in gba-ds/overlays/. A screen without one gets the generated bezel in its default colors."
-msgstr "gba-ds/overlays/ 内の独自の PNG。PNG のない画面には、既定の色で生成したベゼルを使います。"
-
-msgid "your place is saved"
-msgstr "現在位置はセーブされています"
-
-msgid "Your screens are the same shape: nothing to match"
-msgstr "2 つの画面は同じ形です。合わせるものはありません"
-
-msgid "Zoom"
-msgstr "ズーム"
-
-msgid "‹"
-msgstr "‹"
-
-msgid "›"
-msgstr "›"
-
 #, c-format
-msgid "Sound delay raised to %d ms: the sound kept breaking up"
-msgstr "音の遅延を %d ms に上げました：音が途切れ続けたためです"
-
-msgid "Android couldn't install the update."
-msgstr "Androidはアップデートをインストールできませんでした。"
-
-msgid "Android couldn't install the update: %s."
-msgstr "Androidはアップデートをインストールできませんでした: %s。"
-
-msgid "Android won't install v%s over this copy of GBA DS: it was signed with another key (a test build?). Uninstall GBA DS, then install the new version from github.com/kyannon/gba-ds/releases. Your files in the GBA DS folder are kept."
-msgstr "Androidはこのコピーの上にv%sをインストールしません: 別のキーで署名されています (テストビルド?)。GBA DSをアンインストールしてから、github.com/kyannon/gba-ds/releases から新しいバージョンをインストールしてください。GBA DSフォルダ内のファイルは残ります。"
-
-msgid "Android won't install v%s over this copy of GBA DS: this copy is a test build made after it, and Android doesn't go back to an earlier build. Keep this one, or uninstall GBA DS and install v%s from github.com/kyannon/gba-ds/releases (your files in the GBA DS folder are kept)."
-msgstr "Androidはこのコピーの上にv%sをインストールしません: このコピーはそれより後のテストビルドで、Androidは以前のビルドに戻せません。このまま使うか、GBA DSをアンインストールして github.com/kyannon/gba-ds/releases からv%sをインストールしてください (GBA DSフォルダ内のファイルは残ります)。"
-
-msgid "Couldn't check for updates."
-msgstr "アップデートを確認できませんでした。"
-
-msgid "Couldn't check for updates: %s."
-msgstr "アップデートを確認できませんでした: %s。"
-
-msgid "Couldn't download the update: %s."
-msgstr "アップデートをダウンロードできませんでした: %s。"
-
-msgid "Couldn't install the update: %s."
-msgstr "アップデートをインストールできませんでした: %s。"
-
-msgid "Couldn't start installing the update: %s."
-msgstr "アップデートのインストールを開始できませんでした: %s。"
-
-msgid "Couldn't start the download."
-msgstr "ダウンロードを開始できませんでした。"
-
-msgid "The download didn't match its checksum. Try again."
-msgstr "ダウンロードがチェックサムと一致しません。もう一度お試しください。"
-
-msgid "The download was incomplete. Try again."
-msgstr "ダウンロードが不完全でした。もう一度お試しください。"
-
-msgid "There isn't enough storage free to install the update."
-msgstr "アップデートをインストールするための空き容量が足りません。"
-
-# issue 92: the first-run language screen
-msgid "Choose the language for GBA DS's menus."
-msgstr "GBA DS のメニューの言語を選んでください。"
-
-# issue 92: the first-run language screen
-msgid "You can change it later in Settings > System."
-msgstr "あとで 設定 > システム で変更できます。"
-
-# issue 92: the first-run language screen
-msgid "Choose"
-msgstr "選ぶ"
-
-# issue 92: the first-run language screen
-msgid "Continue"
-msgstr "続ける"
-
-# issue 92: the first-run language screen
-#, c-format
-msgid "System: %s"
-msgstr "システム: %s"
-
-msgid "Scaling filter"
-msgstr "拡大フィルター"
-
-msgid "Sharp"
-msgstr "シャープ"
-
-msgid "Smooth"
-msgstr "スムーズ"
-
-msgid "How the game's pixels are enlarged: sharp, blurry, or redrawn with rounded edges by an upscaling filter. An upscaling filter turns every shader off."
-msgstr "ゲームの画素の拡大方法：シャープ、ぼかし、または拡大フィルターで輪郭を丸めて描き直します。拡大フィルターを使うとシェーダーはすべてオフになります。"
-
-msgid "Heavy: not yet tried on this device's graphics chip, so it may not run at full speed."
-msgstr "重い：この機器のグラフィックチップではまだ試されていないため、フルスピードで動かないことがあります。"
-
-msgid "Too heavy for this device's graphics chip: drawn as Sharp here. Kept for a device that can run it."
-msgstr "この機器のグラフィックチップには重すぎます：ここではシャープとして表示されます。動かせる機器のために設定は残ります。"
-
-msgid "Needs OpenGL ES, which GBA DS isn't drawing with here: drawn as Sharp."
-msgstr "OpenGL ESが必要ですが、GBA DSはここではそれで描画していません：シャープとして表示されます。"
-
-msgid "Off while an upscaling filter is on"
-msgstr "拡大フィルターの使用中はオフ"
-
-msgid "Shader: Off (scaling filter)"
-msgstr "シェーダー: オフ（拡大フィルター）"
-
-# issue 109: mute while fast forwarding
-msgid "Mute while fast forwarding"
-msgstr "早送り中はミュート"
-
-msgid "No sound while the game is fast-forwarded."
-msgstr "早送り中は音を出しません。"
-
-msgid "Turn on fast forward first"
-msgstr "先に早送りをオンにしてください"
-
-msgid "GAME COMPLETED"
-msgstr "ゲームクリア"
-
-msgid "%u of %u unlocked · %u of %u points · casual"
-msgstr "%u / %u 解除済み · %u / %u ポイント · カジュアル"
-
-msgid "%u of %u unlocked · %u of %u points · hardcore"
-msgstr "%u / %u 解除済み · %u / %u ポイント · ハードコア"
-
-msgid "Off for Game Boy games"
-msgstr "ゲームボーイのゲームではオフ"
-
-msgid "Achievements aren't available for Game Boy games yet"
-msgstr "ゲームボーイのゲームではまだ実績を利用できません"
-
-msgid "Load failed."
-msgstr "ロード失敗。"
-
-msgid "Shader: On"
-msgstr "シェーダー: オン"
-
-msgid "Saved with a GBA BIOS: see Settings > System > GBA BIOS."
-msgstr "GBA BIOS ありで保存されています: 設定 > システム > GBA BIOS を確認してください。"
-
-msgid "Saved without a GBA BIOS: switch yours off in Settings > System."
-msgstr "GBA BIOS なしで保存されています: 設定 > システム で BIOS をオフにしてください。"
-
-msgid "Logo background"
-msgstr "ロゴの背景"
-
-msgid "Behind the logo when it's all the second screen shows. Black blends into OLED screens."
-msgstr "2 画面目がロゴだけを表示しているときの背景。黒は OLED 画面になじみます。"
-
-msgid "Dark gray"
-msgstr "ダークグレー"
-
-msgid "Black"
-msgstr "黒"
-
-msgid "In-game pause menu"
-msgstr "ゲーム中のポーズメニュー"
-
-msgid "What opens this menu during a game. HOME key only: a touch on the screen doesn't pause the game."
-msgstr "ゲーム中にこのメニューを開く方法。HOME キーのみ: 画面に触れてもゲームは一時停止しません。"
-
-msgid "Tap screen or HOME key"
-msgstr "画面タップまたは HOME キー"
-
-msgid "HOME key only"
-msgstr "HOME キーのみ"
-
-msgid "Download cheats from libretro"
-msgstr "libretro からチートをダウンロード"
-
-msgid "Refresh cheats from libretro"
-msgstr "libretro のチートを更新"
-
-msgid "Downloading cheats from libretro..."
-msgstr "libretro からチートをダウンロード中..."
-
-msgid "A few seconds"
-msgstr "数秒かかります"
-
-msgid "Done: %d cheats for this game"
-msgstr "完了: このゲームのチート %d 件"
-
-msgid "libretro has no cheats for this game"
-msgstr "libretro にはこのゲームのチートがありません"
-
-msgid "Couldn't get the list of libretro's cheats: is the Wi-Fi on?"
-msgstr "libretro のチート一覧を取得できませんでした: Wi-Fi はオンですか？"
-
-msgid "Couldn't save them in the cheats folder"
-msgstr "チートフォルダに保存できませんでした"
-
-msgid "libretro's files have changed since GBA DS's list was made: try again in a few days"
-msgstr "GBA DS の一覧を作成した後に libretro のファイルが変わりました: 数日後にもう一度お試しください"
-
-msgid "Gets this game's cheats from libretro-database, the cheats RetroArch uses (CC BY-SA 4.0)"
-msgstr "このゲームのチートを libretro-database (RetroArch が使うチート) から取得します (CC BY-SA 4.0)"
-
-msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
-msgstr "このゲームのチートを libretro-database からもう一度取得し、前にダウンロードしたものを置き換えます (CC BY-SA 4.0)"
-
-msgid "Couldn't download them: %s"
-msgstr "ダウンロードできませんでした: %s"
-
-msgid "Couldn't download them (the server said %d)"
-msgstr "ダウンロードできませんでした (サーバーの応答: %d)"
-
-#, c-format
-msgid "%s as the hotkey button, with Start, B, R1, L1, X, Up, Down and A; L2 and R2 held"
-msgstr "%s をホットキーボタンとして、Start、B、R1、L1、X、上、下、A と組み合わせ。L2 と R2 は押したまま"
-
-#, c-format
-msgid ", widescreen %d:%d)"
-msgstr ", ワイド %d:%d)"
-
-msgid "A controller that folds over the bottom of a phone held upright, such as the 8BitDo FlipPad: the screens move up above it. Automatic: while one is plugged in."
-msgstr "縦に持ったスマートフォンの下側にかぶさるコントローラー (8BitDo FlipPad など): 画面がその上に移動します。自動: 接続されている間。"
-
-msgid "A to Z"
-msgstr "A〜Z"
-
-msgid "Again for casual: the game restarts"
-msgstr "もう一度でカジュアル: ゲームが再起動します"
-
-msgid "Again for hardcore: restarts, no cheats, loads or fast forward"
-msgstr "もう一度でハードコア: 再起動し、チート・ロード・早送りは使えません"
-
-msgid "Are you sure? Save your game first. A: download it, switch it on and restart. B: call it off"
-msgstr "よろしいですか？ 先にゲームをセーブしてください。A: ダウンロードしてオンにし、再起動。B: やめる"
-
-msgid "As GBA"
-msgstr "GBA と同じ"
-
-msgid "Auto-rotate"
-msgstr "自動回転"
-
-msgid "Both, automatic"
-msgstr "両方、自動"
-
-msgid "Bug reports aren't available in hardcore mode."
-msgstr "ハードコアモードではバグ報告は使えません。"
-
-msgid "Center"
-msgstr "中央"
-
-msgid "Choose how to show both screens first"
-msgstr "先に両画面の表示方法を選んでください"
-
-msgid "Close emulator"
-msgstr "エミュレータを閉じる"
-
-msgid "Close game"
-msgstr "ゲームを閉じる"
-
-msgid "Colors of a Game Boy game: as set for GBA games, none, or as a Game Boy Color or a Game Boy Advance screen showed them."
-msgstr "ゲームボーイのゲームの色: GBA のゲームと同じ設定、なし、またはゲームボーイカラーやゲームボーイアドバンスの画面での見え方。"
-
-msgid "Contextual toggle"
-msgstr "状況に応じた切り替え"
-
-msgid "Controller over the screen"
-msgstr "画面の上にコントローラー"
-
-msgid "Discard changes"
-msgstr "変更を破棄"
-
-msgid "DMG"
-msgstr "DMG"
-
-msgid "Dot matrix"
-msgstr "ドットマトリクス"
-
-msgid "Downloaded, but it doesn't fit this ROM: it's left off"
-msgstr "ダウンロードしましたが、この ROM には合いません: オフのままです"
-
-#, c-format
-msgid "Downloaded. Up to %d patches can be on at once: switch one off first"
-msgstr "ダウンロードしました。同時にオンにできるパッチは %d 個までです: 先に 1 つオフにしてください"
-
-msgid "Downloading the widescreen patch..."
-msgstr "ワイドパッチをダウンロード中..."
-
-msgid "Dual-mode games"
-msgstr "両対応ソフト"
-
-msgid "Equal"
-msgstr "均等"
-
-msgid "Fast forward (hold)"
-msgstr "早送り (押している間)"
-
-msgid "Fast forward is off in the settings."
-msgstr "早送りは設定でオフになっています。"
-
-msgid "Fast forward isn't available in hardcore mode."
-msgstr "ハードコアモードでは早送りは使えません。"
-
-msgid "Fast forward on/off"
-msgstr "早送りのオン/オフ"
-
-msgid "Fast Forward: Off in hardcore"
-msgstr "早送り: ハードコアではオフ"
-
-msgid "Fit"
-msgstr "フィット"
-
-msgid "For the Game Boy screen: how its picture fills the screen."
-msgstr "ゲームボーイの画面: 映像が画面をどう埋めるか。"
-
-msgid "Game Boy Advance"
-msgstr "ゲームボーイアドバンス"
-
-msgid "Game Boy border"
-msgstr "ゲームボーイの枠"
-
-msgid "Game Boy Color"
-msgstr "ゲームボーイカラー"
-
-msgid "Game Boy color correction"
-msgstr "ゲームボーイの色補正"
-
-msgid "Game Boy games: in a GBA's frame, or the Game Boy's own screen."
-msgstr "ゲームボーイのゲーム: GBA の枠の中か、ゲームボーイ本来の画面か。"
-
-msgid "Game Boy ghosting"
-msgstr "ゲームボーイの残像"
-
-msgid "Game Boy palette"
-msgstr "ゲームボーイのパレット"
-
-msgid "Game Boy scale"
-msgstr "ゲームボーイの拡大"
-
-msgid "Game Boy screen"
-msgstr "ゲームボーイの画面"
-
-msgid "Game Boy shader"
-msgstr "ゲームボーイのシェーダー"
-
-msgid "Game Boy size"
-msgstr "ゲームボーイのサイズ"
-
-msgid "Game only"
-msgstr "ゲームのみ"
-
-msgid "Game's own"
-msgstr "ゲーム固有"
-
-msgid "Games made for both a Game Boy and a Game Boy Color: in colour, or as on a Game Boy. Counts from the next start."
-msgstr "ゲームボーイとゲームボーイカラーの両対応ソフト: カラーで、またはゲームボーイのように。次の起動から有効です。"
-
-msgid "Games start with the GBA BIOS in gba_bios.bin, in the bios folder of GBA DS's data folder."
-msgstr "ゲームは GBA DS のデータフォルダ内の bios フォルダにある gba_bios.bin の GBA BIOS で起動します。"
-
-msgid "GBA BIOS: Built-in"
-msgstr "GBA BIOS: 内蔵"
-
-msgid "GBA BIOS: Your Own"
-msgstr "GBA BIOS: 自分のもの"
-
-#, c-format
-msgid "GBA DS widescreen patch: the game at %d:%d (%d x %d). One widescreen patch is on at a time"
-msgstr "GBA DS のワイドパッチ: ゲームを %d:%d (%d x %d) で表示。ワイドパッチは同時に 1 つだけオンにできます"
-
-#, c-format
-msgid "GBA DS's widescreen patch for this game, at the shape of the game's screen (%d:%d). A: download it, switch it on and restart"
-msgstr "このゲーム用の GBA DS のワイドパッチ (ゲーム画面の形 %d:%d)。A: ダウンロードしてオンにし、再起動"
-
-#, c-format
-msgid "GBA DS's widescreen patch for this game, at the shape of the other screen (%d:%d). A: download it, switch it on and restart"
-msgstr "このゲーム用の GBA DS のワイドパッチ (もう一方の画面の形 %d:%d)。A: ダウンロードしてオンにし、再起動"
-
-msgid "GBA frame"
-msgstr "GBA の枠"
-
-msgid "gba_bios.bin can't be used now, so games run with the built-in BIOS. Put it back in the bios folder."
-msgstr "gba_bios.bin が今は使えないため、ゲームは内蔵 BIOS で動きます。bios フォルダに戻してください。"
-
-msgid "Get"
-msgstr "入手"
-
-msgid "Grayscale"
-msgstr "グレースケール"
-
-msgid "Hardcore needs this game's achievements"
-msgstr "ハードコアにはこのゲームの実績が必要です"
-
-msgid "Hardcore: Off"
-msgstr "ハードコア: オフ"
-
-msgid "Hardcore: On"
-msgstr "ハードコア: オン"
-
-msgid "Held on its own or with the hotkey button. The game doesn't get this button"
-msgstr "単独で、またはホットキーボタンと一緒に押したまま。このボタンはゲームに送られません"
-
-
-msgid "hq2x"
-msgstr "hq2x"
-
-msgid "In color"
-msgstr "カラー"
-
-msgid "In monochrome"
-msgstr "モノクロ"
-
-msgid "LEADERBOARD ATTEMPT FAILED"
-msgstr "リーダーボード挑戦失敗"
-
-msgid "LEADERBOARD ATTEMPT STARTED"
-msgstr "リーダーボード挑戦開始"
-
-msgid "LEADERBOARD RANK"
-msgstr "リーダーボード順位"
-
-msgid "LEADERBOARD SUBMITTED"
-msgstr "リーダーボードに送信しました"
-
-msgid "Medium"
-msgstr "中"
-
-msgid "MMPX"
-msgstr "MMPX"
-
-msgid "Modified ROM: not a known dump"
-msgstr "改造 ROM: 既知のダンプではありません"
-
-msgid "Moving things leave a trail on a Game Boy game: as set for GBA games, none, a light one, only for flicker, or a long one."
-msgstr "ゲームボーイのゲームで動くものに残像が出ます: GBA のゲームと同じ設定、なし、弱、ちらつき対策のみ、長め。"
-
-msgid "No save state yet"
-msgstr "ステートセーブはまだありません"
-
-msgid "Not available"
-msgstr "利用できません"
-
-msgid "Not available in this game: it does not support the Super Game Boy"
-msgstr "このゲームでは使えません: スーパーゲームボーイに対応していません"
-
-msgid "Not available in this game: it is made for a Game Boy or for a Game Boy Color, not both"
-msgstr "このゲームでは使えません: ゲームボーイ用かゲームボーイカラー用のどちらかで、両対応ではありません"
-
-msgid "Not available in this game: it is made for the Game Boy Color, with colors of its own"
-msgstr "このゲームでは使えません: ゲームボーイカラー専用で、独自の色があります"
-
-msgid "Not available in this game: its second screen has nothing to turn"
-msgstr "このゲームでは使えません: 2 画面目に切り替えるものがありません"
-
-msgid "Not available in this game: only the pinball games have a table to show on both screens"
-msgstr "このゲームでは使えません: 両画面に台を表示できるのはピンボールのゲームだけです"
-
-msgid "Not available while this game plays in color: choose In monochrome under Dual-mode games"
-msgstr "このゲームをカラーで遊んでいる間は使えません: 両対応ソフトで「モノクロ」を選んでください"
-
-msgid "Not available with the Super Game Boy border: the colors are the Super Game Boy's"
-msgstr "スーパーゲームボーイの枠では使えません: 色はスーパーゲームボーイのものになります"
-
-msgid "Not in hardcore mode (Achievements)"
-msgstr "ハードコアモードでは使えません (実績)"
-
-msgid "Not resumed: the automatic state was saved with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS."
-msgstr "再開しませんでした: 自動ステートは GBA BIOS ありで保存されています (RetroArch のコアに BIOS がありました)。自分の BIOS を使うには 設定 > システム > GBA BIOS を確認してください。"
-
-msgid "Not resumed: the automatic state was saved without a GBA BIOS, and GBA DS is set to use yours. Switch it off in Settings > System > GBA BIOS."
-msgstr "再開しませんでした: 自動ステートは GBA BIOS なしで保存されていますが、GBA DS は自分の BIOS を使う設定です。設定 > システム > GBA BIOS でオフにしてください。"
-
-msgid "Off: games start with GBA DS's built-in BIOS again."
-msgstr "オフ: ゲームは再び GBA DS の内蔵 BIOS で起動します。"
-
-msgid "OmniScale"
-msgstr "OmniScale"
-
-msgid "On: games start with your BIOS from now on. A state saved with the other BIOS may not load."
-msgstr "オン: これからゲームは自分の BIOS で起動します。別の BIOS で保存したステートは読み込めない場合があります。"
-
-msgid "One display"
-msgstr "1 画面"
-
-msgid "Only for a single display: this device has two"
-msgstr "画面が 1 つの場合のみ: この機器には 2 つあります"
-
-msgid "Only the first time for each game"
-msgstr "各ゲームの初回のみ"
-
-msgid "Patched ROM: not a known dump"
-msgstr "パッチ適用 ROM: 既知のダンプではありません"
-
-msgid "Pocket"
-msgstr "ポケット"
-
-msgid "Press once to start, again to stop"
-msgstr "1 回押すと開始、もう一度押すと停止"
-
-#, c-format
-msgid "Rank %u of %u · your score %s · best %s"
-msgstr "%2$u 人中 %1$u 位 · あなたのスコア %3$s · ベスト %4$s"
-
-msgid "Recently played"
-msgstr "最近遊んだ順"
-
-msgid "Restart now"
-msgstr "今すぐ再起動"
-
-msgid "Restarting starts it from the top."
-msgstr "再起動すると最初から始まります。"
-
-msgid "Resumed in casual mode (hardcore resumes from the menu). Tap or HOME for the menu"
-msgstr "カジュアルモードで再開しました (ハードコアはメニューから再開します)。タップか HOME でメニュー"
-
-msgid "RETROACHIEVEMENTS · HARDCORE"
-msgstr "RETROACHIEVEMENTS · ハードコア"
-
-msgid "Rewind (hold)"
-msgstr "巻き戻し (押している間)"
-
-msgid "Rewind is off in the settings."
-msgstr "巻き戻しは設定でオフになっています。"
-
-msgid "Rewind isn't available in hardcore mode."
-msgstr "ハードコアモードでは巻き戻しは使えません。"
-
-msgid "Rewind on/off"
-msgstr "巻き戻しのオン/オフ"
-
-msgid "Rewind: Off in hardcore"
-msgstr "巻き戻し: ハードコアではオフ"
-
-msgid "Rumble strength"
-msgstr "振動の強さ"
-
-msgid "Save state: picks up where you left off"
-msgstr "ステートセーブ: 中断したところから続けます"
-
-msgid "Saved with a GBA BIOS: see Settings > System"
-msgstr "GBA BIOS ありで保存: 設定 > システム を確認してください"
-
-msgid "Saved without a GBA BIOS: see Settings > System"
-msgstr "GBA BIOS なしで保存: 設定 > システム を確認してください"
-
-msgid "Scale2x"
-msgstr "Scale2x"
-
-msgid "Scale4x"
-msgstr "Scale4x"
-
-#, c-format
-msgid "Score: %s"
-msgstr "スコア: %s"
-
-msgid "Second screen size"
-msgstr "2 画面目のサイズ"
-
-msgid "Show ROM Path: Off"
-msgstr "ROM のパスを表示: オフ"
-
-msgid "Show ROM Path: On (Font size: 1x)"
-msgstr "ROM のパスを表示: オン (文字サイズ: 1x)"
-
-msgid "Show ROM Path: On (Font size: 2x)"
-msgstr "ROM のパスを表示: オン (文字サイズ: 2x)"
-
-msgid "Show ROM Path: On (Font size: 3x)"
-msgstr "ROM のパスを表示: オン (文字サイズ: 3x)"
-
-msgid "Show ROM Path: On (Font size: 4x)"
-msgstr "ROM のパスを表示: オン (文字サイズ: 4x)"
-
-msgid "Shows the game's folder and file name at the bottom of the other screen, on the game list (under Play and Quit) and in the pause menu."
-msgstr "ゲームのフォルダとファイル名を、もう一方の画面の下に表示します。ゲーム一覧 (プレイと終了の下) とポーズメニューで表示されます。"
-
-msgid "Side by side"
-msgstr "横並び"
-
-msgid "Small"
-msgstr "小"
-
-msgid "Smart"
-msgstr "スマート"
-
-msgid "Stacked"
-msgstr "縦並び"
-
-msgid "Starting over: the colors were changed since the game was last played"
-msgstr "最初から始めます: 前回遊んだ後に色が変更されました"
-
-msgid "Still off: gba_bios.bin isn't a GBA BIOS (it should be 16 KB)."
-msgstr "オフのまま: gba_bios.bin は GBA BIOS ではありません (16 KB のはずです)。"
-
-msgid "Still off: gba_bios.bin isn't a GBA BIOS."
-msgstr "オフのまま: gba_bios.bin は GBA BIOS ではありません。"
-
-msgid "Still off: put your GBA BIOS in the bios folder of GBA DS's data folder, named gba_bios.bin."
-msgstr "オフのまま: GBA BIOS を gba_bios.bin という名前で、GBA DS のデータフォルダ内の bios フォルダに入れてください。"
-
-msgid "Still off: that is a known broken BIOS dump."
-msgstr "オフのまま: 壊れていることが知られている BIOS のダンプです。"
-
-msgid "Strong"
-msgstr "強"
-
-msgid "Sun"
-msgstr "太陽"
-
-msgid "Super Game Boy"
-msgstr "スーパーゲームボーイ"
-
-msgid "That folder's path is too long."
-msgstr "そのフォルダのパスは長すぎます。"
-
-msgid "The border a Super Game Boy showed around a game that supports it: none, or the game's own. Counts from the next start of the game."
-msgstr "対応ゲームの周りにスーパーゲームボーイが表示した枠: なし、またはゲーム固有の枠。次にゲームを起動したときから有効です。"
-
-msgid "The new colors count when the game starts again."
-msgstr "新しい色はゲームを再起動したときに有効になります。"
-
-msgid "The pattern over a Game Boy game: as set for GBA games, none, a grid, scanlines, soft cells, or a Game Boy's dot matrix with its shadows."
-msgstr "ゲームボーイのゲームに重ねる模様: GBA のゲームと同じ設定、なし、グリッド、走査線、ソフトセル、または影付きのゲームボーイのドットマトリクス。"
-
-msgid "The shades of a monochrome Game Boy game. Counts from the next start of the game."
-msgstr "モノクロのゲームボーイのゲームの色合い。次にゲームを起動したときから有効です。"
-
-msgid "Timed pages keep turning by themselves. Off: a page stays until you press."
-msgstr "時間で切り替わるページは自動でめくれます。オフ: ボタンを押すまでページはそのままです。"
-
-msgid "Toggle button"
-msgstr "切り替えボタン"
-
-msgid "Turn on the contextual toggle first"
-msgstr "先に「状況に応じた切り替え」をオンにしてください"
-
-msgid "Turn second screen"
-msgstr "2 画面目を切り替え"
-
-msgid "Turn the second screen's pages or view by hand: HOME + A, or its button."
-msgstr "2 画面目のページや表示を手動で切り替えます: HOME + A、またはそのボタン。"
-
-msgid "Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one."
-msgstr "内蔵 BIOS の代わりに自分の GBA BIOS (GBA DS のデータフォルダ内の bios フォルダにある gba_bios.bin) を使います。BIOS ありで作ったステートセーブにだけ必要です。"
-
-msgid "Where it sits on the second screen, in games with something to turn."
-msgstr "2 画面目のどこに置くか (切り替えるものがあるゲームで)。"
-
-#, c-format
-msgid "Widescreen %d:%d: download"
-msgstr "ワイド %d:%d: ダウンロード"
-
-msgid "With both screens on one display: how much of it the second screen gets."
-msgstr "1 つの画面に両画面を表示するとき: 2 画面目に割り当てる大きさ。"
-
-msgid "With one display: the game alone (flip to the second screen), or both screens on it."
-msgstr "画面が 1 つのとき: ゲームだけ (2 画面目に切り替え可能)、または両画面を表示。"
+msgid "x%d enabled"
+msgstr "x%d で有効"
 
 msgid "xBR-lv2"
 msgstr "xBR-lv2"
@@ -2701,87 +3619,67 @@ msgstr "xBR-lv2"
 msgid "xBR-lv3"
 msgstr "xBR-lv3"
 
-msgid "Y: favorite"
-msgstr "Y: お気に入り"
+msgid "Y (left) button"
+msgstr "Y ボタン (左)"
 
-msgid "How hard the device's motor runs in games that rumble. Off at 0%."
-msgstr "振動するゲームで本体のモーターをどれだけ強く動かすか。0% でオフ。"
-
-msgid "Initializing game..."
-msgstr "ゲームを準備中..."
-
-msgid "Loading achievements..."
-msgstr "実績を読み込み中..."
-
-msgid "RAOfflineProxy: Off"
-msgstr "RAOfflineProxy: オフ"
-
-msgid "RAOfflineProxy: Allowed"
-msgstr "RAOfflineProxy: 許可済み"
-
-msgid "RAOfflineProxy: In Use"
-msgstr "RAOfflineProxy: 使用中"
-
-msgid "Are you sure? Allow RAOfflineProxy"
-msgstr "よろしいですか？ RAOfflineProxy を許可する"
+msgid "Yesterday"
+msgstr "昨日"
 
 #, c-format
-msgid "RAOfflineProxy gets GBA DS's RetroAchievements requests (%s). Choose to stop using it."
-msgstr "RAOfflineProxy が GBA DS の RetroAchievements のリクエストを受け取っています (%s)。選ぶと使用をやめます。"
+msgid "yesterday %s"
+msgstr "昨日 %s"
 
-msgid "RAOfflineProxy can now ask GBA DS to use it. It hasn't yet. Choose to turn it off."
-msgstr "RAOfflineProxy は GBA DS に使用を求められるようになりました。まだ求められていません。選ぶとオフにします。"
+msgid "You can change hotkeys and other settings like this later in the Controls menu."
+msgstr "ホットキーなどの設定は、あとで「操作」メニューで変えられます。"
 
-msgid "Lets RAOfflineProxy handle RetroAchievements offline. It gets your sign-in, and while allowed so could another app: only if you trust your apps."
-msgstr "RAOfflineProxy にオフラインでの RetroAchievements を任せます。サインイン情報が渡り、許可している間は他のアプリも同じことができます。信頼できるアプリだけの場合に使ってください。"
+msgid "You can change scaler settings later in the Display menu."
+msgstr "拡大の設定は、あとで「表示」メニューで変えられます。"
 
-msgid "Stopped: RetroAchievements goes to retroachievements.org from the next game."
-msgstr "停止しました: 次のゲームから RetroAchievements は retroachievements.org に送られます。"
+msgid "You can change shader and scaler settings later in the Display menu."
+msgstr "シェーダーと拡大の設定は、あとで「表示」メニューで変えられます。"
 
-msgid "Off: RAOfflineProxy can't set the server."
-msgstr "オフ: RAOfflineProxy はサーバーを設定できません。"
+msgid "You can change this at any time in the quick bar."
+msgstr "クイックバーでいつでも変えられます。"
 
-msgid "Allowed: RAOfflineProxy can now set the server. Turn it off here at any time."
-msgstr "許可しました: RAOfflineProxy がサーバーを設定できるようになりました。ここでいつでもオフにできます。"
+msgid "You can change your folders and these choices later in the System menu."
+msgstr "フォルダとここでの選択は、あとで「システム」メニューで変えられます。"
 
-msgid "Hardcore is off while a RetroAchievements proxy app is used"
-msgstr "RetroAchievements のプロキシアプリを使っている間はハードコアはオフです"
+msgid "You can change your screen layout later in the Layout menu."
+msgstr "画面の配置は、あとで「レイアウト」メニューで変えられます。"
 
-msgid "Game Boy Player"
-msgstr "ゲームボーイプレーヤー"
+msgid "You can turn pages yourself, with an on-screen button or a hotkey, or let GBA DS turn them for you."
+msgstr "画面上のボタンやホットキーで自分で切り替えることも、GBA DS に任せることもできます。"
 
-msgid "Games run as on a Game Boy Player, so the ones made for it rumble: Mario & Luigi, Pokémon Pinball: Ruby & Sapphire, Super Mario Advance 4. Mario & Luigi and Super Mario Advance 4 also use their darker Game Boy Player colors. Counts from the next start of the game."
-msgstr "ゲームをゲームボーイプレーヤーで遊ぶように動かすので、対応ゲームが振動します: Mario & Luigi、Pokémon Pinball: Ruby & Sapphire、Super Mario Advance 4。Mario & Luigi と Super Mario Advance 4 はゲームボーイプレーヤー用の暗めの色にもなります。次にゲームを始めたときから有効です。"
-
-msgid "Game Boy Player counts when the game starts again."
-msgstr "ゲームボーイプレーヤーはゲームを再起動したときに有効になります。"
-
-msgid "Turn on Dual-Stack Display"
-msgstr "Dual-Stack Display をオンに"
-
-msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
-msgstr "GBA DS で Dual-Stack Display がオンになっていないと、GammaOS は 2 つ目の画面に Control Center を表示します。GammaOS で GBA DS の Dual-Stack Display をオンにしてから GBA DS を起動し直すと、両方の画面を使えます。"
-
-msgid "A: OK"
-msgstr "A: OK"
-
-msgid "Faster CPU"
-msgstr "CPU 高速化"
-
-msgid "For a game that ran slowly on a GBA: its CPU runs faster, so it runs as smoothly as it was made to."
-msgstr "GBA で重かったゲーム向け: CPU を速く動かし、本来の滑らかさで動かします。"
-
-msgid "Not available in this game: only games tested with a faster CPU have it"
-msgstr "このゲームでは使えません: CPU 高速化で動作を確かめたゲームだけです"
-
-# ff_rewind_signs: the rewind / fast-forward sign (one screen: a corner)
-msgid "Rewind/Fast Forward on-screen indicators"
-msgstr "巻き戻し・早送りの画面表示"
-
-msgid "What shows while rewinding or fast-forwarding. With two screens, a box in the middle of the second screen. With one, a small sign in a top corner."
-msgstr "巻き戻しや早送り中に表示されるもの。2画面ではセカンドスクリーンの中央に枠、1画面では上の隅に小さなマーク。"
-
-#: src/game.c:998
 #, c-format
-msgid "GBA DS can't see your \"GBA DS\" folder: allow it All files access in Android's settings, or put cheat files in %s"
-msgstr "GBA DS から「GBA DS」フォルダが見えません。Android の設定ですべてのファイルへのアクセスを許可するか、チートファイルを %s に置いてください。"
+msgid "You have v%s. Check for a new version, then download and install it."
+msgstr "今のバージョンは v%s です。新しいバージョンを確認し、ダウンロードしてインストールします。"
+
+msgid "Your browser downloads it"
+msgstr "ブラウザがダウンロードします"
+
+msgid "Your own and scraped logos on the second screen."
+msgstr "自分のロゴやスクレイプしたロゴを 2 画面目に表示します。"
+
+msgid "your place is saved"
+msgstr "現在位置はセーブされています"
+
+msgid "Your place is saved first, because Save on quit is on."
+msgstr "「終了時にセーブ」がオンのため、先に今の状態を保存します。"
+
+msgid "Your screens"
+msgstr "画面の設定"
+
+msgid "Your screens are the same shape, so there's nothing to match"
+msgstr "2 つの画面は同じ形なので、合わせるものがありません"
+
+msgid "Zoom"
+msgstr "ズーム"
+
+msgid "‹"
+msgstr "‹"
+
+msgid "‹  Save states"
+msgstr "‹  ステート"
+
+msgid "›"
+msgstr "›"

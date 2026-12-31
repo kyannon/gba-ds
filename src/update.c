@@ -281,7 +281,7 @@ static int check_thread(void* ud) {
 	if (code != 200 || !body) {
 		if (code > 0 && !err[0]) snprintf(err, sizeof(err), "the server answered %d", code);
 		free(body);
-		set_error(N_("Couldn't check for updates (%s)."), err);
+		set_error(N_("Couldn't check for updates (%s)."), tr(err));
 		if (automatic) {
 			SDL_LockMutex(U.lock);
 			U.info.state = UPD_IDLE; /* not worth a word unless asked */
@@ -527,7 +527,7 @@ static int install_thread(void* ud) {
 		return 0;
 	}
 	if (code / 100 != 2) {
-		set_error(N_("Couldn't download the update (%s)."), err);
+		set_error(N_("Couldn't download the update (%s)."), tr(err));
 		return 0;
 	}
 	struct stat st;

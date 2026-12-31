@@ -338,6 +338,15 @@ const char* ui_script_load(void);
  * bottom in screen order, saved as PNG. */
 bool ui_screenshot_stacked(const char* pngPath);
 void ui_osd(const char* fmt, ...);
+/* A date and a time of day as the interface's language writes them (docs/I18N.md): "Oct 31" or
+ * "Oct 31, 2026"; "1:45 PM", or "13:45" where the catalogue's "12-hour" entry says "24-hour". */
+/* the size to draw a one-line text at: cap, or smaller where a language needs more room than maxW (not under 3/5) */
+int ui_fit_cap(int font, float cap, int maxW, const char* text);
+/* s in capitals, the accented Latin letters too (toupper does ASCII alone); other scripts stay as they are */
+void ui_upper(const char* s, char* out, size_t n);
+struct tm;
+void ui_date(const struct tm* t, bool year, char* out, size_t n);
+void ui_clock(const struct tm* t, char* out, size_t n);
 void ui_osd_long(const char* fmt, ...); /* (the same for 5 s: a warning) */
 int ui_volume(void); /* GBA DS's own sound volume, 0-100 (100 unless launch.sh asks for one) */
 const char* ui_osd_text(void); /* NULL when expired */

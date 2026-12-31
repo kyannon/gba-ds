@@ -128,12 +128,25 @@ static void patch_result_text(const uint8_t* out, size_t outN, char* note, size_
 	}
 }
 
+/* a known patch's kind (docs/patches.md's first column), in the interface's language */
+static const char* patch_kind(const KnownPatch* k) {
+	if (!strcmp(k->kind, "audio")) return trc("patch kind", "audio");
+	if (!strcmp(k->kind, "color")) return trc("patch kind", "color");
+	if (!strcmp(k->kind, "difficulty")) return trc("patch kind", "difficulty");
+	if (!strcmp(k->kind, "font")) return trc("patch kind", "font");
+	if (!strcmp(k->kind, "full screen")) return trc("patch kind", "full screen");
+	if (!strcmp(k->kind, "romhack")) return trc("patch kind", "romhack");
+	if (!strcmp(k->kind, "translation")) return trc("patch kind", "translation");
+	if (!strcmp(k->kind, "voice removal")) return trc("patch kind", "voice removal");
+	return k->kind;
+}
+
 /* a known patch's note when it goes on the ROM it's made for */
 static void patch_known_text(const KnownPatch* k, const uint8_t* out, size_t outN, char* note, size_t size) {
 	const char* name = NULL;
 	DumpKind d = out ? profile_dump(plCode, doCrc32(out, outN), &name) : DUMP_MODIFIED;
-	if (d == DUMP_MOD_TESTED) snprintf(note, size, tr("Known %s patch, tested (%s)"), k->kind, k->name);
-	else snprintf(note, size, tr("Known %s patch, untested (%s). The second screen may not work with it"), k->kind, k->name);
+	if (d == DUMP_MOD_TESTED) snprintf(note, size, tr("Known %s patch, tested (%s)"), patch_kind(k), k->name);
+	else snprintf(note, size, tr("Known %s patch, untested (%s). The second screen may not work with it"), patch_kind(k), k->name);
 }
 
 /* what a patch does to this ROM, on its own */
@@ -164,10 +177,10 @@ static void patch_describe(const uint8_t* rom, size_t romN, uint32_t romCrc, con
 		snprintf(pi->note, sizeof(pi->note),
 		         tr("Known %s patch (%s), made for %s, and this ROM file already has %s in it. To have both, use the unchanged ROM and switch "
 		            "both on here"),
-		         pi->known->kind, pi->known->name, pi->known->baseName, has);
+		         patch_kind(pi->known), pi->known->name, pi->known->baseName, has);
 		fprintf(stderr, "patches: %s: made for %s, and this ROM file already has %s in it\n", pi->file, pi->known->baseName, has);
 	} else if (r == PATCH_WRONG_ROM && pi->known) {
-		snprintf(pi->note, sizeof(pi->note), tr("Known %s patch (%s), made for %s, so it can't be switched on for this ROM"), pi->known->kind,
+		snprintf(pi->note, sizeof(pi->note), tr("Known %s patch (%s), made for %s, so it can't be switched on for this ROM"), patch_kind(pi->known),
 		         pi->known->name, pi->known->baseName);
 	} else if (r == PATCH_WRONG_ROM) {
 		snprintf(pi->note, sizeof(pi->note), tr("Made for another version of the game, so it can't be switched on for this ROM"));
@@ -179,7 +192,7 @@ static void patch_describe(const uint8_t* rom, size_t romN, uint32_t romCrc, con
 	} else if (pi->known && !pi->baseOk) {
 		/* an IPS can't say which ROM it's for: the list knows */
 		snprintf(pi->note, sizeof(pi->note), tr("Known %s patch (%s), made for %s. This ROM is another version, so it may break the game"),
-		         pi->known->kind, pi->known->name, pi->known->baseName);
+		         patch_kind(pi->known), pi->known->name, pi->known->baseName);
 	} else if (pi->known) {
 		snprintf(pi->note, sizeof(pi->note), "%s", pi->okNote);
 	} else {
@@ -285,7 +298,7 @@ bool patchlist_available(const Config* cfg, const char* rom, const char* code, u
 
 bool patchlist_download(const PatchRow* r, char* file, size_t fileSize, char* err, size_t errSize) {
 	snprintf(file, fileSize, "%s", r->file);
-	snprintf(err, errSize, "Couldn't download it");
+	snprintf(err, errSize, "%s", N_("Couldn't download it"));
 	for (int i = 0; r->kind == PR_DOWNLOAD && i < nWideOffer; ++i)
 		if (!strcmp(wideOffer[i].file, file)) return patchdl_fetch(&wideOffer[i], patchDir, err, errSize);
 	for (int i = 0; r->kind == PR_GET && i < nGetOffer; ++i)

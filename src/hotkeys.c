@@ -161,7 +161,8 @@ static void draw(int scr, const View_* v) {
 	float px = ui_px(scr);
 	ui_backdrop(scr, (SDL_Rect) { 0, 0, r.w, r.h });
 	ui_label(scr, r.w / 2, px * 12, px * 6, "Hotkeys", C_TEXT);
-	ui_font_text(scr, TF_BODY, r.w / 2, px * 24, px * 4, "In a game, hold the hotkey button and press another", C_DIM, 0);
+	const char* sub = N_("In a game, hold the hotkey button and press another");
+	ui_font_text(scr, TF_BODY, r.w / 2, px * 24, ui_fit_cap(TF_BODY, px * 4, r.w - (int) (px * 8), sub), sub, C_DIM, 0);
 	for (int k = 0; k < LIST_VIS + 2; ++k) {
 		int pos = k < LIST_VIS ? v->top + k : P_RESET + k - LIST_VIS;
 		SDL_Rect b = row_rect(scr, k < LIST_VIS ? k : pos);
@@ -184,10 +185,11 @@ static void draw(int scr, const View_* v) {
 		} else if (e == E_MOD || e >= E_HOLD || v->alone[e - E_ACT]) {
 			val = btnTitles[bt]; /* (a held button, or an action's alone: on its own) */
 		} else {
-			snprintf(buf, sizeof(buf), "%s + %s", btnTitles[v->mod], btnTitles[bt]);
+			snprintf(buf, sizeof(buf), "%s + %s", tr(btnTitles[v->mod]), tr(btnTitles[bt]));
 			val = buf;
 		}
-		ui_font_text(scr, TF_BOLD, b.x + b.w - px * 6, b.y + b.h / 2, px * 5, val, vc, 1);
+		int room = b.w - (int) (px * 18) - ui_font_width(TF_BOLD, (int) (px * 5), entry_title(e)); /* (right of its name) */
+		ui_font_text(scr, TF_BOLD, b.x + b.w - px * 6, b.y + b.h / 2, ui_fit_cap(TF_BOLD, px * 5, room, val), val, vc, 1);
 	}
 	/* the scroll bar: where the rows shown are in the list */
 	SDL_Rect first = row_rect(scr, 0), last = row_rect(scr, LIST_VIS - 1);
@@ -218,7 +220,7 @@ static void draw(int scr, const View_* v) {
 	} else if (v->sel == P_DONE) {
 		foot = N_("Kept for every game");
 	}
-	if (foot) ui_font_text(scr, TF_BODY, r.w / 2, px * 151, px * 4, foot, fc, 0);
+	if (foot) ui_font_text(scr, TF_BODY, r.w / 2, px * 151, ui_fit_cap(TF_BODY, px * 4, r.w - (int) (px * 8), foot), foot, fc, 0);
 	if (v->ask >= 0) {
 		/* the question, over the list */
 		ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 170 });
@@ -227,7 +229,7 @@ static void draw(int scr, const View_* v) {
 		ui_fill(scr, (SDL_Rect) { box.x + (int) px, box.y + (int) px, box.w - (int) (px * 2), box.h - (int) (px * 2) }, C_BG);
 		char q[160];
 		snprintf(q, sizeof(q), tr("%s doesn't reach the game. Use it for %s"), tr(btnTitles[v->askBtn]), tr(entry_title(listOrder[v->ask])));
-		ui_font_text(scr, TF_BOLD, r.w / 2, box.y + px * 14, px * 4, q, C_TEXT, 0);
+		ui_font_text(scr, TF_BOLD, r.w / 2, box.y + px * 14, ui_fit_cap(TF_BOLD, px * 4, box.w - (int) (px * 6), q), q, C_TEXT, 0);
 		for (int k = 0; k < 2; ++k) {
 			SDL_Rect b = ask_rect(scr, k);
 			char t[96];
@@ -236,8 +238,8 @@ static void draw(int scr, const View_* v) {
 			ui_key(scr, b, px * 3, k == v->askSel ? KEY_SEL : KEY_PLAIN);
 			ui_font_text(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2, px * 5, t, C_TEXT, 0);
 		}
-		ui_font_text(scr, TF_BODY, r.w / 2, box.y + box.h - px * 10, px * 4,
-		             v->askSel ? N_("Pressed on its own, without the hotkey button") : N_("Held with the hotkey button, as the others are"), C_DIM, 0);
+		const char* how = v->askSel ? N_("Pressed on its own, without the hotkey button") : N_("Held with the hotkey button, as the others are");
+		ui_font_text(scr, TF_BODY, r.w / 2, box.y + box.h - px * 10, ui_fit_cap(TF_BODY, px * 4, box.w - (int) (px * 6), how), how, C_DIM, 0);
 	}
 }
 
@@ -310,7 +312,7 @@ static bool assign(View_* v, int pos, int b) {
 		for (int i = 0; i < HOLD_COUNT; ++i) {
 			if (i != h && v->hold[i] == b) {
 				v->hold[i] = -1;
-				snprintf(v->note, sizeof(v->note), tr("%s was used by %s, which now has no button"), btnTitles[b], tr(holdTitles[i]));
+				snprintf(v->note, sizeof(v->note), tr("%s was used by %s, which now has no button"), tr(btnTitles[b]), tr(holdTitles[i]));
 			}
 		}
 		v->hold[h] = b;
@@ -320,7 +322,7 @@ static bool assign(View_* v, int pos, int b) {
 	for (int i = 0; i < HK_COUNT; ++i) {
 		if (i != a && v->btn[i] == b) {
 			v->btn[i] = -1, v->alone[i] = false;
-			snprintf(v->note, sizeof(v->note), tr("%s was used by %s, which now has no button"), btnTitles[b], tr(actionTitles[i]));
+			snprintf(v->note, sizeof(v->note), tr("%s was used by %s, which now has no button"), tr(btnTitles[b]), tr(actionTitles[i]));
 		}
 	}
 	v->btn[a] = b;
@@ -583,14 +585,14 @@ const char* hotkeys_text(const Config* cfg, const char* in, char* out, size_t n)
 	size_t o = 0;
 	out[0] = 0;
 	for (const char* p = in; *p && o + 1 < n;) {
-		char word[64] = "";
+		char word[192] = "";
 		size_t used = 0;
 		if (*p == '{') {
 			for (size_t i = 0; i < sizeof(acts) / sizeof(acts[0]) && !used; ++i) {
 				size_t l = strlen(acts[i].tok);
 				if (strncmp(p, acts[i].tok, l)) continue;
 				used = l;
-				char a[24], b[24];
+				char a[64], b[64];
 				if (mod < 0 || btn[acts[i].act] < 0) snprintf(word, sizeof(word), "%s", tr("a hotkey (none set yet)"));
 				else snprintf(word, sizeof(word), "%s + %s", hotkeys_button_name(mod, a, sizeof(a)), hotkeys_button_name(btn[acts[i].act], b, sizeof(b)));
 			}

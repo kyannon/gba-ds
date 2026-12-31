@@ -1,4 +1,5 @@
 #include "http.h"
+#include "i18n.h"
 
 #if !defined(__ANDROID__) && !defined(__wasi__)
 
@@ -232,7 +233,7 @@ static int libcurl_get(const char* url, const char* ua, int timeout, const char*
 	bool ok = libcurl_load();
 	SDL_UnlockMutex(lcLock);
 	if (!ok) {
-		snprintf(err, errSize, "no curl program and no libcurl");
+		snprintf(err, errSize, "%s", N_("no curl program and no libcurl"));
 		return -1;
 	}
 	CURL* c = lc.easy_init();
@@ -329,7 +330,7 @@ int http_get(const char* url, const char* userAgent, int timeoutSec, const char*
 		unlink(outPath);
 	}
 	if (cancel && *cancel) snprintf(err, errSize, "cancelled");
-	else if (code < 0) snprintf(err, errSize, "no answer from the server (is the device online?)");
+	else if (code < 0) snprintf(err, errSize, "%s", N_("no answer from the server (is the device online?)"));
 	else if (code / 100 != 2) snprintf(err, errSize, "the server answered %d", code);
 	return code;
 }
@@ -360,7 +361,7 @@ int http_get(const char* url, const char* userAgent, int timeoutSec, const char*
 	int code = web_http_get(url, outPath);
 	if (code / 100 != 2) unlink(outPath);
 	if (code <= 0) {
-		snprintf(err, errSize, "no answer from the server (is the device online?)");
+		snprintf(err, errSize, "%s", N_("no answer from the server (is the device online?)"));
 		return -1;
 	}
 	if (code / 100 != 2) snprintf(err, errSize, "the server answered %d", code);
