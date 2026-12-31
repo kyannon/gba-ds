@@ -79,12 +79,22 @@ volatile int uiQuit;
 static Config* cfg;
 static uint64_t ticks;
 static SDL_GameController* pads[8];
-/* a controller with two sticks is there (GEN-38) */
+#ifndef __3DS__
+static bool device_one_stick(int p);
+/* the stick is really there: an axis the mapping names, and one the controller has */
+static bool pad_axis(SDL_GameController* c, SDL_GameControllerAxis a) {
+	SDL_GameControllerButtonBind b = SDL_GameControllerGetBindForAxis(c, a);
+	return b.bindType == SDL_CONTROLLER_BINDTYPE_AXIS && b.value.axis < SDL_JoystickNumAxes(SDL_GameControllerGetJoystick(c));
+}
+#endif
+/* a controller with two sticks is there (GEN-38): not the RG DS Plus's own (HW-1) */
 bool ui_two_sticks(void) {
+#ifndef __3DS__ /* (the New 3DS: one, HW-18) */
 	for (int p = 0; p < 8; ++p) {
-		if (pads[p] && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_LEFTX) && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_LEFTY)
-		    && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_RIGHTX) && SDL_GameControllerHasAxis(pads[p], SDL_CONTROLLER_AXIS_RIGHTY)) return true;
+		if (pads[p] && pad_axis(pads[p], SDL_CONTROLLER_AXIS_LEFTX) && pad_axis(pads[p], SDL_CONTROLLER_AXIS_LEFTY) &&
+		    pad_axis(pads[p], SDL_CONTROLLER_AXIS_RIGHTX) && pad_axis(pads[p], SDL_CONTROLLER_AXIS_RIGHTY) && !device_one_stick(p)) return true;
 	}
+#endif
 	return false;
 }
 
@@ -3575,6 +3585,33 @@ const char* ui_device_name(void) {
 	return NULL;
 #endif
 }
+
+#ifndef __3DS__
+/* HW-1: pads[p] is the RG DS Plus's own controls, which have a left stick only. The RG DS, with two, has the same
+ * driver and mapping, with a right stick in it, so what the controller says doesn't tell them apart: the device's
+ * name does, or its 1024x768 screens. A controller plugged into it counts as any other. */
+static bool device_one_stick(int p) {
+	static const char* const own[] = { "retrogame_joypad", "ANBERNIC-rk3568-keys" };
+	const char* test = getenv("GBADS_PAD_NAME"); /* (tests: the virtual controller's name) */
+	bool named = false, anyNamed = false;
+	for (int i = 0; i < 8; ++i) {
+		if (!pads[i]) continue;
+		const char* nm = test ? test : SDL_JoystickName(SDL_GameControllerGetJoystick(pads[i]));
+		for (size_t k = 0; nm && k < SDL_arraysize(own); ++k)
+			if (strstr(nm, own[k])) anyNamed = true, named |= i == p;
+	}
+	static int plus = -1; /* (the device doesn't change) */
+	if (plus < 0 && nScreens > 0) {
+		const char* dev = ui_device_name();
+		plus = dev && strstr(dev, "RG DS Plus");
+		if (anyNamed)
+			for (int i = 0; i < nScreens; ++i) plus |= same_res(screens[i].rect.w, screens[i].rect.h, 1024, 768);
+		if (plus) fprintf(stderr, "controller: this device's own has one stick (RG DS Plus)\n");
+	}
+	/* (its own under another name, as a system can give it: the first one) */
+	return plus > 0 && (anyNamed ? named : p == 0);
+}
+#endif
 
 void ui_free_image(SDL_Texture* tex[2]) {
 	for (int v = 0; v < 2; ++v) {
