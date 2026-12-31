@@ -1996,6 +1996,7 @@ static int ccWant;             /* Display > Color Correction: 0 off, 1 GBA, 2 Ga
 static int ccGain = 100;       /* brightening, in percent (the subpixel shaders) */
 static int lutCc = 0;           /* what ccLut holds */
 static int lutGain = -1;
+static unsigned lutSerial;     /* a count of the tables made */
 static void cc_build(int mode, int gain) {
 	bool cc = mode != 0;
 	static const double gbaM[3][3] = {
@@ -2043,6 +2044,7 @@ static void cc_build(int mode, int gain) {
 		ccLut[c] = out;
 	}
 	lutCc = mode, lutGain = gain;
+	++lutSerial;
 }
 static void cc_refresh(void) {
 	bool want = ccWant != 0 || ccGain != 100;
@@ -2110,6 +2112,63 @@ uint32_t ui_color_correct(uint32_t p) {
 	return ccLut[cc_key(p)] | (p & 0xFF000000u);
 }
 
+/* A picture through the colour correction's table, alpha kept: its rows y0 to y1 - 1, `stride` pixels apart, w wide.
+ * The last few pictures are kept with what they came to, as every pixel is a look-up (Klonoa with Color correction on
+ * did some 270,000 a frame; the owner saw 10 to 15 frames a second lost on the RG DS Plus): a row the same as last time is
+ * left as it is (a second view's, a still picture's), one the same as the row above is copied (the HUD's canvas, two
+ * rows to one of the GBA's), and a pixel the same as the one before it isn't looked up again. NULL: no memory. */
+#define CC_KEPT 6
+static const uint32_t* cc_picture(const uint32_t* src, int stride, int w, int h, int y0, int y1) {
+	static struct {
+		const uint32_t* from; /* where the picture was: which of these to try, no more (its rows are compared) */
+		uint32_t *was, *out;
+		uint8_t* row; /* rows of `out` made, with the table as it is */
+		int stride, w, h;
+		unsigned lut, used;
+	} kept[CC_KEPT];
+	static unsigned clock;
+	int k = -1, old = 0;
+	for (int i = 0; i < CC_KEPT; ++i) {
+		if (kept[i].out && kept[i].from == src && kept[i].stride == stride && kept[i].w == w && kept[i].h == h) k = i;
+		if (kept[i].used < kept[old].used) old = i;
+	}
+	if (k < 0) {
+		k = old;
+		const size_t n = (size_t) stride * h * sizeof(uint32_t);
+		if (!kept[k].out || kept[k].stride != stride || kept[k].h != h) {
+			free(kept[k].was), free(kept[k].out), free(kept[k].row);
+			kept[k].was = malloc(n), kept[k].out = calloc(1, n), kept[k].row = malloc(h);
+			if (!kept[k].was || !kept[k].out || !kept[k].row) {
+				free(kept[k].was), free(kept[k].out), free(kept[k].row);
+				memset(&kept[k], 0, sizeof(kept[k]));
+				return NULL;
+			}
+		}
+		kept[k].from = src, kept[k].stride = stride, kept[k].w = w, kept[k].h = h;
+		memset(kept[k].row, 0, h);
+	}
+	if (kept[k].lut != lutSerial) memset(kept[k].row, 0, h), kept[k].lut = lutSerial;
+	kept[k].used = ++clock;
+	const size_t bytes = (size_t) w * sizeof(uint32_t);
+	for (int y = y0; y < y1; ++y) {
+		const uint32_t* s = src + (size_t) y * stride;
+		uint32_t *was = kept[k].was + (size_t) y * stride, *out = kept[k].out + (size_t) y * stride;
+		if (kept[k].row[y] && !memcmp(s, was, bytes)) continue;
+		memcpy(was, s, bytes);
+		kept[k].row[y] = 1;
+		if (y > y0 && !memcmp(s, s - stride, bytes)) {
+			memcpy(out, out - stride, bytes);
+			continue;
+		}
+		uint32_t p = s[0], c = ccLut[cc_key(p)] | (p & 0xFF000000u);
+		for (int x = 0; x < w; ++x) {
+			if (s[x] != p) p = s[x], c = ccLut[cc_key(p)] | (p & 0xFF000000u);
+			out[x] = c;
+		}
+	}
+	return kept[k].out;
+}
+
 /* The texture's rows y0 to y1 - 1, or all of it (y1 <= y0), from px, which starts at its first row. */
 static void update_texture_rows(SDL_Texture* t, const void* px, int pitch, int y0, int y1, bool cc) {
 	if (!t) return;
@@ -2118,22 +2177,8 @@ static void update_texture_rows(SDL_Texture* t, const void* px, int pitch, int y
 	if (SDL_QueryTexture(t, NULL, NULL, &w, &h) != 0) return;
 	if (whole) y0 = 0, y1 = h;
 	if (cc && ccOn && pitch >= w * 4) {
-		/* (through the colour correction's table, alpha kept) */
-		static uint32_t* buf;
-		static size_t bufN;
-		size_t n = (size_t) (pitch / 4) * h;
-		if (n > bufN) {
-			uint32_t* nb = realloc(buf, n * sizeof(uint32_t));
-			if (nb) buf = nb, bufN = n;
-		}
-		if (n <= bufN) {
-			const uint32_t* src = px;
-			for (size_t i = (size_t) (pitch / 4) * y0, e = (size_t) (pitch / 4) * y1; i < e; ++i) {
-				uint32_t p = src[i];
-				buf[i] = ccLut[cc_key(p)] | (p & 0xFF000000u);
-			}
-			px = buf;
-		}
+		const uint32_t* done = cc_picture(px, pitch / 4, w, h, y0, y1);
+		if (done) px = done;
 	}
 	if (whole) {
 		SDL_UpdateTexture(t, NULL, px, pitch);

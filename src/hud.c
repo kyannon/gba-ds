@@ -1446,6 +1446,10 @@ static void hud_base_changed(uint64_t key) {
 	if (hud_layers()) hud.hooks.layers->baseChanged();
 }
 
+/* a backdrop's key with the profile's live picture laid on it, and that picture (hud_compose's liveOver) */
+#define HUD_KEY_LIVE (1ull << 63)
+static uint32_t liveLaid[GBA_W * GBA_H];
+
 /* hud.hudCanvas is made from src, unless it already is that backdrop */
 static void hud_backdrop_from(const uint32_t* src, uint64_t key) {
 	if (hud_layers() && hud.hudBaseKey == key) return;
@@ -1979,6 +1983,11 @@ static void hud_compose(int band) {
 	bool lit = false; /* (a base that isn't the game's own fades with the game screen: GEN-30) */
 	/* (hud.mapBelow with hud.still: the profile's live picture over the backdrop, which shows where it has nothing) */
 	const bool liveOver = (hud.hudAlt ? h->alt.mapBelow && h->alt.still.dim : h->mapBelow && h->still.dim) && sec.liveOn && sec.livePx;
+	/* (that picture on the canvas already, over the same backdrop: neither is made or sent again. Klonoa's planks change a
+	 * few times a minute, and the canvas is 600 KB) */
+	if (lay && canvas && liveOver && (hud.hudBaseKey & HUD_KEY_LIVE))
+		hud.hudBaseKey = memcmp(liveLaid, sec.livePx, sizeof(liveLaid)) ? 0 : hud.hudBaseKey & ~HUD_KEY_LIVE;
+	const unsigned baseSerial = hud.hudBaseSerial;
 	if (!canvas) {
 		/* (the picture kept as it is: only the pieces that go back onto the
 		 * game screen, below, which the game picture needs every frame) */
@@ -2125,7 +2134,9 @@ static void hud_compose(int band) {
 		}
 		hud_base_changed(0);
 	}
-	if (liveOver && canvas) {
+	if (liveOver && canvas && lay && hud.hudBaseKey && hud.hudBaseSerial == baseSerial) {
+		hud.hudBaseKey |= HUD_KEY_LIVE;
+	} else if (liveOver && canvas) {
 		for (int y = cr0 / 2; y < cr1 / 2; ++y) {
 			for (int x = 0; x < GBA_W; ++x) {
 				const uint32_t c = sec.livePx[y * GBA_W + x];
@@ -2133,7 +2144,8 @@ static void hud_compose(int band) {
 				if (c >> 24) o[0] = o[1] = o[HUD_CW] = o[HUD_CW + 1] = c;
 			}
 		}
-		hud_base_changed(0);
+		if (lay) memcpy(liveLaid, sec.livePx, sizeof(liveLaid));
+		hud_base_changed(lay && hud.hudBaseKey ? hud.hudBaseKey | HUD_KEY_LIVE : 0);
 	}
 	/* hud.mapPiece: a box of the map picture on the backdrop */
 	if (canvas && h->mapPiece.x1 && sec.mapShownIdx >= 0 && sec.mapW == GBA_W && sec.mapH == GBA_H && map_px(sec.mapShownIdx)) {

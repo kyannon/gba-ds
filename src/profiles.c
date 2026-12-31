@@ -23462,14 +23462,34 @@ static void keod_plank(Emu* e, uint32_t* out, int top, int c0, int c1) {
 			for (int k = 0; k < 4; ++k) out[(top + y * 2 + (k >> 1)) * GBA_W + left + x * 2 + (k & 1)] = c;
 		}
 }
+/* what the planks are made of: the strip's cells, their tiles and the palettes */
+typedef struct {
+	uint16_t cell[64], tile[64][16], pal[256], full;
+} KeodStrip;
+static void keod_strip_look(Emu* e, KeodStrip* s) {
+	const uint16_t* vram = emu_vram(e);
+	memset(s, 0, sizeof(*s));
+	for (int i = 0; i < 64; ++i) {
+		s->cell[i] = keod_tile(e, i % 32, i / 32);
+		memcpy(s->tile[i], vram + (s->cell[i] & 0x3FF) * 16, sizeof(s->tile[i]));
+	}
+	for (int i = 0; i < 256; ++i) s->pal[i] = emu_read16(e, 0x05000000 + (uint32_t) i * 2);
+	s->full = profilesFull.found;
+}
 static const uint32_t* keod_live_view(Emu* live, const char* rom) {
 	(void) rom;
 	static uint32_t* out;
 	if (!keod_virt(live, KEOD_V_STAY)) return NULL;
 	if (!out && !(out = calloc(GBA_W * GBA_H, 4))) return NULL;
 	const bool full = profilesFull.found;
-	keod_plank(live, out, full ? 27 : 32, 1, 12);  /* the hearts and the keys */
-	keod_plank(live, out, full ? 85 : 88, 13, 23); /* the stars and the gems */
+	static KeodStrip was, now;
+	keod_strip_look(live, &now);
+	if (memcmp(&was, &now, sizeof(now))) { /* (they change a few times a minute, and take as long as a tenth of the frame) */
+		was = now;
+		memset(out, 0, GBA_W * GBA_H * 4);
+		keod_plank(live, out, full ? 27 : 32, 1, 12);  /* the hearts and the keys */
+		keod_plank(live, out, full ? 85 : 88, 13, 23); /* the stars and the gems */
+	}
 	if (full) { /* the strip with the vision's name and the lives, which the game screen no longer has (KEOD-8) */
 		const uint32_t* name = keod_name();
 		for (int y = 0; y < GBA_H - KEOD_ROW; ++y)
