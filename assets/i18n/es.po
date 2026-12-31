@@ -299,7 +299,7 @@ msgid "A save already next to a game, or in the other type, is copied over the f
 msgstr "Si ya hay una partida junto a un juego, o en el otro formato, se copia la primera vez que lo juegas. .srm es el formato de RetroArch. Elige también su carpeta de partidas para compartirlas."
 
 msgid "A to Z"
-msgstr "De la A a la Z"
+msgstr "De A a Z"
 
 msgid "A: the one lit above. Y: all games. X: undo this game's value"
 msgstr "A: la iluminada arriba. Y: todos los juegos. X: deshacer el valor de este juego"
