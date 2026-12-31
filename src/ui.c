@@ -851,7 +851,9 @@ bool ui_init(Config* c, bool wantDual) {
 	int displays = SDL_GetNumVideoDisplays();
 	const char* driver = SDL_GetCurrentVideoDriver();
 	bool underSway = getenv("SWAYSOCK") != NULL;
-	bool dual = !strcmp(cfg->layout, "dual") ||
+	/* (tests: GBADS_TWO_WINDOWS, a window for each screen where SDL has one display) */
+	const bool twoWindows = getenv("GBADS_TWO_WINDOWS") != NULL;
+	bool dual = !strcmp(cfg->layout, "dual") || twoWindows ||
 	            (wantDual && !strcmp(cfg->layout, "auto") && displays >= 2 && !underSway);
 	bool fullscreen = strcmp(driver, "offscreen") && strcmp(driver, "dummy") && strcmp(driver, "x11") &&
 	                  strcmp(driver, "windows") && strcmp(driver, "cocoa") && !getenv("GBADS_WINDOWED");
@@ -886,7 +888,7 @@ bool ui_init(Config* c, bool wantDual) {
 		return true;
 	}
 #endif
-	if (dual && displays >= 2) {
+	if (dual && (displays >= 2 || twoWindows)) {
 		nViews = 2;
 		/* HW-3, HW-2: ROCKNIX's KWin session (Dec 2026) sends every fullscreen
 		 * window to the top panel unless its title has a word such as "Bottom"
@@ -902,7 +904,7 @@ bool ui_init(Config* c, bool wantDual) {
 			}
 		}
 		if (!create_view(&views[0], 0, titles[0], true, 720, 480) ||
-		    !create_view(&views[1], 1, titles[1], true, 720, 480)) {
+		    !create_view(&views[1], displays >= 2 ? 1 : 0, titles[1], true, 720, 480)) {
 			return false;
 		}
 	} else {
@@ -2006,6 +2008,7 @@ static int ccWant;             /* Display > Color Correction: 0 off, 1 GBA, 2 Ga
 static int ccGain = 100;       /* brightening, in percent (the subpixel shaders) */
 static int lutCc = 0;           /* what ccLut holds */
 static int lutGain = -1;
+static unsigned lutSerial;     /* a count of the tables made */
 static void cc_build(int mode, int gain) {
 	bool cc = mode != 0;
 	static const double gbaM[3][3] = {
@@ -2053,6 +2056,7 @@ static void cc_build(int mode, int gain) {
 		ccLut[c] = out;
 	}
 	lutCc = mode, lutGain = gain;
+	++lutSerial;
 }
 static void cc_refresh(void) {
 	bool want = ccWant != 0 || ccGain != 100;
@@ -2115,9 +2119,69 @@ static inline unsigned cc_key(uint32_t p) {
 bool ui_color_correct_on(void) {
 	return ccOn;
 }
+unsigned ui_color_serial(void) {
+	return ccOn ? lutSerial * 2 + 1 : 0;
+}
 uint32_t ui_color_correct(uint32_t p) {
 	if (!ccOn) return p;
 	return ccLut[cc_key(p)] | (p & 0xFF000000u);
+}
+
+/* A picture through the colour correction's table, alpha kept: its rows y0 to y1 - 1, `stride` pixels apart, w wide.
+ * The last few pictures are kept with what they came to, as every pixel is a look-up (Klonoa with Color correction on
+ * did some 270,000 a frame; the owner saw 10 to 15 frames a second lost on the RG DS Plus): a row the same as last time is
+ * left as it is (a second view's, a still picture's), one the same as the row above is copied (the HUD's canvas, two
+ * rows to one of the GBA's), and a pixel the same as the one before it isn't looked up again. NULL: no memory. */
+#define CC_KEPT 6
+static const uint32_t* cc_picture(const uint32_t* src, int stride, int w, int h, int y0, int y1) {
+	static struct {
+		const uint32_t* from; /* where the picture was: which of these to try, no more (its rows are compared) */
+		uint32_t *was, *out;
+		uint8_t* row; /* rows of `out` made, with the table as it is */
+		int stride, w, h;
+		unsigned lut, used;
+	} kept[CC_KEPT];
+	static unsigned clock;
+	int k = -1, old = 0;
+	for (int i = 0; i < CC_KEPT; ++i) {
+		if (kept[i].out && kept[i].from == src && kept[i].stride == stride && kept[i].w == w && kept[i].h == h) k = i;
+		if (kept[i].used < kept[old].used) old = i;
+	}
+	if (k < 0) {
+		k = old;
+		const size_t n = (size_t) stride * h * sizeof(uint32_t);
+		if (!kept[k].out || kept[k].stride != stride || kept[k].h != h) {
+			free(kept[k].was), free(kept[k].out), free(kept[k].row);
+			kept[k].was = malloc(n), kept[k].out = calloc(1, n), kept[k].row = malloc(h);
+			if (!kept[k].was || !kept[k].out || !kept[k].row) {
+				free(kept[k].was), free(kept[k].out), free(kept[k].row);
+				memset(&kept[k], 0, sizeof(kept[k]));
+				return NULL;
+			}
+		}
+		kept[k].from = src, kept[k].stride = stride, kept[k].w = w, kept[k].h = h;
+		memset(kept[k].row, 0, h);
+	}
+	if (kept[k].lut != lutSerial) memset(kept[k].row, 0, h), kept[k].lut = lutSerial;
+	kept[k].used = ++clock;
+	const size_t bytes = (size_t) w * sizeof(uint32_t);
+	for (int y = y0; y < y1; ++y) {
+		const uint32_t* s = src + (size_t) y * stride;
+		uint32_t *was = kept[k].was + (size_t) y * stride, *out = kept[k].out + (size_t) y * stride;
+		if (kept[k].row[y] && !memcmp(s, was, bytes)) continue;
+		memcpy(was, s, bytes);
+		kept[k].row[y] = 1;
+		if (y > y0 && !memcmp(s, s - stride, bytes)) {
+			memcpy(out, out - stride, bytes);
+			continue;
+		}
+		uint32_t p = s[0], c = ccLut[cc_key(p)] | (p & 0xFF000000u);
+		for (int x = 0; x < w; ++x) {
+			if (s[x] != p) p = s[x], c = ccLut[cc_key(p)] | (p & 0xFF000000u);
+			out[x] = c;
+		}
+	}
+	return kept[k].out;
 }
 
 /* The texture's rows y0 to y1 - 1, or all of it (y1 <= y0), from px, which starts at its first row. */
@@ -2128,22 +2192,8 @@ static void update_texture_rows(SDL_Texture* t, const void* px, int pitch, int y
 	if (SDL_QueryTexture(t, NULL, NULL, &w, &h) != 0) return;
 	if (whole) y0 = 0, y1 = h;
 	if (cc && ccOn && pitch >= w * 4) {
-		/* (through the colour correction's table, alpha kept) */
-		static uint32_t* buf;
-		static size_t bufN;
-		size_t n = (size_t) (pitch / 4) * h;
-		if (n > bufN) {
-			uint32_t* nb = realloc(buf, n * sizeof(uint32_t));
-			if (nb) buf = nb, bufN = n;
-		}
-		if (n <= bufN) {
-			const uint32_t* src = px;
-			for (size_t i = (size_t) (pitch / 4) * y0, e = (size_t) (pitch / 4) * y1; i < e; ++i) {
-				uint32_t p = src[i];
-				buf[i] = ccLut[cc_key(p)] | (p & 0xFF000000u);
-			}
-			px = buf;
-		}
+		const uint32_t* done = cc_picture(px, pitch / 4, w, h, y0, y1);
+		if (done) px = done;
 	}
 	if (whole) {
 		SDL_UpdateTexture(t, NULL, px, pitch);
@@ -2197,6 +2247,7 @@ typedef struct {
 	SDL_Texture* const* tex; /* per-view array, as passed in */
 	SDL_Texture* texv;        /* this view's texture in it */
 	uint32_t texVer;
+	uint32_t texAlpha; /* (a button faded by its texture: game.c's toggle) */
 	int a, b, c, d;
 	SDL_Rect r;
 	bool hasRect;
@@ -2213,6 +2264,9 @@ typedef struct {
 	int sinceDraw;
 	Uint64 drawTicks; /* for the log */
 	int draws;
+	UiLayer over[8]; /* the layers of this frame's ui_image_pixels_over call (one a frame), and their contents */
+	uint32_t overVer[8];
+	int nOver;
 } Retained;
 static Retained ret[2];
 static bool replaying;
@@ -2250,6 +2304,9 @@ static void rec_tex(DrawOp* o, SDL_Texture* const* tex) {
 	o->tex = tex;
 	o->texv = tex[screens[o->screen].view];
 	o->texVer = tex_version(o->texv);
+	Uint8 alpha = 255;
+	if (o->texv) SDL_GetTextureAlphaMod(o->texv, &alpha);
+	o->texAlpha = alpha;
 }
 
 #if UI_RETAINED
@@ -2258,10 +2315,16 @@ static uint64_t ops_sig(const Retained* rv) {
 	const unsigned char* p = (const unsigned char*) rv->ops;
 	for (size_t i = 0; i < sizeof(*rv->ops) * rv->nOps; ++i) h = (h ^ p[i]) * 1099511628211ull;
 	h = (h ^ (uint64_t) rv->nOps) * 1099511628211ull;
+	p = (const unsigned char*) rv->over;
+	for (size_t i = 0; i < sizeof(rv->over[0]) * rv->nOver; ++i) h = (h ^ p[i]) * 1099511628211ull;
+	for (int i = 0; i < rv->nOver; ++i) h = (h ^ rv->overVer[i]) * 1099511628211ull;
 	h = (h ^ (uint64_t) cfg->lcdStrength) * 1099511628211ull;
 	h = (h ^ (uint64_t) shader_choice()) * 1099511628211ull;
 	return h ^ ((uint64_t) cfg->filter * 0x9e3779b97f4a7c15ull);
 }
+
+static void image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, int lcd, const UiLayer* layers,
+                         int nLayers);
 
 /* a screenshot wants a view's pixels (only readable while it's being drawn) */
 static unsigned char* swReadDst;
@@ -2290,6 +2353,11 @@ static bool menu_in_use(void) {
 #endif
 }
 
+#ifndef __ANDROID__
+static void still_check(int v, bool left);
+static int stillView, stillMode;
+#endif
+
 /* Replays view v's recorded calls if they changed (or a screenshot needs
  * them). True if it now shows a new picture. Once per frame per view
  * (ui_present, or earlier for a screenshot). */
@@ -2297,7 +2365,13 @@ static bool sw_render(int v) {
 	Retained* rv = &ret[v];
 	if (rv->state) return rv->state == 1;
 	uint64_t sig = ops_sig(rv);
-	if (!swReadDst && sig == rv->lastSig && ++rv->sinceDraw < 60 && !menu_in_use()) {
+	bool same = !swReadDst && sig == rv->lastSig && ++rv->sinceDraw < 60 && !menu_in_use();
+#ifndef __ANDROID__
+	const bool compare = same && v == stillView && stillMode == 2;
+#else
+	const bool compare = false;
+#endif
+	if (same && !compare) {
 		rv->state = 2;
 		return false;
 	}
@@ -2331,7 +2405,7 @@ static bool sw_render(int v) {
 		DrawOp* o = &rv->ops[i];
 		switch (o->kind) {
 		case OP_IMAGE: ui_image(o->screen, o->tex, o->a, o->b, o->mode, o->hasRect ? &o->r : NULL); break;
-		case OP_PIXELS: ui_image_pixels(o->screen, o->tex, o->a, o->b, o->mode, o->d); break;
+		case OP_PIXELS: image_pixels(o->screen, o->tex, o->a, o->b, o->mode, o->d, o->c ? rv->over : NULL, o->c ? rv->nOver : 0); break;
 		case OP_FILL: ui_fill(o->screen, o->r, o->col); break;
 		case OP_ROUND: ui_fill_round(o->screen, o->r, o->col, o->a); break;
 		case OP_ROUND_TOP: fill_round_top(o->screen, o->r, o->col, o->a); break;
@@ -2349,6 +2423,13 @@ static bool sw_render(int v) {
 		rr.y += vpY;
 		swReadOk = SDL_RenderReadPixels(ren, &rr, SDL_PIXELFORMAT_ABGR8888, swReadDst, swReadPitch) == 0;
 	}
+#ifndef __ANDROID__
+	if (v == stillView && stillMode == 2) still_check(v, compare);
+	if (compare) {
+		rv->state = 2;
+		return false;
+	}
+#endif
 #ifdef __ANDROID__
 	if (second) {
 		SDL_RenderFlush(ren);
@@ -2382,6 +2463,48 @@ static int keyCount[2];
 static bool inKey;
 static bool dimmed[2]; /* this frame's brightness layer is on (a present without a redraw must not add it again) */
 static void key_layer(int screen, SDL_Rect r, SDL_Color c);
+#if UI_RETAINED && !defined(__ANDROID__)
+/* HW-1: a panel with a window of its own (BananaOS, SDL's KMSDRM) keeps its last picture, so in play the second
+ * screen, whose map, logo or HUD seldom changes, is drawn and handed to its panel only when it does: some 3 ms of
+ * the RG DS Plus's frame. For one frame at a time (ui_still_view before ui_clear, over at ui_present): the menus
+ * and their slides draw as ever. GBADS_STILL=0: never; =1: under any driver; =2: and each frame left out is drawn
+ * all the same and compared with the one on the screen (tests). */
+static int stillView = -1, stillMode = -1; /* (declared above) */
+static long stillLeft, stillDrawn, stillWrong;
+static unsigned char* stillPx[2]; /* =2: the picture on the panel, and the one left out */
+static void still_check(int v, bool left) {
+	int w = 0, h = 0;
+	SDL_GetRendererOutputSize(views[v].ren, &w, &h);
+	for (int i = 0; i < 2; ++i)
+		if (!stillPx[i] && !(stillPx[i] = malloc((size_t) w * h * 4))) return;
+	if (SDL_RenderReadPixels(views[v].ren, NULL, SDL_PIXELFORMAT_ABGR8888, stillPx[left], w * 4)) return;
+	if (left && memcmp(stillPx[0], stillPx[1], (size_t) w * h * 4)) fprintf(stderr, "second screen: a frame left out was another picture (%ld)\n", ++stillWrong);
+}
+#endif
+void ui_still_view(int view) {
+#if UI_RETAINED && !defined(__ANDROID__)
+	if (stillMode < 0) {
+		const char* e = getenv("GBADS_STILL"), *d = SDL_GetCurrentVideoDriver();
+		stillMode = e ? atoi(e) : d && !SDL_strcasecmp(d, "KMSDRM");
+	}
+	if (!stillMode || view < 0 || view >= nViews || nViews != 2 || views[view].retained || views[0].ren == views[1].ren) return;
+	stillView = view;
+	views[view].retained = true;
+#else
+	(void) view;
+#endif
+}
+bool ui_still_counts(long* left, long* drawn) {
+#if UI_RETAINED && !defined(__ANDROID__)
+	*left = stillLeft, *drawn = stillDrawn;
+	stillLeft = stillDrawn = 0;
+	return *left + *drawn > 0;
+#else
+	*left = *drawn = 0;
+	return false;
+#endif
+}
+
 void ui_clear(void) {
 	keyCount[0] = keyCount[1] = 0;
 	dimmed[0] = dimmed[1] = false;
@@ -2391,7 +2514,7 @@ void ui_clear(void) {
 		SDL_RenderClear(views[i].ren);
 	}
 #if UI_RETAINED
-	for (int i = 0; i < 2; ++i) ret[i].nOps = 0, ret[i].state = 0;
+	for (int i = 0; i < 2; ++i) ret[i].nOps = 0, ret[i].nOver = 0, ret[i].state = 0;
 #endif
 }
 
@@ -2571,7 +2694,7 @@ void ui_present(void) {
 		}
 		lastPresentMs[i] = (double) (SDL_GetPerformanceCounter() - vt0) * 1000.0 / (double) SDL_GetPerformanceFrequency();
 	}
-	for (int i = 0; i < 2; ++i) ret[i].nOps = 0, ret[i].state = 0;
+	for (int i = 0; i < 2; ++i) ret[i].nOps = 0, ret[i].nOver = 0, ret[i].state = 0;
 	if (++frames == 300) {
 		double ms = 1000.0 / SDL_GetPerformanceFrequency();
 		for (int i = 0; i < nViews; ++i) {
@@ -2596,6 +2719,9 @@ void ui_present(void) {
 		if (!views[i].retained) {
 			SDL_RenderPresent(views[i].ren);
 			lastRedraws |= 1 << i;
+#if UI_RETAINED
+			ret[i].lastSig = 0; /* (another picture than ui_still_view's last) */
+#endif
 		}
 #if UI_RETAINED
 		else {
@@ -2603,13 +2729,17 @@ void ui_present(void) {
 			 * put on the panel when the panel can take it */
 			bool drawn = sw_render(i);
 			if (drawn) lastRedraws |= 1 << i;
-			drmlease_present(views[i].surf, drawn);
+			if (i == stillView) ++*(drawn ? &stillDrawn : &stillLeft);
+#ifdef GBADS_DRM_LEASE
+			else drmlease_present(views[i].surf, drawn);
+#endif
 		}
 #endif
 		lastPresentMs[i] = (double) (SDL_GetPerformanceCounter() - vt0) * 1000.0 / (double) SDL_GetPerformanceFrequency();
 	}
 #if UI_RETAINED
-	for (int i = 0; i < 2; ++i) ret[i].nOps = 0, ret[i].state = 0;
+	if (stillView >= 0) views[stillView].retained = false, stillView = -1;
+	for (int i = 0; i < 2; ++i) ret[i].nOps = 0, ret[i].nOver = 0, ret[i].state = 0;
 #endif
 #endif
 }
@@ -3115,6 +3245,18 @@ static void image_pixels(int screen, SDL_Texture* const* texPerView, int w, int 
 		rec_tex(o, texPerView);
 		o->a = w, o->b = h, o->d = lcd;
 		snprintf(o->mode, sizeof(o->mode), "%s", mode);
+#if UI_RETAINED
+		if (nLayers > 0) {
+			Retained* rv = &ret[screens[screen].view];
+			o->c = 1;
+			rv->nOver = SDL_min(nLayers, (int) SDL_arraysize(rv->over));
+			memset(rv->over, 0, sizeof(rv->over));
+			for (int i = 0; i < rv->nOver; ++i) {
+				rv->over[i].tex = layers[i].tex, rv->over[i].src = layers[i].src, rv->over[i].dst = layers[i].dst;
+				rv->overVer[i] = tex_version(layers[i].tex[screens[screen].view]);
+			}
+		}
+#endif
 		return;
 	}
 	Screen* s = &screens[screen];

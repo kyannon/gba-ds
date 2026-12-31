@@ -121,6 +121,9 @@ void ui_peek_buttons(bool* now); /* (another thread: the buttons now, nothing co
 /* Input script for automated testing (see config_usage). */
 void ui_load_script(const char* path);
 
+/* before ui_clear: this frame, that view's screen is drawn and shown only if its picture changed (HW-1; one frame at a time) */
+void ui_still_view(int view);
+bool ui_still_counts(long* left, long* drawn); /* its frames left out and drawn since the last call; false: none */
 void ui_clear(void);
 void ui_present(void);
 void ui_on_shot(void (*fn)(const char* name)); /* tests: told each scripted screenshot's name */
@@ -205,6 +208,7 @@ void ui_shader_setting(void); /* a game session is over: Display > Shader is the
 uint32_t ui_color_correct(uint32_t abgr);
 /* whether pictures are going through that table (a picture handed over as RGB565 can't) */
 bool ui_color_correct_on(void);
+unsigned ui_color_serial(void); /* changes with what ui_update_texture makes of a color: a picture sent before is out of date */
 /* Filled box with rounded corners (radius in pixels). */
 void ui_fill_round(int screen, SDL_Rect local, SDL_Color c, int radius);
 /* the menus' buttons: a raised key (see ui.c), in the dark or light theme */

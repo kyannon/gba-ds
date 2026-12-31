@@ -67,6 +67,12 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   offered (GEN-38). A controller with two sticks plugged in has it.
 - Performance: Banana sets its own clocks (`clocks.c`; the setting is hidden
   there).
+  In play the second screen is drawn and handed to its panel only when its
+  picture changes (`ui.c` `ui_still_view`, KMSDRM only; `GBADS_STILL=2` checks
+  each frame left out against the one shown), and its pictures are sent to
+  their textures by the rows that changed (`game.c` `send_picture`, every
+  system but the 3DS). On the device (Dec 31, 2026): every game at full speed with
+  Frame buffer off.
 - `ui.c` `knownDevices[]`: its screens' sizes and diagonals
   (`docs/devices.csv`), for `screen_match = size`.
 - Rumble: the built-in motor is a force-feedback input device SDL lists as

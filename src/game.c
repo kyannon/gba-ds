@@ -588,7 +588,7 @@ static void logo_refresh(void);
 /* (second_page: toggle.c) */
 static bool singleShowsMap;
 static double fps, speedPct;
-static Uint64 emuTicks, drawTicks; /* time spent emulating / drawing, for the 5 s report */
+static Uint64 emuTicks, drawTicks, screenTicks; /* time spent emulating / drawing / between them (the second screen's picture, the rewind buffer), for the 5 s report */
 
 /* Slow frames (work over a frame's time): the worst each second, broken down,
  * logged on Android (where frame time is tight) or with GBADS_DEBUG. */
@@ -3551,9 +3551,60 @@ static void tall_show(const uint32_t* second) {
 	memcpy(tallPending, second, sizeof(tallPending));
 	tallHavePending = true;
 }
+/* The second screen's pictures go to their textures by the rows that changed (HW-1): the HUD's is 600 KB, sent to both
+ * panels' renderers, and most frames change a figure on it or nothing. A row is compared with what was sent last. Sent
+ * whole after the textures are made again (sent_forget) or the color table changes. */
+enum { SENT_MAP, SENT_HUD, SENT_COMBAT, SENT_COUNT };
+static struct {
+	uint32_t* was;
+	int w, h;
+	unsigned colors;
+	bool ok;
+} sent[SENT_COUNT];
+static void sent_forget(int k) {
+	sent[k].ok = false;
+}
+static void send_picture(int k, SDL_Texture* const* tex, const uint32_t* px, int w, int h) {
+	const size_t row = (size_t) w * sizeof(uint32_t);
+	bool rows = sent[k].ok && sent[k].w == w && sent[k].h == h && sent[k].colors == ui_color_serial();
+#ifdef __3DS__
+	rows = false; /* (its uploads have ways of their own, and its memory is short) */
+#else
+	if (sent[k].w != w || sent[k].h != h || !sent[k].was) {
+		free(sent[k].was);
+		sent[k].was = malloc(row * h), sent[k].w = w, sent[k].h = h;
+	}
+	if (!sent[k].was) rows = false;
+#endif
+	if (!rows) {
+		for (int i = 0; i < nViews; ++i)
+			if (tex[i] && !(i > 0 && tex[i] == tex[0])) ui_update_texture(tex[i], px, (int) row);
+#ifndef __3DS__
+		if (sent[k].was) memcpy(sent[k].was, px, row * h);
+		sent[k].ok = sent[k].was != NULL, sent[k].colors = ui_color_serial();
+#endif
+		return;
+	}
+	for (int y = 0; y < h;) {
+		if (!memcmp(&px[y * w], &sent[k].was[y * w], row)) {
+			++y;
+			continue;
+		}
+		/* (a run of rows, over gaps of up to 8: a send has its own cost) */
+		int end = y + 1;
+		for (int j = y + 1; j < h && j <= end + 8; ++j)
+			if (memcmp(&px[j * w], &sent[k].was[j * w], row)) end = j + 1;
+		memcpy(&sent[k].was[y * w], &px[y * w], row * (end - y));
+		for (int i = 0; i < nViews; ++i)
+			if (tex[i] && !(i > 0 && tex[i] == tex[0])) ui_update_texture_rows(tex[i], px, (int) row, y, end - y);
+		y = end;
+	}
+}
+
 static void tall_flush(void) {
 	if (!tallHavePending) return;
 	tallHavePending = false;
+	sent_forget(SENT_MAP);
 	for (int i = 0; i < nViews; ++i) {
 		ui_update_texture(mapTex[i], tallPending, GBA_W * 4);
 		if (!emu_is_gb(&emu)) continue;
@@ -7565,6 +7616,7 @@ static void ss_textures(void) {
 	hud.hooks.layers = hud_layers_open(cfg->hudLayers ? hud.hudProf : NULL);
 #endif
 	hud.hudBaseKey = 0;
+	for (int k = 0; k < SENT_COUNT; ++k) sent_forget(k);
 	for (int i = 0; i < nViews; ++i) {
 		if (mapTex[i]) SDL_DestroyTexture(mapTex[i]);
 		if (gbMapTex[i]) SDL_DestroyTexture(gbMapTex[i]);
@@ -7715,7 +7767,7 @@ static void health_init(Health* h, int audioLatencyMs, int freq) {
 	 * before its first report left its stalls and times in them) */
 	stallCount = stallLogged = 0, stallWorst = 0;
 	keptTotal = 0;
-	emuTicks = drawTicks = 0;
+	emuTicks = drawTicks = screenTicks = 0;
 	slowCount = 0, slowWorst.total = 0;
 }
 static void health_frame(Health* h, const HealthFrame* in) {
@@ -7795,9 +7847,11 @@ static void health_frame(Health* h, const HealthFrame* in) {
 			double secs = (double) (SDL_GetPerformanceCounter() - h->windowT0) / (double) SDL_GetPerformanceFrequency();
 			double fps = secs > 0 ? h->emuFrames / secs : 0;
 			fprintf(stderr, "frame %llu: last %.0f s: %.1f fps, %d audio underrun(s), %d slow frame(s), map capture busy %d%%, "
-			                "audio queue %d ms; per frame: emulating %.2f ms, drawing %.2f ms; game thread preempted %ld time(s)",
+			                "audio queue %d ms; per frame: emulating %.2f ms, drawing %.2f ms; game thread preempted %ld time(s); second screen and rewind %.2f ms, cpu %d MHz",
 			        (unsigned long long) frameNow, secs, fps, h->underruns, h->slow, h->captureBusy * 100 / h->frames,
-			        queuedNow * 1000 / in->freq, emuTicks * ms, drawTicks * ms, thread_preemptions() - h->preemptT0);
+			        queuedNow * 1000 / in->freq, emuTicks * ms, drawTicks * ms, thread_preemptions() - h->preemptT0, screenTicks * ms, cpu_mhz(current_cpu()));
+			long left, drawn;
+			if (ui_still_counts(&left, &drawn)) fprintf(stderr, "; the second screen drawn on %ld of %ld frames", drawn, left + drawn);
 			if (h->queueHi >= 0) fprintf(stderr, "; audio queue between %d and %d ms (sound delay %d ms)", h->queueLo, h->queueHi, h->audioMs);
 			if (stallCount) fprintf(stderr, "; %d stall(s) over %d ms, the longest %.0f ms", stallCount, STALL_MS, stallWorst);
 			if (h->dropped) fprintf(stderr, "; sound thrown away on %d frame(s) (queue too long)", h->dropped);
@@ -7814,7 +7868,7 @@ static void health_frame(Health* h, const HealthFrame* in) {
 		stallCount = stallLogged = 0, stallWorst = 0;
 		keptTotal = 0;
 		h->preemptT0 = thread_preemptions();
-		emuTicks = drawTicks = 0;
+		emuTicks = drawTicks = screenTicks = 0;
 	}
 }
 
@@ -7882,16 +7936,14 @@ static SDL_AudioDeviceID open_game_audio(SDL_AudioSpec* want) {
 /* (second.h hook) the second screen's picture, put up as it is */
 static void show_picture(const uint32_t* px) {
 	tallHavePending = false; /* (a tall view's picture not yet up is older than this one) */
-	for (int i = 0; i < nViews; ++i) ui_update_texture(mapTex[i], px, sec.mapW * 4);
+	send_picture(SENT_MAP, mapTex, px, sec.mapW, sec.mapH);
 }
 
 /* (hud.h hooks) the HUD's canvas and the fights' picture on the second
  * screen, whether there's a texture for the fights' picture, and the
  * backdrop's debug dump */
 static void show_hud(const uint32_t* canvas) {
-	for (int i = 0; i < nViews; ++i) {
-		if (!(HUD_TEX_SHARED && i > 0 && hudTex[i] == hudTex[0])) ui_update_texture(hudTex[i], canvas, HUD_CW * 4);
-	}
+	send_picture(SENT_HUD, hudTex, canvas, HUD_CW, HUD_CH);
 }
 #if HUD_TEX_SHARED
 static void show_hud_rows(const uint32_t* canvas, int y0, int rows) {
@@ -7901,9 +7953,7 @@ static void show_hud_rows(const uint32_t* canvas, int y0, int rows) {
 #define show_hud_rows NULL
 #endif
 static void show_combat(const uint32_t* px) {
-	for (int i = 0; i < nViews; ++i) {
-		if (combatTex[i]) ui_update_texture(combatTex[i], px, sec.mapW * 4);
-	}
+	send_picture(SENT_COMBAT, combatTex, px, sec.mapW, sec.mapH);
 }
 static bool has_combat(void) {
 	return combatTex[0] || combatTex[1];
@@ -9175,6 +9225,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				ui_present_budget(ff ? -1 : screens[game_screen()].view, workT0, budget);
 			}
 			double trD0 = trace_ms();
+			if (nScreens > 1 && !menuOpen && !barOpen && barShown <= 0 && !ui_slide_kind(0) && !ui_slide_kind(1) &&
+			    screens[0].view != screens[1].view) ui_still_view(screens[1 - game_screen()].view);
 			ui_clear();
 			draw_game();
 			if (shotPending) {
@@ -9210,6 +9262,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 		Uint64 drawT1 = SDL_GetPerformanceCounter();
 		drawTicks += drawT1 - drawT0;
+		screenTicks += drawT0 - emuT1;
 		bench_frame(sec.frame, benchEmuMs, (drawT1 - drawT0) * 1000.0 / SDL_GetPerformanceFrequency(),
 		            (drawT0 - emuT1) * 1000.0 / SDL_GetPerformanceFrequency(), sec.mc && mapcap_busy(sec.mc),
 		            (emuT0 - workT0) * 1000.0 / SDL_GetPerformanceFrequency(), (drawT1 - workT0) * 1000.0 / SDL_GetPerformanceFrequency());

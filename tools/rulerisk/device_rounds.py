@@ -1200,6 +1200,7 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
 		("2026-12-31", "side build klonoa-full-screen (be23d1a8), the full screen patch v1.0", 0),  # "patch and new build work on device"
 		("2026-12-31", "the full screen patch switched on after playing without it", 1),  # the old planks' last rows under the new ones (KEOD-8)
+		("2026-12-31", "side build color-correction-speed (b8d1bbb8)", 0),  # "all games are now playing full speed with frame buffer off" (shared drawing work; Klonoa was the first reported)
 	],
 	"lilo-and-stitch": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # the logo and the HUD for a moment as the pause comes and goes
