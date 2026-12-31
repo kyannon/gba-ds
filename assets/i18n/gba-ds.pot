@@ -127,7 +127,7 @@ msgstr[1] ""
 msgid "%d supported, %d all"
 msgstr ""
 
-#: src/ui.c:4599
+#: src/ui.c:4601
 #, c-format
 msgctxt "clock"
 msgid "%d:%02d %s"
@@ -138,13 +138,13 @@ msgstr ""
 msgid "%s"
 msgstr ""
 
-#: src/ui.c:4594
+#: src/ui.c:4596
 #, c-format
 msgctxt "date"
 msgid "%s %d"
 msgstr ""
 
-#: src/ui.c:4593
+#: src/ui.c:4595
 #, c-format
 msgctxt "date"
 msgid "%s %d, %d"
@@ -273,7 +273,7 @@ msgstr ""
 msgid "10 s"
 msgstr ""
 
-#: src/ui.c:4598
+#: src/ui.c:4600
 msgctxt "clock"
 msgid "12-hour"
 msgstr ""
@@ -458,7 +458,7 @@ msgstr ""
 msgid "Always show all options"
 msgstr ""
 
-#: src/ui.c:4599
+#: src/ui.c:4601
 msgid "AM"
 msgstr ""
 
@@ -489,7 +489,7 @@ msgstr ""
 msgid "Another emulator's"
 msgstr ""
 
-#: src/ui.c:4591
+#: src/ui.c:4593
 msgid "Apr"
 msgstr ""
 
@@ -564,7 +564,7 @@ msgctxt "patch kind"
 msgid "audio"
 msgstr ""
 
-#: src/ui.c:4592
+#: src/ui.c:4594
 msgid "Aug"
 msgstr ""
 
@@ -1162,7 +1162,7 @@ msgstr ""
 msgid "data_dir must be a full path (/...), so it isn't used"
 msgstr ""
 
-#: src/ui.c:4592
+#: src/ui.c:4594
 msgid "Dec"
 msgstr ""
 
@@ -1413,7 +1413,7 @@ msgstr ""
 msgid "Favorites are listed first."
 msgstr ""
 
-#: src/ui.c:4591
+#: src/ui.c:4593
 msgid "Feb"
 msgstr ""
 
@@ -2009,15 +2009,15 @@ msgstr ""
 msgid "Installing"
 msgstr ""
 
-#: src/ui.c:4591
+#: src/ui.c:4593
 msgid "Jan"
 msgstr ""
 
-#: src/ui.c:4592
+#: src/ui.c:4594
 msgid "Jul"
 msgstr ""
 
-#: src/ui.c:4591
+#: src/ui.c:4593
 msgid "Jun"
 msgstr ""
 
@@ -2321,7 +2321,7 @@ msgstr ""
 msgid "Map refresh"
 msgstr ""
 
-#: src/ui.c:4591
+#: src/ui.c:4593
 msgid "Mar"
 msgstr ""
 
@@ -2365,7 +2365,7 @@ msgstr ""
 msgid "Max runs at full speed, but the device gets warmer and the battery runs down faster."
 msgstr ""
 
-#: src/ui.c:4591
+#: src/ui.c:4593
 msgid "May"
 msgstr ""
 
@@ -2634,7 +2634,7 @@ msgstr ""
 msgid "Nothing to report yet."
 msgstr ""
 
-#: src/ui.c:4592
+#: src/ui.c:4594
 msgid "Nov"
 msgstr ""
 
@@ -2642,7 +2642,7 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: src/ui.c:4592
+#: src/ui.c:4594
 msgid "Oct"
 msgstr ""
 
@@ -2770,7 +2770,7 @@ msgstr ""
 msgid "Only shows the first time you play. B goes back."
 msgstr ""
 
-#: src/ui.c:4368
+#: src/ui.c:4370
 msgid "Only the first time for each game"
 msgstr ""
 
@@ -2944,7 +2944,7 @@ msgstr ""
 msgid "PlayStation"
 msgstr ""
 
-#: src/ui.c:4599
+#: src/ui.c:4601
 msgid "PM"
 msgstr ""
 
@@ -3066,11 +3066,11 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-#: src/ui.c:5290
+#: src/ui.c:5292
 msgid "Quit GBA DS"
 msgstr ""
 
-#: src/ui.c:5290
+#: src/ui.c:5292
 msgid "Quit GBA DS?"
 msgstr ""
 
@@ -3639,7 +3639,7 @@ msgstr ""
 msgid "Selected"
 msgstr ""
 
-#: src/ui.c:4592
+#: src/ui.c:4594
 msgid "Sep"
 msgstr ""
 
@@ -3982,7 +3982,7 @@ msgstr ""
 msgid "Starting over, because the colors changed since the game was last played"
 msgstr ""
 
-#: src/ui.c:4368
+#: src/ui.c:4370
 msgid "Starting the game..."
 msgstr ""
 
