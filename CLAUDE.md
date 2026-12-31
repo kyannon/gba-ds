@@ -150,6 +150,9 @@ it lives here:
   platforms, the RetroArch core and the 3DS, with the SHA-256 of every file; the APK's is the run's "APK
   SHA-256" annotation, readable from the run page or the public API:
   check-runs/<job id>/annotations) and send them with the zip.
+  A long release's notes come from `tools/release_notes.py docs/release-notes/vX.Y.md`
+  (the owner's ask for v2.0, Dec 31, 2026): each part of the changelog under a heading that
+  opens (`<details>`). Everything above "## Install" stays plain, as the app's updater shows it as text.
   Then bump `dev` to the next `-dev` version (`3ds/VERSION` too) with an empty changelog
   section. (Both are direct commits on `dev`: see Branches.) The last number in
   `3ds/VERSION` goes up to 15 at most (makerom refuses a higher one, and no
