@@ -666,7 +666,7 @@ enum MenuItem { M_RESUME, M_CHEATS, M_PATCHES, M_ACH, M_SHOT, M_SWAP, M_SCALE, M
 static const char* menuLabels[] = {
 	/* title case: drawn in Futura from the built-in images (tools/make_brand.py) */
 	[M_RESUME] = N_("Resume"), [M_SWAP] = N_("Swap screens"), [M_SAVE] = N_("Save state"), [M_SCALE] = "", [M_LCD] = "", [M_FPS] = "", [M_FRAMEBUF] = "", [M_OVERLAY] = "", [M_LOGO] = "", [M_MATCH] = "", [M_REWIND] = "", [M_RESTART] = N_("Restart game"),
-	[M_LOAD] = N_("Load state"), [M_CHEATS] = "Cheats", [M_PATCHES] = "Patches", [M_BUTTONS] = N_("Buttons"), [M_ACH] = "Achievements", [M_HARDCORE] = "", [M_SHOT] = N_("Take screenshot"), [M_LIBRARY] = N_("Close game"), [M_EXIT] = N_("Close GBA DS"),
+	[M_LOAD] = N_("Load state"), [M_CHEATS] = "Cheats", [M_PATCHES] = "Patches", [M_BUTTONS] = N_("Buttons"), [M_ACH] = N_("Achievements"), [M_HARDCORE] = "", [M_SHOT] = N_("Take screenshot"), [M_LIBRARY] = N_("Close game"), [M_EXIT] = N_("Close GBA DS"),
 	[M_AUTOSAVE] = "", [M_AUTOLOAD] = "", [M_BUG] = N_("Submit a bug report"), [M_SLOT] = "", [M_FF] = "", [M_COLOR] = "", [M_GHOST] = "", [M_PIXLOGO] = "", [M_PLACE] = "",
 };
 static int menuItems[MENU_MAX_ITEMS], nMenuItems;
@@ -914,15 +914,17 @@ static const char* slot_label(void) {
 			snprintf(buf, sizeof(buf), tr("Slot %d, %s"), stateSlot, k == STATE_FILE_OTHER_CORE ? tr("Another emulator's"): tr("Can't be read"));
 			return buf;
 		}
-		if (!fromGbads) by = N_(", RetroArch");
+		if (!fromGbads) by = tr(", RetroArch");
 	}
 	struct tm t, now;
 	time_t n = time(NULL);
 	localtime_r(&st.st_mtime, &t);
 	localtime_r(&n, &now);
-	static const char* const mon[12] = { N_("Jan"), N_("Feb"), N_("Mar"), N_("Apr"), N_("May"), N_("Jun"), N_("Jul"), N_("Aug"), N_("Sep"), N_("Oct"), N_("Nov"), N_("Dec")};
-	if (t.tm_year != now.tm_year) snprintf(buf, sizeof(buf), tr("Slot %d, %s %d, %d%s"), stateSlot, mon[t.tm_mon], t.tm_mday, t.tm_year + 1900, by);
-	else snprintf(buf, sizeof(buf), tr("Slot %d, %s %d, %d:%02d %s%s"), stateSlot, mon[t.tm_mon], t.tm_mday, (t.tm_hour + 11) % 12 + 1, t.tm_min, t.tm_hour < 12 ? tr("AM"): tr("PM"), by);
+	char date[40], clock[24];
+	ui_date(&t, t.tm_year != now.tm_year, date, sizeof(date));
+	ui_clock(&t, clock, sizeof(clock));
+	if (t.tm_year != now.tm_year) snprintf(buf, sizeof(buf), tr("Slot %d, %s%s"), stateSlot, date, by);
+	else snprintf(buf, sizeof(buf), tr("Slot %d, %s, %s%s"), stateSlot, date, clock, by);
 	return buf;
 }
 static void slot_step(int d) {
@@ -2268,6 +2270,7 @@ static void cv_text_drop(void) {
 		memset(&cvText[i], 0, sizeof(cvText[i]));
 	}
 }
+static int cvInk = 90; /* how much of a pixel a letter has to cover to be drawn */
 /* centred on cx, the capitals centred on cy; smaller (down to 4 pixels) if it's wider than maxW; the width it took */
 static int cv_text(int cx, int cy, int cap, const char* text, SDL_Color c, int maxW) {
 	const char* t = tr(text);
@@ -2275,10 +2278,10 @@ static int cv_text(int cx, int cy, int cap, const char* text, SDL_Color c, int m
 	while (maxW > 0 && w > maxW && cap > 4) w = tf_width(TF_BOLD, --cap, t);
 	CvText* e = cv_text_entry(t, cap);
 	if (!e->b.alpha) return w;
-	int x0 = cx - w / 2 + e->b.left, y0 = cy + cap / 2 - e->b.baseline;
+	int x0 = cx - w / 2 - e->b.left, y0 = cy + cap / 2 - e->b.baseline;
 	for (int y = 0; y < e->b.h; ++y)
 		for (int x = 0; x < e->b.w; ++x)
-			if (e->b.alpha[y * e->b.w + x] > 90) cv_put(x0 + x, y0 + y, c);
+			if (e->b.alpha[y * e->b.w + x] > cvInk) cv_put(x0 + x, y0 + y, c);
 	return w;
 }
 /* Text in GBA DS's pixel font (pixfont.h: Jost's forms, one pixel thick, in two
@@ -3495,7 +3498,7 @@ static void draw_menu(void) {
 		}
 		if (menuItems[i] == armedItem) label = N_("Are you sure?");
 		/* (the slot they use: "Save State 3", "Load State 3") */
-		static char slotBtn[2][24];
+		static char slotBtn[2][64];
 		if (menuItems[i] == M_SAVE || menuItems[i] == M_LOAD) {
 			int k = menuItems[i] == M_LOAD;
 			snprintf(slotBtn[k], sizeof(slotBtn[k]), k ? tr("Load state %d") : tr("Save state %d"), stateSlot);
@@ -3739,7 +3742,7 @@ static void ctl_draw(void) {
 		SDL_Color tink = inUse ? (SDL_Color) { 20, 16, 36, 255 } : sel ? G_TEXT : ui_key_ink();
 		if (ctl_snes() || ctlProf->controls.fps) cv_label(t.x + t.w / 2, t.y + t.h / 2, true, i == CTL_GBA ? "GBA" : ctl_snes() ? "SNES" : "FPS", tink, t.w - 4);
 		else if (i == CTL_GBA || i == CTL_FOUR) ctl_tile_art(i, t, tink);
-		else cv_label(t.x + t.w / 2, t.y + t.h / 2, true, "Auto", tink, t.w - 4);
+		else cv_label(t.x + t.w / 2, t.y + t.h / 2, true, N_("Auto"), tink, t.w - 4);
 	}
 }
 
@@ -3821,7 +3824,7 @@ static void sun_draw(void) {
 		cv_key(t, lvl ? KEY_LIT : KEY_PLAIN);
 		SDL_Color ink = lvl ? (SDL_Color) { 20, 16, 36, 255 } : ui_key_ink();
 		char b[8];
-		const char* txt = i == SUN_DARK ? "Dark" : i == SUN_DOWN ? "-" : i == SUN_UP ? "+" : i == SUN_FULL ? "Full" : (snprintf(b, sizeof(b), "%d", sunLevel), b);
+		const char* txt = i == SUN_DARK ? trc("sun", "Dark") : i == SUN_DOWN ? "-" : i == SUN_UP ? "+" : i == SUN_FULL ? trc("sun", "Full") : (snprintf(b, sizeof(b), "%d", sunLevel), b);
 		cv_label(t.x + t.w / 2, t.y + t.h / 2, true, txt, ink, t.w - 4);
 	}
 }
@@ -5251,7 +5254,29 @@ void game_preview_turn(Config* c, uint32_t* px, int* w, int* h) {
 }
 void game_preview_text(uint32_t* px, int cx, int cy, bool big, const char* text, SDL_Color col) {
 	cvBuf = px, cvRows = GBA_H;
-	cv_label(cx, cy, big, text, col, GBA_W - 8);
+	const char* t = tr(text);
+	char a[160];
+	if (big && !cv_ascii(t, a, sizeof(a))) {
+		/* accents and other scripts: the pixel font's size is too small to read in Jost's bold (setup's step 4):
+		 * larger, on two lines where it's too wide for one */
+		const int cap = 10, room = GBA_W - 8;
+		cvInk = 125;
+		size_t n = strlen(t), cut = 0;
+		if (tf_width(TF_BOLD, cap, t) > room && n < sizeof(a)) {
+			for (size_t i = 1; i < n; ++i)
+				if (t[i] == ' ' && (!cut || llabs((long long) i * 2 - (long long) n) < llabs((long long) cut * 2 - (long long) n))) cut = i;
+		}
+		if (cut) {
+			snprintf(a, sizeof(a), "%.*s", (int) cut, t);
+			cv_text(cx, cy, cap, a, col, room);
+			cv_text(cx, cy + cap * 3 / 2, cap, t + cut + 1, col, room);
+		} else {
+			cv_text(cx, cy, cap, t, col, room);
+		}
+		cvInk = 90;
+	} else {
+		cv_label(cx, cy, big, text, col, GBA_W - 8);
+	}
 	cvBuf = barPx, cvRows = GBA_H;
 }
 
@@ -5810,8 +5835,17 @@ static void draw_osd(void) {
 	int gap = r.h - (img.y + img.h);
 	int fpx = small_text_px(s);
 	int fy = gap >= 7 * fpx + 2 ? img.y + img.h + (gap - 7 * fpx) / 2 : r.h - fpx * 9;
-	int fx = img.x + fpx * 2, cy = fy + fpx * 7 / 2, cap = fpx * 6;
-	ui_font_text(s, TF_BOLD, fx + SDL_max(1, fpx / 2), cy + SDL_max(1, fpx / 2), cap, osd, (SDL_Color) { 0, 0, 0, 255 }, -1);
+	int fx = img.x + fpx * 2, cy = fy + fpx * 7 / 2, cap = fpx * 6, sh = SDL_max(1, fpx / 2);
+	/* too long for the picture's width: a little smaller, then on as many lines as it needs, going up */
+	int room = img.w - fpx * 4, w = ui_font_width_as_is(TF_BOLD, cap, osd);
+	if (w > room) cap = SDL_max(cap * 3 / 4, (int) ((long long) cap * room / w));
+	if (ui_font_width_as_is(TF_BOLD, cap, osd) > room) {
+		int y = fy + fpx * 7 - ui_font_wrap_height(TF_BOLD, room, cap, osd);
+		ui_font_wrap(s, TF_BOLD, fx + sh, y + sh, room, cap, osd, (SDL_Color) { 0, 0, 0, 255 });
+		ui_font_wrap(s, TF_BOLD, fx, y, room, cap, osd, C_TEXT);
+		return;
+	}
+	ui_font_text(s, TF_BOLD, fx + sh, cy + sh, cap, osd, (SDL_Color) { 0, 0, 0, 255 }, -1);
 	ui_font_text(s, TF_BOLD, fx, cy, cap, osd, C_TEXT, -1);
 }
 
@@ -6221,8 +6255,9 @@ static void setting_applied(const Setting* st) {
 }
 
 static void rows_note(const char* what, bool all, bool kept) {
-	if (menuNote[0] && !strncmp(menuNote, "Takes", 5)) return;
-	snprintf(menuNote, sizeof(menuNote), "%s%s", all ? tr("Saved for all games"): tr("Saved as a per-game setting"), kept ? ": this game keeps its own value" : "");
+	if (menuNote[0] && !strcmp(menuNote, tr("Takes effect after you restart GBA DS"))) return;
+	snprintf(menuNote, sizeof(menuNote), "%s", all && kept ? tr("Saved for all games. This game keeps its own value")
+	                                           : all       ? tr("Saved for all games") : tr("Saved as a per-game setting"));
 	(void) what;
 }
 
@@ -6628,7 +6663,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		break;
 	case M_SAVE:
 		if (state_save(gp.slot[stateSlot])) {
-			char m[40];
+			char m[96];
 			snprintf(m, sizeof(m), tr("State saved to slot %d"), stateSlot);
 			ui_osd(m);
 			menuOpen = false;
@@ -7117,16 +7152,15 @@ static void st_date(int i, char* out, size_t n) {
 	time_t tn = time(NULL);
 	localtime_r(&st.st_mtime, &t);
 	localtime_r(&tn, &now);
-	static const char* const mon[12] = { N_("Jan"), N_("Feb"), N_("Mar"), N_("Apr"), N_("May"), N_("Jun"), N_("Jul"), N_("Aug"), N_("Sep"), N_("Oct"), N_("Nov"), N_("Dec")};
 	int days = (int) ((tn - st.st_mtime) / 86400);
-	if (t.tm_yday == now.tm_yday && t.tm_year == now.tm_year)
-		snprintf(out, n, tr("Today %d:%02d %s"), (t.tm_hour + 11) % 12 + 1, t.tm_min, t.tm_hour < 12 ? tr("AM") : tr("PM"));
-	else if (days < 2 && (now.tm_yday - t.tm_yday == 1 || (now.tm_yday == 0 && t.tm_mon == 11 && t.tm_mday == 31)))
+	if (t.tm_yday == now.tm_yday && t.tm_year == now.tm_year) {
+		char clock[24];
+		ui_clock(&t, clock, sizeof(clock));
+		snprintf(out, n, tr("Today %s"), clock);
+	} else if (days < 2 && (now.tm_yday - t.tm_yday == 1 || (now.tm_yday == 0 && t.tm_mon == 11 && t.tm_mday == 31)))
 		snprintf(out, n, "%s", tr("Yesterday"));
-	else if (t.tm_year == now.tm_year)
-		snprintf(out, n, "%s %d", tr(mon[t.tm_mon]), t.tm_mday);
 	else
-		snprintf(out, n, "%s %d, %d", tr(mon[t.tm_mon]), t.tm_mday, t.tm_year + 1900);
+		ui_date(&t, t.tm_year != now.tm_year, out, n);
 }
 
 typedef struct {

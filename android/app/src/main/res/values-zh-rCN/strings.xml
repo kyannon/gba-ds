@@ -6,4 +6,8 @@
     <string name="files_open">继续</string>
     <string name="files_not_now">以后再说</string>
     <string name="need_files">GBA DS 需要“所有文件的访问权限”才能读取你的 ROM 文件夹。请打开它，然后返回。</string>
+    <string name="ra_why">用你的 retroachievements.org 账号登录。GBA DS 只保存登录令牌，不保存密码。</string>
+    <string name="ra_sign_in">登录</string>
+    <string name="ra_username">用户名</string>
+    <string name="ra_password">密码</string>
 </resources>

@@ -143,7 +143,7 @@ static uint64_t pipeClock;
 static Pointer pq[PQ];
 static int pqHead, pqTail;
 
-static char osdText[96];
+static char osdText[600]; /* (Japanese takes three bytes a character) */
 static uint64_t osdUntil;
 
 /* ------------------------------------------------------------- script */
@@ -4384,6 +4384,42 @@ void ui_osd(const char* fmt, ...) {
 	osdUntil = ticks + 120;
 }
 
+int ui_fit_cap(int font, float cap, int maxW, const char* text) {
+	int c = (int) cap, least = (int) (cap * 3 / 5);
+	while (c > least && ui_font_width(font, c, text) > maxW) --c;
+	return c;
+}
+
+void ui_upper(const char* s, char* out, size_t n) {
+	size_t o = 0;
+	while (*s && o + 1 < n) {
+		unsigned char c = (unsigned char) s[0], d = (unsigned char) s[1];
+		if (c == 0xC3 && d >= 0xA0 && d <= 0xBE && d != 0xB7) { /* U+00E0-U+00FE: the capital is 32 below */
+			if (o + 2 >= n) break;
+			out[o++] = (char) c, out[o++] = (char) (d - 0x20), s += 2;
+		} else {
+			out[o++] = (char) toupper(c), ++s;
+		}
+	}
+	if (((unsigned char) *s & 0xC0) == 0x80) { /* (cut short inside a character: without it) */
+		while (o > 0 && ((unsigned char) out[o - 1] & 0xC0) == 0x80) --o;
+		if (o > 0) --o;
+	}
+	out[o] = 0;
+}
+
+void ui_date(const struct tm* t, bool year, char* out, size_t n) {
+	static const char* const mon[12] = { N_("Jan"), N_("Feb"), N_("Mar"), N_("Apr"), N_("May"), N_("Jun"),
+	                                     N_("Jul"), N_("Aug"), N_("Sep"), N_("Oct"), N_("Nov"), N_("Dec") };
+	if (year) snprintf(out, n, trc("date", "%s %d, %d"), tr(mon[t->tm_mon]), t->tm_mday, t->tm_year + 1900);
+	else snprintf(out, n, trc("date", "%s %d"), tr(mon[t->tm_mon]), t->tm_mday);
+}
+
+void ui_clock(const struct tm* t, char* out, size_t n) {
+	if (!strcmp(trc("clock", "12-hour"), "24-hour")) snprintf(out, n, "%d:%02d", t->tm_hour, t->tm_min);
+	else snprintf(out, n, trc("clock", "%d:%02d %s"), (t->tm_hour + 11) % 12 + 1, t->tm_min, t->tm_hour < 12 ? tr("AM") : tr("PM"));
+}
+
 void ui_osd_long(const char* fmt, ...) {
 	va_list ap;
 	va_start(ap, fmt);
@@ -5031,6 +5067,8 @@ static int piece_end(const char* p, int n) {
 	}
 	return e;
 }
+
+int ui_text_piece(const char* p) { return piece_end(p, 0); }
 
 static int wrap_impl(int screen, int font, int x, int y, int width, int capPx, const char* text, SDL_Color c, int narrowY, int narrowW, bool draw) {
 	int lineH = capPx * 2, fullW = width;

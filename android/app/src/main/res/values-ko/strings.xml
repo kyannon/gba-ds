@@ -6,4 +6,8 @@
     <string name="files_open">계속</string>
     <string name="files_not_now">나중에</string>
     <string name="need_files">GBA DS가 ROM 폴더를 읽으려면 \"모든 파일 액세스\"가 필요합니다. 켠 다음 돌아오세요.</string>
+    <string name="ra_why">retroachievements.org 계정으로 로그인하세요. GBA DS는 비밀번호가 아닌 로그인 토큰을 보관합니다.</string>
+    <string name="ra_sign_in">로그인</string>
+    <string name="ra_username">사용자 이름</string>
+    <string name="ra_password">비밀번호</string>
 </resources>
