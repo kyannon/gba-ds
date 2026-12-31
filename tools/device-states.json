@@ -5451,6 +5451,81 @@
     "8": ["us-base1.ss", "A starbase: its map screen (SSS-3)."],
     "9": ["us-title.ss", "The title: the logo (SSS-1)."]
    }
+  },
+  "super-robot-taisen-a": {
+   "Super Robot Taisen A (Japan)": {
+    "1": ["empty.ss", "The cursor on an empty square: the Mission screen; A opens the map menu and it stays (SRTA-2, SRTA-7)"],
+    "2": ["map.ss", "The cursor on one of your units: its window, as big as the screen; A picks it and the window stays through its turn (SRTA-4, SRTA-5)"],
+    "3": ["scene.ss", "A battle scene in the enemy's turn, loaded there: the logo (SRTA-1)"],
+    "4": ["talk.ss", "A conversation in the middle of a battle: the logo (SRTA-1)"],
+    "5": ["intermission.ss", "The intermission: the logo (SRTA-1)"],
+    "6": ["enemy-window.ss", "The cursor on an enemy; press B: its window, as big as the screen (SRTA-4, SRTA-7)"]
+   },
+   "Super Robot Taisen A (Japan) + SRWA_English_v1.1.6": {
+    "1": ["gt-slot1.ss", "In English, the cursor on an empty square: the Mission screen (SRTA-2, SRTA-3)"],
+    "2": ["gt-slot2.ss", "In English, the cursor on a unit: its window, as big as the screen (SRTA-4, SRTA-7)"],
+    "4": ["gt-slot4.ss", "In English, a conversation: the logo (SRTA-1)"],
+    "5": ["gt-slot5.ss", "In English, the intermission: the logo; choose Next Map: the logo fades to black with the game (SRTA-1, SRTA-8)"],
+    "6": ["gt-slot6.ss", "In English, a battle scene in the enemy's turn, loaded there: the logo (SRTA-2)"],
+    "7": ["gt-slot7.ss", "In English, the cursor on an enemy: its window (SRTA-4)"]
+   }
+  },
+  "super-robot-taisen-r": {
+   "Super Robot Taisen R (Japan)": {
+    "1": ["empty.ss", "The cursor on an empty square: the Mission screen; A opens the map menu and it stays (SRTR-2, SRTR-7)"],
+    "2": ["map.ss", "The cursor on one of your units: its window, as big as the screen; A picks it and the window stays through its turn (SRTR-4, SRTR-5)"],
+    "3": ["scene.ss", "A battle scene in the enemy's turn, loaded there: the logo (SRTR-1)"],
+    "4": ["talk.ss", "A conversation in the middle of a battle: the logo (SRTR-1)"],
+    "5": ["intermission.ss", "The intermission: the logo (SRTR-1)"],
+    "6": ["bug-separate.ss", "The cursor beside a unit that can separate: the Mission screen, not its question (SRTR-2)"]
+   },
+   "Super Robot Taisen R (Japan) + SRWR_English_v1.2.12": {
+    "1": ["gt-slot1.ss", "In English, the cursor on an empty square: the Mission screen (SRTR-2, SRTR-3)"],
+    "2": ["gt-slot2.ss", "In English, the cursor on a unit: its window, as big as the screen (SRTR-4, SRTR-7)"],
+    "4": ["gt-slot4.ss", "In English, a conversation: the logo (SRTR-1)"],
+    "5": ["gt-slot5.ss", "In English, the intermission: the logo; choose Next Map: the logo fades to black with the game (SRTR-1, SRTR-8)"],
+    "6": ["gt-slot6.ss", "In English, a battle scene in the enemy's turn, loaded there: the logo (SRTR-2)"],
+    "7": ["gt-slot7.ss", "In English, an enemy's window, or a new battle's first unit (SRTR-4)"]
+   }
+  },
+  "super-robot-taisen-d": {
+   "Super Robot Taisen D (Japan)": {
+    "1": ["empty.ss", "The cursor on an empty square: the Mission screen; A opens the map menu and it stays (SRTD-2, SRTD-7)"],
+    "2": ["map.ss", "The cursor on one of your units: its window, as big as the screen; A picks it and the window stays through its turn (SRTD-4, SRTD-5)"],
+    "3": ["scene.ss", "A battle scene in the enemy's turn, loaded there: the logo (SRTD-1)"],
+    "4": ["talk.ss", "A conversation in the middle of a battle: the logo (SRTD-1)"],
+    "5": ["intermission.ss", "The intermission: the logo (SRTD-1)"],
+    "6": ["enemy-window.ss", "The cursor on an enemy: its window, as big as the screen (SRTD-4, SRTD-7)"],
+    "7": ["bug-portrait.ss", "An enemy's window: the blue grid is behind the boxes, not over the portrait (SRTD-7)"]
+   },
+   "Super Robot Taisen D (Japan) + SRWD_English_v1.3.6": {
+    "1": ["gt-slot1.ss", "In English, the cursor on an empty square: the Mission screen (SRTD-2, SRTD-3)"],
+    "2": ["gt-slot2.ss", "In English, the cursor on a unit: its window, as big as the screen (SRTD-4, SRTD-7)"],
+    "4": ["gt-slot4.ss", "In English, a conversation: the logo (SRTD-1)"],
+    "5": ["gt-slot5.ss", "In English, the intermission: the logo; choose Next Map: the logo fades to black with the game (SRTD-1, SRTD-8)"],
+    "6": ["gt-slot6.ss", "In English, a battle scene in the enemy's turn, loaded there: the logo (SRTD-2)"],
+    "7": ["gt-slot7.ss", "In English, the cursor on an enemy: its window (SRTD-4)"]
+   }
+  },
+  "pokemon-pinball-gbc": {
+   "Pokemon Pinball (USA, Australia) (Rumble Version) (SGB Enhanced) (GB Compatible)": {
+    "1": ["us-title.ss", "The title: the game on one screen, its logo on the other (PPG-1, PPG-6)"],
+    "2": ["us-red-bottom.ss", "The Red field: the top half on the top screen, the bottom half and the score below, both live; hit the ball up and it crosses with no flash and no stop; it rumbles in short pulses (PPG-2, PPG-3, PPG-4)"],
+    "3": ["us-red-top-paused.ss", "Paused: the menu on the bottom screen, the field still up (PPG-5)"],
+    "4": ["us-blue-play.ss", "The Blue field over both screens (PPG-2, PPG-3)"],
+    "5": ["us-catch-mode.ss", "Catching a Pokemon: the mode's timer stays on the top screen (PPG-2, PPG-3)"],
+    "6": ["us-ball-ends.ss", "The ball's end: the count on the bottom screen, the field still up (PPG-5, PPG-3)"]
+   },
+   "Pokemon Pinball (Europe) (En,Fr,De,Es,It) (Rumble Version) (SGB Enhanced) (GB Compatible)": {
+    "1": ["eu-de-title.ss", "Europe, in German: the title and the logo, its tagline in English (PPG-6)"],
+    "2": ["eu-red-start.ss", "Europe, the Red field over both screens (PPG-2 to PPG-4)"],
+    "3": ["eu-de-blue-start.ss", "Europe, in German: the Blue field over both screens; START, then the menu on the bottom one (PPG-2 to PPG-5)"]
+   },
+   "Pokemon Pinball (Japan) (Rumble Version) (SGB Enhanced) (GB Compatible)": {
+    "1": ["jp-title.ss", "Japan's title and its own logo (PPG-6)"],
+    "2": ["jp-red-start.ss", "Japan, the Red field over both screens; START, then the menu on the bottom one (PPG-2 to PPG-5)"],
+    "3": ["jp-blue-start.ss", "Japan, the Blue field over both screens (PPG-2 to PPG-4)"]
+   }
   }
  }
 }
