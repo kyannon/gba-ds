@@ -80,7 +80,7 @@
 - **No more hints as a game starts:** "Tap the screen or press HOME for the menu" and "Swipe up for the quick menu" are gone, as first-time setup shows you both. The **Quick bar hint** setting is gone too.
 - **Bug reports have everything in one ZIP file:** a picture of both screens, the whole log, your settings, and the game's cheats, patch choices and battery save. Passwords and sign-in tokens are taken out, and the game itself (the ROM) is never in it.
 - **After a crash or a freeze,** start GBA DS again, open any game and make a bug report: it now has the log of the run that crashed.
-- **A new app icon:** the GBA DS logo. On Android there's nothing behind it; on Linux it's on a dark navy square, in Ports and on BananaOS's tile.
+- **A new app icon:** the GBA DS logo. On Android there's nothing behind it; on Linux and the New Nintendo 3DS it's on a dark navy square: in Ports, on BananaOS's tile, and on the HOME Menu.
 - **American spelling in the menus:** "Dark gray" (Logo background) and "In color" (Dual-mode games) were spelled the British way. So were the notes about color patches in the Patches menu.
 - **The new menus are in every language:** German, Spanish, French, Italian, Brazilian Portuguese, Japanese, Korean, and Simplified and Traditional Chinese. Dates and times are written the way your language writes them, and long words are made smaller instead of running off the screen or into each other.
 
