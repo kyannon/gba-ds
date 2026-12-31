@@ -207,7 +207,7 @@ static void draw(int scr, const View_* v) {
 		foot = v->note, fc = C_GOLD;
 	} else if (v->listen >= 0) {
 		if (v->secondsLeft >= 0) snprintf(line, sizeof(line), tr("Kept as it was in %d s if nothing is pressed"), v->secondsLeft), foot = line;
-		else if (listOrder[v->listen] == E_MOD) snprintf(line, sizeof(line), tr("%s, Select, Start, L3 or R3. Tap to keep it as it is"), HOME_TITLE), foot = line;
+		else if (listOrder[v->listen] == E_MOD) snprintf(line, sizeof(line), tr("%s, Select, Start, L3 or R3. Tap to keep it as it is"), tr(HOME_TITLE)), foot = line;
 		else foot = N_("Tap to set none");
 	} else if (selE == E_MOD) {
 		foot = N_("Select and Start still reach the game when tapped alone, and L3 still opens the quick menu");
@@ -216,7 +216,7 @@ static void draw(int scr, const View_* v) {
 	} else if (selE == E_ACT + HK_REWIND_TOGGLE || selE == E_ACT + HK_FF_TOGGLE) {
 		foot = N_("Press once to start and again to stop");
 	} else if (v->sel == P_RESET) {
-		snprintf(line, sizeof(line), tr("%s is the hotkey button, with Start, B, R1, L1, X, Up, Down and A. L2 and R2 are held"), HOME_TITLE), foot = line;
+		snprintf(line, sizeof(line), tr("%s is the hotkey button, with Start, B, R1, L1, X, Up, Down and A. L2 and R2 are held"), tr(HOME_TITLE)), foot = line;
 	} else if (v->sel == P_DONE) {
 		foot = N_("Kept for every game");
 	}
@@ -271,7 +271,7 @@ static bool assign(View_* v, int pos, int b) {
 	int e = listOrder[pos];
 	if (e == E_MOD) {
 		if (b != B_HOME && b != B_SELECT && b != B_START && b != B_L3 && b != B_R3) {
-			snprintf(v->note, sizeof(v->note), tr("The hotkey button can be %s, Select, Start, L3 or R3"), HOME_TITLE);
+			snprintf(v->note, sizeof(v->note), tr("The hotkey button can be %s, Select, Start, L3 or R3"), tr(HOME_TITLE));
 			return false;
 		}
 		v->mod = b;
@@ -298,7 +298,7 @@ static bool assign(View_* v, int pos, int b) {
 		return true;
 	}
 	if (b == B_HOME) {
-		snprintf(v->note, sizeof(v->note), tr("%s opens the menu. Press another button"), HOME_TITLE);
+		snprintf(v->note, sizeof(v->note), tr("%s opens the menu. Press another button"), tr(HOME_TITLE));
 		return false;
 	}
 	if (b == v->mod) {
@@ -515,7 +515,7 @@ void hotkeys_run(Config* cfg) {
 				Config d;
 				config_defaults(&d);
 				resolve_all(&d, &v);
-				snprintf(v.note, sizeof(v.note), tr("Back to %s and the buttons it started with"), HOME_TITLE);
+				snprintf(v.note, sizeof(v.note), tr("Back to %s and the buttons it started with"), tr(HOME_TITLE));
 			} else if (act >= 0) {
 				v.listen = act;
 				v.note[0] = 0;

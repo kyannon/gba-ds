@@ -5068,6 +5068,8 @@ static int piece_end(const char* p, int n) {
 	return e;
 }
 
+int ui_text_piece(const char* p) { return piece_end(p, 0); }
+
 static int wrap_impl(int screen, int font, int x, int y, int width, int capPx, const char* text, SDL_Color c, int narrowY, int narrowW, bool draw) {
 	int lineH = capPx * 2, fullW = width;
 	char line[512];

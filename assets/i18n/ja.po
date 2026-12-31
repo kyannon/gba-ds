@@ -2175,7 +2175,7 @@ msgid "Patched ROM, not a known copy"
 msgstr "パッチ適用 ROM。既知のものではありません"
 
 msgid "Patched, but one patch was left out. Check Patches in the game's menu."
-msgstr "パッチ適用済みですが、1 個は適用されていません。ゲームのメニューの「パッチ」をご確認ください。"
+msgstr "パッチ適用済み (1 個は未適用)。ゲームの「パッチ」をご確認ください。"
 
 msgid "Patched, so the second screen may not work"
 msgstr "パッチ適用済み。2 画面目が動かない場合があります"

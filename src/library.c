@@ -6358,13 +6358,15 @@ static int su_wrap_centred(int scr, int font, int cx, int y, int maxW, int cap, 
 	int lineH = cap * 9 / 5;
 	line[0] = 0;
 	while (*p) {
-		int n = 0;
+		bool space = *p == ' ';
 		while (*p == ' ') ++p;
-		while (*p && *p != ' ' && n < (int) sizeof(word) - 1) word[n++] = *p++;
-		word[n] = 0;
-		if (!n) break;
+		if (!*p) break;
+		/* (a word, or one character where the language has no spaces) */
+		int n = SDL_min(ui_text_piece(p), (int) sizeof(word) - 1);
+		snprintf(word, sizeof(word), "%.*s", n, p);
+		p += n;
 		char tryLine[600];
-		snprintf(tryLine, sizeof(tryLine), "%s%s%s", line, line[0] ? " " : "", word);
+		snprintf(tryLine, sizeof(tryLine), "%s%s%s", line, line[0] && space ? " " : "", word);
 		if (line[0] && ui_font_width_as_is(font, cap, tryLine) > maxW) {
 			if (draw) ui_font_text_as_is(scr, font, cx, y + lineH / 2, cap, line, c, 0);
 			y += lineH;
@@ -7444,7 +7446,13 @@ static void su_report_picture(Setup* s, int scr, SDL_Rect a) {
 				w1 = ui_font_width_as_is(TF_BODY, cap, bar) + sp + kw;
 				wo = ui_font_width_as_is(TF_BODY, cap, orW) + sp * 3;
 				w2 = ui_font_width_as_is(TF_BODY, cap, menu) + sp + bw;
-				if ((two ? SDL_max(w1 + wo, w2) : w1 + wo + w2) <= room || cap <= 8) break;
+				if ((two ? SDL_max(w1 + wo, w2) : w1 + wo + w2) <= room) break;
+				if (cap <= 8) {
+					/* (no size left to give: without the quick bar's name, as its picture says it) */
+					if (!bar[0]) break;
+					bar = "";
+					continue;
+				}
 				if (!two && rh >= px * 30) two = true, kh = SDL_min(kh, rh * 26 / 100);
 				else --cap;
 			}

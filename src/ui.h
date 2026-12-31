@@ -340,6 +340,8 @@ bool ui_screenshot_stacked(const char* pngPath);
 void ui_osd(const char* fmt, ...);
 /* A date and a time of day as the interface's language writes them (docs/I18N.md): "Oct 31" or
  * "Oct 31, 2026"; "1:45 PM", or "13:45" where the catalogue's "12-hour" entry says "24-hour". */
+/* how many bytes from p on stay together at the end of a line: a word, or one character of Chinese or Japanese with its marks */
+int ui_text_piece(const char* p);
 /* the size to draw a one-line text at: cap, or smaller where a language needs more room than maxW (not under 3/5) */
 int ui_fit_cap(int font, float cap, int maxW, const char* text);
 /* s in capitals, the accented Latin letters too (toupper does ASCII alone); other scripts stay as they are */

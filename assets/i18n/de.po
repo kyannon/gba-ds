@@ -2183,7 +2183,7 @@ msgid "Patched ROM, not a known copy"
 msgstr "Gepatchte ROM, keine bekannte Kopie"
 
 msgid "Patched, but one patch was left out. Check Patches in the game's menu."
-msgstr "Gepatcht, aber ein Patch wurde ausgelassen. Sieh im Spielmenü unter „Patches“ nach."
+msgstr "Gepatcht, aber ein Patch fehlt. Sieh im Spielmenü unter „Patches“ nach."
 
 msgid "Patched, so the second screen may not work"
 msgstr "Gepatcht, der zweite Bildschirm funktioniert eventuell nicht"
