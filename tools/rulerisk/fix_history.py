@@ -63,6 +63,8 @@ FIXES = {
 	"676322ba": ("tmnt", "GEO", "RANGE"),  # device: the gauge is a row taller than its box
 	"676322ba/2": ("tmnt", "OAM", "INCOMPLETE"),  # device: the points by the score are sprites with no rule
 	"fdb65322": ("lilo-and-stitch-2", "GEO", "OVERLOAD"),  # device: a conversation is on the HUD's own layer
+	"b2cc498f": ("lilo-and-stitch-2", "GEO", "INCOMPLETE"),  # device: an ally's face and health bar had no place: cut in three, the face left behind
+	"b2cc498f/2": ("lilo-and-stitch-2", "REG", "INCOMPLETE"),  # device: the map between levels told by the register of a layer that's off there
 	"acfe49f4": ("lilo-and-stitch-2", "GEO", "INCOMPLETE"),  # device: their counts and pictures at the top right had no place: cut, over the health bar
 	"476918a9": ("lilo-and-stitch", "TIM", "RACE"),  # device: the sprites go before the fade does: the HUD off, the logo up
 	"e54fa647": ("lilo-and-stitch", "TIM", "RACE"),  # device: the HUD known only once its sprites are drawn: one frame late
@@ -1393,6 +1395,8 @@ FIX_DETAIL = {
 	"476918a9": dict(rule="LAS-4", fix="sturdy"),
 	"e54fa647": dict(rule="LAS-2", fix="sturdy"),
 	"fdb65322": dict(rule="LAS2-3", fix="sturdy"),
+	"b2cc498f": dict(rule="LAS2-6", fix="sturdy"),
+	"b2cc498f/2": dict(rule="LAS2-2", fix="sturdy"),  # the layers the map shows
 	"acfe49f4": dict(rule="LAS2-2", fix="sturdy"),
 	"3bb27636": dict(rule="TMNT-3", fix="sturdy"),
 	"3bb27636/2": dict(rule="TMNT-4", fix="sturdy"),
