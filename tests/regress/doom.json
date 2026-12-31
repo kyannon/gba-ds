@@ -546,6 +546,121 @@
    }
   },
   {
+   "id": "doom-fps-rgds-plus",
+   "rom": "ADME",
+   "desc": "the RG DS Plus's own controls, whose mapping names a right stick it doesn't have: FPS isn't offered",
+   "rules": [
+    "GEN-38"
+   ],
+   "input": [
+    [
+     80,
+     "JOYBTN:14"
+    ],
+    [
+     84,
+     "JOYBTN:-"
+    ]
+   ],
+   "shots": {
+    "end": 110
+   },
+   "golden": [],
+   "env": {
+    "GBADS_CONTROLS_ASK": "1",
+    "GBADS_PAD_NAME": "retrogame_joypad"
+   },
+   "checks": [
+    {
+     "rule": "GEN-38",
+     "what": "no question",
+     "type": "no_log",
+     "match": "^controls: asking \\(first time played\\), GBA or FPS$"
+    },
+    {
+     "rule": "GEN-38",
+     "what": "known as having one stick",
+     "type": "log",
+     "match": "^controller: this device's own has one stick"
+    }
+   ]
+  },
+  {
+   "id": "doom-fps-rgds-plus-android",
+   "rom": "ADME",
+   "desc": "the same on GammaOS, known by its two screens, its controls under another name",
+   "rules": [
+    "GEN-38"
+   ],
+   "input": [
+    [
+     80,
+     "JOYBTN:14"
+    ],
+    [
+     84,
+     "JOYBTN:-"
+    ]
+   ],
+   "shots": {
+    "end": 110
+   },
+   "golden": [],
+   "env": {
+    "GBADS_CONTROLS_ASK": "1",
+    "GBADS_PROPS": "ro.product.manufacturer=Unknown;ro.product.model=GammaOS Next Lite;"
+   },
+   "checks": [
+    {
+     "rule": "GEN-38",
+     "what": "no question",
+     "type": "no_log",
+     "match": "^controls: asking \\(first time played\\), GBA or FPS$"
+    },
+    {
+     "rule": "GEN-38",
+     "what": "known as having one stick",
+     "type": "log",
+     "match": "^controller: this device's own has one stick"
+    }
+   ]
+  },
+  {
+   "id": "doom-fps-rgds",
+   "rom": "ADME",
+   "desc": "the RG DS, the same controls with two sticks and 640x480 screens: FPS is offered",
+   "rules": [
+    "GEN-38"
+   ],
+   "input": [
+    [
+     80,
+     "JOYBTN:14"
+    ],
+    [
+     84,
+     "JOYBTN:-"
+    ]
+   ],
+   "shots": {
+    "end": 110
+   },
+   "golden": [],
+   "env": {
+    "GBADS_CONTROLS_ASK": "1",
+    "GBADS_PAD_NAME": "retrogame_joypad",
+    "GBADS_WINDOW": "640x960"
+   },
+   "checks": [
+    {
+     "rule": "GEN-38",
+     "what": "asked, as it has two sticks",
+     "type": "log",
+     "match": "^controls: asking \\(first time played\\), GBA or FPS$"
+    }
+   ]
+  },
+  {
    "id": "doom-fps-no-pad",
    "rom": "ADME",
    "state": "doom/us-play.ss",

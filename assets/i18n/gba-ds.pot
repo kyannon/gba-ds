@@ -127,7 +127,7 @@ msgstr[1] ""
 msgid "%d supported, %d all"
 msgstr ""
 
-#: src/ui.c:4420
+#: src/ui.c:4457
 #, c-format
 msgctxt "clock"
 msgid "%d:%02d %s"
@@ -138,13 +138,13 @@ msgstr ""
 msgid "%s"
 msgstr ""
 
-#: src/ui.c:4415
+#: src/ui.c:4452
 #, c-format
 msgctxt "date"
 msgid "%s %d"
 msgstr ""
 
-#: src/ui.c:4414
+#: src/ui.c:4451
 #, c-format
 msgctxt "date"
 msgid "%s %d, %d"
@@ -273,7 +273,7 @@ msgstr ""
 msgid "10 s"
 msgstr ""
 
-#: src/ui.c:4419
+#: src/ui.c:4456
 msgctxt "clock"
 msgid "12-hour"
 msgstr ""
@@ -458,7 +458,7 @@ msgstr ""
 msgid "Always show all options"
 msgstr ""
 
-#: src/ui.c:4420
+#: src/ui.c:4457
 msgid "AM"
 msgstr ""
 
@@ -489,7 +489,7 @@ msgstr ""
 msgid "Another emulator's"
 msgstr ""
 
-#: src/ui.c:4412
+#: src/ui.c:4449
 msgid "Apr"
 msgstr ""
 
@@ -564,7 +564,7 @@ msgctxt "patch kind"
 msgid "audio"
 msgstr ""
 
-#: src/ui.c:4413
+#: src/ui.c:4450
 msgid "Aug"
 msgstr ""
 
@@ -1162,7 +1162,7 @@ msgstr ""
 msgid "data_dir must be a full path (/...), so it isn't used"
 msgstr ""
 
-#: src/ui.c:4413
+#: src/ui.c:4450
 msgid "Dec"
 msgstr ""
 
@@ -1413,7 +1413,7 @@ msgstr ""
 msgid "Favorites are listed first."
 msgstr ""
 
-#: src/ui.c:4412
+#: src/ui.c:4449
 msgid "Feb"
 msgstr ""
 
@@ -1880,7 +1880,7 @@ msgstr ""
 msgid "Hardcore: On"
 msgstr ""
 
-#: src/ui.c:2087
+#: src/ui.c:2097
 msgid "Heavy. Not yet tried on this device's graphics chip, so it may not run at full speed."
 msgstr ""
 
@@ -2009,15 +2009,15 @@ msgstr ""
 msgid "Installing"
 msgstr ""
 
-#: src/ui.c:4412
+#: src/ui.c:4449
 msgid "Jan"
 msgstr ""
 
-#: src/ui.c:4413
+#: src/ui.c:4450
 msgid "Jul"
 msgstr ""
 
-#: src/ui.c:4412
+#: src/ui.c:4449
 msgid "Jun"
 msgstr ""
 
@@ -2321,7 +2321,7 @@ msgstr ""
 msgid "Map refresh"
 msgstr ""
 
-#: src/ui.c:4412
+#: src/ui.c:4449
 msgid "Mar"
 msgstr ""
 
@@ -2365,7 +2365,7 @@ msgstr ""
 msgid "Max runs at full speed, but the device gets warmer and the battery runs down faster."
 msgstr ""
 
-#: src/ui.c:4412
+#: src/ui.c:4449
 msgid "May"
 msgstr ""
 
@@ -2426,7 +2426,7 @@ msgstr ""
 msgid "Mute while fast forwarding"
 msgstr ""
 
-#: src/ui.c:2086
+#: src/ui.c:2096
 msgid "Needs OpenGL ES, which GBA DS isn't using here, so it's drawn as Sharp."
 msgstr ""
 
@@ -2634,7 +2634,7 @@ msgstr ""
 msgid "Nothing to report yet."
 msgstr ""
 
-#: src/ui.c:4413
+#: src/ui.c:4450
 msgid "Nov"
 msgstr ""
 
@@ -2642,7 +2642,7 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: src/ui.c:4413
+#: src/ui.c:4450
 msgid "Oct"
 msgstr ""
 
@@ -2770,7 +2770,7 @@ msgstr ""
 msgid "Only shows the first time you play. B goes back."
 msgstr ""
 
-#: src/ui.c:4189
+#: src/ui.c:4226
 msgid "Only the first time for each game"
 msgstr ""
 
@@ -2944,7 +2944,7 @@ msgstr ""
 msgid "PlayStation"
 msgstr ""
 
-#: src/ui.c:4420
+#: src/ui.c:4457
 msgid "PM"
 msgstr ""
 
@@ -3066,11 +3066,11 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-#: src/ui.c:5111
+#: src/ui.c:5148
 msgid "Quit GBA DS"
 msgstr ""
 
-#: src/ui.c:5111
+#: src/ui.c:5148
 msgid "Quit GBA DS?"
 msgstr ""
 
@@ -3639,7 +3639,7 @@ msgstr ""
 msgid "Selected"
 msgstr ""
 
-#: src/ui.c:4413
+#: src/ui.c:4450
 msgid "Sep"
 msgstr ""
 
@@ -3982,7 +3982,7 @@ msgstr ""
 msgid "Starting over, because the colors changed since the game was last played"
 msgstr ""
 
-#: src/ui.c:4189
+#: src/ui.c:4226
 msgid "Starting the game..."
 msgstr ""
 
@@ -4391,7 +4391,7 @@ msgstr ""
 msgid "Together with %s"
 msgstr ""
 
-#: src/ui.c:2085
+#: src/ui.c:2095
 msgid "Too heavy for this device's graphics chip, so it's drawn as Sharp here. It's kept for a device that can run it."
 msgstr ""
 
@@ -4568,7 +4568,7 @@ msgctxt "patch kind"
 msgid "voice removal"
 msgstr ""
 
-#: src/ui.c:1572
+#: src/ui.c:1582
 #, c-format
 msgid "Volume %d%%"
 msgstr ""
