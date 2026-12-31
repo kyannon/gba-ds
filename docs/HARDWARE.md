@@ -69,7 +69,9 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   there).
   In play the second screen is drawn and handed to its panel only when its
   picture changes (`ui.c` `ui_still_view`, KMSDRM only; `GBADS_STILL=2` checks
-  each frame left out against the one shown), and its pictures are sent to
+  each frame left out against the one shown), with the quick bar up too (`game.c`
+  `draw_bar` makes and sends the bar's picture only when something on it
+  changes, `BarLook`), and its pictures are sent to
   their textures by the rows that changed (`game.c` `send_picture`, every
   system but the 3DS). On the device (Dec 31, 2026): every game at full speed with
   Frame buffer off.

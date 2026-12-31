@@ -2177,6 +2177,19 @@ static int bar_button_at(int s, int x, int y) {
 static uint32_t barPx[GBA_W * GBA_H]; /* ABGR8888 */
 static SDL_Texture* barTex[2];
 static SDL_Renderer* barTexRen[2];
+/* everything the bar's picture is made from. While it stays the same the picture made before is kept, and not sent
+ * again: made and sent every frame it also had the second screen drawn and shown every frame (HW-1), and a pinned bar
+ * slowed the games whose speed it shows. */
+typedef struct {
+	char cell[3][24], msg[600];
+	float shown;
+	int lit, down, sun, ctlMode, ctlActive, ctlTiles;
+	bool armed, canLoad, pinned, light, picker, snes, fps, sunHere, ww;
+	SDL_Color bg, edge, text, ink, key[3][7];
+	const void* lang;
+} BarLook;
+static BarLook barLook;
+static bool barMade; /* barPx and both textures are barLook's (false: make it again) */
 /* the canvas cv_put draws on: the bar's, or the toggle button's (taller: the margin under the picture) */
 static uint32_t* cvBuf = barPx;
 static int cvRows = GBA_H;
@@ -2647,6 +2660,30 @@ static void draw_rewind(void) {
 	ui_font_text(s, TF_BOLD, ix + iw + gap + tw / 2, cy, cap, rewindText, fg, 0);
 }
 
+static bool ctl_four(void);
+static bool ctl_snes(void);
+static int ctl_tiles(void);
+static int ctlMode, sunLevel;
+static void bar_look(BarLook* k, char cell[3][24], const char* msg, bool lit) {
+	memset(k, 0, sizeof(*k)); /* (compared bytewise, padding too) */
+	memcpy(k->cell, cell, sizeof(k->cell));
+	if (msg) snprintf(k->msg, sizeof(k->msg), "%s", msg);
+	k->shown = barShown;
+	k->lit = lit ? barLit : -1;
+	k->down = barGesture == G_BTN ? barBtn : -1;
+	k->armed = barExitArmed != 0;
+	k->canLoad = file_exists(gp.quick);
+	k->pinned = cfg->barPinned;
+	k->light = ui_theme_light();
+	k->picker = ctl_picker();
+	if (k->picker) k->ctlMode = ctlMode, k->ctlActive = ctl_four(), k->ctlTiles = ctl_tiles(), k->snes = ctl_snes(), k->fps = ctlProf->controls.fps;
+	k->sunHere = sunHere, k->sun = sunLevel, k->ww = wwBarRow;
+	k->bg = G_BG, k->edge = G_EDGE, k->text = G_TEXT, k->ink = ui_key_ink();
+	static const int states[3] = { KEY_PLAIN, KEY_SEL, KEY_LIT };
+	for (int i = 0; i < 3; ++i) ui_key_palette(states[i], &k->key[i][0], &k->key[i][1], &k->key[i][2], &k->key[i][3], &k->key[i][4], &k->key[i][5]);
+	k->lang = i18n_lang();
+}
+
 static void draw_bar(void) {
 	static bool wasShown;
 	barShown = barOpen ? SDL_min(1.0f, barShown + 0.25f) : SDL_max(0.0f, barShown - 0.25f);
@@ -2654,14 +2691,10 @@ static void draw_bar(void) {
 		wasShown = false;
 		return;
 	}
-	if (!wasShown) cv_text_drop(); /* (the language or its fonts may have changed) */
+	if (!wasShown) barMade = false, cv_text_drop(); /* (the language or its fonts may have changed) */
 	wasShown = true;
 	if (barExitArmed && SDL_GetTicks() - barExitArmed > 3000) barExitArmed = 0;
 	int s = ui_touch_screen();
-	memset(barPx, 0, sizeof(barPx));
-	SDL_Rect b = bar_rect_g();
-	cv_round((SDL_Rect) { b.x - 1, b.y - 1, b.w + 2, b.h + 2 }, 4, G_EDGE);
-	cv_round(b, 3, G_BG);
 	char buf[3][24] = { "", "", "" };
 	time_t now = time(NULL);
 	struct tm tm;
@@ -2672,6 +2705,18 @@ static void draw_bar(void) {
 	else snprintf(buf[1], sizeof(buf[1]), "— FPS"); /* (the first second) */
 	if (pct >= 0) snprintf(buf[2], sizeof(buf[2]), "%d%%", pct);
 	else snprintf(buf[2], sizeof(buf[2]), "—"); /* (no battery found) */
+	const char* msg = ui_osd_text();
+	const bool lit = barLit >= 0 && SDL_GetTicks() - barLitAt < 1500;
+	for (int v = 0; v < nViews; ++v)
+		if (!barTex[v] || barTexRen[v] != views[v].ren) barMade = false;
+	BarLook look;
+	bar_look(&look, buf, msg, lit);
+	if (barMade && !memcmp(&look, &barLook, sizeof(look))) goto show;
+	memcpy(&barLook, &look, sizeof(look));
+	memset(barPx, 0, sizeof(barPx));
+	SDL_Rect b = bar_rect_g();
+	cv_round((SDL_Rect) { b.x - 1, b.y - 1, b.w + 2, b.h + 2 }, 4, G_EDGE);
+	cv_round(b, 3, G_BG);
 	/* the status row (board 24): time, FPS and battery from the left, a message on the right */
 	SDL_Rect row = bar_cell_g(0);
 	int cy = row.y + row.h / 2, x = b.x + 7, statusEnd = x;
@@ -2685,12 +2730,11 @@ static void draw_bar(void) {
 	else if (sunHere) sun_draw();
 	else if (wwBarRow) ww_bar_draw();
 	static const char* const* const art[BB_COUNT] = { icon_save, icon_load, icon_gear, icon_bug, icon_exit };
-	bool lit = barLit >= 0 && SDL_GetTicks() - barLitAt < 1500;
 	for (int i = 0; i < BB_COUNT; ++i) {
 		SDL_Rect r = bar_button_g(i);
 		bool down = barGesture == G_BTN && barBtn == i;
 		bool armed = i == BB_EXIT && barExitArmed;
-		bool en = i != BB_LOAD || file_exists(gp.quick);
+		bool en = i != BB_LOAD || look.canLoad;
 		bool done = lit && barLit == i; /* (just saved, loaded or reported) */
 		/* the menus' keys: raised, in the menu colour while pressed or armed, lighter for a moment once done */
 		cv_key(r, down || armed ? KEY_SEL : done ? KEY_LIT : KEY_PLAIN);
@@ -2703,7 +2747,6 @@ static void draw_bar(void) {
 	cv_icon(icon_pin, pin.x + pin.w / 2, pin.y + pin.h / 2, cfg->barPinned ? G_LIT : G_DIS);
 	/* messages (the OSD's, while the bar covers where it's drawn): in the status row, right of the
 	 * battery, the highlight's gold */
-	const char* msg = ui_osd_text();
 	if (msg) {
 		int mx = statusEnd + 8, mw = pin.x - 6 - mx;
 		if (mw > 20) cv_message((SDL_Rect) { mx, row.y, mw, row.h }, msg, ui_theme_light() ? (SDL_Color) { 150, 100, 10, 255 } : (SDL_Color) { 232, 200, 120, 255 });
@@ -2714,12 +2757,14 @@ static void draw_bar(void) {
 		if (!barTex[v]) {
 			barTex[v] = SDL_CreateTexture(views[v].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, GBA_W, GBA_H);
 			barTexRen[v] = views[v].ren;
-			if (!barTex[v]) continue;
+			if (!barTex[v]) continue; /* (no texture: tried again next frame) */
 			SDL_SetTextureBlendMode(barTex[v], SDL_BLENDMODE_BLEND);
 			SDL_SetTextureScaleMode(barTex[v], SDL_ScaleModeNearest);
 		}
 		ui_update_texture_plain(barTex[v], barPx, GBA_W * 4);
 	}
+	barMade = true;
+show:;
 	SDL_Rect pic = bar_pic_full(s), sr = screens[s].rect;
 	SDL_Rect clip = { sr.x, sr.y, sr.w, sr.h };
 	ui_clip(s, &clip);
@@ -7640,6 +7685,7 @@ static Uint32 lastLoop; /* the last pass of the play loop (SDL_GetTicks) */
 static void show_hud(const uint32_t* canvas);
 static bool tall_put(void);
 static void rebuild_textures(void) {
+	barMade = false; /* (its textures may have lost their picture too) */
 	for (int i = 0; i < nViews; ++i) {
 		if (gameTex[i]) SDL_DestroyTexture(gameTex[i]);
 		gameTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, game_tex_w(), game_tex_h());
@@ -9225,7 +9271,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				ui_present_budget(ff ? -1 : screens[game_screen()].view, workT0, budget);
 			}
 			double trD0 = trace_ms();
-			if (nScreens > 1 && !menuOpen && !barOpen && barShown <= 0 && !ui_slide_kind(0) && !ui_slide_kind(1) &&
+			if (nScreens > 1 && !menuOpen && !ui_slide_kind(0) && !ui_slide_kind(1) &&
 			    screens[0].view != screens[1].view) ui_still_view(screens[1 - game_screen()].view);
 			ui_clear();
 			draw_game();
