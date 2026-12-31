@@ -1,6 +1,6 @@
 # Full screen patches
 
-Status: merged into `dev` (v2.0), Dec 30, 2026, after the owner tried it on the device. One patch so far: Gunstar Super Heroes. GBA DS is also ready for Klonoa: Empire of Dreams' (KEOD-8), which isn't made yet. Rule: GEN-42 ([games/README.md](games/README.md)).
+Status: merged into `dev` (v2.0), Dec 30, 2026, after the owner tried it on the device. Two patches so far: Gunstar Super Heroes (GSH-6) and Klonoa: Empire of Dreams (KEOD-8, tried by the owner on the device Dec 31, 2026). Rule: GEN-42 ([games/README.md](games/README.md)).
 
 Some GBA games keep a bar on the screen and never finish the picture behind it, because no one could see it. GBA DS moves the bar to the second screen, so what's behind it has to be covered. A full screen patch changes the game so that it draws that part properly. GBA DS then has nothing to cover.
 
