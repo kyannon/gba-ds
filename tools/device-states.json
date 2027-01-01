@@ -67,7 +67,7 @@
   },
   "dragon-ball-z-buus-fury": {
    "Dragon Ball Z - Buu's Fury (USA)": {
-    "1": ["us-layer-off.ss", "Playing outside Capsule Corporation: walk left and right, and the dot on the map follows within a second (BF-2)"],
+    "1": ["us-capsule.ss", "Playing outside Capsule Corporation: the map, not the logo. Walk around: the dot follows within a second (BF-2)"],
     "2": ["us-yemma-pad.ss", "King Yemma's office: press A twice (the talk ends), walk UP onto the pad, press A, then LEFT and A: the map goes white and comes back with the game screen, twice; then HFIL's map (BF-9)"]
    }
   },
