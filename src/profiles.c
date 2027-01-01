@@ -34291,7 +34291,11 @@ static const MapProfile profiles[] = {
 			.bgMask = 0,
 			/* the HUD: its two frames with their figures, and the bar under the first: palettes 11 and 15 along
 			 * the top (duke_eur: 5 and 9), priority 0; the crosshair and the weapon in others */
-			.objs = { { -8, 0, 239, 28, 0, 1023, 0, 1u << 11 | 1u << 15 } },
+			.objs = { { -8, 0, 239, 28, 0, 1023, 0, 1u << 11 | 1u << 15 },
+			          /* the key cards held, lit in the frame: 16x16, a palette each (a recorded run, Jan 1, 2027) */
+			          { 191, 28, 191, 28, 0, 1023, 0, 0, 0, 1u << 1 },
+			          { 207, 28, 207, 28, 0, 1023, 0, 0, 0, 1u << 1 },
+			          { 223, 28, 223, 28, 0, 1023, 0, 0, 0, 1u << 1 } },
 			.mapBelow = true,
 			.black = true,
 		},

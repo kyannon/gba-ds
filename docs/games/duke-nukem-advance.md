@@ -31,7 +31,7 @@ The game keeps its map and its objective two steps away, in START's menu. That p
 
 **DNA-6. Two-stick controls.** With **FPS** under Controls (GEN-38): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons jump; the top and right buttons, L1 and SELECT take the next weapon (the game has one weapon button, which goes one way). It works with each of the game's four control settings.
 
-**DNA-7. The HUD on the page.** The health and shield at the left and the ammunition and items at the right leave the game screen and are in the page's top corners, at the size and place they have in the game. They stay while the game is paused and through a conversation.
+**DNA-7. The HUD on the page.** The health and shield at the left and the ammunition and items at the right leave the game screen and are in the page's top corners, at the size and place they have in the game. The key cards you hold are lit in their frame there, under the ammunition (until Jan 1, 2027 each one's light stayed on the game screen, and its place in the frame was dark). They stay while the game is paused and through a conversation.
 
 **DNA-8. The view fills the corners.** The game doesn't draw its view under its own HUD, so with the HUD gone old pieces of picture stayed in those corners. GBA DS switches off the routine that marks them as covered (in memory, while the game runs on two screens; never in the ROM file, a save or a state), and the game draws its view there as everywhere else. It draws about 5% fewer pictures a second for it. An exception: GBA DS changes nothing in the game being played otherwise (GEN-2); the owner's choice (Dec 28, 2026).
 
@@ -39,7 +39,7 @@ The game keeps its map and its objective two steps away, in START's menu. That p
 
 The same in both releases, but for the menu's.
 
-- The HUD is sprites with their tops in rows -8 to 28, in palettes 11 and 15 (USA) or 5 and 9 (Europe).
+- The HUD is sprites with their tops in rows -8 to 28, in palettes 11 and 15 (USA) or 5 and 9 (Europe). A key card's light is a 16x16 in a palette of its own, at 191, 207 or 223,28 (red, blue, yellow).
 
 - `0x030000C0` (a byte): what the game shows: 1 play, 2 MAP, 3 a menu, a story picture or the title, 4 a conversation.
 - `0x030011C8`: the menu that is up (a pointer), 0 in play; START's is `0x08030724` (USA), `0x080338E0` (Europe).
