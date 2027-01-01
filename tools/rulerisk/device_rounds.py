@@ -404,6 +404,7 @@ ROUNDS = {
 		("2026-12-24", "side build intentional-second-screen 3 (bb788fa5)", 0),  # a change asked for (the doorways' fade), not a fault
 		("2026-12-24", "side build intentional-second-screen 4 (1249c778)", 0),  # "max payne is good"
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
+		("2027-01-01", "side build movie-finds-9 1 (a508616f)", 0),  # a recorded run's faults (the red edge, the explosion): "all tests pass on device"
 	],
 	"duel-masters-shadow-of-the-code": [
 		("2026-12-08", "side build 1 (56c366fd)", 2),  # the opponent's turn kept a card; B on a prize pack kept it (slot 5 was the test state, not a fault)
@@ -836,6 +837,7 @@ ROUNDS = {
 		("2026-12-19", "side build crash-spyro 17 (424d82c0)", 0),  # "tested and working as intended on all regions": the HUD column over the area's dimmed scenery (CBP-7, CBP-8)
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
+		("2027-01-01", "side build movie-finds-9 1 (a508616f)", 0),  # a recorded run's faults (minigames' counts, the scenery, new worlds): "all tests pass on device"
 	],
 	"yu-gi-oh-worldwide-edition": [
 		("2026-12-19", "side build yugioh-tales-monkey 4", 0),  # the owner: working on USA, Europe, Japan and Expert 2, ready for dev
@@ -1018,6 +1020,7 @@ ROUNDS = {
 		("2026-12-26", "side build logo-outlines-redrawn-7 1 (ee4ba512)", 0),  # the redrawn logo: "all of these look good"
 		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
 		("2026-12-27", "side build logo-stray-pixels-2 2 (d5c030f1)", 0),  # the logo cut by hand: "otherwise these are good"
+		("2027-01-01", "side build movie-finds-9 1 (a508616f)", 0),  # a recorded run's faults (the Golden Diva's mask): "all tests pass on device"
 	],
 	"dragon-ball-z-buus-fury": [
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
@@ -1316,6 +1319,7 @@ ROUNDS = {
 		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
 		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
 		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
+		("2027-01-01", "side build movie-finds-9 1 (a508616f)", 0),  # a recorded run's faults (conversations, the briefing, the key cards): "all tests pass on device"
 	],
 	"ecks-vs-sever": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # the HUD on the game screen as QUIT GAME fades
