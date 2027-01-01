@@ -1,5 +1,7 @@
 # Changelog
 
+## v2.0.1 (not yet released)
+
 ## v2.0 (2026-12-31)
 
 ### New games
