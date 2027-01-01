@@ -21,13 +21,13 @@ The game keeps its map and its objective two steps away, in START's menu. That p
 
 **DNA-1. Logo.** The logo is the title's DUKE NUKEM ADVANCE with its two signs, without PRESS START.
 
-**DNA-2. In a level: the MAP page.** While you play, the second screen shows START's MAP page: the walls you have seen, Duke's face where you are, and the objective under it. It's taken again about every two seconds, once it has stood still. It stays through a conversation.
+**DNA-2. In a level: the MAP page.** While you play, the second screen shows START's MAP page: the walls you have seen, Duke's face where you are, and the objective under it. It's taken again about every two seconds, once it has stood still. It stays through a conversation, as bright as in play: it fades to black and back with the game as the conversation opens and closes, no more (until Jan 1, 2027 it stayed nearly black till the conversation ended).
 
 **DNA-3. Your own MAP open: the logo.** While MAP is on the game screen, the second screen shows the logo.
 
 **DNA-4. Paused: the page stays.** While START's menu is open, the second screen keeps the last page.
 
-**DNA-5. Everywhere else: the logo.** The title, the menus, the story pictures and a level's end show the logo. So does a conversation before the first page has been taken, as a level starts.
+**DNA-5. Everywhere else: the logo.** The title, the menus, the story pictures and a level's end show the logo. So does a conversation before the first page has been taken, as a level starts: after a level, or trying one again, too (until Jan 1, 2027 the screen was black there from the second time on).
 
 **DNA-6. Two-stick controls.** With **FPS** under Controls (GEN-38): the left stick walks and sidesteps; the right stick turns; R1 fires; the bottom and left buttons jump; the top and right buttons, L1 and SELECT take the next weapon (the game has one weapon button, which goes one way). It works with each of the game's four control settings.
 
@@ -44,6 +44,7 @@ The same in both releases, but for the menu's.
 - `0x030000C0` (a byte): what the game shows: 1 play, 2 MAP, 3 a menu, a story picture or the title, 4 a conversation.
 - `0x030011C8`: the menu that is up (a pointer), 0 in play; START's is `0x08030724` (USA), `0x080338E0` (Europe).
 - `0x0802039C` (USA), `0x08020580` (Europe): the routine that marks the columns under the HUD as drawn down to its edge, in the table at `0x03002730` (120 columns of two pixels), once a picture (DNA-8).
+- The game's fades are all BLDY's (`BLDCNT` 0x00FF), 0 to 15. A level opens black, with 8 frames of play (`0x030000C0` at 1) before its conversation, the HUD's sprites not up yet.
 - `0x03001344`: the level's data (a pointer), 0 until the first level.
 - `0x03000EA5` (a byte): the control setting, 0 Standard to 3.
 

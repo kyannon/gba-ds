@@ -469,6 +469,346 @@
     }
    ],
    "controls": "fps"
+  },
+  {
+   "id": "dna-talk-midway",
+   "rom": "AD9E",
+   "state": "duke-nukem-advance/us-talk-midway.ss",
+   "desc": "a recorded run (Jan 1, 2027): a conversation in the middle of a level: the page and the HUD fade out and in with the game and stay as bright as in play",
+   "rules": [
+    "DNA-2",
+    "DNA-7",
+    "GEN-30"
+   ],
+   "input": [
+    [
+     1,
+     "LEFT+UP+L"
+    ],
+    [
+     4,
+     "UP"
+    ],
+    [
+     7,
+     "SELECT+LEFT"
+    ],
+    [
+     10,
+     "SELECT+LEFT+L"
+    ],
+    [
+     13,
+     "SELECT+LEFT"
+    ],
+    [
+     16,
+     "UP"
+    ],
+    [
+     22,
+     "LEFT+UP"
+    ],
+    [
+     25,
+     "UP"
+    ],
+    [
+     31,
+     "LEFT+UP"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     37,
+     "A+RIGHT+UP+L"
+    ],
+    [
+     40,
+     "A+RIGHT+UP"
+    ],
+    [
+     43,
+     "-"
+    ],
+    [
+     47,
+     "RIGHT+UP"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     60,
+     "B+RIGHT+UP"
+    ],
+    [
+     63,
+     "B+UP"
+    ],
+    [
+     66,
+     "B"
+    ],
+    [
+     73,
+     "L"
+    ],
+    [
+     87,
+     "LEFT+UP"
+    ],
+    [
+     93,
+     "LEFT"
+    ],
+    [
+     96,
+     "LEFT+L"
+    ],
+    [
+     106,
+     "LEFT+DOWN+L"
+    ]
+   ],
+   "shots": {
+    "before": 8,
+    "dark": 46,
+    "talk": 110
+   },
+   "checks": [
+    {
+     "rule": "DNA-2",
+     "what": "the page and the HUD as they were",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "talk",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "frac": 0.12
+    },
+    {
+     "rule": "GEN-30",
+     "what": "dark with the game screen",
+     "type": "not_uniform",
+     "shot": "dark",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "0000FF",
+     "frac": 0.01
+    }
+   ]
+  },
+  {
+   "id": "dna-talk-again",
+   "rom": "AD9E",
+   "state": "duke-nukem-advance/us-talk-again.ss",
+   "desc": "a recorded run (Jan 1, 2027): the level tried again after dying: the logo through the conversation it starts with",
+   "rules": [
+    "DNA-5"
+   ],
+   "input": [
+    [
+     1,
+     "B"
+    ],
+    [
+     2,
+     "B+DOWN"
+    ],
+    [
+     4,
+     "B"
+    ],
+    [
+     5,
+     "B+RIGHT"
+    ],
+    [
+     6,
+     "B"
+    ],
+    [
+     8,
+     "B+UP"
+    ],
+    [
+     10,
+     "B"
+    ],
+    [
+     11,
+     "-"
+    ],
+    [
+     12,
+     "A+RIGHT+UP"
+    ],
+    [
+     14,
+     "RIGHT+UP"
+    ],
+    [
+     16,
+     "A+RIGHT+UP+R"
+    ],
+    [
+     25,
+     "A+RIGHT+UP"
+    ],
+    [
+     26,
+     "RIGHT+UP"
+    ],
+    [
+     28,
+     "UP"
+    ],
+    [
+     31,
+     "LEFT+UP"
+    ],
+    [
+     39,
+     "UP+L"
+    ],
+    [
+     43,
+     "LEFT+UP+L"
+    ],
+    [
+     45,
+     "LEFT+UP"
+    ],
+    [
+     47,
+     "LEFT+UP+R"
+    ],
+    [
+     49,
+     "LEFT+R"
+    ],
+    [
+     50,
+     "LEFT"
+    ],
+    [
+     52,
+     "-"
+    ],
+    [
+     53,
+     "LEFT"
+    ],
+    [
+     58,
+     "LEFT+L"
+    ],
+    [
+     60,
+     "LEFT+UP+L"
+    ],
+    [
+     71,
+     "B+UP"
+    ],
+    [
+     72,
+     "B"
+    ],
+    [
+     74,
+     "B+UP"
+    ],
+    [
+     75,
+     "UP"
+    ],
+    [
+     76,
+     "LEFT"
+    ],
+    [
+     85,
+     "B+LEFT"
+    ],
+    [
+     87,
+     "B+LEFT+UP"
+    ],
+    [
+     88,
+     "B+UP"
+    ],
+    [
+     89,
+     "B"
+    ],
+    [
+     90,
+     "B+DOWN"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     103,
+     "DOWN+R"
+    ],
+    [
+     107,
+     "DOWN"
+    ],
+    [
+     109,
+     "RIGHT+DOWN+R"
+    ]
+   ],
+   "shots": {
+    "talk": 110
+   },
+   "checks": [
+    {
+     "rule": "DNA-5",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "talk",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.35
+    }
+   ]
   }
  ]
 }

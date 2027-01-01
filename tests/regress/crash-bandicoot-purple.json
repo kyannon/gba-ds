@@ -855,7 +855,7 @@
    "id": "cbp-us-next-area",
    "rom": "BD4E",
    "state": "crash-bandicoot-purple/us-next-area.ss",
-   "desc": "the owner's bug report (Dec 18): walking left into the station's next area (its own state pointer), then SELECT: the HUD keeps being taken and kept off the game screen there, not the logo alone; behind the HUD, each area's own scenery (CBP-8)",
+   "desc": "the owner's bug report (Dec 18): walking left in the station, where the music goes on to its next part (taken for another area until Jan 1, 2027), then SELECT: the HUD keeps being taken and kept off the game screen there, not the logo alone; the same area, so the same scenery behind the HUD (CBP-8)",
    "rules": [
     "CBP-2",
     "CBP-4",
@@ -901,8 +901,8 @@
     },
     {
      "rule": "CBP-8",
-     "what": "the next area's own scenery behind the HUD",
-     "type": "differs",
+     "what": "the same scenery behind the HUD",
+     "type": "same",
      "a": {
       "shot": "first",
       "rect": [
@@ -910,7 +910,8 @@
        64,
        992,
        704
-      ]
+      ],
+      "screen": "second"
      },
      "b": {
       "shot": "later",
@@ -919,9 +920,951 @@
        64,
        992,
        704
-      ]
+      ],
+      "screen": "second"
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "cbp-jp-bonus",
+   "rom": "BKDJ",
+   "state": "crash-bandicoot-purple/jp-bonus.ss",
+   "desc": "a recorded run (Jan 1, 2027): a bonus stage: its own fruit, time and crates on the game screen, whole; the logo on the second",
+   "rules": [
+    "CBP-2",
+    "CBP-4"
+   ],
+   "input": [
+    [
+     1,
+     "LEFT"
+    ],
+    [
+     2,
+     "RIGHT"
+    ],
+    [
+     3,
+     "LEFT"
+    ],
+    [
+     4,
+     "RIGHT"
+    ],
+    [
+     5,
+     "LEFT"
+    ],
+    [
+     6,
+     "RIGHT"
+    ],
+    [
+     7,
+     "B+LEFT"
+    ],
+    [
+     8,
+     "RIGHT"
+    ],
+    [
+     9,
+     "LEFT"
+    ],
+    [
+     10,
+     "RIGHT"
+    ],
+    [
+     11,
+     "LEFT"
+    ],
+    [
+     12,
+     "RIGHT"
+    ],
+    [
+     13,
+     "LEFT"
+    ],
+    [
+     14,
+     "RIGHT"
+    ],
+    [
+     15,
+     "LEFT"
+    ],
+    [
+     16,
+     "RIGHT"
+    ],
+    [
+     17,
+     "LEFT"
+    ],
+    [
+     18,
+     "RIGHT"
+    ],
+    [
+     19,
+     "LEFT"
+    ],
+    [
+     20,
+     "RIGHT"
+    ],
+    [
+     21,
+     "LEFT"
+    ],
+    [
+     22,
+     "RIGHT"
+    ],
+    [
+     23,
+     "LEFT"
+    ],
+    [
+     24,
+     "RIGHT"
+    ],
+    [
+     25,
+     "-"
+    ],
+    [
+     26,
+     "LEFT"
+    ],
+    [
+     35,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "bonus": 35
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "bonus",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.35
+    }
+   ]
+  },
+  {
+   "id": "cbp-jp-minigame",
+   "rom": "BKDJ",
+   "state": "crash-bandicoot-purple/jp-minigame.ss",
+   "desc": "a recorded run (Jan 1, 2027): the polar bear minigame: its own fruit and crates on the game screen, whole; the logo on the second",
+   "rules": [
+    "CBP-2",
+    "CBP-4"
+   ],
+   "input": [
+    [
+     1,
+     "R"
+    ]
+   ],
+   "shots": {
+    "minigame": 50
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "minigame",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.35
+    }
+   ]
+  },
+  {
+   "id": "cbp-jp-minigame-over",
+   "rom": "BKDJ",
+   "state": "crash-bandicoot-purple/jp-minigame-over.ss",
+   "desc": "a recorded run (Jan 1, 2027): a minigame won, back in the area: the logo till it's over, then the HUD with the new counts",
+   "rules": [
+    "CBP-2",
+    "CBP-7"
+   ],
+   "input": [
+    [
+     1,
+     "R"
+    ],
+    [
+     41,
+     "START"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     105,
+     "UP"
+    ],
+    [
+     106,
+     "A"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     108,
+     "A"
+    ],
+    [
+     109,
+     "-"
+    ],
+    [
+     110,
+     "A"
+    ],
+    [
+     121,
+     "-"
+    ],
+    [
+     132,
+     "RIGHT"
+    ],
+    [
+     158,
+     "A+RIGHT"
+    ],
+    [
+     159,
+     "RIGHT"
+    ],
+    [
+     168,
+     "A+RIGHT"
+    ],
+    [
+     169,
+     "RIGHT"
+    ],
+    [
+     202,
+     "A+RIGHT"
+    ],
+    [
+     203,
+     "RIGHT"
+    ],
+    [
+     212,
+     "A+RIGHT"
+    ],
+    [
+     213,
+     "RIGHT"
+    ],
+    [
+     239,
+     "A+RIGHT"
+    ],
+    [
+     240,
+     "RIGHT"
+    ],
+    [
+     249,
+     "A+RIGHT"
+    ],
+    [
+     250,
+     "RIGHT"
+    ],
+    [
+     294,
+     "A+RIGHT"
+    ],
+    [
+     325,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "won": 20,
+    "back": 330
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "won",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.35
+    },
+    {
+     "rule": "CBP-7",
+     "what": "the HUD, not the logo",
+     "type": "not_uniform",
+     "shot": "back",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "cbp-jp-area",
+   "rom": "BKDJ",
+   "state": "crash-bandicoot-purple/jp-area.ss",
+   "desc": "a recorded run (Jan 1, 2027): a door into the next area: its own scenery behind the HUD",
+   "rules": [
+    "CBP-5",
+    "CBP-7",
+    "CBP-8"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     30,
+     "A+RIGHT"
+    ],
+    [
+     31,
+     "RIGHT"
+    ],
+    [
+     115,
+     "A+RIGHT"
+    ],
+    [
+     116,
+     "RIGHT"
+    ],
+    [
+     154,
+     "B+RIGHT"
+    ],
+    [
+     155,
+     "RIGHT"
+    ],
+    [
+     199,
+     "B+RIGHT"
+    ],
+    [
+     200,
+     "RIGHT"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     229,
+     "RIGHT"
+    ],
+    [
+     359,
+     "A+RIGHT"
+    ],
+    [
+     360,
+     "RIGHT"
+    ],
+    [
+     492,
+     "A+RIGHT"
+    ],
+    [
+     519,
+     "RIGHT"
+    ],
+    [
+     520,
+     "A+RIGHT"
+    ],
+    [
+     558,
+     "A+LEFT"
+    ],
+    [
+     559,
+     "LEFT"
+    ],
+    [
+     560,
+     "A+LEFT"
+    ],
+    [
+     590,
+     "LEFT"
+    ]
+   ],
+   "shots": {
+    "before": 200,
+    "next": 590
+   },
+   "checks": [
+    {
+     "rule": "CBP-8",
+     "what": "the next area's own scenery",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ],
+      "screen": "second"
      },
      "frac": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cbp-jp-boss",
+   "rom": "BKDJ",
+   "state": "crash-bandicoot-purple/jp-boss.ss",
+   "desc": "a recorded run (Jan 1, 2027): a boss fight (Neo Cortex's tank): the game screen whole, the logo on the second",
+   "rules": [
+    "CBP-2"
+   ],
+   "input": [
+    [
+     1,
+     "DOWN"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     48,
+     "UP"
+    ]
+   ],
+   "shots": {
+    "boss": 50
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "boss",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.35
+    }
+   ]
+  },
+  {
+   "id": "cbp-jp-new-world",
+   "rom": "BKDJ",
+   "state": "crash-bandicoot-purple/jp-new-world.ss",
+   "desc": "a recorded run (Jan 1, 2027): arriving in a new world after a scene: the HUD within about a second of the fade",
+   "rules": [
+    "CBP-2",
+    "CBP-5",
+    "CBP-7"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     15,
+     "A"
+    ],
+    [
+     16,
+     "-"
+    ],
+    [
+     17,
+     "A"
+    ],
+    [
+     18,
+     "-"
+    ],
+    [
+     24,
+     "A"
+    ],
+    [
+     26,
+     "-"
+    ],
+    [
+     28,
+     "A"
+    ],
+    [
+     29,
+     "-"
+    ],
+    [
+     42,
+     "A"
+    ],
+    [
+     43,
+     "-"
+    ],
+    [
+     53,
+     "LEFT"
+    ],
+    [
+     125,
+     "A+LEFT"
+    ],
+    [
+     126,
+     "LEFT"
+    ],
+    [
+     129,
+     "A+LEFT"
+    ],
+    [
+     130,
+     "LEFT"
+    ]
+   ],
+   "shots": {
+    "there": 190
+   },
+   "checks": [
+    {
+     "rule": "CBP-7",
+     "what": "the HUD, not the logo",
+     "type": "not_uniform",
+     "shot": "there",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.3
+    }
+   ]
+  },
+  {
+   "id": "cbp-eu-bonus",
+   "rom": "BD4P",
+   "state": "crash-bandicoot-purple/eu-bonus.ss",
+   "desc": "Europe, the same run's first minute played on it: a bonus stage: its own HUD on the game screen, whole; the logo on the second",
+   "rules": [
+    "CBP-2",
+    "CBP-4"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     2,
+     "LEFT"
+    ],
+    [
+     3,
+     "RIGHT"
+    ],
+    [
+     4,
+     "LEFT"
+    ],
+    [
+     5,
+     "RIGHT"
+    ],
+    [
+     6,
+     "B+LEFT"
+    ],
+    [
+     7,
+     "RIGHT"
+    ],
+    [
+     8,
+     "LEFT"
+    ],
+    [
+     9,
+     "RIGHT"
+    ],
+    [
+     10,
+     "LEFT"
+    ],
+    [
+     11,
+     "RIGHT"
+    ],
+    [
+     12,
+     "LEFT"
+    ],
+    [
+     13,
+     "RIGHT"
+    ],
+    [
+     14,
+     "LEFT"
+    ],
+    [
+     15,
+     "RIGHT"
+    ],
+    [
+     16,
+     "LEFT"
+    ],
+    [
+     17,
+     "RIGHT"
+    ],
+    [
+     18,
+     "LEFT"
+    ],
+    [
+     19,
+     "RIGHT"
+    ],
+    [
+     20,
+     "LEFT"
+    ],
+    [
+     21,
+     "RIGHT"
+    ],
+    [
+     22,
+     "LEFT"
+    ],
+    [
+     23,
+     "RIGHT"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     25,
+     "LEFT"
+    ],
+    [
+     34,
+     "RIGHT"
+    ],
+    [
+     35,
+     "LEFT"
+    ]
+   ],
+   "shots": {
+    "bonus": 35
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "bonus",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.35
+    }
+   ]
+  },
+  {
+   "id": "cbp-eu-minigame",
+   "rom": "BD4P",
+   "state": "crash-bandicoot-purple/eu-minigame.ss",
+   "desc": "Europe, the same run's first minute played on it: the polar bear minigame: its own HUD on the game screen, whole; the logo on the second",
+   "rules": [
+    "CBP-2",
+    "CBP-4"
+   ],
+   "input": [
+    [
+     1,
+     "R"
+    ]
+   ],
+   "shots": {
+    "minigame": 50
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "minigame",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.35
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-bonus",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-bonus.ss",
+   "desc": "the USA, the same run's first minute played on it: a bonus stage: its own HUD on the game screen, whole; the logo on the second",
+   "rules": [
+    "CBP-2",
+    "CBP-4"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     2,
+     "LEFT"
+    ],
+    [
+     3,
+     "RIGHT"
+    ],
+    [
+     4,
+     "LEFT"
+    ],
+    [
+     5,
+     "RIGHT"
+    ],
+    [
+     6,
+     "B+LEFT"
+    ],
+    [
+     7,
+     "RIGHT"
+    ],
+    [
+     8,
+     "LEFT"
+    ],
+    [
+     9,
+     "RIGHT"
+    ],
+    [
+     10,
+     "LEFT"
+    ],
+    [
+     11,
+     "RIGHT"
+    ],
+    [
+     12,
+     "LEFT"
+    ],
+    [
+     13,
+     "RIGHT"
+    ],
+    [
+     14,
+     "LEFT"
+    ],
+    [
+     15,
+     "RIGHT"
+    ],
+    [
+     16,
+     "LEFT"
+    ],
+    [
+     17,
+     "RIGHT"
+    ],
+    [
+     18,
+     "LEFT"
+    ],
+    [
+     19,
+     "RIGHT"
+    ],
+    [
+     20,
+     "LEFT"
+    ],
+    [
+     21,
+     "RIGHT"
+    ],
+    [
+     22,
+     "LEFT"
+    ],
+    [
+     23,
+     "RIGHT"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     25,
+     "LEFT"
+    ],
+    [
+     34,
+     "RIGHT"
+    ],
+    [
+     35,
+     "LEFT"
+    ]
+   ],
+   "shots": {
+    "bonus": 35
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "bonus",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.35
+    }
+   ]
+  },
+  {
+   "id": "cbp-us-minigame",
+   "rom": "BD4E",
+   "state": "crash-bandicoot-purple/us-minigame.ss",
+   "desc": "the USA, the same run's first minute played on it: the polar bear minigame: its own HUD on the game screen, whole; the logo on the second",
+   "rules": [
+    "CBP-2",
+    "CBP-4"
+   ],
+   "input": [
+    [
+     1,
+     "R"
+    ]
+   ],
+   "shots": {
+    "minigame": 50
+   },
+   "checks": [
+    {
+     "rule": "CBP-2",
+     "what": "the logo",
+     "type": "uniform",
+     "shot": "minigame",
+     "screen": "second",
+     "rect": [
+      32,
+      64,
+      992,
+      704
+     ],
+     "color": "303030",
+     "frac": 0.35
     }
    ]
   }
