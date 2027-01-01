@@ -51,5 +51,5 @@ The same in both releases, but for the menu's.
 ## Not covered yet
 
 - **Options opened from START's menu** shows the logo, as the main menu's Options does: the two are the same screen to the profile.
-- **A level's end, and the later levels** weren't reached in the emulator. Every level uses the same MAP page.
+- **Europe's later levels**: a recorded run of the USA's release (Jan 1, 2027) plays every level to the credits; Europe's has the same HUD in other palettes, and was played in level 1.
 - **Speed on the device.** Each picture takes about 60 frames of a second copy of the game, which draws its 3D view for some of them. If play slows down, the time between pictures (`interval`) is what to change.
