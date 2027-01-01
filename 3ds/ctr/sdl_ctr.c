@@ -809,6 +809,7 @@ static inline u32 tiled(u32 x, u32 y, u32 w) {
 
 static int doomed_flush(void);
 static void textures_log(const char* what);
+static size_t stages_drop(void);
 
 /* t's GPU texture (in VRAM for a render target, else linear memory). */
 static bool texture_alloc(SDL_Texture* t, int access) {
@@ -852,8 +853,13 @@ SDL_Texture* SDL_CreateTexture(SDL_Renderer* r, Uint32 format, int access, int w
 		/* (a new game's textures are made while the last game's wait to be freed: its memory may be what's missing) */
 		int freed = doomed_flush();
 		if (freed) ok = texture_alloc(t, access);
+		/* (then the spare copies pictures are sent through: made again as they're needed, or done without) */
+		static u64 dropped; /* (once a second at most: a texture there's no room for at all is asked for again and again) */
+		size_t spare = 0;
+		if (!ok && access != SDL_TEXTUREACCESS_TARGET && osGetTime() - dropped > 1000) spare = stages_drop(), dropped = osGetTime();
+		if (spare) ok = texture_alloc(t, access);
 		static int told; /* (a texture that keeps failing is asked for every frame) */
-		if (told < 200) ++told, logLine("textures: no memory for a %dx%d texture, %d waiting ones freed: %s", w, h, freed, ok ? "made" : "not made");
+		if (told < 200) ++told, logLine("textures: no memory for a %dx%d texture, %d waiting ones and %u KiB of spare copies freed: %s", w, h, freed, (unsigned) (spare >> 10), ok ? "made" : "not made");
 		if (!ok) textures_log("a texture not made");
 	}
 	if (!ok) {
@@ -900,9 +906,8 @@ static void doomed_free(void) {
 }
 
 /* The textures let go, freed now: finish what's drawn, wait for the GPU, free. Returns how many. */
-static int doomed_flush(void) {
-	int n = nDoomed;
-	if (!n) return 0;
+/* The frame under way ended, and the GPU done with all it was given. */
+static void frame_settle(void) {
 	if (inFrame) {
 		C2D_Flush();
 		/* (as SDL_RenderPresent leaves them: frame_begin takes the blend and the scissor as these) */
@@ -917,8 +922,35 @@ static int doomed_flush(void) {
 	}
 	C3D_FrameBegin(0);
 	C3D_FrameEnd(0);
+}
+
+static int doomed_flush(void) {
+	int n = nDoomed;
+	if (!n) return 0;
+	frame_settle();
 	doomed_free();
 	return n;
+}
+
+/* Every texture's stages and the shared ones let go; the bytes that gave. */
+static size_t stages_drop(void) {
+	size_t had = 0;
+	frame_settle(); /* (the copies queued from them are made at the frame's end) */
+	for (SDL_Texture* t = textures; t; t = t->next) {
+		for (int i = 0; i < STAGE_SLOTS; ++i) {
+			if (!t->stage[i]) continue;
+			had += linearGetSize(t->stage[i]);
+			linearFree(t->stage[i]);
+			t->stage[i] = NULL, t->stageBands[i] = 0;
+		}
+	}
+	for (int k = 0; k < 2; ++k) {
+		if (!stages[k]) continue;
+		had += stageSizes[k];
+		linearFree(stages[k]);
+		stages[k] = NULL, stageSizes[k] = 0;
+	}
+	return had;
 }
 
 /* What holds the linear memory: the textures and their stages, the largest first */

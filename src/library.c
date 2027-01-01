@@ -8440,6 +8440,7 @@ bool library_controls_ask(const Config* cfg, const ControlsAsk* q, bool* alt) {
 	Uint32 releasedAt = 0;
 	enum UiFace faceWas = ui_face_now();
 	ui_face(UI_FACE_MENU); /* (GEN-19) */
+	const bool hadBrand = brandTex[BRAND_LOGO][0] || brandTex[BRAND_LOGO][1];
 	while (!done) {
 		if (!ui_events()) break;
 		ui_tick();
@@ -8494,6 +8495,7 @@ bool library_controls_ask(const Config* cfg, const ControlsAsk* q, bool* alt) {
 	ui_face(faceWas);
 	ca_free(&a);
 	ui_free_image(a.logo);
+	if (!hadBrand) free_brand(); /* (1.6 MB on the 3DS, held all through the game: HW-18) */
 	if (!done) return false; /* (the app closed: asked again next time) */
 	*alt = a.pick == CA_ALT;
 	fprintf(stderr, "controls: %s picked\n", *alt ? other : "GBA");

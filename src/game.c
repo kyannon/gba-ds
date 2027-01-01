@@ -1690,7 +1690,7 @@ static void pg_draw(int scr, const char* title, int nHints, const char* const* b
 	int hc = ui_ctr_menus() ? 7 : (int) (13 * u), cy = g.help.y + g.help.h / 2; /* (the 3DS: Settings' size, HW-18) */
 	static SDL_Texture* logoT[2];
 	static int logoW, logoH;
-	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);
+	if (!ui_ctr_menus() && !logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH); /* (not drawn on the 3DS) */
 	int lh = (int) (26 * u), lw = logoH ? logoW * lh / logoH : 0, lx = (int) (20 * u);
 	if (ui_ctr_menus()) lh = SDL_min(14, g.help.h - 4), ui_brand_exact(scr, BRAND_LOGO, lx, cy - lh / 2, lh); /* (shrunk by averaging, tall enough to read: HW-18) */
 	else if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
@@ -7147,7 +7147,7 @@ static void qp_draw(int scr) {
 	/* GBA DS's logo at the left, the buttons at the right */
 	static SDL_Texture* logoT[2];
 	static int logoW, logoH;
-	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);
+	if (!ui_ctr_menus() && !logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH); /* (not drawn on the 3DS) */
 	int lh = (int) (26 * u), lw = logoH ? logoW * lh / logoH : 0, lx = (int) (20 * u);
 	if (ui_ctr_menus()) lh = SDL_min(14, g.help.h - 4), ui_brand_exact(scr, BRAND_LOGO, lx, cy - lh / 2, lh); /* (shrunk by averaging, tall enough to read: HW-18) */
 	else if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
@@ -7336,7 +7336,7 @@ static void st_draw(int scr) {
 	int hc = ui_ctr_menus() ? 7 : (int) (13 * u), cy = g.help.y + g.help.h / 2; /* (the 3DS: Settings' size, HW-18) */
 	static SDL_Texture* logoT[2];
 	static int logoW, logoH;
-	if (!logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH);
+	if (!ui_ctr_menus() && !logoT[0] && !logoT[1]) ui_load_brand(BRAND_LOGO, logoT, &logoW, &logoH); /* (not drawn on the 3DS) */
 	int lh = (int) (26 * u), lw = logoH ? logoW * lh / logoH : 0, lx = (int) (20 * u);
 	if (ui_ctr_menus()) lh = SDL_min(14, g.help.h - 4), ui_brand_exact(scr, BRAND_LOGO, lx, cy - lh / 2, lh); /* (shrunk by averaging, tall enough to read: HW-18) */
 	else if (lw) ui_image(scr, logoT, logoW, logoH, "stretch", &(SDL_Rect) { lx, cy - lh / 2, lw, lh });
@@ -7644,6 +7644,9 @@ static void ss_setup(const char* rom, const char* code) {
 	if (cfg->map) android_set_pinning(cfg->pinCores);
 #endif
 	ui_set_game_alone(second_logo_only_game(code)); /* HW-14 (before second_open: it may cut the display again) */
+#ifdef __3DS__
+	ui_menu_pictures_drop(); /* (the list's, and the question's about the buttons: HW-18) */
+#endif
 	second_open(rom, code, nScreens); /* (second.c) */
 	if (cfg->map) {
 		const MapProfile* lp = profile_find(code);
@@ -9273,6 +9276,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			double trD0 = trace_ms();
 			if (nScreens > 1 && !menuOpen && !ui_slide_kind(0) && !ui_slide_kind(1) &&
 			    screens[0].view != screens[1].view) ui_still_view(screens[1 - game_screen()].view);
+#ifdef __3DS__
+			if (!menuOpen && !ui_slide_kind(0) && !ui_slide_kind(1)) ui_menu_pictures_drop(); /* (the game has their memory while it's played: HW-18) */
+#endif
 			ui_clear();
 			draw_game();
 			if (shotPending) {
