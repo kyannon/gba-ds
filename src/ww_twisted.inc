@@ -420,12 +420,19 @@ static void yt_step(uint32_t keys) {
 static uint32_t ytHudPx[GBA_W * GBA_H];
 static bool ytHudOff;
 static bool ytFull; /* (the full screen patch is on: the level is drawn behind the bar too, so the bar goes; YTT-10, GEN-42) */
-/* (the apples: at row 104 in every level seen, 32x32 and 16x32 in palette 3; their tiles move from level to level:
- * 162 in 1-1, 154 in the owner's report of Dec 22, where the left one stayed) */
-/* (the two apples at the bar's ends, in their places, at priority 0, in any palette: a stage's palette is its own, 3
- * in the first, 4 in the second, the owner's reports of Dec 23) */
-static const SpriteRule ytApples[] = { { -8, 100, 48, 108, 0, 1023, 0, 0, 0, (1u << 2) | (1u << 10) },
-                                       { 176, 100, 216, 108, 0, 1023, 0, 0, 0, (1u << 2) | (1u << 10) } };
+/* (the symbols at the bar's ends: each course's goal has its own, sprites of sizes of their own at priority 0, in any
+ * palette: apples and feathers (32x32, 16x32), gold (those and 8x16 at its inner edge: the owner's report of Dec 31, its
+ * edges left on the game screen in world 2), dumbbells and roses (six smaller pieces from row 112), the bat (from row 120)) */
+#define YT_O(shape, size) (1u << ((shape) * 4 + (size)))
+static const SpriteRule ytApples[] = {
+	{ -8, 100, 48, 108, 0, 1023, 0, 0, 0, YT_O(0, 2) | YT_O(2, 2) | YT_O(2, 1) },
+	{ 176, 100, 216, 108, 0, 1023, 0, 0, 0, YT_O(0, 2) | YT_O(2, 2) | YT_O(2, 1) },
+	{ 0, 112, 52, 112, 0, 1023, 0, 0, 0, YT_O(1, 2) | YT_O(0, 1) | YT_O(2, 0) },
+	{ 180, 112, 208, 120, 0, 1023, 0, 0, 0, YT_O(1, 2) | YT_O(0, 1) | YT_O(2, 0) },
+	{ 0, 128, 52, 128, 0, 1023, 0, 0, 0, YT_O(1, 1) | YT_O(1, 0) | YT_O(0, 0) },
+	{ 180, 128, 208, 128, 0, 1023, 0, 0, 0, YT_O(1, 1) | YT_O(1, 0) | YT_O(0, 0) },
+};
+#undef YT_O
 #define YT_HOLD 20 /* (frames a level's picture and HUD are held over a moment that fails the level test) */
 #define YT_BAR_ROW 136 /* (BG3's bar: its tile rows 17 to 19; row 16 is empty) */
 #define YT_FILL_ROW 136 /* (with the camera at its lowest, the level's bottom is here: the rows under it are never drawn) */
@@ -440,28 +447,38 @@ static uint32_t yt_stage(void) {
 }
 static int yt_level(uint16_t* oam);
 static void yt_text_at(uint32_t* out, int rows, int y0, const char* t, uint32_t dim);
-/* BG3 the bar's, BG1 and BG3 on and BG2 off (the fade out after a level has BG2 on, the screen after it BG1 off, the
+/* the HUD the game has up, from its own object (0x030008F0 points to it, Europe's 0x03000900; 0: none), whose first byte
+ * is the design: 0 feathers (time), 1 gold (coins), 2 dumbbells (enemies), 3 apples (eggs), 4 roses, 6 a boss's, and
+ * from 7 two goals, a half of the bar each; -1: no HUD */
+#define YT_APPLES 3
+#define YT_ROSES 4
+#define YT_TWO_GOALS 7
+static int yt_hud_kind(void) {
+	uint32_t o = emu_read32(&emu, emu.gameCode[3] == 'P' ? 0x03000900 : 0x030008F0);
+	if (o < 0x02000000 || o >= 0x02040000) return -1;
+	int k = emu_read16(&emu, o & ~1u) >> (o & 1) * 8 & 255;
+	return k <= 15 && k != 5 ? k : -1;
+}
+/* BG3 the bar's, BG1 and BG3 on and BG2 off or the game's HUD up (the fade out after a level has BG2 on, the screen after it BG1 off, the
  * mission screen its own BG3), and a level's size in its header: a level for the HUD's split from the frame before it
  * shows (BG0 not on yet), before Yoshi's sprite is up: the bar and apples were on the game screen for its first frames,
  * the owner's report of Dec 24 */
 static bool yt_level_regs(void) {
-	if ((emu_io16(&emu, 0) & 0x1E00) != 0x1A00 || emu_io16(&emu, 0x0E) != 0x1E08) return false;
+	uint16_t disp = emu_io16(&emu, 0);
+	if ((disp & 0x1A00) != 0x1A00 || emu_io16(&emu, 0x0E) != 0x1E08) return false;
+	if ((disp & 0x400) && yt_hud_kind() < 0) return false; /* (world 6's waterfalls are on BG2, and come up before the level) */
 	uint32_t d = emu.gameCode[3] == 'P' ? 0x10 : 0;
 	int w = emu_read16(&emu, 0x03003C80 + d), h = emu_read16(&emu, 0x03003C82 + d);
 	return w >= 30 && h >= 20 && w <= 1024 && h <= 1024;
 }
 /* a level by its HUD (YTT-2), whatever Yoshi is (a ball, on a pole, off the screen: 36 of the
  * game's 204 pages start so, and a page of sky or poles has no BG1): BG3's settings the bar's, BG0, BG3 and sprites on,
- * and one of the two big apples in its place. oam: the sprites, read here */
+ * and the game's HUD up (until Dec 31 one of the two big apples in its place: the other worlds' symbols aren't apples).
+ * oam: the sprites, read here */
 static bool yt_play(uint16_t* oam) {
 	if ((emu_io16(&emu, 0) & 0x1900) != 0x1900 || emu_io16(&emu, 0x0E) != 0x1E08) return false;
 	emu_oam_read(&emu, oam);
-	for (int i = 0; i < 128; ++i) {
-		const uint16_t* a = &oam[i * 4];
-		if ((a[0] & 0x300) == 0x200 || (a[0] & 255) != 104 || (a[0] >> 14) || (a[1] >> 14) != 2 || (a[2] & 0xC00)) continue;
-		if ((a[1] & 511) == 5 || (a[1] & 511) == 203) return true;
-	}
-	return false;
+	return yt_hud_kind() >= 0;
 }
 static void yt_hud_off_step(void) {
 	static uint16_t oam[512];
@@ -501,9 +518,25 @@ static void yt_hud_off_step(void) {
 	const uint32_t* bar = &ytHudPx[YT_BAR_ROW * GBA_W];
 	uint32_t clear = emu_hud_clear();
 #define YT_C(i) (bar[i] & 0xFFFFFF)
+	static int kind = YT_APPLES; /* (the last one known, over a moment with none) */
+	int k0 = yt_hud_kind();
+	if (k0 >= 0) kind = k0;
 	uint32_t mid = YT_C(14 * GBA_W + 85), line = YT_C(60);
 	memset(pic, 0, sizeof(pic));
 	memset(mark, 0, sizeof(mark));
+	if (kind >= YT_TWO_GOALS || kind == YT_ROSES) {
+		/* two goals, each with its own color and a counter that fills its half; or the roses, whose leaves and thorns
+		 * reach under the line: the bar plain, its dark top line and its own colors (read under the counters), and the
+		 * line of text */
+		for (int h = 0; h < 2; ++h) {
+			int at = h ? 130 : 110;
+			uint32_t m = YT_C((H - 1) * GBA_W + at), l = YT_C(at);
+			if (m == clear || l == clear || m == l) { memset(pic, 0, sizeof(pic)); goto paint; }
+			for (int y = 0; y < H; ++y)
+				for (int x = h * GBA_W / 2; x < (h + 1) * GBA_W / 2; ++x) pic[y * GBA_W + x] = (y ? m : l) | 0xFF000000u;
+		}
+		goto text;
+	}
 	if (mid == clear || line == clear || mid == line) goto paint; /* (no bar to read: as the game draws it) */
 	{
 		int sp = 0, lx[2] = { GBA_W, GBA_W }, rx[2] = { -1, -1 };
@@ -524,8 +557,9 @@ static void yt_hud_off_step(void) {
 			if (YT_C(x) != line) pic[x] = line | 0xFF000000u;
 		/* the medium apple, in the middles of the spaces */
 		int at[4] = { -1, -1, -1, -1 }; /* (the counter's space has the line of text: below) */
-		if (rx[0] >= 0) at[0] = (lx[0] + rx[0]) / 2;
-		if (rx[1] >= 0) at[1] = (lx[1] + rx[1]) / 2;
+		/* (only the apples' bar has one there: the others' had a cut-off bit of their symbol) */
+		if (kind == YT_APPLES && rx[0] >= 0) at[0] = (lx[0] + rx[0]) / 2;
+		if (kind == YT_APPLES && rx[1] >= 0) at[1] = (lx[1] + rx[1]) / 2;
 		for (int a = 0; a < 4; ++a) {
 			if (at[a] < 0) continue;
 			for (int y = 1; y <= 14; ++y)
@@ -535,6 +569,9 @@ static void yt_hud_off_step(void) {
 					if (v != mid && v != clear && x >= 0 && x < GBA_W) pic[y * GBA_W + x] = v | 0xFF000000u;
 				}
 		}
+	}
+text:
+	{
 		/* GBA DS's line, centred in the strip (the owner's ask, Dec 24: moved from the second screen's top), dimmed with the
 		 * game's colours as they fade */
 		uint32_t lum = 0;
@@ -1039,8 +1076,16 @@ static bool yt_draw(uint32_t* out) {
 		/* the sky at half strength, and Yoshi's sprite (his pixels' box), taken once */
 		uint16_t disp = emu_io16(&emu, 0);
 		if (!(disp & 0x200)) {
-			/* (a page with no BG1, its sky on BG2, or on BG0 with none) */
+			/* (a page with no BG1, its sky on BG2, or on BG0: with no BG2, or where BG2 is only the walls beside a pole
+			 * (2-4, part 2), which left a flat sky of the game's unused colour) */
 			int b = disp & 0x400 ? 2 : 0;
+			if (b && (disp & 0x100)) {
+				uint16_t c2 = emu_io16(&emu, 0x0C);
+				int h2 = emu_io16(&emu, 0x18) & 511, v2 = emu_io16(&emu, 0x1A) & 511, n = 0, p;
+				for (int y = 0; y < YT_HUD_ROW; ++y)
+					for (int x = 0; x < GBA_W; ++x) n += yt_bg_px(vram, c2, h2, v2, x, y, &p) != 0;
+				if (n < GBA_W * YT_HUD_ROW / 2) b = 0;
+			}
 			cnt1 = emu_io16(&emu, 8 + b * 2), h1 = emu_io16(&emu, 0x10 + b * 4) & 511, v1 = emu_io16(&emu, 0x12 + b * 4) & 511;
 		}
 		for (int y = 0; y < GBA_H; ++y)

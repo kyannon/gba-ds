@@ -238,6 +238,8 @@ FIXES = {
 	"3f56b37e": ("yoshi-topsy-turvy", "TIM", "RACE"),  # device (the owner's notes, Dec 23, side build 15): the level test fails for a frame between screens: a one-frame logo flash
 	"3f56b37e/2": ("yoshi-topsy-turvy", "PIX", "CONTENT"),  # device (the owner's notes, Dec 23): the fill's tile chosen again as the screen changed: flashing
 	"26bc6cfd": ("yoshi-topsy-turvy", "OAM", "INCOMPLETE"),  # tests: Yoshi as a ball, a balloon, on a pole or off the screen: the logo, the apples left on the game screen
+	"42d40187": ("yoshi-topsy-turvy", "OAM", "INCOMPLETE"),  # device (the owner's report, Dec 31, v2.0): only the apples' sprite sizes taken off: gold, dumbbells, roses and bats left on the game screen
+	"42d40187/2": ("yoshi-topsy-turvy", "OAM", "INCOMPLETE"),  # tests: a level told by the apples: the logo where Yoshi is a ball in other courses
 	"92201d2c": ("yoshi-topsy-turvy", "OAM", "CONTENT"),  # device (the owner's bug reports, Dec 23, side build 16): stage 2's apples are palette 4, not 3: the HUD partly on the game screen again
 	"92201d2c/2": ("yoshi-topsy-turvy", "GEO", "OVERLOAD"),  # device (the owner's bug report): the page turn is drawn into the level's layers, no window: the fill went over its bottom
 	"92201d2c/3": ("yoshi-topsy-turvy", "TIM", "RACE"),  # device (the owner's bug report): the bar mostly cleared in the page turn: it flickered on the second screen
@@ -745,6 +747,8 @@ REVIEWED_NOT_FIXES = {
 
 FIX_DETAIL = {
 	"26bc6cfd": dict(rule="YTT-2", fix="sturdy"),  # told by the HUD itself, not by Yoshi's sprite
+	"42d40187": dict(rule="YTT-9", fix="sturdy"),  # every HUD design's sprites, listed from the game
+	"42d40187/2": dict(rule="YTT-2", fix="sturdy"),  # the game's own HUD object
 	"104b742f": dict(rule="MAD-4", fix="sturdy"),  # the play's place in its row, whatever the row
 	"104b742f/2": dict(rule="MAD-4", fix="sturdy"),  # the letters' own two colours
 	"a9dcf0cc": dict(rule="MMBN3-7", fix="sturdy"),  # forgotten as a state loads, not told by the cursor alone
