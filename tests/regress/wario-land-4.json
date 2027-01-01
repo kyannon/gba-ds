@@ -1379,6 +1379,66 @@
     }
    ],
    "patch_on": "Wario Land 4 Color Palette Enhancement 1.1.ips"
+  },
+  {
+   "id": "wl4-us-diva-mask",
+   "rom": "AWAE",
+   "state": "wario-land-4/us-diva-mask.ss",
+   "desc": "a recorded run (Jan 1, 2027): the Golden Diva's mask thrown past the top of the screen, in the HUD's rows: it stays on the game screen, and her health bar at the bottom of the second",
+   "rules": [
+    "WL4-9"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT+R"
+    ],
+    [
+     13,
+     "A+RIGHT+R"
+    ],
+    [
+     14,
+     "RIGHT+R"
+    ],
+    [
+     21,
+     "B+UP"
+    ],
+    [
+     38,
+     "UP"
+    ],
+    [
+     39,
+     "-"
+    ],
+    [
+     52,
+     "RIGHT+R"
+    ],
+    [
+     53,
+     "A+RIGHT+R"
+    ],
+    [
+     54,
+     "LEFT+R"
+    ],
+    [
+     55,
+     "LEFT+DOWN+R"
+    ],
+    [
+     57,
+     "LEFT+R"
+    ]
+   ],
+   "shots": {
+    "thrown": 60,
+    "after": 69
+   },
+   "checks": []
   }
  ]
 }

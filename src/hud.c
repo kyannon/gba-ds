@@ -1667,7 +1667,8 @@ static void hud_moves(HudMoves* ms, const typeof(hud.hudProf->hud)* h, bool raci
 		if (mv->scale > 1 && !mv->toGame) {
 			/* (hud.moves' scale: placed by its size as drawn; dx / dy say where its own left and top go) */
 			int s = mv->scale, w = (hi - lo + 1) * s, hh = (bot - top + 1) * s;
-			ms->dx[m] = (mv->how == 'C' ? mv->x - w / 2 : mv->how == 'R' ? mv->x - w + 1 : mv->how == 'L' ? mv->x : lo) - lo;
+			ms->dx[m] = (mv->how == 'C' ? mv->x - w / 2 : mv->how == 'R' ? mv->x - w + 1 : mv->how == 'L' ? mv->x :
+			             mv->how == 'X' ? mv->x + (lo - mv->x0) * s : lo) - lo;
 			ms->dy[m] = (mv->vhow == 'M' ? mv->y - hh / 2 : mv->vhow == 'B' ? mv->y - hh + 1 : mv->vhow == 'T' ? mv->y :
 			             mv->vhow == 'F' ? top + mv->y : top) - top;
 		}

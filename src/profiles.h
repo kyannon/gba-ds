@@ -114,7 +114,8 @@ typedef struct {
 	/* with always: but not while the `layout` probes match (Pokemon Mystery Dungeon's map under its message box) */
 	bool plain;
 	/* The piece drawn this many second-screen pixels to each of its own (0 or 1: its own size; 2: twice
-	 * as big), placed by how / vhow as it is then (its right edge at x for 'R'); on the second screen
+	 * as big), placed by how / vhow as it is then (its right edge at x for 'R', or with how 'X' its box's own left
+	 * edge there, so a part that comes and goes at its left doesn't shift it); on the second screen
 	 * only, not with toGame (Max Payne's HUD, MP-3: an exception) */
 	int scale;
 	/* With toGame: a copy, not a move. Its box's pixels are laid on the game picture at the new place (how / vhow) and

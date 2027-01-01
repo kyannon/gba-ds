@@ -1773,6 +1773,17 @@ static int fade_by(uint32_t addr, uint16_t full) {
 	for (int s = 0; s < 15; s += 5) a += (now >> s) & 31, b += (full >> s) & 31;
 	return b ? S_MIN(256, a * 256 / b) : 256;
 }
+/* the same by the strongest of its red, green and blue: a fade to black takes all three alike, a flash of red only the
+ * other two (hud.fadeBy; Max Payne's explosions, MP-3) */
+static int fade_by_top(uint32_t addr, uint16_t full) {
+	const uint16_t now = emu_read16(sec.emu, addr);
+	int lit = 0;
+	for (int s = 0; s < 15; s += 5) {
+		const int b = (full >> s) & 31;
+		if (b) lit = S_MAX(lit, S_MIN(256, ((now >> s) & 31) * 256 / b));
+	}
+	return lit;
+}
 int second_fade_step_at(void) {
 	const uint16_t c = emu_read16(sec.emu, hud.hudProf->hud.fadeAll.addr);
 	return S_MAX(c & 31, S_MAX(c >> 5 & 31, c >> 10 & 31));
@@ -1868,7 +1879,7 @@ int second_fade_black(int shown) {
 		lit = place.phase == 1 ? (int) S_MIN(256, place.last * 256 / S_MAX(place.ref, 1)) : place.phase == 2 || place.gone ? 0 : 256;
 	else if (shown == SHOWN_HUD && hud.hudOn && fade.phase >= 2 && hud.hudProf && hud.hudProf->hud.comeUp.wait)
 		lit = hud.hudProf->hud.comeUp.cut && hud_ready() ? 256 : sec.gameFade;
-	else if (shown == SHOWN_HUD && hud.hudOn && hud.hudProf && hud.hudProf->hud.fadeBy) lit = fade_by(hud.hudProf->hud.fadeBy, hud.hudProf->hud.fadeFull);
+	else if (shown == SHOWN_HUD && hud.hudOn && hud.hudProf && hud.hudProf->hud.fadeBy) lit = fade_by_top(hud.hudProf->hud.fadeBy, hud.hudProf->hud.fadeFull);
 	/* (the HUD live fades by its own colours; its picture held, from as dark as it was) */
 	else if (shown == SHOWN_HUD && !hud.hudOn && hud.hudProf && !hud.hudProf->hud.bgLive.layers && !hud.hudProf->hud.card.tile)
 		lit = fade.frozen > 0 ? S_MIN(256, sec.gameFade * 256 / fade.frozen) : sec.gameFade;

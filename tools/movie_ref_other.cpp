@@ -71,8 +71,14 @@ static int save_take(uint8_t* to, int most) {
 #include "GBAHawk.h"
 #include "Core.h"
 static GBAHawk::GBACore* g;
+static bool aside;      /* run on to the next instruction for a state: nothing counts */
+static uint32_t nextAt; /* where that instruction is */
 void gbaKeyRead() {
-	readers_read(g->GBA.cpu_Regs[15]);
+	if (!aside) readers_read(g->GBA.cpu_Regs[15]);
+}
+/* (called by GBA_System.h as it takes an instruction up, all of the one before done: build-movie-ref-other.sh) */
+void gbaNext() {
+	nextAt = g->GBA.cpu_Regs[15] - (g->GBA.cpu_Thumb_Mode ? 4 : 8);
 }
 /* the save library named first in the ROM (Super Monkey Ball Jr. has three) */
 static const char* save_library() {
@@ -109,11 +115,62 @@ static void frame_run(int keys) {
 static uint8_t read_byte(uint32_t at) {
 	return g->GetSysBus(at);
 }
-static bool state(VbaState*) {
-	return false; /* (its frames end in the middle of an instruction) */
+/* Its frames end in the middle of an instruction: a copy of it is run on to the next one, which the state is of, and then
+ * the core is put back as it was. */
+static bool state(VbaState* s) {
+	static uint8_t kept[0x200000];
+	auto& e = g->GBA;
+	if (e.stopped) return false;
+	g->SaveState(kept);
+	aside = true, nextAt = 0;
+	for (int i = 0; i < 2000 && !nextAt; ++i) e.Single_Step();
+	/* (not in the middle of an interrupt, which a game's handler may take in its own mode: then its stack isn't empty. Put
+	 * back there, the game doesn't come back from it) */
+	const bool ok = nextAt >= 0x02000000 && (e.cpu_Regs[16] & 0x1F) != 0x12 && e.cpu_intr_R13 == 0x03007FA0;
+	if (ok) {
+		memset(s, 0, sizeof(*s));
+		memcpy(s->r, e.cpu_Regs, 15 * 4);
+		s->r[15] = nextAt;
+		s->cpsr = (e.cpu_Regs[16] & 0xF00000DF) | (e.cpu_Thumb_Mode ? 0x20 : 0);
+		s->spsr = e.cpu_Regs[17];
+		const int mode = s->cpsr & 0x1F;
+		const bool usr = mode == 0x10 || mode == 0x1F;
+		s->usr[0] = usr ? e.cpu_Regs[13] : e.cpu_user_R13, s->usr[1] = usr ? e.cpu_Regs[14] : e.cpu_user_R14;
+		s->irq[0] = mode == 0x12 ? e.cpu_Regs[13] : e.cpu_intr_R13, s->irq[1] = mode == 0x12 ? e.cpu_Regs[14] : e.cpu_intr_R14;
+		s->irq[2] = mode == 0x12 ? e.cpu_Regs[17] : e.cpu_intr_S;
+		s->svc[0] = mode == 0x13 ? e.cpu_Regs[13] : e.cpu_spr_R13, s->svc[1] = mode == 0x13 ? e.cpu_Regs[14] : e.cpu_spr_R14;
+		s->svc[2] = mode == 0x13 ? e.cpu_Regs[17] : e.cpu_spr_S;
+		/* the registers movie_sync.c takes: the screen's, the buttons' and the interrupts' */
+		auto put = [s](int at, uint32_t v) { s->io[at] = (uint8_t) v, s->io[at + 1] = (uint8_t) (v >> 8); };
+		put(0x00, e.ppu_CTRL), put(0x04, e.ppu_STAT | e.ppu_LYC << 8), put(0x06, e.ppu_LY);
+		for (int b = 0; b < 4; ++b) put(0x08 + b * 2, e.ppu_BG_CTRL[b]);
+		for (int b = 0; b < 4; ++b) put(0x10 + b * 4, e.ppu_BG_X[b]), put(0x12 + b * 4, e.ppu_BG_Y[b]);
+		for (int b = 2; b < 4; ++b) {
+			const int at = 0x20 + (b - 2) * 16;
+			put(at, e.ppu_BG_Rot_A[b]), put(at + 2, e.ppu_BG_Rot_B[b]), put(at + 4, e.ppu_BG_Rot_C[b]), put(at + 6, e.ppu_BG_Rot_D[b]);
+			put(at + 8, e.ppu_BG_Ref_X[b]), put(at + 10, e.ppu_BG_Ref_X[b] >> 16);
+			put(at + 12, e.ppu_BG_Ref_Y[b]), put(at + 14, e.ppu_BG_Ref_Y[b] >> 16);
+		}
+		put(0x40, e.ppu_WIN_Hor_0), put(0x42, e.ppu_WIN_Hor_1), put(0x44, e.ppu_WIN_Vert_0), put(0x46, e.ppu_WIN_Vert_1);
+		put(0x48, e.ppu_WIN_In), put(0x4A, e.ppu_WIN_Out), put(0x4C, e.ppu_Mosaic);
+		put(0x50, e.ppu_Special_FX), put(0x52, e.ppu_Alpha), put(0x54, e.ppu_Bright);
+		put(0x130, e.controller_state), put(0x132, e.key_CTRL);
+		put(0x200, e.INT_EN), put(0x202, e.INT_Flags), put(0x208, e.INT_Master_On);
+		memcpy(s->pal, e.PALRAM, sizeof(s->pal));
+		memcpy(s->oam, e.OAM, sizeof(s->oam));
+		memcpy(s->vram, e.VRAM, sizeof(s->vram));
+		memcpy(s->iwram, e.IWRAM, sizeof(s->iwram));
+		memcpy(s->ewram, e.WRAM, sizeof(s->ewram));
+	}
+	g->LoadState(kept);
+	aside = false;
+	return ok;
 }
-static int save_take(uint8_t*, int) {
-	return 0;
+static int save_take(uint8_t* to, int most) {
+	const int n = (int) g->GBA.Cart_RAM_Length;
+	if (!g->GBA.Cart_RAM_Present || n > most) return 0;
+	memcpy(to, g->GBA.Cart_RAM, n);
+	return n;
 }
 #endif
 
