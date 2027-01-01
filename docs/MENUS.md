@@ -3,7 +3,7 @@
 Status: done (merged; every stage below shipped). This page was the design
 and is kept as the record of how the menus are organised; where it and the
 code disagree, the code (config.c's settings table, library.c `setPages`,
-game.c's `ROW(...)` lists) is right and this page should be fixed. The
+game.c's `qp_*`) is right and this page should be fixed. The
 player-facing list of settings is `wiki/Settings.md`. Written for issues
 #53 (per-game settings and screen layouts), #54 (play every game, two
 lists), #55 (turbo A and B, Select and Start on the face buttons), #56
@@ -128,19 +128,8 @@ by dragging or with L1/R1... (page up / down), with a thin scroll bar.
 
 ## Pause menu (this game, or all)
 
-Six tabs (Game, Display, Screens, Controls, Speed, Map; L1 / R1 and taps); a page shows at most 8 rows and scrolls past that (D-pad or a finger dragged). The Settings screens carry the same pictures as the tabs (Settings > System: a toolbox). As built (game.c, the `ROW(...)` lists):
-
-| Tab | Holds |
-|---|---|
-| **Game** | Resume / Restart Game and Save State / Load State (two to a row), the slot, then Cheats / Patches and Take Screenshot / Submit a Bug Report (two to a row; Achievements between them when on), then Close Game and Close GBA DS last, double height and side by side (Close GBA DS alone, full width, when the game wasn't started from the game list) (actions) |
-| **Display** | the Game Boy rows (a Game Boy game only), Game screen scale, Second screen scale, Shader, Pattern strength, Color correction, LCD ghosting, Scaling filter, Custom logos (only for a game with the player's own or a scraped logo) |
-| **Screens** | Screens (two screens only), One display, Second screen size, Controller over the screen, Screen shapes, Screen placement, Overlays, Overlays on, Overlay colors and logo (its own screen), Top screen brightness, Bottom screen brightness (two screens only) |
-| **Controls** | Left stick as D-pad, A and B buttons, the ten button rows, Turbo speed, Rumble strength, Game Boy Player, In-game pause menu |
-| **Speed** | Show FPS, Match display rate, Frame buffer, Rewind, Rewind length, Fast forward, Mute while fast forwarding, Faster CPU, Save on quit, Auto-load |
-| **Map** | Second screen, Logo background, Map refresh, Contextual toggle, Auto-rotate, Toggle button, Pinball two-screen view |
-
-The **This game / All games** pill sits at the right of the tab row's
-second line, always visible on the five settings tabs.
+The rework's six tabs (Game, Display, Screens, Controls, Speed, Map) were replaced by the quick panel and
+the tabbed Settings below (issue #112), and their code was removed on Jan 1, 2027.
 
 ## Issue #112: the tabbed Settings (work in progress, branch `issue-112`)
 

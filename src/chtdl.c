@@ -48,14 +48,6 @@ static int nList;
 static bool started, fetched; /* (fetched: the list came this run) */
 static char cachePath[1100];
 
-static const char* user_agent(void) {
-#ifdef GBADS_VERSION
-	return "GBADS/" GBADS_VERSION;
-#else
-	return "GBADS";
-#endif
-}
-
 static const char* env_or(const char* name, const char* def) {
 	const char* v = getenv(name);
 	return v && v[0] ? v : def;
@@ -129,7 +121,7 @@ static bool fetch_list(int timeout) {
 	char tmp[1200], err[200] = "";
 	const char* url = env_or("GBADS_CHEATS_INDEX_URL", INDEX_URL);
 	snprintf(tmp, sizeof(tmp), "%s.dl", cachePath);
-	int code = http_get(url, user_agent(), timeout, tmp, NULL, NULL, err, sizeof(err), NULL);
+	int code = http_get(url, http_user_agent(), timeout, tmp, NULL, NULL, err, sizeof(err), NULL);
 	if (code == 200 && load(tmp)) {
 		rename(tmp, cachePath);
 		fetched = true;
@@ -238,17 +230,6 @@ static int pick(const char* romPath, const char* gameCode, char out[][256]) {
 	return n;
 }
 
-/* a path under the folder as a URL: spaces and the like escaped */
-static void url_of(const char* base, const char* path, char* out, size_t size) {
-	size_t n = (size_t) snprintf(out, size, "%s", base);
-	for (const char* p = path; *p && n + 4 < size; ++p) {
-		unsigned char c = (unsigned char) *p;
-		if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || strchr("-_.~/", c)) out[n++] = (char) c;
-		else n += (size_t) snprintf(out + n, size - n, "%%%02X", c);
-	}
-	out[n < size ? n : size - 1] = 0;
-}
-
 /* looks like a .cht file (not an error page) */
 static bool looks_like_cht(const char* path) {
 	FILE* f = fopen(path, "rb");
@@ -294,10 +275,10 @@ int chtdl_fetch(const char* cheatsDir, const char* romPath, const char* gameCode
 		const char* name = strrchr(files[i], '/');
 		name = name ? name + 1 : files[i];
 		char url[1400], dest[1500], tmp[1600], why[200] = "";
-		url_of(base, files[i], url, sizeof(url));
+		http_url(base, files[i], "-_.~/", url, sizeof(url));
 		snprintf(dest, sizeof(dest), "%s/%s", dir, name);
 		snprintf(tmp, sizeof(tmp), "%s.dl", dest);
-		int code = http_get(url, user_agent(), 30, tmp, NULL, NULL, why, sizeof(why), NULL);
+		int code = http_get(url, http_user_agent(), 30, tmp, NULL, NULL, why, sizeof(why), NULL);
 		if (code != 200 || !looks_like_cht(tmp) || rename(tmp, dest)) {
 			unlink(tmp);
 			fprintf(stderr, "cheats: %s: %d %s\n", url, code, why);

@@ -154,7 +154,6 @@ double ui_display_hz(int view);
  * game frame is. first < 0: no ordering. Elsewhere: nothing. */
 void ui_present_budget(int first, Uint64 frameStart, double budgetMs);
 
-SDL_Renderer* ui_ren(int screen);
 /* Draws a texture (one per view, indexed by view) letterboxed into a screen area. */
 void ui_image(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal);
 /* Pixel-art drawing for the game and map: whole-number prescale (sharp at any
@@ -204,10 +203,6 @@ void ui_color_correction(int mode); /* 0 off, 1 the GBA's screen, 2 a Game Boy C
  * pattern itself is drawn by ui_image_pixels from cfg->shader. */
 void ui_shader(int sh);
 void ui_shader_setting(void); /* a game session is over: Display > Shader is the pattern again */
-/* One colour through it (for tests and the second screen's own grey) */
-uint32_t ui_color_correct(uint32_t abgr);
-/* whether pictures are going through that table (a picture handed over as RGB565 can't) */
-bool ui_color_correct_on(void);
 unsigned ui_color_serial(void); /* changes with what ui_update_texture makes of a color: a picture sent before is out of date */
 /* Filled box with rounded corners (radius in pixels). */
 void ui_fill_round(int screen, SDL_Rect local, SDL_Color c, int radius);
@@ -273,9 +268,15 @@ void ui_title_block(int screen, SDL_Rect area, const char* text, int capMax, SDL
 void ui_label(int screen, int cx, int cy, int capPx, const char* text, SDL_Color c);
 int ui_label_width(int screen, int capPx, const char* text); /* width ui_label draws */
 void ui_dim(int screen, Uint8 alpha);
+/* A pixel-art icon: rows of 'X' (ink) and '.', NULL after the last, px screen pixels a cell, from x0, y0. */
+void ui_art(int screen, const char* const* art, int x0, int y0, int px, SDL_Color c);
+extern const char* const ui_icon_gear[]; /* Settings */
+/* s in a Jost face, cut short with "..." if it's wider than maxW. */
+void ui_fit_text(char* out, size_t size, int font, int capPx, const char* s, int maxW);
+/* A screen opened by a press takes no buttons until they've all been up for 150 ms (*since: 0 at first) */
+bool ui_released(Uint32* since, Uint32 now);
 void ui_text(int screen, int x, int y, int px, const char* s, SDL_Color c);
 int ui_text_width(const char* s, int px);
-void ui_text_center(int screen, int cx, int y, int px, const char* s, SDL_Color c);
 /* Pixel size for text so that it is legible on this screen. */
 bool ui_ctr_menus(void); /* the New 3DS's menus (HW-18): its own text sizes, rows and words */
 float ui_px(int screen); /* the layout unit: screen height / 192 (4 at 768), at least 2 */

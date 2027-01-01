@@ -2,6 +2,9 @@
 
 ## v2.0.1 (not yet released)
 
+### Fixes
+- **Yoshi Topsy-Turvy:** in most worlds, parts of the HUD stayed on the game screen: the edges of the gold bars in world 2, and the tops of the dumbbells, roses, and bats in later worlds. Now they're only on the second screen. The bar in levels with two goals is drawn cleanly, and levels where Yoshi is a ball or a balloon no longer show the logo.
+
 ## v2.0 (2026-12-31)
 
 ### New games

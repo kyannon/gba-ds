@@ -293,9 +293,6 @@ msgstr "游戏旁边已有的存档，或另一种格式的存档，会在第一
 msgid "A to Z"
 msgstr "按名称"
 
-msgid "A: the one lit above. Y: all games. X: undo this game's value"
-msgstr "A：选上方亮着的。Y：所有游戏。X：取消本游戏的值"
-
 msgid "ACHIEVEMENT UNLOCKED"
 msgstr "成就解锁"
 
@@ -341,15 +338,9 @@ msgstr "已经是所有游戏的值"
 msgid "Also per-game"
 msgstr "另外按游戏分开的"
 
-msgid "Always"
-msgstr "总是"
-
 #, c-format
 msgid "Always on and applied first, RetroArch's way (a patch with the ROM's name). %s"
 msgstr "始终开启并最先应用，和 RetroArch 一样（与 ROM 同名的补丁）。%s"
-
-msgid "Always on here"
-msgstr "此处始终开启"
 
 msgid "Always on in this game, which needs it for full speed"
 msgstr "这个游戏始终开启，因为全速运行需要它"
@@ -396,25 +387,8 @@ msgstr "确定吗？再选一次"
 msgid "Are you sure? Delete them"
 msgstr "确定吗？删除它们"
 
-#, c-format
-msgid "Are you sure? Press A to switch it %s now and carry on from here, Y to make more changes first, or B to cancel"
-msgstr "确定吗？按 A 现在就%s，并从这里继续；按 Y 先做其他更改；按 B 取消"
-
-msgid "Are you sure? Press A to use them now and carry on from here, or B to cancel"
-msgstr "确定吗？按 A 现在就使用并从这里继续，按 B 取消"
-
 msgid "Are you sure? Reset settings"
 msgstr "确定吗？恢复设置"
-
-msgid "Are you sure? Save your game first. Press A to download it, switch it on and restart, or B to cancel"
-msgstr "确定吗？请先保存游戏。按 A 下载、开启并重新开始，按 B 取消"
-
-#, c-format
-msgid "Are you sure? Save your game first. Press A to restart %s it now, Y to make more changes first, or B to cancel"
-msgstr "确定吗？请先保存游戏。按 A 现在就重新开始（%s补丁）；按 Y 先做其他更改；按 B 取消"
-
-msgid "Are you sure? Save your game first. Press A to restart now, or B to cancel"
-msgstr "确定吗？请先保存游戏。按 A 现在就重新开始，按 B 取消"
 
 msgid "Are you sure? Tap it again to delete every game's per-game settings. Anything else cancels."
 msgstr "确定吗？再点一次就会删除所有游戏各自的设置。做其他任何操作都会取消。"
@@ -427,9 +401,6 @@ msgstr "尽可能快"
 
 msgid "As GBA"
 msgstr "同 GBA"
-
-msgid "As the game started"
-msgstr "与游戏开始时相同"
 
 msgid "Attach it to a new issue on GitHub"
 msgstr "把它附到 GitHub 上的新 issue 里"
@@ -449,12 +420,6 @@ msgstr "自动存档"
 
 msgid "Auto-load"
 msgstr "自动读取"
-
-msgid "Auto-load: Off"
-msgstr "自动读取：关"
-
-msgid "Auto-load: On"
-msgstr "自动读取：开"
 
 msgid "Automatic"
 msgstr "自动"
@@ -502,9 +467,6 @@ msgstr "边框"
 msgid "Bezel colors"
 msgstr "边框颜色"
 
-msgid "Bezel colors and logo"
-msgstr "边框颜色和徽标"
-
 msgid "Bezel logo"
 msgstr "边框徽标"
 
@@ -543,9 +505,6 @@ msgstr "硬核模式下不能提交错误报告。"
 
 msgid "Button layout"
 msgstr "按键布局"
-
-msgid "Buttons"
-msgstr "按键"
 
 msgid "Buttons mapped"
 msgstr "按键已映射"
@@ -654,18 +613,8 @@ msgstr "选择 GBA DS 的文件夹"
 msgid "Choose how to show both screens first"
 msgstr "请先选择两个屏幕的显示方式"
 
-msgid "Choose it again for hardcore. The game restarts, without cheats, loading or fast forward."
-msgstr "再选一次进入硬核模式。游戏会重新开始，不能用金手指、读取和快进。"
-
-#, c-format
-msgid "Choose it again to close %s (%s)"
-msgstr "再选一次关闭 %s（%s）"
-
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr "再选一次重新开始：未保存的进度会丢失"
-
-msgid "Choose it again to switch to casual. The game restarts."
-msgstr "再选一次切换到休闲模式。游戏会重新开始。"
 
 msgid "Choose what each of this device's buttons does."
 msgstr "选择本设备每个按键的作用。"
@@ -714,12 +663,6 @@ msgstr "颜色"
 
 msgid "Color correction"
 msgstr "颜色校正"
-
-msgid "Color correction: Off"
-msgstr "颜色校正：关"
-
-msgid "Color correction: On"
-msgstr "颜色校正：开"
 
 msgid "Colors as they looked on a real GBA screen."
 msgstr "还原真正 GBA 屏幕上的颜色。"
@@ -849,15 +792,6 @@ msgstr "自定义"
 
 msgid "Custom logos"
 msgstr "自定义徽标"
-
-msgid "Custom logos: Full detail"
-msgstr "自定义徽标：完整细节"
-
-msgid "Custom logos: Not used"
-msgstr "自定义徽标：不使用"
-
-msgid "Custom logos: Pixelated"
-msgstr "自定义徽标：像素化"
 
 msgid "D-pad down"
 msgstr "十字键 下"
@@ -1037,9 +971,6 @@ msgstr "每个设置标签页打开时都会显示高级选项。"
 msgid "External controller"
 msgstr "外接手柄"
 
-msgid "Fails"
-msgstr "失败"
-
 msgid "Fast (20 a second)"
 msgstr "快（每秒 20 次）"
 
@@ -1057,19 +988,6 @@ msgstr "硬核模式下不能快进。"
 
 msgid "Fast forward on/off"
 msgstr "快进开/关"
-
-#, c-format
-msgid "Fast forward: %dx"
-msgstr "快进：%dx"
-
-msgid "Fast forward: Max"
-msgstr "快进：最快"
-
-msgid "Fast forward: Off"
-msgstr "快进：关"
-
-msgid "Fast forward: Off in hardcore"
-msgstr "快进：硬核模式下关闭"
 
 msgid "Fast forwarding..."
 msgstr "快进中…"
@@ -1127,15 +1045,6 @@ msgstr "边框"
 msgid "Frame buffer"
 msgstr "帧缓冲"
 
-msgid "Frame buffer: Always on here"
-msgstr "帧缓冲：此处始终开启"
-
-msgid "Frame buffer: Off"
-msgstr "帧缓冲：关"
-
-msgid "Frame buffer: On"
-msgstr "帧缓冲：开"
-
 msgid "From RetroArch's settings"
 msgstr "来自 RetroArch 的设置"
 
@@ -1149,9 +1058,6 @@ msgstr "完整细节"
 msgctxt "patch kind"
 msgid "full screen"
 msgstr "全屏"
-
-msgid "Game"
-msgstr "游戏"
 
 msgid "Game 1"
 msgstr "游戏 1"
@@ -1401,17 +1307,8 @@ msgstr "目前无法使用 gba_bios.bin，所以游戏用内置 BIOS 运行。�
 msgid "Generated"
 msgstr "生成"
 
-msgid "Get"
-msgstr "获取"
-
 msgid "Gets this game's cheats from libretro-database (CC BY-SA 4.0). The ones you have on stay on."
 msgstr "从 libretro-database 获取这个游戏的金手指（CC BY-SA 4.0）。已开启的会保持开启。"
-
-msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
-msgstr "从 libretro-database 重新获取本游戏的金手指，替换之前下载的（CC BY-SA 4.0）"
-
-msgid "Gets this game's cheats from libretro-database, the same ones RetroArch uses (CC BY-SA 4.0)"
-msgstr "从 libretro-database 获取这个游戏的金手指，与 RetroArch 使用的相同（CC BY-SA 4.0）"
 
 msgid "Go through first-time setup again (language, controls, screens, look, pages and games)."
 msgstr "重新进行首次设置（语言、控制、屏幕、画面效果、页面和游戏）。"
@@ -1430,12 +1327,6 @@ msgstr "使用 RetroAchievements 代理应用时，硬核模式关闭"
 
 msgid "Hardcore needs this game's achievements"
 msgstr "硬核模式需要这个游戏有成就"
-
-msgid "Hardcore: Off"
-msgstr "硬核模式：关"
-
-msgid "Hardcore: On"
-msgstr "硬核模式：开"
 
 msgid "Heavy. Not yet tried on this device's graphics chip, so it may not run at full speed."
 msgstr "负担较重。还没在本设备的图形芯片上试过，可能无法全速运行。"
@@ -1616,12 +1507,6 @@ msgstr "布局"
 msgid "LCD ghosting"
 msgstr "LCD 拖影"
 
-msgid "LCD ghosting: Off"
-msgstr "LCD 拖影：关"
-
-msgid "LCD ghosting: On"
-msgstr "LCD 拖影：开"
-
 msgid "LCD grid"
 msgstr "LCD 网格"
 
@@ -1762,9 +1647,6 @@ msgstr "一看到问题就生成报告。在你发送之前，它只保存在你
 msgid "Makes GBA DS ES-DE's emulator for Game Boy Advance games. For a game it doesn't support, pick another in ES-DE (the game's metadata > Alternative emulator)."
 msgstr "让 GBA DS 成为 ES-DE 的 Game Boy Advance 模拟器。对于不支持的游戏，请在 ES-DE 里选择别的（游戏元数据 > 备用模拟器）。"
 
-msgid "Map"
-msgstr "地图"
-
 msgid "Map buttons"
 msgstr "按键映射"
 
@@ -1779,15 +1661,6 @@ msgstr "匹配比例"
 
 msgid "Match display rate"
 msgstr "匹配屏幕刷新率"
-
-msgid "Match display rate: Off"
-msgstr "匹配屏幕刷新率：关"
-
-msgid "Match display rate: Off for now"
-msgstr "匹配屏幕刷新率：暂时关闭"
-
-msgid "Match display rate: On"
-msgstr "匹配屏幕刷新率：开"
 
 msgid "Match screen brightness"
 msgstr "统一屏幕亮度"
@@ -1837,12 +1710,6 @@ msgstr "更多选项（%d）"
 
 msgid "Motion blur for Game Boy games. The same as GBA games, none, light, flicker only, or long."
 msgstr "Game Boy 游戏的运动模糊。可与 GBA 游戏相同、无、轻微、仅针对闪烁，或较长。"
-
-msgid "Move"
-msgstr "移动"
-
-msgid "Moving it. Press Up or Down, or tap where it goes, then A (or tap it again). Patches lower in the list are applied later"
-msgstr "正在移动。按“上”或“下”，或点目标位置，然后按 A（或再点一次）。列表里越靠下的补丁越晚应用"
 
 msgid "Moving things leave a short trail, like on a GBA."
 msgstr "移动的物体会留下短暂拖影，就像在 GBA 上一样。"
@@ -1942,9 +1809,6 @@ msgstr "无"
 
 msgid "None yet"
 msgstr "还没有"
-
-msgid "Not available"
-msgstr "不可用"
 
 msgid "Not available in this game, which doesn't support the Super Game Boy"
 msgstr "这个游戏不支持 Super Game Boy，所以不可用"
@@ -2064,9 +1928,6 @@ msgstr "OmniScale"
 msgid "On"
 msgstr "开"
 
-msgid "on"
-msgstr "开"
-
 msgid "on the D-pad"
 msgstr "十字键"
 
@@ -2103,9 +1964,6 @@ msgstr "仅本游戏"
 msgid "Only one screen, so nothing to move"
 msgstr "只有一块屏幕，没有可移动的"
 
-msgid "Only patches that are on have an order, and this is the only one"
-msgstr "只有开着的补丁才有顺序，而这是唯一一个"
-
 msgid "Only shows the first time you play. B goes back."
 msgstr "只在第一次玩时显示。按 B 返回。"
 
@@ -2127,9 +1985,6 @@ msgstr "打开快捷菜单"
 msgid "Opens it in the pause menu."
 msgstr "在暂停菜单里打开。"
 
-msgid "Opens the bezel's colors, for the game or for all games"
-msgstr "打开边框颜色，可用于本游戏或所有游戏"
-
 msgid "or"
 msgstr "或"
 
@@ -2141,15 +1996,6 @@ msgstr "橙"
 
 msgid "Outer bezel color"
 msgstr "边框外色"
-
-msgid "Overlays: Custom"
-msgstr "覆盖层：自定义"
-
-msgid "Overlays: Generated"
-msgstr "覆盖层：生成"
-
-msgid "Overlays: Off"
-msgstr "覆盖层：关"
 
 msgid "page"
 msgstr "页"
@@ -2394,12 +2240,6 @@ msgstr "恢复默认设置"
 msgid "Restart"
 msgstr "重新开始"
 
-msgid "Restart from the top row to play with it, or it's used from the next start"
-msgstr "从最上面一行重新开始即可使用，否则下次启动时生效"
-
-msgid "Restart from the top row to play with this order"
-msgstr "从第一行重新开始才会按这个顺序生效"
-
 msgid "Restart game"
 msgstr "重新开始游戏"
 
@@ -2506,15 +2346,6 @@ msgstr "倒带时长"
 msgid "Rewind on/off"
 msgstr "倒带开/关"
 
-msgid "Rewind: Off"
-msgstr "倒带：关"
-
-msgid "Rewind: Off in hardcore"
-msgstr "倒带：硬核模式下关闭"
-
-msgid "Rewind: On"
-msgstr "倒带：开"
-
 msgid "Rewinding..."
 msgstr "正在倒带…"
 
@@ -2603,12 +2434,6 @@ msgstr "存档格式：.srm（RetroArch 的）"
 msgid "Save on quit"
 msgstr "退出时保存"
 
-msgid "Save on quit: Off"
-msgstr "退出时保存：关"
-
-msgid "Save on quit: On"
-msgstr "退出时保存：开"
-
 msgid "Save quick state"
 msgstr "保存快速存档"
 
@@ -2641,9 +2466,6 @@ msgstr "已保存给所有游戏"
 msgid "Saved for all games. This game keeps its own value"
 msgstr "已保存给所有游戏。本游戏保留自己的值"
 
-msgid "Saved for when a patch is on"
-msgstr "已保存，开补丁时使用"
-
 msgid "Saved with a GBA BIOS. See Settings > System"
 msgstr "用 GBA BIOS 保存。请看 设置 > 系统"
 
@@ -2671,21 +2493,6 @@ msgstr "Scale2x"
 msgid "Scale4x"
 msgstr "Scale4x"
 
-msgid "Scale: Edge stretch"
-msgstr "缩放：边缘拉伸"
-
-msgid "Scale: Full width"
-msgstr "缩放：全宽"
-
-msgid "Scale: Pixel perfect"
-msgstr "缩放：像素精确"
-
-msgid "Scale: Stretch"
-msgstr "缩放：拉伸"
-
-msgid "Scale: Zoom"
-msgstr "缩放：放大"
-
 msgid "Scaling filter"
 msgstr "缩放方式"
 
@@ -2704,12 +2511,6 @@ msgstr "屏幕亮度"
 
 msgid "Screen placement"
 msgstr "屏幕位置"
-
-msgid "Screen placement: Centered"
-msgstr "屏幕位置：居中"
-
-msgid "Screen placement: Close to the hinge"
-msgstr "屏幕位置：靠近转轴"
 
 msgid "Screen scale"
 msgstr "画面缩放"
@@ -2831,12 +2632,6 @@ msgstr "在慢的机器上调短可能让声音有杂音。"
 
 msgid "Show FPS"
 msgstr "显示帧率"
-
-msgid "Show FPS: Off"
-msgstr "显示帧率：关"
-
-msgid "Show FPS: On"
-msgstr "显示帧率：开"
 
 msgid "Show Game Boy games inside a GBA frame, or on their own screen."
 msgstr "把 Game Boy 游戏显示在 GBA 边框里，或按它们自己的屏幕显示。"
@@ -2990,9 +2785,6 @@ msgstr "空格"
 msgid "space"
 msgstr "空格"
 
-msgid "Speed"
-msgstr "速度"
-
 msgid "Spotted a bug?"
 msgstr "发现错误了？"
 
@@ -3094,9 +2886,6 @@ msgstr "Super Nintendo"
 
 msgid "Supported games only"
 msgstr "仅支持的游戏"
-
-msgid "Sure?"
-msgstr "确定？"
 
 msgid "Swap screens"
 msgstr "交换屏幕"
@@ -3207,9 +2996,6 @@ msgstr "下载的文件与校验和不符。请重试。"
 msgid "The download was incomplete. Try again."
 msgstr "下载不完整。请重试。"
 
-msgid "the game"
-msgstr "游戏"
-
 msgid "The game's own"
 msgstr "游戏自带的"
 
@@ -3282,9 +3068,6 @@ msgstr "本游戏"
 
 msgid "This game goes back to the settings for all games. Patches and cheats stay as they are."
 msgstr "这个游戏会恢复为所有游戏的设置。补丁和金手指不变。"
-
-msgid "This game has its own value. Press X, or go past the last choice, to use the all-games value"
-msgstr "这个游戏有自己的值。按 X，或越过最后一个选项，即可使用所有游戏的值"
 
 msgid "This game has no achievements yet"
 msgstr "这个游戏还没有成就"
@@ -3413,9 +3196,6 @@ msgstr "恢复联网后将发送解锁记录"
 msgid "Unpinned. The bar hides after 5 seconds."
 msgstr "已取消固定。快捷栏会在 5 秒后隐藏。"
 
-msgid "unsaved progress is lost"
-msgstr "未保存的进度会丢失"
-
 msgid "Unsaved progress is lost."
 msgstr "未保存的进度会丢失。"
 
@@ -3453,9 +3233,6 @@ msgstr "使用此文件夹"
 
 msgid "Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one."
 msgstr "用你自己的 GBA BIOS（GBA DS 数据文件夹里 bios 文件夹中的 gba_bios.bin）代替内置的。只有用 BIOS 做的即时存档才需要。"
-
-msgid "Used from the next time the game starts"
-msgstr "下次游戏启动时使用"
 
 msgid "Uses the top screen's brightness. Turn off Match screen brightness to set it separately"
 msgstr "使用上屏的亮度。要单独设置，请关闭“统一屏幕亮度”"
@@ -3549,9 +3326,6 @@ msgstr "游戏在哪块屏幕上。"
 msgid "Which screens have a bezel."
 msgstr "哪些屏幕有边框。"
 
-msgid "with"
-msgstr "带"
-
 #, c-format
 msgid "with %s"
 msgstr "%s"
@@ -3575,20 +3349,8 @@ msgstr "开启自动检查后，GBA DS 每天在打开游戏列表时检查一�
 msgid "With both screens on one display, how much space the second screen gets."
 msgstr "在一块屏幕上显示两个画面时，副屏占多大空间。"
 
-msgid "With Four buttons picked under Controls in the quick bar, the four-button layout is used instead."
-msgstr "在快捷栏的“控制”里选择“四键”后，改用四键布局。"
-
-msgid "With FPS picked under Controls in the quick bar, the two-stick layout is used instead while you play."
-msgstr "在快捷栏的“控制”里选择“FPS”后，游玩时改用双摇杆布局。"
-
 msgid "With one display, show the game alone (flip to the second screen) or both screens on it."
 msgstr "只有一块屏幕时，仅显示游戏（可切换到副屏），或同时显示两个画面。"
-
-msgid "With SNES picked under Controls in the quick bar, the SNES layout is used instead in levels."
-msgstr "在快捷栏的“控制”里选择“SNES”后，在关卡中改用 SNES 布局。"
-
-msgid "With SNES picked under Controls in the quick bar, the SNES layout is used instead while you play."
-msgstr "在快捷栏的“控制”里选择“SNES”后，游玩时改用 SNES 布局。"
 
 msgid "With tags, like (USA)"
 msgstr "带标签，如 (USA)"
@@ -3596,9 +3358,6 @@ msgstr "带标签，如 (USA)"
 #, c-format
 msgid "with the unchanged game (%s)"
 msgstr "未改动的游戏（%s）"
-
-msgid "without"
-msgstr "不带"
 
 msgid "without the patches on"
 msgstr "没开补丁的 ROM"
@@ -3659,9 +3418,6 @@ msgstr "由浏览器下载"
 
 msgid "Your own and scraped logos on the second screen."
 msgstr "副屏上显示你自己的或刮削来的徽标。"
-
-msgid "your place is saved"
-msgstr "当前位置已保存"
 
 msgid "Your place is saved first, because Save on quit is on."
 msgstr "会先保存当前进度，因为“退出时保存”已开启。"
