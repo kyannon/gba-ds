@@ -99,6 +99,7 @@ extern const LogoMask logoMaskDKE, logoMaskDKD, logoMaskDKJL, logoMaskDKJD;
  * lettering alone, without the kanji and the title picture behind it */
 extern const LogoMask logoMaskYSCE, logoMaskYSCP, logoMaskRSD, logoMaskYSCJ, logoMaskRSDJ;
 extern const LogoMask logoMaskKTT, logoMaskKTTJ; /* Kirby Tilt 'n' Tumble, KTT-1 */
+extern const LogoMask logoMaskTCG, logoMaskTCG2, logoMaskTCG2E; /* Pokemon Trading Card Game, TCG-7; Pokemon Card GB 2 and its translation, TCG2-7 */
 /* Tom and Jerry in Infurnal Escape (USA, Europe): the first title card's TOM and JERRY (TJ-1) */
 extern const LogoMask logoMaskTJ, logoMaskTJP;
 /* The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering painted into the title's glow (TSB-1) */

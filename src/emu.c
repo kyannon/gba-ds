@@ -982,6 +982,11 @@ EmuGbMem emu_gb_mem(Emu* e) {
 	return m;
 }
 
+uint16_t emu_gb_sp(Emu* e) {
+	if (!e->core || e->platform != mPLATFORM_GB) return 0;
+	return ((struct GB*) e->core->board)->cpu->sp;
+}
+
 static bool gb_is_at(const struct GB* gb, const EmuGbAt* at) {
 	return gb->cpu->pc == at->pc && (at->pc < 0x4000 || gb->memory.currentBank == at->bank);
 }

@@ -282,6 +282,8 @@ typedef struct {
 	uint16_t* pal;                          /* 32 colours of the background, 32 of the sprites */
 } EmuGbMem;
 EmuGbMem emu_gb_mem(Emu* e);
+/* a Game Boy core's stack pointer: which routine waits for the next frame is on its stack (poketcg.inc); 0 for a GBA core */
+uint16_t emu_gb_sp(Emu* e);
 /* A copy's routine called with no time passing and no interrupts, its screen reading as off: at most `ticks` machine
  * cycles of it now; true once it has returned. *busy: false to start it, true while there is more of it to run. */
 bool emu_gb_call(Emu* e, EmuGbAt at, const EmuGbAt* skip, int nskip, long ticks, bool* busy);

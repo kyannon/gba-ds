@@ -39,6 +39,8 @@ full-screen title picture rather than drawn on a layer of their own.
         its title card, see rcr_jpn)
     tools/make_logo_masks.py SSS=B3GE.png  (Sigma Star Saga: the title frame at the logo's frame, see sss)
     tools/make_logo_masks.py SSF2=AXRE.png SSF2X=AXRJ.png  (Super Street Fighter II: the title frame, see ssf2)
+    tools/make_logo_masks.py TCG=c6ge.fg.png TCG2=cbav.fg.png TCG2E=cgmp.fg.png  (Pokemon Trading Card Game and
+        Pokemon Card GB 2, in Japanese and with the English translation: GBADS_LOGO_DEBUG's .fg.png, see tcg)
     tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
         of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
         are given with it)
@@ -1968,6 +1970,19 @@ def ktt(a, lines=None):
     return out
 
 
+def tcg(a, last):
+    """Pokemon Trading Card Game's title and its sequel's (layer 0; the Game Boy's picture at 40,8): everything down to
+    row `last` but the background, the corner's colour reached from the picture's edges through itself (TCG-7, TCG2-7).
+    The same colour shut in by the logo (the Poke Ball's white, the letters' insides) is the logo's."""
+    box = np.zeros((H, W), bool)
+    box[8:152, 40:200] = True
+    lab, _ = ndimage.label((a == a[9, 41]).all(2) & box)
+    edge = set(np.unique(np.r_[lab[8, 40:200], lab[151, 40:200], lab[8:152, 40], lab[8:152, 199]])) - {0}
+    keep = box & ~np.isin(lab, list(edge))
+    keep[last + 1:, :] = False
+    return keep
+
+
 def ktt_usa(a):
     return ktt(a, (186, 200, 48, 64))
 
@@ -2608,7 +2623,8 @@ MASKS = (("TMNT", tmnt), ("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("L
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
          ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
          ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),
-         ("KTT", ktt_usa), ("KTTJ", ktt),
+         ("KTT", ktt_usa), ("KTTJ", ktt), ("TCG", lambda a: tcg(a, 119)), ("TCG2", lambda a: tcg(a, 112)),
+         ("TCG2E", lambda a: tcg(a, 112)),
          ("TJ", tj), ("TJP", tj),
          ("MPL", lambda a: mpl(a, FRAMES["MPLL"])), ("MPLP", lambda a: mpl_eur(a, FRAMES["MPLPL"])),
          ("M3", lambda a: mother3(a, FRAMES["M3L"])), ("PMDJ", lambda a: pmd_jpn(a, FRAMES["PMDJL"])),
