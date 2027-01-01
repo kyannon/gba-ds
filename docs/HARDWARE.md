@@ -456,3 +456,11 @@ reports ("Known as") and Map Buttons' comment name the device by, in order
 3. A row on `wiki/Supported-hardware.md`, status *In progress* until released.
 4. Its screens in `docs/devices.csv` and `ui.c` `knownDevices[]` if it has two.
 5. At the merge: the status and version on the wiki row.
+
+- **Pictures' memory.** Every picture shares 12 MiB (linear memory), and the 480x320 picture behind a game's HUD needs 1 MiB
+  in one piece. Pictures that only the menus draw are let go while a game is played (`ui.c` `ui_menu_pictures_drop`,
+  called from `game.c`), and a screen that loads the built-in images outside the menus lets them go as it closes
+  (`library_controls_ask`). When a picture still has no room, the spare copies pictures are sent through are freed and it's
+  tried again (`3ds/ctr/sdl_ctr.c` `stages_drop`). The log says what holds the memory, every 15 seconds and as a game closes: that
+  last line should say 0 pictures. Found Dec 31, 2026: what the menus had left there kept Super Mario Advance 2's second screen
+  black in levels, as the second game of a session.
