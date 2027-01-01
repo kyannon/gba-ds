@@ -77,6 +77,9 @@ gbahawk)
 	sed -i 's/sizeof int32_t \*/sizeof(int32_t) */' "$DIR"/build/*Core.h
 	# (each read of the buttons said, with where it's from: movie_readers.h)
 	sed -i 's/Is_Lag = false; break;/Is_Lag = false; gbaKeyRead(); break;/; 0,/^#include/s/^#include/void gbaKeyRead();\n#include/' "$DIR/build/GBA_System.h"
+	# (and each instruction as it's taken up, and the clock's step, for its states)
+	sed -i 's/inline void Single_Step/void Single_Step/; /^\t*void cpu_Decode_\(ARM\|TMB\)()/{n;s/{/{ gbaNext();/}; 0,/^#include/s/^#include/void gbaNext();\n#include/' "$DIR/build/GBA_System.h"
+	sed -i 's/inline void GBA_System::Single_Step/void GBA_System::Single_Step/' "$DIR/build/GBA_System.cpp"
 	F="-O2 -w -fpermissive -std=gnu++17 -Dprintf_s=snprintf -I$DIR/build -Itools"
 	# shellcheck disable=SC2086
 	g++ $F -DGBAHAWK tools/movie_ref_other.cpp "$DIR/build/GBA_System.cpp" -o build/host/movie-ref-gbahawk
