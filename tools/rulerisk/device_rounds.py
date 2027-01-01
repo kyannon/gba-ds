@@ -166,6 +166,7 @@ ROUNDS = {
 		("2026-12-24", "side build 19 (0db02ce3), 1-3", 1),  # the snowball painted over by the fill (6df537db)
 		("2026-12-31", "side build (a9224c20), the full screen patch v1.0", 0),  # "the test build works and the IPS is good enough for now"
 		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
+		("2026-12-31", "v2.0, world 2", 1),  # the gold bars' edges on the game screen (42d40187)
 	],
 	"custom-robo-gx": [
 		("2026-12-05", "build 1", 0),  # the owner: every device test worked as described
