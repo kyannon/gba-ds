@@ -711,6 +711,14 @@ FIXES = {
 	"33663582": ("castlevania-aria-of-sorrow", "LOGO", "CONTENT"),  # device (the owner, Dec 27): the subtitle's band cut into
 	"33663582/2": ("pokemon-pinball", "LOGO", "CONTENT"),  # device: a notch at the top of the P, Europe only
 	"aa23ec89": ("ace-combat-advance", "LOGO", "RANGE"),  # device (the owner, Dec 29): the E's middle bar, painted in grey, lost
+	"48dcdaae": ("crash-bandicoot-purple", "RAM", "WRONGVAR"),  # a recorded run: the "place" was the music's pattern: minigames' counts on neither screen
+	"48dcdaae/2": ("crash-bandicoot-purple", "RAM", "WRONGVAR"),  # a recorded run: the same value as the area: another backdrop at each part of the tune
+	"48dcdaae/3": ("crash-bandicoot-purple", "TIM", "RACE"),  # a recorded run: four tries in a fade put the next off for ten seconds in a new world
+	"48dcdaae/4": ("max-payne", "OAM", "INCOMPLETE"),  # a recorded run: the hurt flash's pieces at x 0 stayed on the game screen
+	"48dcdaae/5": ("max-payne", "PIX", "OVERLOAD"),  # a recorded run: an explosion's red flash read as a fade to black
+	"48dcdaae/6": ("wario-land-4", "OAM", "OVERLOAD"),  # a recorded run: the Golden Diva's mask in the HUD's rows and palette
+	"48dcdaae/7": ("duke-nukem-advance", "TIM", "STICKY"),  # a recorded run: the page as dark through a conversation as the fade before it left it
+	"48dcdaae/8": ("duke-nukem-advance", "RAM", "OVERLOAD"),  # a recorded run: 8 frames of play in the black before a level's conversation: no logo
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -1413,4 +1421,12 @@ FIX_DETAIL = {
 	"b61b9f6e/2": dict(rule="TGR-4", fix="patch"),  # 1st to 8th's sprites checked
 	"b61b9f6e/3": dict(rule="TGR-4", fix="patch"),
 	"aa23ec89": dict(rule="ACA-1", fix="patch"),  # the greys beside the white kept, the border drawn
+	"48dcdaae": dict(rule="CBP-2", fix="sturdy"),
+	"48dcdaae/2": dict(rule="CBP-8", fix="sturdy"),
+	"48dcdaae/3": dict(rule="CBP-7", fix="sturdy"),
+	"48dcdaae/4": dict(rule="MP-3/flash", fix="patch"),
+	"48dcdaae/5": dict(rule="MP-3/fade", fix="sturdy"),
+	"48dcdaae/6": dict(rule="WL4-9", fix="sturdy"),
+	"48dcdaae/7": dict(rule="DNA-2", fix="sturdy"),
+	"48dcdaae/8": dict(rule="DNA-5", fix="sturdy"),
 }
