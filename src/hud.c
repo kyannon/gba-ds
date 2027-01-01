@@ -3574,7 +3574,10 @@ void update_hud(void) {
 		if (race && !wasOn) {
 			still.look = true;
 			/* (the same place after all keeps it: F-Zero: Maximum Velocity's YOU LOST, once the wreck has been circled) */
-			if (h->still.anew && !h->card.tile && !hud.hudShown && !still.loaded && (h->still.frame || h->still.place[0].addr || still_sig(&h->still) != still.sig)) {
+			/* (a whole-screen card is the last act's too: the next one may be skipped, and never seen: Sonic Advance 2, SA2-2) */
+			const bool cards = h->card.whole && !h->card.drop[0].addr;
+			if (h->still.anew && (!h->card.tile || cards) && !hud.hudShown && !still.loaded && (cards || h->still.frame || h->still.place[0].addr || still_sig(&h->still) != still.sig)) {
+				if (cards) hud.cardHave = false;
 				still.box[0] = GBA_W, still.box[1] = GBA_H, still.box[2] = still.box[3] = -1;
 				hud.hudBackValid = still.have = still.again = false, still.quick = true, still.last = -1, still.tries = 0;
 			}

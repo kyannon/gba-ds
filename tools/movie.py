@@ -6,7 +6,10 @@ movie.py keys MOVIE OUT [--drop N] [--after N]
                                           one line per frame, the keys as hex, for movie-ref (N frames
                                           left out at the start; N more with nothing held at the end)
 movie.py harness KEYS OUT [--shots N]     a script for build/host/harness (a picture every N frames)
-movie.py app KEYS OUT [--shots N]         a script for the app's --input-script (a picture every N frames)
+movie.py app KEYS OUT [--shots N] [--buffered]
+                                          a script for the app's --input-script (a picture every N frames);
+                                          --buffered: for a game with the frame buffer always on (the pinball
+                                          games, DK: King of Swing), which takes the keys a frame later still
 
 MOVIE: .bk2 / .gbmv (BizHawk, GBAHawk), .vbm (VisualBoyAdvance-rr), from power-on (a .vbm also from a battery save).
 """
@@ -133,6 +136,7 @@ def main():
     ap.add_argument("--drop", type=int, default=0)
     ap.add_argument("--after", type=int, default=0)
     ap.add_argument("--shots", type=int, default=0)
+    ap.add_argument("--buffered", action="store_true")
     ap.add_argument("--part", type=int, help="of a movie that switches the console off and on: the stretch to play, from 1")
     a = ap.parse_args()
     if a.what != "info" and not a.out:
@@ -175,7 +179,7 @@ def main():
         if not app:
             out.append("hold %s %d" % (names(fr[i]), j - i))
         elif fr[i] != last:
-            out.append("%d %s" % (i + 1, names(fr[i])))
+            out.append("%d %s" % (i + (not a.buffered), names(fr[i])))
             last = fr[i]
         i = j
     if app:

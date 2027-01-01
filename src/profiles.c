@@ -11810,6 +11810,24 @@ static uint32_t sa3_virt(Emu* e, uint32_t addr) {
 	return 0;
 }
 
+/* Sonic Advance 2: whether the display is a level's (SA2-3, SA2-9). Mode 0, with
+ * BG1-3 as a rule; without BG1 in Sky Canyon's boss fight (0x1C40 to 0x3D40); without BG3, or a window, in
+ * Egg Utopia's open space (0x1740), only with the HUD's ring box there (the language menu and character
+ * select have the same layers, in a window). Not with window 1 (a new character's picture, the ending) */
+#define SA2_V_LEVEL 0xF0000171
+static uint32_t sa2_virt(Emu* e, uint32_t addr) {
+	if (addr != SA2_V_LEVEL) return 0;
+	const uint16_t d = emu_read16(e, 0x04000000);
+	if ((d & 0x0E07) == 0x0E00) return 1;
+	if ((d & 0x4E07) == 0x0C00) return 1;
+	if ((d & 0x6E07) != 0x0600) return 0;
+	for (int i = 0; i < 128; ++i) {
+		const uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000000 + i * 8 + 2), a2 = emu_read16(e, 0x07000000 + i * 8 + 4);
+		if (a0 == 0x4000 && a1 == (0xC000 | 0x1FD) && (a2 & 0xFC00) == 0x6000) return 1; /* (64x32 at -3, 0, palette 6) */
+	}
+	return 0;
+}
+
 /* ---------------------------------------------------------- Mega Man Battle Network
  *
  * Walking about, the second screen is MegaMan's status and money in one
@@ -17549,6 +17567,9 @@ static const uint32_t soiSparxStores[] = { 0x08045930, 0x0804594E };
 
 static uint32_t soi_sparx(Emu* e) {
 	if (memcmp(e->gameCode, "ASYE", 4) || emu_read8(e, SOI_SCENE) != 3) return 0;
+	/* (the pointer isn't cleared as a Sparx level is left: every flight and speedway after it has it too, over something else's
+	 * data. A Sparx level's BG0 and BG3 are its own: 0x1F02 and 0x1C04, the flight's 0x1F0C and 0x3C03) */
+	if (emu_io16(e, 0x08) != 0x1F02 || emu_io16(e, 0x0E) != 0x1C04) return 0;
 	uint32_t s = emu_read32(e, SOI_SPARX);
 	return s >= 0x03000000 && s < 0x03007F00 ? s : 0;
 }
@@ -17652,6 +17673,10 @@ static void* soi_worker(void* arg) {
 		emu_state_load(e, st);
 		emu_frame_blind(e, 0);
 	}
+	/* a portal's name or someone talking, in a box over the bottom of the screen: the game turns its layers off for it on the
+	 * line it starts (VCOUNT's interrupt, off here), and it would be on every screen of the map */
+	emu_io_write16(e, 0x200, emu_io16(e, 0x200) & ~4u);
+	emu_io_write16(e, 0x48, 0x003F); /* (and window 0, the black rows above the box, with every layer in it) */
 	/* the camera held still: the stm that copies its target over its place blanked (mov r8, r8) */
 	emu_write16(e, soi_stm_at(e), 0x46C0);
 	uint32_t c = soi_cam(e);
@@ -27887,6 +27912,7 @@ static const MapProfile profiles[] = {
 		.codes = { "A2NE", "A2NP" },
 		.title = "Sonic Advance 2",
 		.logoOnly = true,
+		.virt = sa2_virt,
 		/* the title: SONIC ADVANCE 2 (BG2 alone; the sky BG1, the
 		 * copyright lines BG0). From power-on with no save: the language
 		 * menu (A), name entry (a letter, START to END, A), the intro */
@@ -27894,26 +27920,28 @@ static const MapProfile profiles[] = {
 		                     { K_A, 5 }, { 0, 11 }, { K_START, 7 }, { 0, 32 }, { K_A, 8 }, { 0, 1000 } },
 		          .mask = &logoMaskSA2, .rev = 1 },
 		.hud = {
-			/* in a level: mode 0 with BG1-3 (BG0 goes off with water on
-			 * screen, SA2-7; the language menu has BG0-2, the rest mode 1) */
-			.on = { { 0x04000000, 0x0E07, 0x0E00, 2 } },
-			/* the rings, score and time (in an act tiles 484-547 with
-			 * Sonic, Knuckles and Amy, 500-563 with Cream and Tails: the
-			 * digits, the ring box and icon; in a boss fight 704-783, not
-			 * 64x64: the countdown's START!! is from tile 740;
-			 * palette 7: the count flashing red at no rings); the lives
-			 * (the face, palette 0: 508, 524 or 728; the count). The
-			 * character is palette 0 from tile 0; all at priority 0 (not the
-			 * rings' sparkles, palette 7 from tile 760 at priority 1) */
-			.objs = { { -16, -16, 160, 32, 480, 563, 0, 1u << 6 | 1u << 7 },
-			          { -16, -16, 160, 32, 704, 783, 0, 1u << 6 | 1u << 7, 0, 0xFFFFu & ~(1u << 3) },
-			          { -16, 130, 48, 159, 464, 767, 0, 1u << 0 },
+			/* in a level (SA2-7, SA2-9) */
+			.on = { { SA2_V_LEVEL, 0, 1, 1 } },
+			/* the rings, score and time: the digits (8x16), the ring box
+			 * (64x32) and icon (16x16), the special rings' dots (8x8, row
+			 * 31), always in the same places. Their tiles go by what was
+			 * loaded first: from 484 in an act, 536 to 866 in the demo and
+			 * the boss fights. Not 64x64: the countdown's START!! rises
+			 * through. Palette 7: the count flashing red at no rings; the
+			 * lives (the face, palette 0, 16x16; the count). The character
+			 * is palette 0 from tile 0; all at priority 0 (not the rings'
+			 * sparkles, palette 7 from tile 760 at priority 1) */
+			.objs = { { -16, -16, 160, 32, 464, 1023, 0, 1u << 6 | 1u << 7, 0, 1u << 0 | 1u << 1 | 1u << 7 | 1u << 8 },
+			          { -16, 130, 48, 159, 464, 1023, 0, 1u << 0, 0, 1u << 1 },
 			          { -16, 130, 48, 159, 464, 1023, -1, 1u << 6 } },
+			/* the game going to white and back (a boss blown up, an act left for its special stage), its counters standing
+			 * still: held as they were, not white shapes of them (SA2-3) */
+			.freeze = { { 0x04000050, 0x00C0, 0x0080, 2 }, { 0x04000054, 0x001F, 1, 2, true, 31, true } },
 			/* the zone card: the whole screen, once settled, its emblem face on
 			 * with its ring of ticks full (SA2-2) */
-			/* the swirl: tile 464 (480 with Cream and Tails), priority 0
-			 * (the bosses use palette 8 from tile 464 at priority 2) */
-			.card = { .tile = 464, .tileMax = 480, .pal = 8, .prio1 = 0 + 1, .whole = true, .at = 61 },
+			/* the swirl: tile 464 (480 with Cream and Tails, 532 in the demo), priority 0
+			 * (the bosses use palette 8 from tile 464 at priorities 1 and 2) */
+			.card = { .tile = 464, .tileMax = 532, .pal = 8, .prio1 = 0 + 1, .whole = true, .at = 61 },
 			/* where the card has nothing, and with no card seen: the zone without its sprites, dimmed (SA2-2) */
 			.still = { .layers = 0xF, .dim = 50, .anew = true },
 			.black = true,
