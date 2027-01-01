@@ -20,10 +20,6 @@
 /* how many times larger a filter makes the picture (0: not an upscaler) */
 int upscale_factor(int filter);
 
-/* Whether ren can run upscalers at all (an OpenGL ES 2 renderer); the first
- * call for a renderer sets it up and logs the result. */
-bool upscale_ready(SDL_Renderer* ren);
-
 /* How a filter suits ren's GPU (the menus grey and explain by it):
  *   FITS: runs (or isn't an upscaler);
  *   UNTRIED: a heavy filter on a GPU not tried: runs, may not hold full speed;

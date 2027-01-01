@@ -1013,13 +1013,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 			        gameCode, romPath, romCrc, w, h, dist / 1000, dist % 1000);
 			unlike_mark(outPng, romPath);
 			free(rgba);
-			free(back);
-			free(fg);
-			free(opaque);
-			free(inMask);
-			free(title);
-			free(soft);
-			return false;
+			goto out;
 		}
 		/* (the temporary file is this process's and this copy of the code's
 		 * own: two copies of a libretro core, RetroArch's run-ahead one, can
@@ -1040,6 +1034,7 @@ static bool extract(const char* romPath, const char* gameCode, const char* outPn
 		fprintf(stderr, "logo: %s not found on the title screen (%d px)\n", gameCode, count);
 		failed_mark(outPng, true); /* (not again at every start: logo_failed) */
 	}
+out:
 	free(back);
 	free(fg);
 	free(opaque);

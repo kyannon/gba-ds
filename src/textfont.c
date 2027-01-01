@@ -222,10 +222,6 @@ static bool ctr_render(const CtrFont* f, int capPx, const char* text, TfBitmap* 
 }
 /* (pixfont upright and one weight for both styles, as the 3DS's other small sizes: bold doubled up came out
  * blotchy) */
-static int pix_width(const PixFont* f, int font, const char* text) {
-	(void) font;
-	return pixfont_width(f, text);
-}
 static bool pix_render_k(const PixFont* f, int k, int capPx, const char* text, TfBitmap* out) {
 	int pad = k, w = pixfont_width(f, text) * k + pad * 2 + 3 * k, h = (f->height + 2) * k, base = (f->cap + 1) * k;
 	uint8_t* a = calloc((size_t) w * h, 1);
@@ -248,29 +244,6 @@ static bool pix_render_k(const PixFont* f, int k, int capPx, const char* text, T
 	out->baseline = base + (capPx - f->cap * k) / 2;
 	return true;
 }
-static bool pix_render(const PixFont* f, int font, int capPx, const char* text, TfBitmap* out) {
-	int pad = 1, w = pix_width(f, font, text) + pad * 2 + 3, h = f->height + 2, base = f->cap + 1;
-	uint8_t* a = calloc((size_t) w * h, 1);
-	if (!a) return false;
-	int x = pad;
-	for (const unsigned char* p = (const unsigned char*) text; *p; ++p) {
-		if (*p == ' ') {
-			x += f->space;
-			continue;
-		}
-		const PixGlyph* g = &f->g[*p - 32];
-		for (int y = 0; y < f->height && y < 9; ++y)
-			for (int c = 0; c < g->w; ++c)
-				if (g->row[y] & (1u << (g->w - 1 - c))) {
-					a[(y + 1) * w + x + c] = 255;
-				}
-		x += g->w + 1;
-	}
-	out->alpha = a, out->w = w, out->h = h, out->left = pad;
-	out->baseline = base + (capPx - f->cap) / 2;
-	return true;
-}
-
 static float scale_for(const Face* f, int capPx) {
 	return (float) capPx / (float) f->capUnits;
 }
@@ -280,7 +253,7 @@ int tf_width(int font, int capPx, const char* text) {
 	if (font < 0 || font >= TF_COUNT || !ready[font] || !text) return 0;
 	if (pixelMode) {
 		const PixFont* pf = pix_font(capPx, text);
-		if (pf) return pix_width(pf, font, text);
+		if (pf) return pixfont_width(pf, text);
 		int k = pix_double(capPx, text, &pf);
 		if (k) return pixfont_width(pf, text) * k;
 		const CtrFont* cf = ctr_font(font, capPx < 8 ? 8 : capPx);
@@ -308,7 +281,7 @@ bool tf_render(int font, int capPx, const char* text, TfBitmap* out) {
 	if (font < 0 || font >= TF_COUNT || !ready[font] || !text || capPx <= 0) return false;
 	if (pixelMode) {
 		const PixFont* pf = pix_font(capPx, text);
-		if (pf) return pix_render(pf, font, capPx, text, out);
+		if (pf) return pix_render_k(pf, 1, capPx, text, out);
 		int k = pix_double(capPx, text, &pf);
 		if (k) return pix_render_k(pf, k, capPx, text, out);
 		const CtrFont* cf = ctr_font(font, capPx < 8 ? 8 : capPx);

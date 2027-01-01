@@ -15,4 +15,8 @@
 int http_get(const char* url, const char* userAgent, int timeoutSec, const char* outPath, char** body, size_t* len,
              char* err, size_t errSize, volatile bool* cancel);
 
+const char* http_user_agent(void); /* GBADS/<version> */
+/* a path under base as a URL: everything but letters, digits and the characters in keep escaped */
+void http_url(const char* base, const char* path, const char* keep, char* out, size_t size);
+
 #endif

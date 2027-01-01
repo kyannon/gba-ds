@@ -10,7 +10,6 @@
 #define STBI_ONLY_PNG
 #define STBI_ONLY_BMP
 #define STBI_ONLY_JPEG /* scraped logos (GEN-11) */
-#define STBI_NO_STDIO_WARNINGS
 #include "stb_image.h"
 #pragma GCC diagnostic pop
 
@@ -61,6 +60,17 @@ static unsigned char* read_all(const char* path, size_t* size) {
 	return b;
 }
 
+/* stb's pixels (freed; NULL: none) as a surface */
+static SDL_Surface* from_stb(unsigned char* px, int w, int h) {
+	if (!px) return NULL;
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
+	if (s) {
+		for (int y = 0; y < h; ++y) memcpy((Uint8*) s->pixels + y * s->pitch, px + y * w * 4, w * 4);
+	}
+	stbi_image_free(px);
+	return s;
+}
+
 /* Returns an RGBA32 surface (caller frees) or NULL. */
 SDL_Surface* image_load(const char* path) {
 	unsigned char head[12] = { 0 };
@@ -79,13 +89,7 @@ SDL_Surface* image_load(const char* path) {
 	}
 	int w, h, n;
 	unsigned char* px = stbi_load(path, &w, &h, &n, 4);
-	if (!px) return NULL;
-	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
-	if (s) {
-		for (int y = 0; y < h; ++y) memcpy((Uint8*) s->pixels + y * s->pitch, px + y * w * 4, w * 4);
-	}
-	stbi_image_free(px);
-	return s;
+	return from_stb(px, w, h);
 }
 
 /* Why image_load(path) gave nothing, in a few words for the log: a format
@@ -109,11 +113,5 @@ SDL_Surface* image_load_mem(const unsigned char* data, size_t size) {
 	if (is_webp(data, size)) return webp_load(data, size);
 	int w, h, n;
 	unsigned char* px = stbi_load_from_memory(data, (int) size, &w, &h, &n, 4);
-	if (!px) return NULL;
-	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
-	if (s) {
-		for (int y = 0; y < h; ++y) memcpy((Uint8*) s->pixels + y * s->pitch, px + y * w * 4, w * 4);
-	}
-	stbi_image_free(px);
-	return s;
+	return from_stb(px, w, h);
 }

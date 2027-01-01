@@ -1,5 +1,27 @@
 #include "http.h"
+#include "http_curl.h"
 #include "i18n.h"
+
+#include <stdio.h>
+#include <string.h>
+
+const char* http_user_agent(void) {
+#ifdef GBADS_VERSION
+	return "GBADS/" GBADS_VERSION;
+#else
+	return "GBADS";
+#endif
+}
+
+void http_url(const char* base, const char* path, const char* keep, char* out, size_t size) {
+	size_t n = (size_t) snprintf(out, size, "%s", base);
+	for (const char* p = path; *p && n + 4 < size; ++p) {
+		unsigned char c = (unsigned char) *p;
+		if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || strchr(keep, c)) out[n++] = (char) c;
+		else n += (size_t) snprintf(out + n, size - n, "%%%02X", c);
+	}
+	out[n < size ? n : size - 1] = 0;
+}
 
 #if !defined(__ANDROID__) && !defined(__wasi__)
 
@@ -7,6 +29,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
+#include <pthread.h>
 #include <signal.h>
 #include <spawn.h>
 #include <stdio.h>
@@ -17,7 +40,7 @@
 
 extern char** environ;
 
-static bool have_curl_program(void) {
+bool have_curl_program(void) {
 	static int found = -1;
 	if (found >= 0) return found;
 	found = 0;
@@ -167,31 +190,15 @@ static int curl_program(const char* url, const char* ua, int timeout, const char
 
 /* ------------------------------------------------------------ libcurl */
 
-typedef void CURL;
-struct curl_slist;
-static struct {
-	bool tried, ok;
-	CURL* (*easy_init)(void);
-	int (*easy_setopt)(CURL*, int, ...);
-	int (*easy_perform)(CURL*);
-	int (*easy_getinfo)(CURL*, int, ...);
-	void (*easy_cleanup)(CURL*);
-	struct curl_slist* (*slist_append)(struct curl_slist*, const char*);
-	void (*slist_free_all)(struct curl_slist*);
-	const char* (*easy_strerror)(int);
-} lc;
-enum {
-	LC_WRITEDATA = 10001, LC_URL = 10002, LC_TIMEOUT = 13, LC_USERAGENT = 10018, LC_HTTPHEADER = 10023,
-	LC_FOLLOWLOCATION = 52, LC_NOSIGNAL = 99, LC_CAINFO = 10065, LC_WRITEFUNCTION = 20011, LC_INFO_RESPONSE_CODE = 0x200002
-};
-static SDL_mutex* lcLock;
+static LibCurl lc;
+static pthread_mutex_t lcLock = PTHREAD_MUTEX_INITIALIZER;
 
-static bool libcurl_load(void) {
-	if (lc.tried) return lc.ok;
+static void load(void) {
 	lc.tried = true;
 	void* h = SDL_LoadObject("libcurl.so.4");
 	if (!h) h = SDL_LoadObject("libcurl.so");
-	if (!h) return false;
+	if (!h) return;
+	lc.found = true;
 	*(void**) &lc.easy_init = SDL_LoadFunction(h, "curl_easy_init");
 	*(void**) &lc.easy_setopt = SDL_LoadFunction(h, "curl_easy_setopt");
 	*(void**) &lc.easy_perform = SDL_LoadFunction(h, "curl_easy_perform");
@@ -204,13 +211,16 @@ static bool libcurl_load(void) {
 	lc.ok = lc.easy_init && lc.easy_setopt && lc.easy_perform && lc.easy_getinfo && lc.easy_cleanup && lc.slist_append &&
 	        lc.slist_free_all && lc.easy_strerror && global_init;
 	if (lc.ok) global_init(3); /* (CURL_GLOBAL_ALL) */
-	return lc.ok;
+}
+const LibCurl* libcurl_load(void) {
+	pthread_mutex_lock(&lcLock);
+	if (!lc.tried) load();
+	pthread_mutex_unlock(&lcLock);
+	return &lc;
 }
 
-typedef struct { char* buf; size_t len, cap; FILE* f; volatile bool* cancel; } Sink;
-
-static size_t sink_write(char* p, size_t sz, size_t n, void* ud) {
-	Sink* s = ud;
+size_t curl_sink_write(char* p, size_t sz, size_t n, void* ud) {
+	CurlSink* s = ud;
 	size_t k = sz * n;
 	if (s->cancel && *s->cancel) return 0;
 	if (s->f) return fwrite(p, 1, k, s->f);
@@ -228,11 +238,7 @@ static size_t sink_write(char* p, size_t sz, size_t n, void* ud) {
 
 static int libcurl_get(const char* url, const char* ua, int timeout, const char* part, char** body, size_t* len, char* err,
                        size_t errSize, volatile bool* cancel) {
-	if (!lcLock) lcLock = SDL_CreateMutex();
-	SDL_LockMutex(lcLock);
-	bool ok = libcurl_load();
-	SDL_UnlockMutex(lcLock);
-	if (!ok) {
+	if (!libcurl_load()->ok) {
 		snprintf(err, errSize, "%s", N_("no curl program and no libcurl"));
 		return -1;
 	}
@@ -241,7 +247,7 @@ static int libcurl_get(const char* url, const char* ua, int timeout, const char*
 		snprintf(err, errSize, "libcurl didn't start");
 		return -1;
 	}
-	Sink sink = { .cancel = cancel };
+	CurlSink sink = { .cancel = cancel };
 	if (part && !(sink.f = fopen(part, "wb"))) {
 		lc.easy_cleanup(c);
 		snprintf(err, errSize, "can't write %s", part);
@@ -255,7 +261,7 @@ static int libcurl_get(const char* url, const char* ua, int timeout, const char*
 	if (access("/etc/ssl/certs/ca-certificates.crt", R_OK) == 0) lc.easy_setopt(c, LC_CAINFO, "/etc/ssl/certs/ca-certificates.crt");
 	struct curl_slist* hdr = lc.slist_append(NULL, "Accept: application/vnd.github+json");
 	lc.easy_setopt(c, LC_HTTPHEADER, hdr);
-	lc.easy_setopt(c, LC_WRITEFUNCTION, sink_write);
+	lc.easy_setopt(c, LC_WRITEFUNCTION, curl_sink_write);
 	lc.easy_setopt(c, LC_WRITEDATA, &sink);
 	int rc = lc.easy_perform(c);
 	long code = 0;

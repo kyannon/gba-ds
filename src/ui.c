@@ -2116,17 +2116,9 @@ void ui_shader_setting(void) {
 static inline unsigned cc_key(uint32_t p) {
 	return (p >> 3 & 31) | (p >> 11 & 31) << 5 | (p >> 19 & 31) << 10;
 }
-bool ui_color_correct_on(void) {
-	return ccOn;
-}
 unsigned ui_color_serial(void) {
 	return ccOn ? lutSerial * 2 + 1 : 0;
 }
-uint32_t ui_color_correct(uint32_t p) {
-	if (!ccOn) return p;
-	return ccLut[cc_key(p)] | (p & 0xFF000000u);
-}
-
 /* A picture through the colour correction's table, alpha kept: its rows y0 to y1 - 1, `stride` pixels apart, w wide.
  * The last few pictures are kept with what they came to, as every pixel is a look-up (Klonoa with Color correction on
  * did some 270,000 a frame; the owner saw 10 to 15 frames a second lost on the RG DS Plus): a row the same as last time is
@@ -2746,10 +2738,6 @@ void ui_present(void) {
 #endif
 }
 
-SDL_Renderer* ui_ren(int screen) {
-	return views[screens[screen].view].ren;
-}
-
 /* align: where a picture shorter than the area goes (Screen.align) */
 static void fit_rect_at(const SDL_Rect* area, int w, int h, const char* mode, int align, SDL_Rect* out) {
 	if (!strcmp(mode, "stretch") || !strcmp(mode, "edges")) {
@@ -2819,6 +2807,16 @@ static SDL_Texture* pipe_target(int v, int w, int h) {
 	return e->tex;
 }
 
+/* a multiply mask's texture from its picture (freed) */
+static SDL_Texture* mask_texture(int v, SDL_Surface* s) {
+	SDL_Texture* t = SDL_CreateTextureFromSurface(views[v].ren, s);
+	SDL_FreeSurface(s);
+	if (!t) return NULL;
+	SDL_SetTextureBlendMode(t, SDL_BLENDMODE_MOD);
+	SDL_SetTextureScaleMode(t, SDL_ScaleModeNearest);
+	return t;
+}
+
 /* A multiply mask: each source pixel becomes a k x k cell whose right column
  * and bottom row are darkened, like the gaps between LCD pixels. Built once. */
 static SDL_Texture* pipe_grid(int v, int w, int h, int k, int strength) {
@@ -2841,13 +2839,7 @@ static SDL_Texture* pipe_grid(int v, int w, int h, int k, int strength) {
 			row[x] = 0xFF000000u | (c << 16) | (c << 8) | c;
 		}
 	}
-	e->tex = SDL_CreateTextureFromSurface(views[v].ren, s);
-	SDL_FreeSurface(s);
-	if (e->tex) {
-		SDL_SetTextureBlendMode(e->tex, SDL_BLENDMODE_MOD);
-		SDL_SetTextureScaleMode(e->tex, SDL_ScaleModeNearest);
-	}
-	return e->tex;
+	return e->tex = mask_texture(v, s);
 }
 
 /* Total gap length in [0, t): cells of size p whose last g * p is gap. */
@@ -2888,13 +2880,7 @@ static SDL_Texture* pipe_grid_fine(int v, int dw, int dh, int gw, int gh, int st
 		}
 	}
 	free(cx);
-	e->tex = SDL_CreateTextureFromSurface(views[v].ren, s);
-	SDL_FreeSurface(s);
-	if (e->tex) {
-		SDL_SetTextureBlendMode(e->tex, SDL_BLENDMODE_MOD);
-		SDL_SetTextureScaleMode(e->tex, SDL_ScaleModeNearest);
-	}
-	return e->tex;
+	return e->tex = mask_texture(v, s);
 }
 
 /* One of the other shaders' patterns at a point in a cell (u, v in 0..1,
@@ -2961,13 +2947,7 @@ static SDL_Texture* pipe_pattern(int v, int dw, int dh, int gw, int gh, int sh, 
 			row[x] = 0xFF000000u | r << 16 | g << 8 | b;
 		}
 	}
-	e->tex = SDL_CreateTextureFromSurface(views[v].ren, s);
-	SDL_FreeSurface(s);
-	if (e->tex) {
-		SDL_SetTextureBlendMode(e->tex, SDL_BLENDMODE_MOD);
-		SDL_SetTextureScaleMode(e->tex, SDL_ScaleModeNearest);
-	}
-	return e->tex;
+	return e->tex = mask_texture(v, s);
 }
 
 /* The chosen shader's mask for gw x gh cells over a dw x dh picture; kc: the
@@ -3506,10 +3486,6 @@ void ui_text(int screen, int x, int y, int px, const char* str, SDL_Color c) {
 		}
 	}
 	if (n) SDL_RenderFillRects(ren, rects, n);
-}
-
-void ui_text_center(int screen, int cx, int y, int px, const char* s, SDL_Color c) {
-	ui_text(screen, cx - ui_text_width(s, px) / 2, y, px, s, c);
 }
 
 SDL_Surface* image_load(const char* path); /* image.c */
@@ -4593,6 +4569,40 @@ int ui_fit_cap(int font, float cap, int maxW, const char* text) {
 	int c = (int) cap, least = (int) (cap * 3 / 5);
 	while (c > least && ui_font_width(font, c, text) > maxW) --c;
 	return c;
+}
+
+const char* const ui_icon_gear[] = {
+	"......XXXX......", "......XXXX......", "..XX.XXXXXX.XX..", "..XXXXXXXXXXXX..", "...XXXXXXXXXX...",
+	"..XXXX....XXXX..", "XXXXX......XXXXX", "XXXXX......XXXXX", "XXXXX......XXXXX", "XXXXX......XXXXX",
+	"..XXXX....XXXX..", "...XXXXXXXXXX...", "..XXXXXXXXXXXX..", "..XX.XXXXXX.XX..", "......XXXX......",
+	"......XXXX......", NULL,
+};
+void ui_art(int screen, const char* const* art, int x0, int y0, int px, SDL_Color c) {
+	for (int y = 0; art[y]; ++y)
+		for (int x = 0; art[y][x]; ++x) {
+			int from = x;
+			while (art[y][x] == 'X') ++x;
+			if (x > from) ui_fill(screen, (SDL_Rect) { x0 + from * px, y0 + y * px, (x - from) * px, px }, c);
+			if (!art[y][x]) break;
+		}
+}
+
+void ui_fit_text(char* out, size_t size, int font, int capPx, const char* s, int maxW) {
+	snprintf(out, size, "%s", s);
+	if (ui_font_width(font, capPx, out) <= maxW) return;
+	size_t n = strlen(out);
+	while (n > 0) {
+		do --n; while (n > 0 && ((unsigned char) out[n] & 0xC0) == 0x80); /* whole UTF-8 characters */
+		snprintf(out, size, "%.*s...", (int) n, s);
+		if (ui_font_width(font, capPx, out) <= maxW) return;
+	}
+}
+
+bool ui_released(Uint32* since, Uint32 now) {
+	for (int b = 0; b < B_COUNT; ++b)
+		if (btnNow[b]) return *since = 0, false;
+	if (!*since) *since = now;
+	return now - *since > 150;
 }
 
 void ui_upper(const char* s, char* out, size_t n) {

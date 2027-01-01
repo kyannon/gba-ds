@@ -301,9 +301,6 @@ msgstr "Si ya hay una partida junto a un juego, o en el otro formato, se copia l
 msgid "A to Z"
 msgstr "De A a Z"
 
-msgid "A: the one lit above. Y: all games. X: undo this game's value"
-msgstr "A: la iluminada arriba. Y: todos los juegos. X: deshacer el valor de este juego"
-
 msgid "ACHIEVEMENT UNLOCKED"
 msgstr "LOGRO DESBLOQUEADO"
 
@@ -349,15 +346,9 @@ msgstr "Ya tiene el valor de todos los juegos"
 msgid "Also per-game"
 msgstr "También por juego"
 
-msgid "Always"
-msgstr "Siempre"
-
 #, c-format
 msgid "Always on and applied first, RetroArch's way (a patch with the ROM's name). %s"
 msgstr "Siempre activado y aplicado primero, como en RetroArch (un parche con el nombre de la ROM). %s"
-
-msgid "Always on here"
-msgstr "Siempre activado aquí"
 
 msgid "Always on in this game, which needs it for full speed"
 msgstr "Siempre activado en este juego, que lo necesita para ir a toda velocidad"
@@ -404,25 +395,8 @@ msgstr "¿Seguro? Elígelo otra vez"
 msgid "Are you sure? Delete them"
 msgstr "¿Seguro? Borrarlos"
 
-#, c-format
-msgid "Are you sure? Press A to switch it %s now and carry on from here, Y to make more changes first, or B to cancel"
-msgstr "¿Seguro? Pulsa A para dejarlo %s ahora y seguir desde aquí, Y para hacer antes más cambios o B para cancelar"
-
-msgid "Are you sure? Press A to use them now and carry on from here, or B to cancel"
-msgstr "¿Seguro? Pulsa A para usarlos ahora y seguir desde aquí, o B para cancelar"
-
 msgid "Are you sure? Reset settings"
 msgstr "¿Seguro? Restablecer ajustes"
-
-msgid "Are you sure? Save your game first. Press A to download it, switch it on and restart, or B to cancel"
-msgstr "¿Seguro? Guarda antes tu partida. Pulsa A para descargarlo, activarlo y reiniciar, o B para cancelar"
-
-#, c-format
-msgid "Are you sure? Save your game first. Press A to restart %s it now, Y to make more changes first, or B to cancel"
-msgstr "¿Seguro? Guarda antes tu partida. Pulsa A para reiniciar %s ahora, Y para hacer antes más cambios o B para cancelar"
-
-msgid "Are you sure? Save your game first. Press A to restart now, or B to cancel"
-msgstr "¿Seguro? Guarda antes tu partida. Pulsa A para reiniciar ahora, o B para cancelar"
 
 msgid "Are you sure? Tap it again to delete every game's per-game settings. Anything else cancels."
 msgstr "¿Seguro? Tócalo otra vez para borrar los ajustes por juego de todos los juegos. Cualquier otra cosa lo cancela."
@@ -435,9 +409,6 @@ msgstr "Lo más rápido posible"
 
 msgid "As GBA"
 msgstr "Como GBA"
-
-msgid "As the game started"
-msgstr "Como al iniciar el juego"
 
 msgid "Attach it to a new issue on GitHub"
 msgstr "Adjúntalo a una incidencia nueva en GitHub"
@@ -457,12 +428,6 @@ msgstr "Autoguardado"
 
 msgid "Auto-load"
 msgstr "Carga automática"
-
-msgid "Auto-load: Off"
-msgstr "Carga automática: No"
-
-msgid "Auto-load: On"
-msgstr "Carga automática: Sí"
 
 msgid "Automatic"
 msgstr "Automático"
@@ -510,9 +475,6 @@ msgstr "Marco"
 msgid "Bezel colors"
 msgstr "Colores del marco"
 
-msgid "Bezel colors and logo"
-msgstr "Colores y logo del marco"
-
 msgid "Bezel logo"
 msgstr "Logo del marco"
 
@@ -551,9 +513,6 @@ msgstr "Los informes de errores no están disponibles en modo hardcore."
 
 msgid "Button layout"
 msgstr "Disposición de botones"
-
-msgid "Buttons"
-msgstr "Botones"
 
 msgid "Buttons mapped"
 msgstr "Botones asignados"
@@ -662,18 +621,8 @@ msgstr "Elegir la carpeta de GBA DS"
 msgid "Choose how to show both screens first"
 msgstr "Elige primero cómo mostrar las dos pantallas"
 
-msgid "Choose it again for hardcore. The game restarts, without cheats, loading or fast forward."
-msgstr "Elígelo otra vez para hardcore. El juego se reinicia, sin trucos, cargas ni avance rápido."
-
-#, c-format
-msgid "Choose it again to close %s (%s)"
-msgstr "Elígelo otra vez para cerrar %s (%s)"
-
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr "Elígelo otra vez para reiniciar: se pierde el progreso sin guardar"
-
-msgid "Choose it again to switch to casual. The game restarts."
-msgstr "Elígelo otra vez para pasar a casual. El juego se reinicia."
 
 msgid "Choose what each of this device's buttons does."
 msgstr "Elige qué hace cada botón de este dispositivo."
@@ -722,12 +671,6 @@ msgstr "color"
 
 msgid "Color correction"
 msgstr "Corrección de color"
-
-msgid "Color correction: Off"
-msgstr "Corrección de color: No"
-
-msgid "Color correction: On"
-msgstr "Corrección de color: Sí"
 
 msgid "Colors as they looked on a real GBA screen."
 msgstr "Los colores como se veían en una pantalla de GBA real."
@@ -857,15 +800,6 @@ msgstr "Personalizado"
 
 msgid "Custom logos"
 msgstr "Logos personalizados"
-
-msgid "Custom logos: Full detail"
-msgstr "Logos personalizados: Detalle completo"
-
-msgid "Custom logos: Not used"
-msgstr "Logos personalizados: Sin usar"
-
-msgid "Custom logos: Pixelated"
-msgstr "Logos personalizados: Pixelados"
 
 msgid "D-pad down"
 msgstr "Cruceta abajo"
@@ -1045,9 +979,6 @@ msgstr "Cada pestaña de Ajustes se abre con sus opciones avanzadas a la vista."
 msgid "External controller"
 msgstr "Mando externo"
 
-msgid "Fails"
-msgstr "Fallan"
-
 msgid "Fast (20 a second)"
 msgstr "Rápido (20 por segundo)"
 
@@ -1065,19 +996,6 @@ msgstr "El avance rápido no está disponible en modo hardcore."
 
 msgid "Fast forward on/off"
 msgstr "Avance rápido sí/no"
-
-#, c-format
-msgid "Fast forward: %dx"
-msgstr "Avance rápido: %dx"
-
-msgid "Fast forward: Max"
-msgstr "Avance rápido: Máx."
-
-msgid "Fast forward: Off"
-msgstr "Avance rápido: No"
-
-msgid "Fast forward: Off in hardcore"
-msgstr "Avance rápido: No en hardcore"
 
 msgid "Fast forwarding..."
 msgstr "Avance rápido..."
@@ -1135,15 +1053,6 @@ msgstr "Marco"
 msgid "Frame buffer"
 msgstr "Búfer de fotogramas"
 
-msgid "Frame buffer: Always on here"
-msgstr "Búfer de fotogramas: Siempre activado aquí"
-
-msgid "Frame buffer: Off"
-msgstr "Búfer de fotogramas: No"
-
-msgid "Frame buffer: On"
-msgstr "Búfer de fotogramas: Sí"
-
 msgid "From RetroArch's settings"
 msgstr "De los ajustes de RetroArch"
 
@@ -1157,9 +1066,6 @@ msgstr "Detalle completo"
 msgctxt "patch kind"
 msgid "full screen"
 msgstr "pantalla completa"
-
-msgid "Game"
-msgstr "Juego"
 
 msgid "Game 1"
 msgstr "Juego 1"
@@ -1409,17 +1315,8 @@ msgstr "gba_bios.bin no se puede usar ahora, así que los juegos usan la BIOS in
 msgid "Generated"
 msgstr "Generado"
 
-msgid "Get"
-msgstr "Obtener"
-
 msgid "Gets this game's cheats from libretro-database (CC BY-SA 4.0). The ones you have on stay on."
 msgstr "Obtiene los trucos de este juego de libretro-database (CC BY-SA 4.0). Los que tengas activados siguen activados."
-
-msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
-msgstr "Vuelve a descargar los trucos de este juego de libretro-database y reemplaza los descargados antes (CC BY-SA 4.0)"
-
-msgid "Gets this game's cheats from libretro-database, the same ones RetroArch uses (CC BY-SA 4.0)"
-msgstr "Obtiene los trucos de este juego de libretro-database, los mismos que usa RetroArch (CC BY-SA 4.0)"
 
 msgid "Go through first-time setup again (language, controls, screens, look, pages and games)."
 msgstr "Repite la configuración inicial (idioma, controles, pantallas, aspecto, páginas y juegos)."
@@ -1438,12 +1335,6 @@ msgstr "Hardcore está desactivado mientras se usa una app proxy de RetroAchieve
 
 msgid "Hardcore needs this game's achievements"
 msgstr "Hardcore necesita logros para este juego"
-
-msgid "Hardcore: Off"
-msgstr "Hardcore: No"
-
-msgid "Hardcore: On"
-msgstr "Hardcore: Sí"
 
 msgid "Heavy. Not yet tried on this device's graphics chip, so it may not run at full speed."
 msgstr "Pesado. Aún no se ha probado en el chip gráfico de este dispositivo, así que puede no ir a toda velocidad."
@@ -1624,12 +1515,6 @@ msgstr "Disposición"
 msgid "LCD ghosting"
 msgstr "Efecto fantasma LCD"
 
-msgid "LCD ghosting: Off"
-msgstr "Efecto fantasma LCD: No"
-
-msgid "LCD ghosting: On"
-msgstr "Efecto fantasma LCD: Sí"
-
 msgid "LCD grid"
 msgstr "Cuadrícula LCD"
 
@@ -1770,9 +1655,6 @@ msgstr "Haz un informe en cuanto veas el problema. Se queda en tu dispositivo ha
 msgid "Makes GBA DS ES-DE's emulator for Game Boy Advance games. For a game it doesn't support, pick another in ES-DE (the game's metadata > Alternative emulator)."
 msgstr "Hace de GBA DS el emulador de ES-DE para juegos de Game Boy Advance. Para un juego que no admita, elige otro en ES-DE (metadatos del juego > Emulador alternativo)."
 
-msgid "Map"
-msgstr "Mapa"
-
 msgid "Map buttons"
 msgstr "Asignar botones"
 
@@ -1787,15 +1669,6 @@ msgstr "Igualar proporciones"
 
 msgid "Match display rate"
 msgstr "Igualar frecuencia de pantalla"
-
-msgid "Match display rate: Off"
-msgstr "Igualar frecuencia de pantalla: No"
-
-msgid "Match display rate: Off for now"
-msgstr "Igualar frecuencia de pantalla: No por ahora"
-
-msgid "Match display rate: On"
-msgstr "Igualar frecuencia de pantalla: Sí"
 
 msgid "Match screen brightness"
 msgstr "Igualar el brillo de las pantallas"
@@ -1845,12 +1718,6 @@ msgstr "Más opciones (%d)"
 
 msgid "Motion blur for Game Boy games. The same as GBA games, none, light, flicker only, or long."
 msgstr "Desenfoque de movimiento en juegos de Game Boy. Como en los de GBA, ninguno, ligero, solo parpadeo o largo."
-
-msgid "Move"
-msgstr "Mover"
-
-msgid "Moving it. Press Up or Down, or tap where it goes, then A (or tap it again). Patches lower in the list are applied later"
-msgstr "Moviéndolo. Pulsa Arriba o Abajo, o toca adónde va, y luego A (o tócalo otra vez). Los parches de más abajo se aplican después"
 
 msgid "Moving things leave a short trail, like on a GBA."
 msgstr "Lo que se mueve deja un breve rastro, como en una GBA."
@@ -1950,9 +1817,6 @@ msgstr "Ninguno"
 
 msgid "None yet"
 msgstr "Aún ninguno"
-
-msgid "Not available"
-msgstr "No disponible"
 
 msgid "Not available in this game, which doesn't support the Super Game Boy"
 msgstr "No disponible en este juego, que no admite Super Game Boy"
@@ -2072,9 +1936,6 @@ msgstr "OmniScale"
 msgid "On"
 msgstr "Sí"
 
-msgid "on"
-msgstr "activado"
-
 msgid "on the D-pad"
 msgstr "en la cruceta"
 
@@ -2111,9 +1972,6 @@ msgstr "Solo en este juego"
 msgid "Only one screen, so nothing to move"
 msgstr "Solo hay una pantalla, así que no hay nada que mover"
 
-msgid "Only patches that are on have an order, and this is the only one"
-msgstr "Solo los parches activados tienen orden, y este es el único"
-
 msgid "Only shows the first time you play. B goes back."
 msgstr "Solo aparece la primera vez que juegas. B vuelve atrás."
 
@@ -2135,9 +1993,6 @@ msgstr "Abrir el menú rápido"
 msgid "Opens it in the pause menu."
 msgstr "Lo abre en el menú de pausa."
 
-msgid "Opens the bezel's colors, for the game or for all games"
-msgstr "Abre los colores del marco, para el juego o para todos"
-
 msgid "or"
 msgstr "o"
 
@@ -2149,15 +2004,6 @@ msgstr "Naranja"
 
 msgid "Outer bezel color"
 msgstr "Color exterior del marco"
-
-msgid "Overlays: Custom"
-msgstr "Superposiciones: Personalizadas"
-
-msgid "Overlays: Generated"
-msgstr "Superposiciones: Generadas"
-
-msgid "Overlays: Off"
-msgstr "Superposiciones: No"
 
 msgid "page"
 msgstr "página"
@@ -2402,12 +2248,6 @@ msgstr "Restablecer ajustes a los valores por defecto"
 msgid "Restart"
 msgstr "Reiniciar"
 
-msgid "Restart from the top row to play with it, or it's used from the next start"
-msgstr "Reinicia desde la fila de arriba para jugar con él, o se usará la próxima vez que empiece"
-
-msgid "Restart from the top row to play with this order"
-msgstr "Reinicia desde la fila superior para jugar con este orden"
-
 msgid "Restart game"
 msgstr "Reiniciar juego"
 
@@ -2514,15 +2354,6 @@ msgstr "Duración del rebobinado"
 msgid "Rewind on/off"
 msgstr "Rebobinar sí/no"
 
-msgid "Rewind: Off"
-msgstr "Rebobinado: No"
-
-msgid "Rewind: Off in hardcore"
-msgstr "Rebobinar: No en hardcore"
-
-msgid "Rewind: On"
-msgstr "Rebobinado: Sí"
-
 msgid "Rewinding..."
 msgstr "Rebobinando..."
 
@@ -2611,12 +2442,6 @@ msgstr "Archivos de partida: .srm (de RetroArch)"
 msgid "Save on quit"
 msgstr "Guardar al salir"
 
-msgid "Save on quit: Off"
-msgstr "Guardar al salir: No"
-
-msgid "Save on quit: On"
-msgstr "Guardar al salir: Sí"
-
 msgid "Save quick state"
 msgstr "Guardar estado rápido"
 
@@ -2649,9 +2474,6 @@ msgstr "Guardado para todos los juegos"
 msgid "Saved for all games. This game keeps its own value"
 msgstr "Guardado para todos los juegos. Este juego conserva su propio valor"
 
-msgid "Saved for when a patch is on"
-msgstr "Guardado para cuando hay un parche activado"
-
 msgid "Saved with a GBA BIOS. See Settings > System"
 msgstr "Guardado con una BIOS de GBA. Mira Ajustes > Sistema"
 
@@ -2679,21 +2501,6 @@ msgstr "Scale2x"
 msgid "Scale4x"
 msgstr "Scale4x"
 
-msgid "Scale: Edge stretch"
-msgstr "Escala: Estirar bordes"
-
-msgid "Scale: Full width"
-msgstr "Escala: Ancho completo"
-
-msgid "Scale: Pixel perfect"
-msgstr "Escala: Píxel perfecto"
-
-msgid "Scale: Stretch"
-msgstr "Escala: Estirar"
-
-msgid "Scale: Zoom"
-msgstr "Escala: Zoom"
-
 msgid "Scaling filter"
 msgstr "Filtro de escalado"
 
@@ -2712,12 +2519,6 @@ msgstr "Brillo de la pantalla"
 
 msgid "Screen placement"
 msgstr "Colocación de pantallas"
-
-msgid "Screen placement: Centered"
-msgstr "Colocación de pantallas: Centrada"
-
-msgid "Screen placement: Close to the hinge"
-msgstr "Colocación de pantallas: Junto a la bisagra"
 
 msgid "Screen scale"
 msgstr "Escala"
@@ -2839,12 +2640,6 @@ msgstr "Menos puede hacer que el sonido cruja en un dispositivo lento."
 
 msgid "Show FPS"
 msgstr "Mostrar FPS"
-
-msgid "Show FPS: Off"
-msgstr "Mostrar FPS: No"
-
-msgid "Show FPS: On"
-msgstr "Mostrar FPS: Sí"
 
 msgid "Show Game Boy games inside a GBA frame, or on their own screen."
 msgstr "Muestra los juegos de Game Boy dentro de un marco de GBA o en su propia pantalla."
@@ -2998,9 +2793,6 @@ msgstr "Espacio"
 msgid "space"
 msgstr "espacio"
 
-msgid "Speed"
-msgstr "Velocidad"
-
 msgid "Spotted a bug?"
 msgstr "¿Has visto un error?"
 
@@ -3102,9 +2894,6 @@ msgstr "Super Nintendo"
 
 msgid "Supported games only"
 msgstr "Solo juegos compatibles"
-
-msgid "Sure?"
-msgstr "¿Seguro?"
 
 msgid "Swap screens"
 msgstr "Intercambiar pantallas"
@@ -3215,9 +3004,6 @@ msgstr "La descarga no coincide con su suma de comprobación. Inténtalo de nuev
 msgid "The download was incomplete. Try again."
 msgstr "La descarga quedó incompleta. Inténtalo de nuevo."
 
-msgid "the game"
-msgstr "el juego"
-
 msgid "The game's own"
 msgstr "Del juego"
 
@@ -3290,9 +3076,6 @@ msgstr "Este juego"
 
 msgid "This game goes back to the settings for all games. Patches and cheats stay as they are."
 msgstr "Este juego vuelve a los ajustes de todos los juegos. Los parches y trucos se quedan como están."
-
-msgid "This game has its own value. Press X, or go past the last choice, to use the all-games value"
-msgstr "Este juego tiene su propio valor. Pulsa X, o pasa de la última opción, para usar el valor de todos los juegos"
 
 msgid "This game has no achievements yet"
 msgstr "Este juego aún no tiene logros"
@@ -3421,9 +3204,6 @@ msgstr "Los logros se enviarán cuando vuelva la conexión"
 msgid "Unpinned. The bar hides after 5 seconds."
 msgstr "Ya no está fijada. La barra se oculta a los 5 segundos."
 
-msgid "unsaved progress is lost"
-msgstr "se pierde el progreso sin guardar"
-
 msgid "Unsaved progress is lost."
 msgstr "Se perderá el progreso sin guardar."
 
@@ -3461,9 +3241,6 @@ msgstr "Usar esta carpeta"
 
 msgid "Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one."
 msgstr "Usa tu propia BIOS de GBA (gba_bios.bin, en la carpeta bios de la carpeta de datos de GBA DS) en lugar de la integrada. Solo hace falta para estados guardados con una."
-
-msgid "Used from the next time the game starts"
-msgstr "Se usa desde la próxima vez que se inicie el juego"
 
 msgid "Uses the top screen's brightness. Turn off Match screen brightness to set it separately"
 msgstr "Usa el brillo de la pantalla superior. Desactiva Igualar el brillo de las pantallas para ajustarlo aparte"
@@ -3557,9 +3334,6 @@ msgstr "En qué pantalla está el juego."
 msgid "Which screens have a bezel."
 msgstr "Qué pantallas tienen marco."
 
-msgid "with"
-msgstr "con él"
-
 #, c-format
 msgid "with %s"
 msgstr "con %s"
@@ -3583,20 +3357,8 @@ msgstr "Con la búsqueda automática, GBA DS busca una versión nueva una vez al
 msgid "With both screens on one display, how much space the second screen gets."
 msgstr "Con las dos pantallas en un solo panel, cuánto espacio ocupa la segunda."
 
-msgid "With Four buttons picked under Controls in the quick bar, the four-button layout is used instead."
-msgstr "Con Cuatro botones elegido en Controles, en la barra rápida, se usa la disposición de cuatro botones."
-
-msgid "With FPS picked under Controls in the quick bar, the two-stick layout is used instead while you play."
-msgstr "Con FPS elegido en Controles, en la barra rápida, se usa la disposición de dos sticks mientras juegas."
-
 msgid "With one display, show the game alone (flip to the second screen) or both screens on it."
 msgstr "Con una sola pantalla, muestra solo el juego (y cambia a la segunda) o las dos a la vez."
-
-msgid "With SNES picked under Controls in the quick bar, the SNES layout is used instead in levels."
-msgstr "Con SNES elegido en Controles, en la barra rápida, se usa la disposición de SNES en los niveles."
-
-msgid "With SNES picked under Controls in the quick bar, the SNES layout is used instead while you play."
-msgstr "Con SNES elegido en Controles, en la barra rápida, se usa la disposición de SNES mientras juegas."
 
 msgid "With tags, like (USA)"
 msgstr "Con etiquetas, como (USA)"
@@ -3604,9 +3366,6 @@ msgstr "Con etiquetas, como (USA)"
 #, c-format
 msgid "with the unchanged game (%s)"
 msgstr "con el juego sin cambios (%s)"
-
-msgid "without"
-msgstr "sin él"
 
 msgid "without the patches on"
 msgstr "sin los parches activados"
@@ -3667,9 +3426,6 @@ msgstr "Tu navegador lo descarga"
 
 msgid "Your own and scraped logos on the second screen."
 msgstr "Tus propios logos y los de un scraper en la segunda pantalla."
-
-msgid "your place is saved"
-msgstr "tu posición está guardada"
 
 msgid "Your place is saved first, because Save on quit is on."
 msgstr "Antes se guarda tu partida, porque Guardar al salir está activado."
