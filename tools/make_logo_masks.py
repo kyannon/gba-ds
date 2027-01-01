@@ -51,6 +51,7 @@ full-screen title picture rather than drawn on a layer of their own.
         MAD27B, its picture with the disc: at 0x0831D9F0, colours at 0x0831D7F0, one pixel up and left too)
     tools/make_logo_masks.py ACA=BAEE.png ACAP=BAEE-start.png  (Ace Combat Advance: the title's frame with the
         lettering, 1090, and with PRESS START, 1490, see aca)
+    tools/make_logo_masks.py SHS=AHUE_L1.png  (Shining Soul: BG1 alone of the title at frame 900, `layershot`'s L1, see shs)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
     tools/make_logo_masks.py NSU=BNSE.png NSU2=BNFE.png NSMW=BNWE.png SRR=A4AE.png SRRE=A4AX-logo.png DR3=B3RE.png
@@ -2581,7 +2582,19 @@ def tx3(a):
     return _keep_big(ndimage.binary_dilation(m) | (dark & near), 30)
 
 
-MASKS = (("TMNT", tmnt), ("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("LS2J", lambda a: ls2(a, japan=True)),
+def shs(a):
+    """Shining Soul (every release; the title's own layer, BG1): the teal lettering, painted over a golden sky, with a
+    pixel of the light rim the title has round it: its dark greens can't be read on the idle screen's grey without it
+    (SHS-1). The TM and the sky are left out; the lettering's blackest dots are see-through on the layer alone (magenta)."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    m = ((g - r >= 18) & (b - r >= 18)) | (a.max(axis=2) < 60) | ((r == 255) & (g == 0) & (b == 255))
+    m &= (ys > 6) & (ys < 97) & (xs > 30) & (xs < 211) & ~((xs > 181) & (ys > 86))
+    m = _parts(ndimage.binary_opening(m, np.ones((2, 2))) & m, 200)
+    return ndimage.binary_dilation(m)
+
+
+MASKS = (("SHS", shs), ("TMNT", tmnt), ("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("LS2J", lambda a: ls2(a, japan=True)),
          ("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, FRAMES["SRRE"])), ("DR3", dr3), ("TX3", tx3),
          ("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
          ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),

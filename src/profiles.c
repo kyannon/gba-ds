@@ -26826,6 +26826,7 @@ static void aca_shift(const uint16_t (*oam)[4], uint16_t (*out)[4]) {
 #include "ecks.inc"
 #include "ballistic.inc"
 #include "nightfire.inc"
+#include "shining_soul.inc"
 
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
@@ -34269,6 +34270,30 @@ static const MapProfile profiles[] = {
 		.controls = { .fps = d2_fps },
 	},
 	{
+		/* Shining Soul: the Status page of START's menu, the live HP over its own (shs_compose; docs/games/shining-soul.md) */
+		.codes = { "AHUE", "AHUJ" },
+		.title = "Shining Soul",
+		.compose = shs_compose,
+		.virt = shs_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { SHS_V_TAKE, 0xFF, 1, 4 } },
+		.interval = 60,
+		.menu = { { SHS_V_OUT, 0xFF, 1, 4 } },
+		.logoIf = { { SHS_V_LOGO, 0xFF, 1, 4 } },
+		.logoIfLast = true,
+		.hud = {
+			.on = { { SHS_V_ON, 0xFF, 1, 4 } },
+			/* the bar in its frame, and the figures in the same row (SHS-3) */
+			.objs = { { -8, 2, 60, 2, 0, 1023, 0 } },
+			.mapBelow = true,
+			.black = true,
+			.fadeLit = shs_lit, .fadeLitHud = true,
+		},
+		/* the title's lettering, cut out of its sky (SHS-1); Europe's comes after its languages */
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSHS },
+	},
+	{
 		/* Duke Nukem Advance: START's MAP page (duke_compose; DNA-2) */
 		.codes = { "AD9E" },
 		.title = "Duke Nukem Advance",
@@ -35542,6 +35567,11 @@ static void rcr_jpn(MapProfile* p) {
 }
 
 /* Duke Nukem Advance in Europe: a language to choose before its title (A: English) (DNA-1) */
+/* Shining Soul, Europe: the language list first (A: English), then SEGA's logo and the title, which START hurries */
+static void shs_eur(MapProfile* p) {
+	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 800 } };
+	SET_LOGO_STEPS(p, steps);
+}
 static void duke_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1400 }, { K_A, 6 }, { 0, 300 } };
 	SET_LOGO_STEPS(p, steps);
@@ -35910,6 +35940,7 @@ static const Variant variants[] = {
 	{ "BKDJ", "BD4E", 0, cbp_jpn },
 	/* (the first-person shooters: the same addresses in Europe; Duke's menu by region: DUKE_PAUSE_P) */
 	{ "AD9P", "AD9E", 0, duke_eur },
+	{ "AHUP", "AHUE", 0, shs_eur },
 	{ "AEEP", "AEEE", 0, bes_eur },
 };
 #define N_VARIANTS COUNT(variants)
