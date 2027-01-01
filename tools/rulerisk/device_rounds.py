@@ -58,6 +58,7 @@ ROUNDS = {
 		("2026-12-28", "side build hamtaro 1 (c4156a04)", 1),  # the medal table stayed lit as the game faded to black at a door
 		("2026-12-28", "side build hamtaro 2 (ae807acd)", 0),  # "all tests pass on device"
 		("2026-12-28", "side build hamtaro 3 (a94a6268)", 0),  # "merge these into `dev`"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"slime-morimori-dragon-quest": [
 		("2026-12-08", "side build 2", 2),  # the logo after walking back a room, slow paused pages (d7a10be2)
@@ -71,6 +72,7 @@ ROUNDS = {
 		("2026-12-21", "side build 7 (e1600e7d)", 0),  # "Sims and Pac-Man's fixes: fine"
 		("2026-12-24", "side build 19 (0db02ce3), every release", 0),  # "clean runs on all regions"
 		("2026-12-25", "side build logo-outlines-redrawn 1 (6ee64378)", 0),  # the redrawn logos: "sk8 and the sims look fine"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"mario-golf-advance": [
 		("2026-12-05", "side build 1", 1),  # the strokes blinked (9167efed)
@@ -122,11 +124,13 @@ ROUNDS = {
 		("2026-12-24", "side build 18 (782f9f16)", 1),  # the score on neither screen (fff68f52)
 		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "pac-mania seems to work great now" (bug report: the score caught)
 		("2026-12-24", "side build 19 (0db02ce3), every release", 1),  # Japan's Pac-Mania without its view (97dea2c0); USA, Europe and both Virtual Console dumps clean
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"hamtaro-rainbow-rescue": [
 		("2026-12-28", "side build hamtaro 1 (c4156a04)", 1),  # the logo stayed lit through the fades to white as the game starts
 		("2026-12-28", "side build hamtaro 2 (ae807acd)", 0),  # "all tests pass on device"
 		("2026-12-28", "side build hamtaro 3 (a94a6268)", 0),  # "merge these into `dev`"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"street-fighter-alpha-3": [
 		("2026-12-08", "side build 1", 1),  # pieces of the fighters among the gauges (11a7c243); VERSUS cut (the owner's request, not a fault)
@@ -161,6 +165,7 @@ ROUNDS = {
 		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "yoshi and tom and jerry are also now working"
 		("2026-12-24", "side build 19 (0db02ce3), 1-3", 1),  # the snowball painted over by the fill (6df537db)
 		("2026-12-31", "side build (a9224c20), the full screen patch v1.0", 0),  # "the test build works and the IPS is good enough for now"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"custom-robo-gx": [
 		("2026-12-05", "build 1", 0),  # the owner: every device test worked as described
@@ -193,10 +198,12 @@ ROUNDS = {
 		("2026-12-24", "side build 19 (0db02ce3), castle 3 and a club", 2),  # the HUD flickering through cat rescues, a club on the wrong screen: TJ-6 retired (f638ca7d), no fix
 		("2026-12-26", "side build logo-outlines-redrawn-5 1 (c3517bc5)", 1),  # the logo's outline rough
 		("2026-12-26", "side build logo-outlines-redrawn-5 2 (ee92441e)", 0),  # the redrawn logo: "merge"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"hamtaro-ham-ham-heartbreak": [
 		("2026-12-28", "side build hamtaro 2 (ae807acd)", 0),  # "all tests pass on device"
 		("2026-12-28", "side build hamtaro 3 (a94a6268)", 0),  # "merge these into `dev`"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"harvest-moon-more-friends-of-mineral-town": [
 		("2026-12-03", "side build 1", 0),  # "tests all pass on device"
@@ -218,6 +225,7 @@ ROUNDS = {
 		("2026-12-22", "side build 8 (86ed13cb)", 1),  # rolled with nothing touched (69155b6c)
 		("2026-12-24", "side build 19 (0db02ce3)", 0),  # "kirby's working well"
 		("2026-12-24", "side build 19 (0db02ce3), every release", 0),  # "clean runs on both regions"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"grand-theft-auto": [
 		("2026-12-03", "side build", 0),  # "all working well on device"
@@ -609,6 +617,7 @@ ROUNDS = {
 		("2026-12-25", "side build logo-outlines (c57c5acb)", 0),  # the outlined logo: "merge them"
 		("2026-12-29", "side build issue-173 1 (cb553fab)", 0),  # "looks good otherwise": stray pixels in slot 7 were a rival's car stuck by the test state itself, not the build
 		("2026-12-29", "side build issue-173 2 (51e9684d)", 0),  # the 2nd-place states made again: "all looks good now"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"mario-and-luigi-superstar-saga": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
@@ -772,6 +781,7 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 1", 1),  # two fades after a pause
 		("2026-12-25", "side build dark-screens 2", 0),  # not mentioned again: fine
 		("2026-12-26", "side build logo-outlines-redrawn-8 1 (dd7a1c69)", 0),  # the redrawn logo: "other logos in this set look good"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"spyro-2-season-of-flame": [
 		("2026-12-17", "side build crash-spyro 1 (a872b47b)", 1),  # the batch build: the gem counter flickered at the top left as gems were picked up (S2-4)
@@ -949,6 +959,7 @@ ROUNDS = {
 		("2026-12-24", "side build 7 (e3874038)", 0),  # "the scaling now looks right" (a freeze with rumble came up on earlier builds, not this one)
 		("2026-12-24", "side build 9 (abd82a01)", 1),  # Europe and Japan: "logos and gameplay all look good"; no regional flags in the game list
 		("2026-12-24", "side build 10 (b36abd3c)", 0),  # "no problems on device": the flags, and no freeze with rumble since side build 8
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"sword-of-mana": [
 		("2026-12-25", "side build logo-cleanup (cc5cd6de)", 0),  # the new logos: "these all look fine"
@@ -1035,10 +1046,12 @@ ROUNDS = {
 		("2026-12-27", "side build super-robot-taisen-original-generation-2 2 (d413223d)", 0),  # "rules otherwise are working as intended on device"
 		("2026-12-27", "side build super-robot-taisen-original-generation-2 3 (c708aa4d)", 2),  # the hover bar for a frame; not hidden on the battleship
 		("2026-12-27", "side build super-robot-taisen-original-generation-2 4 (2bbd2cb8)", 0),  # "works in testing": the merge
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"super-robot-taisen-j": [
 		("2026-12-28", "side build super-robot-taisen-j 1 (baf713cc)", 0),  # "all slots seem to work as expected on japanese and romhack aerie version"
 		("2026-12-28", "side build super-robot-taisen-j 3 (7daaf368)", 0),  # "works on device. merge J into dev" (1.14 and the patches menu; side build 2 also worked with 1.14)
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"game-boy-wars-advance-1-2": [
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 0),  # the stray pixels removed: not on the owner's list of faults
@@ -1049,6 +1062,7 @@ ROUNDS = {
 		("2026-12-27", "side build mega-man-zero 2 (3bf2a2ab)", 0),  # "all passes on device"
 		("2026-12-27", "side build mega-man-zero 3 (fdb89fc7)", 0),  # "the game itself looks good and I'd approve it" (the pause menu's slots at fault: ra.c)
 		("2026-12-27", "side build mega-man-zero 4 (0c997f3e)", 0),  # "all seems to work well now": the merge
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"boktai-the-sun-is-in-your-hand": [
 		("2026-12-26", "side build logo-stray-pixels-2 1 (97bc5718)", 1),  # "stray pixels remain and/or the outline looks worse"
@@ -1067,21 +1081,26 @@ ROUNDS = {
 	"tekken-advance": [
 		("2026-12-28", "side build fighting-games (d4ac94f7)", 1),  # "second screen should mirror cuts to black on the game screen"
 		("2026-12-28", "side build tekken-advance 2 (a9758a76)", 0),  # "good to merge"; the longer list is a request
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"mega-man-zero-2": [
 		("2026-12-28", "side build mega-man-zero-2-3-4 1 (c66c685b)", 0),  # "all of these games look good"
 		("2026-12-28", "side build mega-man-zero-2-3-4 2 (8d6bed61)", 0),  # "merge all into dev"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"mega-man-zero-3": [
 		("2026-12-28", "side build mega-man-zero-2-3-4 1 (c66c685b)", 0),  # "look good"; EX Skills in the Elf List's place: a choice, not a fault
 		("2026-12-28", "side build mega-man-zero-2-3-4 2 (8d6bed61)", 0),  # "merge all into dev"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"mega-man-zero-4": [
 		("2026-12-28", "side build mega-man-zero-2-3-4 1 (c66c685b)", 0),  # "all of these games look good"
 		("2026-12-28", "side build mega-man-zero-2-3-4 2 (8d6bed61)", 0),  # "merge all into dev"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"super-street-fighter-ii-turbo-revival": [
 		("2026-12-28", "side build fighting-games (d4ac94f7)", 0),  # "street fighter is good"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"sigma-star-saga": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 1),  # a lost battle didn't go to white; the strip on foot is a request
@@ -1090,6 +1109,7 @@ ROUNDS = {
 		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
 		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
 		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"yggdra-union": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 1),  # the intro's fades; Conditions is a request
@@ -1097,78 +1117,94 @@ ROUNDS = {
 		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"
 		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
 		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"urban-yeti": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 0),  # "urban yeti is good"
 		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"
 		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"riviera-the-promised-land": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 2),  # the logo rough, SELECT's menu lost the map; the little map off the game screen is a request
 		("2026-12-28", "side build rpg-batch-dec27 2 (952ed3d5)", 1),  # the little map flickers as START's map closes; its black second start was found from Yggdra Union's
 		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"
 		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"cima-the-enemy": [
 		("2026-12-28", "side build rpg-batch-dec27 1 (9915d918)", 1),  # SELECT on an item brought the party screen back; the bar off the game screen is a request
 		("2026-12-28", "side build rpg-batch-dec27 2 (952ed3d5)", 1),  # the health bar flickers as the status screen closes
 		("2026-12-28", "side build rpg-batch-dec27 3 (5532d09b)", 0),  # "all tests pass on device"
 		("2026-12-28", "side build rpg-batch-dec27 4 (cc38cf4a)", 0),  # "all tests ... pass on device. merge all into dev"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"game-and-watch-gallery-4": [
 		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"rhythm-tengoku": [
 		("2026-12-28", "side build misc-batch-dec27 (ce8513ca)", 0),  # "pass on device and can be merged"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"road-trip-shifting-gears": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 3),  # fades to white, the third lap time, the results
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
 		("2026-12-31", "side build quick-bar-speed (d7f924f0)", 0),  # "works" (shared drawing work: full speed with the quick bar up)
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"shrek-swamp-kart-speedway": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"taxi-3": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 0),  # one wish: the gauges moved
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # "gadget racers, shrek, and taxi 3 are good"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"boktai-2-solar-boy-django": [
 		("2026-12-28", "side build batch-boktai-2-3 1 (6df1bb65)", 0),  # "testing states so far work well"
 		("2026-12-28", "side build batch-boktai-2-3 3 (704b682f)", 0),  # sunrise and sunset added; one wish: a border round them
 		("2026-12-28", "side build batch-boktai-2-3 4 (0500a5aa)", 0),  # "both look good"; no hitch in Boktai 3
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"boktai-3-sabatas-counterattack": [
 		("2026-12-28", "side build batch-boktai-2-3 1 (6df1bb65)", 0),  # "testing states so far work well"
 		("2026-12-28", "side build batch-boktai-2-3 3 (704b682f)", 0),  # sunrise and sunset added; one wish: a border round them
 		("2026-12-28", "side build batch-boktai-2-3 4 (0500a5aa)", 0),  # "both look good"; no hitch in Boktai 3
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"driv3r": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 2),  # the crosshair, the minimap for a frame
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 1),  # the minimap sliding in at UNDERCOVER's start
 		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"need-for-speed-underground": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # figures on the game screen as it pauses; the rest a change of layout
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
 		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
 		("2026-12-31", "side build quick-bar-speed (d7f924f0)", 0),  # "works" (shared drawing work: full speed with the quick bar up)
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"need-for-speed-most-wanted": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # figures on the game screen as it pauses; the stray line is the game's own
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 0),  # a new layout asked for, no faults
 		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"the-simpsons-road-rage": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 2),  # the logo, the arrow
 		("2026-12-28", "side build racing-batch-dec27 2 (51d9d15f)", 1),  # "AVERAGE" cut; the logo made whole
 		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 0),  # "all other games look good"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"alien-hominid": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 0),  # "looks good"
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"castlevania-harmony-of-dissonance": [
 		("2026-12-28", "side build movie-finds-6 1 (e827d41a)", 0),  # seven recorded runs' faults: "all tests pass on device"
@@ -1178,24 +1214,28 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the armor and coins at the bottom of the game screen; no fade with the pause
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # "yes" to the merge
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"astro-boy-omega-factor": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the portrait cut off at the top; the pause dimmed on one line only
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # the boss's bar in the middle: a request
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"drill-dozer": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the Chips label cut; the device froze on the rumble
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # "no new crash ... as of yet"
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"go-go-beckham": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 0),  # the camera and coins moved: an answer, not a fault
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 1),  # the fades to white not followed
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"klonoa-empire-of-dreams": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the HUD back on the game screen in the pause's menu, and for a moment by Select Vision
@@ -1206,12 +1246,14 @@ ROUNDS = {
 		("2026-12-31", "the full screen patch switched on after playing without it", 1),  # the old planks' last rows under the new ones (KEOD-8)
 		("2026-12-31", "side build color-correction-speed (b8d1bbb8)", 0),  # "all games are now playing full speed with frame buffer off" (shared drawing work; Klonoa was the first reported)
 		("2026-12-31", "side build quick-bar-speed (d7f924f0)", 0),  # "works" (shared drawing work: full speed with the quick bar up)
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"lilo-and-stitch": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # the logo and the HUD for a moment as the pause comes and goes
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 1),  # the HUD for a frame after the scene before a level
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"lilo-and-stitch-2": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # dialogue on the second screen, its portrait on the first
@@ -1220,12 +1262,14 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
 		("2026-12-31", "the owner's play of 2.0-dev (bug report)", 2),  # an ally's HUD cut up, its face left on the game screen; the last level's map behind the HUD
 		("2026-12-31", "test build lilo-2-ally-hud (2533ea77)", 0),  # the owner: "works" (Linux zip and Android run, both sent): merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"tmnt": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # HITS and GO! on the wrong screen; the HUD flickers as the pause comes and goes
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 2),  # a row of the gauge left on the game screen; the combo's points by the score there
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 0),  # not on the owner's list of faults
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"need-for-speed-underground-2": [
 		("2026-12-28", "side build racing-batch-dec27 1 (cf38a8c2)", 1),  # the same, seen in the recording; the rest a change of layout
@@ -1233,16 +1277,19 @@ ROUNDS = {
 		("2026-12-28", "side build racing-batch-dec27 3 (908648e6)", 1),  # the times' border the wrong way round where they come from the left
 		("2026-12-28", "side build need-for-speed-underground-2 (b521e081)", 1),  # a drift event's total away from the screen's top
 		("2026-12-28", "side build need-for-speed-underground-2 (4d19398e)", 0),  # "all looks good now"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"madden-nfl-2005": [
 		("2026-12-29", "side build madden-nfl-2005 2 (254903a4)", 0),  # "all tests pass on device"; the logo's shadow and no scoreboard on the play selection are requests
 		("2026-12-29", "side build madden-nfl-2005 3 (634897e8)", 1),  # plays from a formation's lower rows left the field empty
 		("2026-12-29", "side build madden-nfl-2005 4 (00942e45)", 0),  # "this is good"
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"ace-combat-advance": [
 		("2026-12-28", "side build ace-combat-advance 1 (0c96f0d0)", 0),  # radio messages wanted on the game screen: a change of layout
 		("2026-12-29", "side build ace-combat-advance 2 (5e16f157)", 1),  # the logo's E; "otherwise all rules are working properly"
 		("2026-12-29", "side build ace-combat-advance 3 (a build of aa23ec89)", 0),  # "looks good": merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"doom": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the status bar moved at the owner's request
@@ -1250,6 +1297,7 @@ ROUNDS = {
 		("2026-12-28", "side build fps-games 3 (e515b536)", 2),  # the message on both screens; the logo in the rows over the view
 		("2026-12-28", "Android build of fps-games (c434afc4)", 1),  # two sticks, the PC conversion: a sidestep changes weapon
 		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"doom-ii": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # "DOOM II's romhack is working"; the status bar moved at his request
@@ -1257,6 +1305,7 @@ ROUNDS = {
 		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
 		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
 		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"duke-nukem-advance": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 0),  # no fault named; the HUD moved at his request
@@ -1264,6 +1313,7 @@ ROUNDS = {
 		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
 		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
 		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"ecks-vs-sever": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # the HUD on the game screen as QUIT GAME fades
@@ -1271,6 +1321,7 @@ ROUNDS = {
 		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
 		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
 		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"ballistic-ecks-vs-sever": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # the ! left on the game screen
@@ -1278,6 +1329,7 @@ ROUNDS = {
 		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
 		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
 		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"007-nightfire": [
 		("2026-12-28", "side build fps-games 1 (5edb2e41)", 1),  # "the second screen doesn't fade properly on a game over"
@@ -1285,6 +1337,7 @@ ROUNDS = {
 		("2026-12-28", "side build fps-games 3 (e515b536)", 0),  # "all other games look good"
 		("2026-12-28", "Android build of fps-games (c434afc4)", 0),  # two sticks: "all other games are working well"
 		("2026-12-28", "Android build of fps-games 2 (2cbc80ff)", 0),  # "everything works", merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"jurassic-park-iii-island-attack": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 1),  # the item box on the game screen as another is chosen
@@ -1292,6 +1345,7 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 3 (33b461db)", 1),  # the HUD for a frame as a room comes up
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 1),  # the logo cut: the border's corner, part of the K
 		("2026-12-28", "side build jurassic-park-iii-island-attack (ec7afb20)", 0),  # "logos look good": merged
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"super-robot-taisen-a": [
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 2),  # the Mission screen stopped after battle scenes (the map flag); a spirit list taken as the Mission screen
@@ -1302,6 +1356,7 @@ ROUNDS = {
 		("2026-12-29", "side build batch-super-robot-taisen-adr 6 (3bc2cea0)", 1),  # the intermission's Next Map: the game faded, the logo didn't (translations otherwise clean)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 7 (c690978c)", 0),  # "all tests pass on device"
 		("2026-12-30", "side build batch-super-robot-taisen-adr 10 (272f5114)", 0),  # "works on device" (Easier, translations, patch order)
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"super-robot-taisen-d": [
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 2),  # the logo instead of the attacking unit around its battle (the map flag, the mode 29); rough logo edges
@@ -1312,6 +1367,7 @@ ROUNDS = {
 		("2026-12-29", "side build batch-super-robot-taisen-adr 6 (3bc2cea0)", 1),  # the intermission's Next Map: the game faded, the logo didn't (translations otherwise clean)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 7 (c690978c)", 0),  # "all tests pass on device"
 		("2026-12-30", "side build batch-super-robot-taisen-adr 10 (272f5114)", 0),  # "works on device" (Easier, translations, patch order)
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 	"super-robot-taisen-r": [
 		("2026-12-29", "side build batch-super-robot-taisen-adr 1 (518ca729)", 0),  # "no other issues or faults found so far" (asked for the bigger window)
@@ -1322,5 +1378,9 @@ ROUNDS = {
 		("2026-12-29", "side build batch-super-robot-taisen-adr 6 (3bc2cea0)", 1),  # the intermission's Next Map: the game faded, the logo didn't (translations otherwise clean)
 		("2026-12-29", "side build batch-super-robot-taisen-adr 7 (c690978c)", 0),  # "all tests pass on device"
 		("2026-12-30", "side build batch-super-robot-taisen-adr 10 (272f5114)", 0),  # "works on device" (Easier, translations, patch order)
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
+	],
+	"super-robot-taisen-original-generation": [
+		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
 }
