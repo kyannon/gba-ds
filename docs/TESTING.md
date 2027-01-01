@@ -457,10 +457,14 @@ tools/movie.py harness fitted.keys script.txt
 - **BizHawk's VBA-Next** was built once, in Nov 2014, with Microsoft's compiler, and its timing hangs on that: the
   source leaves open in which order a jump's three memory accesses are counted, and that compiler takes the last
   first. Built with another, the game runs slower and no run made on it plays: the build script writes the order out.
-- **GBAHawk** counts every cycle: two minutes of a run take several here. It stops a frame in the middle of an
-  instruction, so it can't write states (`--states`).
+- **GBAHawk** counts every cycle: an hour of a run takes about as long here, so leave it going on its own. It stops a
+  frame in the middle of an instruction; a state (`--states`, since Jan 1, 2027) is of the next one, a few cycles on. It
+  says a read of the buttons is from two bytes further on than here (`0x08010372` for `--reader=0x08010370`).
+- **A `.vbm` from an old VisualBoyAdvance-rr** (its bytes 8 to 11 are the date it was begun, in seconds since 1970) can
+  start some frames off on the one built here. Golden Sun: The Lost Age's, from Oct 2008, plays from its own frame 49:
+  found by leaving out one frame more at a time at its start and looking where each goes.
 - **A game that moves things by the time that has passed** (Super Monkey Ball Jr.: about 25 pictures a second, the ball
-  moved by the clock) drifts whatever the reads say. With states from its own core a run can still be looked at to its
+  moved by the clock; Duke Nukem Advance) drifts whatever the reads say. With states from its own core a run can still be looked at to its
   end; without them it's good for its first minute.
 - An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
 - **A movie that switches the console off and on** (Golden Sun: twice) is played in parts: `keys --part=1`, `--part=2`...,
