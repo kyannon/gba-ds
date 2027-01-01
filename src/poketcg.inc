@@ -39,7 +39,9 @@ typedef struct {
 	uint16_t turnCode;           /* where HandleTurn starts (StartDuel's end) */
 	uint16_t duelStack;          /* wDuelReturnAddress: the stack pointer as the duel began */
 	uint16_t duelist, finished;  /* wDuelistType (0: the player's turn), wDuelFinished (0: under way) */
-	uint16_t menuItem, whose;    /* hCurMenuItem, hWhoseTurn (0xC2 the player's variables, 0xC3 the opponent's) */
+	uint16_t item, listScroll;   /* wCurMenuItem, a menu's or a duel list's cursor as it moves; wListScrollOffset, the cards
+	                              * above it that the list has scrolled past */
+	uint16_t whose;              /* hWhoseTurn (0xC2 the player's variables, 0xC3 the opponent's) */
 	uint16_t page, atkPage;      /* wCardPageNumber, wAttackPageNumber */
 	uint16_t card;               /* wLoadedCard1ID */
 	uint16_t inPlay;             /* wInPlayAreaCurPosition */
@@ -50,7 +52,7 @@ typedef struct {
 } TcgRelease;
 #define TCG_TEMPLIST 0xC510 /* wDuelTempList: the cards of a duel's list, 0xFF at its end (every release) */
 static const TcgRelease tcgUS = {
-	{ 0x054C, 0x0561 }, 0x40ED, 0x40FB, 0x4225, 0xCBE5, 0xCC0D, 0xCC07, 0xFFB1, 0xFF97, 0xCBC7, 0xCC04, 0xCC2B, 0xCE52, 0xCEA4, 0xCEA1, 0xCEDA, 0xCF68, 1,
+	{ 0x054C, 0x0561 }, 0x40ED, 0x40FB, 0x4225, 0xCBE5, 0xCC0D, 0xCC07, 0xCD10, 0xCD19, 0xFF97, 0xCBC7, 0xCC04, 0xCC2B, 0xCE52, 0xCEA4, 0xCEA1, 0xCEDA, 0xCF68, 1,
 	{ { TCG_PAGE, 1, 0x57B2 }, { TCG_ATK, 1, 0x47D7 }, { TCG_LIST, 1, 0x560E }, { TCG_MENU, 1, 0x42AF }, { TCG_FIGHT, 1, 0x4739 },
 	  { TCG_AREA, 1, 0x604F }, { TCG_AREA, 1, 0x644A }, { TCG_INPLAY, 6, 0x4106 },
 	  { TCG_DECK, 2, 0x53D7 }, { TCG_UNIQ, 2, 0x5E7E }, { TCG_DECK, 2, 0x6311 }, { TCG_DECK, 2, 0x698F }, { TCG_DECK, 2, 0x6C07 },
@@ -60,7 +62,7 @@ static const TcgRelease tcgUS = {
 /* Europe's four (English, French, German; English, Spanish, Italian; the first print and Rev 1 of each): the same
  * program in both languages' ROMs, Rev 1's play area code 8 bytes further on */
 #define TCG_EUR(area, power) { \
-	{ 0x053C, 0x0551 }, 0x40F1, 0x40FF, 0x4229, 0xCBE4, 0xCC0D, 0xCC07, 0xFFB1, 0xFF97, 0xCBC6, 0xCC03, 0xCC2B, 0xCE59, 0xCEAB, 0xCEA8, 0xCEE1, 0xCF6F, 1, \
+	{ 0x053C, 0x0551 }, 0x40F1, 0x40FF, 0x4229, 0xCBE4, 0xCC0D, 0xCC07, 0xCD16, 0xCD1F, 0xFF97, 0xCBC6, 0xCC03, 0xCC2B, 0xCE59, 0xCEAB, 0xCEA8, 0xCEE1, 0xCF6F, 1, \
 	{ { TCG_PAGE, 1, 0x57B4 }, { TCG_ATK, 1, 0x47DB }, { TCG_LIST, 1, 0x5610 }, { TCG_MENU, 1, 0x42B3 }, { TCG_FIGHT, 1, 0x473D }, \
 	  { TCG_AREA, 1, area }, { TCG_AREA, 1, power }, { TCG_INPLAY, 6, 0x414B }, \
 	  { TCG_DECK, 2, 0x5402 }, { TCG_UNIQ, 2, 0x5EA9 }, { TCG_DECK, 2, 0x632A }, { TCG_DECK, 2, 0x698F }, { TCG_DECK, 2, 0x6C23 }, \
@@ -70,7 +72,7 @@ static const TcgRelease tcgEU = TCG_EUR(0x606C, 0x646C);
 static const TcgRelease tcgEU1 = TCG_EUR(0x6074, 0x6474);
 /* the sequel (Japan; the English translation leaves this code where it is) */
 static const TcgRelease tcg2JP = {
-	{ 0x051F, 0x0534 }, 0x4116, 0x4124, 0x4292, 0xCBDD, 0xCC08, 0xCBFF, 0xFFBD, 0xFF99, 0xCBC0, 0xCBFC, 0xCC3A, 0xD0C1, 0xD0E4, 0xD0E1, 0xD122, 0xD266, 2,
+	{ 0x051F, 0x0534 }, 0x4116, 0x4124, 0x4292, 0xCBDD, 0xCC08, 0xCBFF, 0xD00C, 0xD015, 0xFF99, 0xCBC0, 0xCBFC, 0xCC3A, 0xD0C1, 0xD0E4, 0xD0E1, 0xD122, 0xD266, 2,
 	{ { TCG_PAGE, 1, 0x542D }, { TCG_ATK, 1, 0x4876 }, { TCG_LIST, 1, 0x529E }, { TCG_MENU, 1, 0x4323 }, { TCG_FIGHT, 1, 0x47E4 },
 	  { TCG_AREA, 1, 0x5ABB }, { TCG_AREA, 1, 0x5F25 }, { TCG_INPLAY, 6, 0x403C },
 	  { TCG_DECK, 2, 0x566C }, { TCG_UNIQ, 2, 0x62E2 }, { TCG_DECK, 2, 0x680F }, { TCG_DECK, 2, 0x7089 }, { TCG_DECK, 2, 0x7378 },
@@ -131,7 +133,7 @@ static bool tcg_empty(Emu* e, int k) {
 }
 static uint32_t tcg_room(const TcgRelease* r, Emu* e, int k) {
 	uint32_t h = tcg_mix(2166136261u, (uint32_t) k);
-	uint8_t item = tcg8(e, r->menuItem), whose = tcg8(e, r->whose);
+	uint8_t item = (uint8_t) (tcg8(e, r->item) + (k == TCG_LIST ? tcg8(e, r->listScroll) : 0)), whose = tcg8(e, r->whose);
 	switch (k) {
 	case TCG_PAGE:
 	case TCG_ATK:
@@ -234,6 +236,8 @@ static const char* tcg_compose_for(const TcgRelease* r, Emu* s, const void* stat
 			aw_tap(s, K_B, 1);
 			for (int f = 0; f < 60 && tcg_at(r, s) != want && !emu_cancelled(s); ++f) emu_frame(s, 0);
 			if (tcg_at(r, s) != want) return "the duel's menu didn't come back";
+			/* (it reads no buttons while it draws: a frame or two for it to see B let go, or the next press isn't one) */
+			aw_run(s, 0, 4);
 		}
 		aw_tap(s, K_START, 1);
 		if (!(k = tcg_wait_page(r, s, 90))) return "map button did nothing";
@@ -264,7 +268,11 @@ static void tcg_eur1(MapProfile* p) {
 	p->virt = tcg_eu1_virt;
 	p->composePages = tcg_eu1_compose;
 }
-/* the sequel with the English translation in it: its own title */
+/* the sequel's English translation switched on in GBA DS (the Japanese ROM's code stays): its own title */
+static const LogoFor tcg2Logos[] = {
+	{ 0xD880DFC1, "English translation", { .steps = { { 0, 500 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .mask = &logoMaskTCG2E, .rim = { 1, { 0xFFFFFF } } } },
+};
+/* ... already in the ROM file (a code of its own) */
 static void tcg2_eng(MapProfile* p) {
 	p->logo.mask = &logoMaskTCG2E;
 }

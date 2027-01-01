@@ -34209,6 +34209,7 @@ static const MapProfile profiles[] = {
 		.room = { { TCG_V_ROOM, 0, 0, 4 } },
 		/* the title's lettering past the intro (START), with a white line round it: most of it is black (TCG2-7) */
 		.logo = { .steps = { { 0, 500 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .mask = &logoMaskTCG2, .rim = { 1, { 0xFFFFFF } } },
+		.logoFor = tcg2Logos, .nLogoFor = (int) COUNT(tcg2Logos),
 	},
 	/* ---- The first-person shooters: each game's code and addresses in its own file, src/<game>.inc */
 	{
@@ -36261,7 +36262,7 @@ const char* profile_gb_unsupported(const MapProfile* p) {
 	if (p->pick) return "pick";
 	if (p->romPatch[0].addr) return "romPatch";
 	if (p->cpuSpeed && p->cpuSpeed != 100) return "cpuSpeed";
-	if (p->logoPerRom || p->nLogoFor) return "logo"; /* (a Game Boy game's own logo is one recipe: GB-3) */
+	if (p->logoPerRom) return "logo"; /* (a Game Boy game's own logo is one recipe: GB-3; a known romhack's, logoFor, its own) */
 	return NULL;
 }
 

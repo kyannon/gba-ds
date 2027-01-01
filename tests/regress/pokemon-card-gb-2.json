@@ -1,0 +1,1093 @@
+{
+ "game": "Pokemon Card GB 2: GR Dan Sanjou!",
+ "rules": "docs/games/pokemon-card-gb-2.md",
+ "cases": [
+  {
+   "id": "tcg2-logo-cbav",
+   "kind": "logo",
+   "rom": "cbav",
+   "desc": "cbav logo extraction",
+   "rules": [
+    "GEN-1",
+    "TCG2-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tcg2-jp-hand",
+   "state": "pokemon-card-gb-2/jp-hand.ss",
+   "rom": "cbav",
+   "desc": "the hand in Japanese: an Energy; DOWN to a Pokemon: its pages",
+   "rules": [
+    "TCG2-1",
+    "TCG2-2"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     216,
+     "DOWN"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     232,
+     "DOWN"
+    ],
+    [
+     236,
+     "-"
+    ],
+    [
+     248,
+     "DOWN"
+    ],
+    [
+     252,
+     "-"
+    ]
+   ],
+   "shots": {
+    "energy": 120,
+    "p1": 440,
+    "p2": 760
+   },
+   "golden": [
+    "energy",
+    "p1",
+    "p2"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-1",
+     "type": "differs",
+     "a": {
+      "shot": "energy",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG2-2",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another page"
+    },
+    {
+     "rule": "TCG2-1",
+     "type": "log",
+     "match": "frame (200|201|202|203|204|205|206|207|208|209): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG2-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ],
+   "driver": true
+  },
+  {
+   "id": "tcg2-jp-menu",
+   "state": "pokemon-card-gb-2/jp-menu.ss",
+   "rom": "cbav",
+   "desc": "the duel's menu in Japanese: your Active Pokemon",
+   "rules": [
+    "TCG2-3"
+   ],
+   "shots": {
+    "menu": 120
+   },
+   "golden": [
+    "menu"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-3",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg2-jp-attack",
+   "state": "pokemon-card-gb-2/jp-atk.ss",
+   "rom": "cbav",
+   "desc": "the Attack menu in Japanese, on an attack with no text: the Active Pokemon's card",
+   "rules": [
+    "TCG2-4"
+   ],
+   "shots": {
+    "p1": 120
+   },
+   "golden": [
+    "p1"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-4",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg2-jp-deck",
+   "state": "pokemon-card-gb-2/jp-deck.ss",
+   "rom": "cbav",
+   "desc": "deck building in Japanese",
+   "rules": [
+    "TCG2-1"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "card": 120,
+    "next": 360
+   },
+   "golden": [
+    "card",
+    "next"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-1",
+     "type": "differs",
+     "a": {
+      "shot": "card",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG2-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg2-en-title-patch",
+   "state": "pokemon-card-gb-2/en-menu.ss",
+   "rom": "cbav",
+   "desc": "the translation switched on: its title's logo while the game starts over",
+   "rules": [
+    "TCG2-7",
+    "TCG2-9"
+   ],
+   "input": [
+    [
+     1,
+     "A+B+START+SELECT"
+    ],
+    [
+     5,
+     "-"
+    ]
+   ],
+   "shots": {
+    "logo": 260
+   },
+   "golden": [
+    "logo"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "logo",
+     "probes": [
+      [
+       44,
+       76,
+       "303030"
+      ],
+      [
+       980,
+       76,
+       "303030"
+      ],
+      [
+       44,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "what": "the logo, idle"
+    },
+    {
+     "rule": "TCG2-7",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ],
+   "patch": "PokemonTCG2-FullTrans.ips"
+  },
+  {
+   "id": "tcg2-en-hand-patch",
+   "state": "pokemon-card-gb-2/en-hand.ss",
+   "rom": "cbav",
+   "desc": "the translation switched on, the hand: an Energy in English; DOWN to a Pokemon: its pages",
+   "rules": [
+    "TCG2-1",
+    "TCG2-2",
+    "TCG2-9"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     216,
+     "DOWN"
+    ],
+    [
+     220,
+     "-"
+    ],
+    [
+     232,
+     "DOWN"
+    ],
+    [
+     236,
+     "-"
+    ],
+    [
+     248,
+     "DOWN"
+    ],
+    [
+     252,
+     "-"
+    ]
+   ],
+   "shots": {
+    "energy": 120,
+    "p1": 440,
+    "p2": 760
+   },
+   "golden": [
+    "energy",
+    "p1",
+    "p2"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-1",
+     "type": "differs",
+     "a": {
+      "shot": "energy",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG2-2",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another page"
+    },
+    {
+     "rule": "TCG2-1",
+     "type": "log",
+     "match": "frame (200|201|202|203|204|205|206|207|208|209): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG2-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ],
+   "patch": "PokemonTCG2-FullTrans.ips"
+  },
+  {
+   "id": "tcg2-en-turn-patch",
+   "state": "pokemon-card-gb-2/en-menu.ss",
+   "rom": "cbav",
+   "desc": "your attack and the opponent's turn: your Active Pokemon stays through the attack; from the opponent's banner the logo; your next turn's menu: your Active Pokemon, its HP lower",
+   "rules": [
+    "TCG2-3",
+    "TCG2-6",
+    "TCG2-7",
+    "TCG2-9"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     230,
+     "A"
+    ],
+    [
+     234,
+     "-"
+    ],
+    [
+     330,
+     "A"
+    ],
+    [
+     334,
+     "-"
+    ],
+    [
+     530,
+     "A"
+    ],
+    [
+     534,
+     "-"
+    ],
+    [
+     640,
+     "A"
+    ],
+    [
+     644,
+     "-"
+    ],
+    [
+     750,
+     "A"
+    ],
+    [
+     754,
+     "-"
+    ],
+    [
+     860,
+     "A"
+    ],
+    [
+     864,
+     "-"
+    ],
+    [
+     970,
+     "A"
+    ],
+    [
+     974,
+     "-"
+    ],
+    [
+     1080,
+     "A"
+    ],
+    [
+     1084,
+     "-"
+    ],
+    [
+     1190,
+     "A"
+    ],
+    [
+     1194,
+     "-"
+    ],
+    [
+     1300,
+     "A"
+    ],
+    [
+     1304,
+     "-"
+    ],
+    [
+     1410,
+     "A"
+    ],
+    [
+     1414,
+     "-"
+    ],
+    [
+     1520,
+     "A"
+    ],
+    [
+     1524,
+     "-"
+    ],
+    [
+     1630,
+     "A"
+    ],
+    [
+     1634,
+     "-"
+    ],
+    [
+     1740,
+     "A"
+    ],
+    [
+     1744,
+     "-"
+    ],
+    [
+     2120,
+     "A"
+    ],
+    [
+     2124,
+     "-"
+    ],
+    [
+     2320,
+     "A"
+    ],
+    [
+     2324,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 120,
+    "attack": 420,
+    "theirs": 1000,
+    "jab": 1300,
+    "mine": 2600
+   },
+   "golden": [
+    "menu",
+    "attack",
+    "theirs",
+    "jab",
+    "mine"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-6",
+     "type": "same",
+     "a": {
+      "shot": "menu",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "attack",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "kept through the attack"
+    },
+    {
+     "rule": "TCG2-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "theirs",
+     "probes": [
+      [
+       44,
+       76,
+       "303030"
+      ],
+      [
+       980,
+       76,
+       "303030"
+      ],
+      [
+       44,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "what": "the logo, idle"
+    },
+    {
+     "rule": "TCG2-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "jab",
+     "probes": [
+      [
+       44,
+       76,
+       "303030"
+      ],
+      [
+       980,
+       76,
+       "303030"
+      ],
+      [
+       44,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "what": "the logo, idle"
+    },
+    {
+     "rule": "TCG2-3",
+     "type": "differs",
+     "a": {
+      "shot": "menu",
+      "rect": [
+       400,
+       190,
+       540,
+       230
+      ]
+     },
+     "b": {
+      "shot": "mine",
+      "rect": [
+       400,
+       190,
+       540,
+       230
+      ]
+     },
+     "frac": 0.05,
+     "what": "its HP as it is now"
+    },
+    {
+     "rule": "TCG2-3",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ],
+   "patch": "PokemonTCG2-FullTrans.ips"
+  },
+  {
+   "id": "tcg2-en-attack-text-patch",
+   "state": "pokemon-card-gb-2/en-atk-text.ss",
+   "rom": "cbav",
+   "desc": "the Attack menu, on an attack with text: that text first, then the card's overview and Pokedex text (the Active Pokemon put there by editing memory; the screens are the game's own); UP: the other attack, which has none",
+   "rules": [
+    "TCG2-4",
+    "TCG2-2",
+    "TCG2-9"
+   ],
+   "input": [
+    [
+     1000,
+     "UP"
+    ],
+    [
+     1004,
+     "-"
+    ]
+   ],
+   "shots": {
+    "text": 120,
+    "p2": 460,
+    "p3": 760,
+    "other": 1160
+   },
+   "golden": [
+    "text",
+    "p2",
+    "p3",
+    "other"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-4",
+     "type": "differs",
+     "a": {
+      "shot": "text",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "the overview after it"
+    },
+    {
+     "rule": "TCG2-2",
+     "type": "differs",
+     "a": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p3",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "the Pokedex text"
+    },
+    {
+     "rule": "TCG2-4",
+     "type": "same",
+     "a": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "other",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "the other attack: the overview first"
+    },
+    {
+     "rule": "TCG2-4",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ],
+   "patch": "PokemonTCG2-FullTrans.ips"
+  },
+  {
+   "id": "tcg2-en-in-play-patch",
+   "state": "pokemon-card-gb-2/en-inplay.ss",
+   "rom": "cbav",
+   "desc": "In Play Area, on the opponent's Active Pokemon",
+   "rules": [
+    "TCG2-5",
+    "TCG2-9"
+   ],
+   "shots": {
+    "theirs": 120
+   },
+   "golden": [
+    "theirs"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-5",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ],
+   "patch": "PokemonTCG2-FullTrans.ips"
+  },
+  {
+   "id": "tcg2-en-booster-patch",
+   "state": "pokemon-card-gb-2/en-booster.ss",
+   "rom": "cbav",
+   "desc": "a booster pack's cards; B: back in the game, the logo",
+   "rules": [
+    "TCG2-1",
+    "TCG2-7",
+    "TCG2-9"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     260,
+     "DOWN"
+    ],
+    [
+     264,
+     "-"
+    ],
+    [
+     350,
+     "DOWN"
+    ],
+    [
+     354,
+     "-"
+    ],
+    [
+     440,
+     "DOWN"
+    ],
+    [
+     444,
+     "-"
+    ],
+    [
+     530,
+     "DOWN"
+    ],
+    [
+     534,
+     "-"
+    ],
+    [
+     620,
+     "DOWN"
+    ],
+    [
+     624,
+     "-"
+    ],
+    [
+     900,
+     "B"
+    ],
+    [
+     904,
+     "-"
+    ]
+   ],
+   "shots": {
+    "card": 120,
+    "last": 840,
+    "out": 1150
+   },
+   "golden": [
+    "card",
+    "last",
+    "out"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-1",
+     "type": "differs",
+     "a": {
+      "shot": "card",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "last",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG2-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "out",
+     "probes": [
+      [
+       44,
+       76,
+       "303030"
+      ],
+      [
+       980,
+       76,
+       "303030"
+      ],
+      [
+       44,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "what": "the logo, idle"
+    },
+    {
+     "rule": "TCG2-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ],
+   "patch": "PokemonTCG2-FullTrans.ips"
+  },
+  {
+   "id": "tcg2-en-deck-patch",
+   "state": "pokemon-card-gb-2/en-deck.ss",
+   "rom": "cbav",
+   "desc": "deck building: a Pokemon; DOWN: the next",
+   "rules": [
+    "TCG2-1",
+    "TCG2-2",
+    "TCG2-9"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "card": 120,
+    "next": 360
+   },
+   "golden": [
+    "card",
+    "next"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-1",
+     "type": "differs",
+     "a": {
+      "shot": "card",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG2-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ],
+   "patch": "PokemonTCG2-FullTrans.ips"
+  },
+  {
+   "id": "tcg2-en-cards-patch",
+   "state": "pokemon-card-gb-2/en-cards.ss",
+   "rom": "cbav",
+   "desc": "the Mini-Com's card catalogue",
+   "rules": [
+    "TCG2-1",
+    "TCG2-9"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "card": 120,
+    "next": 360
+   },
+   "golden": [
+    "card",
+    "next"
+   ],
+   "checks": [
+    {
+     "rule": "TCG2-1",
+     "type": "differs",
+     "a": {
+      "shot": "card",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG2-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ],
+   "patch": "PokemonTCG2-FullTrans.ips"
+  }
+ ]
+}

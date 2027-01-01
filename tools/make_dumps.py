@@ -175,7 +175,7 @@ def read_patches(path, by):
     for c in cells:
         game, code, name, kind, file, size, pid, base, result, tested = c[:10]
         code = code.strip("`")
-        if not re.fullmatch(r"[A-Z0-9]{4}|", code):
+        if not re.fullmatch(r"[A-Z0-9]{4}|[cg][0-9a-z]{3}|", code):
             sys.exit("patches.md: bad code %r" % code)
         pid, base, result = pid.strip("`"), base.strip("`"), result.strip("`")
         if not re.fullmatch(r"[0-9a-f]{8}", pid):

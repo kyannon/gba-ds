@@ -1,0 +1,1857 @@
+{
+ "game": "Pokemon Trading Card Game",
+ "rules": "docs/games/pokemon-trading-card-game.md",
+ "cases": [
+  {
+   "id": "tcg-logo-c6ge",
+   "kind": "logo",
+   "rom": "c6ge",
+   "desc": "c6ge logo extraction",
+   "rules": [
+    "GEN-1",
+    "TCG-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tcg-logo-cfas",
+   "kind": "logo",
+   "rom": "cfas",
+   "desc": "cfas logo extraction",
+   "rules": [
+    "GEN-1",
+    "TCG-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tcg-logo-c30y",
+   "kind": "logo",
+   "rom": "c30y",
+   "desc": "c30y logo extraction",
+   "rules": [
+    "GEN-1",
+    "TCG-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tcg-logo-clbb",
+   "kind": "logo",
+   "rom": "clbb",
+   "desc": "clbb logo extraction",
+   "rules": [
+    "GEN-1",
+    "TCG-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tcg-logo-clvo",
+   "kind": "logo",
+   "rom": "clvo",
+   "desc": "clvo logo extraction",
+   "rules": [
+    "GEN-1",
+    "TCG-7"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "tcg-us-hand",
+   "state": "pokemon-trading-card-game/us-hand.ss",
+   "rom": "c6ge",
+   "desc": "the hand, the cursor on a Pokemon: its overview, then its Pokedex text five seconds later (its attack's page, which has no text, left out); DOWN: the next card, from its first page; A: PLAY and CHECK, the card stays",
+   "rules": [
+    "TCG-1",
+    "TCG-2",
+    "TCG-6",
+    "TCG-8"
+   ],
+   "input": [
+    [
+     640,
+     "DOWN"
+    ],
+    [
+     644,
+     "-"
+    ],
+    [
+     800,
+     "A"
+    ],
+    [
+     804,
+     "-"
+    ]
+   ],
+   "shots": {
+    "p1": 120,
+    "p2": 460,
+    "next": 760,
+    "play": 900
+   },
+   "golden": [
+    "p1",
+    "p2",
+    "next",
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-2",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another page"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG-6",
+     "type": "same",
+     "a": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "kept while PLAY and CHECK are up"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "log",
+     "match": "frame (640|641|642|643|644|645|646|647|648|649): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ],
+   "driver": true
+  },
+  {
+   "id": "tcg-us-menu",
+   "state": "pokemon-trading-card-game/us-menu.ss",
+   "rom": "c6ge",
+   "desc": "the duel's menu: your Active Pokemon with its HP and Energy; then the hand: the card under the cursor; B: the Active Pokemon again",
+   "rules": [
+    "TCG-3",
+    "TCG-1"
+   ],
+   "input": [
+    [
+     230,
+     "A"
+    ],
+    [
+     234,
+     "-"
+    ],
+    [
+     420,
+     "B"
+    ],
+    [
+     424,
+     "-"
+    ]
+   ],
+   "shots": {
+    "menu": 120,
+    "hand": 380,
+    "back": 560
+   },
+   "golden": [
+    "menu",
+    "hand",
+    "back"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-1",
+     "type": "differs",
+     "a": {
+      "shot": "menu",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "hand",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "the hand's card"
+    },
+    {
+     "rule": "TCG-3",
+     "type": "same",
+     "a": {
+      "shot": "menu",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "back",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "the Active Pokemon again"
+    },
+    {
+     "rule": "TCG-3",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-us-attack",
+   "state": "pokemon-trading-card-game/us-atk.ss",
+   "rom": "c6ge",
+   "desc": "the Attack menu, on an attack with no text: the Active Pokemon's card",
+   "rules": [
+    "TCG-4",
+    "TCG-2"
+   ],
+   "shots": {
+    "p1": 120,
+    "p2": 460
+   },
+   "golden": [
+    "p1",
+    "p2"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-2",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another page"
+    },
+    {
+     "rule": "TCG-4",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-us-area",
+   "state": "pokemon-trading-card-game/us-area.ss",
+   "rom": "c6ge",
+   "desc": "choosing a Pokemon to attach Energy to: the one under the cursor; UP: the Active one",
+   "rules": [
+    "TCG-5"
+   ],
+   "input": [
+    [
+     200,
+     "UP"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "bench": 120,
+    "active": 360
+   },
+   "golden": [
+    "bench",
+    "active"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-5",
+     "type": "differs",
+     "a": {
+      "shot": "bench",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "active",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another Pokemon"
+    },
+    {
+     "rule": "TCG-5",
+     "type": "log",
+     "match": "frame (200|201|202|203|204|205|206|207|208|209): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG-5",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-us-in-play",
+   "state": "pokemon-trading-card-game/us-inplay.ss",
+   "rom": "c6ge",
+   "desc": "In Play Area, on the opponent's Active Pokemon: its card; LEFT: a discard pile, the card stays",
+   "rules": [
+    "TCG-5",
+    "TCG-6"
+   ],
+   "input": [
+    [
+     150,
+     "LEFT"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "theirs": 120,
+    "pile": 250
+   },
+   "golden": [
+    "theirs",
+    "pile"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-5",
+     "type": "same",
+     "a": {
+      "shot": "theirs",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "pile",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "kept over a pile"
+    },
+    {
+     "rule": "TCG-5",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-us-deck",
+   "state": "pokemon-trading-card-game/us-deck.ss",
+   "rom": "c6ge",
+   "desc": "deck building's list, on a Pokemon whose two attacks have text: four pages in turn; DOWN: the next card; B: the row of types, the card stays",
+   "rules": [
+    "TCG-1",
+    "TCG-2",
+    "TCG-6"
+   ],
+   "input": [
+    [
+     1300,
+     "DOWN"
+    ],
+    [
+     1304,
+     "-"
+    ],
+    [
+     1460,
+     "B"
+    ],
+    [
+     1464,
+     "-"
+    ]
+   ],
+   "shots": {
+    "p1": 120,
+    "p2": 460,
+    "p3": 760,
+    "p4": 1060,
+    "next": 1420,
+    "row": 1560
+   },
+   "golden": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "next",
+    "row"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-2",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "the first attack's text"
+    },
+    {
+     "rule": "TCG-2",
+     "type": "differs",
+     "a": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p3",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "the second attack's"
+    },
+    {
+     "rule": "TCG-2",
+     "type": "differs",
+     "a": {
+      "shot": "p3",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p4",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "the Pokedex text"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG-6",
+     "type": "same",
+     "a": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "row",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "kept on the row of types"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-us-deck-list",
+   "state": "pokemon-trading-card-game/us-conf.ss",
+   "rom": "c6ge",
+   "desc": "START in deck building, the deck's own list: an Energy; A: its page open in the game, the same card on the second screen",
+   "rules": [
+    "TCG-1",
+    "TCG-6"
+   ],
+   "input": [
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list": 120,
+    "open": 400
+   },
+   "golden": [
+    "list",
+    "open"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-6",
+     "type": "same",
+     "a": {
+      "shot": "list",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "open",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "the same card"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-us-cards",
+   "state": "pokemon-trading-card-game/us-cards.ss",
+   "rom": "c6ge",
+   "desc": "your card list: the card under the cursor; B twice: out of it, the logo",
+   "rules": [
+    "TCG-1",
+    "TCG-7"
+   ],
+   "input": [
+    [
+     200,
+     "B"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     260,
+     "B"
+    ],
+    [
+     264,
+     "-"
+    ],
+    [
+     380,
+     "B"
+    ],
+    [
+     384,
+     "-"
+    ],
+    [
+     460,
+     "B"
+    ],
+    [
+     464,
+     "-"
+    ]
+   ],
+   "shots": {
+    "card": 120,
+    "out": 700
+   },
+   "golden": [
+    "card",
+    "out"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "out",
+     "probes": [
+      [
+       44,
+       76,
+       "303030"
+      ],
+      [
+       980,
+       76,
+       "303030"
+      ],
+      [
+       44,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "what": "the logo, idle"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-cfas-hand",
+   "state": "pokemon-trading-card-game/cfas-hand.ss",
+   "rom": "cfas",
+   "desc": "the hand, the cursor on a Pokemon: its overview, then its Pokedex text five seconds later (its attack's page, which has no text, left out); DOWN: the next card, from its first page; A: PLAY and CHECK, the card stays",
+   "rules": [
+    "TCG-1",
+    "TCG-2",
+    "TCG-6",
+    "TCG-8"
+   ],
+   "input": [
+    [
+     640,
+     "DOWN"
+    ],
+    [
+     644,
+     "-"
+    ],
+    [
+     800,
+     "A"
+    ],
+    [
+     804,
+     "-"
+    ]
+   ],
+   "shots": {
+    "p1": 120,
+    "p2": 460,
+    "next": 760,
+    "play": 900
+   },
+   "golden": [
+    "p1",
+    "p2",
+    "next",
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-2",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another page"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG-6",
+     "type": "same",
+     "a": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "kept while PLAY and CHECK are up"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "log",
+     "match": "frame (640|641|642|643|644|645|646|647|648|649): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-cfas-menu",
+   "state": "pokemon-trading-card-game/cfas-menu.ss",
+   "rom": "cfas",
+   "desc": "the duel's menu: your Active Pokemon",
+   "rules": [
+    "TCG-3"
+   ],
+   "shots": {
+    "menu": 120
+   },
+   "golden": [
+    "menu"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-3",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-cfas-area",
+   "state": "pokemon-trading-card-game/cfas-area.ss",
+   "rom": "cfas",
+   "desc": "choosing a Pokemon to attach Energy to: the one under the cursor; DOWN: the one on the Bench",
+   "rules": [
+    "TCG-5"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "active": 120,
+    "bench": 360
+   },
+   "golden": [
+    "active",
+    "bench"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-5",
+     "type": "differs",
+     "a": {
+      "shot": "active",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "bench",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another Pokemon"
+    },
+    {
+     "rule": "TCG-5",
+     "type": "log",
+     "match": "frame (200|201|202|203|204|205|206|207|208|209): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG-5",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-cfas-deck",
+   "state": "pokemon-trading-card-game/cfas-deck.ss",
+   "rom": "cfas",
+   "desc": "deck building's list: the card under the cursor",
+   "rules": [
+    "TCG-1"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "card": 120,
+    "next": 360
+   },
+   "golden": [
+    "card",
+    "next"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-1",
+     "type": "differs",
+     "a": {
+      "shot": "card",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-c30y-hand",
+   "state": "pokemon-trading-card-game/c30y-hand.ss",
+   "rom": "c30y",
+   "desc": "the hand, the cursor on a Pokemon: its overview, then its Pokedex text five seconds later (its attack's page, which has no text, left out); DOWN: the next card, from its first page; A: PLAY and CHECK, the card stays",
+   "rules": [
+    "TCG-1",
+    "TCG-2",
+    "TCG-6",
+    "TCG-8"
+   ],
+   "input": [
+    [
+     640,
+     "DOWN"
+    ],
+    [
+     644,
+     "-"
+    ],
+    [
+     800,
+     "A"
+    ],
+    [
+     804,
+     "-"
+    ]
+   ],
+   "shots": {
+    "p1": 120,
+    "p2": 460,
+    "next": 760,
+    "play": 900
+   },
+   "golden": [
+    "p1",
+    "p2",
+    "next",
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-2",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another page"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG-6",
+     "type": "same",
+     "a": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "kept while PLAY and CHECK are up"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "log",
+     "match": "frame (640|641|642|643|644|645|646|647|648|649): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-c30y-menu",
+   "state": "pokemon-trading-card-game/c30y-menu.ss",
+   "rom": "c30y",
+   "desc": "the duel's menu: your Active Pokemon",
+   "rules": [
+    "TCG-3"
+   ],
+   "shots": {
+    "menu": 120
+   },
+   "golden": [
+    "menu"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-3",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-c30y-area",
+   "state": "pokemon-trading-card-game/c30y-area.ss",
+   "rom": "c30y",
+   "desc": "choosing a Pokemon to attach Energy to: the one under the cursor; DOWN: the one on the Bench",
+   "rules": [
+    "TCG-5"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "active": 120,
+    "bench": 360
+   },
+   "golden": [
+    "active",
+    "bench"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-5",
+     "type": "differs",
+     "a": {
+      "shot": "active",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "bench",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another Pokemon"
+    },
+    {
+     "rule": "TCG-5",
+     "type": "log",
+     "match": "frame (200|201|202|203|204|205|206|207|208|209): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG-5",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-c30y-deck",
+   "state": "pokemon-trading-card-game/c30y-deck.ss",
+   "rom": "c30y",
+   "desc": "deck building's list: the card under the cursor",
+   "rules": [
+    "TCG-1"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "card": 120,
+    "next": 360
+   },
+   "golden": [
+    "card",
+    "next"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-1",
+     "type": "differs",
+     "a": {
+      "shot": "card",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-clbb-hand",
+   "state": "pokemon-trading-card-game/clbb-hand.ss",
+   "rom": "clbb",
+   "desc": "the hand, the cursor on a Pokemon: its overview, then its Pokedex text five seconds later (its attack's page, which has no text, left out); DOWN: the next card, from its first page; A: PLAY and CHECK, the card stays",
+   "rules": [
+    "TCG-1",
+    "TCG-2",
+    "TCG-6",
+    "TCG-8"
+   ],
+   "input": [
+    [
+     640,
+     "DOWN"
+    ],
+    [
+     644,
+     "-"
+    ],
+    [
+     800,
+     "A"
+    ],
+    [
+     804,
+     "-"
+    ]
+   ],
+   "shots": {
+    "p1": 120,
+    "p2": 460,
+    "next": 760,
+    "play": 900
+   },
+   "golden": [
+    "p1",
+    "p2",
+    "next",
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-2",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another page"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG-6",
+     "type": "same",
+     "a": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "kept while PLAY and CHECK are up"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "log",
+     "match": "frame (640|641|642|643|644|645|646|647|648|649): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-clbb-menu",
+   "state": "pokemon-trading-card-game/clbb-menu.ss",
+   "rom": "clbb",
+   "desc": "the duel's menu: your Active Pokemon",
+   "rules": [
+    "TCG-3"
+   ],
+   "shots": {
+    "menu": 120
+   },
+   "golden": [
+    "menu"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-3",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-clbb-area",
+   "state": "pokemon-trading-card-game/clbb-area.ss",
+   "rom": "clbb",
+   "desc": "choosing a Pokemon to attach Energy to: the one under the cursor; DOWN: the one on the Bench",
+   "rules": [
+    "TCG-5"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "active": 120,
+    "bench": 360
+   },
+   "golden": [
+    "active",
+    "bench"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-5",
+     "type": "differs",
+     "a": {
+      "shot": "active",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "bench",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another Pokemon"
+    },
+    {
+     "rule": "TCG-5",
+     "type": "log",
+     "match": "frame (200|201|202|203|204|205|206|207|208|209): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG-5",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-clbb-deck",
+   "state": "pokemon-trading-card-game/clbb-deck.ss",
+   "rom": "clbb",
+   "desc": "deck building's list: the card under the cursor",
+   "rules": [
+    "TCG-1"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "card": 120,
+    "next": 360
+   },
+   "golden": [
+    "card",
+    "next"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-1",
+     "type": "differs",
+     "a": {
+      "shot": "card",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-clvo-hand",
+   "state": "pokemon-trading-card-game/clvo-hand.ss",
+   "rom": "clvo",
+   "desc": "the hand, the cursor on a Pokemon: its overview, then its Pokedex text five seconds later (its attack's page, which has no text, left out); DOWN: the next card, from its first page; A: PLAY and CHECK, the card stays",
+   "rules": [
+    "TCG-1",
+    "TCG-2",
+    "TCG-6",
+    "TCG-8"
+   ],
+   "input": [
+    [
+     640,
+     "DOWN"
+    ],
+    [
+     644,
+     "-"
+    ],
+    [
+     800,
+     "A"
+    ],
+    [
+     804,
+     "-"
+    ]
+   ],
+   "shots": {
+    "p1": 120,
+    "p2": 460,
+    "next": 760,
+    "play": 900
+   },
+   "golden": [
+    "p1",
+    "p2",
+    "next",
+    "play"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-2",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "p2",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another page"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "differs",
+     "a": {
+      "shot": "p1",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG-6",
+     "type": "same",
+     "a": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "play",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "kept while PLAY and CHECK are up"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "log",
+     "match": "frame (640|641|642|643|644|645|646|647|648|649): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-clvo-menu",
+   "state": "pokemon-trading-card-game/clvo-menu.ss",
+   "rom": "clvo",
+   "desc": "the duel's menu: your Active Pokemon",
+   "rules": [
+    "TCG-3"
+   ],
+   "shots": {
+    "menu": 120
+   },
+   "golden": [
+    "menu"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-3",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-clvo-area",
+   "state": "pokemon-trading-card-game/clvo-area.ss",
+   "rom": "clvo",
+   "desc": "choosing a Pokemon to attach Energy to: the one under the cursor; DOWN: the one on the Bench",
+   "rules": [
+    "TCG-5"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "active": 120,
+    "bench": 360
+   },
+   "golden": [
+    "active",
+    "bench"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-5",
+     "type": "differs",
+     "a": {
+      "shot": "active",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "bench",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another Pokemon"
+    },
+    {
+     "rule": "TCG-5",
+     "type": "log",
+     "match": "frame (200|201|202|203|204|205|206|207|208|209): map updated",
+     "what": "the next card at once, not at the next refresh"
+    },
+    {
+     "rule": "TCG-5",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  },
+  {
+   "id": "tcg-clvo-deck",
+   "state": "pokemon-trading-card-game/clvo-deck.ss",
+   "rom": "clvo",
+   "desc": "deck building's list: the card under the cursor",
+   "rules": [
+    "TCG-1"
+   ],
+   "input": [
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     204,
+     "-"
+    ]
+   ],
+   "shots": {
+    "card": 120,
+    "next": 360
+   },
+   "golden": [
+    "card",
+    "next"
+   ],
+   "checks": [
+    {
+     "rule": "TCG-1",
+     "type": "differs",
+     "a": {
+      "shot": "card",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "next",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "another card"
+    },
+    {
+     "rule": "TCG-1",
+     "type": "no_log",
+     "match": "(didn't come|page closed|no page)",
+     "what": "no failed captures"
+    }
+   ]
+  }
+ ]
+}
