@@ -301,7 +301,6 @@ void emu_rewind_init(Emu* e, size_t entries);
 void emu_rewind_deinit(void);
 void emu_rewind_append(Emu* e);
 bool emu_rewind_step(Emu* e);
-size_t emu_rewind_count(void);
 
 /* Full savestates (including battery data) on disk. Loading (and the
  * functions below) take GBA DS's / mGBA's own files and RetroArch's (and
@@ -525,8 +524,6 @@ bool emu_hud_game_backdrop(Emu* e, bool on);
  * into buf instead of the HUD (the HUD buffer keeps the last frame).
  * emu_hud_grabbed says, once, that it's done. */
 void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf);
-/* the same, the BG layer whose BGxCNT is cnt as that frame starts */
-void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf);
 /* After emu_hud_grab: that grab keeps the game's backdrop colour (palette 0) line
  * by line instead of the clear colour, a sky the game paints there (Banjo-Pilot) */
 void emu_hud_grab_sky(Emu* e);

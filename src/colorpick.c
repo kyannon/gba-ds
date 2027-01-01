@@ -7,7 +7,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const SDL_Color C_BG = { 14, 14, 26, 255 };
 static const SDL_Color C_TEXT = { 236, 236, 244, 255 };
 static const SDL_Color C_DIM = { 140, 140, 172, 255 };
 static const SDL_Color C_WELL = { 30, 26, 50, 255 };

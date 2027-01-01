@@ -2223,10 +2223,6 @@ bool emu_rewind_step(Emu* e) {
 	return emu_state_load(e, rw.states[at]);
 }
 
-size_t emu_rewind_count(void) {
-	return rewindOwner ? rw.count : 0;
-}
-
 /* ---------------------------------------------- the game's memory */
 
 uint8_t* emu_memory(Emu* e, int region, size_t* size) {
@@ -2589,7 +2585,6 @@ static struct {
 	uint32_t* hudBuf;
 	uint32_t* grabBuf;
 	unsigned grabMask;
-	uint16_t grabCnt;
 	bool grabbing, grabbed;
 	bool grabSky; /* emu_hud_grab_sky: that grab keeps the game's palette 0 */
 	bool grabWhole, noWindows; /* emu_hud_grab_whole; emu_hud_no_windows */
@@ -2698,11 +2693,6 @@ static void game_hide(unsigned bits, bool off) {
 	split.gameHide = off ? split.gameHide | bits : split.gameHide & ~bits;
 }
 
-static unsigned bgs_with_cnt(const uint16_t* io, uint16_t cnt) {
-	unsigned m = 0;
-	for (int i = 0; i < 4; ++i) m |= (unsigned) (io[(0x08 >> 1) + i] == cnt) << i;
-	return m;
-}
 static unsigned bgs_below(const uint16_t* io, int p) {
 	unsigned m = 0;
 	for (int i = 0; i < 4; ++i) m |= (unsigned) ((io[(0x08 >> 1) + i] & 3) < p) << i;
@@ -2905,7 +2895,6 @@ static void split_line(void* context, struct RenderLine* l) {
 		}
 	}
 	if (y == 0 && split.grabBuf) {
-		if (split.grabCnt) split.grabMask = bgs_with_cnt(io, split.grabCnt);
 		/* this frame: the grab layers into grabBuf, no sprites */
 		/* (the first picture drawn wholly from here: drawn late, the one
 		 * finished before this frame may not be counted yet; set once, as
@@ -3169,7 +3158,6 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 	(void) e;
 	if (!split.core || !split.active) return;
 	split.grabMask = bgMask;
-	split.grabCnt = 0;
 	split.grabBuf = buf;
 	split.grabbed = false;
 	split.grabSky = split.grabWhole = false;
@@ -3230,11 +3218,6 @@ void emu_hud_slide(const SpriteRule* anchor, int x, const SpriteRule* group) {
 bool emu_hud_slid(int* dx, int* w) {
 	*dx = 0, *w = 1;
 	return false;
-}
-
-void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf) {
-	emu_hud_grab(e, 0, buf);
-	split.grabCnt = cnt;
 }
 
 int emu_frame_lag(Emu* e) {

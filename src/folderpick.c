@@ -12,7 +12,6 @@
 #include <unistd.h>
 
 /* (Settings > Hotkeys' look; rows and buttons are the menus' keys, ui_key) */
-static const SDL_Color C_BG = { 14, 14, 26, 255 };
 static const SDL_Color C_ROW = { 22, 22, 38, 255 };
 #define C_EDGE ui_accent_color(AC_EDGE)
 static const SDL_Color C_TEXT = { 236, 236, 244, 255 };
@@ -206,13 +205,6 @@ static void draw(int scr, const View_* v, const char* title, bool showCount, con
 	}
 }
 
-static bool all_released(void) {
-	for (int b = 0; b < B_COUNT; ++b) {
-		if (btnNow[b]) return false;
-	}
-	return true;
-}
-
 FolderPick folder_pick(const char* title, const char* start, const char* count, bool showCount, const char* autoLabel,
                        char* out, size_t n) {
 	View_* v = calloc(1, sizeof(View_));
@@ -274,11 +266,7 @@ FolderPick folder_pick(const char* title, const char* start, const char* count, 
 				}
 			}
 		}
-		if (waitRelease) {
-			if (!all_released()) releasedAt = 0;
-			else if (!releasedAt) releasedAt = now;
-			if (releasedAt && now - releasedAt > 150) waitRelease = false;
-		}
+		if (waitRelease && ui_released(&releasedAt, now)) waitRelease = false;
 		if (!waitRelease) {
 			int nr = rows(v);
 			for (int k = 0; k < 2; ++k) {

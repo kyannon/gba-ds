@@ -23,9 +23,6 @@ enum { SH_OFF, SH_GRID, SH_SCANLINES, SH_SOFT, SH_SUB_LIGHT, SH_SUB, SH_SUB_STRO
 enum { FILTER_SHARP, FILTER_SMOOTH, FILTER_SCALE2X, FILTER_SCALE4X, FILTER_HQ2X, FILTER_MMPX, FILTER_XBR_LV2, FILTER_XBR_LV3, FILTER_OMNISCALE, FILTER_COUNT };
 extern const char* const filterNames[FILTER_COUNT];
 extern const char* const shaderNames[SH_COUNT]; /* gba-ds.cfg's names: off, grid, ... */
-/* the fast-forward speeds the pause menu goes through (ff_speed) */
-#define FF_SPEED_MIN 2
-#define FF_SPEED_MAX 5
 /* Hotkeys: the hotkey button held with an action's button does the action
  * (game.c). gba-ds.cfg: hotkey_<name> = a button (a, b, x, y, l, r, l2, r2,
  * select, start, l3, r3, up, down, left, right, ls_* / rs_* for the sticks'
@@ -122,7 +119,7 @@ typedef struct Config {
 	bool showAllOptions; /* Settings (issue #112): every group opens with its advanced rows showing */
 	bool keepSound;    /* the game and its sound go on while the system holds up a frame's present (game.c keeper) */
 	bool perfMax;      /* Linux: CPU, memory and GPU clocks held at their fastest while GBA DS runs (clocks.c); off: the system decides */
-	int ffSpeed;       /* fast-forward multiplier (the menu cycles FF_SPEED_MIN..MAX) */
+	int ffSpeed;       /* fast-forward multiplier (the menu cycles 2..5, then Max: 0) */
 	int renderWorkers; /* render_workers: armGBA's drawing threads (the 3DS), 1 or 2 */
 	char saveDir[512]; /* battery saves; default: next to the ROM */
 	char saveExt[8];   /* their extension: sav, or srm (RetroArch's: BananaOS's GBA saves, shared) */

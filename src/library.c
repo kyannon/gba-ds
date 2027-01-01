@@ -1301,16 +1301,15 @@ static int draw_brand(int scr, int id, int x, int y, int h) {
 	return w;
 }
 
-/* s, cut short with "..." if it's wider than maxW in that font and size. */
-static void fit_text(char* out, size_t outSize, int font, int capPx, const char* s, int maxW) {
-	snprintf(out, outSize, "%s", s);
-	if (ui_font_width(font, capPx, out) <= maxW) return;
-	size_t n = strlen(out);
-	while (n > 0) {
-		do --n; while (n > 0 && ((unsigned char) out[n] & 0xC0) == 0x80); /* whole UTF-8 characters */
-		snprintf(out, outSize, "%.*s...", (int) n, s);
-		if (ui_font_width(font, capPx, out) <= maxW) return;
+/* a panel's buttons, one over the other from its foot; the room left above them for its text */
+__attribute__((unused)) static SDL_Rect panel_rows(SDL_Rect panel, float px, int rowH, int gap, int n, SDL_Rect* btn) {
+	int y = panel.y + panel.h - px * 6, top = panel.y + px * 22;
+	for (int i = n - 1; i >= 0; --i) {
+		y -= rowH;
+		btn[i] = (SDL_Rect) { panel.x + px * 6, y, panel.w - px * 12, rowH };
+		y -= gap;
 	}
+	return (SDL_Rect) { panel.x + px * 8, top, panel.w - px * 16, y - top - px * 2 };
 }
 
 static void free_thumbs(void) {
@@ -1918,10 +1917,10 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	char line[300];
 	int tc = nameCap; /* (GEN-33: a name a little too long is drawn a little smaller, so its version isn't cut off) */
 	while (tc > nameCap * 3 / 4 && ui_font_width_as_is(TF_BOLD, tc, title) > maxW) --tc;
-	fit_text(line, sizeof(line), TF_BOLD, tc, title, maxW);
+	ui_fit_text(line, sizeof(line), TF_BOLD, tc, title, maxW);
 	ui_font_text(scr, TF_BOLD, x, nameY, tc, line, C_TEXT, -1);
 	if (note[0]) {
-		fit_text(line, sizeof(line), TF_BODY, noteCap, note, maxW);
+		ui_fit_text(line, sizeof(line), TF_BODY, noteCap, note, maxW);
 		ui_font_text(scr, TF_BODY, x, noteY, noteCap, line, C_DIM, -1);
 	}
 	/* the resume line */
@@ -2153,12 +2152,6 @@ static void hdr_word_draw(int scr, SDL_Rect b, int i) {
 	int x0 = ib.x + ib.w + (int) (px * 2), x1 = b.x + b.w - (int) (px * 3);
 	ui_label(scr, (x0 + x1) / 2, b.y + b.h / 2, hdr_cap(scr), hdr_word(i), C_TEXT);
 }
-static const char* const hdrGear[] = {
-	"......XXXX......", "......XXXX......", "..XX.XXXXXX.XX..", "..XXXXXXXXXXXX..", "...XXXXXXXXXX...",
-	"..XXXX....XXXX..", "XXXXX......XXXXX", "XXXXX......XXXXX", "XXXXX......XXXXX", "XXXXX......XXXXX",
-	"..XXXX....XXXX..", "...XXXXXXXXXX...", "..XXXXXXXXXXXX..", "..XX.XXXXXX.XX..", "......XXXX......",
-	"......XXXX......", NULL,
-};
 /* the 3DS's header pictures (HW-18), 9 x 9, drawn pixel for pixel: the others', shrunk to its 8 or 9 pixels,
  * overlapped their words or lost their shapes (owner, Dec 24, 2026) */
 static const char* const ctrGear[] = {
@@ -2177,24 +2170,13 @@ static void draw_art(int scr, const char* const* art, SDL_Rect box, SDL_Color c)
 	int rows = 0;
 	while (art[rows]) ++rows;
 	int w = (int) strlen(art[0]), p = SDL_max(1, box.h / rows);
-	int x0 = box.x + (box.w - w * p) / 2, y0 = box.y + (box.h - rows * p) / 2;
-	for (int y = 0; y < rows; ++y)
-		for (int x = 0; x < w;) {
-			if (art[y][x] != 'X') {
-				++x;
-				continue;
-			}
-			int e = x;
-			while (art[y][e] == 'X') ++e;
-			ui_fill(scr, (SDL_Rect) { x0 + x * p, y0 + y * p, (e - x) * p, p }, c);
-			x = e;
-		}
+	ui_art(scr, art, box.x + (box.w - w * p) / 2, box.y + (box.h - rows * p) / 2, p, c);
 }
 static void draw_settings_button(int scr) {
 	SDL_Rect b = settings_button(scr);
 	float px = ui_px(scr);
 	ui_key(scr, b, px * 3, KEY_PLAIN);
-	draw_art(scr, ui_ctr_menus() ? ctrGear : hdrGear, hdr_icon_box(scr, b), ui_key_ink());
+	draw_art(scr, ui_ctr_menus() ? ctrGear : ui_icon_gear, hdr_icon_box(scr, b), ui_key_ink());
 	hdr_word_draw(scr, b, 0);
 }
 
@@ -2428,11 +2410,11 @@ static bool two_lines(const char* name, int font, int cap, int maxW, char* l1, c
 		else break;
 	}
 	if (!best) { /* (one long word) */
-		fit_text(l1, n, font, cap, name, maxW);
+		ui_fit_text(l1, n, font, cap, name, maxW);
 		return true;
 	}
 	snprintf(l1, n, "%.*s", (int) best, name);
-	fit_text(l2, n, font, cap, name + best + 1, maxW);
+	ui_fit_text(l2, n, font, cap, name + best + 1, maxW);
 	return strcmp(l2, name + best + 1) != 0;
 }
 
@@ -2482,7 +2464,7 @@ static void draw_help_bar(int scr, const ListGeom* g) {
 	int room = x - m;
 	if (osd || storageMsg[0]) {
 		char line[300];
-		fit_text(line, sizeof(line), TF_BOLD, px * 4, osd ? osd : storageMsg, room);
+		ui_fit_text(line, sizeof(line), TF_BOLD, px * 4, osd ? osd : storageMsg, room);
 		ui_font_text(scr, TF_BOLD, m, cy, px * 4, line, C_GOLD, -1);
 	} else {
 		int vpx = SDL_max(1, px / 2);
@@ -2510,7 +2492,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		} else {
 			ui_label(scr, r.w / 2, cy - px * 14, px * 6, "No supported games in", C_TEXT);
 			char dir[300];
-			fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->romDir, r.w - px * 16);
+			ui_fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->romDir, r.w - px * 16);
 			ui_font_text(scr, TF_BODY, r.w / 2, cy, px * 5, dir, C_GOLD, 0);
 			ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Only games with second-screen support are listed.", C_DIM, 0);
 			ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 22, px * 4, "To list every game, go to Settings > System > Games shown.", C_DIM, 0);
@@ -2552,7 +2534,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			char line[300], sub[400], when[64];
 			const char *of, *title = entry_title(&games[i], &of);
 			int nc = ui_ctr_menus() ? 9 : px * 6; /* (the 3DS: its 9-pixel font fits the row, owner Dec 24) */
-			fit_text(line, sizeof(line), TF_BOLD, nc, title, maxW);
+			ui_fit_text(line, sizeof(line), TF_BOLD, nc, title, maxW);
 			ui_font_text(scr, TF_BOLD, tx, t.y + t.h * 36 / 100, nc, line, C_TEXT, -1);
 			played_text(games[i].played, when, sizeof(when));
 			if (games[i].patch[0]) {
@@ -2569,7 +2551,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 				snprintf(sub, sizeof(sub), "%s  ·  %.180s", made, rest);
 			}
 			int sc = ui_ctr_menus() ? 8 : px * 9 / 2; /* (HW-18) */
-			fit_text(line, sizeof(line), TF_BODY, sc, sub, maxW);
+			ui_fit_text(line, sizeof(line), TF_BODY, sc, sub, maxW);
 			ui_font_text(scr, TF_BODY, tx, t.y + t.h * 72 / 100, sc, line, on ? C_TEXT : C_DIM, -1);
 			continue;
 		}
@@ -2604,7 +2586,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			char made[200];
 			int sc = cap * 4 / 5;
 			snprintf(made, sizeof(made), tr("Romhack of %s"), of);
-			fit_text(l2, sizeof(l2), TF_BODY, sc, made, well.w);
+			ui_fit_text(l2, sizeof(l2), TF_BODY, sc, made, well.w);
 			ui_font_text(scr, TF_BODY, well.x, ty + cap * 3 / 2, sc, l2, on ? C_TEXT : C_DIM, -1);
 		}
 	}
@@ -3353,14 +3335,7 @@ static FoldersGeom folders_geom(int scr, int nb) {
 	g.px = px;
 	int m = px * 6, rowH = nb > 5 ? px * 12 : px * 14, gap = px * 3;
 	g.panel = (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
-	int y = g.panel.y + g.panel.h - px * 6;
-	for (int i = nb - 1; i >= 0; --i) {
-		y -= rowH;
-		g.btn[i] = (SDL_Rect) { g.panel.x + px * 6, y, g.panel.w - px * 12, rowH };
-		y -= gap;
-	}
-	int top = g.panel.y + px * 22;
-	g.text = (SDL_Rect) { g.panel.x + px * 8, top, g.panel.w - px * 16, y - top - px * 2 };
+	g.text = panel_rows(g.panel, px, rowH, gap, nb, g.btn);
 	return g;
 }
 
@@ -6016,14 +5991,7 @@ static UpdatesGeom updates_geom(int scr, int nb) {
 	g.px = px;
 	int m = px * 6, rowH = px * 15, gap = px * 4;
 	g.panel = (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
-	int y = g.panel.y + g.panel.h - px * 6;
-	for (int i = nb - 1; i >= 0; --i) {
-		y -= rowH;
-		g.btn[i] = (SDL_Rect) { g.panel.x + px * 6, y, g.panel.w - px * 12, rowH };
-		y -= gap;
-	}
-	int top = g.panel.y + px * 22;
-	g.text = (SDL_Rect) { g.panel.x + px * 8, top, g.panel.w - px * 16, y - top - px * 2 };
+	g.text = panel_rows(g.panel, px, rowH, gap, nb, g.btn);
 	g.bar = (SDL_Rect) { g.panel.x + px * 12, g.panel.y + g.panel.h / 2 - px * 2, g.panel.w - px * 24, px * 4 };
 	return g;
 }
@@ -6180,7 +6148,7 @@ static void draw_wait(int scr, const char* name) {
 	int cy = r.h / 2;
 	ui_label(scr, r.w / 2, cy - px * 14, px * 6, "Preparing the game...", C_TEXT);
 	char line[200];
-	fit_text(line, sizeof(line), TF_BODY, px * 4, name, r.w - px * 16);
+	ui_fit_text(line, sizeof(line), TF_BODY, px * 4, name, r.w - px * 16);
 	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 2, px * 4, line, C_DIM, 0);
 	ui_font_text(scr, TF_BODY, r.w / 2, cy + px * 14, px * 4, "Only shows the first time you play. B goes back.", C_DIM, 0);
 }
@@ -6800,15 +6768,7 @@ static const char* const suIconFinger[] = {
 static void su_pix_icon(int scr, const char* const* art, int cx, int cy, int cell, SDL_Color c) {
 	int rows = 0, cols = 0;
 	while (art[rows]) cols = SDL_max(cols, (int) strlen(art[rows])), ++rows;
-	int x0 = cx - cols * cell / 2, y0 = cy - rows * cell / 2;
-	for (int y = 0; y < rows; ++y)
-		for (int x = 0; art[y][x]; ++x) {
-			if (art[y][x] != 'X') continue;
-			int run = 1;
-			while (art[y][x + run] == 'X') ++run;
-			ui_fill(scr, (SDL_Rect) { x0 + x * cell, y0 + y * cell, run * cell, cell }, c);
-			x += run - 1;
-		}
+	ui_art(scr, art, cx - cols * cell / 2, cy - rows * cell / 2, cell, c);
 }
 
 /* the pixel map of the mock-ups: a field of tiles in greens, water and sand (not any game's graphics), cols x rows */
@@ -8067,11 +8027,7 @@ void library_setup(Config* cfg) {
 			}
 		}
 		if (waitRelease) {
-			bool any = false;
-			for (int b = 0; b < B_COUNT; ++b) any |= btnNow[b];
-			if (any) releasedAt = 0;
-			else if (!releasedAt) releasedAt = now;
-			if (releasedAt && now - releasedAt > 150) waitRelease = false;
+			if (ui_released(&releasedAt, now)) waitRelease = false;
 		} else {
 			if (btn_pressed(B_UP)) su_move(s, 0, -1);
 			if (btn_pressed(B_DOWN)) su_move(s, 0, 1);
@@ -8470,9 +8426,7 @@ bool library_controls_ask(const Config* cfg, const ControlsAsk* q, bool* alt) {
 		for (int b = 0; b < B_COUNT; ++b) any |= btnNow[b];
 		if (waitRelease) {
 			/* (the press that started the game) */
-			if (any) releasedAt = 0;
-			else if (!releasedAt) releasedAt = now;
-			if (releasedAt && now - releasedAt > 150) waitRelease = false;
+			if (ui_released(&releasedAt, now)) waitRelease = false;
 		} else if (!play) {
 			if (btn_pressed(B_LEFT)) a.pick = a.sel = CA_GBA;
 			if (btn_pressed(B_RIGHT)) a.pick = a.sel = CA_ALT;
@@ -8530,11 +8484,7 @@ static void gammaos_note(Config* cfg) { /* HW-5 */
 		while (ui_next_pointer(&pt))
 			if (pt.kind == 1 && now - shownAt > 500) go = true;
 		if (waitRelease) {
-			bool any = false;
-			for (int b = 0; b < B_COUNT; ++b) any |= btnNow[b];
-			if (any) releasedAt = 0;
-			else if (!releasedAt) releasedAt = now;
-			if (releasedAt && now - releasedAt > 150) waitRelease = false;
+			if (ui_released(&releasedAt, now)) waitRelease = false;
 		} else if (btn_pressed(B_A) || btn_pressed(B_B) || btn_pressed(B_START)) go = true;
 		if (go) break;
 		ui_clear();

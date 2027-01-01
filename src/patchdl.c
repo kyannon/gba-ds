@@ -64,25 +64,6 @@ static const char* base_url(void) {
 	return u && u[0] ? u : PATCH_REPO;
 }
 
-static const char* user_agent(void) {
-#ifdef GBADS_VERSION
-	return "GBADS/" GBADS_VERSION;
-#else
-	return "GBADS";
-#endif
-}
-
-/* a path under base as a URL: spaces and the like escaped */
-static void make_url(const char* base, const char* path, char* out, size_t size) {
-	size_t n = (size_t) snprintf(out, size, "%s", base);
-	for (const char* p = path; *p && n + 4 < size; ++p) {
-		unsigned char c = (unsigned char) *p;
-		if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || strchr("-_.~/()", c)) out[n++] = (char) c;
-		else n += (size_t) snprintf(out + n, size - n, "%%%02X", c);
-	}
-	out[n < size ? n : size - 1] = 0;
-}
-
 static bool is_patch_name(const char* file) {
 	static const char* const exts[] = { ".ips", ".ups", ".bps", ".xdelta", ".vcdiff" };
 	const char* ext = strrchr(file, '.');
@@ -157,9 +138,9 @@ static bool load(const char* path) {
 static void* fetch_list(void* arg) {
 	(void) arg;
 	char url[1400], tmp[1200], err[200] = "";
-	make_url(base_url(), "index.txt", url, sizeof(url));
+	http_url(base_url(), "index.txt", "-_.~/()", url, sizeof(url));
 	snprintf(tmp, sizeof(tmp), "%s.dl", cachePath);
-	int code = http_get(url, user_agent(), 15, tmp, NULL, NULL, err, sizeof(err), NULL);
+	int code = http_get(url, http_user_agent(), 15, tmp, NULL, NULL, err, sizeof(err), NULL);
 	bool ok = code == 200 && load(tmp);
 	if (ok) {
 		rename(tmp, cachePath);
@@ -274,10 +255,10 @@ int patchdl_offers(const char* code, uint32_t fileCrc, const char* dir, const ch
 
 bool patchdl_fetch(const PatchEntry* e, const char* dir, char* err, size_t errSize) {
 	char url[1400], dest[1400], tmp[1500], why[200] = "";
-	make_url(base_url(), e->path, url, sizeof(url));
+	http_url(base_url(), e->path, "-_.~/()", url, sizeof(url));
 	snprintf(dest, sizeof(dest), "%s/%s", dir, e->file);
 	snprintf(tmp, sizeof(tmp), "%s.dl", dest);
-	int code = http_get(url, user_agent(), 30, tmp, NULL, NULL, why, sizeof(why), NULL);
+	int code = http_get(url, http_user_agent(), 30, tmp, NULL, NULL, why, sizeof(why), NULL);
 	if (code != 200) {
 		unlink(tmp);
 		if (code < 0) snprintf(err, errSize, tr("Couldn't download it (%s)"), tr(why));

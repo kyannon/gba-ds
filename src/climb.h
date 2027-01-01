@@ -11,7 +11,6 @@
  * two behind and moved with the camera (with no threads or one core: in step, the game waiting for it). */
 bool climb_open(const char* rom, const MapProfile* p, Emu* game, bool worker);
 void climb_close(void);
-bool climb_is_open(void);
 
 /* Before the game's frame: run is whether the copy is wanted this frame. The
  * copy's two frames (the game's before this one, then this one) run beside
