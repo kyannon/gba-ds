@@ -205,6 +205,18 @@ static bool is_arrow(int key, uint32_t c) {
 	return false;
 }
 
+/* the colour there's most of (the first such; 0 when n is 0) */
+static uint32_t most_common(const uint32_t* c, int n) {
+	uint32_t rep = 0;
+	int best = 0;
+	for (int i = 0; i < n; ++i) {
+		int same = 0;
+		for (int j = 0; j < n; ++j) same += c[j] == c[i];
+		if (same > best) best = same, rep = c[i];
+	}
+	return rep;
+}
+
 /* Removes scroll arrows drawn over the map (crop coordinates in out). */
 static void remove_arrows(MapCapture* mc, uint32_t* out) {
 	const MapProfile* p = mc->prof;
@@ -225,14 +237,8 @@ static void remove_arrows(MapCapture* mc, uint32_t* out) {
 					if (c1 >= 0 && !is_arrow(p->arrowKey, row[c1])) cands[nc++] = row[c1];
 					if (c2 < mc->cw && !is_arrow(p->arrowKey, row[c2])) cands[nc++] = row[c2];
 				}
-				uint32_t rep = 0;
-				bool found = false;
-				int bestN = 0;
-				for (int i = 0; i < nc; ++i) {
-					int n = 0;
-					for (int j = 0; j < nc; ++j) n += cands[j] == cands[i];
-					if (n > bestN) bestN = n, rep = cands[i], found = true;
-				}
+				uint32_t rep = most_common(cands, nc);
+				bool found = nc > 0;
 				if (!found && mc->tileValid) {
 					rep = mc->tile[(((y - p->gridY) % k + k) % k) * k + ((x - p->gridX) % k + k) % k];
 					found = true;
@@ -276,14 +282,7 @@ static void rebuild_grid(MapCapture* mc, uint32_t* out, int x0, int y0, int x1, 
 				}
 			}
 			if (!nc) continue;
-			uint32_t rep = cands[0];
-			int bestN = 0;
-			for (int i = 0; i < nc; ++i) {
-				int n = 0;
-				for (int j = 0; j < nc; ++j) n += cands[j] == cands[i];
-				if (n > bestN) bestN = n, rep = cands[i];
-			}
-			out[(y - mc->cy) * mc->cw + (x - mc->cx)] = rep;
+			out[(y - mc->cy) * mc->cw + (x - mc->cx)] = most_common(cands, nc);
 		}
 	}
 }
@@ -373,14 +372,7 @@ static void remove_glyphs(MapCapture* mc, uint32_t* out) {
 						}
 					}
 					if (nc < 2) continue; /* deep inside the letter: wait for the next pass */
-					uint32_t rep = cands[0];
-					int bestN = 0;
-					for (int i = 0; i < nc; ++i) {
-						int n = 0;
-						for (int j = 0; j < nc; ++j) n += cands[j] == cands[i];
-						if (n > bestN) bestN = n, rep = cands[i];
-					}
-					*px = rep;
+					*px = most_common(cands, nc);
 					changed = true;
 				}
 			}

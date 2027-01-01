@@ -744,19 +744,11 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		e->core->setVideoBuffer(e->core, (mColor*) (e->fbRaw + e->picY * GBA_W + e->picX), GBA_W);
 	}
 	if (e->platform == mPLATFORM_GBA) e->core->setPeripheral(e->core, mPERIPH_GBA_LUMINANCE, &luxSource);
-	if (e->platform == mPLATFORM_GBA) {
-		EmuGyro* g = calloc(1, sizeof(*g));
+	if (e->platform == mPLATFORM_GBA || e->platform == mPLATFORM_GB) {
+		EmuGyro* g = calloc(1, sizeof(*g)); /* (GB-17: a Game Boy cartridge's tilt sensor too) */
 		if (g) {
 			g->d.readGyroZ = gyro_read_z;
-			/* (a GBA tilt cartridge reads what emu_set_tilt gave it, level until then: YTT-5) */
-			g->d.readTiltX = tilt_read_x, g->d.readTiltY = tilt_read_y;
-			e->gyro = g;
-			e->core->setPeripheral(e->core, mPERIPH_ROTATION, &g->d);
-		}
-	} else if (e->platform == mPLATFORM_GB) {
-		EmuGyro* g = calloc(1, sizeof(*g)); /* (GB-17: the tilt sensor, level until emu_set_tilt) */
-		if (g) {
-			g->d.readGyroZ = gyro_read_z;
+			/* (a tilt cartridge reads what emu_set_tilt gave it, level until then: YTT-5) */
 			g->d.readTiltX = tilt_read_x, g->d.readTiltY = tilt_read_y;
 			e->gyro = g;
 			e->core->setPeripheral(e->core, mPERIPH_ROTATION, &g->d);
@@ -1247,10 +1239,6 @@ bool emu_rewind_step(Emu* e) {
 	split_resync(e);
 	wide_resync(e);
 	return true;
-}
-
-size_t emu_rewind_count(void) {
-	return rewindOwner ? rewindCtx.size : 0;
 }
 
 /* ---------------------------------------------------------------- state files
@@ -2267,7 +2255,6 @@ typedef struct {
 	/* one frame of other layers instead (emu_hud_grab) */
 	uint32_t* grabBuf;
 	unsigned grabMask;
-	uint16_t grabCnt; /* instead of grabMask: the BG with this BGxCNT then */
 	bool grabSky; /* emu_hud_grab_sky: that grab keeps the game's palette 0 */
 	bool grabWhole; /* emu_hud_grab_whole: that grab draws every line */
 	bool grabPlain; /* emu_hud_grab_plain: and without the game's blending */
@@ -2479,13 +2466,7 @@ static void split_layers(unsigned bgMask, bool obj) {
 	for (int i = 0; i < 4; ++i) split.hud.d.disableBG[i] = !((bgMask >> i) & 1);
 	split.hud.d.disableOBJ = !obj;
 }
-/* The BG layers with this BGxCNT value / at a priority below p, as the
- * registers are now. */
-static unsigned bgs_with_cnt(uint16_t cnt) {
-	unsigned m = 0;
-	for (int i = 0; i < 4; ++i) m |= (unsigned) (split.gba->memory.io[(0x08 >> 1) + i] == cnt) << i;
-	return m;
-}
+/* The BG layers at a priority below p, as the registers are now. */
 static unsigned bgs_below(int p) {
 	unsigned m = 0;
 	for (int i = 0; i < 4; ++i) m |= (unsigned) ((split.gba->memory.io[(0x08 >> 1) + i] & 3) < p) << i;
@@ -2891,7 +2872,6 @@ static void split_draw(struct GBAVideoRenderer* r, int y) {
 			}
 		}
 		if (y == 0 && split.grabBuf) {
-			if (split.grabCnt) split.grabMask = bgs_with_cnt(split.grabCnt);
 			/* this frame: the grab layers into grabBuf, no sprites */
 			split.grabbing = true;
 			split.hud.outputBuffer = (mColor*) split.grabBuf;
@@ -3546,15 +3526,9 @@ void emu_hud_grab(Emu* e, unsigned bgMask, uint32_t* buf) {
 	(void) e;
 	if (!split.installed || !split.active) return;
 	split.grabMask = bgMask;
-	split.grabCnt = 0;
 	split.grabBuf = buf;
 	split.grabbed = false;
 	split.grabSky = split.grabWhole = split.grabPlain = false;
-}
-
-void emu_hud_grab_cnt(Emu* e, uint16_t cnt, uint32_t* buf) {
-	emu_hud_grab(e, 0, buf);
-	split.grabCnt = cnt;
 }
 
 /* hud.redraw: lines drawn again for the backdrop's take and when the split turns a layer on or off */
@@ -3638,7 +3612,6 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	unsigned long frames = e->frames;
 	uint32_t* grabBuf = split.grabBuf;
 	unsigned grabMask = split.grabMask;
-	uint16_t grabCnt = split.grabCnt;
 	bool grabbed = split.grabbed, grabSky = split.grabSky, grabWhole = split.grabWhole, grabPlain = split.grabPlain;
 	const typeof(slide) slideBefore = slide;
 	int bandY0 = lastBandY0, bandY1 = lastBandY1;
@@ -3659,7 +3632,7 @@ void emu_frame_aside(Emu* e, uint32_t keys) {
 	/* (the HUD renderer draws only the lines that changed: those it drew
 	 * into that buffer are drawn again into the real one) */
 	if (grabBuf) memset(split.hud.scanlineDirty, 0xFF, sizeof(split.hud.scanlineDirty));
-	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabCnt = grabCnt, split.grabbed = grabbed, split.grabSky = grabSky, split.grabWhole = grabWhole, split.grabPlain = grabPlain;
+	split.grabBuf = grabBuf, split.grabMask = grabMask, split.grabbed = grabbed, split.grabSky = grabSky, split.grabWhole = grabWhole, split.grabPlain = grabPlain;
 	lastBandY0 = bandY0, lastBandY1 = bandY1;
 	memcpy(bandNormal, normal, sizeof(normal));
 	if (held && split.stillKey != stillKey) memcpy(split.stillVram, asideVram, sizeof(asideVram));
@@ -3950,8 +3923,8 @@ static void wide_oam_copy(int k, uint32_t i) {
 	wide.oam[k].raw[i] = v;
 }
 
-static uint16_t wide_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
-	uint16_t out = wide.writeVideoRegister(r, a, v);
+/* a register written to both margins' renderers */
+static void wide_ext_regs(uint32_t a, uint16_t v) {
 	/* (the affine copies are the game's; written once, then moved for each) */
 	for (int k = 0; k < 2; ++k) {
 		if (k && a >= 0x20 && a < 0x40) {
@@ -3962,6 +3935,11 @@ static uint16_t wide_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
 		}
 		wide_ext_reg(k, a, v);
 	}
+}
+
+static uint16_t wide_reg(struct GBAVideoRenderer* r, uint32_t a, uint16_t v) {
+	uint16_t out = wide.writeVideoRegister(r, a, v);
+	wide_ext_regs(a, v);
 	return out;
 }
 static void wide_vram(struct GBAVideoRenderer* r, uint32_t a) {
@@ -4017,15 +3995,7 @@ static void wide_resync(Emu* e) {
 	wide_offsets();
 	for (uint32_t a = 0; a <= 0x56; a += 2) {
 		uint16_t v = gba->memory.io[a >> 1];
-		for (int k = 0; k < 2; ++k) {
-			if (k && a >= 0x20 && a < 0x40) {
-				int i = (int) (a - 0x20) / 0x10, rr = (int) (a & 0xF);
-				if (rr >= 0x8) wide_ref_write(1, i + 2, rr >= 0xC);
-				else wide.ext[1].d.writeVideoRegister(&wide.ext[1].d, a, v);
-				continue;
-			}
-			wide_ext_reg(k, a, v);
-		}
+		wide_ext_regs(a, v);
 	}
 	for (int k = 0; k < 2; ++k) {
 		struct GBAVideoRenderer* x = &wide.ext[k].d;

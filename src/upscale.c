@@ -241,10 +241,6 @@ static uint32_t* web_buf(int i, int w, int h) {
 	return webBuf[i];
 }
 
-bool upscale_ready(SDL_Renderer* ren) {
-	(void) ren;
-	return web_gl();
-}
 int upscale_fit(SDL_Renderer* ren, int filter) {
 	(void) ren;
 	if (!upscale_factor(filter)) return UPSCALE_FITS;
@@ -604,10 +600,6 @@ static Ctx* ready_ctx(SDL_Renderer* ren) {
 		}
 	}
 	return c->ok ? c : NULL;
-}
-
-bool upscale_ready(SDL_Renderer* ren) {
-	return ready_ctx(ren) != NULL;
 }
 
 int upscale_fit(SDL_Renderer* ren, int filter) {

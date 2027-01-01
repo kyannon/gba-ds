@@ -470,14 +470,14 @@ release zip, which replaces the main install.
   names sorted). game.c `patches_setup` sets `emu_patch_plan` (the
   file beside the ROM, then the ones on) before `emu_open`, which applies it
   for every core (the game, the hidden copy, logos, twins) from one cached
-  patched copy, loaded with `VFileMemChunk` + `core->loadROM`. Extras >
-  Patches (`open_patches` / `draw_patches` / `patch_choose`, after Cheats):
+  patched copy, loaded with `VFileMemChunk` + `core->loadROM`. The
+  Patches page (patchlist.c's rows, library.c `opt_patch_choose` / `opt_patches_rebuild`; the same page from the
+  game list and, through `library_game_page`, from the pause menu: game.c `pause_page`):
   each file tried on the ROM as the list opens (`PatchInfo`: its note and
-  the bytes it changes); `patch_rebuild` puts the ones on first, numbered,
-  and tries them together (PR_SUMMARY, chain 2 "Fails", chain 1 overlap);
-  X / `patch_pick_up` and `patch_shift` reorder; switching asks, then
-  `GAME_RELOAD` (main.c starts the ROM again, no auto-load); PR_RESTART
-  while the choice isn't `patchStarted`. Some applied, some not:
+  the bytes it changes); `patchlist_rebuild` puts the ones on first, numbered,
+  and tries them together (PR_SUMMARY, chain 2 "Fails", chain 1 overlap).
+  Back in a game with the choice changed, it asks, then `GAME_RELOAD` (`patch_restart`; main.c starts the
+  ROM again, no auto-load). Some applied, some not:
   `PATCH_PARTIAL` (`emu.patchSkipped`). Patched:
   `ra_game_patched` (no achievements, its banner says so). The game list's
   checksum is of the ROM as it would be played (`emu_rom_read_patched`).

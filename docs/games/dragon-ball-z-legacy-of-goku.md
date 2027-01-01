@@ -18,7 +18,7 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 **DBZ-2. The pause menu, always.** Walking about, the second screen is the pause menu (START) as the game draws it: Level, Experience and To Next Level at the top, HP, Ki and Time at the bottom right. It's opened in the background on a silent copy of the game about once a second; your game is never paused. Its list of options (Quests to Exit, with the cursor) is left out: the panel is there, empty, for the HUD (DBZ-3).
 
-**DBZ-3. The top-left HUD, as the game has it.** Walking about, whatever the game shows at the game screen's top left leaves it for the middle of that empty panel, live: the HP and Ki bars, whole in a conversation too (where the game's box covers them), or, in their place, the counter (DBZ-4). Only one of them is there at a time, as on the game screen. They're whole in every area, whatever colours the game gives them there. When the game screen goes black between two places, they stay as they were until the picture goes on.
+**DBZ-3. The top-left HUD, as the game has it.** Walking about, whatever the game shows at the game screen's top left leaves it for the middle of that empty panel, live: the HP and Ki bars, whole in a conversation too (where the game's box covers them), or, in their place, the counter (DBZ-4). Only one of them is there at a time, as on the game screen. They're whole in every area, whatever colours the game gives them there. That includes the moment Goku's flight runs out over water, when he turns red and is put back on the shore (until v2.0 the middle of the bars stayed on the game screen then, and only their two ends moved). When the game screen goes black between two places, they stay as they were until the picture goes on.
 
 **DBZ-4. The counter, when the game shows it.** While SELECT is held, or while Goku flies (R, which uses up what the counter counts), the game shows a counter at its top left instead of the bars: an icon and a count, such as 00/06. The second screen shows it in their place, live, and the bars again once the game does; it never shows on the game screen, not even on the frame it comes up; only the counter (its icon sprite and its box), not whatever else is in that corner (a ki blast, a squirrel, even one between the icon and the box). (Until v1.4.5's later test builds, the counter was always on the second screen, below the bars.)
 
@@ -40,7 +40,7 @@ Tried in the USA release from the owner's reports (the title, the pause menu, wa
 |---|---|
 | Walking about | DISPCNT `0x1F40`, BG0CNT `0x1C00` |
 | BG0's boxes | its map (`0x0600E000`): the counter's box is columns 3 to 9, rows 1 to 3, its corner (tile `0x64`) at `0x0600E046`; conversations' and messages' boxes start at row 2 or lower. Copied in as late as line 12 of the picture |
-| Goku's health | `0x0200FA30` (Europe), its most `0x0200FA34`, a word each; `0x030007CC` is a copy for the bars |
+| Goku's health | `0x02013270`, its most `0x02013274` (Europe `0x0200FA30`, `0x0200FA34`), a word each; `0x030007CC` is a copy for the bars |
 | Pause menu | DISPCNT `0x1F00`, BG0CNT `0x1C0F`: BG1 the text, BG2 the panels (translucent over BG3), BG3 the title art, the cursor a sprite |
 | Options panel | the bottom-left panel: border at x 9 / 150, y 81 / 150; inside x 11-147, y 84-147 |
 | Credits | DISPCNT `0x0D20`, BG0CNT `0x1C0C` |

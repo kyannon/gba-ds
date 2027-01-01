@@ -358,7 +358,7 @@ static struct {
 	bool loaded; /* a state's own is in (hud.still.anew: not dropped as the HUD comes on) */
 	bool bare; /* hud.still.bare: src was taken that way */
 	int rows[2]; /* hud.still.crop: src's first and last rows with anything on them */
-	int box[4], boxGen; /* HudMove.fit: the piece's extent since the place changed (box[2] < box[0]: none) */
+	int box[4]; /* HudMove.fit: the piece's extent since the place changed (box[2] < box[0]: none) */
 } still = { .last = -1, .box = { GBA_W, GBA_H, -1, -1 } };
 
 /* The backdrop to look for now: hud.alt.still on the other layer, else hud.still */

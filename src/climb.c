@@ -297,7 +297,6 @@ void climb_close(void) {
 #endif
 }
 
-bool climb_is_open(void) { return C.open; }
 
 /* whether the ROM in `e` has the code the profile's patches are for (another dump's hasn't) */
 static bool patches_match(const MapProfile* p, Emu* e) {
@@ -623,7 +622,6 @@ __attribute__((export_name("web_climb_offload"))) void web_climb_offload(int on)
 /* The worker's side */
 static Job serveJob;
 static bool servePending, serveDone;
-static int serveOk;
 
 __attribute__((export_name("web_serve_climb_snapshot"))) void* web_serve_climb_snapshot(void) { return C.st[0]; }
 __attribute__((export_name("web_serve_climb_snapshot_size"))) uint32_t web_serve_climb_snapshot_size(void) { return C.st[0] ? (uint32_t) C.stateSize : 0; }

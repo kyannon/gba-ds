@@ -3030,6 +3030,196 @@
     "talk": 300
    },
    "checks": []
+  },
+  {
+   "id": "dbz-us-water",
+   "rom": "ALGE",
+   "state": "dragon-ball-z-legacy-of-goku/us-flying.ss",
+   "desc": "over the sea at Kame House, flying out to sea until the count runs out (a player's report, v1.9.6 and before: the middle of the bars stayed on the game screen): Goku red, back on the beach, and the bars whole on the second screen",
+   "rules": [
+    "DBZ-3",
+    "DBZ-4"
+   ],
+   "input": [
+    [
+     70,
+     "R"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     96,
+     "DOWN"
+    ],
+    [
+     180,
+     "-"
+    ]
+   ],
+   "shots": {
+    "sea": 146,
+    "hurt": 158,
+    "beach": 220
+   },
+   "checks": [
+    {
+     "rule": "DBZ-3",
+     "what": "the bars in the empty panel",
+     "type": "uniform",
+     "shot": "hurt",
+     "screen": "second",
+     "rect": [
+      166,
+      510,
+      508,
+      595
+     ],
+     "color": "FF0000",
+     "frac": 0.03
+    },
+    {
+     "rule": "DBZ-3",
+     "what": "the bars in the empty panel",
+     "type": "uniform",
+     "shot": "beach",
+     "screen": "second",
+     "rect": [
+      166,
+      510,
+      508,
+      595
+     ],
+     "color": "FF0000",
+     "frac": 0.03
+    },
+    {
+     "rule": "DBZ-3",
+     "what": "the bars off the game screen",
+     "type": "not_uniform",
+     "shot": "hurt",
+     "screen": "game",
+     "rect": [
+      34,
+      38,
+      375,
+      115
+     ],
+     "color": "FF0000",
+     "frac": 0.02
+    },
+    {
+     "rule": "DBZ-3",
+     "what": "the bars off the game screen",
+     "type": "not_uniform",
+     "shot": "beach",
+     "screen": "game",
+     "rect": [
+      34,
+      38,
+      375,
+      115
+     ],
+     "color": "FF0000",
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "dbz-eu-water",
+   "rom": "ALGP",
+   "state": "dragon-ball-z-legacy-of-goku/eu-flying.ss",
+   "desc": "Europe, over the sea at Kame House, flying out to sea until the count runs out (a player's report, v1.9.6 and before: the middle of the bars stayed on the game screen): Goku red, back on the beach, and the bars whole on the second screen",
+   "rules": [
+    "DBZ-3",
+    "DBZ-4"
+   ],
+   "input": [
+    [
+     70,
+     "R"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     96,
+     "DOWN"
+    ],
+    [
+     180,
+     "-"
+    ]
+   ],
+   "shots": {
+    "sea": 146,
+    "hurt": 158,
+    "beach": 220
+   },
+   "checks": [
+    {
+     "rule": "DBZ-3",
+     "what": "the bars in the empty panel",
+     "type": "uniform",
+     "shot": "hurt",
+     "screen": "second",
+     "rect": [
+      166,
+      510,
+      508,
+      595
+     ],
+     "color": "FF0000",
+     "frac": 0.03
+    },
+    {
+     "rule": "DBZ-3",
+     "what": "the bars in the empty panel",
+     "type": "uniform",
+     "shot": "beach",
+     "screen": "second",
+     "rect": [
+      166,
+      510,
+      508,
+      595
+     ],
+     "color": "FF0000",
+     "frac": 0.03
+    },
+    {
+     "rule": "DBZ-3",
+     "what": "the bars off the game screen",
+     "type": "not_uniform",
+     "shot": "hurt",
+     "screen": "game",
+     "rect": [
+      34,
+      38,
+      375,
+      115
+     ],
+     "color": "FF0000",
+     "frac": 0.02
+    },
+    {
+     "rule": "DBZ-3",
+     "what": "the bars off the game screen",
+     "type": "not_uniform",
+     "shot": "beach",
+     "screen": "game",
+     "rect": [
+      34,
+      38,
+      375,
+      115
+     ],
+     "color": "FF0000",
+     "frac": 0.02
+    }
+   ]
   }
  ]
 }

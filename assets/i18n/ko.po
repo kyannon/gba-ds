@@ -293,9 +293,6 @@ msgstr "게임 옆에 있거나 다른 형식으로 된 저장 데이터는 처�
 msgid "A to Z"
 msgstr "가나다순"
 
-msgid "A: the one lit above. Y: all games. X: undo this game's value"
-msgstr "A: 위에서 강조된 값. Y: 모든 게임. X: 이 게임의 값 되돌리기"
-
 msgid "ACHIEVEMENT UNLOCKED"
 msgstr "업적 달성"
 
@@ -341,15 +338,9 @@ msgstr "이미 모든 게임의 값입니다"
 msgid "Also per-game"
 msgstr "그 밖에 게임별"
 
-msgid "Always"
-msgstr "항상"
-
 #, c-format
 msgid "Always on and applied first, RetroArch's way (a patch with the ROM's name). %s"
 msgstr "RetroArch처럼 항상 켜져 있고 가장 먼저 적용됩니다(ROM과 이름이 같은 패치). %s"
-
-msgid "Always on here"
-msgstr "여기서는 항상 켜짐"
 
 msgid "Always on in this game, which needs it for full speed"
 msgstr "이 게임에서는 항상 켜져 있습니다. 제 속도를 내는 데 필요합니다"
@@ -396,25 +387,8 @@ msgstr "확실한가요? 다시 선택하세요"
 msgid "Are you sure? Delete them"
 msgstr "확실한가요? 삭제"
 
-#, c-format
-msgid "Are you sure? Press A to switch it %s now and carry on from here, Y to make more changes first, or B to cancel"
-msgstr "확실한가요? A를 누르면 지금 \"%s\" 상태로 바꾸고 여기서 이어 합니다. 먼저 더 바꾸려면 Y, 취소하려면 B를 누르세요"
-
-msgid "Are you sure? Press A to use them now and carry on from here, or B to cancel"
-msgstr "확실한가요? A를 누르면 지금 적용하고 여기서 이어 합니다. 취소하려면 B를 누르세요"
-
 msgid "Are you sure? Reset settings"
 msgstr "확실한가요? 설정 초기화"
-
-msgid "Are you sure? Save your game first. Press A to download it, switch it on and restart, or B to cancel"
-msgstr "확실한가요? 먼저 게임을 저장하세요. A를 누르면 다운로드해 켜고 다시 시작합니다. 취소하려면 B를 누르세요"
-
-#, c-format
-msgid "Are you sure? Save your game first. Press A to restart %s it now, Y to make more changes first, or B to cancel"
-msgstr "확실한가요? 먼저 게임을 저장하세요. A를 누르면 지금 다시 시작합니다(%s). 먼저 더 바꾸려면 Y, 취소하려면 B를 누르세요"
-
-msgid "Are you sure? Save your game first. Press A to restart now, or B to cancel"
-msgstr "확실한가요? 먼저 게임을 저장하세요. A를 누르면 지금 다시 시작합니다. 취소하려면 B를 누르세요"
 
 msgid "Are you sure? Tap it again to delete every game's per-game settings. Anything else cancels."
 msgstr "확실한가요? 다시 탭하면 모든 게임의 게임별 설정을 삭제합니다. 다른 동작을 하면 취소됩니다."
@@ -427,9 +401,6 @@ msgstr "가능한 한 빠르게"
 
 msgid "As GBA"
 msgstr "GBA와 같게"
-
-msgid "As the game started"
-msgstr "게임을 시작했을 때 그대로"
 
 msgid "Attach it to a new issue on GitHub"
 msgstr "GitHub의 새 이슈에 첨부하세요"
@@ -449,12 +420,6 @@ msgstr "자동 저장"
 
 msgid "Auto-load"
 msgstr "자동 불러오기"
-
-msgid "Auto-load: Off"
-msgstr "자동 불러오기: 끔"
-
-msgid "Auto-load: On"
-msgstr "자동 불러오기: 켬"
 
 msgid "Automatic"
 msgstr "자동"
@@ -502,9 +467,6 @@ msgstr "베젤"
 msgid "Bezel colors"
 msgstr "베젤 색상"
 
-msgid "Bezel colors and logo"
-msgstr "베젤 색상과 로고"
-
 msgid "Bezel logo"
 msgstr "베젤 로고"
 
@@ -543,9 +505,6 @@ msgstr "하드코어 모드에서는 버그 보고를 쓸 수 없습니다."
 
 msgid "Button layout"
 msgstr "버튼 배치"
-
-msgid "Buttons"
-msgstr "버튼"
 
 msgid "Buttons mapped"
 msgstr "버튼 매핑 완료"
@@ -654,18 +613,8 @@ msgstr "GBA DS 폴더 선택"
 msgid "Choose how to show both screens first"
 msgstr "먼저 두 화면을 보여 줄 방식을 고르세요"
 
-msgid "Choose it again for hardcore. The game restarts, without cheats, loading or fast forward."
-msgstr "다시 선택하면 하드코어가 됩니다. 게임이 다시 시작되며 치트, 불러오기, 빨리 감기를 쓸 수 없습니다."
-
-#, c-format
-msgid "Choose it again to close %s (%s)"
-msgstr "다시 선택하면 %s을(를) 닫습니다(%s)"
-
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr "다시 시작하려면 다시 선택하세요: 저장하지 않은 진행 상황은 사라집니다"
-
-msgid "Choose it again to switch to casual. The game restarts."
-msgstr "다시 선택하면 캐주얼로 바뀝니다. 게임이 다시 시작됩니다."
 
 msgid "Choose what each of this device's buttons does."
 msgstr "이 기기의 각 버튼이 할 일을 정합니다."
@@ -714,12 +663,6 @@ msgstr "색상"
 
 msgid "Color correction"
 msgstr "색 보정"
-
-msgid "Color correction: Off"
-msgstr "색 보정: 끔"
-
-msgid "Color correction: On"
-msgstr "색 보정: 켬"
 
 msgid "Colors as they looked on a real GBA screen."
 msgstr "실제 GBA 화면에서 보이던 색입니다."
@@ -849,15 +792,6 @@ msgstr "사용자 지정"
 
 msgid "Custom logos"
 msgstr "사용자 지정 로고"
-
-msgid "Custom logos: Full detail"
-msgstr "사용자 지정 로고: 전체 디테일"
-
-msgid "Custom logos: Not used"
-msgstr "사용자 지정 로고: 사용 안 함"
-
-msgid "Custom logos: Pixelated"
-msgstr "사용자 지정 로고: 도트"
 
 msgid "D-pad down"
 msgstr "십자키 아래"
@@ -1037,9 +971,6 @@ msgstr "설정의 모든 탭이 고급 옵션까지 펼쳐진 채로 열립니�
 msgid "External controller"
 msgstr "외부 컨트롤러"
 
-msgid "Fails"
-msgstr "실패"
-
 msgid "Fast (20 a second)"
 msgstr "빠름 (초당 20회)"
 
@@ -1057,19 +988,6 @@ msgstr "하드코어 모드에서는 빨리 감기를 쓸 수 없습니다."
 
 msgid "Fast forward on/off"
 msgstr "빨리 감기 켜기/끄기"
-
-#, c-format
-msgid "Fast forward: %dx"
-msgstr "빨리 감기: %dx"
-
-msgid "Fast forward: Max"
-msgstr "빨리 감기: 최대"
-
-msgid "Fast forward: Off"
-msgstr "빨리 감기: 끔"
-
-msgid "Fast forward: Off in hardcore"
-msgstr "빨리 감기: 하드코어에서 끔"
 
 msgid "Fast forwarding..."
 msgstr "빨리 감는 중..."
@@ -1127,15 +1045,6 @@ msgstr "테두리"
 msgid "Frame buffer"
 msgstr "프레임 버퍼"
 
-msgid "Frame buffer: Always on here"
-msgstr "프레임 버퍼: 여기서는 항상 켜짐"
-
-msgid "Frame buffer: Off"
-msgstr "프레임 버퍼: 끔"
-
-msgid "Frame buffer: On"
-msgstr "프레임 버퍼: 켬"
-
 msgid "From RetroArch's settings"
 msgstr "RetroArch 설정에서"
 
@@ -1149,9 +1058,6 @@ msgstr "전체 디테일"
 msgctxt "patch kind"
 msgid "full screen"
 msgstr "전체 화면"
-
-msgid "Game"
-msgstr "게임"
 
 msgid "Game 1"
 msgstr "게임 1"
@@ -1401,17 +1307,8 @@ msgstr "지금은 gba_bios.bin을 쓸 수 없어 내장 BIOS로 실행합니다.
 msgid "Generated"
 msgstr "생성됨"
 
-msgid "Get"
-msgstr "받기"
-
 msgid "Gets this game's cheats from libretro-database (CC BY-SA 4.0). The ones you have on stay on."
 msgstr "libretro-database에서 이 게임의 치트를 받습니다(CC BY-SA 4.0). 켜 둔 치트는 그대로 켜져 있습니다."
-
-msgid "Gets this game's cheats from libretro-database again, replacing the ones downloaded before (CC BY-SA 4.0)"
-msgstr "이 게임의 치트를 libretro-database에서 다시 가져와 전에 받은 것을 바꿉니다 (CC BY-SA 4.0)"
-
-msgid "Gets this game's cheats from libretro-database, the same ones RetroArch uses (CC BY-SA 4.0)"
-msgstr "libretro-database에서 이 게임의 치트를 받습니다. RetroArch가 쓰는 것과 같습니다(CC BY-SA 4.0)"
 
 msgid "Go through first-time setup again (language, controls, screens, look, pages and games)."
 msgstr "첫 설정을 다시 진행합니다(언어, 조작, 화면, 모양, 페이지, 게임)."
@@ -1430,12 +1327,6 @@ msgstr "RetroAchievements 프록시 앱을 사용하는 동안 하드코어는 �
 
 msgid "Hardcore needs this game's achievements"
 msgstr "하드코어에는 이 게임의 업적이 필요합니다"
-
-msgid "Hardcore: Off"
-msgstr "하드코어: 끔"
-
-msgid "Hardcore: On"
-msgstr "하드코어: 켬"
 
 msgid "Heavy. Not yet tried on this device's graphics chip, so it may not run at full speed."
 msgstr "무거운 처리입니다. 이 기기의 그래픽 칩에서는 아직 시험하지 않아 제 속도가 나지 않을 수 있습니다."
@@ -1616,12 +1507,6 @@ msgstr "레이아웃"
 msgid "LCD ghosting"
 msgstr "LCD 잔상"
 
-msgid "LCD ghosting: Off"
-msgstr "LCD 잔상: 끔"
-
-msgid "LCD ghosting: On"
-msgstr "LCD 잔상: 켬"
-
 msgid "LCD grid"
 msgstr "LCD 격자"
 
@@ -1762,9 +1647,6 @@ msgstr "문제가 보이면 바로 보고서를 만드세요. 직접 보내기 �
 msgid "Makes GBA DS ES-DE's emulator for Game Boy Advance games. For a game it doesn't support, pick another in ES-DE (the game's metadata > Alternative emulator)."
 msgstr "GBA DS를 ES-DE의 게임보이 어드밴스용 에뮬레이터로 만듭니다. 지원하지 않는 게임은 ES-DE에서 다른 에뮬레이터를 고르세요(게임 메타데이터 > 대체 에뮬레이터)."
 
-msgid "Map"
-msgstr "지도"
-
 msgid "Map buttons"
 msgstr "버튼 매핑"
 
@@ -1779,15 +1661,6 @@ msgstr "화면 비율 맞추기"
 
 msgid "Match display rate"
 msgstr "화면 주사율 맞추기"
-
-msgid "Match display rate: Off"
-msgstr "화면 주사율 맞추기: 끔"
-
-msgid "Match display rate: Off for now"
-msgstr "화면 주사율 맞추기: 지금은 끔"
-
-msgid "Match display rate: On"
-msgstr "화면 주사율 맞추기: 켬"
 
 msgid "Match screen brightness"
 msgstr "화면 밝기 맞추기"
@@ -1837,12 +1710,6 @@ msgstr "추가 옵션(%d)"
 
 msgid "Motion blur for Game Boy games. The same as GBA games, none, light, flicker only, or long."
 msgstr "게임보이 게임의 잔상입니다. GBA 게임과 같게, 없음, 약하게, 깜박임만, 길게 중에서 고릅니다."
-
-msgid "Move"
-msgstr "이동"
-
-msgid "Moving it. Press Up or Down, or tap where it goes, then A (or tap it again). Patches lower in the list are applied later"
-msgstr "옮기는 중입니다. 위나 아래를 누르거나 옮길 곳을 탭한 다음 A를 누르세요(또는 다시 탭). 목록에서 아래에 있는 패치일수록 나중에 적용됩니다"
 
 msgid "Moving things leave a short trail, like on a GBA."
 msgstr "움직이는 것이 GBA처럼 짧은 잔상을 남깁니다."
@@ -1942,9 +1809,6 @@ msgstr "없음"
 
 msgid "None yet"
 msgstr "아직 없음"
-
-msgid "Not available"
-msgstr "사용할 수 없음"
 
 msgid "Not available in this game, which doesn't support the Super Game Boy"
 msgstr "슈퍼 게임보이를 지원하지 않는 게임이라 사용할 수 없습니다"
@@ -2064,9 +1928,6 @@ msgstr "OmniScale"
 msgid "On"
 msgstr "켬"
 
-msgid "on"
-msgstr "켜짐"
-
 msgid "on the D-pad"
 msgstr "십자키"
 
@@ -2103,9 +1964,6 @@ msgstr "이 게임에만 있음"
 msgid "Only one screen, so nothing to move"
 msgstr "화면이 하나라 옮길 것이 없습니다"
 
-msgid "Only patches that are on have an order, and this is the only one"
-msgstr "켜진 패치에만 순서가 있으며, 이것이 유일합니다"
-
 msgid "Only shows the first time you play. B goes back."
 msgstr "처음 플레이할 때만 나옵니다. B로 돌아갑니다."
 
@@ -2127,9 +1985,6 @@ msgstr "빠른 메뉴 열기"
 msgid "Opens it in the pause menu."
 msgstr "일시정지 메뉴에서 엽니다."
 
-msgid "Opens the bezel's colors, for the game or for all games"
-msgstr "베젤 색상을 엽니다(이 게임 또는 모든 게임)"
-
 msgid "or"
 msgstr "또는"
 
@@ -2141,15 +1996,6 @@ msgstr "주황"
 
 msgid "Outer bezel color"
 msgstr "바깥쪽 베젤 색상"
-
-msgid "Overlays: Custom"
-msgstr "오버레이: 사용자 지정"
-
-msgid "Overlays: Generated"
-msgstr "오버레이: 생성됨"
-
-msgid "Overlays: Off"
-msgstr "오버레이: 끔"
 
 msgid "page"
 msgstr "페이지"
@@ -2394,12 +2240,6 @@ msgstr "설정을 기본값으로 초기화"
 msgid "Restart"
 msgstr "다시 시작"
 
-msgid "Restart from the top row to play with it, or it's used from the next start"
-msgstr "맨 위 항목에서 다시 시작하면 바로 적용됩니다. 그러지 않으면 다음 시작부터 적용됩니다"
-
-msgid "Restart from the top row to play with this order"
-msgstr "위 줄에서 다시 시작하여 이 순서로 플레이하세요"
-
 msgid "Restart game"
 msgstr "게임 다시 시작"
 
@@ -2506,15 +2346,6 @@ msgstr "되감기 길이"
 msgid "Rewind on/off"
 msgstr "되감기 켜기/끄기"
 
-msgid "Rewind: Off"
-msgstr "되감기: 끔"
-
-msgid "Rewind: Off in hardcore"
-msgstr "되감기: 하드코어에서 끔"
-
-msgid "Rewind: On"
-msgstr "되감기: 켬"
-
 msgid "Rewinding..."
 msgstr "되감는 중..."
 
@@ -2603,12 +2434,6 @@ msgstr "저장 파일: .srm (RetroArch)"
 msgid "Save on quit"
 msgstr "종료 시 저장"
 
-msgid "Save on quit: Off"
-msgstr "종료 시 저장: 끔"
-
-msgid "Save on quit: On"
-msgstr "종료 시 저장: 켬"
-
 msgid "Save quick state"
 msgstr "빠른 상태 저장"
 
@@ -2641,9 +2466,6 @@ msgstr "모든 게임에 저장됨"
 msgid "Saved for all games. This game keeps its own value"
 msgstr "모든 게임에 저장했습니다. 이 게임은 개별 값을 유지합니다"
 
-msgid "Saved for when a patch is on"
-msgstr "패치가 켜져 있을 때를 위해 저장됨"
-
 msgid "Saved with a GBA BIOS. See Settings > System"
 msgstr "GBA BIOS로 저장되었습니다. 설정 > 시스템을 확인하세요"
 
@@ -2671,21 +2493,6 @@ msgstr "Scale2x"
 msgid "Scale4x"
 msgstr "Scale4x"
 
-msgid "Scale: Edge stretch"
-msgstr "배율: 가장자리 늘이기"
-
-msgid "Scale: Full width"
-msgstr "배율: 전체 너비"
-
-msgid "Scale: Pixel perfect"
-msgstr "배율: 픽셀 퍼펙트"
-
-msgid "Scale: Stretch"
-msgstr "배율: 늘이기"
-
-msgid "Scale: Zoom"
-msgstr "배율: 확대"
-
 msgid "Scaling filter"
 msgstr "확대 필터"
 
@@ -2704,12 +2511,6 @@ msgstr "화면 밝기"
 
 msgid "Screen placement"
 msgstr "화면 배치"
-
-msgid "Screen placement: Centered"
-msgstr "화면 배치: 가운데"
-
-msgid "Screen placement: Close to the hinge"
-msgstr "화면 배치: 힌지 가까이"
 
 msgid "Screen scale"
 msgstr "화면 배율"
@@ -2831,12 +2632,6 @@ msgstr "낮추면 느린 기기에서 소리가 갈라질 수 있습니다."
 
 msgid "Show FPS"
 msgstr "FPS 표시"
-
-msgid "Show FPS: Off"
-msgstr "FPS 표시: 끔"
-
-msgid "Show FPS: On"
-msgstr "FPS 표시: 켬"
 
 msgid "Show Game Boy games inside a GBA frame, or on their own screen."
 msgstr "게임보이 게임을 GBA 틀 안에 또는 원래 화면 크기로 표시합니다."
@@ -2990,9 +2785,6 @@ msgstr "공백"
 msgid "space"
 msgstr "띄어쓰기"
 
-msgid "Speed"
-msgstr "속도"
-
 msgid "Spotted a bug?"
 msgstr "버그를 발견했나요?"
 
@@ -3094,9 +2886,6 @@ msgstr "슈퍼 패미컴"
 
 msgid "Supported games only"
 msgstr "지원되는 게임만"
-
-msgid "Sure?"
-msgstr "확실한가요?"
 
 msgid "Swap screens"
 msgstr "화면 바꾸기"
@@ -3207,9 +2996,6 @@ msgstr "다운로드가 체크섬과 일치하지 않습니다. 다시 시도하
 msgid "The download was incomplete. Try again."
 msgstr "다운로드가 완료되지 않았습니다. 다시 시도하세요."
 
-msgid "the game"
-msgstr "게임"
-
 msgid "The game's own"
 msgstr "게임 자체의 것"
 
@@ -3282,9 +3068,6 @@ msgstr "이 게임"
 
 msgid "This game goes back to the settings for all games. Patches and cheats stay as they are."
 msgstr "이 게임이 모든 게임의 설정으로 돌아갑니다. 패치와 치트는 그대로입니다."
-
-msgid "This game has its own value. Press X, or go past the last choice, to use the all-games value"
-msgstr "이 게임에는 개별 값이 있습니다. X를 누르거나 마지막 선택지를 지나가면 모든 게임의 값을 사용합니다"
 
 msgid "This game has no achievements yet"
 msgstr "이 게임에는 아직 업적이 없습니다"
@@ -3413,9 +3196,6 @@ msgstr "연결이 돌아오면 달성 내역을 전송합니다"
 msgid "Unpinned. The bar hides after 5 seconds."
 msgstr "고정을 풀었습니다. 바가 5초 뒤에 숨겨집니다."
 
-msgid "unsaved progress is lost"
-msgstr "저장하지 않은 진행 상황은 사라집니다"
-
 msgid "Unsaved progress is lost."
 msgstr "저장하지 않은 진행 상황은 사라집니다."
 
@@ -3453,9 +3233,6 @@ msgstr "이 폴더 사용"
 
 msgid "Use your own GBA BIOS (gba_bios.bin, in the bios folder of GBA DS's data folder) instead of the built-in one. Only needed for save states made with one."
 msgstr "내장 BIOS 대신 내 GBA BIOS(GBA DS 데이터 폴더의 bios 폴더에 있는 gba_bios.bin)를 씁니다. BIOS로 만든 상태 저장에만 필요합니다."
-
-msgid "Used from the next time the game starts"
-msgstr "다음에 게임을 시작할 때부터 사용됩니다"
 
 msgid "Uses the top screen's brightness. Turn off Match screen brightness to set it separately"
 msgstr "위 화면의 밝기를 사용합니다. 따로 정하려면 \"화면 밝기 맞추기\"를 끄세요"
@@ -3549,9 +3326,6 @@ msgstr "게임이 놓이는 화면."
 msgid "Which screens have a bezel."
 msgstr "베젤을 표시할 화면입니다."
 
-msgid "with"
-msgstr "패치와 함께"
-
 #, c-format
 msgid "with %s"
 msgstr "%s와(과) 함께"
@@ -3575,20 +3349,8 @@ msgstr "자동 확인을 켜면 GBA DS가 하루에 한 번 게임 목록을 열
 msgid "With both screens on one display, how much space the second screen gets."
 msgstr "한 디스플레이에 두 화면을 모두 표시할 때 두 번째 화면이 차지하는 크기입니다."
 
-msgid "With Four buttons picked under Controls in the quick bar, the four-button layout is used instead."
-msgstr "빠른 바의 \"조작\"에서 \"4버튼\"을 고르면 4버튼 배치가 대신 적용됩니다."
-
-msgid "With FPS picked under Controls in the quick bar, the two-stick layout is used instead while you play."
-msgstr "빠른 바의 \"조작\"에서 \"FPS\"를 고르면 플레이하는 동안 스틱 두 개 배치가 대신 적용됩니다."
-
 msgid "With one display, show the game alone (flip to the second screen) or both screens on it."
 msgstr "디스플레이가 하나일 때 게임만 표시하거나(두 번째 화면으로 전환 가능) 두 화면을 모두 표시합니다."
-
-msgid "With SNES picked under Controls in the quick bar, the SNES layout is used instead in levels."
-msgstr "빠른 바의 \"조작\"에서 \"SNES\"를 고르면 레벨에서 SNES 배치가 대신 적용됩니다."
-
-msgid "With SNES picked under Controls in the quick bar, the SNES layout is used instead while you play."
-msgstr "빠른 바의 \"조작\"에서 \"SNES\"를 고르면 플레이하는 동안 SNES 배치가 대신 적용됩니다."
 
 msgid "With tags, like (USA)"
 msgstr "태그 포함, 예: (USA)"
@@ -3596,9 +3358,6 @@ msgstr "태그 포함, 예: (USA)"
 #, c-format
 msgid "with the unchanged game (%s)"
 msgstr "변경되지 않은 게임과 함께 (%s)"
-
-msgid "without"
-msgstr "패치 없이"
 
 msgid "without the patches on"
 msgstr "켜진 패치 없이"
@@ -3659,9 +3418,6 @@ msgstr "브라우저가 다운로드합니다"
 
 msgid "Your own and scraped logos on the second screen."
 msgstr "내 로고와 스크레이프한 로고를 두 번째 화면에 표시합니다."
-
-msgid "your place is saved"
-msgstr "위치가 저장되어 있습니다"
 
 msgid "Your place is saved first, because Save on quit is on."
 msgstr "\"종료 시 저장\"이 켜져 있어 먼저 현재 상태를 저장합니다."
