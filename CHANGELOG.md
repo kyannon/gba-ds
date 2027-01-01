@@ -1,6 +1,6 @@
 # Changelog
 
-## v2.0 (not yet released)
+## v2.0 (2026-12-31)
 
 ### New games
 - **007: NightFire** (USA, Europe): in a mission, the objectives from the pause menu are on the second screen, with your health, ammunition and weapon under them, larger, and the game screen is clear of them. With two analog sticks, pick **FPS** controls: the left stick moves, the right stick turns and R1 fires. L1 aims. Not yet tried: missions 2 to 6, the driving ones among them.
