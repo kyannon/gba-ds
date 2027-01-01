@@ -124,7 +124,9 @@ static bool state(VbaState* s) {
 	g->SaveState(kept);
 	aside = true, nextAt = 0;
 	for (int i = 0; i < 2000 && !nextAt; ++i) e.Single_Step();
-	const bool ok = nextAt >= 0x02000000;
+	/* (not in the middle of an interrupt, which a game's handler may take in its own mode: then its stack isn't empty. Put
+	 * back there, the game doesn't come back from it) */
+	const bool ok = nextAt >= 0x02000000 && (e.cpu_Regs[16] & 0x1F) != 0x12 && e.cpu_intr_R13 == 0x03007FA0;
 	if (ok) {
 		memset(s, 0, sizeof(*s));
 		memcpy(s->r, e.cpu_Regs, 15 * 4);

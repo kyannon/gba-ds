@@ -721,6 +721,7 @@ FIXES = {
 	"48dcdaae/6": ("wario-land-4", "OAM", "OVERLOAD"),  # a recorded run: the Golden Diva's mask in the HUD's rows and palette
 	"48dcdaae/7": ("duke-nukem-advance", "TIM", "STICKY"),  # a recorded run: the page as dark through a conversation as the fade before it left it
 	"48dcdaae/8": ("duke-nukem-advance", "RAM", "OVERLOAD"),  # a recorded run: 8 frames of play in the black before a level's conversation: no logo
+	"d23b5b46": ("duke-nukem-advance", "OAM", "INCOMPLETE"),  # a recorded run: the key cards' lights, a palette each, stayed on the game screen
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -1433,4 +1434,5 @@ FIX_DETAIL = {
 	"48dcdaae/6": dict(rule="WL4-9", fix="sturdy"),
 	"48dcdaae/7": dict(rule="DNA-2", fix="sturdy"),
 	"48dcdaae/8": dict(rule="DNA-5", fix="sturdy"),
+	"d23b5b46": dict(rule="DNA-7", fix="patch"),
 }
