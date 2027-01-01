@@ -8,7 +8,7 @@
 | Profile | `src/profiles.c`: the `KYGE` entry (logo-only, `tiltDial`: the tilt and the dial, in `src/ww_twisted.inc` with WarioWare: Twisted!'s); `KYGP` and `KYGJ` are variants of it (`yt_eur`, `yt_jpn`: their steps to the title). `emu.c` gives a GBA tilt cartridge its reading (`emu_set_tilt`) |
 | Tests | `tests/regress/yoshi-topsy-turvy.json` (`tools/regress.py yoshi-topsy-turvy`) |
 | Toggle | `none`: the second screen has no pages or views to turn (the hotkey does nothing in this game: no Touch mode, YTT-3) · GEN-14 |
-| Status | on its branch, `game/yoshi-topsy-turvy` |
+| Status | supported |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list yoshi-topsy-turvy`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -73,7 +73,3 @@ YTT-8 (as WarioWare: Twisted!'s WWT-10): L and R standing in for turning the con
 - **The sensitivity:** 35 degrees for the stick all the way and 110 counts for the earth's pull are first guesses, to be tuned on the device.
 - **The RetroArch core:** gives the cartridge RetroArch's accelerometer (level where it has none), in the scale of mGBA's core: 71 counts for the earth's pull, not the app's 110. A player played the European release so on an AYN Thor (PR #172); the RG DS Plus isn't tried. L and R don't tilt there.
 - **States saved without the full screen patch, loaded with it:** leftover tiles in the bottom rows until the next page (YTT-10).
-
-## For the merge
-
-- Changelog, v2.0.1, Fixes: **Yoshi Topsy-Turvy:** in most worlds, parts of the HUD stayed on the game screen: the edges of the gold bars in world 2, and the tops of the dumbbells, roses, and bats in later ones. They're now on the second screen only, in every world. The bar in levels with two goals is drawn cleanly, and levels where Yoshi is a ball or a balloon no longer show the logo.
