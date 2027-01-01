@@ -446,7 +446,7 @@ reports ("Known as") and Map Buttons' comment name the device by, in order
 - *Tested:* the contributor, desktop and the Azahar emulator (0.0.8-dev); a
   player (cmyksoda), 0.0.7-alpha on a New 2DS XL, 78 of 81 games from power-on
   (PR #52, Nov 26, 2026); the owner, the Azahar emulator (0.1.1-dev, the wipes' fades,
-  Dec 26, 2026). Not on a console by the owner.
+  Dec 26, 2026; the pictures' memory, Dec 31, 2026). Not on a console by the owner.
 - **Pictures' memory.** Every picture shares 12 MiB (linear memory), and the 480x320 picture behind a game's HUD needs 1 MiB
   in one piece. Pictures that only the menus draw are let go while a game is played (`ui.c` `ui_menu_pictures_drop`,
   called from `game.c`), and a screen that loads the built-in images outside the menus lets them go as it closes

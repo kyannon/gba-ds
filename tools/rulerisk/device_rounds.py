@@ -503,6 +503,8 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-26", "side build movie-finds-2 (3fcf16d6)", 1),
 		("2026-12-26", "side build movie-finds-2 (41f60c4f)", 0),  # "all slots pass"
+		("2026-12-31", "3DS build 2cb432c3, in Azahar", 1),  # black second screen in levels as the second game of a session (shared code: the menus' pictures held the 3DS's memory, HW-18)
+		("2026-12-31", "3DS build 3ds-picture-memory (08c4b183), in Azahar", 0),  # "yep, works"
 	],
 	"crash-nitro-kart": [
 		("2026-12-12", "final dev build v1.9.2 (028e89b7)", 0),  # "all tests pass on device"
