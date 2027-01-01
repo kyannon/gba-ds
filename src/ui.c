@@ -3551,8 +3551,14 @@ bool ui_load_surface(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool s
 /* A brand picture shrunk to exactly h rows by averaging (rgba_resample), drawn at x, y pixel for pixel; the
  * width drawn. For the 3DS's small logos (HW-18), where the large picture squeezed by the GPU lost whole rows
  * and columns (owner, Dec 25, 2026). */
+static struct { int id, h, w; SDL_Texture* t[2]; } exact[6];
+static int exactHeld;
+static void brand_exact_drop(void) {
+	for (int i = 0; i < 6; ++i) ui_free_image(exact[i].t);
+	exactHeld = 0;
+}
 int ui_brand_exact(int screen, int id, int x, int y, int h) {
-	static struct { int id, h, w; SDL_Texture* t[2]; } cache[6];
+	typeof(&exact[0]) cache = exact;
 	static int next;
 	if (h <= 0) return 0;
 	int k = -1;
@@ -3577,12 +3583,30 @@ int ui_brand_exact(int screen, int id, int x, int y, int h) {
 		int tw, th;
 		textures_from(d, cache[k].t, &tw, &th, false);
 		cache[k].id = id, cache[k].h = h, cache[k].w = w;
+		exactHeld = 1;
 	}
 	ui_image(screen, cache[k].t, cache[k].w, h, "stretch", &(SDL_Rect) { x, y, cache[k].w, h });
 	return cache[k].w;
 }
 
+/* Where the built-in images were put (the callers' own statics, which load them again once they're NULL) */
+static SDL_Texture** brandHeld[48];
+static int nBrandHeld;
+
+/* Every picture only the menus draw let go, for a game to have their memory: made again as a menu next draws them. The
+ * 3DS, whose 12 MiB of linear memory all pictures share (HW-18): what the menus and the question about the buttons had left
+ * there took a level's backdrop's room, and its second screen stayed black. */
+void ui_menu_pictures_drop(void) {
+	for (int i = 0; i < nBrandHeld; ++i) ui_free_image(brandHeld[i]);
+	nBrandHeld = 0;
+	if (exactHeld) brand_exact_drop();
+	ui_backdrop_drop();
+}
+
 bool ui_load_brand(int id, SDL_Texture* out[2], int* w, int* h) {
+	int at = 0;
+	while (at < nBrandHeld && brandHeld[at] != out) ++at;
+	if (at == nBrandHeld && nBrandHeld < (int) SDL_arraysize(brandHeld)) brandHeld[nBrandHeld++] = out;
 	SDL_Surface* s = image_load_mem(brandImages[id].png, brandImages[id].size);
 #ifdef __3DS__
 	/* (half size there, by averaging: the logo's 673 x 192 was a 1024 x 256 texture, a megabyte of the 12 MiB of

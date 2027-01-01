@@ -234,6 +234,7 @@ bool ui_theme_light(void);
 SDL_Color ui_key_ink(void);          /* text and icons on a key */
 /* the menus' background: the theme's colour and a fine pattern of dots (the whole screen: r is where) */
 void ui_backdrop(int screen, SDL_Rect r);
+void ui_menu_pictures_drop(void); /* what only the menus draw, for a game to have the memory (HW-18) */
 void ui_backdrop_drop(void); /* (its textures made again: the GPU lost them) */
 SDL_Color ui_sel_ink(void);
 /* transitions (issue #112): a layer sliding up (opening) or down (closing), tabs sideways */

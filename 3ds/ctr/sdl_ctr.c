@@ -339,7 +339,24 @@ struct SDL_Texture {
 	u32* stage[STAGE_SLOTS];
 	unsigned stageFrame[STAGE_SLOTS]; /* the frame the copies queued from a slot belong to ... */
 	u64 stageBands[STAGE_SLOTS];      /* ... and the bands of 8 rows they read */
+	SDL_Texture *prev, *next; /* every texture there is (textures) */
 };
+
+/* Every texture there is, newest first: what holds the linear memory (textures_log), and whose stages can go (stages_drop) */
+static SDL_Texture* textures;
+
+static void texture_list(SDL_Texture* t) {
+	t->prev = NULL, t->next = textures;
+	if (textures) textures->prev = t;
+	textures = t;
+}
+
+static void texture_unlist(SDL_Texture* t) {
+	if (t->prev) t->prev->next = t->next;
+	else if (textures == t) textures = t->next;
+	if (t->next) t->next->prev = t->prev;
+	t->prev = t->next = NULL;
+}
 
 struct SDL_Renderer {
 	SDL_Window* win;
@@ -791,6 +808,8 @@ static inline u32 tiled(u32 x, u32 y, u32 w) {
 }
 
 static int doomed_flush(void);
+static void textures_log(const char* what);
+static size_t stages_drop(void);
 
 /* t's GPU texture (in VRAM for a render target, else linear memory). */
 static bool texture_alloc(SDL_Texture* t, int access) {
@@ -834,8 +853,14 @@ SDL_Texture* SDL_CreateTexture(SDL_Renderer* r, Uint32 format, int access, int w
 		/* (a new game's textures are made while the last game's wait to be freed: its memory may be what's missing) */
 		int freed = doomed_flush();
 		if (freed) ok = texture_alloc(t, access);
+		/* (then the spare copies pictures are sent through: made again as they're needed, or done without) */
+		static u64 dropped; /* (once a second at most: a texture there's no room for at all is asked for again and again) */
+		size_t spare = 0;
+		if (!ok && access != SDL_TEXTUREACCESS_TARGET && osGetTime() - dropped > 1000) spare = stages_drop(), dropped = osGetTime();
+		if (spare) ok = texture_alloc(t, access);
 		static int told; /* (a texture that keeps failing is asked for every frame) */
-		if (told < 200) ++told, logLine("textures: no memory for a %dx%d texture, %d waiting ones freed: %s", w, h, freed, ok ? "made" : "not made");
+		if (told < 200) ++told, logLine("textures: no memory for a %dx%d texture, %d waiting ones and %u KiB of spare copies freed: %s", w, h, freed, (unsigned) (spare >> 10), ok ? "made" : "not made");
+		if (!ok) textures_log("a texture not made");
 	}
 	if (!ok) {
 		set_error("no memory for a %dx%d texture", w, h);
@@ -844,6 +869,7 @@ SDL_Texture* SDL_CreateTexture(SDL_Renderer* r, Uint32 format, int access, int w
 	}
 	C3D_TexSetFilter(&t->tex, GPU_NEAREST, GPU_NEAREST);
 	C3D_TexSetWrap(&t->tex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
+	texture_list(t);
 	return t;
 }
 
@@ -856,6 +882,7 @@ static void tex_forget(const SDL_Texture* t);
 
 static void texture_free(SDL_Texture* t) {
 	tex_forget(t);
+	texture_unlist(t);
 	for (int i = 0; i < STAGE_SLOTS; ++i) {
 		if (t->stage[i]) linearFree(t->stage[i]);
 	}
@@ -879,9 +906,8 @@ static void doomed_free(void) {
 }
 
 /* The textures let go, freed now: finish what's drawn, wait for the GPU, free. Returns how many. */
-static int doomed_flush(void) {
-	int n = nDoomed;
-	if (!n) return 0;
+/* The frame under way ended, and the GPU done with all it was given. */
+static void frame_settle(void) {
 	if (inFrame) {
 		C2D_Flush();
 		/* (as SDL_RenderPresent leaves them: frame_begin takes the blend and the scissor as these) */
@@ -896,12 +922,69 @@ static int doomed_flush(void) {
 	}
 	C3D_FrameBegin(0);
 	C3D_FrameEnd(0);
+}
+
+static int doomed_flush(void) {
+	int n = nDoomed;
+	if (!n) return 0;
+	frame_settle();
 	doomed_free();
 	return n;
 }
 
+/* Every texture's stages and the shared ones let go; the bytes that gave. */
+static size_t stages_drop(void) {
+	size_t had = 0;
+	frame_settle(); /* (the copies queued from them are made at the frame's end) */
+	for (SDL_Texture* t = textures; t; t = t->next) {
+		for (int i = 0; i < STAGE_SLOTS; ++i) {
+			if (!t->stage[i]) continue;
+			had += linearGetSize(t->stage[i]);
+			linearFree(t->stage[i]);
+			t->stage[i] = NULL, t->stageBands[i] = 0;
+		}
+	}
+	for (int k = 0; k < 2; ++k) {
+		if (!stages[k]) continue;
+		had += stageSizes[k];
+		linearFree(stages[k]);
+		stages[k] = NULL, stageSizes[k] = 0;
+	}
+	return had;
+}
+
+/* What holds the linear memory: the textures and their stages, the largest first */
+static void textures_log(const char* what) {
+	size_t tex = 0, stage = 0;
+	int n = 0, sizes = 0;
+	struct { int w, h, n, stages; size_t bytes; } by[24];
+	for (const SDL_Texture* t = textures; t; t = t->next) {
+		if (t->target) continue; /* (in VRAM) */
+		size_t st = 0;
+		int k = 0, slots = 0;
+		for (int i = 0; i < STAGE_SLOTS; ++i)
+			if (t->stage[i]) st += linearGetSize(t->stage[i]), ++slots;
+		++n, tex += t->tex.size, stage += st;
+		while (k < sizes && (by[k].w != t->w || by[k].h != t->h)) ++k;
+		if (k == (int) SDL_arraysize(by)) --k; /* (the last line: the rest together) */
+		if (k == sizes) ++sizes, memset(&by[k], 0, sizeof(by[k])), by[k].w = t->w, by[k].h = t->h;
+		++by[k].n, by[k].stages += slots, by[k].bytes += t->tex.size + st;
+	}
+	logLine("textures: %s: %d of %u KiB, their stages %u KiB, %u KiB of linear free", what, n, (unsigned) (tex >> 10), (unsigned) (stage >> 10),
+	        (unsigned) (linearSpaceFree() >> 10));
+	for (int line = 0; line < 8; ++line) {
+		int top = -1;
+		for (int k = 0; k < sizes; ++k)
+			if (by[k].bytes && (top < 0 || by[k].bytes > by[top].bytes)) top = k;
+		if (top < 0 || by[top].bytes < (32 << 10)) break;
+		logLine("textures:   %dx%d: %d, %d stage(s), %u KiB", by[top].w, by[top].h, by[top].n, by[top].stages, (unsigned) (by[top].bytes >> 10));
+		by[top].bytes = 0;
+	}
+}
+
 void host_textures_free_now(void) {
 	doomed_flush();
+	textures_log("a game closed");
 }
 
 void SDL_DestroyTexture(SDL_Texture* t) {
@@ -1962,6 +2045,7 @@ SDL_Texture* host_alpha_texture(const Uint8* alpha, int w, int h) {
 	cache_flush(t->tex.data, t->tex.size);
 	C3D_TexSetFilter(&t->tex, GPU_NEAREST, GPU_NEAREST);
 	C3D_TexSetWrap(&t->tex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
+	texture_list(t);
 	return t;
 }
 
@@ -2533,7 +2617,7 @@ static void pump(void) {
 		lastWall = wall;
 		last = now;
 		static unsigned pumps;
-		if (++pumps % 900 == 0) host_mem_note("now");
+		if (++pumps % 900 == 0) host_mem_note("now"), textures_log("now");
 	}
 	u32 down;
 	if (padThread) {

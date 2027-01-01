@@ -74,7 +74,7 @@ msgid_plural "%d games found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/library.c:8800 src/library.c:8824
+#: src/library.c:8802 src/library.c:8826
 #, c-format
 msgid "%d game found."
 msgid_plural "%d games found."
@@ -127,7 +127,7 @@ msgstr[1] ""
 msgid "%d supported, %d all"
 msgstr ""
 
-#: src/ui.c:4601
+#: src/ui.c:4625
 #, c-format
 msgctxt "clock"
 msgid "%d:%02d %s"
@@ -138,13 +138,13 @@ msgstr ""
 msgid "%s"
 msgstr ""
 
-#: src/ui.c:4596
+#: src/ui.c:4620
 #, c-format
 msgctxt "date"
 msgid "%s %d"
 msgstr ""
 
-#: src/ui.c:4595
+#: src/ui.c:4619
 #, c-format
 msgctxt "date"
 msgid "%s %d, %d"
@@ -273,7 +273,7 @@ msgstr ""
 msgid "10 s"
 msgstr ""
 
-#: src/ui.c:4600
+#: src/ui.c:4624
 msgctxt "clock"
 msgid "12-hour"
 msgstr ""
@@ -342,7 +342,7 @@ msgstr ""
 msgid "a button set in Hotkeys (none yet)"
 msgstr ""
 
-#: src/game.c:1108 src/game.c:8176 src/library.c:5590
+#: src/game.c:1108 src/game.c:8179 src/library.c:5590
 msgid "A few seconds"
 msgstr ""
 
@@ -458,7 +458,7 @@ msgstr ""
 msgid "Always show all options"
 msgstr ""
 
-#: src/ui.c:4601
+#: src/ui.c:4625
 msgid "AM"
 msgstr ""
 
@@ -489,7 +489,7 @@ msgstr ""
 msgid "Another emulator's"
 msgstr ""
 
-#: src/ui.c:4593
+#: src/ui.c:4617
 msgid "Apr"
 msgstr ""
 
@@ -564,7 +564,7 @@ msgctxt "patch kind"
 msgid "audio"
 msgstr ""
 
-#: src/ui.c:4594
+#: src/ui.c:4618
 msgid "Aug"
 msgstr ""
 
@@ -697,7 +697,7 @@ msgstr ""
 msgid "Bug report saved in bug-reports."
 msgstr ""
 
-#: src/game.c:8577
+#: src/game.c:8580
 msgid "Bug reports aren't available in hardcore mode."
 msgstr ""
 
@@ -1032,7 +1032,7 @@ msgstr ""
 msgid "Couldn't load the achievements"
 msgstr ""
 
-#: src/game.c:8131
+#: src/game.c:8134
 msgid "Couldn't load the game"
 msgstr ""
 
@@ -1162,7 +1162,7 @@ msgstr ""
 msgid "data_dir must be a full path (/...), so it isn't used"
 msgstr ""
 
-#: src/ui.c:4594
+#: src/ui.c:4618
 msgid "Dec"
 msgstr ""
 
@@ -1368,11 +1368,11 @@ msgstr ""
 msgid "Fast forward (hold)"
 msgstr ""
 
-#: src/game.c:8863
+#: src/game.c:8866
 msgid "Fast forward is off in the settings."
 msgstr ""
 
-#: src/game.c:8862
+#: src/game.c:8865
 msgid "Fast forward isn't available in hardcore mode."
 msgstr ""
 
@@ -1413,7 +1413,7 @@ msgstr ""
 msgid "Favorites are listed first."
 msgstr ""
 
-#: src/ui.c:4593
+#: src/ui.c:4617
 msgid "Feb"
 msgstr ""
 
@@ -1623,7 +1623,7 @@ msgstr ""
 msgid "Games without second-screen support play on one screen."
 msgstr ""
 
-#: src/library.c:8546
+#: src/library.c:8548
 msgid "GammaOS shows its Control Center on the second screen unless Dual-Stack Display is on for GBA DS. Turn it on for GBA DS in GammaOS, then start GBA DS again to use both screens."
 msgstr ""
 
@@ -2009,15 +2009,15 @@ msgstr ""
 msgid "Installing"
 msgstr ""
 
-#: src/ui.c:4593
+#: src/ui.c:4617
 msgid "Jan"
 msgstr ""
 
-#: src/ui.c:4594
+#: src/ui.c:4618
 msgid "Jul"
 msgstr ""
 
-#: src/ui.c:4593
+#: src/ui.c:4617
 msgid "Jun"
 msgstr ""
 
@@ -2269,7 +2269,7 @@ msgstr ""
 msgid "Load state %d"
 msgstr ""
 
-#: src/game.c:8176
+#: src/game.c:8179
 msgid "Loading achievements..."
 msgstr ""
 
@@ -2321,7 +2321,7 @@ msgstr ""
 msgid "Map refresh"
 msgstr ""
 
-#: src/ui.c:4593
+#: src/ui.c:4617
 msgid "Mar"
 msgstr ""
 
@@ -2365,7 +2365,7 @@ msgstr ""
 msgid "Max runs at full speed, but the device gets warmer and the battery runs down faster."
 msgstr ""
 
-#: src/ui.c:4593
+#: src/ui.c:4617
 msgid "May"
 msgstr ""
 
@@ -2513,7 +2513,7 @@ msgstr ""
 msgid "No patches here yet"
 msgstr ""
 
-#: src/game.c:8568 src/game.c:8848
+#: src/game.c:8571 src/game.c:8851
 msgid "No quick state saved yet."
 msgstr ""
 
@@ -2601,15 +2601,15 @@ msgstr ""
 msgid "Not played yet"
 msgstr ""
 
-#: src/game.c:8336
+#: src/game.c:8339
 msgid "Not resumed. RetroArch's auto save is from another of its GBA cores. To share states, set RetroArch's GBA core to mGBA."
 msgstr ""
 
-#: src/game.c:8338
+#: src/game.c:8341
 msgid "Not resumed. The auto save was made with a GBA BIOS (RetroArch's core had one). To use your own, see Settings > System > GBA BIOS."
 msgstr ""
 
-#: src/game.c:8340
+#: src/game.c:8343
 msgid "Not resumed. The auto save was made without a GBA BIOS, and GBA DS is set to use yours. Turn it off in Settings > System > GBA BIOS."
 msgstr ""
 
@@ -2634,7 +2634,7 @@ msgstr ""
 msgid "Nothing to report yet."
 msgstr ""
 
-#: src/ui.c:4594
+#: src/ui.c:4618
 msgid "Nov"
 msgstr ""
 
@@ -2642,7 +2642,7 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: src/ui.c:4594
+#: src/ui.c:4618
 msgid "Oct"
 msgstr ""
 
@@ -2770,7 +2770,7 @@ msgstr ""
 msgid "Only shows the first time you play. B goes back."
 msgstr ""
 
-#: src/ui.c:4370
+#: src/ui.c:4394
 msgid "Only the first time for each game"
 msgstr ""
 
@@ -2868,7 +2868,7 @@ msgstr ""
 msgid "Patches"
 msgstr ""
 
-#: src/game.c:8327
+#: src/game.c:8330
 msgid "Patches changed"
 msgstr ""
 
@@ -2876,7 +2876,7 @@ msgstr ""
 msgid "Patches changed since the game started"
 msgstr ""
 
-#: src/game.c:8327
+#: src/game.c:8330
 msgid "Patches changed. Carrying on from where you were"
 msgstr ""
 
@@ -2912,7 +2912,7 @@ msgstr ""
 msgid "Pink"
 msgstr ""
 
-#: src/game.c:8593
+#: src/game.c:8596
 msgid "Pinned. The bar stays up."
 msgstr ""
 
@@ -2944,7 +2944,7 @@ msgstr ""
 msgid "PlayStation"
 msgstr ""
 
-#: src/ui.c:4601
+#: src/ui.c:4625
 msgid "PM"
 msgstr ""
 
@@ -2973,7 +2973,7 @@ msgstr ""
 msgid "Press a button"
 msgstr ""
 
-#: src/library.c:8548
+#: src/library.c:8550
 msgid "Press A for OK"
 msgstr ""
 
@@ -3066,11 +3066,11 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-#: src/ui.c:5292
+#: src/ui.c:5316
 msgid "Quit GBA DS"
 msgstr ""
 
-#: src/ui.c:5292
+#: src/ui.c:5316
 msgid "Quit GBA DS?"
 msgstr ""
 
@@ -3203,7 +3203,7 @@ msgstr ""
 msgid "Resume where you left off, %s"
 msgstr ""
 
-#: src/game.c:8333
+#: src/game.c:8336
 msgid "Resumed in casual mode (hardcore resumes from the menu)"
 msgstr ""
 
@@ -3280,11 +3280,11 @@ msgstr ""
 msgid "Rewind and fast forward signs"
 msgstr ""
 
-#: src/game.c:8858
+#: src/game.c:8861
 msgid "Rewind is off in the settings."
 msgstr ""
 
-#: src/game.c:8857
+#: src/game.c:8860
 msgid "Rewind isn't available in hardcore mode."
 msgstr ""
 
@@ -3408,7 +3408,7 @@ msgstr ""
 msgid "Save failed"
 msgstr ""
 
-#: src/game.c:8564 src/game.c:8845
+#: src/game.c:8567 src/game.c:8848
 msgid "Save failed."
 msgstr ""
 
@@ -3639,7 +3639,7 @@ msgstr ""
 msgid "Selected"
 msgstr ""
 
-#: src/ui.c:4594
+#: src/ui.c:4618
 msgid "Sep"
 msgstr ""
 
@@ -3921,7 +3921,7 @@ msgstr ""
 msgid "Sound delay"
 msgstr ""
 
-#: src/game.c:7847
+#: src/game.c:7850
 #, c-format
 msgid "Sound delay raised to %d ms because the sound kept cutting out"
 msgstr ""
@@ -3978,11 +3978,11 @@ msgstr ""
 msgid "Starting a game picks up where you closed it."
 msgstr ""
 
-#: src/game.c:8329
+#: src/game.c:8332
 msgid "Starting over, because the colors changed since the game was last played"
 msgstr ""
 
-#: src/ui.c:4370
+#: src/ui.c:4394
 msgid "Starting the game..."
 msgstr ""
 
@@ -4000,7 +4000,7 @@ msgstr ""
 msgid "Starts the game from the beginning, without a save state."
 msgstr ""
 
-#: src/game.c:8569 src/game.c:8849
+#: src/game.c:8572 src/game.c:8852
 msgid "State loaded."
 msgstr ""
 
@@ -4009,7 +4009,7 @@ msgstr ""
 msgid "State saved to slot %d"
 msgstr ""
 
-#: src/game.c:8564 src/game.c:8845
+#: src/game.c:8567 src/game.c:8848
 msgid "State saved."
 msgstr ""
 
@@ -4424,7 +4424,7 @@ msgstr ""
 msgid "Turn button location"
 msgstr ""
 
-#: src/library.c:8544
+#: src/library.c:8546
 msgid "Turn on Dual-Stack Display"
 msgstr ""
 
@@ -4489,7 +4489,7 @@ msgstr ""
 msgid "Unlocks will be sent when the connection is back"
 msgstr ""
 
-#: src/game.c:8593
+#: src/game.c:8596
 msgid "Unpinned. The bar hides after 5 seconds."
 msgstr ""
 
