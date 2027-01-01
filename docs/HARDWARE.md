@@ -83,7 +83,7 @@ rules must not change what it does. BananaOS also runs on the RG DS.
   Rumble option sends the game's level as it comes, so it is off by default and
   its text says to leave it off here.
 - Known issue: unsupported games play without Banana's own second screen.
-- *Tested:* every build, by the owner (v1.9.6 on the wiki). A player, issue #61 (Nov 19).
+- *Tested:* every build, by the owner (v2.0 on the wiki). A player, issue #61 (Nov 19).
 
 ### HW-5: Anbernic RG DS Plus on Android (GammaOS)
 
