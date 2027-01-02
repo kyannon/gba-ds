@@ -1389,4 +1389,10 @@ ROUNDS = {
 	"super-robot-taisen-original-generation": [
 		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
+	"pokemon-trading-card-game": [
+		("2027-01-01", "side build pokemon-tcg 1 (42155209)", 0),  # slot 6, the row of types: the owner's change of a written rule (TCG-7), not a fault
+	],
+	"pokemon-card-gb-2": [
+		("2027-01-01", "side build pokemon-tcg 1 (42155209)", 0),  # slot 2: the same
+	],
 }
