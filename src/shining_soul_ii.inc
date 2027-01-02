@@ -44,7 +44,7 @@ static const char* sh2_compose(Emu* s, const void* state, uint32_t* out, int w, 
 	for (int f = 0; f < 8 && emu_io16(s, 0x1E) != SH2_TICK && !emu_cancelled(s); ++f) emu_frame_blind(s, 0);
 	if (emu_io16(s, 0x1E) != SH2_TICK || !sh2_status_lit(s)) return "the Status page closed again";
 	paint_layers(s, out, w, 0x1F, 0, 0, GBA_W - 1, GBA_H - 1);
-	paint_layers(s, out, w, 0x1E, 0, 0, 183, 15);            /* its own HP, SP and SOUL: the live ones go there (SHS2-3) */
+	paint_layers(s, out, w, 0x1E, 0, 0, 175, 15);            /* its own HP, SP and SOUL: the live ones go there (SHS2-3) */
 	paint_layers(s, out, w, 0x1E, 0, 136, GBA_W - 1, 151);   /* the line of help (SHS2-2) */
 	paint_layers(s, out, w, 0x1D, 80, 24, 103, 31);          /* the D-pad between the two lists (SHS2-2) */
 	return NULL;

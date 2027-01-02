@@ -34313,7 +34313,7 @@ static const MapProfile profiles[] = {
 			/* BG0's top two rows; the money on the Item page and in shops, at their right end, stays (SHS2-3) */
 			.bgMask = 1u << 0,
 			.rows = 16,
-			.moves = { { 184, 0, 239, 15, .toGame = true } },
+			.moves = { { 176, 0, 239, 15, .toGame = true } },
 			.mapBelow = true,
 			.logoBelow = true, /* (till the first page) */
 			.black = true,
