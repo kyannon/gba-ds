@@ -27984,9 +27984,9 @@ static const MapProfile profiles[] = {
 			.freeze = { { 0x04000050, 0x00C0, 0x0080, 2 }, { 0x04000054, 0x001F, 1, 2, true, 31, true } },
 			/* the zone card: the whole screen, once settled, its emblem face on
 			 * with its ring of ticks full (SA2-2) */
-			/* the swirl: tile 464 (480 with Cream and Tails, 532 in the demo), priority 0
+			/* the swirl: tile 464 (480 with Cream and Tails, 532 in the demo, 540 in Japan's), priority 0
 			 * (the bosses use palette 8 from tile 464 at priorities 1 and 2) */
-			.card = { .tile = 464, .tileMax = 532, .pal = 8, .prio1 = 0 + 1, .whole = true, .at = 61 },
+			.card = { .tile = 464, .tileMax = 540, .pal = 8, .prio1 = 0 + 1, .whole = true, .at = 61 },
 			/* where the card has nothing, and with no card seen: the zone without its sprites, dimmed (SA2-2) */
 			.still = { .layers = 0xF, .dim = 50, .anew = true },
 			.black = true,

@@ -2818,6 +2818,34 @@
     "end": 120
    },
    "checks": []
+  },
+  {
+   "id": "sa2-eu-demo",
+   "rom": "A2NP",
+   "state": "sonic-advance-2/eu-title.ss",
+   "desc": "the title left alone until its demo plays (Europe): the card and the counters on the second screen, DEMO PLAY on the game's",
+   "rules": [
+    "SA2-2",
+    "SA2-3"
+   ],
+   "shots": {
+    "demo": 1685
+   },
+   "checks": []
+  },
+  {
+   "id": "sa2-jp-demo",
+   "rom": "A2NJ",
+   "state": "sonic-advance-2/jp-title.ss",
+   "desc": "the title left alone until its demo plays (Japan): the card and the counters on the second screen, DEMO PLAY on the game's",
+   "rules": [
+    "SA2-2",
+    "SA2-3"
+   ],
+   "shots": {
+    "demo": 1685
+   },
+   "checks": []
   }
  ]
 }
