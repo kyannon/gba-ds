@@ -10,7 +10,7 @@ The usual choice is in **bold**.
 | **Menu look** | Dark or light menus. | **Dark**, Light |
 | **Menu color** | The color of whatever's selected. | **Purple**, Blue, Teal, Green, Red, Orange, Pink |
 | **Games shown** | Lists only games with a second screen, or everything. | **Supported games only**, All games |
-| **Game names** | How games are named in the list. If you have several romhacks of one game and they all show the same name, pick Full filename. It shows each ROM's exact filename, without the extension. | **Plain**, With tags, Full filename |
+| **Game names** | How games are named in the list. If you have several romhacks of one game and they all show the same name, pick Full filename. It shows each ROM's exact filename, without the extension. With tags shows the game's name and the tags from the filename, like (USA) or [v1.2]. | **Plain**, With tags, Full filename |
 | **Updates** | Checks for a new version. [See below](#updates). | |
 
 ## ROM folders

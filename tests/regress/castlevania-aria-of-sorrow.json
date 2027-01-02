@@ -1076,6 +1076,146 @@
    ]
   },
   {
+   "id": "cva-us-with-tags",
+   "kind": "library",
+   "rom": "A2CE",
+   "rules": [
+    "GEN-33"
+   ],
+   "rom_files": {
+    "Castlevania - Aria of Sorrow (Alucard Edition).zip": "A2CE",
+    "Castlevania - Aria of Sorrow (USA) (En,Fr,De) [Hack by A Long Name - Harder Castle - Part One v1.2].zip": "A2CE",
+    "Castlevania - Aria of Sorrow (USA) (En,Fr,De) [Hack by A Long Name - Harder Castle - Part Two v1.2].zip": "A2CE",
+    "castlevania_aria_of_sorrow_no_souls_edition_beta_3.zip": "A2CE"
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ],
+    [
+     300,
+     1490,
+     420,
+     1520
+    ]
+   ],
+   "desc": "Game names on With tags: the game's title with the tags of each ROM's filename after it; a file with no tags has the title alone; a long one is cut in its middle in the list and on two lines on the preview",
+   "config": {
+    "name_tags": "1"
+   },
+   "input": [
+    [
+     40,
+     "DOWN"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     50,
+     "DOWN"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     60,
+     "DOWN"
+    ],
+    [
+     64,
+     "-"
+    ]
+   ],
+   "shots": {
+    "tags-list": 30,
+    "tags-list-long": 100
+   },
+   "golden": [
+    "tags-list",
+    "tags-list-long"
+   ]
+  },
+  {
+   "id": "cva-us-with-tags-grid",
+   "kind": "library",
+   "rom": "A2CE",
+   "rules": [
+    "GEN-33"
+   ],
+   "rom_files": {
+    "Castlevania - Aria of Sorrow (Alucard Edition).zip": "A2CE",
+    "Castlevania - Aria of Sorrow (USA) (En,Fr,De) [Hack by A Long Name - Harder Castle - Part One v1.2].zip": "A2CE",
+    "Castlevania - Aria of Sorrow (USA) (En,Fr,De) [Hack by A Long Name - Harder Castle - Part Two v1.2].zip": "A2CE",
+    "castlevania_aria_of_sorrow_no_souls_edition_beta_3.zip": "A2CE"
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ],
+    [
+     300,
+     1490,
+     420,
+     1520
+    ]
+   ],
+   "desc": "the same in three columns, then Game options of a game with long tags",
+   "config": {
+    "name_tags": "1"
+   },
+   "input": [
+    [
+     40,
+     "X"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     70,
+     "X"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     100,
+     "DOWN"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     130,
+     "Y"
+    ],
+    [
+     134,
+     "-"
+    ]
+   ],
+   "shots": {
+    "tags-grid3": 94,
+    "tags-options": 200
+   },
+   "golden": [
+    "tags-grid3",
+    "tags-options"
+   ]
+  },
+  {
    "id": "cva-us-menu-after-play",
    "rom": "A2CE",
    "state": "castlevania-aria-of-sorrow/us-play.ss",
