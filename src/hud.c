@@ -903,6 +903,12 @@ const uint32_t* hud_still_picture(uint32_t* sig) {
 	return hud.hudProf && !hud.hudProf->hud.still.title && still.have && !still.again && hud.hudBackValid ? still.src : NULL;
 }
 
+/* a state's card (second_state_load): this act's own, kept as its HUD comes on */
+void hud_card_loaded(void) {
+	card_backdrop();
+	still.loaded = true;
+}
+
 void hud_still_loaded(const void* px, uint32_t sig) {
 	if (!still.src || !hud.hudProf || hud.hudProf->hud.still.title) return;
 	memcpy(still.src, px, (size_t) GBA_W * GBA_H * 4);

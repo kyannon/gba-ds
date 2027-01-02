@@ -218,6 +218,7 @@ void hud_state_picture_loaded(const void* px);
 /* hud.still: the backdrop as taken, for a state (NULL: none), with *sig what its place is known by; and one from a loaded
  * state put up again */
 const uint32_t* hud_still_picture(uint32_t* sig);
+void hud_card_loaded(void);
 void hud_still_loaded(const void* px, uint32_t sig);
 void hud_still_forget(void);
 /* what update_hud put onto the game picture, onto this frame's: a frame the

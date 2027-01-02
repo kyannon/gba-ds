@@ -17611,8 +17611,10 @@ static const uint32_t soiSparxStores[] = { 0x08045930, 0x0804594E };
 static uint32_t soi_sparx(Emu* e) {
 	if (memcmp(e->gameCode, "ASYE", 4) || emu_read8(e, SOI_SCENE) != 3) return 0;
 	/* (the pointer isn't cleared as a Sparx level is left: every flight and speedway after it has it too, over something else's
-	 * data. A Sparx level's BG0 and BG3 are its own: 0x1F02 and 0x1C04, the flight's 0x1F0C and 0x3C03) */
-	if (emu_io16(e, 0x08) != 0x1F02 || emu_io16(e, 0x0E) != 0x1C04) return 0;
+	 * data. A Sparx level's BG0 and BG3 are its own: 0x1F02 and 0x1C04, its pause screen's 0x0F00 and 0x0D06 (a speedway's
+	 * too, which keeps the line interrupt it has), a flight's, which can't be paused, 0x1F0C and 0x3C03) */
+	const uint16_t bg0 = emu_io16(e, 0x08), bg3 = emu_io16(e, 0x0E);
+	if (!(bg0 == 0x1F02 && bg3 == 0x1C04) && !(bg0 == 0x0F00 && bg3 == 0x0D06 && !(emu_io16(e, 0x04) & 0x20))) return 0;
 	uint32_t s = emu_read32(e, SOI_SPARX);
 	return s >= 0x03000000 && s < 0x03007F00 ? s : 0;
 }
