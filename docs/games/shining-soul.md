@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AHUE` entry, for all three; `AHUP` is a variant for its logo alone. What it needs is in `src/shining_soul.inc` |
 | Tests | `tests/regress/shining-soul.json` (`tools/regress.py shining-soul`) |
 | Toggle | `none`: the Status page, or the Item page by what's open in the game (GEN-14) |
-| Status | new, not yet tried on the device |
+| Status | new; build 1 tried on the device on Jan 1, 2027, and changed from the owner's notes |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list shining-soul`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -49,7 +49,7 @@ Almost everything is read from the display, so it's the same in every release. T
 
 ## How it was checked (Jan 1, 2027)
 
-- **A recorded run of the whole game** (DarkKobold's, 50 minutes, USA), from power-on through the credits to the title, with a picture of both screens every 5 seconds, all looked at, and both screens' brightness compared every 3 frames.
+- **A recorded run of the whole game** (DarkKobold's, 50 minutes, USA), from power-on through the credits to the title, with a picture of both screens every 5 seconds, all looked at, and both screens' brightness compared every 3 frames. Every moment the HUD comes on (34 times) was looked at frame by frame: it's never on the game screen.
 - **Every release and language:** Europe's five languages from a file with a Wizard; Japan from a new game.
 - **Two full files from GameFAQs:** a Dragonute with three-figure HP and every skill mastered, and a Wizard.
 - **What a run doesn't do:** taking hits while standing still, dying, the Item page, and a shop.
@@ -69,4 +69,4 @@ Changelog line:
 
 Wiki, Role-playing games:
 
-**Shining Soul**. The Status page, with your level, experience, strength, skills, and resistances. Your HP (and the Wizard's SP bar) leaves the game screen and is live on the page. The second screen fades with the game.
+**Shining Soul**. The Status page, with your level, experience, strength, skills, and resistances. Your HP (and the Wizard's SP bar) leaves the game screen and is live on the page. With your own Status page open, the second screen shows the Item page. It fades with the game.

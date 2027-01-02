@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AU2E` entry; `AU2P` and `AU2J` are variants for their logos alone. What it needs is in `src/shining_soul_ii.inc` and, shared with the first game, `src/shining_soul.inc` |
 | Tests | `tests/regress/shining-soul-ii.json` (`tools/regress.py shining-soul-ii`) |
 | Toggle | `none`: the Status page, or the Item page by what's open in the game (GEN-14) |
-| Status | new, not yet tried on the device |
+| Status | new; build 1 tried on the device on Jan 1, 2027, and changed from the owner's notes |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list shining-soul-ii`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -47,7 +47,7 @@ Almost everything is read from the display, so it's the same in every release. T
 
 ## How it was checked (Jan 1, 2027)
 
-- **A recorded run of the whole game** (DarkKobold's, 90 minutes, USA), from power-on through the credits to the title, with a picture of both screens every 5 seconds, all looked at, and both screens' brightness compared every 3 frames.
+- **A recorded run of the whole game** (DarkKobold's, 90 minutes, USA), from power-on through the credits to the title, with a picture of both screens every 5 seconds, all looked at, and both screens' brightness compared every 3 frames. Every moment the HUD comes on (23 times) was looked at frame by frame: it's never on the game screen.
 - **All eight heroes**, from a GameFAQs file with every skill mastered and 999 HP and SP.
 - **Every release and language:** Europe's five languages and Japan, from new games.
 
@@ -65,4 +65,4 @@ Changelog line:
 
 Wiki, Role-playing games:
 
-**Shining Soul II**. The Status page, with your level, experience, strength, skills, and resistances. Your HP, SP, and SOUL leave the game screen and are live on the page. The second screen fades with the game. In a boss fight the game locks its Status page, so the page waits until after it.
+**Shining Soul II**. The Status page, with your level, experience, strength, skills, and resistances. Your HP, SP, and SOUL leave the game screen and are live on the page. With your own Status page open, the second screen shows the Item page. It fades with the game. In a boss fight the game locks its Status page, so the page waits until after it.
