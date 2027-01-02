@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Releases | `AHUE` USA · `AHUP` Europe (English, French, German, Spanish, Italian) · `AHUJ` Japan |
-| Dumps | |
+| Dumps | `AHUE` cartridge `e95bba0c` (tested) · `AHUP` cartridge `74b5d069` (tested) · `AHUJ` cartridge `521450d1` (tested), Virtual Console `3bd8cf12` |
 | Profile | `src/profiles.c`: the `AHUE` entry, for all three; `AHUP` is a variant for its logo alone. What it needs is in `src/shining_soul.inc` |
 | Tests | `tests/regress/shining-soul.json` (`tools/regress.py shining-soul`) |
 | Toggle | `none`: one picture, the Status page (GEN-14) |
@@ -26,22 +26,46 @@ Your strength, skills, and experience are two steps away in START's menu. That p
 - the bar behind the stat you have chosen
 - the line of help at the bottom; its box stays, empty
 
-**SHS-3. Live HP.** The HP figures and bar leave the game screen and take their own place on the Status page, at the same size. They follow a hit at once. LEVEL UP!, item names, and the weapon and item boxes L and R bring up stay on the game screen.
+**SHS-3. Live HP.** The HP figures and bar leave the game screen and take their own place on the Status page, at the same size. They follow a hit at once. The Wizard's SP bar, under the HP's, goes with it; its figures are only on the page, and follow about once a second. LEVEL UP!, item names, and the weapon and item boxes L and R bring up stay on the game screen.
 
 **SHS-4. The page stays.** In a conversation, with START's menu open, on the Item page, and in shops, the second screen keeps the last Status page, with live HP.
 
 **SHS-5. Your own Status page: the logo.** While you have the Status page open on the game screen, the second screen shows the logo.
 
-**SHS-6. Fades.** When the game screen fades to black or white, and back, the second screen does too, step for step, whatever it shows. When the game closes its picture to a small box and then to nothing (a door, a menu), the second screen darkens by as much as is closed. It stays black while a floor's name shows.
+**SHS-6. Fades.** When the game screen fades to black or white, and back, the second screen does too, step for step, whatever it shows. When the game closes its picture to a small box and then to nothing (a door, a menu), the second screen closes to the same box; the logo darkens by as much as is closed. It stays black while a floor's name shows.
 
-**SHS-7. Elsewhere: the logo.** The title, the files, the story, the picture of the land between places, the ending, and the credits show the logo. So does the start of a game until the Status page can be opened.
+**SHS-7. Elsewhere: the logo.** The title, the files, the story, the picture of the land between places, the ending, and the credits show the logo. At the start of a game, until the Status page can be opened for the first time, the logo is under the live HP.
 
 ## How each thing is told
 
 Nothing is read from the game's memory, only from the display, so it's the same in every release.
 
 - **The HUD:** a 64x32 sprite at -3,2 (the bar and its frame) and a digit each 8x8 in row 2, all priority 0. Other sprites can come before it in the list.
-- **A menu's page:** BG1CNT isn't 0x1D01 (it is 0x5A01). **The Status page:** BG2's map (0x0600F000) has two panels side by side: row 3 has a corner at columns 7, 14, 15, and 29.
+- **A menu's page:** BG1CNT isn't 0x1D01 (it is 0x5A01). **The Status page:** BG2's map (0x0600F000) has two panels side by side: row 3 has a corner at columns 7, 14, 15 (16 in Japan), and 29.
 - **Opening it:** START, LEFT, A. START's menu always starts on Item.
 - **Fades:** BLDY with every layer (BLDCNT 0x00FF black, 0x00BF white). **The closing box:** window 0, with nothing but sprites outside it. A floor's name is sprites with that window shut.
 - **The title:** BG0 off, BG1CNT 0x1D00, DISPCNT 0x12xx.
+
+## How it was checked (Jan 1, 2027)
+
+- **A recorded run of the whole game** (DarkKobold's, 50 minutes, USA), from power-on through the credits to the title, with a picture of both screens every 5 seconds, all looked at, and both screens' brightness compared every 3 frames.
+- **Every release and language:** Europe's five languages from a file with a Wizard; Japan from a new game.
+- **Two full files from GameFAQs:** a Dragonute with three-figure HP and every skill mastered, and a Wizard.
+- **What a run doesn't do:** taking hits while standing still, dying, the Item page, and a shop.
+
+## Not covered yet
+
+- **In the thick of a fight** the page can be some seconds old: a hit closes the game's menus, on the hidden copy too. HP is live all the same.
+- **Between the last room and the ending's first picture** the game screen is black for a few seconds. The logo stays lit there, as it does between two names in the credits.
+- **Multiplayer mode** (a link cable) isn't something GBA DS can play.
+- **The Warrior** was only seen at level 1, in Japan's release.
+
+## For the merge
+
+Changelog line:
+
+- **Shining Soul** (USA, Europe, and Japan): the Status page on the second screen while you play, with your HP live on it instead of over the game.
+
+Wiki, Role-playing games:
+
+**Shining Soul**. The Status page, with your level, experience, strength, skills, and resistances. Your HP (and the Wizard's SP bar) leaves the game screen and is live on the page. The second screen fades with the game.

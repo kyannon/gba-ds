@@ -26827,6 +26827,7 @@ static void aca_shift(const uint16_t (*oam)[4], uint16_t (*out)[4]) {
 #include "ballistic.inc"
 #include "nightfire.inc"
 #include "shining_soul.inc"
+#include "shining_soul_ii.inc"
 
 static const MapProfile profiles[] = {
 #ifdef GBADS_TEST_PROFILE
@@ -34287,11 +34288,38 @@ static const MapProfile profiles[] = {
 			/* the bar in its frame, and the figures in the same row (SHS-3) */
 			.objs = { { -8, 2, 60, 2, 0, 1023, 0 } },
 			.mapBelow = true,
+			.logoBelow = true, /* (till the first page) */
 			.black = true,
 			.fadeLit = shs_lit, .fadeLitHud = true,
 		},
 		/* the title's lettering, cut out of its sky (SHS-1); Europe's comes after its languages */
 		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSHS },
+	},
+	{
+		/* Shining Soul II: the same page, the live HP, SP and SOUL over its own (sh2_compose; docs/games/shining-soul-ii.md) */
+		.codes = { "AU2E" },
+		.title = "Shining Soul II",
+		.compose = sh2_compose,
+		.virt = sh2_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { SHS_V_TAKE, 0xFF, 1, 4 } },
+		.interval = 60,
+		.menu = { { SHS_V_OUT, 0xFF, 1, 4 } },
+		.logoIf = { { SHS_V_LOGO, 0xFF, 1, 4 } },
+		.logoIfLast = true,
+		.hud = {
+			.on = { { SHS_V_ON, 0xFF, 1, 4 } },
+			/* BG0's top two rows; the money on the Item page and in shops, at their right end, stays (SHS2-3) */
+			.bgMask = 1u << 0,
+			.rows = 16,
+			.moves = { { 184, 0, 239, 15, .toGame = true } },
+			.mapBelow = true,
+			.logoBelow = true, /* (till the first page) */
+			.black = true,
+			.fadeLit = shs_lit, .fadeLitHud = true,
+		},
+		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSHS2 },
 	},
 	{
 		/* Duke Nukem Advance: START's MAP page (duke_compose; DNA-2) */
@@ -35567,10 +35595,13 @@ static void rcr_jpn(MapProfile* p) {
 }
 
 /* Duke Nukem Advance in Europe: a language to choose before its title (A: English) (DNA-1) */
-/* Shining Soul, Europe: the language list first (A: English), then SEGA's logo and the title, which START hurries */
+/* Shining Soul and its sequel, Europe: the language list first (A: English), then SEGA's logo and the title, which START hurries */
 static void shs_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 800 } };
 	SET_LOGO_STEPS(p, steps);
+}
+static void sh2_jpn(MapProfile* p) {
+	p->logo.mask = &logoMaskSHS2J;
 }
 static void duke_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 1400 }, { K_A, 6 }, { 0, 300 } };
@@ -35941,6 +35972,8 @@ static const Variant variants[] = {
 	/* (the first-person shooters: the same addresses in Europe; Duke's menu by region: DUKE_PAUSE_P) */
 	{ "AD9P", "AD9E", 0, duke_eur },
 	{ "AHUP", "AHUE", 0, shs_eur },
+	{ "AU2P", "AU2E", 0, shs_eur },
+	{ "AU2J", "AU2E", 0, sh2_jpn },
 	{ "AEEP", "AEEE", 0, bes_eur },
 };
 #define N_VARIANTS COUNT(variants)

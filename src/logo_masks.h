@@ -114,6 +114,8 @@ extern const LogoMask logoMaskWL4, logoMaskGZDJ; /* Wario Land 4 (USA, Europe), 
 extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
 extern const LogoMask logoMaskUY; /* Urban Yeti! */
 extern const LogoMask logoMaskSHS; /* Shining Soul */
+extern const LogoMask logoMaskSHS2; /* Shining Soul II, USA and Europe */
+extern const LogoMask logoMaskSHS2J; /* ... Japan */
 extern const LogoMask logoMaskACA; /* Ace Combat Advance */
 extern const LogoMask logoMaskMAD; /* Madden NFL 2005: the main menu's disc, MAD-1 */
 extern const LogoMask logoMaskMAD27; /* ... and the 2027 Edition's, with its red band, MAD-9 */

@@ -1,0 +1,1181 @@
+{
+ "game": "Shining Soul II",
+ "rules": "docs/games/shining-soul-ii.md",
+ "cases": [
+  {
+   "id": "shs2-logo-au2e",
+   "kind": "logo",
+   "rom": "AU2E",
+   "desc": "the title's lettering over its gold II",
+   "rules": [
+    "GEN-1",
+    "SHS2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "shs2-logo-au2p",
+   "kind": "logo",
+   "rom": "AU2P",
+   "desc": "the title's lettering over its gold II",
+   "rules": [
+    "GEN-1",
+    "SHS2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "shs2-logo-au2j",
+   "kind": "logo",
+   "rom": "AU2J",
+   "desc": "the title's lettering over its gold II",
+   "rules": [
+    "GEN-1",
+    "SHS2-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "shs2-opening-us",
+   "rom": "AU2E",
+   "state": "shining-soul-ii/us-opening.ss",
+   "desc": "the opening conversation: the logo under the live HP, SP and SOUL",
+   "rules": [
+    "SHS2-3",
+    "SHS2-7"
+   ],
+   "shots": {
+    "talk": 60
+   }
+  },
+  {
+   "id": "shs2-own-status-us",
+   "rom": "AU2E",
+   "state": "shining-soul-ii/us-own-status.ss",
+   "desc": "the player opens the Status page: the last page, black, then the logo",
+   "rules": [
+    "SHS2-4",
+    "SHS2-5",
+    "SHS2-6"
+   ],
+   "input": [
+    [
+     1,
+     "A"
+    ],
+    [
+     4,
+     "-"
+    ],
+    [
+     7,
+     "RIGHT"
+    ],
+    [
+     12,
+     "-"
+    ],
+    [
+     15,
+     "A"
+    ],
+    [
+     23,
+     "-"
+    ],
+    [
+     34,
+     "A"
+    ],
+    [
+     42,
+     "-"
+    ],
+    [
+     53,
+     "A"
+    ],
+    [
+     61,
+     "-"
+    ],
+    [
+     75,
+     "A"
+    ],
+    [
+     76,
+     "-"
+    ],
+    [
+     77,
+     "A"
+    ],
+    [
+     78,
+     "-"
+    ],
+    [
+     79,
+     "A"
+    ],
+    [
+     80,
+     "-"
+    ],
+    [
+     81,
+     "A"
+    ],
+    [
+     82,
+     "-"
+    ],
+    [
+     83,
+     "A"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     85,
+     "A"
+    ],
+    [
+     86,
+     "-"
+    ],
+    [
+     87,
+     "A"
+    ],
+    [
+     88,
+     "-"
+    ],
+    [
+     89,
+     "A"
+    ],
+    [
+     90,
+     "-"
+    ],
+    [
+     93,
+     "A"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     95,
+     "A"
+    ],
+    [
+     96,
+     "-"
+    ],
+    [
+     97,
+     "A"
+    ],
+    [
+     98,
+     "-"
+    ],
+    [
+     99,
+     "A"
+    ],
+    [
+     100,
+     "-"
+    ],
+    [
+     101,
+     "A"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     103,
+     "A"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     105,
+     "A"
+    ],
+    [
+     106,
+     "-"
+    ],
+    [
+     107,
+     "A"
+    ],
+    [
+     108,
+     "-"
+    ],
+    [
+     109,
+     "A"
+    ],
+    [
+     110,
+     "-"
+    ],
+    [
+     111,
+     "A"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     115,
+     "A"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     117,
+     "A"
+    ],
+    [
+     118,
+     "-"
+    ],
+    [
+     119,
+     "A"
+    ],
+    [
+     120,
+     "-"
+    ],
+    [
+     121,
+     "A"
+    ],
+    [
+     122,
+     "-"
+    ],
+    [
+     123,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     125,
+     "A"
+    ],
+    [
+     126,
+     "-"
+    ],
+    [
+     127,
+     "A"
+    ],
+    [
+     128,
+     "-"
+    ],
+    [
+     129,
+     "A"
+    ],
+    [
+     130,
+     "-"
+    ],
+    [
+     131,
+     "A"
+    ],
+    [
+     132,
+     "-"
+    ],
+    [
+     133,
+     "A"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     135,
+     "A"
+    ],
+    [
+     136,
+     "-"
+    ],
+    [
+     137,
+     "A"
+    ],
+    [
+     138,
+     "-"
+    ],
+    [
+     139,
+     "A"
+    ],
+    [
+     140,
+     "-"
+    ],
+    [
+     141,
+     "A"
+    ],
+    [
+     142,
+     "-"
+    ],
+    [
+     143,
+     "A"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     145,
+     "A"
+    ],
+    [
+     146,
+     "-"
+    ],
+    [
+     147,
+     "A"
+    ],
+    [
+     148,
+     "-"
+    ],
+    [
+     149,
+     "A"
+    ],
+    [
+     150,
+     "-"
+    ],
+    [
+     151,
+     "A"
+    ],
+    [
+     152,
+     "-"
+    ],
+    [
+     153,
+     "A"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     155,
+     "A"
+    ],
+    [
+     156,
+     "-"
+    ],
+    [
+     157,
+     "A"
+    ],
+    [
+     158,
+     "-"
+    ],
+    [
+     159,
+     "LEFT+UP"
+    ],
+    [
+     185,
+     "UP"
+    ],
+    [
+     192,
+     "START+UP"
+    ],
+    [
+     195,
+     "START"
+    ],
+    [
+     197,
+     "-"
+    ],
+    [
+     198,
+     "UP"
+    ],
+    [
+     200,
+     "LEFT"
+    ],
+    [
+     201,
+     "A"
+    ],
+    [
+     202,
+     "-"
+    ],
+    [
+     292,
+     "A"
+    ],
+    [
+     293,
+     "RIGHT"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     295,
+     "RIGHT"
+    ],
+    [
+     296,
+     "-"
+    ],
+    [
+     297,
+     "RIGHT"
+    ],
+    [
+     298,
+     "-"
+    ],
+    [
+     299,
+     "RIGHT"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     301,
+     "RIGHT"
+    ],
+    [
+     302,
+     "A"
+    ],
+    [
+     303,
+     "DOWN"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     305,
+     "DOWN"
+    ],
+    [
+     306,
+     "-"
+    ],
+    [
+     307,
+     "DOWN"
+    ],
+    [
+     308,
+     "-"
+    ],
+    [
+     309,
+     "DOWN"
+    ],
+    [
+     310,
+     "-"
+    ],
+    [
+     311,
+     "DOWN"
+    ],
+    [
+     312,
+     "RIGHT"
+    ],
+    [
+     313,
+     "A"
+    ],
+    [
+     314,
+     "B"
+    ],
+    [
+     315,
+     "-"
+    ],
+    [
+     322,
+     "UP"
+    ]
+   ],
+   "shots": {
+    "menu": 200,
+    "black": 260,
+    "own": 310
+   },
+   "driver": true
+  },
+  {
+   "id": "shs2-sp-us",
+   "rom": "AU2E",
+   "state": "shining-soul-ii/us-sp.ss",
+   "desc": "SP fills up again on the page, live",
+   "rules": [
+    "SHS2-2",
+    "SHS2-3"
+   ],
+   "shots": {
+    "low": 110,
+    "more": 330
+   }
+  },
+  {
+   "id": "shs2-door-us",
+   "rom": "AU2E",
+   "state": "shining-soul-ii/us-door.ss",
+   "desc": "two doors in the castle: black with the game",
+   "rules": [
+    "SHS2-6"
+   ],
+   "input": [
+    [
+     1,
+     "DOWN"
+    ]
+   ],
+   "shots": {
+    "before": 98,
+    "black": 115,
+    "after": 160,
+    "black2": 200
+   }
+  },
+  {
+   "id": "shs2-boss-us",
+   "rom": "AU2E",
+   "state": "shining-soul-ii/us-boss.ss",
+   "desc": "a boss fight, where Status can't be chosen: a state loaded there, with no page yet, shows the logo under the live figures",
+   "rules": [
+    "SHS2-4",
+    "SHS2-7"
+   ],
+   "input": [
+    [
+     1,
+     "A+RIGHT+UP"
+    ],
+    [
+     45,
+     "A+UP"
+    ],
+    [
+     73,
+     "A+RIGHT+UP"
+    ],
+    [
+     102,
+     "-"
+    ],
+    [
+     107,
+     "L"
+    ],
+    [
+     108,
+     "-"
+    ],
+    [
+     110,
+     "RIGHT+UP"
+    ],
+    [
+     113,
+     "RIGHT+UP+L"
+    ],
+    [
+     114,
+     "RIGHT+UP"
+    ],
+    [
+     119,
+     "RIGHT"
+    ],
+    [
+     120,
+     "RIGHT+UP"
+    ],
+    [
+     134,
+     "UP"
+    ],
+    [
+     136,
+     "A+UP"
+    ],
+    [
+     139,
+     "UP"
+    ],
+    [
+     147,
+     "RIGHT+DOWN"
+    ],
+    [
+     345,
+     "LEFT+UP"
+    ],
+    [
+     346,
+     "UP"
+    ],
+    [
+     347,
+     "A"
+    ],
+    [
+     352,
+     "-"
+    ],
+    [
+     368,
+     "A"
+    ],
+    [
+     376,
+     "-"
+    ],
+    [
+     388,
+     "A"
+    ],
+    [
+     396,
+     "-"
+    ],
+    [
+     407,
+     "A"
+    ],
+    [
+     415,
+     "-"
+    ],
+    [
+     426,
+     "A"
+    ],
+    [
+     434,
+     "-"
+    ],
+    [
+     447,
+     "A"
+    ],
+    [
+     455,
+     "-"
+    ],
+    [
+     465,
+     "A"
+    ],
+    [
+     473,
+     "-"
+    ],
+    [
+     483,
+     "A"
+    ],
+    [
+     491,
+     "-"
+    ],
+    [
+     505,
+     "A"
+    ],
+    [
+     513,
+     "-"
+    ],
+    [
+     516,
+     "RIGHT+DOWN"
+    ],
+    [
+     677,
+     "DOWN"
+    ],
+    [
+     678,
+     "RIGHT+DOWN"
+    ]
+   ],
+   "shots": {
+    "fight": 600
+   }
+  },
+  {
+   "id": "shs2-travel-us",
+   "rom": "AU2E",
+   "state": "shining-soul-ii/us-travel.ss",
+   "desc": "the town, the land's picture (the logo), the desert",
+   "rules": [
+    "SHS2-6",
+    "SHS2-7"
+   ],
+   "input": [
+    [
+     1,
+     "DOWN"
+    ],
+    [
+     265,
+     "RIGHT"
+    ],
+    [
+     371,
+     "A+RIGHT"
+    ],
+    [
+     372,
+     "RIGHT"
+    ],
+    [
+     404,
+     "DOWN"
+    ],
+    [
+     406,
+     "LEFT+DOWN"
+    ],
+    [
+     662,
+     "DOWN"
+    ],
+    [
+     689,
+     "LEFT+DOWN"
+    ]
+   ],
+   "shots": {
+    "town": 120,
+    "land": 350,
+    "desert": 680
+   }
+  },
+  {
+   "id": "shs2-stars-us",
+   "rom": "AU2E",
+   "state": "shining-soul-ii/us-stars.ss",
+   "desc": "the scene under the stars, without the HUD: the logo",
+   "rules": [
+    "SHS2-7"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ]
+   ],
+   "shots": {
+    "scene": 680
+   }
+  },
+  {
+   "id": "shs2-credits-us",
+   "rom": "AU2E",
+   "state": "shining-soul-ii/us-credits.ss",
+   "desc": "the closing pictures and the credits: the logo",
+   "rules": [
+    "SHS2-6",
+    "SHS2-7"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     20,
+     "A"
+    ],
+    [
+     24,
+     "-"
+    ],
+    [
+     70,
+     "A"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     120,
+     "A"
+    ],
+    [
+     124,
+     "-"
+    ],
+    [
+     170,
+     "A"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     220,
+     "A"
+    ],
+    [
+     224,
+     "-"
+    ],
+    [
+     270,
+     "A"
+    ],
+    [
+     274,
+     "-"
+    ],
+    [
+     320,
+     "A"
+    ],
+    [
+     324,
+     "-"
+    ],
+    [
+     370,
+     "A"
+    ],
+    [
+     374,
+     "-"
+    ],
+    [
+     420,
+     "A"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     470,
+     "A"
+    ],
+    [
+     474,
+     "-"
+    ],
+    [
+     520,
+     "A"
+    ],
+    [
+     524,
+     "-"
+    ],
+    [
+     570,
+     "A"
+    ],
+    [
+     574,
+     "-"
+    ],
+    [
+     620,
+     "A"
+    ],
+    [
+     624,
+     "-"
+    ],
+    [
+     670,
+     "A"
+    ],
+    [
+     674,
+     "-"
+    ],
+    [
+     720,
+     "A"
+    ],
+    [
+     724,
+     "-"
+    ],
+    [
+     770,
+     "A"
+    ],
+    [
+     774,
+     "-"
+    ],
+    [
+     820,
+     "A"
+    ],
+    [
+     824,
+     "-"
+    ],
+    [
+     870,
+     "A"
+    ],
+    [
+     874,
+     "-"
+    ],
+    [
+     920,
+     "A"
+    ],
+    [
+     924,
+     "-"
+    ],
+    [
+     970,
+     "A"
+    ],
+    [
+     974,
+     "-"
+    ],
+    [
+     1020,
+     "A"
+    ],
+    [
+     1024,
+     "-"
+    ],
+    [
+     1070,
+     "A"
+    ],
+    [
+     1074,
+     "-"
+    ],
+    [
+     1120,
+     "A"
+    ],
+    [
+     1124,
+     "-"
+    ],
+    [
+     1170,
+     "A"
+    ],
+    [
+     1174,
+     "-"
+    ]
+   ],
+   "shots": {
+    "pictures": 60,
+    "credits": 1150
+   }
+  },
+  {
+   "id": "shs2-items-us",
+   "rom": "AU2E",
+   "state": "shining-soul-ii/us-sorceress.ss",
+   "desc": "every skill mastered; the Item page: the Status page stays, the money stays on the game screen",
+   "rules": [
+    "SHS2-2",
+    "SHS2-3",
+    "SHS2-4"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     176,
+     "A"
+    ],
+    [
+     180,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "items": 330
+   }
+  },
+  {
+   "id": "shs2-status-de",
+   "rom": "AU2P",
+   "state": "shining-soul-ii/eu-german.ss",
+   "desc": "Europe in German: the page, then the player's own (the logo)",
+   "rules": [
+    "SHS2-2",
+    "SHS2-3",
+    "SHS2-5"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     170,
+     "LEFT"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     186,
+     "A"
+    ],
+    [
+     190,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "own": 330
+   }
+  },
+  {
+   "id": "shs2-status-it",
+   "rom": "AU2P",
+   "state": "shining-soul-ii/eu-italian.ss",
+   "desc": "Europe in Italian, the longest words",
+   "rules": [
+    "SHS2-2"
+   ],
+   "shots": {
+    "play": 140
+   }
+  },
+  {
+   "id": "shs2-status-jp",
+   "rom": "AU2J",
+   "state": "shining-soul-ii/jp-play.ss",
+   "desc": "Japan: the page, then the player's own (the logo)",
+   "rules": [
+    "SHS2-2",
+    "SHS2-3",
+    "SHS2-5"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     170,
+     "LEFT"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     186,
+     "A"
+    ],
+    [
+     190,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "own": 330
+   }
+  }
+ ]
+}
