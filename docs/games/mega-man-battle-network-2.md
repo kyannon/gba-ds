@@ -51,7 +51,7 @@ They're opened in the background on a silent copy of the game about once a secon
 
 ## Not covered yet
 
-States made by warping (see "Warping by memory" below) from a new game, in the USA, European and Japanese releases: Lan in ACDC Town and his classroom, START's menu and the MegaMan screen, net areas and a random battle there (its custom screen and results). From three GameShark saves on GameFAQs (USA, from the owner): an endgame save with all five stars (level 100, Hard mode open), one on the net in HeatGuts V3 (a random battle there), and one edited to level 471. Not tried: the story's boss battles, Hard mode's own play, net battles over a link cable, the credits.
+States made by warping (see "Warping by memory" below) from a new game, in the USA, European and Japanese releases: Lan in ACDC Town and his classroom, START's menu and the MegaMan screen, net areas and a random battle there (its custom screen and results). From three GameShark saves on GameFAQs (USA, from the owner): an endgame save with all five stars (level 100, Hard mode open), one on the net in HeatGuts V3 (a random battle there), and one edited to level 471. A recorded run of the USA's release (mtvf1's, 101 minutes) was looked at on both screens from a new game to the credits and the title after them (Jan 2, 2027): every chapter, its nets, and its boss battles. Not tried: Hard mode's own play, net battles over a link cable.
 
 ## Facts found so far (for sessions)
 

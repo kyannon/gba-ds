@@ -1668,6 +1668,524 @@
      }
     }
    ]
+  },
+  {
+   "id": "bk-us-run-slide",
+   "rom": "BKZE",
+   "state": "banjo-kazooie-gruntys-revenge/bk-us-run-slide.ss",
+   "desc": "a recorded run (Jan 2, 2027): a slide, its things near the foot of the screen in the name's colors: no scraps of them where the name is",
+   "rules": [
+    "BK-6"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     4,
+     "RIGHT+UP"
+    ],
+    [
+     19,
+     "UP"
+    ],
+    [
+     32,
+     "A+UP"
+    ],
+    [
+     44,
+     "UP"
+    ],
+    [
+     52,
+     "RIGHT+UP"
+    ],
+    [
+     54,
+     "A+RIGHT"
+    ],
+    [
+     55,
+     "RIGHT+DOWN"
+    ],
+    [
+     56,
+     "A+RIGHT+DOWN"
+    ],
+    [
+     57,
+     "RIGHT+DOWN"
+    ],
+    [
+     58,
+     "A+RIGHT"
+    ],
+    [
+     61,
+     "A"
+    ],
+    [
+     63,
+     "A+UP"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     65,
+     "A+RIGHT"
+    ],
+    [
+     66,
+     "-"
+    ],
+    [
+     67,
+     "A+RIGHT"
+    ],
+    [
+     70,
+     "RIGHT"
+    ],
+    [
+     77,
+     "RIGHT+UP"
+    ],
+    [
+     99,
+     "UP"
+    ],
+    [
+     102,
+     "RIGHT+UP"
+    ],
+    [
+     103,
+     "UP"
+    ],
+    [
+     123,
+     "-"
+    ],
+    [
+     231,
+     "RIGHT"
+    ],
+    [
+     263,
+     "LEFT"
+    ],
+    [
+     333,
+     "RIGHT"
+    ],
+    [
+     410,
+     "LEFT"
+    ],
+    [
+     485,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "end": 500
+   },
+   "checks": []
+  },
+  {
+   "id": "bk-us-run-yes-no",
+   "rom": "BKZE",
+   "state": "banjo-kazooie-gruntys-revenge/bk-us-run-yes-no.ss",
+   "desc": "a recorded run (Jan 2, 2027): Mumbo's hut: YES and NO in orange stay on the game screen",
+   "rules": [
+    "BK-6"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     18,
+     "A"
+    ],
+    [
+     19,
+     "-"
+    ],
+    [
+     31,
+     "A"
+    ],
+    [
+     32,
+     "-"
+    ],
+    [
+     104,
+     "A"
+    ],
+    [
+     105,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 125
+   },
+   "checks": []
+  },
+  {
+   "id": "bk-us-run-monster-manor",
+   "rom": "BKZE",
+   "state": "banjo-kazooie-gruntys-revenge/bk-us-run-monster-manor.ss",
+   "desc": "a recorded run (Jan 2, 2027): Monster Manor, its name fading out as a picture is taken: it stays in full orange",
+   "rules": [
+    "BK-6"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     24,
+     "LEFT+UP"
+    ],
+    [
+     44,
+     "LEFT"
+    ],
+    [
+     58,
+     "LEFT+UP"
+    ],
+    [
+     89,
+     "UP"
+    ],
+    [
+     112,
+     "RIGHT"
+    ],
+    [
+     150,
+     "RIGHT+UP"
+    ],
+    [
+     165,
+     "A+RIGHT+UP"
+    ],
+    [
+     170,
+     "A+UP"
+    ],
+    [
+     175,
+     "UP"
+    ],
+    [
+     180,
+     "A"
+    ],
+    [
+     181,
+     "LEFT"
+    ],
+    [
+     182,
+     "A+LEFT"
+    ],
+    [
+     183,
+     "LEFT"
+    ],
+    [
+     184,
+     "A+LEFT"
+    ],
+    [
+     185,
+     "A+DOWN"
+    ],
+    [
+     187,
+     "A+RIGHT+DOWN"
+    ],
+    [
+     188,
+     "A+RIGHT"
+    ],
+    [
+     190,
+     "RIGHT"
+    ],
+    [
+     191,
+     "A+RIGHT+UP"
+    ],
+    [
+     192,
+     "RIGHT"
+    ],
+    [
+     193,
+     "A"
+    ],
+    [
+     194,
+     "-"
+    ],
+    [
+     195,
+     "DOWN"
+    ],
+    [
+     196,
+     "A+DOWN"
+    ],
+    [
+     197,
+     "DOWN"
+    ],
+    [
+     198,
+     "RIGHT"
+    ],
+    [
+     202,
+     "RIGHT+UP"
+    ],
+    [
+     208,
+     "UP"
+    ],
+    [
+     209,
+     "UP+L"
+    ],
+    [
+     216,
+     "UP+R+L"
+    ],
+    [
+     217,
+     "UP"
+    ],
+    [
+     219,
+     "-"
+    ],
+    [
+     238,
+     "RIGHT+UP"
+    ],
+    [
+     258,
+     "UP"
+    ],
+    [
+     268,
+     "A+UP"
+    ],
+    [
+     278,
+     "UP"
+    ],
+    [
+     332,
+     "A+UP"
+    ],
+    [
+     344,
+     "UP"
+    ],
+    [
+     371,
+     "B+UP"
+    ],
+    [
+     372,
+     "UP"
+    ],
+    [
+     413,
+     "A+UP"
+    ],
+    [
+     414,
+     "UP"
+    ]
+   ],
+   "shots": {
+    "a": 200,
+    "b": 270,
+    "end": 420
+   },
+   "checks": []
+  },
+  {
+   "id": "bk-us-run-grunty-industries",
+   "rom": "BKZE",
+   "state": "banjo-kazooie-gruntys-revenge/bk-us-run-grunty-industries.ss",
+   "desc": "a recorded run (Jan 2, 2027): Grunty Industries, its background magenta, its name long gone and something in the same colors near the foot of the screen: no bar, no scraps",
+   "rules": [
+    "BK-6"
+   ],
+   "input": [
+    [
+     1,
+     "LEFT+UP"
+    ],
+    [
+     2,
+     "LEFT"
+    ],
+    [
+     35,
+     "LEFT+UP"
+    ],
+    [
+     39,
+     "UP"
+    ],
+    [
+     40,
+     "A+UP"
+    ],
+    [
+     53,
+     "UP"
+    ],
+    [
+     88,
+     "LEFT"
+    ],
+    [
+     101,
+     "LEFT+UP"
+    ],
+    [
+     105,
+     "UP"
+    ],
+    [
+     138,
+     "RIGHT+UP"
+    ],
+    [
+     139,
+     "A+RIGHT+UP"
+    ],
+    [
+     140,
+     "RIGHT+UP"
+    ],
+    [
+     146,
+     "UP"
+    ],
+    [
+     147,
+     "RIGHT+UP"
+    ],
+    [
+     150,
+     "UP"
+    ],
+    [
+     151,
+     "RIGHT+UP"
+    ],
+    [
+     160,
+     "UP"
+    ],
+    [
+     169,
+     "DOWN"
+    ],
+    [
+     170,
+     "A"
+    ],
+    [
+     171,
+     "-"
+    ],
+    [
+     200,
+     "DOWN"
+    ],
+    [
+     214,
+     "RIGHT+DOWN"
+    ],
+    [
+     250,
+     "-"
+    ],
+    [
+     265,
+     "L"
+    ],
+    [
+     272,
+     "R+L"
+    ],
+    [
+     273,
+     "-"
+    ],
+    [
+     285,
+     "RIGHT+DOWN"
+    ],
+    [
+     330,
+     "RIGHT"
+    ],
+    [
+     344,
+     "A+RIGHT"
+    ],
+    [
+     345,
+     "RIGHT"
+    ],
+    [
+     394,
+     "RIGHT+UP"
+    ]
+   ],
+   "shots": {
+    "end": 400
+   },
+   "checks": []
+  },
+  {
+   "id": "bk-us-run-credits",
+   "rom": "BKZE",
+   "state": "banjo-kazooie-gruntys-revenge/us-cliff-farm.ss",
+   "desc": "a recorded run (Jan 2, 2027): the status taken in Cliff Farm, then the credits (a state loaded, the second screen kept): the logo",
+   "rules": [
+    "BK-4"
+   ],
+   "input": [
+    [
+     300,
+     "LOAD:banjo-kazooie-gruntys-revenge/bk-us-run-credits.ss"
+    ]
+   ],
+   "shots": {
+    "before": 295,
+    "end": 420
+   },
+   "checks": []
   }
  ]
 }

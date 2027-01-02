@@ -11541,22 +11541,23 @@ static bool bk_settle(Emu* s, int limit) {
 #define BK_WHITE_AT 1 /* the Totals page's name (from BK_TOP_Y0 there): rows 5 to 15, an accent from row 2 */
 #define BK_NAME_X 120 /* its middle */
 #define BK_DOWN 10 /* both pages that much lower than the game has them: their lowest counter ends on row 148 there (BK-2) */
-#define BK_NAME_RULE { -8, 104, 247, 136, 0, 1023, 0, 1u << 1 }
+/* (its letters alone: 8x16 and 16x16, on row 120) */
+#define BK_NAME_RULE { -8, 120, 247, 120, 0, 1023, 0, 1u << 1, 0, 1u << 8 | 1u << 1 }
+/* The sprite list the game builds, copied to the screen's at the next frame. The name is its first thing while it's up, the
+ * letters in order from tile 0. (Until Jan 2, 2027 anything in palette 1 near the foot of the screen was taken for the name, and
+ * hidden from the game screen with it: eggs, feathers, the orange words in what people say.) */
+#define BK_LIST 0x0300398C
+#define BK_CREDITS 0x020021F0 /* 1 through the credits (their slide), else 0 */
+#define BK_V_NAME 0xF0000174u /* 1 while the name is in the list */
+static uint32_t bk_virt(Emu* s, uint32_t addr) {
+	return addr == BK_V_NAME && (emu_read16(s, BK_LIST) & 0x03FF) == 120 && emu_read16(s, BK_LIST + 4) == 0x1000 && !emu_read8(s, BK_CREDITS);
+}
 static struct {
 	uint32_t world; /* the white name it goes with, summed up (0: not known yet) */
 	uint32_t area; /* BK_AREA there: an area inside a world has a name of its own (Spiral Rise in Spiral Mountain) */
 	uint32_t have;
 	uint32_t px[GBA_W * BK_NAME_ROWS]; /* 0: nothing drawn */
 } bkName;
-
-/* the name's sprites in the game's list */
-static bool bk_name_up(Emu* s) {
-	for (int i = 0; i < 128; ++i) {
-		const uint16_t a0 = emu_read16(s, 0x07000000 + (uint32_t) i * 8), a2 = emu_read16(s, 0x07000004 + (uint32_t) i * 8);
-		if ((a0 >> 8 & 3) != 2 && (a0 & 0xFF) >= 104 && (a0 & 0xFF) <= 136 && a2 >> 12 == 1 && (a2 >> 10 & 3) == 0) return true;
-	}
-	return false;
-}
 
 /* taken from `state`, the name up in it: those sprites alone, on black */
 static bool bk_name_take(Emu* s, const void* state) {
@@ -11567,11 +11568,14 @@ static bool bk_name_take(Emu* s, const void* state) {
 	emu_frame(s, 0);
 	emu_keep_sprites(s, NULL, 0);
 	if (!ok || emu_cancelled(s)) return false;
-	long lit = 0;
+	/* (nothing there: the backdrop as this frame has it, from a corner. Some areas put their own back over the black:
+	 * Grunty Industries' magenta) */
+	const uint32_t none = emu_fb(s)[0] & 0xFFFFFF;
 	const uint32_t* fb = emu_fb(s) + BK_NAME_Y0 * GBA_W;
-	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) lit += (long) ((fb[i] & 0xFF) + (fb[i] >> 8 & 0xFF) + (fb[i] >> 16 & 0xFF));
-	if (!lit) return false;
-	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) bkName.px[i] = (fb[i] & 0xFFFFFF) ? fb[i] | 0xFF000000u : 0;
+	int bright = 0;
+	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) bright += (fb[i] & 0xFFFFFF) != none && (fb[i] & 0xFF) >= 0xE0;
+	if (bright < 40) return false; /* (still fading in: the next capture's) */
+	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) bkName.px[i] = (fb[i] & 0xFFFFFF) != none ? fb[i] | 0xFF000000u : 0;
 	return true;
 }
 
@@ -11616,7 +11620,7 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 	emu_frame(s, 0);
 	if (bk_paused(s)) return "screen already looks like the map";
 	bool taken = false;
-	if (bk_name_up(s)) {
+	if (bk_virt(s, BK_V_NAME)) {
 		taken = bk_name_take(s, state);
 		if (!emu_state_load(s, state)) return "state load failed";
 		emu_frame(s, 0);
@@ -12143,7 +12147,7 @@ static bool mmbn_look(Emu* e, uint16_t area, uint32_t pos, int cx, int cy, unsig
  * of the layout (nothing else there), a tap of DOWN (facing the camera),
  * standing for 20 frames, sprites alone; his sprite above his feet, from
  * its top to its narrowest row below the face (his chin; 16 rows at most) */
-static void mmbn_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m, uint32_t magenta) {
+static void mmbn_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m) {
 	const MmbnNet* N = mmbnN;
 	m->headW = m->headH = 0;
 	emu_layers(e, 0x10);
@@ -12153,18 +12157,39 @@ static void mmbn_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m, uint32_t 
 	emu_write32(e, N->cam + 0x1C, (uint32_t) (30000 * 65536));
 	emu_write32(e, N->cam + 0x20, (uint32_t) (-30000 * 65536));
 	int cx = m->x0 + 40, cy = m->y0 + 60, x = (cx - 2 * cy) / 2, y = (cx + 2 * cy) / 2;
-	emu_write32(e, pos, (uint32_t) (x * 65536));
-	emu_write32(e, pos + 4, (uint32_t) (y * 65536));
-	emu_write32(e, pos + 8, 0);
-	for (int f = 0; f < 2; ++f) emu_frame_blind(e, K_DOWN);
-	for (int f = 0; f < 20; ++f) emu_frame_blind(e, 0);
-	emu_write16(e, 0x05000000, 0x7C1F);
-	emu_frame(e, 0);
+	uint32_t magenta = 0;
+	int fx = 0, fy = 0; /* his feet on the screen */
+	/* (glowing in off a pad, in one or a few pale colours: half a second more, a few times) */
+	for (int tries = 0; tries < 5; ++tries) {
+		emu_write32(e, pos, (uint32_t) (x * 65536));
+		emu_write32(e, pos + 4, (uint32_t) (y * 65536));
+		emu_write32(e, pos + 8, 0);
+		for (int f = 0; f < 2; ++f) emu_frame_blind(e, K_DOWN);
+		for (int f = 0; f < 20 + (tries ? 10 : 0); ++f) emu_frame_blind(e, 0);
+		emu_write16(e, 0x05000000, 0x7C1F);
+		emu_frame(e, 0);
+		/* (the backdrop's colour as this frame has it, from the corner no sprite is in: where an area's colours blink, the
+		 * second game's homepages under attack, the game puts its own back over the magenta, and his head came out a
+		 * filled square) */
+		magenta = emu_fb(e)[GBA_W * GBA_H - 1] & 0xFFFFFF;
+		if (emu_read8(e, N->state) != 4 || emu_read16(e, N->area) != area) break;
+		const int px = (int32_t) emu_read32(e, pos) >> 16, py = (int32_t) emu_read32(e, pos + 4) >> 16;
+		fx = px + py - (int16_t) emu_read16(e, N->cam + 4) + GBA_W / 2;
+		fy = (py - px) / 2 - (int16_t) emu_read16(e, N->cam + 6) + GBA_H / 2;
+		if (fx < 12 || fx > GBA_W - 12 || fy < 48 || fy > GBA_H) continue;
+		uint32_t seen[8];
+		int colors = 0;
+		for (int r = fy - 48; r < fy && colors < 8; ++r)
+			for (int c = fx - 12; c < fx + 12 && colors < 8; ++c) {
+				const uint32_t v = emu_fb(e)[r * GBA_W + c] & 0xFFFFFF;
+				int k = 0;
+				while (k < colors && seen[k] != v) ++k;
+				if (k == colors) seen[colors++] = v;
+			}
+		if (colors == 8) break;
+	}
 	emu_layers(e, 0x1F);
 	if (emu_read8(e, N->state) != 4 || emu_read16(e, N->area) != area) return;
-	x = (int32_t) emu_read32(e, pos) >> 16, y = (int32_t) emu_read32(e, pos + 4) >> 16;
-	int camx = (int16_t) emu_read16(e, N->cam + 4), camy = (int16_t) emu_read16(e, N->cam + 6);
-	int fx = x + y - camx + GBA_W / 2, fy = (y - x) / 2 - camy + GBA_H / 2; /* his feet on the screen */
 	if (fx < 12 || fx > GBA_W - 12 || fy < 48 || fy > GBA_H) return;
 	int top = -1, wid[16] = { 0 };
 	for (int r = fy - 48; r < fy && top < 0; ++r)
@@ -12320,7 +12345,9 @@ static void* mmbn_worker(void* arg) {
 	if (!emu_state_load(e, mmbnJob) && (why = "the game's moment didn't load")) goto out;
 	uint16_t area = m->area;
 	uint32_t pos = emu_read32(e, N->cam + 0x10);
-	if ((pos < 0x02000000 || pos >= 0x02040000) && (why = "no position")) goto out;
+	/* (a pad sending him across the same area: he's nowhere for a moment. Tried again later) */
+	if ((pos < 0x02000000 || pos >= 0x02040000) && (why = "no position")) m->early = true;
+	if (why) goto out;
 	int W = m->w, H = m->h, X0 = m->x0, Y0 = m->y0, cx, cy;
 	/* the copy's magenta, as its renderer puts it out */
 	if (!mmbn_look(e, area, pos, X0 + W / 2, Y0 + H / 2, 0, &cx, &cy) && (why = "he can't be set down")) goto out;
@@ -12405,7 +12432,7 @@ static void* mmbn_worker(void* arg) {
 					if (y >= m->ey1) m->ey1 = y + 1;
 				}
 		if (m->ex1 <= m->ex0) m->ex0 = 0, m->ey0 = 0, m->ex1 = W, m->ey1 = H;
-		mmbn_head(e, area, pos, m, magenta);
+		mmbn_head(e, area, pos, m);
 		if (!mmbn_means(m) && (why = "no memory for its view")) goto out;
 		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE); /* (the view reads the means once it sees this) */
 		struct timespec t1;
@@ -12443,8 +12470,10 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 	if ((st != 4 && st != 0x18) || !mmbn_area_net(area)) return NULL;
 	/* a warp: the area's number changes before its layout is in; a new map
 	 * waits for half a second of the same area, walking, no fade */
+	/* (nor while a pad sends him across the same area: no position then) */
+	const uint32_t posNow = emu_read32(live, N->cam + 0x10);
 	if (area != mmbnSettledArea) mmbnSettledArea = area, mmbnSettledFor = 0;
-	else if (st == 4 && !emu_read8(live, N->fading)) ++mmbnSettledFor;
+	else if (st == 4 && !emu_read8(live, N->fading) && posNow >= 0x02000000 && posNow < 0x02040000) ++mmbnSettledFor;
 	else mmbnSettledFor = 0;
 	MmbnMap* m = &mmbnMap;
 	/* (m's area, size and px are this thread's; its pixels, edges and flags the
@@ -13523,7 +13552,8 @@ static void* mmbn_iso_worker(void* arg) {
 	if (!emu_state_load(e, R->job) && (why = "the game's moment didn't load")) goto out;
 	uint16_t area = m->area;
 	uint32_t pos = emu_read32(e, G->cam + G->posAt);
-	if ((pos < 0x02000000 || pos >= 0x02040000) && (why = "no position")) goto out;
+	if ((pos < 0x02000000 || pos >= 0x02040000) && (why = "no position")) m->early = true; /* (as mmbn_worker's) */
+	if (why) goto out;
 	/* (arriving, the camera stays put till his arrival is over, about 70
 	 * frames, and is free a few frames after. The copy plays it out first
 	 * and starts every look from there, rather than failing "the camera isn't
@@ -30276,7 +30306,10 @@ static const MapProfile profiles[] = {
 		.composeKeep = { &bkName, sizeof(bkName) },
 		/* the area's name is the second screen's (BK-6) */
 		.hideSprites = { BK_NAME_RULE },
-		.hideWhen = { { BK_OBJS, 0xFF000000, 0x02000000, 4 } },
+		.hideWhen = { { BK_OBJS, 0xFF000000, 0x02000000, 4 }, { BK_V_NAME, 1, 1, 4 } },
+		.virt = bk_virt,
+		/* the credits: the logo (BK-4) */
+		.logoIf = { { BK_CREDITS, 0xFF, 1, 1 } },
 		.pages = true, /* (its pages turn: Toggle `pages`) */
 		.stillPick = STILL_FIRST,
 		.crop_w = GBA_W,
@@ -32610,10 +32643,11 @@ static const MapProfile profiles[] = {
 		.title = "DK: King of Swing",
 		.logoOnly = true,
 		.climb = {
-			/* the three backgrounds and sprites on (the pause turns the HUD's layer off for a frame), a
+			/* BG1, BG3 and sprites on (the pause turns the HUD's layer off for a frame; Sassy Squatch's fight turns
+			 * BG2 off each time its wall scrolls, and the game jumped to the top screen and back), a
 			 * table of map blocks loaded, and DK's object (0x02022000, a ROM pointer; 0 on the menus
 			 * and Jungle Jam scenes, which load tables too) */
-			.on = { { 0x04000000, 0x1E00, 0x1E00, 2 }, { 0x030001B0, 0xFF000000, 0x08000000, 4 },
+			.on = { { 0x04000000, 0x1A00, 0x1A00, 2 }, { 0x030001B0, 0xFF000000, 0x08000000, 4 },
 			        { 0x02022000, 0xFF000000, 0x08000000, 4 } },
 			.oam = 0x03000600,
 			/* the camera's y (16.16; 0x94 this frame's, 0x9C last frame's), BG2's and BG3's, and the
@@ -32636,7 +32670,10 @@ static const MapProfile profiles[] = {
 			           { 0x087B2030, 0xFFFFFFFF, 0xEAEDD505 },
 			           /* the sprite builder runs from IWRAM (copied there at a level's start): it reads the camera's row
 			            * unsigned, so DK and the other sprites vanish above row 0 (ldrh r5,[sl,#150] -> ldrsh) */
-			           { 0x03002510, 0xE1DA59B6, 0xE1DA59F6 } },
+			           { 0x03002510, 0xE1DA59B6, 0xE1DA59F6 },
+			           /* where BG2 moves with BG1 (King K. Rool's race), its row stops at 0 (movmi r2,#0): not the copy's, a
+			            * screen above, or near the top its pictures weren't the game's and the layout fell back to one screen */
+			           { 0x084E7AB8, 0x43A02000, 0xE1A00000 }, { 0x084E7B24, 0x43A02000, 0xE1A00000 } },
 			/* BG1, BG2, BG3: the pointer to the table of map blocks, x, y (16.16), the map in VRAM */
 			.layer = { { 0x030001B0, 0x03000090, 0x03000094, 0xE800 }, { 0x030001B4, 0x030000A0, 0x030000A4, 0xF000 },
 			           { 0x030001B8, 0x030000B0, 0x030000B4, 0xF800 } },

@@ -42,8 +42,9 @@ A file was unlocked (the RAM copy of file A's save: every level open, Plus and E
 
 ## Not covered yet
 
-- The Expert levels and e-Reader levels: expected as the others (the same HUD); not reached yet.
-- The two last fights in full (the Toads' barrels, the robot's hands): their opening was checked. The Plus worlds' last fight can't be paused for its first seconds, so its box comes about 5 seconds in.
+- A recorded run of the USA's release (Chef Stef's, 109 minutes) was looked at on both screens (Jan 2, 2027): every world, its Mini-Mario levels and fights, the last fights, the Plus worlds, and the first four Expert levels (after them the run no longer plays right here).
+- The other Expert levels and the e-Reader levels: expected as the others (the same HUD); not reached yet.
+- The Plus worlds' last fight can't be paused for its first seconds, so its box comes about 5 seconds in.
 - While TIME'S UP!! is up the game can't be paused: the box isn't taken again then (the last one stays).
 - Europe in another language than English.
 
