@@ -7,7 +7,7 @@
 | Profile | `src/poketcg.inc` (shared with [Pokémon Card GB 2](pokemon-card-gb-2.md)) and `src/profiles.c`: the `c6ge` entry (`tcg_compose`, `tcg_virt`); Europe's four are variants (`tcg_eur`, `tcg_eur1`) |
 | Tests | `tests/regress/pokemon-trading-card-game.json` (`tools/regress.py pokemon-trading-card-game`) |
 | Toggle | `pages`: the pages of a card, in turn (TCG-2) · GEN-14 |
-| Status | on its branch, `game/pokemon-tcg` |
+| Status | supported from v2.0.1 (merged Jan 1, 2027, after two side builds tested on the device) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list pokemon-trading-card-game`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -51,9 +51,3 @@ Names from the [pret/poketcg](https://github.com/pret/poketcg) disassembly. The 
 - **The Card Album, the printer, Gift Center, and the Pokémon Power list:** found in the code, not reached in play.
 - **French, German, Spanish, and Italian:** only English was played.
 - **Link duels:** need a second Game Boy.
-
-## For the merge
-
-Changelog: "**Pokémon Trading Card Game** (Game Boy Color): the second screen shows the full card under your cursor, page by page: in your hand, the play area, the Attack menu, discard piles, booster packs, and deck building. USA and all four European versions."
-
-Wiki (the card games' page): Pokémon Trading Card Game | USA, Europe | The card under your cursor, with every page of its details, in duels and deck building. Your Active Pokémon in the duel menu.

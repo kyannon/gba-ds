@@ -6,9 +6,12 @@ movie.py keys MOVIE OUT [--drop N] [--after N]
                                           one line per frame, the keys as hex, for movie-ref (N frames
                                           left out at the start; N more with nothing held at the end)
 movie.py harness KEYS OUT [--shots N]     a script for build/host/harness (a picture every N frames)
-movie.py app KEYS OUT [--shots N]         a script for the app's --input-script (a picture every N frames)
+movie.py app KEYS OUT [--shots N] [--buffered]
+                                          a script for the app's --input-script (a picture every N frames);
+                                          --buffered: for a game with the frame buffer always on (the pinball
+                                          games, DK: King of Swing), which takes the keys a frame later still
 
-MOVIE: .bk2 / .gbmv (BizHawk, GBAHawk), .vbm (VisualBoyAdvance-rr), from power-on.
+MOVIE: .bk2 / .gbmv (BizHawk, GBAHawk), .vbm (VisualBoyAdvance-rr), from power-on (a .vbm also from a battery save).
 """
 import argparse, gzip, io, os, re, struct, sys, zipfile
 
@@ -57,21 +60,29 @@ def read_bk2(data):
 
 
 def read_vbm(d):
-    if d[0x14] & 3:
-        sys.exit("this movie starts from a save: only ones from power-on can be played")
+    if d[0x14] & 1:
+        sys.exit("this movie starts from a state: only ones from power-on or a battery save can be played")
     if not d[0x16] & 1:
         sys.exit("not a GBA movie")
     n, at = struct.unpack_from("<I", d, 0x0C)[0], struct.unpack_from("<I", d, 0x3C)[0]
-    frames = []
+    frames, resets = [], []
     for i in range(min(n, (len(d) - at) // 2)):
         v = struct.unpack_from("<H", d, at + i * 2)[0]
-        if v & 0x0C00:
-            sys.exit("frame %d: a reset, which can't be played" % i)
+        # (movies of before 2008 only have the older mark, 0x400 on the frame after)
+        if (v & 0x0800 or i + 1 < n and struct.unpack_from("<H", d, at + i * 2 + 2)[0] & 0x0400) and i:
+            resets.append(i)
         frames.append(v & 0x3FF)
     info = {"emuVersion": "VisualBoyAdvance-rr", "GameName": d[0x24:0x30].split(b"\0")[0].decode("latin-1"),
             "Author": d[0x40:0x80].split(b"\0")[0].decode("latin-1"),
             "SkipBios": str(bool(d[0x17] & 2)), "UsesBiosFile": str(bool(d[0x17] & 1)),
             "Rerecords": str(struct.unpack_from("<I", d, 0x10)[0])}
+    if d[0x14] & 2:
+        info["Starts"] = "from the battery save it has inside (movie-ref-vba --save-out=FILE writes it)"
+    # (its two later settings, lag reduction and a new save's bytes, are of one of its GBA cores only)
+    if d[0x17] & 0x60 and not d[0x17] & 0x90:
+        info["Core8"] = "1"
+    if resets:
+        info["Power"] = resets
     return info, frames
 
 
@@ -86,6 +97,8 @@ def read_movie(data):
 def reference(info):
     """What plays the movie as it was made (docs/TESTING.md, "Playing a recorded run")."""
     ver = info.get("emuVersion", "")
+    if info.pop("Core8", None):
+        return "movie-ref-vba8 (scripts/build-movie-ref-vba.sh 8), given the movie itself"
     if ver.startswith("VisualBoyAdvance"):
         return "movie-ref-vba (scripts/build-movie-ref-vba.sh), given the movie itself"
     if info.get("Core", "mGBA") != "mGBA":
@@ -126,6 +139,7 @@ def main():
     ap.add_argument("--drop", type=int, default=0)
     ap.add_argument("--after", type=int, default=0)
     ap.add_argument("--shots", type=int, default=0)
+    ap.add_argument("--buffered", action="store_true")
     ap.add_argument("--part", type=int, help="of a movie that switches the console off and on: the stretch to play, from 1")
     a = ap.parse_args()
     if a.what != "info" and not a.out:
@@ -141,11 +155,12 @@ def main():
                 sys.exit("the console is switched off and on: give --part=1 to %d" % (len(at) - 1))
             fr = fr[at[a.part - 1]:at[a.part]]
         if a.what == "info":
+            with_ = reference(info)
             print("\n".join("%s: %s" % x for x in info.items()))
             print("Frames: %d (%d:%02d)" % (len(fr), len(fr) / 59.7275 // 60, len(fr) / 59.7275 % 60))
             first = next((i for i, k in enumerate(fr) if k), None)
             print("First key: frame %s" % first)
-            print("Play it with: " + reference(info))
+            print("Play it with: " + with_)
             return
         if any(fr[:a.drop]):
             sys.exit("keys are pressed in the first %d frames" % a.drop)
@@ -167,7 +182,7 @@ def main():
         if not app:
             out.append("hold %s %d" % (names(fr[i]), j - i))
         elif fr[i] != last:
-            out.append("%d %s" % (i + 1, names(fr[i])))
+            out.append("%d %s" % (i + (not a.buffered), names(fr[i])))
             last = fr[i]
         i = j
     if app:

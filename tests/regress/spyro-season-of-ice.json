@@ -811,6 +811,128 @@
      "match": "map updated"
     }
    ]
+  },
+  {
+   "id": "soi-us-run-portal-name",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/soi-us-run-portal-name.ss",
+   "desc": "a recorded run (Jan 2, 2027): a portal's name still up as the map is made: none of its box on the map",
+   "rules": [
+    "SOI-7"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     70,
+     "A"
+    ],
+    [
+     71,
+     "-"
+    ],
+    [
+     78,
+     "A"
+    ],
+    [
+     79,
+     "-"
+    ],
+    [
+     116,
+     "R"
+    ],
+    [
+     135,
+     "B"
+    ],
+    [
+     136,
+     "R"
+    ],
+    [
+     146,
+     "DOWN+R"
+    ],
+    [
+     185,
+     "RIGHT+R"
+    ],
+    [
+     199,
+     "B"
+    ],
+    [
+     200,
+     "RIGHT+R"
+    ],
+    [
+     209,
+     "-"
+    ],
+    [
+     213,
+     "UP"
+    ],
+    [
+     217,
+     "UP+R"
+    ],
+    [
+     224,
+     "R"
+    ],
+    [
+     260,
+     "RIGHT+R"
+    ],
+    [
+     282,
+     "R"
+    ],
+    [
+     293,
+     "B"
+    ],
+    [
+     294,
+     "R"
+    ]
+   ],
+   "shots": {
+    "end": 300
+   },
+   "checks": []
+  },
+  {
+   "id": "soi-us-run-flight-after-sparx",
+   "rom": "ASYE",
+   "state": "spyro-season-of-ice/soi-us-run-flight-after-sparx.ss",
+   "desc": "a recorded run (Jan 2, 2027): a flight home after a Sparx level: the logo",
+   "rules": [
+    "SOI-11"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     88,
+     "A"
+    ],
+    [
+     89,
+     "-"
+    ]
+   ],
+   "shots": {
+    "end": 90
+   },
+   "checks": []
   }
  ]
 }

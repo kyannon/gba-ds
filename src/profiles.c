@@ -5023,9 +5023,20 @@ static const char* dbz_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * DBZ2-3). An attack under way takes no R, so R is tried a few times
  * before giving up on the map.
  */
-#define DBZ2_FIELD_DISP 0x1F40
+/* the field: mode 0 with BG3 and the sprites; BG0 to BG2 are off in some areas (0x1F40, 0x1E40, 0x1D40, 0x1C40...) */
+#define DBZ2_FIELD_MASK 0xF8FF
+#define DBZ2_FIELD_DISP 0x1840
+/* the Scouter's map: DISPCNT as some areas have it, but a BLDCNT none has */
 #define DBZ2_MAP_DISP 0x1D40
+#define DBZ2_MAP_BLD 0x3F5F
 #define DBZ2_PAUSE_DISP 0x0E00
+static bool dbz2_map_up(Emu* e) {
+	return emu_io16(e, 0x00) == DBZ2_MAP_DISP && emu_io16(e, 0x50) == DBZ2_MAP_BLD;
+}
+static bool dbz2_field(Emu* e) {
+	/* (the map and the game's menus, Switch Characters at 0x1E40, blend every layer) */
+	return (emu_io16(e, 0x00) & DBZ2_FIELD_MASK) == DBZ2_FIELD_DISP && (emu_io16(e, 0x50) & 0x1F) != 0x1F;
+}
 static const SpriteRule dbz2Arrows[4] = {
 	{ 2, 70, 6, 74, 0, 1023, 0, 1u << 0, 0, 1u << 8 },     /* left (8x16) */
 	{ 226, 70, 230, 74, 0, 1023, 0, 1u << 0, 0, 1u << 8 }, /* right */
@@ -5126,14 +5137,15 @@ static bool dbz2_pause_up(Emu* s) {
 	return emu_io16(s, 0x00) == DBZ2_PAUSE_DISP && emu_io16(s, 0x52) == 0x0010;
 }
 #define DBZ2_V_WALK 0xF0000501 /* in control: the HUD is up with no text box over it, and nothing fades (DBZ2-5) */
-#define DBZ2_V_NOMAP 0xF0000502 /* the title, the file menu, the intro and the chapters' cards (DBZ2-1); flying (DBZ2-6) */
+#define DBZ2_V_NOMAP 0xF0000502 /* the title, the file menu, the intro and the chapters' cards (DBZ2-1); flying (DBZ2-6); Goku's fall (DBZ2-5) */
 /* How far the game's fade is (hud.fadeLit; DBZ2-9). On the field it scales all of the scenery's colours to black, raises them
  * to white, or goes from the one to the other on a plain screen (all of them the same grey): lit, by the brightest, and to
  * white by the darkest beside that. The sprites' own aren't asked, as a box over the white has them as they are. Elsewhere
  * (the pause menu, the title) by blending or BLDY */
-static int dbz2_lit(Emu* e, int* white) {
+static int dbz2_lit_in(Emu* e, int* white, bool inPlace) {
 	const uint16_t disp = emu_io16(e, 0x00);
-	if ((disp & 0x1F) || (disp & 0x1B00) != 0x1B00) {
+	/* (inPlace: somewhere in the game's world, where a field can have layers off; Select Game is 0x1E40 too) */
+	if (((disp & 0x1F) || (disp & 0x1B00) != 0x1B00) && !(inPlace && dbz2_field(e))) {
 		/* the pause menu, the title: every layer blended with the black behind them (into one another, the title and Select Game,
 		 * isn't a fade) */
 		const uint16_t bld = emu_io16(e, 0x50), by = emu_io16(e, 0x52), eva = by & 31;
@@ -5153,19 +5165,41 @@ static int dbz2_lit(Emu* e, int* white) {
 		}
 	}
 	*white = high ? low * 255 / high : 0;
-	/* (an explosion adds white to the colours, so a light scene is all white before the darkest is) */
-	if (low > 15 && high == 31) {
-		int i = 0;
-		while (i < GBA_W * GBA_H && (emu_pixel_n(e, i) & 0xF8F8F8) == 0xF8F8F8) i += 53;
-		if (i >= GBA_W * GBA_H) *white = 255;
+	/* (white is added to the colours, so a light scene is all white before the darkest colour is, which may not even be in
+	 * view: the further on it is, the more it goes by how white the picture is, every 53rd pixel's darkest channel. A sprite or
+	 * two over the white don't count) */
+	if (low && high == 31) {
+		int sum = 0, n = 0;
+		for (int i = 0; i < GBA_W * GBA_H; i += 53, ++n) {
+			const uint32_t c = emu_pixel_n(e, i);
+			const int r = c >> 3 & 31, g = c >> 11 & 31, b = c >> 19 & 31;
+			sum += r < g ? (r < b ? r : b) : g < b ? g : b;
+		}
+		int seen = sum * 255 / (n * 29);
+		if (seen > 255) seen = 255;
+		const int by = low < 20 ? low : 20, mixed = (*white * (20 - by) + seen * by) / 20;
+		if (mixed > *white) *white = mixed;
 	}
 	return high * 256 / 31;
+}
+static uint32_t dbz2_place(Emu* e) {
+	return !strcmp(e->gameCode, "ALFP") ? 0x03000F0C : 0x03002080;
+}
+static int dbz2_lit(Emu* e, int* white) {
+	return dbz2_lit_in(e, white, emu_read8(e, dbz2_place(e) + 1) != 0);
 }
 static uint32_t dbz2_virt(Emu* e, uint32_t addr) {
 	const uint16_t disp = emu_io16(e, 0x00);
 	if (addr == DBZ2_V_NOMAP) {
-		const int area = emu_read8(e, !strcmp(e->gameCode, "ALFP") ? 0x03000F0D : 0x03002081);
-		return !area || area == 0x63 || disp == 0x0800 || disp == 0x0C00;
+		const uint32_t at = dbz2_place(e);
+		const int zone = emu_read8(e, at), area = emu_read8(e, at + 1);
+		if (!area || disp == 0x0800 || disp == 0x0C00) return 1;
+		if (area == 0x63) return zone == 6; /* (flying; zone 4 has an area of that number) */
+		if (zone != 9 || area != 1) return 0;
+		/* the Lookout: Goku's fall, the camera lower than it ever is in play, once the picture is up */
+		const int top = emu_read16(e, !strcmp(e->gameCode, "ALFP") ? 0x03000F40 : 0x030010A0);
+		int white;
+		return top > 800 && top <= 864 && dbz2_field(e) && dbz2_lit(e, &white) >= 256;
 	}
 	int white;
 	if (dbz2_lit(e, &white) < 256 || white) return 0;
@@ -5179,25 +5213,25 @@ static uint32_t dbz2_virt(Emu* e, uint32_t addr) {
 }
 static const char* dbz2_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (!emu_state_load(s, state)) return "state load failed";
-	if (emu_io16(s, 0x00) != DBZ2_FIELD_DISP) return "not walking about";
+	if (!dbz2_field(s)) return "not walking about";
 	/* the map: R (three tries), then its fade-in */
 	bool map = false;
 	for (int t = 0; t < 3 && !map; ++t) {
 		aw_run(s, K_R, 3);
 		for (int f = 0; f < 40 && !map; ++f) {
 			emu_frame_blind(s, 0);
-			map = emu_io16(s, 0x00) == DBZ2_MAP_DISP;
+			map = dbz2_map_up(s);
 		}
 	}
 	if (map) {
 		int f = 0;
 		while (f < 60 && emu_io16(s, 0x52) != 0x0010) emu_frame_blind(s, 0), ++f;
-		if (emu_io16(s, 0x00) != DBZ2_MAP_DISP || emu_io16(s, 0x52) != 0x0010) return "the map did not settle";
+		if (!dbz2_map_up(s) || emu_io16(s, 0x52) != 0x0010) return "the map did not settle";
 		emu_hide_sprites(s, dbz2Arrows, 4);
 		emu_frame(s, 0);
 		emu_frame(s, 0);
 		emu_hide_sprites(s, NULL, 0);
-		if (emu_io16(s, 0x00) != DBZ2_MAP_DISP) return "the map went away";
+		if (!dbz2_map_up(s)) return "the map went away";
 	} else {
 		/* no map: the Status page, from the live state again */
 		if (!emu_state_load(s, state)) return "state load failed";
@@ -5223,27 +5257,26 @@ static const char* dbz2_compose(Emu* s, const void* state, uint32_t* out, int w,
  * scene), the last picture stays (BF-4). An attack under way takes no
  * SELECT, so it's tried a few times.
  */
-#define BF_FIELD_DISP 0x1F40
-#define BF_MAP_DISP 0x1D40
 #define BF_PLACE 0x0300197C /* the place's group, and its number there in the next byte; group 0 is on no map */
 #define BF_FLYING 0x3200    /* both, flying over the world */
 #define BF_SCRIPTS 0x03001034 /* scripts running: 0 in control */
 #define BF_LOCKED 0x03002A5C
 #define BF_V_NOMAP 0xF0000500 /* 1 in a place on no map (BF-1), but for the shops, whose map is the last one dimmed (BF-8), and
                                * the door at Snake Way's end, gone through in under a second */
+#define BF_V_FIELD 0xF0000503 /* 1 on the field, with its layers off or not (dbz2_field) */
 #define BF_AREA 0x03001980 /* the area's map data */
 /* BF-7: the frame's top corners, dark green letters on the plates' green */
 #define BF_LETTER 0x004A00 /* (0, 74, 0) as mGBA's XBGR */
 #define BF_PLATE 0x00A500  /* (0, 165, 0) */
 static uint32_t bf_virt(Emu* e, uint32_t addr) {
-	(void) addr;
 	unsigned p = emu_read16(e, BF_PLACE), n = p >> 8;
+	if (addr == BF_V_FIELD) return dbz2_field(e) && p != 0x3300; /* (not that door: its Scouter is empty, and the map would dim) */
 	return !(p & 0xFF) && !(n >= 0x5B && n <= 0x5F) && n != 0x33;
 }
 /* The game's fades, The Legacy of Goku II's own (dbz2_lit; BF-9). To and from black in the places on no map by GEN-30's own
  * reading: their colours are up before there's anything to see ("You have died!") */
 static int bf_lit(Emu* e, int* white) {
-	const int lit = dbz2_lit(e, white);
+	const int lit = dbz2_lit_in(e, white, (emu_read16(e, BF_PLACE) & 0xFF) != 0);
 	return !*white && bf_virt(e, BF_V_NOMAP) ? -1 : lit;
 }
 static void bf_map_prompts(uint32_t* out, int w, int h) {
@@ -5257,25 +5290,25 @@ static void bf_map_prompts(uint32_t* out, int w, int h) {
 }
 static const char* bf_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (!emu_state_load(s, state)) return "state load failed";
-	if (emu_io16(s, 0x00) != BF_FIELD_DISP) return "not walking about";
+	if (!dbz2_field(s)) return "not walking about";
 	/* the map: SELECT (three tries), then its fade-in */
 	bool map = false;
 	for (int t = 0; t < 3 && !map; ++t) {
 		aw_run(s, K_SELECT, 3);
 		for (int f = 0; f < 40 && !map; ++f) {
 			emu_frame_blind(s, 0);
-			map = emu_io16(s, 0x00) == BF_MAP_DISP;
+			map = dbz2_map_up(s);
 		}
 	}
 	if (!map) return "the map did not open";
 	int f = 0;
 	while (f < 60 && emu_io16(s, 0x52) != 0x0010) emu_frame_blind(s, 0), ++f;
-	if (emu_io16(s, 0x00) != BF_MAP_DISP || emu_io16(s, 0x52) != 0x0010) return "the map did not settle";
+	if (!dbz2_map_up(s) || emu_io16(s, 0x52) != 0x0010) return "the map did not settle";
 	emu_hide_sprites(s, dbz2Arrows, 4);
 	emu_frame(s, 0);
 	emu_frame(s, 0);
 	emu_hide_sprites(s, NULL, 0);
-	if (emu_io16(s, 0x00) != BF_MAP_DISP) return "the map went away";
+	if (!dbz2_map_up(s)) return "the map went away";
 	/* no map here (a shop: the frame alone, all greens, no area or dot):
 	 * the last map dimmed (BF-8, dimWhenUnavailable) */
 	bool any = false;
@@ -11541,22 +11574,23 @@ static bool bk_settle(Emu* s, int limit) {
 #define BK_WHITE_AT 1 /* the Totals page's name (from BK_TOP_Y0 there): rows 5 to 15, an accent from row 2 */
 #define BK_NAME_X 120 /* its middle */
 #define BK_DOWN 10 /* both pages that much lower than the game has them: their lowest counter ends on row 148 there (BK-2) */
-#define BK_NAME_RULE { -8, 104, 247, 136, 0, 1023, 0, 1u << 1 }
+/* (its letters alone: 8x16 and 16x16, on row 120) */
+#define BK_NAME_RULE { -8, 120, 247, 120, 0, 1023, 0, 1u << 1, 0, 1u << 8 | 1u << 1 }
+/* The sprite list the game builds, copied to the screen's at the next frame. The name is its first thing while it's up, the
+ * letters in order from tile 0. (Until Jan 2, 2027 anything in palette 1 near the foot of the screen was taken for the name, and
+ * hidden from the game screen with it: eggs, feathers, the orange words in what people say.) */
+#define BK_LIST 0x0300398C
+#define BK_CREDITS 0x020021F0 /* 1 through the credits (their slide), else 0 */
+#define BK_V_NAME 0xF0000174u /* 1 while the name is in the list */
+static uint32_t bk_virt(Emu* s, uint32_t addr) {
+	return addr == BK_V_NAME && (emu_read16(s, BK_LIST) & 0x03FF) == 120 && emu_read16(s, BK_LIST + 4) == 0x1000 && !emu_read8(s, BK_CREDITS);
+}
 static struct {
 	uint32_t world; /* the white name it goes with, summed up (0: not known yet) */
 	uint32_t area; /* BK_AREA there: an area inside a world has a name of its own (Spiral Rise in Spiral Mountain) */
 	uint32_t have;
 	uint32_t px[GBA_W * BK_NAME_ROWS]; /* 0: nothing drawn */
 } bkName;
-
-/* the name's sprites in the game's list */
-static bool bk_name_up(Emu* s) {
-	for (int i = 0; i < 128; ++i) {
-		const uint16_t a0 = emu_read16(s, 0x07000000 + (uint32_t) i * 8), a2 = emu_read16(s, 0x07000004 + (uint32_t) i * 8);
-		if ((a0 >> 8 & 3) != 2 && (a0 & 0xFF) >= 104 && (a0 & 0xFF) <= 136 && a2 >> 12 == 1 && (a2 >> 10 & 3) == 0) return true;
-	}
-	return false;
-}
 
 /* taken from `state`, the name up in it: those sprites alone, on black */
 static bool bk_name_take(Emu* s, const void* state) {
@@ -11567,11 +11601,14 @@ static bool bk_name_take(Emu* s, const void* state) {
 	emu_frame(s, 0);
 	emu_keep_sprites(s, NULL, 0);
 	if (!ok || emu_cancelled(s)) return false;
-	long lit = 0;
+	/* (nothing there: the backdrop as this frame has it, from a corner. Some areas put their own back over the black:
+	 * Grunty Industries' magenta) */
+	const uint32_t none = emu_fb(s)[0] & 0xFFFFFF;
 	const uint32_t* fb = emu_fb(s) + BK_NAME_Y0 * GBA_W;
-	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) lit += (long) ((fb[i] & 0xFF) + (fb[i] >> 8 & 0xFF) + (fb[i] >> 16 & 0xFF));
-	if (!lit) return false;
-	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) bkName.px[i] = (fb[i] & 0xFFFFFF) ? fb[i] | 0xFF000000u : 0;
+	int bright = 0;
+	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) bright += (fb[i] & 0xFFFFFF) != none && (fb[i] & 0xFF) >= 0xE0;
+	if (bright < 40) return false; /* (still fading in: the next capture's) */
+	for (int i = 0; i < GBA_W * BK_NAME_ROWS; ++i) bkName.px[i] = (fb[i] & 0xFFFFFF) != none ? fb[i] | 0xFF000000u : 0;
 	return true;
 }
 
@@ -11616,7 +11653,7 @@ static const char* bk_compose(Emu* s, const void* state, uint32_t* const* out, i
 	emu_frame(s, 0);
 	if (bk_paused(s)) return "screen already looks like the map";
 	bool taken = false;
-	if (bk_name_up(s)) {
+	if (bk_virt(s, BK_V_NAME)) {
 		taken = bk_name_take(s, state);
 		if (!emu_state_load(s, state)) return "state load failed";
 		emu_frame(s, 0);
@@ -11806,6 +11843,24 @@ static uint32_t sa3_virt(Emu* e, uint32_t addr) {
 	for (int i = 0; i < 128; ++i) {
 		const uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a2 = emu_read16(e, 0x07000000 + i * 8 + 4);
 		if ((a0 & 0x0300) != 0x0200 && (a2 & 0x3FF) >= 448 && (a2 & 0x3FF) < 512 && !(a2 >> 10 & 3) && (a2 >> 12 == 6 || a2 >> 12 == 7)) return 1;
+	}
+	return 0;
+}
+
+/* Sonic Advance 2: whether the display is a level's (SA2-3, SA2-9). Mode 0, with
+ * BG1-3 as a rule; without BG1 in Sky Canyon's boss fight (0x1C40 to 0x3D40); without BG3, or a window, in
+ * Egg Utopia's open space (0x1740), only with the HUD's ring box there (the language menu and character
+ * select have the same layers, in a window). Not with window 1 (a new character's picture, the ending) */
+#define SA2_V_LEVEL 0xF0000171
+static uint32_t sa2_virt(Emu* e, uint32_t addr) {
+	if (addr != SA2_V_LEVEL) return 0;
+	const uint16_t d = emu_read16(e, 0x04000000);
+	if ((d & 0x0E07) == 0x0E00) return 1;
+	if ((d & 0x4E07) == 0x0C00) return 1;
+	if ((d & 0x6E07) != 0x0600) return 0;
+	for (int i = 0; i < 128; ++i) {
+		const uint16_t a0 = emu_read16(e, 0x07000000 + i * 8), a1 = emu_read16(e, 0x07000000 + i * 8 + 2), a2 = emu_read16(e, 0x07000000 + i * 8 + 4);
+		if (a0 == 0x4000 && a1 == (0xC000 | 0x1FD) && (a2 & 0xFC00) == 0x6000) return 1; /* (64x32 at -3, 0, palette 6) */
 	}
 	return 0;
 }
@@ -12125,7 +12180,7 @@ static bool mmbn_look(Emu* e, uint16_t area, uint32_t pos, int cx, int cy, unsig
  * of the layout (nothing else there), a tap of DOWN (facing the camera),
  * standing for 20 frames, sprites alone; his sprite above his feet, from
  * its top to its narrowest row below the face (his chin; 16 rows at most) */
-static void mmbn_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m, uint32_t magenta) {
+static void mmbn_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m) {
 	const MmbnNet* N = mmbnN;
 	m->headW = m->headH = 0;
 	emu_layers(e, 0x10);
@@ -12135,18 +12190,39 @@ static void mmbn_head(Emu* e, uint16_t area, uint32_t pos, MmbnMap* m, uint32_t 
 	emu_write32(e, N->cam + 0x1C, (uint32_t) (30000 * 65536));
 	emu_write32(e, N->cam + 0x20, (uint32_t) (-30000 * 65536));
 	int cx = m->x0 + 40, cy = m->y0 + 60, x = (cx - 2 * cy) / 2, y = (cx + 2 * cy) / 2;
-	emu_write32(e, pos, (uint32_t) (x * 65536));
-	emu_write32(e, pos + 4, (uint32_t) (y * 65536));
-	emu_write32(e, pos + 8, 0);
-	for (int f = 0; f < 2; ++f) emu_frame_blind(e, K_DOWN);
-	for (int f = 0; f < 20; ++f) emu_frame_blind(e, 0);
-	emu_write16(e, 0x05000000, 0x7C1F);
-	emu_frame(e, 0);
+	uint32_t magenta = 0;
+	int fx = 0, fy = 0; /* his feet on the screen */
+	/* (glowing in off a pad, in one or a few pale colours: half a second more, a few times) */
+	for (int tries = 0; tries < 5; ++tries) {
+		emu_write32(e, pos, (uint32_t) (x * 65536));
+		emu_write32(e, pos + 4, (uint32_t) (y * 65536));
+		emu_write32(e, pos + 8, 0);
+		for (int f = 0; f < 2; ++f) emu_frame_blind(e, K_DOWN);
+		for (int f = 0; f < 20 + (tries ? 10 : 0); ++f) emu_frame_blind(e, 0);
+		emu_write16(e, 0x05000000, 0x7C1F);
+		emu_frame(e, 0);
+		/* (the backdrop's colour as this frame has it, from the corner no sprite is in: where an area's colours blink, the
+		 * second game's homepages under attack, the game puts its own back over the magenta, and his head came out a
+		 * filled square) */
+		magenta = emu_fb(e)[GBA_W * GBA_H - 1] & 0xFFFFFF;
+		if (emu_read8(e, N->state) != 4 || emu_read16(e, N->area) != area) break;
+		const int px = (int32_t) emu_read32(e, pos) >> 16, py = (int32_t) emu_read32(e, pos + 4) >> 16;
+		fx = px + py - (int16_t) emu_read16(e, N->cam + 4) + GBA_W / 2;
+		fy = (py - px) / 2 - (int16_t) emu_read16(e, N->cam + 6) + GBA_H / 2;
+		if (fx < 12 || fx > GBA_W - 12 || fy < 48 || fy > GBA_H) continue;
+		uint32_t seen[8];
+		int colors = 0;
+		for (int r = fy - 48; r < fy && colors < 8; ++r)
+			for (int c = fx - 12; c < fx + 12 && colors < 8; ++c) {
+				const uint32_t v = emu_fb(e)[r * GBA_W + c] & 0xFFFFFF;
+				int k = 0;
+				while (k < colors && seen[k] != v) ++k;
+				if (k == colors) seen[colors++] = v;
+			}
+		if (colors == 8) break;
+	}
 	emu_layers(e, 0x1F);
 	if (emu_read8(e, N->state) != 4 || emu_read16(e, N->area) != area) return;
-	x = (int32_t) emu_read32(e, pos) >> 16, y = (int32_t) emu_read32(e, pos + 4) >> 16;
-	int camx = (int16_t) emu_read16(e, N->cam + 4), camy = (int16_t) emu_read16(e, N->cam + 6);
-	int fx = x + y - camx + GBA_W / 2, fy = (y - x) / 2 - camy + GBA_H / 2; /* his feet on the screen */
 	if (fx < 12 || fx > GBA_W - 12 || fy < 48 || fy > GBA_H) return;
 	int top = -1, wid[16] = { 0 };
 	for (int r = fy - 48; r < fy && top < 0; ++r)
@@ -12302,7 +12378,9 @@ static void* mmbn_worker(void* arg) {
 	if (!emu_state_load(e, mmbnJob) && (why = "the game's moment didn't load")) goto out;
 	uint16_t area = m->area;
 	uint32_t pos = emu_read32(e, N->cam + 0x10);
-	if ((pos < 0x02000000 || pos >= 0x02040000) && (why = "no position")) goto out;
+	/* (a pad sending him across the same area: he's nowhere for a moment. Tried again later) */
+	if ((pos < 0x02000000 || pos >= 0x02040000) && (why = "no position")) m->early = true;
+	if (why) goto out;
 	int W = m->w, H = m->h, X0 = m->x0, Y0 = m->y0, cx, cy;
 	/* the copy's magenta, as its renderer puts it out */
 	if (!mmbn_look(e, area, pos, X0 + W / 2, Y0 + H / 2, 0, &cx, &cy) && (why = "he can't be set down")) goto out;
@@ -12328,9 +12406,19 @@ static void* mmbn_worker(void* arg) {
 		if (drawn && clear) layers |= 1u << L;
 	}
 	if (!layers && !work_stopping(&mmbnWork) && (why = "nothing drawn")) goto out;
-	/* the screens, 8 pixels overlapping; the second pass a little way off
-	 * from where the first left something out */
-	for (int pass = 0; pass < 2 && !work_stopping(&mmbnWork); ++pass)
+	/* the screens, 8 pixels overlapping; the other passes a little way off
+	 * from where the ones before left something out: a floor there lifts him, and the
+	 * camera with him, so the screen was of somewhere higher up (the waterworks) */
+	static const int8_t aside[][2] = { { 0, 0 }, { 24, 16 }, { -24, -16 }, { 64, -24 }, { -64, 24 }, { 0, 56 }, { 0, -56 } };
+	int asked = 0, back = 0; /* (screens of the first pass, and those he was put back from) */
+	for (int pass = 0; pass < (int) COUNT(aside) && !work_stopping(&mmbnWork); ++pass) {
+		/* (put back from most: the game is still walking him in from the door or the warp, which the look at the
+		 * middle didn't show, as he was near it: the oven's second area. Tried again later) */
+		if (pass == 1 && back * 2 > asked) {
+			why = "he's still walking in by himself", m->early = true;
+			emu_layers(e, 0x1F);
+			goto out;
+		}
 		for (int ty0 = Y0 + GBA_H / 2; ty0 < Y0 + H + GBA_H / 2 && !work_stopping(&mmbnWork); ty0 += GBA_H - 8)
 			for (int tx0 = X0 + GBA_W / 2; tx0 < X0 + W + GBA_W / 2 && !work_stopping(&mmbnWork); tx0 += GBA_W - 8) {
 				int tx = tx0 < X0 + W - GBA_W / 2 ? tx0 : X0 + W - GBA_W / 2, ty = ty0 < Y0 + H - GBA_H / 2 ? ty0 : Y0 + H - GBA_H / 2;
@@ -12340,9 +12428,11 @@ static void* mmbn_worker(void* arg) {
 						for (int x = tx - GBA_W / 2; x < tx + GBA_W / 2 && !need; x += 4)
 							need = x >= X0 && y >= Y0 && x < X0 + W && y < Y0 + H && !MMBN_PX(m, x - X0, y - Y0);
 					if (!need) continue;
-					tx += 24, ty += 16;
+					tx += aside[pass][0], ty += aside[pass][1];
 				}
-				if (!mmbn_look(e, area, pos, tx, ty, layers, &cx, &cy)) {
+				const bool walking = mmbn_look(e, area, pos, tx, ty, layers, &cx, &cy);
+				if (!pass) ++asked, back += walking && abs(cx - tx) > 16;
+				if (!walking) {
 					if (getenv("GBADS_DEBUG"))
 						fprintf(stderr, "mmbn map: no screen at %d,%d (state %d, area %04X)\n", tx, ty, emu_read8(e, N->state),
 						        emu_read16(e, N->area));
@@ -12360,6 +12450,7 @@ static void* mmbn_worker(void* arg) {
 					}
 				}
 			}
+	}
 	emu_layers(e, 0x1F);
 	if (!work_stopping(&mmbnWork)) {
 		mmbn_backdrop(e, mmbnJob, m, layers);
@@ -12374,7 +12465,7 @@ static void* mmbn_worker(void* arg) {
 					if (y >= m->ey1) m->ey1 = y + 1;
 				}
 		if (m->ex1 <= m->ex0) m->ex0 = 0, m->ey0 = 0, m->ex1 = W, m->ey1 = H;
-		mmbn_head(e, area, pos, m, magenta);
+		mmbn_head(e, area, pos, m);
 		if (!mmbn_means(m) && (why = "no memory for its view")) goto out;
 		__atomic_store_n(&m->done, true, __ATOMIC_RELEASE); /* (the view reads the means once it sees this) */
 		struct timespec t1;
@@ -12412,8 +12503,10 @@ static const uint32_t* mmbn_live_view(Emu* live, const char* rom) {
 	if ((st != 4 && st != 0x18) || !mmbn_area_net(area)) return NULL;
 	/* a warp: the area's number changes before its layout is in; a new map
 	 * waits for half a second of the same area, walking, no fade */
+	/* (nor while a pad sends him across the same area: no position then) */
+	const uint32_t posNow = emu_read32(live, N->cam + 0x10);
 	if (area != mmbnSettledArea) mmbnSettledArea = area, mmbnSettledFor = 0;
-	else if (st == 4 && !emu_read8(live, N->fading)) ++mmbnSettledFor;
+	else if (st == 4 && !emu_read8(live, N->fading) && posNow >= 0x02000000 && posNow < 0x02040000) ++mmbnSettledFor;
 	else mmbnSettledFor = 0;
 	MmbnMap* m = &mmbnMap;
 	/* (m's area, size and px are this thread's; its pixels, edges and flags the
@@ -13492,7 +13585,8 @@ static void* mmbn_iso_worker(void* arg) {
 	if (!emu_state_load(e, R->job) && (why = "the game's moment didn't load")) goto out;
 	uint16_t area = m->area;
 	uint32_t pos = emu_read32(e, G->cam + G->posAt);
-	if ((pos < 0x02000000 || pos >= 0x02040000) && (why = "no position")) goto out;
+	if ((pos < 0x02000000 || pos >= 0x02040000) && (why = "no position")) m->early = true; /* (as mmbn_worker's) */
+	if (why) goto out;
 	/* (arriving, the camera stays put till his arrival is over, about 70
 	 * frames, and is free a few frames after. The copy plays it out first
 	 * and starts every look from there, rather than failing "the camera isn't
@@ -17549,6 +17643,11 @@ static const uint32_t soiSparxStores[] = { 0x08045930, 0x0804594E };
 
 static uint32_t soi_sparx(Emu* e) {
 	if (memcmp(e->gameCode, "ASYE", 4) || emu_read8(e, SOI_SCENE) != 3) return 0;
+	/* (the pointer isn't cleared as a Sparx level is left: every flight and speedway after it has it too, over something else's
+	 * data. A Sparx level's BG0 and BG3 are its own: 0x1F02 and 0x1C04, its pause screen's 0x0F00 and 0x0D06 (a speedway's
+	 * too, which keeps the line interrupt it has), a flight's, which can't be paused, 0x1F0C and 0x3C03) */
+	const uint16_t bg0 = emu_io16(e, 0x08), bg3 = emu_io16(e, 0x0E);
+	if (!(bg0 == 0x1F02 && bg3 == 0x1C04) && !(bg0 == 0x0F00 && bg3 == 0x0D06 && !(emu_io16(e, 0x04) & 0x20))) return 0;
 	uint32_t s = emu_read32(e, SOI_SPARX);
 	return s >= 0x03000000 && s < 0x03007F00 ? s : 0;
 }
@@ -17652,6 +17751,10 @@ static void* soi_worker(void* arg) {
 		emu_state_load(e, st);
 		emu_frame_blind(e, 0);
 	}
+	/* a portal's name or someone talking, in a box over the bottom of the screen: the game turns its layers off for it on the
+	 * line it starts (VCOUNT's interrupt, off here), and it would be on every screen of the map */
+	emu_io_write16(e, 0x200, emu_io16(e, 0x200) & ~4u);
+	emu_io_write16(e, 0x48, 0x003F); /* (and window 0, the black rows above the box, with every layer in it) */
 	/* the camera held still: the stm that copies its target over its place blanked (mov r8, r8) */
 	emu_write16(e, soi_stm_at(e), 0x46C0);
 	uint32_t c = soi_cam(e);
@@ -27888,6 +27991,7 @@ static const MapProfile profiles[] = {
 		.codes = { "A2NE", "A2NP" },
 		.title = "Sonic Advance 2",
 		.logoOnly = true,
+		.virt = sa2_virt,
 		/* the title: SONIC ADVANCE 2 (BG2 alone; the sky BG1, the
 		 * copyright lines BG0). From power-on with no save: the language
 		 * menu (A), name entry (a letter, START to END, A), the intro */
@@ -27895,26 +27999,28 @@ static const MapProfile profiles[] = {
 		                     { K_A, 5 }, { 0, 11 }, { K_START, 7 }, { 0, 32 }, { K_A, 8 }, { 0, 1000 } },
 		          .mask = &logoMaskSA2, .rev = 1 },
 		.hud = {
-			/* in a level: mode 0 with BG1-3 (BG0 goes off with water on
-			 * screen, SA2-7; the language menu has BG0-2, the rest mode 1) */
-			.on = { { 0x04000000, 0x0E07, 0x0E00, 2 } },
-			/* the rings, score and time (in an act tiles 484-547 with
-			 * Sonic, Knuckles and Amy, 500-563 with Cream and Tails: the
-			 * digits, the ring box and icon; in a boss fight 704-783, not
-			 * 64x64: the countdown's START!! is from tile 740;
-			 * palette 7: the count flashing red at no rings); the lives
-			 * (the face, palette 0: 508, 524 or 728; the count). The
-			 * character is palette 0 from tile 0; all at priority 0 (not the
-			 * rings' sparkles, palette 7 from tile 760 at priority 1) */
-			.objs = { { -16, -16, 160, 32, 480, 563, 0, 1u << 6 | 1u << 7 },
-			          { -16, -16, 160, 32, 704, 783, 0, 1u << 6 | 1u << 7, 0, 0xFFFFu & ~(1u << 3) },
-			          { -16, 130, 48, 159, 464, 767, 0, 1u << 0 },
+			/* in a level (SA2-7, SA2-9) */
+			.on = { { SA2_V_LEVEL, 0, 1, 1 } },
+			/* the rings, score and time: the digits (8x16), the ring box
+			 * (64x32) and icon (16x16), the special rings' dots (8x8, row
+			 * 31), always in the same places. Their tiles go by what was
+			 * loaded first: from 484 in an act, 536 to 866 in the demo and
+			 * the boss fights. Not 64x64: the countdown's START!! rises
+			 * through. Palette 7: the count flashing red at no rings; the
+			 * lives (the face, palette 0, 16x16; the count). The character
+			 * is palette 0 from tile 0; all at priority 0 (not the rings'
+			 * sparkles, palette 7 from tile 760 at priority 1) */
+			.objs = { { -16, -16, 160, 32, 464, 1023, 0, 1u << 6 | 1u << 7, 0, 1u << 0 | 1u << 1 | 1u << 7 | 1u << 8 },
+			          { -16, 130, 48, 159, 464, 1023, 0, 1u << 0, 0, 1u << 1 },
 			          { -16, 130, 48, 159, 464, 1023, -1, 1u << 6 } },
+			/* the game going to white and back (a boss blown up, an act left for its special stage), its counters standing
+			 * still: held as they were, not white shapes of them (SA2-3) */
+			.freeze = { { 0x04000050, 0x00C0, 0x0080, 2 }, { 0x04000054, 0x001F, 1, 2, true, 31, true } },
 			/* the zone card: the whole screen, once settled, its emblem face on
 			 * with its ring of ticks full (SA2-2) */
-			/* the swirl: tile 464 (480 with Cream and Tails), priority 0
-			 * (the bosses use palette 8 from tile 464 at priority 2) */
-			.card = { .tile = 464, .tileMax = 480, .pal = 8, .prio1 = 0 + 1, .whole = true, .at = 61 },
+			/* the swirl: tile 464 (480 with Cream and Tails, 532 in the demo, 540 in Japan's), priority 0
+			 * (the bosses use palette 8 from tile 464 at priorities 1 and 2) */
+			.card = { .tile = 464, .tileMax = 540, .pal = 8, .prio1 = 0 + 1, .whole = true, .at = 61 },
 			/* where the card has nothing, and with no card seen: the zone without its sprites, dimmed (SA2-2) */
 			.still = { .layers = 0xF, .dim = 50, .anew = true },
 			.black = true,
@@ -30236,7 +30342,10 @@ static const MapProfile profiles[] = {
 		.composeKeep = { &bkName, sizeof(bkName) },
 		/* the area's name is the second screen's (BK-6) */
 		.hideSprites = { BK_NAME_RULE },
-		.hideWhen = { { BK_OBJS, 0xFF000000, 0x02000000, 4 } },
+		.hideWhen = { { BK_OBJS, 0xFF000000, 0x02000000, 4 }, { BK_V_NAME, 1, 1, 4 } },
+		.virt = bk_virt,
+		/* the credits: the logo (BK-4) */
+		.logoIf = { { BK_CREDITS, 0xFF, 1, 1 } },
 		.pages = true, /* (its pages turn: Toggle `pages`) */
 		.stillPick = STILL_FIRST,
 		.crop_w = GBA_W,
@@ -30843,7 +30952,7 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		/* walking about, in control (in a conversation or a scene neither R
 		 * nor START opens anything, and the last picture stays, DBZ2-5) */
-		.live = { { 0x04000000, 0xFFFF, DBZ2_FIELD_DISP, 2 }, { DBZ2_V_WALK, 0xFF, 1, 4 } },
+		.live = { { 0x04000000, DBZ2_FIELD_MASK, DBZ2_FIELD_DISP, 2 }, { DBZ2_V_WALK, 0xFF, 1, 4 } },
 		/* the title, the file menu, the intro and the chapters' cards, and
 		 * flying over the world: the logo, the last map forgotten (DBZ2-1,
 		 * DBZ2-6) */
@@ -30888,7 +30997,7 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		/* walking about, in control (in a conversation or a scene SELECT
 		 * opens nothing, and the last picture or the logo stays, BF-1, BF-4) */
-		.live = { { 0x04000000, 0xFFFF, BF_FIELD_DISP, 2 }, { BF_SCRIPTS, 0xFF, 0, 1 }, { BF_LOCKED, 0xFF, 0, 1 } },
+		.live = { { BF_V_FIELD, 0xFF, 1, 4 }, { BF_SCRIPTS, 0xFF, 0, 1 }, { BF_LOCKED, 0xFF, 0, 1 } },
 		/* the title, the file menu, the chapters' cards, scenes in places
 		 * on no map, the credits, flying: the logo, the last map
 		 * forgotten (BF-1, BF-5) */
@@ -31739,6 +31848,8 @@ static const MapProfile profiles[] = {
 		/* the title, game over (0x20): the logo, the status forgotten
 		 * (MMBN-1); in a battle the status from before it stays (MMBN-4) */
 		.menu = { { MMBN_STATE, 0xFF, 0, 1, true, 0x20 } },
+		/* the credits: the logo */
+		.logoIf = { { MMBN_STATE, 0xFF, 0x28, 1 } },
 		/* HP (back from a battle, a recovery), its maximum, the area, the money:
 		 * taken again at once (MMBN-2) */
 		.room = { { MMBN_HP, 0xFFFF, 0, 2 }, { MMBN_HP + 2, 0xFFFF, 0, 2 }, { MMBN_AREA, 0xFFFF, 0, 2 }, { MMBN_ZENNY, 0, 0, 4 } },
@@ -31764,6 +31875,8 @@ static const MapProfile profiles[] = {
 		/* the title, game over (0x20): the logo, the status forgotten
 		 * (MMBN2-1); in a battle the status from before it stays (MMBN2-4) */
 		.menu = { { MMBN2_STATE, 0xFF, 0, 1, true, 0x20 } },
+		/* the credits: the logo */
+		.logoIf = { { MMBN2_STATE, 0xFF, 0x2C, 1 } },
 		/* HP, its maximum, the area, the money: taken again at once (MMBN2-2) */
 		.room = { { MMBN2_HP, 0xFFFF, 0, 2 }, { MMBN2_HP + 2, 0xFFFF, 0, 2 }, { MMBN2_AREA, 0xFFFF, 0, 2 }, { MMBN2_ZENNY, 0, 0, 4 } },
 		/* the title's lettering and emblem (BG3) above PRESS START, the
@@ -31790,6 +31903,8 @@ static const MapProfile profiles[] = {
 		/* the title, game over (0x20): the logo, the status forgotten
 		 * (MMBN3-1); in a battle the status from before it stays (MMBN3-4) */
 		.menu = { { MMBN3_STATE, 0xFF, 0, 1, true, 0x20 } },
+		/* the credits: the logo */
+		.logoIf = { { MMBN3_STATE, 0xFF, 0x30, 1 } },
 		/* HP, its maximum, the area, the money, the bug frags: taken again
 		 * at once (MMBN3-2) */
 		.room = { { MMBN3_HP, 0xFFFF, 0, 2 }, { MMBN3_HP + 2, 0xFFFF, 0, 2 }, { MMBN3_AREA, 0xFFFF, 0, 2 }, { MMBN3_ZENNY, 0, 0, 4 } },
@@ -32564,10 +32679,11 @@ static const MapProfile profiles[] = {
 		.title = "DK: King of Swing",
 		.logoOnly = true,
 		.climb = {
-			/* the three backgrounds and sprites on (the pause turns the HUD's layer off for a frame), a
+			/* BG1, BG3 and sprites on (the pause turns the HUD's layer off for a frame; Sassy Squatch's fight turns
+			 * BG2 off each time its wall scrolls, and the game jumped to the top screen and back), a
 			 * table of map blocks loaded, and DK's object (0x02022000, a ROM pointer; 0 on the menus
 			 * and Jungle Jam scenes, which load tables too) */
-			.on = { { 0x04000000, 0x1E00, 0x1E00, 2 }, { 0x030001B0, 0xFF000000, 0x08000000, 4 },
+			.on = { { 0x04000000, 0x1A00, 0x1A00, 2 }, { 0x030001B0, 0xFF000000, 0x08000000, 4 },
 			        { 0x02022000, 0xFF000000, 0x08000000, 4 } },
 			.oam = 0x03000600,
 			/* the camera's y (16.16; 0x94 this frame's, 0x9C last frame's), BG2's and BG3's, and the
@@ -32590,7 +32706,10 @@ static const MapProfile profiles[] = {
 			           { 0x087B2030, 0xFFFFFFFF, 0xEAEDD505 },
 			           /* the sprite builder runs from IWRAM (copied there at a level's start): it reads the camera's row
 			            * unsigned, so DK and the other sprites vanish above row 0 (ldrh r5,[sl,#150] -> ldrsh) */
-			           { 0x03002510, 0xE1DA59B6, 0xE1DA59F6 } },
+			           { 0x03002510, 0xE1DA59B6, 0xE1DA59F6 },
+			           /* where BG2 moves with BG1 (King K. Rool's race), its row stops at 0 (movmi r2,#0): not the copy's, a
+			            * screen above, or near the top its pictures weren't the game's and the layout fell back to one screen */
+			           { 0x084E7AB8, 0x43A02000, 0xE1A00000 }, { 0x084E7B24, 0x43A02000, 0xE1A00000 } },
 			/* BG1, BG2, BG3: the pointer to the table of map blocks, x, y (16.16), the map in VRAM */
 			.layer = { { 0x030001B0, 0x03000090, 0x03000094, 0xE800 }, { 0x030001B4, 0x030000A0, 0x030000A4, 0xF000 },
 			           { 0x030001B8, 0x030000B0, 0x030000B4, 0xF800 } },

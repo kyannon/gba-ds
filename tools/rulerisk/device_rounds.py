@@ -366,6 +366,7 @@ ROUNDS = {
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 1),  # the stray pixels' removal: "cutting into the actual logo"
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"
+		("2027-01-01", "side build movie-finds-10 1 (4bf5b424)", 0),  # "all fixes work on device"
 	],
 	"final-fantasy-iv-advance": [
 		("2026-12-08", "final dev build v1.9 (69668266)", 0),  # "all tests pass on this build": the checklist's quick check of an older game
@@ -636,6 +637,7 @@ ROUNDS = {
 		("2026-12-24", "side build intentional-second-screen batch 2 round 3 (891e3ef4)", 0),  # (a change asked for: the name to the top, BK-6)
 		("2026-12-24", "side build intentional-second-screen batch 2 round 4 (d05ea78c)", 0),  # "both good"
 		("2026-12-25", "side build logo-outlines-redrawn-4 1 (6e31dae4)", 0),  # the redrawn logo: "yes, merge into dev"
+		("2027-01-01", "side build movie-finds-10 1 (4bf5b424)", 0),  # "all fixes work on device"
 	],
 	"eragon": [
 		("2026-12-17", "side build code-cleanup-12 (460fbd3b)", 0),  # "all tests pass on device": code cleanup round 29
@@ -746,6 +748,7 @@ ROUNDS = {
 		("2026-12-18", "side build crash-spyro 10 (bead8c43)", 0),  # "everything working on device now"
 		("2026-12-20", "final dev build v1.9.5 (6bc1e51f)", 0),  # "all other tests pass on device"
 		("2026-12-20", "side build code-cleanup-14 (2aa8e1bd)", 0),  # "all tests pass on device": code cleanup round 31
+		("2027-01-01", "side build movie-finds-10 1 (4bf5b424)", 0),  # "all fixes work on device"
 	],
 	"tales-of-phantasia": [
 		("2026-12-19", "side build yugioh-tales-monkey 1 (d5bd721c)", 1),  # the menu closing faded the second screen (TOP-3); the world map and a battle's slowness were a wish and the game's own pace
@@ -871,6 +874,7 @@ ROUNDS = {
 		("2026-12-24", "side build mmbn-3ds-states 6 (f286154f)", 0),  # "no changes/problems noticed on the DS Plus" (and working in Azahar; no console)
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-25", "side build logo-outlines-redrawn-3 1 (8876d540)", 0),  # the redrawn logo: "these logos look good"
+		("2027-01-01", "side build movie-finds-10 1 (4bf5b424)", 0),  # "all fixes work on device"
 	],
 	"mega-man-battle-network-3": [
 		("2026-12-21", "side build mmbn-chip-card 1 (d582488d)", 0),  # "descriptions look good"
@@ -999,6 +1003,7 @@ ROUNDS = {
 	"sonic-advance-2": [
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-26", "side build logo-outlines-redrawn-5 1 (c3517bc5)", 0),  # the redrawn logo: "otherwise these all look good"
+		("2027-01-01", "side build movie-finds-10 1 (4bf5b424)", 0),  # "all fixes work on device"
 	],
 	"final-fantasy-v-advance": [
 		("2026-12-25", "side build dark-screens 1", 1),  # the party for a moment as the menu opened on the world map
@@ -1027,12 +1032,14 @@ ROUNDS = {
 		("2026-12-30", "side build movie-finds-8 1 (4ad94241)", 1),  # its slots right; found: the map lit through the Game Over's fade
 		("2026-12-30", "side build movie-finds-8 2 (25cb0877)", 0),  # "buu's fury works" (its fades to white, missed too, found here after)
 		("2026-12-30", "side build movie-finds-8 3 (b0d0f2b4)", 0),  # "all tests pass"
+		("2027-01-01", "side build movie-finds-11 1 (0fcf5b46)", 0),  # "all tests pass on device": merged
 	],
 	"dragon-ball-z-legacy-of-goku-2": [
 		("2026-12-25", "side build dark-screens 1", 0),  # "if a game wasn't mentioned, it looks good"
 		("2026-12-25", "side build logo-outlines-redrawn-4 1 (6e31dae4)", 0),  # the redrawn logo: "yes, merge into dev"
 		("2026-12-30", "side build movie-finds-8 2 (25cb0877)", 1),  # found: every fade to black and to white missed while the map or the Status page is up
 		("2026-12-30", "side build movie-finds-8 3 (b0d0f2b4)", 0),  # "all tests pass"
+		("2027-01-01", "side build movie-finds-11 1 (0fcf5b46)", 0),  # "all tests pass on device": merged
 	],
 	"final-fantasy-1-2-dawn-of-souls": [
 		("2026-12-26", "side build logo-outlines-redrawn-5 1 (c3517bc5)", 0),  # the redrawn logo: "otherwise these all look good"
@@ -1045,6 +1052,7 @@ ROUNDS = {
 	],
 	"dk-king-of-swing": [
 		("2026-12-26", "side build logo-outlines-redrawn-8 1 (dd7a1c69)", 0),  # the redrawn logo: "other logos in this set look good"
+		("2027-01-01", "side build movie-finds-10 1 (4bf5b424)", 0),  # "all fixes work on device"
 	],
 	"super-robot-taisen-original-generation-2": [
 		("2026-12-26", "side build super-robot-taisen-original-generation-2 1 (2b95ea35)", 0),  # "the rules feel OK so far" (four wishes, no faults)
@@ -1391,8 +1399,10 @@ ROUNDS = {
 	],
 	"pokemon-trading-card-game": [
 		("2027-01-01", "side build pokemon-tcg 1 (42155209)", 0),  # slot 6, the row of types: the owner's change of a written rule (TCG-7), not a fault
+		("2027-01-01", "side build pokemon-tcg 2 (4303538f)", 0),  # "tests pass on device"
 	],
 	"pokemon-card-gb-2": [
 		("2027-01-01", "side build pokemon-tcg 1 (42155209)", 0),  # slot 2: the same
+		("2027-01-01", "side build pokemon-tcg 2 (4303538f)", 0),  # "tests pass on device"
 	],
 }

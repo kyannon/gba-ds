@@ -2912,8 +2912,11 @@ msgstr "시스템"
 msgid "System language %s"
 msgstr "시스템 언어 %s"
 
-msgid "Tags in a ROM's file name, like (USA) or (En,Fr,De)."
-msgstr "ROM 파일 이름의 태그, 예: (USA) 또는 (En,Fr,De)."
+msgid "Full filename"
+msgstr "전체 파일 이름"
+
+msgid "Full filename shows each ROM's exact filename, so you can tell romhacks of the same game apart."
+msgstr "'전체 파일 이름'은 ROM의 파일 이름을 그대로 표시하여 같은 게임의 롬핵을 구분할 수 있습니다."
 
 msgid "Take screenshot"
 msgstr "스크린샷 찍기"

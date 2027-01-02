@@ -45,7 +45,9 @@
 
 typedef struct {
 	char path[1024];
-	char name[160];
+	char name[256]; /* (room for any file's name: NT_FILE shows it whole) */
+	char tags[256];  /* the tags in its file's name, "(USA) [v1.2]" (NT_TAGS: after its title, GEN-33), or "" */
+	char shown[400]; /* its title with them (entry_title) */
 	char code[5];
 	bool supported;
 	int flag; /* BRAND_FLAG_* shown on the tile, or -1 (only one region of this game) */
@@ -181,6 +183,7 @@ static int cmp_games(const void* a, const void* b) {
 	if (x->fav != y->fav) return x->fav ? -1 : 1;
 	if (sortMode == 1 && x->played != y->played) return x->played > y->played ? -1 : 1;
 	int c = strcasecmp(x->title ? x->title : x->name, y->title ? y->title : y->name); /* (as shown: GEN-33) */
+	if (!c) c = strcasecmp(x->tags, y->tags);
 	if (!c) c = strcasecmp(x->name, y->name);
 	return c ? c : strcmp(x->path, y->path);
 }
@@ -415,7 +418,8 @@ static bool dir_seen(const char* d, const struct stat* st) {
 /* What the last full scan listed with (anything else: scan again) */
 static bool scanned;
 static char scannedRomDir[sizeof(((Config*) 0)->romDir)];
-static bool scannedShowAll, scannedNameTags;
+static bool scannedShowAll;
+static int scannedNameTags;
 
 /* ---- the three systems' folders (GEN-41) ---- */
 enum { SYS_GBA, SYS_GB, SYS_GBC, SYS_COUNT };
@@ -576,6 +580,20 @@ static void strip_tags(char* name) {
 	while (o > out && (o[-1] == ' ' || o[-1] == '-')) --o;
 	*o = 0;
 	if (out[0]) strcpy(name, out);
+}
+
+/* The tags strip_tags drops, a space between: "Game (USA) [v1.2]" gives "(USA) [v1.2]" */
+static void take_tags(const char* name, char* out, size_t size) {
+	size_t n = 0;
+	int depth = 0;
+	for (const char* p = name; *p && n + 2 < size; ++p) {
+		if (*p == '(' || *p == '[') {
+			if (!depth++ && n) out[n++] = ' ';
+		}
+		if (depth) out[n++] = *p;
+		if ((*p == ')' || *p == ']') && depth) --depth;
+	}
+	out[n] = 0;
 }
 
 #ifdef __3DS__
@@ -760,12 +778,15 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 		int n = (int) (ext - de->d_name);
 		if (n >= (int) sizeof(g.name)) n = sizeof(g.name) - 1;
 		memcpy(g.name, de->d_name, n);
-		for (char* c = g.name; *c; ++c) {
-			if (*c == '_') *c = ' ';
+		if (cfg->nameTags != NT_FILE) { /* (Full filename: exactly as it is, GEN-33) */
+			for (char* c = g.name; *c; ++c) {
+				if (*c == '_') *c = ' ';
+			}
+			if (cfg->nameTags == NT_TAGS) take_tags(g.name, g.tags, sizeof(g.tags));
+			const MapProfile* prof = profile_find(g.code);
+			if (prof && prof->listName) snprintf(g.name, sizeof(g.name), "%s", prof->listName);
+			if (cfg->nameTags == NT_PLAIN) strip_tags(g.name);
 		}
-		const MapProfile* prof = profile_find(g.code);
-		if (prof && prof->listName) snprintf(g.name, sizeof(g.name), "%s", prof->listName);
-		if (!cfg->nameTags) strip_tags(g.name);
 		GameEntry* grown = grow(games, &capGames, nGames, sizeof(*games), 64);
 		if (!grown) continue; /* (no memory: not listed) */
 		games = grown;
@@ -1003,9 +1024,14 @@ static uint32_t known_crc(const GameEntry* g) {
 
 /* The game's name as the menus show it (GEN-33): a romhack's own title, with *of the name of the game it's
  * made from; else the release's (its version in it); else the file's. A romhack is known by its file's checksum,
- * worked out in the background the first time it's asked for: the release's name until then. */
+ * worked out in the background the first time it's asked for: the release's name until then. With Game names on
+ * Full filename, always the file's (what a romhack is made from is still said); on With tags, the file's tags come
+ * after the title (entry_title). */
 #define MOD_NONE UINT_MAX
 static bool titleFound; /* a romhack's title came after the list was sorted: titles_resort */
+static bool names_are_files(void) {
+	return crcCfg && crcCfg->nameTags == NT_FILE;
+}
 static const char* entry_title_ex(GameEntry* g, const char** of, bool ask) {
 	if (of) *of = NULL;
 	const char* title = profile_title(g->code);
@@ -1018,16 +1044,23 @@ static const char* entry_title_ex(GameEntry* g, const char** of, bool ask) {
 		g->modTitle = profile_mod_title(g->code, crc);
 		if (g->modTitle) titleFound = true;
 	}
-	if (!g->modTitle) return title;
-	if (of) *of = title;
-	return g->modTitle;
+	if (g->modTitle && of) *of = title;
+	if (names_are_files()) return g->name;
+	return g->modTitle ? g->modTitle : title;
 }
 static const char* entry_title(GameEntry* g, const char** of) {
 #ifdef __3DS__
-	return entry_title_ex(g, of, false); /* (game_crc: no whole ROMs read for the list on the console) */
+	const char* t = entry_title_ex(g, of, false); /* (game_crc: no whole ROMs read for the list on the console) */
 #else
-	return entry_title_ex(g, of, true);
+	const char* t = entry_title_ex(g, of, true);
 #endif
+	if (t == g->name || !g->tags[0]) return t; /* (a name from the file has its tags already) */
+	snprintf(g->shown, sizeof(g->shown), "%s %s", t, g->tags);
+	return g->shown;
+}
+/* Names with what's in the file's: they can be long, and what tells two apart is often at their end */
+static bool names_are_long(void) {
+	return crcCfg && crcCfg->nameTags != NT_PLAIN;
 }
 
 /* The names the list is sorted by, A to Z: as they are shown. Every game that could be a romhack with its own title
@@ -1035,10 +1068,10 @@ static const char* entry_title(GameEntry* g, const char** of) {
 static void titles_for_sort(void) {
 	for (int i = 0; i < nGames; ++i) {
 		GameEntry* g = &games[i];
-#ifdef __wasi__
+#if defined(__wasi__) || defined(__3DS__)
 		const char* t = entry_title_ex(g, NULL, false);
 #else
-		const char* t = entry_title(g, NULL);
+		const char* t = entry_title_ex(g, NULL, true); /* (without its tags, compared after: the entries move, `shown` with them) */
 #endif
 		g->title = t == g->name ? NULL : t;
 	}
@@ -1680,6 +1713,60 @@ static int draw_title_right(int scr, SDL_Rect area, const char* title, int font,
 	return top + (n - 1) * lineH + cap / 2;
 }
 
+/* Full filename and With tags (GEN-33): a name too long for its place is cut in the middle, not at the end, as what tells a
+ * game's romhacks apart is often the last part of their names. */
+/* s with its middle left out: `keep` of its bytes stay (whole UTF-8 characters), half at each end */
+static void cut_middle(char* out, size_t n, const char* s, size_t keep) {
+	size_t len = strlen(s);
+	if (keep >= len) {
+		snprintf(out, n, "%s", s);
+		return;
+	}
+	size_t head = keep / 2, tail = len - (keep - head);
+	while (head > 0 && ((unsigned char) s[head] & 0xC0) == 0x80) --head;
+	while (tail < len && ((unsigned char) s[tail] & 0xC0) == 0x80) ++tail;
+	while (head > 0 && s[head - 1] == ' ') --head;
+	while (s[tail] == ' ') ++tail;
+	snprintf(out, n, "%.*s...%s", (int) head, s, s + tail);
+}
+/* ... as much of it as fits maxW; true if it was cut */
+static bool fit_middle(char* out, size_t n, int font, int cap, const char* s, int maxW) {
+	snprintf(out, n, "%s", s);
+	if (ui_font_width(font, cap, out) <= maxW) return false;
+	size_t lo = 0, hi = strlen(s);
+	while (hi - lo > 1) {
+		size_t mid = (lo + hi) / 2;
+		cut_middle(out, n, s, mid);
+		if (ui_font_width(font, cap, out) <= maxW) lo = mid;
+		else hi = mid;
+	}
+	cut_middle(out, n, s, lo);
+	return true;
+}
+/* ... on two lines: the first broken at a space or after a _ - or . (anywhere in a word that fills it), the second
+ * cut in its middle; true if it was cut */
+static bool file_two_lines(const char* name, int font, int cap, int maxW, char* l1, char* l2, size_t n) {
+	l2[0] = 0;
+	snprintf(l1, n, "%s", name);
+	if (ui_font_width(font, cap, l1) <= maxW) return false;
+	size_t lo = 0, hi = strlen(name); /* the longest start that fits */
+	while (hi - lo > 1) {
+		size_t mid = (lo + hi) / 2;
+		snprintf(l1, n, "%.*s", (int) mid, name);
+		if (ui_font_width(font, cap, l1) <= maxW) lo = mid;
+		else hi = mid;
+	}
+	while (lo > 0 && ((unsigned char) name[lo] & 0xC0) == 0x80) --lo;
+	size_t at = lo;
+	while (at > 0 && name[at] != ' ' && !strchr("_-. ", name[at - 1])) --at;
+	if (at < lo / 2) at = lo; /* (no good place in the line's second half) */
+	size_t end = at;
+	while (end > 0 && name[end - 1] == ' ') --end;
+	while (name[at] == ' ') ++at;
+	snprintf(l1, n, "%.*s", (int) end, name);
+	return fit_middle(l2, n, font, cap, name + at, maxW);
+}
+
 static void rom_note(GameEntry* g, char* line, size_t n, bool titled);
 /* the note under the game's name: a romhack, or a modified ROM (GEN-8), patched by a patch
  * file beside it or not (GEN-9); "" for none */
@@ -1803,7 +1890,9 @@ static void draw_preview_compact(Config* cfg, int scr, int sel) {
 		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
 	} else if (g->supported) {
 		/* the game's name, as the line under it is written (GEN-25) */
-		draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, entry_title(g, NULL), TF_BODY, px * 5, C_TEXT, 0);
+		char name[300];
+		cut_middle(name, sizeof(name), entry_title(g, NULL), names_are_long() ? 64 : SIZE_MAX);
+		draw_title_right(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, name, TF_BODY, px * 5, C_TEXT, 0);
 	}
 	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "This game uses one screen", C_DIM, 1);
 	/* the line between the logos and the hints: the save state on the left (in place of its
@@ -1895,9 +1984,19 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	int aw = thumbW, ah = thumbH;
 	bool pic = thumbTex[0] || thumbTex[1], logo = !pic && (logoTex[0] || logoTex[1]);
 	if (!pic) aw = GBA_W, ah = GBA_H; /* (the logo in a box the picture's shape) */
-	int bw = area.w, bh = (int) ((long long) area.w * ah / aw);
-	if (bh > area.h) bh = area.h, bw = (int) ((long long) area.h * aw / ah);
-	SDL_Rect box = { r.w / 2 - bw / 2, area.y + (area.h - bh) / 2, bw, bh };
+	const char* title = entry_title(g, NULL);
+	const int small = nameCap * 3 / 4;
+	int line1 = 0, x, maxW; /* (line1: how far above nameY the first of a long file name's two lines is, GEN-33) */
+	SDL_Rect box;
+	for (;;) {
+		int bw = area.w, bh = (int) ((long long) area.w * ah / aw);
+		if (bh > area.h) bh = area.h, bw = (int) ((long long) area.h * aw / ah);
+		box = (SDL_Rect) { r.w / 2 - bw / 2, area.y + (area.h - bh) / 2, bw, bh };
+		x = SDL_max(m, box.x), maxW = r.w - x - m;
+		if (line1 || !names_are_long() || ui_font_width_as_is(TF_BOLD, small, title) <= maxW) break;
+		line1 = small * 3 / 2;
+		area.h -= line1;
+	}
 	if (pic) {
 		ui_image(scr, thumbTex, thumbW, thumbH, "stretch", &box);
 	} else {
@@ -1911,13 +2010,17 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 		SDL_Rect a = { box.x + (box.w - lw) / 2, box.y + (box.h - lh) / 2, lw, lh };
 		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
 	}
-	int x = SDL_max(m, box.x), maxW = r.w - x - m;
 	/* its name (GEN-33), the note under it */
-	const char* title = entry_title(g, NULL);
 	char line[300];
 	int tc = nameCap; /* (GEN-33: a name a little too long is drawn a little smaller, so its version isn't cut off) */
-	while (tc > nameCap * 3 / 4 && ui_font_width_as_is(TF_BOLD, tc, title) > maxW) --tc;
-	ui_fit_text(line, sizeof(line), TF_BOLD, tc, title, maxW);
+	while (tc > small && ui_font_width_as_is(TF_BOLD, tc, title) > maxW) --tc;
+	if (line1) {
+		char first[300];
+		file_two_lines(title, TF_BOLD, tc, maxW, first, line, sizeof(line));
+		ui_font_text(scr, TF_BOLD, x, nameY - line1, tc, first, C_TEXT, -1);
+	} else {
+		ui_fit_text(line, sizeof(line), TF_BOLD, tc, title, maxW);
+	}
 	ui_font_text(scr, TF_BOLD, x, nameY, tc, line, C_TEXT, -1);
 	if (note[0]) {
 		ui_fit_text(line, sizeof(line), TF_BODY, noteCap, note, maxW);
@@ -2534,7 +2637,12 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			char line[300], sub[400], when[64];
 			const char *of, *title = entry_title(&games[i], &of);
 			int nc = ui_ctr_menus() ? 9 : px * 6; /* (the 3DS: its 9-pixel font fits the row, owner Dec 24) */
-			ui_fit_text(line, sizeof(line), TF_BOLD, nc, title, maxW);
+			if (names_are_long()) {
+				for (int full = nc; nc > full * 3 / 4 && ui_font_width(TF_BOLD, nc, title) > maxW;) --nc;
+				fit_middle(line, sizeof(line), TF_BOLD, nc, title, maxW);
+			} else {
+				ui_fit_text(line, sizeof(line), TF_BOLD, nc, title, maxW);
+			}
 			ui_font_text(scr, TF_BOLD, tx, t.y + t.h * 36 / 100, nc, line, C_TEXT, -1);
 			played_text(games[i].played, when, sizeof(when));
 			if (games[i].patch[0]) {
@@ -2577,7 +2685,8 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		int cap = viewCols == 3 ? px * 9 / 2 : px * 5;
 		/* (GEN-33: a little smaller where that keeps the whole name, its version at its end) */
 		int full = cap;
-		while (two_lines(title, TF_BOLD, cap, well.w, l1, l2, sizeof(l1)) && cap > full * 3 / 4) --cap;
+		bool (*lines)(const char*, int, int, int, char*, char*, size_t) = names_are_long() ? file_two_lines : two_lines;
+		while (lines(title, TF_BOLD, cap, well.w, l1, l2, sizeof(l1)) && cap > full * 3 / 4) --cap;
 		/* (two lines a cap and a half apart, so a name that wraps stays inside the tile) */
 		int ty = well.y + well.h + (int) (px * 1.5f) + cap * 4 / 5;
 		ui_font_text(scr, TF_BOLD, well.x, ty, cap, l1, C_TEXT, -1);
@@ -5862,7 +5971,7 @@ static int game_options_run(Config* cfg, int* sel) {
 	optChoice = OPT_NONE;
 	optFrom = false;
 	GameEntry* g = &games[optSel];
-	snprintf(optName, sizeof(optName), "%s", entry_title(g, NULL));
+	cut_middle(optName, sizeof(optName), entry_title(g, NULL), names_are_long() ? 44 : SIZE_MAX); /* (a heading: room for about that) */
 	optPatchesRead = false;
 	optPatchCrc = 0, optPatchCrcAsked = false;
 	patchlist_look(cfg);

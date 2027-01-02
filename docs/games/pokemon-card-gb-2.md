@@ -8,7 +8,7 @@
 | Profile | `src/poketcg.inc` (shared with [Pokémon Trading Card Game](pokemon-trading-card-game.md)) and `src/profiles.c`: the `cbav` entry (`tcg2_compose`, `tcg2_virt`); `cgmp` is a variant (`tcg2_eng`) |
 | Tests | `tests/regress/pokemon-card-gb-2.json` (`tools/regress.py pokemon-card-gb-2`) |
 | Toggle | `pages`: the pages of a card, in turn (TCG2-2) · GEN-14 |
-| Status | on its branch, `game/pokemon-tcg` |
+| Status | supported from v2.0.1 (merged Jan 1, 2027, after two side builds tested on the device) |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list pokemon-card-gb-2`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -49,11 +49,3 @@ Names from the [pret/poketcg2](https://github.com/pret/poketcg2) disassembly. Th
 - **The Card Album, the printer, the Gift Center, the Black Box, and the deck checks:** found in the code, not reached in play.
 - **Choosing a card on the opponent's turn** (a new Active Pokémon after a Knock Out): not reached.
 - **Link duels:** need a second Game Boy.
-
-## For the merge
-
-Changelog: "**Pokémon Card GB 2: GR Dan Sanjou!** (Game Boy Color, Japan): the same second screen as Pokémon Trading Card Game. The English fan translation works too, with its own logo."
-
-Wiki (the card games' page): Pokémon Card GB 2: GR Dan Sanjou! | Japan | As Pokémon Trading Card Game. In `Romhacks-and-patched-games`: the English translation (PokemonTCG2-FullTrans.ips).
-
-Philosophy page, the exception for outlines round black lettering: add "Pokémon Card GB 2's, with a one-pixel white line, as the title's background is white".

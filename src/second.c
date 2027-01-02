@@ -797,7 +797,7 @@ void second_state_load(const uint8_t* b, size_t n) {
 	if (hud.hudProf && hud.hudProf->hud.card.tile && (d = blob_find(b, n, "CARD", &sz)) && sz == 4 + sizeof(hud.cardBest)) {
 		hud.cardScore = (int) rd32(d);
 		memcpy(hud.cardBest, d + 4, sizeof(hud.cardBest));
-		card_backdrop();
+		hud_card_loaded();
 	}
 	if (hud.hudProf && hud.hudProf->hud.statePic && (d = blob_find(b, n, "HUDP", &sz)) && sz == sizeof(hud.hudPx))
 		hud_state_picture_loaded(d);

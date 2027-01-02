@@ -2921,8 +2921,11 @@ msgstr "Système"
 msgid "System language %s"
 msgstr "Langue du système %s"
 
-msgid "Tags in a ROM's file name, like (USA) or (En,Fr,De)."
-msgstr "Les étiquettes dans le nom de fichier d'une ROM, comme (USA) ou (En,Fr,De)."
+msgid "Full filename"
+msgstr "Nom de fichier complet"
+
+msgid "Full filename shows each ROM's exact filename, so you can tell romhacks of the same game apart."
+msgstr "« Nom de fichier complet » affiche le nom exact du fichier de chaque ROM, pour distinguer les romhacks d'un même jeu."
 
 msgid "Take screenshot"
 msgstr "Faire une capture d'écran"
