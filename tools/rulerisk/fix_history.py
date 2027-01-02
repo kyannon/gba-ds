@@ -740,6 +740,7 @@ FIXES = {
 	"29fd4957/4": ("banjo-kazooie-gruntys-revenge", "RAM", "INCOMPLETE"),  # a recorded run: the status through the credits
 	"29fd4957/5": ("mega-man-battle-network-2", "TIM", "RACE"),  # a recorded run: a map asked for mid pad jump given up for good
 	"29fd4957/6": ("mega-man-battle-network-2", "PIX", "OVERLOAD"),  # a recorded run: his head cut out by a backdrop color the game puts back in an alarm
+	"8c43e77a": ("shining-soul-ii", "TIM", "RACE"),  # device: the HUD on the game screen for its first frame (slot 3)
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -1471,4 +1472,5 @@ FIX_DETAIL = {
 	"29fd4957/4": dict(rule="BK-4", fix="sturdy"),
 	"29fd4957/5": dict(rule="MMBN2-6", fix="sturdy"),
 	"29fd4957/6": dict(rule="MMBN2-6", fix="sturdy"),
+	"8c43e77a": dict(rule="SHS2-3", fix="sturdy"),
 }

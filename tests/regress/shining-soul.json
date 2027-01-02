@@ -1,0 +1,1156 @@
+{
+ "game": "Shining Soul",
+ "rules": "docs/games/shining-soul.md",
+ "cases": [
+  {
+   "id": "shs-logo-ahue",
+   "kind": "logo",
+   "rom": "AHUE",
+   "desc": "the title's lettering with its light rim",
+   "rules": [
+    "GEN-1",
+    "SHS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "shs-logo-ahup",
+   "kind": "logo",
+   "rom": "AHUP",
+   "desc": "the title's lettering with its light rim",
+   "rules": [
+    "GEN-1",
+    "SHS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "shs-logo-ahuj",
+   "kind": "logo",
+   "rom": "AHUJ",
+   "desc": "the title's lettering with its light rim",
+   "rules": [
+    "GEN-1",
+    "SHS-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "shs-first-page-us",
+   "rom": "AHUE",
+   "state": "shining-soul/us-first-page.ss",
+   "desc": "the camp: the first Status page with live HP, then the way out, in the game's closing box",
+   "rules": [
+    "SHS-2",
+    "SHS-3",
+    "SHS-6"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT+DOWN"
+    ],
+    [
+     37,
+     "DOWN"
+    ],
+    [
+     182,
+     "LEFT+DOWN"
+    ],
+    [
+     294,
+     "LEFT"
+    ],
+    [
+     327,
+     "-"
+    ]
+   ],
+   "shots": {
+    "first": 20,
+    "page": 300
+   },
+   "driver": true
+  },
+  {
+   "id": "shs-hit-us",
+   "rom": "AHUE",
+   "state": "shining-soul/us-hit.ss",
+   "desc": "a dungeon, standing still: HP goes from 26 to 20 to 13 on the page at once, no HP on the game screen; no points to spend, so no faces",
+   "rules": [
+    "SHS-2",
+    "SHS-3"
+   ],
+   "shots": {
+    "before": 110,
+    "hit": 220,
+    "again": 330
+   }
+  },
+  {
+   "id": "shs-death-us",
+   "rom": "AHUE",
+   "state": "shining-soul/us-death.ss",
+   "desc": "HP 6, then none: the angel, what comes after it, and the page with it",
+   "rules": [
+    "SHS-3",
+    "SHS-4",
+    "SHS-6"
+   ],
+   "input": [
+    [
+     420,
+     "A"
+    ],
+    [
+     424,
+     "-"
+    ],
+    [
+     500,
+     "A"
+    ],
+    [
+     504,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hit": 110,
+    "dead": 330,
+    "after": 700
+   }
+  },
+  {
+   "id": "shs-own-status-us",
+   "rom": "AHUE",
+   "state": "shining-soul/us-own-status.ss",
+   "desc": "the player closes the Status page: the Item page while it is open (the logo till it has been taken), then the Status page, in the same closing and opening box as the game's",
+   "rules": [
+    "SHS-4",
+    "SHS-5",
+    "SHS-6"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     8,
+     "A"
+    ],
+    [
+     10,
+     "-"
+    ],
+    [
+     11,
+     "A"
+    ],
+    [
+     12,
+     "B"
+    ],
+    [
+     13,
+     "-"
+    ],
+    [
+     40,
+     "LEFT"
+    ],
+    [
+     72,
+     "START+LEFT"
+    ],
+    [
+     75,
+     "LEFT"
+    ],
+    [
+     81,
+     "A"
+    ],
+    [
+     83,
+     "-"
+    ],
+    [
+     149,
+     "A"
+    ],
+    [
+     151,
+     "RIGHT"
+    ],
+    [
+     152,
+     "-"
+    ],
+    [
+     155,
+     "RIGHT"
+    ],
+    [
+     157,
+     "-"
+    ],
+    [
+     160,
+     "RIGHT"
+    ],
+    [
+     162,
+     "-"
+    ],
+    [
+     165,
+     "A"
+    ],
+    [
+     167,
+     "LEFT"
+    ],
+    [
+     169,
+     "-"
+    ],
+    [
+     172,
+     "DOWN"
+    ],
+    [
+     173,
+     "-"
+    ],
+    [
+     176,
+     "A"
+    ],
+    [
+     178,
+     "RIGHT"
+    ],
+    [
+     181,
+     "-"
+    ],
+    [
+     182,
+     "RIGHT"
+    ],
+    [
+     185,
+     "-"
+    ],
+    [
+     187,
+     "A"
+    ],
+    [
+     189,
+     "B"
+    ],
+    [
+     191,
+     "-"
+    ],
+    [
+     208,
+     "LEFT"
+    ],
+    [
+     249,
+     "LEFT+UP"
+    ],
+    [
+     250,
+     "B+LEFT+UP"
+    ],
+    [
+     251,
+     "LEFT+UP"
+    ],
+    [
+     253,
+     "B+LEFT+UP"
+    ],
+    [
+     254,
+     "LEFT+UP"
+    ],
+    [
+     255,
+     "B+LEFT+UP"
+    ],
+    [
+     258,
+     "LEFT+UP"
+    ],
+    [
+     259,
+     "B+LEFT+UP"
+    ],
+    [
+     260,
+     "LEFT+UP"
+    ],
+    [
+     261,
+     "A+LEFT+UP"
+    ],
+    [
+     264,
+     "LEFT+UP"
+    ],
+    [
+     265,
+     "LEFT"
+    ]
+   ],
+   "shots": {
+    "closing": 20,
+    "after": 290
+   }
+  },
+  {
+   "id": "shs-travel-us",
+   "rom": "AHUE",
+   "state": "shining-soul/us-travel.ss",
+   "desc": "leaving the town: the land's picture (the logo), a floor's name (black), the first floor",
+   "rules": [
+    "SHS-6",
+    "SHS-7"
+   ],
+   "input": [
+    [
+     1,
+     "LEFT"
+    ],
+    [
+     16,
+     "LEFT+DOWN"
+    ],
+    [
+     61,
+     "-"
+    ],
+    [
+     244,
+     "UP"
+    ],
+    [
+     245,
+     "-"
+    ],
+    [
+     246,
+     "UP"
+    ],
+    [
+     247,
+     "-"
+    ],
+    [
+     248,
+     "B+SELECT+START+R"
+    ],
+    [
+     249,
+     "SELECT+R+L"
+    ],
+    [
+     250,
+     "START+UP+R"
+    ],
+    [
+     251,
+     "START+L"
+    ],
+    [
+     252,
+     "START+R+L"
+    ],
+    [
+     253,
+     "START+UP+L"
+    ],
+    [
+     254,
+     "B+SELECT+START"
+    ],
+    [
+     255,
+     "A"
+    ],
+    [
+     256,
+     "-"
+    ],
+    [
+     258,
+     "LEFT+UP"
+    ],
+    [
+     259,
+     "A+LEFT+DOWN"
+    ],
+    [
+     260,
+     "RIGHT"
+    ],
+    [
+     261,
+     "RIGHT+LEFT+UP+DOWN"
+    ],
+    [
+     262,
+     "RIGHT"
+    ],
+    [
+     263,
+     "A+LEFT+UP+DOWN"
+    ],
+    [
+     264,
+     "A+UP"
+    ],
+    [
+     265,
+     "UP+DOWN"
+    ],
+    [
+     266,
+     "A+LEFT+UP"
+    ],
+    [
+     267,
+     "LEFT+DOWN"
+    ],
+    [
+     268,
+     "A+RIGHT+LEFT+UP+DOWN"
+    ],
+    [
+     269,
+     "A+RIGHT+UP"
+    ],
+    [
+     271,
+     "A+LEFT+UP+DOWN"
+    ],
+    [
+     272,
+     "RIGHT+UP"
+    ],
+    [
+     273,
+     "RIGHT+DOWN"
+    ],
+    [
+     274,
+     "A+LEFT+DOWN"
+    ],
+    [
+     275,
+     "A+RIGHT"
+    ],
+    [
+     276,
+     "A+LEFT+DOWN"
+    ],
+    [
+     277,
+     "LEFT+UP"
+    ],
+    [
+     278,
+     "-"
+    ],
+    [
+     425,
+     "A+DOWN"
+    ],
+    [
+     472,
+     "A+LEFT"
+    ],
+    [
+     483,
+     "A+UP"
+    ],
+    [
+     503,
+     "A+B+UP"
+    ],
+    [
+     505,
+     "A+UP"
+    ],
+    [
+     506,
+     "UP"
+    ],
+    [
+     530,
+     "A+UP"
+    ],
+    [
+     557,
+     "A+LEFT+UP"
+    ]
+   ],
+   "shots": {
+    "town": 40,
+    "land": 230,
+    "name": 400,
+    "floor": 540
+   }
+  },
+  {
+   "id": "shs-boss-us",
+   "rom": "AHUE",
+   "state": "shining-soul/us-boss.ss",
+   "desc": "a boss's room opens and he talks: the page stays",
+   "rules": [
+    "SHS-4",
+    "SHS-6"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     9,
+     "B"
+    ],
+    [
+     14,
+     "-"
+    ],
+    [
+     39,
+     "A"
+    ],
+    [
+     42,
+     "-"
+    ],
+    [
+     50,
+     "B"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     65,
+     "B"
+    ],
+    [
+     68,
+     "-"
+    ],
+    [
+     91,
+     "A"
+    ],
+    [
+     95,
+     "-"
+    ],
+    [
+     101,
+     "B"
+    ],
+    [
+     107,
+     "-"
+    ],
+    [
+     132,
+     "A"
+    ],
+    [
+     136,
+     "-"
+    ],
+    [
+     164,
+     "B"
+    ],
+    [
+     170,
+     "-"
+    ],
+    [
+     178,
+     "A"
+    ],
+    [
+     182,
+     "-"
+    ],
+    [
+     194,
+     "B"
+    ],
+    [
+     197,
+     "-"
+    ],
+    [
+     221,
+     "A"
+    ],
+    [
+     226,
+     "-"
+    ],
+    [
+     234,
+     "B"
+    ],
+    [
+     238,
+     "-"
+    ],
+    [
+     259,
+     "A"
+    ],
+    [
+     264,
+     "-"
+    ],
+    [
+     292,
+     "B"
+    ],
+    [
+     296,
+     "-"
+    ],
+    [
+     305,
+     "A"
+    ],
+    [
+     310,
+     "-"
+    ]
+   ],
+   "shots": {
+    "talk": 320
+   }
+  },
+  {
+   "id": "shs-white-us",
+   "rom": "AHUE",
+   "state": "shining-soul/us-white.ss",
+   "desc": "the last boss ends in white: the second screen with it, step for step",
+   "rules": [
+    "SHS-6"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ]
+   ],
+   "shots": {
+    "before": 250,
+    "half": 346,
+    "white": 354,
+    "back": 375
+   }
+  },
+  {
+   "id": "shs-title-us",
+   "rom": "AHUE",
+   "desc": "from the start: black between the makers' names and the title, where the logo came back lit for half a second",
+   "rules": [
+    "SHS-6",
+    "SHS-7"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     56,
+     "SELECT"
+    ],
+    [
+     57,
+     "-"
+    ],
+    [
+     66,
+     "START"
+    ],
+    [
+     69,
+     "-"
+    ],
+    [
+     81,
+     "START"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     162,
+     "START"
+    ],
+    [
+     163,
+     "-"
+    ],
+    [
+     219,
+     "START"
+    ],
+    [
+     243,
+     "-"
+    ],
+    [
+     254,
+     "START"
+    ],
+    [
+     271,
+     "-"
+    ],
+    [
+     357,
+     "START"
+    ],
+    [
+     358,
+     "A"
+    ],
+    [
+     359,
+     "-"
+    ],
+    [
+     403,
+     "A"
+    ],
+    [
+     404,
+     "RIGHT"
+    ],
+    [
+     405,
+     "-"
+    ],
+    [
+     408,
+     "RIGHT"
+    ],
+    [
+     409,
+     "-"
+    ],
+    [
+     410,
+     "RIGHT"
+    ],
+    [
+     411,
+     "-"
+    ],
+    [
+     412,
+     "A"
+    ],
+    [
+     413,
+     "-"
+    ],
+    [
+     417,
+     "A"
+    ],
+    [
+     418,
+     "LEFT"
+    ],
+    [
+     419,
+     "DOWN"
+    ],
+    [
+     420,
+     "LEFT"
+    ],
+    [
+     421,
+     "-"
+    ],
+    [
+     422,
+     "LEFT"
+    ],
+    [
+     423,
+     "A"
+    ],
+    [
+     424,
+     "START"
+    ],
+    [
+     425,
+     "A"
+    ],
+    [
+     426,
+     "-"
+    ],
+    [
+     427,
+     "A"
+    ],
+    [
+     428,
+     "-"
+    ],
+    [
+     441,
+     "START"
+    ],
+    [
+     442,
+     "-"
+    ],
+    [
+     444,
+     "START"
+    ],
+    [
+     447,
+     "-"
+    ],
+    [
+     448,
+     "START"
+    ],
+    [
+     449,
+     "-"
+    ],
+    [
+     450,
+     "START"
+    ],
+    [
+     451,
+     "-"
+    ],
+    [
+     452,
+     "START"
+    ],
+    [
+     453,
+     "-"
+    ],
+    [
+     454,
+     "START"
+    ],
+    [
+     455,
+     "-"
+    ],
+    [
+     456,
+     "START"
+    ],
+    [
+     457,
+     "-"
+    ],
+    [
+     458,
+     "START"
+    ],
+    [
+     459,
+     "-"
+    ],
+    [
+     460,
+     "START"
+    ],
+    [
+     461,
+     "-"
+    ],
+    [
+     462,
+     "START"
+    ],
+    [
+     463,
+     "-"
+    ],
+    [
+     464,
+     "START"
+    ],
+    [
+     465,
+     "-"
+    ],
+    [
+     466,
+     "START"
+    ],
+    [
+     467,
+     "-"
+    ],
+    [
+     468,
+     "START"
+    ],
+    [
+     469,
+     "-"
+    ],
+    [
+     470,
+     "START"
+    ],
+    [
+     471,
+     "-"
+    ]
+   ],
+   "shots": {
+    "black": 465,
+    "still-black": 486
+   }
+  },
+  {
+   "id": "shs-ending-us",
+   "rom": "AHUE",
+   "state": "shining-soul/us-ending.ss",
+   "desc": "the last room fades out, the black after it (the second screen black too), the game's \"Data saved\" message: the logo",
+   "rules": [
+    "SHS-6",
+    "SHS-7"
+   ],
+   "input": [
+    [
+     1,
+     "-"
+    ],
+    [
+     61,
+     "UP"
+    ],
+    [
+     88,
+     "-"
+    ],
+    [
+     146,
+     "LEFT"
+    ],
+    [
+     156,
+     "LEFT+UP"
+    ],
+    [
+     161,
+     "LEFT"
+    ],
+    [
+     178,
+     "A+LEFT"
+    ],
+    [
+     179,
+     "LEFT"
+    ],
+    [
+     182,
+     "-"
+    ]
+   ],
+   "shots": {
+    "room": 60,
+    "black": 740,
+    "message": 840
+   }
+  },
+  {
+   "id": "shs-menus-us",
+   "rom": "AHUE",
+   "state": "shining-soul/us-wizard.ss",
+   "desc": "the Wizard, whose SP bar goes with HP; START's menu and the Item page: the page stays; points to spend, so the faces with the arrow",
+   "rules": [
+    "SHS-2",
+    "SHS-3",
+    "SHS-4"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     176,
+     "A"
+    ],
+    [
+     180,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "menu": 172,
+    "items": 300
+   }
+  },
+  {
+   "id": "shs-dragonute-us",
+   "rom": "AHUE",
+   "state": "shining-soul/us-dragonute.ss",
+   "desc": "figures as long as they get: 702/702, MAX, MASTER; then a shop from another moment, where the page stays",
+   "rules": [
+    "SHS-2",
+    "SHS-3",
+    "SHS-4"
+   ],
+   "input": [
+    [
+     170,
+     "LOAD:shining-soul/us-shop.ss"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "shop": 260
+   }
+  },
+  {
+   "id": "shs-status-de",
+   "rom": "AHUP",
+   "state": "shining-soul/eu-german.ss",
+   "desc": "Europe in German: the page, then the Item page with the player's own, no figure marked as the thing under the hand would make it",
+   "rules": [
+    "SHS-2",
+    "SHS-3",
+    "SHS-5"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     170,
+     "LEFT"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     186,
+     "A"
+    ],
+    [
+     190,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "own": 330
+   }
+  },
+  {
+   "id": "shs-status-es",
+   "rom": "AHUP",
+   "state": "shining-soul/eu-spanish.ss",
+   "desc": "Europe in Spanish, the longest words",
+   "rules": [
+    "SHS-2"
+   ],
+   "shots": {
+    "play": 140
+   }
+  },
+  {
+   "id": "shs-status-jp",
+   "rom": "AHUJ",
+   "state": "shining-soul/jp-play.ss",
+   "desc": "Japan, whose panels are a column apart: the page, then the Item page with the player's own, no figure marked as the thing under the hand would make it",
+   "rules": [
+    "SHS-2",
+    "SHS-3",
+    "SHS-5"
+   ],
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     154,
+     "-"
+    ],
+    [
+     170,
+     "LEFT"
+    ],
+    [
+     174,
+     "-"
+    ],
+    [
+     186,
+     "A"
+    ],
+    [
+     190,
+     "-"
+    ]
+   ],
+   "shots": {
+    "play": 140,
+    "own": 330
+   }
+  }
+ ]
+}

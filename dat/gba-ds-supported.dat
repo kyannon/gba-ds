@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 715 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 723 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -3379,6 +3379,56 @@ game (
 	region "Japan"
 	serial "A5TJ"
 	rom ( name "Shin Megami Tensei II (Japan).gba" size 8388608 crc AF40CC99 md5 57AF4CA36D8036A483AE0D98C27BF544 sha1 8A4A52EB5538D52762337CA045E5C85E00F19FF0 serial "A5TJ" )
+)
+game (
+	name "Shining Soul (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AHUP"
+	rom ( name "Shining Soul (Europe) (En,Fr,De,Es,It).gba" size 8388608 crc 74B5D069 md5 5931B0B58D9DA9B9AA1F82D28643E2F2 sha1 6E80A65CCA65236E405940C880B144D77F3F4F08 serial "AHUP" )
+)
+game (
+	name "Shining Soul (Japan)"
+	region "Japan"
+	serial "AHUJ"
+	rom ( name "Shining Soul (Japan).gba" size 8388608 crc 521450D1 md5 0CB9989BEB289F843CDB69BB0BD8C8BE sha1 5FE69468DC1ECD9FB40F0AB3CA361963006DBB02 serial "AHUJ" )
+)
+game (
+	name "Shining Soul (Japan) (Virtual Console)"
+	region "Japan"
+	serial "AHUJ"
+	rom ( name "Shining Soul (Japan) (Virtual Console).gba" size 8388608 crc 3BD8CF12 md5 EB0E2A6AFCB5E50B2D90DB9DEBA9AF6E sha1 77379E6728CFA93681772549BA47793B950A01BC serial "AHUJ" )
+)
+game (
+	name "Shining Soul (USA)"
+	region "USA"
+	serial "AHUE"
+	rom ( name "Shining Soul (USA).gba" size 8388608 crc E95BBA0C md5 D9B338EFE2C15F9493CA0B28714A679B sha1 14723EAD8634959B4FAD027D9618C0860B82EA67 serial "AHUE" )
+)
+game (
+	name "Shining Soul II (Europe) (En,Fr,De,Es,It)"
+	region "Europe"
+	language "English / French / German / Spanish / Italian"
+	serial "AU2P"
+	rom ( name "Shining Soul II (Europe) (En,Fr,De,Es,It).gba" size 16777216 crc 55E503C1 md5 49AA688745111AAA51076A345F8F18C3 sha1 AA1288BE9257337ABDFE3034898CF6C7AA778FBC serial "AU2P" )
+)
+game (
+	name "Shining Soul II (Japan)"
+	region "Japan"
+	serial "AU2J"
+	rom ( name "Shining Soul II (Japan).gba" size 16777216 crc 7B39A7B2 md5 3BAE05647BBEE8565E3993FADE2CA5BA sha1 19856388CAF5140F7527728BD09E20BCB8924EEB serial "AU2J" )
+)
+game (
+	name "Shining Soul II (Japan) (Virtual Console)"
+	region "Japan"
+	serial "AU2J"
+	rom ( name "Shining Soul II (Japan) (Virtual Console).gba" size 16777216 crc 1659AF19 md5 B7A8D621700B9397D440D0C1FC828154 sha1 79841514C3FBF1B371829261F42B57BAA51191E3 serial "AU2J" )
+)
+game (
+	name "Shining Soul II (USA)"
+	region "USA"
+	serial "AU2E"
+	rom ( name "Shining Soul II (USA).gba" size 16777216 crc 4038E282 md5 F4A655E23638E79EACF44A456FAEE6A4 sha1 541469B319A72EF4BC262483745526AC3EDDD925 serial "AU2E" )
 )
 game (
 	name "Shinyaku Seiken Densetsu (Japan)"

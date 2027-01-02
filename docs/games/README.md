@@ -209,6 +209,8 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Jurassic Park III: Island Attack](jurassic-park-iii-island-attack.md) | JPIA | `AJQE` + 2 |
 | [Ace Combat Advance](ace-combat-advance.md) | ACA | `BAEE` |
 | [Madden NFL 2005](madden-nfl-2005.md) | MAD | `BMFE` |
+| [Shining Soul](shining-soul.md) | SHS | `AHUE` + 2 |
+| [Shining Soul II](shining-soul-ii.md) | SHS2 | `AU2E` + 2 |
 
 ## General rules
 
