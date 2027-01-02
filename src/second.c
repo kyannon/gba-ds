@@ -338,7 +338,9 @@ static void map_show_new(bool fresh) {
 	bool stillChanged = false;
 	stillStale = map_anim();
 	if (!stillStale) stillChanged = update_still();
-	int first = pages ? second_page() : 0;
+	/* (a profile that says which page is up, by what the player has open: that one at once, not the first for a frame) */
+	const MapProfile* mp = sec.mc ? mapcap_profile(sec.mc) : NULL;
+	int first = pages || (mp && mp->holdPage) ? second_page() : 0;
 	upload_map_frame(map_anim() ? first : STILL_IDX);
 	if (sec.debug) fprintf(stderr, "frame %llu: map %s (%d frame(s) %d apart%s)\n", (unsigned long long) sec.frame, fresh ? "updated" : "from the save state",
 	                   sec.mapRes.nFrames, sec.mapRes.frameStep, stillStale ? "" : stillChanged ? ", still changed" : ", still unchanged");

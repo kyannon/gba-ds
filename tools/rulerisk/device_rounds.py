@@ -17,6 +17,14 @@ ROUNDS = {
 		("2026-12-26", "side build logo-stray-pixels 1 (37c886e4)", 0),  # the stray pixels removed: not on the owner's list of faults
 		("2026-12-26", "side build logo-stray-pixels 2 (c3de5c43)", 0),  # softened: "other than that ... these are good"
 	],
+	"shining-soul": [
+		("2027-01-01", "side build shining-soul-games 1 (c4d51195)", 0),  # no fault; asked for the Item page, no "No" faces, no empty box
+		("2027-01-01", "side build shining-soul-games 2 (56dc238d)", 0),  # "all tests pass for both games"
+	],
+	"shining-soul-ii": [
+		("2027-01-01", "side build shining-soul-games 1 (c4d51195)", 1),  # slot 3: the HUD on the top screen for a frame
+		("2027-01-01", "side build shining-soul-games 2 (56dc238d)", 0),  # "all tests pass for both games"
+	],
 	"tony-hawks-pro-skater-3": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),
 		("2026-12-26", "side build logo-outlines-redrawn-7 1 (ee4ba512)", 0),  # the redrawn logo: "all of these look good"

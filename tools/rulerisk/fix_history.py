@@ -743,6 +743,7 @@ FIXES = {
 	"7d0d3224": ("pokemon-trading-card-game", "TIM", "STICKY"),  # a recorded run: the last card up to a second over the next room: the logo looked for twice a second, and a room loading is busy
 	"7d0d3224/2": ("pokemon-trading-card-game", "RAM", "INCOMPLETE"),  # a recorded run: the last card into the opponent's turn: it "thinks" with no screen waiting
 	"7d0d3224/3": ("pokemon-trading-card-game", "RAM", "INCOMPLETE"),  # a recorded run: the card before up while the next Legendary Card is announced: that screen draws no frames
+	"8c43e77a": ("shining-soul-ii", "TIM", "RACE"),  # device: the HUD on the game screen for its first frame (slot 3)
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -1477,4 +1478,5 @@ FIX_DETAIL = {
 	"7d0d3224": dict(rule="TCG-7/after", fix="sturdy"),
 	"7d0d3224/2": dict(rule="TCG-7/turn", fix="sturdy"),
 	"7d0d3224/3": dict(rule="TCG-1/received", fix="sturdy"),
+	"8c43e77a": dict(rule="SHS2-3", fix="sturdy"),
 }
