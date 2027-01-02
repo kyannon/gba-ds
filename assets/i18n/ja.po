@@ -2912,8 +2912,11 @@ msgstr "システム"
 msgid "System language %s"
 msgstr "システムの言語 %s"
 
-msgid "Tags in a ROM's file name, like (USA) or (En,Fr,De)."
-msgstr "ROM のファイル名にあるタグ。(USA) や (En,Fr,De) など。"
+msgid "Full filename"
+msgstr "完全なファイル名"
+
+msgid "Full filename shows each ROM's exact filename, so you can tell romhacks of the same game apart."
+msgstr "「完全なファイル名」はROMのファイル名をそのまま表示します。同じゲームの改造ROMを見分けられます。"
 
 msgid "Take screenshot"
 msgstr "スクリーンショットを撮る"
