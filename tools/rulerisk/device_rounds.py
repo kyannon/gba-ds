@@ -1258,6 +1258,9 @@ ROUNDS = {
 		("2026-12-28", "side build side-scrollers 4 (8f927304)", 0),  # "all tests pass": merged
 		("2026-12-31", "final dev build v2.0 (6d7d39f0)", 0),  # "cut the 2.0 release"
 	],
+	"klonoa-2": [
+		("2027-01-02", "side build klonoa-2 1 (0b41dd75)", 0),  # "all tests pass on device": merged
+	],
 	"klonoa-empire-of-dreams": [
 		("2026-12-28", "side build side-scrollers 1 (8967dc73)", 2),  # the HUD back on the game screen in the pause's menu, and for a moment by Select Vision
 		("2026-12-28", "side build side-scrollers 2 (d9e1556c)", 0),  # the gems off the name: a request

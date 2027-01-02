@@ -194,6 +194,7 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Drill Dozer](drill-dozer.md) | DDZ | `V49E` + 1 |
 | [Go! Go! Beckham! Adventure on Soccer Island](go-go-beckham.md) | GGB | `AGQP` |
 | [Klonoa: Empire of Dreams](klonoa-empire-of-dreams.md) | KEOD | `AKLE` + 2 |
+| [Klonoa 2: Dream Champ Tournament (Kaze no Klonoa G2: Dream Champ Tournament in Japan)](klonoa-2.md) | KDCT | `AN6E` + 1 |
 | [Lilo & Stitch](lilo-and-stitch.md) | LAS | `ALTE` + 1 |
 | [Lilo & Stitch 2: Hämsterviel Havoc](lilo-and-stitch-2.md) | LAS2 | `BLSE` + 2 |
 | [TMNT](tmnt.md) | TMNT | `BEXE` + 1 |

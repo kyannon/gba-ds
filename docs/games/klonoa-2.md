@@ -64,13 +64,3 @@ A whole recorded run on Japan's release (55 minutes, matched read for read: 208,
 
 - Japan's Virtual Console dump: not had. The USA's was played in EX-5.
 - The USA's flying visions, and its other worlds: the same code as Japan's, not played.
-
-## For the merge
-
-Changelog line:
-
-- **Klonoa 2: Dream Champ Tournament** (USA, Japan): your hearts, sun stone, stars, and gems move to the second screen, larger, on the game's own wooden planks, as in Klonoa: Empire of Dreams. The strip left on the game screen shows the vision's name and your lives.
-
-Wiki (`wiki/Moved-HUD-games.md`, after Klonoa: Empire of Dreams):
-
-- **Klonoa 2: Dream Champ Tournament** | USA `AN6E`, Japan `AN6J` (*Kaze no Klonoa G2: Dream Champ Tournament*) | Your hearts, sun stone, stars, and gems move to the second screen, larger, on the game's own wooden planks. The strip left on the game screen shows the level's name and your lives.
