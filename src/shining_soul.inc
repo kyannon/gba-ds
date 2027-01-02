@@ -39,6 +39,43 @@ static int shs_lit(Emu* e, int* white) {
 	/* (with the HUD on the second screen, the box is laid on it there, GEN-30: no darker than that) */
 	return open && shs_hud(e) && !shs_status(e) ? lit : lit * open / 256;
 }
+/* shs_lit for the second screen, which also follows a picture that is plain black while the registers and the palette say it
+ * is lit (found in the recorded runs: the logo lit again in the black before the title, and between the ending's pictures).
+ * After a fade it stays dark until the game shows something; a black picture that comes at once fades it once it has lasted
+ * (the credits have gaps of a few frames between two lines). Then it comes up over a quarter of a second, unless the game
+ * fades its own picture in. Only the live game is read with this: the hidden copy, on its own thread, uses shs_lit. The HUD's
+ * probe (SHS_V_ON, the live game's alone) keeps it going every frame, as not every frame is drawn. */
+#define SHS_BLACK_WAIT 24
+static struct {
+	unsigned long frame;
+	int lit, white; /* what this frame's answer was */
+	int dark, level, black; /* frames kept dark here, how lit it leaves it, frames the picture has been black */
+} shsFade;
+static int shs_fade(Emu* e, int* white) {
+	const unsigned long f = e->frames;
+	if (f == shsFade.frame && f) {
+		*white = shsFade.white;
+		return shsFade.lit;
+	}
+	int lit = shs_lit(e, white);
+	const bool next = f == shsFade.frame + 1; /* (else another game, a state or a rewind: nothing to go on from) */
+	if (!next) shsFade.dark = shsFade.black = 0, shsFade.level = 256;
+	bool black = lit && !*white;
+	for (int i = 0; i < GBA_W * GBA_H && black; ++i) black = !(emu_pixel_n(e, i) & 0xFFFFFF);
+	if (black) {
+		++shsFade.black;
+		if (next && !shsFade.lit) shsFade.level = 0;
+		else if (shsFade.black > SHS_BLACK_WAIT) shsFade.level = shsFade.level > 16 ? shsFade.level - 16 : 0;
+		if (shsFade.level < 256) ++shsFade.dark;
+	} else {
+		shsFade.black = 0;
+		if (!lit || lit < 256 || *white || shsFade.dark < 3 || shsFade.level > 240) shsFade.level = 256, shsFade.dark = 0;
+		else shsFade.level += 16;
+	}
+	if (shsFade.level < lit) lit = shsFade.level;
+	shsFade.frame = f, shsFade.lit = lit, shsFade.white = *white;
+	return lit;
+}
 static bool shs_dark(Emu* e) {
 	int w = 0;
 	return !shs_lit(e, &w);
@@ -77,9 +114,13 @@ static bool shs_status_lit(Emu* e) {
 	return shs_status(e) && shs_lit(e, &w) == 256 && !w; /* (and its box all the way open) */
 }
 
+static void shs_fade_step(Emu* e) {
+	int w;
+	shs_fade(e, &w);
+}
 static uint32_t shs_virt(Emu* e, uint32_t addr) {
 	switch (addr) {
-	case SHS_V_ON: return shs_hud(e) && !shs_status(e);
+	case SHS_V_ON: shs_fade_step(e); return shs_hud(e) && !shs_status(e);
 	case SHS_V_TAKE: return shs_hud(e) && !shs_page(e) && !shs_dark(e);
 	case SHS_V_LOGO: return shs_hud(e) ? shs_status(e) : !shs_dark(e);
 	case SHS_V_OUT: return (emu_io16(e, 0x00) & 0xFF07) == 0x1200 && emu_io16(e, 0x0A) == 0x1D00;
