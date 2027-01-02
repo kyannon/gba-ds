@@ -726,6 +726,20 @@ FIXES = {
 	"48dcdaae/7": ("duke-nukem-advance", "TIM", "STICKY"),  # a recorded run: the page as dark through a conversation as the fade before it left it
 	"48dcdaae/8": ("duke-nukem-advance", "RAM", "OVERLOAD"),  # a recorded run: 8 frames of play in the black before a level's conversation: no logo
 	"d23b5b46": ("duke-nukem-advance", "OAM", "INCOMPLETE"),  # a recorded run: the key cards' lights, a palette each, stayed on the game screen
+	"64d23205": ("sonic-advance-2", "TIM", "STICKY"),  # a recorded run: the last card through the next acts when cards are skipped
+	"64d23205/2": ("sonic-advance-2", "OAM", "INCOMPLETE"),  # a recorded run: the counters' tiles differ in most boss fights and the demo
+	"64d23205/3": ("sonic-advance-2", "REG", "INCOMPLETE"),  # a recorded run: a layer off in Sky Canyon's boss fight and Egg Utopia's space: the logo
+	"64d23205/4": ("sonic-advance-2", "PIX", "INCOMPLETE"),  # a recorded run: the counters white in a flash to white
+	"64d23205/5": ("spyro-season-of-ice", "COPY", "INCOMPLETE"),  # a recorded run: a text box up as the map is made, its strips on every screen of it
+	"64d23205/6": ("spyro-season-of-ice", "VIRT", "STICKY"),  # a recorded run: a Sparx level's pointer kept after it: a stray picture through flights
+	"ddcc372b": ("mega-man-battle-network", "COPY", "RACE"),  # a recorded run: a map made while the game still walks him in: most of it missing
+	"ddcc372b/2": ("mega-man-battle-network", "RAM", "INCOMPLETE"),  # a recorded run: the last status through the credits
+	"29fd4957": ("dk-king-of-swing", "REG", "EXACT"),  # a recorded run: BG2 off while a boss's wall scrolls: the game jumped to the top screen
+	"29fd4957/2": ("dk-king-of-swing", "COPY", "RANGE"),  # a recorded run: BG2's row stopped at 0 in the copy near a level's top
+	"29fd4957/3": ("banjo-kazooie-gruntys-revenge", "OAM", "OVERLOAD"),  # a recorded run: anything in the name's palette near the foot of the screen taken for the name, and hidden
+	"29fd4957/4": ("banjo-kazooie-gruntys-revenge", "RAM", "INCOMPLETE"),  # a recorded run: the status through the credits
+	"29fd4957/5": ("mega-man-battle-network-2", "TIM", "RACE"),  # a recorded run: a map asked for mid pad jump given up for good
+	"29fd4957/6": ("mega-man-battle-network-2", "PIX", "OVERLOAD"),  # a recorded run: his head cut out by a backdrop color the game puts back in an alarm
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -1443,4 +1457,18 @@ FIX_DETAIL = {
 	"48dcdaae/7": dict(rule="DNA-2", fix="sturdy"),
 	"48dcdaae/8": dict(rule="DNA-5", fix="sturdy"),
 	"d23b5b46": dict(rule="DNA-7", fix="patch"),
+	"64d23205": dict(rule="SA2-2", fix="sturdy"),
+	"64d23205/2": dict(rule="SA2-3", fix="sturdy"),
+	"64d23205/3": dict(rule="SA2-9", fix="patch"),
+	"64d23205/4": dict(rule="SA2-3/flash", fix="sturdy"),
+	"64d23205/5": dict(rule="SOI-7", fix="sturdy"),
+	"64d23205/6": dict(rule="SOI-11", fix="patch"),
+	"ddcc372b": dict(rule="MMBN-6", fix="sturdy"),
+	"ddcc372b/2": dict(rule="MMBN-1", fix="sturdy"),
+	"29fd4957": dict(rule="DKKS-3", fix="sturdy"),
+	"29fd4957/2": dict(rule="DKKS-3", fix="sturdy"),
+	"29fd4957/3": dict(rule="BK-6", fix="sturdy"),
+	"29fd4957/4": dict(rule="BK-4", fix="sturdy"),
+	"29fd4957/5": dict(rule="MMBN2-6", fix="sturdy"),
+	"29fd4957/6": dict(rule="MMBN2-6", fix="sturdy"),
 }
