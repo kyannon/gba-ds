@@ -722,6 +722,7 @@ FIXES = {
 	"48dcdaae/7": ("duke-nukem-advance", "TIM", "STICKY"),  # a recorded run: the page as dark through a conversation as the fade before it left it
 	"48dcdaae/8": ("duke-nukem-advance", "RAM", "OVERLOAD"),  # a recorded run: 8 frames of play in the black before a level's conversation: no logo
 	"d23b5b46": ("duke-nukem-advance", "OAM", "INCOMPLETE"),  # a recorded run: the key cards' lights, a palette each, stayed on the game screen
+	"8c43e77a": ("shining-soul-ii", "TIM", "RACE"),  # device: the HUD on the game screen for its first frame (slot 3)
 }
 
 # Read with the rest and found not to be rule fixes (new games, owner's changes, refactors, polish):
@@ -1435,4 +1436,5 @@ FIX_DETAIL = {
 	"48dcdaae/7": dict(rule="DNA-2", fix="sturdy"),
 	"48dcdaae/8": dict(rule="DNA-5", fix="sturdy"),
 	"d23b5b46": dict(rule="DNA-7", fix="patch"),
+	"8c43e77a": dict(rule="SHS2-3", fix="sturdy"),
 }
