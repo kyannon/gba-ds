@@ -388,8 +388,10 @@ gives each read here the keys the same read got there, and compares the places t
 |---|---|---|
 | `.bk2` from BizHawk 2.2.2 to 2.11.1, mGBA core | `movie-ref-VERSION` | `scripts/build-movie-ref.sh VERSION` |
 | `.bk2` from BizHawk 1.11.6 or 1.11.7, 2.1 or 2.2, mGBA core | `movie-ref-VERSION` | `scripts/build-movie-ref.sh VERSION` |
-| `.vbm` from VisualBoyAdvance-rr | `movie-ref-vba` | `scripts/build-movie-ref-vba.sh` |
+| `.vbm` from VisualBoyAdvance-rr | `movie-ref-vba`; `movie-ref-vba8` when `info` says so | `scripts/build-movie-ref-vba.sh`, the same with `8` |
 | `.bk2` from BizHawk's VBA-Next core (1.8.1 to 1.11) | `movie-ref-vbanext` | `scripts/build-movie-ref-other.sh vbanext` |
+| `.bk2` from BizHawk 2's VBA-Next core | `movie-ref-vbanext2` | `scripts/build-movie-ref-other.sh vbanext2` |
+| `.bk2` from BizHawk's Gambatte core (Game Boy and Game Boy Color; 2.4.1's, `GAMBATTE=VERSION` for another) | `movie-ref-gambatte` | `scripts/build-movie-ref-other.sh gambatte` |
 | `.gbmv` from GBAHawk 2.1 | `movie-ref-gbahawk` | `scripts/build-movie-ref-other.sh gbahawk` |
 | `.bk2` or `.bkm` from an older BizHawk | none yet | |
 
@@ -406,6 +408,24 @@ tools/movie.py app fitted.keys script.txt --shots 300      # for the app's --inp
 tools/movie.py harness fitted.keys script.txt
 ```
 
+- **A Game Boy movie** (Pokémon Trading Card Game's, for one) plays on `movie-ref-gambatte`, whose header says its options:
+
+  ```sh
+  tools/movie.py info RUN.bk2                                # GBACGB: true: --gba
+  build/host/movie-ref-gambatte - ROM.gbc run.keys run.ref --gba --boot=187 --reader=0x04E4 --wait=0x3C99,0x41AA 0xD32F 0xCC0E
+  build/host/movie-sync ROM.gbc run.ref fitted.keys --drop=187 --reader=0x04E4 --wait=0x3C99,0x41AA --watch=0xD32F,0xCC0E
+  ```
+
+  - `-` is instead of the Game Boy Color's boot ROM, which the fixtures don't have. `--boot=N` is then the movie's frame the
+    game starts in: try 150 to 205, and the one the run gets furthest with is right (187 here, the next best stopped
+    in the practice duel). The movie's CycleCount less the ticks it prints is then about N frames of 35,112.
+  - `--wait`: waits that last as long as a tune does come out a frame longer or shorter here. Give both tools the
+    return addresses of those loops' calls of the game's frame.
+  - Some runs press LEFT with RIGHT: play them with `GBADS_OPPOSITES=1` (the app, the harness, `harvest.py`).
+  - **Start the app with a blank save** of FF bytes (32,768 for this game) in its `--save_dir`, or the run slips.
+  - There are no `--states` for a Game Boy movie.
+  - `--trace=FILE` writes movie-sync's own lines as `run.ref` has them: put side by side, the first read whose bytes
+    differ says where a run goes wrong.
 - First look at `run.ref`: if the run doesn't get to its end there, the core isn't the movie's.
   **The version matters:** Zero Mission's movie, made on 2.2.2, goes wrong after 170,000 frames on 2.3's
   core, whose only difference there is a new cartridge's save (FF, where 2.2.2 had 00).
@@ -457,6 +477,14 @@ tools/movie.py harness fitted.keys script.txt
 - **BizHawk's VBA-Next** was built once, in Nov 2014, with Microsoft's compiler, and its timing hangs on that: the
   source leaves open in which order a jump's three memory accesses are counted, and that compiler takes the last
   first. Built with another, the game runs slower and no run made on it plays: the build script writes the order out.
+  BizHawk 2's was built again in June 2017, with GCC, which takes them in the other order: Banjo-Kazooie: Grunty's
+  Revenge's run gets lost in the first world on the one and finishes the game on the other. Both want `--skip-bios` when
+  the movie's `SyncSettings.json` has `"SkipBios":true`.
+- **VisualBoyAdvance-rr has two GBA cores**, V7 (what most of its programs were built with) and V8. A movie says which by
+  what it leaves out: V8 has no lag reduction and no setting for a new save, so neither is in the movie's header.
+  Aria of Sorrow's Julius Mode (2014) is the first one made on V8 here.
+- **A `.vbm` with a reset** (Mario vs. Donkey Kong) is played in parts as the next but one below: `--part=2` on the
+  reference plays the first part unwritten, and `--save-out=FILE` writes the save the second starts with.
 - **GBAHawk** counts every cycle: an hour of a run takes about as long here, so leave it going on its own. It stops a
   frame in the middle of an instruction; a state (`--states`, since Jan 1, 2027) is of the next one, a few cycles on. It
   says a read of the buttons is from two bytes further on than here (`0x08010372` for `--reader=0x08010370`).
@@ -466,7 +494,9 @@ tools/movie.py harness fitted.keys script.txt
 - **A game that moves things by the time that has passed** (Super Monkey Ball Jr.: about 25 pictures a second, the ball
   moved by the clock; Duke Nukem Advance) drifts whatever the reads say. With states from its own core a run can still be looked at to its
   end; without them it's good for its first minute.
-- An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it).
+- An input script's keys reach the game a frame later in the app than in the harness (movie.py allows for it), and
+  two later where the frame buffer is always on (the pinball games, DK: King of Swing): `movie.py app --buffered`.
+  Without it DK's run dies in a waterfall 12 minutes in, though every read was matched.
 - **A movie that switches the console off and on** (Golden Sun: twice) is played in parts: `keys --part=1`, `--part=2`...,
   each on the reference with the same `--save=FILE`, which it starts with and leaves for the next. Keep a copy after
   each part: movie-sync, the app and `harvest.py` need the one the part starts with (cut to the size the game's own
@@ -487,7 +517,7 @@ tools/movie.py harness fitted.keys script.txt
   button; The Legacy of Goku II's) can be read off it, each row many times over. Check the reading by the pink rows, the
   frames where the game didn't read the buttons: on the right version's core they are its lag frames, every one. A row the
   reading misses shows up there as the first difference.
-- Not played: a `.vbm` that starts from a state or has a reset, and the gyro and tilt (buttons only).
+- Not played: a `.vbm` that starts from a state, and the gyro and tilt (buttons only).
 
 **What to do with a matched movie** is in the fixtures repository's `movies/README.md`, with where it's
 kept: look through it, then harvest a few cases from it with `tools/harvest.py` (a state a few seconds

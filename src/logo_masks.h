@@ -99,6 +99,7 @@ extern const LogoMask logoMaskDKE, logoMaskDKD, logoMaskDKJL, logoMaskDKJD;
  * lettering alone, without the kanji and the title picture behind it */
 extern const LogoMask logoMaskYSCE, logoMaskYSCP, logoMaskRSD, logoMaskYSCJ, logoMaskRSDJ;
 extern const LogoMask logoMaskKTT, logoMaskKTTJ; /* Kirby Tilt 'n' Tumble, KTT-1 */
+extern const LogoMask logoMaskTCG, logoMaskTCG2, logoMaskTCG2E; /* Pokemon Trading Card Game, TCG-7; Pokemon Card GB 2 and its translation, TCG2-7 */
 /* Tom and Jerry in Infurnal Escape (USA, Europe): the first title card's TOM and JERRY (TJ-1) */
 extern const LogoMask logoMaskTJ, logoMaskTJP;
 /* The Sims Bustin' Out (USA, Europe) and The Sims (Japan): the lettering painted into the title's glow (TSB-1) */
@@ -113,6 +114,9 @@ extern const LogoMask logoMaskPMDJ; /* Pokemon Mystery Dungeon: Red Rescue Team 
 extern const LogoMask logoMaskWL4, logoMaskGZDJ; /* Wario Land 4 (USA, Europe), WL4-1; Gojira: Kaijuu Dairantou Advance (Japan), GZD-1 */
 extern const LogoMask logoMaskPPG, logoMaskPPGP, logoMaskPPGJ; /* Pokemon Pinball (GBC), PPG-6 */
 extern const LogoMask logoMaskUY; /* Urban Yeti! */
+extern const LogoMask logoMaskSHS; /* Shining Soul */
+extern const LogoMask logoMaskSHS2; /* Shining Soul II, USA and Europe */
+extern const LogoMask logoMaskSHS2J; /* ... Japan */
 extern const LogoMask logoMaskACA; /* Ace Combat Advance */
 extern const LogoMask logoMaskMAD; /* Madden NFL 2005: the main menu's disc, MAD-1 */
 extern const LogoMask logoMaskMAD27; /* ... and the 2027 Edition's, with its red band, MAD-9 */

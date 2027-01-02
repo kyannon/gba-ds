@@ -3279,6 +3279,10 @@ bool emu_gb_state_keep(Emu* e, void* into, const void* from, bool vram, const Em
 	(void) e, (void) into, (void) from, (void) vram, (void) ram, (void) n;
 	return false;
 }
+uint16_t emu_gb_sp(Emu* e) {
+	(void) e;
+	return 0;
+}
 EmuGbMem emu_gb_mem(Emu* e) {
 	(void) e;
 	return (EmuGbMem) { 0 };

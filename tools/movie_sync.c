@@ -18,6 +18,8 @@
  *              from there. For a game that goes by finer timing than its reads (WarioWare's random numbers,
  *              Advance Wars 2's animations). OUT.loads lists them (the frame here, the state's file in OUT.d/),
  *              and tools/movie.py puts them in the scripts it makes
+ *   --wait=ADDR[,ADDR...]  a Game Boy game's waits for its sound, as the reference was given (movie_readers.h)
+ *   --trace=FILE   a line per frame here, as REF has them: with both, the first read where a watched byte differs
  *   --drift=N  the bytes of EWRAM that may differ (default 64)
  * HARNESS_BIOS=FILE: with that GBA BIOS, as the harness. Not needed: the built-in one has done as well, and
  * its states load in any case. The exception is a game that needs the movie's own states but always ends a frame
@@ -33,6 +35,7 @@
 #include <mgba/core/core.h>
 #include <mgba/core/interface.h>
 #include <mgba/internal/arm/arm.h>
+#include <mgba/internal/sm83/sm83.h>
 #include <mgba/internal/gba/serialize.h>
 
 /* (after mGBA's: its GBA_H, the screen's height, is the name of gba.h's guard) */
@@ -48,9 +51,36 @@
 
 static Emu emu;
 
+static uint16_t* reads;      /* the keys each of REF's reads got, */
+static uint8_t* readsWait;   /* and whether it was in one of the game's waits for its sound (--wait) */
+static long nReads, at;      /* (at: the reads made here, as REF counts them) */
+
+/* A Game Boy game's read, before it gets its keys: with --wait, which of REF's it is. A wait that lasts longer here than
+ * there gets nothing held until it's over; one that's over sooner leaves the rest of REF's out */
+static uint16_t gb_keys;
+static bool gb_waiting;
+static void gb_read(const struct SM83Core* cpu) {
+	if (readers.nOnly && readers.only[0] != cpu->pc) return;
+	uint16_t stack[12];
+	for (int i = 0; i < 12; ++i) stack[i] = (uint16_t) (emu_read8(&emu, (uint16_t) (cpu->sp + i * 2)) | emu_read8(&emu, (uint16_t) (cpu->sp + i * 2 + 1)) << 8);
+	bool wait = waits_in(stack, 12);
+	if (!wait)
+		while (at < nReads && readsWait[at]) ++at;
+	if (at >= nReads || (wait && !readsWait[at])) gb_keys = 0;
+	else gb_keys = reads[at++];
+	emu.core->setKeys(emu.core, gb_keys);
+	gb_waiting = wait;
+}
+
 static void keys_read(void* context) {
 	(void) context;
-	readers_read(((struct ARMCore*) emu.core->cpu)->gprs[15]);
+	/* (a Game Boy's: where it is in the ROM's two halves, whatever bank) */
+	if (emu.platform != mPLATFORM_GBA) {
+		readers_read(((struct SM83Core*) emu.core->cpu)->pc);
+		if (waits.n) gb_read(emu.core->cpu);
+	} else {
+		readers_read(((struct ARMCore*) emu.core->cpu)->gprs[15]);
+	}
 }
 
 typedef struct {
@@ -159,11 +189,12 @@ int main(int argc, char** argv) {
 	int nArg = 0, nWatch = 0;
 	uint32_t watch[MAX_WATCH];
 	long drop = 0, drift = 64;
-	const char* statesPath = NULL;
+	const char *statesPath = NULL, *tracePath = NULL;
 	for (int i = 1; i < argc; ++i) {
 		if (!strncmp(argv[i], "--drop=", 7)) drop = atol(argv[i] + 7);
-		else if (readers_option(argv[i])) continue;
+		else if (readers_option(argv[i]) || waits_option(argv[i])) continue;
 		else if (!strncmp(argv[i], "--states=", 9)) statesPath = argv[i] + 9;
+		else if (!strncmp(argv[i], "--trace=", 8)) tracePath = argv[i] + 8;
 		else if (!strncmp(argv[i], "--drift=", 8)) drift = atol(argv[i] + 8);
 		else if (!strncmp(argv[i], "--save=", 7)) save = argv[i] + 7;
 		else if (!strncmp(argv[i], "--watch=", 8)) {
@@ -183,8 +214,7 @@ int main(int argc, char** argv) {
 		perror(arg[1]);
 		return 1;
 	}
-	uint16_t* reads = NULL;
-	long nReads = 0, cap = 0, frame = 0;
+	long cap = 0, frame = 0;
 	long* readsAt = NULL; /* the reads up to the end of each line of REF */
 	long readsCap = 0;
 	Places there = { 0 }, here = { 0 };
@@ -192,6 +222,8 @@ int main(int argc, char** argv) {
 	while (fgets(line, sizeof(line), f)) {
 		char* s = line;
 		long passes = strtol(s, &s, 10);
+		bool wait = *s == 'w';
+		s += wait;
 		uint16_t keys = (uint16_t) strtoul(s, &s, 16);
 		uint8_t v[MAX_WATCH] = { 0 };
 		for (int i = 0; i < nWatch; ++i) v[i] = (uint8_t) strtoul(s, &s, 16);
@@ -207,8 +239,10 @@ int main(int argc, char** argv) {
 			if (nReads == cap) {
 				cap = cap ? cap * 2 : 1 << 16;
 				reads = realloc(reads, cap * sizeof(*reads));
-				if (!reads) return 1;
+				readsWait = realloc(readsWait, cap);
+				if (!reads || !readsWait) return 1;
 			}
+			readsWait[nReads] = wait;
 			reads[nReads++] = keys;
 		}
 		readsAt[frame - 1] = nReads;
@@ -216,7 +250,12 @@ int main(int argc, char** argv) {
 	fclose(f);
 
 	if (getenv("HARNESS_BIOS")) snprintf(emu_bios_path, sizeof(emu_bios_path), "%s", getenv("HARNESS_BIOS"));
+	setenv("GBADS_OPPOSITES", "1", 1); /* (a Game Boy movie may press LEFT with RIGHT; emu.c) */
 	if (!emu_open(&emu, arg[0], save, false)) return 1;
+	if (statesPath && emu.platform != mPLATFORM_GBA) {
+		fprintf(stderr, "--states is for GBA games: a Game Boy movie's reference writes none\n");
+		return 1;
+	}
 	struct mCoreCallbacks cb = { .keysRead = keys_read };
 	emu.core->addCoreCallbacks(emu.core, &cb);
 	f = fopen(arg[2], "w");
@@ -244,14 +283,25 @@ int main(int argc, char** argv) {
 		}
 	}
 	readers_frame();
-	long at = 0, n = 0, limit = frame + frame / 10 + 3600;
+	FILE* tf = tracePath ? fopen(tracePath, "w") : NULL;
+	long n = 0, limit = frame + frame / 10 + 3600;
 	while (at < nReads && n < limit) {
-		emu_frame_blind(&emu, reads[at]);
-		fprintf(f, "%03x\n", reads[at]);
-		at += readers_frame();
+		bool byRead = waits.n && emu.platform != mPLATFORM_GBA; /* (gb_read has given the keys) */
+		unsigned keys = byRead ? gb_keys : reads[at];
+		emu_frame_blind(&emu, keys);
+		if (byRead) keys = gb_keys;
+		fprintf(f, "%03x\n", keys);
+		int passes = readers_frame();
+		if (!byRead) at += passes;
 		uint8_t v[MAX_WATCH] = { 0 };
 		for (int i = 0; i < nWatch; ++i) v[i] = emu_read8(&emu, watch[i]);
 		++n;
+		if (tf) {
+			fprintf(tf, "%d%s %03x", passes, gb_waiting ? "w" : "", keys);
+			gb_waiting = false;
+			for (int i = 0; i < nWatch; ++i) fprintf(tf, " %02X", v[i]);
+			fputc('\n', tf);
+		}
 		/* the movie's next state, at the same read: the same memory, or loaded */
 		while (sf && !have && fread(&h, sizeof(h), 1, sf) == 1) {
 			if (memcmp(h.magic, "MOVIEST1", 8)) return 1;
@@ -287,6 +337,7 @@ int main(int argc, char** argv) {
 		place(&here, n, v, nWatch);
 	}
 	fclose(f);
+	if (tf) fclose(tf);
 	if (lf) {
 		fclose(lf);
 		printf("%ld of the movie's states looked at, %ld loaded\n", nStates, nLoads);

@@ -6,7 +6,10 @@
  *   BIOS     the GBA BIOS, for a movie made with it (others use the emulator's own)
  *   MOVIE    from power-on, with the battery save it carries if it has one (--save-out=FILE writes it out, 32 KB unless --save-size=N, for movie-sync and the app). Its header says how the emulator was set, which changes how long things take
  *   OUT      a line per frame: 1 if the game left the buttons unread, the keys, the byte at each ADDR
- *   --after  frames to play on with nothing held (a movie ends at its last press, before the ending) */
+ *   --after  frames to play on with nothing held (a movie ends at its last press, before the ending)
+ *   --part   of a movie that resets the console: the stretch to write down, from 1 (the ones before it are played first).
+ *            --save-out is then the battery save that part starts with
+ * Built with VBA_V8 (movie-ref-vba8): the emulator's other GBA core, which has no lag reduction and no save setting. */
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -24,11 +27,15 @@
 #include "gba/GBA.h"
 #include "gba/GBAGlobals.h"
 #include "gba/Flash.h"
+#include "gba/EEprom.h"
 #include "gba/RTC.h"
 
 /* ---- the movie, as the core asks for it ---- */
 static uint8* input;
 static long nFrames, nAll, at;
+static long partAt, part = 1, partNow = 1; /* the frame the part written down starts at (--part) */
+static const char* saveOut;
+static long saveSize;
 static uint32 movieId;
 
 static uint16 keys_at(long i) {
@@ -48,12 +55,32 @@ uint32 VBAMovieGetLastErrorInfo() { return 0; }
 void VBAMovieRead(int i, bool) { movieButtons[i] = i ? 0 : keys_at(at) & 0x3FF; }
 uint16 VBAMovieGetNextInputOf(int i, bool) { return i ? 0 : keys_at(at); }
 void VBAMovieWrite(int, bool) {}
-void VBAMovieResetIfRequested() {}
 void VBAMovieUpdateState() {}
 void VBAUpdateButtonPressDisplay() {}
 void VBAUpdateFrameCountDisplay() {}
 int VBAMovieFreeze(uint8**, uint32*) { return 0; }
 int VBAMovieUnfreeze(const uint8*, uint32) { return 0; }
+
+/* (movies of before 2008 only have the older mark, 0x400 on the frame after: movie.cpp fix_movie_old_reset) */
+static bool resets(long i) { return i && ((keys_at(i) & 0x800) || (keys_at(i + 1) & 0x400)); }
+
+static void save_out() {
+	if (!saveOut) return;
+	FILE* so = fopen(saveOut, "wb");
+	if (!so) return;
+	/* (a game's EEPROM or its SRAM / flash, whichever it has) */
+	if (eepromInUse) fwrite(eepromData, 1, saveSize ? saveSize : eepromSize, so);
+	else fwrite(flashSaveMemory, 1, saveSize ? saveSize : 0x8000, so);
+	fclose(so);
+	fprintf(stderr, "starts from a battery save: written to %s\n", saveOut);
+}
+
+/* (called as frame `at` begins, its buttons read, as the emulator's own does) */
+void VBAMovieResetIfRequested() {
+	if (!resets(at)) return;
+	if (++partNow == part) partAt = at, save_out();
+	CPUReset();
+}
 
 /* ---- the frame's end: the passes that read the buttons (movie_readers.h), and the bytes watched ---- */
 void gbaKeyRead() { readers_read(reg[15].I); } /* (called by GBAMemory.cpp: build-movie-ref-vba.sh) */
@@ -68,7 +95,7 @@ extern int systemRedShift, systemGreenShift, systemBlueShift;
 
 static void shot() {
 	char path[4096];
-	snprintf(path, sizeof(path), "%s.%07u.ppm", outPath, (unsigned) at);
+	snprintf(path, sizeof(path), "%s.%07u.ppm", outPath, (unsigned) (at - partAt));
 	FILE* f = fopen(path, "wb");
 	if (!f) return;
 	fprintf(f, "P6\n240 160\n255\n");
@@ -100,18 +127,23 @@ static void state() {
 	memcpy(s.vram, vram, sizeof(s.vram));
 	memcpy(s.iwram, internalRAM, sizeof(s.iwram));
 	memcpy(s.ewram, workRAM, sizeof(s.ewram));
-	states_write(at, 1, flashSaveMemory, flashSize, &s, sizeof(s));
+	states_write(at - partAt, 1, flashSaveMemory, flashSize, &s, sizeof(s));
 }
 
 void VBAMovieAfterEmulation() {
-	if (shots && at % shots == 0) shot();
+	if (partNow != part) {
+		readers_frame();
+		++at;
+		return;
+	}
+	if (shots && (at - partAt) % shots == 0) shot();
 	fprintf(out, "%d %03x", readers_frame(), keys_at(at) & 0x3FF);
 	for (int i = 0; i < nWatch; ++i) fprintf(out, " %02X", CPUReadByte(watch[i]));
 	fputc('\n', out);
 	/* (not in the middle of a BIOS call, what the interrupt goes back to, unless --bios-states: movie_sync.c puts the
 	 * game back in its own BIOS's wait) */
 	uint32 to = READ32LE(((u32*) &internalRAM[0x7F9C]));
-	if ((to >= 0x02000000 || states.bios) && states_due(outPath, at, armNextPC)) state();
+	if ((to >= 0x02000000 || states.bios) && states_due(outPath, at - partAt, armNextPC)) state();
 	++at;
 }
 
@@ -169,19 +201,19 @@ static uint32 le32(const uint8* p) {
 int main(int argc, char** argv) {
 	const char* arg[4] = { 0 };
 	int nArg = 0;
-	long after = 0, saveSize = 0x8000;
-	const char* saveOut = NULL;
+	long after = 0;
 	for (int i = 1; i < argc; ++i) {
 		if (!strncmp(argv[i], "--after=", 8)) after = atol(argv[i] + 8);
 		else if (readers_option(argv[i]) || states_option(argv[i])) continue;
 		else if (!strncmp(argv[i], "--save-out=", 11)) saveOut = argv[i] + 11;
 		else if (!strncmp(argv[i], "--save-size=", 12)) saveSize = atol(argv[i] + 12);
+		else if (!strncmp(argv[i], "--part=", 7)) part = atol(argv[i] + 7);
 		else if (!strncmp(argv[i], "--shots=", 8)) shots = atol(argv[i] + 8);
 		else if (nArg < 4) arg[nArg++] = argv[i];
 		else if (nWatch < 32) watch[nWatch++] = strtoul(argv[i], NULL, 0);
 	}
 	if (nArg < 4) {
-		fprintf(stderr, "usage: %s BIOS ROM.gba MOVIE.vbm OUT [--after=N] [--shots=N] [--reader=ADDR] [ADDR...]\n", argv[0]);
+		fprintf(stderr, "usage: %s BIOS ROM.gba MOVIE.vbm OUT [--after=N] [--part=N] [--shots=N] [--reader=ADDR] [ADDR...]\n", argv[0]);
 		return 1;
 	}
 	FILE* f = fopen(arg[2], "rb");
@@ -208,13 +240,25 @@ int main(int argc, char** argv) {
 	nFrames = le32(d + 0x0C);
 	if (nFrames > (n - (long) start) / 2) nFrames = (n - (long) start) / 2;
 	nAll = nFrames + after;
+	long p = 1;
+	for (long i = 1; i < nFrames; ++i)
+		if (resets(i) && p++ == part) {
+			nAll = i;
+			break;
+		}
+	if (p < part) {
+		fprintf(stderr, "%s: it has %ld part%s\n", arg[2], p, p > 1 ? "s" : "");
+		return 1;
+	}
 
 	/* as movie.cpp SetPlayEmuSettings and the Windows program's winFileRun set it up */
 	uint8 opt = d[0x17];
 	useBios = opt & 1;
 	skipBios = (opt & 2) != 0;
+#ifndef VBA_V8
 	memLagTempEnabled = !(opt & 0x10);
 	sramInitFix = (opt & 0x80) != 0;
+#endif
 	soundQuality = 1;
 	useOldFrameTiming = false;
 	if (!CPULoadRom(arg[1])) return 1;
@@ -240,15 +284,11 @@ int main(int argc, char** argv) {
 		}
 		utilGzClose(gz);
 		fclose(sf);
-		if (saveOut) {
-			FILE* so = fopen(saveOut, "wb");
-			if (so) fwrite(flashSaveMemory, 1, saveSize, so), fclose(so);
-			fprintf(stderr, "starts from a battery save: written to %s\n", saveOut);
-		}
+		if (part == 1) save_out();
 	}
 	systemCounters.lagged = systemCounters.laggedLast = true;
 	fprintf(stderr, "BIOS file %d, its intro skipped %d, lag reduction %d, new save %s, clock %d, save type %d, flash %X, %ld frames\n",
-	        wantBios, skipBios, !memLagTempEnabled, sramInitFix ? "FF" : "00", (opt & 4) != 0, (int) cpuSaveType, (int) flashSize, nFrames);
+	        wantBios, skipBios, (opt & 0x10) != 0, opt & 0x80 ? "FF" : "00", (opt & 4) != 0, (int) cpuSaveType, (int) flashSize, nFrames);
 	outPath = arg[3];
 	for (int i = 0; i < 0x10000; ++i)
 		systemColorMap32[i] = (i & 31) << systemRedShift | (i >> 5 & 31) << systemGreenShift | (i >> 10 & 31) << systemBlueShift;
@@ -259,6 +299,6 @@ int main(int argc, char** argv) {
 	}
 	while (at < nAll) theEmulator.emuCount = 250000, CPULoop(250000);
 	fclose(out);
-	readers_list(at);
+	readers_list(at - partAt);
 	return 0;
 }

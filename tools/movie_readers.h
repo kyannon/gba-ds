@@ -28,6 +28,32 @@ static int readers_option(const char* arg) {
 	return 1;
 }
 
+/* A Game Boy game's waits that last as long as the sound does (--wait=ADDR, the return address of the wait's own call of
+ * the game's frame): the two emulators give them a frame more or less, which moves every read after them. REF marks a
+ * read made in one (1w), and movie-sync gives each side's its own length */
+static struct {
+	uint16_t at[8];
+	int n;
+} waits;
+
+static int waits_option(const char* arg) {
+	if (strncmp(arg, "--wait=", 7)) return 0;
+	for (char* s = (char*) arg + 7; *s && waits.n < 8;) {
+		waits.at[waits.n++] = (uint16_t) strtoul(s, &s, 0);
+		if (*s != ',') break;
+		++s;
+	}
+	return 1;
+}
+
+/* whether a read is in one: its address among the first words of the stack */
+static int waits_in(const uint16_t* stack, int n) {
+	for (int i = 0; i < n; ++i)
+		for (int w = 0; w < waits.n; ++w)
+			if (stack[i] == waits.at[w]) return 1;
+	return 0;
+}
+
 static void readers_read(uint32_t pc) {
 	for (int i = 0; i < 32; ++i)
 		if (!readers.seen[i].n || readers.seen[i].pc == pc) {

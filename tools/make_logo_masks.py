@@ -39,6 +39,8 @@ full-screen title picture rather than drawn on a layer of their own.
         its title card, see rcr_jpn)
     tools/make_logo_masks.py SSS=B3GE.png  (Sigma Star Saga: the title frame at the logo's frame, see sss)
     tools/make_logo_masks.py SSF2=AXRE.png SSF2X=AXRJ.png  (Super Street Fighter II: the title frame, see ssf2)
+    tools/make_logo_masks.py TCG=c6ge.fg.png TCG2=cbav.fg.png TCG2E=cgmp.fg.png  (Pokemon Trading Card Game and
+        Pokemon Card GB 2, in Japanese and with the English translation: GBADS_LOGO_DEBUG's .fg.png, see tcg)
     tools/make_logo_masks.py PPG=cjng.fg.png  (Pokemon Pinball (GBC): GBADS_LOGO_DEBUG's .fg.png
         of its title at frame 300, layer 0, see ppg; Europe's PPGP=cjl9.fg.png and Japan's PPGJ=c9wf.fg.png
         are given with it)
@@ -51,6 +53,8 @@ full-screen title picture rather than drawn on a layer of their own.
         MAD27B, its picture with the disc: at 0x0831D9F0, colours at 0x0831D7F0, one pixel up and left too)
     tools/make_logo_masks.py ACA=BAEE.png ACAP=BAEE-start.png  (Ace Combat Advance: the title's frame with the
         lettering, 1090, and with PRESS START, 1490, see aca)
+    tools/make_logo_masks.py SHS=AHUE_L1.png  (Shining Soul: BG1 alone of the title at frame 900, `layershot`'s L1, see shs;
+        SHS2=AU2E_L1.png SHS2J=AU2J_L1.png the same of Shining Soul II, see shs2)
     tools/make_logo_masks.py MMBN6GE=BR5E-index.png ...  (Mega Man Battle Network 6: BG1's
         palette indices from tools/bg8_index.py, see mmbn6)
     tools/make_logo_masks.py NSU=BNSE.png NSU2=BNFE.png NSMW=BNWE.png SRR=A4AE.png SRRE=A4AX-logo.png DR3=B3RE.png
@@ -1968,6 +1972,19 @@ def ktt(a, lines=None):
     return out
 
 
+def tcg(a, last):
+    """Pokemon Trading Card Game's title and its sequel's (layer 0; the Game Boy's picture at 40,8): everything down to
+    row `last` but the background, the corner's colour reached from the picture's edges through itself (TCG-7, TCG2-7).
+    The same colour shut in by the logo (the Poke Ball's white, the letters' insides) is the logo's."""
+    box = np.zeros((H, W), bool)
+    box[8:152, 40:200] = True
+    lab, _ = ndimage.label((a == a[9, 41]).all(2) & box)
+    edge = set(np.unique(np.r_[lab[8, 40:200], lab[151, 40:200], lab[8:152, 40], lab[8:152, 199]])) - {0}
+    keep = box & ~np.isin(lab, list(edge))
+    keep[last + 1:, :] = False
+    return keep
+
+
 def ktt_usa(a):
     return ktt(a, (186, 200, 48, 64))
 
@@ -2581,7 +2598,43 @@ def tx3(a):
     return _keep_big(ndimage.binary_dilation(m) | (dark & near), 30)
 
 
-MASKS = (("TMNT", tmnt), ("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("LS2J", lambda a: ls2(a, japan=True)),
+def shs(a):
+    """Shining Soul (every release; the title's own layer, BG1): the teal lettering, painted over a golden sky, with a
+    pixel of the light rim the title has round it: its dark greens can't be read on the idle screen's grey without it
+    (SHS-1). The TM and the sky are left out; the lettering's blackest dots are see-through on the layer alone (magenta)."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    m = ((g - r >= 18) & (b - r >= 18)) | (a.max(axis=2) < 60) | ((r == 255) & (g == 0) & (b == 255))
+    m &= (ys > 6) & (ys < 97) & (xs > 30) & (xs < 211) & ~((xs > 181) & (ys > 86))
+    m = _parts(ndimage.binary_opening(m, np.ones((2, 2))) & m, 200)
+    return ndimage.binary_dilation(m)
+
+
+def shs2(a, up=0, kana=False):
+    """Shining Soul II (the title's own layer, BG1): the blue lettering with its grey side, and the gold and white numeral
+    II behind it, whose cap, pillars and base run into the glow behind them: those by their shapes. Japan's title is five
+    rows higher (up), with a line of Japanese in white and black under it (kana). The TM is left out (SHS2-1)."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luma = (r * 3 + g * 6 + b) / 10
+    ys, xs = np.mgrid[0:H, 0:W]
+    blue = (b - r > 45) & (ys < 118 - up) & ~((ys < 24 - up) & (xs < 40))
+    m = _parts(ndimage.binary_opening(blue, np.ones((2, 2))) & blue, 150)
+    for _ in range(5):  # the side and the line round it: darker than the glow
+        m |= ndimage.binary_dilation(m, np.ones((3, 3))) & (luma < 172) & (ys < 118 - up) & ~((xs > 190) & (ys > 96 - up))
+    shapes = Image.new("1", (W, H))
+    for p in (((91, 10), (146, 10), (148, 12), (148, 18), (140, 20), (138, 60), (132, 96), (105, 96), (100, 60), (96, 20), (89, 18), (89, 12)),
+              ((68, 90), (168, 90), (173, 94), (179, 111), (179, 117), (57, 117), (57, 111))):
+        ImageDraw.Draw(shapes).polygon([(x, y - up) for x, y in p], fill=1)
+    m |= np.asarray(shapes)
+    if kana:
+        box = (ys >= 109) & (ys <= 127) & (xs >= 50) & (xs <= 181)
+        k = ndimage.binary_dilation((luma < 120) & box, np.ones((3, 3))) & box
+        k = ndimage.binary_closing(np.pad(k, 8), np.ones((7, 9)))[8:-8, 8:-8]
+        m |= _parts(ndimage.binary_fill_holes(k), 60)
+    return _parts(m, 200)
+
+
+MASKS = (("SHS", shs), ("SHS2", shs2), ("SHS2J", lambda a: shs2(a, 5, True)), ("TMNT", tmnt), ("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("LS2J", lambda a: ls2(a, japan=True)),
          ("NSU", nsu), ("NSU2", nsu2), ("NSMW", nsmw), ("SRR", lambda a: srr(a, FRAMES["SRRE"])), ("DR3", dr3), ("TX3", tx3),
          ("MMBN2J", bn2_jpn), ("SRC", sega_rally), ("SA2", sonic2), ("SA2J", sonic2),
          ("FF12", lambda a: ff12(a, FRAMES["FF12W"], FRAMES["FF12B"])),
@@ -2608,7 +2661,8 @@ MASKS = (("TMNT", tmnt), ("LS2", lambda a: ls2(a, usa=True)), ("LS2P", ls2), ("L
          ("DKE", dk), ("DKD", dk), ("DKJL", dk_jpn), ("DKJD", lambda a: dk_jpn(a, light=False)),
          ("YSCJ", ysc_jpn), ("RSDJ", rsd_jpn),
          ("YSCE", ysc), ("YSCP", ysc), ("RSD", rsd),
-         ("KTT", ktt_usa), ("KTTJ", ktt),
+         ("KTT", ktt_usa), ("KTTJ", ktt), ("TCG", lambda a: tcg(a, 119)), ("TCG2", lambda a: tcg(a, 112)),
+         ("TCG2E", lambda a: tcg(a, 112)),
          ("TJ", tj), ("TJP", tj),
          ("MPL", lambda a: mpl(a, FRAMES["MPLL"])), ("MPLP", lambda a: mpl_eur(a, FRAMES["MPLPL"])),
          ("M3", lambda a: mother3(a, FRAMES["M3L"])), ("PMDJ", lambda a: pmd_jpn(a, FRAMES["PMDJL"])),

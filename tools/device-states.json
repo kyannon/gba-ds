@@ -5621,6 +5621,89 @@
     "2": ["jp-red-start.ss", "Japan, the Red field over both screens; START, then the menu on the bottom one (PPG-2 to PPG-5)"],
     "3": ["jp-blue-start.ss", "Japan, the Blue field over both screens (PPG-2 to PPG-4)"]
    }
+  },
+  "pokemon-trading-card-game": {
+   "Pokemon Trading Card Game (USA, Australia) (SGB Enhanced) (GB Compatible)": {
+    "1": ["us-hand.ss", "Choosing your Pokemon from your hand: Staryu's card, then its Pokedex text after 5 seconds. DOWN: Seaking's card at once, from its first page. A: PLAY and CHECK, the card stays (TCG-1, TCG-2, TCG-6)"],
+    "2": ["us-menu.ss", "The duel's menu: Goldeen, your Active Pokemon, with its HP and Energy (TCG-3)"],
+    "3": ["us-atk.ss", "The Attack menu: Goldeen's card (its attack has no text) (TCG-4)"],
+    "4": ["us-area.ss", "Choosing a Pokemon to attach Energy to: the one under the cursor, as you move UP and DOWN (TCG-5)"],
+    "5": ["us-inplay.ss", "In Play Area: the opponent's Machop. DOWN: your Goldeen. LEFT, on a pile or a hand: the last card stays (TCG-5)"],
+    "6": ["us-deck.ss", "Deck building, on Metapod: four pages, 5 seconds each (overview, Stiffen, Stun Spore, Pokedex text). B, on the row of types: the logo. DOWN: the card again (TCG-1, TCG-2, TCG-7)"],
+    "7": ["us-conf.ss", "The deck's own list: Lightning Energy. A: its page opens in the game too (TCG-1, TCG-6)"],
+    "8": ["us-cards.ss", "Your card list: Ivysaur. B, on the row of types: the logo. B twice more, back to the lab: the logo (TCG-1, TCG-7)"],
+    "9": ["us-new-active.ss", "Mitch's turn, your Rattata knocked out: Diglett, the one to choose. DOWN: Magnemite. A: the logo, until your turn's menu: the one you chose (TCG-3, TCG-5, TCG-7)"]
+   },
+   "Pokemon Trading Card Game (Europe) (En,Fr,De) (SGB Enhanced) (GB Compatible)": {
+    "1": ["cfas-hand.ss", "The hand: Staryu's card, as you move UP and DOWN the card under the cursor (TCG-1, TCG-2)"],
+    "2": ["cfas-menu.ss", "The duel's menu: Goldeen, your Active Pokemon (TCG-3)"],
+    "3": ["cfas-area.ss", "Choosing a Pokemon: the one under the cursor (TCG-5)"],
+    "4": ["cfas-deck.ss", "Deck building: the card under the cursor (TCG-1)"]
+   },
+   "Pokemon Trading Card Game (Europe) (En,Fr,De) (Rev 1) (SGB Enhanced) (GB Compatible)": {
+    "1": ["c30y-hand.ss", "The hand: Staryu's card, as you move UP and DOWN the card under the cursor (TCG-1, TCG-2)"],
+    "2": ["c30y-menu.ss", "The duel's menu: Goldeen, your Active Pokemon (TCG-3)"],
+    "3": ["c30y-area.ss", "Choosing a Pokemon: the one under the cursor (TCG-5)"],
+    "4": ["c30y-deck.ss", "Deck building: the card under the cursor (TCG-1)"]
+   },
+   "Pokemon Trading Card Game (Europe) (En,Es,It) (SGB Enhanced) (GB Compatible)": {
+    "1": ["clbb-hand.ss", "The hand: Staryu's card, as you move UP and DOWN the card under the cursor (TCG-1, TCG-2)"],
+    "2": ["clbb-menu.ss", "The duel's menu: Goldeen, your Active Pokemon (TCG-3)"],
+    "3": ["clbb-area.ss", "Choosing a Pokemon: the one under the cursor (TCG-5)"],
+    "4": ["clbb-deck.ss", "Deck building: the card under the cursor (TCG-1)"]
+   },
+   "Pokemon Trading Card Game (Europe) (En,Es,It) (Rev 1) (SGB Enhanced) (GB Compatible)": {
+    "1": ["clvo-hand.ss", "The hand: Staryu's card, as you move UP and DOWN the card under the cursor (TCG-1, TCG-2)"],
+    "2": ["clvo-menu.ss", "The duel's menu: Goldeen, your Active Pokemon (TCG-3)"],
+    "3": ["clvo-area.ss", "Choosing a Pokemon: the one under the cursor (TCG-5)"],
+    "4": ["clvo-deck.ss", "Deck building: the card under the cursor (TCG-1)"]
+   }
+  },
+  "pokemon-card-gb-2": {
+   "Pokemon Card GB 2 - GR Dan Sanjou! (Japan)": {
+    "1": ["jp-hand.ss", "Without the translation. The hand: Water Energy in Japanese. DOWN four times: Seaking, two pages (TCG2-1, TCG2-2)"],
+    "2": ["jp-deck.ss", "Without the translation. Deck building: Charmander, then the next card as you move. B, on the row of types: the logo. DOWN: the card again (TCG2-1, TCG2-7)"],
+    "3": ["en-menu.ss", "With the translation. The duel's menu: Dratini with its HP. Attack with it: the card stays, then the logo from the opponent's banner until your next menu, where its HP is lower (TCG2-3, TCG2-6, TCG2-7, TCG2-9)"],
+    "4": ["en-atk-text.ss", "With the translation. The Attack menu on Flamethrower: its text first, then Charmeleon's other pages. UP, on Slash: the overview first (TCG2-4)"],
+    "5": ["en-inplay.ss", "With the translation. In Play Area: the opponent's Hitmonchan (TCG2-5)"],
+    "6": ["en-booster.ss", "With the translation. A booster pack: Grass Energy, then each card as you move. B: back with Aaron, the logo (TCG2-1, TCG2-7)"],
+    "7": ["en-deck.ss", "With the translation. Deck building: Charmander, three pages. B, on the row of types: the logo. DOWN: the card again (TCG2-1, TCG2-2, TCG2-7)"],
+    "8": ["en-cards.ss", "With the translation. The Mini-Com's card catalogue: Fire Energy (TCG2-1)"]
+   }
+  },
+  "shining-soul": {
+   "Shining Soul (USA)": {
+    "1": ["us-wizard.ss", "Town, with the Wizard: the Status page in the middle of the second screen, without the text box at the bottom, the faces with the arrow there (points to spend), HP and SP on it and not on the game screen (SHS-2, SHS-3). START, Left, A, your own Status page: the Item page; B: the Status page again (SHS-5, SHS-6)."],
+    "2": ["us-hit.ss", "A dungeon: no faces with \"No\" on the page. Don't press anything: each hit shows on the second screen's HP at once, 26, 20, 13, 0 (SHS-2, SHS-3)."],
+    "3": ["us-travel.ss", "Leaving the town: walk left and down through the gate. Both screens close to a box; the land's picture: the logo; the floor's name: the second screen black; the first floor: the page (SHS-6, SHS-7)."],
+    "4": ["us-white.ss", "The last boss's end: don't press anything: both screens go to white and back together. Loaded here there's no page yet, so the logo is under the live HP (SHS-6, SHS-7)."],
+    "5": ["us-dragonute.ss", "Three-figure HP, MAX and MASTER on the page (SHS-2, SHS-3)."],
+    "6": ["us-ending.ss", "After the last boss: walk left and up to the end: the logo through the ending and the credits (SHS-7)."]
+   },
+   "Shining Soul (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-german.ss", "In German, as USA slot 1."],
+    "2": ["eu-spanish.ss", "In Spanish, as USA slot 1."]
+   },
+   "Shining Soul (Japan)": {
+    "1": ["jp-play.ss", "As USA slot 1, with the Warrior, who has no SP bar."]
+   }
+  },
+  "shining-soul-ii": {
+   "Shining Soul II (USA)": {
+    "1": ["us-sorceress.ss", "In bed: the Status page in the middle, without the text box, with live HP, SP, and SOUL; none of them on the game screen (SHS2-2, SHS2-3). START, Left, A, your own Status page: black with the game, then the Item page; B: the Status page again (SHS2-5, SHS2-6)."],
+    "2": ["us-sp.ss", "Stand still: SP fills up on the second screen. Attack, and hold A to charge: SP and SOUL follow (SHS2-3)."],
+    "3": ["us-door.ss", "Don't press anything for a second: HP, SP, and SOUL never show on the game screen as they come up (SHS2-3). Then hold Down: through two doors. The second screen cuts to black with the game at each (SHS2-6)."],
+    "4": ["us-boss.ss", "A boss fight: live HP, SP, and SOUL over the logo, as no page was taken before this state; coming from play, the last page stays. The game doesn't let you choose Status here (SHS2-4)."],
+    "5": ["us-travel.ss", "Hold Down out of the town: the land's picture: the logo. Pick a place: the page again (SHS2-6, SHS2-7)."],
+    "6": ["us-stars.ss", "The last fight's end: don't press anything: the logo once the HUD goes (SHS2-7)."]
+   },
+   "Shining Soul II (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-german.ss", "In German, in the forest at the start: with your own Status page, the logo, as the game doesn't let you choose Item here (SHS2-5)."],
+    "2": ["eu-italian.ss", "In Italian, as USA slot 1, in the castle."]
+   },
+   "Shining Soul II (Japan)": {
+    "1": ["jp-play.ss", "As USA slot 1, in the castle."]
+   }
   }
  }
 }

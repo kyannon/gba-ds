@@ -12,7 +12,7 @@ It gives GBA games a second screen, which was originally inspired by the DS Cast
 
 GBA DS pulls this off not by porting the games to the Nintendo DS, but by running an extra copy (or more) of the game at once. You play the "real" one while a hidden copy follows along. GBA DS can then use that copy to open the map or the status page, take a picture of it, and display it on the second screen. Your own game never pauses, and nothing gets pressed for you. When the pause menu isn't useful, GBA DS can split up the picture instead, giving the action a full-screen view with health bars, timers, or minimaps on the second screen. (GBA DS can even run games live on both screens – check out the pinball games!)
 
-Everything on the second screen is the game's own art, not something we drew on top. **205 games** are supported so far, plus some official support for translation patches and romhacks. It can run your other GBA or GB/GBC games, too, keeping the other screen blank.
+Everything on the second screen is the game's own art, not something we drew on top. **209 games** are supported so far, plus some official support for translation patches and romhacks. It can run your other GBA or GB/GBC games, too, keeping the other screen blank.
 
 ## Why is this different from PokeDaisy or [insert other dual-screen companion app here]?
 
@@ -75,7 +75,7 @@ True dual-screen play: pinball tables, tennis courts, and Pac-Man arenas stretch
 
 ### And more!
 
-There's more: first-person shooters, role-playing games, strategy games, card games, and others. **[See all 205 compatible games](https://github.com/kyannon/gba-ds/wiki/Compatible-games)**, or read the **[guide to all the features](https://github.com/kyannon/gba-ds/wiki/Features)**.
+There's more: first-person shooters, role-playing games, strategy games, card games, and others. **[See all 209 compatible games](https://github.com/kyannon/gba-ds/wiki/Compatible-games)**, or read the **[guide to all the features](https://github.com/kyannon/gba-ds/wiki/Features)**.
 
 ## How do I get it?
 

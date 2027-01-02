@@ -338,7 +338,9 @@ static void map_show_new(bool fresh) {
 	bool stillChanged = false;
 	stillStale = map_anim();
 	if (!stillStale) stillChanged = update_still();
-	int first = pages ? second_page() : 0;
+	/* (a profile that says which page is up, by what the player has open: that one at once, not the first for a frame) */
+	const MapProfile* mp = sec.mc ? mapcap_profile(sec.mc) : NULL;
+	int first = pages || (mp && mp->holdPage) ? second_page() : 0;
 	upload_map_frame(map_anim() ? first : STILL_IDX);
 	if (sec.debug) fprintf(stderr, "frame %llu: map %s (%d frame(s) %d apart%s)\n", (unsigned long long) sec.frame, fresh ? "updated" : "from the save state",
 	                   sec.mapRes.nFrames, sec.mapRes.frameStep, stillStale ? "" : stillChanged ? ", still changed" : ", still unchanged");
@@ -400,7 +402,10 @@ static void map_refresh_step(void) {
 			sec.refresh.refreshAt = -1;
 			if (sec.debug) fprintf(stderr, "frame %llu: room transition\n", (unsigned long long) sec.frame);
 		}
-		if (sec.mapShownIdx >= 0 && (sec.frame % 30 == 0 || second_map_faded()) && mapcap_in_menu(sec.mc, sec.emu)) {
+		const MapProfile* mp = mapcap_profile(sec.mc);
+		int soon = mp ? mp->menuSoon : 0;
+		if (soon) sec.menuHeld = sec.mapShownIdx >= 0 && mapcap_in_menu(sec.mc, sec.emu) ? sec.menuHeld + 1 : 0;
+		if (sec.mapShownIdx >= 0 && (soon ? sec.menuHeld >= soon : (sec.frame % 30 == 0 || second_map_faded()) && mapcap_in_menu(sec.mc, sec.emu))) {
 			/* quit to the title: the map belongs to the old session */
 			mapcap_forget_play(sec.mc);
 			sec.mapShownIdx = -1;
@@ -794,7 +799,7 @@ void second_state_load(const uint8_t* b, size_t n) {
 	if (hud.hudProf && hud.hudProf->hud.card.tile && (d = blob_find(b, n, "CARD", &sz)) && sz == 4 + sizeof(hud.cardBest)) {
 		hud.cardScore = (int) rd32(d);
 		memcpy(hud.cardBest, d + 4, sizeof(hud.cardBest));
-		card_backdrop();
+		hud_card_loaded();
 	}
 	if (hud.hudProf && hud.hudProf->hud.statePic && (d = blob_find(b, n, "HUDP", &sz)) && sz == sizeof(hud.hudPx))
 		hud_state_picture_loaded(d);

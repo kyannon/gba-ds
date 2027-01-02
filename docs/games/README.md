@@ -177,6 +177,8 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Yoshi Topsy-Turvy (Yoshi's Universal Gravitation in Europe, Yoshi no Banyuuinryoku in Japan)](yoshi-topsy-turvy.md) | YTT | `KYGE` `KYGP` `KYGJ` |
 | [Kirby Tilt 'n' Tumble (Korokoro Kirby in Japan)](kirby-tilt-n-tumble.md) | KTT | `c8kl` `c49u` |
 | [Pokémon Pinball (Game Boy Color)](pokemon-pinball-gbc.md) | PPG | `cjng` `cjl9` `c9wf` |
+| [Pokémon Trading Card Game](pokemon-trading-card-game.md) | TCG | `c6ge` `cfas` `c30y` `clbb` `clvo` |
+| [Pokémon Card GB 2: GR Dan Sanjou!](pokemon-card-gb-2.md) | TCG2 | `cbav` `cgmp` |
 | [Mega Man Zero (Rockman Zero in Japan)](mega-man-zero.md) | MMZ | `AZCE` `ARZJ` |
 | [Mega Man Zero 2 (Rockman Zero 2 in Japan)](mega-man-zero-2.md) | MMZ2 | `A62E` `A62P` `A62J` |
 | [Mega Man Zero 3 (Rockman Zero 3 in Japan)](mega-man-zero-3.md) | MMZ3 | `BZ3E` `BZ3P` `BZ3J` |
@@ -209,6 +211,8 @@ One file per supported game: what GBA DS shows on each screen, as numbered rules
 | [Jurassic Park III: Island Attack](jurassic-park-iii-island-attack.md) | JPIA | `AJQE` + 2 |
 | [Ace Combat Advance](ace-combat-advance.md) | ACA | `BAEE` |
 | [Madden NFL 2005](madden-nfl-2005.md) | MAD | `BMFE` |
+| [Shining Soul](shining-soul.md) | SHS | `AHUE` + 2 |
+| [Shining Soul II](shining-soul-ii.md) | SHS2 | `AU2E` + 2 |
 
 ## General rules
 

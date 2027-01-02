@@ -28,4 +28,4 @@ Every game also follows the [general rules](README.md#general-rules) (GEN-1 onwa
 
 - Europe and Japan have one moment of play (an early room), the pause screen and the file menu. The USA's game was looked at on both screens in a recorded run (Kriole's 100% souls, 25 minutes), every area and boss to The End (a picture every 2.5 seconds: Dec 29, 2026). The closing scene in Europe and Japan goes by the same code and their own addresses for its pictures, not played.
 - In the Chaotic Realm the game's own map stays at its entrance, and so does ours: the realm isn't on it.
-- The other endings, Julius Mode and Boss Rush haven't been tried.
+- Julius Mode was looked at on both screens in a recorded run of the USA's release (hellagels, KSeptuple, and Pike's, 26 minutes: Jan 2, 2027), to Graham's last form. The other endings and Boss Rush haven't been tried.

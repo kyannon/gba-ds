@@ -2,6 +2,12 @@
 
 ## v2.0.1 (not yet released)
 
+### New games
+- **Pokémon Trading Card Game** (Game Boy Color; USA, Europe): the second screen shows the full card under your cursor, with every page of its details, in duels, booster packs, and deck building. In the duel menu, it shows your Active Pokémon. In the Attack menu, it shows the attack you're on. Turn on Game Boy Color games in Settings > System > ROM folders to see it in the list. Not yet tried: the Card Album, the printer, and link duels.
+- **Pokémon Card GB 2: GR Dan Sanjou!** (Game Boy Color; Japan): the same as Pokémon Trading Card Game. The English fan translation works too, with its own logo. Not yet tried: the Card Album, the printer, the Gift Center, the Black Box, and link duels.
+- **Shining Soul** (USA, Europe, and Japan): the Status page from the START menu is on the second screen while you play, with your HP live on it instead of over the game. Open the Status page yourself, and the second screen shows your items instead. It fades with the game. The title, the story, and the ending show the logo. Not yet tried: link play.
+- **Shining Soul II** (USA, Europe, and Japan): the Status page from the START menu is on the second screen while you play, with your HP, SP, and SOUL live on it instead of over the game. Open the Status page yourself, and the second screen shows your items instead. It fades with the game. In a boss fight the game locks its Status page, so your strength and skills stay as they were before it. The title, the story, and the ending show the logo. Not yet tried: the Colosseum and link play.
+
 ### Changes
 - **Full filename:** Settings > System > Game names can now show each ROM's exact filename in the game list, so romhacks of the same game no longer all have the same name.
 
