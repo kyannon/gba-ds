@@ -34290,7 +34290,7 @@ static const MapProfile profiles[] = {
 			.mapBelow = true,
 			.logoBelow = true, /* (till the first page) */
 			.black = true,
-			.fadeLit = shs_lit, .fadeLitHud = true,
+			.fadeLit = shs_fade, .fadeLitHud = true,
 		},
 		/* the title's lettering, cut out of its sky (SHS-1); Europe's comes after its languages */
 		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSHS },
