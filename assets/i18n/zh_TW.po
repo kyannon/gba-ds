@@ -2912,8 +2912,11 @@ msgstr "系統"
 msgid "System language %s"
 msgstr "系統語言 %s"
 
-msgid "Tags in a ROM's file name, like (USA) or (En,Fr,De)."
-msgstr "ROM 檔名裡的標籤，例如 (USA) 或 (En,Fr,De)。"
+msgid "Full filename"
+msgstr "完整檔案名稱"
+
+msgid "Full filename shows each ROM's exact filename, so you can tell romhacks of the same game apart."
+msgstr "「完整檔案名稱」會原樣顯示每個 ROM 的檔案名稱，同一遊戲的不同改版也能看出不同。"
 
 msgid "Take screenshot"
 msgstr "截圖"

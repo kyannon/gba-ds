@@ -790,6 +790,292 @@
    ]
   },
   {
+   "id": "cva-us-full-filename",
+   "kind": "library",
+   "rom": "A2CE",
+   "rules": [
+    "GEN-33"
+   ],
+   "rom_files": {
+    "Castlevania - Aria of Sorrow (Alucard Edition).zip": "A2CE",
+    "Castlevania - Aria of Sorrow (USA) (En,Fr,De) [Hack by A Long Name - Harder Castle - Part One v1.2].zip": "A2CE",
+    "Castlevania - Aria of Sorrow (USA) (En,Fr,De) [Hack by A Long Name - Harder Castle - Part Two v1.2].zip": "A2CE",
+    "castlevania_aria_of_sorrow_no_souls_edition_beta_3.zip": "A2CE"
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ],
+    [
+     300,
+     1490,
+     420,
+     1520
+    ]
+   ],
+   "desc": "four romhacks of one game (copies of it under romhacks' file names) beside the game: Settings > System > Game names switched to Full filename, and back on the list each has its ROM's exact filename without the extension, underscores and tags kept; a long one is cut in its middle in the list and whole, on two lines, on the preview",
+   "input": [
+    [
+     30,
+     "SELECT"
+    ],
+    [
+     34,
+     "-"
+    ],
+    [
+     40,
+     "L"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     50,
+     "DOWN"
+    ],
+    [
+     54,
+     "-"
+    ],
+    [
+     60,
+     "DOWN"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     70,
+     "DOWN"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     80,
+     "DOWN"
+    ],
+    [
+     84,
+     "-"
+    ],
+    [
+     90,
+     "RIGHT"
+    ],
+    [
+     94,
+     "-"
+    ],
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     110,
+     "B"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     140,
+     "DOWN"
+    ],
+    [
+     144,
+     "-"
+    ],
+    [
+     150,
+     "DOWN"
+    ],
+    [
+     154,
+     "-"
+    ]
+   ],
+   "shots": {
+    "list-plain": 24,
+    "full-filename-row": 106,
+    "list-full": 130,
+    "list-full-long": 170
+   },
+   "checks": [
+    {
+     "type": "log",
+     "rule": "GEN-33",
+     "what": "kept as file",
+     "match": "^setting: name_tags = file"
+    }
+   ],
+   "golden": [
+    "list-plain",
+    "full-filename-row",
+    "list-full",
+    "list-full-long"
+   ]
+  },
+  {
+   "id": "cva-us-full-filename-grid",
+   "kind": "library",
+   "rom": "A2CE",
+   "rules": [
+    "GEN-33"
+   ],
+   "rom_files": {
+    "Castlevania - Aria of Sorrow (Alucard Edition).zip": "A2CE",
+    "Castlevania - Aria of Sorrow (USA) (En,Fr,De) [Hack by A Long Name - Harder Castle - Part One v1.2].zip": "A2CE",
+    "Castlevania - Aria of Sorrow (USA) (En,Fr,De) [Hack by A Long Name - Harder Castle - Part Two v1.2].zip": "A2CE",
+    "castlevania_aria_of_sorrow_no_souls_edition_beta_3.zip": "A2CE"
+   },
+   "golden_mask": [
+    [
+     700,
+     720,
+     1024,
+     768
+    ],
+    [
+     300,
+     1490,
+     420,
+     1520
+    ]
+   ],
+   "desc": "the same list with Full filename in two columns, then three: two lines a tile, a long name cut in its middle; then Game options, headed by the filename, cut in its middle",
+   "config": {
+    "name_tags": "file"
+   },
+   "input": [
+    [
+     40,
+     "X"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     70,
+     "X"
+    ],
+    [
+     74,
+     "-"
+    ],
+    [
+     100,
+     "RIGHT"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     110,
+     "RIGHT"
+    ],
+    [
+     114,
+     "-"
+    ],
+    [
+     130,
+     "Y"
+    ],
+    [
+     134,
+     "-"
+    ]
+   ],
+   "shots": {
+    "grid-full": 64,
+    "grid3-full": 94,
+    "options-full": 200
+   },
+   "golden": [
+    "grid-full",
+    "grid3-full",
+    "options-full"
+   ]
+  },
+  {
+   "id": "cva-us-full-filename-strip",
+   "kind": "library",
+   "rom": "A2CE",
+   "rules": [
+    "GEN-33"
+   ],
+   "rom_files": {
+    "Castlevania - Aria of Sorrow (Alucard Edition).zip": "A2CE",
+    "Castlevania - Aria of Sorrow (USA) (En,Fr,De) [Hack by A Long Name - Harder Castle - Part One v1.2].zip": "A2CE",
+    "Castlevania - Aria of Sorrow (USA) (En,Fr,De) [Hack by A Long Name - Harder Castle - Part Two v1.2].zip": "A2CE",
+    "castlevania_aria_of_sorrow_no_souls_edition_beta_3.zip": "A2CE"
+   },
+   "golden_mask": [
+    [
+     880,
+     235,
+     1080,
+     280
+    ],
+    [
+     0,
+     285,
+     1080,
+     305
+    ]
+   ],
+   "desc": "Full filename on a single display: the strip over the list has the filename too",
+   "config": {
+    "layout": "single",
+    "single_layout": "off",
+    "show_rom_path": 1,
+    "update_check": 0,
+    "name_tags": "file"
+   },
+   "env": {
+    "GBADS_WINDOW": "1080x2400"
+   },
+   "input": [
+    [
+     40,
+     "DOWN"
+    ],
+    [
+     44,
+     "-"
+    ],
+    [
+     50,
+     "DOWN"
+    ],
+    [
+     54,
+     "-"
+    ]
+   ],
+   "shots": {
+    "strip-full": 90
+   },
+   "golden": [
+    "strip-full"
+   ]
+  },
+  {
    "id": "cva-us-menu-after-play",
    "rom": "A2CE",
    "state": "castlevania-aria-of-sorrow/us-play.ss",

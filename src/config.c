@@ -109,7 +109,7 @@ void config_defaults(Config* c) {
 	c->autoLoad = true;
 	c->updateCheck = true;
 	c->showAll = false;
-	c->nameTags = false;
+	c->nameTags = NT_PLAIN;
 	strcpy(c->raMode, "auto");
 	strcpy(c->raSystemCfg, "/storage/.config/system/configs/system.cfg");
 	c->homeButton = -1;
@@ -429,7 +429,10 @@ static bool set_option(Config* c, const char* key, const char* val) {
 			return true;
 		}
 	}
-	BOOL("name_tags", nameTags)
+	if (!strcmp(key, "name_tags")) { /* 0, 1 or file (GEN-33) */
+		c->nameTags = !strcmp(val, "file") ? NT_FILE : parse_bool(val) ? NT_TAGS : NT_PLAIN;
+		return true;
+	}
 	STR("retroachievements", raMode)
 	BOOL("ra_hardcore", raHardcore)
 	STR("ra_username", raUser)
@@ -638,7 +641,7 @@ static const SettingChoice chAccent[] = {
 };
 static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
 static const SettingChoice chShown[] = { { "0", "Supported games only", 0 }, { "1", "All games", 1 } };
-static const SettingChoice chTags[] = { { "0", "Plain", 0 }, { "1", "With tags, like (USA)", 1 } };
+static const SettingChoice chTags[] = { { "0", "Plain", NT_PLAIN }, { "1", "With tags, like (USA)", NT_TAGS }, { "file", "Full filename", NT_FILE } };
 static const SettingChoice chLogos[] = { { "pixelated", "Pixelated", CL_PIXELATED }, { "full", "Full detail", CL_FULL }, { N_("off"), "Not used", CL_OFF } };
 static const SettingChoice chMapScale[] = { { "same", "Same as game screen", 0 }, { "integer", "Pixel perfect", 0 }, { "fit", "Fit to screen", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
 static const SettingChoice chScale[] = { { "integer", "Pixel perfect", 0 }, { "fit", "Fit to screen", 0 }, { "zoom", "Zoom", 0 }, { "stretch", "Stretch", 0 }, { "edges", "Edge stretch", 0 } };
@@ -691,7 +694,7 @@ static const Setting settingsTable[] = {
 	{ "show_all", "Games shown", SF_BOOL, OFFB(showAll), ARR(chShown), 0, 0, 0, NULL, "Games without second-screen support play on one screen." },
 	{ "scan_gb", "Game Boy games", SF_BOOL, OFFB(scanGb), ARR(chOnOff), 0, 0, 0, NULL, "List the games in your Game Boy folder." },
 	{ "scan_gbc", "Game Boy Color games", SF_BOOL, OFFB(scanGbc), ARR(chOnOff), 0, 0, 0, NULL, "List the games in your Game Boy Color folder." },
-	{ "name_tags", "Game names", SF_BOOL, OFFB(nameTags), ARR(chTags), 0, 0, 0, NULL, "Tags in a ROM's file name, like (USA) or (En,Fr,De)." },
+	{ "name_tags", "Game names", SF_INT, OFFB(nameTags), ARR(chTags), 0, 0, 0, NULL, "Full filename shows each ROM's exact filename, so you can tell romhacks of the same game apart." },
 	{ "show_all_options", "Always show all options", SF_BOOL, OFFB(showAllOptions), ARR(chOnOff), 0, 0, 0, NULL, "Every Settings tab opens with its advanced options showing." },
 	{ "save_on_quit", "Save on quit", SF_BOOL, OFFB(autoSave), ARR(chOnOff), 0, 0, 0, NULL, "Closing a game saves where you are." },
 	{ "auto_load", "Auto-load", SF_BOOL, OFFB(autoLoad), ARR(chOnOff), 0, 0, 0, NULL, "Starting a game picks up where you closed it." },
