@@ -7462,12 +7462,19 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				if (debug) fprintf(stderr, "hotkey: %s\n", hotkeyNames[i]);
 				switch (i) {
 				case HK_QUIT:
-					if (ui_confirm_quit(game_under, NULL)) exitTo = GAME_QUIT_APP, done = true; /* (asked first: issue #112) */
+					exitTo = GAME_QUIT_APP, done = true; /* (at once, nothing asked: GEN-43) */
 					break;
 				/* (Close game: back to the game list; started straight into a
 				 * game, by a launcher or --rom, there is none: it closes GBA DS, asked first) */
 				case HK_GAME:
-					if (fromLibrary || ui_confirm_quit(game_under, NULL)) exitTo = fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP, done = true;
+					if (fromLibrary || ui_confirm_quit(game_under, NULL)) {
+						exitTo = fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP, done = true;
+					} else {
+						/* (the hotkey button was let go while it asked, unseen here: the next press of it is a new one;
+						 * the button that answered isn't the game's) */
+						if (!btnNow[modBtn]) comboUsed = ffModUsed = false;
+						suppress_held();
+					}
 					break;
 				/* (the quick state, as the quick bar's buttons) */
 				case HK_SAVE: ui_osd(state_save(gp.quick) ? "State saved." : "Save failed."); break;

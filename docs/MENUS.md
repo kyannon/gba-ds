@@ -233,7 +233,8 @@ views (a leased panel) don't slide; `GBADS_NO_SLIDE=1` turns them off
 options doesn't slide over the list (its face isn't up there).
 
 **Quitting** asks first (`ui_confirm_quit`: "Quit GBA DS?", Cancel / Quit GBA
-DS, Cancel chosen): B or HOME on the game list, the quit hotkey, and HOME + B when the game wasn't started from the list. The
+DS, Cancel chosen): B or HOME on the game list, and HOME + B when the game wasn't started from the list. The quit
+hotkey (HOME + START) closes GBA DS at once and asks nothing (GEN-43). The
 quick bar's Close opens the pause menu with "Close <game>?" up; it reads Keep
 playing, Close game, Close GBA DS, and nothing is asked after it.
 

@@ -4186,6 +4186,318 @@
    ]
   },
   {
+   "id": "aw-quit-hotkey",
+   "rom": "AWRE",
+   "state": "advance-wars/us-cursor-empty.ss",
+   "desc": "HOME + START in a game not started from the list: GBA DS closes at once, nothing asked",
+   "rules": [
+    "GEN-43"
+   ],
+   "input": [
+    [
+     100,
+     "HOME"
+    ],
+    [
+     106,
+     "HOME+START"
+    ],
+    [
+     112,
+     "HOME"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     200,
+     "HOME"
+    ],
+    [
+     204,
+     "HOME+X"
+    ],
+    [
+     208,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 90
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "GEN-43",
+     "what": "the quit hotkey",
+     "type": "log",
+     "match": "^hotkey: quit$"
+    },
+    {
+     "rule": "GEN-43",
+     "what": "nothing asked",
+     "type": "no_log",
+     "match": "^asked:"
+    },
+    {
+     "rule": "GEN-43",
+     "what": "closed: a later hotkey finds no game",
+     "type": "no_log",
+     "match": "^hotkey: quick_menu$"
+    },
+    {
+     "rule": "GEN-43",
+     "what": "the game saved (Save on quit)",
+     "type": "log",
+     "match": "^auto-saved .*AWRE\\.auto\\.state"
+    },
+    {
+     "rule": "GEN-43",
+     "what": "a clean end",
+     "type": "log",
+     "match": "^run: closed$"
+    }
+   ]
+  },
+  {
+   "id": "aw-quit-hotkey-list",
+   "kind": "library",
+   "rom": "AWRE",
+   "desc": "HOME + START in a game started from the list: GBA DS closes at once, nothing asked, not back to the list",
+   "rules": [
+    "GEN-43"
+   ],
+   "state_files": {
+    "AWRE.slot1.state": "advance-wars/us-cursor-empty.ss"
+   },
+   "config": {
+    "update_check": 0,
+    "auto_load": 1
+   },
+   "input": [
+    [
+     60,
+     "A"
+    ],
+    [
+     64,
+     "-"
+    ],
+    [
+     200,
+     "HOME"
+    ],
+    [
+     206,
+     "HOME+START"
+    ],
+    [
+     212,
+     "HOME"
+    ],
+    [
+     216,
+     "-"
+    ],
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ],
+    [
+     400,
+     "HOME"
+    ],
+    [
+     404,
+     "HOME+X"
+    ],
+    [
+     408,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 190
+   },
+   "golden": [],
+   "checks": [
+    {
+     "rule": "GEN-43",
+     "what": "the quit hotkey",
+     "type": "log",
+     "match": "^hotkey: quit$"
+    },
+    {
+     "rule": "GEN-43",
+     "what": "nothing asked",
+     "type": "no_log",
+     "match": "^asked:"
+    },
+    {
+     "rule": "GEN-43",
+     "what": "closed: a later hotkey finds no game",
+     "type": "no_log",
+     "match": "^hotkey: quick_menu$"
+    },
+    {
+     "rule": "GEN-43",
+     "what": "the game saved (Save on quit)",
+     "type": "log",
+     "match": "^auto-saved .*AWRE\\.auto\\.state"
+    },
+    {
+     "rule": "GEN-43",
+     "what": "a clean end",
+     "type": "log",
+     "match": "^run: closed$"
+    }
+   ]
+  },
+  {
+   "id": "aw-close-hotkey-asks",
+   "rom": "AWRE",
+   "state": "advance-wars/us-cursor-empty.ss",
+   "desc": "HOME + B in a game not started from the list: the question stays up as the hotkey is let go; Cancel, and the game goes on, HOME opening the pause menu at its next press",
+   "rules": [
+    "GEN-43"
+   ],
+   "input": [
+    [
+     100,
+     "HOME"
+    ],
+    [
+     106,
+     "HOME+B"
+    ],
+    [
+     112,
+     "HOME"
+    ],
+    [
+     116,
+     "-"
+    ],
+    [
+     200,
+     "A"
+    ],
+    [
+     204,
+     "-"
+    ],
+    [
+     300,
+     "HOME"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "shots": {
+    "before": 90,
+    "asked": 180,
+    "cancelled": 280,
+    "paused": 360
+   },
+   "golden": [
+    "asked",
+    "cancelled"
+   ],
+   "checks": [
+    {
+     "rule": "GEN-43",
+     "what": "the question",
+     "type": "log",
+     "match": "^asked: quit GBA DS\\?$"
+    },
+    {
+     "rule": "GEN-43",
+     "what": "still up with the buttons let go",
+     "type": "differs",
+     "a": {
+      "shot": "before",
+      "screen": "second",
+      "rect": [
+       152,
+       234,
+       872,
+       534
+      ]
+     },
+     "b": {
+      "shot": "asked",
+      "screen": "second",
+      "rect": [
+       152,
+       234,
+       872,
+       534
+      ]
+     },
+     "frac": 0.5
+    },
+    {
+     "rule": "GEN-43",
+     "what": "gone after Cancel, the A no press in the game",
+     "type": "same",
+     "a": {
+      "shot": "before",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "b": {
+      "shot": "cancelled",
+      "screen": "game",
+      "rect": [
+       32,
+       64,
+       992,
+       704
+      ]
+     },
+     "frac": 0.05
+    },
+    {
+     "rule": "GEN-43",
+     "what": "HOME opens the pause menu",
+     "type": "differs",
+     "a": {
+      "shot": "cancelled",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "b": {
+      "shot": "paused",
+      "screen": "second",
+      "rect": [
+       0,
+       0,
+       1024,
+       768
+      ]
+     },
+     "frac": 0.5
+    }
+   ]
+  },
+  {
    "id": "aw-list-resume-slot",
    "kind": "library",
    "rom": "AWRE",
