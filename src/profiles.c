@@ -12346,9 +12346,19 @@ static void* mmbn_worker(void* arg) {
 		if (drawn && clear) layers |= 1u << L;
 	}
 	if (!layers && !work_stopping(&mmbnWork) && (why = "nothing drawn")) goto out;
-	/* the screens, 8 pixels overlapping; the second pass a little way off
-	 * from where the first left something out */
-	for (int pass = 0; pass < 2 && !work_stopping(&mmbnWork); ++pass)
+	/* the screens, 8 pixels overlapping; the other passes a little way off
+	 * from where the ones before left something out: a floor there lifts him, and the
+	 * camera with him, so the screen was of somewhere higher up (the waterworks) */
+	static const int8_t aside[][2] = { { 0, 0 }, { 24, 16 }, { -24, -16 }, { 64, -24 }, { -64, 24 }, { 0, 56 }, { 0, -56 } };
+	int asked = 0, back = 0; /* (screens of the first pass, and those he was put back from) */
+	for (int pass = 0; pass < (int) COUNT(aside) && !work_stopping(&mmbnWork); ++pass) {
+		/* (put back from most: the game is still walking him in from the door or the warp, which the look at the
+		 * middle didn't show, as he was near it: the oven's second area. Tried again later) */
+		if (pass == 1 && back * 2 > asked) {
+			why = "he's still walking in by himself", m->early = true;
+			emu_layers(e, 0x1F);
+			goto out;
+		}
 		for (int ty0 = Y0 + GBA_H / 2; ty0 < Y0 + H + GBA_H / 2 && !work_stopping(&mmbnWork); ty0 += GBA_H - 8)
 			for (int tx0 = X0 + GBA_W / 2; tx0 < X0 + W + GBA_W / 2 && !work_stopping(&mmbnWork); tx0 += GBA_W - 8) {
 				int tx = tx0 < X0 + W - GBA_W / 2 ? tx0 : X0 + W - GBA_W / 2, ty = ty0 < Y0 + H - GBA_H / 2 ? ty0 : Y0 + H - GBA_H / 2;
@@ -12358,9 +12368,11 @@ static void* mmbn_worker(void* arg) {
 						for (int x = tx - GBA_W / 2; x < tx + GBA_W / 2 && !need; x += 4)
 							need = x >= X0 && y >= Y0 && x < X0 + W && y < Y0 + H && !MMBN_PX(m, x - X0, y - Y0);
 					if (!need) continue;
-					tx += 24, ty += 16;
+					tx += aside[pass][0], ty += aside[pass][1];
 				}
-				if (!mmbn_look(e, area, pos, tx, ty, layers, &cx, &cy)) {
+				const bool walking = mmbn_look(e, area, pos, tx, ty, layers, &cx, &cy);
+				if (!pass) ++asked, back += walking && abs(cx - tx) > 16;
+				if (!walking) {
 					if (getenv("GBADS_DEBUG"))
 						fprintf(stderr, "mmbn map: no screen at %d,%d (state %d, area %04X)\n", tx, ty, emu_read8(e, N->state),
 						        emu_read16(e, N->area));
@@ -12378,6 +12390,7 @@ static void* mmbn_worker(void* arg) {
 					}
 				}
 			}
+	}
 	emu_layers(e, 0x1F);
 	if (!work_stopping(&mmbnWork)) {
 		mmbn_backdrop(e, mmbnJob, m, layers);
@@ -31766,6 +31779,8 @@ static const MapProfile profiles[] = {
 		/* the title, game over (0x20): the logo, the status forgotten
 		 * (MMBN-1); in a battle the status from before it stays (MMBN-4) */
 		.menu = { { MMBN_STATE, 0xFF, 0, 1, true, 0x20 } },
+		/* the credits: the logo */
+		.logoIf = { { MMBN_STATE, 0xFF, 0x28, 1 } },
 		/* HP (back from a battle, a recovery), its maximum, the area, the money:
 		 * taken again at once (MMBN-2) */
 		.room = { { MMBN_HP, 0xFFFF, 0, 2 }, { MMBN_HP + 2, 0xFFFF, 0, 2 }, { MMBN_AREA, 0xFFFF, 0, 2 }, { MMBN_ZENNY, 0, 0, 4 } },
@@ -31791,6 +31806,8 @@ static const MapProfile profiles[] = {
 		/* the title, game over (0x20): the logo, the status forgotten
 		 * (MMBN2-1); in a battle the status from before it stays (MMBN2-4) */
 		.menu = { { MMBN2_STATE, 0xFF, 0, 1, true, 0x20 } },
+		/* the credits: the logo */
+		.logoIf = { { MMBN2_STATE, 0xFF, 0x2C, 1 } },
 		/* HP, its maximum, the area, the money: taken again at once (MMBN2-2) */
 		.room = { { MMBN2_HP, 0xFFFF, 0, 2 }, { MMBN2_HP + 2, 0xFFFF, 0, 2 }, { MMBN2_AREA, 0xFFFF, 0, 2 }, { MMBN2_ZENNY, 0, 0, 4 } },
 		/* the title's lettering and emblem (BG3) above PRESS START, the
@@ -31817,6 +31834,8 @@ static const MapProfile profiles[] = {
 		/* the title, game over (0x20): the logo, the status forgotten
 		 * (MMBN3-1); in a battle the status from before it stays (MMBN3-4) */
 		.menu = { { MMBN3_STATE, 0xFF, 0, 1, true, 0x20 } },
+		/* the credits: the logo */
+		.logoIf = { { MMBN3_STATE, 0xFF, 0x30, 1 } },
 		/* HP, its maximum, the area, the money, the bug frags: taken again
 		 * at once (MMBN3-2) */
 		.room = { { MMBN3_HP, 0xFFFF, 0, 2 }, { MMBN3_HP + 2, 0xFFFF, 0, 2 }, { MMBN3_AREA, 0xFFFF, 0, 2 }, { MMBN3_ZENNY, 0, 0, 4 } },
