@@ -30,7 +30,7 @@ This is the sequel to Pokémon Trading Card Game, on the same engine, and it fol
 
 **TCG2-6. The last card stays.** As TCG-6, on your turn while no card is under a cursor.
 
-**TCG2-7. The logo elsewhere.** As TCG-7. The logo is the title's lettering, without the copyright line and PUSH START: ポケモンカードGB2 and GR団参上! in Japanese, or the translation's own. Most of it is black, so it has a white line one pixel wide round it: the title's background is white (an exception the Philosophy page lists for other logos).
+**TCG2-7. The logo elsewhere.** As TCG-7, the row of card types included. The logo is the title's lettering, without the copyright line and PUSH START: ポケモンカードGB2 and GR団参上! in Japanese, or the translation's own. Most of it is black, so it has a white line one pixel wide round it: the title's background is white (an exception the Philosophy page lists for other logos).
 
 **TCG2-8. The game screen is untouched.** Nothing leaves the game screen.
 
@@ -40,6 +40,7 @@ This is the sequel to Pokémon Trading Card Game, on the same engine, and it fol
 
 Names from the [pret/poketcg2](https://github.com/pret/poketcg2) disassembly. The facts are as the first game's, at other addresses (`src/poketcg.inc`, `tcg2JP`).
 
+- **A card received** (TCG2-1, as TCG-1): `_ShowReceivedCardScreen`, `6:6D61`; the music's RAM is bank 7 (wCurSongID, `7:D002`). Found in the code, not reached in play.
 - **Work RAM from `0xD000`** is the Game Boy Color's bank 1. The lists' cursor is `0xD0E4`, their scroll `0xD0E1`, their cards `0xD122`, and a deck's own cards `0xD266`. Card numbers are two bytes.
 - **The translation** makes the ROM 4 MB, so it changes the header (`0x148`) and the game's code when it's in the file. Banks 1 and 6's code is unchanged, and so are the addresses.
 

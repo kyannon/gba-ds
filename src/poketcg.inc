@@ -17,8 +17,8 @@
 #define TCG_V_ROOM 0xF0000402 /* which card: the screen, its cursor and what's under it */
 enum {
 	TCG_BUSY, /* the game isn't waiting for the buttons: as it was */
-	TCG_ELSE, /* waiting, on no screen of the table */
-	TCG_KEEP, /* a screen round a card list: the last card stays */
+	TCG_ELSE, /* waiting, on no screen of the table (the row of card types over a list, too: no card is selected, TCG-7) */
+	TCG_KEEP, /* PLAY and CHECK, over a duel's card list: the last card stays */
 	TCG_PAGE, /* a card page, open in the game */
 	TCG_ATK,  /* an attack's page (from the Attack menu) */
 	TCG_LIST, /* a duel's card list (hand, discard pile, cards to choose from), a booster pack's */
@@ -27,7 +27,8 @@ enum {
 	TCG_AREA, /* a play area's list of Pokemon; the one for a Pokemon Power */
 	TCG_INPLAY, /* In Play Area: both sides' Pokemon at once */
 	TCG_DECK, /* a list out of a duel: temp, the cards shown (wFilteredCardList, wTempCardList) */
-	TCG_UNIQ  /* ... a deck's cards, one of each (wUniqueDeckCardList) */
+	TCG_UNIQ, /* ... a deck's cards, one of each (wUniqueDeckCardList) */
+	TCG_GOT   /* a card just received, its tune playing: the game opens its page by itself after */
 };
 typedef struct {
 	uint8_t kind, bank;
@@ -48,36 +49,38 @@ typedef struct {
 	uint16_t cursor, scroll;     /* the lists out of a duel: wCardListCursorPos, wCardListVisibleOffset */
 	uint16_t temp, uniq;         /* their cards */
 	uint8_t idBytes;             /* a card number's bytes in them */
+	uint16_t got;                /* the return address of that screen's wait for its tune, which draws no frames */
+	uint32_t song;               /* wCurSongID: 0x80 once a tune is over */
 	TcgSite sites[26];
 } TcgRelease;
 #define TCG_TEMPLIST 0xC510 /* wDuelTempList: the cards of a duel's list, 0xFF at its end (every release) */
 static const TcgRelease tcgUS = {
-	{ 0x054C, 0x0561 }, 0x40ED, 0x40FB, 0x4225, 0xCBE5, 0xCC0D, 0xCC07, 0xCD10, 0xCD19, 0xFF97, 0xCBC7, 0xCC04, 0xCC2B, 0xCE52, 0xCEA4, 0xCEA1, 0xCEDA, 0xCF68, 1,
+	{ 0x054C, 0x0561 }, 0x40ED, 0x40FB, 0x4225, 0xCBE5, 0xCC0D, 0xCC07, 0xCD10, 0xCD19, 0xFF97, 0xCBC7, 0xCC04, 0xCC2B, 0xCE52, 0xCEA4, 0xCEA1, 0xCEDA, 0xCF68, 1, 0x6683, GB_BANK(1, 0xDD80),
 	{ { TCG_PAGE, 1, 0x57B2 }, { TCG_ATK, 1, 0x47D7 }, { TCG_LIST, 1, 0x560E }, { TCG_MENU, 1, 0x42AF }, { TCG_FIGHT, 1, 0x4739 },
 	  { TCG_AREA, 1, 0x604F }, { TCG_AREA, 1, 0x644A }, { TCG_INPLAY, 6, 0x4106 },
 	  { TCG_DECK, 2, 0x53D7 }, { TCG_UNIQ, 2, 0x5E7E }, { TCG_DECK, 2, 0x6311 }, { TCG_DECK, 2, 0x698F }, { TCG_DECK, 2, 0x6C07 },
 	  { TCG_UNIQ, 2, 0x6E60 }, { TCG_DECK, 2, 0x6FE5 },
-	  { TCG_KEEP, 2, 0x5361 }, { TCG_KEEP, 2, 0x5497 }, { TCG_KEEP, 2, 0x62A5 }, { TCG_KEEP, 2, 0x6B98 }, { TCG_KEEP, 1, 0x56F0 } }
+	  { TCG_KEEP, 1, 0x56F0 } }
 };
 /* Europe's four (English, French, German; English, Spanish, Italian; the first print and Rev 1 of each): the same
  * program in both languages' ROMs, Rev 1's play area code 8 bytes further on */
 #define TCG_EUR(area, power) { \
-	{ 0x053C, 0x0551 }, 0x40F1, 0x40FF, 0x4229, 0xCBE4, 0xCC0D, 0xCC07, 0xCD16, 0xCD1F, 0xFF97, 0xCBC6, 0xCC03, 0xCC2B, 0xCE59, 0xCEAB, 0xCEA8, 0xCEE1, 0xCF6F, 1, \
+	{ 0x053C, 0x0551 }, 0x40F1, 0x40FF, 0x4229, 0xCBE4, 0xCC0D, 0xCC07, 0xCD16, 0xCD1F, 0xFF97, 0xCBC6, 0xCC03, 0xCC2B, 0xCE59, 0xCEAB, 0xCEA8, 0xCEE1, 0xCF6F, 1, 0x6702, GB_BANK(1, 0xDD80), \
 	{ { TCG_PAGE, 1, 0x57B4 }, { TCG_ATK, 1, 0x47DB }, { TCG_LIST, 1, 0x5610 }, { TCG_MENU, 1, 0x42B3 }, { TCG_FIGHT, 1, 0x473D }, \
 	  { TCG_AREA, 1, area }, { TCG_AREA, 1, power }, { TCG_INPLAY, 6, 0x414B }, \
 	  { TCG_DECK, 2, 0x5402 }, { TCG_UNIQ, 2, 0x5EA9 }, { TCG_DECK, 2, 0x632A }, { TCG_DECK, 2, 0x698F }, { TCG_DECK, 2, 0x6C23 }, \
 	  { TCG_UNIQ, 2, 0x6E7C }, { TCG_DECK, 2, 0x6FEA }, \
-	  { TCG_KEEP, 2, 0x538C }, { TCG_KEEP, 2, 0x54C2 }, { TCG_KEEP, 2, 0x62BE }, { TCG_KEEP, 2, 0x6BB4 }, { TCG_KEEP, 1, 0x56F2 } } }
+	  { TCG_KEEP, 1, 0x56F2 } } }
 static const TcgRelease tcgEU = TCG_EUR(0x606C, 0x646C);
 static const TcgRelease tcgEU1 = TCG_EUR(0x6074, 0x6474);
 /* the sequel (Japan; the English translation leaves this code where it is) */
 static const TcgRelease tcg2JP = {
-	{ 0x051F, 0x0534 }, 0x4116, 0x4124, 0x4292, 0xCBDD, 0xCC08, 0xCBFF, 0xD00C, 0xD015, 0xFF99, 0xCBC0, 0xCBFC, 0xCC3A, 0xD0C1, 0xD0E4, 0xD0E1, 0xD122, 0xD266, 2,
+	{ 0x051F, 0x0534 }, 0x4116, 0x4124, 0x4292, 0xCBDD, 0xCC08, 0xCBFF, 0xD00C, 0xD015, 0xFF99, 0xCBC0, 0xCBFC, 0xCC3A, 0xD0C1, 0xD0E4, 0xD0E1, 0xD122, 0xD266, 2, 0x6D61, GB_BANK(7, 0xD002),
 	{ { TCG_PAGE, 1, 0x542D }, { TCG_ATK, 1, 0x4876 }, { TCG_LIST, 1, 0x529E }, { TCG_MENU, 1, 0x4323 }, { TCG_FIGHT, 1, 0x47E4 },
 	  { TCG_AREA, 1, 0x5ABB }, { TCG_AREA, 1, 0x5F25 }, { TCG_INPLAY, 6, 0x403C },
 	  { TCG_DECK, 2, 0x566C }, { TCG_UNIQ, 2, 0x62E2 }, { TCG_DECK, 2, 0x680F }, { TCG_DECK, 2, 0x7089 }, { TCG_DECK, 2, 0x7378 },
 	  { TCG_UNIQ, 2, 0x75F0 }, { TCG_DECK, 2, 0x777A }, { TCG_UNIQ, 2, 0x7998 },
-	  { TCG_KEEP, 2, 0x55F6 }, { TCG_KEEP, 2, 0x574B }, { TCG_KEEP, 2, 0x67A3 }, { TCG_KEEP, 2, 0x7309 }, { TCG_KEEP, 1, 0x5377 } }
+	  { TCG_KEEP, 1, 0x5377 } }
 };
 /* work RAM as the game has it in play: 0xD000 on is its bank 1 */
 static uint32_t tcg_ram(uint16_t a) {
@@ -110,6 +113,8 @@ static int tcg_at(const TcgRelease* r, Emu* e) {
 		}
 		return TCG_ELSE;
 	}
+	for (int o = 0; o < 24 && sp + o + 1 < 0xE000; o += 2)
+		if (tcg16(e, (uint16_t) (sp + o)) == r->got) return TCG_GOT;
 	return TCG_BUSY;
 }
 /* in a duel, and it's the player's: the stack where the duel began still has StartDuel's own call under it */
@@ -124,6 +129,12 @@ static bool tcg_my_duel(const TcgRelease* r, Emu* e) {
 	if (at > r->setup && at < r->turn) return tcg8(e, r->whose) == 0xC2;
 	return !tcg8(e, r->duelist);
 }
+/* the opponent's turn, from its start: the game is mostly busy in it (it "thinks", and draws) */
+static bool tcg_their_turn(const TcgRelease* r, Emu* e) {
+	uint16_t top = tcg16(e, r->duelStack), sp = emu_gb_sp(e);
+	if (top < 0xC002 || top >= 0xE000 || sp < 0xC000 || sp >= top) return false;
+	return tcg16(e, (uint16_t) (top - 2)) == r->turn && tcg8(e, r->duelist);
+}
 static uint32_t tcg_mix(uint32_t h, uint32_t v) {
 	return (h ^ v) * 16777619u;
 }
@@ -137,6 +148,7 @@ static uint32_t tcg_room(const TcgRelease* r, Emu* e, int k) {
 	switch (k) {
 	case TCG_PAGE:
 	case TCG_ATK:
+	case TCG_GOT:
 		h = tcg_mix(h, tcg16(e, r->card));
 		return k == TCG_ATK ? tcg_mix(h, tcg8(e, r->atkPage) >> 1) : h;
 	case TCG_LIST:
@@ -163,7 +175,7 @@ static uint32_t tcg_virt_for(const TcgRelease* r, Emu* e, uint32_t addr) {
 	int k = tcg_at(r, e);
 	bool on = k >= TCG_PAGE && !tcg_empty(e, k);
 	if (addr == TCG_V_LIVE) return on;
-	if (addr == TCG_V_IDLE) return k == TCG_ELSE && !tcg_my_duel(r, e);
+	if (addr == TCG_V_IDLE) return (k == TCG_ELSE && !tcg_my_duel(r, e)) || (k < TCG_PAGE && tcg_their_turn(r, e));
 	if (addr == TCG_V_ROOM) return on ? tcg_room(r, e, k) : 0;
 	return 0;
 }
@@ -222,7 +234,10 @@ static const char* tcg_compose_for(const TcgRelease* r, Emu* s, const void* stat
 	for (int f = 0; f < 10 && tcg_at(r, s) == TCG_BUSY && !emu_cancelled(s); ++f) emu_frame(s, 0);
 	int from = tcg_at(r, s), k = from;
 	if (from < TCG_PAGE) return "not a card screen";
-	if (from != TCG_PAGE && from != TCG_ATK) {
+	if (from == TCG_GOT) {
+		emu_write8(s, r->song, 0x80); /* (the tune's wait over: TCG-1) */
+		if (!(k = tcg_wait_page(r, s, 90))) return "the received card's page didn't come";
+	} else if (from != TCG_PAGE && from != TCG_ATK) {
 		aw_tap(s, from == TCG_DECK || from == TCG_UNIQ ? K_A : K_START, 1);
 		/* (none comes where the cursor is on a pile, the hand or a card not owned) */
 		if (!(k = tcg_wait_page(r, s, 90))) return "map button did nothing";

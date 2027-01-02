@@ -921,6 +921,7 @@ typedef struct MapProfile {
 	/* Back on the title / file menus (all must match): forget the map and
 	 * show the logo again until the next capture. */
 	MemProbe menu[2];
+	int menuSoon; /* ... as soon as they've held this many frames (0: looked at twice a second) */
 	/* While every one of these matches, the second screen shows the logo
 	 * (as with no map yet), its map picture and HUD kept for when they
 	 * stop matching: Super Mario Advance 4's World-e castle hall, which

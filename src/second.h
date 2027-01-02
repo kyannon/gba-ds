@@ -60,6 +60,7 @@ typedef struct {
 	int64_t mapPlace;       /* the profile's `place` as the map on the second screen was asked for (-1: not known) */
 	int64_t capPlace;       /* ... and the capture under way */
 	int placeAway;          /* frames the game has been in another */
+	int menuHeld;           /* frames the profile's menu probes have matched (menuSoon) */
 	bool logoForced;        /* the profile's logoIf matches (or held): the logo for now */
 	int gameLit;            /* ... and from the first step down, not from half way: beside pieces that fade by themselves */
 	int gameFade;           /* GEN-30: how lit the game screen is as it fades to black and back, 256 (as it is) to 0 */

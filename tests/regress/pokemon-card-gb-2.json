@@ -180,9 +180,10 @@
    "id": "tcg2-jp-deck",
    "state": "pokemon-card-gb-2/jp-deck.ss",
    "rom": "cbav",
-   "desc": "deck building in Japanese",
+   "desc": "deck building in Japanese; B: the row of types, the logo; RIGHT: still the logo; DOWN: the card under the cursor again",
    "rules": [
-    "TCG2-1"
+    "TCG2-1",
+    "TCG2-7"
    ],
    "input": [
     [
@@ -192,17 +193,144 @@
     [
      204,
      "-"
+    ],
+    [
+     400,
+     "B"
+    ],
+    [
+     404,
+     "-"
+    ],
+    [
+     560,
+     "RIGHT"
+    ],
+    [
+     564,
+     "-"
+    ],
+    [
+     590,
+     "RIGHT"
+    ],
+    [
+     594,
+     "-"
+    ],
+    [
+     620,
+     "RIGHT"
+    ],
+    [
+     624,
+     "-"
+    ],
+    [
+     760,
+     "DOWN"
+    ],
+    [
+     764,
+     "-"
     ]
    ],
    "shots": {
     "card": 120,
-    "next": 360
+    "next": 360,
+    "row": 540,
+    "type": 740,
+    "down": 940
    },
    "golden": [
     "card",
-    "next"
+    "next",
+    "row",
+    "type",
+    "down"
    ],
    "checks": [
+    {
+     "rule": "TCG2-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "row",
+     "probes": [
+      [
+       44,
+       76,
+       "303030"
+      ],
+      [
+       980,
+       76,
+       "303030"
+      ],
+      [
+       44,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "what": "the logo, idle"
+    },
+    {
+     "rule": "TCG2-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "type",
+     "probes": [
+      [
+       44,
+       76,
+       "303030"
+      ],
+      [
+       980,
+       76,
+       "303030"
+      ],
+      [
+       44,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "what": "the logo, idle"
+    },
+    {
+     "rule": "TCG2-1",
+     "type": "differs",
+     "a": {
+      "shot": "type",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "b": {
+      "shot": "down",
+      "rect": [
+       40,
+       64,
+       1000,
+       700
+      ]
+     },
+     "what": "a card again"
+    },
     {
      "rule": "TCG2-1",
      "type": "differs",
@@ -972,10 +1100,11 @@
    "id": "tcg2-en-deck-patch",
    "state": "pokemon-card-gb-2/en-deck.ss",
    "rom": "cbav",
-   "desc": "deck building: a Pokemon; DOWN: the next",
+   "desc": "deck building: a Pokemon; DOWN: the next; B: the row of types, the logo",
    "rules": [
     "TCG2-1",
     "TCG2-2",
+    "TCG2-7",
     "TCG2-9"
    ],
    "input": [
@@ -986,17 +1115,56 @@
     [
      204,
      "-"
+    ],
+    [
+     400,
+     "B"
+    ],
+    [
+     404,
+     "-"
     ]
    ],
    "shots": {
     "card": 120,
-    "next": 360
+    "next": 360,
+    "row": 560
    },
    "golden": [
     "card",
-    "next"
+    "next",
+    "row"
    ],
    "checks": [
+    {
+     "rule": "TCG2-7",
+     "type": "pixels",
+     "screen": "second",
+     "shot": "row",
+     "probes": [
+      [
+       44,
+       76,
+       "303030"
+      ],
+      [
+       980,
+       76,
+       "303030"
+      ],
+      [
+       44,
+       690,
+       "303030"
+      ],
+      [
+       980,
+       690,
+       "303030"
+      ]
+     ],
+     "what": "the logo, idle"
+    },
     {
      "rule": "TCG2-1",
      "type": "differs",

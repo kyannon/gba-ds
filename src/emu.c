@@ -715,6 +715,8 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 			}
 		}
 		mCoreConfigSetDefaultIntValue(&e->core->config, "sgb.borders", e->gbBorder ? 1 : 0);
+		/* (testing: GBADS_OPPOSITES=1 lets a recorded run press LEFT with RIGHT, as some do; docs/TESTING.md) */
+		if (getenv("GBADS_OPPOSITES")) mCoreConfigSetDefaultIntValue(&e->core->config, "allowOpposingDirections", 1);
 	}
 	if (e->platform == mPLATFORM_GBA) mCoreConfigSetDefaultIntValue(&e->core->config, "gba.forceGbp", emu_gbp && (audio || getenv("GBADS_HARNESS_RUMBLE")) ? 1 : 0); /* (issue #85: the game being played only, see emu_gbp) */
 	mCoreLoadConfig(e->core);

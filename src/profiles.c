@@ -34188,6 +34188,7 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		.live = { { TCG_V_LIVE, 0xFF, 1, 4 } },
 		.menu = { { TCG_V_IDLE, 0xFF, 1, 4 } },
+		.menuSoon = 4, /* (TCG-7) */
 		.room = { { TCG_V_ROOM, 0, 0, 4 } },
 		/* the title's picture down to TRADING CARD GAME and the strokes under it, without the background, the Energy
 		 * symbols flying round it (sprites), PRESS START and the copyright lines (logo_masks.c's TCG, TCG-7) */
@@ -34206,6 +34207,7 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		.live = { { TCG_V_LIVE, 0xFF, 1, 4 } },
 		.menu = { { TCG_V_IDLE, 0xFF, 1, 4 } },
+		.menuSoon = 4, /* (TCG-7) */
 		.room = { { TCG_V_ROOM, 0, 0, 4 } },
 		/* the title's lettering past the intro (START), with a white line round it: most of it is black (TCG2-7) */
 		.logo = { .steps = { { 0, 500 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .mask = &logoMaskTCG2, .rim = { 1, { 0xFFFFFF } } },
