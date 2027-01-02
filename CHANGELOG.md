@@ -2,7 +2,11 @@
 
 ## v2.0.1 (not yet released)
 
+### Changes
+- **Full filename:** Settings > System > Game names can now show each ROM's exact filename in the game list, so romhacks of the same game no longer all have the same name.
+
 ### Fixes
+- **Game names, With tags:** games with second-screen support show the tags from their filename again, like (USA) or [v1.2].
 - **Yoshi Topsy-Turvy:** in most worlds, parts of the HUD stayed on the game screen: the edges of the gold bars in world 2, and the tops of the dumbbells, roses, and bats in later worlds. Now they're only on the second screen. The bar in levels with two goals is drawn cleanly, and levels where Yoshi is a ball or a balloon no longer show the logo.
 
 ## v2.0 (2026-12-31)
