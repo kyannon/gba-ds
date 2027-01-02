@@ -58,7 +58,7 @@
    "id": "shs2-own-status-us",
    "rom": "AU2E",
    "state": "shining-soul-ii/us-own-status.ss",
-   "desc": "the player opens the Status page: the last page, black, then the logo",
+   "desc": "the player opens the Status page: the last page, black, then the Item page (the logo till it has been taken)",
    "rules": [
     "SHS2-4",
     "SHS2-5",
@@ -584,6 +584,105 @@
    }
   },
   {
+   "id": "shs2-hand-us",
+   "rom": "AU2E",
+   "state": "shining-soul-ii/us-sp.ss",
+   "desc": "the hand left on a weapon that would lower ATK to 52, then the player's own Status page: the Item page without the hand, and with ATK as it is, 59",
+   "rules": [
+    "SHS2-5"
+   ],
+   "input": [
+    [
+     100,
+     "START"
+    ],
+    [
+     104,
+     "-"
+    ],
+    [
+     130,
+     "UP"
+    ],
+    [
+     134,
+     "-"
+    ],
+    [
+     146,
+     "A"
+    ],
+    [
+     150,
+     "-"
+    ],
+    [
+     260,
+     "DOWN"
+    ],
+    [
+     264,
+     "-"
+    ],
+    [
+     290,
+     "B"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     460,
+     "START"
+    ],
+    [
+     464,
+     "-"
+    ],
+    [
+     490,
+     "LEFT"
+    ],
+    [
+     494,
+     "-"
+    ],
+    [
+     506,
+     "A"
+    ],
+    [
+     510,
+     "-"
+    ]
+   ],
+   "shots": {
+    "hand": 280,
+    "own": 760
+   }
+  },
+  {
+   "id": "shs2-hud-first-us",
+   "rom": "AU2E",
+   "state": "shining-soul-ii/us-door.ss",
+   "desc": "the scene before play ends and the HUD comes up: on the second screen from its first frame, never on the game screen",
+   "rules": [
+    "SHS2-3"
+   ],
+   "input": [
+    [
+     1,
+     "DOWN"
+    ]
+   ],
+   "shots": {
+    "none": 17,
+    "first": 18,
+    "next": 19
+   }
+  },
+  {
    "id": "shs2-door-us",
    "rom": "AU2E",
    "state": "shining-soul-ii/us-door.ss",
@@ -1087,7 +1186,7 @@
    "id": "shs2-status-de",
    "rom": "AU2P",
    "state": "shining-soul-ii/eu-german.ss",
-   "desc": "Europe in German: the page, then the player's own (the logo)",
+   "desc": "Europe in German, in the forest at the start: the page, then the logo with the player's own, as the game doesn't let you choose Item there",
    "rules": [
     "SHS2-2",
     "SHS2-3",
@@ -1140,7 +1239,7 @@
    "id": "shs2-status-jp",
    "rom": "AU2J",
    "state": "shining-soul-ii/jp-play.ss",
-   "desc": "Japan: the page, then the player's own (the logo)",
+   "desc": "Japan: the page, then the Item page with the player's own",
    "rules": [
     "SHS2-2",
     "SHS2-3",

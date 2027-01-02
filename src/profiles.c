@@ -34302,7 +34302,8 @@ static const MapProfile profiles[] = {
 		/* Shining Soul II: the same page, the live HP, SP and SOUL over its own (sh2_compose; docs/games/shining-soul-ii.md) */
 		.codes = { "AU2E" },
 		.title = "Shining Soul II",
-		.compose = sh2_compose,
+		.composePages = sh2_compose,
+		.holdPage = sh2_hold,
 		.virt = sh2_virt,
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
@@ -34313,10 +34314,11 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 		.hud = {
 			.on = { { SHS_V_ON, 0xFF, 1, 4 } },
+			.onSoon = { { SH2_V_SOON, 0xFF, 1, 4 } },
 			/* BG0's top two rows; the money on the Item page and in shops, at their right end, stays (SHS2-3) */
 			.bgMask = 1u << 0,
 			.rows = 16,
-			.moves = { { 176, 0, 239, 15, .toGame = true } },
+			.moves = { { 176, 0, 239, 15, .toGame = true }, { 0, 0, 175, 15, .vhow = 'F', .y = SH2_DOWN } },
 			.mapBelow = true,
 			.logoBelow = true, /* (till the first page) */
 			.black = true,
@@ -35603,7 +35605,12 @@ static void shs_eur(MapProfile* p) {
 	static const MacroStep steps[] = { { 0, 300 }, { K_A, 4 }, { 0, 800 } };
 	SET_LOGO_STEPS(p, steps);
 }
+static void sh2_eur(MapProfile* p) {
+	shs_eur(p);
+	p->hud.onSoon[0].addr = SH2_V_SOON_E;
+}
 static void sh2_jpn(MapProfile* p) {
+	p->hud.onSoon[0].addr = SH2_V_SOON_J;
 	p->logo.mask = &logoMaskSHS2J;
 }
 static void duke_eur(MapProfile* p) {
@@ -35975,7 +35982,7 @@ static const Variant variants[] = {
 	/* (the first-person shooters: the same addresses in Europe; Duke's menu by region: DUKE_PAUSE_P) */
 	{ "AD9P", "AD9E", 0, duke_eur },
 	{ "AHUP", "AHUE", 0, shs_eur },
-	{ "AU2P", "AU2E", 0, shs_eur },
+	{ "AU2P", "AU2E", 0, sh2_eur },
 	{ "AU2J", "AU2E", 0, sh2_jpn },
 	{ "AEEP", "AEEE", 0, bes_eur },
 };
