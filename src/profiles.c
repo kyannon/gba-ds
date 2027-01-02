@@ -34287,6 +34287,7 @@ static const MapProfile profiles[] = {
 			/* the bar in its frame, and the figures in the same row (SHS-3) */
 			.objs = { { -8, 2, 60, 2, 0, 1023, 0 } },
 			.mapBelow = true,
+			.logoBelow = true, /* (till the first page) */
 			.black = true,
 			.fadeLit = shs_lit, .fadeLitHud = true,
 		},

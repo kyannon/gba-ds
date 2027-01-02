@@ -5562,6 +5562,23 @@
     "2": ["jp-red-start.ss", "Japan, the Red field over both screens; START, then the menu on the bottom one (PPG-2 to PPG-5)"],
     "3": ["jp-blue-start.ss", "Japan, the Blue field over both screens (PPG-2 to PPG-4)"]
    }
+  },
+  "shining-soul": {
+   "Shining Soul (USA)": {
+    "1": ["us-wizard.ss", "Town, with the Wizard: the Status page on the second screen, no HP on the game screen, the SP bar under HP (SHS-2, SHS-3). START: the page stays; Item (A): it stays too (SHS-4). B, START, Left, A, your own Status page: the logo; B: the page again, the two screens closing and opening to the same box (SHS-5, SHS-6)."],
+    "2": ["us-hit.ss", "A dungeon: wait about a second for the page, then don't press anything: each hit shows on the second screen's HP at once, 26, 20, 13, 0 (SHS-3)."],
+    "3": ["us-travel.ss", "Leaving the town: walk left and down through the gate. Both screens close to a box; the land's picture: the logo; the floor's name: the second screen black; the first floor: the page (SHS-6, SHS-7)."],
+    "4": ["us-white.ss", "The last boss's end: don't press anything: both screens go to white and back together. Loaded here there's no page yet, so the logo is under the live HP (SHS-6, SHS-7)."],
+    "5": ["us-dragonute.ss", "Three-figure HP, MAX and MASTER on the page (SHS-2, SHS-3)."],
+    "6": ["us-ending.ss", "After the last boss: walk left and up to the end: the logo through the ending and the credits (SHS-7)."]
+   },
+   "Shining Soul (Europe) (En,Fr,De,Es,It)": {
+    "1": ["eu-german.ss", "In German, as USA slot 1."],
+    "2": ["eu-spanish.ss", "In Spanish, as USA slot 1."]
+   },
+   "Shining Soul (Japan)": {
+    "1": ["jp-play.ss", "As USA slot 1, with the Warrior, who has no SP bar."]
+   }
   }
  }
 }

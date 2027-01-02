@@ -12,12 +12,22 @@
 static int shs_map(Emu* e, uint32_t map, int x, int y) {
 	return emu_read16(e, map + (uint32_t) (y * 32 + x) * 2);
 }
+static bool shs_hud(Emu* e);
+static bool shs_status(Emu* e);
 /* how lit the game screen is, 0 to 256, *white how far to white: its fades by the blend registers, and as much as it closes
  * its picture with window 0, which leaves nothing but sprites (a floor's name) or nothing at all outside it (SHS-6) */
 static int shs_lit(Emu* e, int* white) {
-	const int lit = screen_fade_lit(e, white);
 	const int disp = emu_io16(e, 0x00);
-	if (!(disp & 0x2000) || *white == 255) return lit;
+	if (!(disp & 0x1F00) && !(disp & 0x80)) {
+		/* nothing on, one colour: the screen's own, not the backdrop's in the palette, which is the coming page's already
+		 * while the screen is still black (found in the recorded run: the second screen white as the Status page opened) */
+		const uint32_t c = emu_pixel_n(e, 0);
+		const int r = c & 0xFF, g = c >> 8 & 0xFF, b = c >> 16 & 0xFF, most = r > g ? (r > b ? r : b) : g > b ? g : b;
+		*white = most ? 255 : 0;
+		return most * 256 / 255;
+	}
+	const int lit = screen_fade_lit(e, white);
+	if (!(disp & 0x2000) || *white) return lit;
 	const int layers = disp >> 8 & 15, in = emu_io16(e, 0x48) & layers, out = emu_io16(e, 0x4A) & layers;
 	if (in && out) return lit;
 	const int h = emu_io16(e, 0x40), v = emu_io16(e, 0x44);
@@ -25,18 +35,22 @@ static int shs_lit(Emu* e, int* white) {
 	if (x1 > GBA_W || x1 < x0) x1 = GBA_W;
 	if (y1 > GBA_H || y1 < y0) y1 = GBA_H;
 	const int area = x0 < x1 && y0 < y1 ? (x1 - x0) * (y1 - y0) * 256 / (GBA_W * GBA_H) : 0;
-	return lit * (in ? area : out ? 256 - area : 0) / 256;
+	const int open = in ? area : out ? 256 - area : 0;
+	/* (with the HUD on the second screen, the box is laid on it there, GEN-30: no darker than that) */
+	return open && shs_hud(e) && !shs_status(e) ? lit : lit * open / 256;
 }
 static bool shs_dark(Emu* e) {
 	int w = 0;
 	return !shs_lit(e, &w);
 }
-/* text or a box of the game's in the lower half: a conversation, START's menu (its name), a question */
+/* a window of the game's in the lower half: a conversation, START's menu (its name), a question. By its edge: the same tile
+ * twice running in the windows' own colours (dungeons put things on this layer too, and the second game an item's name) */
 static bool shs_box(Emu* e) {
 	if (!(emu_io16(e, 0x00) & 0x100)) return false; /* (what's left of the last one, the layer off) */
 	for (int y = 10; y < 20; ++y) {
-		for (int x = 0; x < 30; ++x) {
-			if (shs_map(e, SHS_MAP0, x, y) >> 12 == 15) return true; /* (the windows' own colours: dungeons put things there too) */
+		for (int x = 0; x < 29; ++x) {
+			const int t = shs_map(e, SHS_MAP0, x, y);
+			if (t >> 12 == 15 && t == shs_map(e, SHS_MAP0, x + 1, y)) return true;
 		}
 	}
 	return false;
@@ -55,11 +69,12 @@ static bool shs_page(Emu* e) {
 static bool shs_status(Emu* e) {
 	if (emu_io16(e, 0x0A) != 0x5A01) return false;
 	const int l = shs_map(e, SHS_MAP2, 7, 3), r = shs_map(e, SHS_MAP2, 14, 3);
-	return l && r && l != r && shs_map(e, SHS_MAP2, 15, 3) == l && shs_map(e, SHS_MAP2, 29, 3) == r && shs_map(e, SHS_MAP2, 7, 4) != l;
+	/* (Japan's are a column apart) */
+	return l && r && l != r && (shs_map(e, SHS_MAP2, 15, 3) == l || shs_map(e, SHS_MAP2, 16, 3) == l) && shs_map(e, SHS_MAP2, 29, 3) == r && shs_map(e, SHS_MAP2, 7, 4) != l;
 }
 static bool shs_status_lit(Emu* e) {
 	int w = 0;
-	return shs_status(e) && shs_lit(e, &w) == 256 && !w;
+	return shs_status(e) && shs_lit(e, &w) == 256 && !w; /* (and its box all the way open) */
 }
 
 static uint32_t shs_virt(Emu* e, uint32_t addr) {
@@ -83,7 +98,14 @@ static const char* shs_open(Emu* s, const void* state, bool (*hud)(Emu*), bool (
 	for (int f = 0; f < 10; ++f) emu_frame_blind(s, 0);
 	for (int f = 0; f < 12; ++f) emu_frame_blind(s, f < 4 ? K_LEFT : 0);
 	for (int f = 0; f < 110 && !page(s) && !emu_cancelled(s); ++f) emu_frame_blind(s, f % 60 < 4 ? K_A : 0);
-	return up_held(s, up, 2, 120) ? NULL : "the Status page didn't open";
+	/* (another page in its place, lit: Status can't be chosen in the second game's boss fights, and A opens the first) */
+	int other = 0, held = 0;
+	for (int f = 0, w = 0; f < 120 && other < 4 && held < 2 && !emu_cancelled(s); ++f) {
+		emu_frame_blind(s, 0);
+		held = up(s) ? held + 1 : 0;
+		other = !held && page(s) && shs_lit(s, &w) == 256 ? other + 1 : 0;
+	}
+	return held >= 2 ? NULL : "the Status page didn't open";
 }
 
 /* the page's own HP (the live one goes there, SHS-3), the bar behind the chosen stat, and the line of help (SHS-2) */
