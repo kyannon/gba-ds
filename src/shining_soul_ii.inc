@@ -29,7 +29,7 @@ static bool sh2_status_lit(Emu* e) {
 
 static uint32_t sh2_virt(Emu* e, uint32_t addr) {
 	switch (addr) {
-	case SHS_V_ON: return sh2_hud(e) && !sh2_status(e);
+	case SHS_V_ON: shs_fade_step(e); return sh2_hud(e) && !sh2_status(e);
 	case SHS_V_TAKE: return sh2_hud(e) && !sh2_page(e) && !shs_dark(e);
 	case SHS_V_LOGO: return sh2_hud(e) ? sh2_status(e) : !shs_dark(e);
 	case SHS_V_OUT: return shs_virt(e, addr);

@@ -31,7 +31,7 @@ Your strength, skills, and experience are two steps away in START's menu. That p
 
 **SHS2-5. Your own Status page: the logo.** While you have the Status page open on the game screen, the second screen shows the logo.
 
-**SHS2-6. Fades.** When the game screen fades to black or white, and back, the second screen does too, step for step, whatever it shows. At a door the game cuts to black for about half a second, and so does the second screen.
+**SHS2-6. Fades.** When the game screen fades to black or white, and back, the second screen does too, step for step, whatever it shows. At a door the game cuts to black for about half a second, and so does the second screen. Where the game's picture is plain black without a fade (before and after the credits), the second screen goes black too. The short gaps between the credits' lines leave it as it is.
 
 **SHS2-7. Elsewhere: the logo.** The title, the files, the story, the pictures of the land between places, scenes without the HUD, the ending, and the credits show the logo. At the start of a game, until the Status page can be opened for the first time, the logo is under the live HP, SP, and SOUL.
 

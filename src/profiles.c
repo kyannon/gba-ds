@@ -34317,7 +34317,7 @@ static const MapProfile profiles[] = {
 			.mapBelow = true,
 			.logoBelow = true, /* (till the first page) */
 			.black = true,
-			.fadeLit = shs_lit, .fadeLitHud = true,
+			.fadeLit = shs_fade, .fadeLitHud = true,
 		},
 		.logo = { .steps = { { 0, 900 } }, .mask = &logoMaskSHS2 },
 	},
