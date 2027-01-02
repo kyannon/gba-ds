@@ -31,7 +31,7 @@ A "yes" in the last column means you can set it for one game.
 |---|---|---|---|---|
 | Language | `language` | `auto`, `en`, `es`, `de`, `fr`, `it`, `pt`, `ja`, `ko`, `zh_CN`, `zh_TW` | `auto` |  |
 | Games shown | `show_all` | `0`, `1` | `0` |  |
-| Game names | `name_tags` | `0`, `1` | `0` |  |
+| Game names | `name_tags` | `0`, `1`, `file` | `0` |  |
 | Always show all options | `show_all_options` | `0`, `1` | `0` |  |
 | Save on quit | `save_on_quit` | `0`, `1` | `1` | yes |
 | Auto-load | `auto_load` | `0`, `1` | `1` | yes |
