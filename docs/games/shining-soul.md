@@ -56,7 +56,7 @@ Nothing is read from the game's memory, only from the display, so it's the same 
 ## Not covered yet
 
 - **In the thick of a fight** the page can be some seconds old: a hit closes the game's menus, on the hidden copy too. HP is live all the same.
-- **Between the last room and the ending's first picture** the game screen is black for a few seconds. The logo stays lit there, as it does between two names in the credits.
+- **Between two lines of the credits** the game screen can be empty for a moment. The logo stays lit there.
 - **Multiplayer mode** (a link cable) isn't something GBA DS can play.
 - **The Warrior** was only seen at level 1, in Japan's release.
 
