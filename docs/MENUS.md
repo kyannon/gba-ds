@@ -107,7 +107,7 @@ work as before. As built (library.c `setPages`, in this order):
 
 | Category | Rows |
 |---|---|
-| **Games** | Games shown (Supported games only / All games, #54), Game names (tags), Save on quit, Auto-load, Custom logos |
+| **Games** | Games shown (Supported games only / All games, #54), Game names (plain, tags or full filename: GEN-33), Save on quit, Auto-load, Custom logos |
 | **Display** | Game screen scale, Second screen scale, the Game Boy rows (size, scale, palette, dual-mode games, border, color correction, ghosting, shader), Shader, Pattern strength, Color correction, LCD ghosting, Scaling filter (Sharp, Smooth, Scale2x, Scale4x, hq2x, MMPX, xBR-lv2, xBR-lv3, OmniScale: issue #89), Light/dark mode, Color |
 | **Screens** | Layout (Automatic / One screen, issue #159; not in the web player), Screens (game on top / below), One display, Second screen size, Controller over the screen, Screen shapes, Screen placement, Overlays, Overlays on, Bezel logo, Top / Bottom screen brightness (#56) |
 | **Controls** | Map buttons, Hotkeys, Left stick as D-pad (#57), A and B buttons, the ten button rows (#55), Turbo speed, Rumble strength (#83), Game Boy Player, In-game pause menu (#114) |
@@ -233,7 +233,8 @@ views (a leased panel) don't slide; `GBADS_NO_SLIDE=1` turns them off
 options doesn't slide over the list (its face isn't up there).
 
 **Quitting** asks first (`ui_confirm_quit`: "Quit GBA DS?", Cancel / Quit GBA
-DS, Cancel chosen): B or HOME on the game list, the quit hotkey, and HOME + B when the game wasn't started from the list. The
+DS, Cancel chosen): B or HOME on the game list, and HOME + B when the game wasn't started from the list. The quit
+hotkey (HOME + START) closes GBA DS at once and asks nothing (GEN-43). The
 quick bar's Close opens the pause menu with "Close <game>?" up; it reads Keep
 playing, Close game, Close GBA DS, and nothing is asked after it.
 
