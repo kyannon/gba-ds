@@ -5023,9 +5023,20 @@ static const char* dbz_compose(Emu* s, const void* state, uint32_t* out, int w, 
  * DBZ2-3). An attack under way takes no R, so R is tried a few times
  * before giving up on the map.
  */
-#define DBZ2_FIELD_DISP 0x1F40
+/* the field: mode 0 with BG3 and the sprites; BG0 to BG2 are off in some areas (0x1F40, 0x1E40, 0x1D40, 0x1C40...) */
+#define DBZ2_FIELD_MASK 0xF8FF
+#define DBZ2_FIELD_DISP 0x1840
+/* the Scouter's map: DISPCNT as some areas have it, but a BLDCNT none has */
 #define DBZ2_MAP_DISP 0x1D40
+#define DBZ2_MAP_BLD 0x3F5F
 #define DBZ2_PAUSE_DISP 0x0E00
+static bool dbz2_map_up(Emu* e) {
+	return emu_io16(e, 0x00) == DBZ2_MAP_DISP && emu_io16(e, 0x50) == DBZ2_MAP_BLD;
+}
+static bool dbz2_field(Emu* e) {
+	/* (the map and the game's menus, Switch Characters at 0x1E40, blend every layer) */
+	return (emu_io16(e, 0x00) & DBZ2_FIELD_MASK) == DBZ2_FIELD_DISP && (emu_io16(e, 0x50) & 0x1F) != 0x1F;
+}
 static const SpriteRule dbz2Arrows[4] = {
 	{ 2, 70, 6, 74, 0, 1023, 0, 1u << 0, 0, 1u << 8 },     /* left (8x16) */
 	{ 226, 70, 230, 74, 0, 1023, 0, 1u << 0, 0, 1u << 8 }, /* right */
@@ -5126,14 +5137,15 @@ static bool dbz2_pause_up(Emu* s) {
 	return emu_io16(s, 0x00) == DBZ2_PAUSE_DISP && emu_io16(s, 0x52) == 0x0010;
 }
 #define DBZ2_V_WALK 0xF0000501 /* in control: the HUD is up with no text box over it, and nothing fades (DBZ2-5) */
-#define DBZ2_V_NOMAP 0xF0000502 /* the title, the file menu, the intro and the chapters' cards (DBZ2-1); flying (DBZ2-6) */
+#define DBZ2_V_NOMAP 0xF0000502 /* the title, the file menu, the intro and the chapters' cards (DBZ2-1); flying (DBZ2-6); Goku's fall (DBZ2-5) */
 /* How far the game's fade is (hud.fadeLit; DBZ2-9). On the field it scales all of the scenery's colours to black, raises them
  * to white, or goes from the one to the other on a plain screen (all of them the same grey): lit, by the brightest, and to
  * white by the darkest beside that. The sprites' own aren't asked, as a box over the white has them as they are. Elsewhere
  * (the pause menu, the title) by blending or BLDY */
-static int dbz2_lit(Emu* e, int* white) {
+static int dbz2_lit_in(Emu* e, int* white, bool inPlace) {
 	const uint16_t disp = emu_io16(e, 0x00);
-	if ((disp & 0x1F) || (disp & 0x1B00) != 0x1B00) {
+	/* (inPlace: somewhere in the game's world, where a field can have layers off; Select Game is 0x1E40 too) */
+	if (((disp & 0x1F) || (disp & 0x1B00) != 0x1B00) && !(inPlace && dbz2_field(e))) {
 		/* the pause menu, the title: every layer blended with the black behind them (into one another, the title and Select Game,
 		 * isn't a fade) */
 		const uint16_t bld = emu_io16(e, 0x50), by = emu_io16(e, 0x52), eva = by & 31;
@@ -5153,19 +5165,41 @@ static int dbz2_lit(Emu* e, int* white) {
 		}
 	}
 	*white = high ? low * 255 / high : 0;
-	/* (an explosion adds white to the colours, so a light scene is all white before the darkest is) */
-	if (low > 15 && high == 31) {
-		int i = 0;
-		while (i < GBA_W * GBA_H && (emu_pixel_n(e, i) & 0xF8F8F8) == 0xF8F8F8) i += 53;
-		if (i >= GBA_W * GBA_H) *white = 255;
+	/* (white is added to the colours, so a light scene is all white before the darkest colour is, which may not even be in
+	 * view: the further on it is, the more it goes by how white the picture is, every 53rd pixel's darkest channel. A sprite or
+	 * two over the white don't count) */
+	if (low && high == 31) {
+		int sum = 0, n = 0;
+		for (int i = 0; i < GBA_W * GBA_H; i += 53, ++n) {
+			const uint32_t c = emu_pixel_n(e, i);
+			const int r = c >> 3 & 31, g = c >> 11 & 31, b = c >> 19 & 31;
+			sum += r < g ? (r < b ? r : b) : g < b ? g : b;
+		}
+		int seen = sum * 255 / (n * 29);
+		if (seen > 255) seen = 255;
+		const int by = low < 20 ? low : 20, mixed = (*white * (20 - by) + seen * by) / 20;
+		if (mixed > *white) *white = mixed;
 	}
 	return high * 256 / 31;
+}
+static uint32_t dbz2_place(Emu* e) {
+	return !strcmp(e->gameCode, "ALFP") ? 0x03000F0C : 0x03002080;
+}
+static int dbz2_lit(Emu* e, int* white) {
+	return dbz2_lit_in(e, white, emu_read8(e, dbz2_place(e) + 1) != 0);
 }
 static uint32_t dbz2_virt(Emu* e, uint32_t addr) {
 	const uint16_t disp = emu_io16(e, 0x00);
 	if (addr == DBZ2_V_NOMAP) {
-		const int area = emu_read8(e, !strcmp(e->gameCode, "ALFP") ? 0x03000F0D : 0x03002081);
-		return !area || area == 0x63 || disp == 0x0800 || disp == 0x0C00;
+		const uint32_t at = dbz2_place(e);
+		const int zone = emu_read8(e, at), area = emu_read8(e, at + 1);
+		if (!area || disp == 0x0800 || disp == 0x0C00) return 1;
+		if (area == 0x63) return zone == 6; /* (flying; zone 4 has an area of that number) */
+		if (zone != 9 || area != 1) return 0;
+		/* the Lookout: Goku's fall, the camera lower than it ever is in play, once the picture is up */
+		const int top = emu_read16(e, !strcmp(e->gameCode, "ALFP") ? 0x03000F40 : 0x030010A0);
+		int white;
+		return top > 800 && top <= 864 && dbz2_field(e) && dbz2_lit(e, &white) >= 256;
 	}
 	int white;
 	if (dbz2_lit(e, &white) < 256 || white) return 0;
@@ -5179,25 +5213,25 @@ static uint32_t dbz2_virt(Emu* e, uint32_t addr) {
 }
 static const char* dbz2_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (!emu_state_load(s, state)) return "state load failed";
-	if (emu_io16(s, 0x00) != DBZ2_FIELD_DISP) return "not walking about";
+	if (!dbz2_field(s)) return "not walking about";
 	/* the map: R (three tries), then its fade-in */
 	bool map = false;
 	for (int t = 0; t < 3 && !map; ++t) {
 		aw_run(s, K_R, 3);
 		for (int f = 0; f < 40 && !map; ++f) {
 			emu_frame_blind(s, 0);
-			map = emu_io16(s, 0x00) == DBZ2_MAP_DISP;
+			map = dbz2_map_up(s);
 		}
 	}
 	if (map) {
 		int f = 0;
 		while (f < 60 && emu_io16(s, 0x52) != 0x0010) emu_frame_blind(s, 0), ++f;
-		if (emu_io16(s, 0x00) != DBZ2_MAP_DISP || emu_io16(s, 0x52) != 0x0010) return "the map did not settle";
+		if (!dbz2_map_up(s) || emu_io16(s, 0x52) != 0x0010) return "the map did not settle";
 		emu_hide_sprites(s, dbz2Arrows, 4);
 		emu_frame(s, 0);
 		emu_frame(s, 0);
 		emu_hide_sprites(s, NULL, 0);
-		if (emu_io16(s, 0x00) != DBZ2_MAP_DISP) return "the map went away";
+		if (!dbz2_map_up(s)) return "the map went away";
 	} else {
 		/* no map: the Status page, from the live state again */
 		if (!emu_state_load(s, state)) return "state load failed";
@@ -5223,27 +5257,26 @@ static const char* dbz2_compose(Emu* s, const void* state, uint32_t* out, int w,
  * scene), the last picture stays (BF-4). An attack under way takes no
  * SELECT, so it's tried a few times.
  */
-#define BF_FIELD_DISP 0x1F40
-#define BF_MAP_DISP 0x1D40
 #define BF_PLACE 0x0300197C /* the place's group, and its number there in the next byte; group 0 is on no map */
 #define BF_FLYING 0x3200    /* both, flying over the world */
 #define BF_SCRIPTS 0x03001034 /* scripts running: 0 in control */
 #define BF_LOCKED 0x03002A5C
 #define BF_V_NOMAP 0xF0000500 /* 1 in a place on no map (BF-1), but for the shops, whose map is the last one dimmed (BF-8), and
                                * the door at Snake Way's end, gone through in under a second */
+#define BF_V_FIELD 0xF0000503 /* 1 on the field, with its layers off or not (dbz2_field) */
 #define BF_AREA 0x03001980 /* the area's map data */
 /* BF-7: the frame's top corners, dark green letters on the plates' green */
 #define BF_LETTER 0x004A00 /* (0, 74, 0) as mGBA's XBGR */
 #define BF_PLATE 0x00A500  /* (0, 165, 0) */
 static uint32_t bf_virt(Emu* e, uint32_t addr) {
-	(void) addr;
 	unsigned p = emu_read16(e, BF_PLACE), n = p >> 8;
+	if (addr == BF_V_FIELD) return dbz2_field(e) && p != 0x3300; /* (not that door: its Scouter is empty, and the map would dim) */
 	return !(p & 0xFF) && !(n >= 0x5B && n <= 0x5F) && n != 0x33;
 }
 /* The game's fades, The Legacy of Goku II's own (dbz2_lit; BF-9). To and from black in the places on no map by GEN-30's own
  * reading: their colours are up before there's anything to see ("You have died!") */
 static int bf_lit(Emu* e, int* white) {
-	const int lit = dbz2_lit(e, white);
+	const int lit = dbz2_lit_in(e, white, (emu_read16(e, BF_PLACE) & 0xFF) != 0);
 	return !*white && bf_virt(e, BF_V_NOMAP) ? -1 : lit;
 }
 static void bf_map_prompts(uint32_t* out, int w, int h) {
@@ -5257,25 +5290,25 @@ static void bf_map_prompts(uint32_t* out, int w, int h) {
 }
 static const char* bf_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
 	if (!emu_state_load(s, state)) return "state load failed";
-	if (emu_io16(s, 0x00) != BF_FIELD_DISP) return "not walking about";
+	if (!dbz2_field(s)) return "not walking about";
 	/* the map: SELECT (three tries), then its fade-in */
 	bool map = false;
 	for (int t = 0; t < 3 && !map; ++t) {
 		aw_run(s, K_SELECT, 3);
 		for (int f = 0; f < 40 && !map; ++f) {
 			emu_frame_blind(s, 0);
-			map = emu_io16(s, 0x00) == BF_MAP_DISP;
+			map = dbz2_map_up(s);
 		}
 	}
 	if (!map) return "the map did not open";
 	int f = 0;
 	while (f < 60 && emu_io16(s, 0x52) != 0x0010) emu_frame_blind(s, 0), ++f;
-	if (emu_io16(s, 0x00) != BF_MAP_DISP || emu_io16(s, 0x52) != 0x0010) return "the map did not settle";
+	if (!dbz2_map_up(s) || emu_io16(s, 0x52) != 0x0010) return "the map did not settle";
 	emu_hide_sprites(s, dbz2Arrows, 4);
 	emu_frame(s, 0);
 	emu_frame(s, 0);
 	emu_hide_sprites(s, NULL, 0);
-	if (emu_io16(s, 0x00) != BF_MAP_DISP) return "the map went away";
+	if (!dbz2_map_up(s)) return "the map went away";
 	/* no map here (a shop: the frame alone, all greens, no area or dot):
 	 * the last map dimmed (BF-8, dimWhenUnavailable) */
 	bool any = false;
@@ -31208,7 +31241,7 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		/* walking about, in control (in a conversation or a scene neither R
 		 * nor START opens anything, and the last picture stays, DBZ2-5) */
-		.live = { { 0x04000000, 0xFFFF, DBZ2_FIELD_DISP, 2 }, { DBZ2_V_WALK, 0xFF, 1, 4 } },
+		.live = { { 0x04000000, DBZ2_FIELD_MASK, DBZ2_FIELD_DISP, 2 }, { DBZ2_V_WALK, 0xFF, 1, 4 } },
 		/* the title, the file menu, the intro and the chapters' cards, and
 		 * flying over the world: the logo, the last map forgotten (DBZ2-1,
 		 * DBZ2-6) */
@@ -31253,7 +31286,7 @@ static const MapProfile profiles[] = {
 		.crop_h = GBA_H,
 		/* walking about, in control (in a conversation or a scene SELECT
 		 * opens nothing, and the last picture or the logo stays, BF-1, BF-4) */
-		.live = { { 0x04000000, 0xFFFF, BF_FIELD_DISP, 2 }, { BF_SCRIPTS, 0xFF, 0, 1 }, { BF_LOCKED, 0xFF, 0, 1 } },
+		.live = { { BF_V_FIELD, 0xFF, 1, 4 }, { BF_SCRIPTS, 0xFF, 0, 1 }, { BF_LOCKED, 0xFF, 0, 1 } },
 		/* the title, the file menu, the chapters' cards, scenes in places
 		 * on no map, the credits, flying: the logo, the last map
 		 * forgotten (BF-1, BF-5) */

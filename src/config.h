@@ -40,6 +40,7 @@ extern const char* const holdNames[HOLD_COUNT]; /* rewind_button, fast_forward_b
 /* custom_logos (GEN-11): the player's own and scraped logos shrunk to GBA
  * pixels, at full detail (the same size), or not used. */
 enum { CL_PIXELATED, CL_FULL, CL_OFF };
+enum { NT_PLAIN, NT_TAGS, NT_FILE };
 
 typedef struct Config {
 	char layout[16];   /* auto | span-h | span-v | dual | single */
@@ -162,7 +163,8 @@ typedef struct Config {
 	bool autoSave;        /* save a resume point on quitting the game (save_on_quit) */
 	bool autoLoad;        /* load it on launching the game (auto_load) */
 	bool barPinned;       /* the quick bar stays up (quick_bar_pinned) */
-	bool nameTags;        /* library keeps (USA), (En,Fr) etc. in game names */
+	int nameTags;         /* the game list's names (GEN-33): NT_PLAIN, NT_TAGS (a file's name keeps (USA), (En,Fr)
+	                       * etc.) or NT_FILE (every game by its ROM's exact file name, without the extension) */
 	bool showAll;         /* library lists games without a map profile too */
 	bool brightMatch;  /* brightness_match: the bottom screen at the top one's brightness (issue #112) */
 	int brightTop, brightBottom; /* this app's brightness for each screen, 20..100 (brightness_top / _bottom, issue #56): a dimming layer, not the system's */
