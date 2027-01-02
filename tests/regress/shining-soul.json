@@ -45,11 +45,11 @@
    "id": "shs-first-page-us",
    "rom": "AHUE",
    "state": "shining-soul/us-first-page.ss",
-   "desc": "the camp: the logo under the live HP, then the first Status page",
+   "desc": "the camp: the first Status page with live HP, then the way out, in the game's closing box",
    "rules": [
     "SHS-2",
     "SHS-3",
-    "SHS-7"
+    "SHS-6"
    ],
    "input": [
     [
@@ -74,7 +74,7 @@
     ]
    ],
    "shots": {
-    "logo": 20,
+    "first": 20,
     "page": 300
    },
    "driver": true
@@ -83,7 +83,7 @@
    "id": "shs-hit-us",
    "rom": "AHUE",
    "state": "shining-soul/us-hit.ss",
-   "desc": "a dungeon, standing still: HP goes from 26 to 20 to 13 on the page at once, no HP on the game screen",
+   "desc": "a dungeon, standing still: HP goes from 26 to 20 to 13 on the page at once, no HP on the game screen; no points to spend, so no faces",
    "rules": [
     "SHS-2",
     "SHS-3"
@@ -132,7 +132,7 @@
    "id": "shs-own-status-us",
    "rom": "AHUE",
    "state": "shining-soul/us-own-status.ss",
-   "desc": "the player closes the Status page: the logo while it is open, then the page again, in the same closing and opening box as the game's",
+   "desc": "the player closes the Status page: the Item page while it is open (the logo till it has been taken), then the Status page, in the same closing and opening box as the game's",
    "rules": [
     "SHS-4",
     "SHS-5",
@@ -1007,8 +1007,9 @@
    "id": "shs-menus-us",
    "rom": "AHUE",
    "state": "shining-soul/us-wizard.ss",
-   "desc": "the Wizard, whose SP bar goes with HP; START's menu and the Item page: the page stays",
+   "desc": "the Wizard, whose SP bar goes with HP; START's menu and the Item page: the page stays; points to spend, so the faces with the arrow",
    "rules": [
+    "SHS-2",
     "SHS-3",
     "SHS-4"
    ],
@@ -1061,7 +1062,7 @@
    "id": "shs-status-de",
    "rom": "AHUP",
    "state": "shining-soul/eu-german.ss",
-   "desc": "Europe in German: the page, then the player's own (the logo)",
+   "desc": "Europe in German: the page, then the Item page with the player's own, no figure marked as the thing under the hand would make it",
    "rules": [
     "SHS-2",
     "SHS-3",
@@ -1114,7 +1115,7 @@
    "id": "shs-status-jp",
    "rom": "AHUJ",
    "state": "shining-soul/jp-play.ss",
-   "desc": "Japan, whose panels are a column apart: the page, then the player's own (the logo)",
+   "desc": "Japan, whose panels are a column apart: the page, then the Item page with the player's own, no figure marked as the thing under the hand would make it",
    "rules": [
     "SHS-2",
     "SHS-3",
