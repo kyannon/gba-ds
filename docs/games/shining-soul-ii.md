@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AU2E` entry; `AU2P` and `AU2J` are variants for their logos alone. What it needs is in `src/shining_soul_ii.inc` and, shared with the first game, `src/shining_soul.inc` |
 | Tests | `tests/regress/shining-soul-ii.json` (`tools/regress.py shining-soul-ii`) |
 | Toggle | `none`: the Status page, or the Item page by what's open in the game (GEN-14) |
-| Status | new; build 1 tried on the device on Jan 1, 2027, and changed from the owner's notes |
+| Status | tested on the device (Jan 1, 2027, build 2: "all tests pass") |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list shining-soul-ii`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -56,13 +56,3 @@ Almost everything is read from the display, so it's the same in every release. T
 - **In the thick of a fight** the page can be some seconds old: a hit closes the game's menus, on the hidden copy too. HP, SP, and SOUL are live all the same.
 - **The Colosseum and the monster book** were not played with both screens. The book is a full page, as the Item page is.
 - **Multiplayer mode** (a link cable) isn't something GBA DS can play.
-
-## For the merge
-
-Changelog line:
-
-- **Shining Soul II** (USA, Europe, and Japan): the Status page on the second screen while you play, with your HP, SP, and SOUL live on it instead of over the game.
-
-Wiki, Role-playing games:
-
-**Shining Soul II**. The Status page, with your level, experience, strength, skills, and resistances. Your HP, SP, and SOUL leave the game screen and are live on the page. With your own Status page open, the second screen shows the Item page. It fades with the game. In a boss fight the game locks its Status page, so the page waits until after it.

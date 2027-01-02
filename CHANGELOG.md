@@ -2,6 +2,10 @@
 
 ## v2.0.1 (not yet released)
 
+### New games
+- **Shining Soul** (USA, Europe, and Japan): the Status page from the START menu is on the second screen while you play, with your HP live on it instead of over the game. Open the Status page yourself, and the second screen shows your items instead. It fades with the game. The title, the story, and the ending show the logo. Not yet tried: link play.
+- **Shining Soul II** (USA, Europe, and Japan): the Status page from the START menu is on the second screen while you play, with your HP, SP, and SOUL live on it instead of over the game. Open the Status page yourself, and the second screen shows your items instead. It fades with the game. In a boss fight the game locks its Status page, so your strength and skills stay as they were before it. The title, the story, and the ending show the logo. Not yet tried: the Colosseum and link play.
+
 ### Changes
 - **Full filename:** Settings > System > Game names can now show each ROM's exact filename in the game list, so romhacks of the same game no longer all have the same name.
 

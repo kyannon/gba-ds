@@ -19,9 +19,11 @@ ROUNDS = {
 	],
 	"shining-soul": [
 		("2027-01-01", "side build shining-soul-games 1 (c4d51195)", 0),  # no fault; asked for the Item page, no "No" faces, no empty box
+		("2027-01-01", "side build shining-soul-games 2 (56dc238d)", 0),  # "all tests pass for both games"
 	],
 	"shining-soul-ii": [
 		("2027-01-01", "side build shining-soul-games 1 (c4d51195)", 1),  # slot 3: the HUD on the top screen for a frame
+		("2027-01-01", "side build shining-soul-games 2 (56dc238d)", 0),  # "all tests pass for both games"
 	],
 	"tony-hawks-pro-skater-3": [
 		("2026-12-24", "side build intentional-second-screen, batch 2 (20233b53)", 0),

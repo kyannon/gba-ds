@@ -1,4 +1,4 @@
-GBA DS gives a second screen to **205 games**. Find yours below, and choose its name to see what it does, with a screenshot.
+GBA DS gives a second screen to **207 games**. Find yours below, and choose its name to see what it does, with a screenshot.
 
 **My game isn't here!** Every other GBA game still runs, on one screen. To see them all in the game list, set **Games shown** to **All games** (Settings > System). Game Boy and Game Boy Color games run too, once you turn them on: see [[Game Boy games]]. Want a game added? Ask on [Discord](https://discord.gg/TCVHSkK9wp) or in the [discussions](https://github.com/kyannon/gba-ds/discussions).
 
@@ -14,7 +14,7 @@ GBA DS gives a second screen to **205 games**. Find yours below, and choose its 
 | [[Pinball and extended-view games]] | One tall table, maze, court, or climb over both screens. | 14 |
 | [[First-person shooters]] | Your health and ammo, with the map or your objectives. | 6 |
 | [[Adventure games]] | A map of where you are. | 22 |
-| [[Role-playing games]] | Your party's stats, and the world map. | 34 |
+| [[Role-playing games]] | Your party's stats, and the world map. | 36 |
 | [[Strategy games]] | The unit under your cursor. | 15 |
 | [[Card games]] | The card under your cursor. | 11 |
 | [[Status-screen games]] | A useful page from the pause menu. | 21 |
@@ -172,6 +172,8 @@ GBA DS gives a second screen to **205 games**. Find yours below, and choose its 
 | [Shantae Advance: Risky Revolution](Moved-HUD-games#shantae-advance-risky-revolution) | Moved HUD | All |
 | [Shin Megami Tensei](Role-playing-games#shin-megami-tensei) | Role-playing | Japan |
 | [Shin Megami Tensei II](Role-playing-games#shin-megami-tensei-ii) | Role-playing | Japan |
+| [Shining Soul](Role-playing-games#shining-soul) | Role-playing | USA, Europe, Japan |
+| [Shining Soul II](Role-playing-games#shining-soul-ii) | Role-playing | USA, Europe, Japan |
 | [Shrek: Swamp Kart Speedway](Racing-games#shrek-swamp-kart-speedway) | Racing | USA, Europe |
 | [Sigma Star Saga](Role-playing-games#sigma-star-saga) | Role-playing | USA, Europe |
 | [The Simpsons: Road Rage](Racing-games#the-simpsons-road-rage) | Racing | USA, Europe |

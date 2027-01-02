@@ -7,7 +7,7 @@
 | Profile | `src/profiles.c`: the `AHUE` entry, for all three; `AHUP` is a variant for its logo alone. What it needs is in `src/shining_soul.inc` |
 | Tests | `tests/regress/shining-soul.json` (`tools/regress.py shining-soul`) |
 | Toggle | `none`: the Status page, or the Item page by what's open in the game (GEN-14) |
-| Status | new; build 1 tried on the device on Jan 1, 2027, and changed from the owner's notes |
+| Status | tested on the device (Jan 1, 2027, build 2: "all tests pass") |
 
 What GBA DS does with this game. Each rule is a promise the profile keeps; the regression tests check them (the cases citing a rule are listed by `tools/regress.py --list shining-soul`). Change a rule here first when the behaviour is meant to change, then the profile, then the tests and goldens. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -60,13 +60,3 @@ Almost everything is read from the display, so it's the same in every release. T
 - **Between two lines of the credits** the game screen can be empty for a moment. The logo stays lit there.
 - **Multiplayer mode** (a link cable) isn't something GBA DS can play.
 - **The Warrior** was only seen at level 1, in Japan's release.
-
-## For the merge
-
-Changelog line:
-
-- **Shining Soul** (USA, Europe, and Japan): the Status page on the second screen while you play, with your HP live on it instead of over the game.
-
-Wiki, Role-playing games:
-
-**Shining Soul**. The Status page, with your level, experience, strength, skills, and resistances. Your HP (and the Wizard's SP bar) leaves the game screen and is live on the page. With your own Status page open, the second screen shows the Item page. It fades with the game.
