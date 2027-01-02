@@ -23669,6 +23669,336 @@ static const char* keod_compose(Emu* s, const void* state, uint32_t* out, int w,
 	return NULL;
 }
 
+/* ------------------------------------------------------ Klonoa 2: Dream Champ Tournament
+ *
+ * docs/games/klonoa-2.md. Klonoa: Empire of Dreams' strip and pause (above), drawn with other tiles: wood in palette 13,
+ * hearts, sun stone and stars in 13 and 14, the world map's name board in 12. Its map is BG0's, wherever BG0CNT has it
+ * (0x0600E000; 0x0600F800 in the flying visions, whose sky is BG3). The plain wood is the same all along a row, so what
+ * differs from it is something on it. */
+#define KDCT_V_LEVEL 0xF0000001u
+#define KDCT_V_PAUSE 0xF0000002u
+#define KDCT_V_FADE 0xF0000003u
+#define KDCT_V_FLYING 0xF0000004u
+#define KDCT_V_STAY 0xF0000005u
+#define KDCT_V_TAKE 0xF0000006u
+#define KDCT_V_OFF 0xF0000007u
+#define KDCT_V_SCENE 0xF0000008u
+#define KDCT_ROW 144 /* the strip's first row */
+#define KDCT_ROWS (GBA_H - KDCT_ROW)
+#define KDCT_WOOD 24 /* the column before the lives, always plain wood in play */
+#define KDCT_BOARD 19 /* a column of the name board that never holds anything */
+#define KDCT_NAME_X0 24 /* the vision's name on the board, from its first column to the gem's */
+#define KDCT_NAME_X1 86
+#define KDCT_BOARD_X1 176 /* the board's own end */
+#define KDCT_MAGIC 0xFF4B4432u /* the capture's first pixel, once a vision's name was looked for */
+static uint32_t kdct_map(Emu* e) { return (emu_read16(e, 0x04000008) >> 8 & 31) * 0x800u; }
+static uint16_t kdct_cell(Emu* e, int col, int row) { return emu_vram(e)[(kdct_map(e) >> 1) + (18 + row) * 32 + col]; }
+/* window 0 over rows 144-159 with BG0 in it (alone, but while a hint is up), and the strip's two carved ends there, one the
+ * other's mirror */
+static bool kdct_wood(Emu* e) {
+	if (emu_io16(e, 0x44) != 0x90A0 || !(emu_io16(e, 0x48) & 0x01)) return false;
+	for (int row = 0; row < 2; ++row) {
+		const uint16_t a = kdct_cell(e, 0, row);
+		if (a >> 12 != 13 || kdct_cell(e, 29, row) != (a ^ 0x400)) return false;
+	}
+	return true;
+}
+/* play's strip: no cell of the name board's palette on it, and the sun stone's two wings, one the other's mirror (the map's
+ * strip has neither for a few frames, before its board is drawn) */
+static bool kdct_strip(Emu* e) {
+	if (!kdct_wood(e) || kdct_cell(e, 12, 0) != (kdct_cell(e, 7, 0) ^ 0x400) || kdct_cell(e, 12, 1) != (kdct_cell(e, 7, 1) ^ 0x400)) return false;
+	for (int i = 0; i < 60; ++i) {
+		const int pal = kdct_cell(e, i % 30, i / 30) >> 12;
+		if (pal != 13 && pal != 14) return false;
+	}
+	return true;
+}
+/* the map's strip with a vision's name on its board (the board is bare for a moment as he moves) */
+static bool kdct_named(Emu* e) {
+	if (!kdct_wood(e) || kdct_cell(e, 2, 0) >> 12 != 12 || kdct_cell(e, KDCT_BOARD, 0) >> 12 != 12) return false;
+	if (emu_io16(e, 0x4C) & 0xFF) return false;
+	return kdct_cell(e, 4, 0) != kdct_cell(e, KDCT_BOARD, 0) && kdct_cell(e, 4, 1) != kdct_cell(e, KDCT_BOARD, 1);
+}
+/* the strip's window keeps the display's brightness off it: the black a hint opens with, in play and on the map */
+static bool kdct_shielded(Emu* e) { return emu_io16(e, 0x44) == 0x90A0 && (emu_io16(e, 0x00) & 0x2000) && !(emu_io16(e, 0x48) & 0x20); }
+/* VISION OVER left: its windows closed on all of the picture, black till the vision starts again, with the display already as
+ * bright as the white it starts from (KDCT-6) */
+static bool kdct_shut(Emu* e) {
+	return (emu_io16(e, 0x00) & 0x2000) && !emu_io16(e, 0x44) && !emu_io16(e, 0x46) && !(emu_io16(e, 0x4A) & 0x2F) && (emu_io16(e, 0x50) & 0x80) &&
+	       (emu_io16(e, 0x54) & 0x1F);
+}
+/* the display's brightness changes the strip too: BG0 is in it */
+static bool kdct_blends(Emu* e) { return (emu_io16(e, 0x50) & 0x81) == 0x81 && emu_io16(e, 0x54) & 0x1F && !kdct_shielded(e); }
+/* the pause, and a hint as it opens and closes, darken the scene and not the strip, in every kind of vision (KDCT-4, KDCT-7);
+ * a fade takes the strip too */
+static bool kdct_darkened(Emu* e) { return (emu_io16(e, 0x50) & 0x80) && emu_io16(e, 0x54) & 0x1F && !kdct_blends(e); }
+/* the game's fade, strip and all: 1 to 256 to white, -1 to -256 to black, 0 none (KDCT-6). By the display's brightness (a
+ * door's white leaves Klonoa out, so not every layer is in it), or by all its colours raised to white: in play by the
+ * wood's darkest, which is 3 of 31, elsewhere by the darkest there is. It often stops a step or two short of the scene's own
+ * colours, and stays there for the whole room: no fade, that */
+#define KDCT_LEFT 2
+static int kdct_fade(Emu* e) {
+	const uint16_t bld = emu_io16(e, 0x50);
+	const int y = emu_io16(e, 0x54) & 0x1F, by = (y > 16 ? 16 : y) * 16;
+	if (kdct_shut(e)) return -256;
+	if (kdct_blends(e)) return bld & 0x40 ? -by : by;
+	int low = 31, high = 0;
+	if (kdct_strip(e)) {
+		const int dark = emu_read16(e, 0x050001A2) & 31;
+		low = dark > 3 ? (dark - 3) * 31 / 28 : 0, high = emu_read16(e, 0x050001BE) & 31;
+	} else {
+		for (uint32_t a = 0x05000000; a < 0x05000400 && (low || high < 31); a += 2) {
+			const uint16_t c = emu_read16(e, a);
+			for (int k = 0; k < 15; k += 5) {
+				const int v = c >> k & 31;
+				if (v < low) low = v;
+				if (v > high) high = v;
+			}
+		}
+	}
+	if (low > KDCT_LEFT) return low * 256 / 31;
+	return high < 31 - KDCT_LEFT ? -((31 - high) * 256 / 31) : 0;
+}
+static int kdct_fade_to(int v, int fade) { return fade > 0 ? v + (255 - v) * fade / 256 : v + v * fade / 256; }
+/* a flying vision: nothing on BG0 above the strip, its sky on BG3 */
+static bool kdct_flying(Emu* e) {
+	const uint16_t* map = emu_vram(e) + (kdct_map(e) >> 1);
+	for (int i = 0; i < 18 * 32; ++i)
+		if (i % 32 < 30 && map[i] != map[0]) return false;
+	return true;
+}
+static uint32_t kdct_virt(Emu* e, uint32_t addr) {
+	const bool strip = kdct_strip(e);
+	/* (without the strip, as one room goes and the next comes, only in full white or black: the results come up from black
+	 * without the planks) */
+	if (addr == KDCT_V_FADE) {
+		const int fade = kdct_fade(e);
+		return strip ? fade != 0 : fade >= 240 || fade <= -240;
+	}
+	if (addr == KDCT_V_STAY) return strip;
+	if (addr == KDCT_V_OFF) return !strip;
+	if (addr == KDCT_V_SCENE) return kdct_shielded(e) || kdct_shut(e) || (strip && kdct_darkened(e));
+	if (!strip) return 0;
+	if (addr == KDCT_V_PAUSE) return kdct_darkened(e);
+	if (addr == KDCT_V_LEVEL) return !kdct_darkened(e) && !kdct_flying(e);
+	if (addr == KDCT_V_FLYING) return !kdct_darkened(e) && kdct_flying(e);
+	/* the vision's name is looked for once a vision (KDCT-3) */
+	if (addr == KDCT_V_TAKE)
+		return !kdct_darkened(e) && !kdct_fade(e) && !(emu_io16(e, 0x4C) & 0xFF) && !(emu_io16(e, 0x00) & 0x4000) && /* (a hint's window) */
+		       !(profilesMapPic && profilesMapPic[0] == KDCT_MAGIC);
+	return 0;
+}
+/* the strip as the game has it now: its colours, and each pixel's place in the palette */
+typedef struct {
+	uint16_t cell[60], tile[60][16], pal[48]; /* (palettes 12 to 14) */
+} KdctStrip;
+typedef struct {
+	uint32_t rgb[GBA_W * KDCT_ROWS];
+	uint8_t at[GBA_W * KDCT_ROWS];
+} KdctPic;
+static void kdct_look(Emu* e, KdctStrip* s) {
+	const uint16_t* vram = emu_vram(e);
+	for (int i = 0; i < 60; ++i) {
+		s->cell[i] = kdct_cell(e, i % 30, i / 30);
+		memcpy(s->tile[i], vram + (s->cell[i] & 0x3FF) * 16, sizeof(s->tile[i]));
+	}
+	for (int i = 0; i < 48; ++i) s->pal[i] = emu_read16(e, 0x05000180 + (uint32_t) i * 2);
+	/* (in a fade by its colours: as they are without it, for the fade is laid over what's drawn) */
+	const int fade = kdct_fade(e);
+	if (fade <= 0 || fade >= 256 || kdct_blends(e)) return;
+	for (int i = 0; i < 48; ++i) {
+		int c[3];
+		for (int k = 0; k < 3; ++k) {
+			c[k] = ((s->pal[i] >> (k * 5) & 31) * 256 - 31 * fade) / (256 - fade);
+			if (c[k] < 0) c[k] = 0;
+		}
+		s->pal[i] = (uint16_t) (c[0] | c[1] << 5 | c[2] << 10);
+	}
+}
+static void kdct_draw(const KdctStrip* s, KdctPic* p) {
+	uint32_t rgb[48];
+	for (int i = 0; i < 48; ++i) {
+		const uint32_t r = s->pal[i] & 31, g = s->pal[i] >> 5 & 31, b = s->pal[i] >> 10 & 31;
+		rgb[i] = 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
+	}
+	for (int i = 0; i < 60; ++i) {
+		const uint16_t t = s->cell[i];
+		const int pal = ((t >> 12) - 12) & 3, x0 = i % 30 * 8, y0 = i / 30 * 8;
+		for (int y = 0; y < 8; ++y)
+			for (int x = 0; x < 8; ++x) {
+				const int px = t & 0x400 ? 7 - x : x, py = t & 0x800 ? 7 - y : y;
+				const int c = s->tile[i][py * 2 + (px >> 2)] >> ((px & 3) * 4) & 15, at = (pal % 3) * 16 + c;
+				p->at[(y0 + y) * GBA_W + x0 + x] = (uint8_t) at;
+				p->rgb[(y0 + y) * GBA_W + x0 + x] = rgb[at];
+			}
+	}
+}
+/* (matches no sprite: the sky and the strip, in the HUD's layer, are drawn nowhere as they are) */
+static const SpriteRule kdctNever = { -512, -256, -512, -256, 1023, 1023, -1 };
+/* the strip as KDCT-3 has it: the vision's name on its board (kdct_compose), or plain wood till there's one, then the lives
+ * as they are now */
+static void kdct_strip_pic(const KdctPic* p, uint32_t* out) {
+	const uint32_t* name = profilesMapPic && profilesMapPic[0] == KDCT_MAGIC ? profilesMapPic + KDCT_ROW * GBA_W : NULL;
+	for (int y = 0; y < KDCT_ROWS; ++y)
+		for (int x = 0; x < GBA_W; ++x) {
+			const int i = y * GBA_W + x;
+			const bool mid = x >= 8 && x < KDCT_WOOD * 8;
+			out[i] = !mid ? p->rgb[i] : name && name[i] >> 24 ? name[i] : p->rgb[y * GBA_W + KDCT_WOOD * 8 + x % 8];
+		}
+}
+/* the strip on the game screen (KDCT-3), darkened, whitened and in blocks as the game has it */
+static void kdct_place(Emu* e, const char* rom, bool on) {
+	(void) rom;
+	(void) on; /* (not for the pause and hud.alt's layer) */
+	static bool was;
+	static uint32_t flat[GBA_W * KDCT_ROWS], pic[GBA_W * KDCT_ROWS];
+	static KdctPic p;
+	if (!kdct_strip(e)) {
+		if (was) emu_hud_rows_fill(e, 0, 0, NULL, 0, 0), emu_hud_copy_above(0);
+		was = false;
+		return;
+	}
+	was = true;
+	KdctStrip s;
+	kdct_look(e, &s);
+	kdct_draw(&s, &p);
+	kdct_strip_pic(&p, flat);
+	const int fade = kdct_fade(e);
+	const uint16_t mosaic = emu_read16(e, 0x04000008) & 0x40 ? emu_io16(e, 0x4C) : 0;
+	const int mw = (mosaic & 15) + 1, mh = (mosaic >> 4 & 15) + 1;
+	for (int y = 0; y < KDCT_ROWS; ++y) {
+		int sy = (y + KDCT_ROW) - (y + KDCT_ROW) % mh - KDCT_ROW;
+		if (sy < 0) sy = 0;
+		for (int x = 0; x < GBA_W; ++x) {
+			uint32_t c = flat[sy * GBA_W + x - x % mw];
+			if (fade) {
+				uint32_t o = 0xFF000000u;
+				for (int b = 0; b < 24; b += 8) o |= (uint32_t) kdct_fade_to(c >> b & 0xFF, fade) << b;
+				c = o;
+			}
+			pic[y * GBA_W + x] = c;
+		}
+	}
+	emu_hud_copy_above(KDCT_ROW); /* (the sky above the strip stays the game's) */
+	emu_hud_rows_pic(e, KDCT_ROW, 0, pic);
+}
+/* one plank, twice the strip's size: its two ends, plain wood between, what the strip has in columns c0 to c1 in the
+ * middle of it. 14 columns, the ends included: the hearts and the sun stone with its wings, exactly (as KEOD_PLANK) */
+#define KDCT_PLANK 14
+static void kdct_plank(const KdctPic* p, uint32_t* out, int top, int c0, int c1) {
+	const int left = (GBA_W - KDCT_PLANK * 16) / 2;
+	int lo = 999, hi = -1;
+	for (int c = c0; c <= c1; ++c)
+		for (int i = 0; i < 128; ++i)
+			if (p->at[i / 8 * GBA_W + c * 8 + i % 8] != p->at[i / 8 * GBA_W + KDCT_WOOD * 8 + i % 8]) {
+				if (c < lo) lo = c;
+				hi = c;
+				break;
+			}
+	const int n = hi < 0 ? 0 : (hi - lo + 1) * 8, at = 8 + ((KDCT_PLANK - 2) * 8 - n) / 2;
+	for (int y = 0; y < KDCT_ROWS; ++y)
+		for (int x = 0; x < KDCT_PLANK * 8; ++x) {
+			int from = KDCT_WOOD * 8 + x % 8;
+			if (x < 8) from = x;
+			else if (x >= (KDCT_PLANK - 1) * 8) from = 29 * 8 + x % 8;
+			else if (x >= at && x < at + n) from = lo * 8 + x - at;
+			const uint32_t c = p->rgb[y * GBA_W + from];
+			for (int k = 0; k < 4; ++k) out[(top + y * 2 + (k >> 1)) * GBA_W + left + x * 2 + (k & 1)] = c;
+		}
+}
+static const uint32_t* kdct_live_view(Emu* live, const char* rom) {
+	(void) rom;
+	static uint32_t* out;
+	static KdctStrip was, now;
+	static KdctPic p;
+	if (!kdct_strip(live)) return NULL;
+	const int fade = kdct_fade(live);
+	if (out && (fade >= 224 || fade <= -224)) return out; /* (next to nothing of its colours left) */
+	if (!out && !(out = calloc(GBA_W * GBA_H, 4))) return NULL;
+	kdct_look(live, &now);
+	if (!out[32 * GBA_W + GBA_W / 2] || memcmp(&was, &now, sizeof(now))) { /* (the hearts turn: a few times a second) */
+		was = now;
+		kdct_draw(&now, &p);
+		memset(out, 0, PICTURE_BYTES);
+		kdct_plank(&p, out, 32, 1, 12);  /* the hearts and the sun stone */
+		kdct_plank(&p, out, 88, 13, 23); /* the stars and the gems */
+	}
+	return out;
+}
+/* how far apart two colours are, by the channel most so */
+static int kdct_apart(uint32_t a, uint32_t b) {
+	int most = 0;
+	for (int k = 0; k < 24; k += 8) {
+		const int d = abs((int) (a >> k & 0xFF) - (int) (b >> k & 0xFF));
+		if (d > most) most = d;
+	}
+	return most;
+}
+static bool kdct_paused(Emu* e) { return kdct_strip(e) && kdct_darkened(e); }
+/* the last fight, against Garlen: the world's number is 6 then. The map has his name on a sign, never on its board, which
+ * says VS GANTZ there, the fight before it */
+static bool kdct_garlen(Emu* e) { return emu_read8(e, e->gameCode[3] == 'J' ? 0x03004CBD : 0x03004CAD) == 6; }
+/* The vision's name for the game screen's strip, from the map's: Select Vision, the pause's third line, or its second
+ * against a rival or a boss (no Retry); a picture with only KDCT_MAGIC in it where there's no such line, or no such name */
+static const char* kdct_compose(Emu* s, const void* state, uint32_t* out, int w, int h) {
+	if (w != GBA_W || h != GBA_H) return "picture of another size";
+	if (!emu_state_load(s, state)) return "state load failed";
+	emu_frame(s, 0);
+	if (!kdct_strip(s)) return "not in a vision";
+	if (kdct_garlen(s)) {
+		memset(out, 0, PICTURE_BYTES);
+		out[0] = KDCT_MAGIC;
+		return NULL;
+	}
+	aw_run(s, 0, 1);
+	aw_tap(s, K_START, 1);
+	if (!up_held(s, kdct_paused, 6, 60)) return "the pause didn't come up";
+	void* paused = malloc(emu_state_size(s));
+	if (!paused || !emu_state_save(s, paused)) {
+		free(paused);
+		return "out of memory";
+	}
+	bool found = false;
+	for (int downs = 2; downs >= 1 && !found && !emu_cancelled(s); --downs) {
+		emu_state_load(s, paused);
+		for (int i = 0; i < downs; ++i) aw_tap(s, K_DOWN, 1), aw_run(s, 0, 8);
+		aw_tap(s, K_A, 1);
+		for (int f = 0; f < 420 && !found && !emu_cancelled(s); f += 6) {
+			aw_run(s, 0, 6), found = kdct_named(s) && !kdct_fade(s);
+			if (f >= 60 && kdct_paused(s)) break; /* (the button settings, not the map) */
+		}
+	}
+	free(paused);
+	if (emu_cancelled(s)) return "called off";
+	memset(out, 0, PICTURE_BYTES);
+	if (found) {
+		KdctStrip* strip = malloc(sizeof(*strip));
+		KdctPic* p = malloc(sizeof(*p));
+		if (!strip || !p) {
+			free(strip), free(p);
+			return "out of memory";
+		}
+		kdct_look(s, strip);
+		kdct_draw(strip, p);
+		/* the gems, sun stone and rank it has too are left out (the gems are on the second screen): the name alone, in
+		 * the middle of its board */
+		int lo = 999, hi = -1; /* (a rival's name has the board's wood in a palette of its own, a shade off) */
+		for (int y = 0; y < KDCT_ROWS; ++y)
+			for (int x = KDCT_NAME_X0; x < KDCT_NAME_X1; ++x)
+				if (kdct_apart(p->rgb[y * GBA_W + x], p->rgb[y * GBA_W + KDCT_BOARD * 8 + x % 8]) >= 40) lo = x < lo ? x : lo, hi = x > hi ? x : hi;
+		const int n = hi - lo + 1, at = (KDCT_NAME_X0 + KDCT_BOARD_X1 - n) / 2;
+		for (int y = 0; y < KDCT_ROWS; ++y)
+			for (int x = 0; x < GBA_W; ++x) {
+				int from = x;
+				if (x >= KDCT_NAME_X0 && x < KDCT_BOARD_X1) from = hi >= 0 && x >= at && x < at + n ? lo + x - at : KDCT_BOARD * 8 + x % 8;
+				out[(y + KDCT_ROW) * w + x] = p->rgb[y * GBA_W + from];
+			}
+		free(strip), free(p);
+	}
+	out[0] = KDCT_MAGIC;
+	return NULL;
+}
+
 /* ------------------------------------------------------ Madagascar
  *
  * docs/games/madagascar.md. Its state byte: 0x0D playing, 0x0F a level's end (the
@@ -27934,6 +28264,42 @@ static const MapProfile profiles[] = {
 			.alt = { .on = { { KEOD_V_LAST, 1, 1, 4 } }, .bgMask = 0x1, .mapBelow = true,
 			         .still = { .layers = 0x2, .dim = 55, .from = { 0, 17, 239, 143 } } },
 			.still = { .layers = 0x1, .dim = 55, .from = { 0, 17, 239, 143 } },
+		},
+	},
+	{
+		/* Klonoa 2: Dream Champ Tournament (USA), Kaze no Klonoa G2: Dream Champ Tournament (Japan): see kdct_virt
+		 * (docs/games/klonoa-2.md) */
+		.codes = { "AN6E" },
+		.title = "Klonoa 2: Dream Champ Tournament",
+		/* the title's lettering: its faces are sprites, its shadow and the words under it BG1 (KDCT-1) */
+		.logo = { .steps = { { 0, 1020 } }, .layers = 0x12, .maxY = 124, .holes = { { 167, 33, 174, 40 } } },
+		/* the vision's name, once a vision (KDCT-3) */
+		.compose = kdct_compose,
+		.crop_w = GBA_W, .crop_h = GBA_H,
+		.live = { { KDCT_V_TAKE, 1, 1, 4 } },
+		.menu = { { KDCT_V_OFF, 1, 1, 4 } }, /* (another vision's name never stays) */
+		/* the results' board, from its first frame as it comes up from black (KDCT-5): its words' layer */
+		.logoIf = { { 0x04000008, 0xFF0F, 0x1F09, 2 } },
+		.virt = kdct_virt,
+		.liveView = kdct_live_view, /* the two planks (KDCT-2) */
+		.hud = {
+			.on = { { KDCT_V_LEVEL, 1, 1, 4 } },
+			/* paused too, its picture held: the game's own strip never shows as the pause comes and goes (KDCT-4) */
+			.stay = { { KDCT_V_STAY, 1, 1, 4 } },
+			.freeze = { { KDCT_V_FADE, 1, 1, 4 } },
+			.freezeOr = { { KDCT_V_PAUSE, 1, 1, 4 } },
+			.fadeWhole = true, .fadeRead = kdct_fade, /* (KDCT-6) */
+			.fadeNot = { KDCT_V_SCENE, 1, 1, 4 }, /* (the pause and hints darken the scene, not the strip: KDCT-4, KDCT-7) */
+			.bgMask = 0x1,
+			.place = kdct_place,
+			.moves = { { 0, 0, 239, 159, 'X', 0, 'Y', 0, .q = 2, .with = &kdctNever } },
+			.mapBelow = true,
+			.mapWithHud = true,
+			.black = true,
+			/* a flying vision: the same strip, its sky on BG3 */
+			.alt = { .on = { { KDCT_V_FLYING, 1, 1, 4 } }, .bgMask = 0x1, .mapBelow = true,
+			         .still = { .layers = 0x8, .dim = 55, .from = { 0, 17, 239, 143 }, .anew = true } },
+			.still = { .layers = 0x1, .dim = 55, .from = { 0, 17, 239, 143 }, .anew = true },
 		},
 	},
 	{
@@ -35792,6 +36158,13 @@ static void keod_jpn(MapProfile* p) {
 	p->logo.holes[0].x0 = 177, p->logo.holes[0].y0 = 97, p->logo.holes[0].x1 = 184, p->logo.holes[0].y1 = 104;
 }
 
+/* Kaze no Klonoa G2 (Japan): its own lettering and ® (KDCT-1) */
+static void kdct_jpn(MapProfile* p) {
+	p->logo.maxY = 120;
+	p->logo.holes[0].x0 = 143, p->logo.holes[0].y0 = 89, p->logo.holes[0].x1 = 150, p->logo.holes[0].y1 = 95;
+	p->logo.holes[1].x0 = 146, p->logo.holes[1].y0 = 96, p->logo.holes[1].x1 = 148, p->logo.holes[1].y1 = 96;
+}
+
 /* Lilo & Stitch in Europe: its pause panel's middle box is further left (LAS-2) */
 static void las_eur(MapProfile* p) {
 	p->hud.moves[1].x = 68;
@@ -35849,6 +36222,8 @@ static const Variant variants[] = {
 	{ "ALTP", "ALTE", 0, las_eur },
 	/* Kaze no Klonoa: Yumemiru Teikoku (KEOD-1) */
 	{ "AKLJ", "AKLE", 0, keod_jpn },
+	/* Kaze no Klonoa G2: Dream Champ Tournament (KDCT-1) */
+	{ "AN6J", "AN6E", 0, kdct_jpn },
 	/* Downtown Nekketsu Monogatari EX, Japan's River City Ransom EX (RCR-1) */
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */

@@ -1,6 +1,6 @@
 clrmamepro (
 	name "Nintendo - Game Boy Advance (GBA DS supported)"
-	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 723 entries"
+	description "Nintendo - Game Boy Advance (GBA DS supported): the official dumps of the games GBA DS supports, 727 entries"
 	version "2026.11.14"
 	comment "Made by tools/make_dumps.py from No-Intro's list as libretro-database keeps it: don't edit, re-run it."
 	homepage "https://github.com/kyannon/gba-ds"
@@ -1573,6 +1573,18 @@ game (
 	rom ( name "Kaze no Klonoa - Yumemiru Teikoku (Japan).gba" size 4194304 crc B51D97DE md5 DD311F91E8792544AF395C9E3690A478 sha1 F46410EC245DBB6FA90285C6D4071C09CC983B05 serial "AKLJ" )
 )
 game (
+	name "Kaze no Klonoa G2 - Dream Champ Tournament (Japan)"
+	region "Japan"
+	serial "AN6J"
+	rom ( name "Kaze no Klonoa G2 - Dream Champ Tournament (Japan).gba" size 4194304 crc 8D98DC2C md5 37F5B0E5B014994F923AC1E9E3300643 sha1 87A89B4144E1D6B0CB88AB9B63E2892F2882AB03 serial "AN6J" )
+)
+game (
+	name "Kaze no Klonoa G2 - Dream Champ Tournament (Japan) (Virtual Console)"
+	region "Japan"
+	serial "AN6J"
+	rom ( name "Kaze no Klonoa G2 - Dream Champ Tournament (Japan) (Virtual Console).gba" size 4194304 crc B5C65079 md5 61540060F79A51A0C4F56EC9A6A638B2 sha1 57A443635E0449AE0616D2D540FA1E3DD6113712 serial "AN6J" )
+)
+game (
 	name "Kingdom Hearts - Chain of Memories (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
@@ -1648,6 +1660,18 @@ game (
 	region "USA"
 	serial "AKLE"
 	rom ( name "Klonoa - Empire of Dreams (USA).gba" size 4194304 crc F74E1036 md5 F4F23F40E29451150B46D4BBDEF63F13 sha1 A0A298D9DBA1BA15D04A42FC2EB35893D1A9569B serial "AKLE" )
+)
+game (
+	name "Klonoa 2 - Dream Champ Tournament (USA)"
+	region "USA"
+	serial "AN6E"
+	rom ( name "Klonoa 2 - Dream Champ Tournament (USA).gba" size 4194304 crc 8BD23A7F md5 CB1603C3CC3ED8A37F87B3971B0270D5 sha1 35C05676E65FD4C92220861662CD3709342F36E2 serial "AN6E" )
+)
+game (
+	name "Klonoa 2 - Dream Champ Tournament (USA) (Virtual Console)"
+	region "USA"
+	serial "AN6E"
+	rom ( name "Klonoa 2 - Dream Champ Tournament (USA) (Virtual Console).gba" size 4194304 crc 766C7F9A md5 638F157064B6F57CC30D212068857B82 sha1 455C6F19A703B2BD54A9A3A9588964239965E6DB serial "AN6E" )
 )
 game (
 	name "Konami Krazy Racers (Europe)"

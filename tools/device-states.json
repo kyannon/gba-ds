@@ -640,6 +640,70 @@
     ]
    }
   },
+  "klonoa-2": {
+   "Klonoa 2 - Dream Champ Tournament (USA)": {
+    "1": [
+     "us-vision-1-1.ss",
+     "Vision 1-1: hearts and sun stone, stars and gems on two planks over the sky; VISION 1-1 and the lives on the game screen's strip (KDCT-2, KDCT-3). Press Up beside Nagapoko: his hint, both screens' HUD as it was (KDCT-7). Then START: the pause, the same (KDCT-4)."
+    ],
+    "2": [
+     "us-ex-5.ss",
+     "Vision EX-5: as in slot 1, the clock on the game screen (KDCT-2, KDCT-3)."
+    ],
+    "3": [
+     "us-gantz.ss",
+     "Against Gantz: VS GANTZ on the strip (KDCT-3)."
+    ],
+    "4": [
+     "us-garlen.ss",
+     "The last fight: plain wood on the strip, no name (KDCT-3). Wait about 6 seconds: Klonoa loses a life, and the planks stay (KDCT-8)."
+    ],
+    "5": [
+     "us-vision-over.ss",
+     "VISION OVER: the planks, all hearts lost (KDCT-8). Press A: black, then white, on both screens (KDCT-6)."
+    ],
+    "6": [
+     "us-world-map.ss",
+     "World 5's map: the logo (KDCT-5). Press A: the planks come up as the vision starts."
+    ]
+   },
+   "Kaze no Klonoa G2 - Dream Champ Tournament (Japan)": {
+    "1": [
+     "jp-sun-stone.ss",
+     "Japan, Vision 1-1: the sun stone found, between its wings beside the hearts (KDCT-2)."
+    ],
+    "2": [
+     "jp-flying.ss",
+     "Japan, a flying vision: gems out of 50 in the middle of their plank, no stars (KDCT-2)."
+    ],
+    "3": [
+     "jp-rival.ss",
+     "Japan, a race: its name in Japanese on the strip (KDCT-3)."
+    ],
+    "4": [
+     "jp-door.ss",
+     "Japan, hold RIGHT for about 4 seconds: through a door, both screens to white and back together (KDCT-6)."
+    ],
+    "5": [
+     "jp-results.ss",
+     "Japan, a vision cleared, which goes on by itself as you load it: both screens go black, then the logo beside the results, no planks (KDCT-5)."
+    ],
+    "6": [
+     "jp-map-hint.ss",
+     "Japan, a world's map: press A. A hint opens, and the logo stays lit (KDCT-5)."
+    ],
+    "7": [
+     "jp-credits.ss",
+     "Japan, the credits: the logo (KDCT-5)."
+    ]
+   },
+   "Klonoa 2 - Dream Champ Tournament (USA) (Virtual Console)": {
+    "1": [
+     "vc-ex-5.ss",
+     "The Wii U release, Vision EX-5: as the cartridge's slot 2 (KDCT-2, KDCT-3)."
+    ]
+   }
+  },
   "klonoa-empire-of-dreams": {
    "Klonoa - Empire of Dreams (USA)": {
     "1": [

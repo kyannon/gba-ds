@@ -1,0 +1,665 @@
+{
+ "game": "Klonoa 2: Dream Champ Tournament",
+ "rules": "docs/games/klonoa-2.md",
+ "cases": [
+  {
+   "id": "kdct-logo-an6e",
+   "kind": "logo",
+   "rom": "AN6E",
+   "desc": "AN6E logo extraction",
+   "rules": [
+    "GEN-1",
+    "KDCT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "kdct-logo-an6j",
+   "kind": "logo",
+   "rom": "AN6J",
+   "desc": "AN6J logo extraction",
+   "rules": [
+    "GEN-1",
+    "KDCT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "kdct-logo-an6e-vc",
+   "kind": "logo",
+   "rom": "AN6E+vc",
+   "desc": "AN6E+vc logo extraction",
+   "rules": [
+    "GEN-1",
+    "KDCT-1"
+   ],
+   "golden": [
+    "logo"
+   ]
+  },
+  {
+   "id": "kdct-us-vision-1-1",
+   "rom": "AN6E",
+   "state": "klonoa-2/us-vision-1-1.ss",
+   "desc": "Vision 1-1: hearts, stars, and gems on two planks over the sky; VISION 1-1 in the middle of its board, and the lives, on the game screen's strip",
+   "rules": [
+    "KDCT-2",
+    "KDCT-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KDCT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-us-vision-1-1-pause",
+   "rom": "AN6E",
+   "state": "klonoa-2/us-vision-1-1.ss",
+   "desc": "the pause in Vision 1-1, moving down its lines and back to play: both screens' HUD stays",
+   "rules": [
+    "KDCT-4",
+    "KDCT-3"
+   ],
+   "shots": {
+    "first": 260,
+    "third": 380,
+    "back": 520
+   },
+   "input": [
+    [
+     160,
+     "START"
+    ],
+    [
+     165,
+     "-"
+    ],
+    [
+     290,
+     "DOWN"
+    ],
+    [
+     294,
+     "-"
+    ],
+    [
+     330,
+     "DOWN"
+    ],
+    [
+     334,
+     "-"
+    ],
+    [
+     400,
+     "START"
+    ],
+    [
+     405,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KDCT-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-us-hint",
+   "rom": "AN6E",
+   "state": "klonoa-2/us-vision-1-1.ss",
+   "desc": "Up beside Nagapoko: his hint on the game screen, the name and lives under it, the planks on the second screen",
+   "rules": [
+    "KDCT-7"
+   ],
+   "shots": {
+    "opening": 283,
+    "dark": 299,
+    "open": 330,
+    "text": 480
+   },
+   "input": [
+    [
+     2,
+     "LEFT"
+    ],
+    [
+     3,
+     "-"
+    ],
+    [
+     243,
+     "RIGHT"
+    ],
+    [
+     247,
+     "-"
+    ],
+    [
+     267,
+     "UP"
+    ],
+    [
+     271,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KDCT-7",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-us-ex-5",
+   "rom": "AN6E",
+   "state": "klonoa-2/us-ex-5.ss",
+   "desc": "Vision EX-5, against the clock: the clock stays on the game screen",
+   "rules": [
+    "KDCT-2",
+    "KDCT-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KDCT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-us-gantz",
+   "rom": "AN6E",
+   "state": "klonoa-2/us-gantz.ss",
+   "desc": "against a rival: his name from the map, in the middle of the board; the pause has no Retry",
+   "rules": [
+    "KDCT-2",
+    "KDCT-3",
+    "KDCT-4"
+   ],
+   "shots": {
+    "play": 200,
+    "paused": 290
+   },
+   "input": [
+    [
+     240,
+     "START"
+    ],
+    [
+     244,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KDCT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-us-garlen",
+   "rom": "AN6E",
+   "state": "klonoa-2/us-garlen.ss",
+   "desc": "the last fight: no name on the strip, plain wood",
+   "rules": [
+    "KDCT-2",
+    "KDCT-3"
+   ],
+   "shots": {
+    "play": 120
+   },
+   "checks": [
+    {
+     "rule": "KDCT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-us-vision-over",
+   "rom": "AN6E",
+   "state": "klonoa-2/us-vision-over.ss",
+   "desc": "VISION OVER: the planks stay, the hearts all lost; Continue: black, then white with the game",
+   "rules": [
+    "KDCT-8",
+    "KDCT-6"
+   ],
+   "shots": {
+    "over": 60,
+    "black": 330,
+    "white": 354,
+    "again": 400
+   },
+   "input": [
+    [
+     300,
+     "A"
+    ],
+    [
+     304,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KDCT-8",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-us-life-lost",
+   "rom": "AN6E",
+   "state": "klonoa-2/us-garlen.ss",
+   "desc": "a life lost: the scene darkens, the planks and the strip stay lit; then the fight again",
+   "rules": [
+    "KDCT-8"
+   ],
+   "shots": {
+    "darker": 325,
+    "dark": 400,
+    "again": 760
+   },
+   "checks": [
+    {
+     "rule": "KDCT-8",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-us-world-map",
+   "rom": "AN6E",
+   "state": "klonoa-2/us-world-map.ss",
+   "desc": "a world's map: the logo",
+   "rules": [
+    "KDCT-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "KDCT-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KDCT-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "kdct-vc-ex-5",
+   "rom": "AN6E+vc",
+   "state": "klonoa-2/vc-ex-5.ss",
+   "desc": "the Virtual Console dump, Vision EX-5: as the cartridge's",
+   "rules": [
+    "KDCT-2",
+    "KDCT-3"
+   ],
+   "shots": {
+    "play": 200
+   },
+   "checks": [
+    {
+     "rule": "KDCT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-jp-sun-stone",
+   "rom": "AN6J",
+   "state": "klonoa-2/jp-sun-stone.ss",
+   "desc": "Japan, Vision 1-1: the sun stone found, between its wings beside the hearts",
+   "rules": [
+    "KDCT-2",
+    "KDCT-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 150
+   },
+   "checks": [
+    {
+     "rule": "KDCT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-jp-flying",
+   "rom": "AN6J",
+   "state": "klonoa-2/jp-flying.ss",
+   "desc": "Japan, a flying vision, its sky on another layer: gems out of 50 in the middle of their plank, no stars",
+   "rules": [
+    "KDCT-2",
+    "KDCT-3"
+   ],
+   "shots": {
+    "loaded": 60,
+    "play": 150
+   },
+   "checks": [
+    {
+     "rule": "KDCT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-jp-flying-sun-stone",
+   "rom": "AN6J",
+   "state": "klonoa-2/jp-flying-sun-stone.ss",
+   "desc": "Japan, a flying vision with its sun stone found",
+   "rules": [
+    "KDCT-2",
+    "KDCT-3"
+   ],
+   "shots": {
+    "play": 100
+   },
+   "checks": [
+    {
+     "rule": "KDCT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-jp-flying-pause",
+   "rom": "AN6J",
+   "state": "klonoa-2/jp-flying.ss",
+   "desc": "Japan, the pause in a flying vision",
+   "rules": [
+    "KDCT-4"
+   ],
+   "shots": {
+    "paused": 200,
+    "back": 300
+   },
+   "input": [
+    [
+     150,
+     "START"
+    ],
+    [
+     155,
+     "-"
+    ],
+    [
+     240,
+     "START"
+    ],
+    [
+     245,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KDCT-4",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-jp-rival",
+   "rom": "AN6J",
+   "state": "klonoa-2/jp-rival.ss",
+   "desc": "Japan, the first world's race: its name in Japanese",
+   "rules": [
+    "KDCT-2",
+    "KDCT-3"
+   ],
+   "shots": {
+    "play": 150
+   },
+   "checks": [
+    {
+     "rule": "KDCT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-jp-door",
+   "rom": "AN6J",
+   "state": "klonoa-2/jp-door.ss",
+   "desc": "Japan, through a door: both screens to white and back, the strip's name too, by the game's colours",
+   "rules": [
+    "KDCT-6"
+   ],
+   "shots": {
+    "before": 170,
+    "whiter": 220,
+    "white": 226,
+    "back": 234,
+    "play": 290
+   },
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     14,
+     "A+RIGHT"
+    ],
+    [
+     15,
+     "RIGHT"
+    ],
+    [
+     64,
+     "A+RIGHT+L"
+    ],
+    [
+     65,
+     "RIGHT"
+    ],
+    [
+     267,
+     "A+RIGHT"
+    ],
+    [
+     268,
+     "RIGHT"
+    ],
+    [
+     287,
+     "A+B+RIGHT"
+    ],
+    [
+     288,
+     "RIGHT"
+    ],
+    [
+     290,
+     "LEFT"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KDCT-6",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-jp-results",
+   "rom": "AN6J",
+   "state": "klonoa-2/jp-results.ss",
+   "desc": "Japan, a vision's end: black with the game, then the logo from the results' first frame",
+   "rules": [
+    "KDCT-5",
+    "KDCT-6"
+   ],
+   "shots": {
+    "clear": 10,
+    "darker": 32,
+    "up": 62,
+    "results": 84
+   },
+   "input": [
+    [
+     2,
+     "A"
+    ],
+    [
+     4,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KDCT-5",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-jp-vision-start",
+   "rom": "AN6J",
+   "state": "klonoa-2/jp-vision-start.ss",
+   "desc": "Japan, from the map into a vision with another sky: its own behind the planks, never the last one's",
+   "rules": [
+    "KDCT-2",
+    "KDCT-5"
+   ],
+   "shots": {
+    "map": 4,
+    "white": 25,
+    "planks": 45,
+    "play": 120
+   },
+   "checks": [
+    {
+     "rule": "KDCT-2",
+     "what": "the HUD on the second screen",
+     "type": "log",
+     "match": "HUD on the second screen"
+    }
+   ]
+  },
+  {
+   "id": "kdct-jp-map-hint",
+   "rom": "AN6J",
+   "state": "klonoa-2/jp-map-hint.ss",
+   "desc": "Japan, a hint opening on the map: the logo stays lit",
+   "rules": [
+    "KDCT-5"
+   ],
+   "shots": {
+    "map": 20,
+    "opening": 48,
+    "open": 80
+   },
+   "input": [
+    [
+     35,
+     "A"
+    ],
+    [
+     37,
+     "-"
+    ]
+   ],
+   "checks": [
+    {
+     "rule": "KDCT-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KDCT-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  },
+  {
+   "id": "kdct-jp-credits",
+   "rom": "AN6J",
+   "state": "klonoa-2/jp-credits.ss",
+   "desc": "Japan, the credits: the logo",
+   "rules": [
+    "KDCT-5"
+   ],
+   "shots": {
+    "logo": 60
+   },
+   "checks": [
+    {
+     "rule": "KDCT-5",
+     "what": "no HUD",
+     "type": "no_log",
+     "match": "HUD on the second screen"
+    },
+    {
+     "rule": "KDCT-5",
+     "what": "no page",
+     "type": "no_log",
+     "match": "map updated"
+    }
+   ]
+  }
+ ]
+}

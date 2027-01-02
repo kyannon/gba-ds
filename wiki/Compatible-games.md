@@ -1,4 +1,4 @@
-GBA DS gives a second screen to **209 games**. Find yours below, and choose its name to see what it does, with a screenshot.
+GBA DS gives a second screen to **210 games**. Find yours below, and choose its name to see what it does, with a screenshot.
 
 **My game isn't here!** Every other GBA game still runs, on one screen. To see them all in the game list, set **Games shown** to **All games** (Settings > System). Game Boy and Game Boy Color games run too, once you turn them on: see [[Game Boy games]]. Want a game added? Ask on [Discord](https://discord.gg/TCVHSkK9wp) or in the [discussions](https://github.com/kyannon/gba-ds/discussions).
 
@@ -10,7 +10,7 @@ GBA DS gives a second screen to **209 games**. Find yours below, and choose its 
 |---|---|---|
 | [[Metroidvanias]] | The map follows you from room to room. | 9 |
 | [[Racing games]] | The course map, lap, and times move over. | 28 |
-| [[Moved-HUD games]] | Health, score, lives, and timers move over. | 35 |
+| [[Moved-HUD games]] | Health, score, lives, and timers move over. | 36 |
 | [[Pinball and extended-view games]] | One tall table, maze, court, or climb over both screens. | 14 |
 | [[First-person shooters]] | Your health and ammo, with the map or your objectives. | 6 |
 | [[Adventure games]] | A map of where you are. | 22 |
@@ -107,6 +107,7 @@ GBA DS gives a second screen to **209 games**. Find yours below, and choose its 
 | [Kirby & The Amazing Mirror](Metroidvanias#kirby-and-the-amazing-mirror) | Metroidvania | USA, Europe, Japan |
 | [Kirby Tilt 'n' Tumble](More-games#kirby-tilt-n-tumble) | More | USA, Japan |
 | [Kirby: Nightmare in Dream Land](Status-screen-games#kirby-nightmare-in-dream-land) | Status screen | USA, Europe, Japan |
+| [Klonoa 2: Dream Champ Tournament](Moved-HUD-games#klonoa-2-dream-champ-tournament) | Moved HUD | USA, Japan |
 | [Klonoa: Empire of Dreams](Moved-HUD-games#klonoa-empire-of-dreams) | Moved HUD | USA, Europe, Japan |
 | [Konami Krazy Racers](Racing-games#konami-krazy-racers) | Racing | USA, Europe, Japan |
 | [Kurukuru Kururin](Moved-HUD-games#kurukuru-kururin) | Moved HUD | Europe, Japan |
