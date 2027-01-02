@@ -1,12 +1,15 @@
 #!/bin/bash
-# Builds build/host/movie-ref-vbanext or movie-ref-gbahawk (tools/movie_ref_other.cpp): two more of the emulator cores
+# Builds build/host/movie-ref-vbanext, movie-ref-gbahawk (tools/movie_ref_other.cpp) or movie-ref-gambatte
+# (tools/movie_ref_gambatte.cpp): more of the emulator cores
 # recorded runs are made on (docs/TESTING.md, "Playing a recorded run"). Host only, never shipped. Needs clang.
 #   scripts/build-movie-ref-other.sh vbanext   BizHawk's VBA-Next (its core was built once, in Nov 2014, for 1.9 to 1.11)
 #   scripts/build-movie-ref-other.sh vbanext2  the same as BizHawk 2 has it: built again for 64 bits in June 2017, with GCC
 #   scripts/build-movie-ref-other.sh gbahawk   GBAHawk 2.1.0 (.gbmv)
+#   scripts/build-movie-ref-other.sh gambatte  BizHawk's Gambatte, for Game Boy and Game Boy Color runs, as 2.4.1 has it
+#                                              (GAMBATTE=2.4: another release's)
 set -e
 cd "$(dirname "$0")/.."
-WHAT=${1:?vbanext, vbanext2 or gbahawk}
+WHAT=${1:?vbanext, vbanext2, gbahawk or gambatte}
 mkdir -p build/host
 get() { # DIR URL TAG PATHS...: those folders alone
 	[ -d "$1" ] || git clone -q --filter=blob:none --no-checkout --depth 1 -b "$3" "$2" "$1"
@@ -89,8 +92,29 @@ gbahawk)
 	# shellcheck disable=SC2086
 	g++ $F -DGBAHAWK tools/movie_ref_other.cpp "$DIR/build/GBA_System.cpp" -o build/host/movie-ref-gbahawk
 	;;
+gambatte)
+	V=${GAMBATTE:-2.4.1}
+	DIR=deps/bizhawk-gambatte-$V
+	get "$DIR" https://github.com/TASEmulators/BizHawk "$V" '/libgambatte/*'
+	rm -rf "$DIR/build"
+	cp -r "$DIR/libgambatte" "$DIR/build"
+	# (a sizeof only Microsoft's and older compilers take without its brackets)
+	sed -i 's/sizeof gambatte::uint_least32_t/sizeof(gambatte::uint_least32_t)/; s/sizeof uint_least32_t/sizeof(uint_least32_t)/' "$DIR/build/src/gambatte.cpp"
+	# (and a class used above where it's written)
+	python3 - "$DIR/build/src/array.h" <<'PY'
+import re, sys
+t = open(sys.argv[1], encoding="latin-1").read()
+c = re.search(r"class Uncopyable \{.*?\n\};\n", t, re.S)
+if c and c.start() > t.index("class SimpleArray"):
+    t = t.replace(c[0], "").replace("#include <cstddef>\n", "#include <cstddef>\n" + c[0], 1)
+open(sys.argv[1], "w", encoding="latin-1").write(t)
+PY
+	# shellcheck disable=SC2046
+	g++ -O2 -w -fpermissive -std=gnu++11 -fno-exceptions -I"$DIR/build/include" -I"$DIR/build/src" -Itools \
+		tools/movie_ref_gambatte.cpp $(find "$DIR/build/src" -name '*.cpp' ! -name cinterface.cpp) -o build/host/movie-ref-gambatte
+	;;
 *)
-	echo "vbanext, vbanext2 or gbahawk, not $WHAT" >&2
+	echo "vbanext, vbanext2, gbahawk or gambatte, not $WHAT" >&2
 	exit 1
 	;;
 esac

@@ -402,7 +402,10 @@ static void map_refresh_step(void) {
 			sec.refresh.refreshAt = -1;
 			if (sec.debug) fprintf(stderr, "frame %llu: room transition\n", (unsigned long long) sec.frame);
 		}
-		if (sec.mapShownIdx >= 0 && (sec.frame % 30 == 0 || second_map_faded()) && mapcap_in_menu(sec.mc, sec.emu)) {
+		const MapProfile* mp = mapcap_profile(sec.mc);
+		int soon = mp ? mp->menuSoon : 0;
+		if (soon) sec.menuHeld = sec.mapShownIdx >= 0 && mapcap_in_menu(sec.mc, sec.emu) ? sec.menuHeld + 1 : 0;
+		if (sec.mapShownIdx >= 0 && (soon ? sec.menuHeld >= soon : (sec.frame % 30 == 0 || second_map_faded()) && mapcap_in_menu(sec.mc, sec.emu))) {
 			/* quit to the title: the map belongs to the old session */
 			mapcap_forget_play(sec.mc);
 			sec.mapShownIdx = -1;

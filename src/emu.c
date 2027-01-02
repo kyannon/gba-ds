@@ -715,6 +715,8 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 			}
 		}
 		mCoreConfigSetDefaultIntValue(&e->core->config, "sgb.borders", e->gbBorder ? 1 : 0);
+		/* (testing: GBADS_OPPOSITES=1 lets a recorded run press LEFT with RIGHT, as some do; docs/TESTING.md) */
+		if (getenv("GBADS_OPPOSITES")) mCoreConfigSetDefaultIntValue(&e->core->config, "allowOpposingDirections", 1);
 	}
 	if (e->platform == mPLATFORM_GBA) mCoreConfigSetDefaultIntValue(&e->core->config, "gba.forceGbp", emu_gbp && (audio || getenv("GBADS_HARNESS_RUMBLE")) ? 1 : 0); /* (issue #85: the game being played only, see emu_gbp) */
 	mCoreLoadConfig(e->core);
@@ -980,6 +982,11 @@ EmuGbMem emu_gb_mem(Emu* e) {
 	m.wram = gb->memory.wram, m.hram = gb->memory.hram, m.vram = gb->video.vram, m.oam = gb->video.oam.raw, m.io = gb->memory.io;
 	m.pal = gb->video.palette;
 	return m;
+}
+
+uint16_t emu_gb_sp(Emu* e) {
+	if (!e->core || e->platform != mPLATFORM_GB) return 0;
+	return ((struct GB*) e->core->board)->cpu->sp;
 }
 
 static bool gb_is_at(const struct GB* gb, const EmuGbAt* at) {

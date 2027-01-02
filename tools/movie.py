@@ -13,7 +13,7 @@ movie.py app KEYS OUT [--shots N] [--buffered]
 
 MOVIE: .bk2 / .gbmv (BizHawk, GBAHawk), .vbm (VisualBoyAdvance-rr), from power-on (a .vbm also from a battery save).
 """
-import argparse, gzip, io, os, struct, sys, zipfile
+import argparse, gzip, io, os, re, struct, sys, zipfile
 
 # GBA DS's bits (emu.h), and the names its scripts use
 BITS = {"A": 0, "B": 1, "Select": 2, "Start": 3, "Right": 4, "Left": 5, "Up": 6, "Down": 7, "R": 8, "L": 9}
@@ -30,8 +30,11 @@ def read_bk2(data):
         return read_movie(z.read(inner[0]))
     text = lambda n: z.read(names[n]).decode("utf-8-sig") if n in names else ""
     info = dict(l.split(" ", 1) for l in text("header.txt").splitlines() if " " in l)
-    if info.get("Platform", "GBA") != "GBA":
-        sys.exit("not a GBA movie (%s)" % info["Platform"])
+    if info.get("Core") == "Gambatte":  # (what its reference needs to know: --gba, --dmg)
+        for k, v in re.findall(r'"(ConsoleMode|GBACGB|EqualLengthFrames)":(\w+)', text("syncsettings.json")):
+            info[k] = v
+    if info.get("Platform", "GBA") not in ("GBA", "GB", "GBC"):
+        sys.exit("not a GBA or Game Boy movie (%s)" % info["Platform"])
     if info.get("StartsFromSavestate", "").lower() in ("1", "true") or info.get("StartsFromSaveRam", "").lower() in ("1", "true"):
         sys.exit("this movie starts from a save: only ones from power-on can be played")
     cols, frames = None, []
@@ -99,7 +102,7 @@ def reference(info):
     if ver.startswith("VisualBoyAdvance"):
         return "movie-ref-vba (scripts/build-movie-ref-vba.sh), given the movie itself"
     if info.get("Core", "mGBA") != "mGBA":
-        other = {"VBA-Next": "vbanext", "GBAHawk": "gbahawk"}.get(info["Core"])
+        other = {"VBA-Next": "vbanext", "GBAHawk": "gbahawk", "Gambatte": "gambatte"}.get(info["Core"])
         if other:
             return "movie-ref-%s (scripts/build-movie-ref-other.sh %s)" % (other, other)
         return "nothing here: made on BizHawk's %s core" % info["Core"]

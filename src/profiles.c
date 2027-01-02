@@ -26929,6 +26929,7 @@ static void aca_shift(const uint16_t (*oam)[4], uint16_t (*out)[4]) {
 #include "ecks.inc"
 #include "ballistic.inc"
 #include "nightfire.inc"
+#include "poketcg.inc" /* (the two Game Boy Color card games) */
 #include "shining_soul.inc"
 #include "shining_soul_ii.inc"
 
@@ -34295,6 +34296,44 @@ static const MapProfile profiles[] = {
 			.live = &ppgLive, /* (both halves live, the ball crossing with nothing stopped: PPG-2, PPG-3) */
 		},
 	},
+	{
+		/* Pokemon Trading Card Game (USA, Australia; Europe's four: variants): the card under the cursor (poketcg.inc, TCG-1 to
+		 * TCG-7) */
+		.codes = { "c6ge" }, .gbId = { 0x384d8a2e },
+		.title = "Pokemon Trading Card Game",
+		.composePages = tcg_compose,
+		.pages = true, /* (a card's pages turn: Toggle `pages`) */
+		.pagesRestart = true, /* (from the first with each new card) */
+		.virt = tcg_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { TCG_V_LIVE, 0xFF, 1, 4 } },
+		.menu = { { TCG_V_IDLE, 0xFF, 1, 4 } },
+		.menuSoon = 4, /* (TCG-7) */
+		.room = { { TCG_V_ROOM, 0, 0, 4 } },
+		/* the title's picture down to TRADING CARD GAME and the strokes under it, without the background, the Energy
+		 * symbols flying round it (sprites), PRESS START and the copyright lines (logo_masks.c's TCG, TCG-7) */
+		.logo = { .steps = { { 0, 700 } }, .layer = 0, .mask = &logoMaskTCG },
+	},
+	{
+		/* Pokemon Card GB 2: GR Dan Sanjou! (Japan; with the English translation, whose header says 4 MB: a variant): as
+		 * the first (poketcg.inc, TCG2-1 to TCG2-7) */
+		.codes = { "cbav" }, .gbId = { 0xe2eafcb7 },
+		.title = "Pokemon Card GB 2",
+		.composePages = tcg2_compose,
+		.pages = true, /* (a card's pages turn: Toggle `pages`) */
+		.pagesRestart = true, /* (from the first with each new card) */
+		.virt = tcg2_virt,
+		.crop_w = GBA_W,
+		.crop_h = GBA_H,
+		.live = { { TCG_V_LIVE, 0xFF, 1, 4 } },
+		.menu = { { TCG_V_IDLE, 0xFF, 1, 4 } },
+		.menuSoon = 4, /* (TCG-7) */
+		.room = { { TCG_V_ROOM, 0, 0, 4 } },
+		/* the title's lettering past the intro (START), with a white line round it: most of it is black (TCG2-7) */
+		.logo = { .steps = { { 0, 500 }, { K_START, 4 }, { 0, 200 } }, .layer = 0, .mask = &logoMaskTCG2, .rim = { 1, { 0xFFFFFF } } },
+		.logoFor = tcg2Logos, .nLogoFor = (int) COUNT(tcg2Logos),
+	},
 	/* ---- The first-person shooters: each game's code and addresses in its own file, src/<game>.inc */
 	{
 		/* Doom: the automap (doom_compose; DOOM-2) */
@@ -35814,6 +35853,11 @@ static const Variant variants[] = {
 	{ "BDTJ", "BDTE", 0, rcr_jpn },
 	/* Kirby Tilt 'n' Tumble (Japan): Korokoro Kirby (KTT-1) */
 	{ "c49u", "c8kl", 0, ktt_jpn, 0x4cfb4a22 },
+	{ "cfas", "c6ge", 0, tcg_eur, 0x1deea234 },
+	{ "clbb", "c6ge", 0, tcg_eur, 0x48d629a7 },
+	{ "c30y", "c6ge", 0, tcg_eur1, 0x72dad292 },
+	{ "clvo", "c6ge", 0, tcg_eur1, 0xdacff784 },
+	{ "cgmp", "cbav", 0, tcg2_eng, 0x86f4ce71 },
 	/* Pac-Man Collection's four games, each with its own logo (PMC-2) */
 	{ "APC1", "APCE", 0, pmc_pacman },
 	{ "APC2", "APCE", 0, pmc_arrangement },
@@ -36415,7 +36459,7 @@ const char* profile_gb_unsupported(const MapProfile* p) {
 	if (p->pick) return "pick";
 	if (p->romPatch[0].addr) return "romPatch";
 	if (p->cpuSpeed && p->cpuSpeed != 100) return "cpuSpeed";
-	if (p->logoPerRom || p->nLogoFor) return "logo"; /* (a Game Boy game's own logo is one recipe: GB-3) */
+	if (p->logoPerRom) return "logo"; /* (a Game Boy game's own logo is one recipe: GB-3; a known romhack's, logoFor, its own) */
 	return NULL;
 }
 

@@ -740,6 +740,9 @@ FIXES = {
 	"29fd4957/4": ("banjo-kazooie-gruntys-revenge", "RAM", "INCOMPLETE"),  # a recorded run: the status through the credits
 	"29fd4957/5": ("mega-man-battle-network-2", "TIM", "RACE"),  # a recorded run: a map asked for mid pad jump given up for good
 	"29fd4957/6": ("mega-man-battle-network-2", "PIX", "OVERLOAD"),  # a recorded run: his head cut out by a backdrop color the game puts back in an alarm
+	"7d0d3224": ("pokemon-trading-card-game", "TIM", "STICKY"),  # a recorded run: the last card up to a second over the next room: the logo looked for twice a second, and a room loading is busy
+	"7d0d3224/2": ("pokemon-trading-card-game", "RAM", "INCOMPLETE"),  # a recorded run: the last card into the opponent's turn: it "thinks" with no screen waiting
+	"7d0d3224/3": ("pokemon-trading-card-game", "RAM", "INCOMPLETE"),  # a recorded run: the card before up while the next Legendary Card is announced: that screen draws no frames
 	"8c43e77a": ("shining-soul-ii", "TIM", "RACE"),  # device: the HUD on the game screen for its first frame (slot 3)
 }
 
@@ -1472,5 +1475,8 @@ FIX_DETAIL = {
 	"29fd4957/4": dict(rule="BK-4", fix="sturdy"),
 	"29fd4957/5": dict(rule="MMBN2-6", fix="sturdy"),
 	"29fd4957/6": dict(rule="MMBN2-6", fix="sturdy"),
+	"7d0d3224": dict(rule="TCG-7/after", fix="sturdy"),
+	"7d0d3224/2": dict(rule="TCG-7/turn", fix="sturdy"),
+	"7d0d3224/3": dict(rule="TCG-1/received", fix="sturdy"),
 	"8c43e77a": dict(rule="SHS2-3", fix="sturdy"),
 }

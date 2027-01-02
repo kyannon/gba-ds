@@ -32,6 +32,7 @@ To use a patch file, see [[Patches]]. A ROM you've already patched works too.
 | [MOTHER 1+2](Role-playing-games#mother-1-2) | English fan translation (v1.01, Jeffman and Tomato) |
 | [MOTHER 3](Role-playing-games#mother-3) | Translations into English (v1.3, v1.3a), Brazilian Portuguese, Italian, German, Simplified Chinese, Polish, French, Catalan (v1.0, v1.0.2) and Dutch; MusicTheorist's HQ audio mix (Japanese and English) |
 | [Pinball Tycoon](Pinball-and-extended-view-games#pinball-tycoon) | No Confederate Flag (USA, Europe) |
+| [Pokémon Card GB 2: GR Dan Sanjou!](Card-games#pokemon-card-gb-2-gr-dan-sanjou) | the English fan translation (`PokemonTCG2-FullTrans.ips`) |
 | [Pokémon FireRed and LeafGreen](Role-playing-games#pokemon-firered-and-leafgreen) | Radical Red 4.1, Unbound 2.1.1.1, Gaia, Saiph, Fuligin, FRLG+ 1.5.1 |
 | [Pokémon Pinball: Ruby & Sapphire](Pinball-and-extended-view-games#pokemon-pinball-ruby-and-sapphire) | Pokémon Pinball: Ruby & Sapphire PLUS v1.1.6 |
 | [Pokémon Ruby, Sapphire, and Emerald](Role-playing-games#pokemon-ruby-sapphire-and-emerald) | Light Platinum, Flora Sky, Glazed 9.1.0, Theta Emerald EX 1; Super MarioMon 1.5.1 and Emerald Rogue EX 2.1.1 (their own ROMs, not patches) |

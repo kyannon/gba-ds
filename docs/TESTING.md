@@ -391,6 +391,7 @@ gives each read here the keys the same read got there, and compares the places t
 | `.vbm` from VisualBoyAdvance-rr | `movie-ref-vba`; `movie-ref-vba8` when `info` says so | `scripts/build-movie-ref-vba.sh`, the same with `8` |
 | `.bk2` from BizHawk's VBA-Next core (1.8.1 to 1.11) | `movie-ref-vbanext` | `scripts/build-movie-ref-other.sh vbanext` |
 | `.bk2` from BizHawk 2's VBA-Next core | `movie-ref-vbanext2` | `scripts/build-movie-ref-other.sh vbanext2` |
+| `.bk2` from BizHawk's Gambatte core (Game Boy and Game Boy Color; 2.4.1's, `GAMBATTE=VERSION` for another) | `movie-ref-gambatte` | `scripts/build-movie-ref-other.sh gambatte` |
 | `.gbmv` from GBAHawk 2.1 | `movie-ref-gbahawk` | `scripts/build-movie-ref-other.sh gbahawk` |
 | `.bk2` or `.bkm` from an older BizHawk | none yet | |
 
@@ -407,6 +408,24 @@ tools/movie.py app fitted.keys script.txt --shots 300      # for the app's --inp
 tools/movie.py harness fitted.keys script.txt
 ```
 
+- **A Game Boy movie** (Pokémon Trading Card Game's, for one) plays on `movie-ref-gambatte`, whose header says its options:
+
+  ```sh
+  tools/movie.py info RUN.bk2                                # GBACGB: true: --gba
+  build/host/movie-ref-gambatte - ROM.gbc run.keys run.ref --gba --boot=187 --reader=0x04E4 --wait=0x3C99,0x41AA 0xD32F 0xCC0E
+  build/host/movie-sync ROM.gbc run.ref fitted.keys --drop=187 --reader=0x04E4 --wait=0x3C99,0x41AA --watch=0xD32F,0xCC0E
+  ```
+
+  - `-` is instead of the Game Boy Color's boot ROM, which the fixtures don't have. `--boot=N` is then the movie's frame the
+    game starts in: try 150 to 205, and the one the run gets furthest with is right (187 here, the next best stopped
+    in the practice duel). The movie's CycleCount less the ticks it prints is then about N frames of 35,112.
+  - `--wait`: waits that last as long as a tune does come out a frame longer or shorter here. Give both tools the
+    return addresses of those loops' calls of the game's frame.
+  - Some runs press LEFT with RIGHT: play them with `GBADS_OPPOSITES=1` (the app, the harness, `harvest.py`).
+  - **Start the app with a blank save** of FF bytes (32,768 for this game) in its `--save_dir`, or the run slips.
+  - There are no `--states` for a Game Boy movie.
+  - `--trace=FILE` writes movie-sync's own lines as `run.ref` has them: put side by side, the first read whose bytes
+    differ says where a run goes wrong.
 - First look at `run.ref`: if the run doesn't get to its end there, the core isn't the movie's.
   **The version matters:** Zero Mission's movie, made on 2.2.2, goes wrong after 170,000 frames on 2.3's
   core, whose only difference there is a new cartridge's save (FF, where 2.2.2 had 00).
