@@ -34273,7 +34273,8 @@ static const MapProfile profiles[] = {
 		/* Shining Soul: the Status page of START's menu, the live HP over its own (shs_compose; docs/games/shining-soul.md) */
 		.codes = { "AHUE", "AHUJ" },
 		.title = "Shining Soul",
-		.compose = shs_compose,
+		.composePages = shs_compose,
+		.holdPage = shs_hold, /* (the Item page with the player's own Status page, SHS-5) */
 		.virt = shs_virt,
 		.crop_w = GBA_W,
 		.crop_h = GBA_H,
@@ -34284,8 +34285,10 @@ static const MapProfile profiles[] = {
 		.logoIfLast = true,
 		.hud = {
 			.on = { { SHS_V_ON, 0xFF, 1, 4 } },
+			.onSoon = { { SHS_V_SOON, 0xFF, 1, 4 } }, /* (never a frame of it on the game screen) */
 			/* the bar in its frame, and the figures in the same row (SHS-3) */
 			.objs = { { -8, 2, 60, 2, 0, 1023, 0 } },
+			.moves = { { 0, 0, GBA_W - 1, GBA_H - 1, .vhow = 'F', .y = SHS_DOWN } },
 			.mapBelow = true,
 			.logoBelow = true, /* (till the first page) */
 			.black = true,
@@ -36041,6 +36044,8 @@ static void swap_colour(uint32_t* c) {
  * or ends: a second game in the same run starts afresh, as the first did
  * (profile_set_rom). The captures' thread isn't running then. */
 static void composers_forget(void) {
+	/* Shining Soul I and II */
+	shs_forget();
 	/* Advance Wars */
 	awStatusRow = -1;
 	awMiniW = awMiniH = awMiniAge = 0, awMiniKey = 0;
