@@ -1432,6 +1432,33 @@
     "hfil": 500
    },
    "checks": []
+  },
+  {
+   "id": "bf-us-layer-off",
+   "rom": "BG3E",
+   "state": "dragon-ball-z-buus-fury/us-layer-off.ss",
+   "desc": "An area drawn without one of its layers (from Flint829's run): the area's map, as everywhere",
+   "rules": [
+    "BF-2"
+   ],
+   "input": [
+    [
+     1,
+     "RIGHT"
+    ],
+    [
+     105,
+     "-"
+    ],
+    [
+     221,
+     "RIGHT+UP"
+    ]
+   ],
+   "shots": {
+    "map": 250
+   },
+   "checks": []
   }
  ]
 }

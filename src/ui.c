@@ -5330,6 +5330,7 @@ bool ui_confirm_quit(void (*under)(void*), void* arg) {
 bool ui_confirm(void (*under)(void*), void* arg, const char* title, const char* no, const char* yes, const char* logName) {
 	int sel = 0, press = -1; /* 0 no, 1 yes */
 	bool answer = false, done = false;
+	bool home = false; /* HOME pressed here: letting go of a HOME held from before (a hotkey's) is no answer (GEN-43) */
 	Pointer p;
 	while (ui_next_pointer(&p)) {}
 	ui_read_buttons();
@@ -5347,7 +5348,8 @@ bool ui_confirm(void (*under)(void*), void* arg, const char* title, const char* 
 		SDL_Rect key[2] = { { box.x + kg, box.y + bh - kg - kh, kw, kh }, { box.x + kg * 2 + kw, box.y + bh - kg - kh, kw, kh } };
 		if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) sel ^= 1;
 		if (btn_pressed(B_A) || btn_pressed(B_START)) answer = sel == 1, done = true;
-		if (btn_pressed(B_B) || btn_released(B_HOME)) answer = false, done = true;
+		if (btn_pressed(B_HOME)) home = true;
+		if (btn_pressed(B_B) || (home && btn_released(B_HOME))) answer = false, done = true;
 		while (ui_next_pointer(&p)) {
 			if (p.screen != s) continue;
 			SDL_Point q = { p.x, p.y };

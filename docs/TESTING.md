@@ -494,6 +494,10 @@ tools/movie.py harness fitted.keys script.txt
   Advance Collection's dump has its sound driver taken out).
 - **Every read the same doesn't mean the run is right**: the keys always line up with the reads. Circle of the Moon had
   89,624 of 89,624 and the hero stuck in the second room. Look at the pictures; with states every 100 frames it plays.
+- **A run with no file, only a video that shows BizHawk's button list** (TAStudio: a frame number and a column for each
+  button; The Legacy of Goku II's) can be read off it, each row many times over. Check the reading by the pink rows, the
+  frames where the game didn't read the buttons: on the right version's core they are its lag frames, every one. A row the
+  reading misses shows up there as the first difference.
 - Not played: a `.vbm` that starts from a state, and the gyro and tilt (buttons only).
 
 **What to do with a matched movie** is in the fixtures repository's `movies/README.md`, with where it's
@@ -527,6 +531,7 @@ Done so far:
 | Sonic Advance (USA) | GoddessMaria, Grincevent and VanillaCoke's Amy, a `.vbm` | 57,129 of 57,129 passes | to the last boss with states (15 loads of 95) |
 | Sonic Advance (USA) | GoddessMaria's Tails (`.vbm`) and Knuckles (`.gbmv`, no `--reader`) | every read | each to Casino Paradise act 2 (their states don't load, or there are none); on their own cores to the last boss and the credits |
 | Dragon Ball Z: Buu's Fury (USA) | Flint829's, TASVideos 6755, BizHawk 2.3.1, 1 h 57 min, in two parts (the second with the first's save, its first 8,192 bytes) | 381,143 of 381,143 | 874 of 874, to the credits, with no state loaded |
+| Dragon Ball Z: The Legacy of Goku II (USA) | asdq's, 1 h 25 min, read off the button list in its video (the `.bk2` is made from that), on BizHawk 2.9.1's core | 286,865 of 286,865 | 528 of 528, to the title after the credits, with no state loaded |
 | Mother 3 (Japan) | xxezrabxxx and RadixSmash's, BizHawk 2.8 | 1,002,135 of 1,002,135 | to the credits with states (608 loads) |
 | The Minish Cap (Japan) | BizHawk 2.9.1 | 296,492 of 296,492 | 621 of 621 |
 | WarioWare, Inc. (USA) | every microgame, BizHawk 2.2.2 | every read | 34 of 34, with states (31 loads of 2,024) |

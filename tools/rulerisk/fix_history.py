@@ -121,6 +121,10 @@ FIXES = {
 	"b0d0f2b4/2": ("dragon-ball-z-legacy-of-goku-2", "RAM", "STICKY"),  # tests: the owner's session played here: the last page over the title after a Game Over, and in scenes elsewhere
 	"b0d0f2b4/3": ("dragon-ball-z-legacy-of-goku-2", "TIM", "INCOMPLETE"),  # tests: the same session: the page up to 8 seconds late after a text box
 	"b0d0f2b4/4": ("dragon-ball-z-buus-fury", "PIX", "INCOMPLETE"),  # tests: the recorded run looked at again: no fade to white followed, nor an ordinary door's to black
+	"4cea0f3d": ("dragon-ball-z-legacy-of-goku-2", "REG", "INCOMPLETE"),  # tests: a whole TAS played here: no page taken in areas with a layer off: another fighter's Status through a boss fight
+	"4cea0f3d/2": ("dragon-ball-z-buus-fury", "REG", "INCOMPLETE"),  # tests: found beside it: the same areas there
+	"4cea0f3d/3": ("dragon-ball-z-legacy-of-goku-2", "RAM", "OVERLOAD"),  # tests: the same run: a forest with flying's number brought the logo up in play
+	"4cea0f3d/4": ("dragon-ball-z-legacy-of-goku-2", "PIX", "INCOMPLETE"),  # tests: the same run: white late or only in part, judged by a colour not in view
 	"78109018": ("golden-sun-2", "RAM", "WRONGVAR"),  # tests: a state made in a house: the byte for the menu's screens stays 0 in most places: no Status there, in every release
 	"6e6b8f5f": ("boktai-2-solar-boy-django", "MAC", "INCOMPLETE"),  # tests: the ITEM page keeps the line it was left on (SELECT + A): the clock would have been the sunrise or sunset time
 	"b9ded35d": ("boktai-2-solar-boy-django", "RAM", "INCOMPLETE"),  # tests: every map visited: the menu's lock byte is 1 in a boss fight, where START still opens it: the last room's map stayed up
@@ -1356,6 +1360,10 @@ FIX_DETAIL = {
 	"b0d0f2b4/2": dict(rule="DBZ2-1", fix="sturdy"),
 	"b0d0f2b4/3": dict(rule="DBZ2-5", fix="sturdy"),
 	"b0d0f2b4/4": dict(rule="BF-9", fix="sturdy"),
+	"4cea0f3d": dict(rule="DBZ2-3", fix="sturdy"),
+	"4cea0f3d/2": dict(rule="BF-2", fix="sturdy"),
+	"4cea0f3d/3": dict(rule="DBZ2-3", fix="sturdy"),
+	"4cea0f3d/4": dict(rule="DBZ2-9", fix="sturdy"),
 	"78109018": dict(rule="GS2-1", fix="sturdy"),
 	"563c5bf0": dict(rule="SM3-1", fix="sturdy"),
 	"563c5bf0/2": dict(rule="SM3-3", fix="sturdy"),
